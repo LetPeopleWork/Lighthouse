@@ -30,28 +30,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
     {
         private const string BackupPassword = "chosen by the admin";
 
-        private ServicePortHarness whereTheBackupsAreMade = null!;
-
         private ServicePortHarness harness = null!;
 
-        // The database a test starts with has no migration history. A real backup has one, and without it the migration
-        // after the restore fails and nothing is seeded.
-        [OneTimeSetUp]
-        public void GivenAnInstallationBuiltByMigrating()
-        {
-            whereTheBackupsAreMade = ADatabaseOfItsOwn();
-            using var scope = whereTheBackupsAreMade.NewScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            context.Database.EnsureDeleted();
-            context.Database.Migrate();
-        }
-
-        [OneTimeTearDown]
-        public void RemoveTheInstallationTheBackupsCameFrom()
-        {
-            whereTheBackupsAreMade.Dispose();
-        }
-
+        // A real backup carries its migration history; without one the migration after the restore fails and nothing is
+        // seeded. The database a test starts with has it too, because it is a copy of one the migrations built.
         [SetUp]
         public void GivenAnInstallation()
         {
@@ -93,14 +75,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.DatabaseManagement
             ThenNothingIsLeftOfTheHistoryFillSetting();
         }
 
-        private byte[] ABackupThatHeldTheFill(HowTheLastReleaseLeftTheFill held)
+        private static byte[] ABackupThatHeldTheFill(HowTheLastReleaseLeftTheFill held)
         {
-            StoreTheFillIn(whereTheBackupsAreMade, held);
+            using var whereTheBackupIsMade = ADatabaseOfItsOwn();
+            StoreTheFillIn(whereTheBackupIsMade, held);
 
             using var file = new MemoryStream();
             using (var archive = new ZipArchive(file, ZipArchiveMode.Create, leaveOpen: true))
             {
-                archive.CreateEntryFromFile(whereTheBackupsAreMade.DatabasePath, "lighthouse.db");
+                archive.CreateEntryFromFile(whereTheBackupIsMade.DatabasePath, "lighthouse.db");
             }
 
             return ReferenceBackupFile.Write(file.ToArray(), BackupPassword);

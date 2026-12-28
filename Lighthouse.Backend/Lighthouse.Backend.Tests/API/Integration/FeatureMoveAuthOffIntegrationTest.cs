@@ -84,9 +84,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
             client = factory.CreateClient();
 
             using var scope = factory.Services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await context.Database.EnsureDeletedAsync();
-            await context.Database.EnsureCreatedAsync();
 
             foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
             {

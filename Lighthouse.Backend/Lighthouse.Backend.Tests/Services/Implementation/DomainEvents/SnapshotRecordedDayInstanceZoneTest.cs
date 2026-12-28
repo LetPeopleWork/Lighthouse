@@ -94,9 +94,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
             cryptoServiceMock = new Mock<ICryptoService>();
             appContextLoggerMock = new Mock<ILogger<LighthouseAppContext>>();
 
-            using var context = CreateContext();
-            context.Database.EnsureDeleted();
-            context.Database.EnsureCreated();
+            TestDatabaseTemplate.CopyTo(databaseFileName);
 
             unitMetricsMock = new Mock<IUnitMetrics>();
             leafUnitItemsMock = new Mock<ILeafUnitItems>();
@@ -377,8 +375,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.DomainEvents
 
             using var writeScope = clockedFactory.Services.CreateScope();
             var writeContext = writeScope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            writeContext.Database.EnsureDeleted();
-            writeContext.Database.EnsureCreated();
 
             var portfolioId = await SeedPortfolioWithDelivery(writeScope);
 

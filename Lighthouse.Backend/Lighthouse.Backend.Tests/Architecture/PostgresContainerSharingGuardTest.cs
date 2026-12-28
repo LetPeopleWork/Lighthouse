@@ -3,30 +3,19 @@ namespace Lighthouse.Backend.Tests.Architecture
     [TestFixture]
     public class PostgresContainerSharingGuardTest
     {
-        private const string SingleTestReason = "its only Postgres test in the class, so there is nothing to share a container with";
-        private const string ServerLevelReason = "exercises server-level behaviour (locks, concurrent writers, replicas, substrate health) and needs a server of its own per test";
-
-        // Starting a container takes seconds. A test class that needs Postgres starts one SharedPostgresContainer
-        // and hands each test a fresh database inside it. Starting a container per test is allowed only here.
+        // One Postgres server serves the whole test run, and every test gets a database of its own on it.
         private static readonly Dictionary<string, string> AllowedFileReasons = new Dictionary<string, string>
         {
-            ["SharedPostgresContainer.cs"] = "the wrapper that starts the one container a test class shares",
-            ["BlockedCountSnapshotMigrationTests.cs"] = SingleTestReason,
-            ["BlockedDurationMigrationTests.cs"] = SingleTestReason,
-            ["BlockedStalenessThresholdMigrationTests.cs"] = SingleTestReason,
-            ["FeatureDependencyReferenceMigrationTests.cs"] = SingleTestReason,
-            ["PredefinedAdditionalFieldMigrationTests.cs"] = SingleTestReason,
-            ["LongSecretRoundTripTests.cs"] = SingleTestReason,
-            ["ReEncryptionCompareAndSwapProbeTests.cs"] = SingleTestReason,
-            ["ClusterSubstrateHealthCheckTests.cs"] = ServerLevelReason,
-            ["EmbedSessionSingleUseConcurrencyTests.cs"] = ServerLevelReason,
-            ["PostgresUpdateExecutionLockTests.cs"] = ServerLevelReason,
-            ["ScalabilityTests.cs"] = ServerLevelReason,
-            ["SubstrateProbeTests.cs"] = ServerLevelReason,
+            ["SharedPostgresContainer.cs"] = "the owner of the one server, which it starts when a test first asks for a database",
         };
 
         // Split so that this file does not match its own scan.
-        private const string StartFresh = "PostgresContainerFixture" + ".StartFreshAsync(";
+        private static readonly string[] WaysToStartAServer =
+        [
+            "new PostgreSql" + "Builder(",
+            "PostgresContainerFixture" + ".StartFreshAsync(",
+            "SharedPostgresContainer" + ".StartAsync(",
+        ];
 
         [Test]
         public void NoTestFileStartsItsOwnPostgresContainerWithoutBeingOnTheAllowlist()
@@ -39,9 +28,10 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(
                 offenders,
                 Is.Empty,
-                "Starting a Postgres container per test costs seconds each. Start one SharedPostgresContainer in the " +
-                "fixture's OneTimeSetUp and take a fresh database per test from it. If a test genuinely needs a server " +
-                "of its own, add its file to the allowlist with the reason. Offenders: " + string.Join(", ", offenders));
+                "These files start a Postgres server of their own, which costs seconds each time, and one server serves " +
+                "the whole test run. Ask SharedPostgresContainer for a new database instead: it starts the server at the " +
+                "first request and stops it after the run, so a test starts and disposes nothing. A lock, a second writer " +
+                "or an older schema needs a database of its own, not a server. Offenders: " + string.Join(", ", offenders));
         }
 
         [Test]
@@ -57,7 +47,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(
                 stale,
                 Is.Empty,
-                "These files no longer start a Postgres container themselves. Remove them from the allowlist. " +
+                "These files no longer start a Postgres server themselves. Remove them from the allowlist. If the owner " +
+                "of the shared server is named, it starts the server in a way this guard does not look for: add that way. " +
                 "Stale entries: " + string.Join(", ", stale));
         }
 
@@ -69,8 +60,14 @@ namespace Lighthouse.Backend.Tests.Architecture
             return Directory.EnumerateFiles(testProjectDirectory, "*.cs", SearchOption.AllDirectories)
                 .Where(file => !file.Contains($"{separator}obj{separator}", StringComparison.Ordinal)
                     && !file.Contains($"{separator}bin{separator}", StringComparison.Ordinal))
-                .Where(file => File.ReadAllText(file).Contains(StartFresh, StringComparison.Ordinal))
+                .Where(StartsAServer)
                 .Select(file => Path.GetFileName(file));
+        }
+
+        private static bool StartsAServer(string file)
+        {
+            var source = File.ReadAllText(file);
+            return Array.Exists(WaysToStartAServer, way => source.Contains(way, StringComparison.Ordinal));
         }
 
         private static string FindSolutionDirectory()

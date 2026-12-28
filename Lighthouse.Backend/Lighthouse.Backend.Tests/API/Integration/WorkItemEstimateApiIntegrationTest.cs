@@ -84,10 +84,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             using (var setupScope = factory.Services.CreateScope())
             {
-                var dbContext = setupScope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Data.LighthouseAppContext>();
-                dbContext.Database.EnsureDeleted();
-                dbContext.Database.EnsureCreated();
-
                 foreach (var seeder in setupScope.ServiceProvider.GetServices<ISeeder>())
                 {
                     seeder.Seed().GetAwaiter().GetResult();

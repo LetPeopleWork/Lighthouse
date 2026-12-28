@@ -104,6 +104,9 @@ and EXAMINE carry the TDD discipline, so no reviewer may approve a slice whose R
   runs only what `.nwave/examine.json` declares and builds the commands when needed, so the maintainer allows one
   entry once. A new command is declared there and never needs its own allowlist entry. The examiner itself keeps
   using `nwdes examine probe`.
+- **The examiner never repeats the full suite.** The host's full run on the same commit is the evidence for it. Every EXAMINE dispatch says:
+  no `backend-tests` without a name fragment, nothing that takes the heavy-run lock, no own build or driver where a declared command exists. If
+  a run like that shows up anyway, stop it at once.
 - **Tell the examiner how to classify.** A waiver applies only to a row judged unmet with class `observation_gap`. A row
   with class `expectation_defect` is removed after the first EXAMINE, and a `not_examined` row makes the outcome
   indeterminate.

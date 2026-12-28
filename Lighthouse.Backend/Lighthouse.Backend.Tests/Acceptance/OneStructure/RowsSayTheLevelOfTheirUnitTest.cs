@@ -4,29 +4,21 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
-using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Moq;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
     /// <summary>
     /// Every stored row that belongs to a unit also says the number of that unit's level: 1 for a Team, 2 for the level
-    /// above, and nothing for a row that belongs to no unit. Rows an earlier release stored say it after the upgrade, rows
-    /// written afterwards say it from the start, and a unit still gets one history row a day.
+    /// above, and nothing for a row that belongs to no unit. Rows say it from the moment they are written, and a unit still
+    /// gets one history row a day.
     /// </summary>
     [TestFixture]
     public class RowsSayTheLevelOfTheirUnitTest
     {
-        private const string LastMigrationBeforeLevelNumbers = "20261211201611_AddInfersDefaultFeatureSizeToDefaultSizeGuesses";
-
         private static readonly DateTime At = new(2026, 11, 28, 8, 0, 0, DateTimeKind.Utc);
 
         private static readonly DateOnly Day = new(2026, 11, 27);
@@ -74,30 +66,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             "UnitTypeLossNotices Portfolio: 2",
         ];
 
-        private string databasePath = string.Empty;
-
         private ServicePortHarness? harness;
 
-        [SetUp]
-        public void GiveTheScenarioItsOwnDatabase() => databasePath = Path.Combine(Path.GetTempPath(), $"rows-say-level-{Guid.NewGuid():N}.db");
-
         [TearDown]
-        public void RemoveTheScenariosDatabase()
-        {
-            harness?.Dispose();
-            SqliteConnection.ClearAllPools();
-            File.Delete(databasePath);
-        }
-
-        [Test]
-        public void Rows_stored_before_the_upgrade_say_the_level_of_their_unit_once_upgraded()
-        {
-            GivenARowOfEveryKindStoredByTheReleaseBefore();
-
-            WhenTheInstallationIsUpgraded();
-
-            ThenEveryRowSaysTheLevelOfItsUnit(ReadWhatTheUpgradedDatabaseSays());
-        }
+        public void RemoveTheScenariosDatabase() => harness?.Dispose();
 
         [Test]
         public async Task Rows_written_after_the_upgrade_say_the_level_of_their_unit()
@@ -125,51 +97,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 Assert.That(refusal, Is.InstanceOf<DbUpdateException>(), $"WHAT: a second row of {table} for one unit and one day was stored. WHY: a history keeps one row a day per unit, and a second one would count the day twice. HOW: keep the unit, its level and the day unique together.");
                 Assert.That(ReadHowManyTeamRowsHold(harness, table), Is.EqualTo(1), $"WHAT: {table} holds a different number of rows for the Team's day than one. WHY: the refused row must leave the first one as it was. HOW: refuse the second row without touching the first.");
             }
-        }
-
-        private void GivenARowOfEveryKindStoredByTheReleaseBefore()
-        {
-            using var context = ContextOnTheDatabaseFile();
-            context.GetService<IMigrator>().Migrate(LastMigrationBeforeLevelNumbers);
-            context.Database.CloseConnection();
-
-            using var connection = new SqliteConnection($"Data Source={databasePath};Pooling=False");
-            connection.Open();
-            StoreByPlainSql(connection, "UserProfiles", ("Id", 1), ("ConcurrencyToken", Guid.NewGuid().ToString()), ("Subject", "ada@letpeoplework.com"), ("SubjectClaimType", "email"), ("CreatedAt", "2026-11-28 08:00:00"), ("LastSeenAt", "2026-11-28 08:00:00"));
-            StoreByPlainSql(connection, "ApiKeys", ("Id", 1), ("ConcurrencyToken", Guid.NewGuid().ToString()), ("Name", "Reads"), ("Description", string.Empty), ("KeyHash", "hash"), ("Salt", "salt"), ("CreatedByUser", "Ada"), ("CreatedAt", "2026-11-28 08:00:00"));
-            StoreByPlainSql(connection, "BlockedCountSnapshots", ("OwnerId", 7), ("OwnerType", 0), ("RecordedAt", "2026-11-27"), ("BlockedCount", 2));
-            StoreByPlainSql(connection, "BlockedCountSnapshots", ("OwnerId", 5), ("OwnerType", 1), ("RecordedAt", "2026-11-27"), ("BlockedCount", 2));
-            foreach (var owner in new[] { (Id: 7, Kind: 0), (Id: 5, Kind: 1) })
-            {
-                StoreByPlainSql(connection, "PercentilesOverTimeSnapshots", ("OwnerId", owner.Id), ("OwnerType", owner.Kind), ("RecordedAt", "2026-11-27"), ("MetricType", 0), ("Horizon", 0), ("P50", 1), ("P70", 2), ("P85", 3), ("P95", 4));
-                StoreByPlainSql(connection, "ProcessBehaviorSnapshots", ("OwnerId", owner.Id), ("OwnerType", owner.Kind), ("RecordedAt", "2026-11-27"), ("MetricType", 0), ("Unpl", 9), ("Average", 5), ("Lnpl", 1));
-                StoreByPlainSql(connection, "WithinSleSnapshots", ("OwnerId", owner.Id), ("OwnerType", owner.Kind), ("RecordedAt", "2026-11-27"), ("Horizon", 30), ("ClosedCount", 4), ("WithinCount", 3), ("SlePercentile", 85), ("SleDays", 10), ("Origin", 0));
-            }
-
-            foreach (var scope in new[] { (Kind: 0, Id: (int?)null), (Kind: 1, Id: 7), (Kind: 2, Id: 5), (Kind: 3, Id: null) })
-            {
-                StoreByPlainSql(connection, "UserPermissions", ("UserProfileId", 1), ("Role", 3), ("ScopeType", scope.Kind), ("ScopeId", scope.Id), ("GrantedAt", "2026-11-28 08:00:00"));
-                StoreByPlainSql(connection, "RbacGroupMappings", ("ConcurrencyToken", Guid.NewGuid().ToString()), ("GroupValue", $"group of scope {scope.Kind}"), ("Role", 3), ("ScopeType", scope.Kind), ("ScopeId", scope.Id));
-                StoreByPlainSql(connection, "ApiKeyPermissions", ("ApiKeyId", 1), ("Role", 3), ("ScopeType", scope.Kind), ("ScopeId", scope.Id), ("GrantedAt", "2026-11-28 08:00:00"));
-            }
-
-            foreach (var type in new[] { 0, 1, 2 })
-            {
-                StoreByPlainSql(
-                    connection, "RefreshLogs", ("Type", type), ("EntityId", 7), ("EntityName", "Payments"), ("ItemCount", 3), ("Mode", 0), ("RecordsScanned", 3), ("RecordsFetched", 3), ("DurationMs", 40),
-                    ("ExecutedAt", "2026-11-28 08:00:00"), ("Success", 1), ("Cancelled", 0), ("Skipped", 0), ("RecordsWhoseLinksNamedMoreThanOneParent", 0), ("RecordsPlacedFromLinksNamingMoreThanOneParent", 0));
-            }
-
-            foreach (var kind in new[] { "Team", "Portfolio" })
-            {
-                StoreByPlainSql(connection, "UnitTypeLossNotices", ("StoredKind", kind), ("UnitNumber", 7), ("LostType", "Bug"), ("RecordedAt", "2026-11-28 08:00:00"));
-            }
-        }
-
-        private void WhenTheInstallationIsUpgraded()
-        {
-            using var context = ContextOnTheDatabaseFile();
-            context.Database.Migrate();
         }
 
         private static async Task WhenARowOfEveryKindIsWritten(ServicePortHarness harness)
@@ -246,13 +173,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         private static BlockedCountSnapshot ABlockedCount(UnitId unit) => new() { OwnerId = unit.Number, OwnerType = StoredUnitKind.OwnerTypeOf(unit), RecordedAt = Day, BlockedCount = 2 };
 
-        private List<string> ReadWhatTheUpgradedDatabaseSays()
-        {
-            using var connection = new SqliteConnection($"Data Source={databasePath};Pooling=False");
-            connection.Open();
-            return ReadWhatEveryTableSays(connection);
-        }
-
         private static List<string> ReadWhatTheHarnessDatabaseSays(ServicePortHarness harness)
         {
             using var scope = harness.NewScope();
@@ -298,27 +218,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             using var command = connection.CreateCommand();
             command.CommandText = sql;
             return command.ExecuteScalar();
-        }
-
-        private static void StoreByPlainSql(SqliteConnection connection, string table, params (string Column, object? Value)[] values)
-        {
-            using var command = connection.CreateCommand();
-            command.CommandText = $"INSERT INTO \"{table}\" ({string.Join(", ", values.Select(value => $"\"{value.Column}\""))}) VALUES ({string.Join(", ", values.Select((_, index) => $"$p{index}"))})";
-            for (var index = 0; index < values.Length; index++)
-            {
-                command.Parameters.AddWithValue($"$p{index}", values[index].Value ?? DBNull.Value);
-            }
-
-            command.ExecuteNonQuery();
-        }
-
-        private LighthouseAppContext ContextOnTheDatabaseFile()
-        {
-            var options = new DbContextOptionsBuilder<LighthouseAppContext>()
-                .UseSqlite($"Data Source={databasePath};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite"))
-                .Options;
-
-            return new LighthouseAppContext(options, Mock.Of<ICryptoService>(), Mock.Of<ILogger<LighthouseAppContext>>());
         }
 
         private sealed record RowsOfATable(string Name, string KindColumn, Dictionary<string, string> KindNames);

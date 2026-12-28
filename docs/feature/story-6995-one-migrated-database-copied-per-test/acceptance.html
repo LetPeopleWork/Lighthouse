@@ -1,0 +1,1834 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Acceptance brief: story-6995-one-migrated-database-copied-per-test</h1>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Start a new installation as its database comes
+</code></pre>
+
+<pre><code>Each level holds 240 minutes
+</code></pre>
+
+<pre><code>A new installation shows 240 minutes of data freshness on each level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs</p>
+
+<p>Every_level_holds_240_minutes_when_the_installation_is_new</p>
+
+<pre><code>Once the copied database carries the old refresh settings 60 and 180, the default itself could be any number. The row without earlier settings closes that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Start a new installation whose database has no earlier refresh settings, as Postgres makes it
+</code></pre>
+
+<pre><code>Each level holds 240 minutes
+</code></pre>
+
+<pre><code>A new installation on Postgres shows the same 240 minutes as one on SQLite
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs</p>
+
+<p>Every_level_holds_240_minutes_when_a_new_installation_has_no_earlier_refresh_settings</p>
+
+<pre><code>The Postgres migrations started to write refresh settings of their own. The examine command starts a real Postgres and would show it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Ask when the next check comes while no level has a stored value
+</code></pre>
+
+<pre><code>The next check comes after 60 minutes
+</code></pre>
+
+<pre><code>A new installation checks its data every 60 minutes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelFreshnessServiceTest.cs</p>
+
+<p>Without_a_stored_structure_the_new_install_default_holds</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Ask for the refresh schedule of a level without a stored value
+</code></pre>
+
+<pre><code>A check every 60 minutes that asks for data older than 180 minutes
+</code></pre>
+
+<pre><code>Data is refreshed once it is 180 minutes old, so it stays younger than 240 minutes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/AppSettingServiceTest.cs</p>
+
+<p>GetTeamDataRefreshSettings_ALevelWithoutAValue_FollowsTheNewInstallDefault</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Start an installation again whose levels already hold 30 and 90 minutes
+</code></pre>
+
+<pre><code>Nothing is saved and the values stay
+</code></pre>
+
+<pre><code>Values that are already stored do not change
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/LevelFreshnessSeederTest.cs</p>
+
+<p>Levels_that_all_have_a_value_are_left_as_they_are</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Add a level on top of a new installation
+</code></pre>
+
+<pre><code>The added level holds 240 minutes
+</code></pre>
+
+<pre><code>A level added later starts at 240 minutes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs</p>
+
+<p>A_level_added_later_starts_at_240_minutes</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Copy the prepared database as a test does and ask which migrations are pending
+</code></pre>
+
+<pre><code>No migration is pending
+</code></pre>
+
+<pre><code>A developer tests on the database the migrations make
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs</p>
+
+<p>A_copied_database_has_no_pending_migration</p>
+
+<pre><code>The database is built from the model and the history is filled in by hand. The schema comparison in TestWebApplicationFactoryTest, which the crafter moves to the migrations, closes that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Build the prepared database in an empty folder and ask which migrations are pending
+</code></pre>
+
+<pre><code>No migration is pending
+</code></pre>
+
+<pre><code>The prepared database comes from the migrations, whatever an earlier run left behind
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs</p>
+
+<p>A_newly_built_template_has_no_pending_migration</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Build the prepared database and read its file name
+</code></pre>
+
+<pre><code>The name carries the first 16 characters of the hash of the migrations file
+</code></pre>
+
+<pre><code>After a change to a migration, a developer never tests on a database from an earlier build
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs</p>
+
+<p>The_template_is_named_after_the_content_of_the_migrations_file</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Build the prepared database in a folder that holds one from 25 hours ago, one from 23 hours ago and another old file
+</code></pre>
+
+<pre><code>Only the prepared database from 25 hours ago is gone
+</code></pre>
+
+<pre><code>Old prepared databases do not fill the disk, and one another run may still use stays
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs</p>
+
+<p>A_build_removes_only_the_templates_that_are_older_than_a_day</p>
+
+<pre><code>An old file that cannot be deleted fails the build. No call that exists today can make a file undeletable on every system, so the review reads that part.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ask for a new database three times
+</code></pre>
+
+<pre><code>Three different database files, each a complete copy of the prepared one
+</code></pre>
+
+<pre><code>A test never sees what another test wrote
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs</p>
+
+<p>WithTheSwitchOnEachNewDatabaseStartsAsACompleteCopyAndAnEarlierScopeKeepsItsOwn</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Compare the names of the tests that run before and after
+</code></pre>
+
+<pre><code>The same names, with one rename from 300 to 240 and the added tests
+</code></pre>
+
+<pre><code>No check is lost
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>A test cannot see which tests ran in another build. The host compares the test names of two whole runs after the last slice.
+</code></pre>
+
+<p>The host, with the comparison of test names</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Read what changed in the product code
+</code></pre>
+
+<pre><code>Only the default data freshness
+</code></pre>
+
+<pre><code>Users see no change except the default of a new installation
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>This is a statement about the change itself, not about behaviour a test can start. The diff shows it.
+</code></pre>
+
+<p>The reviewer, from the diff</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Save 90 minutes for the top level, remove the level and add it back
+</code></pre>
+
+<pre><code>The level holds 240 minutes, not 90
+</code></pre>
+
+<pre><code>A level that comes back starts at 240 minutes like a new one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs</p>
+
+<p>A_level_that_is_removed_and_added_back_starts_at_240_minutes_again</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read every test file of the backend and look for the three ways to start a Postgres server: a builder of its own, the start of the old fixture, and the start of a container per class
+</code></pre>
+
+<pre><code>No file is named except the owner of the shared server; a file that starts only Redis is not named
+</code></pre>
+
+<pre><code>A developer who starts a Postgres server in a test is told which file does it and to ask for a new database instead
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PostgresContainerSharingGuardTest.cs</p>
+
+<p>NoTestFileStartsItsOwnPostgresContainerWithoutBeingOnTheAllowlist</p>
+
+<pre><code>A file starts a Postgres server through a spelling the design does not list, such as a builder written with its full namespace, a target-typed new, or a generic container with a Postgres image
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Look for the owner of the shared server among the files that start a server
+</code></pre>
+
+<pre><code>The owner is found, so the search still finds a real start, and no entry of the list is out of date
+</code></pre>
+
+<pre><code>The list of exceptions holds the owner only and cannot keep a file that starts nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PostgresContainerSharingGuardTest.cs</p>
+
+<p>EveryAllowlistedFileStillStartsItsOwnPostgresContainer</p>
+
+<pre><code>The owner starts more than one server in a run
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Run a test class that sits beside the container tests but asks for no database, and count the containers Docker creates meanwhile; then do the same for a class that asks for databases
+</code></pre>
+
+<pre><code>The class that asks for no database creates no container. The class that asks for databases creates exactly one Postgres server
+</code></pre>
+
+<pre><code>A run without a Postgres test starts no Postgres server
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>A test cannot see from inside the run that no container was created. The evidence is a count of the create events of docker events, measured by the host at 2579b6503 and written under S2 as built in feature-delta.md: ParentSourcesColumnConversionTests creates none, and the positive control SharedPostgresContainerTests creates exactly one Postgres server. The slice review repeats the count. An unreachable DOCKER_HOST is no evidence, because Testcontainers falls back to the local Docker socket.
+</code></pre>
+
+<p>The host, with the count of created containers</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Two tests ask the shared server for a database, and one creates a table and a row in its own
+</code></pre>
+
+<pre><code>The two databases have different names on the same server, and the second is empty: it has neither the table nor the row
+</code></pre>
+
+<pre><code>What one test writes never reaches another test
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to fail when both requests get the same database.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Several tests ask for a database for the first time at the same moment, and later ones ask again
+</code></pre>
+
+<pre><code>The server starts once, at the first request, and every database is on the same address and port
+</code></pre>
+
+<pre><code>One Postgres server serves the whole run
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to fail when a request starts a server of its own. That nothing starts before a request is shown by the count of created containers.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Keep more connections open at the same time, over many databases of the shared server, than the default limit of 100 allows
+</code></pre>
+
+<pre><code>Every connection opens and answers; none is refused with too many clients
+</code></pre>
+
+<pre><code>All container tests can run side by side on one server
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to hold the connections open together and fail when the higher limit is removed.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Run all container tests, and compare the test names of the revision before the change with those after it
+</code></pre>
+
+<pre><code>All are green, no name is gone, and only tests of the new helpers and guards are added
+</code></pre>
+
+<pre><code>No check is lost
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>No single test can compare two revisions. The comparison command that the design creates in this slice and the run of all container tests show it; a reviewer checks that no assertion was removed or loosened.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>List the production files that differ between the revision before the change and the one after it
+</code></pre>
+
+<pre><code>This slice changes no production file; over the whole Story only the default data freshness differs
+</code></pre>
+
+<pre><code>Users see no change from the test work
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>No single test can compare two revisions. The comparison command that the design creates in this slice prints the production files that differ.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Run container tests that ask the shared server for a database while the owner of that server is given a Docker endpoint that cannot be reached
+</code></pre>
+
+<pre><code>Each test that asks for a database fails; none is skipped or green. The message names the start of the shared server as the cause
+</code></pre>
+
+<pre><code>A developer sees at once that the shared Postgres server did not start, and does not search in the test that failed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>The start happens once per run, so a test inside the run cannot make it fail without breaking the server for every other container test. The crafter showed it with an unreachable endpoint in the owner itself, restored after the run. craft.S2.json records the result: all 4 tests that asked failed with the message, and the 11 that did not ask stayed green. It does not quote the message, so the slice review checks the wording in the owner. It does not hold when only a bare Docker error is shown. An unreachable DOCKER_HOST does not show it, because Testcontainers falls back to the local Docker socket.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P3</p>
+
+<pre><code>Read every test file of the backend and look for code that runs the migrations: on the database, through the start-up helper, or through the migrator for one migration
+</code></pre>
+
+<pre><code>No file is named that has no reason on the list. Before the change 46 files are named, and they are exactly the files this slice moves to a copy
+</code></pre>
+
+<pre><code>A developer who migrates a database in a test is told which file does it and how to get a migrated copy on SQLite and on Postgres
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs</p>
+
+<p>NoTestFileMigratesADatabaseWithoutAReason</p>
+
+<pre><code>A class swaps the migrations for a schema built from the model (EnsureCreated), or migrates through a helper in another file or through the restore of a backup. This guard does not look for that; the slice review checks that each of the 46 files takes a copy and that none gained EnsureCreated
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Look for each file on the list of reasons among the files that migrate
+</code></pre>
+
+<pre><code>Every file on the list still migrates by itself. Before the change the owner of the shared server is named, because it does not build a template yet
+</code></pre>
+
+<pre><code>Tests that go through an older schema or test the start-up still run the migrations, and the list keeps no entry that is not needed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs</p>
+
+<p>EveryFileWithAReasonToMigrateStillMigrates</p>
+
+<pre><code>A listed file still migrates somewhere, but one of its older-schema tests was given a migrated copy. The slice review checks that no listed test file changed
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Give the search one line of code for each way to migrate, one call split over two lines, and one call after a text with a web address
+</code></pre>
+
+<pre><code>Each is found
+</code></pre>
+
+<pre><code>No way to migrate that the design names slips past the search
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs</p>
+
+<p>ACallThatMigratesIsFound</p>
+
+<pre><code>The database is first put into a variable whose name does not contain the word database
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Give the search a comment and a text that mention migrating, and calls of the same name on something else
+</code></pre>
+
+<pre><code>None is taken for a migration
+</code></pre>
+
+<pre><code>A developer is not stopped by a word in a comment, a message or an unrelated name
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs</p>
+
+<p>AMentionOrAnUnrelatedNameIsNotTakenForACall</p>
+
+<pre><code>A text over several lines mentions a migration call: it is still named, which is a false alarm and not a miss
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Ask the shared server for a migrated copy and read its pending migrations, its migration history, a row the migrations insert and a column default only the migrations make
+</code></pre>
+
+<pre><code>Nothing is pending, the history holds every Postgres migration, and the row and the default are there
+</code></pre>
+
+<pre><code>A copied Postgres database is what the migrations make
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when the template is built from the model, when it stops at an earlier migration, and when the copy comes from an empty database.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ask for two migrated copies and write a row in the first
+</code></pre>
+
+<pre><code>The two have different names, and the second does not hold the row
+</code></pre>
+
+<pre><code>What one test writes never reaches another test
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when both requests get the same database, and when a request hands out the template itself.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P5</p>
+
+<pre><code>Open a connection to the template after a copy was made
+</code></pre>
+
+<pre><code>The server refuses the connection because the database does not accept connections, and another copy still succeeds
+</code></pre>
+
+<pre><code>No test can change the database that all others are copied from
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when the step that closes the template to connections is removed. It must check the reason of the refusal: a wrong template name is refused too.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ask for several migrated copies at the same moment, and for one more later
+</code></pre>
+
+<pre><code>All succeed, each with a name of its own and nothing pending
+</code></pre>
+
+<pre><code>Container tests can run side by side
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when each request builds the template itself, and when a copy can start before the template is ready and closed. If the class is not the first to ask, the template exists already, so the crafter shows the first moment once by running this test alone.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Change a default or an inserted row in one migration for each database, build, and run a store or schema test that takes a copy
+</code></pre>
+
+<pre><code>At least one test on a copy fails and names the wrong value; after the change is undone all are green
+</code></pre>
+
+<pre><code>A wrong migration is still caught by the tests that no longer migrate
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>A test cannot change a compiled migration. The crafter shows it once as the deliberate break of the slice, on SQLite and on Postgres, restores the migration, rebuilds, and records the command, the red test and its message. RefreshLogSkippedColumnMigrationTests asserts a default that only the migrations make.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Run all container tests and the SQLite classes that used to migrate, and compare the test names of the revision before the change with those after it
+</code></pre>
+
+<pre><code>All are green, no name is gone, and only tests of the shared server and of the new guard are added
+</code></pre>
+
+<pre><code>No check is lost
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>No single test can compare two revisions. The declared second and third commands and the comparison command of the second slice show it; the slice review checks that no assertion was removed or loosened.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>List the production files that differ between the revision before the change and the one after it
+</code></pre>
+
+<pre><code>This slice changes no production file
+</code></pre>
+
+<pre><code>Users see no change from the test work
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>No single test can compare two revisions. The comparison command of the second slice prints the production files that differ.
+</code></pre>
+
+<p>nw-software-crafter</p>
+
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Read every test file and look for one that uses the web host factory and also builds its database from the model
+</code></pre>
+
+<pre><code>No file is named, apart from the four with a written reason
+</code></pre>
+
+<pre><code>A developer sees at once which test with a web host still builds its database from the model, and how to change it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs</p>
+
+<p>NoTestWithAWebHostBuildsItsDatabaseFromTheModelWithoutAReason</p>
+
+<pre><code>A file that gets its web host only from a base class or helper, without naming the factory, builds from the model. EnsureCreated alone changes nothing on the default copy, but EnsureDeleted followed by EnsureCreated does build from the model. No such file exists today
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Compare the list of files with a reason with the files that really build from the model
+</code></pre>
+
+<pre><code>No entry is left that is no longer needed
+</code></pre>
+
+<pre><code>The list of exceptions can only get shorter
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs</p>
+
+<p>EveryFileWithAReasonToBuildFromTheModelStillDoes</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Show the guard two short sources with a web host that build from the model, one of them over two lines and one after a quoted web address
+</code></pre>
+
+<pre><code>Both are found
+</code></pre>
+
+<pre><code>The guard does not miss a call because of how it is written
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs</p>
+
+<p>AWebHostWithADatabaseFromTheModelIsFound</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Show the guard a source that names the call in a comment, one that names it in a quoted text, and one that has no web host
+</code></pre>
+
+<pre><code>None is found
+</code></pre>
+
+<pre><code>The guard does not accuse a file that does nothing wrong
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs</p>
+
+<p>AMentionOrADatabaseWithoutAWebHostIsNotFound</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Start a web host that says nothing about its database
+</code></pre>
+
+<pre><code>Its database has every table, index and default of the migrated template
+</code></pre>
+
+<pre><code>A new test with a web host gets the true database without a line for it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs</p>
+
+<p>ADatabaseStartsAsACompleteCopyWhenTheTestAsksForNothing</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Store something, delete the database, leave its log file behind, and ask for the database again
+</code></pre>
+
+<pre><code>The new copy does not show what was stored in the deleted one
+</code></pre>
+
+<pre><code>A test never sees what the test before it stored
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs</p>
+
+<p>ADeletedDatabaseComesBackAsACleanCopyAlsoWhenItsLogWasLeftBehind</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Store something through one host, then read it again through the same host and through a second host on the same database
+</code></pre>
+
+<pre><code>Both still see it
+</code></pre>
+
+<pre><code>Within one test the database is copied once and stays
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs</p>
+
+<p>WhatOneHostStoresIsStillThereForTheNextScopeAndForASecondHostOnTheSameDatabase</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Run the tests with a web host, all with their names and assertions unchanged, among them a host that switches the copy off
+</code></pre>
+
+<pre><code>Every test is green on a copy of the migrated database, and the host that switches the copy off starts with an empty one
+</code></pre>
+
+<pre><code>No check is lost when the tests start from the copy
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs</p>
+
+<p>WithTheSwitchOffADatabaseStartsWithoutTheSchema</p>
+
+<pre><code>A test was removed or an assertion loosened. The comparison of the test names and the review of the difference show that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Look at the files this slice changes
+</code></pre>
+
+<pre><code>Only test files change
+</code></pre>
+
+<pre><code>The product behaves as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>No test can observe which files a change touches; the review reads the difference
+</code></pre>
+
+<p>whole-candidate reviewer</p>
+
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>A filled installation of release 26.7.11.4 on SQLite is upgraded to release 26.11.28.7, gets the data only that release could store, and starts with the newest version
+</code></pre>
+
+<pre><code>Every stored row and value is the same and no row is new, except the listed changes on purpose; every reference names the same row; the Lighthouse of today reads every table; and what single migrations fill in is right. Not covered, and accepted: a working dependency field that a unit set between release 26.8.31.7 and the migration of October
+</code></pre>
+
+<pre><code>Somebody who upgrades an older Lighthouse on SQLite finds all data again, each row once
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UpgradeFromAnOlderReleaseTest.cs</p>
+
+<p>After_the_upgrade_on_SQLite</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The same filled installation of release 26.7.11.4 is upgraded through the same two steps on Postgres
+</code></pre>
+
+<pre><code>The same checks hold, although the Postgres migrations move data with SQL of their own
+</code></pre>
+
+<pre><code>Somebody who upgrades an older Lighthouse on Postgres finds all data again, each row once
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UpgradeFromAnOlderReleaseOnPostgresTests.cs</p>
+
+<p>After_the_upgrade_on_Postgres</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>The test sources are searched for files that migrate a database themselves
+</code></pre>
+
+<pre><code>Of the files that go through an older schema only the general upgrade test is left; today the check names the nine files whose upgrade tests are still there
+</code></pre>
+
+<pre><code>A developer finds one upgrade test to extend, and the upgrade tests of shipped migrations are gone
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs</p>
+
+<p>NoTestFileMigratesADatabaseWithoutAReason</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>A migration newer than the noted time stamp changes, moves or drops stored data
+</code></pre>
+
+<pre><code>The check fails, names the migration and says which file to extend, when to add a stop at a later release, and which time stamp to raise afterwards; a migration that only adds a column is left alone
+</code></pre>
+
+<pre><code>Somebody who adds such a migration is told to extend the upgrade test
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigrationsThatChangeDataExtendTheUpgradeTest.cs</p>
+
+<p>EveryNewMigrationThatChangesStoredDataIsCoveredByTheUpgradeTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>Sources of made-up migrations, each with one way to change stored data, and one that only adds a column
+</code></pre>
+
+<pre><code>Each way to change, move or drop stored data is found, and the migration that only adds a column is not
+</code></pre>
+
+<pre><code>The reminder comes for each kind of change to stored data, and only then
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigrationsThatChangeDataExtendTheUpgradeTest.cs</p>
+
+<p>AMigrationThatChangesStoredDataIsFound</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h2>Expectations</h2>
+
+<h3>Rows</h3>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>Each test gets its own database: what one test writes is never seen by another, whether tests run alone, in any order or in parallel, on SQLite and on Postgres.
+</code></pre>
+
+<pre><code>A green run shows only the orders and overlaps that happened; a shared database that no two tests collided on stays hidden.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>A test that goes through an older schema, goes down a migration or tests the start-up still runs the migrations itself, and does not receive an already migrated database.
+</code></pre>
+
+<pre><code>A green test on an already migrated copy looks the same; a skipped migration step may not be seen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>A test that needs its own database server still gets one; all other Postgres tests in one run use one shared server, and a run whose tests ask for no Postgres starts none.
+</code></pre>
+
+<pre><code>Test results do not show how many servers ran or when they started, or whether one is left running after the run.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>Every copied database has the schema, migration history and migration-inserted data that running the migrations gives, not a schema built from the model.
+</code></pre>
+
+<pre><code>A model-built schema passes most tests when it matches the model; only migration-only objects, history rows or inserted data tell them apart.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>After a migration changes and the project is rebuilt, the next test run sees the changed result, also when the model did not change, with no manual clean-up.
+</code></pre>
+
+<pre><code>A run from a clean checkout never meets an old template, so it cannot show that a stale one is rejected.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>Apart from the default data freshness, a user of the product sees no change in behaviour, and no other production code changes.
+</code></pre>
+
+<pre><code>Public observation cannot prove that no production code changed; that absence claim belongs to candidate review.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>A new installation on SQLite shows a data freshness of 240 minutes on each level.
+</code></pre>
+
+<pre><code>A fresh SQLite start does not show Postgres, later-added levels or upgraded installations.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>A new installation on Postgres shows a data freshness of 240 minutes on each level.
+</code></pre>
+
+<pre><code>A SQLite result says nothing about Postgres; a fresh start does not show upgraded installations.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>A level added later also starts at a data freshness of 240 minutes.
+</code></pre>
+
+<pre><code>The check may cover only the levels known today and miss how a later level gets its value.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E11</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>An existing installation keeps every stored data freshness value after the upgrade, including a value equal to the old default.
+</code></pre>
+
+<pre><code>An upgrade tested with one custom value does not show that a stored old-default value, every level and both databases are kept.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E13</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<pre><code>A developer can see on SQLite that a filled database of an older release is upgraded to the newest version and the data is still there.
+</code></pre>
+
+<pre><code>Only the data the test fills in, from the one older release it starts at, is checked; other data and other releases are not seen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E14</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<pre><code>A developer can see on Postgres that a filled database of an older release is upgraded to the newest version and the data is still there.
+</code></pre>
+
+<pre><code>A SQLite run says nothing about Postgres; data the test does not fill in is not seen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E15</h4>
+
+<h5>Promises</h5>
+
+<p>P11</p>
+
+<pre><code>A developer who adds a migration that changes stored data gets a failing check that reminds them to extend the upgrade test.
+</code></pre>
+
+<pre><code>A green run with no new migration cannot show that the check ever fails, or that it recognises every way a migration can change stored data.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E16</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P10</p>
+
+<pre><code>Every test name from before the change still runs and is green, or is listed by name as gone or renamed. The only gone tests are upgrade tests of shipped migrations that the general upgrade test replaces; tests of today&#x27;s behaviour that sat beside them stay. A test that is skipped was already marked to run only on request before the change. Every added test name belongs to a new helper, a guard, the general upgrade test, the 240-minute default, or behaviour that had no test of its own besides a replaced one. Names of tests that other Stories removed or added in the same period do not count.
+</code></pre>
+
+<pre><code>Names do not show that a kept test still checks the same thing, or that a listed test checked nothing beyond what the tests that stay or were added now check.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
+<h4>E16</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-28T18:49:23Z
+</code></pre>
+
+<pre><code>No admitted command names the skipped tests. The host named them: both cases of BackupsFromMarch2026StillRestoreTest skip themselves when the password of the backups is not set, as in the examiner&#x27;s environment. This Story does not change that test.
+</code></pre>
+
+<pre><code>In the host&#x27;s full backend run on b5bc9d1e3 the password was set and both cases passed; the only test left out there is marked to run only on request, before and after the Story. Every gone and added test name was seen by the examiner.
+</code></pre>
+
+<h2>Charter</h2>
+
+<p>None.</p>
+
+<h2>Examination</h2>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>From the first examination on b5bc9d1e3, test-databases-show: 46 SQLite and 46 Postgres tests plus 10 web-host tests each had their own database, 0 opened by two tests, 8 concurrent askers each read only their own write; start-up, health and upgrade tests ran all migrations themselves (174 SQLite, 146 Postgres), the after-upgrade and copy-based tests ran none.
+</code></pre>
+
+<pre><code>This round: git diff --stat b5bc9d1e3 4e3df07c0 shows only CLAUDE.md, MigrationsThatChangeDataExtendTheUpgradeTest.cs and nwdes records of the feature changed; no product code, migration, helper or other test file.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>From the first examination on b5bc9d1e3, test-databases-show: 46 SQLite and 46 Postgres tests plus 10 web-host tests each had their own database, 0 opened by two tests, 8 concurrent askers each read only their own write; start-up, health and upgrade tests ran all migrations themselves (174 SQLite, 146 Postgres), the after-upgrade and copy-based tests ran none.
+</code></pre>
+
+<pre><code>This round: git diff --stat b5bc9d1e3 4e3df07c0 shows only CLAUDE.md, MigrationsThatChangeDataExtendTheUpgradeTest.cs and nwdes records of the feature changed; no product code, migration, helper or other test file.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>test-databases-show on b5bc9d1e3: tests without Postgres need created 0 containers; six Postgres classes at once (92 passed) created 1 Postgres server, 0 containers left 12s after; a comparison test with its own server made a second one. Databases: 10 web-host tests 10 databases; 46 SQLite tests 46; 46 Postgres tests 46; 0 opened by two tests; 8 concurrent askers on each provider each read only their own write; a deliberate shared database was shown as shared.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>test-databases-show: the SQLite copy (61 tables, 174 history rows, 10 rows) and Postgres copy (61 tables, 146 history rows) have 0 differences to a database migrated just now; a model-built database differs in 330/333 places. Tests of start-up, health and upgrade classes ran all migrations themselves (174 SQLite, 146 Postgres); 5 tests ran none (BlockedRuleSetColumn 2, pending-migrations health 1, the two after-upgrade classes). After changing only the data a migration inserts and rebuilding without cleaning, copies on both providers held 42 instead of 1 and the old SQLite template file was not used.
+</code></pre>
+
+<h3>E6</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>test-databases-show: the SQLite copy (61 tables, 174 history rows, 10 rows) and Postgres copy (61 tables, 146 history rows) have 0 differences to a database migrated just now; a model-built database differs in 330/333 places. Tests of start-up, health and upgrade classes ran all migrations themselves (174 SQLite, 146 Postgres); 5 tests ran none (BlockedRuleSetColumn 2, pending-migrations health 1, the two after-upgrade classes). After changing only the data a migration inserts and rebuilding without cleaning, copies on both providers held 42 instead of 1 and the old SQLite template file was not used.
+</code></pre>
+
+<h3>E7</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>test-suite-compare 6b48f9edb HEAD (4e3df07c0): 20913 names before, 20958 after, 43 gone, 88 new. Production files that differ: CLAUDE.md, DataFreshness.cs, renovate.json, one-pr-per-major.sh; no migration. Gone names are the same 43 as in the first examination: shipped-migration upgrade tests, two renamed groups and the 300-minute test. Added names are guards, helper tests, the general upgrade test, the reminder check, 240-default tests, renamed groups, NewUnitNumbers tests and one OrganisationStructureQuery test.
+</code></pre>
+
+<pre><code>From the first examination on b5bc9d1e3: refresh-answers-compare against 6b48f9edb gave 403 identical answers; new-installation-freshness-show on SQLite and Postgres showed saved values 90 and 300 (300 is the old default) unchanged after starting the candidate again, and level 3 still 240.
+</code></pre>
+
+<pre><code>This round: git diff --stat b5bc9d1e3 4e3df07c0 shows only CLAUDE.md, MigrationsThatChangeDataExtendTheUpgradeTest.cs and nwdes records of the feature changed; no product code, migration, helper or other test file.
+</code></pre>
+
+<h3>E8</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>new-installation-freshness-show: on SQLite and on Postgres a new installation shows 240 minutes on levels 1 and 2; a level added on top shows 240; after saving 90 and 300 and starting the candidate again the values stay 90 and 300. No step starts from an installation of an older release.
+</code></pre>
+
+<h3>E9</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>new-installation-freshness-show: on SQLite and on Postgres a new installation shows 240 minutes on levels 1 and 2; a level added on top shows 240; after saving 90 and 300 and starting the candidate again the values stay 90 and 300. No step starts from an installation of an older release.
+</code></pre>
+
+<h3>E10</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>new-installation-freshness-show: on SQLite and on Postgres a new installation shows 240 minutes on levels 1 and 2; a level added on top shows 240; after saving 90 and 300 and starting the candidate again the values stay 90 and 300. No step starts from an installation of an older release.
+</code></pre>
+
+<h3>E11</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>backend-tests LevelFreshnessSeederTest on 4e3df07c0: 4 passed: A_level_with_both_previous_settings_keeps_its_data_no_older_than_their_sum, A_level_with_only_its_previous_interval_gets_the_new_install_default, Levels_that_all_have_a_value_are_left_as_they_are, Without_a_stored_structure_nothing_is_saved.
+</code></pre>
+
+<pre><code>From the first examination on b5bc9d1e3: refresh-answers-compare against 6b48f9edb gave 403 identical answers; new-installation-freshness-show on SQLite and Postgres showed saved values 90 and 300 (300 is the old default) unchanged after starting the candidate again, and level 3 still 240.
+</code></pre>
+
+<pre><code>test-suite-compare 6b48f9edb HEAD (4e3df07c0): 20913 names before, 20958 after, 43 gone, 88 new. Production files that differ: CLAUDE.md, DataFreshness.cs, renovate.json, one-pr-per-major.sh; no migration. Gone names are the same 43 as in the first examination: shipped-migration upgrade tests, two renamed groups and the 300-minute test. Added names are guards, helper tests, the general upgrade test, the reminder check, 240-default tests, renamed groups, NewUnitNumbers tests and one OrganisationStructureQuery test.
+</code></pre>
+
+<h3>E13</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>From the first examination on b5bc9d1e3, upgrade-test-show: release v26.7.11.4 filled and upgraded to the newest migration on SQLite and Postgres, 0 differences on no list, 0 broken references, upgrade test 32 passed on both.
+</code></pre>
+
+<pre><code>This round: git diff --stat b5bc9d1e3 4e3df07c0 shows only CLAUDE.md, MigrationsThatChangeDataExtendTheUpgradeTest.cs and nwdes records of the feature changed; no product code, migration, helper or other test file.
+</code></pre>
+
+<h3>E14</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>From the first examination on b5bc9d1e3, upgrade-test-show: release v26.7.11.4 filled and upgraded to the newest migration on SQLite and Postgres, 0 differences on no list, 0 broken references, upgrade test 32 passed on both.
+</code></pre>
+
+<pre><code>This round: git diff --stat b5bc9d1e3 4e3df07c0 shows only CLAUDE.md, MigrationsThatChangeDataExtendTheUpgradeTest.cs and nwdes records of the feature changed; no product code, migration, helper or other test file.
+</code></pre>
+
+<h3>E15</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>backend-tests MigrationsThatChangeData on 4e3df07c0: 13 passed. Found as changing stored data: Sql (two forms), UpdateData, InsertData, DeleteData, DropColumn, DropTable, RenameColumn, RenameTable, and now AlterColumn&lt;int&gt; from optional text to required number (the form that passed unnoticed on b5bc9d1e3). Left alone: an added column and a comment. The check on the real migrations passes. On b5bc9d1e3 an added data-changing migration made the check fail with what, why and how.
+</code></pre>
+
+<h3>E16</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>test-suite-compare 6b48f9edb HEAD (4e3df07c0): 20913 names before, 20958 after, 43 gone, 88 new. Production files that differ: CLAUDE.md, DataFreshness.cs, renovate.json, one-pr-per-major.sh; no migration. Gone names are the same 43 as in the first examination: shipped-migration upgrade tests, two renamed groups and the 300-minute test. Added names are guards, helper tests, the general upgrade test, the reminder check, 240-default tests, renamed groups, NewUnitNumbers tests and one OrganisationStructureQuery test.
+</code></pre>
+
+<pre><code>From the first examination: the list &#x27;What is gone, by name&#x27; in upgrade-test-design.md (unchanged since) accounts for every gone name as replaced, dropped upgrade check or renamed group, and names NewUnitNumbers and the OrganisationStructureQuery row as stand-ins for behaviour only the replaced tests covered. The full backend run on b5bc9d1e3 gave 20686 passed, 0 failed, 2 skipped; the skipped tests are not named by any command, so whether they were marked to run only on request before the change was not seen.
+</code></pre>
+
+<p>observation_gap</p>
+
+<h4>Waiver</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-28T18:49:23Z
+</code></pre>
+
+<pre><code>No admitted command names the skipped tests. The host named them: both cases of BackupsFromMarch2026StillRestoreTest skip themselves when the password of the backups is not set, as in the examiner&#x27;s environment. This Story does not change that test.
+</code></pre>
+
+<pre><code>In the host&#x27;s full backend run on b5bc9d1e3 the password was set and both cases passed; the only test left out there is marked to run only on request, before and after the Story. Every gone and added test name was seen by the examiner.
+</code></pre>
+
+</body></html>

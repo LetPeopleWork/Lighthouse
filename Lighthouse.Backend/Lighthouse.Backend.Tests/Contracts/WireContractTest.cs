@@ -39,7 +39,7 @@ namespace Lighthouse.Backend.Tests.Contracts
         {
             using var _ = Measure(GetType().Name, MeasurementKind.OneTimeSetUp);
 
-            root = new TestWebApplicationFactory<Program> { UseSchemaTemplate = true };
+            root = new TestWebApplicationFactory<Program>();
             host = AdjustTheHost(root);
             host.StartServer();
         }

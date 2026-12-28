@@ -12,11 +12,11 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task AdvisoryLock_TwoConnectionsSameKey_ExactlyOneAcquires()
         {
-            await using var postgres = await PostgresContainerFixture.StartFreshAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
             var key = AdvisoryKey(UpdateType.Team, 42);
 
-            await using var firstHolder = new NpgsqlConnection(postgres.GetConnectionString());
-            await using var contender = new NpgsqlConnection(postgres.GetConnectionString());
+            await using var firstHolder = new NpgsqlConnection(connectionString);
+            await using var contender = new NpgsqlConnection(connectionString);
             await firstHolder.OpenAsync();
             await contender.OpenAsync();
 
@@ -56,17 +56,17 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task AdvisoryLock_HolderConnectionDropped_LockReclaimed()
         {
-            await using var postgres = await PostgresContainerFixture.StartFreshAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
             var key = AdvisoryKey(UpdateType.Team, 99);
 
-            var holder = new NpgsqlConnection(postgres.GetConnectionString());
+            var holder = new NpgsqlConnection(connectionString);
             await holder.OpenAsync();
             var holderAcquired = await TryAdvisoryLock(holder, key);
 
-            await ForciblyTerminateBackendAsync(postgres.GetConnectionString(), holder);
+            await ForciblyTerminateBackendAsync(connectionString, holder);
             await holder.DisposeAsync();
 
-            await using var reclaimer = new NpgsqlConnection(postgres.GetConnectionString());
+            await using var reclaimer = new NpgsqlConnection(connectionString);
             await reclaimer.OpenAsync();
             var reclaimed = await TryAdvisoryLock(reclaimer, key);
 

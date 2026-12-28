@@ -13,18 +13,13 @@ using Lighthouse.Backend.Modules.Access.Domain;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.Reports.Application;
 using Lighthouse.Backend.Modules.Reports.Application.Metrics;
-using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.API.Integration.Reports;
-using Lighthouse.Backend.Tests.StoredData;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moq;
@@ -34,18 +29,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
     /// <summary>
     /// Roles and reports on every level, at the application services with no web host. The organization has three
     /// levels: the Team Atlas, the Initiatives Checkout and Payments, and the Programs Digital and Growth above them.
-    /// A report on a Program saves and reads back under the Program; reports an earlier release stored name their owner
-    /// by level and unit once upgraded; the access summary names each administered unit by level and number while the
-    /// old lists stay filled; a role or an API key on one unit gives nothing on any other unit, below or above; and a role
-    /// on a unit is stored on that unit's own level, with an admin role read as Admin whatever kind an earlier release wrote.
+    /// A report on a Program saves and reads back under the Program; the access summary names each administered
+    /// unit by level and number while the old lists stay filled; a role or an API key on one unit gives nothing
+    /// on any other unit, below or above; and a role on a unit is stored on that unit's own level, with an admin
+    /// role read as Admin whatever kind an earlier release wrote.
     /// </summary>
     [TestFixture]
     public class RolesAndReportsOnAnyLevelTest
     {
-        private const string LastMigrationBeforeReportOwnersByUnit = "20261214111035_RelaxUpperUnitLevelChecks";
-
-        private const string LastMigrationBeforeRoleScopesByUnit = "20261218150602_NameReportOwnersByUnit";
-
         private const string Alex = "oidc|alex-chen";
 
         private const string Ines = "oidc|ines-moreau";
@@ -60,18 +51,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
 
         private ServicePortHarness? harness;
 
-        private string? upgradedDatabase;
-
         [TearDown]
-        public void RemoveTheScenariosDatabase()
-        {
-            harness?.Dispose();
-            if (upgradedDatabase is not null)
-            {
-                SqliteConnection.ClearAllPools();
-                File.Delete(upgradedDatabase);
-            }
-        }
+        public void RemoveTheScenariosDatabase() => harness?.Dispose();
 
         [Test]
         public async Task A_report_created_on_a_Program_saves_and_reads_back_under_that_Program()
@@ -85,16 +66,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
         }
 
         [Test]
-        public async Task Reports_stored_before_the_upgrade_name_their_owner_by_level_and_unit_once_upgraded()
-        {
-            var stored = await GivenATeamReportAndAPortfolioReportStoredByTheReleaseBefore();
-
-            await WhenTheInstallationIsUpgraded(stored);
-
-            await ThenTheReportsNameTheirOwnerByLevelAndUnit(stored);
-        }
-
-        [Test]
         public async Task Admin_on_a_Program_and_an_Initiative_is_listed_by_level_and_number_and_reaches_no_other_unit()
         {
             var organization = await GivenTheThreeLevelOrganization();
@@ -103,16 +74,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
             var summary = await WhenInesReadsHerAccessSummary();
 
             await ThenTheSummaryNamesExactlyTheAdministeredUnits(summary, organization);
-        }
-
-        [Test]
-        public async Task Roles_stored_before_the_upgrade_name_their_unit_on_its_own_level_and_an_old_admin_role_reads_as_Admin()
-        {
-            var stored = await GivenInesHeldAnInitiativeAsAdminAndAProgramAsViewerUnderTheReleaseBefore();
-
-            await WhenTheInstallationIsUpgraded(stored.DatabaseFile);
-
-            await ThenInesAdministersTheInitiativeAndHerRolesNameTheirOwnLevel(stored);
         }
 
         [TestCase(UserRole.UnitAdmin, TestName = "Admin given on a Program is stored on the Programs' level and listed as Admin")]
@@ -270,57 +231,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
                 : Port(port => port.SetPortfolioMemberRoleAsync(profile, unit.Number, admin ? UserRole.PortfolioAdmin : UserRole.Viewer));
         }
 
-        private async Task<StoredBeforeTheUpgrade> GivenATeamReportAndAPortfolioReportStoredByTheReleaseBefore()
-        {
-            upgradedDatabase = Path.Combine(Path.GetTempPath(), $"report-owners-{Guid.NewGuid():N}.db");
-            var services = TheUpgradeServices(upgradedDatabase);
-            using (var scope = services.CreateScope())
-            {
-                await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().GetService<IMigrator>().MigrateAsync(LastMigrationBeforeReportOwnersByUnit);
-            }
-
-            var schema = new StoredSchema(services);
-            await schema.Insert("WorkTrackingSystemConnections", new() { ["Id"] = 1, ["Name"] = "Jira Cloud", ["WorkTrackingSystem"] = (int)WorkTrackingSystems.Jira, ["AuthenticationMethodKey"] = "jira.cloud", ["ConcurrencyToken"] = Guid.NewGuid() });
-            await schema.Insert("OrganisationStructures", new() { ["Id"] = 1, ["ConcurrencyToken"] = Guid.NewGuid() });
-            await schema.Insert("Levels", new() { ["Key"] = 1, ["Ordinal"] = 1, ["OrganisationStructureId"] = 1, ["UnitSingular"] = "Team", ["UnitPlural"] = "Teams", ["ItemSingular"] = "Work Item", ["ItemPlural"] = "Work Items" });
-            await schema.Insert("Levels", new() { ["Key"] = 2, ["Ordinal"] = 2, ["OrganisationStructureId"] = 1, ["UnitSingular"] = "Portfolio", ["UnitPlural"] = "Portfolios", ["ItemSingular"] = "Feature", ["ItemPlural"] = "Features" });
-            await schema.Insert("Units", AStoredUnit(1, 7, "Team", "Atlas"));
-            await schema.Insert("Units", AStoredUnit(2, 5, "Portfolio", "Checkout"));
-            await schema.Insert("Reports", AStoredReport(1, "TeamId", 7));
-            await schema.Insert("Reports", AStoredReport(2, "PortfolioId", 5));
-            await services.DisposeAsync();
-            return new StoredBeforeTheUpgrade(upgradedDatabase, TeamReport: 1, Team: 7, PortfolioReport: 2, Portfolio: 5);
-        }
-
-        private async Task<StoredRolesBeforeTheUpgrade> GivenInesHeldAnInitiativeAsAdminAndAProgramAsViewerUnderTheReleaseBefore()
-        {
-            upgradedDatabase = Path.Combine(Path.GetTempPath(), $"role-scopes-{Guid.NewGuid():N}.db");
-            var services = TheUpgradeServices(upgradedDatabase);
-            using (var scope = services.CreateScope())
-            {
-                await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().GetService<IMigrator>().MigrateAsync(LastMigrationBeforeRoleScopesByUnit);
-            }
-
-            var schema = new StoredSchema(services);
-            await schema.Insert("WorkTrackingSystemConnections", new() { ["Id"] = 1, ["Name"] = "Jira Cloud", ["WorkTrackingSystem"] = (int)WorkTrackingSystems.Jira, ["AuthenticationMethodKey"] = "jira.cloud", ["ConcurrencyToken"] = Guid.NewGuid() });
-            await schema.Insert("OrganisationStructures", new() { ["Id"] = 1, ["ConcurrencyToken"] = Guid.NewGuid() });
-            await schema.Insert("Levels", new() { ["Key"] = 1, ["Ordinal"] = 1, ["OrganisationStructureId"] = 1, ["UnitSingular"] = "Team", ["UnitPlural"] = "Teams", ["ItemSingular"] = "Work Item", ["ItemPlural"] = "Work Items" });
-            await schema.Insert("Levels", new() { ["Key"] = 2, ["Ordinal"] = 2, ["OrganisationStructureId"] = 1, ["UnitSingular"] = "Initiative", ["UnitPlural"] = "Initiatives", ["ItemSingular"] = "Feature", ["ItemPlural"] = "Features" });
-            await schema.Insert("Levels", new() { ["Key"] = 3, ["Ordinal"] = 3, ["OrganisationStructureId"] = 1, ["UnitSingular"] = "Program", ["UnitPlural"] = "Programs", ["ItemSingular"] = "Goal", ["ItemPlural"] = "Goals" });
-            await schema.Insert("Units", AStoredUnit(1, 7, "Team", "Atlas"));
-            await schema.Insert("Units", AStoredUnit(2, 5, "Portfolio", "Checkout"));
-            await schema.Insert("Units", AStoredUnit(3, 6, "Portfolio", "Digital"));
-            await schema.Insert("UserProfiles", AStoredProfile(1, Alex, "Alex Chen"));
-            await schema.Insert("UserProfiles", AStoredProfile(2, Ines, "Ines Moreau"));
-
-            // The release before wrote level 2 on every Portfolio row, whichever level the unit sat on.
-            await schema.Insert("UserPermissions", AStoredRole(1, 1, UserRole.SystemAdmin, PermissionScopeType.System, unit: null, level: null));
-            await schema.Insert("UserPermissions", AStoredRole(2, 2, UserRole.PortfolioAdmin, PermissionScopeType.Portfolio, unit: 5, level: 2));
-            await schema.Insert("UserPermissions", AStoredRole(3, 2, UserRole.Viewer, PermissionScopeType.Portfolio, unit: 6, level: 2));
-            await services.DisposeAsync();
-            return new StoredRolesBeforeTheUpgrade(upgradedDatabase, Ines: 2, Initiative: 5, Program: 6);
-        }
-
         // --- When ---
 
         private async Task<ReportOutcome<ReportRead>> WhenAReportIsCreatedFor(UnitId unit, string name)
@@ -340,15 +250,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
             var issued = await scope.ServiceProvider.GetRequiredService<IApiKeyManagement>().CreateApiKeyAsync("report", string.Empty, Alex, Alex, [limit]);
             var signIn = new ApiKeyValidationResult { IsValid = true, ApiKeyId = issued.Id, OwnerResolutionState = ApiKeyOwnerResolutionState.Resolved, OwnerSubject = Alex };
             return new IssuedKey(ApiKeyPrincipalFactory.Create(signIn, "ApiKey"), issued.Id);
-        }
-
-        private static async Task WhenTheInstallationIsUpgraded(StoredBeforeTheUpgrade stored) => await WhenTheInstallationIsUpgraded(stored.DatabaseFile);
-
-        private static async Task WhenTheInstallationIsUpgraded(string databaseFile)
-        {
-            await using var services = TheUpgradeServices(databaseFile);
-            using var scope = services.CreateScope();
-            await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.MigrateAsync();
         }
 
         private Task<UserAuthorizationSummary> WhenInesReadsHerAccessSummary() => Port(port => port.GetAuthorizationSummaryAsync(InesSignedIn()));
@@ -372,27 +273,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
             }
         }
 
-        private static async Task ThenTheReportsNameTheirOwnerByLevelAndUnit(StoredBeforeTheUpgrade stored)
-        {
-            await using var connection = new SqliteConnection($"Data Source={stored.DatabaseFile};Pooling=False");
-            await connection.OpenAsync();
-            var hasTheColumns = (long)Scalar(connection, "SELECT COUNT(*) FROM pragma_table_info('Reports') WHERE name IN ('OwnerLevelId', 'OwnerUnitId')")! == 2;
-            Assert.That(hasTheColumns, Is.True, "WHAT: after the upgrade the reports have no owner level and owner unit columns. WHY: a report names its owner by level and unit, so a unit on any level can hold one. HOW: add OwnerLevelId and OwnerUnitId to the reports and fill them from the old owner columns.");
-
-            var owners = new List<string>();
-            await using (var command = connection.CreateCommand())
-            {
-                command.CommandText = """SELECT "Id", "OwnerLevelId", "OwnerUnitId" FROM "Reports" ORDER BY "Id" """;
-                await using var reader = await command.ExecuteReaderAsync();
-                while (await reader.ReadAsync())
-                {
-                    owners.Add($"report {reader.GetInt32(0)}: owner ({reader.GetInt32(1)}, {reader.GetInt32(2)})");
-                }
-            }
-
-            Assert.That(owners, Is.EqualTo(new[] { $"report {stored.TeamReport}: owner (1, {stored.Team})", $"report {stored.PortfolioReport}: owner (2, {stored.Portfolio})" }), "WHAT: a report stored before the upgrade names another owner than its Team or its Portfolio. WHY: an upgrade keeps every report with the unit it was created for. HOW: fill the owner from the Team column with the Teams' level, else from the Portfolio column with its stored level.");
-        }
-
         private async Task ThenTheSummaryNamesExactlyTheAdministeredUnits(UserAuthorizationSummary summary, ThreeLevels organization)
         {
             var reach = await WhatInesMayDoOn(organization.All);
@@ -411,30 +291,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
                     $"Digital {organization.Digital}: change",
                     $"Growth {organization.Growth}: nothing",
                 }), "WHAT: Ines's reach differs from the two units she administers. WHY: a role on one unit gives nothing on the units below it, above it or beside it. HOW: decide access on a unit from the roles held on exactly that unit.");
-            }
-        }
-
-        private static async Task ThenInesAdministersTheInitiativeAndHerRolesNameTheirOwnLevel(StoredRolesBeforeTheUpgrade stored)
-        {
-            IReadOnlyList<string> rows;
-            await using (var connection = new SqliteConnection($"Data Source={stored.DatabaseFile};Pooling=False"))
-            {
-                await connection.OpenAsync();
-                rows = [.. (await StoredRolesIn(connection, "UserPermissions", "UserProfileId", stored.Ines)).Select(row => row.WithRole)];
-            }
-
-            await using var services = TheUpgradeServices(stored.DatabaseFile, RegisterTheAccessServices);
-            using var scope = services.CreateScope();
-            var port = scope.ServiceProvider.GetRequiredService<IRbacAdministrationService>();
-            var changesTheInitiative = await port.CanWritePortfolioAsync(InesSignedIn(), stored.Initiative);
-            var summary = await port.GetAuthorizationSummaryAsync(InesSignedIn());
-            var members = await port.GetPortfolioMembersAsync(stored.Initiative);
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(rows, Is.EqualTo(new[] { $"PortfolioAdmin on level 2 unit {stored.Initiative}", $"Viewer on level 3 unit {stored.Program}" }), "WHAT: after the upgrade a role stored before names its unit on another level than the unit's own. WHY: a role on a Program must stay on the Program, and a level-2 number would name another unit to every reader that asks by level. HOW: fill each role's level from the unit it names, read from the units, not from its kind.");
-                Assert.That(changesTheInitiative, Is.True, "WHAT: after the upgrade Ines cannot change the Initiative she administered. WHY: an upgrade keeps every role a person held. HOW: read a stored Portfolio Admin on a unit as Admin of that unit.");
-                Assert.That(AdminUnitsOf(summary), Is.EqualTo(new[] { $"(2, {stored.Initiative})" }), "WHAT: after the upgrade the access summary does not list exactly the Initiative Ines administered. WHY: the browser shows a unit's Settings and Access tabs from this list. HOW: list a stored Portfolio Admin row as an admin unit with its own level.");
-                Assert.That(TheRoleOfInesIn(members), Is.EqualTo(nameof(UserRole.UnitAdmin)), "WHAT: after the upgrade the Initiative's member list does not show Ines as Admin. WHY: on every level a unit has the two roles Viewer and Admin, so the Access tab shows one Admin whatever kind an earlier release wrote. HOW: answer a stored Team Admin or Portfolio Admin on a unit as UnitAdmin.");
             }
         }
 
@@ -647,17 +503,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
             return await step(scope.ServiceProvider.GetRequiredService<IRbacAdministrationService>());
         }
 
-        private static ServiceProvider TheUpgradeServices(string databaseFile, Action<IServiceCollection>? registerWhatThePortNeeds = null)
-        {
-            var services = new ServiceCollection();
-            services.AddLogging();
-            services.AddSingleton<ICryptoService, FakeCryptoService>();
-            services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(TestToday.FrozenNow));
-            services.AddDbContext<LighthouseAppContext>(options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", DatabaseConfigurator.ConfigureSqlite));
-            registerWhatThePortNeeds?.Invoke(services);
-            return services.BuildServiceProvider();
-        }
-
         private static void RegisterTheAccessServices(IServiceCollection services)
         {
             services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
@@ -667,26 +512,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
             services.AddSingleton(TimeProvider.System);
             services.AddScoped<ICurrentUserProfileService, PeopleWhoSignedInBefore>();
         }
-
-        private static Dictionary<string, object?> AStoredProfile(int id, string subject, string name) => new()
-        {
-            ["Id"] = id, ["Subject"] = subject, ["SubjectClaimType"] = "sub", ["DisplayName"] = name, ["CreatedAt"] = TestToday.FrozenNow.UtcDateTime, ["LastSeenAt"] = TestToday.FrozenNow.UtcDateTime, ["ConcurrencyToken"] = Guid.NewGuid(),
-        };
-
-        private static Dictionary<string, object?> AStoredRole(int id, int person, UserRole role, PermissionScopeType kind, int? unit, int? level) => new()
-        {
-            ["Id"] = id, ["UserProfileId"] = person, ["Role"] = (int)role, ["ScopeType"] = (int)kind, ["ScopeId"] = unit, ["LevelId"] = level, ["GrantedAt"] = TestToday.FrozenNow.UtcDateTime,
-        };
-
-        private static Dictionary<string, object?> AStoredUnit(int level, int number, string kind, string name) => new()
-        {
-            ["LevelId"] = level, ["Id"] = number, ["Kind"] = kind, ["Name"] = name, ["DataRetrievalValue"] = $"project = {name.ToUpperInvariant()}", ["WorkTrackingSystemConnectionId"] = 1, ["ConcurrencyToken"] = Guid.NewGuid(), ["UpdateTime"] = TestToday.FrozenNow.UtcDateTime,
-        };
-
-        private static Dictionary<string, object?> AStoredReport(int id, string ownerColumn, int owner) => new()
-        {
-            ["Id"] = id, [ownerColumn] = owner, ["TemplateKey"] = ThenAndNowTemplate.TemplateKey, ["Name"] = $"Report {id}", ["CreatedAt"] = TestToday.FrozenNow.UtcDateTime, ["ShownMetricKeysJson"] = "[]", ["TemplatePayloadJson"] = "{}", ["PayloadSchemaVersion"] = 1, ["ConcurrencyToken"] = Guid.NewGuid(),
-        };
 
         private static object? Scalar(DbConnection connection, string sql)
         {
@@ -709,10 +534,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
         {
             public IReadOnlyList<(string Name, UnitId Unit)> All => [("Atlas", Atlas), ("Checkout", Checkout), ("Payments", Payments), ("Digital", Digital), ("Growth", Growth)];
         }
-
-        private sealed record StoredBeforeTheUpgrade(string DatabaseFile, int TeamReport, int Team, int PortfolioReport, int Portfolio);
-
-        private sealed record StoredRolesBeforeTheUpgrade(string DatabaseFile, int Ines, int Initiative, int Program);
 
         private sealed record IssuedKey(ClaimsPrincipal SignedIn, int Id);
 

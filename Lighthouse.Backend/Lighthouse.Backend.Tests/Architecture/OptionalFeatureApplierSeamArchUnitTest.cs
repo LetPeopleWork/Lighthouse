@@ -29,10 +29,6 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             using var scope = factory.Services.CreateScope();
 
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            context.Database.EnsureDeleted();
-            context.Database.EnsureCreated();
-
             foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
             {
                 seeder.Seed().GetAwaiter().GetResult();

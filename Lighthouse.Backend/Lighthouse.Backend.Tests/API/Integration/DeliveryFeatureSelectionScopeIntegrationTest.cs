@@ -76,11 +76,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
             factory.ForgetTheCachedMetrics();
 
             client = factory.CreateClient();
-
-            using var scope = factory.Services.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            dbContext.Database.EnsureDeleted();
-            dbContext.Database.EnsureCreated();
         }
 
         [TearDown]

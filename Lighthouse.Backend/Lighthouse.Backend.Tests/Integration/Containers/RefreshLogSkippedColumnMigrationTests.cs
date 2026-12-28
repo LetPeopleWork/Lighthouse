@@ -22,24 +22,13 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
     [Category("contract-shape:bounded-change")]
     public class RefreshLogSkippedColumnMigrationTests : IntegrationFixture
     {
-        // Started by the first Postgres case, so a run of the SQLite case alone needs no Docker.
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task On_Sqlite_a_row_written_by_the_previous_release_reads_as_a_forecast_that_computed()
         {
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-refreshlog-skipped-{Guid.NewGuid():N}.db");
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 await using var provider = BuildSqliteProvider($"Data Source={databaseFile};Pooling=False");
 
                 await ThePreviousReleaseWritesAForecastRow(provider);
@@ -58,9 +47,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task On_Postgres_a_row_written_by_the_previous_release_reads_as_a_forecast_that_computed()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-
-            await using var provider = BuildPostgresProvider(postgres.ConnectionStringToANewDatabase());
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewMigratedDatabaseAsync());
 
             await ThePreviousReleaseWritesAForecastRow(provider);
 
@@ -71,7 +58,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await context.Database.MigrateAsync();
 
             var type = (int)RefreshType.Forecast;
             var mode = (int)SyncMode.Full;

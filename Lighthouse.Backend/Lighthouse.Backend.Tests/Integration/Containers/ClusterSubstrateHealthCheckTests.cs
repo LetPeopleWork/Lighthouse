@@ -13,11 +13,11 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Probe_RealPostgresAndRedis_ReportsHealthy()
         {
-            await using var postgres = await PostgresContainerFixture.StartFreshAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
             await using var redis = await RedisContainerFixture.StartFreshAsync();
             await using var multiplexer = await ConnectionMultiplexer.ConnectAsync(redis.GetConnectionString());
 
-            var healthCheck = CreateHealthCheck(postgres.GetConnectionString(), multiplexer);
+            var healthCheck = CreateHealthCheck(connectionString, multiplexer);
 
             var result = await healthCheck.CheckHealthAsync(new HealthCheckContext());
 

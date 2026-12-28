@@ -39,8 +39,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-long-secret-{Guid.NewGuid():N}.db");
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 await using var provider = BuildSqliteProvider($"Data Source={databaseFile};Pooling=False");
-                await MigrateAsync(provider);
                 await AssertLongCredentialsRoundTripAsync(provider);
             }
             finally
@@ -55,18 +55,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task LongCredentials_OnPostgres_ReadBackUnchanged()
         {
-            await using var postgres = await PostgresContainerFixture.StartFreshAsync();
-
-            await using var provider = BuildPostgresProvider(postgres.GetConnectionString());
-            await MigrateAsync(provider);
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewMigratedDatabaseAsync());
             await AssertLongCredentialsRoundTripAsync(provider);
-        }
-
-        private static async Task MigrateAsync(ServiceProvider provider)
-        {
-            using var scope = provider.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await context.Database.MigrateAsync();
         }
 
         private static async Task AssertLongCredentialsRoundTripAsync(ServiceProvider provider)

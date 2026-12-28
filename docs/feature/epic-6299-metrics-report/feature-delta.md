@@ -42,6 +42,9 @@ R14 held this Epic until #6707 is built. On 2026-12-26 the maintainer asked for 
 | M12 | A list is printed in the PDF with its rows and columns, up to the count the user set | Confirmed (2026-12-26). #6707's "no item tables in the PDF" was about the detail behind a number |
 | M13 | The report can be created for several units at once. The wizard then offers only the charts every picked unit has | Confirmed (2026-12-26), part of S5 |
 | M14 | Five slices, in the order below | Confirmed (2026-12-26) |
+| M19 | The Sections step lists only what is in the report, in its order. "Add sections" opens a picker with groups and a search. This replaces the two lists side by side | Confirmed (2026-12-28) |
+| M20 | The step and its picker are the same for **every report type**, Then & Now and later ones included. They know no type: each type hands in its sections | Confirmed (2026-12-28). Replaces the checkboxes of Then & Now's step (V11 of #6707) |
+| M21 | A section may carry a category; the step holds no list of categories. The picker groups only when the offered sections have at least two different ones, else it is a plain list | Asked for by the maintainer (2026-12-28) |
 
 ## Wave: DISCUSS / Sketch (new step "Sections" of the wizard)
 
@@ -49,16 +52,25 @@ R14 held this Epic until #6707 is built. On 2026-12-26 the maintainer asked for 
 Start from  ( ) Daily  (•) Are we predictable?  ( ) How are we doing?  ( ) Empty
 Time range  [ 90 ] days back, ending today
 
-In this report                                   Add a section   [ search...        ]
- 1 Cycle Time scatterplot     [settings][^][v][x]  Flow
- 2 Within SLE over time                 [^][v][x]    Work Item Aging            [add]
- 3 Throughput PBC                       [^][v][x]    Throughput                 [add]
-                                                     ...
-                                                   Predictability
-                                                     Percentiles over time      [add]
-                                                   Features
-                                                     Feature Size               [add]
+In this report (3)                             [+ Add sections]
+ 1 Cycle Time Scatterplot              [settings] [^] [v] [x]
+ 2 Within SLE over time                [settings] [^] [v] [x]
+ 3 Throughput PBC                                 [^] [v] [x]
 Name  [ Are we predictable? ]
+```
+
+"Add sections" opens the picker. It stays open until Done, so several sections can be added in one go:
+
+```
+[ search...                    ]
+Flow Metrics (10)
+  Work Item Aging                               [add]
+  Cycle Time Scatterplot        in report       [add]
+Predictability (10)
+  ...
+Features (3)
+  ...
+                                               [Done]
 ```
 
 Settings of a section, here Work Item Aging:
@@ -228,7 +240,7 @@ Import rule: `reports` may import the public entry of `flow-metrics`, never the 
 |---|---|---|---|
 | Names of additional fields | The column's place, with a spinner | "Could not load" in the header, never treated as a deleted field | A deleted field is left out |
 | Report page | The frame of each section with its title and a spinner | "Could not load" with Retry, in that section only | The chart's own words for no data; a list says "No Work Items match" |
-| Wizard, section step | Spinner, as today | Message and Retry, as today | Search: "No section matches" |
+| Wizard, section step and picker | Spinner, as today | Message and Retry, as today | Step: "No sections yet". Search: "No section matches" |
 | PDF | "Preparing", as today | Names the section, with Retry | As on the page |
 
 A changed time range never shows the old numbers as if they were new: reads are keyed by range.
@@ -270,7 +282,7 @@ percentiles to those three fields.
 
 | Slice | Delivers | Rigor |
 |---|---|---|
-| **S1** | Type `metrics`, stored form, groups with search, days back, order, report page with all 23 charts | `thorough` |
+| **S1** | The shared Sections step with its picker, Then & Now moved onto it. Type `metrics`, stored form, days back, order, report page with all 23 charts | `thorough` |
 | **S2** | PDF with every chart, ready rule, landscape pages | `thorough` |
 | **S3** | Chart settings, the charts' own selectors, own percentiles | `standard` |
 | **S4** | Lists: columns, additional fields, order, first N; on screen and in the PDF | `standard` |
@@ -295,6 +307,33 @@ slice changes move to functions there. The exact list is measured again at the s
 | 2 | A report with 23 charts asks for much at once | Shared reads (ADR-304). On screen, a section below the fold asks when it comes near; for print, all ask |
 | 4 | Until S3, charts with a selector of their own show their default in a report. A named Cycle Time chosen for a section can be deleted later | The section's title says what is shown. After a deletion the section says that its Cycle Time no longer exists and never falls back to another one without a word (Q12) |
 | 3 | #6707 or #6963 end up different from what is written here | Check before S1 |
+
+### One Sections step for every report type (M19 to M21)
+
+The rule is the maintainer's (2026-12-28). How each type fills it in is **Proposed** and goes through the sketches at the start of DELIVER.
+
+The step and the picker get everything from the type (`ReportTypeDefinition`) and never ask which type it is:
+
+| The type hands in | Metrics report | Then & Now |
+|---|---|---|
+| The sections it offers for this unit, each with its name and, if it has one, its category | The charts of the unit's level, with the categories of the Metrics tab, read from the same place as the tab reads them | Its five metrics, without a category, so a plain list |
+| What a new report starts with | A template, or nothing | All five, as today |
+| Whether a section can be there twice | Yes (M16), so "add" stays | No, so a section in the report cannot be added again |
+| Why a section cannot be added, if so | None today | "Not captured for this report", when editing |
+| The settings of a section | Chart and list settings, from S3 and S4 | Its numbers, beside the name as today |
+
+- Categories come in the order in which the offered sections first name them. The number behind one is how many sections it offers.
+- Whether to group is decided by what is offered, not by what the search finds, so headings do not come and go while typing. A category
+  without a match is hidden.
+- Where there are categories, sections without one come last, under "Other" (Proposed). "Other" counts as a category for the rule of two.
+- An added section goes to the end. Up and down pass the sections in the report only.
+- **Removing means something different when stored.** A metrics report drops the section (E4). Then & Now only hides it: its values, numbers and
+  settings stay (ADR-299), and adding it brings them back. The type decides this, not the step. The stored form of Then & Now does not change,
+  and an edit still sends hidden sections too.
+- Existing Then & Now reports look the same (Q13). Only the wizard changes, for one unit and for several.
+- S1 builds the step on Then & Now first, then adds the metrics report as the second type. A test runs the step with a made-up type, so it
+  cannot depend on either.
+- In S1 also: `docs/reports/thenandnow.md` (wizard and edit mode) and the screenshot `report_sections.png`.
 
 ## Wave: DEVOPS (2026-12-26)
 
@@ -345,7 +384,7 @@ Reuses the charts as they are, the report header and the footer.
 
 Two rounds. The first found four blockers: the API and stored form (E4, "On the wire"), releasing S1 alone (E16), fresh data in print (E12,
 E13) and missing columns (E8, E9). The second closed them and asked for small edits, which were applied as proposed and not reviewed again.
-The charts' own selectors (M18) were added after the second round and have not been reviewed.
+The charts' own selectors (M18) and the shared Sections step (M19 to M21) were added after the second round and have not been reviewed.
 
 ## Before DELIVER
 

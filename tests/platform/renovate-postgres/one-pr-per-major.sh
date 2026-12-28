@@ -35,7 +35,7 @@ PIN_FILES=(
   "chart/values.yaml"
   "chart/values-enterprise.yaml"
   ".github/workflows/ci_verifypostgres.yml"
-  "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PostgresContainerFixture.cs"
+  "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/SharedPostgresContainer.cs"
   "Lighthouse.Backend/Lighthouse.Backend/appsettings.Development.json"
   "Lighthouse.Backend/Create-Migration.ps1"
   "examples/postgres/docker-compose.yml"

@@ -3,10 +3,7 @@ using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Lighthouse.Backend.Tests.Integration.Containers
 {
@@ -19,41 +16,24 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
     {
         private const string AConcurrencyToken = "concurrencyToken";
 
-        private SharedPostgresContainer? postgres;
         private WebApplicationFactory<Program>? hostOnSqlite;
         private WebApplicationFactory<Program>? hostOnPostgres;
+        private string connectionString = string.Empty;
 
         // The base class built its host in its own one-time set-up, which has run by now. The fixture keeps that
         // host for the base's per-test reset and builds one more, on a Postgres database, for the tests to use.
         [OneTimeSetUp]
         public async Task BuildTheHostOnPostgres()
         {
-            postgres = await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
 
             hostOnSqlite = Factory;
-            hostOnPostgres = Factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
-            {
-                services.RemoveAll<DbContextOptions<LighthouseAppContext>>();
-                services.RemoveAll<IDbContextOptionsConfiguration<LighthouseAppContext>>();
-                services.AddDbContext<LighthouseAppContext>(options => options.UseNpgsql(connectionString, npgsql =>
-                {
-                    npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
-                    npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres");
-                }).AddInterceptors(NewItemsTakeTheirHolder.Instance));
-            }));
+            hostOnPostgres = Factory.WithWebHostBuilder(builder => builder.ConfigureServices(
+                services => services.StoreInPostgres(connectionString, NewItemsTakeTheirHolder.Instance)));
         }
 
         [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            hostOnPostgres?.Dispose();
-
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
+        public void DisposeTheHostOnPostgres() => hostOnPostgres?.Dispose();
 
         [SetUp]
         public async Task MoveTheInstanceToPostgres()
@@ -66,7 +46,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             using var scope = Factory.Services.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             await dbContext.Database.EnsureDeletedAsync();
-            await dbContext.Database.MigrateAsync();
+            await SharedPostgresContainer.CopyTheMigratedDatabaseToAsync(connectionString);
 
             foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
             {
