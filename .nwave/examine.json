@@ -166,6 +166,11 @@
       "name": "backups-show",
       "path": "Scripts/examine/bin/backups-show",
       "timeout": 1800
+    },
+    {
+      "name": "test-suite-compare",
+      "path": "Scripts/examine/bin/test-suite-compare",
+      "timeout": 1800
     }
   ],
   "build": "Scripts/examine/build-examine-commands"

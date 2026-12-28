@@ -2343,3 +2343,21 @@ export PATH="$node_bin:\$PATH"
 bash "$repo/Scripts/examine/graphql-schema-break-show.sh" "$repo" 2>&1
 EOF
 chmod +x "$out/graphql-schema-break-show"
+
+cat > "$out/test-suite-compare" <<EOF
+#!/usr/bin/env bash
+# Lists the names of all backend tests on two git revisions, live tracker tests included, and prints the names that are
+# gone and the names that are new, with the totals; then the production files that differ. It runs no test, judges nothing
+# and leaves the checkout as it is. A test that kept its name but checks something else is not seen.
+# Usage: test-suite-compare <base-revision> [candidate-revision]   (two builds, about 3 to 8 minutes)
+#   the candidate is HEAD when only the base is given
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+bash "$repo/Scripts/examine/test-suite-compare.sh" "$repo" "\$@" 2>&1
+EOF
+chmod +x "$out/test-suite-compare"
