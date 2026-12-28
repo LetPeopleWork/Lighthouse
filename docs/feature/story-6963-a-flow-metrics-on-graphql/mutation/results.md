@@ -311,9 +311,11 @@ Run on 0262b4608.
 |---|---|---|
 | Backend (Stryker.NET), whole files | 83.33 % (335 of 402) | **83.58 % (336 of 402)** |
 | Backend, only the lines S4 changed | 91.30 % (42 of 46) | **93.48 % (43 of 46)** |
-| Frontend (StrykerJS) | open | open |
+| Frontend (StrykerJS) | 79.64 % (266 of 334) | **94.01 % (314 of 334)** |
 
-Times: backend 24 minutes. The backend was not run again: the one survivor closed was broken by hand.
+Times: backend 24 minutes; frontend 29 minutes, its kill round 13 minutes. The backend was not run again: the one survivor closed was
+broken by hand. The frontend ran again over the four files with new tests, incremental with `--force`; the other files keep the
+figures of the first run. Every frontend mutant is on a line S4 changed, so there is no second frontend figure.
 
 Configs: `stryker.6963-S4.backend.json`, `stryker.6963-S4.frontend.json`, `vitest.stryker.6963-S4.mutation.ts`.
 
@@ -341,3 +343,41 @@ one `Any` to `All` at `TeamMetricsController` 111, and four emptied blocks no te
 | The filtered view of a leaf unit's Throughput is not used | `ProcessBehaviourReaderTest`, the filtered view changes the Throughput chart |
 | The chart field always answers none | `ProcessBehaviourAndHistoryOverGraphQlTest` (4) |
 | A leaf unit asked for the size chart gets an empty wrapper instead of none, which answers null beside an error | Nothing did. Now `AMetricALevelDoesNotHaveOverGraphQlTest` |
+
+### Frontend, per file (after the kill round)
+
+| File | Killed |
+|---|---|
+| `useProcessBehaviourChart.tsx` | 115 of 116, was 85 |
+| `processBehaviourRead.ts` | 43 of 45, was 31 |
+| `useChosenRecord.ts` | 34 of 38, was 29 |
+| `useTotalAgeOverTimeChart.tsx` | 9 of 10, was 8 |
+| `withinSleOverTimeRead.ts` | 17 of 20 |
+| `processBehaviourOverTimeRead.ts` | 12 of 14 |
+| `percentilesOverTimeRead.ts` | 9 of 12 |
+| `processBehaviourItemsRead.ts` | 10 of 14 |
+| All others | all |
+
+7 mutants of `useProcessBehaviourChart.tsx` stop the module from loading; Stryker counts them neither way.
+
+### Frontend, tests this led to
+
+| Test | What nothing noticed before |
+|---|---|
+| `processBehaviourRead.test.ts` | A status, axis or signal of the answer read as another word, and a word the page does not know drawn anyway |
+| `useProcessBehaviourChart.test.ts` | The title and frame of a chart; the forecast filter offered on another chart, or as premium before the licence is known; a filtered question for another chart; dimming and listed items before the first answer; what a level without the metric is drawn with |
+| `useOverTimeCharts.test.ts` | A record chosen before asked for again, and the earlier choices asked for a new range |
+| `useWorkInProgressCharts.test.ts` | The total age rating taken from the second day of the range instead of the last |
+
+### Frontend, survivors that stay
+
+| Where | Why |
+|---|---|
+| Four reads, `name` | A name inside a key. One empty name still differs from all others |
+| Five reads, `failureMessage` | Text in the console |
+| `processBehaviourRead` and `processBehaviourItemsRead`, the view `UNFILTERED`; `percentilesOverTimeRead`, `WORK_ITEM_AGE`; `withinSleOverTimeRead`, the word for no SLE | An empty word is refused by the type check; a recorded day is never answered as having no SLE |
+| `processBehaviourItemsRead` 42 | The items are never asked for a metric the level does not have |
+| `useChosenRecord` 17 (2), 19, 35 | Equivalent: the first render fills the list in, another range leaves the held list empty anyway, and the flag is set in the same render |
+| `useProcessBehaviourChart` 218, `useTotalAgeOverTimeChart` 31 | Equivalent: an extra entry in a list that is read for properties it does not have |
+
+`recordedDays.westOfUtc.test.ts` runs in the mutation run without its New York time zone, so it could kill nothing about days there.

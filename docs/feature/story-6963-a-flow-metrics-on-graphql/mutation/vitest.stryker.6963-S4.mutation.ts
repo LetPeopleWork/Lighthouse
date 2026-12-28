@@ -74,6 +74,7 @@ export default defineConfig({
 			"src/modules/flow-metrics/charts/overTime/recordedDays.westOfUtc.test.ts",
 			"src/modules/flow-metrics/charts/overTime/useOverTimeCharts.test.ts",
 			"src/modules/flow-metrics/charts/processBehaviour/useProcessBehaviourChart.test.ts",
+			"src/modules/flow-metrics/reads/processBehaviourRead.test.ts",
 			"src/pages/Common/MetricsView/MetricsTabProcessBehaviour.test.tsx",
 			"src/pages/Common/MetricsView/PbcOverTimeWidget.test.tsx",
 			"src/pages/Common/MetricsView/PercentilesOverTimeWidget.test.tsx",
