@@ -11,7 +11,7 @@ This repo is public. Do not write customer, partner or reporter names into this 
 ## Where we stand (2026-12-24)
 
 DISCUSS, DESIGN and DEVOPS are done for F1 to F3; F4 is an outline until F3 is delivered. The documents are on `main`.
-DELIVER has not started; it starts when the maintainer says so. First is F1 (Story #6979), with the `standard` profile (D34). It has no UI to sketch. The fixes after the design review have not been reviewed again.
+DELIVER has not started; it starts when the maintainer says so. First is F1 (Story #6979), with the `standard` profile (D34). It has no UI to sketch. The F1 design was reviewed again on 2026-12-28 and corrected; the F2 and F3 fixes were not reviewed again.
 
 ## The request, unchanged
 
@@ -338,6 +338,7 @@ A1 is confirmed (D9). The others are proposals.
 | A9 | The Initiative workflow has no `sle` | A workflow without `sle` is invalid |
 | A10 | A workflow file is every `workflow.md` whose header has `key` and `states` | The standard leaves open how a tool finds them |
 | A11 | Candidate for a change: several workflows may share one key, as long as an ID is unique among them | The key must be unique for each workflow |
+| A12 | Until the switch the backfill writes the whole card, so a field added by hand and a corrected history do not survive a run | Tools keep fields they do not know, and entries are only added |
 
 **On A11.** The key does two jobs today: it keeps IDs apart, and it tells which workflow a card is in. The folder already says
 the second. With a shared key, a card that moves to another level keeps its ID, and links to it stay right (2 of our 1,236
