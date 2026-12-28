@@ -2,6 +2,10 @@
 
 Usage: graphql-flow-metrics-show <topic>
   numbers       the metrics of one unit on each of three levels, the REST answer and the GraphQL answer below each other
+  more-numbers  the same for time per state, flow efficiency, blocked items, sizes, estimates, Features in progress and
+                worked on, SLE risk and what a forecast can start from
+  hidden        lists for somebody who may read a unit but not every item in it, beside somebody who may read all
+  deprecated    which REST addresses of the flow metrics the checked-in API description marks as deprecated
   refusals      a unit the caller may not read beside a number no unit has, whole answers compared; somebody who may read
                 everything asks for a number no unit has; no sign-in; a range that starts after its end
   other-levels  metrics that not every level has, beside a range in which nothing happened, on every level
@@ -13,12 +17,25 @@ everything at the end. It prints what was sent and what came back, and judges no
 import datetime
 import json
 import sys
+import urllib.parse
 
 from throwaway_lighthouse import MISSING, Prepared, ask, configure, run_topic, say, show, show_differences
 
 REPO = sys.argv[1]
 TOPIC = sys.argv[2] if len(sys.argv) > 2 else ""
 configure(REPO, 5295, "graphql-flow-metrics-show")
+
+if TOPIC == "deprecated":
+    with open(f"{REPO}/Lighthouse.Backend/openapi/v1.json", encoding="utf-8") as file:
+        paths = json.load(file)["paths"]
+    marked = [(path, verb, answer.get("deprecated", False)) for path, verbs in sorted(paths.items())
+              if "/metrics" in path for verb, answer in verbs.items()]
+    say("Every address with /metrics in it, from Lighthouse.Backend/openapi/v1.json:")
+    for path, verb, deprecated in marked:
+        say(f"  {'deprecated    ' if deprecated else 'NOT deprecated'} {verb.upper()} {path}")
+    say(f"{sum(1 for entry in marked if entry[2])} of {len(marked)} are marked as deprecated.")
+    say("The history of a Delivery (metrics-history) belongs to that Delivery; it is no flow metric of a unit.")
+    sys.exit(0)
 
 TODAY = datetime.date.today()
 TO = TODAY.isoformat()
@@ -40,6 +57,31 @@ OF_A_RANGE = {
     "process behaviour of throughput": (f"processBehaviour(metric: THROUGHPUT) {{ {LIMITS} }}", "throughput/pbc"),
     "process behaviour of Cycle Time": (f"processBehaviour(metric: CYCLE_TIME) {{ {LIMITS} }}", "cycleTime/pbc"),
 }
+ESTIMATE_POINTS = "dataPoints { workItemIds estimationNumericValue cycleTime }"
+MORE_OF_A_RANGE = {
+    "time per state": ("timePerState { states { state totalDays itemCount meanDays medianDays } }", "cumulativeStateTime"),
+    "items to pick for the time per state": ("timePerStateCandidates { workItemId title }", "cumulativeStateTime/candidates"),
+    "flow efficiency": ("flowEfficiency { isConfigured hasDataInScope efficiencyPercent totalDoingDays waitDays }",
+                        "flowEfficiencyInfo"),
+    "blocked items over time": ("blockedCounts { recordedAt blockedCount }", "blockedCountHistory"),
+    "Feature sizes": ("featureSizes { hiddenCount items { id name size } }", "allFeaturesForSizeChart"),
+    "Feature size percentiles": ("featureSizes { percentiles { percentile value } }", "sizePercentiles"),
+    "Feature size percentiles compared": (f"featureSizes {{ comparison {{ percentiles {{ percentile value }} {COMPARISON} }} }}",
+                                          "featureSizePercentilesInfo"),
+    "estimate against Cycle Time": (f"estimateAgainstCycleTime {{ status {ESTIMATE_POINTS} }}", "estimationVsCycleTime"),
+    "size against estimate": ("sizeAgainstEstimate { status featureEstimations { featureId estimationNumericValue } }",
+                              "featureSizeEstimation"),
+    "Features worked on compared": (f"featuresWorkedOnComparison {{ count {COMPARISON} }}", "featuresWorkedOnInfo"),
+}
+MORE_OF_A_DAY = {
+    "blocked items": ("blockedItems { id name }", "blockedItemsAtDate"),
+    "Features in progress": ("featuresInProgress { hiddenCount items { id name size } }", "featuresInProgress"),
+}
+OF_NOW = {
+    "SLE risk": ("sleRisk { referenceId risk }", "sleRisk"),
+    "what a forecast can start from": ("forecastInputCandidates { currentWipCount backlogCount "
+                                       "features { id name remainingWork } }", "forecastInputCandidates"),
+}
 OF_A_DAY = {
     "items in progress": ("itemsInProgress { id name workItemAge }", "wip"),
     "Total Work Item Age": ("totalWorkItemAge", "totalWorkItemAge"),
@@ -54,6 +96,10 @@ def of_day(level, number, fields, day=TO):
     return f'{{ unit(level: {level}, number: {number}) {{ flowMetricsOn(day: "{day}") {{ {fields} }} }} }}'
 
 
+def of_now(level, number, fields):
+    return f"{{ unit(level: {level}, number: {number}) {{ {fields} }} }}"
+
+
 def graphql(key, text, headers=None):
     return ask(key, "/api/graphql", "POST", {"query": text}, headers)
 
@@ -63,12 +109,12 @@ def metrics_path(level, number, address):
 
 
 def in_short(value):
-    """An answer without what fills the screen: an item is shown as its id, name and Work Item Age."""
+    """An answer without what fills the screen: an item is shown as its id, name and the numbers asked for."""
     if isinstance(value, list):
         return [in_short(entry) for entry in value]
     if isinstance(value, dict):
         if "id" in value and "name" in value:
-            return " ".join(str(value[name]) for name in ("id", "name", "workItemAge") if name in value)
+            return " ".join(str(value[name]) for name in ("id", "name", "workItemAge", "size", "remainingWork") if name in value)
         return {name: in_short(entry) for name, entry in value.items()}
     return value
 
@@ -112,6 +158,59 @@ def topic_numbers(app):
                 show_short("GraphQL", graphql(alex, build(level, number, fields)), "data", "unit", parent)
 
 
+def topic_more_numbers(app):
+    at = Prepared(app, reports=False)
+    alex = at.keys["Alex"]
+    say(f"Asked by Alex, who may read everything, for {FROM} to {TO}, both days included; a day is {TO}.")
+    say("Items are shown as id, name and the numbers that belong to them. Not every level has every metric: GraphQL then "
+        "answers null, and REST has no such address (status 404). The REST lists carry more fields per item.")
+    dates = f"startDate={FROM}&endDate={TO}"
+    for level, number in one_unit_per_level(at):
+        say(f"\n== Level {level}, number {number} ({at.units[level][number]})")
+
+        def rest(address, query=""):
+            show_short("REST   ", ask(alex, f"{metrics_path(level, number, address)}{query}"))
+
+        for what, (fields, address) in MORE_OF_A_RANGE.items():
+            say(f"  {what}")
+            rest(address, f"?{dates}")
+            show_short("GraphQL", graphql(alex, of_range(level, number, fields)), "data", "unit", "flowMetrics")
+        states = json.loads(graphql(alex, of_range(level, number, "timePerState { states { state itemCount } }"))["body"])
+        state = max(states["data"]["unit"]["flowMetrics"]["timePerState"]["states"], key=lambda entry: entry["itemCount"])
+        say(f"  the items behind the state {state['state']}")
+        rest("cumulativeStateTime/items", f"?{dates}&state={urllib.parse.quote(state['state'])}")
+        fields = f"timeInState(state: {json.dumps(state['state'])}) {{ items {{ item {{ id name }} days }} }}"
+        show_short("GraphQL", graphql(alex, of_range(level, number, fields)), "data", "unit", "flowMetrics")
+        for what, (fields, address) in MORE_OF_A_DAY.items():
+            say(f"  {what}")
+            rest(address, f"?asOfDate={TO}&date={TO}")
+            show_short("GraphQL", graphql(alex, of_day(level, number, fields)), "data", "unit", "flowMetricsOn")
+        for what, (fields, address) in OF_NOW.items():
+            say(f"  {what}")
+            rest(address)
+            show_short("GraphQL", graphql(alex, of_now(level, number, fields)), "data", "unit")
+
+
+def topic_hidden(app):
+    at = Prepared(app, reports=False)
+    describe(at)
+    allowed = one_unit_per_level(at)
+    for unit in allowed[:2]:
+        at.let_sam_read(*unit)
+    say(f"\nSam may read only {' and '.join(f'level {level} number {number}' for level, number in allowed[:2])}. "
+        "Alex may read everything. A Feature can be opened by somebody who may read a unit it belongs to.")
+    lists = {
+        "Features in progress": lambda level, number: of_day(level, number, MORE_OF_A_DAY["Features in progress"][0]),
+        "Feature sizes": lambda level, number: of_range(level, number, MORE_OF_A_RANGE["Feature sizes"][0]),
+    }
+    for level, number in allowed[:2]:
+        say(f"\n== Level {level}, number {number} ({at.units[level][number]})")
+        for what, question in lists.items():
+            say(f"  {what}")
+            for who in ("Alex", "Sam"):
+                show_short(who, graphql(at.keys[who], question(level, number)), "data", "unit")
+
+
 def topic_refusals(app):
     at = Prepared(app, reports=False)
     describe(at)
@@ -120,7 +219,12 @@ def topic_refusals(app):
     sam, alex = at.keys["Sam"], at.keys["Alex"]
     say(f"\nSam may read only level {allowed[0]} number {allowed[1]}. Alex may read everything.")
     questions = {"a range": lambda level, number: of_range(level, number, "throughput { total } arrivals { total }"),
-                 "a day": lambda level, number: of_day(level, number, "totalWorkItemAge itemsInProgress { id name }")}
+                 "a day": lambda level, number: of_day(level, number, "totalWorkItemAge itemsInProgress { id name }"),
+                 "a range, the later metrics": lambda level, number: of_range(
+                     level, number, " ".join(fields for fields, _ in MORE_OF_A_RANGE.values() if "comparison {" not in fields)),
+                 "a day, the later metrics": lambda level, number: of_day(
+                     level, number, " ".join(fields for fields, _ in MORE_OF_A_DAY.values())),
+                 "the present": lambda level, number: of_now(level, number, " ".join(fields for fields, _ in OF_NOW.values()))}
     for what, question in questions.items():
         say(f"\n== Questions about {what}, for example {question(*allowed)}")
         show("Sam, the unit Sam may read", graphql(sam, question(*allowed)))
@@ -136,8 +240,14 @@ def topic_refusals(app):
     say(f"\n== A range that starts after its end ({TO} to {FROM}), asked by Alex, who may read the units")
     for level, number in one_unit_per_level(at):
         for name in ("throughput { total }", "arrivals { total }", "cycleTimes { percentiles { value } }",
-                     "withinSle { closedCount }"):
+                     "withinSle { closedCount }", "timePerState { states { state } }", "flowEfficiency { waitDays }",
+                     "blockedCounts { blockedCount }", "estimateAgainstCycleTime { status }"):
             show(f"level {level}, number {number}, {name}", graphql(alex, of_range(level, number, name, TO, FROM)))
+    say("\n== The time in one state, without naming the state")
+    for level, number in one_unit_per_level(at):
+        for state in ('""', '"  "'):
+            show(f"level {level}, number {number}, state {state}", graphql(alex, of_range(
+                level, number, f"timeInState(state: {state}) {{ items {{ days }} }}")))
     show(f"for comparison, from {TO} to {TO}", graphql(alex, of_range(*allowed, "throughput { total }", TO, TO)))
 
 
@@ -149,8 +259,13 @@ def topic_other_levels(app):
         "the size chart over time": "processBehaviourOverTime(metric: FEATURE_SIZE) { recordedAt average }",
         "throughput over time": "processBehaviourOverTime(metric: THROUGHPUT) { recordedAt average }",
         "closed items": "cycleTimes { items { id name } percentiles { value } }",
+        "Feature sizes": "featureSizes { hiddenCount items { id name size } }",
+        "size against estimate": "sizeAgainstEstimate { status featureEstimations { featureId } }",
+        "Features worked on compared": "featuresWorkedOnComparison { count }",
+        "blocked items over time": "blockedCounts { blockedCount }",
+        "items to pick for the time per state": "timePerStateCandidates { workItemId }",
     }
-    say("Asked by Alex, who may read everything. The size of items is charted only on the levels above level 1.")
+    say("Asked by Alex, who may read everything. Some metrics exist only on level 1, some only above it.")
     for level, number in one_unit_per_level(at):
         say(f"\n== Level {level}, number {number} ({at.units[level][number]})")
         for when, start, end in ((f"{FROM} to {TO}", FROM, TO),
@@ -158,6 +273,13 @@ def topic_other_levels(app):
             say(f"  {when}")
             for what, fields in asked.items():
                 show_short(what, graphql(alex, of_range(level, number, fields, start, end)), "data", "unit", "flowMetrics")
+        for when, day in ((TO, TO), ("a day long before the first item", "1999-01-30")):
+            say(f"  {when}")
+            show_short("Features in progress", graphql(alex, of_day(level, number, MORE_OF_A_DAY["Features in progress"][0], day)),
+                       "data", "unit", "flowMetricsOn")
+        say("  now")
+        for what, (fields, _) in OF_NOW.items():
+            show_short(what, graphql(alex, of_now(level, number, fields)), "data", "unit")
 
 
 def topic_compression(app):
@@ -194,5 +316,6 @@ def topic_compression(app):
                 f"content-encoding {answer['headers'].get('content-encoding', '(none)')}{body}")
 
 
-run_topic({"numbers": topic_numbers, "refusals": topic_refusals, "other-levels": topic_other_levels,
+run_topic({"numbers": topic_numbers, "more-numbers": topic_more_numbers, "hidden": topic_hidden,
+           "refusals": topic_refusals, "other-levels": topic_other_levels,
            "compression": topic_compression}, TOPIC, __doc__)

@@ -2396,6 +2396,10 @@ cat > "$out/graphql-flow-metrics-show" <<EOF
 # It starts its own server with its own database and removes both at the end.
 # Usage: graphql-flow-metrics-show <topic>   (each topic takes about a minute)
 #   numbers       the metrics of one unit on each of three levels, the REST answer and the GraphQL answer below each other
+#   more-numbers  the same for time per state, flow efficiency, blocked items, sizes, estimates, Features in progress and
+#                 worked on, SLE risk and what a forecast can start from
+#   hidden        lists for somebody who may read a unit but not every item in it, beside somebody who may read all
+#   deprecated    which REST addresses of the flow metrics the checked-in API description marks as deprecated
 #   refusals      a unit the caller may not read beside a number no unit has, whole answers compared; somebody who may
 #                 read everything asks for a number no unit has; no sign-in; a range that starts after its end
 #   other-levels  metrics that not every level has, beside a range in which nothing happened, on every level
