@@ -66,7 +66,7 @@ namespace Lighthouse.Backend.Tests.Architecture.RepositoryConditions
                     membersCalled,
                     Is.Not.Empty,
                     "The check saw no repository member called by the demo backfill handlers, so it cannot tell a clean signature from a scope that matches nothing. " +
-                    "The scope must hold the two demo backfill handlers, and a repository member is any member declared on the generic repository contract, a type extending it or a repository class.");
+                    "The scope must hold the two demo backfill handlers and the demo blocked history, and a repository member is any member declared on the generic repository contract, a type extending it or a repository class.");
 
                 Assert.That(
                     exposed,
