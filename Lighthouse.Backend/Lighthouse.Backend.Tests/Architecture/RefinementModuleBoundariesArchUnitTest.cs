@@ -145,7 +145,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
             // The demo data stores the settings of the Teams it creates through the module's settings store.
-            "Lighthouse.Backend.Platform.DemoData.DemoDataService",
+            "Lighthouse.Backend.Platform.DemoData.DemoUnits",
         ];
 
         // The edges from Refinement's Application into EF Core, the data layer, the API, any module's adapters, Tracker

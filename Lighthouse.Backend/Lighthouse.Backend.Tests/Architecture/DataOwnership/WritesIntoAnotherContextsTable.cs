@@ -27,9 +27,9 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
         ];
 
         public static IEnumerable<string> PlatformWritesByDesign => [
-            "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Delivery",
-            "Lighthouse.Backend.Platform.DemoData.DemoDataService -> DeliveryMetricSnapshot",
-            "Lighthouse.Backend.Platform.DemoData.DemoDataService -> Unit",
+            "Lighthouse.Backend.Platform.DemoData.DemoDeliveries -> Delivery",
+            "Lighthouse.Backend.Platform.DemoData.DemoDeliveries -> DeliveryMetricSnapshot",
+            "Lighthouse.Backend.Platform.DemoData.DemoUnits -> Unit",
             "Lighthouse.Backend.Platform.Encryption.SecretCustodyService -> OAuthCredential",
             "Lighthouse.Backend.Platform.Encryption.SecretCustodyService -> WorkTrackingSystemConnectionOption",
         ];

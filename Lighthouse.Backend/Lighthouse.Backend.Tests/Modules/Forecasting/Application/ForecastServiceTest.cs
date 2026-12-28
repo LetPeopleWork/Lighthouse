@@ -103,7 +103,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         [Test]
         public async Task When_FixedThroughputAndRemainingDays_ReturnsCorrectForecast()
         {
-            var subject = CreateSubjectWithRealThroughput();
+            var subject = CreateSubjectWithPinnedDraws();
             int[] throughput = [2, 0, 0, 5, 1, 3, 2, 4, 0, 0, 1, 1, 2, 4, 0, 0, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0];
             var team = CreateTeam(1, throughput);
 
@@ -840,7 +840,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         }
 
         /// <summary>
-        /// For the test that asserts on a forecast of real data: with the draws pinned it reads the same every time.
+        /// For the tests that assert the days a forecast names: with the draws pinned it reads the same every time.
         /// </summary>
         private ForecastService CreateSubjectWithPinnedDraws()
         {

@@ -194,7 +194,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Types().That().DoNotResideInNamespaceMatching(ModuleBoundariesArchUnitTest.RefinementPattern)
                 .And().DoNotResideInNamespaceMatching(ApiLayerPattern)
                 .And().DoNotHaveFullNameMatching(CompositionRootPattern)
-                .And().AreNot(typeof(LighthouseAppContext), typeof(DemoDataService))
+                .And().AreNot(typeof(LighthouseAppContext), typeof(DemoUnits))
                 .Should().NotDependOnAny(Types().That().ResideInNamespaceMatching(ModuleBoundariesArchUnitTest.RefinementPattern))
                 .Because("refinement sits on top of the Team and its Work Items; anything below reaching up into it would tie forecasting and syncing to a coaching screen.")
                 .Check(Architecture);

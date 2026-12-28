@@ -400,6 +400,62 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Demo data is loaded over an instance that already holds demo data with units on three levels, deliveries and sizing votes, and the writes to the stores are written down in order.
+</code></pre>
+
+<pre><code>Upper units are removed, then leaf units, then the emptied levels, then the connections; only then come the new connection, the leaf units, the upper units from the bottom up, the two deliveries and the sizing votes.
+</code></pre>
+
+<pre><code>Loading a demo scenario replaces the earlier one and gives the same demo data as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DemoData/DemoDataLoadsInItsOrderTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DemoData/DemoDataLoadsInItsOrderTest.cs</p>
+
+<pre><code>The stores are written in the same order with other field values; the existing demo data, stored connection and three level tests hold the contents.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The demo data loading service is taken off the list of files that silence the rule about too many constructor parameters, and the production files are read.
+</code></pre>
+
+<pre><code>No file outside the list silences the rule; before the split the check fails and names the demo data loading service.
+</code></pre>
+
+<pre><code>Maintainers find each step of loading demo data in a part of its own, with no silenced rule.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs</p>
+
+<pre><code>The parameters are bundled into one object to get under the limit; review checks the declared constructors.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
