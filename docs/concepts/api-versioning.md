@@ -36,7 +36,7 @@ The routes for reports are marked deprecated as well, on every level, because th
 
 # GraphQL (May Still Change)
 
-Lighthouse also answers GraphQL at `/api/graphql`. The web app reads and changes [reports](../reports/reports.html) and their notes through it, and more of the app follows step by step.
+Lighthouse also answers GraphQL at `/api/graphql`. The web app reads and changes [reports](../reports/reports.html) and their notes through it, and also reads most charts and tiles of the Metrics tab with it. More of the app follows step by step.
 
 {: .important}
 The GraphQL schema is not a stable contract yet: fields can change or go away with any release. Use `/api/v1` for anything that has to keep working.

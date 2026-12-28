@@ -390,3 +390,21 @@ behaviour-free first commits of A2. The design of A2 is corrected before its tes
 - `Slice01StaleSignalTest` tests the refresh signal, not an answer. It stays.
 - The cost limit per request and the services per field are read from the library's documentation, not tried. A1's oracle asks the widest
   request at once and so proves both.
+
+### Finalize checklist of part A (A1 to A4, 2026-12-28)
+
+The Story is finalized with part B; its evolution record is written then. These are the answers for part A.
+
+| Item | Answer |
+|---|---|
+| Maintainer decisions | Checked in the code one by one by the review of the whole part (D1 to D11, X1 to X21, V4): all kept. The one wanted difference a user sees is X21; X17 hides a value of an earlier range |
+| Docs prose | `docs/concepts/api-versioning.md` says that the web app reads most of the Metrics tab over GraphQL. No other page describes something that changed: no page said what View Data of the Feature size process behaviour chart lists |
+| Screenshots | N/A, because no chart looks different |
+| Demo data | N/A, because no data is new |
+| Website assets | N/A, because no picture changes |
+| Clients (CLI, MCP) | N/A, because every REST address answers as before |
+| Context map, `ARCHITECTURE.md` | ADR-270: the edge Forecasting to Access. `ARCHITECTURE.md`, the GraphQL band: the flow metrics of a range and of a day |
+| Usage-data event | N/A, because users see no change (DEVOPS) |
+| Expensive tests in the area | Moved or deleted with their proof elsewhere: `Slice01ServerMarksStale` (A2), `Slice03bDateRange` (A4, no host any more). Stay with a reason: `MetricsEndpointIntegrationTest`, `Slice01StaleSignalTest`. Frontend tests declared: `BaseMetricsView.loading` 83 to 61, `BaseMetricsView` 143 to 75, `useMetricsData` 46 to 29; the rest goes with part B |
+| Mutation | Per slice, in `story-6963-a-flow-metrics-on-graphql/mutation/results.md` |
+| Release notes | N/A; written at /release |
