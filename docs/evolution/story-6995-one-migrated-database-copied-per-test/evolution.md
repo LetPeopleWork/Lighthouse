@@ -18,10 +18,13 @@ ADO Story 6995. Delivered 2026-12-28 in five slices on the nwdes route.
 | What | Before | After |
 |---|---|---|
 | Container tests on this machine | 185 s (one server, S2) | 54 to 99 s (S3) |
-| Container tests in CI, summed | 1,061 s (run 52131958339) | see "After the push" |
-| CI step "Test Backend" | 17 min 54 s (same run) | see "After the push" |
+| Container tests in CI, summed | 1,086 s, 317 tests (run 52131958339) | 125 s, 298 tests (run 52362056883) |
+| CI step "Test Backend" | 17 min 54 s (same run) | 10 min 56 s (same run) |
 | Full backend run on this machine | not measured | 10 min 9 s, 20,688 passed |
 | Mutation score | | 100 % (12 of 12) |
+
+The two CI runs are one day apart and neither contains live tracker tests. Other Stories changed tests in between, so not every second of the CI step
+is due to this Story.
 
 ## Found on the way
 
