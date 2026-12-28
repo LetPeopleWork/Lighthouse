@@ -1689,7 +1689,23 @@ None.
 
 ### Waivers
 
-None.
+#### E16
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-28T18:49:23Z
+```
+
+```text
+No admitted command names the skipped tests. The host named them: both cases of BackupsFromMarch2026StillRestoreTest skip themselves when the password of the backups is not set, as in the examiner's environment. This Story does not change that test.
+```
+
+```text
+In the host's full backend run on b5bc9d1e3 the password was set and both cases passed; the only test left out there is marked to run only on request, before and after the Story. Every gone and added test name was seen by the examiner.
+```
 
 ## Charter
 
@@ -1704,7 +1720,11 @@ met
 #### Observations
 
 ```text
-test-databases-show on b5bc9d1e3: tests without Postgres need created 0 containers; six Postgres classes at once (92 passed) created 1 Postgres server, 0 containers left 12s after; a comparison test with its own server made a second one. Databases: 10 web-host tests 10 databases; 46 SQLite tests 46; 46 Postgres tests 46; 0 opened by two tests; 8 concurrent askers on each provider each read only their own write; a deliberate shared database was shown as shared.
+From the first examination on b5bc9d1e3, test-databases-show: 46 SQLite and 46 Postgres tests plus 10 web-host tests each had their own database, 0 opened by two tests, 8 concurrent askers each read only their own write; start-up, health and upgrade tests ran all migrations themselves (174 SQLite, 146 Postgres), the after-upgrade and copy-based tests ran none.
+```
+
+```text
+This round: git diff --stat b5bc9d1e3 4e3df07c0 shows only CLAUDE.md, MigrationsThatChangeDataExtendTheUpgradeTest.cs and nwdes records of the feature changed; no product code, migration, helper or other test file.
 ```
 
 ### E3
@@ -1714,7 +1734,11 @@ met
 #### Observations
 
 ```text
-test-databases-show: the SQLite copy (61 tables, 174 history rows, 10 rows) and Postgres copy (61 tables, 146 history rows) have 0 differences to a database migrated just now; a model-built database differs in 330/333 places. Tests of start-up, health and upgrade classes ran all migrations themselves (174 SQLite, 146 Postgres); 5 tests ran none (BlockedRuleSetColumn 2, pending-migrations health 1, the two after-upgrade classes). After changing only the data a migration inserts and rebuilding without cleaning, copies on both providers held 42 instead of 1 and the old SQLite template file was not used.
+From the first examination on b5bc9d1e3, test-databases-show: 46 SQLite and 46 Postgres tests plus 10 web-host tests each had their own database, 0 opened by two tests, 8 concurrent askers each read only their own write; start-up, health and upgrade tests ran all migrations themselves (174 SQLite, 146 Postgres), the after-upgrade and copy-based tests ran none.
+```
+
+```text
+This round: git diff --stat b5bc9d1e3 4e3df07c0 shows only CLAUDE.md, MigrationsThatChangeDataExtendTheUpgradeTest.cs and nwdes records of the feature changed; no product code, migration, helper or other test file.
 ```
 
 ### E4
@@ -1754,15 +1778,15 @@ met
 #### Observations
 
 ```text
-test-suite-compare 6b48f9edb HEAD (b5bc9d1e3): 20913 names before, 20957 after; 43 gone, 87 new. Gone: upgrade tests of shipped migrations, the 300-minute freshness test, and the names of two groups that are renamed (BlockedRuleSetColumnTests, DeliveryMetricSnapshotDayKeyTests). New names include guards, helper tests, the general upgrade test, and also OneFreshnessValueTest A_level_added_later_starts_at_240_minutes, A_level_that_is_removed_and_added_back_starts_at_240_minutes_again, Every_level_holds_240_minutes_when_a_new_installation_has_no_earlier_refresh_settings, NewUnitNumbersTest and NewUnitNumbersOnPostgresTests (one each), and one OrganisationStructureQueryTest. Production files that differ: DataFreshness.cs, renovate.json, tests/platform/renovate-postgres/one-pr-per-major.sh; no migration.
+test-suite-compare 6b48f9edb HEAD (4e3df07c0): 20913 names before, 20958 after, 43 gone, 88 new. Production files that differ: CLAUDE.md, DataFreshness.cs, renovate.json, one-pr-per-major.sh; no migration. Gone names are the same 43 as in the first examination: shipped-migration upgrade tests, two renamed groups and the 300-minute test. Added names are guards, helper tests, the general upgrade test, the reminder check, 240-default tests, renamed groups, NewUnitNumbers tests and one OrganisationStructureQuery test.
 ```
 
 ```text
-refresh-answers-compare 6b48f9edb against b5bc9d1e3: all 403 refresh answers over 10 demo scenarios identical.
+From the first examination on b5bc9d1e3: refresh-answers-compare against 6b48f9edb gave 403 identical answers; new-installation-freshness-show on SQLite and Postgres showed saved values 90 and 300 (300 is the old default) unchanged after starting the candidate again, and level 3 still 240.
 ```
 
 ```text
-level-defaults-upgrade-show: UNCHANGED, every unit reads after the upgrade what it read before. level-defaults-edit-show: OBSERVED, save shows, stale and invalid saves are refused with title, detail and code and change nothing, missing level 404. Neither command reads data freshness.
+This round: git diff --stat b5bc9d1e3 4e3df07c0 shows only CLAUDE.md, MigrationsThatChangeDataExtendTheUpgradeTest.cs and nwdes records of the feature changed; no product code, migration, helper or other test file.
 ```
 
 ### E8
@@ -1797,27 +1821,21 @@ new-installation-freshness-show: on SQLite and on Postgres a new installation sh
 
 ### E11
 
-unmet
+met
 
 #### Observations
 
 ```text
-new-installation-freshness-show: on SQLite and on Postgres a new installation shows 240 minutes on levels 1 and 2; a level added on top shows 240; after saving 90 and 300 and starting the candidate again the values stay 90 and 300. No step starts from an installation of an older release.
+backend-tests LevelFreshnessSeederTest on 4e3df07c0: 4 passed: A_level_with_both_previous_settings_keeps_its_data_no_older_than_their_sum, A_level_with_only_its_previous_interval_gets_the_new_install_default, Levels_that_all_have_a_value_are_left_as_they_are, Without_a_stored_structure_nothing_is_saved.
 ```
 
 ```text
-upgrade-test-show: starts from release v26.7.11.4, fills it, upgrades to the newest migration on SQLite (174) and Postgres (146); row counts and sample values before and after shown; differences on no list: 0; broken references: 0; upgrade test 32 passed on both databases. An added migration that overwrites two names and deletes a note made the upgrade test fail on both databases, naming the rows.
+From the first examination on b5bc9d1e3: refresh-answers-compare against 6b48f9edb gave 403 identical answers; new-installation-freshness-show on SQLite and Postgres showed saved values 90 and 300 (300 is the old default) unchanged after starting the candidate again, and level 3 still 240.
 ```
 
 ```text
-test-suite-compare 6b48f9edb HEAD (b5bc9d1e3): 20913 names before, 20957 after; 43 gone, 87 new. Gone: upgrade tests of shipped migrations, the 300-minute freshness test, and the names of two groups that are renamed (BlockedRuleSetColumnTests, DeliveryMetricSnapshotDayKeyTests). New names include guards, helper tests, the general upgrade test, and also OneFreshnessValueTest A_level_added_later_starts_at_240_minutes, A_level_that_is_removed_and_added_back_starts_at_240_minutes_again, Every_level_holds_240_minutes_when_a_new_installation_has_no_earlier_refresh_settings, NewUnitNumbersTest and NewUnitNumbersOnPostgresTests (one each), and one OrganisationStructureQueryTest. Production files that differ: DataFreshness.cs, renovate.json, tests/platform/renovate-postgres/one-pr-per-major.sh; no migration.
+test-suite-compare 6b48f9edb HEAD (4e3df07c0): 20913 names before, 20958 after, 43 gone, 88 new. Production files that differ: CLAUDE.md, DataFreshness.cs, renovate.json, one-pr-per-major.sh; no migration. Gone names are the same 43 as in the first examination: shipped-migration upgrade tests, two renamed groups and the 300-minute test. Added names are guards, helper tests, the general upgrade test, the reminder check, 240-default tests, renamed groups, NewUnitNumbers tests and one OrganisationStructureQuery test.
 ```
-
-observation_gap
-
-#### Waiver
-
-None.
 
 ### E13
 
@@ -1826,7 +1844,11 @@ met
 #### Observations
 
 ```text
-upgrade-test-show: starts from release v26.7.11.4, fills it, upgrades to the newest migration on SQLite (174) and Postgres (146); row counts and sample values before and after shown; differences on no list: 0; broken references: 0; upgrade test 32 passed on both databases. An added migration that overwrites two names and deletes a note made the upgrade test fail on both databases, naming the rows.
+From the first examination on b5bc9d1e3, upgrade-test-show: release v26.7.11.4 filled and upgraded to the newest migration on SQLite and Postgres, 0 differences on no list, 0 broken references, upgrade test 32 passed on both.
+```
+
+```text
+This round: git diff --stat b5bc9d1e3 4e3df07c0 shows only CLAUDE.md, MigrationsThatChangeDataExtendTheUpgradeTest.cs and nwdes records of the feature changed; no product code, migration, helper or other test file.
 ```
 
 ### E14
@@ -1836,29 +1858,53 @@ met
 #### Observations
 
 ```text
-upgrade-test-show: starts from release v26.7.11.4, fills it, upgrades to the newest migration on SQLite (174) and Postgres (146); row counts and sample values before and after shown; differences on no list: 0; broken references: 0; upgrade test 32 passed on both databases. An added migration that overwrites two names and deletes a note made the upgrade test fail on both databases, naming the rows.
+From the first examination on b5bc9d1e3, upgrade-test-show: release v26.7.11.4 filled and upgraded to the newest migration on SQLite and Postgres, 0 differences on no list, 0 broken references, upgrade test 32 passed on both.
+```
+
+```text
+This round: git diff --stat b5bc9d1e3 4e3df07c0 shows only CLAUDE.md, MigrationsThatChangeDataExtendTheUpgradeTest.cs and nwdes records of the feature changed; no product code, migration, helper or other test file.
 ```
 
 ### E15
+
+met
+
+#### Observations
+
+```text
+backend-tests MigrationsThatChangeData on 4e3df07c0: 13 passed. Found as changing stored data: Sql (two forms), UpdateData, InsertData, DeleteData, DropColumn, DropTable, RenameColumn, RenameTable, and now AlterColumn<int> from optional text to required number (the form that passed unnoticed on b5bc9d1e3). Left alone: an added column and a comment. The check on the real migrations passes. On b5bc9d1e3 an added data-changing migration made the check fail with what, why and how.
+```
+
+### E16
 
 unmet
 
 #### Observations
 
 ```text
-Own fixture in a clone of b5bc9d1e3: migrations added to both migration projects. The reminder check named DropColumn, DropTable, UpdateData, DeleteData, InsertData and RenameColumn migrations. It did not name ExaminerNarrowsColumn (AlterColumn<int> on Features.Name, was string nullable, now required with default 0), nor a new required column with defaultValue 5, nor an index.
+test-suite-compare 6b48f9edb HEAD (4e3df07c0): 20913 names before, 20958 after, 43 gone, 88 new. Production files that differ: CLAUDE.md, DataFreshness.cs, renovate.json, one-pr-per-major.sh; no migration. Gone names are the same 43 as in the first examination: shipped-migration upgrade tests, two renamed groups and the 300-minute test. Added names are guards, helper tests, the general upgrade test, the reminder check, 240-default tests, renamed groups, NewUnitNumbers tests and one OrganisationStructureQuery test.
 ```
 
 ```text
-Own fixture, AlterColumn alone: with only a migration that turns Features.Name from optional text into a required number (AlterColumn<int>, nullable false, defaultValue 0, oldClrType string) added to both migration projects, the reminder check EveryNewMigrationThatChangesStoredDataIsCoveredByTheUpgradeTest passed: 1 passed, 0 failed.
+From the first examination: the list 'What is gone, by name' in upgrade-test-design.md (unchanged since) accounts for every gone name as replaced, dropped upgrade check or renamed group, and names NewUnitNumbers and the OrganisationStructureQuery row as stand-ins for behaviour only the replaced tests covered. The full backend run on b5bc9d1e3 gave 20686 passed, 0 failed, 2 skipped; the skipped tests are not named by any command, so whether they were marked to run only on request before the change was not seen.
 ```
 
-```text
-upgrade-test-show: the reminder check passes without a new migration and with an added nullable column, and fails with a migration that runs UPDATE and DELETE SQL, saying what, why and how.
-```
-
-product_violation
+observation_gap
 
 #### Waiver
 
-None.
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-28T18:49:23Z
+```
+
+```text
+No admitted command names the skipped tests. The host named them: both cases of BackupsFromMarch2026StillRestoreTest skip themselves when the password of the backups is not set, as in the examiner's environment. This Story does not change that test.
+```
+
+```text
+In the host's full backend run on b5bc9d1e3 the password was set and both cases passed; the only test left out there is marked to run only on request, before and after the Story. Every gone and added test name was seen by the examiner.
+```

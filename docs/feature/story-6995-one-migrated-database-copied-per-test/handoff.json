@@ -685,7 +685,7 @@
 "counters": {
 "D": 8,
 "E": 16,
-"F": 427,
+"F": 443,
 "K": 8,
 "P": 11,
 "S": 5,
@@ -2006,44 +2006,58 @@
 "verdict": "met"
 },
 "E11": {
-"class": "observation_gap",
 "observations": [
-"F407",
-"F408",
-"F402"
+"F432",
+"F431",
+"F430"
 ],
-"verdict": "unmet"
+"verdict": "met"
 },
 "E13": {
 "observations": [
-"F408"
+"F433",
+"F429"
 ],
 "verdict": "met"
 },
 "E14": {
 "observations": [
-"F408"
+"F433",
+"F429"
 ],
 "verdict": "met"
 },
 "E15": {
-"class": "product_violation",
 "observations": [
-"F411",
-"F412",
-"F413"
+"F434"
 ],
-"verdict": "unmet"
+"verdict": "met"
+},
+"E16": {
+"class": "observation_gap",
+"observations": [
+"F430",
+"F435"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F440",
+"coverage": "F443",
+"reason": "F442",
+"waived_at": "F441"
+}
 },
 "E2": {
 "observations": [
-"F403"
+"F428",
+"F429"
 ],
 "verdict": "met"
 },
 "E3": {
 "observations": [
-"F404"
+"F428",
+"F429"
 ],
 "verdict": "met"
 },
@@ -2067,9 +2081,9 @@
 },
 "E7": {
 "observations": [
-"F402",
-"F405",
-"F406"
+"F430",
+"F431",
+"F429"
 ],
 "verdict": "met"
 },
@@ -2201,7 +2215,15 @@
 ],
 "text": "F426"
 }
-]
+],
+"waivers": {
+"E16": {
+"by": "F440",
+"coverage": "F443",
+"reason": "F442",
+"waived_at": "F441"
+}
+}
 },
 "facts": {
 "F1": "As a developer, I want the container tests to stop building every database from scratch, so that the slowest group of backend tests takes a fraction of its time without losing a check. Also in this Story: one default for data freshness, 240 minutes on SQLite and on Postgres. (ADO Story 6995)",
@@ -2514,34 +2536,27 @@
 "F40": "The default of a new installation and of a level added later is 240.",
 "F400": "A developer who adds a migration that changes stored data gets a failing check that reminds them to extend the upgrade test.",
 "F401": "A green run with no new migration cannot show that the check ever fails, or that it recognises every way a migration can change stored data.",
-"F402": "test-suite-compare 6b48f9edb HEAD (b5bc9d1e3): 20913 names before, 20957 after; 43 gone, 87 new. Gone: upgrade tests of shipped migrations, the 300-minute freshness test, and the names of two groups that are renamed (BlockedRuleSetColumnTests, DeliveryMetricSnapshotDayKeyTests). New names include guards, helper tests, the general upgrade test, and also OneFreshnessValueTest A_level_added_later_starts_at_240_minutes, A_level_that_is_removed_and_added_back_starts_at_240_minutes_again, Every_level_holds_240_minutes_when_a_new_installation_has_no_earlier_refresh_settings, NewUnitNumbersTest and NewUnitNumbersOnPostgresTests (one each), and one OrganisationStructureQueryTest. Production files that differ: DataFreshness.cs, renovate.json, tests/platform/renovate-postgres/one-pr-per-major.sh; no migration.",
 "F403": "test-databases-show on b5bc9d1e3: tests without Postgres need created 0 containers; six Postgres classes at once (92 passed) created 1 Postgres server, 0 containers left 12s after; a comparison test with its own server made a second one. Databases: 10 web-host tests 10 databases; 46 SQLite tests 46; 46 Postgres tests 46; 0 opened by two tests; 8 concurrent askers on each provider each read only their own write; a deliberate shared database was shown as shared.",
 "F404": "test-databases-show: the SQLite copy (61 tables, 174 history rows, 10 rows) and Postgres copy (61 tables, 146 history rows) have 0 differences to a database migrated just now; a model-built database differs in 330/333 places. Tests of start-up, health and upgrade classes ran all migrations themselves (174 SQLite, 146 Postgres); 5 tests ran none (BlockedRuleSetColumn 2, pending-migrations health 1, the two after-upgrade classes). After changing only the data a migration inserts and rebuilding without cleaning, copies on both providers held 42 instead of 1 and the old SQLite template file was not used.",
-"F405": "refresh-answers-compare 6b48f9edb against b5bc9d1e3: all 403 refresh answers over 10 demo scenarios identical.",
-"F406": "level-defaults-upgrade-show: UNCHANGED, every unit reads after the upgrade what it read before. level-defaults-edit-show: OBSERVED, save shows, stale and invalid saves are refused with title, detail and code and change nothing, missing level 404. Neither command reads data freshness.",
 "F407": "new-installation-freshness-show: on SQLite and on Postgres a new installation shows 240 minutes on levels 1 and 2; a level added on top shows 240; after saving 90 and 300 and starting the candidate again the values stay 90 and 300. No step starts from an installation of an older release.",
-"F408": "upgrade-test-show: starts from release v26.7.11.4, fills it, upgrades to the newest migration on SQLite (174) and Postgres (146); row counts and sample values before and after shown; differences on no list: 0; broken references: 0; upgrade test 32 passed on both databases. An added migration that overwrites two names and deletes a note made the upgrade test fail on both databases, naming the rows.",
 "F41": "Reads the default; still prefers the values of the previous release.",
-"F411": "Own fixture in a clone of b5bc9d1e3: migrations added to both migration projects. The reminder check named DropColumn, DropTable, UpdateData, DeleteData, InsertData and RenameColumn migrations. It did not name ExaminerNarrowsColumn (AlterColumn<int> on Features.Name, was string nullable, now required with default 0), nor a new required column with defaultValue 5, nor an index.",
-"F412": "Own fixture, AlterColumn alone: with only a migration that turns Features.Name from optional text into a required number (AlterColumn<int>, nullable false, defaultValue 0, oldClrType string) added to both migration projects, the reminder check EveryNewMigrationThatChangesStoredDataIsCoveredByTheUpgradeTest passed: 1 passed, 0 failed.",
-"F413": "upgrade-test-show: the reminder check passes without a new migration and with an added nullable column, and fails with a migration that runs UPDATE and DELETE SQL, saying what, why and how.",
-"F414": "test-databases-show, upgrade-test-show and new-installation-freshness-show accept an unknown argument without a word and run in full",
-"F415": "A mistyped call costs 5 to 9 minutes and looks as if the argument was honoured",
-"F416": "Refuse unknown arguments and name the usage line",
-"F417": "Scripts/examine/bin, the three commands, argument 'no-such-thing'",
-"F418": "A new required column with a default fills every stored row and the reminder check stays green",
-"F419": "The upgrade test falsifier includes a new column filled wrongly on one database only",
 "F42": "Reads the default when a level has no value; the check period follows as 60 minutes.",
-"F420": "Decide whether this form should also ask for the upgrade test; today only an added column is deliberately left alone",
-"F421": "MigrationsThatChangeDataExtendTheUpgradeTest, AddColumn with defaultValue",
-"F422": "backend-tests reports 2 skipped tests without naming them",
-"F423": "A developer cannot tell whether a test became newly skipped",
-"F424": "Print the names of skipped tests",
-"F425": "Scripts/examine/bin/backend-tests",
 "F426": "Every test name from before the change still runs and is green, or is listed by name as gone or renamed. The only gone tests are upgrade tests of shipped migrations that the general upgrade test replaces; tests of today's behaviour that sat beside them stay. A test that is skipped was already marked to run only on request before the change. Every added test name belongs to a new helper, a guard, the general upgrade test, the 240-minute default, or behaviour that had no test of its own besides a replaced one. Names of tests that other Stories removed or added in the same period do not count.",
 "F427": "Names do not show that a kept test still checks the same thing, or that a listed test checked nothing beyond what the tests that stay or were added now check.",
+"F428": "From the first examination on b5bc9d1e3, test-databases-show: 46 SQLite and 46 Postgres tests plus 10 web-host tests each had their own database, 0 opened by two tests, 8 concurrent askers each read only their own write; start-up, health and upgrade tests ran all migrations themselves (174 SQLite, 146 Postgres), the after-upgrade and copy-based tests ran none.",
+"F429": "This round: git diff --stat b5bc9d1e3 4e3df07c0 shows only CLAUDE.md, MigrationsThatChangeDataExtendTheUpgradeTest.cs and nwdes records of the feature changed; no product code, migration, helper or other test file.",
 "F43": "Gives a level added later the same default.",
+"F430": "test-suite-compare 6b48f9edb HEAD (4e3df07c0): 20913 names before, 20958 after, 43 gone, 88 new. Production files that differ: CLAUDE.md, DataFreshness.cs, renovate.json, one-pr-per-major.sh; no migration. Gone names are the same 43 as in the first examination: shipped-migration upgrade tests, two renamed groups and the 300-minute test. Added names are guards, helper tests, the general upgrade test, the reminder check, 240-default tests, renamed groups, NewUnitNumbers tests and one OrganisationStructureQuery test.",
+"F431": "From the first examination on b5bc9d1e3: refresh-answers-compare against 6b48f9edb gave 403 identical answers; new-installation-freshness-show on SQLite and Postgres showed saved values 90 and 300 (300 is the old default) unchanged after starting the candidate again, and level 3 still 240.",
+"F432": "backend-tests LevelFreshnessSeederTest on 4e3df07c0: 4 passed: A_level_with_both_previous_settings_keeps_its_data_no_older_than_their_sum, A_level_with_only_its_previous_interval_gets_the_new_install_default, Levels_that_all_have_a_value_are_left_as_they_are, Without_a_stored_structure_nothing_is_saved.",
+"F433": "From the first examination on b5bc9d1e3, upgrade-test-show: release v26.7.11.4 filled and upgraded to the newest migration on SQLite and Postgres, 0 differences on no list, 0 broken references, upgrade test 32 passed on both.",
+"F434": "backend-tests MigrationsThatChangeData on 4e3df07c0: 13 passed. Found as changing stored data: Sql (two forms), UpdateData, InsertData, DeleteData, DropColumn, DropTable, RenameColumn, RenameTable, and now AlterColumn<int> from optional text to required number (the form that passed unnoticed on b5bc9d1e3). Left alone: an added column and a comment. The check on the real migrations passes. On b5bc9d1e3 an added data-changing migration made the check fail with what, why and how.",
+"F435": "From the first examination: the list 'What is gone, by name' in upgrade-test-design.md (unchanged since) accounts for every gone name as replaced, dropped upgrade check or renamed group, and names NewUnitNumbers and the OrganisationStructureQuery row as stand-ins for behaviour only the replaced tests covered. The full backend run on b5bc9d1e3 gave 20686 passed, 0 failed, 2 skipped; the skipped tests are not named by any command, so whether they were marked to run only on request before the change was not seen.",
 "F44": "Copies the template through the same call.",
+"F440": "Benjamin Huser-Berta (maintainer)",
+"F441": "2026-12-28T18:49:23Z",
+"F442": "No admitted command names the skipped tests. The host named them: both cases of BackupsFromMarch2026StillRestoreTest skip themselves when the password of the backups is not set, as in the examiner's environment. This Story does not change that test.",
+"F443": "In the host's full backend run on b5bc9d1e3 the password was set and both cases passed; the only test left out there is marked to run only on request, before and after the Story. Every gone and added test name was seen by the examiner.",
 "F45": "Its 75 and 225 minutes are arranged values of a stand-in, not an expectation.",
 "F46": "Already says 240.",
 "F47": "The backend test run (dotnet test) and, for the default data freshness, the start of a new Lighthouse installation",
@@ -2602,28 +2617,6 @@
 "F97": "Builds and closes the Postgres template and copies it.",
 "F98": "A copy has no pending migration, two copies do not see each other's rows, and the server refuses a connection to the template.",
 "F99": "Says how to get a migrated copy, and when a test may migrate."
-},
-"outside": {
-"notes": [
-{
-"how": "F416",
-"locator": "F417",
-"what": "F414",
-"why": "F415"
-},
-{
-"how": "F420",
-"locator": "F421",
-"what": "F418",
-"why": "F419"
-},
-{
-"how": "F424",
-"locator": "F425",
-"what": "F422",
-"why": "F423"
-}
-]
 },
 "product": {
 "promises": [
