@@ -336,14 +336,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
         private async Task StartARenewal(int connectionId)
         {
             using var scope = harness.NewScope();
-            await scope.ServiceProvider.GetRequiredService<IOAuthService>().EnsureFreshTokenAsync(connectionId, CancellationToken.None);
+            await scope.ServiceProvider.GetRequiredService<IFreshOAuthToken>().EnsureFreshTokenAsync(connectionId, CancellationToken.None);
         }
 
         private async Task SignInAtAtlassian(int connectionId, int tokenLifetimeInSeconds = AnHour)
         {
             atlassian.TokenLifetimeInSeconds = tokenLifetimeInSeconds;
             using var scope = harness.NewScope();
-            var signIn = scope.ServiceProvider.GetRequiredService<IOAuthService>();
+            var signIn = scope.ServiceProvider.GetRequiredService<IOAuthSignIn>();
             var page = await signIn.InitiateAsync(connectionId, CancellationToken.None);
             await signIn.CompleteAsync("code-from-atlassian", QueryHelpers.ParseQuery(page.Query)["state"].ToString(), CancellationToken.None);
         }
@@ -370,13 +370,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.SecretOnAddressChange
         private async Task TestTheConnection(int connectionId)
         {
             using var scope = harness.NewScope();
-            await scope.ServiceProvider.GetRequiredService<IConnectionHealthService>().TestConnectionAsync(connectionId);
+            await scope.ServiceProvider.GetRequiredService<IConnectionHealthCheck>().TestConnectionAsync(connectionId);
         }
 
         private async Task<ConnectionHealthDto> TheHealthShown(int connectionId)
         {
             using var scope = harness.NewScope();
-            return (await scope.ServiceProvider.GetRequiredService<IConnectionHealthService>().GetHealthAsync()).Single(row => row.ConnectionId == connectionId);
+            return (await scope.ServiceProvider.GetRequiredService<IConnectionHealthQuery>().GetHealthAsync()).Single(row => row.ConnectionId == connectionId);
         }
 
         private WorkTrackingSystemConnectionDto TheConnectionAsListed(int connectionId)

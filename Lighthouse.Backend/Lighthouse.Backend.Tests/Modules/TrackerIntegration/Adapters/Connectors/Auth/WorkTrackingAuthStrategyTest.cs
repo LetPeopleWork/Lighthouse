@@ -218,28 +218,28 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             const string freshToken = "fresh-access-token";
             const int connectionId = 42;
-            var oauthServiceMock = new Mock<IOAuthService>();
-            oauthServiceMock
+            var freshTokenMock = new Mock<IFreshOAuthToken>();
+            freshTokenMock
                 .Setup(s => s.EnsureFreshTokenAsync(connectionId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(freshToken);
-            var strategy = new OAuthBearerAuthStrategy(oauthServiceMock.Object);
+            var strategy = new OAuthBearerAuthStrategy(freshTokenMock.Object);
             var connection = CreateOAuthConnection(connectionId);
             var request = new HttpRequestMessage(HttpMethod.Get, "https://example.atlassian.net");
 
             await strategy.ApplyAsync(request, connection, CancellationToken.None);
 
             Assert.That(request.Headers.Authorization, Is.EqualTo(new AuthenticationHeaderValue("Bearer", freshToken)));
-            oauthServiceMock.Verify(s => s.EnsureFreshTokenAsync(connectionId, It.IsAny<CancellationToken>()), Times.Once);
+            freshTokenMock.Verify(s => s.EnsureFreshTokenAsync(connectionId, It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Test]
         public async Task OAuthBearerAuthStrategy_ApplyAsync_PropagatesOAuthCredentialNotValidException()
         {
-            var oauthServiceMock = new Mock<IOAuthService>();
-            oauthServiceMock
+            var freshTokenMock = new Mock<IFreshOAuthToken>();
+            freshTokenMock
                 .Setup(s => s.EnsureFreshTokenAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new OAuthCredentialNotValidException("reconnect required"));
-            var strategy = new OAuthBearerAuthStrategy(oauthServiceMock.Object);
+            var strategy = new OAuthBearerAuthStrategy(freshTokenMock.Object);
             var connection = CreateOAuthConnection(7);
             var request = new HttpRequestMessage(HttpMethod.Get, "https://example.atlassian.net");
 
@@ -250,11 +250,11 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         [Test]
         public async Task OAuthBearerAuthStrategy_ApplyAsync_PropagatesOAuthRefreshFailedException()
         {
-            var oauthServiceMock = new Mock<IOAuthService>();
-            oauthServiceMock
+            var freshTokenMock = new Mock<IFreshOAuthToken>();
+            freshTokenMock
                 .Setup(s => s.EnsureFreshTokenAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new OAuthRefreshFailedException("refresh failed"));
-            var strategy = new OAuthBearerAuthStrategy(oauthServiceMock.Object);
+            var strategy = new OAuthBearerAuthStrategy(freshTokenMock.Object);
             var connection = CreateOAuthConnection(7);
             var request = new HttpRequestMessage(HttpMethod.Get, "https://example.atlassian.net");
 
@@ -270,7 +270,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 new LinearApiKeyAuthStrategy(cryptoServiceMock.Object),
                 new ServiceNowBasicAuthStrategy(cryptoServiceMock.Object),
                 new NoOpAuthStrategy(),
-                new OAuthBearerAuthStrategy(Mock.Of<IOAuthService>()));
+                new OAuthBearerAuthStrategy(Mock.Of<IFreshOAuthToken>()));
         }
 
         // A well-formed envelope naming a key the ring does not hold cannot be read on any run. Random

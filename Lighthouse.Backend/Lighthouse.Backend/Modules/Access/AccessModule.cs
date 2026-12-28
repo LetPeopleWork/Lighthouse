@@ -14,7 +14,8 @@ namespace Lighthouse.Backend.Modules.Access
         {
             serviceCollection.AddScoped<IUserProfileReader, UserProfileReader>();
             serviceCollection.AddScoped<IApiKeyPermissionStore, ApiKeyPermissionStore>();
-            serviceCollection.AddScoped<IApiKeyService, ApiKeyService>();
+            serviceCollection.AddScoped<IApiKeyManagement, ApiKeyManagement>();
+            serviceCollection.AddScoped<IApiKeyCheck, ApiKeyCheck>();
             serviceCollection.AddSingleton<SlowKeyCheckLimit>();
             serviceCollection.AddScoped<IEmbedSessionTokenRepository, EmbedSessionTokenRepository>();
             serviceCollection.AddScoped<IEmbedSessionTokenService, EmbedSessionTokenService>();
@@ -23,6 +24,8 @@ namespace Lighthouse.Backend.Modules.Access
             serviceCollection.AddScoped<IAuthModeResolver, AuthModeResolver>();
             serviceCollection.AddScoped<ICurrentUserProfileService, CurrentUserProfileService>();
             serviceCollection.AddScoped<RequestCaller>();
+            serviceCollection.AddScoped<UnitsOpenToReaderLookup>();
+            serviceCollection.AddScoped<IUnitsOpenToReaderQuery>(services => services.GetRequiredService<UnitsOpenToReaderLookup>());
             serviceCollection.AddScoped<IRbacAdministrationService, RbacAdministrationService>();
             serviceCollection.AddScoped<IOidcGroupSnapshotWriter, OidcGroupSnapshotWriter>();
 

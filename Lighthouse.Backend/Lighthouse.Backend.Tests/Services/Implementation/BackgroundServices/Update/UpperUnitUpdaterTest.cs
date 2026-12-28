@@ -700,7 +700,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
         [Test]
         public void TriggerUpdate_RefreshSucceeds_TellsConnectionHealthItSucceeded()
         {
-            var health = new Mock<IConnectionHealthService>();
+            var health = new Mock<IConnectionHealthCheck>();
             health.Setup(x => x.RecordRefreshSucceededAsync(It.IsAny<WorkTrackingSystemConnection>())).Returns(Task.CompletedTask);
             SetupServiceProviderMock(health.Object);
             var project = CreateProject(Now.AddDays(-1));

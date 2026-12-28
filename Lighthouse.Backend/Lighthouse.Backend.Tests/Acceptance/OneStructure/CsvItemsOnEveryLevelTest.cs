@@ -270,7 +270,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped(_ => EveryMoveIsAllowed());
             services.AddSingleton<IUpdateStatusStore>(provider => new InProcessUpdateStatusStore(new ConcurrentDictionary<UpdateKey, UpdateStatus>(), provider.GetRequiredService<ILighthouseClock>()));
             services.AddScoped(_ => new Mock<IOAuthCredentialReader>().Object);
-            services.AddScoped(_ => new Mock<IConnectionHealthService>().Object);
+            services.AddScoped(_ => new Mock<IConnectionHealthCheck>().Object);
             services.AddSingleton<TeamUpdater>();
             services.AddSingleton<UpperUnitUpdater>();
         }

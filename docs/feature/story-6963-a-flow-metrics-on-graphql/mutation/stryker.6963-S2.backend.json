@@ -1,0 +1,62 @@
+{
+  "allowed-slow-classes": [
+    "Tests.Acceptance.FlowMetricsOverGraphQl"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/DeliveryWithLikelihoodDto.cs",
+      "**/API/DTO/DtoExtensions.cs",
+      "**/API/DTO/FeatureDto.cs",
+      "**/API/DTO/FeatureListRowDto.cs",
+      "**/API/DTO/OutlookReasonDto.cs",
+      "**/API/DTO/PortfolioSettingDto.cs",
+      "**/API/DTO/WhenForecastDto.cs",
+      "**/API/DTO/WorkItemDto.cs",
+      "**/API/PortfolioMetricsController.cs",
+      "**/API/TeamMetricsController.cs",
+      "**/Modules/Access/Application/UnitsOpenToReaderLookup.cs",
+      "**/Modules/Access/Contracts/UnitsOpenToReader.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FlowItemStaleness.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FlowItemType.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FlowMetricsOfRange.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FlowMetricsOnDayType.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FlowMetricsRefusals.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/ItemsInProgressFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/PredictabilityComparison.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/PredictabilityFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/PredictabilityScore.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/SnapshotComparison.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/UnitFlowMetricsOnDayField.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/WorkInProgressFields.cs",
+      "**/Modules/FlowMetrics/Application/FlowItem.cs",
+      "**/Modules/FlowMetrics/Application/FlowItemReader.cs",
+      "**/Modules/FlowMetrics/Application/ItemListReader.cs",
+      "**/Modules/FlowMetrics/FlowMetricsModule.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/FlowItemForecastField.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/FlowItemForecastLoader.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/ItemForecastAnswer.cs",
+      "**/Modules/Forecasting/Application/ForecastDate.cs",
+      "**/Modules/Forecasting/Application/OutlookReason.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Tests.Acceptance.FlowMetricsOverGraphQl|FullyQualifiedName~.CommittedGraphQlSchemaTest|FullyQualifiedName~.FlowItemReaderTest|FullyQualifiedName~.ItemListReaderTest|FullyQualifiedName~.ItemsPerDayReaderTest|FullyQualifiedName~.StaleWorkInProgressTest|FullyQualifiedName~.FlowItemStalenessTest|FullyQualifiedName~.FlowItemForecastFieldTest|FullyQualifiedName~.OutlookReasonTest|FullyQualifiedName~.ForecastBeyondTheHorizonTest|FullyQualifiedName~.UnitsOpenToReaderLookupTest|FullyQualifiedName~.DeliveryWithLikelihoodDtoTest|FullyQualifiedName~.DeliveryJointRollupDtoTest|FullyQualifiedName~.DeliverySufficiencyDtoTest|FullyQualifiedName~.DeliveryUnknownForecastDtoTest|FullyQualifiedName~.BlackoutForecastShiftDeliveryDtoTest|FullyQualifiedName~.MultiTeamJointForecastDeliveryDtoTest|FullyQualifiedName~.ForecastLikelihoodCapDtoStabilityTest|FullyQualifiedName~.FeatureDtoTest|FullyQualifiedName~.FeatureDtoStartForecastTest|FullyQualifiedName~.FeatureHasNoChildWorkItemsYetTest|FullyQualifiedName~.FeatureStartDtoTest|FullyQualifiedName~.PortfolioDtoTest|FullyQualifiedName~.UpperItemRowTest|FullyQualifiedName~.RunChartPayloadContractDtoTest|FullyQualifiedName~.WorkItemDtoTests|FullyQualifiedName~.FeatureListRowsUnitsBelowTest|FullyQualifiedName~.TeamMetricsControllerTest|FullyQualifiedName~.PortfolioMetricsControllerTests|FullyQualifiedName~.UnitMetricsRequestValidationTest|FullyQualifiedName~.UnitMetricsRouteHandOnTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

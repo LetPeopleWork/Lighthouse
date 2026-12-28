@@ -67,6 +67,8 @@ type FlowItem {
   parentReferenceId: String!
   isFeature: Boolean!
   isBlocked: Boolean!
+  blockedSince: DateTime
+  staleness: FlowItemStaleness! @cost(weight: "0")
   startedDate: DateTime
   closedDate: DateTime
   currentStateEnteredAt: DateTime
@@ -83,6 +85,12 @@ type FlowItem {
   size: Int
   "Null for an item that is not a Feature."
   owningUnitName: String
+  forecasts: ItemForecastAnswer @cost(weight: "10")
+}
+
+type FlowItemStaleness {
+  isStale: Boolean!
+  reasons: [StaleReason!]!
 }
 
 "The flow metrics of a unit from one day to another, both included. A metric that is null does not exist on the level of the unit. An empty list means there is nothing in the range."
@@ -92,12 +100,39 @@ type FlowMetrics {
   throughputComparison: MetricTotal! @cost(weight: "10")
   arrivals: ItemsPerDay! @cost(weight: "10")
   arrivalsComparison: MetricTotal! @cost(weight: "10")
+  workInProgress: ItemsPerDay! @cost(weight: "10")
+  wipComparison: SnapshotComparison! @cost(weight: "10")
+  totalWorkItemAgeComparison: SnapshotComparison! @cost(weight: "10")
+  predictability(view: ThroughputView! = UNFILTERED): PredictabilityScore!
+    @cost(weight: "10")
+  predictabilityComparison: PredictabilityComparison! @cost(weight: "10")
+}
+
+"The flow metrics of a unit on one day. A metric that is null does not exist on the level of the unit. An empty list means there was nothing on that day."
+type FlowMetricsOnDay {
+  itemsInProgress: [FlowItem!]! @cost(weight: "10")
+  totalWorkItemAge: Int! @cost(weight: "10")
+}
+
+type ForecastDate {
+  percentile: Int!
+  expectedDate: DateTime!
+  beyondHorizon: Boolean!
+  horizonYears: Int!
+  filterApplied: Boolean!
+  excludedSummary: String
 }
 
 type ItemEstimate {
   value: Float
   displayValue: String
   unit: String
+}
+
+type ItemForecastAnswer {
+  dates: [ForecastDate!]!
+  unitsWithoutForecast: [String!]!
+  outlookReasons: [OutlookReason!]!
 }
 
 type ItemsPerDay {
@@ -125,6 +160,34 @@ type MetricTotal {
   total: Int!
   dailyAverage: Float!
   comparison: MetricComparison!
+}
+
+type OccurrenceCount {
+  value: Int!
+  count: Int!
+}
+
+type OutlookReason {
+  kind: OutlookReasonKind!
+  count: Int!
+  names: [String!]!
+  level: Int
+}
+
+type PercentileValue {
+  percentile: Int!
+  value: Int!
+}
+
+type PredictabilityComparison {
+  score: Float!
+  comparison: MetricComparison!
+}
+
+type PredictabilityScore {
+  score: Float!
+  percentiles: [PercentileValue!]!
+  results: [OccurrenceCount!]!
 }
 
 type Report {
@@ -265,6 +328,17 @@ type ReportWindow {
   lengthDays: Int!
 }
 
+type SnapshotComparison {
+  count: Int!
+  comparison: MetricComparison!
+}
+
+type StaleReason {
+  kind: StaleReasonKind!
+  days: Int!
+  stateName: String
+}
+
 type ThenAndNow {
   thenWindow: ReportWindow!
   nowWindow: ReportWindow!
@@ -277,6 +351,7 @@ type Unit {
   number: Int!
   flowMetrics(from: LocalDate!, to: LocalDate!): FlowMetrics!
     @cost(weight: "10")
+  flowMetricsOn(day: LocalDate!): FlowMetricsOnDay! @cost(weight: "10")
   reports: UnitReports! @cost(weight: "10")
   report(id: Int!): ReportPayload! @cost(weight: "10")
   reportCreation: ReportCreation! @cost(weight: "10")
@@ -329,6 +404,12 @@ input UnitKey {
   number: Int!
 }
 
+enum OutlookReasonKind {
+  UNIT_HAS_NO_FORECAST
+  ITEM_HAS_NO_WORK_ITEMS
+  ITEM_HAS_NO_CHILDREN
+}
+
 enum ReportNotesInPdf {
   NONE
   WITH_NAMES
@@ -368,6 +449,12 @@ enum ReportRefusalReason {
   CHANGED_MEANWHILE
   NEEDS_PREMIUM
   TOO_MANY
+}
+
+enum StaleReasonKind {
+  TIME_IN_STATE
+  BLOCKED_DURATION
+  TIME_IN_STATE_WHILE_BLOCKED
 }
 
 enum StateCategory {

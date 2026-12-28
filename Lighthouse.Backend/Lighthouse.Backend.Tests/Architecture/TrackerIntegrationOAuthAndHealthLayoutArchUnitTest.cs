@@ -36,7 +36,11 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] OAuthApplicationTypes =
         [
-            "OAuthService",
+            "OAuthSignIn",
+            "OAuthCallbackAddress",
+            "StoredOAuthGrant",
+            "FreshOAuthToken",
+            "SignInConnections",
             "OAuthProviderRegistry",
             "OAuthStateTokenIssuer",
             "OAuthRefreshOptions",
@@ -49,7 +53,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             "OAuthStateTokenInvalidException",
             "IOAuthProvider",
             "IOAuthProviderRegistry",
-            "IOAuthService",
+            "IOAuthSignIn",
+            "IStoredOAuthGrant",
+            "IFreshOAuthToken",
             "IOAuthStateTokenIssuer",
         ];
 
@@ -63,9 +69,13 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] ConnectionHealthTypes =
         [
-            "ConnectionHealthService",
+            "ConnectionHealthQuery",
+            "ConnectionHealthCheck",
+            "StaleConnectionHealthPass",
             "ConnectionHealthCadence",
-            "IConnectionHealthService",
+            "IConnectionHealthQuery",
+            "IConnectionHealthCheck",
+            "IStaleConnectionHealthPass",
         ];
 
         private static readonly string[] OAuthProviderTypes =
@@ -114,7 +124,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void TheOAuthServiceItsRegistryTokensExceptionsAndPorts_LiveInTheOAuthApplicationFolder_AndNoneIsLeftUnderServices()
+        public void TheOAuthClassesTheirRegistryTokensExceptionsAndPorts_LiveInTheOAuthApplicationFolder_AndNoneIsLeftUnderServices()
         {
             ModuleRules.TypesLiveInTheirLayer(ProductionModule.Value, $"{ModuleNamespace}.Application.OAuth", OAuthApplicationTypes, WhereTheTypesLivedBefore).Check();
         }
@@ -131,7 +141,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void TheConnectionHealthServiceItsCadenceAndItsPort_LiveInTheConnectionHealthApplicationFolder_AndNoneIsLeftUnderServices()
+        public void TheConnectionHealthClassesTheirCadenceAndPorts_LiveInTheConnectionHealthApplicationFolder_AndNoneIsLeftUnderServices()
         {
             ModuleRules.TypesLiveInTheirLayer(ProductionModule.Value, $"{ModuleNamespace}.Application.ConnectionHealth", ConnectionHealthTypes, WhereTheTypesLivedBefore).Check();
         }

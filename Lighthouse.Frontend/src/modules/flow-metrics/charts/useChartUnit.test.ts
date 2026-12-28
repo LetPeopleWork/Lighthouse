@@ -69,4 +69,29 @@ describe("The unit of a chart that stands alone", () => {
 		expect(unit.current).toEqual({ unit: null, status: "error" });
 		logged.mockRestore();
 	});
+
+	it.each([
+		["a state threshold only", { stalenessThresholdDays: 5 }, true],
+		["a blocked threshold only", { blockedStalenessThresholdDays: 5 }, true],
+		[
+			"both thresholds",
+			{ stalenessThresholdDays: 5, blockedStalenessThresholdDays: 5 },
+			true,
+		],
+		["no threshold", {}, false],
+		[
+			"both thresholds at zero",
+			{ stalenessThresholdDays: 0, blockedStalenessThresholdDays: 0 },
+			false,
+		],
+	])(
+		"says whether items can go stale when it has %s",
+		async (_thresholds, settings, canGoStale) => {
+			const unit = readTheUnit(settings);
+
+			await actAndSettle(() => unitAnswer.resolve(entity));
+
+			expect(unit.current.unit?.hasStaleConfig).toBe(canGoStale);
+		},
+	);
 });

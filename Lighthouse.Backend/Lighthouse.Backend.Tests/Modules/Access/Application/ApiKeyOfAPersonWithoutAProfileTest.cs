@@ -2,7 +2,6 @@ using Lighthouse.Backend.Models.Auth;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Domain;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -21,13 +20,10 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Application
             var somebodyElse = new UserProfile { Id = 5, Subject = "oidc|sam-weber", DisplayName = "Sam Weber" };
             var keys = new Mock<IApiKeyRepository>();
             keys.Setup(stored => stored.FindByPublicIdAsync(text.PublicId)).ReturnsAsync(key);
-            var service = new ApiKeyService(
+            var service = new ApiKeyCheck(
                 keys.Object,
                 Mock.Of<IUserProfileReader>(profiles => profiles.GetAll() == new[] { somebodyElse }),
-                Mock.Of<IApiKeyPermissionStore>(),
-                context: null!,
-                Mock.Of<IUnitReader>(),
-                NullLogger<ApiKeyService>.Instance,
+                NullLogger<ApiKeyCheck>.Instance,
                 TimeProvider.System,
                 SlowKeyCheckLimits.WithTheBuiltInNumbers(TimeProvider.System));
 

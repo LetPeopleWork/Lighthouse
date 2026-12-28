@@ -239,15 +239,15 @@ namespace Lighthouse.Backend.Services.Implementation.BackgroundServices.Update
             try
             {
                 using var scope = CreateServiceScope();
-                var connectionHealthService = GetServiceFromServiceScope<IConnectionHealthService>(scope);
+                var healthCheck = GetServiceFromServiceScope<IConnectionHealthCheck>(scope);
 
                 if (success)
                 {
-                    await connectionHealthService.RecordRefreshSucceededAsync(connection);
+                    await healthCheck.RecordRefreshSucceededAsync(connection);
                 }
                 else
                 {
-                    await connectionHealthService.RecordRefreshFailedAsync(connection);
+                    await healthCheck.RecordRefreshFailedAsync(connection);
                 }
             }
 #pragma warning disable CA1031 // a health verdict must not decide whether the refresh that produced it succeeded

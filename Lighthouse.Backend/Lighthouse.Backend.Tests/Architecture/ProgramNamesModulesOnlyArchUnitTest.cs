@@ -140,7 +140,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static IEnumerable<TestCaseData> OneTypeOfEachContextOffTheLists
             =>
             [
-                new TestCaseData("Access", typeof(Backend.Modules.Access.Application.ApiKeyService).FullName),
+                new TestCaseData("Access", typeof(Backend.Modules.Access.Application.ApiKeyManagement).FullName),
                 new TestCaseData("FlowMetrics", typeof(Backend.Modules.FlowMetrics.Application.IPercentilesOverTimeSeriesQuery).FullName),
                 new TestCaseData("Forecasting", typeof(Backend.Modules.Forecasting.Application.IForecastRealityCheckService).FullName),
                 new TestCaseData("Licensing", typeof(Backend.Modules.Licensing.Contracts.ILicenseService).FullName),
@@ -366,7 +366,7 @@ namespace Lighthouse.Backend.Tests.Architecture.ProgramNamesFixtures.Roots
     {
         public static void Compose(IServiceCollection services)
         {
-            services.AddScoped<Lighthouse.Backend.Modules.Access.Application.ApiKeyService>();
+            services.AddScoped<Lighthouse.Backend.Modules.Access.Application.ApiKeyManagement>();
             services.AddScoped<Lighthouse.Backend.Modules.FlowMetrics.Application.IPercentilesOverTimeSeriesQuery>(_ => null!);
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IForecastRealityCheckService>(_ => null!);
             services.AddScoped<Lighthouse.Backend.Modules.Licensing.Contracts.ILicenseService>(_ => null!);

@@ -337,7 +337,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.AccessRules
         {
             var limit = AnAdminKeyScopeOn(unit);
             using var scope = TheHarness.NewScope();
-            var issued = await scope.ServiceProvider.GetRequiredService<IApiKeyService>().CreateApiKeyAsync("report", string.Empty, Alex, Alex, [limit]);
+            var issued = await scope.ServiceProvider.GetRequiredService<IApiKeyManagement>().CreateApiKeyAsync("report", string.Empty, Alex, Alex, [limit]);
             var signIn = new ApiKeyValidationResult { IsValid = true, ApiKeyId = issued.Id, OwnerResolutionState = ApiKeyOwnerResolutionState.Resolved, OwnerSubject = Alex };
             return new IssuedKey(ApiKeyPrincipalFactory.Create(signIn, "ApiKey"), issued.Id);
         }

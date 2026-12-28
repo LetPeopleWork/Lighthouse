@@ -52,7 +52,7 @@ The landing page calls `window.opener?.postMessage({ type: "oauth.complete", sta
 - ADR-010 (single-flight refresh): no change.
 
 **Permits dropping persisted intermediate state?**
-- Partial. The `OAuthCredential` upsert defence in `OAuthService` STAYS (retry-after-error semantics). The `GroupBy/OrderByDescending` defensive read in `WorkTrackingSystemConnectionsController` is simplified to `ToDictionary` after DDD-13 adds the UNIQUE index. The `?oauth=success&connectionId=` resume contract is deleted. **Net simplification, not "everything can go."**
+- Partial. The `OAuthCredential` upsert defence in `StoredOAuthGrant` STAYS (retry-after-error semantics). The `GroupBy/OrderByDescending` defensive read in `WorkTrackingSystemConnectionsController` is simplified to `ToDictionary` after DDD-13 adds the UNIQUE index. The `?oauth=success&connectionId=` resume contract is deleted. **Net simplification, not "everything can go."**
 
 ### Option B — `BroadcastChannel`
 

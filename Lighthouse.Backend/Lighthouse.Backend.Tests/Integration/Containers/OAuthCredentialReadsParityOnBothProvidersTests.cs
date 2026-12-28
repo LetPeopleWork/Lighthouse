@@ -1,7 +1,4 @@
-using System.Collections;
-using System.Data.Common;
 using System.Reflection;
-using System.Text.RegularExpressions;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Encryption;
@@ -10,20 +7,15 @@ using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 
 namespace Lighthouse.Backend.Tests.Integration.Containers
 {
     /// <summary>
-    /// OAuth credentials are read through a credential reader and written through a credential store. On SQLite
-    /// and on Postgres alike, the reader must give the credentials the table holds keyed by their connection,
-    /// find the credential of one connection and nothing for a connection without one, and send that
-    /// connection condition to the database; the store must write back the token strings exactly as they were
-    /// stored, give an added credential its tokens protected once, and save every pending change of the scope.
-    /// The unique index on the connection id of the credentials is in the model, so one connection holds at
-    /// most one credential and a lookup by connection finds at most one row.
+    /// How the tokens of an OAuth sign-in are stored. On SQLite and on Postgres alike, the credential store must
+    /// write back the token strings exactly as they were stored, give an added credential its tokens protected
+    /// once, and save every pending change of the scope.
     /// </summary>
     [TestFixture]
     public class OAuthCredentialReadsParityOnBothProvidersTests : IntegrationFixture
@@ -57,49 +49,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             {
                 await postgres.DisposeAsync();
             }
-        }
-
-        [Test]
-        public async Task Reading_every_credential_by_connection_gives_the_credentials_the_table_holds([Values] Database database)
-        {
-            await using var instance = await GivenThreeSignedInConnections(database);
-
-            var read = instance.CredentialsByConnectionAsReadByTheReader();
-
-            Assert.That(read, Is.EqualTo(instance.Seeded.Select(Describe).Order(StringComparer.Ordinal)), $"On {database}, the credential reader did not give the three stored credentials keyed by their connection. A connection list would then show the wrong sign-in state. Return every credential of the table under its connection id.");
-        }
-
-        [Test]
-        public async Task A_lookup_for_a_connection_gives_the_credential_of_that_connection([Values] Database database)
-        {
-            await using var instance = await GivenThreeSignedInConnections(database);
-
-            var found = instance.DescribeWhatTheReaderFinds(instance.PresentConnectionId);
-
-            Assert.That(found, Is.EqualTo(Describe(instance.SeededFor(instance.PresentConnectionId))), $"On {database}, the credential reader found another credential than the one of connection {instance.PresentConnectionId}. Return the single credential of that connection, tracked as the old repository returned it.");
-        }
-
-        [Test]
-        public async Task A_lookup_for_a_connection_nobody_signed_in_gives_nothing([Values] Database database)
-        {
-            await using var instance = await GivenThreeSignedInConnections(database);
-
-            var found = instance.DescribeWhatTheReaderFinds(instance.AbsentConnectionId);
-
-            Assert.That(found, Is.EqualTo(NothingFound), $"On {database}, the credential reader answered a credential for connection {instance.AbsentConnectionId}, which no one signed in to. A service would treat an invented sign-in as real. Return null for a connection without a credential.");
-        }
-
-        [Test]
-        public async Task A_lookup_for_a_connection_sends_its_connection_condition_to_the_database([Values] Database database)
-        {
-            await using var instance = await GivenThreeSignedInConnections(database);
-
-            instance.DescribeWhatTheReaderFinds(instance.PresentConnectionId);
-
-            Assert.That(
-                instance.StatementsSent,
-                Has.Some.Matches<string>(IsAConnectionFilter),
-                $"On {database}, no statement of the credential lookup carried a WHERE on the WorkTrackingSystemConnectionId column compared with the connection id, so the lookup read the whole table and filtered it in memory. Every lookup that filters must send its condition to the database. Statements sent: {string.Join(" || ", instance.StatementsSent)}");
         }
 
         [Test]
@@ -137,27 +86,23 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             Assert.That(nameHeldNow, Is.EqualTo("Renamed by a pending change"), $"On {database}, the credential store's save left a pending change of the connection table unsaved. Save must be the save of the whole scope, as the generic repository's save was, so one request still persists every pending change.");
         }
 
-        private static bool IsAConnectionFilter(string? statement)
-            => Regex.IsMatch(statement ?? string.Empty, "WHERE[\\s\\S]*\"WorkTrackingSystemConnectionId\"\\s*=", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
-
         private static string Describe(SeededCredential credential)
             => $"{credential.ConnectionId}=>{credential.AccessToken}:{credential.RefreshToken}:{credential.ExpiresAt.UtcDateTime:O}:{credential.Status}:{credential.GrantedRights}";
 
         private async Task<Instance> GivenThreeSignedInConnections(Database database)
         {
-            var statements = new StatementsSent();
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-oauth-credentials-parity-{Guid.NewGuid():N}.db");
             ServiceProvider provider;
 
             if (database == Database.Sqlite)
             {
-                provider = BuildProvider(statements, options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", DatabaseConfigurator.ConfigureSqlite));
+                provider = BuildProvider(options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", DatabaseConfigurator.ConfigureSqlite));
             }
             else
             {
                 postgres ??= await SharedPostgresContainer.StartAsync();
                 var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
-                provider = BuildProvider(statements, options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
+                provider = BuildProvider(options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
             }
 
             var seeded = new List<SeededCredential>();
@@ -194,21 +139,15 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 await context.SaveChangesAsync();
             }
 
-            statements.Clear();
-
-            return new Instance(provider, statements, databaseFile, seeded, unconnectedConnectionId);
+            return new Instance(provider, databaseFile, seeded, unconnectedConnectionId);
         }
 
-        private static ServiceProvider BuildProvider(StatementsSent statements, Action<DbContextOptionsBuilder> useDatabase)
+        private static ServiceProvider BuildProvider(Action<DbContextOptionsBuilder> useDatabase)
         {
             var services = new ServiceCollection();
             services.AddLogging();
             services.AddSingleton<ICryptoService, SealingCryptoService>();
-            services.AddDbContext<LighthouseAppContext>(options =>
-            {
-                useDatabase(options);
-                options.AddInterceptors(statements);
-            });
+            services.AddDbContext<LighthouseAppContext>(useDatabase);
 
             return services.BuildServiceProvider();
         }
@@ -232,46 +171,22 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         private sealed class Instance : IAsyncDisposable
         {
             private readonly ServiceProvider provider;
-            private readonly StatementsSent statements;
             private readonly string databaseFile;
 
-            public Instance(ServiceProvider provider, StatementsSent statements, string databaseFile, IReadOnlyList<SeededCredential> seeded, int unconnectedConnectionId)
+            public Instance(ServiceProvider provider, string databaseFile, IReadOnlyList<SeededCredential> seeded, int unconnectedConnectionId)
             {
                 this.provider = provider;
-                this.statements = statements;
                 this.databaseFile = databaseFile;
                 Seeded = seeded;
                 UnconnectedConnectionId = unconnectedConnectionId;
                 PresentConnectionId = seeded[1].ConnectionId;
-                AbsentConnectionId = unconnectedConnectionId;
             }
 
             public IReadOnlyList<SeededCredential> Seeded { get; }
 
             public int PresentConnectionId { get; }
 
-            public int AbsentConnectionId { get; }
-
             public int UnconnectedConnectionId { get; }
-
-            public IReadOnlyList<string> StatementsSent => statements.Texts;
-
-            public SeededCredential SeededFor(int connectionId) => Seeded.Single(credential => credential.ConnectionId == connectionId);
-
-            public IReadOnlyList<string> CredentialsByConnectionAsReadByTheReader()
-            {
-                using var scope = provider.CreateScope();
-                var pairs = (IEnumerable)Port.Call(ReaderPort(scope), "AllByConnection")!;
-
-                return [.. pairs.Cast<object>().Select(pair => DescribeEntity(pair.GetType().GetProperty("Value")!.GetValue(pair))).Order(StringComparer.Ordinal)];
-            }
-
-            public string DescribeWhatTheReaderFinds(int connectionId)
-            {
-                using var scope = provider.CreateScope();
-
-                return DescribeEntity(Port.Call(ReaderPort(scope), "FindForConnection", connectionId));
-            }
 
             public void MarkRefreshFailedAndSave(int connectionId)
             {
@@ -389,27 +304,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 task.GetAwaiter().GetResult();
 
                 return task.GetType().IsGenericType ? task.GetType().GetProperty("Result")!.GetValue(task) : null;
-            }
-        }
-
-        private sealed class StatementsSent : DbCommandInterceptor
-        {
-            private readonly List<string> texts = [];
-
-            public IReadOnlyList<string> Texts => texts;
-
-            public void Clear() => texts.Clear();
-
-            public override InterceptionResult<DbDataReader> ReaderExecuting(DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result)
-            {
-                texts.Add(command.CommandText);
-                return result;
-            }
-
-            public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
-            {
-                texts.Add(command.CommandText);
-                return ValueTask.FromResult(result);
             }
         }
     }

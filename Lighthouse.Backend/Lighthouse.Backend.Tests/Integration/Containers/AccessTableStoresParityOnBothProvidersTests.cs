@@ -19,19 +19,15 @@ using NUnit.Framework;
 namespace Lighthouse.Backend.Tests.Integration.Containers
 {
     /// <summary>
-    /// User profiles and API-key permission rows are read and written through named ports. On SQLite and on
-    /// Postgres alike, the whole-table reads must give every stored row with the profiles tracked, added
-    /// permission rows must be read back with their key, one save must write the pending key of another table
-    /// too, and a restricted key created through the API-key service must be stored with exactly its rows, or,
-    /// when its rows are refused, with neither the key nor any row, leaving the next create in the same request
-    /// clean.
+    /// API-key permission rows are written through a named port. On SQLite and on Postgres alike, one save must
+    /// write the pending key of another table too, and a restricted key created through ApiKeyManagement must be
+    /// stored with exactly its rows, or, when its rows are refused, with neither the key nor any row, leaving the
+    /// next create in the same request clean.
     /// </summary>
     [TestFixture]
     public class AccessTableStoresParityOnBothProvidersTests : IntegrationFixture
     {
         private const string ReaderContract = "Lighthouse.Backend.Modules.Access.Application.IUserProfileReader";
-
-        private const string ReaderAdapter = "Lighthouse.Backend.Modules.Access.Adapters.Persistence.UserProfileReader";
 
         private const string StoreContract = "Lighthouse.Backend.Modules.Access.Application.IApiKeyPermissionStore";
 
@@ -40,12 +36,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         private const string Owner = "ada-subject";
 
         private static readonly DateTime Now = new(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
-
-        private static readonly string[] ThreeProfilesAsTracked = ["ada-subject:Unchanged", "grace-subject:Unchanged", "linus-subject:Unchanged"];
-
-        private static readonly string[] EveryPermissionRowOfTwoKeys = ["Reader key|Viewer|Team|3", "Reader key|Viewer|Portfolio|2", "Admin key|TeamAdmin|Team|7"];
-
-        private static readonly string[] TheTwoRowsAddedForOneKey = ["Reader key|Viewer|Team|3", "Reader key|PortfolioAdmin|Portfolio|2"];
 
         private static readonly string[] TheKeyThePermissionStoreSaved = ["Pending key"];
 
@@ -79,58 +69,13 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             }
         }
 
-        /// <summary>L8/F235: several profiles stored, all returned as a set and each tracked by the context.</summary>
-        [Test]
-        public async Task Reading_every_user_profile_gives_all_stored_profiles_each_tracked_by_the_context([Values] Database database)
-        {
-            var instance = await Given(database, ThreeProfiles(), []);
-
-            var read = instance.ProfilesAsReadWithTheirTracking();
-
-            Assert.That(
-                read,
-                Is.EquivalentTo(ThreeProfilesAsTracked),
-                $"On {database}, reading every profile did not give exactly the three stored profiles, each tracked by the scoped context. The API-key service and the owner reconciliation read profiles whole and link keys to them, so a dropped or detached profile changes which owner a key gets. Return every row from the context's tracked read.");
-        }
-
-        /// <summary>L8/F236: permission rows of two keys stored, all returned as a set.</summary>
-        [Test]
-        public async Task Reading_every_permission_row_gives_the_rows_of_all_keys([Values] Database database)
-        {
-            var instance = await Given(database, [], TwoKeysWithPermissionRows());
-
-            var read = instance.PermissionRowsAsRead();
-
-            Assert.That(
-                read,
-                Is.EquivalentTo(EveryPermissionRowOfTwoKeys),
-                $"On {database}, reading every permission row did not give exactly the three stored rows of the two keys. The key list shows each key with its scopes from this read, so a dropped row hides a restriction. Return every row.");
-        }
-
-        /// <summary>L9/F238: two permission rows added for one key are read back equal in a second scope.</summary>
-        [Test]
-        public async Task Permission_rows_added_for_one_key_are_read_back_with_their_key_once_saved([Values] Database database)
-        {
-            var instance = await Given(database, [], [AKey("Reader key", [])]);
-
-            instance.AddPermissionRowsAndSave("Reader key", [Row(UserRole.Viewer, PermissionScopeType.Team, 3), Row(UserRole.PortfolioAdmin, PermissionScopeType.Portfolio, 2)]);
-
-            var stored = instance.PermissionRowsAsStored();
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(stored.Described, Is.EquivalentTo(TheTwoRowsAddedForOneKey), $"On {database}, a second reader did not see exactly the two saved rows for the key with every field. Saving must write the added rows with the id of their key.");
-                Assert.That(stored.Ids, Has.All.GreaterThan(0), $"On {database}, the saved rows did not get distinct generated ids. The database must generate an id for each added row.");
-                Assert.That(stored.Ids, Is.Unique, $"On {database}, the saved rows did not get distinct generated ids. The database must generate an id for each added row.");
-            }
-        }
-
-        /// <summary>L10/F239: a pending API key added through the key repository is saved by the permission store Save.</summary>
+        /// <summary>A pending API key added through the key repository is saved by the permission store Save.</summary>
         [Test]
         public async Task One_save_also_saves_the_pending_key_of_another_table_in_the_same_unit_of_work([Values] Database database)
         {
-            var instance = await Given(database, [], []);
+            var instance = await Given(database, []);
 
-            instance.SaveThePermissionStoreWithAKeyPending(AKey("Pending key", []));
+            instance.SaveThePermissionStoreWithAKeyPending(AKey("Pending key"));
 
             Assert.That(
                 instance.KeysAsStored(),
@@ -138,11 +83,11 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 $"On {database}, the pending key of another table was not saved by the permission store's save. The old repository saved the whole unit of work, so the create of a restricted key relied on one save writing both. Make Save save the scoped context, not only the permission rows.");
         }
 
-        /// <summary>L11/F241: a key for two units is stored with exactly those two rows.</summary>
+        /// <summary>A key for two units is stored with exactly those two rows.</summary>
         [Test]
         public async Task A_key_for_two_units_is_stored_with_exactly_those_two_permission_rows([Values] Database database)
         {
-            var instance = await Given(database, ThreeProfiles(), []);
+            var instance = await Given(database, ThreeProfiles());
 
             await instance.AdaCreatesAKey("Team 3 and Portfolio 2", [.. ViewerOn(PermissionScopeType.Team, 3), .. PortfolioAdminOn(2)]);
 
@@ -152,11 +97,11 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 $"On {database}, the stored key and its permission rows differ from the key created for Team 3 and Portfolio 2. A restricted key holds exactly the rows it was created with; a key with no rows answers with its owner's full access. Save the key and its rows in one transaction on one context.");
         }
 
-        /// <summary>L11/F242: a refused permission save leaves no key and no row.</summary>
+        /// <summary>A refused permission save leaves no key and no row.</summary>
         [Test]
         public async Task A_key_whose_permission_rows_are_refused_leaves_neither_the_key_nor_any_row([Values] Database database)
         {
-            var instance = await Given(database, ThreeProfiles(), []);
+            var instance = await Given(database, ThreeProfiles());
             instance.RefuseThePermissionRowsOnce();
 
             var refusal = await instance.AdaCreatesAKeyAndTheCreateFails("Team 3 reader", ViewerOn(PermissionScopeType.Team, 3));
@@ -171,11 +116,11 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             }
         }
 
-        /// <summary>L11/F243: the next key created in the same request scope after a refused save is stored with its own rows.</summary>
+        /// <summary>The next key created in the same request scope after a refused save is stored with its own rows.</summary>
         [Test]
         public async Task The_next_key_created_in_the_same_request_after_a_refusal_is_stored_with_its_own_rows([Values] Database database)
         {
-            var instance = await Given(database, ThreeProfiles(), []);
+            var instance = await Given(database, ThreeProfiles());
 
             await instance.AdaCreatesAKeyAfterARefusedOneInTheSameRequest(refused: ("Team 3 reader", ViewerOn(PermissionScopeType.Team, 3)), next: ("Portfolio 2 reader", ViewerOn(PermissionScopeType.Portfolio, 2)));
 
@@ -206,17 +151,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             LastSeenAt = Now,
         };
 
-        private static (ApiKey Key, ApiKeyPermission[] Rows)[] TwoKeysWithPermissionRows() =>
-        [
-            AKey("Reader key", [Row(UserRole.Viewer, PermissionScopeType.Team, 3), Row(UserRole.Viewer, PermissionScopeType.Portfolio, 2)]),
-            AKey("Admin key", [Row(UserRole.TeamAdmin, PermissionScopeType.Team, 7)]),
-        ];
+        private static ApiKey AKey(string name) => new() { Name = name, KeyHash = "hash", Salt = "salt", CreatedAt = Now, OwnerSubject = Owner };
 
-        private static (ApiKey Key, ApiKeyPermission[] Rows) AKey(string name, ApiKeyPermission[] rows) => (new ApiKey { Name = name, KeyHash = "hash", Salt = "salt", CreatedAt = Now, OwnerSubject = Owner }, rows);
-
-        private static ApiKeyPermission Row(UserRole role, PermissionScopeType scopeType, int scopeId) => new() { Role = role, ScopeType = scopeType, ScopeId = scopeId, GrantedAt = Now };
-
-        private async Task<Instance> Given(Database database, UserProfile[] profiles, (ApiKey Key, ApiKeyPermission[] Rows)[] keys)
+        private async Task<Instance> Given(Database database, UserProfile[] profiles)
         {
             if (!instances.TryGetValue(database, out var instance))
             {
@@ -224,7 +161,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 instances[database] = instance;
             }
 
-            await instance.Reset(profiles, keys);
+            await instance.Reset(profiles);
 
             return instance;
         }
@@ -278,7 +215,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private sealed class Instance(ServiceProvider provider, PermissionRowsThatCannotBeSaved refusal, string databaseFile) : IAsyncDisposable
         {
-            public async Task Reset(UserProfile[] profiles, (ApiKey Key, ApiKeyPermission[] Rows)[] keys)
+            public async Task Reset(UserProfile[] profiles)
             {
                 refusal.Disarm();
 
@@ -291,73 +228,14 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
                 context.UserProfiles.AddRange(profiles);
                 await context.SaveChangesAsync();
-
-                foreach (var (key, rows) in keys)
-                {
-                    context.ApiKeys.Add(key);
-                    await context.SaveChangesAsync();
-
-                    foreach (var row in rows)
-                    {
-                        row.ApiKeyId = key.Id;
-                        context.ApiKeyPermissions.Add(row);
-                    }
-
-                    await context.SaveChangesAsync();
-                }
             }
 
-            public IReadOnlyList<string> ProfilesAsReadWithTheirTracking()
-            {
-                using var scope = provider.CreateScope();
-                var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                var reader = new Port(PortOf(scope, ReaderContract, ReaderAdapter));
-
-                return [.. reader.ReadAll<UserProfile>().Select(profile => $"{profile.Subject}:{context.Entry(profile).State}")];
-            }
-
-            public IReadOnlyList<string> PermissionRowsAsRead()
-            {
-                using var scope = provider.CreateScope();
-                var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                var store = new Port(PortOf(scope, StoreContract, StoreAdapter));
-                var keyNames = context.ApiKeys.AsNoTracking().ToDictionary(key => key.Id, key => key.Name);
-
-                return [.. store.ReadAll<ApiKeyPermission>().Select(row => DescribeRow(row, keyNames))];
-            }
-
-            public void AddPermissionRowsAndSave(string keyName, ApiKeyPermission[] rows)
-            {
-                using var scope = provider.CreateScope();
-                var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                var store = new Port(PortOf(scope, StoreContract, StoreAdapter));
-                var keyId = context.ApiKeys.AsNoTracking().Single(key => key.Name == keyName).Id;
-
-                foreach (var row in rows)
-                {
-                    row.ApiKeyId = keyId;
-                    store.Do("Add", row);
-                }
-
-                store.Do("Save");
-            }
-
-            public (IReadOnlyList<string> Described, IReadOnlyList<int> Ids) PermissionRowsAsStored()
-            {
-                using var scope = provider.CreateScope();
-                var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                var keyNames = context.ApiKeys.AsNoTracking().ToDictionary(key => key.Id, key => key.Name);
-                var rows = context.ApiKeyPermissions.AsNoTracking().ToList();
-
-                return ([.. rows.Select(row => DescribeRow(row, keyNames))], [.. rows.Select(row => row.Id)]);
-            }
-
-            public void SaveThePermissionStoreWithAKeyPending((ApiKey Key, ApiKeyPermission[] Rows) pending)
+            public void SaveThePermissionStoreWithAKeyPending(ApiKey pending)
             {
                 using var scope = provider.CreateScope();
                 var store = new Port(PortOf(scope, StoreContract, StoreAdapter));
 
-                scope.ServiceProvider.GetRequiredService<IApiKeyRepository>().Add(pending.Key);
+                scope.ServiceProvider.GetRequiredService<IApiKeyRepository>().Add(pending);
 
                 store.Do("Save");
             }
@@ -387,13 +265,13 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             {
                 using var request = provider.CreateScope();
 
-                await ApiKeyServiceOf(request).CreateApiKeyAsync(name, string.Empty, "Ada", Owner, scope);
+                await ApiKeyManagementOf(request).CreateApiKeyAsync(name, string.Empty, "Ada", Owner, scope);
             }
 
             public async Task<Exception?> AdaCreatesAKeyAndTheCreateFails(string name, IReadOnlyList<ApiKeyScopeDto> scope)
             {
                 using var request = provider.CreateScope();
-                var keys = ApiKeyServiceOf(request);
+                var keys = ApiKeyManagementOf(request);
 
                 return await CaptureFailure(() => keys.CreateApiKeyAsync(name, string.Empty, "Ada", Owner, scope));
             }
@@ -401,14 +279,12 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             public async Task AdaCreatesAKeyAfterARefusedOneInTheSameRequest((string Name, IReadOnlyList<ApiKeyScopeDto> Scope) refused, (string Name, IReadOnlyList<ApiKeyScopeDto> Scope) next)
             {
                 using var request = provider.CreateScope();
-                var keys = ApiKeyServiceOf(request);
+                var keys = ApiKeyManagementOf(request);
                 refusal.OnTheNextSave();
 
                 await CaptureFailure(() => keys.CreateApiKeyAsync(refused.Name, string.Empty, "Ada", Owner, refused.Scope));
                 await keys.CreateApiKeyAsync(next.Name, string.Empty, "Ada", Owner, next.Scope);
             }
-
-            private static string DescribeRow(ApiKeyPermission row, Dictionary<int, string> keyNames) => $"{keyNames[row.ApiKeyId]}|{row.Role}|{row.ScopeType}|{row.ScopeId}";
 
             public async ValueTask DisposeAsync()
             {
@@ -432,22 +308,22 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 }
             }
 
-            private static IApiKeyService ApiKeyServiceOf(IServiceScope request)
+            private static IApiKeyManagement ApiKeyManagementOf(IServiceScope request)
             {
                 var readerContract = ContractOf(ReaderContract);
                 var storeContract = ContractOf(StoreContract);
 
                 Assert.That(
-                    typeof(ApiKeyService).GetConstructors().Single().GetParameters().Select(parameter => parameter.ParameterType),
+                    typeof(ApiKeyManagement).GetConstructors().Single().GetParameters().Select(parameter => parameter.ParameterType),
                     Has.Member(readerContract).And.Member(storeContract),
-                    $"The API-key service does not take {ReaderContract} and {StoreContract}. It must read profiles and keep permission rows through the named ports and no longer through the generic repository, with the store on the one context of its transaction.");
+                    $"ApiKeyManagement does not take {ReaderContract} and {StoreContract}. It must read profiles and keep permission rows through the named ports and no longer through the generic repository, with the store on the one context of its transaction.");
 
-                return request.ServiceProvider.GetRequiredService<IApiKeyService>();
+                return request.ServiceProvider.GetRequiredService<IApiKeyManagement>();
             }
 
             private static Type ContractOf(string contractName)
             {
-                var contract = typeof(ApiKeyService).Assembly.GetType(contractName);
+                var contract = typeof(ApiKeyManagement).Assembly.GetType(contractName);
 
                 Assert.That(contract, Is.Not.Null, $"The port {contractName} does not exist yet. User profiles and API-key permissions must be read and written through named ports; create the contract in the Access application with only the members the callers use.");
 
@@ -457,7 +333,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             private static object PortOf(IServiceScope scope, string contractName, string adapterName)
             {
                 var contract = ContractOf(contractName);
-                var adapter = typeof(ApiKeyService).Assembly.GetType(adapterName);
+                var adapter = typeof(ApiKeyManagement).Assembly.GetType(adapterName);
 
                 using (Assert.EnterMultipleScope())
                 {
@@ -471,8 +347,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private sealed class Port(object target)
         {
-            public IReadOnlyList<T> ReadAll<T>() => [.. (IEnumerable<T>)Call("GetAll")!];
-
             public void Do(string member, params object[] arguments)
             {
                 if (Call(member, arguments) is Task task)

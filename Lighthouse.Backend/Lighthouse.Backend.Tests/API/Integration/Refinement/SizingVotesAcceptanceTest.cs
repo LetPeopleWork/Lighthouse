@@ -153,7 +153,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
         protected async Task<Voter> AnApiKeyThatBelongsToNoPerson()
         {
             using var scope = Factory.Services.CreateScope();
-            var keys = scope.ServiceProvider.GetRequiredService<IApiKeyService>();
+            var keys = scope.ServiceProvider.GetRequiredService<IApiKeyManagement>();
             var created = await keys.CreateApiKeyAsync("Team bridge", "Shared by a script", string.Empty, string.Empty);
 
             return new Voter(null, null, ApiKey: created.PlainTextKey);
@@ -176,7 +176,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             }
 
             using var keyScope = Factory.Services.CreateScope();
-            var keys = keyScope.ServiceProvider.GetRequiredService<IApiKeyService>();
+            var keys = keyScope.ServiceProvider.GetRequiredService<IApiKeyManagement>();
             var created = await keys.CreateApiKeyAsync($"{displayName}'s terminal", string.Empty, displayName, subject);
 
             return new Voter(displayName, null, ApiKey: created.PlainTextKey);

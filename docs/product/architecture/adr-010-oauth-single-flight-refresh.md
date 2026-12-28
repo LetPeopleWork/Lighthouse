@@ -19,11 +19,11 @@ Three refresh strategies were evaluated.
 
 ## Decision
 
-**Refresh synchronously, pre-request, single-flight, using an in-process `SemaphoreSlim` keyed on `OAuthCredential.Id`. Refresh fires when `expiresAt - now < 5 minutes`. A failed refresh marks `OAuthCredential.Status = RefreshFailed` and aborts the outbound call.**
+**Refresh synchronously, pre-request, single-flight, using an in-process `SemaphoreSlim` keyed on the connection id. Refresh fires when `expiresAt - now < 5 minutes`. A failed refresh marks `OAuthCredential.Status = RefreshFailed` and aborts the outbound call.**
 
 Surface:
-- `IOAuthService.EnsureFreshTokenAsync(int connectionId, CancellationToken ct)` is the single entry point. Called by `OAuthBearerAuthStrategy` before every outbound request that uses OAuth auth.
-- `OAuthService` owns a `ConcurrentDictionary<int, SemaphoreSlim>` keyed on `OAuthCredential.Id`. Acquire-release pattern:
+- `IFreshOAuthToken.EnsureFreshTokenAsync(int connectionId, CancellationToken ct)`, implemented by `FreshOAuthToken`, is the single entry point. Called by `OAuthBearerAuthStrategy` before every outbound request that uses OAuth auth.
+- `FreshOAuthToken` owns a `ConcurrentDictionary<int, SemaphoreSlim>` keyed on the connection id. Acquire-release pattern:
   1. Read the credential (cheap DB read).
   2. If `Status != Valid` → throw `OAuthCredentialNotValidException` (caller surfaces "reconnect required").
   3. If `expiresAt - now > 5 min` → return `accessToken` immediately.
@@ -49,7 +49,7 @@ Surface:
 **Negative**
 
 - The first request after a long idle period pays the refresh latency (one extra HTTP round-trip to the IdP). Acceptable: refresh is typically <300 ms; the user-visible latency on the immediately-following sync absorbs it.
-- In-process locking does not extend to multi-instance deployments. Lighthouse currently runs single-instance per deployment, so this is fine today. If multi-instance is ever needed, the lock moves to the DB row via `SELECT ... FOR UPDATE` on `OAuthCredentials` (or to a `RefreshLeaseExpiresAt` column read-modify-write under an EF Core concurrency token). The change is local to `OAuthService` and does not propagate.
+- In-process locking does not extend to multi-instance deployments. Lighthouse currently runs single-instance per deployment, so this is fine today. If multi-instance is ever needed, the lock moves to the DB row via `SELECT ... FOR UPDATE` on `OAuthCredentials` (or to a `RefreshLeaseExpiresAt` column read-modify-write under an EF Core concurrency token). The change is local to `FreshOAuthToken` and does not propagate.
 
 ---
 

@@ -109,9 +109,13 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The outside types, besides the API and the composition root, that reach Access's Application. Each of them
         // asks Access who the user is or what they may see, and that part of the list only shrinks. The GraphQL adapters only
         // carry Access's declaration of who may read a field, so every module that adds a field to the schema adds its type here.
+        // Forecasting asks who the caller is and which unit names they may see, to word the reasons without a forecast.
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
             "Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl.UnitFlowMetricsField",
+            "Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl.UnitFlowMetricsOnDayField",
+            "Lighthouse.Backend.Modules.Forecasting.Adapters.GraphQl.FlowItemForecastLoader",
+            "Lighthouse.Backend.Modules.Forecasting.Application.OutlookReason",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.UnitQuery",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.UnitType",
             "Lighthouse.Backend.Modules.Reports.Adapters.GraphQl.BulkReportChangeFields",
@@ -143,19 +147,20 @@ namespace Lighthouse.Backend.Tests.Architecture
         // Removing a deleted unit's assignments needs one transaction that claims each API key it touches, which adds the
         // transaction and execution-strategy edges of the RBAC service. Creating a restricted API key saves the key and its
         // permission rows in one transaction and forgets them when it fails, which adds the context, transaction,
-        // execution-strategy and change-tracking edges of the API-key service. Otherwise the list only shrinks.
+        // execution-strategy and change-tracking edges of ApiKeyManagement. Otherwise the list only shrinks.
         private static readonly string[] EdgesOfTheApplicationBelowItOrIntoThePlatform =
         [
-            "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Lighthouse.Backend.Data.LighthouseAppContext",
-            "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Lighthouse.Backend.Services.Interfaces.Repositories.IApiKeyRepository",
-            "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry",
-            "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry`1",
-            "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Microsoft.EntityFrameworkCore.DbContext",
-            "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Microsoft.EntityFrameworkCore.EntityState",
-            "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Microsoft.EntityFrameworkCore.ExecutionStrategyExtensions",
-            "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade",
-            "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction",
-            "Lighthouse.Backend.Modules.Access.Application.ApiKeyService -> Microsoft.EntityFrameworkCore.Storage.IExecutionStrategy",
+            "Lighthouse.Backend.Modules.Access.Application.ApiKeyCheck -> Lighthouse.Backend.Services.Interfaces.Repositories.IApiKeyRepository",
+            "Lighthouse.Backend.Modules.Access.Application.ApiKeyManagement -> Lighthouse.Backend.Data.LighthouseAppContext",
+            "Lighthouse.Backend.Modules.Access.Application.ApiKeyManagement -> Lighthouse.Backend.Services.Interfaces.Repositories.IApiKeyRepository",
+            "Lighthouse.Backend.Modules.Access.Application.ApiKeyManagement -> Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry",
+            "Lighthouse.Backend.Modules.Access.Application.ApiKeyManagement -> Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry`1",
+            "Lighthouse.Backend.Modules.Access.Application.ApiKeyManagement -> Microsoft.EntityFrameworkCore.DbContext",
+            "Lighthouse.Backend.Modules.Access.Application.ApiKeyManagement -> Microsoft.EntityFrameworkCore.EntityState",
+            "Lighthouse.Backend.Modules.Access.Application.ApiKeyManagement -> Microsoft.EntityFrameworkCore.ExecutionStrategyExtensions",
+            "Lighthouse.Backend.Modules.Access.Application.ApiKeyManagement -> Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade",
+            "Lighthouse.Backend.Modules.Access.Application.ApiKeyManagement -> Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction",
+            "Lighthouse.Backend.Modules.Access.Application.ApiKeyManagement -> Microsoft.EntityFrameworkCore.Storage.IExecutionStrategy",
             "Lighthouse.Backend.Modules.Access.Application.AuthModeResolver -> Lighthouse.Backend.Platform.Host.IPlatformService",
             "Lighthouse.Backend.Modules.Access.Application.CurrentUserProfileService -> Lighthouse.Backend.Data.LighthouseAppContext",
             "Lighthouse.Backend.Modules.Access.Application.CurrentUserProfileService -> Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry`1",

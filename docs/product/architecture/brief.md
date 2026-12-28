@@ -225,11 +225,11 @@ This section is **additive** to the rbac-enhancements baseline above. The archit
 ### Key invariants introduced
 
 - **`IRbacAdministrationService` is the single inbound port for RBAC business logic** — unchanged; OAuth uses `[RbacGuard(SystemAdmin)]` and `[LicenseGuard(RequirePremium = true)]` at the controller-action boundary. No new authorisation rules.
-- **`IOAuthService` is the single inbound port for the OAuth flow**. `OAuthController` and `OAuthBearerAuthStrategy` both depend on this interface, never on `OAuthService` (the concrete class).
-- **`IOAuthProvider` is the single outbound port for IdP-specific OAuth knowledge.** Resolved via `IOAuthProviderRegistry` keyed on `AuthenticationMethodKey` (a string). Adding a third provider requires zero changes to `OAuthController`, `OAuthService`, `OAuthCredential`, or the registry. See ADR-007.
+- **Three inbound ports serve the OAuth flow**: `IOAuthSignIn` starts and completes a sign-in, `IStoredOAuthGrant` ends one, and `IFreshOAuthToken` hands out a token. `OAuthController` depends on the first two and `OAuthBearerAuthStrategy` on the third, never on the concrete classes.
+- **`IOAuthProvider` is the single outbound port for IdP-specific OAuth knowledge.** Resolved via `IOAuthProviderRegistry` keyed on `AuthenticationMethodKey` (a string). Adding a third provider requires zero changes to `OAuthController`, `OAuthSignIn`, `StoredOAuthGrant`, `FreshOAuthToken`, `OAuthCredential`, or the registry. See ADR-007.
 - **`OAuthCredential` is the only new entity.** Static configuration (`clientId`, `clientSecret`) reuses the existing `WorkTrackingSystemConnectionOption` pattern with `IsSecret = true`. See ADR-008.
 - **`Lighthouse:BaseUrl` is the sole source of truth for the OAuth callback URL display.** Not derived from `Request.Host`. See ADR-009.
-- **Refresh is pre-request, single-flight, in-process** via a `ConcurrentDictionary<int, SemaphoreSlim>` keyed on `OAuthCredential.Id`. See ADR-010.
+- **Refresh is pre-request, single-flight, in-process** via a `ConcurrentDictionary<int, SemaphoreSlim>` in `FreshOAuthToken`, keyed on the connection id. See ADR-010.
 
 ### New driving ports (HTTP)
 
@@ -266,7 +266,7 @@ This section is **additive** to the rbac-enhancements baseline above. The archit
 
 | Rule | Enforcement Mechanism |
 |---|---|
-| `OAuthController` depends only on `IOAuthService` (never `OAuthService` concrete) | ArchUnitNET test (extend existing suite) |
+| `OAuthController` depends only on `IOAuthSignIn` and `IStoredOAuthGrant` (never the concrete classes) | Review only; no architecture test checks it |
 | `IOAuthProvider` implementations are registered in DI with unique `ProviderKey` strings matching `AuthenticationMethodKeys` constants | Startup self-check in `Program.cs` iterates `AuthenticationMethodSchema` and asserts every `*.oauth` key has a matching `IOAuthProvider`; app fails fast at boot on mismatch |
 | Outbound IdP HTTP calls only via `IOAuthProvider` implementations — connectors never call IdPs directly | ArchUnitNET test: classes outside `Services.Implementation.OAuth.Providers` must not import `auth.atlassian.com` / `login.microsoftonline.com` URL constants |
 | `OAuthCredential.AccessToken` / `RefreshToken` columns are stored encrypted | EF value-converter configured in `LighthouseAppContext`; integration test asserts encrypted bytes on disk differ from cleartext |
@@ -286,7 +286,7 @@ This section is **additive** to the OAuth DESIGN delta above. The architectural 
 
 - **`IServiceConfig.BaseUrl` (ADR-009) is now also the `targetOrigin` for popup→opener postMessage** — the same configuration value that the IdP's `redirect_uri` is built from. A misconfigured BaseUrl that breaks one will break the other; the existing warning in `OAuthAuthForm` covers both.
 - **`OAuthCredential.WorkTrackingSystemConnectionId` is enforced 1:1 at the DB level**, not just at the C# level. An additive EF migration adds a UNIQUE index (the cardinality was already 1:1 per ADR-008; the index makes it enforced).
-- **The OAuth flow's transport (popup vs full-page) is a frontend orchestration concern** — `IOAuthService`, `IOAuthProvider`, `IOAuthStateTokenIssuer` are unaware of it. The popup mechanism cannot weaken any backend invariant.
+- **The OAuth flow's transport (popup vs full-page) is a frontend orchestration concern** — `IOAuthSignIn`, `IOAuthProvider`, `IOAuthStateTokenIssuer` are unaware of it. The popup mechanism cannot weaken any backend invariant.
 
 ### New frontend orchestration
 
@@ -4385,7 +4385,7 @@ viewer, and the sign-out control would strand the frame. No frontend change ship
 ### Reuse Analysis
 
 Fourteen rows in the feature workspace; the headline is how much is REUSE AS-IS. The RBAC guard path,
-`IApiKeyService`, `AuthModeResolver`, ADR-004's per-key intersection and the expand-only migration
+`IApiKeyManagement`, `IApiKeyCheck`, `AuthModeResolver`, ADR-004's per-key intersection and the expand-only migration
 guard are all consumed unmodified. Three EXTENDs: `ApiKeyAuthenticationHandler` (extract the pure
 claims factory), `SmartAuthSchemeSelector` (one branch for the embed cookie), rate-limiting policies
 (one more named policy).
@@ -5551,7 +5551,7 @@ Component Decomposition*. The headline:
   Justified because the product has never had a wire format, a key ring, a custody concept, a key-state
   surface or a secret traversal — a search over the backend for `envelope`, `keyring`, `KeyId`,
   `custody` and `re-encrypt` returns nothing.
-- **NO CHANGE** — `ApiKeyService`, `EmbedSessionTokenService`. Hashed verifiers, correct as they are.
+- **NO CHANGE** — `ApiKeyManagement`, `ApiKeyCheck`, `EmbedSessionTokenService`. Hashed verifiers, correct as they are.
 
 ### Driving / Driven Ports
 
@@ -5588,7 +5588,7 @@ apparently-obvious `EXTEND`:
 - **`WorkTrackingSystemConnectionsController` → separate controller.** Encryption is not connection
   CRUD, and the readability report spans `OAuthCredential` rows that controller does not own.
 
-And one deliberate non-reuse: `OAuthService`'s per-connection `SemaphoreSlim` is **not** extracted into a
+And one deliberate non-reuse: `FreshOAuthToken`'s per-connection `SemaphoreSlim` is **not** extracted into a
 shared gate. It is in-process only, so it cannot coordinate replicas, and the compare-and-swap makes it
 unnecessary. Recorded so "just take the existing lock" is answered before it is proposed.
 
@@ -7087,7 +7087,7 @@ existing port.
   `WriteBackRound` and release work held behind the key. A round that never finishes silently drops
   everything it staged; held work behind a key that never released stays parked indefinitely.
 - **`ValidateConnection` is the only classifier of connection health**, and
-  `ConnectionHealthService` is the only writer of a verdict. Never-failed-and-never-tested reads
+  `ConnectionHealthCheck` is the only writer of a verdict. Never-failed-and-never-tested reads
   `Unknown`, never `Healthy`. A failure the connector cannot classify reads `Unreachable`, never
   `Authentication failed`.
 - **The connector port widens only where it pages.** A `CancellationToken` appears on the six paging
@@ -7122,7 +7122,7 @@ Full table in `docs/feature/epic-5511-task-manager/feature-delta.md`. Structural
 | Kind | Components |
 |---|---|
 | EXTEND (backend) | `IUpdateStatusStore`, `InProcessUpdateStatusStore`, `RedisUpdateStatusStore`, `UpdateStatus`, `UpdateProgress`, `IUpdateQueueService`, `UpdateQueueService`, `UpdateServiceBase`, `TeamUpdater`, `PortfolioUpdater`, `ForecastUpdater`, `UpdateController`, `IWorkTrackingConnector` (six paging methods), five connectors, `LoggingConfigurator`, `LogsController` |
-| NEW (backend) | `UpdateCancellationContext`, `IUpdateActivityService` + `UpdateActivityService`, `ConnectionHealthVerdict`, `IConnectionHealthService` + `ConnectionHealthService`, `ConnectionHealthController`, `IRecentProblems` + `RecentProblemsSink` |
+| NEW (backend) | `UpdateCancellationContext`, `IUpdateActivityService` + `UpdateActivityService`, `ConnectionHealthVerdict`, `IConnectionHealthQuery` + `ConnectionHealthQuery`, `IConnectionHealthCheck` + `ConnectionHealthCheck`, `IStaleConnectionHealthPass` + `StaleConnectionHealthPass`, `ConnectionHealthController`, `IRecentProblems` + `RecentProblemsSink` |
 | DELETE (backend) | `IOAuthHealthAggregator`, `OAuthHealthAggregator`, `OAuthHealthController` — absorbed by connection health in slice 05 |
 | NEW (frontend) | `TaskManagerIcon`, `TaskManagerPopover`, `ActivitySection`, `ConnectionsSection`, `RecentProblemsSection`, `SystemActivityService` |
 | EXTEND (frontend) | `Header.tsx` (both branches), `UpdateSubscriptionService.ts`, `ApiServiceContext.ts`, `OAuthService.ts` |
@@ -7175,7 +7175,7 @@ The three genuinely new backend units and why extending was rejected:
 | New unit | Rejected extension | Why |
 |---|---|---|
 | `UpdateCancellationContext` | `WriteBackRoundContext` | Its `WriteBackRound` has `Join`/`Leave`/`HasFinished` semantics a token has no use for; an execution with no write-back would have to carry a round to carry a token. Same shape, separate state. |
-| `ConnectionHealthService` + `ConnectionHealthVerdict` | `OAuthHealthAggregator` | Its whole shape is "count OAuth credential rows", and the connections that need covering have none. Generalising in place would leave a class named for OAuth as the authority on connections that do not use it. |
+| `ConnectionHealthCheck` + `ConnectionHealthVerdict` | `OAuthHealthAggregator` | Its whole shape is "count OAuth credential rows", and the connections that need covering have none. Generalising in place would leave a class named for OAuth as the authority on connections that do not use it. |
 | `RecentProblemsSink` | — | No in-memory log sink exists in any form; `SerilogLogConfiguration` reads a file. |
 
 ---
@@ -7193,8 +7193,8 @@ the SignalR terminal status and the `RefreshLog.Success` written by the same run
 resolved per read rather than stored (ADR-181), moments beside the ordinal rather than inside it
 (ADR-182). The read is a human opening a popover; the write is every admit and advance.
 
-**Testability**: every new unit sits behind a port. `IUpdateActivityService`, `IConnectionHealthService`
-and `IRecentProblems` are all mockable, so the controllers test without a store, a database or a logger.
+**Testability**: every new unit sits behind a port. `IUpdateActivityService`, `IConnectionHealthQuery`,
+`IConnectionHealthCheck` and `IRecentProblems` are all mockable, so the controllers test without a store, a database or a logger.
 
 ---
 
@@ -7223,7 +7223,7 @@ when Redis is configured. Chart unchanged.
 |---|---|
 | Nothing outside the update package injects `ConcurrentDictionary<UpdateKey, UpdateStatus>` | ArchUnit — `UpdateActivitySeamArchUnitTest` |
 | Only `UpdateQueueService` writes `UpdateCancellationContext` | ArchUnit |
-| Only `ConnectionHealthService` writes `ConnectionHealthVerdict` | ArchUnit |
+| Only `ConnectionHealthCheck` writes `ConnectionHealthVerdict`; `ConnectionHealthQuery` only reads it | ArchUnit |
 | The moments hash is never touched from inside a Lua script | Unit test asserting both scripts are byte-identical to their current text |
 | No component fetches connection health directly | Import rule, mirroring the existing `useRbac` constraint |
 | Every new admin route carries `RbacGuard(SystemAdmin)` | Integration test enumerating the new routes |
@@ -11624,8 +11624,8 @@ Root `Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/`, inside
 |---|---:|---|
 | `Domain` | 3 | `WorkItemStateTransitionMapper`, `ParentSourceSelector`, `DependencyFieldReferences`. The kernel and the .NET base library only |
 | `Application` | 25 | The connector port (`IWorkTrackingConnector`, the capability interfaces `IFeatureSource`, `IIncrementalSource`, `IWriteBackTarget`, the per-tracker interfaces, `IBoardInformationProvider`, `IDeliverySourceProvider`, `IDeliveryForecastPublisher`), the read refusals, the connector and system factories, `AuthenticationMethodSchema` and `AuthenticationMethodKeys`, `Board` and `BoardInformation`, `WorkItemCategoryCrossing`, `DependencySourceSelector` |
-| `Application.OAuth` | 19 | `OAuthService`, the provider registry, the state-token issuer, the refresh options, the exceptions, and the four OAuth value types (`OAuthFlowContext`, `OAuthRefreshContext`, `OAuthStateClaims`, `OAuthTokens`) |
-| `Application.ConnectionHealth` | 3 | `ConnectionHealthService`, `ConnectionHealthCadence`, `IConnectionHealthService` |
+| `Application.OAuth` | 26 | `OAuthSignIn`, `StoredOAuthGrant`, `FreshOAuthToken`, their interfaces, `OAuthCallbackAddress`, `SignInConnections`, the port for stored credentials, the provider registry, the state-token issuer, the refresh options, the exceptions, and the four OAuth value types (`OAuthFlowContext`, `OAuthRefreshContext`, `OAuthStateClaims`, `OAuthTokens`) |
+| `Application.ConnectionHealth` | 7 | `ConnectionHealthQuery`, `ConnectionHealthCheck`, `StaleConnectionHealthPass`, their interfaces, `ConnectionHealthCadence` |
 | `Adapters.Connectors.<Tracker>` | 52 | The five connectors with their mappers, verdicts and helpers (`AzureDevOps` 6, `Csv` 2, `Jira` 17 with `IssueFactory`, `Linear` 3, `ServiceNow` 14), `Auth` 8 (the auth strategies and their factory), `OAuth` 2 (option names and schema extensions) |
 | `Adapters.OAuth` | 3 | The Jira, Azure DevOps and stub OAuth providers |
 | `Adapters.Background` | 1 | `ConnectionHealthProber` |
@@ -11677,7 +11677,7 @@ prove a newcomer and a stale entry fail and a compliant twin passes. Four layout
 | R-T3 Domain inbound | Outside → `Domain` only from the list | 1: `WorkItemService` (the design also expected `Program`) |
 | R-T4 Application inbound | Outside → `Application` only from `API`, `Program`, Work Items, or the list | 7: the two Promises callers, `WriteBackService`, `TeamUpdater`, `PortfolioUpdater`, `UpdateServiceBase`, `DemoDataFactory` |
 | R-T5 Adapters inbound | Outside → `Adapters` only from `Program` or the list | 2: the two connection controllers (they read `JiraSiteAddress`) |
-| R-T6 Application outbound | No EF Core, `Data`, `API`, module `Adapters`; stored records, the key ring and demo data only through the list | 11: five where the factories and the auth schema name a connector (S09a), four for `ConnectionHealthService`, two for `OAuthService` |
+| R-T6 Application outbound | No EF Core, `Data`, `API`, module `Adapters`; stored records, the key ring and demo data only through the list | 14: five where the factories and the auth schema name a connector (S09a), four for `ConnectionHealthCheck`, two for `ConnectionHealthQuery`, two for `FreshOAuthToken`, one for `OAuthSignIn` |
 | R-T7 Leaf | The module reaches no other context | 1: the Jira renderer edge |
 | R-T8 Repositories | No module type reaches a repository except the R-T6 entries | 4, derived from R-T6 |
 | Test placement | Each unit-test file sits in its layer folder, its classes in the folder's namespace | the file list |

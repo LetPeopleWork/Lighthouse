@@ -6,14 +6,12 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.OAuth;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
-using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
 {
@@ -46,7 +44,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
         private const int RotationCycles = 5;
 
         // Tokens issued by Atlassian are seeded with a 1-hour expiry. `EnsureFreshTokenAsync`
-        // triggers a refresh once the token has less than 5 minutes (`OAuthService.RefreshWindow`)
+        // triggers a refresh once the token has less than 5 minutes (`FreshOAuthToken.RefreshWindow`)
         // until expiry — advancing 56 minutes lands inside that window and forces a refresh.
         private static readonly TimeSpan AdvanceIntoRefreshWindow = TimeSpan.FromMinutes(56);
 
@@ -75,16 +73,13 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             var refreshTokensReceivedByProvider = new List<string>();
             var providerRegistry = BuildRotatingProviderRegistry(timeProvider, refreshTokensReceivedByProvider);
 
-            var sut = new OAuthService(
+            var sut = new FreshOAuthToken(
                 providerRegistry,
                 new ConnectionReader(connectionRepository),
                 credentialRepository,
                 cryptoService.Object,
-                Mock.Of<IOAuthStateTokenIssuer>(),
-                BuildServiceConfig(),
                 timeProvider,
-                NullLogger<OAuthService>.Instance,
-                Mock.Of<IHttpContextAccessor>(),
+                NullLogger<FreshOAuthToken>.Instance,
                 OAuthRefreshOptions.Default);
 
             for (var cycle = 1; cycle <= RotationCycles; cycle++)
@@ -149,16 +144,13 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             var refreshTokensReceivedByProvider = new List<string>();
             var providerRegistry = BuildRotatingProviderRegistry(timeProvider, refreshTokensReceivedByProvider);
 
-            var sut = new OAuthService(
+            var sut = new FreshOAuthToken(
                 providerRegistry,
                 new ConnectionReader(connectionRepository),
                 credentialRepository,
                 cryptoService.Object,
-                Mock.Of<IOAuthStateTokenIssuer>(),
-                BuildServiceConfig(),
                 timeProvider,
-                NullLogger<OAuthService>.Instance,
-                Mock.Of<IHttpContextAccessor>(),
+                NullLogger<FreshOAuthToken>.Instance,
                 OAuthRefreshOptions.Default);
 
             for (var cycle = 1; cycle <= RotationCycles; cycle++)
@@ -321,13 +313,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application.OAuth
             var registryMock = new Mock<IOAuthProviderRegistry>();
             registryMock.Setup(r => r.GetByKey(ProviderKey)).Returns(providerMock.Object);
             return registryMock.Object;
-        }
-
-        private static IServiceConfig BuildServiceConfig()
-        {
-            var serviceConfig = new Mock<IServiceConfig>();
-            serviceConfig.SetupGet(c => c.BaseUrl).Returns("https://lighthouse.example.com");
-            return serviceConfig.Object;
         }
     }
 }

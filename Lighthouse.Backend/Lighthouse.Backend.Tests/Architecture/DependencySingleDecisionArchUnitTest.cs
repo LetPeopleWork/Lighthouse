@@ -26,7 +26,6 @@ using Lighthouse.Backend.Modules.Forecasting.Domain;
 using Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies;
 using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth;
-using Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth;
 using Lighthouse.Backend.Tests.TestDoubles;
 
 namespace Lighthouse.Backend.Tests.Architecture
@@ -163,13 +162,10 @@ namespace Lighthouse.Backend.Tests.Architecture
             => typeName == typeof(ParentSourceSelector).FullName
                 || typeName.StartsWith(typeof(ParentSourceSelector).FullName + "+", StringComparison.Ordinal);
 
-        // The OAuth and connection health services keep their own records (credentials, health verdicts) through a
-        // repository, and the connection reader and store are the connections' own adapters over the connection
-        // repository; none is a connector and none reads a Feature. Each is named whole, with its compiler-made nested types.
+        // The connection reader and store are the connections' own adapters over the connection repository; neither is a
+        // connector and neither reads a Feature. Each is named whole, with its compiler-made nested types.
         private static readonly Type[] TheServicesThatKeepTheirOwnRecords =
         [
-            typeof(OAuthService),
-            typeof(ConnectionHealthService),
             typeof(Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence.ConnectionReader),
             typeof(Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence.ConnectionStore),
         ];

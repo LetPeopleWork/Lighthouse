@@ -251,9 +251,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         private async Task<ClaimsPrincipal> SignedInWithAKeyOfErinLimitedTo(params ApiKeyScopeDto[] limits)
         {
             using var scope = harness.NewScope();
-            var keys = scope.ServiceProvider.GetRequiredService<IApiKeyService>();
+            var keys = scope.ServiceProvider.GetRequiredService<IApiKeyManagement>();
+            var keyCheck = scope.ServiceProvider.GetRequiredService<IApiKeyCheck>();
             var created = await keys.CreateApiKeyAsync("report key", string.Empty, "Erin", Erin, limits);
-            var validated = await keys.ValidateApiKeyWithOwnerAsync(created.PlainTextKey);
+            var validated = await keyCheck.ValidateApiKeyWithOwnerAsync(created.PlainTextKey);
             Assert.That(validated.IsValid, Is.True, "WHAT: the key just created did not validate. WHY: the scenario signs in with it. HOW: check the key's hash and salt.");
             return ApiKeyPrincipalFactory.Create(validated, "LighthouseApiKey");
         }
@@ -262,7 +263,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         {
             using var scope = harness.NewScope();
             var controller = new ApiKeyController(
-                scope.ServiceProvider.GetRequiredService<IApiKeyService>(),
+                scope.ServiceProvider.GetRequiredService<IApiKeyManagement>(),
                 scope.ServiceProvider.GetRequiredService<IRbacAdministrationService>())
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = caller } },
@@ -274,7 +275,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         private int[] KeysOfErin()
         {
             using var scope = harness.NewScope();
-            return [.. scope.ServiceProvider.GetRequiredService<IApiKeyService>().GetApiKeysByOwnerSubject(Erin).Select(key => key.Id)];
+            return [.. scope.ServiceProvider.GetRequiredService<IApiKeyManagement>().GetApiKeysByOwnerSubject(Erin).Select(key => key.Id)];
         }
 
         private static ClaimsPrincipal ErinSignedIn() => new(new ClaimsIdentity([new Claim("sub", Erin), new Claim("name", "Erin")], "oidc"));

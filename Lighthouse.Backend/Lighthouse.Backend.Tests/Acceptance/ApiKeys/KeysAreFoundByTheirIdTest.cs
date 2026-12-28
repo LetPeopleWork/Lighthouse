@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
 {
     /// <summary>
     /// A new API key names its own ID, so signing in reads that one key and compares one fast hash, however many keys are
-    /// stored. The real key service runs over a database of the scenario's own and no web host. A stored key whose salt
+    /// stored. The real key classes run over a database of the scenario's own and no web host. A stored key whose salt
     /// cannot be read shows whether a slow check ran: any slow check over it fails.
     /// </summary>
     [TestFixture]
@@ -360,7 +360,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             var aSlowCheckFailed = false;
             try
             {
-                result = await Keys(scope).ValidateApiKeyWithOwnerAsync(plainTextKey);
+                result = await KeyCheck(scope).ValidateApiKeyWithOwnerAsync(plainTextKey);
             }
             catch (FormatException)
             {
@@ -424,7 +424,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
 
         private static async Task<ClaimsPrincipal> CallerSignedInWith(string plainTextKey, IServiceScope scope)
         {
-            var answer = await Keys(scope).ValidateApiKeyWithOwnerAsync(plainTextKey);
+            var answer = await KeyCheck(scope).ValidateApiKeyWithOwnerAsync(plainTextKey);
             Assert.That(answer.IsValid, Is.True, "WHAT: the key just created was refused. WHY: the scenario signs in with it. HOW: find the key by its ID and compare the fast hash.");
             return ApiKeyPrincipalFactory.Create(answer, "LighthouseApiKey");
         }
@@ -445,7 +445,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         private static string SlowHashOf(string plainTextKey, string salt)
             => Convert.ToBase64String(Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(plainTextKey), Convert.FromBase64String(salt), 100_000, HashAlgorithmName.SHA256, 32));
 
-        private static IApiKeyService Keys(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IApiKeyService>();
+        private static IApiKeyManagement Keys(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IApiKeyManagement>();
+
+        private static IApiKeyCheck KeyCheck(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IApiKeyCheck>();
 
         private static LighthouseAppContext Database(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
 

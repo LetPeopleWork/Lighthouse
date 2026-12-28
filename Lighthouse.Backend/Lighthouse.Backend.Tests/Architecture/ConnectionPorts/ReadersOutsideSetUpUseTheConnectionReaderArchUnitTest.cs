@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Tests.Architecture.ConnectionPorts
     /// <summary>
     /// Connection health, OAuth, the forecast updater and the two demo backfill handlers only read work tracking
     /// connections, so they ask the connection reader and never a repository.
-    /// None of the five types depends on the connection repository, whether as a constructor parameter, a field
+    /// None of these types depends on the connection repository, whether as a constructor parameter, a field
     /// or a generic argument inside a method body (the forecast updater resolves it from its scope).
     /// </summary>
     [TestFixture]
@@ -32,8 +32,14 @@ namespace Lighthouse.Backend.Tests.Architecture.ConnectionPorts
             }
         }
 
-        [TestCase(typeof(ConnectionHealthService))]
-        [TestCase(typeof(OAuthService))]
+        [TestCase(typeof(ConnectionHealthQuery))]
+        [TestCase(typeof(ConnectionHealthCheck))]
+        [TestCase(typeof(StaleConnectionHealthPass))]
+        [TestCase(typeof(OAuthSignIn))]
+        [TestCase(typeof(OAuthCallbackAddress))]
+        [TestCase(typeof(StoredOAuthGrant))]
+        [TestCase(typeof(FreshOAuthToken))]
+        [TestCase(typeof(SignInConnections))]
         [TestCase(typeof(ForecastUpdater))]
         [TestCase(typeof(DemoBlockedHistoryBackfillHandler))]
         [TestCase(typeof(DemoPercentilesBackfillHandler))]

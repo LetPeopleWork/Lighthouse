@@ -22,7 +22,7 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
 {
     /// <summary>
-    /// Keys as an earlier version stored them, and people who sign in with them. The real key service runs over a
+    /// Keys as an earlier version stored them, and people who sign in with them. The real key classes run over a
     /// database of the scenario's own and no web host. Every sign-in is a request of its own.
     /// </summary>
     internal sealed class OldKeyScenario : IDisposable
@@ -95,14 +95,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         public async Task<SignIn> WhenSomeoneSignsInWith(string text)
         {
             using var scope = harness.NewScope();
-            var keys = scope.ServiceProvider.GetRequiredService<IApiKeyService>();
+            var keys = scope.ServiceProvider.GetRequiredService<IApiKeyManagement>();
+            var keyCheck = scope.ServiceProvider.GetRequiredService<IApiKeyCheck>();
             var answer = new ApiKeyValidationResult { IsValid = false };
             var aSlowCheckFailed = false;
 
             readFromTheDatabase.StartListening();
             try
             {
-                answer = await keys.ValidateApiKeyWithOwnerAsync(text);
+                answer = await keyCheck.ValidateApiKeyWithOwnerAsync(text);
             }
             catch (FormatException)
             {
@@ -123,7 +124,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
 
         public void Dispose() => harness.Dispose();
 
-        private static string LimitsOf(ApiKeyValidationResult answer, IApiKeyService keys)
+        private static string LimitsOf(ApiKeyValidationResult answer, IApiKeyManagement keys)
         {
             var listed = answer.OwnerSubject is { } owner ? keys.GetApiKeysByOwnerSubject(owner) : [];
             return JsonSerializer.Serialize(listed.Where(key => key.Id == answer.ApiKeyId).SelectMany(key => key.Scopes));

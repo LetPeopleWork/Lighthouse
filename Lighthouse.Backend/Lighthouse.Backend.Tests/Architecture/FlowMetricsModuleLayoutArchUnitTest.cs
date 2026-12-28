@@ -123,6 +123,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "ILeafUnitItems",
             "IUpperUnitItems",
             "ILeafUnitCreatedItems",
+            "IFlowItemKey",
         ];
 
         private static readonly string[] ContractFiles =
@@ -153,6 +154,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "FlowItem",
             "FlowItemEstimate",
             "FlowItemReader",
+            "ItemListReader",
             "ItemsPerDay",
             "ItemsPerDayReader",
             "MeasuredUnits",

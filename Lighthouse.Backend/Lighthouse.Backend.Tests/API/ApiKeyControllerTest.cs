@@ -17,13 +17,13 @@ namespace Lighthouse.Backend.Tests.API
 
         private const string InvalidScopeEntryMessage = "API key scope entry is invalid.";
 
-        private Mock<IApiKeyService> apiKeyServiceMock;
+        private Mock<IApiKeyManagement> apiKeyServiceMock;
         private Mock<IRbacAdministrationService> rbacAdministrationServiceMock;
 
         [SetUp]
         public void Setup()
         {
-            apiKeyServiceMock = new Mock<IApiKeyService>();
+            apiKeyServiceMock = new Mock<IApiKeyManagement>();
             apiKeyServiceMock.ReadsEntriesAsTheServiceDoes();
             rbacAdministrationServiceMock = new Mock<IRbacAdministrationService>();
             rbacAdministrationServiceMock

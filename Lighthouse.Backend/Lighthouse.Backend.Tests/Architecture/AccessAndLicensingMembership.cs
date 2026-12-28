@@ -12,6 +12,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     {
         public static IReadOnlyList<string> AccessDomain { get; } =
         [
+            "ApiKeyOwner",
             "ApiKeyPrincipalFactory",
             "ApiKeyRightsVerdict",
             "ApiKeyText",
@@ -33,15 +34,17 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         public static IReadOnlyList<string> AccessApplication { get; } =
         [
-            "ApiKeyService",
+            "ApiKeyCheck",
+            "ApiKeyManagement",
             "AuthConfigurationValidator",
             "AuthModeResolver",
             "CallerApiKeyRights",
             "CurrentUserProfileService",
             "EmbedSessionTokenService",
             "FeatureMoveAuthorization",
+            "IApiKeyCheck",
+            "IApiKeyManagement",
             "IApiKeyPermissionStore",
-            "IApiKeyService",
             "IAuthConfigurationValidator",
             "ICurrentUserProfileService",
             "IEmbedSessionTokenRepository",
@@ -53,6 +56,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "RbacAdministrationService",
             "SlowKeyCheckLimit",
             "UnitDeletedMembershipCleanupHandler",
+            "UnitsOpenToReaderLookup",
         ];
 
         public static IReadOnlyList<string> AccessContracts { get; } =
@@ -60,11 +64,13 @@ namespace Lighthouse.Backend.Tests.Architecture
             "ChecksAccessItselfAttribute",
             "IAuthModeResolver",
             "IRbacAdministrationService",
+            "IUnitsOpenToReaderQuery",
             "RequestCaller",
             "RightOnLevel",
             "UnitKey",
             "UnitReadAttribute",
             "UnitRefusalCodes",
+            "UnitsOpenToReader",
             "UnitWriteAttribute",
         ];
 

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Lighthouse.Backend.API
 {
+#pragma warning disable S6960 // Showing the health and checking a connection are one resource under one route and one permission; the rule reads the two ports as two jobs.
     /// <summary>
     /// Connection health names every connection on the instance and says what is wrong with it, which
     /// is the same instance-wide operational detail the refresh log and the log file already decided
@@ -18,25 +19,28 @@ namespace Lighthouse.Backend.API
     [RbacGuard(RbacGuardRequirement.SystemAdmin)]
     public sealed class ConnectionHealthController : ControllerBase
     {
-        private readonly IConnectionHealthService connectionHealthService;
+        private readonly IConnectionHealthQuery healthQuery;
+        private readonly IConnectionHealthCheck healthCheck;
 
-        public ConnectionHealthController(IConnectionHealthService connectionHealthService)
+        public ConnectionHealthController(IConnectionHealthQuery healthQuery, IConnectionHealthCheck healthCheck)
         {
-            this.connectionHealthService = connectionHealthService ?? throw new ArgumentNullException(nameof(connectionHealthService));
+            this.healthQuery = healthQuery ?? throw new ArgumentNullException(nameof(healthQuery));
+            this.healthCheck = healthCheck ?? throw new ArgumentNullException(nameof(healthCheck));
         }
 
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ConnectionHealthDto>>> GetHealth()
         {
-            return Ok(await connectionHealthService.GetHealthAsync());
+            return Ok(await healthQuery.GetHealthAsync());
         }
 
         [HttpPost("{connectionId}/test")]
         public async Task<ActionResult<ConnectionHealthDto>> TestConnection(int connectionId)
         {
-            var verdict = await connectionHealthService.TestConnectionAsync(connectionId);
+            var verdict = await healthCheck.TestConnectionAsync(connectionId);
 
             return verdict == null ? NotFound() : Ok(verdict);
         }
     }
+#pragma warning restore S6960
 }

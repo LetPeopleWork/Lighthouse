@@ -103,7 +103,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
         public static async Task<int> AKeyLimitedTo(IServiceProvider services, params UnitId[] units)
         {
-            var created = await services.GetRequiredService<IApiKeyService>().CreateApiKeyAsync(
+            var created = await services.GetRequiredService<IApiKeyManagement>().CreateApiKeyAsync(
                 KeyName(units), "Reads the units it is limited to", "Ada", "ada@letpeoplework.com",
                 [.. units.Select(unit => new ApiKeyScopeDto { Role = UserRole.Viewer, ScopeType = ScopeOf(unit), ScopeId = unit.Number })]);
             return created.Id;

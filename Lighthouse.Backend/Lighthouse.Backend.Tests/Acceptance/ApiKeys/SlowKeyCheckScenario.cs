@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
 {
     /// <summary>
     /// Keys as an earlier version stored them, on a clock the scenario moves and with a limit on slow checks the
-    /// scenario chooses. The real key service runs over a database of its own and no web host. Every sign-in is a
+    /// scenario chooses. The real key classes run over a database of its own and no web host. Every sign-in is a
     /// request of its own.
     /// </summary>
     internal sealed class SlowKeyCheckScenario : IDisposable
@@ -71,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         public async Task<string> GivenANewKey()
         {
             using var scope = harness.NewScope();
-            var keys = scope.ServiceProvider.GetRequiredService<IApiKeyService>();
+            var keys = scope.ServiceProvider.GetRequiredService<IApiKeyManagement>();
             return (await keys.CreateApiKeyAsync("new", string.Empty, Alex, Alex)).PlainTextKey;
         }
 
@@ -93,10 +93,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         public async Task<Answer> WhenSomeoneSignsInWith(string text)
         {
             using var scope = harness.NewScope();
-            var keys = scope.ServiceProvider.GetRequiredService<IApiKeyService>();
+            var keyCheck = scope.ServiceProvider.GetRequiredService<IApiKeyCheck>();
             try
             {
-                var answer = await keys.ValidateApiKeyWithOwnerAsync(text);
+                var answer = await keyCheck.ValidateApiKeyWithOwnerAsync(text);
                 return new Answer(answer.IsValid, answer.OwnerSubject, answer.RetryAfter, ASlowCheckFailed: false);
             }
             catch (FormatException)

@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Reports
             var access = scope.ServiceProvider.GetRequiredService<IRbacAdministrationService>();
             await access.GrantSystemAdminAsync(admin.Id);
             await access.SetTeamMemberRoleAsync(reader.Id, own.Id, UserRole.Viewer);
-            keyOfTheReader = (await scope.ServiceProvider.GetRequiredService<IApiKeyService>().CreateApiKeyAsync("CI", string.Empty, "Ines Moreau", Reader)).PlainTextKey;
+            keyOfTheReader = (await scope.ServiceProvider.GetRequiredService<IApiKeyManagement>().CreateApiKeyAsync("CI", string.Empty, "Ines Moreau", Reader)).PlainTextKey;
         }
 
         [Test]

@@ -47,7 +47,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
 
             RegisterStubOAuthProviderIfEnabled(serviceCollection, configuration);
 
-            serviceCollection.AddScoped<IOAuthService, OAuthService>();
+            serviceCollection.AddScoped<OAuthCallbackAddress>();
+            serviceCollection.AddScoped<IStoredOAuthGrant, StoredOAuthGrant>();
+            serviceCollection.AddScoped<IOAuthSignIn, OAuthSignIn>();
+
+            // One instance per scope: its lock keeps callers off the one database context they share, and makes them share one renewal.
+            serviceCollection.AddScoped<IFreshOAuthToken, FreshOAuthToken>();
             serviceCollection.AddScoped<IOAuthCredentialReader, OAuthCredentialReader>();
             serviceCollection.AddScoped<IOAuthCredentialStore, OAuthCredentialStore>();
             serviceCollection.AddScoped<IConnectionReader, ConnectionReader>();
@@ -59,11 +64,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
             serviceCollection.AddScoped<IConnectionValidationService, ConnectionValidationService>();
             serviceCollection.AddScoped<ConnectionHealthCadence>();
             serviceCollection.AddScoped<ConnectionInUsePolicy>();
-            // Registered as itself as well, because a pass over the stale connections resolves one of these
-            // per connection so that each gets a database context of its own. The interface then resolves
-            // to that same object, so a scope holds one health service rather than two.
-            serviceCollection.AddScoped<ConnectionHealthService>();
-            serviceCollection.AddScoped<IConnectionHealthService>(services => services.GetRequiredService<ConnectionHealthService>());
+            serviceCollection.AddScoped<IConnectionHealthQuery, ConnectionHealthQuery>();
+            serviceCollection.AddScoped<IConnectionHealthCheck, ConnectionHealthCheck>();
+            serviceCollection.AddScoped<IStaleConnectionHealthPass, StaleConnectionHealthPass>();
 
             // Registered as itself as well as as the background job, for the same reason the usage-data
             // services are: asking the stale connections at a moment of the caller's choosing is the only

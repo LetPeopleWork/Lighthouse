@@ -24,6 +24,7 @@ DESIGN prepared 2026-12-26 at `7934adef2`, in a worktree, documents only. The ma
 | M2 | `ConnectionHealthService` is split here. Only one of its three jobs answers a screen |
 | M3 | `RefinementViewQuery` is split here too, not left to #6965: all suppressions on services go now. This replaces "Left to the GraphQL move" in the brief |
 | M4 | The slow tests of `SkipUnchangedForecasts` move in a test lane beside slice B2, not inside it |
+| M5 | The suppression of S6960 on `ConnectionHealthController` stays, because the GraphQL rework changes the controllers anyway (2026-12-27). "No suppression is kept" is about S107 |
 
 **No suppression is kept.** So no type needs the maintainer's yes for keeping one.
 
@@ -200,6 +201,19 @@ moves follow in commits of their own. #6378 moves the metrics tests; they are no
 | Architecture documents | `ARCHITECTURE.md` and ADR-270 where they name a class that is split |
 | Mutation | Per slice, on the new classes; the score of the area does not drop |
 
+## Wave: DELIVER / Maintainer decisions (2026-12-27)
+
+| # | Decision |
+|---|---|
+| D1 | Start now, beside Story #6963 |
+| D2 | Each slice is pushed once its full gates are green. B3 and B4 go up together |
+| D3 | When `origin/main` moved before a push: merge it and build both stacks again. A conflict that is not trivial is a stop |
+| D4 | Heavy runs of Story #6963 go first while ours wait. A run that is going is never stopped |
+| D5 | Rigor as in "Slices", mutation testing after each slice |
+
+Baseline counted again on 2026-12-27 at `05fc18cc9`: the same 10 types and 18 files. Since the design, only imports and calls
+to the new metrics contract changed in `ForecastService` and `WriteBackTriggerService`.
+
 ## Wave: DEVOPS / [REF] Answers
 
 - Platform risk: none. No configuration, deployment or start-up change.
@@ -207,7 +221,7 @@ moves follow in commits of their own. #6378 moves the metrics tests; they are no
 
 ## Checklist
 
-- [ ] Baseline counted again at the start
+- [x] Baseline counted again at the start
 - [ ] No parameter object and no `[FromServices]`
 - [ ] The list in `WorkItemRefreshShapeArchUnitTest` is shorter by one or two files per slice and never longer
 - [ ] Existing tests unmodified until each split is green
@@ -215,3 +229,24 @@ moves follow in commits of their own. #6378 moves the metrics tests; they are no
 - [ ] Mutation recorded per slice
 - [ ] Architecture documents updated in the same change
 - [ ] Improvement log of the catalogue written at the close
+
+## Wave: DELIVER / Part A is done, how to go on with part B (2026-12-27)
+
+Part A (A1 to A4) is on `main`. The maintainer stopped before part B on 2026-12-27 ("only A"), so the Story stays Active.
+Record of part A: `docs/evolution/story-6380-a-no-s107-access-and-connections/evolution.md`.
+
+**Part B starts from here:**
+
+1. Decided already: the splits B1 to B5 above, M1 to M5, the rigor per slice, B3 and B4 pushed together. No question is open.
+2. The nwdes feature `story-6380-b-no-s107-forecast-and-demo` has its promises, five slices and ten fixed expectations. It lies in this
+   repository under `docs/feature/`. Its design is **not** recorded yet: the solution architect is the next role.
+3. Count the baseline again: the list `FilesSilencingTheParameterCountRule` holds 13 files, five of them services.
+
+**What part A taught, for the slices of part B:**
+
+- All slices change one line of the same list file, so each slice renews the approval of the earlier oracles before the candidate review.
+- A support file that is approved is never edited again: it names neither the old class nor a new one.
+- A law must not be proven by a test file that its own slice renames.
+- Name a shared test set-up file as a target in the design, or the slice review refuses it.
+- Record the craft runs on the commit, not on uncommitted changes.
+- Compare each moved method with the original line by line before the commit; it took minutes and showed every split to be a pure move.

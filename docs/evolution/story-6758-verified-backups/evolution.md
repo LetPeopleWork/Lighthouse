@@ -34,7 +34,7 @@ checked on a running Lighthouse of its own. CI is green up to `1c8d54a9d`.
 | Context map, `ARCHITECTURE.md` | Done: `ARCHITECTURE.md` (ADR-019, ADR-286) says what shipped. ADR-270 needs no change: backups stay in the platform lane, and no context, term or event is new. The security self-assessment in `docs/compliance` names the new protection |
 | Usage-data event | N/A, because this protects a file and is not a feature somebody chooses; how often a restore is refused would tell about an installation's incidents |
 | Expensive tests in the area | See the table below |
-| Mutation | Backend 86.06 % (96.30 % on changed lines), frontend 92.63 %, see `mutation/results.md`. The SQLite fix came after that run; its file gets a run of its own, and the score is added there |
+| Mutation | Backend 86.06 % (96.30 % on changed lines), frontend 92.63 %, see `mutation/results.md`. `SqliteDatabaseManagementProvider.cs` was changed after that run and has no score of its own (maintainer, 2026-12-27: the gate is met). Its two new tests failed before the fix and pass with it |
 | Release notes | N/A; written at /release |
 
 | Test | Outcome |

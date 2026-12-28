@@ -10,25 +10,15 @@ import { buildViewData } from "./widgetViewData";
 // a release that way. So every payload the builder returns has to be classified here, and a new
 // one that is in neither list fails until somebody decides which it is.
 describe("which lists carry the risk column", () => {
-	const LISTS_WHAT_IS_IN_FLIGHT_TODAY = [
-		"wipOverview",
-		"totalWorkItemAge",
-		"workItemAgePercentiles",
-		"aging",
-		"sleRisk",
-	];
+	const LISTS_WHAT_IS_IN_FLIGHT_TODAY = ["workItemAgePercentiles", "sleRisk"];
 
 	const DOES_NOT_LIST_WHAT_IS_IN_FLIGHT_TODAY = [
 		"blockedOverview",
-		"staleOverview",
 		"featuresWorkedOnOverview",
 		"percentiles",
 		"withinSle",
 		"cycleScatter",
 		"workDistribution",
-		"wipOverTime",
-		"totalWorkItemAgeOverTime",
-		"stacked",
 		"estimationVsCycleTime",
 		"featureSize",
 		"featureSizePercentiles",
@@ -72,7 +62,6 @@ describe("which lists carry the risk column", () => {
 			ownerKind,
 			inProgressItems: [inFlightItem(1, "ZEN-1"), inFlightItem(2, "ZEN-2")],
 			blockedItems: [],
-			staleItems: [],
 			featuresInProgress: undefined,
 			cycleTimeData: [],
 			throughputData: null,
@@ -92,9 +81,7 @@ describe("which lists carry the risk column", () => {
 			estimationVsCycleTimeData: null,
 			arrivalsData: null,
 			workItemLookup: new Map(),
-			perStatePercentileValues: [],
 			sleRiskValues,
-			doingStates: ["In Progress"],
 			terms: {
 				workItem: "Work Item",
 				workItems: "Work Items",
@@ -160,35 +147,15 @@ describe("which lists carry the risk column", () => {
 		},
 	);
 
-	// Lighthouse judged staleness on the range's last day, so the Time in State label beside its
-	// reason must count to that same day, not to today.
-	it.each(["wipOverview", "staleOverview"])(
-		"the %s list counts Time in State to the range's last day",
-		(key) => {
-			const rangeEnd = new Date(2026, 4, 25);
-
-			const list = viewDataWith([], "team", { endDate: rangeEnd })[key];
-
-			expect(list?.timeInStateColumn?.now).toBe(rangeEnd);
-		},
-	);
-
 	const CONTEXT_OF_EVERY_LIST: Record<string, WorkItemsDialogContextId> = {
-		wipOverview: "inProgress",
 		blockedOverview: "blocked",
-		staleOverview: "stale",
 		featuresWorkedOnOverview: "inProgress",
 		percentiles: "closedItems",
 		withinSle: "closedItems",
-		totalWorkItemAge: "inProgress",
 		workItemAgePercentiles: "inProgress",
 		sleRisk: "inProgress",
 		cycleScatter: "closedItems",
 		workDistribution: "workDistribution",
-		aging: "aging",
-		wipOverTime: "inProgress",
-		totalWorkItemAgeOverTime: "inProgress",
-		stacked: "startedAndClosed",
 		estimationVsCycleTime: "estimation",
 		featureSize: "featureSize",
 		featureSizePercentiles: "featureSize",
@@ -231,12 +198,7 @@ describe("which lists carry the risk column", () => {
 		},
 	);
 
-	const LISTS_IN_PROGRESS_OVER_THE_RANGE = [
-		"wipOverTime",
-		"totalWorkItemAgeOverTime",
-		"wipPbc",
-		"totalWorkItemAgePbc",
-	];
+	const LISTS_IN_PROGRESS_OVER_THE_RANGE = ["wipPbc", "totalWorkItemAgePbc"];
 
 	it("the lists of what was in progress over the range measure age on the range's last day, and no other list does", () => {
 		const lastDay = new Date("2026-09-30T12:00:00");
@@ -318,21 +280,14 @@ describe("which lists carry the risk column", () => {
 		);
 
 		expect(titles).toEqual({
-			wipOverview: "Zen Items in Progress",
 			blockedOverview: "Halted Tasks",
-			staleOverview: "Stale Tasks",
 			featuresWorkedOnOverview: "Goals being Worked On",
 			percentiles: "Closed Tasks",
 			withinSle: "Closed Tasks",
-			totalWorkItemAge: "Zen Items in Progress",
 			workItemAgePercentiles: "Zen Items in Progress",
 			sleRisk: "Zen Items in Progress",
 			cycleScatter: "Closed Tasks",
 			workDistribution: "Tasks Distribution",
-			aging: "Tasks in Progress",
-			wipOverTime: "Zen Items In Progress",
-			totalWorkItemAgeOverTime: "Zen Items Contributing to Total Age",
-			stacked: "Started and Closed Tasks",
 			estimationVsCycleTime: "Tasks with Estimates",
 			featureSize: "Goals",
 			featureSizePercentiles: "Closed Goals",
@@ -354,7 +309,6 @@ describe("which lists carry the risk column", () => {
 		const built = viewDataWith([], "team", {
 			inProgressItems: [aWorkItem(1), aWorkItem(2)],
 			blockedItems: [aWorkItem(4)],
-			staleItems: [aWorkItem(5)],
 			featuresInProgress: { items: [aWorkItem(6)], hiddenCount: 0 },
 			cycleTimeData: [aWorkItem(7)],
 			throughputData: new RunChartData(
@@ -371,21 +325,14 @@ describe("which lists carry the risk column", () => {
 		});
 
 		expect(idsOfEvery(built)).toEqual({
-			wipOverview: [1, 2],
 			blockedOverview: [4],
-			staleOverview: [5],
 			featuresWorkedOnOverview: [6],
 			percentiles: [7],
 			withinSle: [7],
-			totalWorkItemAge: [1, 2],
 			workItemAgePercentiles: [1, 2],
 			sleRisk: [1, 2],
 			cycleScatter: [7],
 			workDistribution: [7, 1, 2],
-			aging: [1, 2],
-			wipOverTime: [20],
-			totalWorkItemAgeOverTime: [20],
-			stacked: [30, 10, 11],
 			estimationVsCycleTime: [],
 			featureSize: [],
 			featureSizePercentiles: [],
@@ -396,27 +343,6 @@ describe("which lists carry the risk column", () => {
 			featureSizePbc: [],
 			arrivalsPbc: [30, 31],
 		});
-	});
-
-	it("Started and Closed Work Items counts only what was started and is still open, and what finished", () => {
-		const arrivalsOnly = viewDataWith([], "team", {
-			arrivalsData: new RunChartData(
-				{
-					0: [
-						aWorkItem(30, { closedDate: null as unknown as Date }),
-						aWorkItem(31),
-					],
-				},
-				1,
-				2,
-			),
-		});
-		const throughputOnly = viewDataWith([], "team", {
-			throughputData: new RunChartData({ 0: [aWorkItem(10)] }, 1, 1),
-		});
-
-		expect(arrivalsOnly.stacked?.items.map((item) => item.id)).toEqual([30]);
-		expect(throughputOnly.stacked?.items.map((item) => item.id)).toEqual([10]);
 	});
 
 	it("the Estimation list holds each Work Item an estimate point names, and skips ones the lookup does not know", () => {

@@ -21,7 +21,9 @@ namespace Lighthouse.Backend.Tests.Architecture.RepositoryConditions
         [
             typeof(RefinementList).FullName!,
             typeof(WriteBackTriggerService).FullName!,
-            typeof(ConnectionHealthService).FullName!,
+            typeof(ConnectionHealthQuery).FullName!,
+            typeof(ConnectionHealthCheck).FullName!,
+            typeof(StaleConnectionHealthPass).FullName!,
             typeof(FeaturesController).FullName!,
             typeof(TeamMetricsController).FullName!,
             typeof(PortfolioMetricsController).FullName!,

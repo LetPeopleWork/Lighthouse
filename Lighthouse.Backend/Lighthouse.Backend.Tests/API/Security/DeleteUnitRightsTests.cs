@@ -280,7 +280,7 @@ namespace Lighthouse.Backend.Tests.API.Security
         private async Task<string> IssueTeamScopedKeyOwnedBy(string ownerSubject)
         {
             using var scope = rootFactory.Services.CreateScope();
-            var apiKeyService = scope.ServiceProvider.GetRequiredService<IApiKeyService>();
+            var apiKeyService = scope.ServiceProvider.GetRequiredService<IApiKeyManagement>();
 
             var creationResult = await apiKeyService.CreateApiKeyAsync(
                 name: $"team-scoped-key-{Guid.NewGuid():N}",

@@ -21,7 +21,7 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
 {
     /// <summary>
-    /// A person creates an API key, sees it in their list and deletes it, with the real key service over a database of
+    /// A person creates an API key, sees it in their list and deletes it, with the real key classes over a database of
     /// the scenario's own and no web host. What the list shows of a key's limits is read back from what creating it stored.
     /// How the answers are named on the wire is asserted once, on the wire contract.
     /// </summary>
@@ -266,7 +266,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
         private async Task<KeyCaller> CallerSignedInWith(string plainTextKey)
         {
             using var scopeOfTheStep = harness.NewScope();
-            var validated = await Keys(scopeOfTheStep).ValidateApiKeyWithOwnerAsync(plainTextKey);
+            var validated = await KeyCheck(scopeOfTheStep).ValidateApiKeyWithOwnerAsync(plainTextKey);
             Assert.That(validated.IsValid, Is.True, "WHAT: the key just created did not validate. WHY: the scenario signs in with it. HOW: check the key's hash and salt.");
             return new KeyCaller(harness, ApiKeyPrincipalFactory.Create(validated, "LighthouseApiKey"));
         }
@@ -300,6 +300,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.ApiKeys
             return await Keys(scopeOfTheStep).DeleteApiKey(id, owner);
         }
 
-        private static IApiKeyService Keys(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IApiKeyService>();
+        private static IApiKeyManagement Keys(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IApiKeyManagement>();
+
+        private static IApiKeyCheck KeyCheck(IServiceScope scope) => scope.ServiceProvider.GetRequiredService<IApiKeyCheck>();
     }
 }

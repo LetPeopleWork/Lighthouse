@@ -470,7 +470,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             services.AddScoped<IRefreshLogService, RefreshLogService>();
             services.AddScoped(_ => NothingToWriteBack());
             services.AddScoped(_ => NothingStagedToWriteBack());
-            services.AddScoped(_ => Mock.Of<IConnectionHealthService>());
+            services.AddScoped(_ => Mock.Of<IConnectionHealthCheck>());
 
             RegisterTheRefreshReactionsInTheStartUpOrder(services);
         }

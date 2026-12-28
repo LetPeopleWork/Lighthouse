@@ -129,29 +129,23 @@ describe("which widgets are behind the selected window", () => {
 
 	it("a chart is loading while any one of its inputs has not answered the selected window", () => {
 		const states: FetchKeyStates = {
-			arrivals: answered,
-			throughput: behindWithOldData,
+			cycleTimeData: answered,
+			inProgressItems: behindWithOldData,
 		};
 
-		expect(widgetStatusFor("stacked", states, false)).toBe("loading");
+		expect(widgetStatusFor("workDistribution", states, false)).toBe("loading");
 	});
 
 	// Written out rather than read from the requirements table, so a request dropped from a chart's
 	// list shows up here as a chart that stops waiting for it.
 	it.each<[string, MetricsFetchKey]>([
-		["wipOverview", "inProgressItems"],
 		["wipOverview", "sleRisk"],
 		["sleRisk", "inProgressItems"],
 		["sleRisk", "sleRisk"],
-		["totalWorkItemAge", "inProgressItems"],
 		["workItemAgePercentiles", "inProgressItems"],
-		["aging", "inProgressItems"],
 		["aging", "cycleTimePercentiles"],
 		["aging", "workItemAgePercentiles"],
-		["totalWorkItemAgeOverTime", "wipOverTime"],
 		["totalWorkItemAgeOverTime", "pbcCore"],
-		["stacked", "throughput"],
-		["stacked", "arrivals"],
 		["loadBalanceMatrix", "inProgressItems"],
 		["loadBalanceMatrix", "totalWorkItemAge"],
 		["arrivalsPbc", "arrivals"],
@@ -296,30 +290,27 @@ describe("every request a chart waits on", () => {
 describe("whether a chart has an older picture to dim", () => {
 	it("has none on a first visit, before anything it shows has answered", () => {
 		expect(
-			widgetHasData("stacked", {
-				arrivals: neverAnswered,
-				throughput: neverAnswered,
-				wipOverTime: neverAnswered,
+			widgetHasData("workDistribution", {
+				cycleTimeData: neverAnswered,
+				inProgressItems: neverAnswered,
 			}),
 		).toBe(false);
 	});
 
 	it("has one once everything it shows has answered some window, even while it is behind again", () => {
 		expect(
-			widgetHasData("stacked", {
-				arrivals: behindWithOldData,
-				throughput: answered,
-				wipOverTime: answered,
+			widgetHasData("workDistribution", {
+				cycleTimeData: behindWithOldData,
+				inProgressItems: answered,
 			}),
 		).toBe(true);
 	});
 
 	it("has none while any one of its inputs has never answered", () => {
 		expect(
-			widgetHasData("stacked", {
-				arrivals: answered,
-				throughput: neverAnswered,
-				wipOverTime: answered,
+			widgetHasData("workDistribution", {
+				cycleTimeData: answered,
+				inProgressItems: neverAnswered,
 			}),
 		).toBe(false);
 	});

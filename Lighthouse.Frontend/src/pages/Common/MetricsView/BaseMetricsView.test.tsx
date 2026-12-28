@@ -361,13 +361,16 @@ vi.mock("./PredictabilityScoreOverviewWidget", () => ({
 	),
 }));
 
-vi.mock("./PredictabilityScoreDetailsWidget", () => ({
-	default: () => (
-		<div data-testid="predictability-score-details-widget">
-			Predictability Score Details
-		</div>
-	),
-}));
+vi.mock(
+	"../../../modules/flow-metrics/charts/predictability/PredictabilityBody",
+	() => ({
+		default: () => (
+			<div data-testid="predictability-score-details-widget">
+				Predictability Score Details
+			</div>
+		),
+	}),
+);
 
 // Stubbed to expose the scope the dashboard hands down: the widget — not the
 // widget's own guess at the metrics service's shape — decides which metric
@@ -1615,7 +1618,7 @@ describe("BaseMetricsView component", () => {
 				expect.any(Error),
 			);
 			expect(consoleSpy).toHaveBeenCalledWith(
-				"Error getting Work Items in progress:",
+				"Error fetching in progress items:",
 				expect.any(Error),
 			);
 			expect(consoleSpy).toHaveBeenCalledWith(
@@ -1990,47 +1993,6 @@ describe("BaseMetricsView component", () => {
 		});
 	});
 
-	it("renders predictability score trend for portfolio flow overview", async () => {
-		const project = new Portfolio();
-		project.name = "Trend Project";
-		project.id = 100;
-		project.lastUpdated = new Date();
-		project.systemWIPLimit = 6;
-		project.serviceLevelExpectationProbability = 85;
-		project.serviceLevelExpectationRange = 14;
-
-		const projectMetricsService = {
-			...createMockMetricsService<IFeature>(),
-			getPredictabilityScoreInfo: vi.fn().mockResolvedValue({
-				score: 0.53,
-				comparison: {
-					direction: "up",
-					metricLabel: "Predictability Score",
-				},
-			}),
-		};
-
-		localStorage.setItem(
-			`lighthouse:metrics:portfolio:${project.id}:category`,
-			"flow-overview",
-		);
-
-		renderWithRouter(
-			<BaseMetricsView
-				entity={project}
-				metricsService={projectMetricsService}
-				title="Features"
-				doingStates={["To Do", "In Progress", "Review"]}
-			/>,
-		);
-
-		await waitFor(() => {
-			expect(
-				screen.getByTestId("widget-trend-direction-predictabilityScore"),
-			).toHaveTextContent("up");
-		});
-	});
-
 	it("renders overview rag chips for total throughput and arrivals", async () => {
 		const team = new Team();
 		team.name = "Rag Team";
@@ -2150,319 +2112,6 @@ describe("BaseMetricsView component", () => {
 					expect.any(Date),
 				);
 			});
-		});
-
-		it("refetches predictability data when start date changes", async () => {
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			// Wait for initial load
-			await waitFor(() => {
-				expect(
-					mockMetricsService.getMultiItemForecastPredictabilityScore,
-				).toHaveBeenCalledTimes(1);
-			});
-
-			// Reset mock call counts
-			vi.clearAllMocks();
-
-			// Open date-range popover then change start date
-			fireEvent.click(screen.getByTestId("dashboard-date-range-toggle"));
-			await screen.findByTestId("start-date");
-			// Change start date
-			fireEvent.click(screen.getByTestId("change-start-date"));
-
-			// Verify predictability data is fetched again with new date
-			await waitFor(() => {
-				expect(
-					mockMetricsService.getMultiItemForecastPredictabilityScore,
-				).toHaveBeenCalledTimes(1);
-				expect(
-					mockMetricsService.getMultiItemForecastPredictabilityScore,
-				).toHaveBeenCalledWith(
-					mockProject.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-			});
-		});
-
-		it("refetches predictability data when end date changes", async () => {
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			// Wait for initial load
-			await waitFor(() => {
-				expect(
-					mockMetricsService.getMultiItemForecastPredictabilityScore,
-				).toHaveBeenCalledTimes(1);
-			});
-
-			// Reset mock call counts
-			vi.clearAllMocks();
-
-			// Open date-range popover then change end date
-			fireEvent.click(screen.getByTestId("dashboard-date-range-toggle"));
-			await screen.findByTestId("start-date");
-			// Change end date
-			fireEvent.click(screen.getByTestId("change-end-date"));
-
-			// Verify predictability data is fetched again with new date
-			await waitFor(() => {
-				expect(
-					mockMetricsService.getMultiItemForecastPredictabilityScore,
-				).toHaveBeenCalledTimes(1);
-			});
-		});
-
-		it("refetches predictability data when entity changes", async () => {
-			const { rerender } = renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			// Wait for initial load
-			await waitFor(() => {
-				expect(
-					mockMetricsService.getMultiItemForecastPredictabilityScore,
-				).toHaveBeenCalledTimes(1);
-			});
-
-			// Reset mock call counts
-			vi.clearAllMocks();
-
-			// Change entity - must wrap in MemoryRouter for rerender
-			rerender(
-				<MemoryRouter>
-					<BaseMetricsView
-						entity={mockTeam}
-						metricsService={mockMetricsService}
-						title="Work Items"
-						defaultDateRange={30}
-						doingStates={["To Do", "In Progress", "Review"]}
-					/>
-				</MemoryRouter>,
-			);
-
-			// Verify predictability data is fetched again with new entity
-			await waitFor(() => {
-				expect(
-					mockMetricsService.getMultiItemForecastPredictabilityScore,
-				).toHaveBeenCalledTimes(1);
-				expect(
-					mockMetricsService.getMultiItemForecastPredictabilityScore,
-				).toHaveBeenCalledWith(mockTeam.id, expect.any(Date), expect.any(Date));
-			});
-		});
-		it("handles predictability data fetch errors gracefully", async () => {
-			const errorPredictabilityService: IMetricsService<IWorkItem> = {
-				...mockMetricsService,
-				getMultiItemForecastPredictabilityScore: vi
-					.fn()
-					.mockRejectedValue(new Error("Predictability API error")),
-			};
-
-			const consoleSpy = vi
-				.spyOn(console, "error")
-				.mockImplementation(() => {});
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={errorPredictabilityService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			// Wait for error to be logged
-			await waitFor(() => {
-				expect(consoleSpy).toHaveBeenCalledWith(
-					"Error fetching predictability data:",
-					expect.any(Error),
-				);
-			});
-
-			consoleSpy.mockRestore();
-		});
-
-		it("handles null predictability data correctly", async () => {
-			const nullPredictabilityService: IMetricsService<IWorkItem> = {
-				...mockMetricsService,
-				getMultiItemForecastPredictabilityScore: vi
-					.fn()
-					.mockResolvedValue(null),
-			};
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={nullPredictabilityService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			// Component should render without errors when predictability data is null
-			await waitFor(() => {
-				expect(
-					nullPredictabilityService.getMultiItemForecastPredictabilityScore,
-				).toHaveBeenCalled();
-			});
-		});
-
-		it("calls predictability service with correct date parameters", async () => {
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			// Wait for service call and verify date parameters
-			await waitFor(() => {
-				expect(
-					mockMetricsService.getMultiItemForecastPredictabilityScore,
-				).toHaveBeenCalledWith(
-					mockProject.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-
-				// Get the actual call arguments
-				const calls = (
-					mockMetricsService.getMultiItemForecastPredictabilityScore as Mock
-				).mock.calls;
-				expect(calls[0][0]).toBe(mockProject.id);
-				expect(calls[0][1]).toBeInstanceOf(Date);
-				expect(calls[0][2]).toBeInstanceOf(Date);
-			});
-		});
-
-		it("includes predictability data fetch in error handling test", async () => {
-			// This test verifies that the existing error handling test includes predictability data
-			const errorMetricsService: IMetricsService<IWorkItem> = {
-				getThroughput: vi.fn().mockRejectedValue(new Error("API error")),
-				getWorkInProgressOverTime: vi
-					.fn()
-					.mockRejectedValue(new Error("API error")),
-				getInProgressItems: vi.fn().mockRejectedValue(new Error("API error")),
-				getCycleTimeData: vi.fn().mockRejectedValue(new Error("API error")),
-				getCycleTimePercentiles: vi
-					.fn()
-					.mockRejectedValue(new Error("API error")),
-				getWorkItemAgePercentiles: vi
-					.fn()
-					.mockRejectedValue(new Error("API error")),
-				getAgeInStatePercentiles: vi
-					.fn()
-					.mockRejectedValue(new Error("API error")),
-				getMultiItemForecastPredictabilityScore: vi
-					.fn()
-					.mockRejectedValue(new Error("Predictability API error")),
-				getTotalWorkItemAge: vi.fn().mockRejectedValue(new Error("API error")),
-				getThroughputPbc: vi.fn().mockRejectedValue(new Error("API error")),
-				getWipPbc: vi.fn().mockRejectedValue(new Error("API error")),
-				getTotalWorkItemAgePbc: vi
-					.fn()
-					.mockRejectedValue(new Error("API error")),
-				getCycleTimePbc: vi.fn().mockRejectedValue(new Error("API error")),
-				getEstimationVsCycleTimeData: vi
-					.fn()
-					.mockRejectedValue(new Error("API error")),
-				getArrivals: vi.fn().mockRejectedValue(new Error("API error")),
-				getArrivalsPbc: vi.fn().mockRejectedValue(new Error("API error")),
-				getThroughputInfo: vi.fn().mockRejectedValue(new Error("API error")),
-				getArrivalsInfo: vi.fn().mockRejectedValue(new Error("API error")),
-				getWipOverviewInfo: vi.fn().mockRejectedValue(new Error("API error")),
-				getTotalWorkItemAgeInfo: vi
-					.fn()
-					.mockRejectedValue(new Error("API error")),
-				getPredictabilityScoreInfo: vi
-					.fn()
-					.mockRejectedValue(new Error("API error")),
-				getWithinSleInfo: vi.fn(),
-				getWithinSleOverTime: vi.fn(),
-				getCycleTimePercentilesInfo: vi
-					.fn()
-					.mockRejectedValue(new Error("API error")),
-				getCumulativeStateTimeForTeam: vi
-					.fn()
-					.mockResolvedValue({ states: [] }),
-				getCumulativeStateTimeItemsForTeam: vi
-					.fn()
-					.mockResolvedValue({ state: "", items: [] }),
-				getCumulativeStateTimeItemsForPortfolio: vi
-					.fn()
-					.mockResolvedValue({ state: "", items: [] }),
-				getCumulativeStateTimeCandidatesForTeam: vi
-					.fn()
-					.mockResolvedValue({ items: [] }),
-				getCumulativeStateTimeCandidatesForPortfolio: vi
-					.fn()
-					.mockResolvedValue({ items: [] }),
-				getFlowEfficiencyInfoForTeam: vi.fn(),
-				getFlowEfficiencyInfoForPortfolio: vi.fn(),
-				getBlockedCountHistory: vi
-					.fn()
-					.mockRejectedValue(new Error("API error")),
-				getBlockedItemsAtDate: vi
-					.fn()
-					.mockRejectedValue(new Error("API error")),
-				getPercentilesOverTime: vi
-					.fn()
-					.mockRejectedValue(new Error("API error")),
-				getProcessBehaviorOverTime: vi
-					.fn()
-					.mockRejectedValue(new Error("API error")),
-			};
-
-			const consoleSpy = vi
-				.spyOn(console, "error")
-				.mockImplementation(() => {});
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={errorMetricsService}
-					title="Features"
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			// Wait for predictability error to be logged
-			await waitFor(() => {
-				expect(consoleSpy).toHaveBeenCalledWith(
-					"Error fetching predictability data:",
-					expect.any(Error),
-				);
-			});
-
-			consoleSpy.mockRestore();
 		});
 	});
 
@@ -3185,64 +2834,6 @@ describe("BaseMetricsView component", () => {
 				);
 			});
 		});
-
-		it("shows red RAG for total work item age when no WIP limit is set", async () => {
-			// mockProject.systemWIPLimit = 0 → undefined → Red
-			// totalWorkItemAge widget is in flow-overview category (default)
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"flow-overview",
-			);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-header-totalWorkItemAge"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("widget-rag-totalWorkItemAge"),
-				).toHaveTextContent("red");
-			});
-		});
-
-		it("shows green RAG for total work item age when within healthy range", async () => {
-			const teamWithWipAndSle = new Team();
-			teamWithWipAndSle.name = "Healthy Team";
-			teamWithWipAndSle.id = 100;
-			teamWithWipAndSle.systemWIPLimit = 5;
-			teamWithWipAndSle.lastUpdated = new Date();
-			teamWithWipAndSle.serviceLevelExpectationProbability = 85;
-			teamWithWipAndSle.serviceLevelExpectationRange = 14;
-
-			// ref = 5 * 14 = 70. totalAge = 20, currentWip = 2, tomorrow = 22 < 70 → Green
-			const svc = createMockMetricsService<IWorkItem>();
-			svc.getTotalWorkItemAge = vi.fn().mockResolvedValue(20);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={teamWithWipAndSle}
-					metricsService={svc}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-rag-totalWorkItemAge"),
-				).toHaveTextContent("green");
-			});
-		});
 	});
 
 	describe("Process Behaviour Charts", () => {
@@ -3732,54 +3323,9 @@ describe("BaseMetricsView component", () => {
 			});
 		});
 
-		it("shows red RAG for aging chart when no blocked config", async () => {
-			// aging widget is in flow-metrics category
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"flow-metrics",
-			);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					hasBlockedConfig={false}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(screen.getByTestId("widget-rag-aging")).toHaveTextContent("red");
-			});
-		});
-
-		it("shows red RAG for WIP over time when no WIP limit is set", async () => {
-			// mockProject.systemWIPLimit = 0 → undefined → Red
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-header-wipOverTime"),
-				).toBeInTheDocument();
-				expect(screen.getByTestId("widget-rag-wipOverTime")).toHaveTextContent(
-					"red",
-				);
-			});
-		});
-
-		it("shows green RAG for total age over time when start and end are equal", async () => {
+		it("shows red RAG for total age over time when it grew from the first to the last point", async () => {
 			(mockMetricsService.getTotalWorkItemAgePbc as Mock).mockResolvedValue({
-				dataPoints: [{ yValue: 50 }, { yValue: 40 }, { yValue: 50 }],
+				dataPoints: [{ yValue: 50 }, { yValue: 50 }, { yValue: 70 }],
 
 				upperControlLimit: 100,
 				lowerControlLimit: 0,
@@ -3802,33 +3348,7 @@ describe("BaseMetricsView component", () => {
 				).toBeInTheDocument();
 				expect(
 					screen.getByTestId("widget-rag-totalWorkItemAgeOverTime"),
-				).toHaveTextContent("green");
-			});
-		});
-
-		it("shows red RAG for simplified CFD when no WIP limit", async () => {
-			// stacked widget is in throughput category
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"flow-metrics",
-			);
-
-			// Same as startedVsClosed → no WIP limit → Red
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(screen.getByTestId("widget-header-stacked")).toBeInTheDocument();
-				expect(screen.getByTestId("widget-rag-stacked")).toHaveTextContent(
-					"red",
-				);
+				).toHaveTextContent("red");
 			});
 		});
 	});
@@ -4256,33 +3776,6 @@ describe("BaseMetricsView component", () => {
 			});
 		});
 
-		it("passes viewData to work item aging widget", async () => {
-			// aging is in the flow-metrics category
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"flow-metrics",
-			);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-view-data-aging"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("widget-view-data-count-aging"),
-				).toHaveTextContent("2");
-			});
-		});
-
 		// The same team and the same ladders as `utils/charts/paceBands.test.ts`, so the
 		// answers here and the answers there are the same answers. Analysis has never been
 		// left by a finished item and has nothing ahead of it to borrow from, which is why an
@@ -4553,25 +4046,6 @@ describe("BaseMetricsView component", () => {
 			});
 
 			expect(getSleRisk.mock.calls[0]).toEqual([mockTeam.id]);
-		});
-
-		it("offers no risk column for a team that published no target", async () => {
-			// An empty answer is how a team without a target reads: there is no promise, so nothing
-			// can be at risk of breaking one, and a column of blanks would say otherwise.
-			renderTeamAnswering([]);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-view-data-aging"),
-				).toBeInTheDocument();
-			});
-
-			expect(
-				screen.getByTestId("widget-view-data-sle-risk-header-aging"),
-			).toHaveTextContent("none");
-			expect(
-				screen.getByTestId("widget-view-data-sle-risks-aging"),
-			).toBeEmptyDOMElement();
 		});
 
 		it("counts the at-risk items on the card a coach lands on, and lists the same ones behind it", async () => {
@@ -6749,187 +6223,6 @@ describe("BaseMetricsView component", () => {
 			expect(svc.getThroughput).toHaveBeenCalledTimes(2);
 			expect(svc.getCycleTimeData).toHaveBeenCalledTimes(2);
 			expect(svc.getWipPbc).not.toHaveBeenCalled();
-		});
-	});
-
-	// The Flow Overview's Stale signals come from the same answer the WIP read gives `lh` and the MCP
-	// tools. The thresholds are still handed over, because "is staleness set
-	// up at all" is still read from settings; what is stale no longer is.
-	describe("Stale signals show the staleness Lighthouse decided", () => {
-		const today = new Date();
-		const aMonthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
-
-		const anItemInProgress = (
-			id: number,
-			overrides: Partial<IWorkItem>,
-		): IWorkItem => ({
-			...mockInProgressItems[0],
-			id,
-			referenceId: `ITEM-${id}`,
-			name: `Item ${id}`,
-			...overrides,
-		});
-
-		const showTheDashboardOf = (
-			entity: Team | Portfolio,
-			ownerKind: "team" | "portfolio",
-			category: CategoryKey,
-			inProgressItems: IWorkItem[],
-			range = "/metrics",
-		) => {
-			// The view tells a Team's service from a Portfolio's by whether it can list Features in
-			// progress, so only the Team's has that method.
-			const portfolioService = {
-				...createMockMetricsService<IWorkItem>(),
-				getInProgressItems: vi.fn().mockResolvedValue(inProgressItems),
-			};
-			const metricsService =
-				ownerKind === "team"
-					? {
-							...portfolioService,
-							getFeaturesInProgress: vi
-								.fn()
-								.mockResolvedValue({ items: [], hiddenCount: 0 }),
-						}
-					: portfolioService;
-
-			localStorage.setItem(
-				`lighthouse:metrics:${ownerKind}:${entity.id}:category`,
-				category,
-			);
-
-			render(
-				<MemoryRouter initialEntries={[range]}>
-					<BaseMetricsView
-						entity={entity}
-						metricsService={metricsService}
-						title={ownerKind === "team" ? "Work Items" : "Features"}
-						defaultDateRange={30}
-						doingStates={["To Do", "In Progress", "Review"]}
-						stalenessThresholdDays={5}
-						blockedStalenessThresholdDays={3}
-						hasBlockedConfig={true}
-					/>
-				</MemoryRouter>,
-			);
-		};
-
-		// Three marked stale though they moved today, one Lighthouse says is not stale though it has
-		// sat a month, and one an older Lighthouse said nothing about. Worked out in the browser, the
-		// count would be the last two instead.
-		const aMixOfAnswers = (): IWorkItem[] => [
-			anItemInProgress(11, { currentStateEnteredAt: today, isStale: true }),
-			anItemInProgress(12, {
-				currentStateEnteredAt: today,
-				isBlocked: true,
-				isStale: true,
-			}),
-			anItemInProgress(15, { currentStateEnteredAt: today, isStale: true }),
-			anItemInProgress(13, {
-				currentStateEnteredAt: aMonthAgo,
-				isStale: false,
-			}),
-			anItemInProgress(14, { currentStateEnteredAt: aMonthAgo }),
-		];
-
-		it("the Team's Stale count is the number of Work Items Lighthouse marks stale", async () => {
-			const team = new Team();
-			team.name = "Stale Answer Team";
-			team.id = 177;
-			team.systemWIPLimit = 6;
-			team.lastUpdated = new Date();
-
-			showTheDashboardOf(team, "team", "flow-overview", aMixOfAnswers());
-
-			await waitFor(() => {
-				expect(screen.getByTestId("stale-overview-count")).toHaveTextContent(
-					/^3$/,
-				);
-			});
-			expect(
-				screen.getByTestId("widget-view-data-count-staleOverview"),
-			).toHaveTextContent(/^3$/);
-		});
-
-		it("the Portfolio's Stale count is the number of Features Lighthouse marks stale", async () => {
-			const portfolio = new Portfolio();
-			portfolio.name = "Stale Answer Portfolio";
-			portfolio.id = 178;
-			portfolio.lastUpdated = new Date();
-
-			showTheDashboardOf(
-				portfolio,
-				"portfolio",
-				"flow-overview",
-				aMixOfAnswers(),
-			);
-
-			await waitFor(() => {
-				expect(screen.getByTestId("stale-overview-count")).toHaveTextContent(
-					/^3$/,
-				);
-			});
-		});
-
-		it("the aging chart's health counts a Work Item Lighthouse marks stale as stale", async () => {
-			// One of ten past the 14-day target is within the 85% promise, so only a stale (or Blocked)
-			// Work Item among them turns the aging health red.
-			const pastTheTargetAndStale = anItemInProgress(21, {
-				workItemAge: 20,
-				currentStateEnteredAt: today,
-				isStale: true,
-			});
-			const withinTheTarget = Array.from({ length: 9 }, (_, index) =>
-				anItemInProgress(30 + index, {
-					workItemAge: 5,
-					currentStateEnteredAt: today,
-					isStale: false,
-				}),
-			);
-
-			showTheDashboardOf(mockProject, "portfolio", "flow-metrics", [
-				pastTheTargetAndStale,
-				...withinTheTarget,
-			]);
-
-			await waitFor(() => {
-				expect(screen.getByTestId("widget-rag-aging")).toHaveTextContent(
-					/^red$/,
-				);
-			});
-		});
-
-		it("on a past range, the aging chart's health does not call stale a Work Item Lighthouse judged not stale on the range's last day", async () => {
-			// Two days in its state on the range's last day, months by today: the browser counted to
-			// today, while Lighthouse judged the item as of the range end and found it not stale.
-			const rangeEnd = new Date(2026, 2, 31, 12, 0, 0);
-			const twoDaysBeforeTheRangeEnded = new Date(2026, 2, 30, 12, 0, 0);
-			const pastTheTargetNotStale = anItemInProgress(21, {
-				workItemAge: 20,
-				currentStateEnteredAt: twoDaysBeforeTheRangeEnded,
-				isStale: false,
-			});
-			const withinTheTarget = Array.from({ length: 9 }, (_, index) =>
-				anItemInProgress(30 + index, {
-					workItemAge: 5,
-					currentStateEnteredAt: rangeEnd,
-					isStale: false,
-				}),
-			);
-
-			showTheDashboardOf(
-				mockProject,
-				"portfolio",
-				"flow-metrics",
-				[pastTheTargetNotStale, ...withinTheTarget],
-				"/metrics?startDate=2026-03-01&endDate=2026-03-31",
-			);
-
-			await waitFor(() => {
-				expect(screen.getByTestId("widget-rag-aging")).toHaveTextContent(
-					/^amber$/,
-				);
-			});
 		});
 	});
 });

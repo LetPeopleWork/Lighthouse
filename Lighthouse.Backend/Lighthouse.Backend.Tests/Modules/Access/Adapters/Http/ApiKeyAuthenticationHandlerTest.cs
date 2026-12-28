@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Adapters.Http
 {
     public class ApiKeyAuthenticationHandlerTest
     {
-        private Mock<IApiKeyService> apiKeyServiceMock;
+        private Mock<IApiKeyCheck> apiKeyServiceMock;
         private Mock<IOptionsMonitor<AuthenticationSchemeOptions>> optionsMock;
         private Mock<ILoggerFactory> loggerFactoryMock;
         private DefaultHttpContext httpContext;
@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Tests.Modules.Access.Adapters.Http
         [SetUp]
         public void Setup()
         {
-            apiKeyServiceMock = new Mock<IApiKeyService>();
+            apiKeyServiceMock = new Mock<IApiKeyCheck>();
             optionsMock = new Mock<IOptionsMonitor<AuthenticationSchemeOptions>>();
             loggerFactoryMock = new Mock<ILoggerFactory>();
 

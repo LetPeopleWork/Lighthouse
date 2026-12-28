@@ -132,7 +132,7 @@ namespace Lighthouse.Backend.Tests.Contracts.Authorization
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             context.UserProfiles.Add(new UserProfile { Subject = Owner, SubjectClaimType = "sub", DisplayName = "Alex Chen" });
             await context.SaveChangesAsync();
-            return await scope.ServiceProvider.GetRequiredService<IApiKeyService>().CreateApiKeyAsync("CI", string.Empty, "Alex Chen", Owner);
+            return await scope.ServiceProvider.GetRequiredService<IApiKeyManagement>().CreateApiKeyAsync("CI", string.Empty, "Alex Chen", Owner);
         }
 
         private async Task<(HttpStatusCode Status, string Headers, string Body)> AskWith(string plainTextKey, string route = ARouteThatNeedsSignIn)
