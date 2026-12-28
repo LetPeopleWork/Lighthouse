@@ -46,16 +46,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         [GeneratedRegex(@"\$(?:fastFilter|Filter)\s*=\s*'([^']+)'", RegexOptions.CultureInvariant)]
         private static partial Regex FilterOfAScript();
 
-        [GeneratedRegex(@"<#.*?#>", RegexOptions.CultureInvariant | RegexOptions.Singleline)]
-        private static partial Regex HelpText();
-
-        // Steps over whole strings, so a hint that only prints a --filter is not taken for one that dotnet gets.
-        [GeneratedRegex(@"^(?:[^'""#\r\n]|'[^'\r\n]*'|""[^""\r\n]*"")*?(?:['""]--filter['""]\s*,|--filter)[\s=:]*(?<value>""[^\r\n]*?\$fastFilter[^""\r\n]*""|[^\s,)]+)", RegexOptions.CultureInvariant | RegexOptions.Multiline)]
-        private static partial Regex FilterHandedToDotnet();
-
-        [GeneratedRegex(@"^""(?<choice>\(.+\))&\$fastFilter""$", RegexOptions.CultureInvariant)]
-        private static partial Regex ChoiceAndTheFastFilter();
-
         [Test]
         public void TheConnectorListIsWhatTheClauseInCiLeavesOut()
         {
@@ -184,16 +174,10 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Test]
         public void ChosenTestsStayInsideTheFastFilter()
         {
-            var filters = FiltersHandedToDotnet(HelpText().Replace(ReadFromRepository(FastScript), string.Empty));
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(filters.Where(JoinsAChoiceToTheFastFilter), Is.Not.Empty, $"{FastScript} hands dotnet no chosen tests, so it can only run the whole fast set. Hand it \"(<chosen terms>)&$fastFilter\".");
-                Assert.That(
-                    filters.Where(filter => filter != "$fastFilter" && !JoinsAChoiceToTheFastFilter(filter)),
-                    Is.Empty,
-                    "These filters can reach hosted tests and real trackers, because & binds tighter than |. Hand dotnet $fastFilter, \"(<chosen terms>)&$fastFilter\", or a variable that is only ever set to one of the two.");
-            }
+            Assert.That(
+                ReadFromRepository(FastScript),
+                Does.Match(@"""\(\$.+\)&\$fastFilter"""),
+                $"& binds tighter than |, so chosen terms without brackets reach hosted tests and real trackers. {FastScript} has to join them as \"(<chosen terms>)&$fastFilter\".");
         }
 
         [Test]
@@ -220,38 +204,6 @@ namespace Lighthouse.Backend.Tests.Architecture
                 Assert.That(Clause.Selects(filter, "Integration"), Is.True, "A hosted test carries Integration alone.");
                 Assert.That(Connectors.Where(connector => Clause.Selects(filter, connector)), Is.Empty, "Connectors the default coverage filter would still select.");
             }
-        }
-
-        private static List<string> FiltersHandedToDotnet(string script)
-        {
-            return FilterHandedToDotnet().Matches(script).SelectMany(match => WhatIsBehind(match.Groups["value"].Value, script)).ToList();
-        }
-
-        private static IEnumerable<string> WhatIsBehind(string filter, string script)
-        {
-            var assigned = Regex.Matches(script, Regex.Escape(filter) + @"\s*\+?=\s*(?<value>[^\r\n]+)", RegexOptions.CultureInvariant);
-            return filter == "$fastFilter" || assigned.Count == 0 ? [filter] : assigned.Select(match => match.Groups["value"].Value.Trim());
-        }
-
-        private static bool JoinsAChoiceToTheFastFilter(string filter)
-        {
-            var join = ChoiceAndTheFastFilter().Match(filter);
-            return join.Success && IsOnePairOfBrackets(join.Groups["choice"].Value);
-        }
-
-        private static bool IsOnePairOfBrackets(string text)
-        {
-            var open = 0;
-            for (var index = 0; index < text.Length; index++)
-            {
-                open += text[index] switch { '(' => 1, ')' => -1, _ => 0 };
-                if (open == 0)
-                {
-                    return index == text.Length - 1;
-                }
-            }
-
-            return false;
         }
 
         private static string FilterOf(string script)

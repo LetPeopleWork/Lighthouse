@@ -316,7 +316,6 @@ Scripts/examine/examine-feature changed-tests-show since
 Scripts/examine/examine-feature changed-tests-show no-build
 Scripts/examine/examine-feature changed-tests-show since-without-changed
 Scripts/examine/examine-feature changed-tests-show nothing-to-run
-Scripts/examine/examine-feature changed-tests-show failing-test
 ```
 
 #### Supports
@@ -330,11 +329,11 @@ None.
 #### Public oracle
 
 ```text
-Give Choose-BackendTests made-up changed files and made-up texts of test files, one case per rule: a test class nobody else names, several classes in one file, a file named differently from its class, a nested, a generic and a parametrised class, a file used only in its folder, a file used outside it, a partial class, a base class, a use that only a chain of names shows, a name in a comment only, a name in Architecture only, each shared folder, a file with an extension method, a deleted file, production code, a data file, a file outside the backend that counts as backend, docs, frontend and end-to-end files, a file nobody can place, a class outside the fast set, several files together, 100 and 101 terms, and no file.
+Give Choose-BackendTests made-up changed files and made-up test sources, one case per rule and about 15 in all: a test class nobody else names, a file used only in its folder, a file used outside it, a partial class, a base class, a use that only a chain of names shows, a shared folder, an extension method, a deleted test file, a backend file that is no C# test file, a file elsewhere that counts as backend, a file not counted as backend, a file nobody can place, a class outside the fast set, several files together, and more than 100 terms.
 ```
 
 ```text
-Each case answers with what the approved rule says: the terms of the changed classes, the term of the folder, the whole fast set, or nothing to run, and for each changed file its reason. Beside it, the text checks pass: Test-Fast.ps1 joins the choice in brackets and with & to the fast filter, the run settings turn a run without a match into a failure, and the places that hold the CI clause are the workflow and test-build-filter.sh alone.
+Each case answers with what its rule says: the terms of the changed classes, the term of the folder, the whole fast set, or nothing to run, with the reason per changed file. Beside it, the text checks pass: Test-Fast.ps1 joins the choice in brackets and with & to the fast filter, the run settings turn a run without a match into a failure, and the places that hold the CI clause are the workflow and test-build-filter.sh alone.
 ```
 
 ```text
@@ -402,15 +401,7 @@ TestSelectionClauseTest: EveryPlaceHoldsTheSameText loses its two dev-test rows,
 ```
 
 ```text
-Examine command changed-tests-show makes a throwaway copy of the committed state (git clone --shared into a temporary folder, about one second), changes the named files there, runs the copy's Test-Fast.ps1 -Changed -WhatIf, prints its output and exit code, and removes the copy. It can also stage the change, delete a file, add a new one, change nothing, commit the change and ask with -Since, and pass an unknown commit. changed-tests-show no-match runs dotnet test on the project with a filter that matches nothing, prints the message and exit code, and succeeds only when that run failed for that reason. changed-tests-show old-scripts lists each file outside docs/feature and docs/evolution that names dev-test.sh or dev-test.ps1, and succeeds only when there is none.
-```
-
-```text
-changed-tests-show has two asks about which changes count, both in the throwaway copy and with -WhatIf. mixed: one test file changed and staged, one changed and not staged, one new and untracked, in one call; it succeeds only when the output names all three. since: a made-up history in which the other side changed a production file after the branch left it, and the branch committed a change to a test file and holds one more change that is not committed; it asks with -Since for the other side's latest commit, and succeeds only when the output names the two changes of the branch and not the file the other side changed.
-```
-
-```text
-changed-tests-show has four asks about the exit code, in the throwaway copy and without -WhatIf, because -WhatIf runs nothing in any case. Each puts a stand-in for dotnet first on the path, which notes every call and says in its output that it is a stand-in, so an ask takes seconds. Each prints the output, the exit code and whether dotnet was started. no-build asks -Changed -NoBuild, and since-without-changed asks -Since alone; both have a changed test file, and succeed only when the code is 2 and dotnet was never started, printed as: no test ran. nothing-to-run changes only a file under docs, and succeeds only when the command says No test ran, the code is 2 and dotnet was never started. failing-test changes a test file and lets the stand-in end as dotnet test does when a test fails, with code 1; it succeeds only when dotnet was started with the joined filter and the command's code is not 0. A failing test in a real run is seen in S2: each deliberate break runs the real command and must end with a failure.
+Examine command changed-tests-show. It works in a throwaway copy of the committed state (git clone --shared into a temporary folder, about one second), runs the copy's Test-Fast.ps1 there, prints its output and exit code, and removes the copy. Its asks: one or more paths: changes those files and shows the choice with -WhatIf. mixed: one staged, one unstaged and one untracked test file, with -WhatIf; succeeds only when all three are named. since: both sides moved on after the branch left; succeeds only when -Since names the branch's changes and not the file the other side changed. no-build and since-without-changed: the two refused calls, without -WhatIf; succeed only when the code is 2, before any build. nothing-to-run: changes only a file under docs, without -WhatIf; succeeds only when it says No test ran and the code is 2. no-match: runs dotnet test on the project with a filter that matches nothing; succeeds only when that run failed for that reason. old-scripts: lists each file outside docs/feature and docs/evolution that names dev-test.sh or dev-test.ps1; succeeds only when there is none. The code of a real run with a failing test is seen in S2.
 ```
 
 ##### Constraints
@@ -659,7 +650,7 @@ Read the recorded runs of the four deliberate breaks, one each in a base class, 
 ```
 
 ```text
-All four kinds are recorded once. Each run was made through Test-Fast.ps1 -Changed, ended with a failure, and names at least one red test that is declared in a file other than the changed one. The choice made today for the changed file is the recorded one and contains that red test. The seconds of each run are recorded.
+All four kinds are recorded once. Each run was made through Test-Fast.ps1 -Changed, ended with a failure, and names at least one red test that is declared in a file other than the changed one. The choice made today for the changed file is the recorded one and contains that red test. The exit code of the real run, which is not 0, and its seconds are recorded for each break.
 ```
 
 ```text
@@ -696,6 +687,10 @@ The record also holds the seconds of one run of a single class and of one run of
 
 ```text
 The documents say: use -Changed while working and -WhatIf first, because a run of the whole set or of Architecture takes the heavy-run lock and a run of a few classes does not. -Changed is no gate.
+```
+
+```text
+For each break the record states the exit code with which Test-Fast.ps1 -Changed really ended. This is where the code of a run with a failing test is seen.
 ```
 
 ##### Constraints
@@ -1191,15 +1186,15 @@ None.
 #### Public oracle
 
 ```text
-Read every workflow and action of the repository and the solution filter: which targets each caller of build-backend asks for, which artifacts/publish/<target> folders the same file uses afterwards, and which restore, build and publish commands build-backend gives to dotnet for that request. Ask build-backend also for nothing and for an unknown target. Then judge made-up callers: one that publishes a target it does not use, and one that uses a target it does not publish.
+Read the workflows, the actions and the solution filter as they are
 ```
 
 ```text
-Package App asks for win-x64 and linux-x64, the macOS job for osx-arm64, and each uses exactly what it asks for. Both restore and build the filter, which names the app and the two migration projects and no test project, and build it before they publish. Verify Backend and Sonar ask for nothing, and restore and build the whole solution and publish nothing. An unknown target fails before the build. Each target keeps its present publish options and loses appsettings.Development.json. Each made-up caller is named by file and target.
+Each job publishes exactly the targets it uses. Package App and the macOS job build the filter, which names no test project; Verify Backend and Sonar build the whole solution.
 ```
 
 ```text
-Package App publishes osx-arm64 or the macOS job win-x64; one of the two builds the test project; Verify Backend or Sonar builds only the filter; the filter lacks a migration project; a target is misspelt and nothing is published without a failure; or the search finds no caller and still passes
+A job publishes a target it does not use or uses one it does not publish, Package App or the macOS job builds the test project, or Verify Backend or Sonar builds only the filter
 ```
 
 ##### Promises
@@ -1227,7 +1222,7 @@ Lighthouse.Shipped.slnf lies beside Lighthouse.sln. dotnet restore and build of 
 ```
 
 ```text
-The oracle reads the files as they are and has no helper file that does not exist yet, so on today's files it fails for the behaviour: Package App also publishes osx-arm64, the macOS job also win-x64 and linux-x64, and both build the test project.
+The oracle is one small check. On today's files it fails because Package App also publishes osx-arm64, the macOS job also win-x64 and linux-x64, and both build the test project. The comparison of the published files proves the rest.
 ```
 
 ```text

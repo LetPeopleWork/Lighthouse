@@ -9,15 +9,15 @@
 P2
 
 ```text
-A changed test file that no other test file names: in a folder, directly in the project folder, with several classes, with a name and folder unlike its class and namespace, with nested, generic or parametrised classes.
+A changed test file that no other test uses: one class; two classes, one with parameters, in a namespace unlike the folder; a class named only in a comment line and in the architecture rules.
 ```
 
 ```text
-Only the classes it declares run, each found by namespace and class name without a dot at the end.
+Only the classes it declares run, found by namespace and class name without a dot at the end.
 ```
 
 ```text
-A developer who changed one test gets its answer in seconds, and no changed test class is missed.
+A developer who changed one test gets its answer in seconds.
 ```
 
 ##### Disposition
@@ -26,10 +26,10 @@ Tested
 
 Scripts\/test\-selection\/test\-choose\-backend\-tests\.ps1
 
-cases \"a test class no other test names runs alone\" to \"a parametrised class is found by its name without the parameters\"
+cases \"a test class nobody uses runs alone\"\, \"every class of a file runs\, by the namespace in the text and without a dot at the end\"\, \"a comment line and a name in the architecture rules are no use\"
 
 ```text
-A type without tests that shares the file with a test class gives a further term, or is dropped from the terms. A class whose name starts like the changed one may run too; the design accepts that. Catches, case by case: a dot after the class, which finds no parametrised test; every root file treated as shared; only the first class taken; namespace from the folder; class from the file name; a nested name treated as a use; type parameters or constructor parameters kept in the term.
+A nested or generic class is named wrongly, or a longer name that starts the same counts as a use. Catches: a namespace taken from the folder; only the first class run; a dot that hides a class with parameters; mentions read as uses.
 ```
 
 ###### Obligations
@@ -41,43 +41,11 @@ None.
 P2
 
 ```text
-A changed test class whose name stands elsewhere only inside a longer name, in comment lines, or in the architecture rules.
+A changed part of a split class whose other part is in the same folder.
 ```
 
 ```text
-It counts as unused, and only the changed class runs.
-```
-
-```text
-A mention that is no use does not turn seconds into minutes.
-```
-
-##### Disposition
-
-Tested
-
-Scripts\/test\-selection\/test\-choose\-backend\-tests\.ps1
-
-cases \"a longer name that starts the same is no use\"\, \"a name in a comment line is neither a use nor a class\"\, \"a name in the architecture rules is no use for a test outside them\"
-
-```text
-A name in a comment at the end of a code line, in a block comment without slashes, or in a string counts as a use. That runs more, never less. Catches: names compared as parts of words; comment lines read as code, also as the declaration of a class; the lists of test names in the architecture rules taken as uses.
-```
-
-###### Obligations
-
-None.
-
-##### Covers
-
-P2
-
-```text
-A changed helper, base class or part of a split class that is used only in its own folder or below, also inside the architecture rules, and a folder that holds a class in a namespace of its own.
-```
-
-```text
-All tests of that folder and the folders below run, named once.
+All tests of that folder run.
 ```
 
 ```text
@@ -90,10 +58,10 @@ Tested
 
 Scripts\/test\-selection\/test\-choose\-backend\-tests\.ps1
 
-cases \"a helper used beside it and below it runs its folder\"\, \"a folder runs whole\, also a class in a namespace of its own\"\, \"a base class with tests of its own runs the classes that inherit them\"\, \"two changed parts of one class run their folder\, named once\"\, \"a helper of the architecture rules runs those rules\"
+case \"a file used only in its folder\, here by the other part of its class\, runs the folder\"
 
 ```text
-A hosted class of the folder that did not change is not named; the design asks that only for changed ones. Catches: a folder below taken as another folder; tests of the folder left out because their namespace differs, as in the folder Data today; a base class with tests run alone; the same term twice; uses inside the architecture rules ignored.
+A class of the folder with a namespace of its own, or a user in a folder below, is judged wrongly. Catches: the changed part run alone; a folder term that ends without a dot.
 ```
 
 ###### Obligations
@@ -105,7 +73,7 @@ None.
 P2
 
 ```text
-A changed file used in another folder: in one whose name starts the same, in the folder above, only through two base classes, through an enum, record, interface or struct beside its test class, or by a class that inherits its tests.
+A changed helper that another folder reaches only through a base class.
 ```
 
 ```text
@@ -113,7 +81,7 @@ The whole fast set runs, and the file is given as used outside its folder.
 ```
 
 ```text
-A change that can break tests elsewhere is never answered by its own folder or class alone.
+A change that can break tests elsewhere is never answered by its own folder alone.
 ```
 
 ##### Disposition
@@ -122,10 +90,10 @@ Tested
 
 Scripts\/test\-selection\/test\-choose\-backend\-tests\.ps1
 
-cases \"a helper used in another folder runs the whole fast set\, also when that folder starts with the same name\"\, \"a file used from the folder above it runs the whole fast set\"\, \"a helper that reaches another folder only through two base classes runs the whole fast set\"\, \"a test file whose enum another folder uses runs the whole fast set\" \(and sealed record\, interface\, readonly struct\)\, \"a base class with tests that another folder inherits runs the whole fast set\"
+case \"a file used outside its folder\, here only through a base class\, runs the whole fast set\"
 
 ```text
-A test uses the file in a way its text does not show, apart from an extension method; or a chain longer than three steps is cut. Catches: folders compared without the closing slash; the folder above taken as inside; the chain cut after two steps; a kind of type or a modifier not recognised; only the first type or only test classes looked up; a file with tests that never runs more than its folder.
+A chain of more than two steps is cut, or a use of an enum or record is missed. Catches: only direct uses followed.
 ```
 
 ###### Obligations
@@ -137,11 +105,11 @@ None.
 P2
 
 ```text
-A changed file in each of the four shared folders, a helper directly in the project folder, a file without tests that nobody names, and an extension method in a helper and beside tests.
+Changed files in the four shared folders, a helper directly in the project folder, a file with an extension method, and a file without tests that nobody names.
 ```
 
 ```text
-The whole fast set runs, and the file is given as a shared helper.
+The whole fast set runs, and each file is given as a shared helper.
 ```
 
 ```text
@@ -154,10 +122,10 @@ Tested
 
 Scripts\/test\-selection\/test\-choose\-backend\-tests\.ps1
 
-cases \"anything in TestHelpers runs the whole fast set\" \(and TestDoubles\, Factories\, PlacementFixtures\)\, \"a helper directly in the project folder runs the whole fast set\"\, \"an extension method runs the whole fast set\, because its callers never name its class\"\, \"an extension method beside tests runs the whole fast set too\"\, \"a file without tests that nobody names runs the whole fast set\"
+cases \"a shared folder and a helper directly in the project folder run the whole fast set\"\, \"an extension method runs the whole fast set\, because its callers do not name its class\"\, \"a file without tests that nobody names runs the whole fast set\"
 
 ```text
-An extension member in the newer block form is not seen; the test sources hold none today. Catches: one of the four folders forgotten; a root helper judged by its users; a set-up class for a folder that runs nothing; extension methods looked for only in files with, or only in files without tests, or judged by the name of their class.
+An extension member in the newer block form is not seen; the test sources hold none today. Catches: a shared folder forgotten; an extension method judged by the name of its class; a set-up class that runs nothing.
 ```
 
 ###### Obligations
@@ -169,7 +137,7 @@ None.
 P3
 
 ```text
-Changed production code, a data file of the test project, a frontend file that counts as backend, a docs file that a made-up pattern calls backend, and a file nobody can place.
+Changed production code, a data file of the test project, a frontend file that counts as backend, and a file nobody can place.
 ```
 
 ```text
@@ -177,7 +145,7 @@ The whole fast set runs, with production code, other backend files and unknown f
 ```
 
 ```text
-A change outside the tests, or one the command does not understand, always runs every fast test.
+A change outside the tests, or one the command does not understand, runs every fast test.
 ```
 
 ##### Disposition
@@ -186,10 +154,10 @@ Tested
 
 Scripts\/test\-selection\/test\-choose\-backend\-tests\.ps1
 
-cases \"production code runs the whole fast set\"\, \"a data file of the test project runs the whole fast set\"\, \"a frontend file that counts as backend runs the whole fast set\"\, \"what counts as backend is decided by the pattern handed in\"\, \"a file nobody can place runs the whole fast set\"
+cases \"production code runs the whole fast set\"\, \"a backend file that is not C\#\, inside or outside the backend folder\, runs the whole fast set\"\, \"a file nobody can place runs the whole fast set\"
 
 ```text
-The command hands over another pattern than the one CI uses. Catches: a file kind that runs nothing; a copy of the backend pattern inside the function; the present pattern not working in PowerShell.
+The function holds a copy of the backend pattern instead of using the one it is given. Catches: a kind of file that runs nothing.
 ```
 
 ###### Obligations
@@ -203,15 +171,15 @@ P2
 P5
 
 ```text
-Changed docs, a text file at the top of the repository, frontend and end-to-end files, a deleted test file, a deleted file of a shared folder, and no changed file at all.
+Changed docs, a text file at the top of the repository, frontend and end-to-end files, and two deleted test files, one of them shared.
 ```
 
 ```text
-Nothing runs, and each file has its reason: not counted as backend, or deleted.
+Nothing runs, and each file has its reason.
 ```
 
 ```text
-The developer reads that no test ran and why, instead of waiting for tests the change cannot affect.
+The developer reads that no test ran and why.
 ```
 
 ##### Disposition
@@ -220,10 +188,10 @@ Tested
 
 Scripts\/test\-selection\/test\-choose\-backend\-tests\.ps1
 
-cases \"docs\/ci\-learnings\.md runs nothing\" \(and ARCHITECTURE\.md\, one frontend and one end\-to\-end file\)\, \"a deleted test file leaves nothing to run\"\, \"a deleted file of a shared folder leaves nothing to run\"\, \"no changed file leaves nothing to run\"
+cases \"docs\, frontend and end\-to\-end files run nothing\"\, \"a deleted test file\, also a shared one\, runs nothing\"
 
 ```text
-Another file at the top of the repository, such as the licence, is taken as docs. Catches: one of the areas taken as unknown; a deleted file, also one of a shared folder, or an empty change that runs everything.
+An empty change is answered wrongly; the examination ask nothing-to-run shows a change without a test. Catches: such a file that runs everything or has no reason.
 ```
 
 ###### Obligations
@@ -235,15 +203,15 @@ None.
 P9
 
 ```text
-A changed class on the hosted base class, directly or through another class; a class marked with the hosted category or one of the five tracker categories; a tracker class on the hosted base class; a class with any other category; a file with one fast and one live class; a class with one hosted test among fast ones.
+A changed hosted class that reaches the hosted base class through another one, and a changed tracker class on the hosted base class.
 ```
 
 ```text
-Classes outside the fast set are named as not run, a tracker test as live. Every fast class still runs and is not named as not run.
+Nothing runs, and both are named as not run, the tracker test as live.
 ```
 
 ```text
-A changed test that this command cannot run is named, so nobody believes it passed, and nobody starts a live test by accident.
+A changed test that this command cannot run is named, so nobody believes it passed.
 ```
 
 ##### Disposition
@@ -252,10 +220,10 @@ Tested
 
 Scripts\/test\-selection\/test\-choose\-backend\-tests\.ps1
 
-cases \"a class on the hosted base class is named as not run\" to \"a class with one hosted test among fast ones runs\, and is not named as not run\"
+case \"a class outside the fast set is named as not run\"
 
 ```text
-The single hosted test inside a fast class is not named, and a changed hosted class in a file that others use is not checked. Catches: only a direct base class seen; one of the six categories forgotten; a tracker test not marked live, also when its base class says hosted; every category taken as outside; one marked class or test hiding the fast ones beside it, or naming their class as not run.
+Another of the five tracker categories is not known, or one hosted test hides the fast tests of its class. The fixed filter still keeps every such test from running. Catches: only a direct base class seen; a tracker test not marked live.
 ```
 
 ###### Obligations
@@ -265,21 +233,23 @@ None.
 ##### Covers
 
 P2
+
+P3
 
 P4
 
 P9
 
 ```text
-Several changed files together: ones that need a class, a folder, nothing and a hosted class; then the same with production code in the middle; then 100 and 101 chosen classes.
+Several changed files together; the same with production code in the middle; and 101 changed classes.
 ```
 
 ```text
-What they need adds up. One file that needs everything decides for all, wherever it stands. 100 classes keep the choice, 101 run the whole fast set. Each changed file has its reason, and a hosted class stays named as not run.
+What they need adds up, one file that needs everything decides for all, and more than 100 classes run the whole fast set. Each file keeps its reason, and a tracker class stays named as not run.
 ```
 
 ```text
-A larger change is answered as completely as each of its files alone, and the reason for every file can be read.
+A larger change is answered as completely as each of its files alone.
 ```
 
 ##### Disposition
@@ -288,10 +258,10 @@ Tested
 
 Scripts\/test\-selection\/test\-choose\-backend\-tests\.ps1
 
-cases \"several changed files run what each of them needs\"\, \"one file that needs the whole fast set decides for all\, and a hosted class is still named as not run\"\, \"100 terms keep the choice\"\, \"101 terms run the whole fast set\"
+cases \"several files add up\"\, \"one file that needs the whole fast set decides for all\"\, \"more than 100 terms run the whole fast set\"
 
 ```text
-The answer does not say that the number of classes was the cause of a whole run, because the design declares no such field. Catches: the first or the last file deciding alone; files counted instead of classes; a limit one too low or too high; hosted classes forgotten when everything runs.
+The limit is lower than 100. Catches: the first or last file deciding alone; no limit; a class outside the fast set forgotten when everything runs.
 ```
 
 ###### Obligations
@@ -305,11 +275,11 @@ P9
 P5
 
 ```text
-Every filter the fast script hands to the test run, and its fixed filter.
+The text with which the fast script joins the chosen tests to its fixed filter, and the fixed filter.
 ```
 
 ```text
-Each is the fixed filter itself, or the choice in one pair of brackets joined to it with "and". At least one carries a choice. The fixed filter leaves out hosted and tracker tests.
+The choice stands in brackets and is joined with "and" to the fixed filter, which leaves out hosted and tracker tests.
 ```
 
 ```text
@@ -325,7 +295,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TestSelectionClau
 ChosenTestsStayInsideTheFastFilter\, TheFastScriptLeavesOutIntegrationAndEveryConnector
 
 ```text
-The script starts a test run without any filter, or hides the option for it in another variable. The examination asks mixed and failing-test show the filter really used. Catches: brackets missing; joined with "or"; two bracket groups; a further term behind the fixed filter or added later; a second run with the bare choice; a joined filter that is built and never used.
+The script holds two bracket groups joined with "or", or starts the tests with another filter than the joined one; the slice review reads that. Catches: a choice joined without brackets or with "or".
 ```
 
 ###### Obligations
@@ -399,11 +369,11 @@ None.
 P1
 
 ```text
-Staged, unstaged and untracked changes in one call; changes since the branch left another commit, whose side changed a file too; a renamed file and an unknown starting point.
+Staged, unstaged and untracked changes in one call, and changes since the branch left another commit whose side changed a file too.
 ```
 
 ```text
-The command takes the uncommitted changes, or those since the branch left the named commit, and refuses an unknown commit before the build.
+The command takes the uncommitted changes, or those since the branch left the named commit.
 ```
 
 ```text
@@ -415,7 +385,7 @@ The developer does not have to list the changed files.
 NotTested
 
 ```text
-The oracle hands changed files to the function and asks no git, as the design decides. The questions to git live in the fast script, and the design gives them to the examination command changed-tests-show: its asks mixed and since, and its form with an unknown commit, each in a throwaway copy. That command is a production target of this slice.
+The oracle hands changed files to the function and asks no git, as the design decides. The design gives the questions to git to the asks mixed and since of the examination command changed-tests-show, a production target of this slice. No ask names an unknown commit; the slice review covers that refusal.
 ```
 
 nw\-user\-examiner
@@ -427,15 +397,15 @@ P4
 P5
 
 ```text
-The command asked to print its choice only; refused together with skipping the build; given a starting commit without asking for the changed tests; a change that leaves no test to run; and a chosen test that fails.
+The command asked to print its choice only; asked for the changed tests while skipping the build; given a starting commit without asking for the changed tests; and a change that leaves no test to run.
 ```
 
 ```text
-The choice and its reasons are printed before the build. Printing only runs nothing. The two refusals and the empty choice end with code 2 and start no test run. A failed test never ends with code 0.
+The choice and its reasons are printed before the build, and printing only runs nothing. The two refusals and the empty choice end with code 2.
 ```
 
 ```text
-The developer sees what will run and why, and never takes a refused, empty or failed run for a pass.
+The developer sees what will run and why, and never takes a refused or empty run for a pass.
 ```
 
 ##### Disposition
@@ -443,7 +413,7 @@ The developer sees what will run and why, and never takes a refused, empty or fa
 NotTested
 
 ```text
-Printing and exit codes live in the fast script, outside the function the oracle calls. The design gives them to the examination command changed-tests-show: its form with a file for the printing, its asks no-build, since-without-changed, nothing-to-run and failing-test for the exit codes, and no-match for a real run without a test.
+Printing and exit codes live in the fast script, outside the function the oracle calls. The design gives them to the examination command changed-tests-show: its form with paths for the printing, its asks no-build, since-without-changed and nothing-to-run for the codes, and no-match for a real run without a test. The code of a real run with a failing test is seen in the next slice, as the design says.
 ```
 
 nw\-user\-examiner
@@ -485,7 +455,7 @@ Read every workflow and action of the repository and take each step or job that 
 ```
 
 ```text
-Off in any letter case skips it; any other value leaves its present condition: making and uploading timings also after failed tests, the budget check only after passed tests, the script job only for a backend or frontend change
+Off in any letter case skips it; any other value leaves its present condition: making and uploading timings also after failed tests, the budget check only after passed tests, the script job only for a backend or frontend change. A condition that names something the check cannot read is reported with its file, step and name
 ```
 
 ```text

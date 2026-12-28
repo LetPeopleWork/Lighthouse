@@ -7,13 +7,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F196",
-"test": "cases \"a test class no other test names runs alone\" to \"a parametrised class is found by its name without the parameters\"",
+"still_passes_if": "F310",
+"test": "cases \"a test class nobody uses runs alone\", \"every class of a file runs, by the namespace in the text and without a dot at the end\", \"a comment line and a name in the architecture rules are no use\"",
 "test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
 },
-"expected": "F194",
-"stimulus": "F193",
-"user_result": "F195"
+"expected": "F308",
+"stimulus": "F307",
+"user_result": "F309"
 },
 {
 "covers": [
@@ -21,26 +21,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F200",
-"test": "cases \"a longer name that starts the same is no use\", \"a name in a comment line is neither a use nor a class\", \"a name in the architecture rules is no use for a test outside them\"",
+"still_passes_if": "F313",
+"test": "case \"a file used only in its folder, here by the other part of its class, runs the folder\"",
 "test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
 },
-"expected": "F198",
-"stimulus": "F197",
-"user_result": "F199"
-},
-{
-"covers": [
-"P2"
-],
-"disposition": {
-"kind": "Tested",
-"still_passes_if": "F273",
-"test": "cases \"a helper used beside it and below it runs its folder\", \"a folder runs whole, also a class in a namespace of its own\", \"a base class with tests of its own runs the classes that inherit them\", \"two changed parts of one class run their folder, named once\", \"a helper of the architecture rules runs those rules\"",
-"test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
-},
-"expected": "F202",
-"stimulus": "F201",
+"expected": "F312",
+"stimulus": "F311",
 "user_result": "F203"
 },
 {
@@ -49,13 +35,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F277",
-"test": "cases \"a helper used in another folder runs the whole fast set, also when that folder starts with the same name\", \"a file used from the folder above it runs the whole fast set\", \"a helper that reaches another folder only through two base classes runs the whole fast set\", \"a test file whose enum another folder uses runs the whole fast set\" (and sealed record, interface, readonly struct), \"a base class with tests that another folder inherits runs the whole fast set\"",
+"still_passes_if": "F316",
+"test": "case \"a file used outside its folder, here only through a base class, runs the whole fast set\"",
 "test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
 },
 "expected": "F275",
-"stimulus": "F274",
-"user_result": "F276"
+"stimulus": "F314",
+"user_result": "F315"
 },
 {
 "covers": [
@@ -63,12 +49,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F280",
-"test": "cases \"anything in TestHelpers runs the whole fast set\" (and TestDoubles, Factories, PlacementFixtures), \"a helper directly in the project folder runs the whole fast set\", \"an extension method runs the whole fast set, because its callers never name its class\", \"an extension method beside tests runs the whole fast set too\", \"a file without tests that nobody names runs the whole fast set\"",
+"still_passes_if": "F319",
+"test": "cases \"a shared folder and a helper directly in the project folder run the whole fast set\", \"an extension method runs the whole fast set, because its callers do not name its class\", \"a file without tests that nobody names runs the whole fast set\"",
 "test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
 },
-"expected": "F210",
-"stimulus": "F278",
+"expected": "F318",
+"stimulus": "F317",
 "user_result": "F279"
 },
 {
@@ -77,13 +63,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F216",
-"test": "cases \"production code runs the whole fast set\", \"a data file of the test project runs the whole fast set\", \"a frontend file that counts as backend runs the whole fast set\", \"what counts as backend is decided by the pattern handed in\", \"a file nobody can place runs the whole fast set\"",
+"still_passes_if": "F322",
+"test": "cases \"production code runs the whole fast set\", \"a backend file that is not C#, inside or outside the backend folder, runs the whole fast set\", \"a file nobody can place runs the whole fast set\"",
 "test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
 },
 "expected": "F214",
-"stimulus": "F213",
-"user_result": "F215"
+"stimulus": "F320",
+"user_result": "F321"
 },
 {
 "covers": [
@@ -92,13 +78,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F282",
-"test": "cases \"docs/ci-learnings.md runs nothing\" (and ARCHITECTURE.md, one frontend and one end-to-end file), \"a deleted test file leaves nothing to run\", \"a deleted file of a shared folder leaves nothing to run\", \"no changed file leaves nothing to run\"",
+"still_passes_if": "F326",
+"test": "cases \"docs, frontend and end-to-end files run nothing\", \"a deleted test file, also a shared one, runs nothing\"",
 "test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
 },
-"expected": "F218",
-"stimulus": "F281",
-"user_result": "F219"
+"expected": "F324",
+"stimulus": "F323",
+"user_result": "F325"
 },
 {
 "covers": [
@@ -106,29 +92,30 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F286",
-"test": "cases \"a class on the hosted base class is named as not run\" to \"a class with one hosted test among fast ones runs, and is not named as not run\"",
+"still_passes_if": "F330",
+"test": "case \"a class outside the fast set is named as not run\"",
 "test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
 },
-"expected": "F284",
-"stimulus": "F283",
-"user_result": "F285"
+"expected": "F328",
+"stimulus": "F327",
+"user_result": "F329"
 },
 {
 "covers": [
 "P2",
+"P3",
 "P4",
 "P9"
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F228",
-"test": "cases \"several changed files run what each of them needs\", \"one file that needs the whole fast set decides for all, and a hosted class is still named as not run\", \"100 terms keep the choice\", \"101 terms run the whole fast set\"",
+"still_passes_if": "F334",
+"test": "cases \"several files add up\", \"one file that needs the whole fast set decides for all\", \"more than 100 terms run the whole fast set\"",
 "test_path": "Scripts/test-selection/test-choose-backend-tests.ps1"
 },
-"expected": "F226",
-"stimulus": "F225",
-"user_result": "F227"
+"expected": "F332",
+"stimulus": "F331",
+"user_result": "F333"
 },
 {
 "covers": [
@@ -140,12 +127,12 @@
 "obligations": [
 "T1"
 ],
-"still_passes_if": "F289",
+"still_passes_if": "F337",
 "test": "ChosenTestsStayInsideTheFastFilter, TheFastScriptLeavesOutIntegrationAndEveryConnector",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestSelectionClauseTest.cs"
 },
-"expected": "F288",
-"stimulus": "F287",
+"expected": "F336",
+"stimulus": "F335",
 "user_result": "F231"
 },
 {
@@ -186,10 +173,10 @@
 "disposition": {
 "kind": "NotTested",
 "owner": "nw-user-examiner",
-"reason": "F291"
+"reason": "F340"
 },
-"expected": "F242",
-"stimulus": "F290",
+"expected": "F339",
+"stimulus": "F338",
 "user_result": "F243"
 },
 {
@@ -200,11 +187,11 @@
 "disposition": {
 "kind": "NotTested",
 "owner": "nw-user-examiner",
-"reason": "F295"
+"reason": "F344"
 },
-"expected": "F293",
-"stimulus": "F292",
-"user_result": "F294"
+"expected": "F342",
+"stimulus": "F341",
+"user_result": "F343"
 },
 {
 "covers": [
@@ -231,7 +218,7 @@
 "test": "each tracking step and job is skipped when the timing switch is off and otherwise runs as before",
 "test_path": ".github/scripts/test-timings-switch.test.mjs"
 },
-"expected": "F254",
+"expected": "F297",
 "stimulus": "F253",
 "user_result": "F255"
 },
@@ -293,7 +280,7 @@
 "counters": {
 "D": 5,
 "E": 13,
-"F": 296,
+"F": 344,
 "K": 8,
 "P": 10,
 "S": 4,
@@ -426,7 +413,7 @@
 "S1": {
 "oracle": "Scripts/test-selection/test-choose-backend-tests.ps1",
 "public_oracle": {
-"expected": "F51",
+"expected": "F299",
 "falsifier": "F52",
 "promises": [
 "P1",
@@ -437,7 +424,7 @@
 "P6",
 "P9"
 ],
-"stimulus": "F50"
+"stimulus": "F298"
 },
 "records": {
 "architectural_tests": [
@@ -458,9 +445,7 @@
 "F59",
 "F60",
 "F61",
-"F62",
-"F271",
-"F272"
+"F300"
 ],
 "reuse": [
 {
@@ -593,14 +578,13 @@
 "Scripts/examine/examine-feature changed-tests-show since",
 "Scripts/examine/examine-feature changed-tests-show no-build",
 "Scripts/examine/examine-feature changed-tests-show since-without-changed",
-"Scripts/examine/examine-feature changed-tests-show nothing-to-run",
-"Scripts/examine/examine-feature changed-tests-show failing-test"
+"Scripts/examine/examine-feature changed-tests-show nothing-to-run"
 ]
 },
 "S2": {
 "oracle": "docs/feature/story-6993-run-the-tests-of-what-changed/evidence/s2-check-the-breaks.ps1",
 "public_oracle": {
-"expected": "F85",
+"expected": "F301",
 "falsifier": "F86",
 "promises": [
 "P7"
@@ -613,7 +597,8 @@
 "F88",
 "F89",
 "F90",
-"F91"
+"F91",
+"F302"
 ],
 "reuse": [
 {
@@ -781,12 +766,12 @@
 "S4": {
 "oracle": ".github/scripts/package-targets.test.mjs",
 "public_oracle": {
-"expected": "F139",
-"falsifier": "F140",
+"expected": "F304",
+"falsifier": "F305",
 "promises": [
 "P10"
 ],
-"stimulus": "F138"
+"stimulus": "F303"
 },
 "records": {
 "boundaries": {
@@ -804,7 +789,7 @@
 "F141",
 "F142",
 "F143",
-"F144",
+"F306",
 "F145",
 "F146",
 "F147",
@@ -1078,14 +1063,10 @@
 "F135": "Shows what each caller asks for and uses, and the recorded comparison",
 "F136": "Writes the command package-targets-show",
 "F137": "Declares package-targets-show",
-"F138": "Read every workflow and action of the repository and the solution filter: which targets each caller of build-backend asks for, which artifacts/publish/<target> folders the same file uses afterwards, and which restore, build and publish commands build-backend gives to dotnet for that request. Ask build-backend also for nothing and for an unknown target. Then judge made-up callers: one that publishes a target it does not use, and one that uses a target it does not publish.",
-"F139": "Package App asks for win-x64 and linux-x64, the macOS job for osx-arm64, and each uses exactly what it asks for. Both restore and build the filter, which names the app and the two migration projects and no test project, and build it before they publish. Verify Backend and Sonar ask for nothing, and restore and build the whole solution and publish nothing. An unknown target fails before the build. Each target keeps its present publish options and loses appsettings.Development.json. Each made-up caller is named by file and target.",
 "F14": "Any change of production code.",
-"F140": "Package App publishes osx-arm64 or the macOS job win-x64; one of the two builds the test project; Verify Backend or Sonar builds only the filter; the filter lacks a migration project; a target is misspelt and nothing is published without a failure; or the search finds no caller and still passes",
 "F141": "The input keeps the name publish and holds targets separated by spaces: win-x64, linux-x64, osx-arm64. Empty is the default. Every other word fails before the restore and names the word and the known targets; so the old values true and false fail too, and every caller changes in the same commit.",
 "F142": "Empty list: restore and build ./Lighthouse.Backend, the whole solution, and publish nothing. With targets: restore and build the solution filter, then publish each target with the options it has today: a single file for win-x64, a single file with the native libraries inside for linux-x64, and today's options for osx-arm64.",
 "F143": "Lighthouse.Shipped.slnf lies beside Lighthouse.sln. dotnet restore and build of the folder still take the whole solution when a filter lies there. It names Lighthouse.Backend, Lighthouse.Migrations.Sqlite and Lighthouse.Migrations.Postgres. The app takes the two migration DLLs from Lighthouse.Backend/Migrations, where the build of the migration projects copies them and git ignores them; so on a new checkout the filter must be built before the publish.",
-"F144": "The oracle reads the files as they are and has no helper file that does not exist yet, so on today's files it fails for the behaviour: Package App also publishes osx-arm64, the macOS job also win-x64 and linux-x64, and both build the test project.",
 "F145": "The comparison takes the restore, build and publish commands out of build-backend/action.yml and never holds a copy of them. Old and new use the same commit; for the old way only build-backend/action.yml and the callers' request come from the commit before the slice. Each publish starts in a new copy without build output, and all copies lie one after the other at the same path, so neither the path nor the commit id causes a difference. The new way runs as two copies, win-x64 linux-x64 and osx-arm64, because the two jobs share nothing. The frontend's files are the same in all copies or left out of all, and the record says which.",
 "F146": "The comparison records for each target the number of files, the files only in the old and only in the new output, and each file whose content differs with both sizes and checksums. It ends with a failure when anything differs. Single-file bundles may differ for harmless reasons such as a path or a build id. The script ignores nothing by itself: a difference stays in the record, together with what differs inside the bundle and why it is harmless, and the reviewer judges it.",
 "F147": "The comparison is not among the verification commands: it builds and publishes several times and takes long. It runs once before the slice is reviewed, and again when build-backend or the filter changes after that.",
@@ -1139,32 +1120,12 @@
 "F190": "A local display cannot show how GitHub evaluates the switch, or that a real workflow run skips every tracking step and still runs the tests; spellings such as OFF may not be tried.",
 "F191": "The app packaging in CI, for macOS as well, builds and publishes only what it ships, and the set of published files is the same as before the change.",
 "F192": "Shows what would be built and published, not a real GitHub run: a working macOS package, unchanged file contents and saved CI time are not seen.",
-"F193": "A changed test file that no other test file names: in a folder, directly in the project folder, with several classes, with a name and folder unlike its class and namespace, with nested, generic or parametrised classes.",
-"F194": "Only the classes it declares run, each found by namespace and class name without a dot at the end.",
-"F195": "A developer who changed one test gets its answer in seconds, and no changed test class is missed.",
-"F196": "A type without tests that shares the file with a test class gives a further term, or is dropped from the terms. A class whose name starts like the changed one may run too; the design accepts that. Catches, case by case: a dot after the class, which finds no parametrised test; every root file treated as shared; only the first class taken; namespace from the folder; class from the file name; a nested name treated as a use; type parameters or constructor parameters kept in the term.",
-"F197": "A changed test class whose name stands elsewhere only inside a longer name, in comment lines, or in the architecture rules.",
-"F198": "It counts as unused, and only the changed class runs.",
-"F199": "A mention that is no use does not turn seconds into minutes.",
 "F2": "An answer in seconds while working on backend tests, and never a run that silently tests too little",
 "F20": "The tracking can be switched off without a code change",
-"F200": "A name in a comment at the end of a code line, in a block comment without slashes, or in a string counts as a use. That runs more, never less. Catches: names compared as parts of words; comment lines read as code, also as the declaration of a class; the lists of test names in the architecture rules taken as uses.",
-"F201": "A changed helper, base class or part of a split class that is used only in its own folder or below, also inside the architecture rules, and a folder that holds a class in a namespace of its own.",
-"F202": "All tests of that folder and the folders below run, named once.",
 "F203": "A change to a helper also runs the tests that depend on it.",
 "F21": "One owner per fact. The fast filter stays one literal in Test-Fast.ps1. What counts as backend stays BACKEND_REGEX in path-classifier.sh; the command reads it from there and holds no copy.",
-"F210": "The whole fast set runs, and the file is given as a shared helper.",
-"F213": "Changed production code, a data file of the test project, a frontend file that counts as backend, a docs file that a made-up pattern calls backend, and a file nobody can place.",
 "F214": "The whole fast set runs, with production code, other backend files and unknown files told apart.",
-"F215": "A change outside the tests, or one the command does not understand, always runs every fast test.",
-"F216": "The command hands over another pattern than the one CI uses. Catches: a file kind that runs nothing; a copy of the backend pattern inside the function; the present pattern not working in PowerShell.",
-"F218": "Nothing runs, and each file has its reason: not counted as backend, or deleted.",
-"F219": "The developer reads that no test ran and why, instead of waiting for tests the change cannot affect.",
 "F22": "The PowerShell scripts, shell scripts and workflow files keep their script form; no classes are introduced for them. The project's object-oriented paradigm applies to the C# tests that change.",
-"F225": "Several changed files together: ones that need a class, a folder, nothing and a hosted class; then the same with production code in the middle; then 100 and 101 chosen classes.",
-"F226": "What they need adds up. One file that needs everything decides for all, wherever it stands. 100 classes keep the choice, 101 run the whole fast set. Each changed file has its reason, and a hosted class stays named as not run.",
-"F227": "A larger change is answered as completely as each of its files alone, and the reason for every file can be read.",
-"F228": "The answer does not say that the number of classes was the cause of a whole run, because the design declares no such field. Catches: the first or the last file deciding alone; files counted instead of classes; a limit one too low or too high; hosted classes forgotten when everything runs.",
 "F23": "No model checking and no generated properties. The choice has no state, no order of steps and nothing that runs at the same time. Each rule is a closed row, shown by one made-up case.",
 "F231": "Whatever was changed, the command cannot reach a real tracker, a web host or a container.",
 "F233": "The settings every test run of the project uses.",
@@ -1176,13 +1137,11 @@
 "F239": "The selection text of CI has no forgotten third copy to keep in step.",
 "F24": "Each slice has an oracle file of its own. No later slice edits an earlier slice's oracle or support.",
 "F240": "The two old scripts still exist or something still names them; that is shown by the declared examination command for old scripts. Catches: one of the two remaining places drifting from the other.",
-"F242": "The command takes the uncommitted changes, or those since the branch left the named commit, and refuses an unknown commit before the build.",
 "F243": "The developer does not have to list the changed files.",
 "F249": "A search for the two old scripts and their names.",
 "F250": "Neither script exists, and nothing outside the old feature and evolution documents names them.",
 "F251": "Nobody starts an old script that can reach a real tracker.",
 "F253": "Read every workflow and action of the repository and take each step or job that runs a test-timing script or uploads a timings file, with the switch off, on, unset or another value",
-"F254": "Off in any letter case skips it; any other value leaves its present condition: making and uploading timings also after failed tests, the budget check only after passed tests, the script job only for a backend or frontend change",
 "F255": "Setting the variable to off stops all tracking of test times, and nothing else changes",
 "F256": "GitHub evaluates a condition differently from the reading done by the check",
 "F257": "Fill the switch and the frontend limit variable into the limit per frontend test",
@@ -1201,40 +1160,65 @@
 "F269": "A real run shows no timings and all tests",
 "F27": "The command never reaches a real tracker, a web host or a container: every dotnet test it starts carries the whole fast filter, whatever was chosen.",
 "F270": "Only a real CI run shows how GitHub evaluates the conditions; no local port observes it",
-"F271": "changed-tests-show has two asks about which changes count, both in the throwaway copy and with -WhatIf. mixed: one test file changed and staged, one changed and not staged, one new and untracked, in one call; it succeeds only when the output names all three. since: a made-up history in which the other side changed a production file after the branch left it, and the branch committed a change to a test file and holds one more change that is not committed; it asks with -Since for the other side's latest commit, and succeeds only when the output names the two changes of the branch and not the file the other side changed.",
-"F272": "changed-tests-show has four asks about the exit code, in the throwaway copy and without -WhatIf, because -WhatIf runs nothing in any case. Each puts a stand-in for dotnet first on the path, which notes every call and says in its output that it is a stand-in, so an ask takes seconds. Each prints the output, the exit code and whether dotnet was started. no-build asks -Changed -NoBuild, and since-without-changed asks -Since alone; both have a changed test file, and succeed only when the code is 2 and dotnet was never started, printed as: no test ran. nothing-to-run changes only a file under docs, and succeeds only when the command says No test ran, the code is 2 and dotnet was never started. failing-test changes a test file and lets the stand-in end as dotnet test does when a test fails, with code 1; it succeeds only when dotnet was started with the joined filter and the command's code is not 0. A failing test in a real run is seen in S2: each deliberate break runs the real command and must end with a failure.",
-"F273": "A hosted class of the folder that did not change is not named; the design asks that only for changed ones. Catches: a folder below taken as another folder; tests of the folder left out because their namespace differs, as in the folder Data today; a base class with tests run alone; the same term twice; uses inside the architecture rules ignored.",
-"F274": "A changed file used in another folder: in one whose name starts the same, in the folder above, only through two base classes, through an enum, record, interface or struct beside its test class, or by a class that inherits its tests.",
 "F275": "The whole fast set runs, and the file is given as used outside its folder.",
-"F276": "A change that can break tests elsewhere is never answered by its own folder or class alone.",
-"F277": "A test uses the file in a way its text does not show, apart from an extension method; or a chain longer than three steps is cut. Catches: folders compared without the closing slash; the folder above taken as inside; the chain cut after two steps; a kind of type or a modifier not recognised; only the first type or only test classes looked up; a file with tests that never runs more than its folder.",
-"F278": "A changed file in each of the four shared folders, a helper directly in the project folder, a file without tests that nobody names, and an extension method in a helper and beside tests.",
 "F279": "A change to something any test may depend on without naming it runs every fast test.",
 "F28": "Not chosen by module: a changed production file runs the whole fast set, inside a module or outside.",
-"F280": "An extension member in the newer block form is not seen; the test sources hold none today. Catches: one of the four folders forgotten; a root helper judged by its users; a set-up class for a folder that runs nothing; extension methods looked for only in files with, or only in files without tests, or judged by the name of their class.",
-"F281": "Changed docs, a text file at the top of the repository, frontend and end-to-end files, a deleted test file, a deleted file of a shared folder, and no changed file at all.",
-"F282": "Another file at the top of the repository, such as the licence, is taken as docs. Catches: one of the areas taken as unknown; a deleted file, also one of a shared folder, or an empty change that runs everything.",
-"F283": "A changed class on the hosted base class, directly or through another class; a class marked with the hosted category or one of the five tracker categories; a tracker class on the hosted base class; a class with any other category; a file with one fast and one live class; a class with one hosted test among fast ones.",
-"F284": "Classes outside the fast set are named as not run, a tracker test as live. Every fast class still runs and is not named as not run.",
-"F285": "A changed test that this command cannot run is named, so nobody believes it passed, and nobody starts a live test by accident.",
-"F286": "The single hosted test inside a fast class is not named, and a changed hosted class in a file that others use is not checked. Catches: only a direct base class seen; one of the six categories forgotten; a tracker test not marked live, also when its base class says hosted; every category taken as outside; one marked class or test hiding the fast ones beside it, or naming their class as not run.",
-"F287": "Every filter the fast script hands to the test run, and its fixed filter.",
-"F288": "Each is the fixed filter itself, or the choice in one pair of brackets joined to it with \"and\". At least one carries a choice. The fixed filter leaves out hosted and tracker tests.",
-"F289": "The script starts a test run without any filter, or hides the option for it in another variable. The examination asks mixed and failing-test show the filter really used. Catches: brackets missing; joined with \"or\"; two bracket groups; a further term behind the fixed filter or added later; a second run with the bare choice; a joined filter that is built and never used.",
 "F29": "More than 100 filter terms run the whole fast set. 100 terms or fewer keep the choice.",
-"F290": "Staged, unstaged and untracked changes in one call; changes since the branch left another commit, whose side changed a file too; a renamed file and an unknown starting point.",
-"F291": "The oracle hands changed files to the function and asks no git, as the design decides. The questions to git live in the fast script, and the design gives them to the examination command changed-tests-show: its asks mixed and since, and its form with an unknown commit, each in a throwaway copy. That command is a production target of this slice.",
-"F292": "The command asked to print its choice only; refused together with skipping the build; given a starting commit without asking for the changed tests; a change that leaves no test to run; and a chosen test that fails.",
-"F293": "The choice and its reasons are printed before the build. Printing only runs nothing. The two refusals and the empty choice end with code 2 and start no test run. A failed test never ends with code 0.",
-"F294": "The developer sees what will run and why, and never takes a refused, empty or failed run for a pass.",
-"F295": "Printing and exit codes live in the fast script, outside the function the oracle calls. The design gives them to the examination command changed-tests-show: its form with a file for the printing, its asks no-build, since-without-changed, nothing-to-run and failing-test for the exit codes, and no-match for a real run without a test.",
 "F296": "The design gives this to the ask old-scripts of the examination command changed-tests-show, which is a production target of this slice. A test that pins missing file names would say where things live today.",
+"F297": "Off in any letter case skips it; any other value leaves its present condition: making and uploading timings also after failed tests, the budget check only after passed tests, the script job only for a backend or frontend change. A condition that names something the check cannot read is reported with its file, step and name",
+"F298": "Give Choose-BackendTests made-up changed files and made-up test sources, one case per rule and about 15 in all: a test class nobody else names, a file used only in its folder, a file used outside it, a partial class, a base class, a use that only a chain of names shows, a shared folder, an extension method, a deleted test file, a backend file that is no C# test file, a file elsewhere that counts as backend, a file not counted as backend, a file nobody can place, a class outside the fast set, several files together, and more than 100 terms.",
+"F299": "Each case answers with what its rule says: the terms of the changed classes, the term of the folder, the whole fast set, or nothing to run, with the reason per changed file. Beside it, the text checks pass: Test-Fast.ps1 joins the choice in brackets and with & to the fast filter, the run settings turn a run without a match into a failure, and the places that hold the CI clause are the workflow and test-build-filter.sh alone.",
 "F3": "Test-Fast.ps1 -Changed takes the uncommitted changes, staged, unstaged and untracked; with -Since <commit> it takes the changes since the point where the branch left that commit.",
 "F30": "Each check script prints one line per case with its name and passed or failed, then the totals, and ends with a code other than 0 when a case failed. A missing file or an error in the set-up is printed as set-up failed, apart from a failed case.",
+"F300": "Examine command changed-tests-show. It works in a throwaway copy of the committed state (git clone --shared into a temporary folder, about one second), runs the copy's Test-Fast.ps1 there, prints its output and exit code, and removes the copy. Its asks: one or more paths: changes those files and shows the choice with -WhatIf. mixed: one staged, one unstaged and one untracked test file, with -WhatIf; succeeds only when all three are named. since: both sides moved on after the branch left; succeeds only when -Since names the branch's changes and not the file the other side changed. no-build and since-without-changed: the two refused calls, without -WhatIf; succeed only when the code is 2, before any build. nothing-to-run: changes only a file under docs, without -WhatIf; succeeds only when it says No test ran and the code is 2. no-match: runs dotnet test on the project with a filter that matches nothing; succeeds only when that run failed for that reason. old-scripts: lists each file outside docs/feature and docs/evolution that names dev-test.sh or dev-test.ps1; succeeds only when there is none. The code of a real run with a failing test is seen in S2.",
+"F301": "All four kinds are recorded once. Each run was made through Test-Fast.ps1 -Changed, ended with a failure, and names at least one red test that is declared in a file other than the changed one. The choice made today for the changed file is the recorded one and contains that red test. The exit code of the real run, which is not 0, and its seconds are recorded for each break.",
+"F302": "For each break the record states the exit code with which Test-Fast.ps1 -Changed really ended. This is where the code of a run with a failing test is seen.",
+"F303": "Read the workflows, the actions and the solution filter as they are",
+"F304": "Each job publishes exactly the targets it uses. Package App and the macOS job build the filter, which names no test project; Verify Backend and Sonar build the whole solution.",
+"F305": "A job publishes a target it does not use or uses one it does not publish, Package App or the macOS job builds the test project, or Verify Backend or Sonar builds only the filter",
+"F306": "The oracle is one small check. On today's files it fails because Package App also publishes osx-arm64, the macOS job also win-x64 and linux-x64, and both build the test project. The comparison of the published files proves the rest.",
+"F307": "A changed test file that no other test uses: one class; two classes, one with parameters, in a namespace unlike the folder; a class named only in a comment line and in the architecture rules.",
+"F308": "Only the classes it declares run, found by namespace and class name without a dot at the end.",
+"F309": "A developer who changed one test gets its answer in seconds.",
 "F31": "Code and scripts carry no story, decision or slice ids in comments.",
+"F310": "A nested or generic class is named wrongly, or a longer name that starts the same counts as a use. Catches: a namespace taken from the folder; only the first class run; a dot that hides a class with parameters; mentions read as uses.",
+"F311": "A changed part of a split class whose other part is in the same folder.",
+"F312": "All tests of that folder run.",
+"F313": "A class of the folder with a namespace of its own, or a user in a folder below, is judged wrongly. Catches: the changed part run alone; a folder term that ends without a dot.",
+"F314": "A changed helper that another folder reaches only through a base class.",
+"F315": "A change that can break tests elsewhere is never answered by its own folder alone.",
+"F316": "A chain of more than two steps is cut, or a use of an enum or record is missed. Catches: only direct uses followed.",
+"F317": "Changed files in the four shared folders, a helper directly in the project folder, a file with an extension method, and a file without tests that nobody names.",
+"F318": "The whole fast set runs, and each file is given as a shared helper.",
+"F319": "An extension member in the newer block form is not seen; the test sources hold none today. Catches: a shared folder forgotten; an extension method judged by the name of its class; a set-up class that runs nothing.",
 "F32": "Examine commands run in a bare environment: they set HOME and the path to their tools themselves, change nothing in the checkout, and need well under five minutes.",
+"F320": "Changed production code, a data file of the test project, a frontend file that counts as backend, and a file nobody can place.",
+"F321": "A change outside the tests, or one the command does not understand, runs every fast test.",
+"F322": "The function holds a copy of the backend pattern instead of using the one it is given. Catches: a kind of file that runs nothing.",
+"F323": "Changed docs, a text file at the top of the repository, frontend and end-to-end files, and two deleted test files, one of them shared.",
+"F324": "Nothing runs, and each file has its reason.",
+"F325": "The developer reads that no test ran and why.",
+"F326": "An empty change is answered wrongly; the examination ask nothing-to-run shows a change without a test. Catches: such a file that runs everything or has no reason.",
+"F327": "A changed hosted class that reaches the hosted base class through another one, and a changed tracker class on the hosted base class.",
+"F328": "Nothing runs, and both are named as not run, the tracker test as live.",
+"F329": "A changed test that this command cannot run is named, so nobody believes it passed.",
 "F33": "Prose in CLAUDE.md, ARCHITECTURE.md, the skills, the commands and docs is checked by review. No test pins its wording.",
+"F330": "Another of the five tracker categories is not known, or one hosted test hides the fast tests of its class. The fixed filter still keeps every such test from running. Catches: only a direct base class seen; a tracker test not marked live.",
+"F331": "Several changed files together; the same with production code in the middle; and 101 changed classes.",
+"F332": "What they need adds up, one file that needs everything decides for all, and more than 100 classes run the whole fast set. Each file keeps its reason, and a tracker class stays named as not run.",
+"F333": "A larger change is answered as completely as each of its files alone.",
+"F334": "The limit is lower than 100. Catches: the first or last file deciding alone; no limit; a class outside the fast set forgotten when everything runs.",
+"F335": "The text with which the fast script joins the chosen tests to its fixed filter, and the fixed filter.",
+"F336": "The choice stands in brackets and is joined with \"and\" to the fixed filter, which leaves out hosted and tracker tests.",
+"F337": "The script holds two bracket groups joined with \"or\", or starts the tests with another filter than the joined one; the slice review reads that. Catches: a choice joined without brackets or with \"or\".",
+"F338": "Staged, unstaged and untracked changes in one call, and changes since the branch left another commit whose side changed a file too.",
+"F339": "The command takes the uncommitted changes, or those since the branch left the named commit.",
 "F34": "For a developer or agent: Lighthouse.Backend/Test-Fast.ps1 -Changed [-Since <commit>] [-WhatIf]. For CI: the repository variable LIGHTHOUSE_TEST_TIMINGS, read by the workflows.",
+"F340": "The oracle hands changed files to the function and asks no git, as the design decides. The design gives the questions to git to the asks mixed and since of the examination command changed-tests-show, a production target of this slice. No ask names an unknown commit; the slice review covers that refusal.",
+"F341": "The command asked to print its choice only; asked for the changed tests while skipping the build; given a starting commit without asking for the changed tests; and a change that leaves no test to run.",
+"F342": "The choice and its reasons are printed before the build, and printing only runs nothing. The two refusals and the empty choice end with code 2.",
+"F343": "The developer sees what will run and why, and never takes a refused or empty run for a pass.",
+"F344": "Printing and exit codes live in the fast script, outside the function the oracle calls. The design gives them to the examination command changed-tests-show: its form with paths for the printing, its asks no-build, since-without-changed and nothing-to-run for the codes, and no-match for a real run without a test. The code of a real run with a failing test is seen in the next slice, as the design says.",
 "F35": "git, asked by Test-Fast.ps1 which files changed",
 "F36": "dotnet test, started by Test-Fast.ps1 with the joined filter",
 "F37": "Test-Fast.ps1 calls Choose-BackendTests.ps1 and never the other way round. The choice knows neither git nor dotnet. The workflows know the variable; the scripts in Scripts/test-timings do not.",
@@ -1252,8 +1236,6 @@
 "F48": "Writes the command changed-tests-show",
 "F49": "Declares changed-tests-show",
 "F5": "Any changed production file, and any changed file that counts as backend but is no C# test file, runs the whole fast set.",
-"F50": "Give Choose-BackendTests made-up changed files and made-up texts of test files, one case per rule: a test class nobody else names, several classes in one file, a file named differently from its class, a nested, a generic and a parametrised class, a file used only in its folder, a file used outside it, a partial class, a base class, a use that only a chain of names shows, a name in a comment only, a name in Architecture only, each shared folder, a file with an extension method, a deleted file, production code, a data file, a file outside the backend that counts as backend, docs, frontend and end-to-end files, a file nobody can place, a class outside the fast set, several files together, 100 and 101 terms, and no file.",
-"F51": "Each case answers with what the approved rule says: the terms of the changed classes, the term of the folder, the whole fast set, or nothing to run, and for each changed file its reason. Beside it, the text checks pass: Test-Fast.ps1 joins the choice in brackets and with & to the fast filter, the run settings turn a run without a match into a failure, and the places that hold the CI clause are the workflow and test-build-filter.sh alone.",
 "F52": "A helper used in another folder, directly or through a base class, runs only its own folder; an unknown file runs nothing; a chosen class is joined without brackets or with |, so it can leave the fast filter; or the settings line is missing, so a run without a match ends with 0.",
 "F53": "Choose-BackendTests.ps1 holds one function, Choose-BackendTests, without side effects. In: the changed paths relative to the repository root, the texts of the current test files by path, and the backend pattern. Out: one object with the reason per changed file, what runs (nothing, chosen terms, or the whole fast set), the filter terms, and the classes that are not run. A changed test path without a text is a deleted file.",
 "F54": "What a changed file runs. A file in Lighthouse.Backend that is no .cs file of the test project: whole fast set. A file elsewhere that matches BACKEND_REGEX: whole fast set. TestHelpers, TestDoubles, Factories, PlacementFixtures, a file without tests directly in the project folder, a file with an extension method: whole fast set. A test file used outside its folder: whole fast set. A test file used only in its folder or below: all tests of that folder. A file with tests that no other test file names: each class it declares. A deleted test file: nothing, printed. Docs, frontend and end-to-end files: nothing, printed. Any other file: whole fast set. Several files add up, and one that needs the whole set decides for all.",
@@ -1265,7 +1247,6 @@
 "F6": "The command prints which tests it chose and why, before it runs them. With -WhatIf it prints the choice and runs nothing.",
 "F60": "The choice is printed before the build: the number of changed files and what they are compared with, one line per file with its reason, Runs, and Not run. When a choice leaves the architecture rules out, the line says: Not run: the architecture rules, also those that check tests. Without -Changed the script behaves as today.",
 "F61": "TestSelectionClauseTest: EveryPlaceHoldsTheSameText loses its two dev-test rows, its comment and the parameter for the count of modes, which is 1 everywhere. Two text checks join: the joined filter, and the line in the run settings.",
-"F62": "Examine command changed-tests-show makes a throwaway copy of the committed state (git clone --shared into a temporary folder, about one second), changes the named files there, runs the copy's Test-Fast.ps1 -Changed -WhatIf, prints its output and exit code, and removes the copy. It can also stage the change, delete a file, add a new one, change nothing, commit the change and ask with -Since, and pass an unknown commit. changed-tests-show no-match runs dotnet test on the project with a filter that matches nothing, prints the message and exit code, and succeeds only when that run failed for that reason. changed-tests-show old-scripts lists each file outside docs/feature and docs/evolution that names dev-test.sh or dev-test.ps1, and succeeds only when there is none.",
 "F63": "The script people use already owns the fast filter. A script beside it would be a second place for that filter.",
 "F64": "It already says what counts as backend for CI. A copy could drift, as the one in dev-test.ps1 did.",
 "F65": "Nothing maps a changed test file to its tests. dev-test chose by tracker connector, could select live tests, and is removed.",
@@ -1290,7 +1271,6 @@
 "F82": "What the contracts buy CI: nothing chooses tests by module, why, and that #6302 did not build it",
 "F83": "Real run times replace the estimate",
 "F84": "Read the recorded runs of the four deliberate breaks, one each in a base class, in one part of a partial class, in a helper used outside its folder and in a csv file, and ask today's Choose-BackendTests again for each changed file with the real test sources",
-"F85": "All four kinds are recorded once. Each run was made through Test-Fast.ps1 -Changed, ended with a failure, and names at least one red test that is declared in a file other than the changed one. The choice made today for the changed file is the recorded one and contains that red test. The seconds of each run are recorded.",
 "F86": "A break is not recorded; the only red test sits in the changed file itself; or the choice is too narrow to contain the red test",
 "F87": "Before the slice the oracle fails because no break is recorded. It runs no dotnet test itself, so it stays a matter of seconds; the real runs are made by s2_breaks.py. A choice rule that later becomes too narrow for one of the four breaks turns it red.",
 "F88": "s2_breaks.py keeps the form the existing examine command feature-proof reads: a list whose rows start with an id and a description in double quotes, ids as arguments. For each break it refuses when the tree holds other changes that would widen the choice, changes the file, runs Test-Fast.ps1 -Changed, prints the choice, the red tests and the seconds, writes the record, and puts the file back also after an error.",

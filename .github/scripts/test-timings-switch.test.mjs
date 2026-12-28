@@ -22,54 +22,54 @@ const TEST_COMMAND =
 const HELPER_ACTION = /uses:\s*actions\/(?:checkout|download-artifact|setup-[\w-]+)@/;
 const UPLOAD = /uses:\s*actions\/upload-artifact@/;
 const RUN_RESULTS = /TestResults|test-results|playwright-report|failure\(\)/;
-const STATUS_CALL = /\b(?:always|success|failure|cancelled)\s*\(/;
+const ALWAYS = /\balways\s*\(/;
 
-// --- GitHub expressions, as far as the conditions here use them ---
+// --- GitHub expressions, as far as the tracking conditions and the limit per test use them ---
 
-const TOKEN = /\s+|&&|\|\||==|!=|!|\(|\)|'(?:[^']|'')*'|[A-Za-z_][\w.-]*/y;
+// Anything the reader does not know is refused: read as empty, it could hide a step that still runs.
+class Unreadable extends Error {}
+
+const TOKEN = /\s+|&&|\|\||==|!=|\(|\)|'[^']*'|[A-Za-z_][\w.-]*/y;
 
 function tokensOf(expression) {
 	const tokens = [];
 	TOKEN.lastIndex = 0;
 	while (TOKEN.lastIndex < expression.length) {
-		const at = TOKEN.lastIndex;
 		const match = TOKEN.exec(expression);
-		assert.ok(match, `this check cannot read the expression "${expression}" at position ${at}`);
+		if (match === null) throw new Unreadable(`cannot read the expression "${expression}"`);
 		if (match[0].trim() !== '') tokens.push(match[0]);
 	}
 	return tokens;
 }
 
-function evaluate(expression, context) {
+// `values` holds every context the expression may name, such as "vars.X".
+function evaluate(expression, values) {
 	const tokens = tokensOf(expression);
 	let next = 0;
 	const take = (token) => tokens[next] === token && ++next > 0;
 	const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+	const refuse = (what) => {
+		throw new Unreadable(`${what} in "${expression}"`);
+	};
 
 	const primary = () => {
 		if (take('(')) {
 			const value = or();
-			assert.ok(take(')'), `a bracket is not closed in "${expression}"`);
+			if (!take(')')) refuse('a bracket that is not closed');
 			return value;
 		}
-		const token = tokens[next++];
-		assert.ok(token !== undefined, `the expression "${expression}" ends too early`);
-		if (token.startsWith("'")) return token.slice(1, -1).replaceAll("''", "'");
+		const token = tokens[next++] ?? refuse('a missing value');
+		if (token.startsWith("'")) return token.slice(1, -1);
 		if (take('(')) {
-			assert.ok(take(')') && STATUS_CALL.test(`${token}(`), `this check does not know ${token}()`);
-			return token === 'always' || context.status === token;
+			if (token !== 'always' || !take(')')) refuse(`the unknown function ${token}()`);
+			return true;
 		}
-		if (token === 'true' || token === 'false') return token === 'true';
-		const [scope, name] = token.split('.');
-		if (scope === 'vars') return context.vars[name] ?? '';
-		if (scope === 'inputs') return context.inputs[name] ?? 'true';
-		return '';
+		return values.has(token) ? values.get(token) : refuse(`the unknown context ${token}`);
 	};
-	const not = () => (take('!') ? !not() : primary());
 	const equality = () => {
-		const left = not();
-		if (take('==')) return same(left, not());
-		if (take('!=')) return !same(left, not());
+		const left = primary();
+		if (take('==')) return same(left, primary());
+		if (take('!=')) return !same(left, primary());
 		return left;
 	};
 	const and = () => {
@@ -90,18 +90,23 @@ function evaluate(expression, context) {
 	};
 
 	const result = or();
-	assert.equal(next, tokens.length, `this check cannot read all of "${expression}"`);
+	if (next !== tokens.length) refuse('something left over');
 	return result;
 }
 
 const unwrap = (value) => value.replace(/^\$\{\{(.*)\}\}$/s, '$1').trim();
 
 // GitHub adds success() to a condition that names no status of its own.
-function holds(condition, { timings, status = 'success', inputs = {} }) {
+function holds(condition, { timings, status = 'success', inputs }) {
 	const expression = unwrap(condition);
-	const gate = STATUS_CALL.test(expression) || status === 'success';
+	const gate = ALWAYS.test(expression) || status === 'success';
 	if (expression === '') return gate;
-	return gate && Boolean(evaluate(expression, { vars: { [SWITCH]: timings }, inputs, status }));
+	const values = new Map([
+		[`vars.${SWITCH}`, timings],
+		['inputs.backend', inputs.backend],
+		['inputs.frontend', inputs.frontend],
+	]);
+	return gate && Boolean(evaluate(expression, values));
 }
 
 // --- Reading workflows and composite actions ---
@@ -268,7 +273,9 @@ const RUNS_WHEN_ON = {
 };
 
 function situationsOf(place) {
-	if (place.step) return RUN_STATES.map((status) => ({ status, inputs: {} }));
+	if (place.step) {
+		return RUN_STATES.map((status) => ({ status, inputs: { backend: 'true', frontend: 'true' } }));
+	}
 	const flags = ['true', 'false'];
 	return flags.flatMap((backend) =>
 		flags.map((frontend) => ({ status: 'success', inputs: { backend, frontend } })),
@@ -281,7 +288,19 @@ function runsIn(place, situation, timings) {
 	return holds(place.job.condition, { ...context, status: 'success' }) && holds(place.step.condition, context);
 }
 
-function problemsOf(place) {
+// A condition or value the reader refuses is a problem of the place that holds it.
+function reading(label, problems) {
+	try {
+		return problems();
+	} catch (error) {
+		if (!(error instanceof Unreadable)) throw error;
+		return [`${label}: ${error.message}`];
+	}
+}
+
+const problemsOf = (place) => reading(place.label, () => switchProblems(place));
+
+function switchProblems(place) {
 	const situations = situationsOf(place);
 	const stillRuns = OFF_VALUES.filter((value) =>
 		situations.some((situation) => runsIn(place, situation, value)),
@@ -303,7 +322,10 @@ function problemsOf(place) {
 	return problems;
 }
 
-function budgetProblems({ value }) {
+const budgetProblems = (budget) =>
+	reading(`${budget.file}:${budget.line}`, () => limitProblems(budget));
+
+function limitProblems({ value }) {
 	const expression = unwrap(value);
 	const problems = [];
 	for (const timings of [...OFF_VALUES, ...ON_VALUES]) {
@@ -312,11 +334,13 @@ function budgetProblems({ value }) {
 				expression === value
 					? value
 					: String(
-							evaluate(expression, {
-								vars: { [SWITCH]: timings, [BUDGET]: budget },
-								inputs: {},
-								status: 'success',
-							}),
+							evaluate(
+								expression,
+								new Map([
+									[`vars.${SWITCH}`, timings],
+									[`vars.${BUDGET}`, budget],
+								]),
+							),
 						);
 			const expected = OFF_VALUES.includes(timings) ? 'off' : budget;
 			if (actual !== expected) {
@@ -417,7 +441,7 @@ const madeUpSteps = `jobs:
       with:
         path: TestResults/**
     - name: make
-      if: always() && ${OFF}
+      if: \${{ always() && ${OFF} }}
       run: |
         python3 Scripts/test-timings/new_to_csv.py \\
           --output durations.csv
@@ -447,6 +471,9 @@ const madeUpSteps = `jobs:
     - name: check that runs after failed tests
       if: always() && ${OFF}
       run: python3 Scripts/test-timings/check_budget.py
+    - name: switch or an event
+      if: always() && (${OFF} || github.event_name == 'push')
+      run: python3 Scripts/test-timings/trx_to_csv.py
     - name: added later
       run: bash Scripts/test-timings/added-later.sh
 `;
@@ -476,15 +503,21 @@ jobs:
       - run: pnpm test
 `;
 
+const madeUpBudgetByEvent = `env:
+  ${BUDGET}: \${{ vars.${SWITCH} == 'off' && 'off' || github.event_name == 'push' && 'warn' || vars.${BUDGET} }}
+`;
+
 test('a made-up step or job that breaks the switch is named by file and step', () => {
 	const found = survey([
 		{ file: '.github/actions/made-up/action.yml', content: 'runs:\n  steps:\n    - run: pnpm test\n' },
 		{ file: 'steps.yml', content: madeUpSteps },
 		{ file: 'jobs.yml', content: madeUpJobs },
 		{ file: 'budgets.yml', content: madeUpBudgets },
+		{ file: 'budget-by-event.yml', content: madeUpBudgetByEvent },
 	]);
 
 	assert.deepEqual(offenders(found), [
+		`budget-by-event.yml: ${BUDGET}`,
 		`budgets.yml: ${BUDGET}`,
 		'jobs.yml: job "caller"',
 		'jobs.yml: job "present-condition-lost"',
@@ -495,9 +528,12 @@ test('a made-up step or job that breaks the switch is named by file and step', (
 		'steps.yml: step "frontend behind the switch"',
 		'steps.yml: step "make without the switch"',
 		'steps.yml: step "results behind the switch"',
+		'steps.yml: step "switch or an event"',
 		'steps.yml: step "tests behind the switch"',
 		'steps.yml: step "upload of a made file without the switch"',
 		'steps.yml: step "upload that lost always"',
 		'steps.yml: step "upload turned round"',
 	]);
+	const byEvent = found.places.find((place) => place.label === 'steps.yml: step "switch or an event"');
+	assert.match(problemsOf(byEvent).join(), /^steps\.yml: step "switch or an event": .*context github\.event_name/);
 });

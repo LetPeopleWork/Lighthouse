@@ -17,6 +17,7 @@ ADO Story #6993, tagged Continuous Improvement, no parent Epic. Size: M. Behavio
 | M9 | The backend tests in CI are not split by what they need. After Story 6995 the backend job takes 13.6 min, while the path SBOM, Package App, SQLite end-to-end tests takes 15.5 min (one run, 52362056883), so a split would not shorten a green run. | 2026-12-28 |
 | M10 | New slice S4: Package App builds only what it ships. It no longer compiles the test project and no longer publishes `osx-arm64`, which it never uploads. Its short design needs approval before it is built. | 2026-12-28 |
 | M11 | The design of S4 is approved, for Package App and the macOS job, with rigor `thorough`. | 2026-12-28 |
+| M12 | Less test work, because CI still runs every test. The PowerShell check keeps one case per rule, about 15. S4 gets one small check and the comparison of the published files. Tests get no review of their own: one review per slice, after it is built, covers its tests as well. | 2026-12-28 |
 
 ## DISCUSS (2026-12-27)
 
