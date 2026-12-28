@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Tests.Architecture
     /// Only the item outlook decides an item's date and the reasons it has none. The item DTOs, the list rows and the
     /// Promises domain build no outlook case, name no reason and do not ask the item forecast which Teams lack a forecast;
     /// they ask the item outlook. The Promises domain reaches Forecasting only through the published outlook types, never
-    /// through the item reader or the forecast service. The first rule is read from the compiled code and driven with
+    /// through the item reader, the forecast service or the how-many simulation. The first rule is read from the compiled code and driven with
     /// made-up types too, because its failure cannot be shown on the real code without breaking it.
     /// </summary>
     [TestFixture]
@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         public void ThePromisesDomain_ReachesForecastingOnlyThroughThePublishedOutlookNeverTheItemReaderOrTheForecastService()
         {
             Types().That().ResideInNamespaceMatching(@"^Lighthouse\.Backend\.Modules\.Promises\.Domain(\.|$)")
-                .Should().NotDependOnAny(Types().That().Are(typeof(IItemForecastReader), typeof(IForecastService)))
+                .Should().NotDependOnAny(Types().That().Are(typeof(IItemForecastReader), typeof(IForecastService), typeof(IHowManySimulation)))
                 .Because("the Promises domain is handed outlooks and answers; reading stored forecasts or running one would make its date depend on more than the outlook.")
                 .Check(Architecture);
         }

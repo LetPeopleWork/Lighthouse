@@ -148,7 +148,7 @@ shared_artifacts:
   refinement_cadence: {source: "Team setting - weekdays + every N weeks + starting week", consumers: [next_refinement_date]}
   next_refinement_date: {source: "derived from refinement_cadence, instance time zone (DD-6)", consumers: [tab header, verdict sentence, enough-for line, CLI/MCP]}
   band_percentiles: {source: "Team setting, default 50/85 (DD-2)", consumers: [need_band]}
-  need_band: {source: "ForecastService.HowMany over Team Throughput until next_refinement_date", consumers: [verdict, enough-for line, CLI/MCP]}
+  need_band: {source: "HowManySimulation.HowMany over Team Throughput until next_refinement_date", consumers: [verdict, enough-for line, CLI/MCP]}
   ready_count: {source: "DD-5 resolution - stage rule, then state stage, then votes meeting readiness", consumers: [verdict, CLI/MCP]}
   refinement_list_order: {source: "same backlog-order comparer the Team's forecasts use", consumers: [list, enough-for line]}
   sle_yardstick: {source: "Team SLE, else 85th percentile of the default cycle time (D7, D24)", consumers: [vote question]}

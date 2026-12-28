@@ -64,6 +64,157 @@ None.
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P5
+
+```text
+The forecast service is taken off the list of files that silence the rule about too many constructor parameters, and the production files are read.
+```
+
+```text
+Exactly the listed files silence the rule. Before the split the check fails and names the forecast service; after it no forecast class silences the rule.
+```
+
+```text
+The code of a forecast is split by job, and no class of it hides that it needs too much.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+TheFilesSilencingTheParameterCountRule\_AreTheListedOnesAndNoWorkItemsFile
+
+```text
+Constructor parameters are bundled into an object to get under the limit; the slice review checks the designed constructors for that.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A round for an upper unit whose items are worked on by three leaf units is started on the forecast threads, over a database that answers its reads later; once with one forecast thread and once with four.
+```
+
+```text
+The round computes and stores a forecast for each of the three leaf units, and every draw ran on a forecast thread, with each allowed thread used and no other.
+```
+
+```text
+A long forecast in the background gives its forecasts and never takes the threads that answer pages.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastRoundStaysOnTheForecastThreadsTest\.cs
+
+A\_round\_over\_several\_leaf\_units\_started\_on\_the\_forecast\_threads\_draws\_every\_run\_on\_them
+
+```text
+The round draws on the forecast threads but saves its forecasts from another thread; an existing host test of the background round watches the save.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+One round computes new forecasts over a relational database while the marking, the save and the announcements are watched on one timeline.
+```
+
+```text
+The run is marked first, then all forecasts are saved in one save, then the new forecasts and the end of the round are announced.
+```
+
+```text
+An unfinished forecast never counts as current, so it is worked out again when it has to be.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastRoundWritesThroughTheStoreRelationalTest\.cs
+
+A\_computed\_round\_writes\_the\_forecasts\_through\_the\_forecast\_store\_in\_one\_save\_announced\_after\_it\_commits
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The numbers of every unit are read from the seeded installations with the same data, day and draws as when they were recorded.
+```
+
+```text
+Every number equals the recorded one, and two recordings agree.
+```
+
+```text
+The same data gives the same dates, numbers and probabilities as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/NumbersStayTheSameTest\.cs
+
+Every\_units\_numbers\_stay\_as\_recorded\_and\_two\_recordings\_agree
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A forecast is drawn while the place in the stream of every draw is noted.
+```
+
+```text
+No two draws of a forecast are asked for at the same place.
+```
+
+```text
+The same data gives the same dates, numbers and probabilities as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastDrawCoordinatesTest\.cs
+
+NoTwoDrawsInAForecast\_AreAskedForAtTheSamePlace
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

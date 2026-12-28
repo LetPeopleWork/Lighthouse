@@ -23,6 +23,7 @@ namespace Lighthouse.Backend.Tests.API
     {
         private Mock<IForecastUpdater> forecastUpdaterMock;
         private Mock<IForecastService> forecastServiceMock;
+        private Mock<IHowManySimulation> howManySimulationMock;
         private Mock<IUnitReader> unitReaderMock;
         private Mock<IFeatureWorkReader> featureWorkMock;
         private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
@@ -36,6 +37,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             forecastUpdaterMock = new Mock<IForecastUpdater>();
             forecastServiceMock = new Mock<IForecastService>();
+            howManySimulationMock = new Mock<IHowManySimulation>();
 
             unitReaderMock = new Mock<IUnitReader>();
             featureWorkMock = new Mock<IFeatureWorkReader>();
@@ -248,7 +250,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var forecast = new HowManyForecast();
 
-            forecastServiceMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), 3)).Returns(forecast);
+            howManySimulationMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), 3)).Returns(forecast);
             forecastThroughputMock
                 .Setup(x => x.StatusOf(expectedTeam, It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(new Throughput([]), false, null));
@@ -312,7 +314,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var whenForecast = new WhenForecast(new Dictionary<int, int> { { 2, 30 }, { 5, 70 } });
             forecastServiceMock.Setup(x => x.When(expectedTeam, 42, It.IsAny<ThroughputFilterMode>())).Returns(Task.FromResult(whenForecast));
-            forecastServiceMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), 3)).Returns(new HowManyForecast());
+            howManySimulationMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), 3)).Returns(new HowManyForecast());
             forecastThroughputMock
                 .Setup(x => x.StatusOf(expectedTeam, It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(new Throughput([]), false, null));
@@ -346,7 +348,7 @@ namespace Lighthouse.Backend.Tests.API
             // A team with no usable throughput produces a forecast with no trials - there is no
             // distribution to read a likelihood off, so the honest answer is none.
             forecastServiceMock.Setup(x => x.When(expectedTeam, 42, It.IsAny<ThroughputFilterMode>())).Returns(Task.FromResult(new WhenForecast()));
-            forecastServiceMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), 3)).Returns(new HowManyForecast());
+            howManySimulationMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), 3)).Returns(new HowManyForecast());
             forecastThroughputMock
                 .Setup(x => x.StatusOf(expectedTeam, It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(new Throughput([]), false, null));
@@ -402,7 +404,7 @@ namespace Lighthouse.Backend.Tests.API
                 Assert.That(manualForecast.Likelihood, Is.Null);
 
                 forecastServiceMock.Verify(x => x.When(It.IsAny<Team>(), It.IsAny<int>()), Times.Never);
-                forecastServiceMock.Verify(x => x.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()), Times.Never);
+                howManySimulationMock.Verify(x => x.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()), Times.Never);
             }
         }
 
@@ -438,7 +440,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var expectedForecast = new HowManyForecast(simulationResult, 1, TestToday.FrozenNow.UtcDateTime);
 
-            forecastServiceMock.Setup(x => x.PredictWorkItemCreation(expectedTeam, itemCreationPredictionInput.WorkItemTypes, itemCreationPredictionInput.StartDate, itemCreationPredictionInput.EndDate, 30))
+            howManySimulationMock.Setup(x => x.PredictWorkItemCreation(expectedTeam, itemCreationPredictionInput.WorkItemTypes, itemCreationPredictionInput.StartDate, itemCreationPredictionInput.EndDate, 30))
                 .Returns(expectedForecast);
 
             var result = subject.RunItemCreationPrediction(12, itemCreationPredictionInput);
@@ -605,7 +607,7 @@ namespace Lighthouse.Backend.Tests.API
             unitThroughputMock.Setup(x => x.WithoutBlackoutDays(leafUnit, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>())).Returns(finished);
             unitThroughputMock.Setup(x => x.Of(leafUnit, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>())).Returns(finished);
             forecastThroughputMock.Setup(x => x.StatusOf(leafUnit, expected)).Returns(new ForecastThroughputStatus(finished, false, null));
-            forecastServiceMock.Setup(x => x.HowMany(finished, It.IsAny<int>())).Returns(new HowManyForecast());
+            howManySimulationMock.Setup(x => x.HowMany(finished, It.IsAny<int>())).Returns(new HowManyForecast());
             var startDate = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-60));
 
             CreateSubject().RunBacktest(12, new BacktestInputDto
@@ -654,7 +656,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Returns(actualThroughput);
 
             var howManyForecast = new HowManyForecast();
-            forecastServiceMock.Setup(x => x.HowMany(historicalThroughput, forecastDays))
+            howManySimulationMock.Setup(x => x.HowMany(historicalThroughput, forecastDays))
                 .Returns(howManyForecast);
 
             var subject = CreateSubject();
@@ -724,7 +726,7 @@ namespace Lighthouse.Backend.Tests.API
                 .Returns(new[] { materializedRecurringDay });
 
             int? forecastDaysSeen = null;
-            forecastServiceMock.Setup(x => x.HowMany(historicalThroughput, It.IsAny<int>()))
+            howManySimulationMock.Setup(x => x.HowMany(historicalThroughput, It.IsAny<int>()))
                 .Callback((Throughput _, int days) => forecastDaysSeen = days)
                 .Returns(new HowManyForecast());
 
@@ -760,7 +762,7 @@ namespace Lighthouse.Backend.Tests.API
             var expectedTeam = new Team();
             unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
 
-            forecastServiceMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
+            howManySimulationMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
                 .Returns(new HowManyForecast());
             forecastThroughputMock
                 .Setup(x => x.StatusOf(expectedTeam, It.IsAny<ThroughputFilterMode>()))
@@ -778,7 +780,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private ForecastController CreateSubject()
         {
-            return new ForecastController(forecastUpdaterMock.Object, forecastServiceMock.Object, unitReaderMock.Object, featureWorkMock.Object, unitThroughputMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock, fingerprintStoreMock.Object, forecastThroughputMock.Object);
+            return new ForecastController(forecastUpdaterMock.Object, forecastServiceMock.Object, howManySimulationMock.Object, unitReaderMock.Object, featureWorkMock.Object, unitThroughputMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock, fingerprintStoreMock.Object, forecastThroughputMock.Object);
         }
     }
 }

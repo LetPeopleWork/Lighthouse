@@ -144,7 +144,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         [Test]
         public async Task ACircleThatCrossesTeams_StopsTheRunAndSaysSo()
         {
-            var logger = new Mock<ILogger<ForecastService>>();
+            var logger = new Mock<ILogger<SimulationRuns>>();
 
             var dates = await TheDatesWith(
                 WaitingOn(TheOneThatWaits, TheOneWaitedOn).And(TheOneWaitedOn, TheOneThatWaits),
@@ -192,7 +192,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 .Select(feature => $"{feature.Key}: {string.Join("/", EveryPercentileOf(dates, feature.Key))}")
                 .ToList();
 
-        private static List<object?[]> TheErrorsLogged(Mock<ILogger<ForecastService>> logger)
+        private static List<object?[]> TheErrorsLogged(Mock<ILogger<SimulationRuns>> logger)
             => logger.Invocations
                 .Where(invocation => invocation.Arguments.Contains(LogLevel.Error))
                 .Select(invocation => invocation.Arguments.ToArray())
@@ -200,10 +200,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private Task<Dictionary<string, Dictionary<int, int>>> TheDatesWith(
             ForecastWaits waits, Func<List<Feature>> theFeatures)
-            => TheDatesWith(waits, theFeatures, new Mock<ILogger<ForecastService>>());
+            => TheDatesWith(waits, theFeatures, new Mock<ILogger<SimulationRuns>>());
 
         private async Task<Dictionary<string, Dictionary<int, int>>> TheDatesWith(
-            ForecastWaits waits, Func<List<Feature>> theFeatures, Mock<ILogger<ForecastService>> logger)
+            ForecastWaits waits, Func<List<Feature>> theFeatures, Mock<ILogger<SimulationRuns>> logger)
         {
             var features = theFeatures();
             featureRepositoryMock.Holds(features);
@@ -215,9 +215,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             }
             featureRepositoryMock.Setup(x => x.FeaturesOfUpperUnit(portfolio.Id)).Returns([.. features]);
 
-            var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
-                logger.Object,
-                Mock.Of<ILeafUnitCreatedItems>(),
+            var forecastService = ForecastServiceParts.AForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 forecastThroughputMock.Object,
                 featureRepositoryMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepositoryMock.Object),
@@ -225,7 +223,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 new WaitsHandedStraightToTheForecast(waits),
                 new ForecastSimulation(new DrawsFromAPinnedStartingNumber(20260824), ForecastSimulationLimits.Default),
                 TimeProvider.System,
-                UnitsOfTheTeams.Of(teamsCreated));
+                UnitsOfTheTeams.Of(teamsCreated),
+                runsLogger: logger.Object);
 
             await forecastService.UpdateForecastsForPortfolio(portfolio, DateOnly.MinValue);
 

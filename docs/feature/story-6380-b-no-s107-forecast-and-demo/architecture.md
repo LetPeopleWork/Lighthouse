@@ -1264,6 +1264,38 @@ Extend
 Names the class that reduces the inputs, and the new port.
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/PortFixtures\/PortFixtureLifetimes\.cs
+
+Extend
+
+```text
+Its list of ports names IHowManySimulation in place of IForecastService.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/HowManySimulationTest\.cs
+
+Create
+
+```text
+The eleven how-many cases, moved out of ForecastServiceTest to the class they now test.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Forecasting\/Contracts\/ComonotonicCompletionDistribution\.cs
+
+Extend
+
+```text
+Comment only: names SimulationRuns, which now groups the trials.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Promises\/Domain\/DeliveryMetrics\.cs
+
+Extend
+
+```text
+Comment only: names SimulationRuns, which now writes the marker.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
 
 #### Verification
@@ -1351,23 +1383,27 @@ Trap, the same draws: held by SimulationRuns for a round and by HowManySimulatio
 ```
 
 ```text
-Lane, SkipUnchangedForecasts. Stays as the one skeleton: A_background_round_that_changed_nothing_skips_the_forecast_and_says_so. To Acceptance/Forecasting/UnchangedRoundsSkipAtThePortTest: nothing confirmed yet; an item left the query though nothing was downloaded; a Feature of another unit changed; the first round of a day; the announced skip whose snapshot is not doubled; restart; the four press scenarios with a queue double; the failed, stopped, other-unit and computed rows of Slice02ConfirmedNowScenarios. Deleted: the cases of A_background_round_after_an_input_changed (ForecastInputFingerprintTest, One_input_changed_on_its_own_changes_the_fingerprint), except one case at the port that shows a refresh reaches the fingerprint; after a failed or stopped forecast (ForecastUpdaterTest, ShouldForgetTheInputs...); the skipped forecast that reads as confirmed at its round (ForecastUpdaterTest, ShouldConfirmTheForecastsOfEveryFeatureItRead...).
-```
-
-```text
 Lists, continued. DependencySingleDecisionArchUnitTest: the forbidding rule names every successor, and the rule that the forecast must ask for the waits names ForecastInputGatherer. ThroughputIsAValueOfItsOwnArchUnitTest: the how-many rules point to HowManySimulation and IHowManySimulation. The rules that forbid IForecastService (dependency seam, item outlook, Forecasting and Flow metrics outbound) forbid IHowManySimulation as well. Searched and not needed: ContextContractsStringsTheMoveRenames is a list of old and new names of an earlier move; the made-up types in the Tracker integration, Refinement and Forecasting rules only prove a rule about a namespace; the read-only rule of the forecast simulation reads the whole Forecasting namespace, so it covers the new classes.
 ```
 
 ```text
-Lane, Slice00OneForecastPerBatchScenarios. To Acceptance/Forecasting/OneForecastPerRoundTest: one forecast for the upper unit and not one per leaf unit; the overlap that settles on one delivery date; a new delivery date announced once; and the rest of the refresh that is not about forecasting, unless UpperUnitUpdaterTest is shown to prove it. The three write-back rows go beside OneRefreshWritesBackOnceTest of S1, which is already on our branch. The lane removes the entries of all seven classes from HostUsersStillToMove except the skeleton, and the entry in TestHostPerFixtureGuardTest. A row is deleted only after a deliberate break shows that the named test fails.
+Lists. ForecastingApplicationLayoutArchUnitTest gains the classes, their files and the published interface. ContextContractsMembership and FlowMetricsAndForecastingPublishTheirContractsArchUnitTest gain IHowManySimulation and lose IForecastService and ForecastRunOutcome, because the published set must equal what other contexts reach: Refinement was the last to reach IForecastService and now takes IHowManySimulation, and ForecastRunOutcome was listed only through its signature. Forecasting publishes four types there, and the message of the second counts four instead of five. Both types stay where they are, in Forecasting's Contracts. FastWithManyFeaturesArchUnitTest keeps its constant for ForecastService.cs, which another test finds by reflection, and both text rules also read ForecastInputGatherer.cs, SimulationRuns.cs and HowManySimulation.cs; otherwise they would read a file without the code they guard.
 ```
 
 ```text
-Lists. ForecastingApplicationLayoutArchUnitTest gains the classes, their files and the published interface. ContextContractsMembership and FlowMetricsAndForecastingPublishTheirContractsArchUnitTest gain IHowManySimulation, because the published set must equal what other contexts reach; the message of the second counts six Forecasting types instead of five. FastWithManyFeaturesArchUnitTest keeps its constant for ForecastService.cs, which another test finds by reflection, and both text rules also read ForecastInputGatherer.cs, SimulationRuns.cs and HowManySimulation.cs; otherwise they would read a file without the code they guard.
+Unit tests. The eleven how-many cases of ForecastServiceTest move to HowManySimulationTest after the split is green, in a commit of their own, with their assertions unchanged. The second declared command was fixed before that class existed and does not name it; Test-Fast runs it.
 ```
 
 ```text
-Test lane beside S2 (M4), started from our own branch once S1 is committed there, not from main; one class per dispatch, its own worktree and commits. Its files are not targets of S2. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; that file is part of the lane (likely one for each of the two new port classes in Acceptance/Forecasting). It also edits SkipUnchangedForecastsAcceptanceTest.cs, so that class is taken only after S2 is committed on our branch, or with the slice's version of that file. The lane is merged into our branch before the push.
+Lane, Slice00OneForecastPerBatchScenarios, as built. Seven rows on a web host become five at the port. OneForecastPerRoundTest has three: one forecast for an upper unit and not one per leaf unit; a new delivery date announced once; the overlap that settles on one delivery date. OneRefreshWritesBackOnceTest of S1 gains two: two refreshes in a row write once each, and a write that did not arrive changes no stored value. The other two were proven by faster tests, one of them made stricter. The lane removes the entries of the moved classes from HostUsersStillToMove, names the skeleton among the allowed ones in TestHostUseGuardTest, and removes the entry in TestHostPerFixtureGuardTest. A row is deleted only after a deliberate break shows that the named test fails.
+```
+
+```text
+Lane, SkipUnchangedForecasts, as built. Slice01QuietRoundsSkipScenarios stays as the named skeleton with one row, A_background_round_that_changed_nothing_skips_the_forecast_and_says_so. It carries its own set-up, because the base class SkipUnchangedForecastsAcceptanceTest served only this row any more and is deleted; its check that the dates stay the same reads real forecasts now, where it compared two empty lists. Acceptance/Forecasting/UnchangedRoundsSkipAtThePortTest has fifteen rows. Nothing confirmed yet: one. Restart: one. Input changes: seven, because for five of the thirteen cases no faster test turned red when the behaviour was broken (an item joined, two items swapped their order, an item waits for another, a leaf unit works on more items at once, a leaf unit's throughput changed); the other two are the item that left the query and the item of another upper unit. A person asks for a forecast: two, though nothing changed and while another runs. What a reader is shown after a round: four, a skipped forecast that also confirms an item of another upper unit, a computed, a failed and a stopped one. Deleted, each shown by a break to be proven by a faster test: the other eight input cases, the announced skip and the first round of a day (the whole class Slice01AnnouncedAndDailyScenarios), that the round after a failed or a stopped forecast computes in full, the other cases of a press, and the skipped forecast that reads as confirmed at its round (ForecastUpdaterTest, ForecastConfirmationRepositoryRelationalTest, and UpdateForecastsForPortfolio_ReadsOnlyTheFeaturesOfThePortfoliosTeams in ForecastServiceTest). The stopped row at the port does not go through the update queue; that a stop in the queue reaches running work is proven by CancelAllWhileWorkIsAdmittedTest and UpdateQueueServiceTests. The row on IDrawStreamFactory in docs/architecture/atdd-infrastructure-policy.md names the classes that use the counted stream now.
+```
+
+```text
+Test lane beside S2 (M4), started from our own branch once S1 is committed there, not from main; one class per dispatch, its own worktree and commits. Its files are not targets of S2. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; that file is part of the lane (RoundsThatMaySkipTheForecast, ForecastOfARound and ForecastAsShown in Acceptance/Forecasting; OneForecastPerRoundTest uses RefreshesThatWriteBack of S1). S2 edits SkipUnchangedForecastsAcceptanceTest.cs and the lane deletes it, so that file goes last, after the lane is merged into our branch.
 ```
 
 ##### Constraints

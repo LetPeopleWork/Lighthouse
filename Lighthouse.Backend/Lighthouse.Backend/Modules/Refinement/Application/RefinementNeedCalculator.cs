@@ -18,7 +18,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
         IRefinementCalendar refinementCalendar,
         IBlackoutPeriodService blackoutPeriodService,
         IForecastThroughput forecastThroughput,
-        IForecastService forecastService,
+        IHowManySimulation howManySimulation,
         IRefinementSettingsStore refinementSettings)
     {
         public RefinementOutlook For(Team team, int readyCount)
@@ -65,7 +65,7 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
                 .GetEffectiveBlackoutDays(cycleStart, cycleEnd)
                 .CountWorkingDays(cycleStart, cycleEnd);
 
-            var forecast = forecastService.HowMany(status.Value.Throughput, workingDays);
+            var forecast = howManySimulation.HowMany(status.Value.Throughput, workingDays);
             var band = refinementSettings.Of(team.Id)?.Band ?? new RefinementBand();
             var range = new NeedRange(
                 NeedBand.ValueAt(forecast, band.LowPercentile),

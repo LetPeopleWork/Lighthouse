@@ -6,7 +6,6 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Tests.TestDoubles;
-using Microsoft.Extensions.Logging;
 using Moq;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
 using Lighthouse.Backend.Platform.Host;
@@ -59,9 +58,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.DependencyAwareForecasting
         {
             var benchmark = new BenchmarkPortfolio().Build();
 
-            var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(benchmark.Teams.ToDictionary(team => team.Id)),
-                Mock.Of<ILogger<ForecastService>>(),
-                Mock.Of<ILeafUnitCreatedItems>(),
+            var forecastService = ForecastServiceParts.AForecastService(LeafCapacityFromTheTeam.OfTheTeams(benchmark.Teams.ToDictionary(team => team.Id)),
                 benchmark.ForecastThroughput,
                 benchmark.FeatureRepository,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(benchmark.FeatureRepository),

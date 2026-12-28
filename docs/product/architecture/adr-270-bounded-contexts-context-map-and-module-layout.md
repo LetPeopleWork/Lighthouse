@@ -280,10 +280,11 @@ How the cycle was removed, with the same objects answering the same calls:
   `ForecastFilterRuleService` implements it next to `IForecastFilterRuleService`.
 - `ForecastingAnswersToFlowMetrics` answers `ITeamForecastWindow` (it reads the leaf capacity; until Epic 6455,
   2026-12-11, `IForecastDataSufficiency` stood here) and
-  `IHowManyForecaster` (it calls `IForecastService`). It looks the forecast service up on first use, through the
-  service provider, because taking it in the constructor closes a cycle in the container: the forecast service needs
-  the team metrics service, which needs this answer. That service-locator call goes when the metrics services are
-  composed differently (S07b).
+  `IHowManyForecaster` (it calls `IHowManySimulation`; until Story 6380, 2026-12-28, `IForecastService`). It looks the
+  simulation up on first use, through the service provider. That lookup was needed because the forecast service in the
+  constructor closed a cycle in the container: it needed the team metrics service, which needed this answer. Read from
+  the constructors, `HowManySimulation` needs only the created items, which do not need this answer, so the lookup could
+  become a constructor parameter (not tried).
 - `Program.cs` registers each implementing class once and forwards its interfaces to it, so one instance per scope
   answers all of them, as before.
 - The rules skip a generic parameter: a type built on a generic base would otherwise count its own type parameter

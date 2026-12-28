@@ -34,12 +34,96 @@
 "stimulus": "F263",
 "user_result": "F265"
 }
+],
+"S2": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F289",
+"test": "TheFilesSilencingTheParameterCountRule_AreTheListedOnesAndNoWorkItemsFile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F287",
+"stimulus": "F286",
+"user_result": "F288"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F226"
+],
+"still_passes_if": "F293",
+"test": "A_round_over_several_leaf_units_started_on_the_forecast_threads_draws_every_run_on_them",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundStaysOnTheForecastThreadsTest.cs"
+},
+"expected": "F291",
+"stimulus": "F290",
+"user_result": "F292"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F223"
+],
+"test": "A_computed_round_writes_the_forecasts_through_the_forecast_store_in_one_save_announced_after_it_commits",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRoundWritesThroughTheStoreRelationalTest.cs"
+},
+"expected": "F295",
+"stimulus": "F294",
+"user_result": "F296"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F229"
+],
+"test": "Every_units_numbers_stay_as_recorded_and_two_recordings_agree",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/NumbersStayTheSameTest.cs"
+},
+"expected": "F298",
+"stimulus": "F297",
+"user_result": "F299"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F230"
+],
+"test": "NoTwoDrawsInAForecast_AreAskedForAtTheSamePlace",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastDrawCoordinatesTest.cs"
+},
+"expected": "F301",
+"stimulus": "F300",
+"user_result": "F299"
+}
 ]
 },
 "counters": {
 "D": 13,
 "E": 10,
-"F": 285,
+"F": 312,
 "K": 12,
 "L": 7,
 "P": 5,
@@ -448,11 +532,12 @@
 "F210",
 "F211",
 "F212",
-"F216",
 "F246",
-"F248",
-"F271",
-"F280"
+"F306",
+"F307",
+"F309",
+"F311",
+"F312"
 ],
 "laws": [
 {
@@ -897,6 +982,26 @@
 "change": "Extend",
 "path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
 "reason": "F199"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/PortFixtures/PortFixtureLifetimes.cs",
+"reason": "F302"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/HowManySimulationTest.cs",
+"reason": "F303"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Contracts/ComonotonicCompletionDistribution.cs",
+"reason": "F304"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Promises/Domain/DeliveryMetrics.cs",
+"reason": "F305"
 }
 ],
 "verification": [
@@ -1680,7 +1785,6 @@
 "F210": "Trap, mark the run before the forecasts are saved: held by ForecastService.UpdateForecastsForPortfolio, whose body keeps its order. Proven by A_computed_round_writes_the_forecasts_through_the_forecast_store_in_one_save_announced_after_it_commits in ForecastRoundWritesThroughTheStoreRelationalTest and by the order rows of ForecastServiceTest. No test is missing.",
 "F211": "Trap, the scheduler: held by SimulationRuns.Simulate, which starts its work on TaskScheduler.Current, and by every await before it in ForecastService. ForecastServiceSchedulerTest proves it for When only; the round is proven today only by a host test, a container test and source-text rules. New support test ForecastRoundStaysOnTheForecastThreadsTest: UpdateForecastsForPortfolio runs on a real ForecastLane over SQLite with AddForecasting(), CountedDrawStream and ThreadsAForecastRoundRanOn, and every draw is on a lane thread. It names no class of the split. Deliberate breaks: Task.Run in the start of the runs; ConfigureAwait(false) before them.",
 "F212": "Trap, the same draws: held by SimulationRuns for a round and by HowManySimulation for how many (NoTeam and TheOnlyDrawOfTheDay are the coordinates of its stream). Proven by ForecastDrawCoordinatesTest, DrawStreamFactoryTest, SeededForecastsStayTheSameTest and NumbersStayTheSameTest. Their recorded numbers stay untouched. No test is missing.",
-"F216": "Lane, SkipUnchangedForecasts. Stays as the one skeleton: A_background_round_that_changed_nothing_skips_the_forecast_and_says_so. To Acceptance/Forecasting/UnchangedRoundsSkipAtThePortTest: nothing confirmed yet; an item left the query though nothing was downloaded; a Feature of another unit changed; the first round of a day; the announced skip whose snapshot is not doubled; restart; the four press scenarios with a queue double; the failed, stopped, other-unit and computed rows of Slice02ConfirmedNowScenarios. Deleted: the cases of A_background_round_after_an_input_changed (ForecastInputFingerprintTest, One_input_changed_on_its_own_changes_the_fingerprint), except one case at the port that shows a refresh reaches the fingerprint; after a failed or stopped forecast (ForecastUpdaterTest, ShouldForgetTheInputs...); the skipped forecast that reads as confirmed at its round (ForecastUpdaterTest, ShouldConfirmTheForecastsOfEveryFeatureItRead...).",
 "F218": "About 85 test files and ForecastUpdater name the port; the class that keeps the round keeps the name.",
 "F219": "IHowManyForecaster is the port Flow metrics asks and Forecasting answers. Its caller side sits in another context and it has no prediction of new items, so it cannot serve the callers inside Forecasting, the API and Refinement.",
 "F22": "A step of the demo data can be changed alone",
@@ -1712,7 +1816,6 @@
 "F244": "Lists. RefinementMembership must equal the code: a file entry for SizingLogQuery.cs, a port file ISizingLogQuery.cs with its three types, which leave the entry of the old port file. RefinementModuleBoundariesArchUnitTest: both types in the layer map, and the edge to ISizingLogRepository also for SizingLogQuery, same target as today. The rule about reading units through the ports names SizingLogQuery. RefinementUnitTestsBesideTheModuleArchUnitTest lists SizingLogQueryTest; its number and the word in its name and texts change from thirteen to fourteen, which adds a file to a complete list and loosens nothing. RefinementModuleArchUnitTest finds the read path by its namespace, without the commands, so its two rules against writing on a read cover SizingLogQuery without a change. The made-up names in RefinementMembershipArchUnitTest and in the Tracker integration rules stay.",
 "F245": "Slow tests, the rest of that class. To a new unit test RefinementControllerTest: a unit that does not exist is not found; no row carries an age or a category, read from the serialized RefinementViewDto. Deleted: a caller without a role, because Somebody_without_a_role_on_the_Team_can_neither_open_the_tab_nor_vote in Slice15VotesWithAnAccountTest asks for the same tab. Three hundred items: the order moves to the port. The limit of two seconds is not copied, because Three_hundred_Work_Items_in_refinement_still_answer_with_a_verdict_within_two_seconds in Slice05NeedAndVerdictTest already proves it at the port, without a host, for a warm read of three hundred items (Slice05NeedAndVerdictSpecifications.cs, line 129); that test stays as it is, so nothing is lost. The log rows of Slice12CommentsTest already run at the port. A row is deleted only after a deliberate break shows that the named test fails.",
 "F246": "Lists, continued. DependencySingleDecisionArchUnitTest: the forbidding rule names every successor, and the rule that the forecast must ask for the waits names ForecastInputGatherer. ThroughputIsAValueOfItsOwnArchUnitTest: the how-many rules point to HowManySimulation and IHowManySimulation. The rules that forbid IForecastService (dependency seam, item outlook, Forecasting and Flow metrics outbound) forbid IHowManySimulation as well. Searched and not needed: ContextContractsStringsTheMoveRenames is a list of old and new names of an earlier move; the made-up types in the Tracker integration, Refinement and Forecasting rules only prove a rule about a namespace; the read-only rule of the forecast simulation reads the whole Forecasting namespace, so it covers the new classes.",
-"F248": "Lane, Slice00OneForecastPerBatchScenarios. To Acceptance/Forecasting/OneForecastPerRoundTest: one forecast for the upper unit and not one per leaf unit; the overlap that settles on one delivery date; a new delivery date announced once; and the rest of the refresh that is not about forecasting, unless UpperUnitUpdaterTest is shown to prove it. The three write-back rows go beside OneRefreshWritesBackOnceTest of S1, which is already on our branch. The lane removes the entries of all seven classes from HostUsersStillToMove except the skeleton, and the entry in TestHostPerFixtureGuardTest. A row is deleted only after a deliberate break shows that the named test fails.",
 "F249": "Lists. WritesIntoAnotherContextsTable: Delivery and DeliveryMetricSnapshot go to DemoDeliveries; Unit goes to DemoDataClearance and DemoUnits, only where the compiled code writes one. PlatformLaneBoundariesArchUnitTest: the two delivery edges go to DemoDeliveries, the sizing-log edge to DemoVotes. The edge to the refinement settings goes to DemoUnits in both Refinement tests. PlatformLaneMembership must equal the compiled types, so every new class has an entry; DemoData stays one folder. The rule about reading units through the ports names every class of the split. A target is never added. Searched and not needed: the rules of Work Items, Refinement, Tracker integration and the blackout events name the namespace Platform.DemoData, so they cover every new class.",
 "F25": "Writing values back to the tracker writes the same fields with the same values as before, and writes nothing that was not written before.",
 "F250": "New support test DemoDataLoadsInItsOrderTest: loads twice at the port on SQLite, writes down the calls to IUnitStore, IDemoLevels, IConnectionStore, IDeliveryRepository and ISizingLogRepository through recording wrappers, and compares with the order: the upper units go, then the leaf units, then IDemoLevels.KeepOnlyTheTeamsAndTheLevelRightAboveThem, then the connections, and only then is anything added. It registers every class of the namespace Platform.DemoData found by reflection, so it names no class of the split and stays valid after it. Deliberate breaks, each makes it fail: clear after the units; keep the levels before the units are removed.",
@@ -1734,7 +1837,6 @@
 "F269": "The entry of Forecasting names WriteBackValueCalculator in the write-back round.",
 "F27": "When one write-back mapping fails, the other mappings are still written.",
 "F270": "Lists. Four rules forbid something to WriteBackTriggerService and name WriteBackValueCalculator as well: InnerCodeTakesTheConnectionAsAParameterArchUnitTest, ReadersAndControllersAskTheirRepositoriesByNameArchUnitTest, QuietWriteBackSeamArchUnitTest and the pattern StrayLooseImplementation in WorkItemsModuleBoundariesArchUnitTest, which keeps Work Items away from the round; RecurringBlackoutEventsSeamArchUnitTest reuses that pattern and follows by itself. QuietWriteBackSeamArchUnitTest names both classes with typeof(...).FullName, because WriteBackRulesNameOnlyForecastingArchUnitTest forbids a rule file to keep its own list of round types as text; its test is renamed TheClassesThatResolveAWriteBack_DoNotDependOnTheWriteBackService. The exception for ILicenseService in LicensingModuleBoundariesArchUnitTest stays with WriteBackTriggerService alone. WriteBackMembership gains WriteBackValueCalculator, listed like the other four classes of the round, although it never stood in the old namespace: WriteBackRoundLivesInForecastingArchUnitTest refuses every type in the WriteBack namespace that is not on that list, and with the entry it also demands the class in the pattern of Work Items. The self-check in that test counts one name more (nine new names, ten findings), and the word eight in its names and texts changes with it; the summary of WriteBackRoundBoundariesArchUnitTest counts six classes instead of five, and the message of WriteBackRulesNameOnlyForecastingArchUnitTest nine types instead of eight. This adds a member to a complete list and loosens nothing. Rejected: the class outside the WriteBack folder, because the rules of the round would no longer see it. The role check still holds, by reading: WriteBackPatternRoles is keyed by the name of the pattern, StrayLooseImplementation stays a list of exact full names, and the namespace patterns already take in the new class, so WriteBackPatternRoles, ModuleRules and WriteBackStringsTheMoveRenames need no entry.",
-"F271": "Lists. ForecastingApplicationLayoutArchUnitTest gains the classes, their files and the published interface. ContextContractsMembership and FlowMetricsAndForecastingPublishTheirContractsArchUnitTest gain IHowManySimulation, because the published set must equal what other contexts reach; the message of the second counts six Forecasting types instead of five. FastWithManyFeaturesArchUnitTest keeps its constant for ForecastService.cs, which another test finds by reflection, and both text rules also read ForecastInputGatherer.cs, SimulationRuns.cs and HowManySimulation.cs; otherwise they would read a file without the code they guard.",
 "F272": "The entry of Refinement names the query for the log and counts four ports instead of three.",
 "F273": "Shared set-up of the two port test classes, without a web host.",
 "F274": "The ids of an upper unit in the shared set-up; one type per file.",
@@ -1743,16 +1845,40 @@
 "F277": "A comment that named a removed test is corrected.",
 "F278": "Slow tests, Slice01WriteBackCollectionTest. To OneRefreshWritesBackOnceTest, on ServicePortHarness with AddForecasting, the real collector and WriteBackService and a faked connector: reaches the tracker once; not written again by the next execution; Azure DevOps through the same seam; a refused write never updates the local copy; a flush that throws leaves the round finished; a refresh of a leaf unit takes part; a moved forecast is still written. Deleted: nothing changed never reaches the tracker (WriteBackServiceTest, NothingChanged_NeverReachesTheConnector). The row about the refused write is kept at the port, because storing by item instead of by item and field failed only this row. The next inbound sync overrides is not moved, because its assertion read what the test itself had written; its two real halves are proven by WorkItemBaseTest.Update_OverwritesAStoredAdditionalFieldValueWithWhatTheTrackerReports (new) and WriteBackServiceTest.WriteFieldsToWorkItems_TheTrackerAcceptedTheWrite_StoresTheWrittenValueLocally. Both port classes share their set-up in RefreshesThatWriteBack, without a web host.",
 "F28": "Only the failures that are provoked are seen; a failure inside a real tracker's answer, or another kind of failure, is not.",
-"F280": "Test lane beside S2 (M4), started from our own branch once S1 is committed there, not from main; one class per dispatch, its own worktree and commits. Its files are not targets of S2. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; that file is part of the lane (likely one for each of the two new port classes in Acceptance/Forecasting). It also edits SkipUnchangedForecastsAcceptanceTest.cs, so that class is taken only after S2 is committed on our branch, or with the slice's version of that file. The lane is merged into our branch before the push.",
 "F281": "Slow tests, Slice05DemoPortfolioBlockedHistoryTest. To DemoBlockedHistoryAtThePortTest: backdated spells for an upper unit; backfilling twice changes nothing; no spell before the item's start; a bar drills into real items, asked through the blocked-history query; a unit that is not demo gains nothing. Deleted: nothing in the leaf keyspace (DemoBlockedHistoryBackfillHandlerTests checks the leaf store stays empty for an upper unit) and the row over old snapshots, which the support test proves. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; such files beside DemoBlockedHistoryAtThePortTest in Acceptance/BlockedItems are part of this slice; their names are the crafter's choice.",
 "F282": "Slow test, DemoDataStateEnteredSeamIntegrationTest (2 rows). Its subject is the refresh of work items over the demo files, not DemoDataService. Both rows stay in their file and move onto ServicePortHarness: the entered state of items in progress, with the blocked and the stale one; and the pace band of the last Doing state against the Cycle Time. File and class keep their name, so WorkItemsUnitTestPlacementTest is unchanged. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; such a file is part of this slice. If it lies in Modules/WorkItems, that placement test is checked with it.",
 "F283": "The shared set-up of the port scenarios; changes only if a moved row needs an input it does not have.",
 "F284": "Slow tests, Slice02RefinementListTest. To RefinementListAtThePortTest, on the base RefinementAtThePortTest with its set-up RefinementPortGivens; a further set-up file beside the port test is part of this slice if a row needs one: backlog order; what each row names; a mapped state name; another case; an empty list; a unit nobody set up; items of another unit; a state taken out of Doing; opening changes nothing. Deleted: equal ranks by id and numeric ranks (RefinementListTest).",
 "F285": "Unit tests. WriteBackTriggerServiceTest gains ResolveForecastWriteBack_PercentileSource_WritesTheDayOfThatPercentile with four rows, one for each percentile source that had no test: the 70 and 95 percent dates of the end and of the start.",
+"F286": "The forecast service is taken off the list of files that silence the rule about too many constructor parameters, and the production files are read.",
+"F287": "Exactly the listed files silence the rule. Before the split the check fails and names the forecast service; after it no forecast class silences the rule.",
+"F288": "The code of a forecast is split by job, and no class of it hides that it needs too much.",
+"F289": "Constructor parameters are bundled into an object to get under the limit; the slice review checks the designed constructors for that.",
 "F29": "A forecast for the same data gives the same dates, numbers and probabilities as before.",
+"F290": "A round for an upper unit whose items are worked on by three leaf units is started on the forecast threads, over a database that answers its reads later; once with one forecast thread and once with four.",
+"F291": "The round computes and stores a forecast for each of the three leaf units, and every draw ran on a forecast thread, with each allowed thread used and no other.",
+"F292": "A long forecast in the background gives its forecasts and never takes the threads that answer pages.",
+"F293": "The round draws on the forecast threads but saves its forecasts from another thread; an existing host test of the background round watches the save.",
+"F294": "One round computes new forecasts over a relational database while the marking, the save and the announcements are watched on one timeline.",
+"F295": "The run is marked first, then all forecasts are saved in one save, then the new forecasts and the end of the round are announced.",
+"F296": "An unfinished forecast never counts as current, so it is worked out again when it has to be.",
+"F297": "The numbers of every unit are read from the seeded installations with the same data, day and draws as when they were recorded.",
+"F298": "Every number equals the recorded one, and two recordings agree.",
+"F299": "The same data gives the same dates, numbers and probabilities as before.",
 "F3": "Writing values back to the tracker works exactly as before: the same fields get the same values, nothing is written that was not written before, and one mapping that fails does not stop the others",
 "F30": "Seen only on the data compared and with the random draws held fixed; speed, threading and data shapes not in the compared set are not seen.",
+"F300": "A forecast is drawn while the place in the stream of every draw is noted.",
+"F301": "No two draws of a forecast are asked for at the same place.",
+"F302": "Its list of ports names IHowManySimulation in place of IForecastService.",
+"F303": "The eleven how-many cases, moved out of ForecastServiceTest to the class they now test.",
+"F304": "Comment only: names SimulationRuns, which now groups the trials.",
+"F305": "Comment only: names SimulationRuns, which now writes the marker.",
+"F306": "Lists. ForecastingApplicationLayoutArchUnitTest gains the classes, their files and the published interface. ContextContractsMembership and FlowMetricsAndForecastingPublishTheirContractsArchUnitTest gain IHowManySimulation and lose IForecastService and ForecastRunOutcome, because the published set must equal what other contexts reach: Refinement was the last to reach IForecastService and now takes IHowManySimulation, and ForecastRunOutcome was listed only through its signature. Forecasting publishes four types there, and the message of the second counts four instead of five. Both types stay where they are, in Forecasting's Contracts. FastWithManyFeaturesArchUnitTest keeps its constant for ForecastService.cs, which another test finds by reflection, and both text rules also read ForecastInputGatherer.cs, SimulationRuns.cs and HowManySimulation.cs; otherwise they would read a file without the code they guard.",
+"F307": "Unit tests. The eleven how-many cases of ForecastServiceTest move to HowManySimulationTest after the split is green, in a commit of their own, with their assertions unchanged. The second declared command was fixed before that class existed and does not name it; Test-Fast runs it.",
+"F309": "Lane, Slice00OneForecastPerBatchScenarios, as built. Seven rows on a web host become five at the port. OneForecastPerRoundTest has three: one forecast for an upper unit and not one per leaf unit; a new delivery date announced once; the overlap that settles on one delivery date. OneRefreshWritesBackOnceTest of S1 gains two: two refreshes in a row write once each, and a write that did not arrive changes no stored value. The other two were proven by faster tests, one of them made stricter. The lane removes the entries of the moved classes from HostUsersStillToMove, names the skeleton among the allowed ones in TestHostUseGuardTest, and removes the entry in TestHostPerFixtureGuardTest. A row is deleted only after a deliberate break shows that the named test fails.",
 "F31": "A forecast is worked out again in the same cases as before, and only in those.",
+"F311": "Lane, SkipUnchangedForecasts, as built. Slice01QuietRoundsSkipScenarios stays as the named skeleton with one row, A_background_round_that_changed_nothing_skips_the_forecast_and_says_so. It carries its own set-up, because the base class SkipUnchangedForecastsAcceptanceTest served only this row any more and is deleted; its check that the dates stay the same reads real forecasts now, where it compared two empty lists. Acceptance/Forecasting/UnchangedRoundsSkipAtThePortTest has fifteen rows. Nothing confirmed yet: one. Restart: one. Input changes: seven, because for five of the thirteen cases no faster test turned red when the behaviour was broken (an item joined, two items swapped their order, an item waits for another, a leaf unit works on more items at once, a leaf unit's throughput changed); the other two are the item that left the query and the item of another upper unit. A person asks for a forecast: two, though nothing changed and while another runs. What a reader is shown after a round: four, a skipped forecast that also confirms an item of another upper unit, a computed, a failed and a stopped one. Deleted, each shown by a break to be proven by a faster test: the other eight input cases, the announced skip and the first round of a day (the whole class Slice01AnnouncedAndDailyScenarios), that the round after a failed or a stopped forecast computes in full, the other cases of a press, and the skipped forecast that reads as confirmed at its round (ForecastUpdaterTest, ForecastConfirmationRepositoryRelationalTest, and UpdateForecastsForPortfolio_ReadsOnlyTheFeaturesOfThePortfoliosTeams in ForecastServiceTest). The stopped row at the port does not go through the update queue; that a stop in the queue reaches running work is proven by CancelAllWhileWorkIsAdmittedTest and UpdateQueueServiceTests. The row on IDrawStreamFactory in docs/architecture/atdd-infrastructure-policy.md names the classes that use the counted stream now.",
+"F312": "Test lane beside S2 (M4), started from our own branch once S1 is committed there, not from main; one class per dispatch, its own worktree and commits. Its files are not targets of S2. If the port test needs a shared set-up, it goes in a file of its own beside the port test, one type per file and without a web host; that file is part of the lane (RoundsThatMaySkipTheForecast, ForecastOfARound and ForecastAsShown in Acceptance/Forecasting; OneForecastPerRoundTest uses RefreshesThatWriteBack of S1). S2 edits SkipUnchangedForecastsAcceptanceTest.cs and the lane deletes it, so that file goes last, after the lane is merged into our branch.",
 "F32": "Only the triggering and skipping cases that are exercised are seen; concurrent or interrupted runs may not be among them.",
 "F33": "Loading demo data gives the same demo units, deliveries, votes and blocked history as before.",
 "F34": "Values that depend on the current day or on generated ids can only be compared relative to these; a scenario that is not loaded is not seen.",

@@ -102,7 +102,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             var named = WhenTheRuleRunsOver(
                 [typeof(AMadeUpForecastRoundJob), typeof(AMadeUpQueueJob), typeof(AnOutsiderAskingForAForecast)],
                 inSubject: typeNamespace => Matches(typeNamespace, updateComponents),
-                forbidden: IsOneOf(typeof(IForecastService)));
+                forbidden: IsOneOf(typeof(IForecastService), typeof(IHowManySimulation)));
 
             ThenTheRuleNamesTheOffenderAndNotItsTwins(
                 named,

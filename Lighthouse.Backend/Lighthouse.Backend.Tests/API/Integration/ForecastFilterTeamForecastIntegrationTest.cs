@@ -24,6 +24,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private const string BugExclusionWarning = "Filter excluded all throughput; showing unfiltered forecast";
 
         private Mock<IForecastService> forecastServiceMock;
+        private Mock<IHowManySimulation> howManySimulationMock;
         private Mock<IForecastThroughput> forecastThroughputMock;
         private Mock<IUnitReader> unitReaderMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
@@ -35,6 +36,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         public void Setup()
         {
             forecastServiceMock = new Mock<IForecastService>();
+            howManySimulationMock = new Mock<IHowManySimulation>();
             forecastThroughputMock = new Mock<IForecastThroughput>();
             unitReaderMock = new Mock<IUnitReader>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
@@ -45,7 +47,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             team = new Team { Id = TeamId, Name = "Premium-Team" };
             unitReaderMock.Setup(r => r.FindTeam(TeamId)).Returns(team);
 
-            forecastServiceMock
+            howManySimulationMock
                 .Setup(s => s.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
                 .Returns(new HowManyForecast(new Dictionary<int, int> { { 10, 1 } }, 7, TestToday.FrozenNow.UtcDateTime));
 
@@ -65,6 +67,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             subject = new ForecastController(
                 forecastUpdaterMock.Object,
                 forecastServiceMock.Object,
+                howManySimulationMock.Object,
                 unitReaderMock.Object,
                 Mock.Of<IFeatureWorkReader>(),
                 Mock.Of<IUnitThroughput>(),

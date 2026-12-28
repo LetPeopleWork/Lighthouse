@@ -98,7 +98,7 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
                     new RefinementCalendar(clockMock.Object, blackoutPeriodService),
                     blackoutPeriodService,
                     Mock.Of<IForecastThroughput>(),
-                    Mock.Of<IForecastService>(),
+                    Mock.Of<IHowManySimulation>(),
                     refinementSettings),
                 refinementSettings);
         }

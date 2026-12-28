@@ -64,7 +64,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             var named = WhenTheRuleRunsOver(
                 [typeof(AMadeUpDependencyStepReachingTheForecast), typeof(AMadeUpDependencyStepReadingValuesOnly), typeof(ANamesakeReachingTheForecast)],
                 inSubject: typeNamespace => Matches(typeNamespace, dependencies),
-                forbidden: IsOneOf(typeof(global::Lighthouse.Backend.Modules.Forecasting.Application.ForecastService)));
+                forbidden: IsOneOf(
+                    typeof(global::Lighthouse.Backend.Modules.Forecasting.Application.ForecastService),
+                    typeof(global::Lighthouse.Backend.Modules.Forecasting.Application.HowManySimulation),
+                    typeof(global::Lighthouse.Backend.Modules.Forecasting.Application.ForecastInputGatherer),
+                    typeof(global::Lighthouse.Backend.Modules.Forecasting.Application.GatheredForecastInputs),
+                    typeof(global::Lighthouse.Backend.Modules.Forecasting.Application.SimulationRuns)));
 
             ThenTheRuleNamesTheOffenderAndNotItsTwins(
                 named,

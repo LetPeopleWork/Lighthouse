@@ -34,12 +34,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
                 RealityCheckForecastScript.SimulatedRunsWhenTheEngineRuns,
                 ForecastSimulationLimits.Default.MostDaysOneSimulatedRunMayCover));
 
-            services.RemoveAll<IForecastService>();
-            services.AddScoped<ForecastService>();
+            services.RemoveAll<IHowManySimulation>();
+            services.AddScoped<HowManySimulation>();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
-            services.AddScoped<IForecastService>(provider =>
-                script.Over(provider.GetRequiredService<ForecastService>()));
+            services.AddScoped<IHowManySimulation>(provider =>
+                script.Over(provider.GetRequiredService<HowManySimulation>()));
         }
     }
 }

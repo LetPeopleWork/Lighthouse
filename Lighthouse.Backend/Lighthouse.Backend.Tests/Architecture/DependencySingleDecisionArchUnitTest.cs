@@ -16,7 +16,6 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Linear;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.API;
-using Microsoft.Extensions.Logging;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
 using NUnit.Framework;
@@ -339,6 +338,10 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             var theForecastItself = Types().That()
                 .Are(typeof(ForecastService)).Or()
+                .Are(typeof(HowManySimulation)).Or()
+                .Are(typeof(ForecastInputGatherer)).Or()
+                .Are(typeof(GatheredForecastInputs)).Or()
+                .Are(typeof(SimulationRuns)).Or()
                 .Are(typeof(SimulationResult));
 
             var whatTheForecastMayReach = Types().That()
@@ -367,7 +370,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             // Without this the rule above would pass most loudly on a forecast that had stopped asking about
             // dependencies altogether - which is the one outcome it is not there to permit.
-            Types().That().Are(typeof(ForecastService))
+            Types().That().Are(typeof(ForecastInputGatherer))
                 .Should().DependOnAny(whatTheForecastMayReach)
                 .Because(
                     "The forecast has to ask, or the dates it produces ignore every dependency the product " +
@@ -919,9 +922,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 held.IsHeldBy(portfolio);
             }
 
-            var forecastService = new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
-                Mock.Of<ILogger<ForecastService>>(),
-                Mock.Of<ILeafUnitCreatedItems>(),
+            var forecastService = ForecastServiceParts.AForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 forecastThroughput.Object,
                 featureRepository.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepository.Object),
