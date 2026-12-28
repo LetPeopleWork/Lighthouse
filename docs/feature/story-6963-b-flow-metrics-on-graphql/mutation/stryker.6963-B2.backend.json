@@ -1,0 +1,51 @@
+{
+  "allowed-slow-classes": [
+    "Tests.Acceptance.FlowMetricsOverGraphQl"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/TeamFeaturesDto.cs",
+      "**/API/PortfolioMetricsController.cs",
+      "**/API/TeamFeatureSizeMetricsController.cs",
+      "**/Modules/Access/Contracts/FeatureReadability.cs",
+      "**/Modules/Access/Contracts/UnitsOpenToReader.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/EstimateAgainstCycleTimeAnswer.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/EstimateItemsFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/EstimationFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/EstimationStatus.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FeatureSizeFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FeatureSizesFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FeatureSizesOfRange.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/FeatureSizesType.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/ListedFeatureSizes.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/PercentileComparison.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/SizeAgainstEstimateAnswer.cs",
+      "**/Modules/FlowMetrics/Application/FeatureSizeReader.cs",
+      "**/Modules/FlowMetrics/Application/FeatureSizes.cs",
+      "**/Modules/FlowMetrics/Application/SizedFeature.cs",
+      "**/Modules/FlowMetrics/Application/FlowItemReader.cs",
+      "**/Modules/FlowMetrics/Application/ItemListReader.cs",
+      "**/Modules/FlowMetrics/FlowMetricsModule.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~Tests.Acceptance.FlowMetricsOverGraphQl|FullyQualifiedName~.CommittedGraphQlSchemaTest|FullyQualifiedName~.ItemListReaderTest|FullyQualifiedName~.FlowItemReaderTest|FullyQualifiedName~.EstimatesOnListedItemsTest|FullyQualifiedName~.FeatureReadabilityTest|FullyQualifiedName~.UnitsOpenToReaderLookupTest|FullyQualifiedName~.LeafUnitSizeAndRiskRoutesTest|FullyQualifiedName~.TeamMetricsControllerTest|FullyQualifiedName~.PortfolioMetricsControllerTests|FullyQualifiedName~.UnitMetricsRequestValidationTest|FullyQualifiedName~.UnitMetricsRouteHandOnTest|FullyQualifiedName~.NamesTheReaderMayReadTest|FullyQualifiedName~.TeamItemsTheReaderMayOpenTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
