@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
     /// <summary>
     /// Each level holds one value: the oldest the data of any of its units may get, in minutes. An upgraded
-    /// installation takes each level's value from that level's own Interval plus Refresh After, a new one gets 300
+    /// installation takes each level's value from that level's own Interval plus Refresh After, a new one gets 240
     /// minutes, and a unit is requested for a refresh before its data gets older than its level's value.
     /// </summary>
     [TestFixture]
@@ -68,13 +68,28 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
         }
 
         [Test]
-        public async Task Every_level_holds_300_minutes_when_the_installation_is_new()
+        public async Task Every_level_holds_240_minutes_when_the_installation_is_new()
         {
             using var installation = new Installation();
 
             await installation.WhenTheApplicationStarts();
 
-            await installation.ThenTheFreshnessValuesAre(300, 300);
+            await installation.ThenTheFreshnessValuesAre(240, 240);
+        }
+
+        /// <summary>
+        /// The migrations of a new SQLite database write refresh settings that add up to 240 minutes, those of a new
+        /// Postgres database write none. Only without them does the value come from the default itself.
+        /// </summary>
+        [Test]
+        public async Task Every_level_holds_240_minutes_when_a_new_installation_has_no_earlier_refresh_settings()
+        {
+            using var installation = new Installation();
+            installation.GivenNoEarlierRefreshSettings();
+
+            await installation.WhenTheApplicationStarts();
+
+            await installation.ThenTheFreshnessValuesAre(240, 240);
         }
 
         /// <summary>A level value below 1 is refused with At least 1 minute and every stored value is unchanged.</summary>
@@ -233,6 +248,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 PreviousReleaseRefreshSettings.WriteOneTeamAndOnePortfolio(scope.ServiceProvider);
             }
 
+            public void GivenNoEarlierRefreshSettings()
+            {
+                using var scope = harness.NewScope();
+                PreviousReleaseRefreshSettings.RemoveTheRefreshSettingsOfThePreviousRelease(scope.ServiceProvider);
+            }
+
             public async Task WhenTheApplicationStarts()
             {
                 using var scope = harness.NewScope();
@@ -288,7 +309,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
                 Assert.That(values, Is.EquivalentTo(new Dictionary<LevelId, int> { [Teams] = teamsMinutes, [Portfolios] = portfoliosMinutes }),
                     $"The levels hold [{string.Join(", ", values.Select(value => $"{value.Key}: {value.Value}"))}] minutes, expected Team: {teamsMinutes}, Portfolio: {portfoliosMinutes}. "
-                    + "Each level holds its own freshness value. Seed it from that level's own Interval plus Refresh After on an upgrade, 300 minutes on a new install, and store a saved value on its level only.");
+                    + "Each level holds its own freshness value. Seed it from that level's own Interval plus Refresh After on an upgrade, 240 minutes on a new install, and store a saved value on its level only.");
             }
 
             public static void ThenTheSaveIsRefusedWith(string? refusal, string reason)

@@ -156,7 +156,347 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Start a new installation as its database comes
+</code></pre>
+
+<pre><code>Each level holds 240 minutes
+</code></pre>
+
+<pre><code>A new installation shows 240 minutes of data freshness on each level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs</p>
+
+<p>Every_level_holds_240_minutes_when_the_installation_is_new</p>
+
+<pre><code>Once the copied database carries the old refresh settings 60 and 180, the default itself could be any number. The row without earlier settings closes that.
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Start a new installation whose database has no earlier refresh settings, as Postgres makes it
+</code></pre>
+
+<pre><code>Each level holds 240 minutes
+</code></pre>
+
+<pre><code>A new installation on Postgres shows the same 240 minutes as one on SQLite
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs</p>
+
+<p>Every_level_holds_240_minutes_when_a_new_installation_has_no_earlier_refresh_settings</p>
+
+<pre><code>The Postgres migrations started to write refresh settings of their own. The examine command starts a real Postgres and would show it.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Ask when the next check comes while no level has a stored value
+</code></pre>
+
+<pre><code>The next check comes after 60 minutes
+</code></pre>
+
+<pre><code>A new installation checks its data every 60 minutes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelFreshnessServiceTest.cs</p>
+
+<p>Without_a_stored_structure_the_new_install_default_holds</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Ask for the refresh schedule of a level without a stored value
+</code></pre>
+
+<pre><code>A check every 60 minutes that asks for data older than 180 minutes
+</code></pre>
+
+<pre><code>Data is refreshed once it is 180 minutes old, so it stays younger than 240 minutes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/AppSettingServiceTest.cs</p>
+
+<p>GetTeamDataRefreshSettings_ALevelWithoutAValue_FollowsTheNewInstallDefault</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Start an installation again whose levels already hold 30 and 90 minutes
+</code></pre>
+
+<pre><code>Nothing is saved and the values stay
+</code></pre>
+
+<pre><code>Values that are already stored do not change
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/LevelFreshnessSeederTest.cs</p>
+
+<p>Levels_that_all_have_a_value_are_left_as_they_are</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Add a level on top of a new installation
+</code></pre>
+
+<pre><code>The added level holds 240 minutes
+</code></pre>
+
+<pre><code>A level added later starts at 240 minutes
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>No test of this slice asks for the value of an added level. The design gives this observation to the command new-installation-freshness-show, which prints it on SQLite and on Postgres. Adding a level reads the same default and its code does not change.
+</code></pre>
+
+<p>The examiner, through new-installation-freshness-show</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Copy the prepared database as a test does and ask which migrations are pending
+</code></pre>
+
+<pre><code>No migration is pending
+</code></pre>
+
+<pre><code>A developer tests on the database the migrations make
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs</p>
+
+<p>A_copied_database_has_no_pending_migration</p>
+
+<pre><code>The database is built from the model and the history is filled in by hand. The schema comparison in TestWebApplicationFactoryTest, which the crafter moves to the migrations, closes that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Build the prepared database in an empty folder and ask which migrations are pending
+</code></pre>
+
+<pre><code>No migration is pending
+</code></pre>
+
+<pre><code>The prepared database comes from the migrations, whatever an earlier run left behind
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs</p>
+
+<p>A_newly_built_template_has_no_pending_migration</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Build the prepared database and read its file name
+</code></pre>
+
+<pre><code>The name carries the first 16 characters of the hash of the migrations file
+</code></pre>
+
+<pre><code>After a change to a migration, a developer never tests on a database from an earlier build
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs</p>
+
+<p>The_template_is_named_after_the_content_of_the_migrations_file</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Build the prepared database in a folder that holds one from 25 hours ago, one from 23 hours ago and another old file
+</code></pre>
+
+<pre><code>Only the prepared database from 25 hours ago is gone
+</code></pre>
+
+<pre><code>Old prepared databases do not fill the disk, and one another run may still use stays
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs</p>
+
+<p>A_build_removes_only_the_templates_that_are_older_than_a_day</p>
+
+<pre><code>An old file that cannot be deleted fails the build. No call that exists today can make a file undeletable on every system, so the review reads that part.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ask for a new database three times
+</code></pre>
+
+<pre><code>Three different database files, each a complete copy of the prepared one
+</code></pre>
+
+<pre><code>A test never sees what another test wrote
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs</p>
+
+<p>WithTheSwitchOnEachNewDatabaseStartsAsACompleteCopyAndAnEarlierScopeKeepsItsOwn</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Compare the names of the tests that run before and after
+</code></pre>
+
+<pre><code>The same names, with one rename from 300 to 240 and the added tests
+</code></pre>
+
+<pre><code>No check is lost
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>A test cannot see which tests ran in another build. The host compares the test names of two whole runs after the last slice.
+</code></pre>
+
+<p>The host, with the comparison of test names</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Read what changed in the product code
+</code></pre>
+
+<pre><code>Only the default data freshness
+</code></pre>
+
+<pre><code>Users see no change except the default of a new installation
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>This is a statement about the change itself, not about behaviour a test can start. The diff shows it.
+</code></pre>
+
+<p>The reviewer, from the diff</p>
 
 <h2>Expectations</h2>
 

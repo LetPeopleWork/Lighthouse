@@ -1,8 +1,185 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F143",
+"test": "Every_level_holds_240_minutes_when_the_installation_is_new",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
+},
+"expected": "F141",
+"stimulus": "F140",
+"user_result": "F142"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F146",
+"test": "Every_level_holds_240_minutes_when_a_new_installation_has_no_earlier_refresh_settings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
+},
+"expected": "F141",
+"stimulus": "F144",
+"user_result": "F145"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Without_a_stored_structure_the_new_install_default_holds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelFreshnessServiceTest.cs"
+},
+"expected": "F148",
+"stimulus": "F147",
+"user_result": "F149"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "GetTeamDataRefreshSettings_ALevelWithoutAValue_FollowsTheNewInstallDefault",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/AppSettingServiceTest.cs"
+},
+"expected": "F151",
+"stimulus": "F150",
+"user_result": "F152"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Levels_that_all_have_a_value_are_left_as_they_are",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/LevelFreshnessSeederTest.cs"
+},
+"expected": "F154",
+"stimulus": "F153",
+"user_result": "F155"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "The examiner, through new-installation-freshness-show",
+"reason": "F159"
+},
+"expected": "F157",
+"stimulus": "F156",
+"user_result": "F158"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F163",
+"test": "A_copied_database_has_no_pending_migration",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs"
+},
+"expected": "F161",
+"stimulus": "F160",
+"user_result": "F162"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_newly_built_template_has_no_pending_migration",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs"
+},
+"expected": "F161",
+"stimulus": "F164",
+"user_result": "F165"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_template_is_named_after_the_content_of_the_migrations_file",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs"
+},
+"expected": "F167",
+"stimulus": "F166",
+"user_result": "F168"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F172",
+"test": "A_build_removes_only_the_templates_that_are_older_than_a_day",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs"
+},
+"expected": "F170",
+"stimulus": "F169",
+"user_result": "F171"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "WithTheSwitchOnEachNewDatabaseStartsAsACompleteCopyAndAnEarlierScopeKeepsItsOwn",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs"
+},
+"expected": "F174",
+"stimulus": "F173",
+"user_result": "F175"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "The host, with the comparison of test names",
+"reason": "F179"
+},
+"expected": "F177",
+"stimulus": "F176",
+"user_result": "F178"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "The reviewer, from the diff",
+"reason": "F183"
+},
+"expected": "F181",
+"stimulus": "F180",
+"user_result": "F182"
+}
+]
+},
 "counters": {
 "D": 8,
 "E": 11,
-"F": 139,
+"F": 183,
 "K": 8,
 "P": 8,
 "S": 4,
@@ -1217,10 +1394,54 @@
 "F138": "An existing installation keeps every stored data freshness value after the upgrade, including a value equal to the old default.",
 "F139": "An upgrade tested with one custom value does not show that a stored old-default value, every level and both databases are kept.",
 "F14": "One Postgres server serves the whole test run, and a guard names every other file that starts a server",
+"F140": "Start a new installation as its database comes",
+"F141": "Each level holds 240 minutes",
+"F142": "A new installation shows 240 minutes of data freshness on each level",
+"F143": "Once the copied database carries the old refresh settings 60 and 180, the default itself could be any number. The row without earlier settings closes that.",
+"F144": "Start a new installation whose database has no earlier refresh settings, as Postgres makes it",
+"F145": "A new installation on Postgres shows the same 240 minutes as one on SQLite",
+"F146": "The Postgres migrations started to write refresh settings of their own. The examine command starts a real Postgres and would show it.",
+"F147": "Ask when the next check comes while no level has a stored value",
+"F148": "The next check comes after 60 minutes",
+"F149": "A new installation checks its data every 60 minutes",
 "F15": "Container tests that only need the finished schema copy one migrated database, and a guard names every file that migrates without a reason",
+"F150": "Ask for the refresh schedule of a level without a stored value",
+"F151": "A check every 60 minutes that asks for data older than 180 minutes",
+"F152": "Data is refreshed once it is 180 minutes old, so it stays younger than 240 minutes",
+"F153": "Start an installation again whose levels already hold 30 and 90 minutes",
+"F154": "Nothing is saved and the values stay",
+"F155": "Values that are already stored do not change",
+"F156": "Add a level on top of a new installation",
+"F157": "The added level holds 240 minutes",
+"F158": "A level added later starts at 240 minutes",
+"F159": "No test of this slice asks for the value of an added level. The design gives this observation to the command new-installation-freshness-show, which prints it on SQLite and on Postgres. Adding a level reads the same default and its code does not change.",
 "F16": "Tests with a web host start from a copy of the migrated template instead of a database built from the model",
+"F160": "Copy the prepared database as a test does and ask which migrations are pending",
+"F161": "No migration is pending",
+"F162": "A developer tests on the database the migrations make",
+"F163": "The database is built from the model and the history is filled in by hand. The schema comparison in TestWebApplicationFactoryTest, which the crafter moves to the migrations, closes that.",
+"F164": "Build the prepared database in an empty folder and ask which migrations are pending",
+"F165": "The prepared database comes from the migrations, whatever an earlier run left behind",
+"F166": "Build the prepared database and read its file name",
+"F167": "The name carries the first 16 characters of the hash of the migrations file",
+"F168": "After a change to a migration, a developer never tests on a database from an earlier build",
+"F169": "Build the prepared database in a folder that holds one from 25 hours ago, one from 23 hours ago and another old file",
 "F17": "SQLite template: TestDatabaseTemplate stays the only owner. It runs Migrate instead of EnsureCreated, with NoWaitingForTheDisk, under a temporary name, then checkpoints and moves the file into place. A test copies the main file. Five attempts for build and copy stay.",
+"F170": "Only the prepared database from 25 hours ago is gone",
+"F171": "Old prepared databases do not fill the disk, and one another run may still use stays",
+"F172": "An old file that cannot be deleted fails the build. No call that exists today can make a file undeletable on every system, so the review reads that part.",
+"F173": "Ask for a new database three times",
+"F174": "Three different database files, each a complete copy of the prepared one",
+"F175": "A test never sees what another test wrote",
+"F176": "Compare the names of the tests that run before and after",
+"F177": "The same names, with one rename from 300 to 240 and the added tests",
+"F178": "No check is lost",
+"F179": "A test cannot see which tests ran in another build. The host compares the test names of two whole runs after the last slice.",
 "F18": "SQLite template name: template_ plus the first 16 lower-case hex characters of the SHA-256 of the bytes of Lighthouse.Migrations.Sqlite.dll next to the running tests, plus .db. After a build, template files older than one day are deleted; a file that cannot be deleted is ignored.",
+"F180": "Read what changed in the product code",
+"F181": "Only the default data freshness",
+"F182": "Users see no change except the default of a new installation",
+"F183": "This is a statement about the change itself, not about behaviour a test can start. The diff shows it.",
 "F19": "One Postgres server per test run: SharedPostgresContainer is the only owner. It starts at the first request (Lazy of Task) with max_connections=500. A SetUpFixture in the namespace Lighthouse.Backend.Tests.Integration.Containers disposes it only if it was started. A failed start names the start of the shared server as the cause.",
 "F2": "A developer waits less for the slowest group of backend tests, no check is lost, and a new installation starts at the documented data freshness on both databases",
 "F20": "Postgres connection strings come from SharedPostgresContainer only and carry Connection Idle Lifetime=2 and Connection Pruning Interval=1. No test clears a pool. Databases are not dropped; they go with the server.",
