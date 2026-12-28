@@ -29,6 +29,18 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         }
 
         [Test]
+        public async Task ItemsOfALeafUnitWithIds_ReadsTheAskedItemsOfThatUnitOnly()
+        {
+            var platformId = await GivenOneItemInEveryStateForTwoTeams();
+            var idsByReference = DatabaseContext.WorkItems.ToDictionary(item => item.ReferenceId, item => item.Id);
+            var subject = new WorkItemRepository(AFreshContext(), Mock.Of<ILogger<WorkItemRepository>>());
+
+            var read = subject.ItemsOfLeafUnitWithIds(platformId, [idsByReference["Platform-Done"], idsByReference["Checkout-Done"]]);
+
+            Assert.That(read.Select(item => item.ReferenceId), Is.EqualTo(DoneOnly));
+        }
+
+        [Test]
         public async Task CountToDoOrDoingItemsOfTeam_CountsOnlyThatTeamsUnfinishedItems()
         {
             var platform = ATeam("Platform");

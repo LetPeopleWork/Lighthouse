@@ -240,6 +240,20 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 "WHAT: the in-progress list of today or later did not follow the rule now. WHY: stored spells answer only for past days; today the rule decides, and the blocked-since date is where the item entered its state for a leaf unit and where its open spell began for an upper unit. HOW: use the live rule for today and later.");
         }
 
+        [Test]
+        public void ServeNoBlockedSince_WhenItIsNotKnownWhenABlockedLeafUnitItemEnteredItsState()
+        {
+            var scenario = new Scenario(Kind.Leaf);
+            scenario.Item(61, stateEntryKnown: false);
+            scenario.LiveBlocked(61);
+            scenario.InProgress(December10At1530, 61);
+
+            var served = scenario.Port().InProgressAsOf(scenario.Unit, December10At1530);
+
+            Assert.That(served, Is.EqualTo(new[] { new Reading(61, true, null) }),
+                "WHAT: a blocked item first seen now was given a date it is blocked since. WHY: a made-up date shows a number of blocked days nobody recorded. HOW: leave blocked-since empty when the state entry is unknown.");
+        }
+
         /// <summary>
         /// For a past day, a unit's blocked items are exactly the items with a spell open on that day in that unit's own
         /// place, in the order the unit lists them, each once; and one warning is logged exactly when a count was captured
@@ -366,11 +380,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             public static DateTime StateEnteredAt(int itemId) => new DateTime(2026, 11, 1, 9, 0, 0).AddDays(itemId);
 
-            public void Item(int id, bool eligible = true)
+            public void Item(int id, bool eligible = true, bool stateEntryKnown = true)
             {
                 WorkItemBase item = kind == Kind.Leaf
-                    ? new WorkItem { Id = id, ReferenceId = $"ITEM-{id}", TeamId = 1, CurrentStateEnteredAt = StateEnteredAt(id) }
-                    : new Feature { Id = id, ReferenceId = $"ITEM-{id}", CurrentStateEnteredAt = StateEnteredAt(id) };
+                    ? new WorkItem { Id = id, ReferenceId = $"ITEM-{id}", TeamId = 1, CurrentStateEnteredAt = stateEntryKnown ? StateEnteredAt(id) : null }
+                    : new Feature { Id = id, ReferenceId = $"ITEM-{id}", CurrentStateEnteredAt = stateEntryKnown ? StateEnteredAt(id) : null };
 
                 items.Add(item);
 
