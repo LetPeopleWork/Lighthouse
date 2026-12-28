@@ -1,17 +1,17 @@
 import { Card, CardContent, Typography, useTheme } from "@mui/material";
 import type React from "react";
-import type { IWithinSleInfo } from "../../../models/Metrics/WithinSleInfo";
-import { minimumClosedOf } from "../../../models/Metrics/WithinSleMinimumClosed";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useTerminology } from "../../../services/TerminologyContext";
-import { computeWithinSleRag } from "./ragRulesTimeAndAge";
-import type { RagTerms } from "./ragTypes";
+import type { IWithinSleInfo } from "../../../../models/Metrics/WithinSleInfo";
+import { minimumClosedOf } from "../../../../models/Metrics/WithinSleMinimumClosed";
+import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
+import { computeWithinSleRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
+import type { RagTerms } from "../../../../pages/Common/MetricsView/ragTypes";
+import { useTerminology } from "../../../../services/TerminologyContext";
 
-interface WithinSleWidgetProps {
+interface WithinSleBodyProps {
 	readonly info: IWithinSleInfo;
 }
 
-const WithinSleWidget: React.FC<WithinSleWidgetProps> = ({ info }) => {
+const WithinSleBody: React.FC<WithinSleBodyProps> = ({ info }) => {
 	const theme = useTheme();
 	const { getTerm } = useTerminology();
 	const workItems = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
@@ -91,4 +91,4 @@ const WithinSleWidget: React.FC<WithinSleWidgetProps> = ({ info }) => {
 	);
 };
 
-export default WithinSleWidget;
+export default WithinSleBody;

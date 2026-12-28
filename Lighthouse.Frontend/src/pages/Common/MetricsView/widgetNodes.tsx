@@ -36,6 +36,7 @@ import type { IWithinSleInfo } from "../../../models/Metrics/WithinSleInfo";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
+import { WithinSleBody } from "../../../modules/flow-metrics";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import type { SleRiskAtRiskSummary } from "../../../utils/charts/sleRisk";
 import BlockedOverviewWidget from "./BlockedOverviewWidget";
@@ -47,7 +48,6 @@ import PbcOverTimeWidget from "./PbcOverTimeWidget";
 import PercentilesOverTimeWidget from "./PercentilesOverTimeWidget";
 import SleRiskWidget from "./SleRiskWidget";
 import WithinSleOverTimeWidget from "./WithinSleOverTimeWidget";
-import WithinSleWidget from "./WithinSleWidget";
 
 function buildPbcNode(
 	data: ProcessBehaviourChartData | null,
@@ -267,7 +267,7 @@ export function buildWidgetNodes(ctx: {
 	const nodes: Record<string, ReactNode | null> = {
 		sleRisk: <SleRiskWidget atRisk={ctx.sleRiskAtRisk} />,
 		withinSle: ctx.withinSleInfo ? (
-			<WithinSleWidget info={ctx.withinSleInfo} />
+			<WithinSleBody info={ctx.withinSleInfo} />
 		) : null,
 		blockedOverview: (
 			<BlockedOverviewWidget
