@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Models;
+
 namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
 {
     /// <summary>
@@ -44,6 +46,100 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             Assert.That(firstRoundAfterTheStart.WasComputed, Is.True,
                 $"The instance started again since the last forecast, so nothing vouches for the stored one: {firstRoundAfterTheStart}");
         }
+
+        /// <summary>An item that left the query lowers the remaining work, so "nothing was downloaded" is not "nothing changed".</summary>
+        [Test]
+        public void An_item_that_left_the_query_is_forecast_in_full_though_the_round_downloaded_nothing()
+        {
+            rounds.TheTrackerCanBeScanned();
+            GivenAQuietRoundSkippedTheForecast();
+
+            rounds.OneOfTheLeafItemsLeavesTheQuery();
+            var round = rounds.TheLeafUnitRefreshes();
+
+            var refresh = rounds.TheLatestRefreshOfTheLeafUnit();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((refresh.Mode, refresh.RecordsFetched), Is.EqualTo((SyncMode.Delta, 0)),
+                    "The round that took the item out downloaded something, so it is not the case this scenario is about.");
+                ThenTheForecastWasComputed(round, "An item left the query of the leaf unit");
+            }
+        }
+
+        /// <summary>A leaf unit shares its capacity over everything it works on, whichever upper unit holds it.</summary>
+        [Test]
+        public void A_change_to_an_item_of_another_upper_unit_the_same_leaf_unit_works_on_forecasts_in_full()
+        {
+            rounds.AnotherUpperUnitHoldsAnItemTheLeafUnitWorksOn();
+            rounds.EveryUnitRefreshes();
+            GivenAQuietRoundSkippedTheForecast();
+
+            rounds.ALeafItemOfTheOtherUpperUnitLeavesTheQuery();
+            var round = rounds.TheLeafUnitRefreshes();
+
+            ThenTheForecastWasComputed(round, "Work the leaf unit does for another upper unit changed");
+        }
+
+        [Test]
+        public void An_item_that_joined_the_upper_unit_is_forecast_in_full()
+        {
+            GivenAQuietRoundSkippedTheForecast();
+
+            rounds.TheUpperUnitHoldsASecondItem();
+            rounds.TheLeafUnitRefreshes();
+            var round = rounds.TheUpperUnitRefreshes();
+
+            ThenTheForecastWasComputed(round, "The upper unit holds one item more");
+        }
+
+        [Test]
+        public void Two_items_that_swapped_their_order_are_forecast_in_full()
+        {
+            rounds.TheUpperUnitHoldsASecondItem();
+            GivenAQuietRoundSkippedTheForecast();
+
+            rounds.TheTwoItemsOfTheUpperUnitSwapTheirOrder();
+            var round = rounds.TheUpperUnitRefreshes();
+
+            ThenTheForecastWasComputed(round, "The leaf unit now works on the other item first");
+        }
+
+        [Test]
+        public void An_item_that_now_waits_for_another_is_forecast_in_full()
+        {
+            rounds.TheUpperUnitHoldsASecondItem();
+            GivenAQuietRoundSkippedTheForecast();
+
+            rounds.TheSecondItemNowWaitsForTheFirst();
+            var round = rounds.TheLeafUnitRefreshes();
+
+            ThenTheForecastWasComputed(round, "An item gained a dependency");
+        }
+
+        [Test]
+        public async Task A_leaf_unit_that_now_works_on_more_items_at_once_is_forecast_in_full()
+        {
+            GivenAQuietRoundSkippedTheForecast();
+
+            await rounds.TheLeafUnitNowWorksOnTwoItemsAtOnce();
+            var round = rounds.TheLeafUnitRefreshes();
+
+            ThenTheForecastWasComputed(round, "The leaf unit takes on two items at once instead of one");
+        }
+
+        [Test]
+        public void A_leaf_unit_whose_throughput_changed_is_forecast_in_full()
+        {
+            GivenAQuietRoundSkippedTheForecast();
+
+            rounds.TheLeafUnitDelivers(1, 0, 1, 1);
+            var round = rounds.TheLeafUnitRefreshes();
+
+            ThenTheForecastWasComputed(round, "The throughput the forecast is handed has one more day");
+        }
+
+        private static void ThenTheForecastWasComputed(ForecastOfARound round, string because)
+            => Assert.That(round.WasComputed, Is.True, $"{because}, yet the stored forecast was taken for current: {round}");
 
         /// <summary>The skip has to be seen first: a quiet round that computes anyway cannot tell a doubt from no doubt at all.</summary>
         private void GivenAQuietRoundSkippedTheForecast()

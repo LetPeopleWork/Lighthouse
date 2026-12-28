@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Dependencies;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.Forecasting;
@@ -32,6 +33,7 @@ using Lighthouse.Backend.Tests.Acceptance.OneStructure;
 using Lighthouse.Backend.Tests.API;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
@@ -39,7 +41,7 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
 {
     /// <summary>
-    /// One upper unit with one item, delivered by one leaf unit, refreshed the way the background rounds refresh it and
+    /// One upper unit with one item, unless a scenario adds to it, delivered by one leaf unit, refreshed the way the background rounds refresh it and
     /// with no web host. The refreshes, the simulation, what a forecast records about its inputs and the refresh log are
     /// the product's. The tracker, the clock, the draws and the throughput a forecast is handed are doubles, and an
     /// update runs as soon as it is asked for, so a round is over when its method returns.
@@ -51,6 +53,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
         private const string UpperItemType = "Epic";
 
         private const string UpperItem = "PAY-88";
+
+        private const string SecondUpperItem = "PAY-90";
+
+        private const string UpperItemOfAnotherUnit = "LOY-1";
 
         private static readonly DateTimeOffset TheFirstRoundIsAt = new(2026, 10, 23, 10, 0, 0, TimeSpan.Zero);
 
@@ -77,6 +83,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
 
         private readonly ServicePortHarness harness;
 
+        private readonly List<WorkItemBase> leafItems = [];
+
+        private readonly Dictionary<int, List<WorkItemBase>> itemsOfUpperUnits = [];
+
+        private bool theTrackerCanBeScanned;
+
         private readonly UnitId leafUnit;
 
         private readonly UnitId upperUnit;
@@ -85,19 +97,24 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
         {
             tracker.Setup(connector => connector.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((TeamOnItsConnection asked, CancellationToken _) =>
-                    [new WorkItem(AsTheTrackerHoldsIt("PAY-1", LeafItemType, UpperItem), asked.Team), new WorkItem(AsTheTrackerHoldsIt("PAY-2", LeafItemType, UpperItem), asked.Team)]);
+                    [.. leafItems.Select(item => new WorkItem(item, asked.Team))]);
             tracker.As<IFeatureSource>()
                 .Setup(connector => connector.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(() => [new Feature(AsTheTrackerHoldsIt(UpperItem, UpperItemType, parent: string.Empty))]);
-            throughput
-                .Setup(service => service.StatusOf(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ForecastWindow>>(), It.IsAny<ThroughputFilterMode>()))
-                .Returns(new ForecastThroughputStatus(RunChartDataGenerator.GenerateThroughput(DeliveredEachDay), false, null));
+                .ReturnsAsync((PortfolioOnItsConnection asked, CancellationToken _) => [.. itemsOfUpperUnits[asked.Portfolio.Id].Select(item => new Feature(item))]);
+            var scans = tracker.As<IIncrementalSource>();
+            scans.Setup(connector => connector.SupportsIncrementalSync(It.IsAny<WorkTrackingSystemConnection>())).Returns(() => theTrackerCanBeScanned);
+            scans.Setup(connector => connector.SweepWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(() => StampsOf(leafItems));
+            scans.Setup(connector => connector.SweepFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((PortfolioOnItsConnection asked, CancellationToken _) => StampsOf(itemsOfUpperUnits[asked.Portfolio.Id]));
+            TheLeafUnitDelivers(DeliveredEachDay);
 
             harness = new ServicePortHarness(Register);
             queue.RunIn(harness.NewScope);
 
             TheInstanceStarts();
             (leafUnit, upperUnit) = StoreTheUnits();
+            TheTrackerHolds(upperUnit, UpperItem, order: "1", "PAY-1", "PAY-2");
         }
 
         /// <summary>What every start of the instance does to the database it finds, the first one and each restart.</summary>
@@ -107,9 +124,73 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             DatabaseConfigurator.SeedDatabase(scope.ServiceProvider);
         }
 
-        public ForecastOfARound EveryUnitRefreshes() => ARoundOf(leafUnit, upperUnit);
+        /// <summary>From here on the tracker says cheaply what moved, so a refresh downloads only that.</summary>
+        public void TheTrackerCanBeScanned() => theTrackerCanBeScanned = true;
+
+        public void TheUpperUnitHoldsASecondItem() => TheTrackerHolds(upperUnit, SecondUpperItem, order: "2", "PAY-3");
+
+        public void AnotherUpperUnitHoldsAnItemTheLeafUnitWorksOn()
+        {
+            using var scope = harness.NewScope();
+            var database = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var another = Configure(new Portfolio { Name = "Loyalty" }, database.WorkTrackingSystemConnections.Single(), UpperItemType);
+            database.Portfolios.Add(another);
+            database.SaveChanges();
+
+            TheTrackerHolds(UnitId.ForPortfolio(another.Id), UpperItemOfAnotherUnit, order: "1", "LOY-2", "LOY-3");
+        }
+
+        public void OneOfTheLeafItemsLeavesTheQuery() => leafItems.RemoveAll(item => item.ReferenceId == "PAY-2");
+
+        public void ALeafItemOfTheOtherUpperUnitLeavesTheQuery() => leafItems.RemoveAll(item => item.ReferenceId == "LOY-3");
+
+        public void TheTwoItemsOfTheUpperUnitSwapTheirOrder()
+        {
+            var items = itemsOfUpperUnits[upperUnit.Number];
+            (items[0].Order, items[1].Order) = (items[1].Order, items[0].Order);
+        }
+
+        public void TheSecondItemNowWaitsForTheFirst()
+        {
+            using var scope = harness.NewScope();
+            var database = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var waiting = database.Features.Include(feature => feature.DependsOnReferences).Single(feature => feature.ReferenceId == SecondUpperItem);
+            waiting.ReplaceDependsOnReferences([new FeatureDependencyReference(waiting.Id, UpperItem, DependencySource.TrackerLink)]);
+            database.SaveChanges();
+        }
+
+        public async Task TheLeafUnitNowWorksOnTwoItemsAtOnce()
+        {
+            using var scope = harness.NewScope();
+            var capacities = scope.ServiceProvider.GetRequiredService<ILeafCapacityStore>();
+            var held = await capacities.ForTeam(leafUnit, CancellationToken.None);
+            await capacities.Stage(
+                leafUnit,
+                new LeafCapacityValues(2, held.UseFixedDatesForThroughput, held.ThroughputHistoryDays, held.ThroughputHistoryStartDate, held.ThroughputHistoryEndDate, held.ForecastFilterRuleSetJson),
+                CancellationToken.None);
+            await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().SaveChangesAsync();
+        }
+
+        public void TheLeafUnitDelivers(params int[] eachDay)
+            => throughput
+                .Setup(service => service.StatusOf(It.IsAny<Team>(), It.IsAny<Func<DateOnly, ForecastWindow>>(), It.IsAny<ThroughputFilterMode>()))
+                .Returns(new ForecastThroughputStatus(RunChartDataGenerator.GenerateThroughput(eachDay), false, null));
+
+        public ForecastOfARound EveryUnitRefreshes() => ARoundOf([leafUnit, .. itemsOfUpperUnits.Keys.Select(UnitId.ForPortfolio)]);
 
         public ForecastOfARound TheLeafUnitRefreshes() => ARoundOf(leafUnit);
+
+        public ForecastOfARound TheUpperUnitRefreshes() => ARoundOf(upperUnit);
+
+        /// <summary>What the refresh log says about the latest refresh of the leaf unit itself.</summary>
+        public RefreshLog TheLatestRefreshOfTheLeafUnit()
+        {
+            using var scope = harness.NewScope();
+
+            return scope.ServiceProvider.GetRequiredService<IRefreshLogService>().GetRefreshLogs()
+                .Where(entry => entry.Type == RefreshType.Team)
+                .MaxBy(entry => entry.Id)!;
+        }
 
         public void Dispose()
         {
@@ -158,6 +239,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             return (UnitId.ForTeam(leaf.Id), UnitId.ForPortfolio(upper.Id));
         }
 
+        private void TheTrackerHolds(UnitId unit, string upperItem, string order, params string[] itsLeafItems)
+        {
+            if (!itemsOfUpperUnits.TryGetValue(unit.Number, out var items))
+            {
+                itemsOfUpperUnits[unit.Number] = items = [];
+            }
+
+            items.Add(AsTheTrackerHoldsIt(upperItem, UpperItemType, parent: string.Empty, order));
+            leafItems.AddRange(itsLeafItems.Select(item => AsTheTrackerHoldsIt(item, LeafItemType, upperItem, order: "1")));
+        }
+
+        private static List<RemoteRecordStamp> StampsOf(List<WorkItemBase> items) => items.ConvertAll(item => new RemoteRecordStamp(item.ReferenceId, TheTrackerLastChangedAt));
+
         private static TUnit Configure<TUnit>(TUnit unit, WorkTrackingSystemConnection connection, string itemType)
             where TUnit : Unit
         {
@@ -171,14 +265,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             return unit;
         }
 
-        private static WorkItemBase AsTheTrackerHoldsIt(string referenceId, string type, string parent) => new()
+        private static WorkItemBase AsTheTrackerHoldsIt(string referenceId, string type, string parent, string order) => new()
         {
             ReferenceId = referenceId,
             Name = referenceId,
             Type = type,
             State = "New",
             StateCategory = StateCategories.ToDo,
-            Order = "1",
+            Order = order,
             ParentReferenceId = parent,
             CreatedDate = TheTrackerLastChangedAt,
             LastChangedRemote = TheTrackerLastChangedAt,
