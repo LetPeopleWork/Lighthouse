@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.Platform.DemoData
             var workTrackingSystemConnection = await AddDemoWorkTrackingSystemConnection();
             var addedTeams = await demoUnits.AddTeamsForScenarios(scenariosToLoad, workTrackingSystemConnection);
 
-            var addedPortfolios = await demoUnits.AddProjectsForSceanrios(scenariosToLoad, workTrackingSystemConnection);
+            var addedPortfolios = await demoUnits.AddProjectsForScenarios(scenariosToLoad, workTrackingSystemConnection);
             await demoUnits.AddTopLevelUnitsForScenarios(scenariosToLoad, workTrackingSystemConnection);
 
             await deliveries.SeedDemoDeliveryWithBurnup(addedPortfolios);

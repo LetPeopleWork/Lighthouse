@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.Platform.DemoData
             this.demoLevels = demoLevels;
         }
 
-        public async Task<IReadOnlyDictionary<string, Portfolio>> AddProjectsForSceanrios(IEnumerable<DemoDataScenario> scenariosToLoad, WorkTrackingSystemConnection workTrackingSystemConnection)
+        public async Task<IReadOnlyDictionary<string, Portfolio>> AddProjectsForScenarios(IEnumerable<DemoDataScenario> scenariosToLoad, WorkTrackingSystemConnection workTrackingSystemConnection)
         {
             var addedProjects = new Dictionary<string, Portfolio>();
 

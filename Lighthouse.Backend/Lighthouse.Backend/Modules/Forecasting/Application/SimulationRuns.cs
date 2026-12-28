@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Dependencies;
 using Lighthouse.Backend.Models.Forecast;
-using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
 
