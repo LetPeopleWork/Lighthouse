@@ -369,3 +369,35 @@ describe("The health of the aging chart", () => {
 		},
 	);
 });
+
+describe("The rating of the total age over time", () => {
+	it("weighs the last day of the range against the first, not the day after it", async () => {
+		const points = [10, 10, 20].map((yValue, day) => ({
+			xValue: `2026-01-0${day + 1}`,
+			yValue,
+			specialCauses: ["NONE"],
+			itemIds: [],
+			isBlackout: false,
+		}));
+		flowMetricsComeFrom({
+			getWorkInProgressOverTime: async () => inProgress,
+			getProcessBehaviour: async () => ({
+				status: "READY",
+				statusReason: "",
+				xAxisKind: "DATE",
+				average: 13,
+				upperNaturalProcessLimit: 25,
+				lowerNaturalProcessLimit: 0,
+				baselineConfigured: true,
+				points,
+				items: [],
+			}),
+		});
+
+		const result = await open(() =>
+			useTotalAgeOverTimeChart(leafUnit, january),
+		);
+
+		expect(result.current.header?.tipText).toContain("100.0");
+	});
+});

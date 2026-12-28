@@ -10,7 +10,10 @@ import {
 	upperUnit,
 } from "../../../../tests/flowMetricsHarness";
 import type { ChartUnit } from "../chartUnit";
-import { useProcessBehaviourChart } from "./useProcessBehaviourChart";
+import {
+	processBehaviourWidgets,
+	useProcessBehaviourChart,
+} from "./useProcessBehaviourChart";
 
 vi.mock(
 	"../../../../services/Api/askGraphQl",
@@ -192,5 +195,90 @@ describe("A process behaviour chart", () => {
 		const { result } = await open("ARRIVALS", leafUnit);
 
 		expect(result.current.status).toBe("error");
+	});
+});
+
+type Drawn = {
+	readonly title: string;
+	readonly noDataText?: string;
+	readonly data: unknown;
+	readonly filterToggle?: { readonly props: { readonly isPremium: boolean } };
+};
+
+const drawnBy = (view: { body: unknown }) =>
+	(view.body as { props: Drawn }).props;
+
+describe("What a process behaviour chart is drawn with", () => {
+	it.each([
+		["THROUGHPUT", "Throughput", "throughputPbc"],
+		["ARRIVALS", "Arrivals", "arrivalsPbc"],
+		["WORK_IN_PROGRESS", "Work In Progress", "wipPbc"],
+		["TOTAL_WORK_ITEM_AGE", "Total Work Item Age", "totalWorkItemAgePbc"],
+		["CYCLE_TIME", "Cycle Time", "cycleTimePbc"],
+		["FEATURE_SIZE", "Features Size", "featureSizePbc"],
+	] as const)(
+		"of %s is titled %s and framed as %s",
+		async (metric, title, widgetKey) => {
+			flowMetricsComeFrom({ getProcessBehaviour: answerTo([1]) });
+
+			const { result } = await open(metric, upperUnit);
+
+			expect(drawnBy(result.current).title).toBe(title);
+			expect(processBehaviourWidgets[metric].widgetKey).toBe(widgetKey);
+		},
+	);
+
+	it("offers the forecast filter on the Throughput alone, and not as premium before the licence is known", async () => {
+		flowMetricsComeFrom({ getProcessBehaviour: answerTo([1]) });
+
+		const throughput = await open("THROUGHPUT", leafUnit);
+		const arrivals = await open("ARRIVALS", leafUnit);
+
+		const toggle = drawnBy(throughput.result.current).filterToggle;
+		expect(toggle?.props.isPremium).toBe(false);
+		expect(drawnBy(arrivals.result.current).filterToggle).toBeUndefined();
+		expect(drawnBy(arrivals.result.current).noDataText).toBeUndefined();
+	});
+
+	it("asks no filtered answer for a chart the filter does not count for", async () => {
+		const asked = vi.fn(async (..._question: unknown[]) => ({
+			...chart(),
+			items: [row(1)],
+		}));
+		flowMetricsComeFrom({ getProcessBehaviour: asked });
+
+		await open("ARRIVALS", leafUnit, true);
+
+		expect(asked.mock.calls.map((question) => question[4])).not.toContain(
+			"filtered",
+		);
+	});
+
+	it("has nothing to dim and lists nothing before the first answer", async () => {
+		flowMetricsComeFrom({
+			getProcessBehaviour: () => new Promise(() => {}),
+		});
+
+		const { result } = await open("THROUGHPUT", leafUnit);
+
+		expect(result.current.status).toBe("loading");
+		expect(result.current.hasContentToDim).toBe(false);
+		expect(result.current.viewData?.items).toEqual([]);
+	});
+
+	it("says for a level without the metric that nothing is sized, over a chart with no point", async () => {
+		flowMetricsComeFrom({ getProcessBehaviour: answerTo([1]) });
+
+		const { result } = await open("FEATURE_SIZE", leafUnit);
+
+		expect(result.current.hasContentToDim).toBe(false);
+		expect(drawnBy(result.current).noDataText).toBeTruthy();
+		expect(drawnBy(result.current).data).toMatchObject({
+			status: "Ready",
+			statusReason: "",
+			xAxisKind: "Date",
+			baselineConfigured: false,
+			dataPoints: [],
+		});
 	});
 });

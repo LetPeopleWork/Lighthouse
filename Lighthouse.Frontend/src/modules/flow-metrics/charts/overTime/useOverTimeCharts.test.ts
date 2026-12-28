@@ -186,3 +186,37 @@ describe("The charts over time", () => {
 		expect(seriesOf(result.current)).toEqual([]);
 	});
 });
+
+/** An answer nobody holds any more is dropped on the next turn of the timers. */
+const aTurnLater = async () => {
+	await new Promise<void>((turn) => {
+		setTimeout(turn, 0);
+	});
+	await actAndSettle(() => {});
+};
+
+describe("The records chosen on a chart over time", () => {
+	it("are asked for once each in a range, and only the shown one in the next range", async () => {
+		const getPercentilesOverTime = vi.fn(
+			async (..._asked: unknown[]) => recorded,
+		);
+		flowMetricsComeFrom({ getPercentilesOverTime });
+		const chart = await openPercentiles();
+		const choose = async (selection: PercentilesSelection) => {
+			await chart.choose({ selection, range: january });
+			await aTurnLater();
+		};
+		await choose(60);
+		await choose(30);
+		await choose(60);
+
+		expect(getPercentilesOverTime).toHaveBeenCalledTimes(2);
+
+		await chart.choose({ selection: 60, range: february });
+		await aTurnLater();
+
+		expect(getPercentilesOverTime.mock.calls.map((asked) => asked[1])).toEqual([
+			30, 60, 60,
+		]);
+	});
+});

@@ -102,6 +102,25 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             Assert.That(items.Select(item => item.Size), Is.EqualTo(new int?[] { 2 }));
         }
 
+        [TestCase(ProcessBehaviorMetricType.Arrivals)]
+        [TestCase(ProcessBehaviorMetricType.Wip)]
+        public void TheItemsBehindTheDaysComeInTheOrderOfTheDays(ProcessBehaviorMetricType metric)
+        {
+            var days = new RunChartData(new Dictionary<int, List<WorkItemBase>>
+            {
+                [1] = [new WorkItem { Id = 20 }],
+                [0] = [new WorkItem { Id = 10 }],
+            });
+            unitMetrics.Setup(metrics => metrics.StartedItems(leafUnit, From, To)).Returns(days);
+            unitMetrics.Setup(metrics => metrics.WorkInProgressOverTime(leafUnit, From, To)).Returns(days);
+
+            var items = subject.ItemsBehind(OnItsConnection(leafUnit), metric, ChartNaming(20, 10), From, To);
+
+            int[] inTheOrderOfTheDays = [10, 20];
+
+            Assert.That(items.Select(item => item.Id), Is.EqualTo(inTheOrderOfTheDays));
+        }
+
         private static IOrganisationStructureQuery ThreeLevels()
         {
             var structure = new Mock<IOrganisationStructureQuery>();
