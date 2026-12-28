@@ -985,6 +985,271 @@ No single test can compare two revisions. The comparison command of the second s
 
 nw\-software\-crafter
 
+### S4
+
+##### Covers
+
+P5
+
+```text
+Read every test file and look for one that uses the web host factory and also builds its database from the model
+```
+
+```text
+No file is named, apart from the four with a written reason
+```
+
+```text
+A developer sees at once which test with a web host still builds its database from the model, and how to change it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WebHostStartsFromTheTemplateGuardTest\.cs
+
+NoTestWithAWebHostBuildsItsDatabaseFromTheModelWithoutAReason
+
+```text
+A file that gets its web host only from a base class or helper, without naming the factory, asks for the model. On the default copy that request does nothing
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Compare the list of files with a reason with the files that really build from the model
+```
+
+```text
+No entry is left that is no longer needed
+```
+
+```text
+The list of exceptions can only get shorter
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WebHostStartsFromTheTemplateGuardTest\.cs
+
+EveryFileWithAReasonToBuildFromTheModelStillDoes
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Show the guard two short sources with a web host that build from the model, one of them over two lines and one after a quoted web address
+```
+
+```text
+Both are found
+```
+
+```text
+The guard does not miss a call because of how it is written
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WebHostStartsFromTheTemplateGuardTest\.cs
+
+AWebHostWithADatabaseFromTheModelIsFound
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Show the guard a source that names the call in a comment, one that names it in a quoted text, and one that has no web host
+```
+
+```text
+None is found
+```
+
+```text
+The guard does not accuse a file that does nothing wrong
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WebHostStartsFromTheTemplateGuardTest\.cs
+
+AMentionOrADatabaseWithoutAWebHostIsNotFound
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Start a web host that says nothing about its database
+```
+
+```text
+Its database has every table, index and default of the migrated template
+```
+
+```text
+A new test with a web host gets the true database without a line for it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/TestWebApplicationFactoryTest\.cs
+
+ADatabaseStartsAsACompleteCopyWhenTheTestAsksForNothing
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Store something, delete the database while the first user still holds it open, and ask for the database again
+```
+
+```text
+The new copy does not show what was stored in the deleted one
+```
+
+```text
+A test never sees what the test before it stored
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/TestWebApplicationFactoryTest\.cs
+
+ADeletedDatabaseComesBackAsACleanCopyWhileAnEarlierScopeStillHoldsTheOldOne
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Store something through one host, then read it again through the same host and through a second host on the same database
+```
+
+```text
+Both still see it
+```
+
+```text
+Within one test the database is copied once and stays
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/TestWebApplicationFactoryTest\.cs
+
+WhatOneHostStoresIsStillThereForTheNextScopeAndForASecondHostOnTheSameDatabase
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Run the tests with a web host, all with their names and assertions unchanged, among them a host that switches the copy off
+```
+
+```text
+Every test is green on a copy of the migrated database, and the host that switches the copy off starts with an empty one
+```
+
+```text
+No check is lost when the tests start from the copy
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/TestWebApplicationFactoryTest\.cs
+
+WithTheSwitchOffADatabaseStartsWithoutTheSchema
+
+```text
+A test was removed or an assertion loosened. The comparison of the test names and the review of the difference show that
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Look at the files this slice changes
+```
+
+```text
+Only test files change
+```
+
+```text
+The product behaves as before
+```
+
+##### Disposition
+
+NotTested
+
+```text
+No test can observe which files a change touches; the review reads the difference
+```
+
+whole\-candidate reviewer
+
 ## Expectations
 
 ### Rows

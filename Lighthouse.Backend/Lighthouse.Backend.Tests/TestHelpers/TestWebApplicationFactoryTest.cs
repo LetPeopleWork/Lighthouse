@@ -80,9 +80,52 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         }
 
         [Test]
-        public void WithTheSwitchOffADatabaseStartsWithoutTheSchema()
+        public void ADatabaseStartsAsACompleteCopyWhenTheTestAsksForNothing()
         {
             using var factory = new TestWebApplicationFactory<Program>();
+
+            var path = PathOfCurrentDatabase(factory);
+
+            Assert.That(SchemaOf(path), Is.EqualTo(SchemaOf(TestDatabaseTemplate.Path)),
+                "A web host whose test says nothing about its database did not get a copy of the migrated template. Such a test then has no "
+                + "tables, or builds them from the model and misses what only the migrations make. Hand out the copy by default.");
+        }
+
+        [Test]
+        public void WhatOneHostStoresIsStillThereForTheNextScopeAndForASecondHostOnTheSameDatabase()
+        {
+            using var root = new TestWebApplicationFactory<Program> { UseSchemaTemplate = true };
+            using var second = root.WithWebHostBuilder(builder => builder.UseSetting("Unrelated", "value"));
+
+            RunInAScopeOf(root, database => database.ExecuteSqlRaw(CreateTheMark));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(HasTheMark(root), Is.True, "The next scope lost what the first one stored: the template was copied over a database in use. Copy it only to a path without a file.");
+                Assert.That(HasTheMark(second), Is.True, "The second host lost what the first one stored: the template was copied over a database in use. Copy it only to a path without a file.");
+            }
+        }
+
+        [Test]
+        public void ADeletedDatabaseComesBackAsACleanCopyWhileAnEarlierScopeStillHoldsTheOldOne()
+        {
+            using var factory = new TestWebApplicationFactory<Program> { UseSchemaTemplate = true };
+            using var earlierScope = factory.Services.CreateScope();
+            var earlier = earlierScope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database;
+            earlier.OpenConnection();
+            earlier.ExecuteSqlRaw(CreateTheMark);
+
+            RunInAScopeOf(factory, database => database.EnsureDeleted());
+
+            Assert.That(HasTheMark(factory), Is.False,
+                "The new copy shows what was stored in the deleted database. Deleting the database leaves its -wal and -shm files, and SQLite "
+                + "reads them as part of the next file at that path. Remove both before the template is copied there.");
+        }
+
+        [Test]
+        public void WithTheSwitchOffADatabaseStartsWithoutTheSchema()
+        {
+            using var factory = new TestWebApplicationFactory<Program> { UseSchemaTemplate = false };
 
             var path = PathOfCurrentDatabase(factory);
 
@@ -391,6 +434,19 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             {
                 Directory.Delete(Path, recursive: true);
             }
+        }
+
+        private const string CreateTheMark = "CREATE TABLE LeftByAnEarlierScope (Id INTEGER)";
+
+        private static void RunInAScopeOf(WebApplicationFactory<Program> factory, Action<DatabaseFacade> action)
+        {
+            using var scope = factory.Services.CreateScope();
+            action(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database);
+        }
+
+        private static bool HasTheMark(WebApplicationFactory<Program> factory)
+        {
+            return Execute($"DataSource={PathOfCurrentDatabase(factory)};Pooling=False", "SELECT COUNT(*) FROM sqlite_master WHERE name = 'LeftByAnEarlierScope'") == "1";
         }
 
         private static string PathOfCurrentDatabase(WebApplicationFactory<Program> factory)

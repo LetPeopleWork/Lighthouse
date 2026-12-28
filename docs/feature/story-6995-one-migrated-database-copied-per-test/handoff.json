@@ -468,12 +468,154 @@
 "stimulus": "F215",
 "user_result": "F217"
 }
+],
+"S4": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F275",
+"test": "NoTestWithAWebHostBuildsItsDatabaseFromTheModelWithoutAReason",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs"
+},
+"expected": "F273",
+"stimulus": "F272",
+"user_result": "F274"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "EveryFileWithAReasonToBuildFromTheModelStillDoes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs"
+},
+"expected": "F277",
+"stimulus": "F276",
+"user_result": "F278"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "AWebHostWithADatabaseFromTheModelIsFound",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs"
+},
+"expected": "F280",
+"stimulus": "F279",
+"user_result": "F281"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "AMentionOrADatabaseWithoutAWebHostIsNotFound",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs"
+},
+"expected": "F283",
+"stimulus": "F282",
+"user_result": "F284"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "ADatabaseStartsAsACompleteCopyWhenTheTestAsksForNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs"
+},
+"expected": "F286",
+"stimulus": "F285",
+"user_result": "F287"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "ADeletedDatabaseComesBackAsACleanCopyWhileAnEarlierScopeStillHoldsTheOldOne",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs"
+},
+"expected": "F289",
+"stimulus": "F288",
+"user_result": "F290"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "WhatOneHostStoresIsStillThereForTheNextScopeAndForASecondHostOnTheSameDatabase",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs"
+},
+"expected": "F292",
+"stimulus": "F291",
+"user_result": "F293"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F297",
+"test": "WithTheSwitchOffADatabaseStartsWithoutTheSchema",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs"
+},
+"expected": "F295",
+"stimulus": "F294",
+"user_result": "F296"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "whole-candidate reviewer",
+"reason": "F301"
+},
+"expected": "F299",
+"stimulus": "F298",
+"user_result": "F300"
+}
 ]
 },
 "counters": {
 "D": 8,
 "E": 11,
-"F": 271,
+"F": 301,
 "K": 8,
 "P": 8,
 "S": 4,
@@ -1823,10 +1965,40 @@
 "F27": "The only production change is DataFreshness.NewInstallDefaultMinutes. No migration, no setting; stored values stay.",
 "F270": "This slice changes no production file",
 "F271": "No single test can compare two revisions. The comparison command of the second slice prints the production files that differ.",
+"F272": "Read every test file and look for one that uses the web host factory and also builds its database from the model",
+"F273": "No file is named, apart from the four with a written reason",
+"F274": "A developer sees at once which test with a web host still builds its database from the model, and how to change it",
+"F275": "A file that gets its web host only from a base class or helper, without naming the factory, asks for the model. On the default copy that request does nothing",
+"F276": "Compare the list of files with a reason with the files that really build from the model",
+"F277": "No entry is left that is no longer needed",
+"F278": "The list of exceptions can only get shorter",
+"F279": "Show the guard two short sources with a web host that build from the model, one of them over two lines and one after a quoted web address",
 "F28": "The files under Files left to Story 6380 in feature-delta.md are not edited. If Story 6380 is merged first, the entries for Slice00OneForecastPerBatchScenarios.cs and QuietWriteBackAcceptanceTest.cs leave the web host guard and its approval is renewed.",
+"F280": "Both are found",
+"F281": "The guard does not miss a call because of how it is written",
+"F282": "Show the guard a source that names the call in a comment, one that names it in a quoted text, and one that has no web host",
+"F283": "None is found",
+"F284": "The guard does not accuse a file that does nothing wrong",
+"F285": "Start a web host that says nothing about its database",
+"F286": "Its database has every table, index and default of the migrated template",
+"F287": "A new test with a web host gets the true database without a line for it",
+"F288": "Store something, delete the database while the first user still holds it open, and ask for the database again",
+"F289": "The new copy does not show what was stored in the deleted one",
 "F29": "Commands that start a container, and the wide web host command of S4, run through .claude/scripts/heavy-run.sh. Test-Fast.ps1 runs once at the end of each slice.",
+"F290": "A test never sees what the test before it stored",
+"F291": "Store something through one host, then read it again through the same host and through a second host on the same database",
+"F292": "Both still see it",
+"F293": "Within one test the database is copied once and stays",
+"F294": "Run the tests with a web host, all with their names and assertions unchanged, among them a host that switches the copy off",
+"F295": "Every test is green on a copy of the migrated database, and the host that switches the copy off starts with an empty one",
+"F296": "No check is lost when the tests start from the copy",
+"F297": "A test was removed or an assertion loosened. The comparison of the test names and the review of the difference show that",
+"F298": "Look at the files this slice changes",
+"F299": "Only test files change",
 "F3": "The same tests, by name, run before and after, and all are green; only tests of the new helpers and guards are added",
 "F30": "New tests start no web host. A new container test exists only for a claim about Postgres itself. No nWave scenario tags. No new name after Team or Portfolio. Comments are rare, plain and cite no internal reference. LF line ends.",
+"F300": "The product behaves as before",
+"F301": "No test can observe which files a change touches; the review reads the difference",
 "F31": "Tests that go through an older schema, go down a migration or test the start-up keep migrating by themselves.",
 "F32": "One deliberate break per slice, restored afterwards, proves the new tests can fail; for S3 a migration with a wrong default fails a store or schema test.",
 "F33": "It already owns build, race and copy; only how the schema is made, the name and the removal of old files change.",
