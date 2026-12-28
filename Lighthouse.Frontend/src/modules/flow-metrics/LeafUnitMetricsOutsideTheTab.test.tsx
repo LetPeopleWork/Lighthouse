@@ -490,13 +490,13 @@ describe("The aging chart and the WIP tile outside the Metrics tab", () => {
 			await says("AgingChart", "aging-items", ALL_ITEMS);
 			await says("AgingChart", "aging-risks", "");
 			await says("WipTile", "wip-overview-count", "5");
-			for (const name of ["AgingChart", "WipTile"] as const) {
-				await vi.waitFor(() =>
-					expect(theChart(name).queryAllByRole("progressbar")).toHaveLength(
-						fails ? 0 : 1,
+			await vi.waitFor(() =>
+				expect(
+					(["AgingChart", "WipTile"] as const).map(
+						(name) => theChart(name).queryAllByRole("progressbar").length,
 					),
-				);
-			}
+				).toEqual(fails ? [0, 0] : [1, 1]),
+			);
 			expect(screen.queryByText(COULD_NOT_LOAD_MESSAGE)).toBeNull();
 		},
 	);
