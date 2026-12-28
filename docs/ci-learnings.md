@@ -481,8 +481,8 @@ carries a `// biome-ignore lint/plugin: <reason>`.
   because: no local PowerShell or shell analyzer matches Sonar's, and a `$1` regex is noisy (it hits
   echo lines Sonar accepts and misses the `sed`/`jq` lines it flags).
 - **A new real-API test suite is path-scoped**: add `classify_x` in `path-classifier.sh`,
-  `[Category("XIntegration")]`, the output in `ci_changes.yml` and the input in `ci_backend.yml`, and
-  mirror it in `dev-test.{sh,ps1}`. Not automated because: it is wiring across workflow files.
+  `[Category("XIntegration")]`, the output in `ci_changes.yml` and the input in `ci_backend.yml`.
+  Not automated because: it is wiring across workflow files.
 - **Test-time budget**: a test file (frontend) or test class (backend) over its budget is a failure to
   fix. Both per-file and per-class checks fail the build unless the repository variable
   `LIGHTHOUSE_BUDGET_WARN_ONLY=true` turns them into warnings (set since 2026-11-25, after a class ran 38 s over

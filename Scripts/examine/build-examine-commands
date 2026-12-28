@@ -2585,3 +2585,28 @@ export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TI
 bash "$repo/Scripts/examine/upgrade-test-show.sh" "$repo" 2>&1
 EOF
 chmod +x "$out/upgrade-test-show"
+
+cat > "$out/changed-tests-show" <<EOF
+#!/usr/bin/env bash
+# Shows which backend tests a developer's "Test-Fast.ps1 -Changed" chooses, and why. It works in a throwaway copy of the
+# committed state with this checkout's present scripts, and says what it changed there; the checkout stays as it is.
+# Usage: changed-tests-show PATH...    changes these files, given from the repository root, and previews the choice; a path
+#                                      that does not exist is added as a new file
+#        changed-tests-show ASK        with one of these asks; ends with 1 when something is not as expected:
+#   mixed                  one staged, one unstaged and one untracked test file
+#   since                  -Since on a branch, after the other side moved on
+#   no-build               -Changed with -NoBuild, which is refused
+#   since-without-changed  -Since without -Changed, which is refused
+#   nothing-to-run         a real run, not a preview, when only a document changed
+#   no-match               a plain dotnet test with a filter that matches nothing (builds first, so it takes minutes)
+#   old-scripts            lists the files that still name the two removed scripts for choosing tests
+set -euo pipefail
+if [ "\$#" -eq 0 ] || [ "\$1" = "--help" ] || [ "\$1" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 NO_COLOR=1
+bash "$repo/Scripts/examine/changed-tests-show.sh" "$repo" "\$@" 2>&1
+EOF
+chmod +x "$out/changed-tests-show"

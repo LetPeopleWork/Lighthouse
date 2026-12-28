@@ -17,6 +17,8 @@
 -->
 <RunSettings>
   <RunConfiguration>
+    <!-- Without this a filter that matches nothing ends with exit code 0, which reads as a pass. -->
+    <TreatNoTestsAsError>true</TreatNoTestsAsError>
     <EnvironmentVariables>
       <TZ>Europe/Zurich</TZ>
     </EnvironmentVariables>

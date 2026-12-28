@@ -332,7 +332,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [TestCase("Scripts/test-selection/path-classifier.sh")]
-        [TestCase("Scripts/test-selection/dev-test.ps1")]
         public void LiveSuiteSelection_NoLongerKnowsTheOldConnectorFolders_AndStillSelectsEachTrackerUnderTheModule(string selectionScript)
         {
             var selection = File.ReadAllText(Path.Combine(RepositoryRoot(), selectionScript.Replace('/', Path.DirectorySeparatorChar)));

@@ -12,6 +12,7 @@ on:
       - ".github/actions/**"
       - ".github/scripts/**"
       - "Scripts/test-timings/**"
+      - "Scripts/test-selection/**"
       - "examples/postgres/**"
       # The image build reads all five. Without them a Dockerfile or
       # .dockerignore change reaches main without ever being built, which is how

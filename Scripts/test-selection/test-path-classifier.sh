@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Test the path-classifier.sh shared library used by both ci_changes.yml and
-# dev-test.sh. Each synthetic diff list is fed to the classifier; expected
+# Test the path-classifier.sh library used by ci_changes.yml.
+# Each synthetic diff list is fed to the classifier; expected
 # outputs are asserted with set -e + explicit failure messages.
 
 set -u
