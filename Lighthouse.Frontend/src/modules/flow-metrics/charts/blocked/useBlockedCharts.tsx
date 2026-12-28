@@ -1,6 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
 import BlockedItemsOverTimeChart from "../../../../components/Common/Charts/BlockedItemsOverTimeChart";
-import type { MetricsQuery } from "../../../../hooks/useMetricsQuery";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import BlockedOverviewWidget from "../../../../pages/Common/MetricsView/BlockedOverviewWidget";
 import { computeBlockedMaxAgeRag } from "../../../../pages/Common/MetricsView/blockedMaxAgeRag";
@@ -12,14 +11,11 @@ import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStat
 import { useTerminology } from "../../../../services/TerminologyContext";
 import { parseLocalDate } from "../../../../utils/date/localDate";
 import { blockedCountsRead, blockedItemsRead } from "../../reads/blockedRead";
-import type { DayRange } from "../../reads/metricRead";
+import { type DayRange, questionOf } from "../../reads/metricRead";
 import { useMetricRead } from "../../reads/useMetricRead";
+import { currentAnswerOf } from "../answerBeside";
 import { type ChartUnit, ownerKindOf } from "../chartUnit";
 import type { ChartView } from "../standAloneChart";
-
-/** A value beside a number only counts when it belongs to the range on screen. */
-const currentOf = <V,>({ answer, progress }: MetricsQuery<V>): V | null =>
-	fetchKeyStateOf([progress], true).status === "ready" ? answer : null;
 
 export const blockedTileReads = [blockedItemsRead, blockedCountsRead] as const;
 export const blockedOverTimeChartReads = [
@@ -34,7 +30,7 @@ export function useBlockedTile(unit: ChartUnit, range: DayRange): ChartView {
 	const counts = useMetricRead(blockedCountsRead, unit, range);
 	const { status } = fetchKeyStateOf([items.progress, counts.progress], true);
 	const blocked = items.answer;
-	const countsOfRange = currentOf(counts);
+	const countsOfRange = currentAnswerOf(counts);
 
 	return {
 		status,
@@ -59,7 +55,7 @@ export function useBlockedTile(unit: ChartUnit, range: DayRange): ChartView {
 			: undefined,
 		viewData: {
 			title: `${terms.blocked} ${terms.workItems}`,
-			items: currentOf(items) ?? [],
+			items: currentAnswerOf(items) ?? [],
 			context: "blocked",
 			ownerKind: ownerKindOf(unit),
 		},
@@ -91,7 +87,7 @@ export function useBlockedOverTimeChart(
 		body: counts.answer && items.answer && (
 			<BlockedItemsOverTimeChart
 				// A list opened for one unit and range does not survive the next.
-				key={`${unit.level}:${unit.number}:${range.from}:${range.to}`}
+				key={questionOf(unit, range)}
 				snapshots={counts.answer}
 				loadBlockedItems={loadBlockedItems}
 				title={`${blockedTerm} Over Time`}
@@ -99,7 +95,7 @@ export function useBlockedOverTimeChart(
 			/>
 		),
 		header: computeBlockedMaxAgeRag(
-			computeMaxBlockedAgeDays(currentOf(items) ?? [], Date.now()),
+			computeMaxBlockedAgeDays(currentAnswerOf(items) ?? [], Date.now()),
 			unit.blockedStalenessThresholdDays ?? 0,
 			terms,
 		),

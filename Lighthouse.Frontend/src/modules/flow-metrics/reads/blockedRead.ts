@@ -55,7 +55,8 @@ export const blockedItemsRead = dayRead({
 	`),
 	answerOf: ({ blockedItems }): IWorkItem[] =>
 		blockedItems.map(({ blockedSince, ...item }) => ({
-			...itemOf(item),
+			// A list offers "Blocked since" only for Work Items, so this one takes every row for one.
+			...itemOf({ ...item, isFeature: false }),
 			blockedSince: blockedSince ?? undefined,
 		})),
 	failureMessage: "Error fetching blocked items:",

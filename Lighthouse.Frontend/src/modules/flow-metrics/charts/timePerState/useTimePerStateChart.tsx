@@ -8,10 +8,10 @@ import type { IWorkItem } from "../../../../models/WorkItem";
 import { computeCumulativeStateTimeRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import { useTerminology } from "../../../../services/TerminologyContext";
-import type { DayRange } from "../../reads/metricRead";
+import { type DayRange, questionOf } from "../../reads/metricRead";
 import { type ChartUnit, ownerKindOf } from "../chartUnit";
 import type { ChartView } from "../standAloneChart";
-import { useScopeChoice } from "./useCumulativeStateTimeChoices";
+import { useScopeChoice } from "../useScopeChoice";
 import {
 	everyState,
 	useItemsInState,
@@ -26,7 +26,7 @@ export function useTimePerStateChart(
 	range: DayRange,
 ): ChartView {
 	const terms = useRagTerms();
-	const question = `${unit.level}:${unit.number}:${range.from}:${range.to}`;
+	const question = questionOf(unit, range);
 	const [itemIds, setItemIds] = useState<number[]>([]);
 	const { scopeDefinitionId, chooseScope } = useScopeChoice(question);
 	const chosenIds = itemIds.length > 0 ? itemIds : undefined;

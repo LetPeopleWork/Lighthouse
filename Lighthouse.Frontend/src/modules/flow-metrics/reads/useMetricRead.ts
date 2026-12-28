@@ -3,6 +3,23 @@ import type { MetricsQuery } from "../../../hooks/useMetricsQuery";
 import { useLastAnswers } from "./lastAnswers";
 import type { DayRange, MetricRead, UnitAsked } from "./metricRead";
 
+/**
+ * The answer of a read for exactly what is asked, and nothing while that is on its way. For what must never
+ * hold an earlier answer, such as a list of items somebody opens.
+ */
+export function useQuestionOnScreen<V>(
+	read: MetricRead<V>,
+	unit: UnitAsked,
+	range: DayRange,
+	isWanted: boolean,
+) {
+	const question = read.live(unit, range);
+	return useQuery<V>({
+		...question,
+		enabled: isWanted ? question.enabled : false,
+	});
+}
+
 /** The answer of a read for the unit and range on screen or, while it has none, the latest one there was. */
 export function useMetricRead<V>(
 	read: MetricRead<V>,
@@ -11,11 +28,7 @@ export function useMetricRead<V>(
 	isWanted = true,
 ): MetricsQuery<V> {
 	const lastAnswers = useLastAnswers();
-	const question = read.live(unit, range);
-	const query = useQuery<V>({
-		...question,
-		enabled: isWanted ? question.enabled : false,
-	});
+	const query = useQuestionOnScreen(read, unit, range, isWanted);
 
 	const hasAnswered = query.isSuccess;
 	if (hasAnswered) {

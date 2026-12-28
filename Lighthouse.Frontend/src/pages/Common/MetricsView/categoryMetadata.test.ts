@@ -314,6 +314,10 @@ describe("categoryMetadata", () => {
 		// The only widgets allowed to declare nothing: they fetch for themselves, read nothing from
 		// useMetricsData, and report their own loading and failure.
 		const selfFetchingWidgets = [
+			"featureSize",
+			"featureSizePercentiles",
+			"estimationVsCycleTime",
+			"workDistribution",
 			"percentilesOverTime",
 			"pbcOverTime",
 			"withinSleOverTime",
@@ -417,21 +421,6 @@ describe("categoryMetadata", () => {
 			},
 		);
 
-		it("flow-overview does not pull data only other categories can render", () => {
-			const keys = getFetchKeysForCategories(["flow-overview"], "team");
-			const forbidden: MetricsFetchKey[] = [
-				"wipOverTime",
-				"estimationVsCycleTime",
-				"featureSizeEstimation",
-			];
-			for (const key of forbidden) {
-				expect(
-					keys.has(key),
-					`${key} has no flow-overview consumer and must not be fetched for it`,
-				).toBe(false);
-			}
-		});
-
 		it("flow-overview pulls everything its bodies, RAG chips and trends read", () => {
 			const keys = getFetchKeysForCategories(["flow-overview"], "team");
 			const required: MetricsFetchKey[] = [
@@ -530,15 +519,6 @@ describe("Feature Size on a Team", () => {
 			"totalArrivals",
 			"featureSizePercentiles",
 		]);
-	});
-
-	it("a Team asks for the Feature sizes whenever either widget is shown", () => {
-		expect([...getFetchKeysForCategories(["portfolio"], "team")]).toContain(
-			"featureSizeData",
-		);
-		expect([...getFetchKeysForCategories(["flow-overview"], "team")]).toEqual(
-			expect.arrayContaining(["featureSizeData", "featureSizePercentilesInfo"]),
-		);
 	});
 
 	it("a Team is never asked for an estimate of a Feature's size", () => {

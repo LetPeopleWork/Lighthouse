@@ -16,6 +16,12 @@ export type DayRange = { readonly from: string; readonly to: string };
 
 type UnitKey = { readonly level: number; readonly number: number };
 
+/** Names what is on screen, so that what a reader opened or chose for it can be told from another unit or range. */
+export const questionOf = (
+	{ level, number }: UnitKey,
+	{ from, to }: DayRange,
+): string => `${level}:${number}:${from}:${to}`;
+
 type UnitAndRange = DayRange & UnitKey;
 
 type LiveQuestion<V> = Omit<typeof metricsQueryOptions, "staleTime"> & {

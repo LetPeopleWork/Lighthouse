@@ -6,11 +6,6 @@ import {
 	computeFlowEfficiencyRag,
 } from "./ragRulesOverview";
 import { computeSleRiskRag } from "./ragRulesTimeAndAge";
-import {
-	computeEstimationVsCycleTimeRag,
-	computeFeatureSizeRag,
-	computeWorkDistributionRag,
-} from "./ragRulesVolumeAndFlow";
 import type { RagTerms } from "./ragTypes";
 
 type RagFooter = {
@@ -49,16 +44,6 @@ type RagInputs = {
 	readonly currentWip: number;
 	/** How much of `currentWip` the risk answers put at seventy percent or worse. */
 	readonly atRiskCount: number;
-	readonly unlinkedCount: number;
-	readonly workDistTotalCount: number;
-	readonly distributionRate: number;
-	readonly sizePercentileValues: IPercentileValue[];
-	readonly featureSizes: ReadonlyArray<number>;
-	readonly estimationStatus: string;
-	readonly estimationDataPoints: ReadonlyArray<{
-		estimate: number;
-		cycleTime: number;
-	}>;
 	readonly terms: RagTerms;
 };
 
@@ -110,27 +95,5 @@ export function buildWidgetFooters(
 						inputs.featureWip,
 						inputs.terms,
 					),
-		workDistribution: computeWorkDistributionRag(
-			inputs.unlinkedCount,
-			inputs.workDistTotalCount,
-			inputs.featureWip,
-			inputs.distributionRate,
-			inputs.terms,
-		),
-		featureSize: computeFeatureSizeRag(
-			inputs.sizePercentileValues,
-			inputs.featureSizes,
-			inputs.terms,
-		),
-		estimationVsCycleTime: computeEstimationVsCycleTimeRag(
-			inputs.estimationStatus,
-			inputs.estimationDataPoints,
-			inputs.terms,
-		),
-		featureSizePercentiles: computeFeatureSizeRag(
-			inputs.sizePercentileValues,
-			inputs.featureSizes,
-			inputs.terms,
-		),
 	};
 }

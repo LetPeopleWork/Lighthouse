@@ -1,33 +1,5 @@
-import type {
-	IFeatureSizeMetricsService,
-	IProjectMetricsService,
-	ITeamMetricsService,
-} from "../services/Api/MetricsService";
+import type { ITeamMetricsService } from "../services/Api/MetricsService";
 import type { MetricsFetchKey } from "./metricsFetchKeys";
-
-// Feature sizes alone do not make a Portfolio: a Team has them too. The size estimate is configured
-// on a Portfolio only, so a Team is never treated as one, even when its service happens to carry
-// that method.
-function isProjectMetricsService(
-	service: object,
-): service is IProjectMetricsService {
-	return (
-		providesFeatureSize(service) &&
-		"getFeatureSizeEstimation" in service &&
-		!isTeamOwnedMetricsService(service)
-	);
-}
-
-// Teams and Portfolios both have Feature sizes; a Team counts only its own Work Items in each.
-function providesFeatureSize(
-	service: object,
-): service is IFeatureSizeMetricsService {
-	return (
-		"getAllFeaturesForSizeChart" in service &&
-		"getSizePercentiles" in service &&
-		"getFeatureSizePercentilesInfo" in service
-	);
-}
 
 function isTeamMetricsService(service: object): service is ITeamMetricsService {
 	return "getFeaturesWorkedOnInfo" in service;
@@ -53,18 +25,9 @@ export function isTeamOwnedMetricsService(service: object): boolean {
 export function applicabilityFor(
 	service: object,
 ): Record<MetricsFetchKey, boolean> {
-	const isPortfolioShaped = isProjectMetricsService(service);
-	const hasFeatureSizes = providesFeatureSize(service);
 	return {
-		throughput: true,
 		inProgressItems: true,
-		wipOverTime: true,
-		cycleTimeData: true,
-		estimationVsCycleTime: true,
 		sleRisk: providesSleRisk(service),
-		featureSizeData: hasFeatureSizes,
-		featureSizeEstimation: isPortfolioShaped,
-		featureSizePercentilesInfo: hasFeatureSizes,
 		featuresWorkedOnInfo: isTeamMetricsService(service),
 	};
 }

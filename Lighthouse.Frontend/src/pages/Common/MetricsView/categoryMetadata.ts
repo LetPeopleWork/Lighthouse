@@ -186,17 +186,6 @@ export function getTrendPolicy(widgetKey: string): TrendPolicy {
 }
 
 /**
- * `workItemLookup` is built from throughput, WIP over time, Cycle Time and in progress items, so a widget
- * that opens items by id cannot name its points without them. Do not trim these.
- */
-const workItemLookupSources: readonly MetricsFetchKey[] = [
-	"throughput",
-	"wipOverTime",
-	"cycleTimeData",
-	"inProgressItems",
-];
-
-/**
  * What a widget needs to render *completely* — body AND RAG footer AND trend AND view-data.
  *
  * The footer/trend/view-data entries are the load-bearing ones: several Flow Overview chips are
@@ -227,8 +216,7 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	workItemAgePercentiles: [],
 	totalThroughput: [],
 	totalArrivals: [],
-	// RAG needs sizePercentileValues + active feature sizes
-	featureSizePercentiles: ["featureSizePercentilesInfo", "featureSizeData"],
+	featureSizePercentiles: [],
 
 	// --- flow-metrics ----------------------------------------------------------------------
 	cycleScatter: [],
@@ -254,10 +242,9 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	featureSizePbc: [],
 
 	// --- portfolio -------------------------------------------------------------------------
-	workDistribution: ["cycleTimeData", "inProgressItems"],
-	featureSize: ["featureSizeData", "featureSizeEstimation"],
-	// view-data resolves dataPoints through workItemLookup
-	estimationVsCycleTime: ["estimationVsCycleTime", ...workItemLookupSources],
+	workDistribution: [],
+	featureSize: [],
+	estimationVsCycleTime: [],
 };
 
 export function getMetricsFetchKeys(): readonly MetricsFetchKey[] {
@@ -270,12 +257,6 @@ export function getFetchRequirementsForWidget(
 	return widgetFetchRequirements[widgetKey];
 }
 
-// The size estimate of a Feature is configured on a Portfolio,
-// so a Team never has them to give, even where a widget it shares with a Portfolio would use them.
-const portfolioOnlyFetchKeys: ReadonlySet<MetricsFetchKey> = new Set([
-	"featureSizeEstimation",
-]);
-
 export function getFetchKeysForCategories(
 	categoryKeys: readonly CategoryKey[],
 	ownerType: "team" | "portfolio",
@@ -284,9 +265,6 @@ export function getFetchKeysForCategories(
 	for (const categoryKey of categoryKeys) {
 		for (const widget of getWidgetsForCategory(categoryKey, ownerType)) {
 			for (const fetchKey of widgetFetchRequirements[widget.widgetKey] ?? []) {
-				if (ownerType === "team" && portfolioOnlyFetchKeys.has(fetchKey)) {
-					continue;
-				}
 				fetchKeys.add(fetchKey);
 			}
 		}

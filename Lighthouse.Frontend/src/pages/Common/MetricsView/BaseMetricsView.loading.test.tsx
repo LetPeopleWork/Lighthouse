@@ -31,7 +31,6 @@ import {
 import {
 	type CategoryKey,
 	getCategories,
-	getFetchRequirementsForWidget,
 	getWidgetsForCategory,
 } from "./categoryMetadata";
 import type { DateWindowPreset } from "./dateWindow";
@@ -248,59 +247,30 @@ vi.mock("../../../components/Common/Charts/ProcessBehaviourChart", () => ({
 vi.mock("../../../components/Common/Charts/CumulativeStateTimeChart", () => ({
 	default: ({
 		data,
-		scopeSlot,
 		pickerSlot,
 	}: {
 		data: { states: { state: string }[] };
-		scopeSlot?: ReactNode;
 		pickerSlot?: ReactNode;
 	}) => (
 		<div data-testid="time-per-state-chart">
 			<span data-testid="time-per-state-counts">
 				{data.states[0]?.state ?? "nothing"}
 			</span>
-			{scopeSlot}
 			{pickerSlot}
 		</div>
 	),
 }));
 vi.mock(
-	"../../../components/Common/Charts/CumulativeStateTimeScopeControl",
-	() => ({
-		default: ({
-			onScopeChange,
-		}: {
-			onScopeChange: (definitionId: number | null) => void;
-		}) => (
-			<button type="button" onClick={() => onScopeChange(7)}>
-				Count only the In Review stretch
-			</button>
-		),
-	}),
-);
-vi.mock(
 	"../../../components/Common/Charts/CumulativeStateTimeItemPicker",
 	() => ({
 		default: ({
-			candidates,
-			onOpen,
 			onSelectionChange,
 		}: {
-			candidates: { referenceId: string }[];
-			onOpen: () => void;
 			onSelectionChange: (itemIds: number[]) => void;
 		}) => (
-			<div>
-				<button type="button" onClick={onOpen}>
-					Open the Work Item picker
-				</button>
-				<button type="button" onClick={() => onSelectionChange([11, 12])}>
-					Choose Work Items 11 and 12
-				</button>
-				<span data-testid="picker-offers">
-					{candidates.map((c) => c.referenceId).join(", ")}
-				</span>
-			</div>
+			<button type="button" onClick={() => onSelectionChange([11, 12])}>
+				Choose Work Items 11 and 12
+			</button>
 		),
 	}),
 );
@@ -610,7 +580,6 @@ describe("a team's chart whose data cannot be loaded", () => {
 		await everythingAsked({ except: "getThroughput" });
 
 		const showsThroughput = (widgetKey: string) =>
-			(getFetchRequirementsForWidget(widgetKey) ?? []).includes("throughput") ||
 			widgetKey === "throughput" ||
 			widgetKey === "arrivals" ||
 			widgetKey === "stacked";
@@ -621,19 +590,6 @@ describe("a team's chart whose data cannot be loaded", () => {
 			"ready",
 		);
 		expect(statusOf("throughput")).toBe("error");
-	});
-
-	it("a chart whose answer is simply empty comes back ready, not failed", async () => {
-		openTheDashboard("team", "flow-overview");
-		await act(async () =>
-			held.answerWithNothing({ method: "getFlowEfficiencyInfoForTeam" }),
-		);
-		await everythingHasLoaded();
-
-		expect(statusOf("flowEfficiency")).toBe("ready");
-		expect(
-			within(frameOf("flowEfficiency")).queryByText(COULD_NOT_LOAD_MESSAGE),
-		).not.toBeInTheDocument();
 	});
 });
 
@@ -684,46 +640,11 @@ describe("every chart request on the dashboard", () => {
 	);
 });
 
-describe("Cumulative Time per State narrowed by the reader, across a window change", () => {
+describe("what the reader chose inside a chart, across a window change", () => {
 	const expectCountsToRead = (text: string) =>
 		expect(screen.getByTestId("time-per-state-counts")).toHaveTextContent(
 			new RegExp(`^${text.replace("+", "\\+")}$`),
 		);
-	const theReaderOpensThePicker = () =>
-		fireEvent.click(theButton("Open the Work Item picker"));
-	const candidatesAskedFor = (window: string) =>
-		held.calls.filter(
-			(call) =>
-				call.method === "getCumulativeStateTimeCandidatesForTeam" &&
-				call.window === window,
-		);
-
-	it("a window change drops the chosen stretch, as it does today, and a late answer for it never shows", async () => {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-		fireEvent.click(theButton("Count only the In Review stretch"));
-
-		theReaderPicks("Last 90 days");
-		await act(async () => held.answer({ window: LAST_90_DAYS }));
-		await act(async () => held.answer({ window: LAST_30_DAYS }));
-
-		expectCountsToRead(`every Work Item, ${LAST_90_DAYS}`);
-	});
-
-	it("going back to the window a stretch was chosen in does not bring the stretch back", async () => {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-		fireEvent.click(theButton("Count only the In Review stretch"));
-		await everythingAsked();
-		expectCountsToRead(`scope 7, ${LAST_30_DAYS}`);
-
-		theReaderPicks("Last 90 days");
-		await everythingHasLoaded();
-		theReaderPicks("Last 30 days");
-		await everythingHasLoaded();
-
-		expectCountsToRead(`every Work Item, ${LAST_30_DAYS}`);
-	});
 
 	it("Work Items chosen in the picker stay chosen and are counted again for the new window", async () => {
 		openTheDashboard("team", "flow-metrics");
@@ -736,111 +657,6 @@ describe("Cumulative Time per State narrowed by the reader, across a window chan
 		await act(async () => held.answer({ window: LAST_90_DAYS }));
 
 		expectCountsToRead(`Work Items 11+12, ${LAST_90_DAYS}`);
-	});
-
-	it("a choice of Work Items answered late for the window the reader left never replaces the current one", async () => {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-		fireEvent.click(theButton("Choose Work Items 11 and 12"));
-
-		theReaderPicks("Last 90 days");
-		await act(async () => held.answer({ window: LAST_90_DAYS }));
-		await act(async () => held.answer({ window: LAST_30_DAYS }));
-
-		expectCountsToRead(`Work Items 11+12, ${LAST_90_DAYS}`);
-	});
-
-	it("the picker offers the new window's Work Items once the window changes", async () => {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-		theReaderOpensThePicker();
-		await everythingAsked();
-
-		theReaderPicks("Last 90 days");
-		await act(async () => held.answer({ window: LAST_90_DAYS }));
-		theReaderOpensThePicker();
-		await act(async () => held.answer({ window: LAST_90_DAYS }));
-
-		expect(screen.getByTestId("picker-offers")).toHaveTextContent(
-			new RegExp(`^ITEM-11 \\(${LAST_90_DAYS}\\)$`),
-		);
-	});
-
-	it("the picker asks for no Work Items of the new window until the reader opens it again", async () => {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-		theReaderOpensThePicker();
-		await everythingAsked();
-
-		theReaderPicks("Last 90 days");
-		await act(async () => held.answer({ window: LAST_90_DAYS }));
-		expect(candidatesAskedFor(LAST_90_DAYS)).toHaveLength(0);
-
-		theReaderOpensThePicker();
-		expect(candidatesAskedFor(LAST_90_DAYS)).toHaveLength(1);
-	});
-
-	it("is loading while chosen Work Items are counted again for the new window", async () => {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-		fireEvent.click(theButton("Choose Work Items 11 and 12"));
-		await everythingAsked();
-
-		theReaderPicks("Last 90 days");
-		expect(statusOf("stateTimeCumulative")).toBe("loading");
-
-		await act(async () => held.answer({ window: LAST_90_DAYS }));
-		expect(statusOf("stateTimeCumulative")).toBe("ready");
-	});
-
-	it("says it couldn't be loaded when the chosen stretch's numbers cannot be loaded", async () => {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-		fireEvent.click(theButton("Count only the In Review stretch"));
-
-		await act(async () =>
-			held.fail({ method: "getCumulativeStateTimeForTeam" }),
-		);
-
-		expect(statusOf("stateTimeCumulative")).toBe("error");
-		expect(
-			within(frameOf("stateTimeCumulative")).getByText(COULD_NOT_LOAD_MESSAGE),
-		).toBeInTheDocument();
-	});
-
-	it.each([
-		["Work Items", "Choose Work Items 11 and 12"],
-		["stretch", "Count only the In Review stretch"],
-	])(
-		"the reader's first choice of %s keeps the chart and its controls on screen, dimmed while it is counted",
-		async (_choice, control) => {
-			openTheDashboard("team", "flow-metrics");
-			await everythingHasLoaded();
-			const chart = within(frameOf("stateTimeCumulative")).getByTestId(
-				"time-per-state-chart",
-			);
-			const chosenWith = theButton(control);
-
-			fireEvent.click(chosenWith);
-
-			expect(statusOf("stateTimeCumulative")).toBe("loading");
-			expect(chart).toBeInTheDocument();
-			expect(chosenWith).toBeInTheDocument();
-			expect(bodyOf("stateTimeCumulative")).toHaveStyle({ opacity: "0.4" });
-		},
-	);
-
-	it("keeps showing its numbers when the picker's Work Items cannot be loaded", async () => {
-		openTheDashboard("team", "flow-metrics");
-		await everythingHasLoaded();
-		theReaderOpensThePicker();
-
-		await act(async () =>
-			held.fail({ method: "getCumulativeStateTimeCandidatesForTeam" }),
-		);
-
-		expectCountsToRead(`every Work Item, ${LAST_30_DAYS}`);
-		expect(screen.queryByText(COULD_NOT_LOAD_MESSAGE)).not.toBeInTheDocument();
 	});
 });
 
@@ -1241,7 +1057,7 @@ describe("Feature Size on a Team's and a Portfolio's dashboard", () => {
 		expect(methodsAsked()).toEqual(
 			expect.arrayContaining([
 				"getAllFeaturesForSizeChart",
-				"getSizePercentiles",
+				"getFeatureSizePercentilesInfo",
 			]),
 		);
 	});
@@ -1341,6 +1157,7 @@ describe("Feature Size Percentiles on a Team's Flow Overview", () => {
 		parentWorkItemReference: "",
 		isBlocked: false,
 		size: workItems,
+		owningTeam: "",
 	});
 
 	const statusOfThePercentiles = () =>
@@ -1361,7 +1178,6 @@ describe("Feature Size Percentiles on a Team's Flow Overview", () => {
 		openTheDashboard("team", "flow-overview");
 
 		await actAndSettle(() => {
-			held.answer({ method: "getSizePercentiles" }, []);
 			held.answer(
 				{ method: "getFeatureSizePercentilesInfo" },
 				{
@@ -1413,7 +1229,16 @@ describe("Feature Size Percentiles on a Team's Flow Overview", () => {
 			openTheDashboard("team", "flow-overview");
 
 			await actAndSettle(() => {
-				held.answer({ method: "getSizePercentiles" }, teamPercentiles);
+				held.answer(
+					{ method: "getFeatureSizePercentilesInfo" },
+					{
+						percentiles: teamPercentiles,
+						comparison: {
+							direction: "none",
+							metricLabel: "Feature Size Percentiles",
+						},
+					},
+				);
 				held.answer(
 					{ method: "getAllFeaturesForSizeChart" },
 					{
@@ -1450,7 +1275,16 @@ describe("Feature Size Percentiles on a Team's Flow Overview", () => {
 		openTheDashboard("team", "flow-overview");
 
 		await actAndSettle(() => {
-			held.answer({ method: "getSizePercentiles" }, teamPercentiles);
+			held.answer(
+				{ method: "getFeatureSizePercentilesInfo" },
+				{
+					percentiles: teamPercentiles,
+					comparison: {
+						direction: "none",
+						metricLabel: "Feature Size Percentiles",
+					},
+				},
+			);
 			held.answer(
 				{ method: "getAllFeaturesForSizeChart" },
 				{ items: features, hiddenCount: 0 },
@@ -1523,6 +1357,7 @@ describe("Feature Size Percentiles' data, on a Team's and a Portfolio's Flow Ove
 		parentWorkItemReference: "",
 		isBlocked: false,
 		size,
+		owningTeam: "",
 		isUsingDefaultFeatureSize,
 	});
 

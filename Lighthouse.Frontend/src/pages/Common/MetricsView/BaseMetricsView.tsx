@@ -15,9 +15,10 @@ import {
 	KeptReads,
 	MovedWidget,
 	offeredCycleTimes,
+	useIsEstimationChartPlaced,
 	useMetricsData,
 } from "../../../modules/flow-metrics";
-import { useScopeChoice } from "../../../modules/flow-metrics/charts/timePerState/useCumulativeStateTimeChoices";
+import { useScopeChoice } from "../../../modules/flow-metrics/charts/useScopeChoice";
 import type { IMetricsService } from "../../../services/Api/MetricsService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { sleRiskAtRiskSummary } from "../../../utils/charts/sleRisk";
@@ -29,13 +30,7 @@ import {
 import type { DashboardItem } from "./Dashboard";
 import Dashboard from "./Dashboard";
 import DashboardHeader from "./DashboardHeader";
-import {
-	bodyOf,
-	columnsStatusOf,
-	frameStateOf,
-	isPlaced,
-} from "./dashboardFrame";
-import FeatureSizePercentilesWidget from "./FeatureSizePercentilesWidget";
+import { bodyOf, columnsStatusOf, frameStateOf } from "./dashboardFrame";
 import { ItemSizeWord } from "./ItemSizeWord";
 import type { TrendPayload } from "./trendTypes";
 import {
@@ -49,9 +44,8 @@ import WidgetShell from "./WidgetShell";
 import { buildWidgetFooters } from "./widgetFooters";
 import { getWidgetInfo, type WidgetInfoOwner } from "./widgetInfoMetadata";
 import { buildWidgetNodes } from "./widgetNodes";
-import { type WidgetStatus, widgetStatusFor } from "./widgetStatus";
+import type { WidgetStatus } from "./widgetStatus";
 import { buildViewData } from "./widgetViewData";
-import { buildWorkItemLookup } from "./workItemLookup";
 
 export interface BaseMetricsViewProps<
 	T extends IWorkItem | IFeature,
@@ -146,18 +140,9 @@ export const BaseMetricsView = <
 	} = useScopeChoice(selectedQuestion);
 
 	const {
-		throughputData,
-		wipOverTimeData,
 		inProgressItems,
-		cycleTimeData,
 		sleRiskValues,
-		sizePercentileValues,
-		allFeaturesForSizeChart,
-		hiddenFeaturesForSizeChart,
-		estimationVsCycleTimeData,
-		featureSizeEstimationData,
 		serviceLevelExpectation,
-		featureSizePercentilesInfo,
 		featuresWorkedOnInfo,
 		fetchStates,
 	} = useMetricsData(
@@ -199,31 +184,12 @@ export const BaseMetricsView = <
 
 	const { showTips, toggleShowTips } = useShowTips(ownerType, entity.id);
 
-	const workItemLookup = useMemo(
-		() =>
-			buildWorkItemLookup(
-				throughputData,
-				wipOverTimeData,
-				cycleTimeData,
-				inProgressItems,
-				allFeaturesForSizeChart,
-				ownerType,
-			),
-		[
-			throughputData,
-			wipOverTimeData,
-			cycleTimeData,
-			inProgressItems,
-			allFeaturesForSizeChart,
-			ownerType,
-		],
-	);
-
 	const ragTerms = useRagTerms();
 
 	const chartUnit = chartUnitOf(entity, level, {
 		itemsWord: title,
 		hasThroughputFilter: hasForecastFilter,
+		featureWip,
 		doingStates,
 		hasStaleConfig: hasStaleConfigOf({
 			stalenessThresholdDays,
@@ -241,29 +207,13 @@ export const BaseMetricsView = <
 		featuresInProgress &&
 		featuresInProgress.items.length + featuresInProgress.hiddenCount;
 
-	// Until the selected dates have answered, nobody knows how many Features of the Team are left out.
-	// A higher unit never leaves one out.
-	const hiddenFeaturesInSizeChart =
-		ownerType === "team" &&
-		widgetStatusFor("featureSize", fetchStates, isCommitPending) !== "ready"
-			? null
-			: hiddenFeaturesForSizeChart;
-
 	const widgetNodes = buildWidgetNodes({
 		ownerType,
 		inProgressItems,
 		featuresWorkedOnTotal,
 		featureWip,
 		featuresTerm,
-		cycleTimeData,
 		namedCycleTimeDefinitions,
-		allFeaturesForSizeChart,
-		hiddenFeaturesForSizeChart: hiddenFeaturesInSizeChart,
-		sizePercentileValues,
-		featureSizeEstimationData,
-		estimationVsCycleTimeData,
-		workItemLookup,
-		featureSizePercentilesInfo,
 		sleRiskAtRisk,
 	});
 
@@ -276,30 +226,6 @@ export const BaseMetricsView = <
 		// Read off the same summary the widget renders, never counted a second time here. Two
 		// readings of one rule is how a count and the list behind it come to disagree.
 		atRiskCount: sleRiskAtRisk?.count ?? 0,
-		featureSizes: (allFeaturesForSizeChart as unknown as IFeature[])
-			.filter(
-				(item) =>
-					item.size !== undefined &&
-					(item.stateCategory === "ToDo" || item.stateCategory === "Doing"),
-			)
-			.map((item) => item.size),
-		unlinkedCount: [...cycleTimeData, ...inProgressItems].filter(
-			(item) => !item.parentWorkItemReference,
-		).length,
-		workDistTotalCount: cycleTimeData.length + inProgressItems.length,
-		distributionRate: new Set(
-			[...cycleTimeData, ...inProgressItems]
-				.map((item) => item.parentWorkItemReference)
-				.filter(Boolean),
-		).size,
-		sizePercentileValues,
-		estimationStatus: estimationVsCycleTimeData?.status ?? "NotConfigured",
-		estimationDataPoints: (estimationVsCycleTimeData?.dataPoints ?? []).map(
-			(dp) => ({
-				estimate: dp.estimationNumericValue,
-				cycleTime: dp.cycleTime,
-			}),
-		),
 	});
 
 	const widgetViewData = buildViewData({
@@ -307,12 +233,7 @@ export const BaseMetricsView = <
 		ownerKind: ownerType,
 		inProgressItems,
 		featuresInProgress,
-		cycleTimeData,
-		allFeaturesForSizeChart,
-		hiddenFeaturesForSizeChart: hiddenFeaturesInSizeChart,
 		sleRangeInDays: chartUnit.sleRangeInDays,
-		estimationVsCycleTimeData,
-		workItemLookup,
 		sleRiskValues,
 		terms: {
 			workItem: ragTerms.workItem,
@@ -323,10 +244,6 @@ export const BaseMetricsView = <
 	});
 
 	const widgetTrends: Record<string, TrendPayload | undefined> = {
-		featureSizePercentiles: featureSizePercentilesInfo
-			? FeatureSizePercentilesWidget.getTrendPayload(featureSizePercentilesInfo)
-					.trendPayload
-			: undefined,
 		featuresWorkedOnOverview: featuresWorkedOnInfo?.comparison,
 	};
 
@@ -347,8 +264,15 @@ export const BaseMetricsView = <
 		to: formatLocalDate(endDate),
 	};
 	const activeWidgets = getWidgetsForCategory(selectedCategory, ownerType);
+	const isEstimationPlaced = useIsEstimationChartPlaced(
+		chartUnit,
+		selectedRange,
+		activeWidgets.some((w) => w.widgetKey === "estimationVsCycleTime"),
+	);
 	const dashboardItems: DashboardItem[] = activeWidgets
-		.filter((w) => isPlaced(w.widgetKey, widgetNodes[w.widgetKey], fetchStates))
+		.filter(
+			(w) => w.widgetKey !== "estimationVsCycleTime" || isEstimationPlaced,
+		)
 		.map((w) => {
 			const columnsStatus = columnsStatusOf(w.widgetKey, doingStatesStatus);
 			if (isMovedWidget(w.widgetKey)) {

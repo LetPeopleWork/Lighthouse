@@ -15,7 +15,7 @@ import {
 import { deferred } from "../../../../tests/HeldMetricsService";
 import { useWorkItemAgePercentilesTile } from "../aging/useWorkItemAgePercentilesTile";
 import type { ChartView } from "../standAloneChart";
-import { useScopeChoice } from "../timePerState/useCumulativeStateTimeChoices";
+import { useScopeChoice } from "../useScopeChoice";
 import { useCycleTimeScatterplotWithChoices } from "./CycleTimeScatterplot";
 import { useCycleTimePercentilesTile } from "./useCycleTimePercentilesTile";
 import { useCycleTimeScatterplot } from "./useCycleTimeScatterplot";

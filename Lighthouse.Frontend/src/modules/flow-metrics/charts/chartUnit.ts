@@ -17,6 +17,8 @@ export type ChartUnitSettings = {
 	/** What the unit calls its items. */
 	readonly itemsWord: string;
 	readonly hasThroughputFilter: boolean;
+	/** How many Features the unit means to work on at once; only the lowest level says so. */
+	readonly featureWip?: number;
 	/** The columns in which the unit's items are being worked on. */
 	readonly doingStates?: readonly string[];
 	/** The columns in which the unit's items are waiting. */

@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { dialogRowsOf } from "../../../../components/Common/WorkItemsDialog/workItemsDialogRows";
 import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
@@ -8,7 +7,7 @@ import {
 	timePerStateCandidatesRead,
 	timePerStateRead,
 } from "../../reads/timePerStateRead";
-import { useMetricRead } from "../../reads/useMetricRead";
+import { useMetricRead, useQuestionOnScreen } from "../../reads/useMetricRead";
 
 export const everyState = timePerStateRead();
 
@@ -42,21 +41,19 @@ export function useNarrowedTimePerState(
 	};
 }
 
-/**
- * The items behind one bar. It does not go through useMetricRead: that one shows the previous answer while the
- * next is on its way, and a list must never hold the rows of another range.
- */
+/** The items behind one bar. A list must never hold the rows of another range, so no earlier answer stands in. */
 export function useItemsInState(
 	unit: UnitAsked,
 	range: DayRange,
 	state: string | null,
 	itemIds: number[] | undefined,
 ) {
-	const live = timeInStateRead(state ?? "", itemIds).live(unit, range);
-	const query = useQuery({
-		...live,
-		enabled: state === null ? false : live.enabled,
-	});
+	const query = useQuestionOnScreen(
+		timeInStateRead(state ?? "", itemIds),
+		unit,
+		range,
+		state !== null,
+	);
 	return dialogRowsOf(query);
 }
 
@@ -66,6 +63,5 @@ export function useTimePerStateCandidates(
 	range: DayRange,
 	isOpened: boolean,
 ) {
-	const live = timePerStateCandidatesRead.live(unit, range);
-	return useQuery({ ...live, enabled: isOpened ? live.enabled : false });
+	return useQuestionOnScreen(timePerStateCandidatesRead, unit, range, isOpened);
 }

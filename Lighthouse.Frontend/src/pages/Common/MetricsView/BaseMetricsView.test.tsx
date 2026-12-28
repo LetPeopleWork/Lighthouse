@@ -10,7 +10,6 @@ import {
 	render as renderWithoutQueries,
 	screen,
 	waitFor,
-	within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { differenceInCalendarDays, isSameDay } from "date-fns";
@@ -59,10 +58,8 @@ import {
 	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
 import { generateWorkItemMapForRunChart } from "../../../tests/TestDataProvider";
-import { cellText } from "../../../tests/WorkItemsDialogTestKit";
 import type { AgeBandColumnDescriptor } from "../../../utils/charts/paceBands";
 import type { SleRiskColumnDescriptor } from "../../../utils/charts/sleRisk";
-import { formatLocalDate } from "../../../utils/date/localDate";
 import { type CategoryKey, getWidgetsForCategory } from "./categoryMetadata";
 import { ItemSizeWord } from "./ItemSizeWord";
 
@@ -176,17 +173,9 @@ vi.mock("../../../components/Common/Charts/CycleTimePercentiles", () => ({
 
 vi.mock("../../../components/Common/Charts/CumulativeStateTimeChart", () => ({
 	default: ({
-		data,
-		onBarClick,
-		pickerSlot,
-		completionFilterEnabled = false,
 		waitStates = [],
 		stateMappings = [],
 	}: {
-		data: { states: { state: string }[] };
-		onBarClick?: (stateName: string) => void;
-		pickerSlot?: ReactNode;
-		completionFilterEnabled?: boolean;
 		waitStates?: string[];
 		stateMappings?: { name: string }[];
 	}) => (
@@ -195,30 +184,6 @@ vi.mock("../../../components/Common/Charts/CumulativeStateTimeChart", () => ({
 			<div data-testid="cumulative-state-mappings">
 				{stateMappings.map((mapping) => mapping.name).join(",")}
 			</div>
-			<div data-testid="cumulative-displayed-state-count">
-				{data.states.length}
-			</div>
-			<div data-testid="cumulative-first-state">
-				{data.states[0]?.state ?? "none"}
-			</div>
-			<button
-				type="button"
-				data-testid="cumulative-bar-click-proxy"
-				onClick={() => onBarClick?.(data.states[0]?.state ?? "Doing")}
-			>
-				bar
-			</button>
-			{completionFilterEnabled && (
-				<>
-					<button type="button" aria-label="Completed visibility toggle">
-						Completed
-					</button>
-					<button type="button" aria-label="Ongoing visibility toggle">
-						Ongoing
-					</button>
-				</>
-			)}
-			{pickerSlot}
 		</div>
 	),
 }));
@@ -1092,13 +1057,6 @@ describe("BaseMetricsView component", () => {
 					expect.any(Date),
 				);
 			}
-			if (projectMetricsService.getSizePercentiles) {
-				expect(projectMetricsService.getSizePercentiles).toHaveBeenCalledWith(
-					mockProject.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-			}
 		});
 
 		// Check components are rendered with correct data (flow-overview category by default)
@@ -1137,6 +1095,19 @@ describe("BaseMetricsView component", () => {
 		projectMetricsService.getCycleTimeData = vi
 			.fn()
 			.mockResolvedValue(mockFeatureData);
+		projectMetricsService.getFeatureSizePercentilesInfo = vi
+			.fn()
+			.mockResolvedValue({
+				percentiles: [
+					{ percentile: 50, value: 3 },
+					{ percentile: 70, value: 5 },
+					{ percentile: 85, value: 8 },
+				],
+				comparison: {
+					direction: "none",
+					metricLabel: "Feature Size Percentiles",
+				},
+			});
 
 		renderWithRouter(
 			<BaseMetricsView
@@ -1150,13 +1121,6 @@ describe("BaseMetricsView component", () => {
 
 		// Wait for component to load and size chart methods to be called
 		await waitFor(() => {
-			if (projectMetricsService.getSizePercentiles) {
-				expect(projectMetricsService.getSizePercentiles).toHaveBeenCalledWith(
-					mockProject.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-			}
 			if (projectMetricsService.getAllFeaturesForSizeChart) {
 				expect(
 					projectMetricsService.getAllFeaturesForSizeChart,
@@ -1613,110 +1577,6 @@ describe("BaseMetricsView component", () => {
 		);
 	});
 
-	it("counts blocked items across To Do and In Progress, not just the WIP set", async () => {
-		// Two blocked items come back from the blocked-eligible endpoint (one In Progress, one still
-		// in To Do — blocked before it started), but only one is in the WIP (in-progress) set. The
-		// overview count must be 2, proving it is not derived from WIP alone (the reported bug).
-		const blockedAcrossCategories: IWorkItem[] = [
-			{ ...mockInProgressItems[0], id: 31, isBlocked: true },
-			{ ...mockInProgressItems[0], id: 32, isBlocked: true },
-		];
-
-		const team = new Team();
-		team.name = "Blocked Category Team";
-		team.id = 76;
-		team.systemWIPLimit = 6;
-		team.lastUpdated = new Date();
-
-		const teamMetricsService = {
-			...createMockMetricsService<IWorkItem>(),
-			getFeaturesInProgress: vi
-				.fn()
-				.mockResolvedValue({ items: [], hiddenCount: 0 }),
-			getInProgressItems: vi
-				.fn()
-				.mockResolvedValue([blockedAcrossCategories[0]]),
-			getBlockedItemsAtDate: vi.fn().mockResolvedValue(blockedAcrossCategories),
-		};
-
-		localStorage.setItem(
-			`lighthouse:metrics:team:${team.id}:category`,
-			"flow-overview",
-		);
-
-		renderWithRouter(
-			<BaseMetricsView
-				entity={team}
-				metricsService={teamMetricsService}
-				title="Work Items"
-				doingStates={["To Do", "In Progress", "Review"]}
-				hasBlockedConfig={true}
-			/>,
-		);
-
-		await waitFor(() => {
-			expect(screen.getByTestId("blocked-overview-count")).toHaveTextContent(
-				"2",
-			);
-		});
-	});
-
-	it("the blocked-over-time widget renders the rag-status chip driven by max blocked age", async () => {
-		const fifteenDaysAgo = new Date();
-		fifteenDaysAgo.setDate(fifteenDaysAgo.getDate() - 15);
-
-		// A single blocked item — the max-blocked-age RAG on the over-time widget must be
-		// RED because it has been blocked 15 days, past the 10-day staleness threshold.
-		// The overview count tile keeps its own count-based RAG (covered in the ragRules family test files).
-		const blockedScenarioItems: IWorkItem[] = [
-			{
-				...mockInProgressItems[0],
-				id: 21,
-				isBlocked: true,
-				blockedSince: fifteenDaysAgo.toISOString(),
-			},
-		];
-
-		const team = new Team();
-		team.name = "Blocked Age Team";
-		team.id = 88;
-		team.systemWIPLimit = 6;
-		team.lastUpdated = new Date();
-
-		const teamMetricsService = {
-			...createMockMetricsService<IWorkItem>(),
-			getFeaturesInProgress: vi
-				.fn()
-				.mockResolvedValue({ items: [], hiddenCount: 0 }),
-			getInProgressItems: vi.fn().mockResolvedValue(blockedScenarioItems),
-			// The blocked overview/RAG sources its items from the blocked-eligible (To Do + In
-			// Progress) endpoint, so the aged blocked item must come back from here.
-			getBlockedItemsAtDate: vi.fn().mockResolvedValue(blockedScenarioItems),
-		};
-
-		localStorage.setItem(
-			`lighthouse:metrics:team:${team.id}:category`,
-			"flow-metrics",
-		);
-
-		renderWithRouter(
-			<BaseMetricsView
-				entity={team}
-				metricsService={teamMetricsService}
-				title="Work Items"
-				doingStates={["To Do", "In Progress", "Review"]}
-				hasBlockedConfig={true}
-				blockedStalenessThresholdDays={10}
-			/>,
-		);
-
-		await waitFor(() => {
-			expect(
-				screen.getByTestId("widget-rag-blockedCountHistory"),
-			).toHaveTextContent("red");
-		});
-	});
-
 	it("renders flow overview trend chrome for team overview widgets", async () => {
 		const team = new Team();
 		team.name = "Trend Team";
@@ -1805,59 +1665,6 @@ describe("BaseMetricsView component", () => {
 			expect(
 				screen.getByTestId("widget-trend-direction-totalArrivals"),
 			).toHaveTextContent("down");
-		});
-	});
-
-	it("the blockedOverview widget renders the widget-trend-* chrome when a trend payload is supplied", async () => {
-		const dateDaysAgo = (days: number): string => {
-			const date = new Date();
-			date.setDate(date.getDate() - days);
-			return formatLocalDate(date);
-		};
-
-		// One snapshot on/before the previous-period boundary (baseline) and one
-		// within the current period (current) → a non-"none" previous-period trend.
-		const blockedCountHistory = [
-			{ recordedAt: dateDaysAgo(40), blockedCount: 2 },
-			{ recordedAt: dateDaysAgo(0), blockedCount: 5 },
-		];
-
-		const team = new Team();
-		team.name = "Blocked Trend Team";
-		team.id = 111;
-		team.systemWIPLimit = 6;
-		team.lastUpdated = new Date();
-
-		const teamMetricsService = {
-			...createMockMetricsService<IWorkItem>(),
-			getFeaturesInProgress: vi
-				.fn()
-				.mockResolvedValue({ items: [], hiddenCount: 0 }),
-			getBlockedCountHistory: vi.fn().mockResolvedValue(blockedCountHistory),
-		};
-
-		localStorage.setItem(
-			`lighthouse:metrics:team:${team.id}:category`,
-			"flow-overview",
-		);
-
-		renderWithRouter(
-			<BaseMetricsView
-				entity={team}
-				metricsService={teamMetricsService}
-				title="Work Items"
-				hasBlockedConfig={true}
-				doingStates={["To Do", "In Progress", "Review"]}
-			/>,
-		);
-
-		await waitFor(() => {
-			expect(
-				screen.getByTestId("widget-trend-blockedOverview"),
-			).toBeInTheDocument();
-			expect(
-				screen.getByTestId("widget-trend-direction-blockedOverview"),
-			).toHaveTextContent("up");
 		});
 	});
 
@@ -3094,7 +2901,7 @@ describe("BaseMetricsView component", () => {
 		});
 	});
 
-	describe("Cumulative state time item picker orchestration", () => {
+	describe("what the page hands to the time per state chart", () => {
 		const balancedSystemicStates = {
 			states: [
 				{
@@ -3136,64 +2943,12 @@ describe("BaseMetricsView component", () => {
 			],
 		};
 
-		const lopsidedNarrowedStates = {
-			states: [
-				{
-					state: "Doing",
-					workflowOrder: 0,
-					totalDays: 90,
-					completedContributionDays: 80,
-					ongoingContributionDays: 10,
-					itemCount: 1,
-					completedItemCount: 1,
-					ongoingItemCount: 0,
-					meanDays: 90,
-					medianDays: 90,
-				},
-			],
-		};
-
-		const candidatesResponse = {
-			items: [
-				{
-					workItemId: 42,
-					referenceId: "PICK-42",
-					title: "Pick me",
-					workItemType: "Story",
-				},
-			],
-		};
-
-		const buildCumulativePickerService = () => {
-			const getCumulativeStateTimeForTeam = vi
+		const serviceWithStates = () => ({
+			...createMockMetricsService<IWorkItem>(),
+			getCumulativeStateTimeForTeam: vi
 				.fn()
-				.mockImplementation((_id, _start, _end, itemIds?: number[]) =>
-					Promise.resolve(
-						itemIds && itemIds.length > 0
-							? lopsidedNarrowedStates
-							: balancedSystemicStates,
-					),
-				);
-			return {
-				...createMockMetricsService<IWorkItem>(),
-				getCumulativeStateTimeForTeam,
-				getCumulativeStateTimeCandidatesForTeam: vi
-					.fn()
-					.mockResolvedValue(candidatesResponse),
-				getCumulativeStateTimeCandidatesForPortfolio: vi
-					.fn()
-					.mockResolvedValue(candidatesResponse),
-				getCumulativeStateTimeItemsForTeam: vi
-					.fn()
-					.mockResolvedValue({ state: "Doing", items: [] }),
-				getCumulativeStateTimeItemsForPortfolio: vi
-					.fn()
-					.mockResolvedValue({ state: "Doing", items: [] }),
-				getFlowEfficiencyInfoForTeam: vi.fn(),
-				getFlowEfficiencyInfoForPortfolio: vi.fn(),
-				getBlockedCountHistory: vi.fn().mockResolvedValue([]),
-			};
-		};
+				.mockResolvedValue(balancedSystemicStates),
+		});
 
 		it("threads waitStates and stateMappings into the cumulative chart", async () => {
 			const team = new Team();
@@ -3202,7 +2957,7 @@ describe("BaseMetricsView component", () => {
 			team.systemWIPLimit = 6;
 			team.lastUpdated = new Date();
 
-			const service = buildCumulativePickerService();
+			const service = serviceWithStates();
 			localStorage.setItem(
 				`lighthouse:metrics:portfolio:${team.id}:category`,
 				"flow-metrics",
@@ -3228,242 +2983,6 @@ describe("BaseMetricsView component", () => {
 			expect(screen.getByTestId("cumulative-state-mappings")).toHaveTextContent(
 				"Waiting Cluster",
 			);
-		});
-
-		async function selectFirstCandidate(
-			user: ReturnType<typeof userEvent.setup>,
-		) {
-			const combobox = await screen.findByRole("combobox", {
-				name: /select contributing/i,
-			});
-			await user.click(combobox);
-			await user.click(await screen.findByRole("option", { name: /Pick me/i }));
-		}
-
-		it("keeps the systemic RAG status even when a selection narrows the displayed bars", async () => {
-			const team = new Team();
-			team.name = "Picker Team";
-			team.id = 321;
-			team.systemWIPLimit = 6;
-			team.lastUpdated = new Date();
-
-			const service = buildCumulativePickerService();
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${team.id}:category`,
-				"flow-metrics",
-			);
-
-			const user = userEvent.setup();
-			renderWithRouter(
-				<BaseMetricsView
-					entity={team}
-					metricsService={service}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["Doing", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-rag-stateTimeCumulative"),
-				).toHaveTextContent("green");
-			});
-
-			await selectFirstCandidate(user);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("cumulative-displayed-state-count"),
-				).toHaveTextContent("1");
-			});
-
-			expect(service.getCumulativeStateTimeForTeam).toHaveBeenCalledWith(
-				team.id,
-				expect.any(Date),
-				expect.any(Date),
-				[42],
-			);
-			expect(
-				screen.getByTestId("widget-rag-stateTimeCumulative"),
-			).toHaveTextContent("green");
-		});
-
-		it("passes the active selection to the drill-down items fetch", async () => {
-			const team = new Team();
-			team.name = "Drill Team";
-			team.id = 654;
-			team.systemWIPLimit = 6;
-			team.lastUpdated = new Date();
-
-			const service = buildCumulativePickerService();
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${team.id}:category`,
-				"flow-metrics",
-			);
-
-			const user = userEvent.setup();
-			renderWithRouter(
-				<BaseMetricsView
-					entity={team}
-					metricsService={service}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["Doing", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-rag-stateTimeCumulative"),
-				).toBeInTheDocument();
-			});
-
-			await selectFirstCandidate(user);
-
-			await waitFor(() => {
-				expect(service.getCumulativeStateTimeForTeam).toHaveBeenCalledWith(
-					team.id,
-					expect.any(Date),
-					expect.any(Date),
-					[42],
-				);
-			});
-
-			await user.click(screen.getByTestId("cumulative-bar-click-proxy"));
-
-			expect(
-				within(screen.getByRole("dialog")).getByText(
-					/^Work Items contributing to /,
-				),
-			).toBeInTheDocument();
-			await waitFor(() => {
-				expect(
-					service.getCumulativeStateTimeItemsForPortfolio,
-				).toHaveBeenCalledWith(
-					team.id,
-					expect.any(String),
-					expect.any(Date),
-					expect.any(Date),
-					[42],
-				);
-			});
-		});
-
-		it("shows the completion toggle only while no work item is picked", async () => {
-			const team = new Team();
-			team.name = "Toggle Team";
-			team.id = 888;
-			team.systemWIPLimit = 6;
-			team.lastUpdated = new Date();
-
-			const service = buildCumulativePickerService();
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${team.id}:category`,
-				"flow-metrics",
-			);
-
-			const user = userEvent.setup();
-			renderWithRouter(
-				<BaseMetricsView
-					entity={team}
-					metricsService={service}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["Doing", "Review"]}
-				/>,
-			);
-
-			expect(
-				await screen.findByRole("button", {
-					name: "Completed visibility toggle",
-				}),
-			).toBeInTheDocument();
-			expect(
-				screen.getByRole("button", { name: "Ongoing visibility toggle" }),
-			).toBeInTheDocument();
-
-			await selectFirstCandidate(user);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("cumulative-displayed-state-count"),
-				).toHaveTextContent("1");
-			});
-
-			expect(
-				screen.queryByRole("button", { name: "Completed visibility toggle" }),
-			).not.toBeInTheDocument();
-			expect(
-				screen.queryByRole("button", { name: "Ongoing visibility toggle" }),
-			).not.toBeInTheDocument();
-		});
-
-		it("maps the drill-down payload into rows with a linked name and rounded days contributed", async () => {
-			const team = new Team();
-			team.name = "Drill Fields Team";
-			team.id = 777;
-			team.systemWIPLimit = 6;
-			team.lastUpdated = new Date();
-
-			const itemsResponse = {
-				state: "Doing",
-				items: [
-					{
-						workItemId: 1001,
-						referenceId: "DRILL-1",
-						title: "Investigate flow",
-						type: "Story",
-						state: "Doing",
-						stateCategory: "Doing",
-						url: "https://example.test/items/DRILL-1",
-						daysContributed: 10.174160150462964,
-					},
-				],
-			};
-
-			const service = {
-				...buildCumulativePickerService(),
-				getCumulativeStateTimeItemsForTeam: vi
-					.fn()
-					.mockResolvedValue(itemsResponse),
-				getCumulativeStateTimeItemsForPortfolio: vi
-					.fn()
-					.mockResolvedValue(itemsResponse),
-			};
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${team.id}:category`,
-				"flow-metrics",
-			);
-
-			const user = userEvent.setup();
-			renderWithRouter(
-				<BaseMetricsView
-					entity={team}
-					metricsService={service}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["Doing", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-rag-stateTimeCumulative"),
-				).toBeInTheDocument();
-			});
-
-			await user.click(screen.getByTestId("cumulative-bar-click-proxy"));
-
-			const nameLink = await screen.findByRole("link", {
-				name: "Investigate flow",
-			});
-			expect(nameLink).toHaveAttribute(
-				"href",
-				"https://example.test/items/DRILL-1",
-			);
-			expect(screen.getByText("DRILL-1")).toBeInTheDocument();
-			expect(cellText("daysContributed", "DRILL-1")).toBe("10.2");
 		});
 	});
 	describe("Cycle Time Percentiles named scope (lifted state)", () => {
@@ -3566,24 +3085,8 @@ describe("BaseMetricsView component", () => {
 		});
 	});
 
-	/**
-	 * Flow Efficiency used to sit off the shared data path — it self-fetched in its own effect
-	 * and coloured its own number, which is why buildWidgetFooters had no `flowEfficiency` key to
-	 * emit. Moving the fetch into the BaseMetricsView data layer is what earns it the chip; the
-	 * computeFlowEfficiencyRag rule itself is reused verbatim.
-	 *
-	 * The original wording claimed Flow Efficiency was the ONLY self-fetching Flow Overview widget.
-	 * That was never true: totalWorkItemAge self-fetched as well (Bug #5571, RCA root cause D) until
-	 * step 01-05 reduced TotalWorkItemAgeWidget to a plain `totalAge` prop. The remaining widgets
-	 * that still fetch on their own are PredictabilityScoreDetailsWidget and ThroughputRunChartCard
-	 * (BaseMetricsView.tsx, the `predictabilityScoreDetails` and `throughput` entries) — they take
-	 * owner + metricsService + the date range and issue their own calls.
-	 *
-	 * The last test here is the KPI assertion — "100% of Flow Overview widgets expose a RAG status" —
-	 * expressed as a structural test over getWidgetsForCategory so a future widget cannot silently
-	 * ship without a status (AC7).
-	 */
-	describe("Flow Efficiency status via the shared data path (Story 5508 slice 05)", () => {
+	/** A new widget on Flow Overview must not be able to ship without a status. */
+	describe("the statuses on Flow Overview", () => {
 		beforeEach(() => {
 			localStorage.setItem(
 				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
@@ -3612,101 +3115,7 @@ describe("BaseMetricsView component", () => {
 				/>,
 			);
 
-		it("renders the status returned by the unchanged rule (AC1)", async () => {
-			renderOverview(configuredFlowEfficiencyService());
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-header-flowEfficiency"),
-				).toBeInTheDocument();
-			});
-
-			expect(screen.getByTestId("widget-rag-flowEfficiency")).toHaveTextContent(
-				/red|amber|green/,
-			);
-		});
-
-		// SUPERSEDED — US-06 AC2 originally required NO status colour when wait states are
-		// unconfigured, and this test asserted exactly that. Overridden by the product owner on
-		// 2026-07-19 during manual verification of the shipped widget, on pattern-consistency
-		// grounds: every sibling widget already treats "you have not configured the thing I
-		// measure" as RED plus a tip pointing at settings (see the no-SLE branch of
-		// computeCycleTimePercentilesRag). Flow Efficiency staying silent made it the odd one out,
-		// and a silent widget reads as "nothing to see here" rather than "you owe me a setting".
-		//
-		// Retargeted, not deleted: the scenario still guards the unconfigured case, it just now
-		// asserts the opposite answer. Note this is NOT the no-data case (AC3 below), which stays
-		// colourless — no-data means "nothing to measure", unconfigured means "you have not told
-		// us what to measure". Different problems, different answers.
-		it("renders a red status pointing at settings when wait states are not configured (AC2)", async () => {
-			const svc = createMockMetricsService<IWorkItem>();
-			svc.getFlowEfficiencyInfoForPortfolio = vi.fn().mockResolvedValue({
-				isConfigured: false,
-				hasDataInScope: false,
-				efficiencyPercent: 0,
-			});
-
-			renderOverview(svc);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("flow-efficiency-not-configured"),
-				).toBeInTheDocument();
-			});
-
-			expect(screen.getByTestId("widget-rag-flowEfficiency")).toHaveTextContent(
-				/red/i,
-			);
-			expect(screen.getByTestId("widget-tip-flowEfficiency")).toHaveTextContent(
-				/wait states in settings/i,
-			);
-		});
-
-		it("renders no status colour when there is no data in scope (AC3)", async () => {
-			const svc = createMockMetricsService<IWorkItem>();
-			svc.getFlowEfficiencyInfoForPortfolio = vi.fn().mockResolvedValue({
-				isConfigured: true,
-				hasDataInScope: false,
-				efficiencyPercent: 0,
-			});
-
-			renderOverview(svc);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("flow-efficiency-no-data"),
-				).toBeInTheDocument();
-			});
-
-			expect(
-				screen.queryByTestId("widget-header-flowEfficiency"),
-			).not.toBeInTheDocument();
-		});
-
-		it("fetches flow efficiency exactly once, through the shared data layer (AC4)", async () => {
-			// The lift is the point: one shared data path, not one more round trip (D18). If the
-			// widget still self-fetches, this count goes up as the view re-renders.
-			const svc = configuredFlowEfficiencyService();
-
-			renderOverview(svc);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-header-flowEfficiency"),
-				).toBeInTheDocument();
-			});
-
-			expect(svc.getFlowEfficiencyInfoForPortfolio).toHaveBeenCalledTimes(1);
-		});
-
-		// Unblocked by slice 04 step 04-02, which registered the workItemAgePercentiles
-		// footer — the single missing registration this KPI was waiting on.
-		//
-		// Recurrence risk: any future slice that adds a flow-overview widget breaks this
-		// assertion inside whichever slice happens to own it. It therefore belongs in a
-		// standalone guard step placed after the last widget-contributing slice, not
-		// bolted onto one of them.
-		it("gives every Flow Overview widget a status, so none can ship silently (AC7 — KPI)", async () => {
+		it("gives every Flow Overview widget a status, so none can ship silently", async () => {
 			renderOverview(configuredFlowEfficiencyService());
 
 			await waitFor(() => {
@@ -4126,10 +3535,6 @@ describe("BaseMetricsView component", () => {
 							spy: svc.getFeatureSizePercentilesInfo,
 							times: 1,
 						},
-						"feature size percentiles": {
-							spy: svc.getSizePercentiles,
-							times: 1,
-						},
 						"all features for size chart": {
 							spy: svc.getAllFeaturesForSizeChart,
 							times: 1,
@@ -4450,70 +3855,7 @@ describe("BaseMetricsView component", () => {
 		// R2 in its nastiest shape: this drill-in table is populated by resolving each data point's
 		// workItemIds through the shared work-item lookup, which is fed by throughput, WIP over
 		// time, cycle-time data and in-progress items — none of them owned by this category.
-		const estimationOfTheInProgressItems = () =>
-			vi.fn().mockResolvedValue({
-				status: "Ready",
-				diagnostics: {
-					totalCount: 2,
-					mappedCount: 2,
-					unmappedCount: 0,
-					invalidCount: 0,
-				},
-				estimationUnit: "points",
-				useNonNumericEstimation: false,
-				categoryValues: [],
-				dataPoints: [
-					{
-						workItemIds: mockInProgressItems.map((item) => item.id),
-						estimationNumericValue: 5,
-						estimationDisplayValue: "5",
-						cycleTime: 4,
-					},
-				],
-			});
 
-		it("resolves estimation drill-in rows through the shared work-item lookup", async () => {
-			presetCategory("portfolio", mockProject.id, "portfolio");
-			const svc = createPortfolioService();
-			svc.getEstimationVsCycleTimeData = estimationOfTheInProgressItems();
-
-			renderView("portfolio", svc, createBlackoutService());
-			await settle();
-
-			expect(
-				screen.getByTestId("widget-view-data-count-estimationVsCycleTime"),
-			).toHaveTextContent(String(mockInProgressItems.length));
-		});
-
-		// A Team's Work Items and its Features are numbered in separate tables, so the same id can
-		// name one of each. The Team's own drill-through must open the Work Item.
-		it("resolves a Team's estimation drill-in rows to its Work Items, not to Features with the same ids", async () => {
-			presetCategory("team", mockTeam.id, "portfolio");
-			const svc = createTeamService();
-			svc.getAllFeaturesForSizeChart = vi.fn().mockResolvedValue({
-				items: mockInProgressItems.map((item) => ({
-					...item,
-					name: `Feature sharing id ${item.id}`,
-					size: 5,
-					stateCategory: "Done",
-				})),
-				hiddenCount: 0,
-			});
-			svc.getEstimationVsCycleTimeData = estimationOfTheInProgressItems();
-
-			renderView("team", svc, createBlackoutService());
-			await settle();
-
-			expect(svc.getAllFeaturesForSizeChart).toHaveBeenCalled();
-			expect(
-				screen.getByTestId("widget-view-data-names-estimationVsCycleTime"),
-			).toHaveTextContent(
-				mockInProgressItems.map((item) => item.name).join(","),
-			);
-		});
-
-		// R5: the gate keys off visited categories, but a new date window is a new question —
-		// it must still re-ask every gate that is currently open.
 		it("refetches the open categories when the date range changes", async () => {
 			const { svc } = await mountFlowOverview("team");
 

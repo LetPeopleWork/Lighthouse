@@ -2,8 +2,6 @@ import type {
 	WorkItemsDialogContextId,
 	WorkItemsDialogOwnerKind,
 } from "../../../components/Common/WorkItemsDialog/workItemsDialogContexts";
-import type { IFeature } from "../../../models/Feature";
-import type { IEstimationVsCycleTimeResponse } from "../../../models/Metrics/EstimationVsCycleTimeData";
 import type { ISleRisk } from "../../../models/Metrics/SleRisk";
 import type { OpenToReader } from "../../../models/OpenToReader";
 import type { IWorkItem } from "../../../models/WorkItem";
@@ -19,18 +17,12 @@ type ViewDataInputs = {
 	readonly ownerKind: WorkItemsDialogOwnerKind;
 	readonly inProgressItems: IWorkItem[];
 	readonly featuresInProgress: OpenToReader<IWorkItem> | undefined;
-	readonly cycleTimeData: IWorkItem[];
-	readonly allFeaturesForSizeChart: IFeature[];
-	/** Null while nobody knows; the list then says nothing about them. */
-	readonly hiddenFeaturesForSizeChart: number | null;
 	/**
 	 * The unit's target in days, taken from the unit rather than from its Service Level Expectation.
 	 * That one is withheld unless a probability is set too, and the risk column does not need a
 	 * probability.
 	 */
 	readonly sleRangeInDays: number | undefined;
-	readonly estimationVsCycleTimeData: IEstimationVsCycleTimeResponse | null;
-	readonly workItemLookup: Map<number, IWorkItem>;
 	readonly sleRiskValues: ISleRisk[];
 	readonly terms: {
 		workItem: string;
@@ -54,18 +46,6 @@ export function buildViewData(
 		sleTerm: terms.sle,
 		sleRangeInDays: inputs.sleRangeInDays,
 	});
-	const workDistributionItems = [
-		...inputs.cycleTimeData,
-		...inputs.inProgressItems,
-	];
-
-	const estimationItems =
-		inputs.estimationVsCycleTimeData?.dataPoints
-			?.flatMap((dp) =>
-				dp.workItemIds.map((id) => inputs.workItemLookup.get(id)),
-			)
-			.filter((item): item is IWorkItem => item !== undefined) ?? [];
-
 	const opens = (context: WorkItemsDialogContextId) => ({
 		context,
 		ownerKind: inputs.ownerKind,
@@ -96,30 +76,5 @@ export function buildViewData(
 		// asking what is behind the number, and the items just under the line are the ones worth
 		// seeing before they cross it.
 		sleRisk: inFlight,
-		workDistribution: {
-			title: `${terms.workItems} Distribution`,
-			items: workDistributionItems,
-			...opens("workDistribution"),
-		},
-		estimationVsCycleTime: {
-			title: `${terms.workItems} with Estimates`,
-			items: estimationItems,
-			...opens("estimation"),
-		},
-		featureSize: {
-			title: `${terms.features}`,
-			items: inputs.allFeaturesForSizeChart as unknown as IWorkItem[],
-			hiddenCount: inputs.hiddenFeaturesForSizeChart ?? 0,
-			hiddenWord: "feature",
-			...opens("featureSize"),
-		},
-		featureSizePercentiles: {
-			title: `Closed ${terms.features}`,
-			// A Feature sized by the default is left out of the percentiles, so the table leaves it out too.
-			items: inputs.allFeaturesForSizeChart.filter(
-				(feature) => feature.stateCategory === "Done" && feature.size > 0,
-			) as unknown as IWorkItem[],
-			...opens("featureSize"),
-		},
 	};
 }
