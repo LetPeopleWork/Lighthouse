@@ -280,10 +280,7 @@
 				"!src/**/__tests__/**",
 				"!src/main.tsx"
 			],
-			"plugins": [
-				"./biome-plugins/no-function-nested-past-four.grit",
-				"./biome-plugins/use-string-raw-for-backslashes.grit"
-			]
+			"plugins": ["./biome-plugins/no-function-nested-past-four.grit"]
 		},
 		{
 			"includes": [
@@ -293,7 +290,10 @@
 				"!src/**/__tests__/**",
 				"!src/main.tsx"
 			],
-			"plugins": ["./biome-plugins/no-object-literal-default-parameter.grit"]
+			"plugins": [
+				"./biome-plugins/no-object-literal-default-parameter.grit",
+				"./biome-plugins/use-string-raw-for-backslashes.grit"
+			]
 		},
 		{
 			"includes": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/tests/**"],
