@@ -11,7 +11,7 @@ using Lighthouse.Backend.Platform.Host;
 namespace Lighthouse.Backend.Modules.Forecasting.Application
 {
     public class ForecastRealityCheckService(
-        IForecastService forecastService,
+        IHowManySimulation howManySimulation,
         IUnitThroughput unitThroughput,
         IBlackoutPeriodService blackoutPeriodService,
         ILighthouseClock clock)
@@ -91,7 +91,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
                 return window.Unevaluable(SufficiencyReason.TooFewActiveDays, history.DaysWithThroughput);
             }
 
-            var forecast = forecastService.HowMany(history, window.Period.ForecastDays);
+            var forecast = howManySimulation.HowMany(history, window.Period.ForecastDays);
             var levels = ConfidenceLevels
                 .Select(level => new RealityCheckForecastDto(level, forecast.GetProbability(level)))
                 .ToList();

@@ -146,7 +146,7 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
             services.AddOrganisationStructure();
             services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
             services.AddSingleton(premium ? PortDoubles.PremiumLicence() : Mock.Of<ILicenseService>());
-            services.AddScoped<IDemoDataService, DemoDataService>();
+            services.AddDemoData();
         }
     }
 }

@@ -28,22 +28,18 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
 
         private static Dictionary<int, int> BetaOnReporting => new() { { TargetDay, 9500 }, { TailDay, 500 } };
 
-        // A fixed instant, not a clock reading: the assertion is "the oldest contributor wins", which
-        // does not depend on today (Bug #5567 - a calendar day is defined by a zone, an instant is not).
+        // A fixed instant: the oldest contributor wins, whatever day it is today.
         private static readonly DateTime OldestCreationTime = new(2026, 7, 20, 8, 0, 0, DateTimeKind.Utc);
 
-        // Per TEAM, not per row: ForecastService reads the summary off the team's chip status, so both
-        // of a team's rows carry the identical string.
+        // What was left out is counted per Team, so both rows of a Team carry the same text.
         private const string AlphaExcludedSummary = "3 items excluded for Alpha";
         private const string BetaExcludedSummary = "2 items excluded for Beta";
 
         [Test]
         public void Build_ThreeWayFixture_IsTheProductOfPerTeamMinimaNotOfFeatureDistributions()
         {
-            // AC-01.1 / AC-01.2 / AC-01.3. bucket(Alpha) = min(.90) = .90; bucket(Beta) =
-            // min(.80, .95) = .80; delivery = .90 x .80 = .720. Multiplying the two features' own CDFs
-            // gives .684 (Beta double-penalised); taking each team's term off feature.Forecast gives
-            // .518 (Beta folded into Alpha's term, then multiplied again). Asserting 72 % excludes both.
+            // Per Team the smallest: Alpha .90, Beta min(.80, .95) = .80; the Delivery is .90 x .80 = .720. Multiplying the two
+            // Features gives .684, because Beta counts twice, and taking each Team's part from the Feature's combined forecast gives .518.
             var forecast = BuildThreeWayFixture();
 
             using (Assert.EnterMultipleScope())
@@ -56,9 +52,8 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
         [Test]
         public void Build_ThreeWayFixture_IsNeverAboveAnyFeaturesOwnProbabilityAndIsAllowedToEqualOne()
         {
-            // AC-01.4. The invariant is delivery <= every breakdown row, with EQUALITY PERMITTED - here
-            // the delivery equals Checkout's own row (.720) because Checkout governs entirely and
-            // Reporting carries slack. A test that asserts strict inequality is wrong, not strict.
+            // The Delivery is never more likely than one of its rows, but it can be equal: here Checkout decides alone and Reporting
+            // has room to spare.
             var alpha = TeamNamed(1, "Alpha");
             var beta = TeamNamed(2, "Beta");
 
@@ -78,10 +73,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
         [Test]
         public void Build_OneFeatureSharedByTwoTeams_IsBitIdenticalToThatFeaturesOwnForecast()
         {
-            // AC-01.5 / D11. The SHARED-feature version is the required fixture: the single-team version
-            // is trivially true and proves nothing. Both buckets hold one row, each Min short-circuits
-            // verbatim, and the aggregate is then literally the call feature.Forecast already makes -
-            // which is what forces reuse of JointCompletionDistribution rather than a parallel product.
+            // Two Teams on one Feature. With a single Team the Delivery equals the Feature trivially, which proves nothing.
             var alpha = TeamNamed(1, "Alpha");
             var beta = TeamNamed(2, "Beta");
 
@@ -134,11 +126,8 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
         [Test]
         public void Build_ContributingPairWithNoForecastRow_ReportsNoForecast()
         {
-            // C1 / DDD-7, and the reason the enumeration runs FROM FeatureWork rather than from
-            // Forecasts. RemainingWorkRefresh calls AddOrUpdateWorkForTeam during work-item sync, which is
-            // not a forecast run, so a team newly added to an already-forecast feature has exactly this
-            // shape. Driving from Forecasts would emit no row for it, land it in no bucket, and let it
-            // contribute a silent CDF of 1 - this feature's own defect, one grain lower.
+            // A Team added to a Feature after its last forecast has work left and no forecast row. Starting from the forecasts
+            // instead of the work would leave that Team out and assume that it is done.
             var alpha = TeamNamed(1, "Alpha");
             var newlySynced = TeamNamed(2, "Beta");
 
@@ -165,10 +154,8 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
         [Test]
         public void Build_TeamWhoseOnlyPairIsFinished_ContributesCertaintyRatherThanCannotForecast()
         {
-            // AC-01.8. Alpha's only pair is done, so its bucket is absent from the bucket set - which IS
-            // bucket(Alpha) = 1, because 1 is the identity of the cross-bucket product. The delivery
-            // must therefore read exactly Beta's own distribution: not "cannot forecast", and not a
-            // degenerate empty CDF that would drag the product to zero.
+            // Alpha has nothing left, so it does not take part. The Delivery must read exactly Beta's forecast: not "cannot
+            // forecast", and not an empty one that pulls the product to zero.
             var alpha = TeamNamed(1, "Alpha");
             var beta = TeamNamed(2, "Beta");
 
@@ -229,9 +216,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
                     // One thin row in the bucket. The carrier ANDs, so the delivery inherits it - an
                     // implementation that ORed would report sufficient off this row's sibling.
                     HasSufficientData = false,
-                    // The SAME string as Beta's other row, because ForecastService derives the summary
-                    // from the TEAM's chip status - so within a bucket it is always identical, and
-                    // Distinct() is the only thing standing between the delivery and "X; X".
+                    // The same text as Beta's other row, because it is counted per Team. The Delivery must not repeat it.
                     ExcludedSummary = BetaExcludedSummary,
                     CreationTime = OldestCreationTime.AddDays(2),
                     NumberOfItems = 6,
@@ -252,9 +237,7 @@ namespace Lighthouse.Backend.Tests.Modules.Promises.Domain
                 // Summed within the bucket, not maxed: Beta's two rows carry 4 and 6, so its carrier is
                 // 10 and the delivery is 13. Taking the larger row instead would read 9.
                 Assert.That(forecast.NumberOfItems, Is.EqualTo(13));
-                // No sufficiency assertion: the carrier does not carry it. Slice-02 established that
-                // sufficiency is a FEATURE-grain rule (Delivery.HasSufficientDataAcrossContributingFeatures),
-                // and a row-grain answer here would diverge on a stale done row inside a live feature.
+                // No check on enough history: that is decided per Feature, not on this combined row.
             }
         }
 

@@ -224,7 +224,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
         protected SizingLogDto TheLogAsSeenBy(PortVoter reader, int teamId, string workItem)
         {
             using var scope = harness.NewScope();
-            var log = scope.ServiceProvider.GetRequiredService<IRefinementViewQuery>().LogOf(teamId, WorkItemRouteReference.From(workItem), reader.BrowserKey)
+            var log = scope.ServiceProvider.GetRequiredService<ISizingLogQuery>().LogOf(teamId, WorkItemRouteReference.From(workItem), reader.BrowserKey)
                 ?? throw new InvalidOperationException($"{workItem} has no log on Team {teamId}: no such Team, or it is not in refinement");
             return new SizingLogDto(log);
         }
@@ -315,12 +315,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             services.AddScoped<IRefinementCalendar, RefinementCalendar>();
             services.AddScoped<RefinementNeedCalculator>();
             services.AddScoped<IRefinementViewQuery, RefinementViewQuery>();
+            services.AddScoped<ISizingLogQuery, SizingLogQuery>();
             Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery, Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt>(services);
             services.AddScoped<IUnitReader, UnitReader>();
             services.AddScoped<ISizingLogCommands, SizingLogCommands>();
 
             RegisterTheShippedEngine(services);
-            services.AddScoped<IForecastService>(provider => new ForecastWithScriptedHorizons(ActivatorUtilities.CreateInstance<ForecastService>(provider), forecasts));
+            services.AddScoped<IHowManySimulation>(provider => new ForecastWithScriptedHorizons(ActivatorUtilities.CreateInstance<HowManySimulation>(provider), forecasts));
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
             services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
         }
@@ -374,19 +375,13 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
         }
 
         /// <summary>The shipped forecast engine, except that a horizon the scenario scripted gets the scripted forecast.</summary>
-        private sealed class ForecastWithScriptedHorizons(ForecastService shipped, ScriptedForecasts script) : IForecastService
+        private sealed class ForecastWithScriptedHorizons(HowManySimulation shipped, ScriptedForecasts script) : IHowManySimulation
         {
-            public Task<ForecastRunOutcome> UpdateForecastsForPortfolio(Portfolio portfolio, DateOnly instanceDay, CancellationToken cancellationToken = default)
-                => shipped.UpdateForecastsForPortfolio(portfolio, instanceDay, cancellationToken);
-
             public HowManyForecast HowMany(Throughput throughput, int days)
                 => script.ForecastFor(days) ?? shipped.HowMany(throughput, days);
 
             public HowManyForecast PredictWorkItemCreation(Team team, string[] workItemTypes, DateTime startDate, DateTime endDate, int daysToForecast)
                 => shipped.PredictWorkItemCreation(team, workItemTypes, startDate, endDate, daysToForecast);
-
-            public Task<WhenForecast> When(Team team, int remainingItems, ThroughputFilterMode mode = ThroughputFilterMode.RespectTeamSetting)
-                => shipped.When(team, remainingItems, mode);
         }
     }
 }

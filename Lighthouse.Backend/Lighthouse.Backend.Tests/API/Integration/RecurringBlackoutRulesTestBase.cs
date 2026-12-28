@@ -32,6 +32,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
         protected Mock<IForecastService> ForecastServiceMock { get; private set; } = null!;
 
+        protected Mock<IHowManySimulation> HowManySimulationMock { get; private set; } = null!;
+
         protected Mock<IForecastThroughput> ForecastThroughputMock { get; private set; } = null!;
 
         protected Mock<IUpperUnitItems> UpperUnitItemsMock { get; private set; } = null!;
@@ -56,6 +58,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
                     {
                         services.RemoveAll<IForecastService>();
                         services.AddScoped(_ => ForecastServiceMock.Object);
+                        services.RemoveAll<IHowManySimulation>();
+                        services.AddScoped(_ => HowManySimulationMock.Object);
                         services.RemoveAll<IForecastThroughput>();
                         services.AddScoped(_ => ForecastThroughputMock.Object);
                         services.RemoveAll<IUpperUnitItems>();
@@ -75,6 +79,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
             ForecastServiceMock
                 .Setup(s => s.When(It.IsAny<Team>(), It.IsAny<int>(), It.IsAny<ThroughputFilterMode>()))
                 .ReturnsAsync(ForecastCompletingInWorkingDays(WorkingDaysAtAllPercentiles));
+
+            HowManySimulationMock = new Mock<IHowManySimulation>();
 
             ForecastThroughputMock = new Mock<IForecastThroughput>();
             ForecastThroughputMock

@@ -147,9 +147,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             var features = new FeatureRepository(context, FeatureOrderingTestHelper.FollowingTheTracker(), NullLogger<FeatureRepository>.Instance);
 
-            return new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
-                NullLogger<ForecastService>.Instance,
-                Mock.Of<ILeafUnitCreatedItems>(),
+            return ForecastServiceParts.AForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 forecastThroughput.Object,
                 features,
                 new Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore(context),

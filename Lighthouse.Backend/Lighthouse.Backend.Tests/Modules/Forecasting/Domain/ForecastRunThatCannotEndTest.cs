@@ -50,14 +50,14 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
 
         private Mock<IForecastThroughput> forecastThroughputMock;
 
-        private Mock<ILogger<ForecastService>> logger;
+        private Mock<ILogger<SimulationRuns>> logger;
 
         [SetUp]
         public void Setup()
         {
             featureRepositoryMock = new Mock<IFeatureRepository>();
             forecastThroughputMock = new Mock<IForecastThroughput>();
-            logger = new Mock<ILogger<ForecastService>>();
+            logger = new Mock<ILogger<SimulationRuns>>();
         }
 
         [Test]
@@ -168,10 +168,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
         }
 
         private ForecastService AForecastService()
-            => new(
+            => ForecastServiceParts.AForecastService(
                 LeafCapacityFromTheTeam.OfNoTeam,
-                logger.Object,
-                Mock.Of<ILeafUnitCreatedItems>(),
                 forecastThroughputMock.Object,
                 featureRepositoryMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepositoryMock.Object),
@@ -181,7 +179,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Domain
                     new DrawsFromAPinnedStartingNumber(4242),
                     new ForecastSimulationLimits(Trials: TheRunsAForecastMakes, MostDaysOneSimulatedRunMayCover: TheMostDaysOneRunMayCover)),
                 TimeProvider.System,
-                UnitsOfTheTeams.Of(teamsCreated));
+                UnitsOfTheTeams.Of(teamsCreated),
+                runsLogger: logger.Object);
 
         /// <summary>Works every other Team's rows down to nothing, so only the one named still has work.</summary>
         private static void LeaveOnly(int teamIndex, TrialState state, ForecastRunPlan plan)

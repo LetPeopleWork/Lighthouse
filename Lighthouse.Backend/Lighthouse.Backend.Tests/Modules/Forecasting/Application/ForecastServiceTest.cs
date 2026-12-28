@@ -21,14 +21,14 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
     public class ForecastServiceTest
     {
         /// <summary>
-        /// The two real-data tests below check that a known throughput forecasts into a known
-        /// neighbourhood, and they say so in windows two or three days wide. A seedless simulation
+        /// The real-data test below checks that a known throughput forecasts into a known
+        /// neighbourhood, and it says so in windows two or three days wide. A seedless simulation
         /// lands outside such a window every so often — three times on record for the 70th percentile
         /// alone, always 32 against a (29,31) window — and each time it reported a regression that was
         /// not one. Pinning the draw makes the same claim once instead of re-rolling it every build.
-        /// The windows are unchanged, so what those tests assert is unchanged; only the dice are gone.
+        /// The windows are unchanged, so what the test asserts is unchanged; only the dice are gone.
         /// </summary>
-        private const int TheSeedTheRealDataForecastsShare = 20260916;
+        private const int TheSeedOfTheRealDataForecast = 20260916;
 
         private static readonly DateOnly TheInstanceDay = new(2026, 10, 23);
 
@@ -41,9 +41,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         private const int ShortestCredibleDurationMilliseconds = 25;
 
         private Mock<IFeatureRepository> featureRepositoryMock;
-        private Mock<ILeafUnitCreatedItems> createdItemsMock;
         private Mock<IForecastThroughput> forecastThroughputMock;
-        private Mock<ILogger<ForecastService>> loggerMock;
+        private Mock<ILogger<ForecastInputGatherer>> loggerMock;
         private Mock<IPortfolioRepository> portfolioRepositoryMock;
         private Mock<IForecastInputFingerprintStore> fingerprintStoreMock = null!;
 
@@ -55,57 +54,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         public void Setup()
         {
             featureRepositoryMock = new Mock<IFeatureRepository>();
-            createdItemsMock = new Mock<ILeafUnitCreatedItems>();
             forecastThroughputMock = new Mock<IForecastThroughput>();
-            loggerMock = new Mock<ILogger<ForecastService>>();
+            loggerMock = new Mock<ILogger<ForecastInputGatherer>>();
             portfolioRepositoryMock = new Mock<IPortfolioRepository>();
             fingerprintStoreMock = new Mock<IForecastInputFingerprintStore>();
-        }
-
-        [Test]
-        public void HowMany_ReturnsHowManyForecast()
-        {
-            var subject = CreateSubjectWithPersistentThroughput();
-
-            var forecast = subject.HowMany(new Throughput([]), TimeSpan.FromHours(0).Days);
-
-            Assert.That(forecast, Is.InstanceOf<HowManyForecast>());
-        }
-
-        [Test]
-        [TestCase(7)]
-        [TestCase(14)]
-        [TestCase(30)]
-        [TestCase(90)]
-        public void HowMany_ThroughputOfOne_AllPercentilesEqualTimespan(int timespan)
-        {
-            var subject = CreateSubjectWithPersistentThroughput();
-
-            var forecast = subject.HowMany(RunChartDataGenerator.GenerateThroughput([1]), TimeSpan.FromDays(timespan).Days);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(forecast.GetProbability(50), Is.EqualTo(timespan));
-                Assert.That(forecast.GetProbability(70), Is.EqualTo(timespan));
-                Assert.That(forecast.GetProbability(85), Is.EqualTo(timespan));
-                Assert.That(forecast.GetProbability(95), Is.EqualTo(timespan));
-            }
-        }
-
-        [Test]
-        [TestCase(7, 2026, 3, 21)]
-        [TestCase(30, 2026, 4, 13)]
-        public void HowMany_IsStampedWithTheClockInstant_AndItsTargetDateCountsFromThere(int days, int targetYear, int targetMonth, int targetDay)
-        {
-            var subject = CreateSubjectWithPersistentThroughput(new FakeTimeProvider(new DateTimeOffset(2026, 3, 14, 23, 30, 0, TimeSpan.Zero)));
-
-            var forecast = subject.HowMany(RunChartDataGenerator.GenerateThroughput([1]), days);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(forecast.CreationTime, Is.EqualTo(new DateTime(2026, 3, 14, 23, 30, 0, DateTimeKind.Utc)));
-                Assert.That(forecast.TargetDate, Is.EqualTo(new DateTime(targetYear, targetMonth, targetDay, 23, 30, 0, DateTimeKind.Utc)));
-            }
         }
 
         [Test]
@@ -149,52 +101,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         }
 
         [Test]
-        public void HowMany_FixedThroughputAndSimulatedDays_ReturnsCorrectForecast()
-        {
-            var subject = CreateSubjectWithRealThroughput();
-            var throughput = RunChartDataGenerator.GenerateThroughput([2, 0, 0, 5, 1, 3, 2, 4, 0, 0, 1, 1, 2, 4, 0, 0, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0]);
-
-            var forecast = subject.HowMany(throughput, 10);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(forecast.GetProbability(50), Is.InRange(9, 11));
-                Assert.That(forecast.GetProbability(70), Is.InRange(7, 9));
-                Assert.That(forecast.GetProbability(85), Is.InRange(5, 7));
-                Assert.That(forecast.GetProbability(95), Is.InRange(3, 5));
-            }
-        }
-
-        [Test]
-        public void PredictWorkItemCreation_GivenWorkItemTypes_CreatesHowManyForecast()
-        {
-            var startDate = TestToday.AmbientAsUtcMidnight.AddDays(-30);
-            var endDate = TestToday.AmbientAsUtcMidnight;
-
-            const int daysToForecast = 10;
-            var workItemTypes = new[] { "User Story" };
-
-            var itemCreationRunChart = new RunChartData(RunChartDataGenerator.GenerateRunChartData([2, 0, 0, 5, 1, 3, 2, 4, 0, 0, 1, 1, 2, 4, 0, 0, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0]));
-            var team = CreateTeam(1, [1]);
-
-            createdItemsMock.Setup(x => x.Of(team, workItemTypes, startDate, endDate)).Returns(itemCreationRunChart);
-
-            var subject = CreateSubjectWithRealThroughput();
-            var itemCreationForecast = subject.PredictWorkItemCreation(team, workItemTypes, startDate, endDate, daysToForecast);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(itemCreationForecast.GetProbability(50), Is.InRange(9, 11));
-                Assert.That(itemCreationForecast.GetProbability(70), Is.InRange(7, 9));
-                Assert.That(itemCreationForecast.GetProbability(85), Is.InRange(5, 7));
-                Assert.That(itemCreationForecast.GetProbability(95), Is.InRange(3, 5));
-            }
-        }
-
-        [Test]
         public async Task When_FixedThroughputAndRemainingDays_ReturnsCorrectForecast()
         {
-            var subject = CreateSubjectWithRealThroughput();
+            var subject = CreateSubjectWithPinnedDraws();
             int[] throughput = [2, 0, 0, 5, 1, 3, 2, 4, 0, 0, 1, 1, 2, 4, 0, 0, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0];
             var team = CreateTeam(1, throughput);
 
@@ -231,23 +140,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var forecast = await subject.When(team, 35);
 
             Assert.That(forecast.GetLikelihood(0), Is.Zero);
-        }
-
-        [Test]
-        public void HowMany_RealData_RunRealForecast_ExpectCorrectResults()
-        {
-            var subject = CreateSubjectWithPinnedDraws();
-            var throughput = RunChartDataGenerator.GenerateThroughput([2, 0, 0, 5, 1, 3, 2, 4, 0, 0, 1, 1, 2, 4, 0, 0, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0]);
-
-            var forecast = subject.HowMany(throughput, 30);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(forecast.GetProbability(50), Is.InRange(30, 33));
-                Assert.That(forecast.GetProbability(70), Is.InRange(27, 29));
-                Assert.That(forecast.GetProbability(85), Is.InRange(23, 25));
-                Assert.That(forecast.GetProbability(95), Is.InRange(19, 21));
-            }
         }
 
         [Test]
@@ -896,16 +788,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         }
 
         [Test]
-        public void HowMany_SimulatesExactlyTheConfiguredNumberOfRuns()
-        {
-            var subject = CreateSubjectWithPersistentThroughput();
-
-            var forecast = subject.HowMany(RunChartDataGenerator.GenerateThroughput([1]), 7);
-
-            Assert.That(forecast.TotalTrials, Is.EqualTo(ForecastSimulationLimits.Default.Trials));
-        }
-
-        [Test]
         public async Task UpdateForecastsForPortfolio_ForecastsAFeatureSharedWithATeamOutsideThePortfolio_AndSavesIt()
         {
             var subject = CreateSubjectWithPersistentThroughput();
@@ -949,28 +831,26 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private ForecastService CreateSubjectWithPersistentThroughput(TimeProvider timeProvider)
         {
-            return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), loggerMock.Object, createdItemsMock.Object, forecastThroughputMock.Object, featureRepositoryMock.Object, new ForecastsKeptOnTheFeatures(featureRepositoryMock.Object), fingerprintStoreMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsTheSameNumberEveryTime(), ForecastSimulationLimits.Default), timeProvider, UnitsOfTheTeams.Of(teamsCreated.Values));
+            return ForecastServiceParts.AForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), forecastThroughputMock.Object, featureRepositoryMock.Object, new ForecastsKeptOnTheFeatures(featureRepositoryMock.Object), fingerprintStoreMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsTheSameNumberEveryTime(), ForecastSimulationLimits.Default), timeProvider, UnitsOfTheTeams.Of(teamsCreated.Values), inputsLogger: loggerMock.Object);
         }
 
         private ForecastService CreateSubjectWithRealThroughput()
         {
-            return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), Mock.Of<ILogger<ForecastService>>(), createdItemsMock.Object, forecastThroughputMock.Object, featureRepositoryMock.Object, new ForecastsKeptOnTheFeatures(featureRepositoryMock.Object), fingerprintStoreMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default), TimeProvider.System, UnitsOfTheTeams.Of(teamsCreated.Values));
+            return ForecastServiceParts.AForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated), forecastThroughputMock.Object, featureRepositoryMock.Object, new ForecastsKeptOnTheFeatures(featureRepositoryMock.Object), fingerprintStoreMock.Object, new NothingWaitsForAnything(), new ForecastSimulation(new DrawsAfreshEveryTime(), ForecastSimulationLimits.Default), TimeProvider.System, UnitsOfTheTeams.Of(teamsCreated.Values));
         }
 
         /// <summary>
-        /// For the tests that assert on forecasts of real data: with the draws pinned they read the same every time.
+        /// For the tests that assert the days a forecast names: with the draws pinned it reads the same every time.
         /// </summary>
         private ForecastService CreateSubjectWithPinnedDraws()
         {
-            return new ForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated),
-                Mock.Of<ILogger<ForecastService>>(),
-                createdItemsMock.Object,
+            return ForecastServiceParts.AForecastService(LeafCapacityFromTheTeam.OfTheTeams(teamsCreated),
                 forecastThroughputMock.Object,
                 featureRepositoryMock.Object,
                 new Lighthouse.Backend.Tests.TestDoubles.ForecastsKeptOnTheFeatures(featureRepositoryMock.Object),
                 fingerprintStoreMock.Object,
                 new NothingWaitsForAnything(),
-                new ForecastSimulation(new DrawsFromAPinnedStartingNumber(TheSeedTheRealDataForecastsShare), ForecastSimulationLimits.Default),
+                new ForecastSimulation(new DrawsFromAPinnedStartingNumber(TheSeedOfTheRealDataForecast), ForecastSimulationLimits.Default),
                 TimeProvider.System,
                 UnitsOfTheTeams.Of(teamsCreated.Values));
         }

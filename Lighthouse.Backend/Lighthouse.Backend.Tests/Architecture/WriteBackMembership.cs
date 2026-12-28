@@ -4,10 +4,11 @@ namespace Lighthouse.Backend.Tests.Architecture
     internal sealed record WriteBackNeighbourThatStays(string FullName, string Owner, string Reason);
 
     /// <summary>
-    /// The write-back round decides what is written back to a tracker and when, staged per refresh round. Its five classes and
-    /// three ports move out of the loose Services namespaces into Forecasting's Application, under WriteBack. This map names
-    /// each moving type with its old and its new namespace, and each neighbour that stays with its owner and reason. Names are
-    /// strings, so the map holds before, during and after the move; the compiled code decides whether it is right.
+    /// The write-back round decides what is written back to a tracker and when, staged per refresh round. Its six classes and
+    /// three ports live in Forecasting's Application, under WriteBack; all of them but the value calculator moved there out of
+    /// the loose Services namespaces. This map names each of them with its old and its new namespace, and each neighbour that
+    /// stays with its owner and reason. Names are strings, so the map holds before, during and after a move; the compiled code
+    /// decides whether it is right.
     /// </summary>
     internal static class WriteBackMembership
     {
@@ -22,6 +23,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             Moving("WriteBackRoundContext", TheLooseImplementation),
             Moving("WriteBackService", TheLooseImplementation),
             Moving("WriteBackTriggerService", TheLooseImplementation),
+            Moving("WriteBackValueCalculator", TheLooseImplementation),
             Moving("IWriteBackCollector", TheLooseInterfaces),
             Moving("IWriteBackService", TheLooseInterfaces),
             Moving("IWriteBackTriggerService", TheLooseInterfaces),

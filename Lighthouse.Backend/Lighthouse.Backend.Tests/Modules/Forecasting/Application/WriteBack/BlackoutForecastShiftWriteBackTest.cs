@@ -74,11 +74,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             subject = new WriteBackTriggerService(
                 licenseServiceMock.Object,
                 workItemRepositoryMock.Object,
-                blackoutPeriodServiceMock.Object,
-                new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(FixedInstant),
                 Mock.Of<ISleRisk>(),
                 forecastsTheReaderIsShown,
-                Mock.Of<ILogger<WriteBackTriggerService>>());
+                Mock.Of<ILogger<WriteBackTriggerService>>(),
+                new WriteBackValueCalculator(
+                    blackoutPeriodServiceMock.Object,
+                    new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(FixedInstant)));
         }
 
         private void ConfigureBlackoutPeriod(DateOnly start, DateOnly end)
@@ -156,11 +157,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             var weekendAwareSubject = new WriteBackTriggerService(
                 licenseServiceMock.Object,
                 workItemRepositoryMock.Object,
-                realBlackouts,
-                new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(FixedInstant),
                 Mock.Of<ISleRisk>(),
                 forecastsTheReaderIsShown,
-                Mock.Of<ILogger<WriteBackTriggerService>>());
+                Mock.Of<ILogger<WriteBackTriggerService>>(),
+                new WriteBackValueCalculator(
+                    realBlackouts,
+                    new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(FixedInstant)));
             var portfolio = PortfolioWithForecastedFeature(WorkingDaysToCompletion);
 
             capturedUpdates = [.. await ForecastWriteBackOf(weekendAwareSubject, portfolio)];

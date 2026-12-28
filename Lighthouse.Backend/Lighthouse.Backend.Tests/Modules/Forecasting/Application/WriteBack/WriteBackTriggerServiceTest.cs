@@ -371,6 +371,27 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
                         updates[0].Value == expectedDate);
         }
 
+        // Every percentile of the arranged forecast falls on a day of its own, so reading the wrong one writes another date.
+        [TestCase(WriteBackValueSource.ForecastPercentile70, "2026-03-30")]
+        [TestCase(WriteBackValueSource.ForecastPercentile95, "2026-04-19")]
+        [TestCase(WriteBackValueSource.ForecastedStartPercentile70, "2026-03-30")]
+        [TestCase(WriteBackValueSource.ForecastedStartPercentile95, "2026-04-19")]
+        public async Task ResolveForecastWriteBack_PercentileSource_WritesTheDayOfThatPercentile(WriteBackValueSource source, string expectedDate)
+        {
+            var portfolio = CreatePortfolioWithFeatures();
+            portfolio.StoredOn.WriteBackMappingDefinitions.Add(CreateMapping(source, WriteBackAppliesTo.Portfolio, "Custom.Date"));
+
+            var feature = CreateFeatureWithForecast("F-25", StateCategories.ToDo, new Team { Id = 1, Name = "Team 1" });
+            var days = new Dictionary<int, int> { { 10, 50 }, { 20, 20 }, { 30, 15 }, { 40, 15 } };
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceCompletion([new WhenForecast(days) { TeamId = 1, NumberOfItems = 5, HasSufficientData = true }]);
+            ForecastsArrangedForTheFeatures.Of(feature).ReplaceStarts([new StartForecast(days, FixedNowUtc)]);
+            Hold(portfolio, feature);
+
+            var plan = await ForecastWriteBackOf(CreateSubject(), portfolio);
+
+            AssertPlanned(plan, updates => updates.Count == 1 && updates[0].Value == expectedDate);
+        }
+
         [Test]
         public async Task ResolveForecastWriteBackForPortfolio_ForecastAsFormattedText_UsesDateFormat()
         {
@@ -957,11 +978,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             return new WriteBackTriggerService(
                 licenseServiceMock.Object,
                 workItemRepositoryMock.Object,
-                blackoutPeriodServiceMock.Object,
-                new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(FixedInstant, zone),
                 sleRiskMock.Object,
                 forecastsTheReaderIsShown,
-                loggerMock.Object);
+                loggerMock.Object,
+                new WriteBackValueCalculator(
+                    blackoutPeriodServiceMock.Object,
+                    new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(FixedInstant, zone)));
         }
 
         private static Team CreateTeamWithWorkItems()

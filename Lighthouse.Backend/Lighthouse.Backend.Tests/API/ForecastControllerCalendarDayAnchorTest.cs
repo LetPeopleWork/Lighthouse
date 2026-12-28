@@ -65,7 +65,8 @@ namespace Lighthouse.Backend.Tests.API
             forecastServiceMock
                 .Setup(s => s.When(It.IsAny<Team>(), It.IsAny<int>(), It.IsAny<ThroughputFilterMode>()))
                 .ReturnsAsync(ForecastCompletingInWorkingDays(WorkingDaysToCompletion));
-            forecastServiceMock
+            var howManySimulationMock = new Mock<IHowManySimulation>();
+            howManySimulationMock
                 .Setup(s => s.PredictWorkItemCreation(
                     It.IsAny<Team>(), It.IsAny<string[]>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int>()))
                 .Returns((Team _, string[] _, DateTime _, DateTime _, int daysToForecast) =>
@@ -86,6 +87,8 @@ namespace Lighthouse.Backend.Tests.API
                             new FakeTimeProvider(NightlyInstantWhereZurichIsAlreadyTomorrow));
                         services.RemoveAll<IForecastService>();
                         services.AddScoped(_ => forecastServiceMock.Object);
+                        services.RemoveAll<IHowManySimulation>();
+                        services.AddScoped(_ => howManySimulationMock.Object);
                         services.RemoveAll<IForecastThroughput>();
                         services.AddScoped(_ => forecastThroughputMock.Object);
                     });

@@ -25,7 +25,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
     {
         private const int TeamId = 9101;
 
-        private Mock<IForecastService> forecastServiceMock;
+        private Mock<IHowManySimulation> howManySimulationMock;
         private Mock<IUnitThroughput> unitThroughputMock;
         private Mock<IForecastThroughput> forecastThroughputMock;
         private Mock<IUnitReader> unitReaderMock;
@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         [SetUp]
         public void Setup()
         {
-            forecastServiceMock = new Mock<IForecastService>();
+            howManySimulationMock = new Mock<IHowManySimulation>();
             unitThroughputMock = new Mock<IUnitThroughput>();
             forecastThroughputMock = new Mock<IForecastThroughput>();
             unitReaderMock = new Mock<IUnitReader>();
@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
             team = new Team { Id = TeamId, Name = "Premium-Backtest-Team" };
             unitReaderMock.Setup(r => r.FindTeam(TeamId)).Returns(team);
 
-            forecastServiceMock
+            howManySimulationMock
                 .Setup(s => s.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
                 .Returns(new HowManyForecast(new Dictionary<int, int> { { 10, 1 } }, 14, TestToday.FrozenNow.UtcDateTime));
 
@@ -63,7 +63,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             subject = new ForecastController(
                 forecastUpdaterMock.Object,
-                forecastServiceMock.Object,
+                Mock.Of<IForecastService>(),
+                howManySimulationMock.Object,
                 unitReaderMock.Object,
                 Mock.Of<IFeatureWorkReader>(),
                 unitThroughputMock.Object,
@@ -208,7 +209,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private StrongBox<int> CaptureForecastHorizon()
         {
             var capturedHorizon = new StrongBox<int>(-1);
-            forecastServiceMock
+            howManySimulationMock
                 .Setup(s => s.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
                 .Callback<Throughput, int>((_, days) => capturedHorizon.Value = days)
                 .Returns(new HowManyForecast(new Dictionary<int, int> { { 10, 1 } }, 14, TestToday.FrozenNow.UtcDateTime));

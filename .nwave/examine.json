@@ -70,6 +70,11 @@
       "timeout": 1800
     },
     {
+      "name": "refinement-answers-compare",
+      "path": "Scripts/examine/bin/refinement-answers-compare",
+      "timeout": 1800
+    },
+    {
       "name": "workitems-edge-show",
       "path": "Scripts/examine/bin/workitems-edge-show"
     },

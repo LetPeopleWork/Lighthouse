@@ -86,6 +86,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             .. File(ImplementationNamespace, RefinementLayer.Application, "RefinementResolution.cs", "RefinementResolution"),
             .. File(ImplementationNamespace, RefinementLayer.Application, "RefinementViewQuery.cs", "RefinementViewQuery"),
             .. File(ImplementationNamespace, RefinementLayer.Application, "SizingLogCommands.cs", "SizingLogCommands"),
+            .. File(ImplementationNamespace, RefinementLayer.Application, "SizingLogQuery.cs", "SizingLogQuery"),
             .. File(ImplementationNamespace, RefinementLayer.Application, "SizingRefusal.cs", "SizingRefusal"),
             .. File(ImplementationNamespace, RefinementLayer.Application, "SleYardstickResolver.cs", "SleYardstickResolver"),
             .. File(ImplementationNamespace, RefinementLayer.Application, "StageMatches.cs", "StageMatches"),
@@ -108,13 +109,12 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "RowConversation",
                 "RowStanding",
                 "RowVotes",
-                "SizingLog",
-                "SizingLogLine",
                 "VoterIdentityKind",
                 "VoterNames",
                 "VoteSplit",
                 "Yardstick"),
             .. PortFile(InterfacesNamespace, "ISizingLogCommands.cs", "ISizingLogCommands", "SizingComment", "SizingOutcome", "SizingVote", "Voter"),
+            .. PortFile(InterfacesNamespace, "ISizingLogQuery.cs", "ISizingLogQuery", "SizingLog", "SizingLogLine"),
         ];
 
         public static IReadOnlyList<RefinementTypeThatStays> TypesThatStay { get; } =

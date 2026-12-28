@@ -377,7 +377,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             services.AddScoped(_ => Mock.Of<ILeafUnitCreatedItems>());
             services.AddScoped(_ => forecastThroughput.Object);
             services.AddScoped<IWhatTheForecastWaitsFor, NothingWaitsForAnything>();
-            services.AddScoped<IForecastService, ForecastService>();
+            services.AddForecastService();
             services.AddLeafCapacity();
             services.AddForecastFingerprint();
             services.AddScoped<ForecastInputFingerprintStore>();

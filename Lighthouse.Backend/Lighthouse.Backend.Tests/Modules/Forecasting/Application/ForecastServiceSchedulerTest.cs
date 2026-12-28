@@ -7,9 +7,9 @@ using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.API;
-using Microsoft.Extensions.Logging;
 using Moq;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 {
@@ -86,9 +86,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private ForecastService CreateSubject(ThreadsAForecastRoundRanOn round, ForecastSimulationLimits limits)
         {
-            return new ForecastService(LeafCapacityFromTheTeam.OfNoTeam,
-                Mock.Of<ILogger<ForecastService>>(),
-                Mock.Of<ILeafUnitCreatedItems>(),
+            return ForecastServiceParts.AForecastService(LeafCapacityFromTheTeam.OfNoTeam,
                 forecastThroughputMock.Object,
                 Mock.Of<IFeatureRepository>(),
                 Mock.Of<Lighthouse.Backend.Modules.Forecasting.Application.IItemForecastStore>(),

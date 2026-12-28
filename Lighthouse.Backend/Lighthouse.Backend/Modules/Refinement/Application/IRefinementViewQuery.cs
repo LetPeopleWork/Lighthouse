@@ -10,16 +10,9 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
         /// <returns>Null when the Team has refinement states and no connection was handed in.</returns>
         RefinementView? ForTeam(Team team, WorkTrackingSystemConnection? connection, string? presentedVoterKey);
 
-        /// <param name="presentedVoterKey">The key the reader's browser keeps, used only to mark the reader's own entries.</param>
-        /// <returns>Null when there is no such Team or the Work Item is not in its refinement.</returns>
-        SizingLog? LogOf(int teamId, string workItemReference, string? presentedVoterKey);
-
         /// <summary>Whether the Team has chosen at least one state to refine in, so its refinement needs its connection.</summary>
         bool Refines(int teamId);
     }
-
-    /// <summary>Everything said about one Work Item, oldest first, and who currently votes each answer. Every reader sees every entry.</summary>
-    public sealed record SizingLog(List<SizingLogLine> Entries, VoterNames Voters);
 
     /// <summary>
     /// The names of the people whose current vote is each answer, in the order those votes were cast. Each list
@@ -29,19 +22,6 @@ namespace Lighthouse.Backend.Modules.Refinement.Application
     {
         public VoteSplit Split => new(Yes.Count, YesBut.Count, No.Count);
     }
-
-    /// <param name="VoterName">The name as it stood when the entry was written; the voter's key is never handed out.</param>
-    /// <param name="RecordedAt">When the entry was written, in UTC.</param>
-    /// <param name="IsOpenQuestion">Whether this entry is a question still waiting for its asker's vote.</param>
-    public sealed record SizingLogLine(
-        SizingEntryKind Kind,
-        SizingAnswer? Answer,
-        string? Comment,
-        string VoterName,
-        SizingChannel Channel,
-        DateTime RecordedAt,
-        bool IsMine,
-        bool IsOpenQuestion);
 
     /// <param name="StagesConfigured">Whether the Team sets any stage rule; without one no row has a stage.</param>
     /// <param name="Calendar">When the Team next refines, and whether it does today; no date without a cadence.</param>

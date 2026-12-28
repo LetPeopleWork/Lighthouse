@@ -64,6 +64,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static string ForecastService => typeof(IForecastService).FullName!;
 
+        private static string HowManySimulation => typeof(IHowManySimulation).FullName!;
+
         private static string ForecastFilterRuleService => typeof(IForecastFilterRuleService).FullName!;
 
         private static string CompliantEdge => Edge(typeof(ACompliantApplicationService), ForecastService);
@@ -132,7 +134,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             var verdict = TheForecastingRuleOverMadeUpTypes(typeof(AForecastUserOnlyInsideAnAsyncMethod), []);
 
-            ThenTheRuleFailsNamingOnlyTheNewEdge(verdict, Edge(typeof(AForecastUserOnlyInsideAnAsyncMethod), ForecastService));
+            ThenTheRuleFailsNamingOnlyTheNewEdge(verdict, Edge(typeof(AForecastUserOnlyInsideAnAsyncMethod), HowManySimulation));
         }
 
         [Test]
@@ -450,7 +452,7 @@ namespace Lighthouse.Backend.FlowMetricsApplicationOutboundFixtures.ForecastingO
         public async Task<bool> IsReadyAsync()
         {
             await Task.Yield();
-            return global::Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<IForecastService>(serviceProvider) is not null;
+            return global::Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<IHowManySimulation>(serviceProvider) is not null;
         }
     }
 }

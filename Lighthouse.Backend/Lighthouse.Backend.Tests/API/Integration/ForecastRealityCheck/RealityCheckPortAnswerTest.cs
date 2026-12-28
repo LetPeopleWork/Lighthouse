@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
         {
             var history = new Throughput([.. Enumerable.Range(0, days).Select(_ => new List<WorkItemBase>())]);
 
-            forecasts.Over(Mock.Of<IForecastService>(MockBehavior.Strict)).HowMany(history, 7);
+            forecasts.Over(Mock.Of<IHowManySimulation>(MockBehavior.Strict)).HowMany(history, 7);
         }
 
         private static RealityCheckResultDto AnAnswer() => new(

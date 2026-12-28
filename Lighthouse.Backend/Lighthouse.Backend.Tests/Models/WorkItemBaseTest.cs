@@ -291,6 +291,19 @@ namespace Lighthouse.Backend.Tests.Models
             }
         }
 
+        [Test]
+        public void Update_OverwritesAStoredAdditionalFieldValueWithWhatTheTrackerReports()
+        {
+            var fromTheTracker = CreateSubject();
+            fromTheTracker.AdditionalFieldValues[1] = "99";
+            var stored = CreateSubject();
+            stored.AdditionalFieldValues[1] = "5";
+
+            stored.Update(fromTheTracker);
+
+            Assert.That(stored.AdditionalFieldValues[1], Is.EqualTo("99"));
+        }
+
         private static WorkItemBase CreateSubject()
         {
             return new WorkItemBase();

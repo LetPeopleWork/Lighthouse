@@ -18,6 +18,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The round files are found by their name alone, so the rules keep reading them wherever the forecast lives.
         private const string TheForecastService = "ForecastService.cs";
 
+        // The other files that gather for a forecast, start its runs or draw from the simulation.
+        private static readonly string[] TheOtherForecastFiles = ["ForecastInputGatherer.cs", "SimulationRuns.cs", "HowManySimulation.cs"];
+
         private const string TheForecastUpdater = "ForecastUpdater.cs";
 
         private const string TheCompositionRoot = "Program.cs";
@@ -36,10 +39,11 @@ namespace Lighthouse.Backend.Tests.Architecture
         [Category("kpi-OUT-6400-no-stall-during-rounds")]
         public void The_forecast_service_never_hands_a_simulation_to_the_shared_pool()
         {
-            var code = TheCodeOf(TheOnlyFileNamed(TheForecastService));
+            var offenders = TheForecastFiles()
+                .SelectMany(path => TheCallsThatLandOnTheSharedPool(TheCodeOf(path)).Select(call => $"{path}: {call}"));
 
-            Assert.That(TheCallsThatLandOnTheSharedPool(code), Is.Empty,
-                "ForecastService hands work to the threads that answer pages. A background round must simulate on the " +
+            Assert.That(offenders, Is.Empty,
+                "A forecast file hands work to the threads that answer pages. A background round must simulate on the " +
                 "scheduler it was started on, so every start and every parallel loop names that scheduler.");
         }
 
@@ -51,7 +55,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         {
             var lane = TheLaneFile();
 
-            var offenders = new[] { TheOnlyFileNamed(TheForecastService), TheOnlyFileNamed(TheForecastUpdater), lane }
+            var offenders = TheForecastFiles()
+                .Append(TheOnlyFileNamed(TheForecastUpdater))
+                .Append(lane)
                 .OfType<string>()
                 .Where(path => ConfigureAwaitFalse().IsMatch(TheCodeOf(path)))
                 .ToList();
@@ -171,6 +177,9 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         [GeneratedRegex(@"//[^\n]*|/\*.*?\*/", RegexOptions.Singleline)]
         private static partial Regex Comments();
+
+        private static IEnumerable<string> TheForecastFiles()
+            => TheOtherForecastFiles.Prepend(TheForecastService).Select(TheOnlyFileNamed);
 
         private static string TheOnlyFileNamed(string fileName)
         {

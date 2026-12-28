@@ -6,7 +6,7 @@ using Mono.Cecil;
 namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
 {
     /// <summary>
-    /// Inner code is handed a unit's tracker connection. Nine inner services must never ask the connection reader themselves,
+    /// Inner code is handed a unit's tracker connection. Ten inner services must never ask the connection reader themselves,
     /// which is what would read the connection once per row or per item. The rule reads the compiled code: a mention in a
     /// lambda, an async method or a nested type counts for the type that wrote it. Made-up types prove each way of asking
     /// is seen and that taking a connection as a parameter is not.
@@ -25,6 +25,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
         private static readonly string[] TheInnerServicesThatNeverAskForAConnection =
         [
             "Lighthouse.Backend.Modules.Forecasting.Application.WriteBack.WriteBackTriggerService",
+            "Lighthouse.Backend.Modules.Forecasting.Application.WriteBack.WriteBackValueCalculator",
             "Lighthouse.Backend.Modules.Forecasting.Application.ForecastFilterRuleService",
             "Lighthouse.Backend.Modules.WorkItems.Application.BlockedItemService",
             "Lighthouse.Backend.Modules.Refinement.Application.StageRuleHealing",

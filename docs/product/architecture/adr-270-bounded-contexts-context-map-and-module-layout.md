@@ -280,10 +280,11 @@ How the cycle was removed, with the same objects answering the same calls:
   `ForecastFilterRuleService` implements it next to `IForecastFilterRuleService`.
 - `ForecastingAnswersToFlowMetrics` answers `ITeamForecastWindow` (it reads the leaf capacity; until Epic 6455,
   2026-12-11, `IForecastDataSufficiency` stood here) and
-  `IHowManyForecaster` (it calls `IForecastService`). It looks the forecast service up on first use, through the
-  service provider, because taking it in the constructor closes a cycle in the container: the forecast service needs
-  the team metrics service, which needs this answer. That service-locator call goes when the metrics services are
-  composed differently (S07b).
+  `IHowManyForecaster` (it calls `IHowManySimulation`; until Story 6380, 2026-12-28, `IForecastService`). It looks the
+  simulation up on first use, through the service provider. That lookup was needed because the forecast service in the
+  constructor closed a cycle in the container: it needed the team metrics service, which needed this answer. Read from
+  the constructors, `HowManySimulation` needs only the created items, which do not need this answer, so the lookup could
+  become a constructor parameter (not tried).
 - `Program.cs` registers each implementing class once and forwards its interfaces to it, so one instance per scope
   answers all of them, as before.
 - The rules skip a generic parameter: a type built on a generic base would otherwise count its own type parameter
@@ -495,7 +496,7 @@ stays under `ApplicationCore` and the kernel rules.
 | R-PL1, layout | Every type that the platform membership map (`PlatformLaneMembership.MovingTypes`) lists lives in its `Platform.<Area>` namespace, namespace equal to folder, and none is left under `Lighthouse.Backend.Services` | the 11 areas of the map |
 | R-PL2, no API | No type under `Lighthouse.Backend.Platform` reaches an `API` type | empty |
 | R-PL3, no module Adapters | No type under `Lighthouse.Backend.Platform` reaches a module's `Adapters` | empty |
-| R-PL4, edges into `Services` | The lane reaches code still in `Services` only through one inline list, by full type name, compared both ways | 3 edges, listed in `PlatformLaneBoundariesArchUnitTest.cs` (`TheLanesEdgesIntoServices`): `DemoDataService` to the ports `IDeliveryRepository`, `IDeliveryMetricSnapshotRepository` and `ISizingLogRepository`. There were 19 when the lane was packaged; the last three to go were the usage-data types' edges to the consent store, which Story 6870 moved into the lane. The update pipelines are reached only through dependency injection, which the IL does not show, so they are not edges |
+| R-PL4, edges into `Services` | The lane reaches code still in `Services` only through one inline list, by full type name, compared both ways | 3 edges, listed in `PlatformLaneBoundariesArchUnitTest.cs` (`TheLanesEdgesIntoServices`): the demo data's `DemoDeliveries` to the ports `IDeliveryRepository` and `IDeliveryMetricSnapshotRepository`, and its `DemoVotes` to `ISizingLogRepository`. There were 19 when the lane was packaged; the last three to go were the usage-data types' edges to the consent store, which Story 6870 moved into the lane. The update pipelines are reached only through dependency injection, which the IL does not show, so they are not edges |
 | Placement | Every unit test of a platform type sits under `Tests/Platform/<Area>`, namespace equal to folder; no platform file is left in `Services/Interfaces` or `Services/Implementation`; each production file that stays there is named in the rule, with its owner | 47 staying production files (151 when the lane was packaged), each with an owner: the repositories and their ports and base types, the update pipelines, one context seeder (`RefreshLogSeeder`), and the Feature list with its helpers. No platform test stays outside `Tests/Platform` |
 
 What the Story changed in the neighbours' rules:
@@ -532,12 +533,12 @@ per rule and per list position.
 
 | Rule | What it allows | Baseline (outside types, or edges) |
 |---|---|---|
-| R-R1, layout | Every listed Refinement type lives in its layer, and none is left under `Services` | `NeedBand` in `Domain`; 40 top-level types in `Application`. Since Story 6870 `SizingLogRepository` is in `Adapters/Persistence` |
+| R-R1, layout | Every listed Refinement type lives in its layer, and none is left under `Services` | `NeedBand` in `Domain`; 43 top-level types in `Application`. Since Story 6870 `SizingLogRepository` is in `Adapters/Persistence` |
 | R-R2, Domain outbound | `Domain` reaches only the kernel and the .NET base library | empty |
 | R-R3, Domain inbound | Outside types reach `Domain` only from `API`, the composition root and Refinement's `Application` | empty |
 | R-R4, Application inbound | Outside types reach `Application` only from `API` and the composition root | empty |
 | R-R5, forbidden code | `Application` reaches no EF Core, `Data`, `API`, module `Adapters`, Tracker integration or update code (the update services' interfaces included) | empty |
-| R-R6, listed edges | `Application` reaches Access, Organisation set-up, the platform and the repositories only through one inline list, by full type name, compared both ways; Work Items', Forecasting's and Flow metrics' `Application` are legal | 6 edges: `RefinementCalendar`, `SizingLogCommands` and `SleYardstickResolver` to `ILighthouseClock`; `RefinementList` to `IWorkItemRepository`; `RefinementViewQuery` and `SizingLogCommands` to `ISizingLogRepository` |
+| R-R6, listed edges | `Application` reaches Access, Organisation set-up, the platform and the repositories only through one inline list, by full type name, compared both ways; Work Items', Forecasting's and Flow metrics' `Application` are legal | 7 edges: `RefinementCalendar`, `SizingLogCommands` and `SleYardstickResolver` to `ILighthouseClock`; `RefinementList` to `IWorkItemRepository`; `RefinementViewQuery`, `SizingLogQuery` and `SizingLogCommands` to `ISizingLogRepository` |
 
 What the Story changed in the neighbours' rules and checks:
 
@@ -945,7 +946,7 @@ the maintainer). The refresh process itself is still called sync.
 | Term | Meaning | Code name today | Drift |
 |---|---|---|---|
 | Forecast | An answer to "when" or "how many" with a likelihood, recomputed and replaced | four meanings: the stored completion histogram per Feature (`WhenForecast`), the stored start histogram (`StartForecast`), the unstored manual Team answer, the replay of past forecasts (reality check, backtest) | **Overloaded.** Qualify every use: completion forecast, start forecast, manual forecast, reality check |
-| Write-back round | One pass that decides which dates and fields are written back to the tracker, and when, from Forecasting's dates and Work Items' fields; the tracker-specific translation stays in Tracker integration (`IWriteBackTarget`) | `WriteBackService`, `WriteBackCollector`, `WriteBackRound`, `WriteBackTriggerService` in `Modules.Forecasting.Application.WriteBack` | None; named after the code since Story 6657 |
+| Write-back round | One pass that decides which dates and fields are written back to the tracker, and when, from Forecasting's dates and Work Items' fields; the tracker-specific translation stays in Tracker integration (`IWriteBackTarget`) | `WriteBackService`, `WriteBackCollector`, `WriteBackRound`, `WriteBackTriggerService`, `WriteBackValueCalculator` in `Modules.Forecasting.Application.WriteBack` | None; named after the code since Story 6657 |
 | Feature WIP | How many Features the leaf unit works on at once; the simulation's parallelism; a whole number of at least 1 (Story 6737) | `FeatureWip` in `LeafCapacity` | Leaf only. Lives in the leaf capacity since Epic 6474 slice 07; `FeatureWIP` on `Team` is still written as a copy for the previous release |
 | Forecast window | The days of a Team's throughput its forecasts draw from, with the rules for the Work Items left out. The days move with the calendar or are fixed dates | `ForecastWindow`, read from the leaf capacity; `ITeamForecastWindow` answers Flow metrics; `IForecastThroughput` gives the throughput in it | Since Epic 6455 (2026-12-11) |
 | Leaf capacity | A leaf unit's forecasting inputs: Feature WIP, the throughput window (days or fixed dates) and the forecast filter rules, one record per Team keyed by its id | `LeafCapacity`, table `LeafCapacities`, `ILeafCapacityStore` | Since Epic 6474 slice 07. The forecast run, its fingerprint and its filter read it, and since Epic 6455 (2026-12-11) so do the SLE risk, the Refinement need, the process behaviour history and the manual How Many. The readers left (the Team payload, the Refinement tab's SLE yardstick, and the filter of the throughput charts and of a backtest) still read the Team columns, which hold the same values until the release that stops writing them |
@@ -1007,7 +1008,7 @@ do. New and moved classes take a role name; existing ones are renamed when their
 | policy | "Whenever X, then Y": an event handler or a decision rule | `TeamDataRefreshedForecastTriggerHandler` |
 | calculator | A pure computation | `RefinementNeedCalculator`, `SleRiskCalculator` |
 | projector | Records a read model from facts | the history recorders on the refresh events |
-| query | Answers a question for a read path | `RefinementViewQuery` |
+| query | Answers a question for a read path | `RefinementViewQuery`, `SizingLogQuery` |
 | reader | A persistence port that only reads | `IReportReader` |
 | store | A persistence port that writes (`writer` where it only writes) | `IReportWriter` |
 

@@ -10,7 +10,6 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Tests.API;
-using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
@@ -43,18 +42,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         private static Dictionary<int, int> HowManyAt(DateTimeOffset now)
         {
             var clock = new FakeLighthouseClock(now, TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich"));
-            var subject = new ForecastService(
-                Mock.Of<ILeafCapacityStore>(),
-                Mock.Of<ILogger<ForecastService>>(),
+            var subject = ForecastServiceParts.AHowManySimulation(
                 Mock.Of<ILeafUnitCreatedItems>(),
-                Mock.Of<IForecastThroughput>(),
-                Mock.Of<IFeatureRepository>(),
-                Mock.Of<IItemForecastStore>(),
-                Mock.Of<IForecastInputFingerprintStore>(),
-                Mock.Of<IWhatTheForecastWaitsFor>(),
                 new ForecastSimulation(new DrawStreamFactory(clock), ForecastSimulationLimits.Default),
-                TimeProvider.System,
-                Mock.Of<IUnitReader>());
+                TimeProvider.System);
 
             return new Dictionary<int, int>(subject.HowMany(RunChartDataGenerator.GenerateThroughput(AnUnevenWeek), 30).SimulationResult);
         }

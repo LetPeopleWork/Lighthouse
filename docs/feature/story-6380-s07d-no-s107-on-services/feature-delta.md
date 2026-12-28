@@ -214,6 +214,19 @@ moves follow in commits of their own. #6378 moves the metrics tests; they are no
 Baseline counted again on 2026-12-27 at `05fc18cc9`: the same 10 types and 18 files. Since the design, only imports and calls
 to the new metrics contract changed in `ForecastService` and `WriteBackTriggerService`.
 
+## Wave: DELIVER / Maintainer decisions for part B (2026-12-28)
+
+| # | Decision |
+|---|---|
+| D6 | Part B is pushed once, after its last slice, instead of per slice (replaces D2 for part B). The full gates run once, beside EXAMINE. A slice ends with the build, the fast and architecture tests, its declared commands, the review and mutation testing |
+| D7 | After each slice, look whether `origin/main` changed a file we split. It is merged once, before the push (D3) |
+| D8 | Frontend tests that fail under load: only the failed files run again, never the full suite |
+| D9 | Slice B3 is merged although its review record says rejected. The maintainer waived the last open point on 2026-12-28: commit `a6c98b9a2` is typed `docs` and also changes one failure message in a test. The other open point, a missing command line, is in the craft record since. The whole-candidate review looks at B3 again |
+| D10 | Slice B5 adds a narrow suppression of S6960 on `RefinementController` (maintainer, 2026-12-28), for the reason of M5: the view and the log of one item are one resource, and the GraphQL rework changes the controllers anyway |
+| D11 | The fast tests are not run a second time for slice B4 (maintainer, 2026-12-28). On `6922c8e5d` 18133 of 18134 passed. The one failure was a forecast test with fresh random draws, missed by chance (about 1 run in 400); its draws are pinned since, and the classes concerned pass. An exception to D6 for B4 only |
+| D12 | The fast tests are not run a second time for slice B5 either (maintainer, 2026-12-28). On `03b90f9b8` 18147 of 18148 passed, slice B4 included. The one failure was a guard: a new port test set up its unit without the shared builder. The fix changes tests only, the classes concerned run again, and the full `dotnet test` before the push covers the rest. An exception to D6 for B5 only |
+| D13 | The renewed oracle approval of slice B2 stays rejected, and the maintainer waived it on 2026-12-28. Its reviewer found that no test checks that the forecast code is split by job (promise P5), and that the promises carry no numbers. No assertion was lost since the first approval, which was accepted. The design leaves the split by job to the reviewers, so the whole-candidate review judges it explicitly |
+
 ## Wave: DEVOPS / [REF] Answers
 
 - Platform risk: none. No configuration, deployment or start-up change.
@@ -222,13 +235,13 @@ to the new metrics contract changed in `ForecastService` and `WriteBackTriggerSe
 ## Checklist
 
 - [x] Baseline counted again at the start
-- [ ] No parameter object and no `[FromServices]`
-- [ ] The list in `WorkItemRefreshShapeArchUnitTest` is shorter by one or two files per slice and never longer
-- [ ] Existing tests unmodified until each split is green
-- [ ] Every row of "Slow tests to move" has an outcome
-- [ ] Mutation recorded per slice
-- [ ] Architecture documents updated in the same change
-- [ ] Improvement log of the catalogue written at the close
+- [x] No parameter object and no `[FromServices]`
+- [x] The list in `WorkItemRefreshShapeArchUnitTest` is shorter by one or two files per slice and never longer
+- [x] Existing tests unmodified until each split is green, apart from set-up code that builds the split class
+- [x] Every row of "Slow tests to move" has an outcome (evolution records of part A and part B)
+- [x] Mutation recorded per slice
+- [x] Architecture documents updated in the same change
+- [x] Improvement log of the catalogue written at the close
 
 ## Wave: DELIVER / Part A is done, how to go on with part B (2026-12-27)
 

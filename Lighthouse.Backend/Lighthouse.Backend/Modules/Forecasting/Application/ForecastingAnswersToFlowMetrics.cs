@@ -10,15 +10,15 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
     /// Answers the questions Flow metrics asks Forecasting, with the answers Forecasting already owns.
     /// </summary>
     /// <remarks>
-    /// The forecast service is looked up on the first How-many question, not taken in the constructor, so that a unit's
-    /// metrics can be built without building the forecast service and everything it reads. The forecast window needs
+    /// The how-many simulation is looked up on the first How-many question, not taken in the constructor, so that a unit's
+    /// metrics can be built without building the simulation and everything it reads. The forecast window needs
     /// only the leaf capacity store, so that one is taken in the constructor.
     /// </remarks>
     public sealed class ForecastingAnswersToFlowMetrics(IServiceProvider serviceProvider, ILeafCapacityStore leafCapacityStore) : IHowManyForecaster, ITeamForecastWindow
     {
-        private IForecastService ForecastService => field ??= serviceProvider.GetRequiredService<IForecastService>();
+        private IHowManySimulation HowManySimulation => field ??= serviceProvider.GetRequiredService<IHowManySimulation>();
 
-        public HowManyForecast HowMany(Throughput throughput, int days) => ForecastService.HowMany(throughput, days);
+        public HowManyForecast HowMany(Throughput throughput, int days) => HowManySimulation.HowMany(throughput, days);
 
         public ThroughputSettings DaysOn(DateOnly day, Team team) => CapacityOf(team).ForecastWindowOn(day).Days;
 
