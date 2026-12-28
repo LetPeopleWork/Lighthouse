@@ -259,7 +259,7 @@ export async function askGraphQl(
 		};
 	}
 	const sizeOrEstimates = Object.keys(sizeAndEstimateAnswers).filter((name) =>
-		new RegExp(`\\b${name}\\b`).test(question.toString()),
+		new RegExp(String.raw`\b${name}\b`).test(question.toString()),
 	);
 	if (answering && sizeOrEstimates.length > 0) {
 		const service = answering;

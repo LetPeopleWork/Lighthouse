@@ -1,4 +1,9 @@
-JsStringLiteralExpression() as $str where {
-    $str <: r".*\\\\.*",
-    register_diagnostic(span=$str, message="Write a string that escapes backslashes as String.raw`...` instead of doubling them (Sonar S7780).", severity="error")
+language js
+
+or {
+    JsStringLiteralExpression(),
+    JsTemplateExpression(tag = .)
+} as $str where {
+    $str <: r"[\s\S]*\\\\[\s\S]*",
+    register_diagnostic(span=$str, message="Write a string or template that escapes backslashes as String.raw`...` instead of doubling them (Sonar S7780).", severity="error")
 }
