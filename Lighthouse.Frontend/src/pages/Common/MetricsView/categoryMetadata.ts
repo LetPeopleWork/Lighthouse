@@ -214,6 +214,10 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	wipOverview: ["sleRisk"],
 	sleRisk: ["inProgressItems", "sleRisk"],
 	staleOverview: [],
+	blockedOverview: [],
+	blockedCountHistory: [],
+	stateTimeCumulative: [],
+	flowEfficiency: [],
 	// body + view-data come from the featuresInProgress prop, not from useMetricsData
 	featuresWorkedOnOverview: ["featuresWorkedOnInfo"],
 	totalWorkItemAge: [],

@@ -150,6 +150,32 @@ describe("Time per state narrowed to chosen items", () => {
 	});
 });
 
+describe("Time per state narrowed to items that cannot be loaded", () => {
+	it("says so and keeps the answer for every item to rate by", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		theServerAnswers((question) =>
+			askedIn(question)[0].choices.itemIds
+				? Promise.reject(new Error("the server is gone"))
+				: Promise.resolve(answerTo(question)),
+		);
+		const { result, rerender } = renderHook(
+			(itemIds: number[] | undefined) =>
+				useNarrowedTimePerState(unit, range, itemIds, null),
+			{
+				initialProps: undefined as number[] | undefined,
+				wrapper: withAClient(),
+			},
+		);
+		await waitFor(() => expect(result.current.status).toBe("ready"));
+		const forEveryItem = result.current.every;
+
+		rerender([10071]);
+
+		await waitFor(() => expect(result.current.status).toBe("error"));
+		expect(result.current.every).toEqual(forEveryItem);
+	});
+});
+
 describe("The items the picker offers", () => {
 	it("are asked for only once the picker is opened, and a failure leaves none", async () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});

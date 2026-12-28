@@ -20,14 +20,7 @@ interface BlockedItemsOverTimeChartProps {
 const EMPTY_MESSAGE =
 	"blocked trend builds forward from today — no snapshots yet";
 
-/**
- * Renders the blocked-count-over-time trend in the Flow Metrics chart area.
- * Composes with the existing team/portfolio/date-range filter through the
- * parent component (BaseMetricsView + useMetricsData).
- * Clicking a bar drills into the items blocked at that date (08-03/08-04
- * endpoint) and lists them in the shared WorkItemsDialog.
- * Per-type filtering is NOT wired (UC-2 deferred — ADR-069).
- */
+/** Blocked count over time. A click on a bar lists the items that were blocked on that day. */
 const BlockedItemsOverTimeChart: React.FC<BlockedItemsOverTimeChartProps> = ({
 	snapshots,
 	loadBlockedItems,

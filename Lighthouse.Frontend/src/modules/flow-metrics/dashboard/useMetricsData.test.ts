@@ -384,8 +384,6 @@ describe("useMetricsData", () => {
 		});
 	});
 
-	describe("Systemic cumulative state time fetch", () => {});
-
 	describe("Project-only fetch gating", () => {
 		it("should call project-specific methods for IProjectMetricsService", async () => {
 			const entity = createMockEntity();
@@ -574,20 +572,6 @@ describe("useMetricsData", () => {
 
 			expect(result.current.featureSizeTarget).toBeNull();
 		});
-	});
-
-	describe("Graceful fallback on failure", () => {
-		/**
-		 * This is the seam the defect actually lives at, and the reason a fully green
-		 * `blockedTrend.test.ts` never caught it. The hook fetched the history with the dashboard's own
-		 * [startDate, endDate]; the controller filters `RecordedAt >= startDate`; `computeBlockedTrend`
-		 * then looks for its baseline at `startDate − 1 day` — one day outside the window that was just
-		 * fetched. The baseline was therefore unfindable on every instance and every range, and the
-		 * widget has never rendered a comparison.
-		 *
-		 * The selector tests all build histories that contain a pre-boundary snapshot by hand, so they
-		 * pass over a widget that cannot work. Only an assertion on the requested RANGE catches this.
-		 */
 	});
 
 	describe("Category-scoped fetch gating (Bug #5571)", () => {
@@ -819,7 +803,7 @@ describe("useMetricsData", () => {
 			// and its percentiles info. The throughput and arrivals tiles ask for their own four
 			// answers. The number only moves for a reason stated here.
 			// The predictability, work in progress, total age and Cycle Time tiles ask for their own answers too.
-			expect(total).toBe(9);
+			expect(total).toBe(6);
 		});
 
 		/**

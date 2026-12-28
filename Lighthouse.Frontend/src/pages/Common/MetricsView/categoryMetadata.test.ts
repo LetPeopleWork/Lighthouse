@@ -339,6 +339,10 @@ describe("categoryMetadata", () => {
 			"wipPbc",
 			"totalWorkItemAgePbc",
 			"featureSizePbc",
+			"blockedOverview",
+			"blockedCountHistory",
+			"stateTimeCumulative",
+			"flowEfficiency",
 		];
 
 		function everyPlacement(): { widgetKey: string; where: string }[] {
@@ -402,6 +406,10 @@ describe("categoryMetadata", () => {
 			["percentiles", []],
 			["withinSle", []],
 			["workItemAgePercentiles", []],
+			["blockedOverview", []],
+			["blockedCountHistory", []],
+			["stateTimeCumulative", []],
+			["flowEfficiency", []],
 		])(
 			"the chart %s, which asks for its own data, waits for exactly the rest",
 			(widgetKey, rest) => {

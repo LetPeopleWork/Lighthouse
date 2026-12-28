@@ -31,7 +31,6 @@ import {
 import {
 	type CategoryKey,
 	getCategories,
-	getFetchKeysForCategories,
 	getFetchRequirementsForWidget,
 	getWidgetsForCategory,
 } from "./categoryMetadata";
@@ -1017,16 +1016,8 @@ describe("a dashboard as it opens", () => {
 		expect(widgetsOnScreen()).toEqual(
 			framedBeforeAnyData("flow-metrics", "team"),
 		);
-		const answeredOnFlowOverview = getFetchKeysForCategories(
-			["flow-overview"],
-			"team",
-		);
-		const asksForSomethingNew = (widgetKey: string) =>
-			(getFetchRequirementsForWidget(widgetKey) ?? []).some(
-				(fetchKey) => !answeredOnFlowOverview.has(fetchKey),
-			);
 		expectEveryChartToRead(
-			chartsThePageFeedsOn("flow-metrics", "team").filter(asksForSomethingNew),
+			["wipOverTime", "totalWorkItemAgeOverTime", "stateTimeCumulative"],
 			"loading",
 		);
 		expect(statusOf("throughput")).toBe("ready");

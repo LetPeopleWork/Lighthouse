@@ -361,18 +361,14 @@ describe("The metrics view's requests", () => {
 		const methods = [
 			"getThroughput",
 			"getInProgressItems",
-			"getBlockedItemsAtDate",
 			"getWorkInProgressOverTime",
 			"getCycleTimeData",
 			"getSleRisk",
-			"getCumulativeStateTimeForTeam",
-			"getBlockedCountHistory",
 			"getSizePercentiles",
 			"getAllFeaturesForSizeChart",
 			"getEstimationVsCycleTimeData",
 			"getFeaturesWorkedOnInfo",
 			"getFeatureSizePercentilesInfo",
-			"getFlowEfficiencyInfoForTeam",
 			"getFeaturesInProgress",
 		];
 		const service = Object.fromEntries(
@@ -415,13 +411,9 @@ describe("The metrics view's requests", () => {
 		expect(started).toEqual([
 			"getThroughput",
 			"getInProgressItems",
-			"getBlockedItemsAtDate",
 			"getWorkInProgressOverTime",
 			"getCycleTimeData",
-			"getFlowEfficiencyInfoForTeam",
 			"getSleRisk",
-			"getCumulativeStateTimeForTeam",
-			"getBlockedCountHistory",
 			"getSizePercentiles",
 			"getAllFeaturesForSizeChart",
 			"getFeatureSizePercentilesInfo",
