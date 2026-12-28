@@ -29,8 +29,9 @@ What already runs, so you know what you can leave to it:
   turns on S107, S3776 and S1192, which the NuGet analyzer ships disabled (off again for tests, as on
   SonarCloud). `BannedSymbols.txt` bans the ambient clock and `AsSplitQuery` (RS0030). Tests guard
   pending EF model changes, required columns without a default, the settings DTO round trip, demo-data
-  `ReferenceId` uniqueness, and `StartFreshAsync` outside its allowlist. `Architecture/*Test.cs` also
-  covers the parallelisation allowlist, calendar-day anchoring, zoned timestamp parsing and Jira route
+  `ReferenceId` uniqueness, a second Postgres server, a test that migrates by itself, a web host test that
+  builds its database from the model, and a migration that changes data without extending the upgrade test.
+  `Architecture/*Test.cs` also covers the parallelisation allowlist, calendar-day anchoring, zoned timestamp parsing and Jira route
   literals.
 - **Hooks**: `.githooks/pre-commit` runs gitleaks. `.githooks/pre-push` runs the SonarQube CLI
   secret scan, which skips silently when `sonar` is not installed. The patterns below run from
@@ -441,7 +442,7 @@ carries a `// biome-ignore lint/plugin: <reason>`.
   diff. Fix: clean up the inherited issues (`git log` the named files), and never read a failing run's
   Sonar result as clean. Not automated because: it is how the pipeline is ordered.
 - **One unrelated backend test red among thousands is a flake**: SQLite `disk I/O error` from
-  `EnsureCreated()`, a rotating `Integration/Containers` failure, or a test that took several times its
+  a set-up, a rotating `Integration/Containers` failure, or a test that took several times its
   solo time on a loaded machine. Re-run it, and never quarantine it. The same test failing twice, or a
   deterministic failure such as a pinned payload-shape test, is real. Read the test **name** before
   accepting "flake". Not automated because: the call depends on history across runs.

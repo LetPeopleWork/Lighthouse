@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task RedisThreeHosts_SingleSyncPerEntity_TimerAndManualRefresh()
         {
-            await using var postgres = await PostgresContainerFixture.StartFreshAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
             await using var redis = await RedisContainerFixture.StartFreshAsync();
             await using var multiplexer = await ConnectionMultiplexer.ConnectAsync(redis.GetConnectionString());
 
@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var releaseInFlightWork = new TaskCompletionSource();
 
             var pods = Enumerable.Range(0, 3)
-                .Select(_ => CreatePod(multiplexer, postgres.GetConnectionString()))
+                .Select(_ => CreatePod(multiplexer, connectionString))
                 .ToList();
 
             var key = new UpdateKey(UpdateType.Team, 1);
@@ -137,12 +137,12 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task GetUpdateStatus_ConsistentAcrossPods()
         {
-            await using var postgres = await PostgresContainerFixture.StartFreshAsync();
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
             await using var redis = await RedisContainerFixture.StartFreshAsync();
             await using var multiplexer = await ConnectionMultiplexer.ConnectAsync(redis.GetConnectionString());
 
-            var podA = CreatePod(multiplexer, postgres.GetConnectionString());
-            var podB = CreatePod(multiplexer, postgres.GetConnectionString());
+            var podA = CreatePod(multiplexer, connectionString);
+            var podB = CreatePod(multiplexer, connectionString);
 
             var key = new UpdateKey(UpdateType.Team, 1);
             var inFlightReached = new TaskCompletionSource();

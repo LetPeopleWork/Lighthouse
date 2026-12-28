@@ -25,23 +25,13 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
     [TestFixture]
     public class PortfolioMetricsReadsParityOnBothProvidersTests : IntegrationFixture
     {
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task Every_named_upper_unit_read_gives_what_its_predicate_gives_on_Sqlite()
         {
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-portfolio-reads-parity-{Guid.NewGuid():N}.db");
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 await using var provider = BuildProvider(options =>
                     options.UseSqlite($"Data Source={databaseFile};Pooling=False", DatabaseConfigurator.ConfigureSqlite).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance, NewItemsTakeTheirHolder.Instance));
 
@@ -61,8 +51,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Every_named_upper_unit_read_gives_what_its_predicate_gives_on_Postgres()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
             await using var provider = BuildProvider(options =>
                 options.UseNpgsql(connectionString, npgsql => npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery).MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance, NewItemsTakeTheirHolder.Instance));
 
@@ -177,7 +166,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await context.Database.MigrateAsync();
 
             var atlas = new Team { Name = "Atlas", StoredOn = AConnection("Atlas") };
             var borealis = new Team { Name = "Borealis", StoredOn = AConnection("Borealis") };

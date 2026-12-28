@@ -30,8 +30,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private const string NothingFound = "nothing";
 
-        private SharedPostgresContainer? postgres;
-
         public enum Database
         {
             Sqlite,
@@ -42,15 +40,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             BlackoutPeriods,
             RecurringBlackoutRules,
-        }
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
         }
 
         [Test]
@@ -170,19 +159,18 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             if (database == Database.Sqlite)
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 provider = BuildProvider(statements, options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", DatabaseConfigurator.ConfigureSqlite));
             }
             else
             {
-                postgres ??= await SharedPostgresContainer.StartAsync();
-                var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+                var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
                 provider = BuildProvider(statements, options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
             }
 
             using (var scope = provider.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                await context.Database.MigrateAsync();
                 context.BlackoutPeriods.RemoveRange(context.BlackoutPeriods);
                 context.RecurringBlackoutRules.RemoveRange(context.RecurringBlackoutRules);
                 context.BlackoutPeriods.AddRange(

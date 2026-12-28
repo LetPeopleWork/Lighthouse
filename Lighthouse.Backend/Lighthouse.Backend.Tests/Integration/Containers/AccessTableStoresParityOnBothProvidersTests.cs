@@ -45,35 +45,17 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private static readonly string[] TheKeyCreatedAfterTheRefusalWithItsOwnRows = ["Portfolio 2 reader|Ada|Viewer on Portfolio 2"];
 
-        private readonly Dictionary<Database, Instance> instances = [];
-
-        private SharedPostgresContainer? postgres;
-
         public enum Database
         {
             Sqlite,
             Postgres,
         }
 
-        [OneTimeTearDown]
-        public async Task StopDatabases()
-        {
-            foreach (var instance in instances.Values)
-            {
-                await instance.DisposeAsync();
-            }
-
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         /// <summary>A pending API key added through the key repository is saved by the permission store Save.</summary>
         [Test]
         public async Task One_save_also_saves_the_pending_key_of_another_table_in_the_same_unit_of_work([Values] Database database)
         {
-            var instance = await Given(database, []);
+            await using var instance = await Given(database, []);
 
             instance.SaveThePermissionStoreWithAKeyPending(AKey("Pending key"));
 
@@ -87,7 +69,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task A_key_for_two_units_is_stored_with_exactly_those_two_permission_rows([Values] Database database)
         {
-            var instance = await Given(database, ThreeProfiles());
+            await using var instance = await Given(database, ThreeProfiles());
 
             await instance.AdaCreatesAKey("Team 3 and Portfolio 2", [.. ViewerOn(PermissionScopeType.Team, 3), .. PortfolioAdminOn(2)]);
 
@@ -101,7 +83,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task A_key_whose_permission_rows_are_refused_leaves_neither_the_key_nor_any_row([Values] Database database)
         {
-            var instance = await Given(database, ThreeProfiles());
+            await using var instance = await Given(database, ThreeProfiles());
             instance.RefuseThePermissionRowsOnce();
 
             var refusal = await instance.AdaCreatesAKeyAndTheCreateFails("Team 3 reader", ViewerOn(PermissionScopeType.Team, 3));
@@ -120,7 +102,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task The_next_key_created_in_the_same_request_after_a_refusal_is_stored_with_its_own_rows([Values] Database database)
         {
-            var instance = await Given(database, ThreeProfiles());
+            await using var instance = await Given(database, ThreeProfiles());
 
             await instance.AdaCreatesAKeyAfterARefusedOneInTheSameRequest(refused: ("Team 3 reader", ViewerOn(PermissionScopeType.Team, 3)), next: ("Portfolio 2 reader", ViewerOn(PermissionScopeType.Portfolio, 2)));
 
@@ -155,13 +137,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private async Task<Instance> Given(Database database, UserProfile[] profiles)
         {
-            if (!instances.TryGetValue(database, out var instance))
-            {
-                instance = await StartInstance(database);
-                instances[database] = instance;
-            }
-
-            await instance.Reset(profiles);
+            var instance = await StartInstance(database);
+            await instance.Fill(profiles);
 
             return instance;
         }
@@ -174,22 +151,17 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             if (database == Database.Sqlite)
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 provider = BuildProvider(refusal, options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", DatabaseConfigurator.ConfigureSqlite));
             }
             else
             {
-                postgres ??= await SharedPostgresContainer.StartAsync();
-                var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+                var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
                 provider = BuildProvider(refusal, options => options.UseNpgsql(connectionString, npgsql =>
                 {
                     npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres");
                     npgsql.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(5), errorCodesToAdd: null);
                 }));
-            }
-
-            using (var scope = provider.CreateScope())
-            {
-                await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.MigrateAsync();
             }
 
             return new Instance(provider, refusal, databaseFile);
@@ -215,17 +187,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private sealed class Instance(ServiceProvider provider, PermissionRowsThatCannotBeSaved refusal, string databaseFile) : IAsyncDisposable
         {
-            public async Task Reset(UserProfile[] profiles)
+            public async Task Fill(UserProfile[] profiles)
             {
-                refusal.Disarm();
-
                 using var scope = provider.CreateScope();
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                context.ApiKeyPermissions.RemoveRange(context.ApiKeyPermissions);
-                context.ApiKeys.RemoveRange(context.ApiKeys);
-                context.UserProfiles.RemoveRange(context.UserProfiles);
-                await context.SaveChangesAsync();
-
                 context.UserProfiles.AddRange(profiles);
                 await context.SaveChangesAsync();
             }
@@ -373,8 +338,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             private bool armed;
 
             public void OnTheNextSave() => armed = true;
-
-            public void Disarm() => armed = false;
 
             public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
             {

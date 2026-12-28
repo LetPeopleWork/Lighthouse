@@ -1,4 +1,3 @@
-using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
@@ -150,9 +149,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.TaskManager
         protected void GiveTheTestAnEmptySeededDatabase()
         {
             using var setupScope = Factory.Services.CreateScope();
-            var dbContext = setupScope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            dbContext.Database.EnsureDeleted();
-            dbContext.Database.EnsureCreated();
 
             foreach (var seeder in setupScope.ServiceProvider.GetServices<ISeeder>())
             {

@@ -85,11 +85,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.OrderedParentSources
 
             client = factory.CreateClient();
 
-            using var setupScope = factory.Services.CreateScope();
-            var dbContext = setupScope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Data.LighthouseAppContext>();
-            dbContext.Database.EnsureDeleted();
-            dbContext.Database.EnsureCreated();
-
             SeedATeamOnAJiraConnectionWithSixFields();
         }
 

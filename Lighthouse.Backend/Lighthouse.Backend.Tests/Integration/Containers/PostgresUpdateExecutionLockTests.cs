@@ -12,8 +12,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task SameKey_SecondAcquisition_WaitsUntilFirstReleases()
         {
-            await using var postgres = await PostgresContainerFixture.StartFreshAsync();
-            var lockProvider = CreateLock(postgres.GetConnectionString());
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+            var lockProvider = CreateLock(connectionString);
             var key = new UpdateKey(UpdateType.Team, 5);
 
             var firstHold = await lockProvider.AcquireAsync(key);
@@ -34,8 +34,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task DifferentKeys_BothAcquire_WithoutBlocking()
         {
-            await using var postgres = await PostgresContainerFixture.StartFreshAsync();
-            var lockProvider = CreateLock(postgres.GetConnectionString());
+            var connectionString = await SharedPostgresContainer.NewEmptyDatabaseAsync();
+            var lockProvider = CreateLock(connectionString);
 
             var teamHold = await lockProvider.AcquireAsync(new UpdateKey(UpdateType.Team, 1));
 

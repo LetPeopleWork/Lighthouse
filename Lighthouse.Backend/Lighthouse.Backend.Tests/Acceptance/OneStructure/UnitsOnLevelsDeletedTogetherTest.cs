@@ -41,26 +41,22 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
     /// <summary>
     /// A deleted unit never leaves an API key without a unit, because such a key would read with its owner's full
     /// access: not when a Team and a Portfolio that share a key are deleted at the same moment, and not when a key for
-    /// a Team is saved while that Team is being deleted. One migrated database serves the class; each scenario creates
-    /// units and keys of its own in it. The overlap of the two transactions is not forced,
+    /// a Team is saved while that Team is being deleted. The overlap of the two transactions is not forced,
     /// so a single green run is not proof that a race can never leave a key without a unit.
     /// </summary>
     [TestFixture]
     public class UnitsOnLevelsDeletedTogetherTest : IntegrationFixture
     {
-        private SharedPostgresContainer postgres = null!;
-
         private ServiceProvider services = null!;
 
         private QueueThatRunsAtOnce queue = null!;
 
         private int connectionId;
 
-        [OneTimeSetUp]
-        public async Task MigrateOnePostgresDatabase()
+        [SetUp]
+        public async Task GiveTheScenarioItsOwnDatabase()
         {
-            postgres = await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
             queue = new QueueThatRunsAtOnce();
 
             var collection = new ServiceCollection();
@@ -74,19 +70,14 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
 
             using var scope = services.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await dbContext.Database.MigrateAsync();
             var jira = new WorkTrackingSystemConnection { Name = "letpeoplework.atlassian.net", WorkTrackingSystem = WorkTrackingSystems.Jira };
             dbContext.WorkTrackingSystemConnections.Add(jira);
             await dbContext.SaveChangesAsync();
             connectionId = jira.Id;
         }
 
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            await services.DisposeAsync();
-            await postgres.DisposeAsync();
-        }
+        [TearDown]
+        public async Task DisposeTheServices() => await services.DisposeAsync();
 
         [Test]
         public async Task A_Team_and_a_Portfolio_sharing_one_key_deleted_at_the_same_time_leave_the_key_deleted()

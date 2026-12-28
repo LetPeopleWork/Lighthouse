@@ -2,14 +2,14 @@ using Lighthouse.Backend.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using System.Security.Cryptography;
-using System.Text;
 
 namespace Lighthouse.Backend.Tests.TestHelpers
 {
     /// <summary>
-    /// A database with the product's schema already in it, built once and meant to be copied for each test
-    /// instead of creating the schema again every time. The file name carries a hash of the schema, so a
-    /// change to the model never picks up a template from an earlier build.
+    /// A database the migrations have built, the way a new installation gets its own, made once and meant to be
+    /// copied for each test instead of migrating again every time. The file name carries a hash of the file that
+    /// holds the migrations, so a changed migration never picks up a template from an earlier build, also when
+    /// the model stays the same.
     /// </summary>
     internal static class TestDatabaseTemplate
     {
@@ -22,9 +22,16 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         private const int BuildAttempts = 5;
 
-        // Test databases use SQLite's default rollback journal, not the write-ahead log the product turns on,
-        // so once the schema is committed the main file alone holds all of it and only it is copied; a copied
-        // journal file would not belong to the copy.
+        private const string NamePrefix = "template_";
+
+        private const string NameExtension = ".db";
+
+        // Another run may still be copying the template of a recent build, so only one older than this is removed.
+        private static readonly TimeSpan KeptAfterItsBuild = TimeSpan.FromDays(1);
+
+        // The template is in write-ahead mode, where the newest rows can sit in a log file next to the main one.
+        // The build moves them all into the main file before the template gets its name, so the main file alone
+        // is complete and only it is copied.
         // Another process scanning the directory can hold the file for a moment, so a failed copy is tried
         // again a few times before giving up. A copy that never succeeds leaves nothing behind, so a later
         // scope cannot open a truncated file.
@@ -64,7 +71,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         {
             moveIntoPlace ??= (source, target) => File.Move(source, target, overwrite: false);
             Directory.CreateDirectory(directory);
-            var finalPath = System.IO.Path.Combine(directory, $"template_{SchemaHash()}.db");
+            var finalPath = System.IO.Path.Combine(directory, FileName());
             var attempt = 0;
             while (true)
             {
@@ -77,6 +84,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 try
                 {
                     BuildAndMoveInto(finalPath, directory, moveIntoPlace);
+                    DeleteTemplatesOfOldBuilds(directory);
                     return finalPath;
                 }
                 catch (IOException) when (attempt < BuildAttempts)
@@ -86,14 +94,21 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             }
         }
 
+        internal static string FileName()
+        {
+            var migrations = File.ReadAllBytes(System.IO.Path.Combine(AppContext.BaseDirectory, "Lighthouse.Migrations.Sqlite.dll"));
+            var hash = Convert.ToHexString(SHA256.HashData(migrations))[..16].ToLowerInvariant();
+            return $"{NamePrefix}{hash}{NameExtension}";
+        }
+
         private static void BuildAndMoveInto(string finalPath, string directory, Action<string, string> moveIntoPlace)
         {
-            var temporaryPath = System.IO.Path.Combine(directory, $"template_{Guid.NewGuid():N}.tmp");
+            var temporaryPath = System.IO.Path.Combine(directory, $"{NamePrefix}{Guid.NewGuid():N}.tmp");
             try
             {
                 using (var context = NewContext(temporaryPath))
                 {
-                    context.Database.EnsureCreated();
+                    context.Database.Migrate();
                     context.Database.ExecuteSqlRaw("PRAGMA wal_checkpoint(TRUNCATE)");
                 }
 
@@ -108,22 +123,38 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             }
         }
 
-        private static string SchemaHash()
+        private static void DeleteTemplatesOfOldBuilds(string directory)
         {
-            using var context = NewContext(":memory:");
-            var script = context.Database.GenerateCreateScript();
-            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(script)))[..16].ToLowerInvariant();
+            var oldestKept = DateTime.UtcNow - KeptAfterItsBuild;
+            foreach (var template in Directory.GetFiles(directory, $"{NamePrefix}*{NameExtension}")
+                         .Where(file => File.GetLastWriteTimeUtc(file) < oldestKept))
+            {
+                DeleteUnlessItIsHeld(template);
+            }
+        }
+
+        // An old template only takes up space, so one that another process holds waits for the next build.
+        private static void DeleteUnlessItIsHeld(string template)
+        {
+            try
+            {
+                File.Delete(template);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+            }
         }
 
         private static LighthouseAppContext NewContext(string path)
         {
             var options = new DbContextOptionsBuilder<LighthouseAppContext>()
                 .UseSqlite($"DataSource={path};Pooling=False", DatabaseConfigurator.ConfigureSqlite)
+                .AddInterceptors(NoWaitingForTheDisk.Instance)
                 .Options;
             return new LighthouseAppContext(options, new FakeCryptoService(), NullLogger<LighthouseAppContext>.Instance);
         }
 
-        private static void DeleteWithLogFiles(string path)
+        internal static void DeleteWithLogFiles(string path)
         {
             foreach (var file in new[] { path, $"{path}-wal", $"{path}-shm", $"{path}-journal" })
             {

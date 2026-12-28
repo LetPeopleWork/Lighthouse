@@ -25,21 +25,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
     {
         private static readonly int[] OwnerTwoOnly = [2];
 
-        private SharedPostgresContainer? postgres;
-
         public enum Database
         {
             Sqlite,
             Postgres,
-        }
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
         }
 
         [Test]
@@ -191,19 +180,18 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
             if (database == Database.Sqlite)
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 provider = BuildProvider(statements, options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
             }
             else
             {
-                postgres ??= await SharedPostgresContainer.StartAsync();
-                var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+                var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
                 provider = BuildProvider(statements, options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
             }
 
             using (var scope = provider.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                await context.Database.MigrateAsync();
                 SeedSnapshots(context);
                 var workItemIds = await SeedBlockedTransitions(context);
                 SeedFeatures(context);

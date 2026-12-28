@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text.Json.Nodes;
-using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
@@ -53,11 +52,11 @@ namespace Lighthouse.Backend.Tests.API.Security
         private Mock<ILicenseService> licenseService = null!;
 
         [OneTimeSetUp]
-        public async Task StartTheHosts()
+        public void StartTheHosts()
         {
             using var _ = FixtureSetupTimer.Measure(GetType().Name, FixtureSetupTimer.MeasurementKind.OneTimeSetUp);
 
-            rootFactory = new TestWebApplicationFactory<Program> { UseSchemaTemplate = true };
+            rootFactory = new TestWebApplicationFactory<Program>();
 
             var withAuthentication = TestWebApplicationFactory<Program>.WithTestAuthentication(rootFactory);
 
@@ -68,9 +67,6 @@ namespace Lighthouse.Backend.Tests.API.Security
             guardedClient = guardedHost.CreateClient();
             rbacOffClient = rbacOffHost.CreateClient();
             plainClient = plainHost.CreateClient();
-
-            using var scope = guardedHost.Services.CreateScope();
-            await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.EnsureCreatedAsync();
         }
 
         [SetUp]

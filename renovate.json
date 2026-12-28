@@ -96,7 +96,7 @@
       "customType": "regex",
       "description": "Postgres images named in code and scripts Renovate does not parse: the Testcontainers fixture, the CI database, the local development command, the migration script and the load test README.",
       "managerFilePatterns": [
-        "/(^|/)PostgresContainerFixture\\.cs$/",
+        "/(^|/)SharedPostgresContainer\\.cs$/",
         "/(^|/)ci_verifypostgres\\.yml$/",
         "/(^|/)appsettings\\.Development\\.json$/",
         "/(^|/)Create-Migration\\.ps1$/",

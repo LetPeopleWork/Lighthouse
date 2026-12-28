@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(pause, Is.EqualTo(TimeSpan.FromMinutes(75)));
+                Assert.That(pause, Is.EqualTo(TimeSpan.FromMinutes(60)));
                 Assert.That(teamMinutes, Is.EqualTo(DataFreshness.NewInstallDefaultMinutes));
                 Assert.That(all, Is.Empty);
             }

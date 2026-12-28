@@ -58,6 +58,18 @@ not say this yet (assumption A10). Two files with the same `key` are both refuse
 A `sources` entry may name folders of this repository, with no branch or the connection's own. Anything else is refused with
 a clear message.
 
+## Hidden until the standard is settled (D33)
+
+`Preview__KanbanAsCode` is a server setting, off unless it is set; a local development run (`IsDevEnvironment`) has it on.
+It is not an Optional Feature, because those are listed in Settings and readable by every signed-in user.
+
+- **Off:** `supported` does not list the tracker, and creating such a connection is refused.
+- **Existing connections keep working** when it is switched off again.
+- **Why not on in `dev-latest`:** a release tags the already built image as `latest`, so both can be the same image. Our
+  own instances pass `-e Preview__KanbanAsCode=true`.
+
+This is part of F2-S1. It hides the tracker from users; the code and these documents stay public.
+
 ## From card to work item
 
 | Lighthouse | Card |

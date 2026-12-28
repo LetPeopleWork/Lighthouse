@@ -34,13 +34,6 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
             using var factory = BuildFactory();
             using var client = factory.CreateClient();
 
-            // This fixture builds its own host rather than deriving from the integration base, so it
-            // owns the schema too. The first permitted calls really do write consent rows.
-            using var scope = factory.Services.CreateScope();
-            var databaseContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            databaseContext.Database.EnsureDeleted();
-            databaseContext.Database.EnsureCreated();
-
             var permitted = 0;
             HttpStatusCode? refused = null;
 
@@ -69,6 +62,8 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
                     + "whole liveness window");
             }
 
+            using var scope = factory.Services.CreateScope();
+            var databaseContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             databaseContext.Database.EnsureDeleted();
         }
 

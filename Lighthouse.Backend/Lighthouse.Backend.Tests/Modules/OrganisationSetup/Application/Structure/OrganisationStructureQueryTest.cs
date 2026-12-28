@@ -195,6 +195,25 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
         }
 
         [Test]
+        public async Task The_notes_name_every_item_the_upgrade_moved_with_the_unit_that_lost_it_its_holder_and_the_Deliveries_it_left()
+        {
+            GivenTheLevelsAreBuilt();
+            GivenTheConnections(new Dictionary<int, string>(), []);
+            noteSources.Setup(sources => sources.MovedItems(It.IsAny<CancellationToken>())).ReturnsAsync(
+            [
+                new MovedItemNote("CHK-1", "One-click checkout", "Growth", "Payments", ["Spring release"]),
+                new MovedItemNote("CHK-3", "Search", "Growth", "Payments", []),
+            ]);
+
+            var notes = await Subject().UpgradeNotes(CancellationToken.None);
+
+            Assert.That(
+                notes.MovedItems.Select(note => $"{note.ReferenceId} {note.ItemName}: lost by {note.LostByName}, held by {note.HolderName}, left [{string.Join(", ", note.LeftDeliveries)}]"),
+                Is.EqualTo(Values("CHK-1 One-click checkout: lost by Growth, held by Payments, left [Spring release]", "CHK-3 Search: lost by Growth, held by Payments, left []")),
+                "WHAT: the upgrade notes do not name the items the upgrade moved. WHY: only these notes tell a System Admin which unit lost an item and which Delivery it left. HOW: pass on every moved item the stored notes hold.");
+        }
+
+        [Test]
         public async Task A_unit_whose_connection_no_longer_exists_reads_with_no_connection_name()
         {
             GivenTheLevelsAreBuilt();
