@@ -121,14 +121,51 @@ export function flowMetricsComeFrom(service: unknown): void {
 	answering = service as FlowMetricsService;
 }
 
-const METRICS =
-	/\b(cycleTimes|withinSle|ageInStatePercentiles|workItemAgePercentiles|throughputComparison|throughput|arrivalsComparison|arrivals|workInProgress|wipComparison|totalWorkItemAgeComparison|totalWorkItemAge|itemsInProgress|processBehaviour(?=\s*\()|predictabilityComparison|predictability(?=\s*\()|percentilesOverTime|processBehaviourOverTime|withinSleOverTime)\b/;
+const METRICS: ReadonlySet<string> = new Set([
+	"cycleTimes",
+	"withinSle",
+	"ageInStatePercentiles",
+	"workItemAgePercentiles",
+	"throughputComparison",
+	"throughput",
+	"arrivalsComparison",
+	"arrivals",
+	"workInProgress",
+	"wipComparison",
+	"totalWorkItemAgeComparison",
+	"totalWorkItemAge",
+	"itemsInProgress",
+	"processBehaviour",
+	"predictabilityComparison",
+	"predictability",
+	"percentilesOverTime",
+	"processBehaviourOverTime",
+	"withinSleOverTime",
+]);
+
+/** These words also stand for other things in a question; only with arguments do they name the metric. */
+const METRICS_WITH_ARGUMENTS: ReadonlySet<string> = new Set([
+	"processBehaviour",
+	"predictability",
+]);
+
+function metricAskedBy(question: string): string | undefined {
+	for (const [, word, argumentsStart] of question.matchAll(/(\w+)\s*(\(?)/g)) {
+		if (
+			METRICS.has(word) &&
+			(argumentsStart || !METRICS_WITH_ARGUMENTS.has(word))
+		) {
+			return word;
+		}
+	}
+	return undefined;
+}
 
 export async function askGraphQl(
 	question: { toString(): string },
 	asked: Asked,
 ): Promise<unknown> {
-	const [metric] = METRICS.exec(question.toString()) ?? [];
+	const metric = metricAskedBy(question.toString());
 	if (!answering || !metric) {
 		throw new Error(`No service answers ${metric ?? question.toString()}.`);
 	}
