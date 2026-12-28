@@ -49,7 +49,6 @@ namespace Lighthouse.Backend.API
 #pragma warning restore S6960
     {
         private const string StartDateMustBeBeforeEndDateErrorMessage = "Start date must be before end date.";
-        private const string StateMustNotBeEmptyErrorMessage = "State must not be empty.";
 
         [HttpGet("throughput")]
         public ActionResult<RunChartDataDto<PortfolioRunChartWorkItemDto>> GetThroughput(int portfolioId, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
@@ -161,7 +160,7 @@ namespace Lighthouse.Backend.API
         {
             if (string.IsNullOrWhiteSpace(state))
             {
-                return BadRequest(StateMustNotBeEmptyErrorMessage);
+                return BadRequest(TimeInStateRefusalSentences.StateMustNotBeEmpty);
             }
 
             if (startDate.Date > endDate.Date)

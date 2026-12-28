@@ -37,10 +37,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
         {
             var items = UnitItems.OnTheLevelOf<IEnumerable<WorkItemBase>>(
                 unit.Unit,
-                leafUnit => leafUnitItems.All(leafUnit),
-                upperUnit => upperUnitItems.All(upperUnit));
+                leafUnit => leafUnitItems.Numbered(leafUnit, ids),
+                upperUnit => upperUnitItems.Numbered(upperUnit, ids));
 
-            return flowItems.Rows(unit, items.Where(item => ids.Contains(item.Id))).ToDictionary(row => row.Id);
+            return flowItems.Rows(unit, items).ToDictionary(row => row.Id);
         }
 
         /// <summary>

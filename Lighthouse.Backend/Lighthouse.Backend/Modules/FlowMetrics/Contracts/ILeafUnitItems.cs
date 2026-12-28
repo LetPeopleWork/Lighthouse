@@ -9,8 +9,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
 
         IReadOnlyList<WorkItem> ToDoOrInProgress(Team leafUnit);
 
-        /// <summary>Every item, whatever its state, without its state changes.</summary>
-        IReadOnlyList<WorkItem> All(Team leafUnit);
+        /// <summary>The leaf unit's items with these ids, without their state changes.</summary>
+        IReadOnlyList<WorkItem> Numbered(Team leafUnit, IReadOnlyCollection<int> ids);
 
         /// <summary>The items in progress on the day, each in the state it was in then.</summary>
         IEnumerable<WorkItem> InProgressOn(Team leafUnit, DateTime day);

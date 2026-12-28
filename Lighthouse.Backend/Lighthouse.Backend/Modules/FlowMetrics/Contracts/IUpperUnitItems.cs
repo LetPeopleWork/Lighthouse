@@ -10,8 +10,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Contracts
 
         IReadOnlyList<Feature> ToDoOrInProgress(Portfolio upperUnit);
 
-        /// <summary>Every item, whatever its state.</summary>
-        IReadOnlyList<Feature> All(Portfolio upperUnit);
+        /// <summary>The upper unit's items with these ids.</summary>
+        IReadOnlyList<Feature> Numbered(Portfolio upperUnit, IReadOnlyCollection<int> ids);
 
         IEnumerable<Feature> InProgressOn(Portfolio upperUnit, DateTime day);
 

@@ -95,6 +95,8 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public IReadOnlyList<WorkItem> All(Team leafUnit) => workItems.ItemsOfTeam(leafUnit.Id);
 
+        public IReadOnlyList<WorkItem> Numbered(Team leafUnit, IReadOnlyCollection<int> ids) => workItems.ItemsOfLeafUnitWithIds(leafUnit.Id, ids);
+
         public IEnumerable<WorkItem> ClosedBetween(Team leafUnit, DateTime startDate, DateTime endDate)
             => dailyCounts.ClosedInDateRange(Done(leafUnit), startDate, endDate);
 

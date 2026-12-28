@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
         {
             if (string.IsNullOrWhiteSpace(state))
             {
-                throw FlowMetricsRefusals.InvalidRequest("State must not be empty.");
+                throw FlowMetricsRefusals.InvalidRequest(TimeInStateRefusalSentences.StateMustNotBeEmpty);
             }
 
             var unit = range.UnitAmong(units);

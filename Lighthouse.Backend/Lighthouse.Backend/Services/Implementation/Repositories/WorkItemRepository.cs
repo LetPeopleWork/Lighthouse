@@ -35,6 +35,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         public IReadOnlyList<WorkItem> ItemsOfTeam(int teamId)
             => GetAllByPredicate(item => item.TeamId == teamId).ToList();
 
+        public IReadOnlyList<WorkItem> ItemsOfLeafUnitWithIds(int leafUnitId, IReadOnlyCollection<int> ids)
+            => GetAllByPredicate(item => item.TeamId == leafUnitId && ids.Contains(item.Id)).ToList();
+
         public int CountItemsOfLeafUnitAlsoReadByAnother(int leafUnitId)
             => Context.WorkItems.Count(item => item.TeamId == leafUnitId
                 && Context.WorkItems.Any(other => other.ReferenceId == item.ReferenceId && other.TeamId != leafUnitId));

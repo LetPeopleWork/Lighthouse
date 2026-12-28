@@ -98,6 +98,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public IReadOnlyList<Feature> All(Portfolio upperUnit) => features.EveryFeatureOfPortfolio(upperUnit.Id);
 
+        public IReadOnlyList<Feature> Numbered(Portfolio upperUnit, IReadOnlyCollection<int> ids)
+            => [.. features.FeaturesWithIds(ids).Where(feature => feature.HolderUnitId == upperUnit.Id)];
+
         public IEnumerable<Feature> ClosedBetween(Portfolio upperUnit, DateTime startDate, DateTime endDate)
             => dailyCounts.ClosedInDateRange(Done(upperUnit), startDate, endDate);
 

@@ -31,7 +31,6 @@ namespace Lighthouse.Backend.API
 #pragma warning restore S6960
     {
         private const string StartDateMustBeBeforeEndDateErrorMessage = "Start date must be before end date.";
-        private const string StateMustNotBeEmptyErrorMessage = "State must not be empty.";
         private readonly IUnitReader unitReader;
         private readonly IConnectionReader connectionReader;
         private readonly IUnitMetrics unitMetrics;
@@ -207,7 +206,7 @@ namespace Lighthouse.Backend.API
         {
             if (string.IsNullOrWhiteSpace(state))
             {
-                return BadRequest(StateMustNotBeEmptyErrorMessage);
+                return BadRequest(TimeInStateRefusalSentences.StateMustNotBeEmpty);
             }
 
             if (startDate.Date > endDate.Date)

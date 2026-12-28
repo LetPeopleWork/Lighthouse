@@ -44,6 +44,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
         public IReadOnlyList<WorkItem> ItemsOfTeam(int teamId) => inner.ItemsOfTeam(teamId);
 
+        public IReadOnlyList<WorkItem> ItemsOfLeafUnitWithIds(int leafUnitId, IReadOnlyCollection<int> ids) => inner.ItemsOfLeafUnitWithIds(leafUnitId, ids);
+
         public int CountItemsOfLeafUnitAlsoReadByAnother(int leafUnitId) => inner.CountItemsOfLeafUnitAlsoReadByAnother(leafUnitId);
 
         public DateTime? EarliestClosedDateOfTeam(int teamId) => inner.EarliestClosedDateOfTeam(teamId);
