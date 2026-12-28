@@ -283,8 +283,14 @@ const theServerTakesTheQuestion = async (
 	};
 };
 
+const asksOnlyForTheSleRisk = ({ document }: Question) =>
+	topFieldsOf(document)
+		.flatMap((unit) => below(unit, document))
+		.every(({ name }) => name.value === "sleRisk");
+
 /** The other metrics are in neither sample, so their charts keep waiting. */
 const isInTheSamples = (question: Question) =>
+	asksOnlyForTheSleRisk(question) ||
 	partsOf(question).every(({ part }) => {
 		const [metric] = part.split(".");
 		const { flowMetrics, flowMetricsOn } = answersOf("leafUnit");

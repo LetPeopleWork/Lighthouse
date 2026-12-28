@@ -389,6 +389,7 @@ behaviour-free first commits of A2. The design of A2 is corrected before its tes
 | X23 | The unit a chart is given carries no Feature size target, although the design of B2 names one | The old hook worked the target out, but no chart, tile or list ever read it. Nothing a user sees is lost |
 | X24 | The entry of the module exports the pieces of B3 as `SleRiskTile`, `FeaturesWorkedOnTile`, `AgingChart` and `WipTile`, each given a unit and a range | The design names only their hooks. The names follow the charts of B1 and B2 |
 | X25 | B4 may also edit the set-up of the part B oracles that name what it deletes: MetricsTabTimeAndBlocked, MetricsTabSizeAndEstimates, MetricsTabLeafUnitMetrics and LeafUnitMetricsOutsideTheTab | The design allows this for the four files of part A only, but these four use the same service in their set-up. No check changes: where a test calls the old service to prove that a REST request would be seen, it sends that request itself. An independent reviewer approves the edits |
+| X26 | While the SLE risk is on its way, the aging chart and the tile of the Work Items in progress say they are loading: their items are in sight, dimmed under the spinner. When the risk cannot be loaded, they show their items without it | Found by the review of B3. The design let a late risk read as "no risk", which breaks the rule that an answer on its way never looks like an empty one, and changed what readers see today. Taken in AFK mode, open to the maintainer |
 
 **Corrections to the plan**
 

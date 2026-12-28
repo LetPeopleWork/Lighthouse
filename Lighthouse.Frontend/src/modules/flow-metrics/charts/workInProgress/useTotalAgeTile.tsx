@@ -21,7 +21,7 @@ export const totalAgeTileReads = (unit: ChartUnit) =>
 	]);
 
 export function useTotalAgeTile(unit: ChartUnit, range: DayRange): ChartView {
-	const sleRiskValues = useSleRiskOfItems(unit, range);
+	const { sleRiskValues } = useSleRiskOfItems(unit, range);
 	const terms = useRagTerms();
 	const total = useMetricRead(totalWorkItemAgeRead, unit, range);
 	const items = useMetricRead(itemsInProgressRead, unit, range);

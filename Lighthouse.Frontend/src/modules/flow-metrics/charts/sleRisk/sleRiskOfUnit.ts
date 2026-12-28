@@ -1,4 +1,5 @@
 import type { ISleRisk } from "../../../../models/Metrics/SleRisk";
+import type { WidgetStatus } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { DayRange, MetricRead } from "../../reads/metricRead";
 import { sleRiskRead } from "../../reads/sleRiskRead";
 import { useQuestionOnScreen } from "../../reads/useMetricRead";
@@ -13,16 +14,19 @@ export const withSleRiskOf = (
 ): readonly MetricRead<unknown>[] =>
 	hasSizedItems(unit) ? reads : [...reads, sleRiskRead];
 
-/** The risk of the items for a chart that shows them with or without it, so it never waits for the answer. */
+/** The risk of the items a chart shows. Its status is never a failure: items without their risk are still worth showing. */
 export function useSleRiskOfItems(
 	unit: ChartUnit,
 	range: DayRange,
-): ISleRisk[] {
-	const { data } = useQuestionOnScreen(
+): { readonly sleRiskValues: ISleRisk[]; readonly riskStatus: WidgetStatus } {
+	const { data, isLoading } = useQuestionOnScreen(
 		sleRiskRead,
 		unit,
 		range,
 		!hasSizedItems(unit),
 	);
-	return data ?? NO_RISK;
+	return {
+		sleRiskValues: data ?? NO_RISK,
+		riskStatus: isLoading ? "loading" : "ready",
+	};
 }
