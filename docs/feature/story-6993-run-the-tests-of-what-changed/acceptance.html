@@ -930,7 +930,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>O-mixed: changed-tests-show mixed (commit 6de939870, throwaway copy): one staged, one unstaged, one untracked test file; Test-Fast.ps1 -Changed -WhatIf lists &#x27;Changed since HEAD: 3 files&#x27;, all three named, runs their three classes; exit 0.
+<pre><code>mixed: staged, unstaged and untracked test files all listed (3 files) and their three classes chosen, -WhatIf, exit 0.
 </code></pre>
 
 <h3>E2</h3>
@@ -939,7 +939,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>since: branch commit changes StalenessThresholdPersistenceTest, other side later changes LighthouseAppContextUtcTest; -Changed -Since other-side -WhatIf lists 1 file and runs only the branch&#x27;s class.
+<pre><code>since: -Changed -Since other-side lists only the branch&#x27;s committed file, not the other side&#x27;s later one.
 </code></pre>
 
 <h3>E3</h3>
@@ -948,7 +948,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>classes: previews: Cache/CacheTest.cs runs only CacheTest; CacheTest + AdditionalFieldDefinitionTest runs exactly those two; reason &#x27;test class, used by no other test&#x27;; output says architecture rules not run.
+<pre><code>previews: CacheTest.cs runs only CacheTest; BlackoutForecastShiftTestBase.cs &#x27;used only in this folder&#x27; runs API/Integration; RunChartDataGenerator.cs &#x27;used outside its folder&#x27; with ForecastAsShown.cs &#x27;used only in this folder&#x27; runs the whole fast set; CacheTest.cs + Program.cs (production code) and schema.graphql (backend file that is not C#) run the whole fast set.
 </code></pre>
 
 <h3>E4</h3>
@@ -957,7 +957,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>shared: previews: BlackoutForecastShiftTestBase.cs and ConcurrencyTokenTestHelpers.cs &#x27;used only in this folder&#x27;, runs all fast tests in API/Integration. Seven helpers together: RunChartDataGenerator, OpenApiDocumentServices, OldKeyScenario, ForecastsAskedFor, QueueThatRunsAtOnce &#x27;used outside its folder&#x27;, TheCallersRights and ForecastAsShown &#x27;used only in this folder&#x27;; runs the whole fast set. A new empty BrandNewThingTest.cs is &#x27;shared test helper&#x27;, whole fast set.
+<pre><code>previews: CacheTest.cs runs only CacheTest; BlackoutForecastShiftTestBase.cs &#x27;used only in this folder&#x27; runs API/Integration; RunChartDataGenerator.cs &#x27;used outside its folder&#x27; with ForecastAsShown.cs &#x27;used only in this folder&#x27; runs the whole fast set; CacheTest.cs + Program.cs (production code) and schema.graphql (backend file that is not C#) run the whole fast set.
 </code></pre>
 
 <h3>E5</h3>
@@ -966,7 +966,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>prod: previews choosing the whole fast set with a reason per file: CacheTest.cs + Program.cs (production code); Directory.Build.props, Lighthouse.Frontend/schema.graphql, Connectors/Csv/adodata.csv, a new Lighthouse.Backend/notes-unplaced.xyz (&#x27;backend file that is not C#&#x27;). README.md alone: &#x27;not counted as backend&#x27;, No test ran.
+<pre><code>previews: CacheTest.cs runs only CacheTest; BlackoutForecastShiftTestBase.cs &#x27;used only in this folder&#x27; runs API/Integration; RunChartDataGenerator.cs &#x27;used outside its folder&#x27; with ForecastAsShown.cs &#x27;used only in this folder&#x27; runs the whole fast set; CacheTest.cs + Program.cs (production code) and schema.graphql (backend file that is not C#) run the whole fast set.
 </code></pre>
 
 <h3>E6</h3>
@@ -975,10 +975,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>whatif: every -WhatIf preview prints &#x27;Changed since&#x27;, a reason per file, &#x27;Runs:&#x27; and a &#x27;What if:&#x27; line naming the dotnet test filter and target; no test output follows; exit 0.
+<pre><code>whatif: each -WhatIf preview prints the files with reasons, Runs: and the What if: dotnet test line; no test output; exit 0.
 </code></pre>
 
-<pre><code>zero: real run with only docs/ci-learnings.md changed: per-file reason then &#x27;No test ran.&#x27;, exit 2. -Changed -NoBuild and -Since without -Changed: refused, message says why and what to do, exit 2, nothing built. Plain dotnet test with filter FullyQualifiedName~NoTestHasThisName: &#x27;No test matches the given testcase filter&#x27;, exit code 1.
+<pre><code>zero: real run with only docs/ci-learnings.md changed: &#x27;No test ran.&#x27; exit 2; -NoBuild with -Changed and -Since without -Changed refused with reason and remedy, exit 2; plain dotnet test with a filter matching nothing: &#x27;No test matches&#x27;, exit 1.
 </code></pre>
 
 <h3>E7</h3>
@@ -987,7 +987,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>zero: real run with only docs/ci-learnings.md changed: per-file reason then &#x27;No test ran.&#x27;, exit 2. -Changed -NoBuild and -Since without -Changed: refused, message says why and what to do, exit 2, nothing built. Plain dotnet test with filter FullyQualifiedName~NoTestHasThisName: &#x27;No test matches the given testcase filter&#x27;, exit code 1.
+<pre><code>zero: real run with only docs/ci-learnings.md changed: &#x27;No test ran.&#x27; exit 2; -NoBuild with -Changed and -Since without -Changed refused with reason and remedy, exit 2; plain dotnet test with a filter matching nothing: &#x27;No test matches&#x27;, exit 1.
 </code></pre>
 
 <h3>E8</h3>
@@ -996,10 +996,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>excluded: previews: ApiKeySignInWireContractTest, ReportNotesTextBoundOnPostgresTest, DeliveriesControllerIntegrationTest named &#x27;outside the fast set, NOT RUN&#x27; with a command to run by name; JiraWriteBackTest, AzureDevOpsWriteBackTest, JiraWorkTrackingConnectorTest named &#x27;live tracker test, run it on purpose&#x27; (the connector file&#x27;s fast class JiraHistoryCutoffTest is chosen). Every chosen filter carries TestCategory!=Integration and the five live-connector exclusions. Get-Help of Test-Fast.ps1 describes -Changed, -WhatIf, exit codes.
-</code></pre>
-
-<pre><code>classes: previews: Cache/CacheTest.cs runs only CacheTest; CacheTest + AdditionalFieldDefinitionTest runs exactly those two; reason &#x27;test class, used by no other test&#x27;; output says architecture rules not run.
+<pre><code>excluded: ReportNotesTextBoundOnPostgresTest named outside the fast set NOT RUN with a by-name command; JiraWriteBackTest named live tracker test, run on purpose; only CacheTest chosen; the chosen filter carries TestCategory!=Integration and the five live-connector exclusions.
 </code></pre>
 
 <h3>E9</h3>
@@ -1008,26 +1005,20 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>old: changed-tests-show old-scripts: no file outside docs/feature and docs/evolution names dev-test.sh or dev-test.ps1; both files are gone.
+<pre><code>old-scripts: no file names dev-test.sh or dev-test.ps1; both gone.
 </code></pre>
 
 <h3>E10</h3>
 
-<p>unmet</p>
+<p>met</p>
 
 <h4>Observations</h4>
 
-<pre><code>break: my one live break, feature-proof story-6993-run-the-tests-of-what-changed break 2 BaseClass: ProbeTimedOut, ended at the declared 60 s timeout before any result. breaks 2 lists five breaks. I saw no break run and no matching unbroken run, only the recorded results. git status of the checkout empty afterwards.
+<pre><code>Second examination, candidate 96b830a91. feature-proof break 2 BaseClass Plain, BaseClass: with the connection health base class broken, the command chose &#x27;all fast tests in Modules/TrackerIntegration/Application/ConnectionHealth&#x27; (changed file ConnectionHealthScenario.cs used only in this folder); Failed 7, Passed 1 of 8, exit 1, red tests declared in other files (ConnectionHealthCheckTest.cs, StaleConnectionHealthPassTest.cs, ConnectionHealthQueryTest.cs, two scenario names).
 </code></pre>
 
-<pre><code>docs: changed-tests-show documents shows recorded runs from the feature&#x27;s s2-breaks.json (BaseClass 7 failed of 8, PartialClass 38 of 111, Helper 2 of 18320, Csv 1 of 18320, Plain 28 passed; each with exit code, seconds to start, test seconds, load) and excerpts of CLAUDE.md, test-writing SKILL.md and ARCHITECTURE.md describing -Changed: changed classes or folder, whole fast set, no test when no backend file changed.
+<pre><code>Same probe, Plain: one changed test class, no break: runs NamedMeasureByLevelTest, Passed 28 of 28, exit 0. It is a different selection than the broken one; an unbroken run of the 8 ConnectionHealth tests was not part of this probe.
 </code></pre>
-
-<p>observation_gap</p>
-
-<h4>Waiver</h4>
-
-<p>None.</p>
 
 <h3>E11</h3>
 
@@ -1035,7 +1026,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>docs: changed-tests-show documents shows recorded runs from the feature&#x27;s s2-breaks.json (BaseClass 7 failed of 8, PartialClass 38 of 111, Helper 2 of 18320, Csv 1 of 18320, Plain 28 passed; each with exit code, seconds to start, test seconds, load) and excerpts of CLAUDE.md, test-writing SKILL.md and ARCHITECTURE.md describing -Changed: changed classes or folder, whole fast set, no test when no backend file changed.
+<pre><code>documents: recorded runs of BaseClass, PartialClass, Helper, Csv, Plain with counts, exit codes, seconds and load; CLAUDE.md, test-writing SKILL.md and ARCHITECTURE.md excerpts describe -Changed: changed classes or folder, whole fast set, no test when no backend file changed.
 </code></pre>
 
 <h3>E12</h3>
@@ -1044,7 +1035,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>ci: ci-test-timings-switch-show for off and OFF: every timings extract/upload step, Check test-time budget and the Test-time budget script job skipped, frontend per-test limit off; Build Backend, Test Backend, Build Frontend still run. For empty, on, false: all tracking runs, limit on. Local evaluation assuming a green push, not a GitHub run.
+<pre><code>ci switch: off: all timings extract, upload and budget steps and the budget script job skipped, frontend per-test limit off, build and test steps run; empty value: tracking steps run, limit on (upload of results skipped only because the push is assumed green). --help prints a usage. Local evaluation, not a GitHub run.
 </code></pre>
 
 <h3>E13</h3>
@@ -1053,7 +1044,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Observations</h4>
 
-<pre><code>pack: package-targets-show: package-app asks and uses win-x64 linux-x64, macOS job asks and uses osx-arm64, both build Lighthouse.Shipped.slnf (Backend + two Migrations projects, no test project); ci_backend and ci_sonar_gates build the whole backend folder. It also shows a recorded old/new publish comparison (2026-12-28, Linux): linux-x64 18/18, osx-arm64 19/19, win-x64 23/23 files, no difference in names or content; wwwroot not built.
+<pre><code>pack: package-app asks and uses win-x64 linux-x64, macOS job osx-arm64, both build Lighthouse.Shipped.slnf without test project; verify and sonar build the whole backend folder; recorded old/new publish comparison: linux-x64 18/18, osx-arm64 19/19, win-x64 23/23 files, no difference; wwwroot not built.
 </code></pre>
 
 </body></html>
