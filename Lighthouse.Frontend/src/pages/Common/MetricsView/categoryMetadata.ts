@@ -2,6 +2,7 @@ import {
 	type MetricsFetchKey,
 	metricsFetchKeys,
 } from "../../../hooks/metricsFetchKeys";
+import type { MovedWidgetKey } from "../../../modules/flow-metrics";
 export type CategoryKey =
 	"flow-overview" | "flow-metrics" | "predictability" | "portfolio";
 
@@ -13,7 +14,7 @@ export type CategoryDefinition = {
 };
 
 export type WidgetPlacement = {
-	readonly widgetKey: string;
+	readonly widgetKey: MovedWidgetKey;
 	readonly size: "small" | "medium" | "large" | "xlarge";
 	readonly ownerFilter?: "portfolio-only" | "team-only";
 };
@@ -198,17 +199,14 @@ export function getTrendPolicy(widgetKey: string): TrendPolicy {
  */
 const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 	// --- flow-overview ---------------------------------------------------------------------
-	// The card says how many of these are at risk, and its View Data dialog lists them with the
-	// risk column.
-	wipOverview: ["sleRisk"],
-	sleRisk: ["inProgressItems", "sleRisk"],
+	wipOverview: [],
+	sleRisk: [],
 	staleOverview: [],
 	blockedOverview: [],
 	blockedCountHistory: [],
 	stateTimeCumulative: [],
 	flowEfficiency: [],
-	// body + view-data come from the featuresInProgress prop, not from useMetricsData
-	featuresWorkedOnOverview: ["featuresWorkedOnInfo"],
+	featuresWorkedOnOverview: [],
 	totalWorkItemAge: [],
 	predictabilityScore: [],
 	percentiles: [],
@@ -220,8 +218,7 @@ const widgetFetchRequirements: Record<string, readonly MetricsFetchKey[]> = {
 
 	// --- flow-metrics ----------------------------------------------------------------------
 	cycleScatter: [],
-	// The chart asks for everything but the risk of each item.
-	aging: ["sleRisk"],
+	aging: [],
 	throughput: [],
 	wipOverTime: [],
 	totalWorkItemAgeOverTime: [],

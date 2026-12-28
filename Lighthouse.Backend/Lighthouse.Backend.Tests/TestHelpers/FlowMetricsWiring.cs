@@ -68,6 +68,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<ItemsPerDayReader>();
             services.TryAddScoped<ItemListReader>();
             services.TryAddScoped<FeatureSizeReader>();
+            services.TryAddScoped<WorkedOnFeatureReader>();
             services.TryAddScoped<ProcessBehaviourReader>();
 
             return services;

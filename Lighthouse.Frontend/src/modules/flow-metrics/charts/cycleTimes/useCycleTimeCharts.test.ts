@@ -598,12 +598,13 @@ describe("The tile of the share within the expectation", () => {
 
 describe("The tile of the Work Item Age percentiles", () => {
 	it("compares the last day with the day before the range, and rates and lists what is in progress", async () => {
+		theServerAnswers({ getSleRisk: async () => [{ referenceId: "ZEN-1" }] });
+
 		const { now } = await open(
 			() =>
 				useWorkItemAgePercentilesTile(
 					{ ...unit, sle: { percentile: 85, value: 2 }, sleRangeInDays: 2 },
 					january,
-					{ sleRiskValues: [{ referenceId: "ZEN-1" } as never] },
 				),
 			undefined,
 		);

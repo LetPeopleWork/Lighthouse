@@ -48,6 +48,10 @@ type FlowMetricsService = {
 	getArrivalsInfo(unit: number, start: Date, end: Date): unknown;
 	getWorkInProgressOverTime(unit: number, start: Date, end: Date): unknown;
 	getInProgressItems(unit: number, day: Date): unknown;
+	getSleRisk?(unit: number): unknown;
+	getForecastInputCandidates?(unit: number): unknown;
+	getFeaturesInProgress?(unit: number, asOf: Date): unknown;
+	getFeaturesWorkedOnInfo?(unit: number, start: Date, end: Date): unknown;
 	getTotalWorkItemAge(unit: number, day: Date): unknown;
 	getWipOverviewInfo(unit: number, start: Date, end: Date): unknown;
 	getTotalWorkItemAgeInfo(unit: number, start: Date, end: Date): unknown;
@@ -193,7 +197,22 @@ const METRICS: ReadonlySet<string> = new Set([
 	"featureSizes",
 	"sizeAgainstEstimate",
 	"estimateAgainstCycleTime",
+	"featuresInProgress",
+	"featuresWorkedOnComparison",
 ]);
+
+/** What a unit is asked for without a range. A service that says nothing has nothing to show. */
+const unitAnswers: Readonly<
+	Record<
+		string,
+		(service: FlowMetricsService, asked: Asked) => Promise<unknown>
+	>
+> = {
+	sleRisk: async (service, { number }) =>
+		(await service.getSleRisk?.(number)) ?? [],
+	forecastInputCandidates: async (service, { number }) =>
+		await service.getForecastInputCandidates?.(number),
+};
 
 /** These words also stand for other things in a question; only with arguments do they name the metric. */
 const METRICS_WITH_ARGUMENTS: ReadonlySet<string> = new Set([
@@ -217,6 +236,16 @@ export async function askGraphQl(
 	question: { toString(): string },
 	asked: Asked,
 ): Promise<unknown> {
+	const ofTheUnit = Object.keys(unitAnswers).find((name) =>
+		new RegExp(`\\b${name}\\b`).test(question.toString()),
+	);
+	if (answering && ofTheUnit) {
+		return {
+			unit: {
+				[ofTheUnit]: await unitAnswers[ofTheUnit](answering, asked),
+			},
+		};
+	}
 	const sizeOrEstimates = Object.keys(sizeAndEstimateAnswers).filter((name) =>
 		new RegExp(`\\b${name}\\b`).test(question.toString()),
 	);
@@ -328,6 +357,24 @@ const timeAndBlockedAnswers: Partial<
 		(service: FlowMetricsService, asked: Asked) => Promise<unknown>
 	>
 > = {
+	featuresInProgress: async (service, { number, day }) => {
+		const inProgress = (await service.getFeaturesInProgress?.(
+			number,
+			day ? new Date(day) : new Date(),
+		)) as { items: Row[]; hiddenCount: number } | undefined;
+		return {
+			items: (inProgress?.items ?? []).map((row) => ({
+				...flowItemInProgressFrom(row),
+				owningUnitName: row.owningTeam ?? "",
+				forecasts: forecastsFrom(row),
+			})),
+			hiddenCount: inProgress?.hiddenCount ?? 0,
+		};
+	},
+	featuresWorkedOnComparison: async (service, asked) => {
+		const info = await service.getFeaturesWorkedOnInfo?.(...rangeOf(asked));
+		return info ? metricTotalFrom(info) : null;
+	},
 	timePerState: async (service, asked) => {
 		const range = rangeOf(asked);
 		const itemIds = asked.itemIds?.length ? [...asked.itemIds] : undefined;

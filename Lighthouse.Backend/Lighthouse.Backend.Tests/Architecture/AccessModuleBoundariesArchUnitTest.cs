@@ -114,8 +114,11 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl.UnitFlowMetricsField",
             "Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl.UnitFlowMetricsOnDayField",
+            "Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl.UnitForecastInputField",
+            "Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl.UnitSleRiskField",
             "Lighthouse.Backend.Modules.FlowMetrics.Application.FeatureSizeReader",
             "Lighthouse.Backend.Modules.FlowMetrics.Application.FeatureSizes",
+            "Lighthouse.Backend.Modules.FlowMetrics.Application.WorkedOnFeatureReader",
             "Lighthouse.Backend.Modules.Forecasting.Adapters.GraphQl.FlowItemForecastLoader",
             "Lighthouse.Backend.Modules.Forecasting.Application.OutlookReason",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.UnitQuery",

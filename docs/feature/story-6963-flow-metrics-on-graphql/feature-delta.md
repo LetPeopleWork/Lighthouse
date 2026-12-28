@@ -387,6 +387,7 @@ behaviour-free first commits of A2. The design of A2 is corrected before its tes
 | X21 | View Data of the process behaviour chart of the Feature size lists only the Features the chart draws, like the other five charts. Until now it listed all Features of the size chart, also open ones and ones without a size | The maintainer, 2026-12-28: "keep like this, makes sense". A wanted difference from REST; the size chart keeps its own list |
 | X22 | Time per state combines picked items and a named Cycle Time. Until now the picked items were ignored once a Cycle Time was chosen | The maintainer, 2026-12-28: "make it work properly". A wanted difference a user can see |
 | X23 | The unit a chart is given carries no Feature size target, although the design of B2 names one | The old hook worked the target out, but no chart, tile or list ever read it. Nothing a user sees is lost |
+| X24 | The entry of the module exports the pieces of B3 as `SleRiskTile`, `FeaturesWorkedOnTile`, `AgingChart` and `WipTile`, each given a unit and a range | The design names only their hooks. The names follow the charts of B1 and B2 |
 
 **Corrections to the plan**
 

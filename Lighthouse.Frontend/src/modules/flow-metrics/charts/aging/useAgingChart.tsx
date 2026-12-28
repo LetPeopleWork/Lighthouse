@@ -1,6 +1,5 @@
 import WorkItemAgingChart from "../../../../components/Common/Charts/WorkItemAgingChart";
 import { dayOf } from "../../../../hooks/useMetricsQuery";
-import type { ISleRisk } from "../../../../models/Metrics/SleRisk";
 import { computeWorkItemAgeChartRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
@@ -20,9 +19,10 @@ import {
 } from "../../reads/workItemAgePercentilesRead";
 import { type ChartUnit, ownerKindOf } from "../chartUnit";
 import { inFlightItemsOf } from "../itemLists";
+import { useSleRiskOfItems, withSleRiskOf } from "../sleRisk/sleRiskOfUnit";
 import type { ChartView } from "../standAloneChart";
 
-export const agingChartReads = [
+const itemReads = [
 	itemsInProgressRead,
 	cycleTimePercentilesRead(),
 	ageInStateRead,
@@ -31,19 +31,22 @@ export const agingChartReads = [
 	earlierWorkItemAgePercentilesRead,
 ] as const;
 
+export const agingChartReads = (unit: ChartUnit) =>
+	withSleRiskOf(unit, itemReads);
+
 /** What the aging chart weighs the items against, which the Metrics tab gets elsewhere. */
 export type AgingLines = {
 	/** Whether the unit says when an item counts as blocked. Only the tab knows, so elsewhere the chart is not rated. */
 	readonly hasBlockedConfig?: boolean;
-	readonly sleRiskValues?: ISleRisk[];
 };
 
 export function useAgingChart(
 	unit: ChartUnit,
 	range: DayRange,
-	{ sleRiskValues = [], hasBlockedConfig }: AgingLines = {},
+	{ hasBlockedConfig }: AgingLines = {},
 ): ChartView {
 	const terms = useRagTerms();
+	const sleRiskValues = useSleRiskOfItems(unit, range);
 	const inProgress = useMetricRead(itemsInProgressRead, unit, range);
 	const cycleTimes = useMetricRead(cycleTimePercentilesRead(), unit, range);
 	const ageInState = useMetricRead(ageInStateRead, unit, range);

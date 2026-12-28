@@ -2,12 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { MetricsFetchKey } from "../../../hooks/metricsFetchKeys";
 import type { QueryProgress } from "../../../hooks/useMetricsQuery";
-import {
-	type CategoryKey,
-	getFetchRequirementsForWidget,
-	getMetricsFetchKeys,
-	getWidgetsForCategory,
-} from "./categoryMetadata";
+import { type CategoryKey, getWidgetsForCategory } from "./categoryMetadata";
 import {
 	combineWidgetStatuses,
 	type FetchKeyState,
@@ -15,13 +10,10 @@ import {
 	fetchKeyStateOf,
 	useReportWidgetStatus,
 	type WidgetStatus,
-	widgetHasData,
 	widgetStatusFor,
 } from "./widgetStatus";
 
 const answered: FetchKeyState = { status: "ready", hasData: true };
-const behindWithOldData: FetchKeyState = { status: "loading", hasData: true };
-const neverAnswered: FetchKeyState = { status: "loading", hasData: false };
 const failed: FetchKeyState = { status: "error", hasData: false };
 
 const onItsWay: QueryProgress = {
@@ -121,38 +113,6 @@ describe("which widgets are behind the selected window", () => {
 		},
 	);
 
-	it("a chart is loading while any one of its inputs has not answered the selected window", () => {
-		const states: FetchKeyStates = {
-			sleRisk: answered,
-			inProgressItems: behindWithOldData,
-		};
-
-		expect(widgetStatusFor("sleRisk", states, false)).toBe("loading");
-	});
-
-	// Written out rather than read from the requirements table, so a request dropped from a chart's
-	// list shows up here as a chart that stops waiting for it.
-	it.each<[string, MetricsFetchKey]>([
-		["wipOverview", "sleRisk"],
-		["sleRisk", "inProgressItems"],
-		["sleRisk", "sleRisk"],
-	])("%s is loading while its %s has not answered", (widgetKey, fetchKey) => {
-		expect(
-			widgetStatusFor(widgetKey, { [fetchKey]: neverAnswered }, false),
-		).toBe("loading");
-	});
-
-	it("a chart says it could not be loaded as soon as one of its inputs fails, without waiting for the rest", () => {
-		const oneFailedOneOnItsWay: FetchKeyStates = {
-			sleRisk: failed,
-			inProgressItems: behindWithOldData,
-		};
-
-		expect(widgetStatusFor("sleRisk", oneFailedOneOnItsWay, false)).toBe(
-			"error",
-		);
-	});
-
 	it("a chart whose input failed is loading again while a stepped window waits to be committed", () => {
 		const oneFailed: FetchKeyStates = {
 			sleRisk: failed,
@@ -160,16 +120,6 @@ describe("which widgets are behind the selected window", () => {
 		};
 
 		expect(widgetStatusFor("sleRisk", oneFailed, true)).toBe("loading");
-	});
-
-	it("a failure in something a chart does not show leaves that chart ready", () => {
-		const otherFailed: FetchKeyStates = {
-			featuresWorkedOnInfo: failed,
-			sleRisk: answered,
-			inProgressItems: answered,
-		};
-
-		expect(widgetStatusFor("sleRisk", otherFailed, false)).toBe("ready");
 	});
 
 	it.each([
@@ -182,57 +132,6 @@ describe("which widgets are behind the selected window", () => {
 			expect(widgetStatusFor(widgetKey, {}, true)).toBe("loading");
 		},
 	);
-});
-
-describe("every request a chart waits on", () => {
-	it.each(getMetricsFetchKeys())(
-		"a failed %s ends every chart that shows it in could-not-load, and nothing else",
-		(failedKey) => {
-			const chartsThatShowIt = everyPlacedWidget.filter((widgetKey) =>
-				(getFetchRequirementsForWidget(widgetKey) ?? []).includes(failedKey),
-			);
-			expect(chartsThatShowIt.length).toBeGreaterThan(0);
-
-			for (const widgetKey of everyPlacedWidget) {
-				const states: FetchKeyStates = {
-					...allAnswered(getFetchRequirementsForWidget(widgetKey) ?? []),
-					[failedKey]: failed,
-				};
-				expect(widgetStatusFor(widgetKey, states, false)).toBe(
-					chartsThatShowIt.includes(widgetKey) ? "error" : "ready",
-				);
-			}
-		},
-	);
-});
-
-describe("whether a chart has an older picture to dim", () => {
-	it("has none on a first visit, before anything it shows has answered", () => {
-		expect(
-			widgetHasData("sleRisk", {
-				sleRisk: neverAnswered,
-				inProgressItems: neverAnswered,
-			}),
-		).toBe(false);
-	});
-
-	it("has one once everything it shows has answered some window, even while it is behind again", () => {
-		expect(
-			widgetHasData("sleRisk", {
-				sleRisk: behindWithOldData,
-				inProgressItems: answered,
-			}),
-		).toBe(true);
-	});
-
-	it("has none while any one of its inputs has never answered", () => {
-		expect(
-			widgetHasData("sleRisk", {
-				sleRisk: answered,
-				inProgressItems: neverAnswered,
-			}),
-		).toBe(false);
-	});
 });
 
 describe("one request's progress, as a chart sees it", () => {

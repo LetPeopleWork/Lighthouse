@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import {
 	combineWidgetStatuses,
 	type FetchKeyStates,
@@ -30,17 +29,4 @@ export function frameStateOf(
 		hasContentToDim:
 			columnsStatus === "ready" && widgetHasData(widgetKey, fetchStates),
 	};
-}
-
-// Until a chart's data has arrived once, its frame shows the lone spinner rather than a chart
-// drawn from empty defaults.
-export function bodyOf(
-	widgetKey: string,
-	node: ReactNode,
-	fetchStates: FetchKeyStates,
-	columnsStatus: WidgetStatus,
-): ReactNode {
-	return columnsStatus === "ready" && widgetHasData(widgetKey, fetchStates)
-		? node
-		: null;
 }

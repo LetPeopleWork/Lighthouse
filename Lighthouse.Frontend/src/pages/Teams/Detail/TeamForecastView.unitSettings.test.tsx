@@ -1,4 +1,4 @@
-import { render, waitFor } from "@testing-library/react";
+import { waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import type { Team } from "../../../models/Team/Team";
@@ -8,7 +8,14 @@ import {
 	createMockTeamMetricsService,
 	createMockUnitService,
 } from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import TeamForecastView from "./TeamForecastView";
+
+vi.mock("../../../services/Api/askGraphQl", async (importOriginal) => ({
+	...(await importOriginal<object>()),
+	askGraphQl: (await import("../../../tests/flowMetricsFromService"))
+		.askGraphQl,
+}));
 
 vi.mock("../../../services/TerminologyContext", () => ({
 	useTerminology: () => ({

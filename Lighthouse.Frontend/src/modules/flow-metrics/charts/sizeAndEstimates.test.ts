@@ -248,6 +248,43 @@ describe("The Features left out of the size chart", () => {
 	});
 });
 
+describe("The ratings of the size charts for a reader who may not open every Feature", () => {
+	const percentiles = [{ percentile: 85, value: 12 }];
+	const answered = (...features: ReturnType<typeof item>[]) =>
+		answers.set("featureSizes", {
+			features,
+			percentiles,
+			hiddenCount: 2,
+			comparison: { percentiles, comparison: undefined },
+		});
+	const open = [item(1, "Done", 3), item(2, "Done", 5), item(3, "Doing", 4)];
+
+	it.each([
+		["useFeatureSizeChart", useFeatureSizeChart],
+		["useFeatureSizePercentilesTile", useFeatureSizePercentilesTile],
+	])("%s judges only the Features answered", (_name, chart) => {
+		answered(...open);
+		const within = renderHook(() => chart(unit, range)).result.current;
+		expect(within.status).toBe("ready");
+		expect(within.header?.tipText).toContain(
+			"All active Goals are within the expected size range",
+		);
+
+		answered(...open, item(4, "Doing", 40));
+		const larger = renderHook(() => chart(unit, range)).result.current;
+		expect(larger.header?.tipText).toContain("exceed the 85th percentile");
+	});
+
+	it("lists only the finished ones behind the percentiles, without a number left out", () => {
+		answered(...open);
+
+		const list = listOf(useFeatureSizePercentilesTile);
+
+		expect(idsOf(list?.items)).toEqual([1, 2]);
+		expect(list?.hiddenCount).toBeUndefined();
+	});
+});
+
 describe("The frame of the estimate chart on the Metrics tab", () => {
 	const isPlaced = () =>
 		renderHook(() => useIsEstimationChartPlaced(unit, range, true)).result

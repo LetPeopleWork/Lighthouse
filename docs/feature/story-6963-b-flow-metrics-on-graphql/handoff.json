@@ -613,13 +613,427 @@
 "stimulus": "F483",
 "user_result": "F485"
 }
+],
+"S3": [
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_leaf_unit_with_nothing_in_it_answers_empty_lists_and_zeros",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/LeafUnitMetricsOverGraphQlTest.cs"
+},
+"expected": "F487",
+"stimulus": "F486",
+"user_result": "F488"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "An_upper_unit_answers_null_for_what_only_a_leaf_unit_has",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/LeafUnitMetricsOverGraphQlTest.cs"
+},
+"expected": "F490",
+"stimulus": "F489",
+"user_result": "F491"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Somebody_without_the_right_learns_nothing_the_unit_field_holds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/LeafUnitMetricsOverGraphQlTest.cs"
+},
+"expected": "F493",
+"stimulus": "F492",
+"user_result": "F494"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F498",
+"test": "A_unit_that_does_not_exist_has_no_risk_and_no_forecast_input",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/LeafUnitMetricsOverGraphQlTest.cs"
+},
+"expected": "F496",
+"stimulus": "F495",
+"user_result": "F497"
+},
+{
+"covers": [
+"P1",
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "What_only_a_leaf_unit_has_is_what_REST_answers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/LeafUnitMetricsOverGraphQlTest.cs"
+},
+"expected": "F500",
+"stimulus": "F499",
+"user_result": "F501"
+},
+{
+"covers": [
+"P8",
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Features_the_reader_may_not_open_are_left_out_counted_and_not_named",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/LeafUnitMetricsOverGraphQlTest.cs"
+},
+"expected": "F503",
+"stimulus": "F502",
+"user_result": "F504"
+},
+{
+"covers": [
+"P1",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_unit_that_published_no_target_has_no_item_at_risk",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/LeafUnitMetricsOverGraphQlTest.cs"
+},
+"expected": "F506",
+"stimulus": "F505",
+"user_result": "F507"
+},
+{
+"covers": [
+"P1",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Somebody_who_may_only_read_is_answered_the_sample_the_leaf_unit_charts_are_tested_with",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/LeafUnitMetricsOverGraphQlTest.cs"
+},
+"expected": "F509",
+"stimulus": "F508",
+"user_result": "F510"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows a leaf unit its items at risk and its Features, with limit and comparison, and asks nothing over REST",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx"
+},
+"expected": "F512",
+"stimulus": "F511",
+"user_result": "F374"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "lists behind %s the items with their SLE risk, or every Feature with the number left out",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx"
+},
+"expected": "F514",
+"stimulus": "F513",
+"user_result": "F515"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "lists every Feature behind the tile with its columns, the rows without a Feature and the number left out",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F517",
+"stimulus": "F516",
+"user_result": "F518"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F549",
+"test": "Somebody_without_the_right_learns_nothing_the_unit_field_holds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/LeafUnitMetricsOverGraphQlTest.cs"
+},
+"expected": "F547",
+"stimulus": "F546",
+"user_result": "F548"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows a leaf unit its items at risk and its Features from a unit and a range alone",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F520",
+"stimulus": "F519",
+"user_result": "F521"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "lists every Work Item in progress with its risk behind the SLE risk tile",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F520",
+"stimulus": "F519",
+"user_result": "F521"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "weighs the items of a leaf unit against their SLE risk, asked once for both",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F523",
+"stimulus": "F522",
+"user_result": "F524"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows the items of an upper unit without a risk, never left loading",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F523",
+"stimulus": "F522",
+"user_result": "F524"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows its items without a risk when the SLE risk %s",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F526",
+"stimulus": "F525",
+"user_result": "F527"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "%s shows a spinner, then says its items could not be loaded",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F526",
+"stimulus": "F525",
+"user_result": "F527"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "%s shows a spinner, then says %s could not be loaded, while the other tile shows",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F529",
+"stimulus": "F528",
+"user_result": "F530"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows a dash for no risk and a zero for no Feature when there is nothing",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F529",
+"stimulus": "F528",
+"user_result": "F530"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "when %s cannot be loaded, %s says so and its neighbour shows",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx"
+},
+"expected": "F532",
+"stimulus": "F531",
+"user_result": "F533"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "%s shows its items when the SLE risk cannot be loaded",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx"
+},
+"expected": "F532",
+"stimulus": "F531",
+"user_result": "F533"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "asks the Features of today only, and hides the comparison of the earlier range until that of the new one is there",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx"
+},
+"expected": "F535",
+"stimulus": "F534",
+"user_result": "F536"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "never shows the Features or the risk of an earlier unit as those of the current one",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx"
+},
+"expected": "F535",
+"stimulus": "F534",
+"user_result": "F536"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "has neither tile on an upper unit and asks nothing about them",
+"test_path": "Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabLeafUnitMetrics.test.tsx"
+},
+"expected": "F538",
+"stimulus": "F537",
+"user_result": "F539"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "claims no risk and no Feature count for an upper unit",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F538",
+"stimulus": "F537",
+"user_result": "F539"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "hands the forecast form the Work Items in progress, the backlog and the Features, asked over GraphQL",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F541",
+"stimulus": "F540",
+"user_result": "F542"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "offers no quick picks and says nothing when the candidates cannot be loaded",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F541",
+"stimulus": "F540",
+"user_result": "F542"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows the Throughput of both periods of the backtest, over GraphQL, counting %s",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F544",
+"stimulus": "F543",
+"user_result": "F545"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows a spinner while the Throughput of the backtest is on its way, then says why it could not be loaded",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F544",
+"stimulus": "F543",
+"user_result": "F545"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "never offers the quick picks of an earlier unit while those of the next one are on their way",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx"
+},
+"expected": "F551",
+"stimulus": "F550",
+"user_result": "F552"
+}
 ]
 },
 "counters": {
 "C": 1,
 "D": 4,
 "E": 17,
-"F": 485,
+"F": 552,
 "K": 6,
 "L": 2,
 "P": 11,
@@ -3190,14 +3604,81 @@
 "F483": "A reader opens the list of blocked items of an upper unit",
 "F484": "The column Blocked since is shown and no size column",
 "F485": "The reader sees how long each item has been blocked",
+"F486": "Ask a leaf unit with no work for all four",
+"F487": "Empty lists and zeros, not null",
+"F488": "Nothing in the range reads differently from not available on this level",
+"F489": "Ask an upper unit for all four",
 "F49": "Every chart choice can be answered by one query per chart that holds all its reads.",
+"F490": "Each is null and no error stands beside it",
+"F491": "A metric the level does not have is answered as not available",
+"F492": "Somebody who may not read the unit asks its SLE risk or its forecast inputs alone",
+"F493": "Refused as not allowed, with no number and no name",
+"F494": "Only readers of a unit see its numbers",
+"F495": "Ask SLE risk and forecast inputs of a unit that does not exist",
+"F496": "Not found",
+"F497": "A missing unit does not read as a unit with no work",
+"F498": "An answer that is not-found only because the unit lookup refuses before the new fields are read",
+"F499": "Ask a leaf unit for the Features it works on, their count against the start of the range, SLE risk and forecast inputs",
 "F5": "Over GraphQL a range whose start is after its end is refused as an invalid request, and so is a question for the time in one state that names no state. No numbers are returned",
 "F50": "Lists asked only on opening and answers shared between charts need separate keys.",
+"F500": "Every row, number and date equals what REST answers from the same data",
+"F501": "The charts and the forecast view show the same numbers as before",
+"F502": "A reader who may not open some Features asks for the same",
+"F503": "Hidden Features are left out and counted, neither they nor units she may not read are named",
+"F504": "A shortened list says how many were left out",
+"F505": "Ask SLE risk of a leaf unit without a published target",
+"F506": "An empty list",
+"F507": "No item is shown at risk of a target nobody set",
+"F508": "A reader with read rights asks a leaf and an upper unit",
+"F509": "The answers are the sample the web app tests read",
 "F51": "Opening the time-in-state dialog would ask the bar chart data again.",
+"F510": "The web app is tested against answers the server really gives",
+"F511": "Open the Metrics tab of a leaf unit",
+"F512": "Items at risk and Features worked on with limit and comparison, over GraphQL, no REST request",
+"F513": "Open the lists behind the SLE risk, Features, WIP and aging widgets",
+"F514": "Items with their SLE risk, rows without a Feature, number left out",
+"F515": "Lists as before",
+"F516": "Open the list of the Features tile alone",
+"F517": "All columns it offers today, both rows without a Feature and the hidden count",
+"F518": "The list is complete and says what it leaves out",
+"F519": "Give the two tiles and their lists only a leaf unit and a range",
 "F52": "A flowMetrics value whose start is after its end",
+"F520": "Count at risk, Features of today, comparison of the range, lists, no REST request",
+"F521": "The tiles work on any page",
+"F522": "Give the aging chart and WIP tile a unit of either level and a range",
+"F523": "Items shown; risk on a leaf unit asked once, none on an upper unit, never left loading",
+"F524": "Both stand alone",
+"F525": "SLE risk late or failed; items in progress failed, for charts alone",
+"F526": "Items without risk; or spinner then could not be loaded",
+"F527": "A failure is said and no chart hangs",
+"F528": "One tile's read fails outside the tab, or nothing is in progress",
+"F529": "That tile says could not be loaded; empty shows a dash and a zero",
 "F53": "A chart waiting, loaded, or failed on its own, with the previous answer only dimmed under a spinner",
+"F530": "Failed differs from empty",
+"F531": "A read of a leaf unit fails on the tab",
+"F532": "That widget says so, neighbours show; WIP and aging keep their items without the risk",
+"F533": "Other widgets still show",
+"F534": "Choose another range or another unit on the tab",
+"F535": "Earlier comparison, Features and risk not shown as current",
+"F536": "No earlier value beside a current number",
+"F537": "Upper unit on the tab, and the two tiles alone",
+"F538": "No tile and no question on the tab; alone no risk, no count, not loading",
+"F539": "Nothing is claimed for a level without the metric",
 "F54": "reading the moved metrics",
+"F540": "Open the forecast view of a leaf unit, with candidates answered or failing",
+"F541": "Form gets WIP, backlog and Features over GraphQL; on failure no quick picks and no message",
+"F542": "The forecast view works as before",
+"F543": "Show a backtest result, answered, slow or failing",
+"F544": "Throughput of both periods over GraphQL, filtered when chosen; spinner, then the reason",
+"F545": "The backtest is as before",
+"F546": "Somebody without the read right asks a unit for SLE risk or forecast inputs over GraphQL",
+"F547": "Nothing the field holds is answered",
+"F548": "The two new unit fields are guarded",
+"F549": "the field is guarded but not added to the listed guarded fields the architecture test reads",
 "F55": "[UnitRead] refuses before existence; FlowMetricsOfRange.Of refuses an inverted range; a blank state is refused at the field.",
+"F550": "A reader goes from the forecast view of one leaf unit to that of another while the forecast inputs of the second are on their way",
+"F551": "The form is offered no quick picks until those of the second unit are there",
+"F552": "The quick picks of one unit never appear under another",
 "F56": "every new read",
 "F57": "Admitted unit and range reach an existing calculation through MeasuredUnits.",
 "F58": "Query.unit -> flowMetrics / flowMetricsOn / Unit field -> read -> hook -> widget on the Metrics tab and outside it.",

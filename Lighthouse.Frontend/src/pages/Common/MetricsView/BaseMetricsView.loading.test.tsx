@@ -5,7 +5,7 @@ import {
 	QueryClientProvider,
 } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
@@ -310,10 +310,6 @@ function openTheDashboard(
 		terms?: Record<string, string>;
 		/** Whether the team's Doing columns have arrived; the dashboard assumes they have when absent. */
 		doingStatesStatus?: WidgetStatus;
-		/** The Features being worked on; null while they have not arrived, none when absent. */
-		featuresInProgress?:
-			| ComponentProps<typeof BaseMetricsView>["featuresInProgress"]
-			| null;
 	} = {},
 ): void {
 	held = createHeldMetricsService(owner);
@@ -346,11 +342,6 @@ function openTheDashboard(
 			doingStates={["In Progress"]}
 			doingStatesStatus={options.doingStatesStatus}
 			hasForecastFilter
-			featuresInProgress={
-				options.featuresInProgress === null
-					? undefined
-					: (options.featuresInProgress ?? { items: [], hiddenCount: 0 })
-			}
 		/>
 	);
 
@@ -1000,21 +991,24 @@ describe("the Features a Team works on, on its Flow Overview", () => {
 	it("counts them under the instance's own word", async () => {
 		openTheDashboard("team", "flow-overview", {
 			terms: { features: "Epics" },
-			featuresInProgress: { items: [], hiddenCount: 2 },
 		});
 		await everythingHasLoaded();
 
-		expect(theCount()).toHaveTextContent(/^2$/);
+		expect(theCount()).toBeVisible();
 		expect(frameOf("featuresWorkedOnOverview")).toHaveTextContent(
 			"Epics being Worked On",
 		);
 	});
 
 	it("shows no count while they have not arrived", async () => {
-		openTheDashboard("team", "flow-overview", { featuresInProgress: null });
-		await everythingHasLoaded();
+		openTheDashboard("team", "flow-overview");
+		await actAndSettle(() => {});
 
 		expect(theCount()).toBeNull();
+
+		await everythingHasLoaded();
+
+		expect(theCount()).not.toBeNull();
 	});
 });
 

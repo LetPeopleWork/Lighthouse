@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Team } from "../../../models/Team/Team";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -8,6 +8,7 @@ import {
 	createMockTeamMetricsService,
 	createMockTeamService,
 } from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import TeamMetricsView from "./TeamMetricsView";
 
 interface BaseMetricsViewProps {
@@ -19,6 +20,12 @@ interface BaseMetricsViewProps {
 	hasBlockedConfig?: boolean;
 	hasForecastFilter?: boolean;
 }
+
+vi.mock("../../../services/Api/askGraphQl", async (importOriginal) => ({
+	...(await importOriginal<object>()),
+	askGraphQl: (await import("../../../tests/flowMetricsFromService"))
+		.askGraphQl,
+}));
 
 vi.mock("../../Common/MetricsView/BaseMetricsView", () => ({
 	BaseMetricsView: ({
@@ -39,10 +46,10 @@ vi.mock("../../Common/MetricsView/BaseMetricsView", () => ({
 					<div data-testid="features-count">
 						{featuresInProgress.items.length}
 					</div>
-					{featureWip !== undefined && (
-						<div data-testid="feature-wip">{featureWip}</div>
-					)}
 				</div>
+			)}
+			{featureWip !== undefined && (
+				<div data-testid="feature-wip">{featureWip}</div>
 			)}
 			{hasBlockedConfig !== undefined && (
 				<div data-testid="has-blocked-config">{String(hasBlockedConfig)}</div>
@@ -115,25 +122,6 @@ describe("TeamMetricsView component", () => {
 		});
 	});
 
-	it("should fetch features in progress when component mounts", async () => {
-		// Arrange
-		const team = new Team();
-		team.id = 1;
-		team.name = "Test Team";
-		team.featureWip = 3;
-
-		// Act
-		setupTest(team);
-
-		// Assert
-		await waitFor(() => {
-			expect(mockGetFeaturesInProgress).toHaveBeenCalledWith(
-				team.id,
-				expect.any(Date),
-			);
-		});
-	});
-
 	it.each([5, 1])(
 		"shows a Team's Feature WIP of %i whatever its stored settings still say about adjusting it",
 		async (featureWip) => {
@@ -164,60 +152,6 @@ describe("TeamMetricsView component", () => {
 			);
 		},
 	);
-
-	it("should render features in progress with fetched features", async () => {
-		// Arrange
-		const team = new Team();
-		team.id = 1;
-		team.name = "Test Team";
-		team.featureWip = 3;
-
-		// Act
-		setupTest(team);
-
-		// Assert
-		await waitFor(() => {
-			const featuresInProgress = screen.getByTestId("features-in-progress");
-			expect(featuresInProgress).toBeInTheDocument();
-			expect(screen.getByTestId("features-count")).toHaveTextContent("2");
-			expect(screen.getByTestId("feature-wip")).toHaveTextContent("3");
-		});
-	});
-
-	it("should handle error when fetching features fails", async () => {
-		// Arrange
-		const team = new Team();
-		team.id = 1;
-		team.name = "Test Team";
-
-		// Mock the console.error to avoid polluting test output
-		const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-		mockGetFeaturesInProgress.mockRejectedValue(new Error("API Error"));
-
-		// Act
-		setupTest(team);
-
-		// Assert
-		await waitFor(() => {
-			expect(mockGetFeaturesInProgress).toHaveBeenCalledWith(
-				team.id,
-				expect.any(Date),
-			);
-			expect(consoleSpy).toHaveBeenCalledWith(
-				"Error fetching Features in progress:",
-				expect.any(Error),
-			);
-		});
-
-		// Should still render the component with empty features
-		await waitFor(() => {
-			const featuresInProgress = screen.getByTestId("features-in-progress");
-			expect(featuresInProgress).toBeInTheDocument();
-			expect(screen.getByTestId("features-count")).toHaveTextContent("0");
-		});
-
-		consoleSpy.mockRestore();
-	});
 
 	it("should use a fixed 30 day date range when team has useFixedDatesForThroughput set to true", async () => {
 		// Arrange

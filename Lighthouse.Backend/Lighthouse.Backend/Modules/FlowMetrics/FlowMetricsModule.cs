@@ -8,6 +8,8 @@ using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 
+using Lighthouse.Backend.Models.Forecast;
+using Lighthouse.Backend.Models.Metrics;
 namespace Lighthouse.Backend.Modules.FlowMetrics
 {
     public static class FlowMetricsModule
@@ -31,6 +33,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
             serviceCollection.AddScoped<ItemsPerDayReader>();
             serviceCollection.AddScoped<ItemListReader>();
             serviceCollection.AddScoped<FeatureSizeReader>();
+            serviceCollection.AddScoped<WorkedOnFeatureReader>();
             serviceCollection.AddScoped<ProcessBehaviourReader>();
             serviceCollection.AddScoped<IOverTimeHistory, OverTimeHistory>();
             serviceCollection.AddScoped<DemoBlockedHistory>();
@@ -88,6 +91,9 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
                 .AddObjectType<EstimationVsCycleTimeDiagnostics>(diagnostics => diagnostics.Name("EstimationDiagnostics"))
                 .AddObjectType<EstimationVsCycleTimeDataPoint>(point => point.Name("EstimateDataPoint"))
                 .AddObjectType<FeatureEstimationDataPoint>(estimation => estimation.Name("FeatureEstimation"))
+                .AddObjectType<SleRiskDto>(risk => risk.Name("SleRisk"))
+                .AddObjectType<ForecastInputCandidatesDto>(candidates => candidates.Name("ForecastInputCandidates"))
+                .AddObjectType<FeatureCandidateDto>(candidate => candidate.Name("FeatureCandidate"))
                 .AddTypeExtension<UnitFlowMetricsField>()
                 .AddTypeExtension<ThroughputFields>()
                 .AddTypeExtension<ArrivalsFields>()
@@ -108,6 +114,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
                 .AddTypeExtension<FeatureSizeFields>()
                 .AddTypeExtension<FeatureSizesFields>()
                 .AddTypeExtension<EstimationFields>()
-                .AddTypeExtension<EstimateItemsFields>();
+                .AddTypeExtension<EstimateItemsFields>()
+                .AddTypeExtension<FeaturesInProgressFields>()
+                .AddTypeExtension<FeaturesWorkedOnFields>()
+                .AddTypeExtension<UnitSleRiskField>()
+                .AddTypeExtension<UnitForecastInputField>();
     }
 }

@@ -1,0 +1,401 @@
+{
+  "leafUnit": {
+    "flowMetrics": {
+      "featuresWorkedOnComparison": {
+        "count": 6,
+        "comparison": {
+          "direction": "UP",
+          "metricLabel": "Features Being Worked On",
+          "currentLabel": "2026-09-30",
+          "currentValue": "6",
+          "previousLabel": "2026-09-21",
+          "previousValue": "1",
+          "percentageDelta": "+500.0%",
+          "detailRows": null
+        }
+      }
+    },
+    "flowMetricsOn": {
+      "featuresInProgress": {
+        "items": [
+          {
+            "id": 500,
+            "referenceId": "EP-1",
+            "name": "Pay by invoice",
+            "type": "Epic",
+            "state": "In Progress",
+            "stateCategory": "DOING",
+            "url": "https://tracker.example/EP-1",
+            "parentReferenceId": "",
+            "isFeature": true,
+            "isBlocked": true,
+            "blockedSince": null,
+            "startedDate": "2026-09-16T09:00:00.000Z",
+            "closedDate": null,
+            "currentStateEnteredAt": "2026-09-18T09:00:00.000Z",
+            "startedDay": "2026-09-16",
+            "closedDay": null,
+            "currentStateEnteredDay": "2026-09-18",
+            "cycleTime": 0,
+            "workItemAge": 15,
+            "estimate": null,
+            "size": 7,
+            "owningUnitName": "Payments",
+            "staleness": {
+              "isStale": false,
+              "reasons": []
+            },
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-10T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-10T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-10T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-10T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
+          },
+          {
+            "id": 501,
+            "referenceId": "EP-2",
+            "name": "Address search",
+            "type": "Epic",
+            "state": "In Progress",
+            "stateCategory": "DOING",
+            "url": "https://tracker.example/EP-2",
+            "parentReferenceId": "",
+            "isFeature": true,
+            "isBlocked": false,
+            "blockedSince": null,
+            "startedDate": "2026-09-16T09:00:00.000Z",
+            "closedDate": null,
+            "currentStateEnteredAt": "2026-09-18T09:00:00.000Z",
+            "startedDay": "2026-09-16",
+            "closedDay": null,
+            "currentStateEnteredDay": "2026-09-18",
+            "cycleTime": 0,
+            "workItemAge": 15,
+            "estimate": null,
+            "size": 2,
+            "owningUnitName": "",
+            "staleness": {
+              "isStale": false,
+              "reasons": []
+            },
+            "forecasts": {
+              "dates": [],
+              "unitsWithoutForecast": [
+                "Checkout 1-7"
+              ],
+              "outlookReasons": [
+                {
+                  "kind": "UNIT_HAS_NO_FORECAST",
+                  "count": 1,
+                  "names": [
+                    "Checkout 1-7"
+                  ],
+                  "level": null
+                }
+              ]
+            }
+          },
+          {
+            "id": 502,
+            "referenceId": "EP-3",
+            "name": "Shared basket",
+            "type": "Epic",
+            "state": "In Progress",
+            "stateCategory": "DOING",
+            "url": "https://tracker.example/EP-3",
+            "parentReferenceId": "",
+            "isFeature": true,
+            "isBlocked": false,
+            "blockedSince": null,
+            "startedDate": "2026-09-16T09:00:00.000Z",
+            "closedDate": null,
+            "currentStateEnteredAt": "2026-09-18T09:00:00.000Z",
+            "startedDay": "2026-09-16",
+            "closedDay": null,
+            "currentStateEnteredDay": "2026-09-18",
+            "cycleTime": 0,
+            "workItemAge": 15,
+            "estimate": null,
+            "size": 6,
+            "owningUnitName": "",
+            "staleness": {
+              "isStale": false,
+              "reasons": []
+            },
+            "forecasts": {
+              "dates": [],
+              "unitsWithoutForecast": [
+                "Checkout 1-7"
+              ],
+              "outlookReasons": [
+                {
+                  "kind": "UNIT_HAS_NO_FORECAST",
+                  "count": 2,
+                  "names": [
+                    "Checkout 1-7"
+                  ],
+                  "level": null
+                }
+              ]
+            }
+          },
+          {
+            "id": -1,
+            "referenceId": "EP-404",
+            "name": "EP-404 (Item not tracked by Lighthouse)",
+            "type": "",
+            "state": "",
+            "stateCategory": "UNKNOWN",
+            "url": "",
+            "parentReferenceId": "",
+            "isFeature": true,
+            "isBlocked": false,
+            "blockedSince": null,
+            "startedDate": null,
+            "closedDate": null,
+            "currentStateEnteredAt": null,
+            "startedDay": null,
+            "closedDay": null,
+            "currentStateEnteredDay": null,
+            "cycleTime": 0,
+            "workItemAge": 0,
+            "estimate": null,
+            "size": 0,
+            "owningUnitName": "",
+            "staleness": {
+              "isStale": false,
+              "reasons": []
+            },
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-09-30T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-09-30T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-09-30T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-09-30T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": [
+                {
+                  "kind": "ITEM_HAS_NO_WORK_ITEMS",
+                  "count": 1,
+                  "names": [],
+                  "level": null
+                }
+              ]
+            }
+          },
+          {
+            "id": -1,
+            "referenceId": "Unknown",
+            "name": "Unknown (Item not tracked by Lighthouse)",
+            "type": "",
+            "state": "",
+            "stateCategory": "UNKNOWN",
+            "url": "",
+            "parentReferenceId": "",
+            "isFeature": true,
+            "isBlocked": false,
+            "blockedSince": null,
+            "startedDate": null,
+            "closedDate": null,
+            "currentStateEnteredAt": null,
+            "startedDay": null,
+            "closedDay": null,
+            "currentStateEnteredDay": null,
+            "cycleTime": 0,
+            "workItemAge": 0,
+            "estimate": null,
+            "size": 0,
+            "owningUnitName": "",
+            "staleness": {
+              "isStale": false,
+              "reasons": []
+            },
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-09-30T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-09-30T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-09-30T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-09-30T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": [
+                {
+                  "kind": "ITEM_HAS_NO_WORK_ITEMS",
+                  "count": 1,
+                  "names": [],
+                  "level": null
+                }
+              ]
+            }
+          }
+        ],
+        "hiddenCount": 1
+      }
+    },
+    "sleRisk": [
+      {
+        "referenceId": "PAY-600",
+        "risk": 100,
+        "finishedItemsStillOpenAtThisAge": 2,
+        "finishedItemsThatWentOnToMiss": null
+      },
+      {
+        "referenceId": "PAY-601",
+        "risk": 100,
+        "finishedItemsStillOpenAtThisAge": 2,
+        "finishedItemsThatWentOnToMiss": null
+      },
+      {
+        "referenceId": "PAY-602",
+        "risk": 100,
+        "finishedItemsStillOpenAtThisAge": 2,
+        "finishedItemsThatWentOnToMiss": null
+      },
+      {
+        "referenceId": "PAY-603",
+        "risk": 100,
+        "finishedItemsStillOpenAtThisAge": 2,
+        "finishedItemsThatWentOnToMiss": null
+      },
+      {
+        "referenceId": "PAY-604",
+        "risk": 100,
+        "finishedItemsStillOpenAtThisAge": 2,
+        "finishedItemsThatWentOnToMiss": null
+      },
+      {
+        "referenceId": "PAY-605",
+        "risk": 50,
+        "finishedItemsStillOpenAtThisAge": 4,
+        "finishedItemsThatWentOnToMiss": 2
+      },
+      {
+        "referenceId": "PAY-10074",
+        "risk": 100,
+        "finishedItemsStillOpenAtThisAge": 2,
+        "finishedItemsThatWentOnToMiss": null
+      }
+    ],
+    "forecastInputCandidates": {
+      "currentWipCount": 7,
+      "backlogCount": 8,
+      "features": [
+        {
+          "id": 500,
+          "name": "Pay by invoice",
+          "remainingWork": 3
+        },
+        {
+          "id": 501,
+          "name": "Address search",
+          "remainingWork": 2
+        },
+        {
+          "id": 502,
+          "name": "Shared basket",
+          "remainingWork": 5
+        }
+      ]
+    }
+  },
+  "upperUnit": {
+    "flowMetrics": {
+      "featuresWorkedOnComparison": null
+    },
+    "flowMetricsOn": {
+      "featuresInProgress": null
+    },
+    "sleRisk": null,
+    "forecastInputCandidates": null
+  }
+}
