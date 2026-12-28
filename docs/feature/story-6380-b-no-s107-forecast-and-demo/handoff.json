@@ -153,12 +153,48 @@
 "stimulus": "F317",
 "user_result": "F319"
 }
+],
+"S4": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F127"
+],
+"still_passes_if": "F329",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DemoData/DemoDataLoadsInItsOrderTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/DemoData/DemoDataLoadsInItsOrderTest.cs"
+},
+"expected": "F327",
+"stimulus": "F326",
+"user_result": "F328"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F333",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+"expected": "F331",
+"stimulus": "F330",
+"user_result": "F332"
+}
 ]
 },
 "counters": {
 "D": 13,
 "E": 10,
-"F": 325,
+"F": 333,
 "K": 12,
 "L": 7,
 "P": 5,
@@ -1929,7 +1965,15 @@
 "F323": "Trap, spells before the check for old snapshots: held by DemoBlockedHistory.BackfillAsync, which moves whole. Before this slice only the host row A_demo_portfolio_backfilled_before_the_feature_keyspace_existed_still_gains_feature_spells proved it. New support test DemoHistoryOverOldSnapshotsTest on ServicePortHarness with AddFlowMetrics(), AddOrganisationSetup() and AddWorkItems(), the six repositories the demo history reads and writes through, the cache, and a double for the refresh settings. It builds DemoBlockedHistoryBackfillHandler, which keeps its name, with ActivatorUtilities.CreateInstance and hands it the refresh event of an upper unit, so the container finds the parameters before and after the split and the file is never edited. Deliberate break: move the snapshot check above the spells.",
 "F324": "Slow tests, Slice05DemoPortfolioBlockedHistoryTest. To DemoBlockedHistoryAtThePortTest: backdated spells for an upper unit; backfilling twice changes nothing; no spell before the item's start; a bar drills into real items, asked through the blocked-history query; a unit that is not demo gains nothing. Deleted: nothing in the leaf keyspace (DemoBlockedHistoryBackfillHandlerTests checks the leaf store stays empty for an upper unit) and the row over old snapshots, which the support test DemoHistoryOverOldSnapshotsTest proves. Together with Slice01DemoBackfillTeamHistoryTest twelve rows on a web host become nine at the port, and three are deleted; the four files of the two classes are gone. The port test holds its own set-up; no shared file was needed.",
 "F325": "Slow tests, Slice01DemoBackfillTeamHistoryTest. To the same port class: a leaf item with the id of a blocked demo item reads not blocked; the drill-through of a past day leaves that id out; snapshots land when the id matches no leaf item (SQLite checks the foreign key); the trend still shows its history. Deleted: the refresh writes no spells into the leaf keyspace, same proof as above. The shared base class PortfolioBlockedHistoryAcceptanceTest stays, because other classes use it; it loses six helpers nobody calls any more.",
+"F326": "Demo data is loaded over an instance that already holds demo data with units on three levels, deliveries and sizing votes, and the writes to the stores are written down in order.",
+"F327": "Upper units are removed, then leaf units, then the emptied levels, then the connections; only then come the new connection, the leaf units, the upper units from the bottom up, the two deliveries and the sizing votes.",
+"F328": "Loading a demo scenario replaces the earlier one and gives the same demo data as before.",
+"F329": "The stores are written in the same order with other field values; the existing demo data, stored connection and three level tests hold the contents.",
 "F33": "Loading demo data gives the same demo units, deliveries, votes and blocked history as before.",
+"F330": "The demo data loading service is taken off the list of files that silence the rule about too many constructor parameters, and the production files are read.",
+"F331": "No file outside the list silences the rule; before the split the check fails and names the demo data loading service.",
+"F332": "Maintainers find each step of loading demo data in a part of its own, with no silenced rule.",
+"F333": "The parameters are bundled into one object to get under the limit; review checks the declared constructors.",
 "F34": "Values that depend on the current day or on generated ids can only be compared relative to these; a scenario that is not loaded is not seen.",
 "F35": "Loading demo data removes the same things first as before.",
 "F36": "Only what existed before the load in the exercised starting state can be seen to be removed or kept; the order of removal is not seen from outside.",

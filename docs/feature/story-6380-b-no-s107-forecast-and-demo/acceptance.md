@@ -277,6 +277,70 @@ None.
 ###### Obligations
 
 
+### S4
+
+##### Covers
+
+P3
+
+```text
+Demo data is loaded over an instance that already holds demo data with units on three levels, deliveries and sizing votes, and the writes to the stores are written down in order.
+```
+
+```text
+Upper units are removed, then leaf units, then the emptied levels, then the connections; only then come the new connection, the leaf units, the upper units from the bottom up, the two deliveries and the sizing votes.
+```
+
+```text
+Loading a demo scenario replaces the earlier one and gives the same demo data as before.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/DemoData\/DemoDataLoadsInItsOrderTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/DemoData\/DemoDataLoadsInItsOrderTest\.cs
+
+```text
+The stores are written in the same order with other field values; the existing demo data, stored connection and three level tests hold the contents.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The demo data loading service is taken off the list of files that silence the rule about too many constructor parameters, and the production files are read.
+```
+
+```text
+No file outside the list silences the rule; before the split the check fails and names the demo data loading service.
+```
+
+```text
+Maintainers find each step of loading demo data in a part of its own, with no silenced rule.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/WorkItemRefreshShapeArchUnitTest\.cs
+
+```text
+The parameters are bundled into one object to get under the limit; review checks the declared constructors.
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
