@@ -1584,6 +1584,80 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h4>E12</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P10</p>
+
+<pre><code>Replaces E1, which predates the maintainer decisions of 2026-12-28. Every test name from before the change still runs and is green, none newly skipped, except the one test renamed because the default is 240 and no longer 300 minutes and the upgrade tests of shipped migrations that the general upgrade test replaces, each listed by name as gone; two groups of tests have a new group name and keep their tests. Tests of today&#x27;s behaviour that sat beside the replaced ones stay. Added test names test only new helpers, guards or the general upgrade test. Tests other Stories removed or added in the same period do not count.
+</code></pre>
+
+<pre><code>Names do not show that a kept test still checks the same thing, or that a listed test checked nothing beyond what the general upgrade test now checks.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E13</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<pre><code>A developer can see on SQLite that a filled database of an older release is upgraded to the newest version and the data is still there.
+</code></pre>
+
+<pre><code>Only the data the test fills in, from the one older release it starts at, is checked; other data and other releases are not seen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E14</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<pre><code>A developer can see on Postgres that a filled database of an older release is upgraded to the newest version and the data is still there.
+</code></pre>
+
+<pre><code>A SQLite run says nothing about Postgres; data the test does not fill in is not seen.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E15</h4>
+
+<h5>Promises</h5>
+
+<p>P11</p>
+
+<pre><code>A developer who adds a migration that changes stored data gets a failing check that reminds them to extend the upgrade test.
+</code></pre>
+
+<pre><code>A green run with no new migration cannot show that the check ever fails, or that it recognises every way a migration can change stored data.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
 <h3>Waivers</h3>
 
 <p>None.</p>

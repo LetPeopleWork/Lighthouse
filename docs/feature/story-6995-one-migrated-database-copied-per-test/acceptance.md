@@ -1625,6 +1625,88 @@ None.
 
 None.
 
+#### E12
+
+##### Promises
+
+P1
+
+P10
+
+```text
+Replaces E1, which predates the maintainer decisions of 2026-12-28. Every test name from before the change still runs and is green, none newly skipped, except the one test renamed because the default is 240 and no longer 300 minutes and the upgrade tests of shipped migrations that the general upgrade test replaces, each listed by name as gone; two groups of tests have a new group name and keep their tests. Tests of today's behaviour that sat beside the replaced ones stay. Added test names test only new helpers, guards or the general upgrade test. Tests other Stories removed or added in the same period do not count.
+```
+
+```text
+Names do not show that a kept test still checks the same thing, or that a listed test checked nothing beyond what the general upgrade test now checks.
+```
+
+None.
+
+None.
+
+None.
+
+#### E13
+
+##### Promises
+
+P9
+
+```text
+A developer can see on SQLite that a filled database of an older release is upgraded to the newest version and the data is still there.
+```
+
+```text
+Only the data the test fills in, from the one older release it starts at, is checked; other data and other releases are not seen.
+```
+
+None.
+
+None.
+
+None.
+
+#### E14
+
+##### Promises
+
+P9
+
+```text
+A developer can see on Postgres that a filled database of an older release is upgraded to the newest version and the data is still there.
+```
+
+```text
+A SQLite run says nothing about Postgres; data the test does not fill in is not seen.
+```
+
+None.
+
+None.
+
+None.
+
+#### E15
+
+##### Promises
+
+P11
+
+```text
+A developer who adds a migration that changes stored data gets a failing check that reminds them to extend the upgrade test.
+```
+
+```text
+A green run with no new migration cannot show that the check ever fails, or that it recognises every way a migration can change stored data.
+```
+
+None.
+
+None.
+
+None.
+
 ### Waivers
 
 None.

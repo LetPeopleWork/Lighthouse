@@ -684,8 +684,8 @@
 },
 "counters": {
 "D": 8,
-"E": 11,
-"F": 393,
+"E": 15,
+"F": 401,
 "K": 8,
 "P": 11,
 "S": 5,
@@ -2087,6 +2087,39 @@
 "P8"
 ],
 "text": "F138"
+},
+{
+"id": "E12",
+"lacuna": "F395",
+"promises": [
+"P1",
+"P10"
+],
+"text": "F394"
+},
+{
+"id": "E13",
+"lacuna": "F397",
+"promises": [
+"P9"
+],
+"text": "F396"
+},
+{
+"id": "E14",
+"lacuna": "F399",
+"promises": [
+"P9"
+],
+"text": "F398"
+},
+{
+"id": "E15",
+"lacuna": "F401",
+"promises": [
+"P11"
+],
+"text": "F400"
 }
 ]
 },
@@ -2395,8 +2428,16 @@
 "F391": "Somebody who upgrades an older Lighthouse on SQLite finds all data again, each row once",
 "F392": "Somebody who upgrades an older Lighthouse on Postgres finds all data again, each row once",
 "F393": "The check fails, names the migration and says which file to extend, when to add a stop at a later release, and which time stamp to raise afterwards; a migration that only adds a column is left alone",
+"F394": "Replaces E1, which predates the maintainer decisions of 2026-12-28. Every test name from before the change still runs and is green, none newly skipped, except the one test renamed because the default is 240 and no longer 300 minutes and the upgrade tests of shipped migrations that the general upgrade test replaces, each listed by name as gone; two groups of tests have a new group name and keep their tests. Tests of today's behaviour that sat beside the replaced ones stay. Added test names test only new helpers, guards or the general upgrade test. Tests other Stories removed or added in the same period do not count.",
+"F395": "Names do not show that a kept test still checks the same thing, or that a listed test checked nothing beyond what the general upgrade test now checks.",
+"F396": "A developer can see on SQLite that a filled database of an older release is upgraded to the newest version and the data is still there.",
+"F397": "Only the data the test fills in, from the one older release it starts at, is checked; other data and other releases are not seen.",
+"F398": "A developer can see on Postgres that a filled database of an older release is upgraded to the newest version and the data is still there.",
+"F399": "A SQLite run says nothing about Postgres; data the test does not fill in is not seen.",
 "F4": "Each test has a database nobody else writes to",
 "F40": "The default of a new installation and of a level added later is 240.",
+"F400": "A developer who adds a migration that changes stored data gets a failing check that reminds them to extend the upgrade test.",
+"F401": "A green run with no new migration cannot show that the check ever fails, or that it recognises every way a migration can change stored data.",
 "F41": "Reads the default; still prefers the values of the previous release.",
 "F42": "Reads the default when a level has no value; the check period follows as 60 minutes.",
 "F43": "Gives a level added later the same default.",
