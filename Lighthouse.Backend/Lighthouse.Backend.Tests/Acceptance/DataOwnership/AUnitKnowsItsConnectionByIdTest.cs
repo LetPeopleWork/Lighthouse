@@ -832,6 +832,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             services.AddTheItemsPerDayOfAUnit();
             services.AddSingleton(Mock.Of<IThroughputViewQuery>());
             services.AddSingleton(Mock.Of<IUnitThroughput>());
+            services.AddSingleton(Mock.Of<IUnitSizeMetrics>());
             services.AddScoped<LeafUnitBlockedHistory>();
             services.AddScoped<UpperUnitBlockedHistory>();
             services.AddScoped<IBlockedHistoryQuery, BlockedHistoryQuery>();

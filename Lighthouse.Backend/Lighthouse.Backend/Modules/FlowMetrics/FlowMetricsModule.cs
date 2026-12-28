@@ -29,6 +29,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
             serviceCollection.AddScoped<MeasuredUnits>();
             serviceCollection.AddScoped<ItemsPerDayReader>();
             serviceCollection.AddScoped<ItemListReader>();
+            serviceCollection.AddScoped<ProcessBehaviourReader>();
             serviceCollection.AddScoped<IOverTimeHistory, OverTimeHistory>();
             serviceCollection.AddScoped<LeafUnitBlockedHistory>();
             serviceCollection.AddScoped<UpperUnitBlockedHistory>();

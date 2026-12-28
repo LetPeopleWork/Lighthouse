@@ -32,6 +32,8 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string ChartBlackoutPortFullName = "Lighthouse.Backend.Modules.FlowMetrics.Application.IChartBlackoutDays";
 
+        private const string ProcessBehaviourReaderFullName = "Lighthouse.Backend.Modules.FlowMetrics.Application.ProcessBehaviourReader";
+
         private static readonly string[] ForecastAndBlackoutReadFullNames =
         [
             "Lighthouse.Backend.Modules.Forecasting.Contracts.IItemForecastReader",
@@ -61,18 +63,24 @@ namespace Lighthouse.Backend.Tests.Architecture
                 .Select(method => $"{controller.Name}.{method.Name}")).ToList();
 
             Assert.That(declared, Is.Empty,
-                "WHAT: a metrics controller declares its own chart blackout helper. WHY: blackout marking must live in one capability, not in a copy per controller. HOW: delete the helper and call IChartBlackoutDays.");
+                "WHAT: a metrics controller declares its own chart blackout helper. WHY: blackout marking must live in one capability, not in a copy per controller. HOW: delete the helper and call ProcessBehaviourReader or IChartBlackoutDays.");
         }
 
         [Test]
-        public void EveryMetricsControllerMarksChartBlackoutDaysThroughTheBlackoutCapability()
+        public void EveryMetricsControllerTakesItsChartsMarkedThroughTheBlackoutCapability()
         {
             var without = MetricsControllers()
-                .Where(controller => controller.GetTypeDependencies().All(dependency => dependency.FullName != ChartBlackoutPortFullName))
+                .Where(controller => controller.GetTypeDependencies().All(dependency => dependency.FullName != ProcessBehaviourReaderFullName))
                 .Select(controller => controller.Name).ToList();
+            var reader = Architecture.Classes.Single(c => c.FullName == ProcessBehaviourReaderFullName);
 
-            Assert.That(without, Is.Empty,
-                "WHAT: a metrics controller does not depend on IChartBlackoutDays. WHY: chart blackout days go only through that capability. HOW: inject IChartBlackoutDays and call it.");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(without, Is.Empty,
+                    "WHAT: a metrics controller does not depend on ProcessBehaviourReader. WHY: its process behaviour charts, and their blackout days, come only from that reader. HOW: inject ProcessBehaviourReader and call it.");
+                Assert.That(reader.GetTypeDependencies().Any(dependency => dependency.FullName == ChartBlackoutPortFullName), Is.True,
+                    "WHAT: ProcessBehaviourReader does not depend on IChartBlackoutDays. WHY: chart blackout days go only through that capability. HOW: inject IChartBlackoutDays and call it.");
+            }
         }
 
         [Test]
