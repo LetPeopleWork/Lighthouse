@@ -202,7 +202,7 @@ graph TD
 - **Platform lane rules** (`PlatformLaneBoundariesArchUnitTest` and `PlatformLaneUnitTestPlacementTest`, Story 6364). The platform lane is every type under `Lighthouse.Backend.Platform`; it is infrastructure below the contexts, not a module, so the rules say "the platform lane" and use no `ModuleWording`:
   - R-PL1: every type of the platform membership map lives in its `Platform.<Area>` namespace, and none is left under `Services`;
   - R-PL2 and R-PL3: the lane reaches no `API` type and no module's `Adapters` (empty lists);
-  - R-PL4: the lane reaches code still in `Services` only along 3 listed edges (`DemoDataService` to the Delivery, Delivery-snapshot and sizing-log repository ports); the lane's edges into modules stay governed by those modules' inbound rules and are not listed twice;
+  - R-PL4: the lane reaches code still in `Services` only along 3 listed edges (`DemoDeliveries` to the Delivery and Delivery-snapshot repository ports, `DemoVotes` to the sizing-log one); the lane's edges into modules stay governed by those modules' inbound rules and are not listed twice;
   - every unit test of a platform type sits under `Lighthouse.Backend.Tests/Platform/<Area>`, no platform file is left in `Services/Interfaces` or `Services/Implementation`, and the 50 production files that stay there are named, each with its owner;
   - the lists only shrink, apart from an edge that already existed and that a move made visible (ADR-270, "Edges measured by packaging the platform lane").
 - **Refinement module rules** (same reading and list convention; `RefinementModuleBoundariesArchUnitTest`, Story 6365):
