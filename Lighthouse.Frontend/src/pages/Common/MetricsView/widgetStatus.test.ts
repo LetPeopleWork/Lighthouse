@@ -113,11 +113,7 @@ describe("which widgets are behind the selected window", () => {
 	it.each(everyPlacedWidget)(
 		"the chart placed as %s is loading while a stepped window is still waiting to be committed",
 		(widgetKey) => {
-			const everythingAnswered = allAnswered([
-				"throughput",
-				"inProgressItems",
-				"cycleTimeData",
-			]);
+			const everythingAnswered = allAnswered(["inProgressItems", "sleRisk"]);
 
 			expect(widgetStatusFor(widgetKey, everythingAnswered, true)).toBe(
 				"loading",
@@ -127,11 +123,11 @@ describe("which widgets are behind the selected window", () => {
 
 	it("a chart is loading while any one of its inputs has not answered the selected window", () => {
 		const states: FetchKeyStates = {
-			cycleTimeData: answered,
+			sleRisk: answered,
 			inProgressItems: behindWithOldData,
 		};
 
-		expect(widgetStatusFor("workDistribution", states, false)).toBe("loading");
+		expect(widgetStatusFor("sleRisk", states, false)).toBe("loading");
 	});
 
 	// Written out rather than read from the requirements table, so a request dropped from a chart's
@@ -140,8 +136,6 @@ describe("which widgets are behind the selected window", () => {
 		["wipOverview", "sleRisk"],
 		["sleRisk", "inProgressItems"],
 		["sleRisk", "sleRisk"],
-		["workDistribution", "cycleTimeData"],
-		["workDistribution", "inProgressItems"],
 	])("%s is loading while its %s has not answered", (widgetKey, fetchKey) => {
 		expect(
 			widgetStatusFor(widgetKey, { [fetchKey]: neverAnswered }, false),
@@ -150,34 +144,32 @@ describe("which widgets are behind the selected window", () => {
 
 	it("a chart says it could not be loaded as soon as one of its inputs fails, without waiting for the rest", () => {
 		const oneFailedOneOnItsWay: FetchKeyStates = {
-			cycleTimeData: failed,
+			sleRisk: failed,
 			inProgressItems: behindWithOldData,
 		};
 
-		expect(
-			widgetStatusFor("workDistribution", oneFailedOneOnItsWay, false),
-		).toBe("error");
+		expect(widgetStatusFor("sleRisk", oneFailedOneOnItsWay, false)).toBe(
+			"error",
+		);
 	});
 
 	it("a chart whose input failed is loading again while a stepped window waits to be committed", () => {
 		const oneFailed: FetchKeyStates = {
-			cycleTimeData: failed,
+			sleRisk: failed,
 			inProgressItems: answered,
 		};
 
-		expect(widgetStatusFor("workDistribution", oneFailed, true)).toBe(
-			"loading",
-		);
+		expect(widgetStatusFor("sleRisk", oneFailed, true)).toBe("loading");
 	});
 
 	it("a failure in something a chart does not show leaves that chart ready", () => {
-		const cycleTimesFailed: FetchKeyStates = {
-			cycleTimeData: failed,
+		const otherFailed: FetchKeyStates = {
+			featuresWorkedOnInfo: failed,
 			sleRisk: answered,
 			inProgressItems: answered,
 		};
 
-		expect(widgetStatusFor("sleRisk", cycleTimesFailed, false)).toBe("ready");
+		expect(widgetStatusFor("sleRisk", otherFailed, false)).toBe("ready");
 	});
 
 	it.each([
@@ -217,8 +209,8 @@ describe("every request a chart waits on", () => {
 describe("whether a chart has an older picture to dim", () => {
 	it("has none on a first visit, before anything it shows has answered", () => {
 		expect(
-			widgetHasData("workDistribution", {
-				cycleTimeData: neverAnswered,
+			widgetHasData("sleRisk", {
+				sleRisk: neverAnswered,
 				inProgressItems: neverAnswered,
 			}),
 		).toBe(false);
@@ -226,8 +218,8 @@ describe("whether a chart has an older picture to dim", () => {
 
 	it("has one once everything it shows has answered some window, even while it is behind again", () => {
 		expect(
-			widgetHasData("workDistribution", {
-				cycleTimeData: behindWithOldData,
+			widgetHasData("sleRisk", {
+				sleRisk: behindWithOldData,
 				inProgressItems: answered,
 			}),
 		).toBe(true);
@@ -235,8 +227,8 @@ describe("whether a chart has an older picture to dim", () => {
 
 	it("has none while any one of its inputs has never answered", () => {
 		expect(
-			widgetHasData("workDistribution", {
-				cycleTimeData: answered,
+			widgetHasData("sleRisk", {
+				sleRisk: answered,
 				inProgressItems: neverAnswered,
 			}),
 		).toBe(false);

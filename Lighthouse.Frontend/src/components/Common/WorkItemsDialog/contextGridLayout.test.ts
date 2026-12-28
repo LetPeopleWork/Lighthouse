@@ -809,3 +809,15 @@ describe("what each catalogue column says", () => {
 		);
 	});
 });
+
+describe("the forecast column", () => {
+	it("is offered only when some Feature row brings its forecasts", () => {
+		const brought = aFeature({ referenceId: "FTR-9", forecasts: [] });
+		const { forecasts: _, ...notAsked } = aFeature({ referenceId: "FTR-8" });
+
+		expect(fieldsOf(layoutOf("featureSize", [brought]))).toContain("forecasts");
+		expect(
+			fieldsOf(layoutOf("featureSize", [notAsked as IFeature])),
+		).not.toContain("forecasts");
+	});
+});

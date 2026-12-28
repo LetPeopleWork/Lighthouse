@@ -9,7 +9,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MetricsFetchKey } from "../../../hooks/metricsFetchKeys";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import { RunChartData } from "../../../models/Metrics/RunChartData";
-import type { IPercentileValue } from "../../../models/PercentileValue";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { getFetchKeysForCategories } from "../../../pages/Common/MetricsView/categoryMetadata";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -211,13 +210,6 @@ function renderHook<Result, Props>(
 	});
 }
 
-/** Every Feature Size key; a Portfolio is asked for all four. */
-const everyFeatureSizeFetchKey: ReadonlySet<MetricsFetchKey> = new Set([
-	"featureSizeData",
-	"featureSizeEstimation",
-	"featureSizePercentilesInfo",
-]);
-
 describe("useMetricsData", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -249,7 +241,7 @@ describe("useMetricsData", () => {
 			rerender({ from: widerStart, to: endDate });
 
 			await waitFor(() => {
-				expect(service.getThroughput).toHaveBeenCalledTimes(2);
+				expect(service.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(2);
 			});
 			expect(service.getSleRisk).toHaveBeenCalledTimes(1);
 		});
@@ -284,19 +276,17 @@ describe("useMetricsData", () => {
 			);
 
 			await waitFor(() => {
-				expect(service.getThroughput).toHaveBeenCalledTimes(1);
-				expect(service.getThroughput).toHaveBeenCalledTimes(1);
+				expect(service.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(1);
 				expect(service.getSleRisk).toHaveBeenCalledTimes(1);
 			});
 
 			rerender({ owner: createMockEntity({ lastUpdated: laterUpdate }) });
 
 			await waitFor(() => {
-				expect(service.getThroughput).toHaveBeenCalledTimes(2);
-				expect(service.getThroughput).toHaveBeenCalledTimes(2);
+				expect(service.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(2);
 				expect(service.getSleRisk).toHaveBeenCalledTimes(2);
 			});
-			expect(service.getThroughput).toHaveBeenLastCalledWith(
+			expect(service.getFeaturesWorkedOnInfo).toHaveBeenLastCalledWith(
 				1,
 				startDate,
 				endDate,
@@ -315,7 +305,7 @@ describe("useMetricsData", () => {
 			);
 
 			await waitFor(() => {
-				expect(service.getThroughput).toHaveBeenCalledTimes(1);
+				expect(service.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(1);
 			});
 
 			rerender({
@@ -323,143 +313,7 @@ describe("useMetricsData", () => {
 			});
 
 			await new Promise((resolve) => setTimeout(resolve, 50));
-			expect(service.getThroughput).toHaveBeenCalledTimes(1);
-		});
-	});
-
-	describe("Baseline fetch orchestration", () => {
-		it("should call all core metrics service methods on mount", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(service.getThroughput).toHaveBeenCalledWith(
-					entity.id,
-					startDate,
-					endDate,
-				);
-			});
-
-			expect(service.getInProgressItems).toHaveBeenCalledWith(
-				entity.id,
-				endDate,
-			);
-			expect(service.getWorkInProgressOverTime).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
-			expect(service.getCycleTimeData).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
-			expect(service.getEstimationVsCycleTimeData).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
-		});
-
-		it("should populate throughput data from service", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-			const throughput = new RunChartData({}, 30, 15);
-			vi.mocked(service.getThroughput).mockResolvedValue(throughput);
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(result.current.throughputData).toMatchObject({
-					history: 30,
-					total: 15,
-				});
-			});
-		});
-	});
-
-	describe("Project-only fetch gating", () => {
-		it("should call project-specific methods for IProjectMetricsService", async () => {
-			const entity = createMockEntity();
-			const service = createMockProjectMetricsService();
-
-			renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(service.getSizePercentiles).toHaveBeenCalledWith(
-					entity.id,
-					startDate,
-					endDate,
-				);
-			});
-
-			expect(service.getAllFeaturesForSizeChart).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
-			expect(service.getFeatureSizeEstimation).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
-		});
-
-		// The service carries the two methods a Team never answers, so asking them would show.
-		it("asks a team metrics service for its Feature sizes, and never for a Feature Size process behaviour chart or estimate", async () => {
-			const entity = createMockEntity();
-			const service = {
-				...createMockTeamMetricsService(),
-				getFeatureSizePbc: vi.fn(),
-				getFeatureSizeEstimation: vi.fn(),
-			};
-			const asked = service as unknown as Record<string, unknown>;
-
-			expect(Object.keys(asked)).toEqual(
-				expect.arrayContaining([
-					"getAllFeaturesForSizeChart",
-					"getSizePercentiles",
-					"getFeatureSizePercentilesInfo",
-				]),
-			);
-
-			renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(asked.getAllFeaturesForSizeChart).toHaveBeenCalled();
-			});
-
-			expect(asked.getSizePercentiles).toHaveBeenCalled();
-			expect(asked.getFeatureSizePercentilesInfo).toHaveBeenCalled();
-			expect(service.getFeatureSizeEstimation).not.toHaveBeenCalled();
-		});
-
-		it("should populate size percentiles for project service", async () => {
-			const entity = createMockEntity();
-			const service = createMockProjectMetricsService();
-			const sizePercentiles: IPercentileValue[] = [
-				{ percentile: 50, value: 5 },
-				{ percentile: 85, value: 13 },
-			];
-			vi.mocked(service.getSizePercentiles).mockResolvedValue(sizePercentiles);
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(result.current.sizePercentileValues).toEqual(sizePercentiles);
-			});
+			expect(service.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(1);
 		});
 	});
 
@@ -495,7 +349,7 @@ describe("useMetricsData", () => {
 			);
 
 			await waitFor(() => {
-				expect(result.current.throughputData).not.toBeNull();
+				expect(result.current.featuresWorkedOnInfo).not.toBeNull();
 			});
 
 			expect(result.current.serviceLevelExpectation).toBeNull();
@@ -513,64 +367,10 @@ describe("useMetricsData", () => {
 			);
 
 			await waitFor(() => {
-				expect(result.current.throughputData).not.toBeNull();
+				expect(result.current.featuresWorkedOnInfo).not.toBeNull();
 			});
 
 			expect(result.current.serviceLevelExpectation).toBeNull();
-		});
-	});
-
-	describe("Feature-size target extraction", () => {
-		it("should extract featureSizeTarget from portfolio entity", async () => {
-			const entity = createMockPortfolioEntity({
-				featureSizeTargetProbability: 85,
-				featureSizeTargetRange: 8,
-			});
-			const service = createMockProjectMetricsService();
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(result.current.featureSizeTarget).toEqual({
-					percentile: 85,
-					value: 8,
-				});
-			});
-		});
-
-		it("should NOT set featureSizeTarget when probability is 0", async () => {
-			const entity = createMockPortfolioEntity({
-				featureSizeTargetProbability: 0,
-				featureSizeTargetRange: 8,
-			});
-			const service = createMockProjectMetricsService();
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(result.current.throughputData).not.toBeNull();
-			});
-
-			expect(result.current.featureSizeTarget).toBeNull();
-		});
-
-		it("should NOT set featureSizeTarget for team entity without portfolio fields", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(result.current.throughputData).not.toBeNull();
-			});
-
-			expect(result.current.featureSizeTarget).toBeNull();
 		});
 	});
 
@@ -602,22 +402,21 @@ describe("useMetricsData", () => {
 					service,
 					startDate,
 					endDate,
-					activeKeys("throughput"),
+					activeKeys("featuresWorkedOnInfo"),
 				),
 			);
 
 			await waitFor(() => {
-				expect(service.getThroughput).toHaveBeenCalledTimes(1);
+				expect(service.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(1);
 			});
 
 			expect(service.getCumulativeStateTimeForTeam).not.toHaveBeenCalled();
 			expect(service.getWorkInProgressOverTime).not.toHaveBeenCalled();
 			expect(service.getEstimationVsCycleTimeData).not.toHaveBeenCalled();
-			expect(service.getCycleTimeData).not.toHaveBeenCalled();
+			expect(service.getInProgressItems).not.toHaveBeenCalled();
 			expect(service.getInProgressItems).not.toHaveBeenCalled();
 			expect(service.getBlockedItemsAtDate).not.toHaveBeenCalled();
 			expect(service.getBlockedCountHistory).not.toHaveBeenCalled();
-			expect(service.getFeaturesWorkedOnInfo).not.toHaveBeenCalled();
 		});
 
 		it("keeps fetching for an active key exactly once across re-renders", async () => {
@@ -627,20 +426,24 @@ describe("useMetricsData", () => {
 			const { rerender } = renderHook(
 				({ keys }: { keys: ReadonlySet<MetricsFetchKey> }) =>
 					useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate, keys),
-				{ initialProps: { keys: activeKeys("throughput", "cycleTimeData") } },
+				{
+					initialProps: {
+						keys: activeKeys("featuresWorkedOnInfo", "inProgressItems"),
+					},
+				},
 			);
 
 			await waitFor(() => {
-				expect(service.getThroughput).toHaveBeenCalledTimes(1);
+				expect(service.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(1);
 			});
 
 			// A fresh Set with identical contents: the gate is a derived primitive, so an
 			// unchanged key set must not thrash the effect into a second round trip.
-			rerender({ keys: activeKeys("throughput", "cycleTimeData") });
-			rerender({ keys: activeKeys("throughput", "cycleTimeData") });
+			rerender({ keys: activeKeys("featuresWorkedOnInfo", "inProgressItems") });
+			rerender({ keys: activeKeys("featuresWorkedOnInfo", "inProgressItems") });
 
-			expect(service.getThroughput).toHaveBeenCalledTimes(1);
-			expect(service.getCycleTimeData).toHaveBeenCalledTimes(1);
+			expect(service.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(1);
+			expect(service.getInProgressItems).toHaveBeenCalledTimes(1);
 		});
 
 		it("fetches a newly activated key once without refetching the already-active ones", async () => {
@@ -650,95 +453,25 @@ describe("useMetricsData", () => {
 			const { rerender } = renderHook(
 				({ keys }: { keys: ReadonlySet<MetricsFetchKey> }) =>
 					useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate, keys),
-				{ initialProps: { keys: activeKeys("throughput") } },
+				{ initialProps: { keys: activeKeys("featuresWorkedOnInfo") } },
 			);
 
 			await waitFor(() => {
-				expect(service.getThroughput).toHaveBeenCalledTimes(1);
+				expect(service.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(1);
 			});
-			expect(service.getCycleTimeData).not.toHaveBeenCalled();
+			expect(service.getInProgressItems).not.toHaveBeenCalled();
 
-			rerender({ keys: activeKeys("throughput", "cycleTimeData") });
-
-			await waitFor(() => {
-				expect(service.getCycleTimeData).toHaveBeenCalledTimes(1);
-			});
-			expect(service.getThroughput).toHaveBeenCalledTimes(1);
-
-			rerender({ keys: activeKeys("throughput", "cycleTimeData") });
-
-			expect(service.getCycleTimeData).toHaveBeenCalledTimes(1);
-			expect(service.getThroughput).toHaveBeenCalledTimes(1);
-		});
-
-		it("splits the work-in-progress-over-time fetch from the in-progress items fetch", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					service,
-					startDate,
-					endDate,
-					activeKeys("inProgressItems"),
-				),
-			);
+			rerender({ keys: activeKeys("featuresWorkedOnInfo", "inProgressItems") });
 
 			await waitFor(() => {
 				expect(service.getInProgressItems).toHaveBeenCalledTimes(1);
 			});
+			expect(service.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(1);
 
-			expect(service.getWorkInProgressOverTime).not.toHaveBeenCalled();
-			expect(service.getBlockedItemsAtDate).not.toHaveBeenCalled();
-		});
+			rerender({ keys: activeKeys("featuresWorkedOnInfo", "inProgressItems") });
 
-		it("splits the portfolio feature-size group by consumer", async () => {
-			const entity = createMockPortfolioEntity();
-			const service = createMockProjectMetricsService();
-
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					service,
-					startDate,
-					endDate,
-					activeKeys("featureSizeData"),
-				),
-			);
-
-			await waitFor(() => {
-				expect(service.getSizePercentiles).toHaveBeenCalledTimes(1);
-			});
-
-			expect(service.getAllFeaturesForSizeChart).toHaveBeenCalledTimes(1);
-			expect(service.getFeatureSizeEstimation).not.toHaveBeenCalled();
-			expect(service.getFeatureSizePercentilesInfo).not.toHaveBeenCalled();
-		});
-
-		it("fetches the feature-size percentiles info without the estimation data", async () => {
-			const entity = createMockPortfolioEntity();
-			const service = createMockProjectMetricsService();
-
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					service,
-					startDate,
-					endDate,
-					activeKeys("featureSizePercentilesInfo"),
-				),
-			);
-
-			await waitFor(() => {
-				expect(service.getFeatureSizePercentilesInfo).toHaveBeenCalledTimes(1);
-			});
-
-			expect(service.getFeatureSizeEstimation).not.toHaveBeenCalled();
-			expect(service.getSizePercentiles).not.toHaveBeenCalled();
+			expect(service.getInProgressItems).toHaveBeenCalledTimes(1);
+			expect(service.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(1);
 		});
 
 		it("still refetches an active key when the date window moves", async () => {
@@ -754,21 +487,21 @@ describe("useMetricsData", () => {
 						service,
 						startDate,
 						end,
-						activeKeys("throughput"),
+						activeKeys("featuresWorkedOnInfo"),
 					),
 				{ initialProps: { end: endDate } },
 			);
 
 			await waitFor(() => {
-				expect(service.getThroughput).toHaveBeenCalledTimes(1);
+				expect(service.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(1);
 			});
 
 			rerender({ end: laterEnd });
 
 			await waitFor(() => {
-				expect(service.getThroughput).toHaveBeenCalledTimes(2);
+				expect(service.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(2);
 			});
-			expect(service.getThroughput).toHaveBeenLastCalledWith(
+			expect(service.getFeaturesWorkedOnInfo).toHaveBeenLastCalledWith(
 				entity.id,
 				startDate,
 				laterEnd,
@@ -794,16 +527,10 @@ describe("useMetricsData", () => {
 				expect(service.getInProgressItems).toHaveBeenCalledTimes(1);
 			});
 
-			// Measured baseline before the gate: 29 calls from this hook alone (RCA §1.1). The
-			// budget is asserted exactly so that a fetch added without a fetch-key declaration
-			// cannot slip back onto the default view unnoticed (RCA root cause B).
-			const total = countServiceCalls(service);
-			// The WIP card says how many of its items are at risk, and a Team's Flow Overview shows
-			// Feature Size Percentiles, which asks for the Team's Feature sizes, its size percentiles
-			// and its percentiles info. The throughput and arrivals tiles ask for their own four
-			// answers. The number only moves for a reason stated here.
-			// The predictability, work in progress, total age and Cycle Time tiles ask for their own answers too.
-			expect(total).toBe(6);
+			// The budget is asserted exactly, so that a request added without a fetch key cannot slip
+			// onto the default view unnoticed. Every chart asks for its own answers; the tab itself asks
+			// for the items in progress, their risk and the Features worked on.
+			expect(countServiceCalls(service)).toBe(3);
 		});
 
 		/**
@@ -841,12 +568,12 @@ describe("useMetricsData", () => {
 					controlService,
 					startDate,
 					endDate,
-					activeKeys("throughput"),
+					activeKeys("featuresWorkedOnInfo"),
 				),
 			);
 
 			await waitFor(() => {
-				expect(controlService.getThroughput).toHaveBeenCalledTimes(1);
+				expect(controlService.getFeaturesWorkedOnInfo).toHaveBeenCalledTimes(1);
 			});
 
 			for (const [methodName, method] of Object.entries(service)) {
@@ -881,11 +608,7 @@ describe("useMetricsData while its requests are on their way", () => {
 	}
 
 	const teamFetchKeys: readonly MetricsFetchKey[] = [
-		"throughput",
 		"inProgressItems",
-		"wipOverTime",
-		"cycleTimeData",
-		"estimationVsCycleTime",
 		"sleRisk",
 		"featuresWorkedOnInfo",
 	];
@@ -898,23 +621,6 @@ describe("useMetricsData while its requests are on their way", () => {
 
 			const { result } = renderHook(() =>
 				useMetricsData(team, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			expect(result.current.fetchStates[fetchKey]).toEqual({
-				status: "loading",
-				hasData: false,
-			});
-		},
-	);
-
-	it.each([...everyFeatureSizeFetchKey])(
-		"a portfolio's %s reads loading until its answer arrives",
-		(fetchKey) => {
-			const service = holdingEveryRequest(createMockProjectMetricsService());
-			const portfolio = createMockPortfolioEntity();
-
-			const { result } = renderHook(() =>
-				useMetricsData(portfolio, LEAF_LEVEL, service, startDate, endDate),
 			);
 
 			expect(result.current.fetchStates[fetchKey]).toEqual({
@@ -944,34 +650,10 @@ describe("useMetricsData when a request fails", () => {
 			"Error fetching in progress items:",
 			{ method: "getInProgressItems", owner: "team" },
 		],
-		[
-			"Error getting work in progress over time:",
-			{ method: "getWorkInProgressOverTime", owner: "team" },
-		],
-		[
-			"Error fetching the closed items:",
-			{ method: "getCycleTimeData", owner: "team" },
-		],
 		["Error fetching SLE risk:", { method: "getSleRisk", owner: "team" }],
-		[
-			"Error fetching estimation vs cycle time data:",
-			{ method: "getEstimationVsCycleTimeData", owner: "team" },
-		],
 		[
 			"Error fetching features worked on info:",
 			{ method: "getFeaturesWorkedOnInfo", owner: "team" },
-		],
-		[
-			"Error fetching Size Percentile Data:",
-			{ method: "getSizePercentiles", owner: "portfolio" },
-		],
-		[
-			"Error fetching feature size estimation data:",
-			{ method: "getFeatureSizeEstimation", owner: "portfolio" },
-		],
-		[
-			"Error fetching feature size percentiles info:",
-			{ method: "getFeatureSizePercentilesInfo", owner: "portfolio" },
 		],
 	])("logs %s when that request fails", async (message, { method, owner }) => {
 		const consoleError = vi

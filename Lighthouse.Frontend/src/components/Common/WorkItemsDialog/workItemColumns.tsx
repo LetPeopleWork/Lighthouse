@@ -446,7 +446,13 @@ const CATALOGUE_TAIL: readonly CatalogueEntry[] = [
 				settings,
 			),
 	},
-	{ id: "forecasts", offeredFor: featureRows, build: forecastColumn },
+	// A list whose rows were never asked for their forecasts would offer a column with nothing in it.
+	{
+		id: "forecasts",
+		offeredFor: (items) =>
+			items.some((item) => isFeatureRow(item) && item.forecasts !== undefined),
+		build: forecastColumn,
+	},
 	{
 		id: "daysContributed",
 		offeredFor: (_, settings) => settings.daysContributed !== undefined,

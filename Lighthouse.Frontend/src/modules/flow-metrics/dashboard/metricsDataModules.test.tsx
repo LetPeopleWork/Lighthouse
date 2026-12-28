@@ -29,35 +29,12 @@ function serviceWith(...methods: string[]): object {
 	return Object.fromEntries(methods.map((method) => [method, vi.fn()]));
 }
 
-const featureSizeMethods = [
-	"getAllFeaturesForSizeChart",
-	"getSizePercentiles",
-	"getFeatureSizePercentilesInfo",
-];
-const portfolioOnlySizeMethods = [
-	"getFeatureSizePbc",
-	"getFeatureSizeEstimation",
-];
-
 const teamService = serviceWith(
 	"getFeaturesInProgress",
 	"getFeaturesWorkedOnInfo",
 	"getSleRisk",
-	...featureSizeMethods,
 );
-const teamServiceThatAlsoHasPortfolioMethods = serviceWith(
-	"getFeaturesInProgress",
-	"getFeaturesWorkedOnInfo",
-	"getSleRisk",
-	...featureSizeMethods,
-	...portfolioOnlySizeMethods,
-);
-const portfolioService = serviceWith(
-	"getFeaturesWorkedOnInfo",
-	...featureSizeMethods,
-	...portfolioOnlySizeMethods,
-);
-const featureSizesOnlyService = serviceWith(...featureSizeMethods);
+const portfolioService = serviceWith("getFeaturesWorkedOnInfo");
 const bareService = serviceWith();
 
 function keysNotAsked(service: object): string[] {
@@ -77,36 +54,12 @@ describe("Which metrics questions an owner can ask", () => {
 	});
 
 	it.each([
-		{
-			owner: "a team",
-			service: teamService,
-			notAsked: ["featureSizeEstimation"],
-		},
-		{
-			owner: "a team whose service also carries the portfolio-only methods",
-			service: teamServiceThatAlsoHasPortfolioMethods,
-			notAsked: ["featureSizeEstimation"],
-		},
-		{
-			owner: "a portfolio",
-			service: portfolioService,
-			notAsked: ["sleRisk"],
-		},
-		{
-			owner: "a service with feature sizes only",
-			service: featureSizesOnlyService,
-			notAsked: ["featureSizeEstimation", "featuresWorkedOnInfo", "sleRisk"],
-		},
+		{ owner: "a team", service: teamService, notAsked: [] },
+		{ owner: "a portfolio", service: portfolioService, notAsked: ["sleRisk"] },
 		{
 			owner: "a bare service",
 			service: bareService,
-			notAsked: [
-				"featureSizeData",
-				"featureSizeEstimation",
-				"featureSizePercentilesInfo",
-				"featuresWorkedOnInfo",
-				"sleRisk",
-			],
+			notAsked: ["featuresWorkedOnInfo", "sleRisk"],
 		},
 	])(
 		"leaves $owner without exactly the questions it cannot ask",
@@ -409,15 +362,8 @@ describe("The metrics view's requests", () => {
 
 		await waitFor(() => expect(started).toContain("getFeaturesWorkedOnInfo"));
 		expect(started).toEqual([
-			"getThroughput",
 			"getInProgressItems",
-			"getWorkInProgressOverTime",
-			"getCycleTimeData",
 			"getSleRisk",
-			"getSizePercentiles",
-			"getAllFeaturesForSizeChart",
-			"getFeatureSizePercentilesInfo",
-			"getEstimationVsCycleTimeData",
 			"getFeaturesWorkedOnInfo",
 		]);
 	});

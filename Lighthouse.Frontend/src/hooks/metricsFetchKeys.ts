@@ -1,18 +1,7 @@
-/**
- * One key per gated fetch group in `useMetricsData`. Keys that name a group rather than a single
- * call, such as `featureSizeData` (size percentiles + all features), are the ones whose calls share
- * both a consumer set and a window, so gating them apart would buy nothing.
- */
+/** One key per request `useMetricsData` makes only for the widgets that need it. */
 export const metricsFetchKeys = [
-	"throughput",
 	"inProgressItems",
-	"wipOverTime",
-	"cycleTimeData",
 	"sleRisk",
-	"featureSizeData",
-	"featureSizeEstimation",
-	"featureSizePercentilesInfo",
-	"estimationVsCycleTime",
 	"featuresWorkedOnInfo",
 ] as const;
 

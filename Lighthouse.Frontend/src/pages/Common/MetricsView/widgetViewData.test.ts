@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import type { WorkItemsDialogContextId } from "../../../components/Common/WorkItemsDialog/workItemsDialogContexts";
-import type { IFeature } from "../../../models/Feature";
 import type { IWorkItem, StateCategory } from "../../../models/WorkItem";
 import { buildViewData } from "./widgetViewData";
 
@@ -11,13 +10,7 @@ import { buildViewData } from "./widgetViewData";
 describe("which lists carry the risk column", () => {
 	const LISTS_WHAT_IS_IN_FLIGHT_TODAY = ["sleRisk"];
 
-	const DOES_NOT_LIST_WHAT_IS_IN_FLIGHT_TODAY = [
-		"featuresWorkedOnOverview",
-		"workDistribution",
-		"estimationVsCycleTime",
-		"featureSize",
-		"featureSizePercentiles",
-	];
+	const DOES_NOT_LIST_WHAT_IS_IN_FLIGHT_TODAY = ["featuresWorkedOnOverview"];
 
 	const inFlightItem = (id: number, referenceId: string): IWorkItem => ({
 		id,
@@ -50,17 +43,12 @@ describe("which lists carry the risk column", () => {
 			ownerKind,
 			inProgressItems: [inFlightItem(1, "ZEN-1"), inFlightItem(2, "ZEN-2")],
 			featuresInProgress: undefined,
-			cycleTimeData: [],
-			allFeaturesForSizeChart: [],
-			hiddenFeaturesForSizeChart: 0,
 			// A published target, because the risk column needs one to name. A team without one has
 			// no promise for anything to be at risk of breaking, and gets no column at all.
 			//
 			// The range is passed separately from the percentile on purpose: a team can set a range
 			// without a probability, and the endpoint answers on the range alone.
 			sleRangeInDays: 10,
-			estimationVsCycleTimeData: null,
-			workItemLookup: new Map(),
 			sleRiskValues,
 			terms: {
 				workItem: "Work Item",
@@ -114,23 +102,22 @@ describe("which lists carry the risk column", () => {
 		).toEqual([]);
 	});
 
-	it.each(["team", "portfolio"] as const)(
-		"the Estimation list opens the estimation context for a %s",
-		(ownerKind) => {
-			const estimation = viewDataWith([], ownerKind).estimationVsCycleTime;
+	it("no list is claimed that no longer exists", () => {
+		const built = builtWithRisk();
+		const named = [
+			...LISTS_WHAT_IS_IN_FLIGHT_TODAY,
+			...DOES_NOT_LIST_WHAT_IS_IN_FLIGHT_TODAY,
+		].filter((key) => !(key in built));
 
-			expect(estimation?.context).toBe("estimation");
-			expect(estimation?.ownerKind).toBe(ownerKind);
-		},
-	);
+		expect(
+			named,
+			"These payloads were renamed or removed. Update the list that still names them.",
+		).toEqual([]);
+	});
 
 	const CONTEXT_OF_EVERY_LIST: Record<string, WorkItemsDialogContextId> = {
 		featuresWorkedOnOverview: "inProgress",
 		sleRisk: "inProgress",
-		workDistribution: "workDistribution",
-		estimationVsCycleTime: "estimation",
-		featureSize: "featureSize",
-		featureSizePercentiles: "featureSize",
 	};
 
 	it.each(["team", "portfolio"] as const)(
@@ -164,19 +151,6 @@ describe("which lists carry the risk column", () => {
 		},
 	);
 
-	it("no list is claimed that no longer exists", () => {
-		const built = builtWithRisk();
-		const named = [
-			...LISTS_WHAT_IS_IN_FLIGHT_TODAY,
-			...DOES_NOT_LIST_WHAT_IS_IN_FLIGHT_TODAY,
-		].filter((key) => !(key in built));
-
-		expect(
-			named,
-			"These payloads were renamed or removed. Update the list that still names them.",
-		).toEqual([]);
-	});
-
 	// Without this, the first assertion would be satisfied by a descriptor that is always built,
 	// and a team that has published no target would get a column of blanks on four lists.
 	it("a team with no published target gets the column nowhere", () => {
@@ -200,12 +174,6 @@ describe("which lists carry the risk column", () => {
 			]),
 		);
 
-	const aFeature = (
-		id: number,
-		stateCategory: StateCategory,
-		size: number,
-	): IFeature => ({ id, stateCategory, size }) as unknown as IFeature;
-
 	it("each list is titled with the team's own words", () => {
 		const built = viewDataWith([], "team", {
 			title: "Zen Items",
@@ -225,10 +193,6 @@ describe("which lists carry the risk column", () => {
 		expect(titles).toEqual({
 			featuresWorkedOnOverview: "Goals being Worked On",
 			sleRisk: "Zen Items in Progress",
-			workDistribution: "Tasks Distribution",
-			estimationVsCycleTime: "Tasks with Estimates",
-			featureSize: "Goals",
-			featureSizePercentiles: "Closed Goals",
 		});
 	});
 
@@ -236,74 +200,11 @@ describe("which lists carry the risk column", () => {
 		const built = viewDataWith([], "team", {
 			inProgressItems: [aWorkItem(1), aWorkItem(2)],
 			featuresInProgress: { items: [aWorkItem(6)], hiddenCount: 0 },
-			cycleTimeData: [aWorkItem(7)],
 		});
 
 		expect(idsOfEvery(built)).toEqual({
 			featuresWorkedOnOverview: [6],
 			sleRisk: [1, 2],
-			workDistribution: [7, 1, 2],
-			estimationVsCycleTime: [],
-			featureSize: [],
-			featureSizePercentiles: [],
 		});
-	});
-
-	it("the Estimation list holds each Work Item an estimate point names, and skips ones the lookup does not know", () => {
-		const known = aWorkItem(1);
-		const alsoKnown = aWorkItem(2);
-
-		const withData = viewDataWith([], "team", {
-			workItemLookup: new Map([
-				[1, known],
-				[2, alsoKnown],
-			]),
-			estimationVsCycleTimeData: {
-				status: "Ready",
-				diagnostics: {
-					totalCount: 3,
-					mappedCount: 3,
-					unmappedCount: 0,
-					invalidCount: 0,
-				},
-				estimationUnit: "Points",
-				useNonNumericEstimation: false,
-				categoryValues: [],
-				dataPoints: [
-					{
-						workItemIds: [1, 99],
-						estimationNumericValue: 3,
-						estimationDisplayValue: "3",
-						cycleTime: 4,
-					},
-					{
-						workItemIds: [2],
-						estimationNumericValue: 5,
-						estimationDisplayValue: "5",
-						cycleTime: 8,
-					},
-				],
-			},
-		});
-		const withoutData = viewDataWith([]);
-
-		expect(withData.estimationVsCycleTime?.items).toEqual([known, alsoKnown]);
-		expect(withoutData.estimationVsCycleTime?.items).toEqual([]);
-	});
-
-	it("the Features lists hold the size chart's Features, and the percentiles only its sized, finished ones", () => {
-		const finished = aFeature(1, "Done", 5);
-		const finishedWithDefaultSize = aFeature(2, "Done", 0);
-		const stillOpen = aFeature(3, "Doing", 8);
-
-		const built = viewDataWith([], "team", {
-			allFeaturesForSizeChart: [finished, finishedWithDefaultSize, stillOpen],
-		});
-
-		const featureIds = (key: string) =>
-			built[key]?.items.map((item) => item.id);
-
-		expect(featureIds("featureSize")).toEqual([1, 2, 3]);
-		expect(featureIds("featureSizePercentiles")).toEqual([1]);
 	});
 });
