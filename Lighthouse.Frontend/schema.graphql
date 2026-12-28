@@ -32,6 +32,11 @@ type AdditionalFieldAnswer {
   value: String
 }
 
+type BlockedCount {
+  recordedAt: LocalDate!
+  blockedCount: Int!
+}
+
 type BulkCreationPayload {
   outcomes: [ReportCreationOutcome!]!
   refusal: ReportRefusal
@@ -68,6 +73,14 @@ type DayOfItems {
 
 type DeleteReportPayload {
   refusal: ReportRefusal
+}
+
+type FlowEfficiency {
+  isConfigured: Boolean!
+  hasDataInScope: Boolean!
+  efficiencyPercent: Float!
+  totalDoingDays: Float!
+  waitDays: Float!
 }
 
 type FlowItem {
@@ -134,6 +147,12 @@ type FlowMetrics {
   processBehaviourOverTime(metric: ProcessBehaviourMetric!): [LimitsOfDay!]
     @cost(weight: "10")
   withinSleOverTime(horizon: Int!): WithinSleOverTime! @cost(weight: "10")
+  timePerState(itemIds: [Int!], definitionId: Int): TimePerState!
+    @cost(weight: "10")
+  timeInState(state: String!, itemIds: [Int!]): TimeInState! @cost(weight: "10")
+  timePerStateCandidates: [TimePerStateCandidate!]! @cost(weight: "10")
+  flowEfficiency: FlowEfficiency! @cost(weight: "10")
+  blockedCounts: [BlockedCount!]! @cost(weight: "10")
 }
 
 "The flow metrics of a unit on one day. A metric that is null does not exist on the level of the unit. An empty list means there was nothing on that day."
@@ -141,6 +160,7 @@ type FlowMetricsOnDay {
   itemsInProgress: [FlowItem!]! @cost(weight: "10")
   totalWorkItemAge: Int! @cost(weight: "10")
   workItemAgePercentiles: [PercentileValue!]! @cost(weight: "10")
+  blockedItems: [FlowItem!]! @cost(weight: "10")
 }
 
 type ForecastDate {
@@ -425,6 +445,40 @@ type ThenAndNow {
   nowWindow: ReportWindow!
   thenRebuildable: Boolean!
   metrics: [ReportMetric!]!
+}
+
+type TimeInState {
+  state: String!
+  items: [TimeOfItemInState!]!
+}
+
+type TimeOfItemInState {
+  item: FlowItem!
+  days: Float!
+}
+
+type TimeOfState {
+  state: String!
+  workflowOrder: Int!
+  totalDays: Float!
+  completedContributionDays: Float!
+  ongoingContributionDays: Float!
+  itemCount: Int!
+  completedItemCount: Int!
+  ongoingItemCount: Int!
+  meanDays: Float!
+  medianDays: Float
+}
+
+type TimePerState {
+  states: [TimeOfState!]!
+}
+
+type TimePerStateCandidate {
+  workItemId: Int!
+  referenceId: String!
+  title: String!
+  workItemType: String!
 }
 
 type Unit {

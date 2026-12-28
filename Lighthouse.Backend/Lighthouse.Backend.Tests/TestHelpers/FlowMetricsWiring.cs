@@ -48,6 +48,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<IThroughputViewQuery, ThroughputViewQuery>();
             services.TryAddScoped<IBlockedItemService, BlockedItemService>();
             services.TryAddScoped<IOverTimeHistory, OverTimeHistory>();
+            services.TryAddScoped<LeafUnitBlockedHistory>();
+            services.TryAddScoped<UpperUnitBlockedHistory>();
+            services.TryAddScoped<IBlockedHistoryQuery, BlockedHistoryQuery>();
             services.AddTheItemsPerDayOfAUnit();
 
             AddTheItemsAndTheCalendar(services);

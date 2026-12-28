@@ -93,6 +93,10 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
                 .AddTypeExtension<UnitFlowMetricsOnDayField>()
                 .AddTypeExtension<ItemsInProgressFields>()
                 .AddTypeExtension<ProcessBehaviourFields>()
-                .AddTypeExtension<OverTimeFields>();
+                .AddTypeExtension<OverTimeFields>()
+                .AddTypeExtension<TimePerStateFields>()
+                .AddTypeExtension<FlowEfficiencyFields>()
+                .AddTypeExtension<BlockedFields>()
+                .AddTypeExtension<BlockedItemsFields>();
     }
 }
