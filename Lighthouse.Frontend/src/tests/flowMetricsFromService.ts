@@ -249,7 +249,7 @@ export async function askGraphQl(
 	asked: Asked,
 ): Promise<unknown> {
 	const ofTheUnit = Object.keys(unitAnswers).find((name) =>
-		new RegExp(`\\b${name}\\b`).test(question.toString()),
+		new RegExp(String.raw`\b${name}\b`).test(question.toString()),
 	);
 	if (answering && ofTheUnit) {
 		return {
