@@ -20,6 +20,9 @@ import type { ICumulativeStateTimeResponse } from "../models/Metrics/CumulativeS
 import type { ICumulativeStateTimeCandidatesResponse } from "../models/Metrics/CumulativeStateTimeCandidates";
 import type { ICumulativeStateTimeItemsResponse } from "../models/Metrics/CumulativeStateTimeItems";
 import type { ICycleTimeOutliers } from "../models/Metrics/CycleTimeOutliers";
+import type { IEstimationVsCycleTimeResponse } from "../models/Metrics/EstimationVsCycleTimeData";
+import type { IFeatureSizeEstimationResponse } from "../models/Metrics/FeatureSizeEstimationData";
+import type { IFeatureSizePercentilesInfo } from "../models/Metrics/InfoWidgetData";
 import type { IRunChartData } from "../models/Metrics/RunChartData";
 import type { IWithinSleInfo } from "../models/Metrics/WithinSleInfo";
 import type { IWithinSleOverTime } from "../models/Metrics/WithinSleOverTime";
@@ -110,6 +113,11 @@ type FlowMetricsService = {
 	getFlowEfficiencyInfoForPortfolio: OfOneRange;
 	getBlockedCountHistory: OfOneRange;
 	getBlockedItemsAtDate(unit: number, day: Date): unknown;
+	getAllFeaturesForSizeChart: OfOneRange;
+	getFeatureSizePercentilesInfo: OfOneRange;
+	/** Only the service of an upper unit has it. */
+	getFeatureSizeEstimation?: OfOneRange;
+	getEstimationVsCycleTimeData: OfOneRange;
 };
 
 type OfOneRange = (unit: number, start: Date, end: Date) => unknown;
@@ -182,6 +190,9 @@ const METRICS: ReadonlySet<string> = new Set([
 	"flowEfficiency",
 	"blockedCounts",
 	"blockedItems",
+	"featureSizes",
+	"sizeAgainstEstimate",
+	"estimateAgainstCycleTime",
 ]);
 
 /** These words also stand for other things in a question; only with arguments do they name the metric. */
@@ -206,6 +217,19 @@ export async function askGraphQl(
 	question: { toString(): string },
 	asked: Asked,
 ): Promise<unknown> {
+	const sizeOrEstimates = Object.keys(sizeAndEstimateAnswers).filter((name) =>
+		new RegExp(`\\b${name}\\b`).test(question.toString()),
+	);
+	if (answering && sizeOrEstimates.length > 0) {
+		const service = answering;
+		const answers = await Promise.all(
+			sizeOrEstimates.map(async (name) => [
+				name,
+				await sizeAndEstimateAnswers[name](service, asked),
+			]),
+		);
+		return { unit: { flowMetrics: Object.fromEntries(answers) } };
+	}
 	const metric = metricAskedBy(question.toString());
 	if (!answering || !metric) {
 		throw new Error(`No service answers ${metric ?? question.toString()}.`);
@@ -230,6 +254,72 @@ export async function askGraphQl(
 
 const rangeOf = ({ number, from, to }: Asked) =>
 	[number, dayOf(from), dayOf(to)] as const;
+
+const estimationStatusFrom = (status: string | undefined) =>
+	(status ?? "NotConfigured")
+		.replace(/(?<=[a-z])(?=[A-Z])/g, "_")
+		.toUpperCase();
+
+/** Feature sizes and both estimate answers. A question may ask for several of them at once. */
+const sizeAndEstimateAnswers: Record<
+	string,
+	(service: FlowMetricsService, asked: Asked) => Promise<unknown>
+> = {
+	featureSizes: async (service, asked) => {
+		const range = rangeOf(asked);
+		const [sized, percentiles] = (await Promise.all([
+			service.getAllFeaturesForSizeChart(...range),
+			service.getFeatureSizePercentilesInfo(...range),
+		])) as [
+			{ items?: Row[]; hiddenCount?: number } | undefined,
+			Partial<IFeatureSizePercentilesInfo> | undefined,
+		];
+		return {
+			items: (sized?.items ?? []).map(flowItemFrom),
+			hiddenCount: sized?.hiddenCount ?? 0,
+			percentiles: percentiles?.percentiles ?? [],
+			comparison: {
+				percentiles: percentiles?.percentiles ?? [],
+				...comparisonFrom(percentiles),
+			},
+		};
+	},
+	sizeAgainstEstimate: async (service, asked) => {
+		const answer = (await service.getFeatureSizeEstimation?.(
+			...rangeOf(asked),
+		)) as IFeatureSizeEstimationResponse | undefined;
+		return answer
+			? { ...answer, status: estimationStatusFrom(answer.status) }
+			: null;
+	},
+	estimateAgainstCycleTime: async (service, asked) => {
+		const range = rangeOf(asked);
+		const answer = (await service.getEstimationVsCycleTimeData(...range)) as
+			| IEstimationVsCycleTimeResponse
+			| undefined;
+		const named = new Set(
+			answer?.dataPoints?.flatMap(({ workItemIds }) => workItemIds),
+		);
+		const closed = named.size
+			? (((await service.getCycleTimeData(...range)) ?? []) as Row[])
+			: [];
+		return {
+			diagnostics: {
+				totalCount: 0,
+				mappedCount: 0,
+				unmappedCount: 0,
+				invalidCount: 0,
+			},
+			estimationUnit: null,
+			useNonNumericEstimation: false,
+			categoryValues: [],
+			...answer,
+			status: estimationStatusFrom(answer?.status),
+			dataPoints: answer?.dataPoints ?? [],
+			items: closed.filter(({ id }) => named.has(id)).map(flowItemFrom),
+		};
+	},
+};
 
 /** Where time goes and what is blocked. A service that says nothing has nothing to show, which is no failure. */
 const timeAndBlockedAnswers: Partial<

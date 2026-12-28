@@ -51,18 +51,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             + "customer databases — and the column outlives them, because migrations here are "
             + "expand-only. Deleting the key must still take them with it";
 
-        // Started by the first Postgres case, so a run of the SQLite cases alone needs no Docker.
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task OnSqlite_TheGrantOrRefusalConstraint_DiscriminatesRatherThanRejectsEverything()
         {
@@ -208,6 +196,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-viewer-embed-{Guid.NewGuid():N}.db");
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 await using var provider = BuildProvider(options =>
                     options.UseSqlite(
                         $"Data Source={databaseFile};Pooling=False",
@@ -226,10 +215,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private async Task<T> WithPostgresAsync<T>(Func<LighthouseAppContext, Task<T>> probe)
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
             await using var provider = BuildProvider(options =>
                 options.UseNpgsql(
-                    postgres.ConnectionStringToANewDatabase(),
+                    connectionString,
                     npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")));
 
             return await RunAsync(provider, probe);
@@ -239,7 +228,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         {
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await context.Database.MigrateAsync();
 
             return await probe(context);
         }

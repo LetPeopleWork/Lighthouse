@@ -1,10 +1,12 @@
 using System.Data.Common;
 using System.Security.Claims;
+using System.Text.Json;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
+using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.Forecasting;
@@ -33,6 +35,8 @@ namespace Lighthouse.Backend.Tests.API
         private static readonly DateTime Now = Today.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
 
         private static readonly DateTime WindowStart = Now.AddDays(-29);
+
+        private const int EstimationField = 7;
 
         private readonly CommandsSent commands = new();
 
@@ -91,6 +95,24 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
+        [Test]
+        public async Task The_size_chart_lists_the_items_in_the_order_read_sized_as_its_level_counts_them()
+        {
+            var upperUnit = GivenBothLevelsHaveAnEstimationFieldAndTheUpperUnitBlocksWhatIsInProgress();
+            GivenAnItem("first-read", own: 4, others: 13, category: StateCategories.Doing, estimate: "5");
+            GivenAnItem("also-read", own: 2, others: 0, closedDaysAgo: 6, estimate: "3");
+
+            var onTheLeafUnit = (TeamFeaturesDto)await Ask<TeamFeatureSizeMetricsController>(metrics => metrics.GetAllFeaturesForSizeChart(leafUnit, WindowStart, Now));
+            var onTheUpperUnit = (IEnumerable<FeatureDto>)await Ask<PortfolioMetricsController>(metrics => metrics.GetAllFeaturesForSizeChart(upperUnit, WindowStart, Now));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(onTheLeafUnit.HiddenCount, Is.Zero);
+                Assert.That(SizeRows(onTheLeafUnit.Items), Is.EqualTo("also-read size=2 blocked=False estimate=none, first-read size=4 blocked=True estimate=none"));
+                Assert.That(SizeRows(onTheUpperUnit), Is.EqualTo("also-read size=2 blocked=False estimate=3 points, first-read size=17 blocked=True estimate=5 points"));
+            }
+        }
+
         [TestCase(SizeAnswer.Chart)]
         [TestCase(SizeAnswer.Percentiles)]
         [TestCase(SizeAnswer.Comparison)]
@@ -130,6 +152,25 @@ namespace Lighthouse.Backend.Tests.API
             Comparison,
         }
 
+        private int GivenBothLevelsHaveAnEstimationFieldAndTheUpperUnitBlocksWhatIsInProgress()
+        {
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var estimation = new EstimationBundle(EstimationField, "points", false, []);
+            context.Teams.Single(unit => unit.Id == leafUnit).OwningEstimation(estimation);
+            var upperUnit = context.Portfolios.Single(unit => unit.Name == "Storefront").OwningEstimation(estimation);
+            upperUnit.BlockedRuleSetJson = JsonSerializer.Serialize(new WorkItemRuleSet
+            {
+                Mode = WorkItemRuleSet.ModeOr,
+                Conditions = [new WorkItemRuleCondition { FieldKey = "feature.state", Operator = RuleOperators.Equals, Value = nameof(StateCategories.Doing) }],
+            });
+            context.SaveChanges();
+            return upperUnit.Id;
+        }
+
+        private static string SizeRows(IEnumerable<FeatureDto> rows)
+            => string.Join(", ", rows.Select(row => $"{row.ReferenceId} size={row.Size} blocked={row.IsBlocked} estimate={(row.Estimate is { } estimate ? $"{estimate.Value} {estimate.Unit}" : "none")}"));
+
         private void GivenItems(int from, int to)
         {
             foreach (var number in Enumerable.Range(from, to - from + 1))
@@ -139,7 +180,7 @@ namespace Lighthouse.Backend.Tests.API
             }
         }
 
-        private void GivenAnItem(string reference, int? own, int others, int? closedDaysAgo = null, StateCategories category = StateCategories.Done, string upperUnit = "Storefront", bool sizedByDefault = false)
+        private void GivenAnItem(string reference, int? own, int others, int? closedDaysAgo = null, StateCategories category = StateCategories.Done, string upperUnit = "Storefront", bool sizedByDefault = false, string? estimate = null)
         {
             using var scope = harness.NewScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
@@ -155,6 +196,11 @@ namespace Lighthouse.Backend.Tests.API
                 Order = reference,
                 IsUsingDefaultFeatureSize = sizedByDefault,
             };
+            if (estimate is not null)
+            {
+                item.AdditionalFieldValues[EstimationField] = estimate;
+            }
+
             item.UpperUnits.Add(context.Portfolios.Single(unit => unit.Name == upperUnit));
             if (own is { } share)
             {

@@ -31,7 +31,6 @@ namespace Lighthouse.Backend.API
         IUnitMetrics unitMetrics,
         IUnitSizeMetrics sizeMetrics,
         ProcessBehaviourReader processBehaviour,
-        IBlockedItemService blockedItemService,
         IBlockedHistoryQuery blockedHistory,
         IOverTimeHistory overTimeHistory,
         IWithinSleInfoQuery withinSleInfoQuery,
@@ -39,7 +38,7 @@ namespace Lighthouse.Backend.API
         ILogger<PortfolioMetricsController> logger,
         IFeatureForecastContext featureForecastContext,
         IConnectionReader connectionReader,
-        ItemSizes itemSizes,
+        FeatureSizeReader featureSizes,
         UnitsOpenToReaderLookup unitsOpenToReader,
         MeasuredUnits measuredUnits,
         ItemsPerDayReader itemsPerDay,
@@ -215,12 +214,9 @@ namespace Lighthouse.Backend.API
 
             return await this.GetPortfolioOnItsConnectionAndExecuteAction(unitReader, connectionReader, portfolioId, async (portfolioOnItsConnection) =>
             {
-                var portfolio = portfolioOnItsConnection.Portfolio;
-                var features = sizeMetrics.ForSizeChart(portfolio, startDate, endDate).ToList();
-                var context = await featureForecastContext.OfFeatures(features, ForecastParts.CompletionAndStarts);
-                var openToReader = await unitsOpenToReader.AmongTheUnitsOf(User, features, HttpContext.RequestAborted);
-                var sizes = await itemSizes.Of(features);
-                return features.Select(f => new FeatureDto(f, context.Forecasts[f.Id], clock, context.BlackoutPeriods, blockedItemService.IsBlocked(f, portfolio), null, openToReader) { Estimate = WorkItemEstimateDto.For(portfolioOnItsConnection, f), Size = sizes[f] });
+                var sizes = await featureSizes.Of(portfolioOnItsConnection, startDate, endDate, User, HttpContext.RequestAborted);
+                var context = await featureForecastContext.OfFeatures([.. sizes.Items.Select(item => item.Feature)], ForecastParts.CompletionAndStarts);
+                return sizes.Items.Select(item => new FeatureDto(item.Feature, context.Forecasts[item.Feature.Id], clock, context.BlackoutPeriods, item.IsBlocked, null, sizes.OpenToReader) { Estimate = WorkItemEstimateDto.Of(item.Estimate), Size = item.Size });
             });
         }
 

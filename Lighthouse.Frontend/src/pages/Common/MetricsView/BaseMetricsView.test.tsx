@@ -1057,13 +1057,6 @@ describe("BaseMetricsView component", () => {
 					expect.any(Date),
 				);
 			}
-			if (projectMetricsService.getSizePercentiles) {
-				expect(projectMetricsService.getSizePercentiles).toHaveBeenCalledWith(
-					mockProject.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-			}
 		});
 
 		// Check components are rendered with correct data (flow-overview category by default)
@@ -1102,6 +1095,19 @@ describe("BaseMetricsView component", () => {
 		projectMetricsService.getCycleTimeData = vi
 			.fn()
 			.mockResolvedValue(mockFeatureData);
+		projectMetricsService.getFeatureSizePercentilesInfo = vi
+			.fn()
+			.mockResolvedValue({
+				percentiles: [
+					{ percentile: 50, value: 3 },
+					{ percentile: 70, value: 5 },
+					{ percentile: 85, value: 8 },
+				],
+				comparison: {
+					direction: "none",
+					metricLabel: "Feature Size Percentiles",
+				},
+			});
 
 		renderWithRouter(
 			<BaseMetricsView
@@ -1115,13 +1121,6 @@ describe("BaseMetricsView component", () => {
 
 		// Wait for component to load and size chart methods to be called
 		await waitFor(() => {
-			if (projectMetricsService.getSizePercentiles) {
-				expect(projectMetricsService.getSizePercentiles).toHaveBeenCalledWith(
-					mockProject.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-			}
 			if (projectMetricsService.getAllFeaturesForSizeChart) {
 				expect(
 					projectMetricsService.getAllFeaturesForSizeChart,
@@ -3536,10 +3535,6 @@ describe("BaseMetricsView component", () => {
 							spy: svc.getFeatureSizePercentilesInfo,
 							times: 1,
 						},
-						"feature size percentiles": {
-							spy: svc.getSizePercentiles,
-							times: 1,
-						},
 						"all features for size chart": {
 							spy: svc.getAllFeaturesForSizeChart,
 							times: 1,
@@ -3860,70 +3855,7 @@ describe("BaseMetricsView component", () => {
 		// R2 in its nastiest shape: this drill-in table is populated by resolving each data point's
 		// workItemIds through the shared work-item lookup, which is fed by throughput, WIP over
 		// time, cycle-time data and in-progress items — none of them owned by this category.
-		const estimationOfTheInProgressItems = () =>
-			vi.fn().mockResolvedValue({
-				status: "Ready",
-				diagnostics: {
-					totalCount: 2,
-					mappedCount: 2,
-					unmappedCount: 0,
-					invalidCount: 0,
-				},
-				estimationUnit: "points",
-				useNonNumericEstimation: false,
-				categoryValues: [],
-				dataPoints: [
-					{
-						workItemIds: mockInProgressItems.map((item) => item.id),
-						estimationNumericValue: 5,
-						estimationDisplayValue: "5",
-						cycleTime: 4,
-					},
-				],
-			});
 
-		it("resolves estimation drill-in rows through the shared work-item lookup", async () => {
-			presetCategory("portfolio", mockProject.id, "portfolio");
-			const svc = createPortfolioService();
-			svc.getEstimationVsCycleTimeData = estimationOfTheInProgressItems();
-
-			renderView("portfolio", svc, createBlackoutService());
-			await settle();
-
-			expect(
-				screen.getByTestId("widget-view-data-count-estimationVsCycleTime"),
-			).toHaveTextContent(String(mockInProgressItems.length));
-		});
-
-		// A Team's Work Items and its Features are numbered in separate tables, so the same id can
-		// name one of each. The Team's own drill-through must open the Work Item.
-		it("resolves a Team's estimation drill-in rows to its Work Items, not to Features with the same ids", async () => {
-			presetCategory("team", mockTeam.id, "portfolio");
-			const svc = createTeamService();
-			svc.getAllFeaturesForSizeChart = vi.fn().mockResolvedValue({
-				items: mockInProgressItems.map((item) => ({
-					...item,
-					name: `Feature sharing id ${item.id}`,
-					size: 5,
-					stateCategory: "Done",
-				})),
-				hiddenCount: 0,
-			});
-			svc.getEstimationVsCycleTimeData = estimationOfTheInProgressItems();
-
-			renderView("team", svc, createBlackoutService());
-			await settle();
-
-			expect(svc.getAllFeaturesForSizeChart).toHaveBeenCalled();
-			expect(
-				screen.getByTestId("widget-view-data-names-estimationVsCycleTime"),
-			).toHaveTextContent(
-				mockInProgressItems.map((item) => item.name).join(","),
-			);
-		});
-
-		// R5: the gate keys off visited categories, but a new date window is a new question —
-		// it must still re-ask every gate that is currently open.
 		it("refetches the open categories when the date range changes", async () => {
 			const { svc } = await mountFlowOverview("team");
 

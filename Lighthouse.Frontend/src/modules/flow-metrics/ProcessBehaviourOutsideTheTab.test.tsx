@@ -1,6 +1,7 @@
 import { ThemeProvider } from "@mui/material/styles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { InternalAxiosRequestConfig } from "axios";
 import {
 	type DocumentNode,
@@ -19,6 +20,7 @@ import {
 	getApiServices,
 } from "../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../tests/actAndSettle";
+import { turnColumn } from "../../tests/WorkItemsDialogTestKit";
 import { lightTheme } from "../../utils/theme/appThemes";
 import sample from "./samples/process-behaviour-answers.json";
 
@@ -316,6 +318,47 @@ describe("A process behaviour chart outside the Metrics tab", () => {
 			expect(asked()).toEqual(["processBehaviour:THROUGHPUT"]);
 		},
 	);
+
+	it("offers the forecast of a Feature of an upper unit in the list behind a point", async () => {
+		const user = userEvent.setup();
+		const sized = sample.upperUnit.FEATURE_SIZE;
+		const expected = "2026-10-12T00:00:00Z";
+		const forecasts = {
+			dates: [
+				{
+					percentile: 85,
+					expectedDate: expected,
+					beyondHorizon: false,
+					horizonYears: 5,
+					filterApplied: false,
+					excludedSummary: null,
+				},
+			],
+			unitsWithoutForecast: [],
+			outlookReasons: [],
+		};
+		theServerAnswers(async () => ({
+			...sample.upperUnit,
+			FEATURE_SIZE: {
+				...sized,
+				items: sized.items.map((item) => ({ ...item, forecasts })),
+			},
+		}));
+		openTheChart(UPPER_UNIT, "FEATURE_SIZE");
+		await screen.findByTestId("plot");
+
+		fireEvent.click(screen.getAllByTestId("point")[0]);
+		await screen.findByRole("dialog");
+		await turnColumn(user, "forecasts", true);
+
+		const cells = within(screen.getByRole("dialog")).getAllByTestId(
+			"feature-forecast-cell",
+		);
+		expect(
+			cells[0],
+			"WHAT: the list behind a point holds no forecast for a Feature. WHY: the reader can turn the column on and would find it empty. HOW: ask for the forecasts of the items.",
+		).toHaveTextContent(new Date(expected).toLocaleDateString());
+	});
 
 	it("asks about the metric it is given", async () => {
 		theServerAnswers(async () => sample.upperUnit);

@@ -808,6 +808,583 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask a leaf and an upper unit over GraphQL for Feature sizes and both estimate comparisons, for a range with work and an earlier one
+</code></pre>
+
+<pre><code>Items, size, hidden count, percentiles, comparison and both comparisons equal what REST answers; sizes against estimates are null on the leaf unit without an error
+</code></pre>
+
+<pre><code>The size and estimate charts show the same numbers and items as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs</p>
+
+<p>Feature_sizes_and_both_estimate_comparisons_are_what_REST_answers</p>
+
+<pre><code>The percentiles of the comparison and of the list are swapped: both come from the same data here
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A reader who may not open two of five Features of a leaf unit asks for sizes and estimates
+</code></pre>
+
+<pre><code>Three Features are listed, two are counted as left out, no hidden Feature or unit is named, and the estimate points and their items are only the closed Work Items of the leaf unit
+</code></pre>
+
+<pre><code>Hidden Features stay hidden and the chart still says how many were left out
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs</p>
+
+<p>Features_the_reader_may_not_open_are_left_out_counted_and_not_named</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Ask a unit with no items on each level for sizes and estimates
+</code></pre>
+
+<pre><code>Empty lists and a hidden count of zero; only sizes against estimates on the leaf unit are null
+</code></pre>
+
+<pre><code>Nothing to show reads differently from a metric the level does not have
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs</p>
+
+<p>A_unit_with_nothing_in_it_answers_empty_lists</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A reader without the right asks a unit on each level for sizes and estimates
+</code></pre>
+
+<pre><code>The question is refused as not allowed and no item is named
+</code></pre>
+
+<pre><code>Only readers of a unit learn about its Features
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs</p>
+
+<p>Somebody_without_the_right_learns_no_size_and_no_estimate</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask for sizes of a unit number that only the other level has
+</code></pre>
+
+<pre><code>The answer is not found and names no item
+</code></pre>
+
+<pre><code>No chart shows another unit&#x27;s Features
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs</p>
+
+<p>A_unit_number_that_is_not_on_the_named_level_has_no_size_and_is_not_found</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask for sizes and estimates of a range that starts after its end
+</code></pre>
+
+<pre><code>The request is refused as invalid and no flow metrics are answered
+</code></pre>
+
+<pre><code>A wrong range never reads as nothing to show
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs</p>
+
+<p>A_range_that_starts_after_its_end_is_an_invalid_request_for_sizes_and_estimates</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P7</p>
+
+<pre><code>Ask a unit without estimates for both estimate comparisons
+</code></pre>
+
+<pre><code>Both answer as REST does, saying none are configured; sizes against estimates are null on the leaf unit
+</code></pre>
+
+<pre><code>The charts ask to be set up as they do today
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs</p>
+
+<p>A_unit_without_estimates_says_that_none_are_configured</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P7</p>
+
+<pre><code>A reader asks both units for everything the size, estimate and work distribution charts read
+</code></pre>
+
+<pre><code>The answers equal the committed sample, including the closed items and the items in progress on the last day
+</code></pre>
+
+<pre><code>The charts are tested with answers the server really gives
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs</p>
+
+<p>Somebody_who_may_only_read_is_answered_the_sample_the_size_and_estimate_charts_are_tested_with</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Show the four charts of a leaf and an upper unit given only the unit and nine days
+</code></pre>
+
+<pre><code>Each shows its sizes, left-out number, percentile lines, estimates, points and parents; each answer is asked once and nothing over the old addresses
+</code></pre>
+
+<pre><code>The charts show outside the Metrics tab
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx</p>
+
+<p>shows the four of %s from a unit and a range alone, asking each answer once</p>
+
+<pre><code>Both estimate answers are asked in one request
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Click the parent with most items in the work distribution outside the tab
+</code></pre>
+
+<pre><code>The list holds the four items of that parent and not the item without a parent
+</code></pre>
+
+<pre><code>The list behind a slice holds the right items
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx</p>
+
+<p>lists the items of the clicked parent of the work distribution of %s</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Show the four charts for a range with no Feature and no Work Item
+</code></pre>
+
+<pre><code>Each shows its empty look, none a failure or a spinner; no estimate comparison is asked for a leaf unit
+</code></pre>
+
+<pre><code>Nothing in this range reads as empty, not as broken
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx</p>
+
+<p>shows each chart of %s as empty when the range holds nothing</p>
+
+<pre><code>The size chart shows its empty look because it was handed no data at all
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>One read of a chart outside the tab fails
+</code></pre>
+
+<pre><code>The chart shows a spinner and then the could-not-load message; another chart shows
+</code></pre>
+
+<pre><code>One failed chart does not take the others down
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx</p>
+
+<p>%s shows a spinner, then says %s could not be loaded, while another chart shows</p>
+
+<pre><code>A chart other than the named neighbour also fails
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Change the range of the size chart outside the tab while the answer is slow
+</code></pre>
+
+<pre><code>The earlier chart is dimmed under a spinner until the new answer arrives, then the new answer replaces it
+</code></pre>
+
+<pre><code>An earlier range never passes for the chosen one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx</p>
+
+<p>dims the earlier chart under a spinner while a new range is on its way, then shows its answer</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the Metrics tab of a leaf and an upper unit, visit the overview and then size and estimates
+</code></pre>
+
+<pre><code>The same sizes, numbers and lists; the size tile and chart share one request; no moved read goes to the old addresses
+</code></pre>
+
+<pre><code>Nothing changes for the user on the tab
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabSizeAndEstimates.test.tsx</p>
+
+<p>asks a unit on level %i once for each answer, shares one for the size tile and chart, and asks nothing over REST</p>
+
+<pre><code>Work distribution asks its lists a second time under another name
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Open the size chart of a leaf unit with two Features the reader may not open
+</code></pre>
+
+<pre><code>The chart is handed three Features and the number two
+</code></pre>
+
+<pre><code>The reader still sees how many were left out
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabSizeAndEstimates.test.tsx</p>
+
+<p>asks a unit on level %i once for each answer, shares one for the size tile and chart, and asks nothing over REST</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Change the range twice and let the middle answer arrive late
+</code></pre>
+
+<pre><code>The charts load, never show the earlier left-out number, and show the last range&#x27;s answer
+</code></pre>
+
+<pre><code>An earlier answer is never shown as current
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabSizeAndEstimates.test.tsx</p>
+
+<p>never shows an answer of an earlier range under the current one</p>
+
+<pre><code>The percentile tile or the estimate chart keeps its earlier answer while loading
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>One read of a widget on the tab fails
+</code></pre>
+
+<pre><code>That widget says it could not be loaded and, where the view has one, a neighbour shows
+</code></pre>
+
+<pre><code>The other charts still show
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabSizeAndEstimates.test.tsx</p>
+
+<p>when %s cannot be loaded on %s, %s says so</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Leave the size chart&#x27;s category, choose another range there and come back while the answer is slow
+</code></pre>
+
+<pre><code>The chart is loading with the earlier picture dimmed until the new answer arrives, then shows the new sizes
+</code></pre>
+
+<pre><code>An earlier range never passes for the chosen one after coming back
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/MetricsTabSizeAndEstimates.test.tsx</p>
+
+<p>dims the earlier sizes for a reader who comes back after the range has changed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the list behind the size chart of an upper unit and turn on Forecasted Completion
+</code></pre>
+
+<pre><code>The row of a Feature shows its forecast
+</code></pre>
+
+<pre><code>The column the list offers stays filled
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx</p>
+
+<p>offers the forecast of a Feature of an upper unit in the list behind the size chart</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the list behind a point of the Feature size behaviour chart of an upper unit and turn on Forecasted Completion
+</code></pre>
+
+<pre><code>The row of a Feature shows its forecast
+</code></pre>
+
+<pre><code>The column the list offers stays filled
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx</p>
+
+<p>offers the forecast of a Feature of an upper unit in the list behind a point</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A reader opens the list of blocked items of an upper unit
+</code></pre>
+
+<pre><code>The column Blocked since is shown and no size column
+</code></pre>
+
+<pre><code>The reader sees how long each item has been blocked
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedItemsRead.test.tsx</p>
+
+<p>are listed with since when they are blocked, and without a size</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

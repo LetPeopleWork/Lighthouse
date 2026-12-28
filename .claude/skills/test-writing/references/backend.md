@@ -56,9 +56,10 @@ formats are right is asserted once, on the wire contract's host. Changing the li
 
 ### 4. No shared state across fixtures
 
-**Finding.** The port harness gives each scenario a database file of its own, copied from a schema template (`service-port-<guid>.db`
+**Finding.** The port harness gives each scenario a database file of its own, copied from a template (`service-port-<guid>.db`
 under the temp folder), and deletes it afterwards; a scenario still got its set-up for 22 ms, so nothing was gained by sharing a
-database. A host fixture that keeps one host for several tests resets what differs per test in its per-test set-up.
+database. The template is built by the migrations, never from the model, so a copy has the tables, the column defaults and the rows the
+migrations make. A host fixture that keeps one host for several tests resets what differs per test in its per-test set-up.
 
 **A scenario's Given is stated in full.** It never refers to another scenario's set-up or outcome ("given scenario 2's start" is not a
 Given): a reader, and the test that follows, must get the whole starting state from that one scenario. Where several scenarios start
@@ -71,6 +72,46 @@ by an earlier test.
 DatabasePath = Path.Combine(Path.GetTempPath(), $"service-port-{Guid.NewGuid():N}.db");
 TestDatabaseTemplate.CopyTo(DatabasePath);
 ```
+
+**A test with a web host.** `TestWebApplicationFactory` hands out the same copy by itself, so a set-up needs no line for the schema: no
+`EnsureCreated`, and no `EnsureDeleted` either, because a delete in the set-up throws the copy away and leaves that context without a file. A
+host that serves several tests asks for a new database before each one, and the tear-down deletes it:
+
+```cs
+factory.UseFreshDatabase();
+```
+
+`WebHostStartsFromTheTemplateGuardTest` names a file that uses `WebApplicationFactory` and builds its database from the model. It does not see
+a file that gets its host only through a base class or a helper, so check that yourself.
+
+**A database file without the harness.** A test that opens SQLite itself takes the same copy, before the first connection to that path:
+
+```cs
+TestDatabaseTemplate.CopyTo(databaseFile);
+```
+
+**A Postgres database.** One Postgres server serves the whole test run. A test asks `SharedPostgresContainer` for a database and starts
+and disposes nothing: the server starts at the first request, and stops after the last test. The database belongs to that test alone.
+The migrations run once, into a template on that server; a test takes a copy of it, which costs milliseconds where migrating costs
+seconds. A lock, a second writer or an older schema needs a database of its own, not a server; `PostgresContainerSharingGuardTest` names
+every other file that starts one. A class that asks sits in the namespace `Lighthouse.Backend.Tests.Integration.Containers` or below it,
+on `IntegrationFixture`, because only that namespace stops the server.
+
+```cs
+var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
+```
+
+**When a test migrates by itself.** Only if it goes through an older schema, goes down a migration, tests the start-up or pending
+migrations, or builds or checks the template. On Postgres such a test starts from `SharedPostgresContainer.NewEmptyDatabaseAsync()`, as does
+a test that needs no table. `MigratingInATestGuardTest` names every other file that migrates; a test that only looks at the finished
+schema takes a copy, also when it is about what one migration made. Never replace the migrations by `EnsureCreated` there: a
+database built from the model misses the defaults, tables and rows that only the migrations make.
+
+**A migration that changes stored data.** A migration that changes, moves or drops stored data extends the general upgrade test in the
+same change; it gets no upgrade test of its own. Edit two files in `Lighthouse.Backend.Tests/Data/`: `InstallationOfAnOlderRelease.cs`
+gets rows the migration touches, and a line for each stored value it changes on purpose; `ChecksAfterTheUpgrade.cs` gets a check for each
+new column or table it fills. Add a stop at a later release only when the newest stop cannot hold the data.
+`MigrationsThatChangeDataExtendTheUpgradeTest` fails until that is done and says what to edit.
 
 ### 5. Use a fake clock, never the ambient clock
 

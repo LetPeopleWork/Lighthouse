@@ -98,10 +98,6 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             Client = Factory.CreateClient();
 
-            using var setupScope = Factory.Services.CreateScope();
-            var dbContext = setupScope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            dbContext.Database.EnsureCreated();
-
             SeededTeamId = SeedTeam();
         }
 

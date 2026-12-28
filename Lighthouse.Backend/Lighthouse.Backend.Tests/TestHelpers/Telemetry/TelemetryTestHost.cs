@@ -22,6 +22,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers.Telemetry
 
         public TelemetryTestHost(bool? telemetryEnabled = null)
         {
+            TestDatabaseTemplate.CopyTo(databaseFileName);
+
             factory = new WebApplicationFactory<Program>()
                 .WithWebHostBuilder(builder =>
                 {
@@ -35,8 +37,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers.Telemetry
                         ReplaceDbContext(services, $"DataSource={databaseFileName};Pooling=False");
                     });
                 });
-
-            MigrateDatabase();
 
             client = factory.CreateClient(new WebApplicationFactoryClientOptions
             {
@@ -63,13 +63,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers.Telemetry
         {
             using var response = await client.GetAsync(path);
             return response.StatusCode;
-        }
-
-        private void MigrateDatabase()
-        {
-            using var scope = factory.Services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            context.Database.Migrate();
         }
 
         private static void ReplaceDbContext(IServiceCollection services, string connectionString)

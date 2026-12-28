@@ -2,6 +2,7 @@ using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Interfaces;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -25,15 +26,13 @@ namespace Lighthouse.Backend.Tests
         public void SetUp()
         {
             databasePath = Path.Combine(Path.GetTempPath(), $"refresh-log-findings-{Guid.NewGuid():N}.db");
+            TestDatabaseTemplate.CopyTo(databasePath);
 
             options = new DbContextOptionsBuilder<LighthouseAppContext>()
                 .UseSqlite(
                     $"Data Source={databasePath}",
                     sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite"))
                 .Options;
-
-            using var context = CreateContext();
-            context.Database.Migrate();
         }
 
         [TearDown]

@@ -1,0 +1,1396 @@
+{
+  "leafUnit": {
+    "flowMetrics": {
+      "featureSizes": {
+        "items": [
+          {
+            "id": 500,
+            "referenceId": "EP-1",
+            "name": "Pay by invoice",
+            "type": "Epic",
+            "state": "Done",
+            "stateCategory": "DONE",
+            "url": null,
+            "parentReferenceId": "",
+            "isFeature": true,
+            "isBlocked": false,
+            "startedDate": "2026-09-16T09:00:00.000Z",
+            "closedDate": "2026-09-23T09:00:00.000Z",
+            "currentStateEnteredAt": "2026-09-23T09:00:00.000Z",
+            "startedDay": "2026-09-16",
+            "closedDay": "2026-09-23",
+            "currentStateEnteredDay": "2026-09-23",
+            "cycleTime": 8,
+            "workItemAge": 0,
+            "estimate": null,
+            "size": 3,
+            "owningUnitName": "",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
+          },
+          {
+            "id": 501,
+            "referenceId": "EP-2",
+            "name": "Address search",
+            "type": "Epic",
+            "state": "In Progress",
+            "stateCategory": "DOING",
+            "url": null,
+            "parentReferenceId": "",
+            "isFeature": true,
+            "isBlocked": false,
+            "startedDate": "2026-09-16T09:00:00.000Z",
+            "closedDate": null,
+            "currentStateEnteredAt": "2026-09-16T09:00:00.000Z",
+            "startedDay": "2026-09-16",
+            "closedDay": null,
+            "currentStateEnteredDay": "2026-09-16",
+            "cycleTime": 0,
+            "workItemAge": 17,
+            "estimate": null,
+            "size": 2,
+            "owningUnitName": "",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
+          },
+          {
+            "id": 502,
+            "referenceId": "EP-3",
+            "name": "Shared basket",
+            "type": "Epic",
+            "state": "Done",
+            "stateCategory": "DONE",
+            "url": null,
+            "parentReferenceId": "",
+            "isFeature": true,
+            "isBlocked": false,
+            "startedDate": "2026-09-16T09:00:00.000Z",
+            "closedDate": "2026-09-28T09:00:00.000Z",
+            "currentStateEnteredAt": "2026-09-28T09:00:00.000Z",
+            "startedDay": "2026-09-16",
+            "closedDay": "2026-09-28",
+            "currentStateEnteredDay": "2026-09-28",
+            "cycleTime": 13,
+            "workItemAge": 0,
+            "estimate": null,
+            "size": 5,
+            "owningUnitName": "",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
+          }
+        ],
+        "hiddenCount": 2,
+        "percentiles": [
+          {
+            "percentile": 50,
+            "value": 3
+          },
+          {
+            "percentile": 70,
+            "value": 5
+          },
+          {
+            "percentile": 85,
+            "value": 5
+          },
+          {
+            "percentile": 95,
+            "value": 5
+          }
+        ],
+        "comparison": {
+          "percentiles": [
+            {
+              "percentile": 50,
+              "value": 3
+            },
+            {
+              "percentile": 70,
+              "value": 5
+            },
+            {
+              "percentile": 85,
+              "value": 5
+            },
+            {
+              "percentile": 95,
+              "value": 5
+            }
+          ],
+          "comparison": {
+            "direction": "NONE",
+            "metricLabel": "Feature Size Percentiles",
+            "currentLabel": "2026-09-21 \u2013 2026-09-30",
+            "currentValue": null,
+            "previousLabel": "2026-09-11 \u2013 2026-09-20",
+            "previousValue": null,
+            "percentageDelta": null,
+            "detailRows": [
+              {
+                "label": "50th",
+                "currentValue": "3",
+                "previousValue": "\u2013"
+              },
+              {
+                "label": "70th",
+                "currentValue": "5",
+                "previousValue": "\u2013"
+              },
+              {
+                "label": "85th",
+                "currentValue": "5",
+                "previousValue": "\u2013"
+              },
+              {
+                "label": "95th",
+                "currentValue": "5",
+                "previousValue": "\u2013"
+              }
+            ]
+          }
+        }
+      },
+      "sizeAgainstEstimate": null,
+      "estimateAgainstCycleTime": {
+        "status": "READY",
+        "diagnostics": {
+          "totalCount": 3,
+          "mappedCount": 2,
+          "unmappedCount": 0,
+          "invalidCount": 1
+        },
+        "estimationUnit": "Points",
+        "useNonNumericEstimation": false,
+        "categoryValues": [],
+        "dataPoints": [
+          {
+            "workItemIds": [
+              10071
+            ],
+            "estimationNumericValue": 5,
+            "estimationDisplayValue": "5",
+            "cycleTime": 6
+          },
+          {
+            "workItemIds": [
+              10073
+            ],
+            "estimationNumericValue": 8,
+            "estimationDisplayValue": "8",
+            "cycleTime": 7
+          }
+        ],
+        "items": [
+          {
+            "id": 10071,
+            "referenceId": "PAY-10071",
+            "name": "Pay by card",
+            "type": "User Story",
+            "state": "Done",
+            "stateCategory": "DONE",
+            "url": "https://tracker.example/PAY-10071",
+            "parentReferenceId": "PAY-1",
+            "isFeature": false,
+            "isBlocked": false,
+            "startedDate": "2026-09-18T08:00:00.000Z",
+            "closedDate": "2026-09-23T09:00:00.000Z",
+            "currentStateEnteredAt": null,
+            "startedDay": "2026-09-18",
+            "closedDay": "2026-09-23",
+            "currentStateEnteredDay": null,
+            "cycleTime": 6,
+            "workItemAge": 0,
+            "estimate": {
+              "value": 5,
+              "displayValue": "5",
+              "unit": "Points"
+            },
+            "size": null,
+            "owningUnitName": null,
+            "forecasts": null
+          },
+          {
+            "id": 10073,
+            "referenceId": "PAY-10073",
+            "name": "Refund a payment",
+            "type": "User Story",
+            "state": "Done",
+            "stateCategory": "DONE",
+            "url": "https://tracker.example/PAY-10073",
+            "parentReferenceId": "PAY-1",
+            "isFeature": false,
+            "isBlocked": false,
+            "startedDate": "2026-09-23T08:00:00.000Z",
+            "closedDate": "2026-09-28T22:30:00.000Z",
+            "currentStateEnteredAt": null,
+            "startedDay": "2026-09-23",
+            "closedDay": "2026-09-29",
+            "currentStateEnteredDay": null,
+            "cycleTime": 7,
+            "workItemAge": 0,
+            "estimate": {
+              "value": 8,
+              "displayValue": "8",
+              "unit": "Points"
+            },
+            "size": null,
+            "owningUnitName": null,
+            "forecasts": null
+          }
+        ]
+      },
+      "cycleTimes": {
+        "items": [
+          {
+            "id": 10071,
+            "referenceId": "PAY-10071",
+            "name": "Pay by card",
+            "type": "User Story",
+            "state": "Done",
+            "stateCategory": "DONE",
+            "url": "https://tracker.example/PAY-10071",
+            "parentReferenceId": "PAY-1",
+            "isFeature": false,
+            "isBlocked": false,
+            "startedDate": "2026-09-18T08:00:00Z",
+            "closedDate": "2026-09-23T09:00:00Z",
+            "currentStateEnteredAt": null,
+            "startedDay": "2026-09-18",
+            "closedDay": "2026-09-23",
+            "currentStateEnteredDay": null,
+            "cycleTime": 6,
+            "workItemAge": 0,
+            "estimate": {
+              "value": 5,
+              "displayValue": "5",
+              "unit": "Points"
+            },
+            "size": null,
+            "owningUnitName": null,
+            "namedCycleTimes": [],
+            "forecasts": null
+          },
+          {
+            "id": 10072,
+            "referenceId": "PAY-10072",
+            "name": "Card number is cut off",
+            "type": "Bug",
+            "state": "Done",
+            "stateCategory": "DONE",
+            "url": null,
+            "parentReferenceId": "PAY-1",
+            "isFeature": false,
+            "isBlocked": false,
+            "startedDate": "2026-09-22T08:00:00Z",
+            "closedDate": "2026-09-23T14:00:00Z",
+            "currentStateEnteredAt": null,
+            "startedDay": "2026-09-22",
+            "closedDay": "2026-09-23",
+            "currentStateEnteredDay": null,
+            "cycleTime": 2,
+            "workItemAge": 0,
+            "estimate": {
+              "value": null,
+              "displayValue": null,
+              "unit": "Points"
+            },
+            "size": null,
+            "owningUnitName": null,
+            "namedCycleTimes": [],
+            "forecasts": null
+          },
+          {
+            "id": 10073,
+            "referenceId": "PAY-10073",
+            "name": "Refund a payment",
+            "type": "User Story",
+            "state": "Done",
+            "stateCategory": "DONE",
+            "url": "https://tracker.example/PAY-10073",
+            "parentReferenceId": "PAY-1",
+            "isFeature": false,
+            "isBlocked": false,
+            "startedDate": "2026-09-23T08:00:00Z",
+            "closedDate": "2026-09-28T22:30:00Z",
+            "currentStateEnteredAt": null,
+            "startedDay": "2026-09-23",
+            "closedDay": "2026-09-29",
+            "currentStateEnteredDay": null,
+            "cycleTime": 7,
+            "workItemAge": 0,
+            "estimate": {
+              "value": 8,
+              "displayValue": "8",
+              "unit": "Points"
+            },
+            "size": null,
+            "owningUnitName": null,
+            "namedCycleTimes": [],
+            "forecasts": null
+          }
+        ]
+      }
+    },
+    "flowMetricsOn": {
+      "itemsInProgress": [
+        {
+          "id": 10073,
+          "referenceId": "PAY-10073",
+          "name": "Refund a payment",
+          "type": "User Story",
+          "state": "Done",
+          "stateCategory": "DONE",
+          "url": "https://tracker.example/PAY-10073",
+          "parentReferenceId": "PAY-1",
+          "isFeature": false,
+          "isBlocked": false,
+          "startedDate": "2026-09-23T08:00:00Z",
+          "closedDate": "2026-09-28T22:30:00Z",
+          "currentStateEnteredAt": "2026-09-28T22:30:00Z",
+          "startedDay": "2026-09-23",
+          "closedDay": "2026-09-29",
+          "currentStateEnteredDay": "2026-09-29",
+          "cycleTime": 7,
+          "workItemAge": 5,
+          "estimate": {
+            "value": 8,
+            "displayValue": "8",
+            "unit": "Points"
+          },
+          "size": null,
+          "owningUnitName": null,
+          "blockedSince": null,
+          "staleness": {
+            "isStale": false,
+            "reasons": []
+          },
+          "forecasts": null
+        },
+        {
+          "id": 10074,
+          "referenceId": "PAY-10074",
+          "name": "Pay by invoice",
+          "type": "User Story",
+          "state": "In Progress",
+          "stateCategory": "DOING",
+          "url": "https://tracker.example/PAY-10074",
+          "parentReferenceId": "",
+          "isFeature": false,
+          "isBlocked": true,
+          "startedDate": "2026-09-25T07:00:00Z",
+          "closedDate": null,
+          "currentStateEnteredAt": "2026-09-25T07:00:00Z",
+          "startedDay": "2026-09-25",
+          "closedDay": null,
+          "currentStateEnteredDay": "2026-09-25",
+          "cycleTime": 0,
+          "workItemAge": 3,
+          "estimate": {
+            "value": 3,
+            "displayValue": "3",
+            "unit": "Points"
+          },
+          "size": null,
+          "owningUnitName": null,
+          "blockedSince": "2026-09-25T07:00:00Z",
+          "staleness": {
+            "isStale": false,
+            "reasons": []
+          },
+          "forecasts": null
+        }
+      ]
+    }
+  },
+  "upperUnit": {
+    "flowMetrics": {
+      "featureSizes": {
+        "items": [
+          {
+            "id": 20121,
+            "referenceId": "PAY-20121",
+            "name": "Pay by card",
+            "type": "Epic",
+            "state": "Done",
+            "stateCategory": "DONE",
+            "url": "https://tracker.example/PAY-20121",
+            "parentReferenceId": "PAY-1",
+            "isFeature": true,
+            "isBlocked": false,
+            "startedDate": "2026-09-18T08:00:00.000Z",
+            "closedDate": "2026-09-23T09:00:00.000Z",
+            "currentStateEnteredAt": "2026-09-23T09:00:00.000Z",
+            "startedDay": "2026-09-18",
+            "closedDay": "2026-09-23",
+            "currentStateEnteredDay": "2026-09-23",
+            "cycleTime": 6,
+            "workItemAge": 0,
+            "estimate": {
+              "value": 5,
+              "displayValue": "5",
+              "unit": "Points"
+            },
+            "size": 5,
+            "owningUnitName": "Payments",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
+          },
+          {
+            "id": 20122,
+            "referenceId": "PAY-20122",
+            "name": "Card number is cut off",
+            "type": "Bug",
+            "state": "Done",
+            "stateCategory": "DONE",
+            "url": null,
+            "parentReferenceId": "PAY-1",
+            "isFeature": true,
+            "isBlocked": false,
+            "startedDate": "2026-09-22T08:00:00.000Z",
+            "closedDate": "2026-09-23T14:00:00.000Z",
+            "currentStateEnteredAt": "2026-09-23T14:00:00.000Z",
+            "startedDay": "2026-09-22",
+            "closedDay": "2026-09-23",
+            "currentStateEnteredDay": "2026-09-23",
+            "cycleTime": 2,
+            "workItemAge": 0,
+            "estimate": {
+              "value": null,
+              "displayValue": null,
+              "unit": "Points"
+            },
+            "size": 6,
+            "owningUnitName": "",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
+          },
+          {
+            "id": 20123,
+            "referenceId": "PAY-20123",
+            "name": "Refund a payment",
+            "type": "Epic",
+            "state": "Done",
+            "stateCategory": "DONE",
+            "url": "https://tracker.example/PAY-20123",
+            "parentReferenceId": "PAY-1",
+            "isFeature": true,
+            "isBlocked": false,
+            "startedDate": "2026-09-23T08:00:00.000Z",
+            "closedDate": "2026-09-28T22:30:00.000Z",
+            "currentStateEnteredAt": "2026-09-28T22:30:00.000Z",
+            "startedDay": "2026-09-23",
+            "closedDay": "2026-09-29",
+            "currentStateEnteredDay": "2026-09-29",
+            "cycleTime": 7,
+            "workItemAge": 0,
+            "estimate": {
+              "value": 8,
+              "displayValue": "8",
+              "unit": "Points"
+            },
+            "size": 11,
+            "owningUnitName": "",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
+          },
+          {
+            "id": 20124,
+            "referenceId": "PAY-20124",
+            "name": "Pay by invoice",
+            "type": "Epic",
+            "state": "In Progress",
+            "stateCategory": "DOING",
+            "url": "https://tracker.example/PAY-20124",
+            "parentReferenceId": "",
+            "isFeature": true,
+            "isBlocked": true,
+            "startedDate": "2026-09-25T07:00:00.000Z",
+            "closedDate": null,
+            "currentStateEnteredAt": "2026-09-25T07:00:00.000Z",
+            "startedDay": "2026-09-25",
+            "closedDay": null,
+            "currentStateEnteredDay": "2026-09-25",
+            "cycleTime": 0,
+            "workItemAge": 8,
+            "estimate": {
+              "value": 3,
+              "displayValue": "3",
+              "unit": "Points"
+            },
+            "size": 0,
+            "owningUnitName": "",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-12T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": [
+                {
+                  "kind": "ITEM_HAS_NO_WORK_ITEMS",
+                  "count": 1,
+                  "names": [],
+                  "level": 2
+                }
+              ]
+            }
+          }
+        ],
+        "hiddenCount": 0,
+        "percentiles": [
+          {
+            "percentile": 50,
+            "value": 5
+          },
+          {
+            "percentile": 70,
+            "value": 6
+          },
+          {
+            "percentile": 85,
+            "value": 6
+          },
+          {
+            "percentile": 95,
+            "value": 6
+          }
+        ],
+        "comparison": {
+          "percentiles": [
+            {
+              "percentile": 50,
+              "value": 5
+            },
+            {
+              "percentile": 70,
+              "value": 6
+            },
+            {
+              "percentile": 85,
+              "value": 6
+            },
+            {
+              "percentile": 95,
+              "value": 6
+            }
+          ],
+          "comparison": {
+            "direction": "UP",
+            "metricLabel": "Feature Size Percentiles",
+            "currentLabel": "2026-09-21 \u2013 2026-09-30",
+            "currentValue": null,
+            "previousLabel": "2026-09-11 \u2013 2026-09-20",
+            "previousValue": null,
+            "percentageDelta": null,
+            "detailRows": [
+              {
+                "label": "50th",
+                "currentValue": "5",
+                "previousValue": "2"
+              },
+              {
+                "label": "70th",
+                "currentValue": "6",
+                "previousValue": "2"
+              },
+              {
+                "label": "85th",
+                "currentValue": "6",
+                "previousValue": "2"
+              },
+              {
+                "label": "95th",
+                "currentValue": "6",
+                "previousValue": "2"
+              }
+            ]
+          }
+        }
+      },
+      "sizeAgainstEstimate": {
+        "status": "READY",
+        "estimationUnit": "Points",
+        "useNonNumericEstimation": false,
+        "categoryValues": [],
+        "featureEstimations": [
+          {
+            "featureId": 20121,
+            "estimationNumericValue": 5,
+            "estimationDisplayValue": "5"
+          },
+          {
+            "featureId": 20123,
+            "estimationNumericValue": 8,
+            "estimationDisplayValue": "8"
+          },
+          {
+            "featureId": 20124,
+            "estimationNumericValue": 3,
+            "estimationDisplayValue": "3"
+          }
+        ]
+      },
+      "estimateAgainstCycleTime": {
+        "status": "READY",
+        "diagnostics": {
+          "totalCount": 3,
+          "mappedCount": 2,
+          "unmappedCount": 0,
+          "invalidCount": 1
+        },
+        "estimationUnit": "Points",
+        "useNonNumericEstimation": false,
+        "categoryValues": [],
+        "dataPoints": [
+          {
+            "workItemIds": [
+              20121
+            ],
+            "estimationNumericValue": 5,
+            "estimationDisplayValue": "5",
+            "cycleTime": 6
+          },
+          {
+            "workItemIds": [
+              20123
+            ],
+            "estimationNumericValue": 8,
+            "estimationDisplayValue": "8",
+            "cycleTime": 7
+          }
+        ],
+        "items": [
+          {
+            "id": 20121,
+            "referenceId": "PAY-20121",
+            "name": "Pay by card",
+            "type": "Epic",
+            "state": "Done",
+            "stateCategory": "DONE",
+            "url": "https://tracker.example/PAY-20121",
+            "parentReferenceId": "PAY-1",
+            "isFeature": true,
+            "isBlocked": false,
+            "startedDate": "2026-09-18T08:00:00.000Z",
+            "closedDate": "2026-09-23T09:00:00.000Z",
+            "currentStateEnteredAt": "2026-09-23T09:00:00.000Z",
+            "startedDay": "2026-09-18",
+            "closedDay": "2026-09-23",
+            "currentStateEnteredDay": "2026-09-23",
+            "cycleTime": 6,
+            "workItemAge": 0,
+            "estimate": {
+              "value": 5,
+              "displayValue": "5",
+              "unit": "Points"
+            },
+            "size": 5,
+            "owningUnitName": "Payments",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
+          },
+          {
+            "id": 20123,
+            "referenceId": "PAY-20123",
+            "name": "Refund a payment",
+            "type": "Epic",
+            "state": "Done",
+            "stateCategory": "DONE",
+            "url": "https://tracker.example/PAY-20123",
+            "parentReferenceId": "PAY-1",
+            "isFeature": true,
+            "isBlocked": false,
+            "startedDate": "2026-09-23T08:00:00.000Z",
+            "closedDate": "2026-09-28T22:30:00.000Z",
+            "currentStateEnteredAt": "2026-09-28T22:30:00.000Z",
+            "startedDay": "2026-09-23",
+            "closedDay": "2026-09-29",
+            "currentStateEnteredDay": "2026-09-29",
+            "cycleTime": 7,
+            "workItemAge": 0,
+            "estimate": {
+              "value": 8,
+              "displayValue": "8",
+              "unit": "Points"
+            },
+            "size": 11,
+            "owningUnitName": "",
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00.000Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
+          }
+        ]
+      },
+      "cycleTimes": {
+        "items": [
+          {
+            "id": 20121,
+            "referenceId": "PAY-20121",
+            "name": "Pay by card",
+            "type": "Epic",
+            "state": "Done",
+            "stateCategory": "DONE",
+            "url": "https://tracker.example/PAY-20121",
+            "parentReferenceId": "PAY-1",
+            "isFeature": true,
+            "isBlocked": false,
+            "startedDate": "2026-09-18T08:00:00Z",
+            "closedDate": "2026-09-23T09:00:00Z",
+            "currentStateEnteredAt": "2026-09-23T09:00:00Z",
+            "startedDay": "2026-09-18",
+            "closedDay": "2026-09-23",
+            "currentStateEnteredDay": "2026-09-23",
+            "cycleTime": 6,
+            "workItemAge": 0,
+            "estimate": {
+              "value": 5,
+              "displayValue": "5",
+              "unit": "Points"
+            },
+            "size": 5,
+            "owningUnitName": "Payments",
+            "namedCycleTimes": [],
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
+          },
+          {
+            "id": 20122,
+            "referenceId": "PAY-20122",
+            "name": "Card number is cut off",
+            "type": "Bug",
+            "state": "Done",
+            "stateCategory": "DONE",
+            "url": null,
+            "parentReferenceId": "PAY-1",
+            "isFeature": true,
+            "isBlocked": false,
+            "startedDate": "2026-09-22T08:00:00Z",
+            "closedDate": "2026-09-23T14:00:00Z",
+            "currentStateEnteredAt": "2026-09-23T14:00:00Z",
+            "startedDay": "2026-09-22",
+            "closedDay": "2026-09-23",
+            "currentStateEnteredDay": "2026-09-23",
+            "cycleTime": 2,
+            "workItemAge": 0,
+            "estimate": {
+              "value": null,
+              "displayValue": null,
+              "unit": "Points"
+            },
+            "size": 6,
+            "owningUnitName": "",
+            "namedCycleTimes": [],
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
+          },
+          {
+            "id": 20123,
+            "referenceId": "PAY-20123",
+            "name": "Refund a payment",
+            "type": "Epic",
+            "state": "Done",
+            "stateCategory": "DONE",
+            "url": "https://tracker.example/PAY-20123",
+            "parentReferenceId": "PAY-1",
+            "isFeature": true,
+            "isBlocked": false,
+            "startedDate": "2026-09-23T08:00:00Z",
+            "closedDate": "2026-09-28T22:30:00Z",
+            "currentStateEnteredAt": "2026-09-28T22:30:00Z",
+            "startedDay": "2026-09-23",
+            "closedDay": "2026-09-29",
+            "currentStateEnteredDay": "2026-09-29",
+            "cycleTime": 7,
+            "workItemAge": 0,
+            "estimate": {
+              "value": 8,
+              "displayValue": "8",
+              "unit": "Points"
+            },
+            "size": 11,
+            "owningUnitName": "",
+            "namedCycleTimes": [],
+            "forecasts": {
+              "dates": [
+                {
+                  "percentile": 50,
+                  "expectedDate": "2026-10-02T00:00:00Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 70,
+                  "expectedDate": "2026-10-02T00:00:00Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 85,
+                  "expectedDate": "2026-10-02T00:00:00Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                },
+                {
+                  "percentile": 95,
+                  "expectedDate": "2026-10-02T00:00:00Z",
+                  "beyondHorizon": false,
+                  "horizonYears": 5,
+                  "filterApplied": false,
+                  "excludedSummary": null
+                }
+              ],
+              "unitsWithoutForecast": [],
+              "outlookReasons": []
+            }
+          }
+        ]
+      }
+    },
+    "flowMetricsOn": {
+      "itemsInProgress": [
+        {
+          "id": 20123,
+          "referenceId": "PAY-20123",
+          "name": "Refund a payment",
+          "type": "Epic",
+          "state": "Done",
+          "stateCategory": "DONE",
+          "url": "https://tracker.example/PAY-20123",
+          "parentReferenceId": "PAY-1",
+          "isFeature": true,
+          "isBlocked": false,
+          "startedDate": "2026-09-23T08:00:00Z",
+          "closedDate": "2026-09-28T22:30:00Z",
+          "currentStateEnteredAt": "2026-09-28T22:30:00Z",
+          "startedDay": "2026-09-23",
+          "closedDay": "2026-09-29",
+          "currentStateEnteredDay": "2026-09-29",
+          "cycleTime": 7,
+          "workItemAge": 5,
+          "estimate": {
+            "value": 8,
+            "displayValue": "8",
+            "unit": "Points"
+          },
+          "size": 11,
+          "owningUnitName": "",
+          "blockedSince": null,
+          "staleness": {
+            "isStale": false,
+            "reasons": []
+          },
+          "forecasts": {
+            "dates": [
+              {
+                "percentile": 50,
+                "expectedDate": "2026-10-02T00:00:00Z",
+                "beyondHorizon": false,
+                "horizonYears": 5,
+                "filterApplied": false,
+                "excludedSummary": null
+              },
+              {
+                "percentile": 70,
+                "expectedDate": "2026-10-02T00:00:00Z",
+                "beyondHorizon": false,
+                "horizonYears": 5,
+                "filterApplied": false,
+                "excludedSummary": null
+              },
+              {
+                "percentile": 85,
+                "expectedDate": "2026-10-02T00:00:00Z",
+                "beyondHorizon": false,
+                "horizonYears": 5,
+                "filterApplied": false,
+                "excludedSummary": null
+              },
+              {
+                "percentile": 95,
+                "expectedDate": "2026-10-02T00:00:00Z",
+                "beyondHorizon": false,
+                "horizonYears": 5,
+                "filterApplied": false,
+                "excludedSummary": null
+              }
+            ],
+            "unitsWithoutForecast": [],
+            "outlookReasons": []
+          }
+        },
+        {
+          "id": 20124,
+          "referenceId": "PAY-20124",
+          "name": "Pay by invoice",
+          "type": "Epic",
+          "state": "In Progress",
+          "stateCategory": "DOING",
+          "url": "https://tracker.example/PAY-20124",
+          "parentReferenceId": "",
+          "isFeature": true,
+          "isBlocked": true,
+          "startedDate": "2026-09-25T07:00:00Z",
+          "closedDate": null,
+          "currentStateEnteredAt": "2026-09-25T07:00:00Z",
+          "startedDay": "2026-09-25",
+          "closedDay": null,
+          "currentStateEnteredDay": "2026-09-25",
+          "cycleTime": 0,
+          "workItemAge": 3,
+          "estimate": {
+            "value": 3,
+            "displayValue": "3",
+            "unit": "Points"
+          },
+          "size": 0,
+          "owningUnitName": "",
+          "blockedSince": null,
+          "staleness": {
+            "isStale": false,
+            "reasons": []
+          },
+          "forecasts": {
+            "dates": [
+              {
+                "percentile": 50,
+                "expectedDate": "2026-10-12T00:00:00Z",
+                "beyondHorizon": false,
+                "horizonYears": 5,
+                "filterApplied": false,
+                "excludedSummary": null
+              },
+              {
+                "percentile": 70,
+                "expectedDate": "2026-10-12T00:00:00Z",
+                "beyondHorizon": false,
+                "horizonYears": 5,
+                "filterApplied": false,
+                "excludedSummary": null
+              },
+              {
+                "percentile": 85,
+                "expectedDate": "2026-10-12T00:00:00Z",
+                "beyondHorizon": false,
+                "horizonYears": 5,
+                "filterApplied": false,
+                "excludedSummary": null
+              },
+              {
+                "percentile": 95,
+                "expectedDate": "2026-10-12T00:00:00Z",
+                "beyondHorizon": false,
+                "horizonYears": 5,
+                "filterApplied": false,
+                "excludedSummary": null
+              }
+            ],
+            "unitsWithoutForecast": [],
+            "outlookReasons": [
+              {
+                "kind": "ITEM_HAS_NO_WORK_ITEMS",
+                "count": 1,
+                "names": [],
+                "level": 2
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

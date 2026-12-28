@@ -5,6 +5,7 @@ import type {
 	StaleReasonKind as AnsweredStaleKind,
 	FlowItemClosedFieldsFragment,
 	FlowItemFieldsFragment,
+	FlowItemForecastedFieldsFragment,
 	FlowItemProgressFieldsFragment,
 	ItemForecastFieldsFragment,
 } from "../../../generated/graphql";
@@ -51,7 +52,7 @@ graphql(`
 /** What a list of items still in progress shows besides, so that the other lists stay as small. */
 graphql(`
 	fragment FlowItemProgressFields on FlowItem {
-		...FlowItemFields
+		...FlowItemForecastedFields
 		blockedSince
 		staleness {
 			isStale
@@ -61,6 +62,13 @@ graphql(`
 				stateName
 			}
 		}
+	}
+`);
+
+/** What a list of items shows where a Feature can be looked at for when it will be done. */
+graphql(`
+	fragment FlowItemForecastedFields on FlowItem {
+		...FlowItemFields
 		forecasts {
 			...ItemForecastFields
 		}
@@ -90,14 +98,11 @@ graphql(`
 /** What a list of closed items shows besides. */
 graphql(`
 	fragment FlowItemClosedFields on FlowItem {
-		...FlowItemFields
+		...FlowItemForecastedFields
 		namedCycleTimes {
 			definitionId
 			days
 			endDate
-		}
-		forecasts {
-			...ItemForecastFields
 		}
 	}
 `);
@@ -171,13 +176,20 @@ const forecastsOf = ({
 	})),
 });
 
+export const forecastedItemOf = ({
+	forecasts,
+	...item
+}: FlowItemForecastedFieldsFragment) => ({
+	...itemOf(item),
+	...(forecasts && forecastsOf(forecasts)),
+});
+
 export const itemInProgressOf = ({
 	blockedSince,
 	staleness,
-	forecasts,
 	...item
 }: FlowItemProgressFieldsFragment): IWorkItem => ({
-	...itemOf(item),
+	...forecastedItemOf(item),
 	blockedSince: blockedSince ?? undefined,
 	isStale: staleness.isStale,
 	staleReasons: staleness.reasons.map(({ kind, days, stateName }) => ({
@@ -185,18 +197,15 @@ export const itemInProgressOf = ({
 		days,
 		stateName: stateName ?? undefined,
 	})),
-	...(forecasts && forecastsOf(forecasts)),
 });
 
 export const closedItemOf = ({
 	namedCycleTimes,
-	forecasts,
 	...item
 }: FlowItemClosedFieldsFragment): IWorkItem => ({
-	...itemOf(item),
+	...forecastedItemOf(item),
 	namedCycleTimes: namedCycleTimes.map(({ endDate, ...value }) => ({
 		...value,
 		endDate: new Date(endDate),
 	})),
-	...(forecasts && forecastsOf(forecasts)),
 });

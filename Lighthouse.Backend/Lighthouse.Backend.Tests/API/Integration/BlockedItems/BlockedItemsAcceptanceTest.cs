@@ -81,13 +81,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             Client = Factory.CreateClient();
 
             using var setupScope = Factory.Services.CreateScope();
-            var dbContext = setupScope.ServiceProvider.GetRequiredService<Lighthouse.Backend.Data.LighthouseAppContext>();
-            dbContext.Database.EnsureDeleted();
-            dbContext.Database.EnsureCreated();
 
             // Match production startup seeding (and the TimeInState metrics-read precedent): the metrics
             // read ports resolve the unit metrics, whose caches read the TeamDataRefresh AppSettings.
-            // EnsureCreated does not run the runtime seeders, so seed them explicitly here.
+            // The test host does not run the start-up seeders, so seed them explicitly here.
             foreach (var seeder in setupScope.ServiceProvider.GetServices<Lighthouse.Backend.Platform.Seeding.ISeeder>())
             {
                 seeder.Seed().GetAwaiter().GetResult();
@@ -256,19 +253,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             };
         }
 
-        protected async Task<HttpResponseMessage> PutTeamSettings(int teamId, TeamSettingDto settings)
-            => await Client.PutAsJsonAsync($"/api/latest/teams/{teamId}", settings);
-
         protected async Task<HttpResponseMessage> PutTeamSettings(int teamId, JsonObject rawPayload)
             => await Client.PutAsync(
                 $"/api/latest/teams/{teamId}",
                 new StringContent(rawPayload.ToJsonString(), System.Text.Encoding.UTF8, "application/json"));
-
-        protected async Task<(HttpStatusCode Status, string Body)> GetTeamSettings(int teamId)
-        {
-            var response = await Client.GetAsync($"/api/latest/teams/{teamId}/settings");
-            return (response.StatusCode, await response.Content.ReadAsStringAsync());
-        }
 
         protected async Task<(HttpStatusCode Status, string Body)> GetTeamWip(int teamId)
         {

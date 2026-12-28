@@ -4,7 +4,7 @@ import type {
 	ThroughputView,
 } from "../../../generated/graphql";
 import type { IWorkItem } from "../../../models/WorkItem";
-import { itemOf } from "./flowItemFields";
+import { forecastedItemOf } from "./flowItemFields";
 import { type MetricRead, metricRead } from "./metricRead";
 import { readOfEachMetric } from "./processBehaviourRead";
 
@@ -21,7 +21,7 @@ const document = graphql(`
 			flowMetrics(from: $from, to: $to) {
 				processBehaviour(metric: $metric, view: $view) {
 					items {
-						...FlowItemFields
+						...FlowItemForecastedFields
 					}
 				}
 			}
@@ -39,7 +39,10 @@ const readOf = (
 		choices: { metric, view },
 		answerOf: ({ processBehaviour }) =>
 			new Map<number, IWorkItem>(
-				processBehaviour?.items.map((item) => [item.id, itemOf(item)]),
+				processBehaviour?.items.map((item) => [
+					item.id,
+					forecastedItemOf(item),
+				]),
 			),
 		failureMessage: `Error getting the items of the process behaviour chart of ${metric}:`,
 	});

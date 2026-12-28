@@ -28,17 +28,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private const string WhatTheTenFifteenRunRead = "9b2e7d5c3a1f4e6b8d0c2a4f6e8b0d13";
 
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task A_first_record_from_nothing_succeeds_once_and_a_second_from_nothing_fails()
         {
@@ -78,9 +67,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
 
         private async Task<ServiceProvider> AFreshDatabase()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
 
             var services = new ServiceCollection();
             services.AddLogging();
@@ -89,9 +76,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
 
             var provider = services.BuildServiceProvider();
-
-            using var scope = provider.CreateScope();
-            await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.MigrateAsync();
 
             return provider;
         }

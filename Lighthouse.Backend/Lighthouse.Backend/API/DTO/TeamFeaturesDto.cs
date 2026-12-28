@@ -1,6 +1,5 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Access.Contracts;
-using Lighthouse.Backend.Modules.Access.Domain;
 
 namespace Lighthouse.Backend.API.DTO
 {
@@ -12,7 +11,7 @@ namespace Lighthouse.Backend.API.DTO
     {
         public static TeamFeaturesDto OpenTo(UnitsOpenToReader reader, IReadOnlyCollection<Feature> features, Func<Feature, FeatureDto> row)
         {
-            var readable = features.Where(feature => FeatureReadability.IsReadableBy(feature, reader.UpperUnitIds)).ToList();
+            var readable = features.Where(reader.MayOpen).ToList();
 
             return new TeamFeaturesDto([.. readable.Select(row)], features.Count - readable.Count);
         }

@@ -103,17 +103,19 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The outside types, besides the API and the composition root, that reach Access's Domain. The list only shrinks.
         private static readonly string[] OtherOutsideTypesReachingTheDomain =
         [
-            "Lighthouse.Backend.Services.Implementation.FeatureListService",
         ];
 
         // The outside types, besides the API and the composition root, that reach Access's Application. Each of them
         // asks Access who the user is or what they may see, and that part of the list only shrinks. The GraphQL adapters only
         // carry Access's declaration of who may read a field, so every module that adds a field to the schema adds its type here.
         // Forecasting asks who the caller is and which unit names they may see, to word the reasons without a forecast.
+        // Flow metrics asks which Features a size chart may show its reader.
         private static readonly string[] OtherOutsideTypesReachingTheApplication =
         [
             "Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl.UnitFlowMetricsField",
             "Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl.UnitFlowMetricsOnDayField",
+            "Lighthouse.Backend.Modules.FlowMetrics.Application.FeatureSizeReader",
+            "Lighthouse.Backend.Modules.FlowMetrics.Application.FeatureSizes",
             "Lighthouse.Backend.Modules.Forecasting.Adapters.GraphQl.FlowItemForecastLoader",
             "Lighthouse.Backend.Modules.Forecasting.Application.OutlookReason",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.UnitQuery",

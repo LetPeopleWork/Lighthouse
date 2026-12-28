@@ -1,55 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { applicabilityFor } from "./metricsApplicability";
 
-const sizeMethods = [
-	"getAllFeaturesForSizeChart",
-	"getSizePercentiles",
-	"getFeatureSizePercentilesInfo",
-];
-const configuredSizeMethods = ["getFeatureSizeEstimation"];
-const everySizeMethod = [...sizeMethods, ...configuredSizeMethods];
-
 const asksOf = (...methods: string[]) =>
 	applicabilityFor(Object.fromEntries(methods.map((name) => [name, () => {}])));
-const sizeQuestionsOf = (...methods: string[]) => {
-	const asks = asksOf(...methods);
-	return {
-		sizes: [asks.featureSizeData, asks.featureSizePercentilesInfo],
-		configured: [asks.featureSizeEstimation],
-	};
-};
-const bothAsked = [true, true];
-const neitherAsked = [false, false];
 
 describe("What a service of metrics is asked", () => {
-	it("is everything about sizes when it has all of it", () => {
-		expect(sizeQuestionsOf(...everySizeMethod)).toEqual({
-			sizes: bothAsked,
-			configured: [true],
-		});
-	});
-
-	it.each(sizeMethods)("is nothing about sizes without %s", (missing) => {
-		expect(
-			sizeQuestionsOf(...everySizeMethod.filter((name) => name !== missing)),
-		).toEqual({ sizes: neitherAsked, configured: [false] });
-	});
-
-	it.each(configuredSizeMethods)(
-		"is only the sizes themselves without %s",
-		(missing) => {
-			expect(
-				sizeQuestionsOf(...everySizeMethod.filter((name) => name !== missing)),
-			).toEqual({ sizes: bothAsked, configured: [false] });
-		},
-	);
-
-	it("is only the sizes themselves when it also knows the Features a unit works on", () => {
-		expect(
-			sizeQuestionsOf(...everySizeMethod, "getFeaturesInProgress"),
-		).toEqual({ sizes: bothAsked, configured: [false] });
-	});
-
 	it.each([
 		["getFeaturesWorkedOnInfo", "featuresWorkedOnInfo"],
 		["getSleRisk", "sleRisk"],

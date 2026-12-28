@@ -1,6 +1,6 @@
 # Design F1: ADO backfill and card checker
 
-Part of Epic #6427. Decisions D1 to D28 are in `../feature-delta.md`. Status: proposed, 2026-12-24.
+Part of Epic #6427. Decisions D1 to D34 are in `../feature-delta.md`. Status: proposed, 2026-12-24.
 
 **Paradigm:** Python, small pure functions with thin edges, as in the existing `backfill-from-git.py`.
 **Lighthouse code:** none changes. ADR-270 stays as it is.
@@ -60,12 +60,12 @@ format, which it edits as text.
 | DD1 | Every run reads all of ADO. There is no stored sync state. | The bulk history call returned 28,118 revisions of 1,532 items in 73 seconds. Nothing can get out of step. |
 | DD2 | History comes from the bulk revisions call, current fields from a query. | Reading item by item cuts off after 200 changes per page; 29 items have more. |
 | DD3 | `status` is the last entry of the history, never the current field. | The two reads happen at different moments. A card whose status and history disagree is invalid. |
-| DD4 | Nothing is written until the read is complete. | A partial read would look like removed items and delete their cards. |
+| DD4 | Nothing is written until the read is complete. Complete means: every continuation of the history was followed to its end, the item list was read in parts that each stay below the limit of a query, and every listed item has a history. | A partial read would look like removed items and delete their cards. It gives no error: on 2026-12-28 `az boards query` returned exactly 1,000 Stories although there are more. |
 | DD5 | More than 20 deletions stop the run unless they are allowed explicitly. | Second guard for the same danger. |
 | DD6 | Columns map to states by name in `mapping.yaml`. A state can list several old names. An unknown column stops the run and is named. | Old columns are renames, so the history keeps its meaning and no retired state is needed. Guessing would hide a mistake. |
-| DD7 | A revision without a column uses the ADO state, through the same mapping. | 6 items have such revisions. |
+| DD7 | A revision without a column uses the ADO state. `mapping.yaml` lists the states next to the columns, and an unknown one stops the run as well (DD6). | 6 items have such revisions. |
 | DD8 | Revisions that do not change the state are dropped. | A card stores moves, not edits. |
-| DD9 | If a time is earlier than the one before it, it becomes equal to that one. | 6 items go back in time; the spec wants time order. |
+| DD9 | If a time is earlier than the one before it, it becomes equal to that one, and the report names the card and the original time. | 6 items go back in time; the spec wants time order. |
 | DD10 | Times are written in UTC with `Z`; text ends with one newline; keys have a fixed order. | The same input gives the same bytes. |
 | DD11 | `order` is the ADO rank as it is, not 1, 2, 3. | Moving one item changes one card, not all of them. |
 | DD12 | People are mapped to short names in `mapping.yaml`. Email addresses are never written. | A card should not carry personal data it does not need. |
@@ -77,6 +77,7 @@ format, which it edits as text.
 | DD18 | ADO text in HTML becomes markdown through one library at a fixed version. Text that ADO already stores as markdown is kept. | A new library version could otherwise change every card. |
 | DD19 | Comments are read only for items that have some, attachments only when the file is not there yet. | 322 items have comments and there are 83 embedded files. The other calls would be for nothing. |
 | DD20 | A comment or file that cannot be read stops the run. | Same reason as DD4. |
+| DD22 | A run for one named Epic adds and updates cards and never deletes one. Only a run over the whole project deletes. | Otherwise it would take the cards of every other Epic for removed. |
 | DD21 | An ADO item with the tag `Blocked` becomes `blocked: true`. | One item has it today, and it is the only mark we use. |
 
 ## Column mapping for our board
@@ -103,6 +104,12 @@ The dates show that each old name stopped on the day the next one started.
 
 Two items changed type. Their old columns are read with the mapping of the level they are on now: `Backlog` counts as
 `ideas` for an Epic.
+
+ADO states, for revisions without a column (DD7): Feature as in `../feature-delta.md`. Epic: New is `ideas`, Planned
+`planned`, Active `implementation`, Resolved `ready_to_release`, Released `released`, Closed `done`. Initiative: the same
+names. Categories of the Initiative states: `new` is todo, `active` is doing, `closed` is done.
+
+The two odd names are written out only in the private `mapping.yaml`. A run without them stops and names them.
 
 ## What the checker reports
 
@@ -140,7 +147,9 @@ next backfill writes the card again. The skill then says that the cause is in AD
 
 The model is `models/backfill.qnt`, its results are in `models/results.txt`. All rules held in 20,000 random runs of 25 steps.
 For each rule one deliberate break of the model was found, so each check can fail. This is a search within those bounds, not
-a proof.
+a proof. The model treats the read as one step, so it says nothing about a partial read; DD4 covers that with tests. It
+also leaves out a person who commits the leftovers of a stopped run by hand. That is harmless: the next run starts from that
+commit and brings the cards back in line with ADO.
 
 ## What can go wrong
 
@@ -174,11 +183,11 @@ manual check in `lighthouse-backlog`. PyYAML and the HTML library are the only d
 
 | Slice | What can be observed | Size |
 |---|---|---|
-| F1-S1 (walking skeleton) | Epic #6427 or a similar one, named on the command line, its Initiative, Features and bugs are exported from ADO into `lighthouse-backlog`, and the local board shows them with the right states and dates | M |
-| F1-S2 | The checker names what is wrong with a broken card or workflow file. A commit in `lighthouse-backlog` is refused for it, CI fails for it, and an agent can repair it with the skill | M |
-| F1-S3 | All items are exported, with a report of what was left out | M |
-| F1-S4 | Repeated runs change only what changed in ADO; a run with nothing to do makes no commit | S |
-| F1-S5 | Cards show the comments, images and attachments of their ADO item, without a link that needs ADO. It starts by measuring the total size, because every refresh in Lighthouse downloads these files too (ADR-303). Above 50 MB we decide again. | M |
+| F1-S1 (walking skeleton) | It includes the checker's rules as a library (DD15), the marker (DD16) and the complete read (DD4). Epic #6427 or a similar one, named on the command line, its Initiative, Features and bugs are exported from ADO into `lighthouse-backlog`, and the local board shows them with the right states and dates | M |
+| F1-S2 | Adds the command, the hook, the CI and the skill around those rules. The checker names what is wrong with a broken card or workflow file. A commit in `lighthouse-backlog` is refused for it, CI fails for it, and an agent can repair it with the skill | M |
+| F1-S3 | All items are exported, with a report of what was left out. It deletes nothing yet | M |
+| F1-S4 | Repeated runs change only what changed in ADO, deletions included (DD5); a run with nothing to do makes no commit. The backfill refuses to run when ADO is no longer the source of truth (DD13) | S |
+| F1-S5 | Cards show the comments, images and attachments of their ADO item, without a link that needs ADO: links to ADO files in the text point to the downloaded copy. It starts by measuring the total size, because every refresh in Lighthouse downloads these files too (ADR-303). Above 50 MB we decide again. | M |
 
 ## Decided by the maintainer (2026-12-24)
 

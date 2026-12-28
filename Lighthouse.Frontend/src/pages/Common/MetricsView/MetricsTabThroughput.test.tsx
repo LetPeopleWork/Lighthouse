@@ -92,6 +92,8 @@ const REST_READS = [
 type Metric =
 	"throughput" | "arrivals" | `${"throughput" | "arrivals"}Comparison`;
 type Question = {
+	/** What the question is called, which tells the questions of one chart from those of another. */
+	readonly operation: string;
 	readonly metrics: { readonly name: Metric; readonly answeredAs: string }[];
 	readonly filtered: boolean;
 	readonly level: unknown;
@@ -114,6 +116,7 @@ const theServerTakesTheQuestion = async (
 	const { query, variables } = JSON.parse(config.data);
 	const fields = String(query).replace(/^\s*query\s+\w+/, "");
 	const question: Question = {
+		operation: /query\s+(\w+)/.exec(String(query))?.[1] ?? "",
 		metrics: [...fields.matchAll(METRIC)].map(([, alias, name]) => ({
 			name: name as Metric,
 			answeredAs: alias ?? name,
@@ -310,7 +313,7 @@ describe("Throughput and arrivals on the Metrics tab", () => {
 		await throughputIsAsked(30);
 		await theServerFails("arrivals");
 		await theServerAnswers();
-		const asked = questions.length;
+		const ofTheseCharts = questions.map(({ operation }) => operation);
 
 		press("Open portfolio");
 		press("Open flow-metrics");
@@ -321,7 +324,12 @@ describe("Throughput and arrivals on the Metrics tab", () => {
 		).toBeVisible();
 		expect(statusOf("throughput")).toBe("ready");
 		throughputReads(30);
-		expect(questions).toHaveLength(asked);
+		// The other category has charts of its own, which ask their own questions.
+		expect(
+			questions
+				.map(({ operation }) => operation)
+				.filter((operation) => ofTheseCharts.includes(operation)),
+		).toEqual(ofTheseCharts);
 	});
 
 	it("keeps the older chart dimmed while the new range is on its way and never shows a late answer", async () => {

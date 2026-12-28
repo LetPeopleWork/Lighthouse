@@ -734,6 +734,652 @@ None.
 
 None.
 
+### S2
+
+##### Covers
+
+P1
+
+```text
+Ask a leaf and an upper unit over GraphQL for Feature sizes and both estimate comparisons, for a range with work and an earlier one
+```
+
+```text
+Items, size, hidden count, percentiles, comparison and both comparisons equal what REST answers; sizes against estimates are null on the leaf unit without an error
+```
+
+```text
+The size and estimate charts show the same numbers and items as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/SizeAndEstimatesOverGraphQlTest\.cs
+
+Feature\_sizes\_and\_both\_estimate\_comparisons\_are\_what\_REST\_answers
+
+```text
+The percentiles of the comparison and of the list are swapped: both come from the same data here
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P8
+
+```text
+A reader who may not open two of five Features of a leaf unit asks for sizes and estimates
+```
+
+```text
+Three Features are listed, two are counted as left out, no hidden Feature or unit is named, and the estimate points and their items are only the closed Work Items of the leaf unit
+```
+
+```text
+Hidden Features stay hidden and the chart still says how many were left out
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/SizeAndEstimatesOverGraphQlTest\.cs
+
+Features\_the\_reader\_may\_not\_open\_are\_left\_out\_counted\_and\_not\_named
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Ask a unit with no items on each level for sizes and estimates
+```
+
+```text
+Empty lists and a hidden count of zero; only sizes against estimates on the leaf unit are null
+```
+
+```text
+Nothing to show reads differently from a metric the level does not have
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/SizeAndEstimatesOverGraphQlTest\.cs
+
+A\_unit\_with\_nothing\_in\_it\_answers\_empty\_lists
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+A reader without the right asks a unit on each level for sizes and estimates
+```
+
+```text
+The question is refused as not allowed and no item is named
+```
+
+```text
+Only readers of a unit learn about its Features
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/SizeAndEstimatesOverGraphQlTest\.cs
+
+Somebody\_without\_the\_right\_learns\_no\_size\_and\_no\_estimate
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Ask for sizes of a unit number that only the other level has
+```
+
+```text
+The answer is not found and names no item
+```
+
+```text
+No chart shows another unit's Features
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/SizeAndEstimatesOverGraphQlTest\.cs
+
+A\_unit\_number\_that\_is\_not\_on\_the\_named\_level\_has\_no\_size\_and\_is\_not\_found
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Ask for sizes and estimates of a range that starts after its end
+```
+
+```text
+The request is refused as invalid and no flow metrics are answered
+```
+
+```text
+A wrong range never reads as nothing to show
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/SizeAndEstimatesOverGraphQlTest\.cs
+
+A\_range\_that\_starts\_after\_its\_end\_is\_an\_invalid\_request\_for\_sizes\_and\_estimates
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P7
+
+```text
+Ask a unit without estimates for both estimate comparisons
+```
+
+```text
+Both answer as REST does, saying none are configured; sizes against estimates are null on the leaf unit
+```
+
+```text
+The charts ask to be set up as they do today
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/SizeAndEstimatesOverGraphQlTest\.cs
+
+A\_unit\_without\_estimates\_says\_that\_none\_are\_configured
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P7
+
+```text
+A reader asks both units for everything the size, estimate and work distribution charts read
+```
+
+```text
+The answers equal the committed sample, including the closed items and the items in progress on the last day
+```
+
+```text
+The charts are tested with answers the server really gives
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/FlowMetricsOverGraphQl\/SizeAndEstimatesOverGraphQlTest\.cs
+
+Somebody\_who\_may\_only\_read\_is\_answered\_the\_sample\_the\_size\_and\_estimate\_charts\_are\_tested\_with
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Show the four charts of a leaf and an upper unit given only the unit and nine days
+```
+
+```text
+Each shows its sizes, left-out number, percentile lines, estimates, points and parents; each answer is asked once and nothing over the old addresses
+```
+
+```text
+The charts show outside the Metrics tab
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/SizeAndEstimatesOutsideTheTab\.test\.tsx
+
+shows the four of \%s from a unit and a range alone\, asking each answer once
+
+```text
+Both estimate answers are asked in one request
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Click the parent with most items in the work distribution outside the tab
+```
+
+```text
+The list holds the four items of that parent and not the item without a parent
+```
+
+```text
+The list behind a slice holds the right items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/SizeAndEstimatesOutsideTheTab\.test\.tsx
+
+lists the items of the clicked parent of the work distribution of \%s
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Show the four charts for a range with no Feature and no Work Item
+```
+
+```text
+Each shows its empty look, none a failure or a spinner; no estimate comparison is asked for a leaf unit
+```
+
+```text
+Nothing in this range reads as empty, not as broken
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/SizeAndEstimatesOutsideTheTab\.test\.tsx
+
+shows each chart of \%s as empty when the range holds nothing
+
+```text
+The size chart shows its empty look because it was handed no data at all
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+One read of a chart outside the tab fails
+```
+
+```text
+The chart shows a spinner and then the could-not-load message; another chart shows
+```
+
+```text
+One failed chart does not take the others down
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/SizeAndEstimatesOutsideTheTab\.test\.tsx
+
+\%s shows a spinner\, then says \%s could not be loaded\, while another chart shows
+
+```text
+A chart other than the named neighbour also fails
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Change the range of the size chart outside the tab while the answer is slow
+```
+
+```text
+The earlier chart is dimmed under a spinner until the new answer arrives, then the new answer replaces it
+```
+
+```text
+An earlier range never passes for the chosen one
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/SizeAndEstimatesOutsideTheTab\.test\.tsx
+
+dims the earlier chart under a spinner while a new range is on its way\, then shows its answer
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Open the Metrics tab of a leaf and an upper unit, visit the overview and then size and estimates
+```
+
+```text
+The same sizes, numbers and lists; the size tile and chart share one request; no moved read goes to the old addresses
+```
+
+```text
+Nothing changes for the user on the tab
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabSizeAndEstimates\.test\.tsx
+
+asks a unit on level \%i once for each answer\, shares one for the size tile and chart\, and asks nothing over REST
+
+```text
+Work distribution asks its lists a second time under another name
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Open the size chart of a leaf unit with two Features the reader may not open
+```
+
+```text
+The chart is handed three Features and the number two
+```
+
+```text
+The reader still sees how many were left out
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabSizeAndEstimates\.test\.tsx
+
+asks a unit on level \%i once for each answer\, shares one for the size tile and chart\, and asks nothing over REST
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Change the range twice and let the middle answer arrive late
+```
+
+```text
+The charts load, never show the earlier left-out number, and show the last range's answer
+```
+
+```text
+An earlier answer is never shown as current
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabSizeAndEstimates\.test\.tsx
+
+never shows an answer of an earlier range under the current one
+
+```text
+The percentile tile or the estimate chart keeps its earlier answer while loading
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+One read of a widget on the tab fails
+```
+
+```text
+That widget says it could not be loaded and, where the view has one, a neighbour shows
+```
+
+```text
+The other charts still show
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabSizeAndEstimates\.test\.tsx
+
+when \%s cannot be loaded on \%s\, \%s says so
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Leave the size chart's category, choose another range there and come back while the answer is slow
+```
+
+```text
+The chart is loading with the earlier picture dimmed until the new answer arrives, then shows the new sizes
+```
+
+```text
+An earlier range never passes for the chosen one after coming back
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/MetricsTabSizeAndEstimates\.test\.tsx
+
+dims the earlier sizes for a reader who comes back after the range has changed
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Open the list behind the size chart of an upper unit and turn on Forecasted Completion
+```
+
+```text
+The row of a Feature shows its forecast
+```
+
+```text
+The column the list offers stays filled
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/SizeAndEstimatesOutsideTheTab\.test\.tsx
+
+offers the forecast of a Feature of an upper unit in the list behind the size chart
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Open the list behind a point of the Feature size behaviour chart of an upper unit and turn on Forecasted Completion
+```
+
+```text
+The row of a Feature shows its forecast
+```
+
+```text
+The column the list offers stays filled
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/ProcessBehaviourOutsideTheTab\.test\.tsx
+
+offers the forecast of a Feature of an upper unit in the list behind a point
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A reader opens the list of blocked items of an upper unit
+```
+
+```text
+The column Blocked since is shown and no size column
+```
+
+```text
+The reader sees how long each item has been blocked
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/blockedItemsRead\.test\.tsx
+
+are listed with since when they are blocked\, and without a size
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

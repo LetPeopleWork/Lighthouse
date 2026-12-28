@@ -30,6 +30,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-lists-isolation-{Guid.NewGuid():N}.db");
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 var services = new ServiceCollection();
                 services.AddLogging();
                 services.AddSingleton<ICryptoService, FakeCryptoService>();
@@ -43,8 +44,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
                 using (var scope = provider.CreateScope())
                 {
                     var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-                    await context.Database.MigrateAsync();
-
                     var connection = new WorkTrackingSystemConnection { Name = $"Connection {Guid.NewGuid():N}", WorkTrackingSystem = WorkTrackingSystems.Jira };
                     var refused = ACollapsedTeam(connection, "First");
                     var later = ACollapsedTeam(connection, "Second");

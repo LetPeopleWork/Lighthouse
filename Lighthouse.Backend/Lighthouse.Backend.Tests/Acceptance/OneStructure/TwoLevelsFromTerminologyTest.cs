@@ -44,18 +44,6 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
 
         private static readonly string[] TheEightWords = ["team", "teams", "portfolio", "portfolios", "workItem", "workItems", "feature", "features"];
 
-        // Started by the first Postgres case, so the SQLite cases alone need no Docker.
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task The_upgrade_gives_two_levels_named_in_the_organisations_own_words([Values] Database database)
         {
@@ -307,14 +295,14 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
             if (database == Database.Sqlite)
             {
                 var file = Path.Combine(Path.GetTempPath(), $"lighthouse-levels-{Guid.NewGuid():N}.db");
-                return await Installation.Migrated(database,
+                TestDatabaseTemplate.CopyTo(file);
+                return Installation.On(database,
                     options => options.UseSqlite($"Data Source={file};Pooling=False", sqlite => sqlite.MigrationsAssembly("Lighthouse.Migrations.Sqlite")),
                     () => File.Delete(file));
             }
 
-            postgres ??= await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
-            return await Installation.Migrated(database,
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
+            return Installation.On(database,
                 options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")),
                 () => { });
         }
@@ -343,7 +331,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
 
             public ServiceProvider Services { get; }
 
-            public static async Task<Installation> Migrated(Database database, Action<DbContextOptionsBuilder> useDatabase, Action removeTheDatabase)
+            public static Installation On(Database database, Action<DbContextOptionsBuilder> useDatabase, Action removeTheDatabase)
             {
                 var services = new ServiceCollection();
                 services.AddLogging();
@@ -360,13 +348,7 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
                 services.AddOrganisationStructure();
                 services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 
-                var provider = services.BuildServiceProvider();
-                using (var scope = provider.CreateScope())
-                {
-                    await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.MigrateAsync();
-                }
-
-                return new Installation(database, provider, removeTheDatabase);
+                return new Installation(database, services.BuildServiceProvider(), removeTheDatabase);
             }
 
             public async ValueTask DisposeAsync()

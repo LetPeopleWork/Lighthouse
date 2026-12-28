@@ -156,8 +156,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(settings.Interval, Is.EqualTo(75));
-                Assert.That(settings.RefreshAfter, Is.EqualTo(225));
+                Assert.That(settings.Interval, Is.EqualTo(60));
+                Assert.That(settings.RefreshAfter, Is.EqualTo(180));
             }
         }
 

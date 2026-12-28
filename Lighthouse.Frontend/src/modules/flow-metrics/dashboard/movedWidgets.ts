@@ -35,6 +35,16 @@ import {
 	withinSleTileReads,
 } from "../charts/cycleTimes/useWithinSleTile";
 import {
+	estimationChartReads,
+	useEstimationChart,
+} from "../charts/estimation/useEstimationChart";
+import {
+	featureSizeChartReads,
+	featureSizePercentilesTileReads,
+	useFeatureSizeChart,
+	useFeatureSizePercentilesTile,
+} from "../charts/featureSize/useFeatureSizeCharts";
+import {
 	flowEfficiencyTileReads,
 	useFlowEfficiencyTile,
 } from "../charts/flowEfficiency/useFlowEfficiencyTile";
@@ -79,6 +89,10 @@ import {
 	useTotalThroughputTile,
 } from "../charts/totalThroughput/useTotalThroughputTile";
 import {
+	useWorkDistributionChart,
+	workDistributionChartReads,
+} from "../charts/workDistribution/useWorkDistributionChart";
+import {
 	flowDiagramReads,
 	useFlowDiagram,
 } from "../charts/workInProgress/useFlowDiagram";
@@ -118,7 +132,10 @@ export type MovedWidgetDefinition = {
 		extras?: MovedWidgetExtras,
 	) => ChartView;
 	/** What the chart always asks; an answer only a setting asks for is let go with the chart. */
-	readonly reads: (asking: AskingWith) => readonly MetricRead<unknown>[];
+	readonly reads: (
+		asking: AskingWith,
+		unit: ChartUnit,
+	) => readonly MetricRead<unknown>[];
 };
 
 /** The widgets of the Metrics tab that ask for their own data. */
@@ -213,6 +230,22 @@ export const movedWidgets = {
 		useChart: useWithinSleOverTimeWithHorizon,
 		reads: () => withinSleOverTimeChartReads,
 	},
+	featureSize: {
+		useChart: useFeatureSizeChart,
+		reads: (_, unit) => featureSizeChartReads(unit),
+	},
+	featureSizePercentiles: {
+		useChart: useFeatureSizePercentilesTile,
+		reads: () => featureSizePercentilesTileReads,
+	},
+	estimationVsCycleTime: {
+		useChart: useEstimationChart,
+		reads: () => estimationChartReads,
+	},
+	workDistribution: {
+		useChart: useWorkDistributionChart,
+		reads: workDistributionChartReads,
+	},
 } satisfies Record<string, MovedWidgetDefinition>;
 
 export type MovedWidgetKey = keyof typeof movedWidgets;
@@ -234,7 +267,7 @@ export function readsOfCategories(
 		.filter(isMovedWidget)
 		.flatMap((widgetKey): readonly MetricRead<unknown>[] => {
 			const { reads }: MovedWidgetDefinition = movedWidgets[widgetKey];
-			return reads(asking);
+			return reads(asking, unit);
 		});
 	return [...new Set(reads)];
 }

@@ -783,8 +783,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             theRunningLighthouse.ForgetTheCachedMetrics();
 
             using var setupScope = theRunningLighthouse.Services.CreateScope();
-            var database = setupScope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            database.Database.EnsureCreated();
 
             foreach (var seeder in setupScope.ServiceProvider.GetServices<ISeeder>())
             {

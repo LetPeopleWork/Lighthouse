@@ -31,7 +31,6 @@ import {
 import {
 	type CategoryKey,
 	getCategories,
-	getFetchRequirementsForWidget,
 	getWidgetsForCategory,
 } from "./categoryMetadata";
 import type { DateWindowPreset } from "./dateWindow";
@@ -581,7 +580,6 @@ describe("a team's chart whose data cannot be loaded", () => {
 		await everythingAsked({ except: "getThroughput" });
 
 		const showsThroughput = (widgetKey: string) =>
-			(getFetchRequirementsForWidget(widgetKey) ?? []).includes("throughput") ||
 			widgetKey === "throughput" ||
 			widgetKey === "arrivals" ||
 			widgetKey === "stacked";
@@ -1059,7 +1057,7 @@ describe("Feature Size on a Team's and a Portfolio's dashboard", () => {
 		expect(methodsAsked()).toEqual(
 			expect.arrayContaining([
 				"getAllFeaturesForSizeChart",
-				"getSizePercentiles",
+				"getFeatureSizePercentilesInfo",
 			]),
 		);
 	});
@@ -1159,6 +1157,7 @@ describe("Feature Size Percentiles on a Team's Flow Overview", () => {
 		parentWorkItemReference: "",
 		isBlocked: false,
 		size: workItems,
+		owningTeam: "",
 	});
 
 	const statusOfThePercentiles = () =>
@@ -1179,7 +1178,6 @@ describe("Feature Size Percentiles on a Team's Flow Overview", () => {
 		openTheDashboard("team", "flow-overview");
 
 		await actAndSettle(() => {
-			held.answer({ method: "getSizePercentiles" }, []);
 			held.answer(
 				{ method: "getFeatureSizePercentilesInfo" },
 				{
@@ -1231,7 +1229,16 @@ describe("Feature Size Percentiles on a Team's Flow Overview", () => {
 			openTheDashboard("team", "flow-overview");
 
 			await actAndSettle(() => {
-				held.answer({ method: "getSizePercentiles" }, teamPercentiles);
+				held.answer(
+					{ method: "getFeatureSizePercentilesInfo" },
+					{
+						percentiles: teamPercentiles,
+						comparison: {
+							direction: "none",
+							metricLabel: "Feature Size Percentiles",
+						},
+					},
+				);
 				held.answer(
 					{ method: "getAllFeaturesForSizeChart" },
 					{
@@ -1268,7 +1275,16 @@ describe("Feature Size Percentiles on a Team's Flow Overview", () => {
 		openTheDashboard("team", "flow-overview");
 
 		await actAndSettle(() => {
-			held.answer({ method: "getSizePercentiles" }, teamPercentiles);
+			held.answer(
+				{ method: "getFeatureSizePercentilesInfo" },
+				{
+					percentiles: teamPercentiles,
+					comparison: {
+						direction: "none",
+						metricLabel: "Feature Size Percentiles",
+					},
+				},
+			);
 			held.answer(
 				{ method: "getAllFeaturesForSizeChart" },
 				{ items: features, hiddenCount: 0 },
@@ -1341,6 +1357,7 @@ describe("Feature Size Percentiles' data, on a Team's and a Portfolio's Flow Ove
 		parentWorkItemReference: "",
 		isBlocked: false,
 		size,
+		owningTeam: "",
 		isUsingDefaultFeatureSize,
 	});
 

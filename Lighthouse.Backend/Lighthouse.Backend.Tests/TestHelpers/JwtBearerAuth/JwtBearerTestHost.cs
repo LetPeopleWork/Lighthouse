@@ -84,11 +84,6 @@ namespace Lighthouse.Backend.Tests.TestHelpers.JwtBearerAuth
         {
             rootFactory.Clock.Reset();
             rootFactory.UseFreshDatabase();
-
-            using var scope = factory.Services.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            db.Database.EnsureDeleted();
-            db.Database.EnsureCreated();
         }
 
         public async Task SeedSystemAdminAsync(string subject)

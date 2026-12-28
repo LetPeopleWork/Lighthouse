@@ -1,11 +1,8 @@
-using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Tests.API.Integration.Reports;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Lighthouse.Backend.Tests.Integration.Containers
 {
@@ -19,43 +16,40 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
     [Category("epic-6350-bulk-reports")]
     public class BulkReportOwnerDeletedMidRunOnPostgresTests : BulkReportsAcceptanceTest
     {
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
+        private WebApplicationFactory<Program> hostOnSqlite = null!;
 
         [SetUp]
         public async Task MoveTheInstanceToPostgres()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-            var connectionString = await postgres.ConnectionStringToANewCreatedDatabaseAsync();
+            var connectionString = await SharedPostgresContainer.NewMigratedDatabaseAsync();
 
             Client.Dispose();
-            Factory = Factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
-            {
-                services.RemoveAll<DbContextOptions<LighthouseAppContext>>();
-                services.RemoveAll<IDbContextOptionsConfiguration<LighthouseAppContext>>();
-                services.AddDbContext<LighthouseAppContext>(options => options.UseNpgsql(connectionString, npgsql =>
-                {
-                    npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
-                    npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres");
-                }).AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance));
-            }));
+            hostOnSqlite = Factory;
+            Factory = hostOnSqlite.WithWebHostBuilder(builder => builder.ConfigureServices(
+                services => services.StoreInPostgres(connectionString, ConnectionsOfUnitsAreStoredFirst.Instance)));
             Client = Factory.CreateClient().AsSystemAdmin();
 
             using var scope = Factory.Services.CreateScope();
-            await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.MigrateAsync();
-
             foreach (var seeder in scope.ServiceProvider.GetServices<ISeeder>())
             {
                 await seeder.Seed();
             }
+        }
+
+        // Runs before the base class's own tear-down, which then works on the SQLite host again, as its next set-up does.
+        [TearDown]
+        public async Task StopTheHostOnPostgres()
+        {
+            // Set-up failed before there was a host on Postgres.
+            if (hostOnSqlite is null || ReferenceEquals(Factory, hostOnSqlite))
+            {
+                return;
+            }
+
+            await using var hostOnPostgres = Factory;
+            Factory = hostOnSqlite;
+
+            await SharedHostTearDown.LeaveTheHostIdleOrFail(hostOnPostgres.Services);
         }
 
         [Test]

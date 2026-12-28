@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Concurrent;
-using System.Globalization;
 using System.Security.Claims;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Factories;
@@ -17,7 +16,6 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Promises;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv;
-using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems;
@@ -37,12 +35,7 @@ using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.Acceptance.OneStructure;
 using Lighthouse.Backend.Tests.Architecture;
-using Lighthouse.Backend.Tests.StoredData;
-using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -55,8 +48,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
     /// the first to refresh while it has no holder takes it, keeps it as long as its own query returns it, and is the only
     /// one whose refresh writes it. The other upper unit leaves it out of its list and names the holder instead, or says
     /// only that it is held elsewhere when the reader may not read the holder. An item that leaves its holder leaves that
-    /// unit's active Deliveries and stays in its archived ones. The upgrade gives every item to the lowest upper-unit
-    /// number that claims it, takes it out of the losers' active Deliveries, and tells System Admins which items moved.
+    /// unit's active Deliveries and stays in its archived ones.
     /// A leaf unit keeps every item its query returns, and a leaf refresh warns once with how many of them another leaf
     /// unit also reads.
     ///
@@ -256,189 +248,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
                 $"Seed {seed} reached only [{string.Join(", ", model.CasesReached)}] of the cases the property must cover. "
                 + "A seed that never makes two units return one item, deletes a holder or drops an item from the holder's query proves nothing about that case; pick a seed that reaches all three.");
         }
-
-        /// <summary>
-        /// The upgrade on SQLite. Upper units 4 (Payments) and 9 (Growth) both claim CHK-1 and CHK-3, and only 9 claims
-        /// CHK-2. Growth's active Spring release holds CHK-1 and CHK-2, its archived Winter release holds CHK-1, and
-        /// Payments' active launch holds CHK-1.
-        /// </summary>
-        [Test]
-        public async Task After_the_upgrade_an_item_two_upper_units_read_belongs_to_the_lower_number_and_leaves_the_others_active_Delivery()
-        {
-            var databaseFile = Path.Combine(Path.GetTempPath(), $"item-holder-upgrade-{Guid.NewGuid():N}.db");
-            await using var upgrade = ItemHolderUpgradeScenario.OnSqlite(databaseFile, "20261212105211_MoveUnitsIntoOneTable");
-            try
-            {
-                await upgrade.GivenThePreviousReleaseStoredTwoUpperUnitsClaimingTheSameItems();
-
-                await upgrade.WhenThisReleaseStartsOnTheDatabase();
-
-                await upgrade.ThenEachItemBelongsToTheLowerNumberAndTheNotesSayWhatMoved();
-            }
-            finally
-            {
-                await upgrade.DisposeAsync();
-                SqliteFiles.Delete(databaseFile);
-            }
-        }
-    }
-
-    /// <summary>The upgrade over two claims, shared by the SQLite scenario and its Postgres twin.</summary>
-    internal sealed class ItemHolderUpgradeScenario : IAsyncDisposable
-    {
-        private const int Payments = 4;
-
-        private const int Growth = 9;
-
-        private static readonly DateTime Recorded = new(2026, 11, 20, 8, 0, 0, DateTimeKind.Utc);
-
-        private readonly ServiceProvider services;
-
-        private readonly StoredSchema schema;
-
-        private readonly ItemHolderWorld world;
-
-        private readonly string lastMigrationOfThePreviousRelease;
-
-        private readonly Dictionary<string, int> deliveries = [];
-
-        private bool disposed;
-
-        private ItemHolderUpgradeScenario(Action<DbContextOptionsBuilder> useTheDatabase, string lastMigrationOfThePreviousRelease)
-        {
-            this.lastMigrationOfThePreviousRelease = lastMigrationOfThePreviousRelease;
-            world = new ItemHolderWorld();
-            var collection = new ServiceCollection();
-            collection.AddLogging();
-            collection.AddSingleton<ICryptoService, FakeCryptoService>();
-            collection.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(TestToday.FrozenNow));
-            collection.AddDbContext<LighthouseAppContext>(options =>
-            {
-                useTheDatabase(options);
-                options.AddInterceptors(ConnectionsOfUnitsAreStoredFirst.Instance, UnitsReadKnowTheirConnection.Instance);
-            });
-            Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions.TryAddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery, Lighthouse.Backend.Tests.TestDoubles.StructureNotBuilt>(collection);
-            collection.AddScoped<IUnitReader, UnitReader>();
-            collection.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
-            collection.AddScoped<IConnectionReader, ConnectionReader>();
-            world.Register(collection);
-            services = collection.BuildServiceProvider();
-            world.UseScopesOf(services.CreateScope);
-            schema = new StoredSchema(services);
-        }
-
-        public static ItemHolderUpgradeScenario OnSqlite(string databaseFile, string lastMigrationOfThePreviousRelease)
-            => new(options => options.UseSqlite($"Data Source={databaseFile};Pooling=False", DatabaseConfigurator.ConfigureSqlite), lastMigrationOfThePreviousRelease);
-
-        public static ItemHolderUpgradeScenario OnPostgres(string connectionString, string lastMigrationOfThePreviousRelease)
-            => new(options => options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly("Lighthouse.Migrations.Postgres")), lastMigrationOfThePreviousRelease);
-
-        public async ValueTask DisposeAsync()
-        {
-            if (disposed)
-            {
-                return;
-            }
-
-            disposed = true;
-            await services.DisposeAsync();
-        }
-
-        // --- Given ---
-
-        public async Task GivenThePreviousReleaseStoredTwoUpperUnitsClaimingTheSameItems()
-        {
-            using (var scope = services.CreateScope())
-            {
-                await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().GetService<IMigrator>().MigrateAsync(lastMigrationOfThePreviousRelease);
-            }
-
-            await schema.Insert("WorkTrackingSystemConnections", new() { ["Id"] = 1, ["Name"] = "Jira Cloud", ["WorkTrackingSystem"] = (int)WorkTrackingSystems.Jira, ["AuthenticationMethodKey"] = "jira.cloud", ["ConcurrencyToken"] = Guid.NewGuid() });
-            await schema.Insert("OrganisationStructures", new() { ["Id"] = 1, ["ConcurrencyToken"] = Guid.NewGuid() });
-            await schema.Insert("Levels", new() { ["Key"] = 1, ["Ordinal"] = 1, ["OrganisationStructureId"] = 1, ["UnitSingular"] = "Team", ["UnitPlural"] = "Teams", ["ItemSingular"] = "Work Item", ["ItemPlural"] = "Work Items" });
-            await schema.Insert("Levels", new() { ["Key"] = 2, ["Ordinal"] = 2, ["OrganisationStructureId"] = 1, ["UnitSingular"] = "Portfolio", ["UnitPlural"] = "Portfolios", ["ItemSingular"] = "Feature", ["ItemPlural"] = "Features" });
-
-            await schema.Insert("Units", AnUpperUnit(Payments, "Payments"));
-            await schema.Insert("Units", AnUpperUnit(Growth, "Growth"));
-
-            await schema.Insert("Features", AnItem(1, "CHK-1", "One-click checkout"));
-            await schema.Insert("Features", AnItem(2, "CHK-2", "Dark mode"));
-            await schema.Insert("Features", AnItem(3, "CHK-3", "Search"));
-
-            // The higher number claims first, so an upgrade that keeps whichever claim was stored first gives the item to it.
-            await schema.Insert("FeaturePortfolio", new() { ["FeaturesId"] = 1, ["PortfoliosId"] = Growth });
-            await schema.Insert("FeaturePortfolio", new() { ["FeaturesId"] = 1, ["PortfoliosId"] = Payments });
-            await schema.Insert("FeaturePortfolio", new() { ["FeaturesId"] = 2, ["PortfoliosId"] = Growth });
-            await schema.Insert("FeaturePortfolio", new() { ["FeaturesId"] = 3, ["PortfoliosId"] = Growth });
-            await schema.Insert("FeaturePortfolio", new() { ["FeaturesId"] = 3, ["PortfoliosId"] = Payments });
-
-            await GivenADelivery(1, "Spring release", Growth, archived: false, 1, 2);
-            await GivenADelivery(2, "Winter release", Growth, archived: true, 1);
-            await GivenADelivery(3, "Payments launch", Payments, archived: false, 1);
-
-            await schema.SetSequencesToTheHighestNumberStored();
-        }
-
-        // --- When ---
-
-        public Task WhenThisReleaseStartsOnTheDatabase()
-        {
-            using var scope = services.CreateScope();
-            DatabaseConfigurator.ApplyMigrations(scope.ServiceProvider);
-            return Task.CompletedTask;
-        }
-
-        // --- Then ---
-
-        public async Task ThenEachItemBelongsToTheLowerNumberAndTheNotesSayWhatMoved()
-        {
-            using (Assert.EnterMultipleScope())
-            {
-                await world.ThenTheUpperUnitLists(Payments, "CHK-1 One-click checkout", "CHK-3 Search");
-                await world.ThenTheUpperUnitLists(Growth, "CHK-2 Dark mode");
-                await world.ThenTheUpperUnitShowsHeldElsewhere(Growth, "CHK-1 held by Payments", "CHK-3 held by Payments");
-                world.ThenTheDeliveryHolds(deliveries["Spring release"], "CHK-2");
-                world.ThenTheDeliveryHolds(deliveries["Winter release"], "CHK-1");
-                world.ThenTheDeliveryHolds(deliveries["Payments launch"], "CHK-1");
-                await world.ThenTheUpgradeNotesSayWhatMoved(
-                    "CHK-1 One-click checkout: lost by Growth, held by Payments, left Spring release",
-                    "CHK-3 Search: lost by Growth, held by Payments, left no Delivery");
-            }
-        }
-
-        private async Task GivenADelivery(int id, string name, int upperUnit, bool archived, params int[] items)
-        {
-            var row = new Dictionary<string, object?> { ["Id"] = id, ["Name"] = name, ["Date"] = Recorded.AddDays(90), ["PortfolioId"] = upperUnit, ["ConcurrencyToken"] = Guid.NewGuid() };
-            if (archived)
-            {
-                row["ArchivedOn"] = Recorded;
-            }
-
-            await schema.Insert("Deliveries", row);
-            foreach (var item in items)
-            {
-                await schema.Insert("DeliveryFeature", new() { ["DeliveryId"] = id, ["FeaturesId"] = item });
-            }
-
-            deliveries[name] = id;
-        }
-
-        private static Dictionary<string, object?> AnUpperUnit(int number, string name) => new()
-        {
-            ["LevelId"] = 2,
-            ["Id"] = number,
-            ["Kind"] = "Portfolio",
-            ["Name"] = name,
-            ["DataRetrievalValue"] = $"project = {name.ToUpperInvariant()}",
-            ["WorkTrackingSystemConnectionId"] = 1,
-            ["ConcurrencyToken"] = Guid.NewGuid(),
-            ["UpdateTime"] = Recorded,
-        };
-
-        private static Dictionary<string, object?> AnItem(int id, string referenceId, string name) => new()
-        {
-            ["Id"] = id, ["Name"] = name, ["ReferenceId"] = referenceId, ["ParentReferenceId"] = "", ["OwningTeam"] = "", ["Type"] = "Epic", ["State"] = "In Progress", ["Order"] = "a", ["Tags"] = "[]", ["AdditionalFieldValues"] = "{}", ["EstimatedSize"] = 0,
-        };
     }
 
     /// <summary>
@@ -687,31 +496,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
                     $"With {when}, upper unit {name} names as held elsewhere [{string.Join("; ", read.HeldElsewhere ?? ["(no HeldElsewhere list in the answer)"])}], "
                     + $"but [{string.Join("; ", expectedElsewhere)}] are claimed by it and held by another unit. Replay the seed to see the steps.");
             }
-        }
-
-        public async Task ThenTheUpgradeNotesSayWhatMoved(params string[] expected)
-        {
-            using var scope = newScope();
-            var notes = await scope.ServiceProvider.GetRequiredService<IOrganisationStructureQuery>().UpgradeNotes(CancellationToken.None);
-            var moved = notes.GetType().GetProperty("MovedItems")?.GetValue(notes) as IEnumerable;
-            if (moved is null)
-            {
-                Assert.Fail("The upgrade notes carry no MovedItems list. After the upgrade a System Admin must see which items moved to another upper unit; "
-                    + "add MovedItems to the upgrade notes, one line per moved item and losing unit.");
-                return;
-            }
-
-            var lines = moved.Cast<object>().Select(line =>
-            {
-                var left = ((IEnumerable)Member(line, "LeftDeliveries")!).Cast<string>().ToList();
-                return $"{Member(line, "ReferenceId")} {Member(line, "ItemName")}: lost by {Member(line, "LostByName")}, held by {Member(line, "HolderName")}, "
-                    + $"left {(left.Count == 0 ? "no Delivery" : string.Join(", ", left))}";
-            }).ToList();
-
-            Assert.That(lines, Is.EqualTo(expected.ToList()),
-                $"The upgrade notes say these items moved: [{string.Join("; ", lines)}], not [{string.Join("; ", expected)}]. "
-                + "Each item the upgrade gave to the lowest upper-unit number is one line per unit that lost it, with its name, the loser, the holder "
-                + "and the active Deliveries of the loser it left, ordered by reference id.");
         }
 
         // --- What the scenario reads ---
@@ -1064,17 +848,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneKindOfUnit
             }
 
             claims[unit] = [.. returned.Select(item => item.ReferenceId)];
-        }
-    }
-
-    internal static class SqliteFiles
-    {
-        public static void Delete(string databaseFile)
-        {
-            foreach (var file in new[] { databaseFile, $"{databaseFile}-wal", $"{databaseFile}-shm", $"{databaseFile}-journal" })
-            {
-                File.Delete(file);
-            }
         }
     }
 }

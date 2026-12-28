@@ -40,6 +40,7 @@ const readUnit = async (
 	return {
 		entity,
 		level,
+		featureWip: "featureWip" in entity ? Number(entity.featureWip) : undefined,
 		hasThroughputFilter: hasThroughputFilter(settings),
 		doingStates: settings.doingStates,
 		hasStaleConfig: hasStaleConfigOf(settings),
@@ -83,6 +84,7 @@ export function useChartUnit(unit: UnitKey): {
 			? chartUnitOf(query.data.entity, query.data.level, {
 					itemsWord: wordsOfLevel(query.data.level).itemPlural,
 					hasThroughputFilter: query.data.hasThroughputFilter,
+					featureWip: query.data.featureWip,
 					doingStates: query.data.doingStates,
 					hasStaleConfig: query.data.hasStaleConfig,
 					waitStates: query.data.waitStates,

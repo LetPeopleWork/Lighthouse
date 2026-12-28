@@ -20,26 +20,15 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
     [Category("epic-5427-percentiles-over-time")]
     public class ProcessBehaviorSnapshotMigrationTests : IntegrationFixture
     {
-        // Started by the first Postgres case, so a run of the SQLite cases alone needs no Docker.
-        private SharedPostgresContainer? postgres;
-
-        [OneTimeTearDown]
-        public async Task StopPostgres()
-        {
-            if (postgres is not null)
-            {
-                await postgres.DisposeAsync();
-            }
-        }
-
         [Test]
         public async Task Migration_OnSqlite_PersistsProcessBehaviorSnapshotTable()
         {
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-process-behavior-snapshot-{Guid.NewGuid():N}.db");
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 await using var provider = BuildSqliteProvider($"Data Source={databaseFile};Pooling=False");
-                await MigrateAsync(provider);
+                await AssertNoMigrationIsPendingAsync(provider);
                 await AssertTableRoundTripsAsync(provider);
             }
             finally
@@ -54,20 +43,16 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task Migration_OnPostgres_PersistsProcessBehaviorSnapshotTable()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-
-            await using var provider = BuildPostgresProvider(postgres.ConnectionStringToANewDatabase());
-            await MigrateAsync(provider);
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewMigratedDatabaseAsync());
+            await AssertNoMigrationIsPendingAsync(provider);
             await AssertTableRoundTripsAsync(provider);
         }
 
         [Test]
         public async Task Migration_OnPostgres_PreservesExistingTables()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-
-            await using var provider = BuildPostgresProvider(postgres.ConnectionStringToANewDatabase());
-            await MigrateAsync(provider);
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewMigratedDatabaseAsync());
+            await AssertNoMigrationIsPendingAsync(provider);
 
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
@@ -88,10 +73,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
         [Test]
         public async Task UniqueIndex_OnPostgres_PreventsDuplicateRowForSameNaturalKey()
         {
-            postgres ??= await SharedPostgresContainer.StartAsync();
-
-            await using var provider = BuildPostgresProvider(postgres.ConnectionStringToANewDatabase());
-            await MigrateAsync(provider);
+            await using var provider = BuildPostgresProvider(await SharedPostgresContainer.NewMigratedDatabaseAsync());
+            await AssertNoMigrationIsPendingAsync(provider);
 
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
@@ -113,8 +96,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-process-behavior-snapshot-unique-{Guid.NewGuid():N}.db");
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 await using var provider = BuildSqliteProvider($"Data Source={databaseFile};Pooling=False");
-                await MigrateAsync(provider);
+                await AssertNoMigrationIsPendingAsync(provider);
 
                 using var scope = provider.CreateScope();
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
@@ -144,8 +128,9 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             var databaseFile = Path.Combine(Path.GetTempPath(), $"lighthouse-process-behavior-snapshot-neighbours-{Guid.NewGuid():N}.db");
             try
             {
+                TestDatabaseTemplate.CopyTo(databaseFile);
                 await using var provider = BuildSqliteProvider($"Data Source={databaseFile};Pooling=False");
-                await MigrateAsync(provider);
+                await AssertNoMigrationIsPendingAsync(provider);
 
                 using var scope = provider.CreateScope();
                 var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
@@ -184,12 +169,10 @@ namespace Lighthouse.Backend.Tests.Integration.Containers
             };
         }
 
-        private static async Task MigrateAsync(ServiceProvider provider)
+        private static async Task AssertNoMigrationIsPendingAsync(ServiceProvider provider)
         {
             using var scope = provider.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            await context.Database.MigrateAsync();
-
             var pending = await context.Database.GetPendingMigrationsAsync();
             Assert.That(pending, Is.Empty,
                 "the generated AddProcessBehaviorSnapshot migration must apply cleanly on a real provider");

@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using Lighthouse.Backend.API.DTO;
-using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Validation;
 using Lighthouse.Backend.Modules.Access.Application;
@@ -53,7 +52,7 @@ namespace Lighthouse.Backend.Tests.API.Security
         {
             using var _ = FixtureSetupTimer.Measure(GetType().Name, FixtureSetupTimer.MeasurementKind.OneTimeSetUp);
 
-            rootFactory = new TestWebApplicationFactory<Program> { UseSchemaTemplate = true };
+            rootFactory = new TestWebApplicationFactory<Program>();
 
             guardedHost = WithTheDoubles(TestWebApplicationFactory<Program>.WithTestAuthentication(rootFactory));
             plainHost = WithTheDoubles(rootFactory);
@@ -85,8 +84,6 @@ namespace Lighthouse.Backend.Tests.API.Security
                 .Returns(connector.Object);
 
             using var scope = guardedHost.Services.CreateScope();
-            await scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Database.EnsureCreatedAsync();
-
             var connections = scope.ServiceProvider.GetRequiredService<IRepository<WorkTrackingSystemConnection>>();
             var connection = new WorkTrackingSystemConnection { Name = "Connection", WorkTrackingSystem = WorkTrackingSystems.Jira };
             connections.Add(connection);

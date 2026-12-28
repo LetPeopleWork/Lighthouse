@@ -111,11 +111,6 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
             Outbound.Clear();
 
             Client = Factory.CreateClient();
-
-            using var scope = Factory.Services.CreateScope();
-            var databaseContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            databaseContext.Database.EnsureDeleted();
-            databaseContext.Database.EnsureCreated();
         }
 
         /// <summary>

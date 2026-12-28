@@ -1,0 +1,2770 @@
+{
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F143",
+"test": "Every_level_holds_240_minutes_when_the_installation_is_new",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
+},
+"expected": "F141",
+"stimulus": "F140",
+"user_result": "F142"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F146",
+"test": "Every_level_holds_240_minutes_when_a_new_installation_has_no_earlier_refresh_settings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
+},
+"expected": "F141",
+"stimulus": "F144",
+"user_result": "F145"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Without_a_stored_structure_the_new_install_default_holds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelFreshnessServiceTest.cs"
+},
+"expected": "F148",
+"stimulus": "F147",
+"user_result": "F149"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "GetTeamDataRefreshSettings_ALevelWithoutAValue_FollowsTheNewInstallDefault",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/AppSettingServiceTest.cs"
+},
+"expected": "F151",
+"stimulus": "F150",
+"user_result": "F152"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Levels_that_all_have_a_value_are_left_as_they_are",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Adapters/Startup/LevelFreshnessSeederTest.cs"
+},
+"expected": "F154",
+"stimulus": "F153",
+"user_result": "F155"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_level_added_later_starts_at_240_minutes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
+},
+"expected": "F157",
+"stimulus": "F156",
+"user_result": "F158"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F163",
+"test": "A_copied_database_has_no_pending_migration",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs"
+},
+"expected": "F161",
+"stimulus": "F160",
+"user_result": "F162"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_newly_built_template_has_no_pending_migration",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs"
+},
+"expected": "F161",
+"stimulus": "F164",
+"user_result": "F165"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_template_is_named_after_the_content_of_the_migrations_file",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs"
+},
+"expected": "F167",
+"stimulus": "F166",
+"user_result": "F168"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F172",
+"test": "A_build_removes_only_the_templates_that_are_older_than_a_day",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs"
+},
+"expected": "F170",
+"stimulus": "F169",
+"user_result": "F171"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "WithTheSwitchOnEachNewDatabaseStartsAsACompleteCopyAndAnEarlierScopeKeepsItsOwn",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs"
+},
+"expected": "F174",
+"stimulus": "F173",
+"user_result": "F175"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "The host, with the comparison of test names",
+"reason": "F179"
+},
+"expected": "F177",
+"stimulus": "F176",
+"user_result": "F178"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "The reviewer, from the diff",
+"reason": "F183"
+},
+"expected": "F181",
+"stimulus": "F180",
+"user_result": "F182"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_level_that_is_removed_and_added_back_starts_at_240_minutes_again",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs"
+},
+"expected": "F186",
+"stimulus": "F185",
+"user_result": "F187"
+}
+],
+"S2": [
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F191",
+"test": "NoTestFileStartsItsOwnPostgresContainerWithoutBeingOnTheAllowlist",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PostgresContainerSharingGuardTest.cs"
+},
+"expected": "F189",
+"stimulus": "F188",
+"user_result": "F190"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F195",
+"test": "EveryAllowlistedFileStillStartsItsOwnPostgresContainer",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PostgresContainerSharingGuardTest.cs"
+},
+"expected": "F193",
+"stimulus": "F192",
+"user_result": "F194"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "The host, with the count of created containers",
+"reason": "F226"
+},
+"expected": "F224",
+"stimulus": "F223",
+"user_result": "F225"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F203"
+},
+"expected": "F201",
+"stimulus": "F200",
+"user_result": "F202"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F227"
+},
+"expected": "F205",
+"stimulus": "F204",
+"user_result": "F206"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F211"
+},
+"expected": "F209",
+"stimulus": "F208",
+"user_result": "F210"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F214"
+},
+"expected": "F213",
+"stimulus": "F212",
+"user_result": "F178"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F218"
+},
+"expected": "F216",
+"stimulus": "F215",
+"user_result": "F217"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F231"
+},
+"expected": "F229",
+"stimulus": "F228",
+"user_result": "F221"
+}
+],
+"S3": [
+{
+"covers": [
+"P5",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F235",
+"test": "NoTestFileMigratesADatabaseWithoutAReason",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs"
+},
+"expected": "F233",
+"stimulus": "F232",
+"user_result": "F234"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F239",
+"test": "EveryFileWithAReasonToMigrateStillMigrates",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs"
+},
+"expected": "F237",
+"stimulus": "F236",
+"user_result": "F238"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F243",
+"test": "ACallThatMigratesIsFound",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs"
+},
+"expected": "F241",
+"stimulus": "F240",
+"user_result": "F242"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F247",
+"test": "AMentionOrAnUnrelatedNameIsNotTakenForACall",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs"
+},
+"expected": "F245",
+"stimulus": "F244",
+"user_result": "F246"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F251"
+},
+"expected": "F249",
+"stimulus": "F248",
+"user_result": "F250"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F254"
+},
+"expected": "F253",
+"stimulus": "F252",
+"user_result": "F202"
+},
+{
+"covers": [
+"P2",
+"P5"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F258"
+},
+"expected": "F256",
+"stimulus": "F255",
+"user_result": "F257"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F262"
+},
+"expected": "F260",
+"stimulus": "F259",
+"user_result": "F261"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F266"
+},
+"expected": "F264",
+"stimulus": "F263",
+"user_result": "F265"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F269"
+},
+"expected": "F268",
+"stimulus": "F267",
+"user_result": "F178"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-software-crafter",
+"reason": "F271"
+},
+"expected": "F270",
+"stimulus": "F215",
+"user_result": "F217"
+}
+],
+"S4": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F302",
+"test": "NoTestWithAWebHostBuildsItsDatabaseFromTheModelWithoutAReason",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs"
+},
+"expected": "F273",
+"stimulus": "F272",
+"user_result": "F274"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "EveryFileWithAReasonToBuildFromTheModelStillDoes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs"
+},
+"expected": "F277",
+"stimulus": "F276",
+"user_result": "F278"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "AWebHostWithADatabaseFromTheModelIsFound",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs"
+},
+"expected": "F280",
+"stimulus": "F279",
+"user_result": "F281"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "AMentionOrADatabaseWithoutAWebHostIsNotFound",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs"
+},
+"expected": "F283",
+"stimulus": "F282",
+"user_result": "F284"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "ADatabaseStartsAsACompleteCopyWhenTheTestAsksForNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs"
+},
+"expected": "F286",
+"stimulus": "F285",
+"user_result": "F287"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "ADeletedDatabaseComesBackAsACleanCopyAlsoWhenItsLogWasLeftBehind",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs"
+},
+"expected": "F289",
+"stimulus": "F303",
+"user_result": "F290"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "WhatOneHostStoresIsStillThereForTheNextScopeAndForASecondHostOnTheSameDatabase",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs"
+},
+"expected": "F292",
+"stimulus": "F291",
+"user_result": "F293"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F297",
+"test": "WithTheSwitchOffADatabaseStartsWithoutTheSchema",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs"
+},
+"expected": "F295",
+"stimulus": "F294",
+"user_result": "F296"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "whole-candidate reviewer",
+"reason": "F301"
+},
+"expected": "F299",
+"stimulus": "F298",
+"user_result": "F300"
+}
+],
+"S5": [
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "After_the_upgrade_on_SQLite",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UpgradeFromAnOlderReleaseTest.cs"
+},
+"expected": "F390",
+"stimulus": "F375",
+"user_result": "F391"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "After_the_upgrade_on_Postgres",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UpgradeFromAnOlderReleaseOnPostgresTests.cs"
+},
+"expected": "F379",
+"stimulus": "F378",
+"user_result": "F392"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"test": "NoTestFileMigratesADatabaseWithoutAReason",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs"
+},
+"expected": "F382",
+"stimulus": "F381",
+"user_result": "F383"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "EveryNewMigrationThatChangesStoredDataIsCoveredByTheUpgradeTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigrationsThatChangeDataExtendTheUpgradeTest.cs"
+},
+"expected": "F393",
+"stimulus": "F384",
+"user_result": "F386"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"test": "AMigrationThatChangesStoredDataIsFound",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigrationsThatChangeDataExtendTheUpgradeTest.cs"
+},
+"expected": "F388",
+"stimulus": "F387",
+"user_result": "F389"
+}
+]
+},
+"counters": {
+"D": 8,
+"E": 16,
+"F": 443,
+"K": 8,
+"P": 11,
+"S": 5,
+"T": 4,
+"Y": 7
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F50",
+"driven_ports": [
+"F48",
+"F49"
+],
+"driving_port": "F47"
+},
+"constraints": [
+{
+"id": "K1",
+"text": "F313"
+},
+{
+"id": "K2",
+"text": "F314"
+},
+{
+"id": "K3",
+"text": "F27"
+},
+{
+"id": "K4",
+"text": "F28"
+},
+{
+"id": "K5",
+"text": "F29"
+},
+{
+"id": "K6",
+"text": "F30"
+},
+{
+"id": "K7",
+"text": "F31"
+},
+{
+"id": "K8",
+"text": "F32"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F17"
+},
+{
+"id": "D2",
+"text": "F18"
+},
+{
+"id": "D3",
+"text": "F19"
+},
+{
+"id": "D4",
+"text": "F20"
+},
+{
+"id": "D5",
+"text": "F21"
+},
+{
+"id": "D6",
+"text": "F22"
+},
+{
+"id": "D7",
+"text": "F312"
+},
+{
+"id": "D8",
+"text": "F24"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "production",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/DataFreshness.cs",
+"reason": "F40"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/LevelFreshnessSeeder.cs",
+"reason": "F41"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelFreshnessService.cs",
+"reason": "F42"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Structure/LevelAdministrationService.cs",
+"reason": "F43"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ServicePortHarness.cs",
+"reason": "F44"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "consumer",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/PortDoubles.cs",
+"reason": "F45"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "documentation",
+"locator": "docs/settings/refresh.md",
+"reason": "F46"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplate.cs:14",
+"reason": "F33",
+"symbol": "TestDatabaseTemplate"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/SharedPostgresContainer.cs:11",
+"reason": "F34",
+"symbol": "SharedPostgresContainer"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactory.cs:121",
+"reason": "F36",
+"symbol": "TestWebApplicationFactory"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PostgresContainerSharingGuardTest.cs:4",
+"reason": "F37",
+"symbol": "PostgresContainerSharingGuardTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs",
+"reason": "F38",
+"symbol": "MigratingInATestGuardTest"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs",
+"reason": "F39",
+"symbol": "WebHostStartsFromTheTemplateGuardTest"
+}
+],
+"risks": [
+{
+"allowed": "F53",
+"forbidden": "F54",
+"id": "Y1",
+"kind": "SinglePointOfFailure",
+"owner": "SharedPostgresContainer",
+"preserved": "F52",
+"residue": "F55",
+"source": "F51"
+},
+{
+"allowed": "F58",
+"forbidden": "F59",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "Host of the Story",
+"preserved": "F57",
+"residue": "F60",
+"source": "F56"
+},
+{
+"allowed": "F63",
+"forbidden": "F64",
+"id": "Y3",
+"kind": "Bypass",
+"owner": "TestDatabaseTemplate",
+"preserved": "F62",
+"residue": "F65",
+"source": "F61"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/OneFreshnessValueTest.cs",
+"public_oracle": {
+"expected": "F74",
+"falsifier": "F75",
+"promises": [
+"P1",
+"P2",
+"P5",
+"P6",
+"P7",
+"P8"
+],
+"stimulus": "F73"
+},
+"records": {
+"decisions": [
+"F76",
+"F77",
+"F78",
+"F79",
+"F80"
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/PreviousReleaseRefreshSettings.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplateTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/Structure/LevelFreshnessServiceTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/AppSettingServiceTest.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/DataFreshness.cs",
+"reason": "F66"
+},
+{
+"change": "Create",
+"path": "Scripts/examine/new-installation-freshness-show.cs",
+"reason": "F67"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/build-examine-commands",
+"reason": "F68"
+},
+{
+"change": "Extend",
+"path": ".nwave/examine.json",
+"reason": "F69"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestDatabaseTemplate.cs",
+"reason": "F70"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs",
+"reason": "F71"
+},
+{
+"change": "Extend",
+"path": ".claude/skills/test-writing/references/backend.md",
+"reason": "F72"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~OneFreshnessValueTest|FullyQualifiedName~LevelFreshnessSeederTest|FullyQualifiedName~LevelFreshnessServiceTest|FullyQualifiedName~AppSettingServiceTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~TestDatabaseTemplateTest|FullyQualifiedName~TestWebApplicationFactoryTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PostgresContainerSharingGuardTest.cs",
+"public_oracle": {
+"expected": "F90",
+"falsifier": "F91",
+"promises": [
+"P1",
+"P2",
+"P4",
+"P7"
+],
+"stimulus": "F89"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~PostgresContainerSharingGuardTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T1",
+"obligation": "F96",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/PostgresContainerSharingGuardTest.cs"
+}
+],
+"decisions": [
+"F92",
+"F93",
+"F94",
+"F95"
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/SharedPostgresContainer.cs",
+"reason": "F81"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PostgresContainerFixture.cs",
+"reason": "F82"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/SharedPostgresContainerLifetime.cs",
+"reason": "F83"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/SharedPostgresContainerTests.cs",
+"reason": "F84"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/TwoLevelsFromTerminologyTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsDeletedTogetherTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SystemWideAccess/EveryoneSignedInStaleWriteTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AppSettingStoreParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlackoutStoresParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlockedCountSnapshotMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlockedDurationMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlockedRuleSetMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlockedStalenessThresholdMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BulkReportOwnerDeletedMidRunOnPostgresTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/CatalogueBodiesOnPostgresTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/CategoryListNormalisationSeederOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ClusterSubstrateHealthCheckTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ConcurrentStartupMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ConnectionDefaultsUpgradeMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/DeliveryMetricSnapshotDayKeyMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/EmbedSessionSingleUseConcurrencyTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureDependencyReferenceMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureListParityOnPostgresTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureWipUpgradeMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputsCompareAndSetOnPostgresTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ItemHolderUpgradeOnPostgresTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LicenseStoreParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LighterRoundsOnPostgresTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LongSecretRoundTripTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OAuthCredentialReadsParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OptionalFeatureReadsParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ParentSourcesUpgradeMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PercentilesOverTimeSnapshotMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PostgresUpdateExecutionLockTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PredefinedAdditionalFieldMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ProcessBehaviorSnapshotMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ReEncryptionCompareAndSwapProbeTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogSkippedColumnMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ReportNotesTextBoundOnPostgresTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ScalabilityTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/SubstrateProbeTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UnitsTableUpgradeOnPostgresTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ViewerEmbedStorageGuaranteeTests.cs"
+},
+{
+"change": "Create",
+"path": "Scripts/examine/test-suite-compare.sh",
+"reason": "F85"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/build-examine-commands",
+"reason": "F86"
+},
+{
+"change": "Extend",
+"path": ".nwave/examine.json",
+"reason": "F87"
+},
+{
+"change": "Extend",
+"path": ".claude/skills/test-writing/references/backend.md",
+"reason": "F88"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~PostgresContainerSharingGuardTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~Lighthouse.Backend.Tests.Integration.Containers)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"env DOCKER_HOST=tcp://127.0.0.1:1 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~ParentSourcesColumnConversionTests)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs",
+"public_oracle": {
+"expected": "F101",
+"falsifier": "F102",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P5",
+"P7"
+],
+"stimulus": "F100"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~MigratingInATestGuardTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T2",
+"obligation": "F107",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs"
+}
+],
+"decisions": [
+"F103",
+"F104",
+"F105",
+"F106"
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/SharedPostgresContainer.cs",
+"reason": "F97"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/SharedPostgresContainerTests.cs",
+"reason": "F98"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/TwoLevelsFromTerminologyTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UnitsOnLevelsDeletedTogetherTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/SystemWideAccess/EveryoneSignedInStaleWriteTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AccessTableStoresParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/AppSettingStoreParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlackoutStoresParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlockedCountSnapshotMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlockedDurationMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlockedStalenessThresholdMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BulkReportOwnerDeletedMidRunOnPostgresTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/CatalogueBodiesOnPostgresTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/CategoryListNormalisationSeederOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/EmbedSessionSingleUseConcurrencyTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureDependencyReferenceMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureListParityOnPostgresTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputFingerprintAcrossProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastInputsCompareAndSetOnPostgresTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ForecastOnTheLaneIdentityOnPostgresTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LicenseStoreParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LighterRoundsOnPostgresTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/LongSecretRoundTripTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OAuthCredentialReadsParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/OptionalFeatureReadsParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PercentilesOverTimeSnapshotMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PortfolioMetricsReadsParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/PredefinedAdditionalFieldMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ProcessBehaviorSnapshotMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ReEncryptionCompareAndSwapProbeTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogSkippedColumnMigrationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RefreshLogStoreParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ReportNotesTextBoundOnPostgresTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/RepositoryConditionLookupOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TeamMetricsReadsParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/TerminologyStoreParityOnBothProvidersTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ViewerEmbedStorageGuaranteeTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Encryption/PublishedKeySecretCountTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Encryption/ReadableSecretsNotOnTheActiveKeyTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Encryption/ReferencedKeyIdsTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Encryption/SecretCustodyServiceTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/RefreshLogFindingsPersistenceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/ReportNotesTableConstraintsTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/ReportsTableConstraintsTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/CategoryListNormalisationSeederIsolationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DatabaseManagement/RestoreAndClearLeaveNoHistoryFillSettingTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/EncryptionControllerTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/Telemetry/TelemetryTestHost.cs"
+},
+{
+"change": "Extend",
+"path": ".claude/skills/test-writing/references/backend.md",
+"reason": "F99"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~MigratingInATestGuardTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~Lighthouse.Backend.Tests.Integration.Containers)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~PublishedKeySecretCountTests|FullyQualifiedName~ReadableSecretsNotOnTheActiveKeyTests|FullyQualifiedName~ReferencedKeyIdsTests|FullyQualifiedName~SecretCustodyServiceTests|FullyQualifiedName~RefreshLogFindingsPersistenceTest|FullyQualifiedName~ReportNotesTableConstraintsTest|FullyQualifiedName~ReportsTableConstraintsTest|FullyQualifiedName~CategoryListNormalisationSeederIsolationTests|FullyQualifiedName~RestoreAndClearLeaveNoHistoryFillSettingTest|FullyQualifiedName~EncryptionControllerTests|FullyQualifiedName~Telemetry)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+},
+"S4": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs",
+"public_oracle": {
+"expected": "F112",
+"falsifier": "F113",
+"promises": [
+"P1",
+"P2",
+"P5",
+"P7"
+],
+"stimulus": "F111"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~WebHostStartsFromTheTemplateGuardTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T3",
+"obligation": "F117",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WebHostStartsFromTheTemplateGuardTest.cs"
+}
+],
+"decisions": [
+"F114",
+"F115",
+"F116"
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactory.cs",
+"reason": "F108"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/TestWebApplicationFactoryTest.cs",
+"reason": "F109"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/WireContractTest.cs",
+"reason": "F110"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/EncryptionControllerTests.cs",
+"reason": "F110"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryReadStabilityIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ArchivedDeliveryWriteRefusalIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BehaviourSettings/BehaviourSettingsAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftTestBase.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/BlockedItemsAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/BlockedStalenessThresholdValidationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/CategoryListsHoldRawStatesSettingsIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConfigureOncePerConnection/ConnectionDefaultsAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConnectionFieldChange/ConnectionFieldChangeAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/CycleTimeDefinitionSettingsIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Security/DeleteUnitRightsTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryFeatureSelectionScopeIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliveryMetricsHistoryReadApiIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/DeliverySources/DeliverySourcesAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Dependencies/DependenciesAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FastWithManyFeatures/FastWithManyFeaturesAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FeatureMoveAuthOffIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerCalendarDayAnchorTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamSettingsIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/ForecastRealityCheckAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/InstanceDayForecastWindowIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/IntegrationTestBase.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/JwtBearerAuth/JwtBearerTestHost.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/LighthouseAppContextConcurrencyTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ManualSorting/ManualSortingAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConfigureOncePerConnection/NamedDependencyLinkAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OptionalFeatureApplierSeamArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OnlyFeaturesAsParentCandidates/ParentPlacementAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OrderedParentSources/ParentSourcesSettingsApiIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PercentilesOverTime/PercentilesOverTimeAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/PortfolioBlockedHistoryAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioConcurrencyTokenIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioDeleteSerialisationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioStalenessThresholdSettingsIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PortfolioTimeInStateReadApiIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/PercentilesOverTime/ReconstructOverTimeHistoryAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesTestBase.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Refinement/RefinementAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Security/S16_ValidateEndpointAccessTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Security/S17_LicenseDetailsTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ServiceNowConnectionAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice03AmbiguityRefusalSpecifications.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/DomainEvents/SnapshotRecordedDayInstanceZoneTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Staleness/StaleWorkItemsAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TaskManager/TaskManagerHarness.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamConcurrencyTokenIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamDeleteSerialisationTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamStalenessThresholdSettingsIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TeamThroughputHistoryValidationIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TimeInStateReadApiIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/UsageDataCollectorAddressTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/UsageDataCollectorObservationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/UsageDataConsentRateLimitTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/UsageDataEventCeilingTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/ViewerEmbedTestHost.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/WorkItemEstimateApiIntegrationTest.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~WebHostStartsFromTheTemplateGuardTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~TestWebApplicationFactoryTest|FullyQualifiedName~WorkItemEstimateApiIntegrationTest|FullyQualifiedName~SnapshotRecordedDayInstanceZoneTest|FullyQualifiedName~LighthouseAppContextConcurrencyTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~Lighthouse.Backend.Tests.API|FullyQualifiedName~Lighthouse.Backend.Tests.Integration.UsageData|FullyQualifiedName~Lighthouse.Backend.Tests.Contracts|FullyQualifiedName~Lighthouse.Backend.Tests.Acceptance|FullyQualifiedName~OptionalFeatureApplierSeamArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+},
+"S5": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigratingInATestGuardTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs",
+"move": "F339",
+"preserved": "F340",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~UnitsTableUpgradeTest|FullyQualifiedName~OneHolderPerItemTest|FullyQualifiedName~RolesAndReportsOnAnyLevelTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+},
+"public_oracle": {
+"expected": "F337",
+"falsifier": "F338",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P7",
+"P9",
+"P10",
+"P11"
+],
+"stimulus": "F336"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~MigrationsThatChangeDataExtendTheUpgradeTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T4",
+"obligation": "F374",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigrationsThatChangeDataExtendTheUpgradeTest.cs"
+}
+],
+"decisions": [
+"F341",
+"F342",
+"F343",
+"F344",
+"F345",
+"F346",
+"F347",
+"F348"
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs:576",
+"reason": "F349",
+"symbol": "StoredSchema"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs:113",
+"reason": "F350",
+"symbol": "UnitsUpgradeScenario"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/SharedPostgresContainer.cs:50",
+"reason": "F351",
+"symbol": "NewEmptyDatabaseAsync"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ExpandOnlyMigrationGuard.cs:6",
+"reason": "F352",
+"symbol": "ExpandOnlyMigrationGuard"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/OldSchemaRows.cs:16",
+"reason": "F353",
+"symbol": "OldSchemaRows"
+}
+],
+"risks": [
+{
+"allowed": "F356",
+"forbidden": "F357",
+"id": "Y4",
+"kind": "Bypass",
+"owner": "Author and reviewer of the migration",
+"preserved": "F355",
+"residue": "F358",
+"source": "F354"
+},
+{
+"allowed": "F361",
+"forbidden": "F362",
+"id": "Y5",
+"kind": "Stressor",
+"owner": "InstallationOfAnOlderRelease",
+"preserved": "F360",
+"residue": "F363",
+"source": "F359"
+},
+{
+"allowed": "F366",
+"forbidden": "F367",
+"id": "Y6",
+"kind": "Stressor",
+"owner": "InstallationOfAnOlderRelease",
+"preserved": "F365",
+"residue": "F368",
+"source": "F364"
+},
+{
+"allowed": "F371",
+"forbidden": "F372",
+"id": "Y7",
+"kind": "SinglePointOfFailure",
+"owner": "ChecksAfterTheUpgrade",
+"preserved": "F370",
+"residue": "F373",
+"source": "F369"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/MigrationsThatChangeDataExtendTheUpgradeTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Data/InstallationOfAnOlderRelease.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Data/ChecksAfterTheUpgrade.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UpgradeFromAnOlderReleaseTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UpgradeFromAnOlderReleaseOnPostgresTests.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/StoredSchema.cs",
+"reason": "F315"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/NewUnitNumbersTest.cs",
+"reason": "F316"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/NewUnitNumbersOnPostgresTests.cs",
+"reason": "F317"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlockedRuleSetColumnTests.cs",
+"reason": "F318"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/DeliveryMetricSnapshotDayKeyTests.cs",
+"reason": "F319"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneKindOfUnit/OneHolderPerItemTest.cs",
+"reason": "F320"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/RowsSayTheLevelOfTheirUnitTest.cs",
+"reason": "F321"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/AccessRules/RolesAndReportsOnAnyLevelTest.cs",
+"reason": "F322"
+},
+{
+"change": "Extend",
+"path": ".claude/skills/test-writing/references/backend.md",
+"reason": "F323"
+},
+{
+"change": "Extend",
+"path": "Scripts/test-timings/test-time-budget.json",
+"reason": "F324"
+},
+{
+"change": "Extend",
+"path": "Scripts/test-timings/tests/test_check_budget_time_budgets.py",
+"reason": "F325"
+},
+{
+"change": "Extend",
+"path": "docs/architecture/atdd-infrastructure-policy.md",
+"reason": "F326"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-279-a-team-or-portfolio-reads-its-parent-from-an-ordered-list-of-typed-sources.md",
+"reason": "F327"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/BlockedRuleSetMigrationTests.cs",
+"reason": "F328"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/DeliveryMetricSnapshotDayKeyMigrationTests.cs",
+"reason": "F329"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ConnectionDefaultsUpgradeMigrationTests.cs",
+"reason": "F330"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ParentSourcesUpgradeMigrationTests.cs",
+"reason": "F330"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/FeatureWipUpgradeMigrationTests.cs",
+"reason": "F331"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/UnitsTableUpgradeOnPostgresTests.cs",
+"reason": "F332"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/Containers/ItemHolderUpgradeOnPostgresTests.cs",
+"reason": "F333"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/UnitsTableUpgradeTest.cs",
+"reason": "F334"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Data/DefaultSizeGuessMigrationTest.cs",
+"reason": "F335"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~MigratingInATestGuardTest|FullyQualifiedName~PostgresContainerSharingGuardTest|FullyQualifiedName~MigrationsThatChangeDataExtendTheUpgradeTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~UpgradeFromAnOlderReleaseTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests/Lighthouse.Backend.Tests.csproj --filter \"(FullyQualifiedName~UpgradeFromAnOlderReleaseOnPostgresTests|FullyQualifiedName~BlockedRuleSetColumnTests|FullyQualifiedName~DeliveryMetricSnapshotDayKeyTests|FullyQualifiedName~NewUnitNumbers|FullyQualifiedName~OneHolderPerItemTest|FullyQualifiedName~RowsSayTheLevelOfTheirUnitTest|FullyQualifiedName~RolesAndReportsOnAnyLevelTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+}
+}
+},
+"examination": {
+"E10": {
+"observations": [
+"F407"
+],
+"verdict": "met"
+},
+"E11": {
+"observations": [
+"F432",
+"F431",
+"F430"
+],
+"verdict": "met"
+},
+"E13": {
+"observations": [
+"F433",
+"F429"
+],
+"verdict": "met"
+},
+"E14": {
+"observations": [
+"F433",
+"F429"
+],
+"verdict": "met"
+},
+"E15": {
+"observations": [
+"F434"
+],
+"verdict": "met"
+},
+"E16": {
+"class": "observation_gap",
+"observations": [
+"F430",
+"F435"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F440",
+"coverage": "F443",
+"reason": "F442",
+"waived_at": "F441"
+}
+},
+"E2": {
+"observations": [
+"F428",
+"F429"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F428",
+"F429"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F403"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F404"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F404"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F430",
+"F431",
+"F429"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F407"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F407"
+],
+"verdict": "met"
+}
+},
+"expectations": {
+"rows": [
+{
+"id": "E2",
+"lacuna": "F121",
+"promises": [
+"P2"
+],
+"text": "F120"
+},
+{
+"id": "E3",
+"lacuna": "F123",
+"promises": [
+"P3"
+],
+"text": "F122"
+},
+{
+"id": "E4",
+"lacuna": "F125",
+"promises": [
+"P4"
+],
+"text": "F124"
+},
+{
+"id": "E5",
+"lacuna": "F127",
+"promises": [
+"P5"
+],
+"text": "F126"
+},
+{
+"id": "E6",
+"lacuna": "F129",
+"promises": [
+"P6"
+],
+"text": "F128"
+},
+{
+"id": "E7",
+"lacuna": "F131",
+"promises": [
+"P7"
+],
+"text": "F130"
+},
+{
+"id": "E8",
+"lacuna": "F133",
+"promises": [
+"P8"
+],
+"text": "F132"
+},
+{
+"id": "E9",
+"lacuna": "F135",
+"promises": [
+"P8"
+],
+"text": "F134"
+},
+{
+"id": "E10",
+"lacuna": "F137",
+"promises": [
+"P8"
+],
+"text": "F136"
+},
+{
+"id": "E11",
+"lacuna": "F139",
+"promises": [
+"P8"
+],
+"text": "F138"
+},
+{
+"id": "E13",
+"lacuna": "F397",
+"promises": [
+"P9"
+],
+"text": "F396"
+},
+{
+"id": "E14",
+"lacuna": "F399",
+"promises": [
+"P9"
+],
+"text": "F398"
+},
+{
+"id": "E15",
+"lacuna": "F401",
+"promises": [
+"P11"
+],
+"text": "F400"
+},
+{
+"id": "E16",
+"lacuna": "F427",
+"promises": [
+"P1",
+"P10"
+],
+"text": "F426"
+}
+],
+"waivers": {
+"E16": {
+"by": "F440",
+"coverage": "F443",
+"reason": "F442",
+"waived_at": "F441"
+}
+}
+},
+"facts": {
+"F1": "As a developer, I want the container tests to stop building every database from scratch, so that the slowest group of backend tests takes a fraction of its time without losing a check. Also in this Story: one default for data freshness, 240 minutes on SQLite and on Postgres. (ADO Story 6995)",
+"F10": "A new installation starts at 240 minutes of data freshness on each level, on SQLite and on Postgres; a level added later starts at 240 too; values already stored do not change",
+"F100": "Run the migration guard, the container tests and the SQLite classes that used to migrate",
+"F101": "The guard names no file and no stale entry, and every test is green on its own copy",
+"F102": "A class migrates without a reason, a copy misses a migration, or a test sees rows of another",
+"F103": "The guard looks for Database.Migrate, Database.MigrateAsync, ApplyMigrations( and IMigrator. Allowed: goes through an older schema: BlockedRuleSetMigrationTests, ConnectionDefaultsUpgradeMigrationTests, DeliveryMetricSnapshotDayKeyMigrationTests, ParentSourcesUpgradeMigrationTests, FeatureWipUpgradeMigrationTests, UnitsTableUpgradeTest, RowsSayTheLevelOfTheirUnitTest, RolesAndReportsOnAnyLevelTest, OneHolderPerItemTest; tests the start-up: ConcurrentStartupMigrationTests; needs pending migrations: HealthCheckTestHost, MigrationsAppliedHealthCheckTest; builds the template: TestDatabaseTemplate, SharedPostgresContainer. The guard file itself does not match its own scan.",
+"F104": "UnitsTableUpgradeOnPostgresTests and ItemHolderUpgradeOnPostgresTests migrate through scenario classes in UnitsTableUpgradeTest.cs and OneHolderPerItemTest.cs. They hold no such call, so an entry for them would be stale; they keep an empty database.",
+"F105": "EncryptionControllerTests and TelemetryTestHost only need the newest schema and move to the copy here, not in S4: with the final allowlist the guard names them. EncryptionControllerTests turns the template switch on until S4 makes it the default.",
+"F106": "35 classes copy, 8 migrate by themselves, 4 take an empty database. The SQLite half of a class for both databases takes TestDatabaseTemplate.CopyTo.",
+"F107": "A test migrates a database only for a stated reason",
+"F108": "The template is on by default; the switch stays.",
+"F109": "The test without a template turns the switch off by itself; no assertion changes.",
+"F11": "Backend test code, the test-writing skill, and the default data freshness of a new installation",
+"F110": "Drops the switch that is now the default.",
+"F111": "Run the web host guard and the tests with a web host",
+"F112": "The guard names no file and no stale entry, and every test is green on a copy of the migrated template",
+"F113": "A test with a web host builds its database from the model, or a test depended on the schema of the model",
+"F114": "The guard names a file that uses WebApplicationFactory and contains .EnsureCreated( or .EnsureCreatedAsync( in code; a comment that only names the method does not count. Allowed: HealthCheckTestHost (needs pending migrations), TestWebApplicationFactoryTest (tests the factory itself), Slice00OneForecastPerBatchScenarios and QuietWriteBackAcceptanceTest (moved or deleted by Story 6380).",
+"F115": "In each set-up both EnsureDeleted and EnsureCreated go, because a delete would leave the same context without a file. The delete in the tear-down stays; the next scope gets a new copy.",
+"F116": "SnapshotRecordedDayInstanceZoneTest makes the contexts of its set-up outside the factory, so it copies the template to its own path before the first one. Its other database belongs to a factory made for that one call and starts from the default copy. Its assertions stay.",
+"F117": "A test with a web host starts from the migrated template",
+"F120": "Each test gets its own database: what one test writes is never seen by another, whether tests run alone, in any order or in parallel, on SQLite and on Postgres.",
+"F121": "A green run shows only the orders and overlaps that happened; a shared database that no two tests collided on stays hidden.",
+"F122": "A test that goes through an older schema, goes down a migration or tests the start-up still runs the migrations itself, and does not receive an already migrated database.",
+"F123": "A green test on an already migrated copy looks the same; a skipped migration step may not be seen.",
+"F124": "A test that needs its own database server still gets one; all other Postgres tests in one run use one shared server, and a run whose tests ask for no Postgres starts none.",
+"F125": "Test results do not show how many servers ran or when they started, or whether one is left running after the run.",
+"F126": "Every copied database has the schema, migration history and migration-inserted data that running the migrations gives, not a schema built from the model.",
+"F127": "A model-built schema passes most tests when it matches the model; only migration-only objects, history rows or inserted data tell them apart.",
+"F128": "After a migration changes and the project is rebuilt, the next test run sees the changed result, also when the model did not change, with no manual clean-up.",
+"F129": "A run from a clean checkout never meets an old template, so it cannot show that a stale one is rejected.",
+"F13": "A new installation starts at 240 minutes of data freshness on both databases, and there is one SQLite template, built by the migrations, for every test that copies one",
+"F130": "Apart from the default data freshness, a user of the product sees no change in behaviour, and no other production code changes.",
+"F131": "Public observation cannot prove that no production code changed; that absence claim belongs to candidate review.",
+"F132": "A new installation on SQLite shows a data freshness of 240 minutes on each level.",
+"F133": "A fresh SQLite start does not show Postgres, later-added levels or upgraded installations.",
+"F134": "A new installation on Postgres shows a data freshness of 240 minutes on each level.",
+"F135": "A SQLite result says nothing about Postgres; a fresh start does not show upgraded installations.",
+"F136": "A level added later also starts at a data freshness of 240 minutes.",
+"F137": "The check may cover only the levels known today and miss how a later level gets its value.",
+"F138": "An existing installation keeps every stored data freshness value after the upgrade, including a value equal to the old default.",
+"F139": "An upgrade tested with one custom value does not show that a stored old-default value, every level and both databases are kept.",
+"F14": "One Postgres server serves the whole test run, and a guard names every other file that starts a server",
+"F140": "Start a new installation as its database comes",
+"F141": "Each level holds 240 minutes",
+"F142": "A new installation shows 240 minutes of data freshness on each level",
+"F143": "Once the copied database carries the old refresh settings 60 and 180, the default itself could be any number. The row without earlier settings closes that.",
+"F144": "Start a new installation whose database has no earlier refresh settings, as Postgres makes it",
+"F145": "A new installation on Postgres shows the same 240 minutes as one on SQLite",
+"F146": "The Postgres migrations started to write refresh settings of their own. The examine command starts a real Postgres and would show it.",
+"F147": "Ask when the next check comes while no level has a stored value",
+"F148": "The next check comes after 60 minutes",
+"F149": "A new installation checks its data every 60 minutes",
+"F15": "Container tests that only need the finished schema copy one migrated database, and a guard names every file that migrates without a reason",
+"F150": "Ask for the refresh schedule of a level without a stored value",
+"F151": "A check every 60 minutes that asks for data older than 180 minutes",
+"F152": "Data is refreshed once it is 180 minutes old, so it stays younger than 240 minutes",
+"F153": "Start an installation again whose levels already hold 30 and 90 minutes",
+"F154": "Nothing is saved and the values stay",
+"F155": "Values that are already stored do not change",
+"F156": "Add a level on top of a new installation",
+"F157": "The added level holds 240 minutes",
+"F158": "A level added later starts at 240 minutes",
+"F16": "Tests with a web host start from a copy of the migrated template instead of a database built from the model",
+"F160": "Copy the prepared database as a test does and ask which migrations are pending",
+"F161": "No migration is pending",
+"F162": "A developer tests on the database the migrations make",
+"F163": "The database is built from the model and the history is filled in by hand. The schema comparison in TestWebApplicationFactoryTest, which the crafter moves to the migrations, closes that.",
+"F164": "Build the prepared database in an empty folder and ask which migrations are pending",
+"F165": "The prepared database comes from the migrations, whatever an earlier run left behind",
+"F166": "Build the prepared database and read its file name",
+"F167": "The name carries the first 16 characters of the hash of the migrations file",
+"F168": "After a change to a migration, a developer never tests on a database from an earlier build",
+"F169": "Build the prepared database in a folder that holds one from 25 hours ago, one from 23 hours ago and another old file",
+"F17": "SQLite template: TestDatabaseTemplate stays the only owner. It runs Migrate instead of EnsureCreated, with NoWaitingForTheDisk, under a temporary name, then checkpoints and moves the file into place. A test copies the main file. Five attempts for build and copy stay.",
+"F170": "Only the prepared database from 25 hours ago is gone",
+"F171": "Old prepared databases do not fill the disk, and one another run may still use stays",
+"F172": "An old file that cannot be deleted fails the build. No call that exists today can make a file undeletable on every system, so the review reads that part.",
+"F173": "Ask for a new database three times",
+"F174": "Three different database files, each a complete copy of the prepared one",
+"F175": "A test never sees what another test wrote",
+"F176": "Compare the names of the tests that run before and after",
+"F177": "The same names, with one rename from 300 to 240 and the added tests",
+"F178": "No check is lost",
+"F179": "A test cannot see which tests ran in another build. The host compares the test names of two whole runs after the last slice.",
+"F18": "SQLite template name: template_ plus the first 16 lower-case hex characters of the SHA-256 of the bytes of Lighthouse.Migrations.Sqlite.dll next to the running tests, plus .db. After a build, template files older than one day are deleted; a file that cannot be deleted is ignored.",
+"F180": "Read what changed in the product code",
+"F181": "Only the default data freshness",
+"F182": "Users see no change except the default of a new installation",
+"F183": "This is a statement about the change itself, not about behaviour a test can start. The diff shows it.",
+"F185": "Save 90 minutes for the top level, remove the level and add it back",
+"F186": "The level holds 240 minutes, not 90",
+"F187": "A level that comes back starts at 240 minutes like a new one",
+"F188": "Read every test file of the backend and look for the three ways to start a Postgres server: a builder of its own, the start of the old fixture, and the start of a container per class",
+"F189": "No file is named except the owner of the shared server; a file that starts only Redis is not named",
+"F19": "One Postgres server per test run: SharedPostgresContainer is the only owner. It starts at the first request (Lazy of Task) with max_connections=500. A SetUpFixture in the namespace Lighthouse.Backend.Tests.Integration.Containers disposes it only if it was started. A failed start names the start of the shared server as the cause.",
+"F190": "A developer who starts a Postgres server in a test is told which file does it and to ask for a new database instead",
+"F191": "A file starts a Postgres server through a spelling the design does not list, such as a builder written with its full namespace, a target-typed new, or a generic container with a Postgres image",
+"F192": "Look for the owner of the shared server among the files that start a server",
+"F193": "The owner is found, so the search still finds a real start, and no entry of the list is out of date",
+"F194": "The list of exceptions holds the owner only and cannot keep a file that starts nothing",
+"F195": "The owner starts more than one server in a run",
+"F2": "A developer waits less for the slowest group of backend tests, no check is lost, and a new installation starts at the documented data freshness on both databases",
+"F20": "Postgres connection strings come from SharedPostgresContainer only and carry Connection Idle Lifetime=2 and Connection Pruning Interval=1. No test clears a pool. Databases are not dropped; they go with the server.",
+"F200": "Two tests ask the shared server for a database, and one creates a table and a row in its own",
+"F201": "The two databases have different names on the same server, and the second is empty: it has neither the table nor the row",
+"F202": "What one test writes never reaches another test",
+"F203": "Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to fail when both requests get the same database.",
+"F204": "Several tests ask for a database for the first time at the same moment, and later ones ask again",
+"F205": "The server starts once, at the first request, and every database is on the same address and port",
+"F206": "One Postgres server serves the whole run",
+"F208": "Keep more connections open at the same time, over many databases of the shared server, than the default limit of 100 allows",
+"F209": "Every connection opens and answers; none is refused with too many clients",
+"F21": "Postgres template: the first request for a copy creates template_lighthouse and migrates it over an unpooled connection inside SharedPostgresContainer.cs, then sets ALLOW_CONNECTIONS false. A copy is CREATE DATABASE ... TEMPLATE template_lighthouse. The server refuses every connection to the template, so a copy cannot meet an open one.",
+"F210": "All container tests can run side by side on one server",
+"F211": "Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to hold the connections open together and fail when the higher limit is removed.",
+"F212": "Run all container tests, and compare the test names of the revision before the change with those after it",
+"F213": "All are green, no name is gone, and only tests of the new helpers and guards are added",
+"F214": "No single test can compare two revisions. The comparison command that the design creates in this slice and the run of all container tests show it; a reviewer checks that no assertion was removed or loosened.",
+"F215": "List the production files that differ between the revision before the change and the one after it",
+"F216": "This slice changes no production file; over the whole Story only the default data freshness differs",
+"F217": "Users see no change from the test work",
+"F218": "No single test can compare two revisions. The comparison command that the design creates in this slice prints the production files that differ.",
+"F22": "SharedPostgresContainer offers three things: a new migrated database, a new empty database, and the migrated database copied under a given name. The last one is for CatalogueBodiesOnPostgresTests only.",
+"F221": "A developer sees at once that the shared Postgres server did not start, and does not search in the test that failed",
+"F223": "Run a test class that sits beside the container tests but asks for no database, and count the containers Docker creates meanwhile; then do the same for a class that asks for databases",
+"F224": "The class that asks for no database creates no container. The class that asks for databases creates exactly one Postgres server",
+"F225": "A run without a Postgres test starts no Postgres server",
+"F226": "A test cannot see from inside the run that no container was created. The evidence is a count of the create events of docker events, measured by the host at 2579b6503 and written under S2 as built in feature-delta.md: ParentSourcesColumnConversionTests creates none, and the positive control SharedPostgresContainerTests creates exactly one Postgres server. The slice review repeats the count. An unreachable DOCKER_HOST is no evidence, because Testcontainers falls back to the local Docker socket.",
+"F227": "Only a running server can prove this, and the test needs the new calls of the shared server, which do not exist yet, so it could not compile now; the design creates it as SharedPostgresContainerTests with those calls. It has to fail when a request starts a server of its own. That nothing starts before a request is shown by the count of created containers.",
+"F228": "Run container tests that ask the shared server for a database while the owner of that server is given a Docker endpoint that cannot be reached",
+"F229": "Each test that asks for a database fails; none is skipped or green. The message names the start of the shared server as the cause",
+"F231": "The start happens once per run, so a test inside the run cannot make it fail without breaking the server for every other container test. The crafter showed it with an unreachable endpoint in the owner itself, restored after the run. craft.S2.json records the result: all 4 tests that asked failed with the message, and the 11 that did not ask stayed green. It does not quote the message, so the slice review checks the wording in the owner. It does not hold when only a bare Docker error is shown. An unreachable DOCKER_HOST does not show it, because Testcontainers falls back to the local Docker socket.",
+"F232": "Read every test file of the backend and look for code that runs the migrations: on the database, through the start-up helper, or through the migrator for one migration",
+"F233": "No file is named that has no reason on the list. Before the change 46 files are named, and they are exactly the files this slice moves to a copy",
+"F234": "A developer who migrates a database in a test is told which file does it and how to get a migrated copy on SQLite and on Postgres",
+"F235": "A class swaps the migrations for a schema built from the model (EnsureCreated), or migrates through a helper in another file or through the restore of a backup. This guard does not look for that; the slice review checks that each of the 46 files takes a copy and that none gained EnsureCreated",
+"F236": "Look for each file on the list of reasons among the files that migrate",
+"F237": "Every file on the list still migrates by itself. Before the change the owner of the shared server is named, because it does not build a template yet",
+"F238": "Tests that go through an older schema or test the start-up still run the migrations, and the list keeps no entry that is not needed",
+"F239": "A listed file still migrates somewhere, but one of its older-schema tests was given a migrated copy. The slice review checks that no listed test file changed",
+"F24": "No formal model: the race between processes that build the SQLite template keeps its protocol and its test with eight callers; on Postgres the server enforces the closed template.",
+"F240": "Give the search one line of code for each way to migrate, one call split over two lines, and one call after a text with a web address",
+"F241": "Each is found",
+"F242": "No way to migrate that the design names slips past the search",
+"F243": "The database is first put into a variable whose name does not contain the word database",
+"F244": "Give the search a comment and a text that mention migrating, and calls of the same name on something else",
+"F245": "None is taken for a migration",
+"F246": "A developer is not stopped by a word in a comment, a message or an unrelated name",
+"F247": "A text over several lines mentions a migration call: it is still named, which is a false alarm and not a miss",
+"F248": "Ask the shared server for a migrated copy and read its pending migrations, its migration history, a row the migrations insert and a column default only the migrations make",
+"F249": "Nothing is pending, the history holds every Postgres migration, and the row and the default are there",
+"F250": "A copied Postgres database is what the migrations make",
+"F251": "Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when the template is built from the model, when it stops at an earlier migration, and when the copy comes from an empty database.",
+"F252": "Ask for two migrated copies and write a row in the first",
+"F253": "The two have different names, and the second does not hold the row",
+"F254": "Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when both requests get the same database, and when a request hands out the template itself.",
+"F255": "Open a connection to the template after a copy was made",
+"F256": "The server refuses the connection because the database does not accept connections, and another copy still succeeds",
+"F257": "No test can change the database that all others are copied from",
+"F258": "Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when the step that closes the template to connections is removed. It must check the reason of the refusal: a wrong template name is refused too.",
+"F259": "Ask for several migrated copies at the same moment, and for one more later",
+"F260": "All succeed, each with a name of its own and nothing pending",
+"F261": "Container tests can run side by side",
+"F262": "Only a running server can prove this, and the test needs the new call of the shared server, which does not exist yet, so it could not compile now. The crafter writes it in SharedPostgresContainerTests. It has to fail when each request builds the template itself, and when a copy can start before the template is ready and closed. If the class is not the first to ask, the template exists already, so the crafter shows the first moment once by running this test alone.",
+"F263": "Change a default or an inserted row in one migration for each database, build, and run a store or schema test that takes a copy",
+"F264": "At least one test on a copy fails and names the wrong value; after the change is undone all are green",
+"F265": "A wrong migration is still caught by the tests that no longer migrate",
+"F266": "A test cannot change a compiled migration. The crafter shows it once as the deliberate break of the slice, on SQLite and on Postgres, restores the migration, rebuilds, and records the command, the red test and its message. RefreshLogSkippedColumnMigrationTests asserts a default that only the migrations make.",
+"F267": "Run all container tests and the SQLite classes that used to migrate, and compare the test names of the revision before the change with those after it",
+"F268": "All are green, no name is gone, and only tests of the shared server and of the new guard are added",
+"F269": "No single test can compare two revisions. The declared second and third commands and the comparison command of the second slice show it; the slice review checks that no assertion was removed or loosened.",
+"F27": "The only production change is DataFreshness.NewInstallDefaultMinutes. No migration, no setting; stored values stay.",
+"F270": "This slice changes no production file",
+"F271": "No single test can compare two revisions. The comparison command of the second slice prints the production files that differ.",
+"F272": "Read every test file and look for one that uses the web host factory and also builds its database from the model",
+"F273": "No file is named, apart from the four with a written reason",
+"F274": "A developer sees at once which test with a web host still builds its database from the model, and how to change it",
+"F276": "Compare the list of files with a reason with the files that really build from the model",
+"F277": "No entry is left that is no longer needed",
+"F278": "The list of exceptions can only get shorter",
+"F279": "Show the guard two short sources with a web host that build from the model, one of them over two lines and one after a quoted web address",
+"F28": "The files under Files left to Story 6380 in feature-delta.md are not edited. If Story 6380 is merged first, the entries for Slice00OneForecastPerBatchScenarios.cs and QuietWriteBackAcceptanceTest.cs leave the web host guard and its approval is renewed.",
+"F280": "Both are found",
+"F281": "The guard does not miss a call because of how it is written",
+"F282": "Show the guard a source that names the call in a comment, one that names it in a quoted text, and one that has no web host",
+"F283": "None is found",
+"F284": "The guard does not accuse a file that does nothing wrong",
+"F285": "Start a web host that says nothing about its database",
+"F286": "Its database has every table, index and default of the migrated template",
+"F287": "A new test with a web host gets the true database without a line for it",
+"F289": "The new copy does not show what was stored in the deleted one",
+"F29": "Commands that start a container, and the wide web host command of S4, run through .claude/scripts/heavy-run.sh. Test-Fast.ps1 runs once at the end of each slice.",
+"F290": "A test never sees what the test before it stored",
+"F291": "Store something through one host, then read it again through the same host and through a second host on the same database",
+"F292": "Both still see it",
+"F293": "Within one test the database is copied once and stays",
+"F294": "Run the tests with a web host, all with their names and assertions unchanged, among them a host that switches the copy off",
+"F295": "Every test is green on a copy of the migrated database, and the host that switches the copy off starts with an empty one",
+"F296": "No check is lost when the tests start from the copy",
+"F297": "A test was removed or an assertion loosened. The comparison of the test names and the review of the difference show that",
+"F298": "Look at the files this slice changes",
+"F299": "Only test files change",
+"F30": "New tests start no web host. A new container test exists only for a claim about Postgres itself. No nWave scenario tags. No new name after Team or Portfolio. Comments are rare, plain and cite no internal reference. LF line ends.",
+"F300": "The product behaves as before",
+"F301": "No test can observe which files a change touches; the review reads the difference",
+"F302": "A file that gets its web host only from a base class or helper, without naming the factory, builds from the model. EnsureCreated alone changes nothing on the default copy, but EnsureDeleted followed by EnsureCreated does build from the model. No such file exists today",
+"F303": "Store something, delete the database, leave its log file behind, and ask for the database again",
+"F304": "The same tests, by name, run before and after, and all are green, except the upgrade tests that the general test replaces, each listed; only tests of the new helpers and guards and the general upgrade test are added",
+"F305": "Maintainer decision M9 of 2026-12-28",
+"F306": "The general upgrade test replaces the upgrade tests of migrations that have shipped",
+"F307": "A filled database of an older release is upgraded to the newest version, on SQLite and on Postgres, and the data is still there",
+"F308": "The general upgrade test replaces the upgrade tests of migrations that have shipped, and they are deleted; tests in the same files that check today's behaviour stay",
+"F309": "A check fails when a new migration changes stored data, as a reminder to extend the upgrade test",
+"F31": "Tests that go through an older schema, go down a migration or test the start-up keep migrating by themselves.",
+"F310": "Dropping tests or rows, except the upgrade tests that the general test replaces, each listed; tests on an in-memory database; values already stored; the test files Story 6380 is moving or deleting at the same time",
+"F311": "One general test upgrades a filled database of an older release to the newest version, on SQLite and on Postgres, and replaces the upgrade tests of migrations that have shipped",
+"F312": "Guards are source scans with an allowlist that gives a reason per file and fails on an entry that is no longer needed, as PostgresContainerSharingGuardTest does today. Each guard is written with its final allowlist, so its RED names every file still to change, and no later slice edits it, except S5, which takes nine entries out of the guard of S3 and adds one. The web host rule therefore gets a guard file of its own.",
+"F313": "No test is dropped or weakened and no assertion is removed or loosened, except the upgrade tests that the general test of S5 replaces, each listed in upgrade-test-design.md. Expected values that change: 300 to 240 in OneFreshnessValueTest, 75 to 60 in LevelFreshnessServiceTest, 75 and 225 to 60 and 180 in AppSettingServiceTest. Any other changed assertion is reported before it is made.",
+"F314": "The comparison of test names before and after expects exactly one rename, Every_level_holds_300_minutes_when_the_installation_is_new to the same name with 240, beside the added tests of helpers and guards. After S5 it also expects the removed, renamed and merged tests of section 4 of upgrade-test-design.md, and no other.",
+"F315": "Moved out of UnitsTableUpgradeTest.cs, otherwise unchanged.",
+"F316": "Two units created at once get two different numbers, on SQLite, from a migrated copy. Joins the two tests of UnitsTableUpgradeTest that ask the same question.",
+"F317": "The same on Postgres, where two writers wait for each other differently; from a migrated copy.",
+"F318": "New name for the two tests of BlockedRuleSetMigrationTests that stay (persists the rule set column, on both databases), from a migrated copy.",
+"F319": "New name for the three tests of DeliveryMetricSnapshotDayKeyMigrationTests that stay (same-day write updates in place, same calendar day does not block the start, day exempt from the UTC converter), from a migrated copy.",
+"F32": "One deliberate break per slice, restored afterwards, proves the new tests can fail; for S3 a migration with a wrong default fails a store or schema test.",
+"F320": "The upgrade test and ItemHolderUpgradeScenario go (N8 replaces them); the other eight tests stay unchanged. SqliteFiles goes too if nothing else uses it.",
+"F321": "The upgrade test goes (N7); the other two tests stay unchanged.",
+"F322": "The two upgrade tests go (N7); the other five tests stay unchanged.",
+"F323": "The rule of section 6 of upgrade-test-design.md: a migration that changes stored data extends the upgrade test in the same commit.",
+"F324": "The ceiling of ConnectionDefaultsUpgradeMigrationTests goes; an entry for a class that is gone fails the time budget check in CI.",
+"F325": "The same entry goes from the expected ceilings.",
+"F326": "The row on upgrades names BlockedRuleSetMigrationTests as the precedent; it now names the general upgrade test.",
+"F327": "The enforcement row names ParentSourcesUpgradeMigrationTests, including going down; it now names the general upgrade test and no longer promises going down.",
+"F328": "Deleted; two tests stay in BlockedRuleSetColumnTests; N1 replaces the rest.",
+"F329": "Deleted; three tests stay in DeliveryMetricSnapshotDayKeyTests; N3 and N9 replace the rest, two are dropped.",
+"F33": "It already owns build, race and copy; only how the schema is made, the name and the removal of old files change.",
+"F330": "Deleted; N4 replaces it.",
+"F331": "Deleted; N5 replaces it.",
+"F332": "Deleted; the general rule and N6 replace it; the test of two numbers stays in NewUnitNumbersOnPostgresTests.",
+"F333": "Deleted; N8 replaces it.",
+"F334": "Deleted; the general rule and N6 replace it; StoredSchema and the test of two numbers have files of their own.",
+"F335": "Deleted; its table is empty in every real upgrade (M11).",
+"F336": "Run the migration guard, the reminder check and the upgrade test on SQLite and on Postgres, then the classes that keep tests",
+"F337": "The guard names no file and no stale entry; after both upgrades every stored row and value is still there, except the listed changes on purpose, and N1 to N9 hold on both databases",
+"F338": "A migration loses or changes a stored value that is not on the list, fills a new column wrongly on one database only, or a new migration changes stored data and the reminder check stays green",
+"F339": "split-now for Data/UnitsTableUpgradeTest.cs only: StoredSchema moves to Data/StoredSchema.cs, unchanged. First and separate commit. The other types of that file are deleted or replaced by S5, so they do not move.",
+"F34": "It already hands out databases per test; it becomes one server for the run and also copies.",
+"F340": "Every upgrade test that writes or reads an older schema stays green with the same assertions",
+"F341": "upgrade-test-design.md is the design: the two stops, the seed, the general rule, the checks N1 to N9 and the table of every existing test. One seed goes from 26.7.11.4 to 26.11.28.7, gets the November data, and goes to the newest version. A stop is found by the end of its migration name (_AddIsPredefinedToAdditionalFieldDefinition, _AddWithinSleSnapshots), because the time stamps differ per database.",
+"F342": "MigratingInATestGuardTest.cs is an approved oracle file of S3 and is edited here: the nine entries with the reason goes through an older schema leave, InstallationOfAnOlderRelease.cs joins, 15 entries become 7. The approval of S3 is renewed on the new bytes. S5 has the file as its oracle because the edited list is what is red first: it names the nine files.",
+"F343": "The checks stand once in ChecksAfterTheUpgrade.cs, an ordinary class, and not in a shared base class as the design document says: a container test must derive from IntegrationFixture and a fast test must not, and a C# class has one base. It offers the checks as one list of named cases; both test classes run that list through TestCaseSource, so a new check cannot be forgotten on one database.",
+"F344": "The upgrade runs once per test class, in its one-time set-up, on a file of its own or on SharedPostgresContainer.NewEmptyDatabaseAsync. Checks only read. N9, the refused start, happens in that set-up before the first upgrade through ApplyMigrations; the set-up keeps the message and the rows for the check.",
+"F345": "What migrations change on purpose stands in one list in InstallationOfAnOlderRelease.cs, one line per column with a reason. Past about 25 lines, stop and simplify.",
+"F346": "The reminder check reads the migrations of both databases with ExpandOnlyMigrationGuard.ExtractUpMethodBody and TimestampOf. A migration newer than the noted time stamp fails when its Up contains Sql(, UpdateData, InsertData, DeleteData, DropColumn, DropTable or a rename. The time stamp starts at the newest migration of both databases at the time of writing. A test with made-up sources shows that it finds each of them and leaves an added column alone.",
+"F347": "Order: StoredSchema on its own; then the edited guard list (red), the reminder check and the upgrade test; then the removals and the tests that stay on copies; then the skill rule, the documents and the time budget entry. The upgrade test is green from the start, so the breaks of section 7 prove it; one of them fails on Postgres only.",
+"F348": "The two time budget files, the infrastructure policy and ADR-279 are targets the design document does not name; each names a class that goes. OldSchemaRows stays for PreviousShapeConnection. The other changed test files lose tests only, so their types do not move.",
+"F349": "Fills required columns of an older schema by itself on both databases.",
+"F350": "Its seed is the base of the seed of stop 1; the rest goes with its tests.",
+"F351": "An older schema needs a database of its own, not a server.",
+"F352": "Already reads the Up method and the time stamp of a migration file.",
+"F353": "It inserts single rows of units and connections into an older schema; it knows no stops, no comparison and no list of changes on purpose. InstallationOfAnOlderRelease is new for that.",
+"F354": "A migration fills a new column or table with a wrong value and nobody adds a named check",
+"F355": "Every value stored before the upgrade is compared",
+"F356": "The reminder check fails until its time stamp is raised",
+"F357": "A changed or lost old value passes",
+"F358": "Raising the time stamp without extending the test is seen only by a reviewer",
+"F359": "A table or column the seed leaves empty",
+"F36": "It can already start from the template; the switch becomes on by default.",
+"F360": "The seed is complete per table, or the test names the empty table",
+"F361": "A column the seed leaves empty is not compared",
+"F362": "An empty table passes",
+"F363": "Combinations of data nobody seeded stay untested",
+"F364": "The same value reads differently on SQLite and Postgres (lists, dates, yes and no)",
+"F365": "Values are compared as text in one form, before and after on the same database",
+"F366": "Types and column order may differ",
+"F367": "A difference is silenced by a looser comparison for all columns",
+"F368": "The list of changes on purpose can grow; past about 25 lines it is simplified",
+"F369": "One seed and one upgrade serve all checks",
+"F37": "The same rule with an empty exception list and every way to start a server.",
+"F370": "A failure names the table, the row and the column",
+"F371": "All checks of one database fail together when the upgrade fails",
+"F372": "A failed upgrade leaves the checks green or skipped",
+"F373": "The message does not name the migration",
+"F374": "A new migration that changes stored data reminds its author to extend the upgrade test",
+"F375": "A filled installation of release 26.7.11.4 on SQLite is upgraded to release 26.11.28.7, gets the data only that release could store, and starts with the newest version",
+"F378": "The same filled installation of release 26.7.11.4 is upgraded through the same two steps on Postgres",
+"F379": "The same checks hold, although the Postgres migrations move data with SQL of their own",
+"F38": "No guard looks at migrating; the pattern of PostgresContainerSharingGuardTest is followed.",
+"F381": "The test sources are searched for files that migrate a database themselves",
+"F382": "Of the files that go through an older schema only the general upgrade test is left; today the check names the nine files whose upgrade tests are still there",
+"F383": "A developer finds one upgrade test to extend, and the upgrade tests of shipped migrations are gone",
+"F384": "A migration newer than the noted time stamp changes, moves or drops stored data",
+"F386": "Somebody who adds such a migration is told to extend the upgrade test",
+"F387": "Sources of made-up migrations, each with one way to change stored data, and one that only adds a column",
+"F388": "Each way to change, move or drop stored data is found, and the migration that only adds a column is not",
+"F389": "The reminder comes for each kind of change to stored data, and only then",
+"F39": "A row in MigratingInATestGuardTest would change an approved oracle of an earlier slice.",
+"F390": "Every stored row and value is the same and no row is new, except the listed changes on purpose; every reference names the same row; the Lighthouse of today reads every table; and what single migrations fill in is right. Not covered, and accepted: a working dependency field that a unit set between release 26.8.31.7 and the migration of October",
+"F391": "Somebody who upgrades an older Lighthouse on SQLite finds all data again, each row once",
+"F392": "Somebody who upgrades an older Lighthouse on Postgres finds all data again, each row once",
+"F393": "The check fails, names the migration and says which file to extend, when to add a stop at a later release, and which time stamp to raise afterwards; a migration that only adds a column is left alone",
+"F396": "A developer can see on SQLite that a filled database of an older release is upgraded to the newest version and the data is still there.",
+"F397": "Only the data the test fills in, from the one older release it starts at, is checked; other data and other releases are not seen.",
+"F398": "A developer can see on Postgres that a filled database of an older release is upgraded to the newest version and the data is still there.",
+"F399": "A SQLite run says nothing about Postgres; data the test does not fill in is not seen.",
+"F4": "Each test has a database nobody else writes to",
+"F40": "The default of a new installation and of a level added later is 240.",
+"F400": "A developer who adds a migration that changes stored data gets a failing check that reminds them to extend the upgrade test.",
+"F401": "A green run with no new migration cannot show that the check ever fails, or that it recognises every way a migration can change stored data.",
+"F403": "test-databases-show on b5bc9d1e3: tests without Postgres need created 0 containers; six Postgres classes at once (92 passed) created 1 Postgres server, 0 containers left 12s after; a comparison test with its own server made a second one. Databases: 10 web-host tests 10 databases; 46 SQLite tests 46; 46 Postgres tests 46; 0 opened by two tests; 8 concurrent askers on each provider each read only their own write; a deliberate shared database was shown as shared.",
+"F404": "test-databases-show: the SQLite copy (61 tables, 174 history rows, 10 rows) and Postgres copy (61 tables, 146 history rows) have 0 differences to a database migrated just now; a model-built database differs in 330/333 places. Tests of start-up, health and upgrade classes ran all migrations themselves (174 SQLite, 146 Postgres); 5 tests ran none (BlockedRuleSetColumn 2, pending-migrations health 1, the two after-upgrade classes). After changing only the data a migration inserts and rebuilding without cleaning, copies on both providers held 42 instead of 1 and the old SQLite template file was not used.",
+"F407": "new-installation-freshness-show: on SQLite and on Postgres a new installation shows 240 minutes on levels 1 and 2; a level added on top shows 240; after saving 90 and 300 and starting the candidate again the values stay 90 and 300. No step starts from an installation of an older release.",
+"F41": "Reads the default; still prefers the values of the previous release.",
+"F42": "Reads the default when a level has no value; the check period follows as 60 minutes.",
+"F426": "Every test name from before the change still runs and is green, or is listed by name as gone or renamed. The only gone tests are upgrade tests of shipped migrations that the general upgrade test replaces; tests of today's behaviour that sat beside them stay. A test that is skipped was already marked to run only on request before the change. Every added test name belongs to a new helper, a guard, the general upgrade test, the 240-minute default, or behaviour that had no test of its own besides a replaced one. Names of tests that other Stories removed or added in the same period do not count.",
+"F427": "Names do not show that a kept test still checks the same thing, or that a listed test checked nothing beyond what the tests that stay or were added now check.",
+"F428": "From the first examination on b5bc9d1e3, test-databases-show: 46 SQLite and 46 Postgres tests plus 10 web-host tests each had their own database, 0 opened by two tests, 8 concurrent askers each read only their own write; start-up, health and upgrade tests ran all migrations themselves (174 SQLite, 146 Postgres), the after-upgrade and copy-based tests ran none.",
+"F429": "This round: git diff --stat b5bc9d1e3 4e3df07c0 shows only CLAUDE.md, MigrationsThatChangeDataExtendTheUpgradeTest.cs and nwdes records of the feature changed; no product code, migration, helper or other test file.",
+"F43": "Gives a level added later the same default.",
+"F430": "test-suite-compare 6b48f9edb HEAD (4e3df07c0): 20913 names before, 20958 after, 43 gone, 88 new. Production files that differ: CLAUDE.md, DataFreshness.cs, renovate.json, one-pr-per-major.sh; no migration. Gone names are the same 43 as in the first examination: shipped-migration upgrade tests, two renamed groups and the 300-minute test. Added names are guards, helper tests, the general upgrade test, the reminder check, 240-default tests, renamed groups, NewUnitNumbers tests and one OrganisationStructureQuery test.",
+"F431": "From the first examination on b5bc9d1e3: refresh-answers-compare against 6b48f9edb gave 403 identical answers; new-installation-freshness-show on SQLite and Postgres showed saved values 90 and 300 (300 is the old default) unchanged after starting the candidate again, and level 3 still 240.",
+"F432": "backend-tests LevelFreshnessSeederTest on 4e3df07c0: 4 passed: A_level_with_both_previous_settings_keeps_its_data_no_older_than_their_sum, A_level_with_only_its_previous_interval_gets_the_new_install_default, Levels_that_all_have_a_value_are_left_as_they_are, Without_a_stored_structure_nothing_is_saved.",
+"F433": "From the first examination on b5bc9d1e3, upgrade-test-show: release v26.7.11.4 filled and upgraded to the newest migration on SQLite and Postgres, 0 differences on no list, 0 broken references, upgrade test 32 passed on both.",
+"F434": "backend-tests MigrationsThatChangeData on 4e3df07c0: 13 passed. Found as changing stored data: Sql (two forms), UpdateData, InsertData, DeleteData, DropColumn, DropTable, RenameColumn, RenameTable, and now AlterColumn<int> from optional text to required number (the form that passed unnoticed on b5bc9d1e3). Left alone: an added column and a comment. The check on the real migrations passes. On b5bc9d1e3 an added data-changing migration made the check fail with what, why and how.",
+"F435": "From the first examination: the list 'What is gone, by name' in upgrade-test-design.md (unchanged since) accounts for every gone name as replaced, dropped upgrade check or renamed group, and names NewUnitNumbers and the OrganisationStructureQuery row as stand-ins for behaviour only the replaced tests covered. The full backend run on b5bc9d1e3 gave 20686 passed, 0 failed, 2 skipped; the skipped tests are not named by any command, so whether they were marked to run only on request before the change was not seen.",
+"F44": "Copies the template through the same call.",
+"F440": "Benjamin Huser-Berta (maintainer)",
+"F441": "2026-12-28T18:49:23Z",
+"F442": "No admitted command names the skipped tests. The host named them: both cases of BackupsFromMarch2026StillRestoreTest skip themselves when the password of the backups is not set, as in the examiner's environment. This Story does not change that test.",
+"F443": "In the host's full backend run on b5bc9d1e3 the password was set and both cases passed; the only test left out there is marked to run only on request, before and after the Story. Every gone and added test name was seen by the examiner.",
+"F45": "Its 75 and 225 minutes are arranged values of a stand-in, not an expectation.",
+"F46": "Already says 240.",
+"F47": "The backend test run (dotnet test) and, for the default data freshness, the start of a new Lighthouse installation",
+"F48": "SQLite template file next to the test binaries",
+"F49": "Postgres server in a container",
+"F5": "Tests that go through an older schema, go down a migration or test the start-up still migrate by themselves",
+"F50": "Test classes ask TestDatabaseTemplate, ServicePortHarness, TestWebApplicationFactory or SharedPostgresContainer for a database; only these owners know how it is built. Production code knows none of them.",
+"F51": "The one Postgres server does not start",
+"F52": "Tests without a container",
+"F53": "All container tests fail, and the message names the start of the server",
+"F54": "A skipped or green container test",
+"F55": "A failed start costs the whole group, not one class",
+"F56": "Disk on the CI machine: about 290 databases of 11 MB",
+"F57": "Every test has its own database",
+"F58": "Classes drop their databases at their end if room is short",
+"F59": "Two tests on one database",
+"F6": "A test that needs a database server of its own keeps one; every other test shares one Postgres server per run, which starts only when a test asks for it",
+"F60": "Free space on CI is not measured; the first CI run after S3 shows it",
+"F61": "A template file edited or planted by hand under the current name",
+"F62": "Names follow the migrations file",
+"F63": "None",
+"F64": "None by construction",
+"F65": "Not detected; the file is in the build output and only the tests write it",
+"F66": "300 becomes 240. First commit.",
+"F67": "First commit. Starts a new installation in-process on SQLite and on a throwaway Postgres server and prints what GET DataFreshness answers.",
+"F68": "Builds new-installation-freshness-show. First commit.",
+"F69": "Declares new-installation-freshness-show. First commit.",
+"F7": "Every copied database comes from the migrations, never from the model",
+"F70": "Built by the migrations, named after the migrations file, old files removed, the wrong comment about write-ahead mode corrected. Second commit.",
+"F71": "Compares the template with a schema built by the migrations and asks the owner for the file name. S4 edits it again, so it is no support.",
+"F72": "Says that the template comes from the migrations.",
+"F73": "Start a new installation, with and without the refresh rows of the previous release, and ask for the data freshness of each level; then copy the template and ask which migrations are pending",
+"F74": "240 minutes on each level in both cases, and no pending migration in the copy",
+"F75": "The default stays 300, or the template is built from the model or named after it",
+"F76": "Two commits in this order: the default with its tests and the examine command, then the template. The first verification command proves the first, the second the second.",
+"F77": "The migrated template holds the old refresh rows 60 and 180, whose sum is 240 whatever the default is. So OneFreshnessValueTest gets one more row: a new installation without any earlier refresh settings, as Postgres makes it, starts at 240 on each level. That row alone keeps guarding the default after the template changes.",
+"F78": "PreviousReleaseRefreshSettings replaces the six rows instead of adding them, so it works on the present template and on the migrated one and can be approved before the craft.",
+"F79": "TestDatabaseTemplateTest uses only calls that exist today (CopyTo, EnsureBuilt with a directory, Path): a copy has no pending migration; the file name is the one computed from the bytes of the migrations file; a build removes a template older than a day and keeps a younger one. All three fail on an assertion today.",
+"F8": "A changed migration never meets a template from an earlier build, also when the model stays the same",
+"F80": "new-installation-freshness-show prints, per database: the values of a new installation, the value of a level added on top, and after saving 90 on one level and starting again the values that are stored. Pattern: level-defaults-upgrade-show.cs, with Testcontainers.PostgreSql for the server and the licence file of the backend tests.",
+"F81": "One server for the run.",
+"F82": "Deleted; its start moves into SharedPostgresContainer.",
+"F83": "The SetUpFixture that disposes a started server.",
+"F84": "Two requests get two databases on one server, and more databases are open than the default limit allows.",
+"F85": "Compares the test names and the changed production files of two revisions.",
+"F86": "Builds test-suite-compare.",
+"F87": "Declares test-suite-compare.",
+"F88": "Says how to get a Postgres database.",
+"F89": "Run the container guard, the container tests, and a test without a server need while Docker is unreachable",
+"F9": "No production code changes, except the default data freshness",
+"F90": "The guard names no file, all container tests are green on one server, and the last run needs no Docker",
+"F91": "A class starts a server itself, two tests share a database, or the server starts without a request",
+"F92": "The guard names a file that contains one of: new PostgreSqlBuilder(, PostgresContainerFixture.StartFreshAsync(, SharedPostgresContainer.StartAsync(. Only SharedPostgresContainer.cs is allowed. Today it names all 47 classes and PostgresContainerFixture.cs. The new members of SharedPostgresContainer do not use the name StartAsync.",
+"F93": "No class needs a server of its own: none stops, restarts or reconfigures it, and advisory locks belong to one database. ScalabilityTests keeps its own Redis.",
+"F94": "The third command shows that no server starts for a test in the container namespace that does not ask for one: with an unreachable Docker address it stays green.",
+"F95": "test-suite-compare <base-revision> lists the test names of both revisions, prints the ones removed and added with the totals, then the production files that differ. It judges nothing.",
+"F96": "Only SharedPostgresContainer.cs starts a Postgres server",
+"F97": "Builds and closes the Postgres template and copies it.",
+"F98": "A copy has no pending migration, two copies do not see each other's rows, and the server refuses a connection to the template.",
+"F99": "Says how to get a migrated copy, and when a test may migrate."
+},
+"product": {
+"promises": [
+{
+"amendment": {
+"authority": "F305",
+"reason": "F306"
+},
+"id": "P1",
+"kind": "Outcome",
+"text": "F304"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F9"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F10"
+},
+{
+"id": "P9",
+"kind": "Outcome",
+"text": "F307"
+},
+{
+"id": "P10",
+"kind": "Outcome",
+"text": "F308"
+},
+{
+"id": "P11",
+"kind": "Outcome",
+"text": "F309"
+}
+],
+"scope_in": [
+"F11"
+],
+"scope_out": [
+"F310"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F13",
+"promises": [
+"P1",
+"P2",
+"P5",
+"P6",
+"P7",
+"P8"
+]
+},
+{
+"id": "S2",
+"observation": "F14",
+"promises": [
+"P1",
+"P2",
+"P4",
+"P7"
+]
+},
+{
+"depends_on": [
+"S1",
+"S2"
+],
+"id": "S3",
+"observation": "F15",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P5",
+"P7"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S4",
+"observation": "F16",
+"promises": [
+"P1",
+"P2",
+"P5",
+"P7"
+]
+},
+{
+"depends_on": [
+"S3",
+"S4"
+],
+"id": "S5",
+"observation": "F311",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P7",
+"P9",
+"P10",
+"P11"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6995-one-migrated-database-copied-per-test",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}

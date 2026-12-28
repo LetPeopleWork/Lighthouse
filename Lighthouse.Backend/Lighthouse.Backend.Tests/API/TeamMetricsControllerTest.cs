@@ -1642,7 +1642,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         private TeamFeatureSizeMetricsController CreateSizeChartSubject()
-            => new(unitReaderMock.Object, sizeMetricsMock.Object, blackoutPeriodServiceMock.Object, blockedItemServiceMock.Object, TestToday.Clock, new ForecastsArrangedForTheFeatures(), OpenToTheReader.EveryUnitOf(unitReaderMock.Object))
+            => new(unitReaderMock.Object, sizeMetricsMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock, new ForecastsArrangedForTheFeatures(), new FeatureSizeReader(sizeMetricsMock.Object, blockedItemServiceMock.Object, TestDoubles.ItemSizesWithoutLevels.Read(), OpenToTheReader.EveryUnitOf(unitReaderMock.Object)))
             {
                 ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
             };

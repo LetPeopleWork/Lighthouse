@@ -153,6 +153,9 @@ type FlowMetrics {
   timePerStateCandidates: [TimePerStateCandidate!]! @cost(weight: "10")
   flowEfficiency: FlowEfficiency! @cost(weight: "10")
   blockedCounts: [BlockedCount!]! @cost(weight: "10")
+  featureSizes: FeatureSizes @cost(weight: "10")
+  sizeAgainstEstimate: SizeAgainstEstimate @cost(weight: "10")
+  estimateAgainstCycleTime: EstimateAgainstCycleTime! @cost(weight: "10")
 }
 
 "The flow metrics of a unit on one day. A metric that is null does not exist on the level of the unit. An empty list means there was nothing on that day."
@@ -711,3 +714,54 @@ directive @cost(
   | ARGUMENT_DEFINITION
   | ENUM
   | INPUT_FIELD_DEFINITION
+
+type FeatureSizes {
+  items: [FlowItem!]!
+  hiddenCount: Int!
+  percentiles: [PercentileValue!]!
+  comparison: PercentileComparison!
+}
+
+type SizeAgainstEstimate {
+  status: EstimationStatus!
+  estimationUnit: String
+  useNonNumericEstimation: Boolean!
+  categoryValues: [String!]!
+  featureEstimations: [FeatureEstimation!]!
+}
+
+type FeatureEstimation {
+  featureId: Int!
+  estimationNumericValue: Float!
+  estimationDisplayValue: String!
+}
+
+type EstimateAgainstCycleTime {
+  status: EstimationStatus!
+  diagnostics: EstimationDiagnostics!
+  estimationUnit: String
+  useNonNumericEstimation: Boolean!
+  categoryValues: [String!]!
+  dataPoints: [EstimateDataPoint!]!
+  items: [FlowItem!]!
+}
+
+type EstimationDiagnostics {
+  totalCount: Int!
+  mappedCount: Int!
+  unmappedCount: Int!
+  invalidCount: Int!
+}
+
+type EstimateDataPoint {
+  workItemIds: [Int!]!
+  estimationNumericValue: Float!
+  estimationDisplayValue: String!
+  cycleTime: Int!
+}
+
+enum EstimationStatus {
+  NOT_CONFIGURED
+  NO_DATA
+  READY
+}

@@ -1,6 +1,5 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Access.Application;
-using Lighthouse.Backend.Modules.Access.Domain;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
@@ -133,7 +132,7 @@ namespace Lighthouse.Backend.API
                 var openToReader = await unitsOpenToReader.For(User, upperUnitIds, [], HttpContext.RequestAborted);
 
                 return workOnFeatures.ForecastInputCandidates(
-                    team, [.. features.Where(feature => FeatureReadability.IsReadableBy(feature, openToReader.UpperUnitIds))]);
+                    team, [.. features.Where(openToReader.MayOpen)]);
             });
         }
 

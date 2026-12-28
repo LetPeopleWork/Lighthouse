@@ -161,11 +161,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
 
             Client = Factory.CreateClient();
 
-            using var setupScope = Factory.Services.CreateScope();
-            var dbContext = setupScope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-            dbContext.Database.EnsureDeleted();
-            dbContext.Database.EnsureCreated();
-
             RunEverySeeder();
         }
 
