@@ -1242,41 +1242,6 @@ describe("BaseMetricsView component", () => {
 		});
 	});
 
-	it("renders load balance matrix in flow-metrics with baseline-missing red RAG guidance", async () => {
-		localStorage.setItem(
-			`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-			"flow-metrics",
-		);
-
-		renderWithRouter(
-			<BaseMetricsView
-				entity={mockProject}
-				metricsService={mockMetricsService}
-				title="Features"
-				defaultDateRange={30}
-				doingStates={["To Do", "In Progress", "Review"]}
-			/>,
-		);
-
-		await waitFor(() => {
-			expect(
-				screen.getByTestId("widget-shell-loadBalanceMatrix"),
-			).toBeInTheDocument();
-			expect(
-				screen.getByTestId("load-balance-matrix-chart"),
-			).toBeInTheDocument();
-			expect(screen.getByTestId("load-balance-point-count")).toHaveTextContent(
-				"6",
-			);
-			expect(
-				screen.getByTestId("widget-rag-loadBalanceMatrix"),
-			).toHaveTextContent("red");
-			expect(
-				screen.getByTestId("widget-tip-loadBalanceMatrix"),
-			).toHaveTextContent("baseline");
-		});
-	});
-
 	it("renders load balance matrix for team owner in flow-metrics", async () => {
 		localStorage.setItem(
 			`lighthouse:metrics:team:${mockTeam.id}:category`,
@@ -1304,57 +1269,6 @@ describe("BaseMetricsView component", () => {
 			expect(
 				screen.getByTestId("widget-shell-loadBalanceMatrix"),
 			).toBeInTheDocument();
-		});
-	});
-
-	it("uses selected end date as load balance matrix today point", async () => {
-		localStorage.setItem(
-			`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-			"flow-metrics",
-		);
-
-		renderWithRouter(
-			<BaseMetricsView
-				entity={mockProject}
-				metricsService={mockMetricsService}
-				title="Features"
-				defaultDateRange={30}
-				doingStates={["To Do", "In Progress", "Review"]}
-			/>,
-		);
-
-		await waitFor(() => {
-			expect(screen.getByTestId("load-balance-today-date")).toBeInTheDocument();
-		});
-
-		fireEvent.click(screen.getByTestId("dashboard-date-range-toggle"));
-		const previousEnd = new Date(
-			screen.getByTestId("end-date").textContent ?? "",
-		);
-		const expectedEnd = new Date(previousEnd);
-		expectedEnd.setDate(expectedEnd.getDate() - 30);
-
-		// The service is asked for a calendar day, which it reads back as that day's local midnight.
-		const expectedEndDay = new Date(
-			expectedEnd.getFullYear(),
-			expectedEnd.getMonth(),
-			expectedEnd.getDate(),
-		);
-
-		fireEvent.click(screen.getByTestId("change-end-date"));
-
-		await waitFor(() => {
-			expect(screen.getByTestId("load-balance-today-date")).toHaveTextContent(
-				expectedEnd.toISOString(),
-			);
-			expect(mockMetricsService.getInProgressItems).toHaveBeenCalledWith(
-				mockProject.id,
-				expectedEndDay,
-			);
-			expect(mockMetricsService.getTotalWorkItemAge).toHaveBeenCalledWith(
-				mockProject.id,
-				expectedEndDay,
-			);
 		});
 	});
 
@@ -2625,431 +2539,6 @@ describe("BaseMetricsView component", () => {
 		});
 	});
 
-	describe("Process Behaviour Charts", () => {
-		// PBC widgets are in the predictability category
-		beforeEach(() => {
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"predictability",
-			);
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockTeam.id}:category`,
-				"predictability",
-			);
-		});
-
-		const readyPbcData: ProcessBehaviourChartData = {
-			status: "Ready",
-			statusReason: "",
-			xAxisKind: "Date",
-			average: 5,
-			upperNaturalProcessLimit: 10,
-			lowerNaturalProcessLimit: 0,
-			baselineConfigured: true,
-			dataPoints: [
-				{
-					xValue: "2025-01-01",
-					yValue: 5,
-					specialCauses: ["None"],
-					workItemIds: [1, 2],
-				},
-				{
-					xValue: "2025-01-02",
-					yValue: 6,
-					specialCauses: ["None"],
-					workItemIds: [3],
-				},
-			],
-		};
-
-		const insufficientDataPbcData: ProcessBehaviourChartData = {
-			status: "InsufficientData",
-			statusReason: "Need at least 8 data points in baseline period",
-			xAxisKind: "Date",
-			average: 0,
-			upperNaturalProcessLimit: 0,
-			lowerNaturalProcessLimit: 0,
-			baselineConfigured: true,
-			dataPoints: [],
-		};
-
-		it("shows PBC widgets even when status is BaselineMissing", async () => {
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={mockMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			// PBC widgets should be present even with BaselineMissing status
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("process-behaviour-chart-Throughput"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Work In Progress"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Total Work Item Age"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Cycle Time"),
-				).toBeInTheDocument();
-			});
-
-			// Verify status is passed through
-			expect(screen.getByTestId("pbc-status-Throughput")).toHaveTextContent(
-				"BaselineMissing",
-			);
-		});
-
-		it("shows PBC widgets when baseline is configured and data is ready", async () => {
-			const pbcMetricsService = createMockMetricsService<IWorkItem>();
-			pbcMetricsService.getThroughputPbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-			pbcMetricsService.getWipPbc = vi.fn().mockResolvedValue(readyPbcData);
-			pbcMetricsService.getTotalWorkItemAgePbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-			pbcMetricsService.getCycleTimePbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={pbcMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("process-behaviour-chart-Throughput"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Work In Progress"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Total Work Item Age"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Cycle Time"),
-				).toBeInTheDocument();
-			});
-		});
-
-		it("shows PBC widgets with InsufficientData status (baseline is configured but not enough data)", async () => {
-			const pbcMetricsService = createMockMetricsService<IWorkItem>();
-			pbcMetricsService.getThroughputPbc = vi
-				.fn()
-				.mockResolvedValue(insufficientDataPbcData);
-			pbcMetricsService.getWipPbc = vi
-				.fn()
-				.mockResolvedValue(insufficientDataPbcData);
-			pbcMetricsService.getTotalWorkItemAgePbc = vi
-				.fn()
-				.mockResolvedValue(insufficientDataPbcData);
-			pbcMetricsService.getCycleTimePbc = vi
-				.fn()
-				.mockResolvedValue(insufficientDataPbcData);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={pbcMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("process-behaviour-chart-Throughput"),
-				).toBeInTheDocument();
-			});
-
-			// Verify status is passed through
-			expect(screen.getByTestId("pbc-status-Throughput")).toHaveTextContent(
-				"InsufficientData",
-			);
-		});
-
-		it("calls PBC service methods with correct parameters", async () => {
-			const pbcMetricsService = createMockMetricsService<IWorkItem>();
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={pbcMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(pbcMetricsService.getThroughputPbc).toHaveBeenCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-				expect(pbcMetricsService.getWipPbc).toHaveBeenCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-				expect(pbcMetricsService.getTotalWorkItemAgePbc).toHaveBeenCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-				expect(pbcMetricsService.getCycleTimePbc).toHaveBeenCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-			});
-		});
-
-		it("shows PBC widgets for Portfolio entity when baseline is configured", async () => {
-			const pbcMetricsService = createMockMetricsService<IFeature>();
-			delete (pbcMetricsService as unknown as Record<string, unknown>)
-				.getFeaturesInProgress;
-			pbcMetricsService.getThroughputPbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-			pbcMetricsService.getWipPbc = vi.fn().mockResolvedValue(readyPbcData);
-			pbcMetricsService.getTotalWorkItemAgePbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-			pbcMetricsService.getCycleTimePbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={pbcMetricsService}
-					title="Features"
-					defaultDateRange={90}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("process-behaviour-chart-Throughput"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Work In Progress"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Total Work Item Age"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Cycle Time"),
-				).toBeInTheDocument();
-			});
-		});
-
-		it("shows all PBC widgets regardless of status in mixed scenario", async () => {
-			const pbcMetricsService = createMockMetricsService<IWorkItem>();
-			pbcMetricsService.getThroughputPbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-			pbcMetricsService.getWipPbc = vi
-				.fn()
-				.mockResolvedValue(baselineMissingPbcData);
-			pbcMetricsService.getTotalWorkItemAgePbc = vi
-				.fn()
-				.mockResolvedValue(insufficientDataPbcData);
-			pbcMetricsService.getCycleTimePbc = vi
-				.fn()
-				.mockResolvedValue(baselineMissingPbcData);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={pbcMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				// All PBC widgets should be shown regardless of status
-				expect(
-					screen.getByTestId("process-behaviour-chart-Throughput"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Work In Progress"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Total Work Item Age"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("process-behaviour-chart-Cycle Time"),
-				).toBeInTheDocument();
-			});
-
-			// Verify mixed statuses are passed through
-			expect(screen.getByTestId("pbc-status-Throughput")).toHaveTextContent(
-				"Ready",
-			);
-			expect(
-				screen.getByTestId("pbc-status-Work In Progress"),
-			).toHaveTextContent("BaselineMissing");
-			expect(
-				screen.getByTestId("pbc-status-Total Work Item Age"),
-			).toHaveTextContent("InsufficientData");
-		});
-
-		it("passes correct data to PBC chart components", async () => {
-			const pbcMetricsService = createMockMetricsService<IWorkItem>();
-			pbcMetricsService.getThroughputPbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-			pbcMetricsService.getWipPbc = vi.fn().mockResolvedValue(readyPbcData);
-			pbcMetricsService.getTotalWorkItemAgePbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-			pbcMetricsService.getCycleTimePbc = vi
-				.fn()
-				.mockResolvedValue(readyPbcData);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={pbcMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(screen.getByTestId("pbc-status-Throughput")).toHaveTextContent(
-					"Ready",
-				);
-				expect(
-					screen.getByTestId("pbc-data-points-Throughput"),
-				).toHaveTextContent("2");
-			});
-		});
-
-		it("renders the Raw/Filtered toggle on the Throughput PBC only when the team has a forecast filter", async () => {
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={mockMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-					hasForecastFilter={true}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("pbc-filter-toggle-Throughput"),
-				).toBeInTheDocument();
-			});
-
-			expect(
-				screen.queryByTestId("pbc-filter-toggle-Work In Progress"),
-			).not.toBeInTheDocument();
-			expect(
-				screen.queryByTestId("pbc-filter-toggle-Cycle Time"),
-			).not.toBeInTheDocument();
-			expect(
-				screen.queryByTestId("pbc-filter-toggle-Total Work Item Age"),
-			).not.toBeInTheDocument();
-		});
-
-		it("refetches throughput PBC with view=filtered when the toggle flips to Filtered", async () => {
-			const user = userEvent.setup();
-			const pbcMetricsService = createMockMetricsService<IWorkItem>();
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={pbcMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-					hasForecastFilter={true}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(pbcMetricsService.getThroughputPbc).toHaveBeenCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-			});
-
-			(pbcMetricsService.getThroughputPbc as Mock).mockClear();
-
-			await user.click(screen.getByLabelText(/use filtered throughput/i));
-
-			await waitFor(() => {
-				expect(pbcMetricsService.getThroughputPbc).toHaveBeenCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-					"filtered",
-				);
-			});
-		});
-
-		it("asks for the raw throughput PBC once the toggle is switched back off", async () => {
-			const user = userEvent.setup();
-			const pbcMetricsService = createMockMetricsService<IWorkItem>();
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={pbcMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-					hasForecastFilter={true}
-				/>,
-			);
-			const toggle = await screen.findByLabelText(/use filtered throughput/i);
-			await user.click(toggle);
-			await waitFor(() => {
-				expect(pbcMetricsService.getThroughputPbc).toHaveBeenCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-					"filtered",
-				);
-			});
-
-			await user.click(toggle);
-
-			await waitFor(() => {
-				expect(pbcMetricsService.getThroughputPbc).toHaveBeenLastCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-					"raw",
-				);
-			});
-		});
-	});
-
 	describe("M4 RAG Footers — Aging and Flow Stability Widgets", () => {
 		beforeEach(() => {
 			localStorage.setItem(
@@ -3085,35 +2574,6 @@ describe("BaseMetricsView component", () => {
 				expect(screen.getByTestId("widget-rag-aging")).toHaveTextContent(
 					"green",
 				);
-			});
-		});
-
-		it("shows red RAG for total age over time when it grew from the first to the last point", async () => {
-			(mockMetricsService.getTotalWorkItemAgePbc as Mock).mockResolvedValue({
-				dataPoints: [{ yValue: 50 }, { yValue: 50 }, { yValue: 70 }],
-
-				upperControlLimit: 100,
-				lowerControlLimit: 0,
-				average: 50,
-			});
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-header-totalWorkItemAgeOverTime"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("widget-rag-totalWorkItemAgeOverTime"),
-				).toHaveTextContent("red");
 			});
 		});
 	});
@@ -3273,131 +2733,6 @@ describe("BaseMetricsView component", () => {
 				expect(
 					screen.getByTestId("widget-rag-workDistribution"),
 				).toHaveTextContent("green");
-			});
-		});
-	});
-
-	describe("M6 RAG Footers — PBC Widgets", () => {
-		beforeEach(() => {
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockProject.id}:category`,
-				"predictability",
-			);
-			localStorage.setItem(
-				`lighthouse:metrics:portfolio:${mockTeam.id}:category`,
-				"predictability",
-			);
-		});
-
-		const readyPbcWithLargeChange: ProcessBehaviourChartData = {
-			status: "Ready",
-			statusReason: "",
-			xAxisKind: "Date",
-			average: 5,
-			upperNaturalProcessLimit: 10,
-			lowerNaturalProcessLimit: 0,
-			baselineConfigured: true,
-			dataPoints: [
-				{
-					xValue: "2025-01-01",
-					yValue: 15,
-					specialCauses: ["LargeChange"],
-					workItemIds: [1],
-				},
-			],
-		};
-
-		const readyPbcGreen: ProcessBehaviourChartData = {
-			status: "Ready",
-			statusReason: "",
-			xAxisKind: "Date",
-			average: 5,
-			upperNaturalProcessLimit: 10,
-			lowerNaturalProcessLimit: 0,
-			baselineConfigured: true,
-			dataPoints: [
-				{
-					xValue: "2025-01-01",
-					yValue: 5,
-					specialCauses: ["None"],
-					workItemIds: [1],
-				},
-			],
-		};
-
-		it("shows red RAG for PBC when baseline missing", async () => {
-			// Default mocks have baselineMissingPbcData → Red
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={mockMetricsService}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-header-throughputPbc"),
-				).toBeInTheDocument();
-				expect(
-					screen.getByTestId("widget-rag-throughputPbc"),
-				).toHaveTextContent("red");
-			});
-		});
-
-		it("shows red RAG for PBC when LargeChange signal present", async () => {
-			const svc = createMockMetricsService<IWorkItem>();
-			svc.getThroughputPbc = vi.fn().mockResolvedValue(readyPbcWithLargeChange);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={svc}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-rag-throughputPbc"),
-				).toHaveTextContent("red");
-			});
-		});
-
-		it("shows green RAG for PBC when no special causes", async () => {
-			const svc = createMockMetricsService<IWorkItem>();
-			svc.getThroughputPbc = vi.fn().mockResolvedValue(readyPbcGreen);
-			svc.getWipPbc = vi.fn().mockResolvedValue(readyPbcGreen);
-			svc.getTotalWorkItemAgePbc = vi.fn().mockResolvedValue(readyPbcGreen);
-			svc.getCycleTimePbc = vi.fn().mockResolvedValue(readyPbcGreen);
-
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockTeam}
-					metricsService={svc}
-					title="Work Items"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			await waitFor(() => {
-				expect(
-					screen.getByTestId("widget-rag-throughputPbc"),
-				).toHaveTextContent("green");
-				expect(screen.getByTestId("widget-rag-wipPbc")).toHaveTextContent(
-					"green",
-				);
-				expect(
-					screen.getByTestId("widget-rag-totalWorkItemAgePbc"),
-				).toHaveTextContent("green");
-				expect(screen.getByTestId("widget-rag-cycleTimePbc")).toHaveTextContent(
-					"green",
-				);
 			});
 		});
 	});
@@ -4636,14 +3971,32 @@ describe("BaseMetricsView component", () => {
 			return service;
 		};
 
+		/** A chart without a point, so that each process behaviour chart has something to show. */
+		const emptyBehaviourChart = () =>
+			vi.fn().mockResolvedValue({
+				status: "READY",
+				statusReason: "",
+				xAxisKind: "DATE",
+				average: 0,
+				upperNaturalProcessLimit: 0,
+				lowerNaturalProcessLimit: 0,
+				baselineConfigured: true,
+				points: [],
+				items: [],
+			});
+
 		const createTeamService = () => ({
 			...createMockMetricsService<IWorkItem>(),
+			getProcessBehaviour: emptyBehaviourChart(),
 			getFeaturesInProgress: vi
 				.fn()
 				.mockResolvedValue({ items: [], hiddenCount: 0 }),
 		});
 
-		const createPortfolioService = () => createMockMetricsService<IFeature>();
+		const createPortfolioService = () => ({
+			...createMockMetricsService<IFeature>(),
+			getProcessBehaviour: emptyBehaviourChart(),
+		});
 
 		const presetCategory = (
 			ownerType: "team" | "portfolio",
@@ -4789,12 +4142,6 @@ describe("BaseMetricsView component", () => {
 			svc: Record<string, Mock>,
 			blackout: BlackoutMock,
 		): Record<string, unknown> => ({
-			"WIP PBC": svc.getWipPbc,
-			"total work item age PBC": svc.getTotalWorkItemAgePbc,
-			"throughput PBC": svc.getThroughputPbc,
-			"cycle time PBC": svc.getCycleTimePbc,
-			"arrivals PBC": svc.getArrivalsPbc,
-			"feature size PBC": svc.getFeatureSizePbc,
 			"age-in-state percentiles": svc.getAgeInStatePercentiles,
 			"cumulative state time": svc.getCumulativeStateTimeForTeam,
 			"WIP over time": svc.getWorkInProgressOverTime,
@@ -4806,18 +4153,7 @@ describe("BaseMetricsView component", () => {
 		const predictabilityFetches = (
 			svc: Record<string, Mock>,
 		): Record<string, unknown> => ({
-			"WIP PBC": svc.getWipPbc,
-			"total work item age PBC": svc.getTotalWorkItemAgePbc,
-			"throughput PBC": svc.getThroughputPbc,
-			"cycle time PBC": svc.getCycleTimePbc,
-			"arrivals PBC": svc.getArrivalsPbc,
 			"predictability score": svc.getMultiItemForecastPredictabilityScore,
-			// the PBC drill-through names come from the shared work-item lookup
-			"WIP over time": svc.getWorkInProgressOverTime,
-			throughput: svc.getThroughput,
-			arrivals: svc.getArrivals,
-			"in-progress items": svc.getInProgressItems,
-			"cycle time data": svc.getCycleTimeData,
 		});
 
 		const mountFlowOverview = async (ownerType: "team" | "portfolio") => {

@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.API
         IUnitReader unitReader,
         IUnitMetrics unitMetrics,
         IUnitSizeMetrics sizeMetrics,
-        IChartBlackoutDays chartBlackoutDays,
+        ProcessBehaviourReader processBehaviour,
         IBlockedItemService blockedItemService,
         IBlockedHistoryQuery blockedHistory,
         IOverTimeHistory overTimeHistory,
@@ -371,7 +371,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                chartBlackoutDays.Annotate(unitMetrics.ThroughputProcessBehaviour(portfolio, startDate, endDate), startDate, endDate));
+                processBehaviour.Chart(portfolio, ProcessBehaviorMetricType.Throughput, ThroughputView.Unfiltered, startDate, endDate)!);
         }
 
         [HttpGet("arrivals/pbc")]
@@ -383,7 +383,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                chartBlackoutDays.Annotate(unitMetrics.ArrivalsProcessBehaviour(portfolio, startDate, endDate), startDate, endDate));
+                processBehaviour.Chart(portfolio, ProcessBehaviorMetricType.Arrivals, ThroughputView.Unfiltered, startDate, endDate)!);
         }
 
         [HttpGet("wipOverTime/pbc")]
@@ -395,7 +395,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                chartBlackoutDays.Annotate(unitMetrics.WipProcessBehaviour(portfolio, startDate, endDate), startDate, endDate));
+                processBehaviour.Chart(portfolio, ProcessBehaviorMetricType.Wip, ThroughputView.Unfiltered, startDate, endDate)!);
         }
 
         [HttpGet("totalWorkItemAge/pbc")]
@@ -407,7 +407,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                chartBlackoutDays.Annotate(unitMetrics.TotalWorkItemAgeProcessBehaviour(portfolio, startDate, endDate), startDate, endDate));
+                processBehaviour.Chart(portfolio, ProcessBehaviorMetricType.WorkItemAge, ThroughputView.Unfiltered, startDate, endDate)!);
         }
 
         [HttpGet("cycleTime/pbc")]
@@ -420,7 +420,7 @@ namespace Lighthouse.Backend.API
 
             LogDateBoundaries("cycleTime/pbc", portfolioId, startDate, endDate);
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                chartBlackoutDays.Annotate(unitMetrics.CycleTimeProcessBehaviour(portfolio, startDate, endDate), startDate, endDate));
+                processBehaviour.Chart(portfolio, ProcessBehaviorMetricType.CycleTime, ThroughputView.Unfiltered, startDate, endDate)!);
         }
 
         [HttpGet("cycleTime/outliers")]
@@ -444,7 +444,7 @@ namespace Lighthouse.Backend.API
             }
 
             return this.GetPortfolioByIdAnExecuteAction(unitReader, portfolioId, (portfolio) =>
-                chartBlackoutDays.Annotate(sizeMetrics.ProcessBehaviour(portfolio, startDate, endDate), startDate, endDate));
+                processBehaviour.FeatureSizeChart(portfolio, startDate, endDate));
         }
 
         [HttpGet("estimationVsCycleTime")]

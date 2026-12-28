@@ -9,24 +9,22 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl
     /// </summary>
     public sealed record FlowMetricsOfRange
     {
-        private const string InvalidRequest = "invalid-request";
-
-        private readonly UnitId unit;
-
         private FlowMetricsOfRange(UnitId unit, DateOnly from, DateOnly to)
         {
-            this.unit = unit;
+            Unit = unit;
             Start = from.ToDateTime(TimeOnly.MinValue);
             End = to.ToDateTime(TimeOnly.MinValue);
         }
+
+        public UnitId Unit { get; }
 
         public DateTime Start { get; }
 
         public DateTime End { get; }
 
         public static FlowMetricsOfRange Of(UnitId unit, DateOnly from, DateOnly to)
-            => from <= to ? new FlowMetricsOfRange(unit, from, to) : throw FlowMetricsRefusals.Of("Start date must be before end date.", InvalidRequest);
+            => from <= to ? new FlowMetricsOfRange(unit, from, to) : throw FlowMetricsRefusals.InvalidRequest(OverTimeRefusal.WindowIsInverted.Sentence());
 
-        public UnitOnItsConnection UnitAmong(MeasuredUnits units) => FlowMetricsRefusals.Found(units, unit);
+        public UnitOnItsConnection UnitAmong(MeasuredUnits units) => FlowMetricsRefusals.Found(units, Unit);
     }
 }

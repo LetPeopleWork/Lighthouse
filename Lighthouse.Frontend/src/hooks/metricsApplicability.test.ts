@@ -6,7 +6,7 @@ const sizeMethods = [
 	"getSizePercentiles",
 	"getFeatureSizePercentilesInfo",
 ];
-const configuredSizeMethods = ["getFeatureSizePbc", "getFeatureSizeEstimation"];
+const configuredSizeMethods = ["getFeatureSizeEstimation"];
 const everySizeMethod = [...sizeMethods, ...configuredSizeMethods];
 
 const asksOf = (...methods: string[]) =>
@@ -21,7 +21,7 @@ const sizeQuestionsOf = (...methods: string[]) => {
 	const asks = asksOf(...methods);
 	return {
 		sizes: [asks.featureSizeData, asks.featureSizePercentilesInfo],
-		configured: [asks.featureSizePbc, asks.featureSizeEstimation],
+		configured: [asks.featureSizeEstimation],
 	};
 };
 const bothAsked = [true, true];
@@ -31,14 +31,14 @@ describe("What a service of metrics is asked", () => {
 	it("is everything about sizes when it has all of it", () => {
 		expect(sizeQuestionsOf(...everySizeMethod)).toEqual({
 			sizes: bothAsked,
-			configured: bothAsked,
+			configured: [true],
 		});
 	});
 
 	it.each(sizeMethods)("is nothing about sizes without %s", (missing) => {
 		expect(
 			sizeQuestionsOf(...everySizeMethod.filter((name) => name !== missing)),
-		).toEqual({ sizes: neitherAsked, configured: neitherAsked });
+		).toEqual({ sizes: neitherAsked, configured: [false] });
 	});
 
 	it.each(configuredSizeMethods)(
@@ -46,14 +46,14 @@ describe("What a service of metrics is asked", () => {
 		(missing) => {
 			expect(
 				sizeQuestionsOf(...everySizeMethod.filter((name) => name !== missing)),
-			).toEqual({ sizes: bothAsked, configured: neitherAsked });
+			).toEqual({ sizes: bothAsked, configured: [false] });
 		},
 	);
 
 	it("is only the sizes themselves when it also knows the Features a unit works on", () => {
 		expect(
 			sizeQuestionsOf(...everySizeMethod, "getFeaturesInProgress"),
-		).toEqual({ sizes: bothAsked, configured: neitherAsked });
+		).toEqual({ sizes: bothAsked, configured: [false] });
 	});
 
 	it.each([

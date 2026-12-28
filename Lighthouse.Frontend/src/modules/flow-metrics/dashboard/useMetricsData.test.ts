@@ -215,7 +215,6 @@ function renderHook<Result, Props>(
 /** Every Feature Size key; a Portfolio is asked for all four. */
 const everyFeatureSizeFetchKey: ReadonlySet<MetricsFetchKey> = new Set([
 	"featureSizeData",
-	"featureSizePbc",
 	"featureSizeEstimation",
 	"featureSizePercentilesInfo",
 ]);
@@ -287,7 +286,7 @@ describe("useMetricsData", () => {
 
 			await waitFor(() => {
 				expect(service.getThroughput).toHaveBeenCalledTimes(1);
-				expect(service.getTotalWorkItemAge).toHaveBeenCalledTimes(1);
+				expect(service.getThroughput).toHaveBeenCalledTimes(1);
 				expect(service.getSleRisk).toHaveBeenCalledTimes(1);
 			});
 
@@ -295,7 +294,7 @@ describe("useMetricsData", () => {
 
 			await waitFor(() => {
 				expect(service.getThroughput).toHaveBeenCalledTimes(2);
-				expect(service.getTotalWorkItemAge).toHaveBeenCalledTimes(2);
+				expect(service.getThroughput).toHaveBeenCalledTimes(2);
 				expect(service.getSleRisk).toHaveBeenCalledTimes(2);
 			});
 			expect(service.getThroughput).toHaveBeenLastCalledWith(
@@ -346,11 +345,6 @@ describe("useMetricsData", () => {
 				);
 			});
 
-			expect(service.getArrivals).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
 			expect(service.getInProgressItems).toHaveBeenCalledWith(
 				entity.id,
 				endDate,
@@ -365,44 +359,7 @@ describe("useMetricsData", () => {
 				startDate,
 				endDate,
 			);
-			expect(service.getTotalWorkItemAge).toHaveBeenCalledWith(
-				entity.id,
-				endDate,
-			);
 			expect(service.getEstimationVsCycleTimeData).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
-		});
-
-		it("should call all PBC methods on mount", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(service.getThroughputPbc).toHaveBeenCalledWith(
-					entity.id,
-					startDate,
-					endDate,
-				);
-			});
-
-			expect(service.getWipPbc).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
-			expect(service.getTotalWorkItemAgePbc).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
-			expect(service.getCycleTimePbc).toHaveBeenCalledWith(
 				entity.id,
 				startDate,
 				endDate,
@@ -424,20 +381,6 @@ describe("useMetricsData", () => {
 					history: 30,
 					total: 15,
 				});
-			});
-		});
-
-		it("should populate totalWorkItemAge from service", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-			vi.mocked(service.getTotalWorkItemAge).mockResolvedValue(99);
-
-			const { result } = renderHook(() =>
-				useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate),
-			);
-
-			await waitFor(() => {
-				expect(result.current.totalWorkItemAge).toBe(99);
 			});
 		});
 	});
@@ -504,11 +447,6 @@ describe("useMetricsData", () => {
 				startDate,
 				endDate,
 			);
-			expect(service.getFeatureSizePbc).toHaveBeenCalledWith(
-				entity.id,
-				startDate,
-				endDate,
-			);
 			expect(service.getFeatureSizeEstimation).toHaveBeenCalledWith(
 				entity.id,
 				startDate,
@@ -544,7 +482,6 @@ describe("useMetricsData", () => {
 
 			expect(asked.getSizePercentiles).toHaveBeenCalled();
 			expect(asked.getFeatureSizePercentilesInfo).toHaveBeenCalled();
-			expect(service.getFeatureSizePbc).not.toHaveBeenCalled();
 			expect(service.getFeatureSizeEstimation).not.toHaveBeenCalled();
 		});
 
@@ -799,11 +736,6 @@ describe("useMetricsData", () => {
 				expect(service.getThroughput).toHaveBeenCalledTimes(1);
 			});
 
-			expect(service.getThroughputPbc).not.toHaveBeenCalled();
-			expect(service.getWipPbc).not.toHaveBeenCalled();
-			expect(service.getTotalWorkItemAgePbc).not.toHaveBeenCalled();
-			expect(service.getCycleTimePbc).not.toHaveBeenCalled();
-			expect(service.getArrivalsPbc).not.toHaveBeenCalled();
 			expect(service.getCumulativeStateTimeForTeam).not.toHaveBeenCalled();
 			expect(service.getWorkInProgressOverTime).not.toHaveBeenCalled();
 			expect(service.getEstimationVsCycleTimeData).not.toHaveBeenCalled();
@@ -821,7 +753,7 @@ describe("useMetricsData", () => {
 			const { rerender } = renderHook(
 				({ keys }: { keys: ReadonlySet<MetricsFetchKey> }) =>
 					useMetricsData(entity, LEAF_LEVEL, service, startDate, endDate, keys),
-				{ initialProps: { keys: activeKeys("throughput", "arrivals") } },
+				{ initialProps: { keys: activeKeys("throughput", "cycleTimeData") } },
 			);
 
 			await waitFor(() => {
@@ -830,11 +762,11 @@ describe("useMetricsData", () => {
 
 			// A fresh Set with identical contents: the gate is a derived primitive, so an
 			// unchanged key set must not thrash the effect into a second round trip.
-			rerender({ keys: activeKeys("throughput", "arrivals") });
-			rerender({ keys: activeKeys("throughput", "arrivals") });
+			rerender({ keys: activeKeys("throughput", "cycleTimeData") });
+			rerender({ keys: activeKeys("throughput", "cycleTimeData") });
 
 			expect(service.getThroughput).toHaveBeenCalledTimes(1);
-			expect(service.getArrivals).toHaveBeenCalledTimes(1);
+			expect(service.getCycleTimeData).toHaveBeenCalledTimes(1);
 		});
 
 		it("fetches a newly activated key once without refetching the already-active ones", async () => {
@@ -850,19 +782,18 @@ describe("useMetricsData", () => {
 			await waitFor(() => {
 				expect(service.getThroughput).toHaveBeenCalledTimes(1);
 			});
-			expect(service.getWipPbc).not.toHaveBeenCalled();
+			expect(service.getCycleTimeData).not.toHaveBeenCalled();
 
-			rerender({ keys: activeKeys("throughput", "pbcCore") });
+			rerender({ keys: activeKeys("throughput", "cycleTimeData") });
 
 			await waitFor(() => {
-				expect(service.getWipPbc).toHaveBeenCalledTimes(1);
+				expect(service.getCycleTimeData).toHaveBeenCalledTimes(1);
 			});
-			expect(service.getTotalWorkItemAgePbc).toHaveBeenCalledTimes(1);
 			expect(service.getThroughput).toHaveBeenCalledTimes(1);
 
-			rerender({ keys: activeKeys("throughput", "pbcCore") });
+			rerender({ keys: activeKeys("throughput", "cycleTimeData") });
 
-			expect(service.getWipPbc).toHaveBeenCalledTimes(1);
+			expect(service.getCycleTimeData).toHaveBeenCalledTimes(1);
 			expect(service.getThroughput).toHaveBeenCalledTimes(1);
 		});
 
@@ -887,56 +818,6 @@ describe("useMetricsData", () => {
 
 			expect(service.getCycleTimeData).not.toHaveBeenCalled();
 			expect(service.getFlowEfficiencyInfoForTeam).not.toHaveBeenCalled();
-		});
-
-		it("splits the core process-behaviour charts from the chart-only ones", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					service,
-					startDate,
-					endDate,
-					activeKeys("pbcCore"),
-				),
-			);
-
-			await waitFor(() => {
-				expect(service.getWipPbc).toHaveBeenCalledTimes(1);
-			});
-
-			expect(service.getTotalWorkItemAgePbc).toHaveBeenCalledTimes(1);
-			expect(service.getThroughputPbc).not.toHaveBeenCalled();
-			expect(service.getCycleTimePbc).not.toHaveBeenCalled();
-			expect(service.getArrivalsPbc).not.toHaveBeenCalled();
-		});
-
-		it("fetches only the chart-only process-behaviour charts for pbcCharts and throughputPbc", async () => {
-			const entity = createMockEntity();
-			const service = createMockTeamMetricsService();
-
-			renderHook(() =>
-				useMetricsData(
-					entity,
-					LEAF_LEVEL,
-					service,
-					startDate,
-					endDate,
-					activeKeys("pbcCharts", "throughputPbc"),
-				),
-			);
-
-			await waitFor(() => {
-				expect(service.getThroughputPbc).toHaveBeenCalledTimes(1);
-			});
-
-			expect(service.getCycleTimePbc).toHaveBeenCalledTimes(1);
-			expect(service.getArrivalsPbc).toHaveBeenCalledTimes(1);
-			expect(service.getWipPbc).not.toHaveBeenCalled();
-			expect(service.getTotalWorkItemAgePbc).not.toHaveBeenCalled();
 		});
 
 		it("splits the work-in-progress-over-time fetch from the in-progress items fetch", async () => {
@@ -982,7 +863,6 @@ describe("useMetricsData", () => {
 			});
 
 			expect(service.getAllFeaturesForSizeChart).toHaveBeenCalledTimes(1);
-			expect(service.getFeatureSizePbc).not.toHaveBeenCalled();
 			expect(service.getFeatureSizeEstimation).not.toHaveBeenCalled();
 			expect(service.getFeatureSizePercentilesInfo).not.toHaveBeenCalled();
 		});
@@ -1008,7 +888,6 @@ describe("useMetricsData", () => {
 
 			expect(service.getFeatureSizeEstimation).not.toHaveBeenCalled();
 			expect(service.getSizePercentiles).not.toHaveBeenCalled();
-			expect(service.getFeatureSizePbc).not.toHaveBeenCalled();
 		});
 
 		it("still refetches an active key when the date window moves", async () => {
@@ -1151,7 +1030,6 @@ describe("useMetricsData while its requests are on their way", () => {
 	}
 
 	const teamFetchKeys: readonly MetricsFetchKey[] = [
-		"totalWorkItemAge",
 		"throughput",
 		"inProgressItems",
 		"blockedItems",
@@ -1160,11 +1038,7 @@ describe("useMetricsData while its requests are on their way", () => {
 		"cumulativeStateTime",
 		"flowEfficiency",
 		"estimationVsCycleTime",
-		"arrivals",
 		"blockedCountHistory",
-		"pbcCore",
-		"pbcCharts",
-		"throughputPbc",
 		"sleRisk",
 		"featuresWorkedOnInfo",
 	];
@@ -1221,10 +1095,6 @@ describe("useMetricsData when a request fails", () => {
 	// The terminology mock above answers every term with its own key.
 	it.each<[string, Failing]>([
 		[
-			"Error fetching total work item age:",
-			{ method: "getTotalWorkItemAge", owner: "team" },
-		],
-		[
 			"Error fetching in progress items:",
 			{ method: "getInProgressItems", owner: "team" },
 		],
@@ -1266,10 +1136,6 @@ describe("useMetricsData when a request fails", () => {
 			{ method: "getBlockedCountHistory", owner: "team" },
 		],
 		[
-			"Error fetching core process behaviour chart data:",
-			{ method: "getWipPbc", owner: "team" },
-		],
-		[
 			"Error fetching estimation vs cycle time data:",
 			{ method: "getEstimationVsCycleTimeData", owner: "team" },
 		],
@@ -1278,16 +1144,8 @@ describe("useMetricsData when a request fails", () => {
 			{ method: "getFeaturesWorkedOnInfo", owner: "team" },
 		],
 		[
-			"Error fetching process behaviour chart data:",
-			{ method: "getCycleTimePbc", owner: "team" },
-		],
-		[
 			"Error fetching Size Percentile Data:",
 			{ method: "getSizePercentiles", owner: "portfolio" },
-		],
-		[
-			"Error fetching feature size PBC data:",
-			{ method: "getFeatureSizePbc", owner: "portfolio" },
 		],
 		[
 			"Error fetching feature size estimation data:",

@@ -29,6 +29,22 @@ import {
 	withinSleTileReads,
 } from "../charts/cycleTimes/useWithinSleTile";
 import {
+	loadBalanceChartReads,
+	useLoadBalanceChart,
+} from "../charts/loadBalance/useLoadBalanceChart";
+import {
+	percentilesOverTimeChartReads,
+	usePercentilesOverTimeWithSelection,
+} from "../charts/overTime/usePercentilesOverTimeChart";
+import {
+	processBehaviourOverTimeChartReads,
+	useProcessBehaviourOverTimeWithMetric,
+} from "../charts/overTime/useProcessBehaviourOverTimeChart";
+import {
+	useWithinSleOverTimeWithHorizon,
+	withinSleOverTimeChartReads,
+} from "../charts/overTime/useWithinSleOverTimeChart";
+import {
 	predictabilityChartReads,
 	usePredictabilityChart,
 } from "../charts/predictability/usePredictabilityChart";
@@ -36,6 +52,7 @@ import {
 	predictabilityTileReads,
 	usePredictabilityTile,
 } from "../charts/predictability/usePredictabilityTile";
+import { processBehaviourWidgets } from "../charts/processBehaviour/useProcessBehaviourChart";
 import type { ChartView } from "../charts/standAloneChart";
 import { useThroughputWithFilter } from "../charts/throughput/ThroughputChart";
 import { throughputChartReads } from "../charts/throughput/useThroughputChart";
@@ -56,7 +73,6 @@ import {
 	useStaleTile,
 } from "../charts/workInProgress/useStaleTile";
 import {
-	type TotalAgeEnds,
 	totalAgeOverTimeChartReads,
 	useTotalAgeOverTimeChart,
 } from "../charts/workInProgress/useTotalAgeOverTimeChart";
@@ -72,9 +88,7 @@ import {
 import type { DayRange, MetricRead } from "../reads/metricRead";
 
 /** What a chart still takes from the Metrics tab, which gets it elsewhere, and the settings the tab keeps for it. */
-export type MovedWidgetExtras = TotalAgeEnds &
-	AgingLines &
-	CycleTimePercentilesSettings;
+export type MovedWidgetExtras = AgingLines & CycleTimePercentilesSettings;
 
 /** What decides which answers a chart always asks. */
 export type AskingWith = {
@@ -146,6 +160,28 @@ export const movedWidgets = {
 	workItemAgePercentiles: {
 		useChart: useWorkItemAgePercentilesTile,
 		reads: () => workItemAgePercentilesTileReads,
+	},
+	throughputPbc: processBehaviourWidgets.THROUGHPUT,
+	arrivalsPbc: processBehaviourWidgets.ARRIVALS,
+	wipPbc: processBehaviourWidgets.WORK_IN_PROGRESS,
+	totalWorkItemAgePbc: processBehaviourWidgets.TOTAL_WORK_ITEM_AGE,
+	cycleTimePbc: processBehaviourWidgets.CYCLE_TIME,
+	featureSizePbc: processBehaviourWidgets.FEATURE_SIZE,
+	loadBalanceMatrix: {
+		useChart: useLoadBalanceChart,
+		reads: () => loadBalanceChartReads,
+	},
+	percentilesOverTime: {
+		useChart: usePercentilesOverTimeWithSelection,
+		reads: () => percentilesOverTimeChartReads,
+	},
+	pbcOverTime: {
+		useChart: useProcessBehaviourOverTimeWithMetric,
+		reads: () => processBehaviourOverTimeChartReads,
+	},
+	withinSleOverTime: {
+		useChart: useWithinSleOverTimeWithHorizon,
+		reads: () => withinSleOverTimeChartReads,
 	},
 } satisfies Record<string, MovedWidgetDefinition>;
 

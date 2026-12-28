@@ -331,6 +331,14 @@ describe("categoryMetadata", () => {
 			"percentiles",
 			"withinSle",
 			"workItemAgePercentiles",
+			"totalWorkItemAgeOverTime",
+			"loadBalanceMatrix",
+			"throughputPbc",
+			"arrivalsPbc",
+			"cycleTimePbc",
+			"wipPbc",
+			"totalWorkItemAgePbc",
+			"featureSizePbc",
 		];
 
 		function everyPlacement(): { widgetKey: string; where: string }[] {
@@ -372,7 +380,14 @@ describe("categoryMetadata", () => {
 		it.each([
 			["wipOverview", ["sleRisk"]],
 			["aging", ["sleRisk"]],
-			["totalWorkItemAgeOverTime", ["pbcCore"]],
+			["totalWorkItemAgeOverTime", []],
+			["loadBalanceMatrix", []],
+			["throughputPbc", []],
+			["arrivalsPbc", []],
+			["cycleTimePbc", []],
+			["wipPbc", []],
+			["totalWorkItemAgePbc", []],
+			["featureSizePbc", []],
 			["staleOverview", []],
 			["totalWorkItemAge", []],
 			["predictabilityScore", []],
@@ -397,13 +412,9 @@ describe("categoryMetadata", () => {
 		it("flow-overview does not pull data only other categories can render", () => {
 			const keys = getFetchKeysForCategories(["flow-overview"], "team");
 			const forbidden: MetricsFetchKey[] = [
-				"pbcCore",
-				"pbcCharts",
-				"throughputPbc",
 				"wipOverTime",
 				"cumulativeStateTime",
 				"estimationVsCycleTime",
-				"featureSizePbc",
 				"featureSizeEstimation",
 			];
 			for (const key of forbidden) {
@@ -438,27 +449,6 @@ describe("categoryMetadata", () => {
 			expect(union.has("cumulativeStateTime")).toBe(true);
 		});
 
-		it("keeps the PBC drill-through lookup sources on predictability (R3)", () => {
-			const teamKeys = getFetchKeysForCategories(["predictability"], "team");
-			const lookupSources: MetricsFetchKey[] = [
-				"throughput",
-				"wipOverTime",
-				"cycleTimeData",
-				"inProgressItems",
-			];
-			for (const key of lookupSources) {
-				expect(
-					teamKeys.has(key),
-					`predictability needs ${key}: every PBC node receives workItemLookup, which is built from it`,
-				).toBe(true);
-			}
-			expect(
-				getFetchKeysForCategories(["predictability"], "portfolio").has(
-					"featureSizeData",
-				),
-			).toBe(true);
-		});
-
 		it("leaves no fetch key unreachable — nothing is fetched that no widget consumes", () => {
 			const reachable = new Set<MetricsFetchKey>();
 			for (const cat of getCategories()) {
@@ -488,25 +478,9 @@ describe("categoryMetadata", () => {
 			]);
 		});
 
-		it("asks for the Throughput process behaviour chart on its own key, apart from the Cycle Time and Arrivals ones", () => {
-			expect(getFetchRequirementsForWidget("throughputPbc")).toContain(
-				"throughputPbc",
-			);
-			expect(getFetchRequirementsForWidget("throughputPbc")).not.toContain(
-				"pbcCharts",
-			);
-			for (const widgetKey of ["cycleTimePbc", "arrivalsPbc"]) {
-				expect(getFetchRequirementsForWidget(widgetKey)).toContain("pbcCharts");
-				expect(getFetchRequirementsForWidget(widgetKey)).not.toContain(
-					"throughputPbc",
-				);
-			}
-		});
-
 		// A Feature's size process behaviour chart and its size estimate are configured on a
 		// Portfolio only, so a Team is never asked for them, even by a widget it shares.
 		const onlyAPortfolioHas: ReadonlySet<string> = new Set([
-			"featureSizePbc",
 			"featureSizeEstimation",
 		]);
 		const requiredOf = (widgetKey: string, ownerType: "team" | "portfolio") =>

@@ -1,3 +1,4 @@
+import type { Request } from "@playwright/test";
 import { expect, test } from "../../fixutres/LighthouseFixture";
 import {
 	loadDemoScenario,
@@ -10,13 +11,18 @@ const DEMO_SCENARIO_ID = 0; // "When Will This Be Done?" — seeds Team Zenith +
 const DEMO_TEAM_NAME = "Team Zenith";
 const EXPECTED_LINES = 4; // 50 / 70 / 85 / 95
 
-// The read-only history endpoint the horizon toggle reads from. Toggling to an
-// already-viewed horizon must NOT hit it again (re-plot from cache, no recompute).
-const HISTORY_ENDPOINT = "/metrics/percentiles-over-time";
+// The history question the horizon toggle asks. Toggling to an already-viewed
+// horizon must NOT ask it again (re-plot from cache, no recompute).
+const HISTORY_QUESTION = "PercentilesOverTime";
 
-// Work Item Age is horizon-less: the read asks for the metric family and lets the
-// backend resolve the horizon-less sentinel.
-const AGE_METRIC_TYPE = "WorkItemAge";
+// Work Item Age is horizon-less: the question names the metric and no horizon.
+const AGE_METRIC = "WORK_ITEM_AGE";
+
+function historyAskedWith(request: Request): Record<string, unknown> | null {
+	if (!request.url().endsWith("/api/graphql")) return null;
+	const asked = request.postDataJSON();
+	return asked?.operationName === HISTORY_QUESTION ? asked.variables : null;
+}
 
 test("flow coach opens the Percentiles Over Time widget and reads a dated CT-30 trend", async ({
 	page,
@@ -30,7 +36,7 @@ test("flow coach opens the Percentiles Over Time widget and reads a dated CT-30 
 	// an already-viewed horizon can be proven to fire none (no day-by-day recompute).
 	let historyRequests = 0;
 	page.on("request", (req) => {
-		if (req.url().includes(HISTORY_ENDPOINT)) {
+		if (historyAskedWith(req)) {
 			historyRequests++;
 		}
 	});
@@ -66,29 +72,12 @@ test("flow coach opens the Percentiles Over Time widget and reads a dated CT-30 
 	expect(p95.g).toBeGreaterThan(p50.g);
 
 	// Switching CT-30 → CT-60 re-plots that horizon's dated lines from recorded
-	// history (a single read-only GET, not a recompute).
-	const horizon60Fetched = page.waitForResponse(
-		(response) =>
-			response.url().includes(HISTORY_ENDPOINT) &&
-			response.url().includes("horizon=60") &&
-			response.request().method() === "GET",
-		{ timeout: 30_000 },
-	);
+	// history, and CT-60 → CT-90 likewise.
 	await widget.selectHorizon(60);
-	await horizon60Fetched;
 	await expect.poll(() => widget.isHorizonSelected(60)).toBe(true);
 	await expect.poll(() => widget.countChartLines()).toBe(EXPECTED_LINES);
 
-	// … and CT-60 → CT-90 likewise.
-	const horizon90Fetched = page.waitForResponse(
-		(response) =>
-			response.url().includes(HISTORY_ENDPOINT) &&
-			response.url().includes("horizon=90") &&
-			response.request().method() === "GET",
-		{ timeout: 30_000 },
-	);
 	await widget.selectHorizon(90);
-	await horizon90Fetched;
 	await expect.poll(() => widget.isHorizonSelected(90)).toBe(true);
 	await expect.poll(() => widget.countChartLines()).toBe(EXPECTED_LINES);
 
@@ -130,16 +119,12 @@ test("flow coach reads a dated work item age percentile trend from the WIA tab",
 
 	// Selecting Age reads the age series. Age is as-of-today, so the read carries
 	// no horizon at all — the tab offers no horizon choice to make.
-	const ageFetched = page.waitForResponse(
-		(response) =>
-			response.url().includes(HISTORY_ENDPOINT) &&
-			response.url().includes(`metricType=${AGE_METRIC_TYPE}`) &&
-			response.request().method() === "GET",
+	const ageAsked = page.waitForRequest(
+		(request) => historyAskedWith(request)?.metric === AGE_METRIC,
 		{ timeout: 30_000 },
 	);
 	await widget.selectAge();
-	const ageResponse = await ageFetched;
-	expect(ageResponse.url()).not.toContain("horizon=");
+	expect(historyAskedWith(await ageAsked)?.horizon).toBeNull();
 
 	await expect.poll(() => widget.isAgeSelected()).toBe(true);
 	expect(await widget.isHorizonSelected(30)).toBe(false);

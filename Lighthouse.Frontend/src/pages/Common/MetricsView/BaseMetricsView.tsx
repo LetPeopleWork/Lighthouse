@@ -38,8 +38,7 @@ import {
 	isPlaced,
 } from "./dashboardFrame";
 import FeatureSizePercentilesWidget from "./FeatureSizePercentilesWidget";
-import { ItemSizeWord, useSizeWords } from "./ItemSizeWord";
-import { deriveLoadBalanceMatrixData } from "./loadBalanceMatrix";
+import { ItemSizeWord } from "./ItemSizeWord";
 import type { TrendPayload } from "./trendTypes";
 import {
 	useCategorySelection,
@@ -168,17 +167,9 @@ export const BaseMetricsView = <
 		sizePercentileValues,
 		allFeaturesForSizeChart,
 		hiddenFeaturesForSizeChart,
-		throughputPbcData,
-		wipPbcData,
-		totalWorkItemAgePbcData,
-		cycleTimePbcData,
-		featureSizePbcData,
 		estimationVsCycleTimeData,
 		featureSizeEstimationData,
 		serviceLevelExpectation,
-		totalWorkItemAge,
-		arrivalsData,
-		arrivalsPbcData,
 		featureSizePercentilesInfo,
 		featuresWorkedOnInfo,
 		cumulativeStateTime,
@@ -186,7 +177,6 @@ export const BaseMetricsView = <
 		cumulativeStateTimeForScope,
 		flowEfficiencyInfo,
 		blockedCountHistory,
-		setThroughputPbcView,
 		fetchStates,
 	} = useMetricsData(
 		entity,
@@ -215,8 +205,6 @@ export const BaseMetricsView = <
 			definitionId: percentilesDefinitionId,
 			onDefinitionChange: choosePercentilesOf,
 		},
-		totalAgeStart: totalWorkItemAgePbcData?.dataPoints[0]?.yValue,
-		totalAgeEnd: totalWorkItemAgePbcData?.dataPoints.at(-1)?.yValue,
 	};
 	const sleRiskAtRisk = useMemo(
 		() =>
@@ -228,12 +216,8 @@ export const BaseMetricsView = <
 
 	const { getTerm } = useTerminology();
 	const sizedBy = useContext(ItemSizeWord);
-	const throughputTerm = getTerm(TERMINOLOGY_KEYS.THROUGHPUT);
-	const workItemAgeTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE);
 	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
-	const sizeWords = useSizeWords();
-	const workInProgressTerm = getTerm(TERMINOLOGY_KEYS.WORK_IN_PROGRESS);
 	const blockedTerm = getTerm(TERMINOLOGY_KEYS.BLOCKED);
 
 	const {
@@ -303,24 +287,6 @@ export const BaseMetricsView = <
 		cycleTimeDefinitions: namedCycleTimeDefinitions,
 	});
 
-	const loadBalanceData = useMemo(
-		() =>
-			deriveLoadBalanceMatrixData({
-				endDate,
-				currentWip: inProgressItems.length,
-				currentTotalWorkItemAge: totalWorkItemAge,
-				wipPbcData,
-				totalWorkItemAgePbcData,
-			}),
-		[
-			endDate,
-			inProgressItems.length,
-			totalWorkItemAge,
-			wipPbcData,
-			totalWorkItemAgePbcData,
-		],
-	);
-
 	// The Team's own number, the same for every reader.
 	const featuresWorkedOnTotal =
 		featuresInProgress &&
@@ -337,15 +303,11 @@ export const BaseMetricsView = <
 	const widgetNodes = buildWidgetNodes({
 		entity,
 		ownerType,
-		startDate,
-		endDate,
 		inProgressItems,
 		blockedItems,
 		blockedTerm,
 		featuresWorkedOnTotal,
 		featureWip,
-		sizeTitle: sizeWords.title,
-		noneSizedText: sizeWords.noneSized,
 		featuresTerm,
 		cycleTimeData,
 		namedCycleTimeDefinitions,
@@ -356,20 +318,7 @@ export const BaseMetricsView = <
 		estimationVsCycleTimeData,
 		workItemLookup,
 		metricsService,
-		throughputTerm,
-		workItemAgeTerm,
-		workInProgressTerm,
-		getTerm,
-		throughputPbcData,
-		wipPbcData,
-		totalWorkItemAgePbcData,
-		cycleTimePbcData,
-		featureSizePbcData,
-		arrivalsPbcData,
 		featureSizePercentilesInfo,
-		loadBalanceData,
-		isPremium,
-		hasForecastFilter,
 		displayedCumulativeStateTime:
 			cumulativeStateTimeForScope ??
 			cumulativeStateTimeForSelection ??
@@ -387,7 +336,6 @@ export const BaseMetricsView = <
 		},
 		waitStates,
 		stateMappings,
-		setThroughputPbcView,
 		blockedCountHistory,
 		flowEfficiencyInfo,
 		sleRiskAtRisk,
@@ -402,7 +350,6 @@ export const BaseMetricsView = <
 		featuresWorkedOnTotal,
 		featureWip,
 		sle: serviceLevelExpectation,
-		totalWorkItemAge,
 		currentWip: inProgressItems.length,
 		// Read off the same summary the widget renders, never counted a second time here. Two
 		// readings of one rule is how a count and the list behind it come to disagree.
@@ -431,35 +378,21 @@ export const BaseMetricsView = <
 				cycleTime: dp.cycleTime,
 			}),
 		),
-		throughputPbcData,
-		wipPbcData,
-		totalWorkItemAgePbcData,
-		cycleTimePbcData,
-		featureSizePbcData,
-		arrivalsPbcData,
-		loadBalanceBaselineAvailable: loadBalanceData.baselineAvailable,
-		loadBalanceAverageWip: loadBalanceData.averageWip,
-		loadBalanceAverageTotalWorkItemAge: loadBalanceData.averageTotalWorkItemAge,
 		cumulativeStateTime,
 		flowEfficiencyInfo,
 	});
 
 	const widgetViewData = buildViewData({
 		title,
-		endDate,
 		ownerKind: ownerType,
 		inProgressItems,
 		blockedItems,
 		featuresInProgress,
 		cycleTimeData,
-		throughputData,
-		wipOverTimeData,
 		allFeaturesForSizeChart,
 		hiddenFeaturesForSizeChart: hiddenFeaturesInSizeChart,
-		serviceLevelExpectation,
 		sleRangeInDays: chartUnit.sleRangeInDays,
 		estimationVsCycleTimeData,
-		arrivalsData,
 		workItemLookup,
 		sleRiskValues,
 		terms: {
