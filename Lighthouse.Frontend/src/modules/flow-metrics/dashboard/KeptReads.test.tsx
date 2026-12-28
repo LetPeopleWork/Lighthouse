@@ -12,8 +12,8 @@ import {
 } from "../../../tests/flowMetricsHarness";
 import type { DayRange } from "../reads/metricRead";
 import { throughputRead } from "../reads/throughputRead";
+import { ChartWidget } from "./ChartWidget";
 import { KeptReads } from "./KeptReads";
-import { MovedWidget } from "./MovedWidget";
 
 vi.mock(
 	"../../../services/Api/askGraphQl",
@@ -33,7 +33,7 @@ const tab = (open: CategoryKey, range: DayRange) => (
 		categories={open === "flow-metrics" ? [open] : ["flow-metrics", open]}
 	>
 		{open === "flow-metrics" && (
-			<MovedWidget
+			<ChartWidget
 				widgetKey="throughput"
 				unit={leafUnit}
 				range={range}

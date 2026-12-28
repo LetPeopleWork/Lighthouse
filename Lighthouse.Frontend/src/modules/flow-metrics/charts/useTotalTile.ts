@@ -1,4 +1,4 @@
-import { fetchKeyStateOf } from "../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../pages/Common/MetricsView/widgetStatus";
 import type { DayRange, MetricRead } from "../reads/metricRead";
 import type { MetricTotal } from "../reads/metricTotal";
 import { useMetricRead } from "../reads/useMetricRead";
@@ -20,7 +20,7 @@ export function useTotalTile(
 		unit,
 		range,
 	);
-	const { status, hasData } = fetchKeyStateOf(
+	const { status, hasData } = queriesStateOf(
 		[progressOfTotal, ...progress],
 		true,
 	);

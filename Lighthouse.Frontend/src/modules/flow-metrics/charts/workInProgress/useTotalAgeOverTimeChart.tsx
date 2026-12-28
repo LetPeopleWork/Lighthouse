@@ -1,8 +1,8 @@
 import TotalWorkItemAgeRunChart from "../../../../components/Common/Charts/TotalWorkItemAgeRunChart";
-import { dayOf } from "../../../../hooks/useMetricsQuery";
+import { dayOf } from "../../../../hooks/metricsQuery";
 import { computeTotalWorkItemAgeOverTimeRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { extractWorkItems } from "../../../../pages/Common/MetricsView/workItemLookup";
 import type { DayRange } from "../../reads/metricRead";
 import { processBehaviourReads } from "../../reads/processBehaviourRead";
@@ -31,7 +31,7 @@ export function useTotalAgeOverTimeChart(
 	const days = behaviour.answer?.dataPoints ?? [];
 
 	return {
-		status: fetchKeyStateOf([progress, behaviour.progress], true).status,
+		status: queriesStateOf([progress, behaviour.progress], true).status,
 		hasContentToDim: answer !== null,
 		body: answer && (
 			<TotalWorkItemAgeRunChart

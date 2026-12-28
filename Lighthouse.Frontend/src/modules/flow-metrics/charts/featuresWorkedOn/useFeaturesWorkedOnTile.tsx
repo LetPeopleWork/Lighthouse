@@ -1,7 +1,7 @@
 import FeaturesWorkedOnWidget from "../../../../pages/Common/MetricsView/FeaturesWorkedOnWidget";
 import { computeFeaturesWorkedOnRag } from "../../../../pages/Common/MetricsView/ragRulesOverview";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import {
 	featuresInProgressRead,
 	featuresWorkedOnComparisonRead,
@@ -29,7 +29,7 @@ export function useFeaturesWorkedOnTile(
 		true,
 	);
 	const comparison = useMetricRead(featuresWorkedOnComparisonRead, unit, range);
-	const state = fetchKeyStateOf([inProgress, comparison.progress], true);
+	const state = queriesStateOf([inProgress, comparison.progress], true);
 	const features = inProgress.data ?? null;
 	// The unit's own number, the same for every reader: those they may not open are counted too.
 	const total = features && features.items.length + features.hiddenCount;

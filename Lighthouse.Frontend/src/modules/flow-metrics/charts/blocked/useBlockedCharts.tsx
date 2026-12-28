@@ -7,7 +7,7 @@ import { computeBlockedTrend } from "../../../../pages/Common/MetricsView/blocke
 import { computeBlockedOverviewRag } from "../../../../pages/Common/MetricsView/ragRulesOverview";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import { computeMaxBlockedAgeDays } from "../../../../pages/Common/MetricsView/widgetFooters";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import { parseLocalDate } from "../../../../utils/date/localDate";
 import { blockedCountsRead, blockedItemsRead } from "../../reads/blockedRead";
@@ -28,7 +28,7 @@ export function useBlockedTile(unit: ChartUnit, range: DayRange): ChartView {
 	const blockedTerm = useTerminology().getTerm(TERMINOLOGY_KEYS.BLOCKED);
 	const items = useMetricRead(blockedItemsRead, unit, range);
 	const counts = useMetricRead(blockedCountsRead, unit, range);
-	const { status } = fetchKeyStateOf([items.progress, counts.progress], true);
+	const { status } = queriesStateOf([items.progress, counts.progress], true);
 	const blocked = items.answer;
 	const countsOfRange = currentAnswerOf(counts);
 
@@ -72,7 +72,7 @@ export function useBlockedOverTimeChart(
 	const counts = useMetricRead(blockedCountsRead, unit, range);
 	// The age in the footer comes from the items, so the chart is complete only with both.
 	const items = useMetricRead(blockedItemsRead, unit, range);
-	const { status } = fetchKeyStateOf([counts.progress, items.progress], true);
+	const { status } = queriesStateOf([counts.progress, items.progress], true);
 	const loadBlockedItems = (day: string) => {
 		const { queryKey, queryFn, staleTime } = blockedItemsRead.live(unit, {
 			from: day,

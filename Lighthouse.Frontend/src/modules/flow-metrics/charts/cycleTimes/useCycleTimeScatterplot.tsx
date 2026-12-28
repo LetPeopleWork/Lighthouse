@@ -8,7 +8,7 @@ import { computeCycleTimeScatterplotRag } from "../../../../pages/Common/Metrics
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import {
 	combineWidgetStatuses,
-	fetchKeyStateOf,
+	queriesStateOf,
 } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import type { IBlackoutPeriodService } from "../../../../services/Api/BlackoutPeriodService";
@@ -89,8 +89,8 @@ export function useCycleTimeScatterplot(
 	);
 	const named = useNamedMeasure(unit, range, definitionId);
 
-	const outlierStatus = fetchKeyStateOf([outliers.progress], true).status;
-	const drawnFrom = fetchKeyStateOf(
+	const outlierStatus = queriesStateOf([outliers.progress], true).status;
+	const drawnFrom = queriesStateOf(
 		[closed.progress, percentiles.progress, blackouts.progress],
 		true,
 	);

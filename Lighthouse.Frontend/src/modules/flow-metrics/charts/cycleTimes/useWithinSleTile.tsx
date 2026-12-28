@@ -1,6 +1,6 @@
 import { computeWithinSleRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { UsageDataEventName } from "../../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../../services/UsageData/usageDataReporter";
 import { closedItemsRead } from "../../reads/closedItemsRead";
@@ -21,7 +21,7 @@ export function useWithinSleTile(unit: ChartUnit, range: DayRange): ChartView {
 	const { answer, progress } = useMetricRead(withinSleRead, unit, range);
 	const closed = useMetricRead(closedItemsRead(), unit, range);
 	// The closed items only fill the list behind the tile, so the share does not wait for them.
-	const { status } = fetchKeyStateOf([progress], true);
+	const { status } = queriesStateOf([progress], true);
 
 	return {
 		status,

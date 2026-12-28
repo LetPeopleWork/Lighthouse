@@ -1,9 +1,9 @@
 import LoadBalanceMatrixChart from "../../../../components/Common/Charts/LoadBalanceMatrixChart";
-import { dayOf } from "../../../../hooks/useMetricsQuery";
+import { dayOf } from "../../../../hooks/metricsQuery";
 import { deriveLoadBalanceMatrixData } from "../../../../pages/Common/MetricsView/loadBalanceMatrix";
 import { computeLoadBalanceMatrixRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { itemsInProgressRead } from "../../reads/itemsInProgressRead";
 import type { DayRange } from "../../reads/metricRead";
 import { processBehaviourReads } from "../../reads/processBehaviourRead";
@@ -36,7 +36,7 @@ export function useLoadBalanceChart(
 		unit,
 		range,
 	);
-	const { status, hasData } = fetchKeyStateOf(
+	const { status, hasData } = queriesStateOf(
 		[items.progress, total.progress, workInProgress.progress, age.progress],
 		true,
 	);

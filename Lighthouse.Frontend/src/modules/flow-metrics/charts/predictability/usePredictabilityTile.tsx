@@ -1,7 +1,7 @@
 import PredictabilityScoreOverviewWidget from "../../../../pages/Common/MetricsView/PredictabilityScoreOverviewWidget";
 import { computePredictabilityScoreRag } from "../../../../pages/Common/MetricsView/ragRulesOverview";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { DayRange } from "../../reads/metricRead";
 import { predictabilityComparisonRead } from "../../reads/predictabilityComparisonRead";
 import { predictabilityRead } from "../../reads/predictabilityRead";
@@ -22,7 +22,7 @@ export function usePredictabilityTile(
 	const terms = useRagTerms();
 	const { answer, progress } = useMetricRead(predictabilityRead, unit, range);
 	const comparison = useMetricRead(predictabilityComparisonRead, unit, range);
-	const { status } = fetchKeyStateOf([progress], true);
+	const { status } = queriesStateOf([progress], true);
 
 	return {
 		status,

@@ -1,6 +1,6 @@
 import { subDays } from "date-fns";
 import { graphql } from "../../../generated";
-import { dayOf } from "../../../hooks/useMetricsQuery";
+import { dayOf } from "../../../hooks/metricsQuery";
 import type { IPercentileValue } from "../../../models/PercentileValue";
 import { formatLocalDate } from "../../../utils/date/localDate";
 import { type DayRange, dayRead } from "./metricRead";

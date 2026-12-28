@@ -1,6 +1,6 @@
-import type { MetricsQuery } from "../../../hooks/useMetricsQuery";
+import type { MetricsQuery } from "../../../hooks/metricsQuery";
 import {
-	fetchKeyStateOf,
+	queriesStateOf,
 	type WidgetStatus,
 } from "../../../pages/Common/MetricsView/widgetStatus";
 
@@ -9,7 +9,7 @@ export const currentAnswerOf = <V>({
 	answer,
 	progress,
 }: MetricsQuery<V>): V | null =>
-	fetchKeyStateOf([progress], true).status === "ready" ? answer : null;
+	queriesStateOf([progress], true).status === "ready" ? answer : null;
 
 /**
  * What a tile shows beside the number it waits for. An older answer would look current there once the tile is no

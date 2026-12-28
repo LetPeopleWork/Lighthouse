@@ -5,7 +5,7 @@ import type { RagTerms } from "../../../../pages/Common/MetricsView/ragTypes";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import {
 	combineWidgetStatuses,
-	fetchKeyStateOf,
+	queriesStateOf,
 } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { closedItemsRead } from "../../reads/closedItemsRead";
 import { cycleTimeComparisonRead } from "../../reads/cycleTimeComparisonRead";
@@ -112,7 +112,7 @@ export function useCycleTimePercentilesTile(
 	const definitions = percentilesOf && unit.cycleTimeDefinitions;
 	const definition = definitions?.find(({ id }) => id === definitionId);
 	const closedItems = closedCycleTimesOf(unit, closed.answer, terms);
-	const state = fetchKeyStateOf(
+	const state = queriesStateOf(
 		[percentiles.progress, closed.progress, comparison.progress],
 		true,
 	);

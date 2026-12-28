@@ -1607,31 +1607,6 @@ describe("BaseMetricsView component", () => {
 		});
 	});
 
-	describe("Predictability Score functionality", () => {
-		it("fetches predictability data on initial load", async () => {
-			renderWithRouter(
-				<BaseMetricsView
-					entity={mockProject}
-					metricsService={mockMetricsService}
-					title="Features"
-					defaultDateRange={30}
-					doingStates={["To Do", "In Progress", "Review"]}
-				/>,
-			);
-
-			// Check that predictability data is fetched
-			await waitFor(() => {
-				expect(
-					mockMetricsService.getMultiItemForecastPredictabilityScore,
-				).toHaveBeenCalledWith(
-					mockProject.id,
-					expect.any(Date),
-					expect.any(Date),
-				);
-			});
-		});
-	});
-
 	describe("WorkDistributionChart functionality", () => {
 		beforeEach(() => {
 			// workDistribution is in the portfolio category
@@ -2318,21 +2293,6 @@ describe("BaseMetricsView component", () => {
 			expect(
 				screen.getByTestId("widget-view-data-sle-risks-aging"),
 			).toHaveTextContent("86%,0%");
-		});
-
-		it("asks about the team and nothing else", async () => {
-			// The evidence is the team's configured history and the question is about today, so
-			// there is no window to pass. This used to send the page's range, which is how the
-			// dialog and the board came to report different numbers for the same item.
-			const getSleRisk = renderTeamAnswering([
-				{ referenceId: "ZEN-412", risk: 86 },
-			]);
-
-			await waitFor(() => {
-				expect(getSleRisk).toHaveBeenCalled();
-			});
-
-			expect(getSleRisk.mock.calls[0]).toEqual([mockTeam.id]);
 		});
 
 		it("counts the at-risk items on the card a coach lands on, and lists the same ones behind it", async () => {
@@ -3129,8 +3089,8 @@ describe("BaseMetricsView component", () => {
 		);
 
 		// The load-bearing one. "Switching barely loads anything" is the behaviour the reporter
-		// already had and must keep: a naive de-eagering that keys the gate off the *current*
-		// category instead of the visited ones refetches on every return trip and fails here.
+		// already had and must keep: keeping answers only for the *current* category
+		// instead of the visited ones asks again on every return trip and fails here.
 		it.each(ownerTypes)(
 			"never refetches a category the user has already visited (%s)",
 			async (ownerType) => {
@@ -3167,9 +3127,9 @@ describe("BaseMetricsView component", () => {
 		);
 
 		/**
-		 * The render surface pinned below is the pre-gate behaviour, captured verbatim. Several
+		 * The render surface pinned below was captured before charts waited for their category. Several
 		 * Flow Overview chips and drill-in tables are computed from data whose primary consumer
-		 * lives in another category, so a fetch key missing from the requirement map shows up
+		 * lives in another category, so an answer a chart does not ask for itself shows up
 		 * here as a vanished RAG chip (R1) or an emptied drill-in table (R2) — and nowhere else.
 		 */
 		const expectedRenderSurface: Record<

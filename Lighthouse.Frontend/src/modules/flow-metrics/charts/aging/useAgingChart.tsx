@@ -1,10 +1,10 @@
 import WorkItemAgingChart from "../../../../components/Common/Charts/WorkItemAgingChart";
-import { dayOf } from "../../../../hooks/useMetricsQuery";
+import { dayOf } from "../../../../hooks/metricsQuery";
 import { computeWorkItemAgeChartRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import {
 	combineWidgetStatuses,
-	fetchKeyStateOf,
+	queriesStateOf,
 } from "../../../../pages/Common/MetricsView/widgetStatus";
 import {
 	ageBandColumnDescription,
@@ -54,7 +54,7 @@ export function useAgingChart(
 	const cycleTimes = useMetricRead(cycleTimePercentilesRead(), unit, range);
 	const ageInState = useMetricRead(ageInStateRead, unit, range);
 	const ages = useMetricRead(workItemAgePercentilesRead, unit, range);
-	const state = fetchKeyStateOf(
+	const state = queriesStateOf(
 		[
 			inProgress.progress,
 			cycleTimes.progress,

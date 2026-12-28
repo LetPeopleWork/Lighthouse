@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { PercentilesSelection } from "../../../../models/Metrics/PercentilesOverTimeSnapshot";
 import PercentilesOverTimeWidget from "../../../../pages/Common/MetricsView/PercentilesOverTimeWidget";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { DayRange } from "../../reads/metricRead";
 import { percentilesOverTimeReads } from "../../reads/percentilesOverTimeRead";
 import type { ChartUnit } from "../chartUnit";
@@ -29,7 +29,7 @@ export function usePercentilesOverTimeChart(
 	);
 
 	return {
-		status: fetchKeyStateOf([progress], true).status,
+		status: queriesStateOf([progress], true).status,
 		hasContentToDim,
 		body: (
 			<PercentilesOverTimeWidget

@@ -1,7 +1,7 @@
 import EstimationVsCycleTimeChart from "../../../../components/Common/Charts/EstimationVsCycleTimeChart";
 import { computeEstimationVsCycleTimeRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import {
 	type EstimateAgainstCycleTime,
 	estimateAgainstCycleTimeRead,
@@ -32,7 +32,7 @@ export function useEstimationChart(
 	const itemsById = new Map(answer?.items.map((item) => [item.id, item]));
 
 	return {
-		status: fetchKeyStateOf([progress], true).status,
+		status: queriesStateOf([progress], true).status,
 		hasContentToDim: answer !== null,
 		body: keepsEstimates(answer) && (
 			<EstimationVsCycleTimeChart

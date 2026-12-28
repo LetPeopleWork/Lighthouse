@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayOf } from "./useMetricsQuery";
+import { dayOf } from "./metricsQuery";
 
 describe("dayOf", () => {
 	it("reads a calendar day as that day in the viewer's own zone", () => {

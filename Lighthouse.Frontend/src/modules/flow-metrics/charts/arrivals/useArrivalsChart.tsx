@@ -1,7 +1,7 @@
 import BarRunChart from "../../../../components/Common/Charts/BarRunChart";
-import { dayOf } from "../../../../hooks/useMetricsQuery";
+import { dayOf } from "../../../../hooks/metricsQuery";
 import { computeArrivalsRunChartRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { DayRange } from "../../reads/metricRead";
 import { type ChartUnit, ownerKindOf } from "../chartUnit";
 import { startedItemsOf, startedTitle } from "../itemLists";
@@ -12,7 +12,7 @@ export { startedAndClosedReads as arrivalsChartReads } from "../useStartedAndClo
 
 export function useArrivalsChart(unit: ChartUnit, range: DayRange): ChartView {
 	const { started, totals, terms, progress } = useStartedAndClosed(unit, range);
-	const { status, hasData } = fetchKeyStateOf(progress, true);
+	const { status, hasData } = queriesStateOf(progress, true);
 
 	return {
 		status,

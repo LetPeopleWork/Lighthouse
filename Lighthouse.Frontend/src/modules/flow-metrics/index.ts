@@ -32,5 +32,5 @@ export {
 	TimePerStateChart,
 } from "./charts/whereTimeGoes";
 export { default as WorkInProgressChart } from "./charts/workInProgress/WorkInProgressChart";
+export { ChartWidget } from "./dashboard/ChartWidget";
 export { KeptReads } from "./dashboard/KeptReads";
-export { MovedWidget } from "./dashboard/MovedWidget";

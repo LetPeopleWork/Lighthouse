@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { MetricsQuery } from "../../../hooks/useMetricsQuery";
+import type { MetricsQuery } from "../../../hooks/metricsQuery";
 import { useLastAnswers } from "./lastAnswers";
 import type { DayRange, MetricRead, UnitAsked } from "./metricRead";
 

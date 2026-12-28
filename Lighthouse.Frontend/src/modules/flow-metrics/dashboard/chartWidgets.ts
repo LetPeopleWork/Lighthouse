@@ -126,7 +126,7 @@ import {
 import type { DayRange, MetricRead } from "../reads/metricRead";
 
 /** What a chart still takes from the Metrics tab, which gets it elsewhere, and the settings the tab keeps for it. */
-export type MovedWidgetExtras = AgingLines &
+export type ChartWidgetExtras = AgingLines &
 	CycleTimePercentilesSettings &
 	RangeOnItsWayOut;
 
@@ -137,11 +137,11 @@ export type AskingWith = {
 	readonly blackoutPeriodService: IBlackoutPeriodService;
 };
 
-export type MovedWidgetDefinition = {
+export type ChartWidgetDefinition = {
 	readonly useChart: (
 		unit: ChartUnit,
 		range: DayRange,
-		extras?: MovedWidgetExtras,
+		extras?: ChartWidgetExtras,
 	) => ChartView;
 	/** What the chart always asks; an answer only a setting asks for is let go with the chart. */
 	readonly reads: (
@@ -150,8 +150,8 @@ export type MovedWidgetDefinition = {
 	) => readonly MetricRead<unknown>[];
 };
 
-/** The widgets of the Metrics tab that ask for their own data. */
-export const movedWidgets = {
+/** The widgets of the Metrics tab, each with the chart that asks for its own data. */
+export const chartWidgets = {
 	throughput: {
 		useChart: useThroughputWithFilter,
 		reads: () => throughputChartReads,
@@ -263,9 +263,9 @@ export const movedWidgets = {
 		useChart: useWorkDistributionChart,
 		reads: workDistributionChartReads,
 	},
-} satisfies Record<WidgetKey, MovedWidgetDefinition>;
+} satisfies Record<WidgetKey, ChartWidgetDefinition>;
 
-/** Every answer the moved widgets of these categories need, each once. */
+/** Every answer the widgets of these categories need, each once. */
 export function readsOfCategories(
 	categories: readonly CategoryKey[],
 	unit: ChartUnit,
@@ -275,7 +275,7 @@ export function readsOfCategories(
 		.flatMap((category) => getWidgetsForCategory(category, ownerKindOf(unit)))
 		.map(({ widgetKey }) => widgetKey)
 		.flatMap((widgetKey): readonly MetricRead<unknown>[] => {
-			const { reads }: MovedWidgetDefinition = movedWidgets[widgetKey];
+			const { reads }: ChartWidgetDefinition = chartWidgets[widgetKey];
 			return reads(asking, unit);
 		});
 	return [...new Set(reads)];

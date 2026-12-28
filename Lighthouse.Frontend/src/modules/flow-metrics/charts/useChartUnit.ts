@@ -1,12 +1,12 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useContext } from "react";
 import { parseForecastFilterConditions } from "../../../components/Common/Charts/ThroughputChart/forecastFilterConditions";
+import { metricsQueryOptions } from "../../../hooks/metricsQuery";
 import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
-import { metricsQueryOptions } from "../../../hooks/useMetricsQuery";
 import { parseRuleSet } from "../../../models/WorkItemRules";
 import {
-	fetchKeyStateOf,
+	queriesStateOf,
 	type WidgetStatus,
 } from "../../../pages/Common/MetricsView/widgetStatus";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -98,6 +98,6 @@ export function useChartUnit(unit: UnitKey): {
 					),
 				})
 			: null,
-		status: fetchKeyStateOf([query], true).status,
+		status: queriesStateOf([query], true).status,
 	};
 }

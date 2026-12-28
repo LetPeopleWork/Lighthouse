@@ -5,7 +5,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { ChartUnit } from "../charts/chartUnit";
 import { LastAnswers, LastAnswersContext } from "../reads/lastAnswers";
 import type { DayRange } from "../reads/metricRead";
-import { readsOfCategories } from "./movedWidgets";
+import { readsOfCategories } from "./chartWidgets";
 
 type KeptReadsProps = {
 	readonly unit: ChartUnit;

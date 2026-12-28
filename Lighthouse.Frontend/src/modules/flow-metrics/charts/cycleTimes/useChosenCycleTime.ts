@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import {
-	fetchKeyStateOf,
+	queriesStateOf,
 	type WidgetStatus,
 } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { CycleTimeRead } from "../../reads/cycleTimeRead";
@@ -37,7 +37,7 @@ export function useChosenCycleTime<V>(
 		range,
 		isChosen,
 	);
-	const { status } = fetchKeyStateOf([progress], isChosen);
+	const { status } = queriesStateOf([progress], isChosen);
 
 	const answered = useMemo(
 		() => (isChosen && answer !== null ? { definitionId, answer } : null),

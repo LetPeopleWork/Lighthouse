@@ -1,8 +1,8 @@
 import LineRunChart from "../../../../components/Common/Charts/LineRunChart";
-import { dayOf } from "../../../../hooks/useMetricsQuery";
+import { dayOf } from "../../../../hooks/metricsQuery";
 import { computeWipOverTimeRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { extractWorkItems } from "../../../../pages/Common/MetricsView/workItemLookup";
 import type { DayRange } from "../../reads/metricRead";
 import { useMetricRead } from "../../reads/useMetricRead";
@@ -20,7 +20,7 @@ export function useWorkInProgressChart(
 	const { answer, progress } = useMetricRead(workInProgressRead, unit, range);
 
 	return {
-		status: fetchKeyStateOf([progress], true).status,
+		status: queriesStateOf([progress], true).status,
 		hasContentToDim: answer !== null,
 		body: answer && (
 			<LineRunChart

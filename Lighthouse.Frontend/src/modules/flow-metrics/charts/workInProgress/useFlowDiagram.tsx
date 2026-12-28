@@ -1,8 +1,8 @@
 import StackedAreaChart from "../../../../components/Common/Charts/StackedAreaChart";
-import { dayOf } from "../../../../hooks/useMetricsQuery";
+import { dayOf } from "../../../../hooks/metricsQuery";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import { computeSimplifiedCfdRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { extractWorkItems } from "../../../../pages/Common/MetricsView/workItemLookup";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import { appColors } from "../../../../utils/theme/colors";
@@ -32,7 +32,7 @@ export function useFlowDiagram(unit: ChartUnit, range: DayRange): ChartView {
 		(item) => item.closedDate === null,
 	);
 
-	const { status, hasData } = fetchKeyStateOf(
+	const { status, hasData } = queriesStateOf(
 		[...progress, inProgress.progress],
 		true,
 	);

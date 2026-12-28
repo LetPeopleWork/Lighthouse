@@ -1,7 +1,7 @@
 import TotalWorkItemAgeWidget from "../../../../components/Common/Charts/TotalWorkItemAgeWidget";
 import { computeTotalWorkItemAgeRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { itemsInProgressRead } from "../../reads/itemsInProgressRead";
 import type { DayRange } from "../../reads/metricRead";
 import { totalWorkItemAgeComparisonRead } from "../../reads/snapshotComparisonRead";
@@ -26,7 +26,7 @@ export function useTotalAgeTile(unit: ChartUnit, range: DayRange): ChartView {
 	const total = useMetricRead(totalWorkItemAgeRead, unit, range);
 	const items = useMetricRead(itemsInProgressRead, unit, range);
 	const comparison = useMetricRead(totalWorkItemAgeComparisonRead, unit, range);
-	const { status, hasData } = fetchKeyStateOf(
+	const { status, hasData } = queriesStateOf(
 		[total.progress, items.progress],
 		true,
 	);

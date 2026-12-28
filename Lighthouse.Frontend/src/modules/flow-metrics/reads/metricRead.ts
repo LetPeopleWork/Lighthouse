@@ -1,4 +1,4 @@
-import { metricsQueryOptions } from "../../../hooks/useMetricsQuery";
+import { metricsQueryOptions } from "../../../hooks/metricsQuery";
 import {
 	askGraphQl,
 	type GraphQlOperation,

@@ -1,4 +1,4 @@
-import type { QueryProgress } from "../../../hooks/useMetricsQuery";
+import type { QueryProgress } from "../../../hooks/metricsQuery";
 import { computeStartedVsClosedRag } from "../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { useRagTerms } from "../../../pages/Common/MetricsView/useRagTerms";
 import { arrivalsRead } from "../reads/arrivalsRead";

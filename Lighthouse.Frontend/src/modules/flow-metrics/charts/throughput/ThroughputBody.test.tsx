@@ -11,7 +11,7 @@ import {
 	leafUnit,
 	surroundings,
 } from "../../../../tests/flowMetricsHarness";
-import { MovedWidget } from "../../dashboard/MovedWidget";
+import { ChartWidget } from "../../dashboard/ChartWidget";
 
 vi.mock(
 	"../../../../services/Api/askGraphQl",
@@ -60,13 +60,13 @@ const march = { from: "2026-03-01", to: "2026-03-10" };
 const service = { getThroughput: vi.fn() };
 
 type Drawn = Partial<
-	Pick<ComponentProps<typeof MovedWidget>, "range" | "isCommitPending">
+	Pick<ComponentProps<typeof ChartWidget>, "range" | "isCommitPending">
 >;
 
 /** The chart as the Metrics tab draws it. */
 function drawTheChart(hasThroughputFilter = true) {
 	const chart = (drawn: Drawn = {}) => (
-		<MovedWidget
+		<ChartWidget
 			widgetKey="throughput"
 			unit={{ ...leafUnit, itemsWord: "Work Items", hasThroughputFilter }}
 			range={january}

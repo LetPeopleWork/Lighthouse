@@ -1,10 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { QueryProgress } from "../../../hooks/useMetricsQuery";
+import type { QueryProgress } from "../../../hooks/metricsQuery";
 import {
 	combineWidgetStatuses,
-	type FetchKeyState,
-	fetchKeyStateOf,
+	type QueriesState,
+	queriesStateOf,
 	useReportWidgetStatus,
 	type WidgetStatus,
 } from "./widgetStatus";
@@ -74,7 +74,7 @@ describe("a widget's status, from the things it waits on", () => {
 });
 
 describe("one request's progress, as a chart sees it", () => {
-	it.each<[string, readonly QueryProgress[], FetchKeyState["status"]]>([
+	it.each<[string, readonly QueryProgress[], QueriesState["status"]]>([
 		["on its way", [onItsWay], "loading"],
 		[
 			"still showing the previous window",
@@ -91,34 +91,30 @@ describe("one request's progress, as a chart sees it", () => {
 		["answered beside one that failed", [answeredQuery, failedQuery], "error"],
 		["failed beside one still on its way", [failedQuery, onItsWay], "error"],
 	])("a request %s reads as %s", (_label, queries, expected) => {
-		expect(fetchKeyStateOf(queries, true).status).toBe(expected);
+		expect(queriesStateOf(queries, true).status).toBe(expected);
 	});
 
 	it("a request still showing the previous window has an older picture to dim", () => {
-		expect(fetchKeyStateOf([showingThePreviousWindow], true).hasData).toBe(
-			true,
-		);
+		expect(queriesStateOf([showingThePreviousWindow], true).hasData).toBe(true);
 	});
 
 	it("a request on its way for the first time has nothing to dim", () => {
-		expect(fetchKeyStateOf([onItsWay], true).hasData).toBe(false);
+		expect(queriesStateOf([onItsWay], true).hasData).toBe(false);
 	});
 
 	it("a chart fed by two requests has nothing to dim while one of them has never answered", () => {
-		expect(fetchKeyStateOf([answeredQuery, onItsWay], true).hasData).toBe(
-			false,
-		);
+		expect(queriesStateOf([answeredQuery, onItsWay], true).hasData).toBe(false);
 	});
 
 	it("a request that fails before it ever answered holds nothing", () => {
-		expect(fetchKeyStateOf([failedQuery], true)).toEqual({
+		expect(queriesStateOf([failedQuery], true)).toEqual({
 			status: "error",
 			hasData: false,
 		});
 	});
 
 	it("a request that fails after an earlier answer still holds that answer while it reads as failed", () => {
-		expect(fetchKeyStateOf([failedAfterAnEarlierAnswer], true)).toEqual({
+		expect(queriesStateOf([failedAfterAnEarlierAnswer], true)).toEqual({
 			status: "error",
 			hasData: true,
 		});
@@ -132,7 +128,7 @@ describe("one request's progress, as a chart sees it", () => {
 	])(
 		"something this kind of owner never asks for is ready, even when its request reads %s",
 		(_label, progress) => {
-			expect(fetchKeyStateOf([progress], false).status).toBe("ready");
+			expect(queriesStateOf([progress], false).status).toBe("ready");
 		},
 	);
 });

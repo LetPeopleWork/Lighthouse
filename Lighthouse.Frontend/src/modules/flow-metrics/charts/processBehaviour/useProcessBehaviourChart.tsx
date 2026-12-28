@@ -4,15 +4,15 @@ import ProcessBehaviourChartBody, {
 } from "../../../../components/Common/Charts/ProcessBehaviourChart";
 import ThroughputChartFilterToggle from "../../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
 import type { ProcessBehaviourMetric } from "../../../../generated/graphql";
+import { dayOf } from "../../../../hooks/metricsQuery";
 import { useLicenseRestrictions } from "../../../../hooks/useLicenseRestrictions";
-import { dayOf } from "../../../../hooks/useMetricsQuery";
 import type { ProcessBehaviourChartData } from "../../../../models/Metrics/ProcessBehaviourChartData";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import { useSizeWords } from "../../../../pages/Common/MetricsView/ItemSizeWord";
 import { computePbcRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import type { ViewDataPayload } from "../../../../pages/Common/MetricsView/WidgetShell";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import type { DayRange } from "../../reads/metricRead";
 import {
@@ -211,7 +211,7 @@ export function useProcessBehaviourChart(
 	}
 
 	return {
-		status: fetchKeyStateOf(
+		status: queriesStateOf(
 			[
 				everything.progress,
 				itemsOfEverything.progress,

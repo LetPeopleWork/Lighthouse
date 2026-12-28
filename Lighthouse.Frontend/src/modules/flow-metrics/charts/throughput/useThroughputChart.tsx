@@ -1,9 +1,9 @@
 import ThroughputChartFilterToggle from "../../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
+import { dayOf } from "../../../../hooks/metricsQuery";
 import { useLicenseRestrictions } from "../../../../hooks/useLicenseRestrictions";
-import { dayOf } from "../../../../hooks/useMetricsQuery";
 import { computeThroughputRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { DayRange } from "../../reads/metricRead";
 import {
 	filteredThroughputRead,
@@ -47,7 +47,7 @@ export function useThroughputChart(
 			: closed;
 
 	return {
-		status: fetchKeyStateOf(
+		status: queriesStateOf(
 			filtered
 				? [everything.progress, passingTheFilter.progress]
 				: [everything.progress],

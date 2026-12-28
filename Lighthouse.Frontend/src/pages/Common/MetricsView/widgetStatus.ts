@@ -1,4 +1,4 @@
-import type { QueryProgress } from "../../../hooks/useMetricsQuery";
+import type { QueryProgress } from "../../../hooks/metricsQuery";
 import {
 	combineWidgetStatuses,
 	type WidgetStatus,
@@ -12,13 +12,13 @@ export {
 	WidgetStatusReporterContext,
 } from "../../../hooks/useReportWidgetStatus";
 
-export type FetchKeyState = {
+export type QueriesState = {
 	readonly status: WidgetStatus;
 	/** True once every query has answered some window, so there is an older chart to dim. */
 	readonly hasData: boolean;
 };
 
-const notAskedFor: FetchKeyState = { status: "ready", hasData: true };
+const notAskedFor: QueriesState = { status: "ready", hasData: true };
 
 /** Where a view's one query stands; a refetch reads as loading even after an earlier failure. */
 export function queryStatusOf(
@@ -51,10 +51,10 @@ function statusOf(queries: readonly QueryProgress[]): WidgetStatus {
 
 // A query on placeholder data is still loading: it shows the previous window's answer while the
 // selected window has none yet, and that answer is the older picture a chart dims.
-export function fetchKeyStateOf(
+export function queriesStateOf(
 	queries: readonly QueryProgress[],
 	applicable: boolean,
-): FetchKeyState {
+): QueriesState {
 	if (!applicable) return notAskedFor;
 	return { status: statusOf(queries), hasData: queries.every(holdsAnAnswer) };
 }

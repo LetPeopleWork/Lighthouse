@@ -3,7 +3,7 @@ import ThroughputChartFilterToggle from "../../../../components/Common/Charts/Th
 import { useLicenseRestrictions } from "../../../../hooks/useLicenseRestrictions";
 import { computePredictabilityScoreRag } from "../../../../pages/Common/MetricsView/ragRulesOverview";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { DayRange } from "../../reads/metricRead";
 import {
 	filteredPredictabilityRead,
@@ -39,7 +39,7 @@ export function usePredictabilityChart(
 			: unfiltered;
 
 	return {
-		status: fetchKeyStateOf(
+		status: queriesStateOf(
 			filtered
 				? [everything.progress, passingTheFilter.progress]
 				: [everything.progress],

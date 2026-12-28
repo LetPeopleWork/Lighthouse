@@ -9,12 +9,12 @@ import {
 import type { ChartUnit } from "../charts/chartUnit";
 import type { DayRange } from "../reads/metricRead";
 import {
-	type MovedWidgetDefinition,
-	type MovedWidgetExtras,
-	movedWidgets,
-} from "./movedWidgets";
+	type ChartWidgetDefinition,
+	type ChartWidgetExtras,
+	chartWidgets,
+} from "./chartWidgets";
 
-type MovedWidgetProps = {
+type ChartWidgetProps = {
 	readonly widgetKey: WidgetKey;
 	readonly unit: ChartUnit;
 	readonly range: DayRange;
@@ -22,13 +22,13 @@ type MovedWidgetProps = {
 	readonly isCommitPending: boolean;
 	readonly showTips: boolean;
 	readonly info: WidgetShellProps["info"];
-	readonly extras?: MovedWidgetExtras;
+	readonly extras?: ChartWidgetExtras;
 	/** How far the answers the tab gets for the chart have come. */
 	readonly tabState?: { status: WidgetStatus; hasContentToDim: boolean };
 };
 
 /** A widget of the Metrics tab that asks for its own data. */
-export const MovedWidget = ({
+export const ChartWidget = ({
 	widgetKey,
 	unit,
 	range,
@@ -37,10 +37,10 @@ export const MovedWidget = ({
 	info,
 	extras,
 	tabState = { status: "ready", hasContentToDim: true },
-}: MovedWidgetProps) => {
+}: ChartWidgetProps) => {
 	// Every chart takes what it needs of the extras and leaves the rest.
-	const useChart: MovedWidgetDefinition["useChart"] =
-		movedWidgets[widgetKey].useChart;
+	const useChart: ChartWidgetDefinition["useChart"] =
+		chartWidgets[widgetKey].useChart;
 	const { body, status, ...chart } = useChart(unit, range, {
 		...extras,
 		isCommitPending,

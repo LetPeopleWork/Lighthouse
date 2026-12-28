@@ -6,10 +6,10 @@ import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import type { ICycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import {
+	ChartWidget,
 	chartUnitOf,
 	hasStaleConfigOf,
 	KeptReads,
-	MovedWidget,
 	offeredCycleTimes,
 	ownerKindOf,
 	useIsEstimationChartPlaced,
@@ -113,7 +113,7 @@ export const BaseMetricsView = <E extends IFeatureOwner>({
 		isPremium,
 	);
 
-	const movedWidgetExtras = {
+	const chartWidgetExtras = {
 		hasBlockedConfig,
 		percentilesOf: {
 			definitionId: percentilesDefinitionId,
@@ -173,14 +173,14 @@ export const BaseMetricsView = <E extends IFeatureOwner>({
 			id: w.widgetKey,
 			size: w.size,
 			node: (
-				<MovedWidget
+				<ChartWidget
 					widgetKey={w.widgetKey}
 					unit={chartUnit}
 					range={selectedRange}
 					isCommitPending={isCommitPending}
 					showTips={showTips}
 					info={getWidgetInfo(w.widgetKey, infoOwner)}
-					extras={movedWidgetExtras}
+					extras={chartWidgetExtras}
 					tabState={frameStateOf(w.widgetKey, doingStatesStatus)}
 				/>
 			),

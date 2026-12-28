@@ -2,7 +2,7 @@ import { notifyManager } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { metricsOwnerKeyOf } from "../../../hooks/metricsOwnerKey";
-import { metricsQueryOptions } from "../../../hooks/useMetricsQuery";
+import { metricsQueryOptions } from "../../../hooks/metricsQuery";
 import { RunChartData } from "../../../models/Metrics/RunChartData";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";

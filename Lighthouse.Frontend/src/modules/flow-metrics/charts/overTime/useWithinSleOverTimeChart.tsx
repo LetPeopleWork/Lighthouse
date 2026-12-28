@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { WithinSleHorizon } from "../../../../models/Metrics/WithinSleOverTime";
 import WithinSleOverTimeWidget from "../../../../pages/Common/MetricsView/WithinSleOverTimeWidget";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { DayRange } from "../../reads/metricRead";
 import { withinSleOverTimeReads } from "../../reads/withinSleOverTimeRead";
 import type { ChartUnit } from "../chartUnit";
@@ -29,7 +29,7 @@ export function useWithinSleOverTimeChart(
 	);
 
 	return {
-		status: fetchKeyStateOf([progress], true).status,
+		status: queriesStateOf([progress], true).status,
 		hasContentToDim,
 		body: (
 			<WithinSleOverTimeWidget

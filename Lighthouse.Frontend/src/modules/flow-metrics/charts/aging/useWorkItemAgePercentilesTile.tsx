@@ -1,7 +1,7 @@
 import WorkItemAgePercentiles from "../../../../components/Common/Charts/WorkItemAgePercentiles";
 import { computeWorkItemAgePercentilesRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { computeWorkItemAgePercentilesTrend } from "../../../../pages/Common/MetricsView/workItemAgePercentilesTrend";
 import { itemsInProgressRead } from "../../reads/itemsInProgressRead";
 import type { DayRange } from "../../reads/metricRead";
@@ -31,7 +31,7 @@ export function useWorkItemAgePercentilesTile(
 	const percentiles = useMetricRead(workItemAgePercentilesRead, unit, range);
 	const earlier = useMetricRead(earlierWorkItemAgePercentilesRead, unit, range);
 	const inProgress = useMetricRead(itemsInProgressRead, unit, range);
-	const state = fetchKeyStateOf(
+	const state = queriesStateOf(
 		[percentiles.progress, earlier.progress, inProgress.progress],
 		true,
 	);

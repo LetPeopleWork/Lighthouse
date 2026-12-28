@@ -4,7 +4,7 @@ import FeatureSizePercentilesWidget from "../../../../pages/Common/MetricsView/F
 import { computeFeatureSizeRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import type { RagTerms } from "../../../../pages/Common/MetricsView/ragTypes";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { sizeAgainstEstimateRead } from "../../reads/estimationRead";
 import { featureSizesRead } from "../../reads/featureSizesRead";
 import type { FeatureRow } from "../../reads/flowItemFields";
@@ -65,7 +65,7 @@ export function useFeatureSizeChart(
 		range,
 		isEstimated,
 	);
-	const { status, hasData } = fetchKeyStateOf(
+	const { status, hasData } = queriesStateOf(
 		isEstimated ? [sizes.progress, estimates.progress] : [sizes.progress],
 		true,
 	);
@@ -107,7 +107,7 @@ export function useFeatureSizePercentilesTile(
 	const { features, percentiles } = answer ?? NO_SIZES;
 
 	return {
-		status: fetchKeyStateOf([progress], true).status,
+		status: queriesStateOf([progress], true).status,
 		hasContentToDim: answer !== null,
 		body: answer && (
 			<FeatureSizePercentilesWidget

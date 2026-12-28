@@ -1,7 +1,7 @@
 import WorkDistributionChart from "../../../../components/Common/Charts/WorkDistributionChart";
 import { computeWorkDistributionRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { closedItemsRead } from "../../reads/closedItemsRead";
 import { itemsInProgressRead } from "../../reads/itemsInProgressRead";
 import type { DayRange } from "../../reads/metricRead";
@@ -19,7 +19,7 @@ export function useWorkDistributionChart(
 	const terms = useRagTerms();
 	const closed = useMetricRead(closedItemsRead(), unit, range);
 	const inProgress = useMetricRead(itemsInProgressRead, unit, range);
-	const { status, hasData } = fetchKeyStateOf(
+	const { status, hasData } = queriesStateOf(
 		[closed.progress, inProgress.progress],
 		true,
 	);

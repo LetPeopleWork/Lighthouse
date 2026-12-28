@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { dialogRowsOf } from "../../../../components/Common/WorkItemsDialog/workItemsDialogRows";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { DayRange, UnitAsked } from "../../reads/metricRead";
 import {
 	timeInStateRead,
@@ -38,7 +38,7 @@ export function useNarrowedTimePerState(
 	return {
 		every: every.answer,
 		displayed: chosen.answer ?? every.answer,
-		status: fetchKeyStateOf([every.progress, chosen.progress], true).status,
+		status: queriesStateOf([every.progress, chosen.progress], true).status,
 	};
 }
 

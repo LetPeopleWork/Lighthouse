@@ -4,7 +4,7 @@ import {
 	type ProcessBehaviorMetricType,
 } from "../../../../models/Metrics/ProcessBehaviorSnapshot";
 import PbcOverTimeWidget from "../../../../pages/Common/MetricsView/PbcOverTimeWidget";
-import { fetchKeyStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { DayRange } from "../../reads/metricRead";
 import { processBehaviourOverTimeReads } from "../../reads/processBehaviourOverTimeRead";
 import { type ChartUnit, hasSizedItems, ownerKindOf } from "../chartUnit";
@@ -34,7 +34,7 @@ export function useProcessBehaviourOverTimeChart(
 	);
 
 	return {
-		status: isOnThisLevel ? fetchKeyStateOf([progress], true).status : "ready",
+		status: isOnThisLevel ? queriesStateOf([progress], true).status : "ready",
 		hasContentToDim,
 		body: (
 			<PbcOverTimeWidget

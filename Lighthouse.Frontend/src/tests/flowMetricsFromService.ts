@@ -11,7 +11,7 @@ import type {
 	TrendDirection,
 	WithinSleVerdict,
 } from "../generated/graphql";
-import { dayOf } from "../hooks/useMetricsQuery";
+import { dayOf } from "../hooks/metricsQuery";
 import type { BlockedCountSnapshot } from "../models/BlockedCountSnapshot";
 import type { IFeature } from "../models/Feature";
 import type { IForecastPredictabilityScore } from "../models/Forecasts/ForecastPredictabilityScore";

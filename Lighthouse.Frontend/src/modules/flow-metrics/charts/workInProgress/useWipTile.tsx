@@ -1,10 +1,10 @@
-import { dayOf } from "../../../../hooks/useMetricsQuery";
+import { dayOf } from "../../../../hooks/metricsQuery";
 import { computeWipOverviewRag } from "../../../../pages/Common/MetricsView/ragRulesOverview";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import WipOverviewWidget from "../../../../pages/Common/MetricsView/WipOverviewWidget";
 import {
 	combineWidgetStatuses,
-	fetchKeyStateOf,
+	queriesStateOf,
 } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { itemsInProgressRead } from "../../reads/itemsInProgressRead";
 import type { DayRange } from "../../reads/metricRead";
@@ -25,7 +25,7 @@ export function useWipTile(unit: ChartUnit, range: DayRange): ChartView {
 	const { answer, progress } = useMetricRead(itemsInProgressRead, unit, range);
 	const comparison = useMetricRead(wipComparisonRead, unit, range);
 	const status = combineWidgetStatuses([
-		fetchKeyStateOf([progress], true).status,
+		queriesStateOf([progress], true).status,
 		riskStatus,
 	]);
 
