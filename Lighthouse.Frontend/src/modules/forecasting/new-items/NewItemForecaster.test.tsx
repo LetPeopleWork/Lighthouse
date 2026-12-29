@@ -22,6 +22,10 @@ vi.mock("../../../components/Common/ItemListManager/ItemListManager", () => ({
 		)),
 }));
 
+vi.mock("../localeDateFormat", () => ({
+	localeDateFormat: () => "DD.MM.YYYY",
+}));
+
 describe("NewItemForecaster", () => {
 	const onWorkItemTypesChange = vi.fn();
 	const today = dayjs();
@@ -78,6 +82,14 @@ describe("NewItemForecaster", () => {
 					"true",
 			),
 		).toEqual(marked);
+	});
+
+	it("writes a day in the order the reader's own dates have", () => {
+		showTheForm({ targetDate: dayjs(new Date(2027, 1, 28)) });
+
+		expect(
+			screen.getByRole("group", { name: "Target Date" }).textContent,
+		).toContain("28.02.2027");
 	});
 
 	it("does not select the same work item type twice", () => {

@@ -9,6 +9,7 @@ import {
 import Grid from "@mui/material/Grid";
 import type dayjs from "dayjs";
 import type React from "react";
+import { useState } from "react";
 import ForecastInfoList from "../../../components/Common/Forecasts/ForecastInfoList";
 import ForecastLikelihood from "../../../components/Common/Forecasts/ForecastLikelihood";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
@@ -92,6 +93,8 @@ const ManualForecaster: React.FC<ManualForecasterProps> = ({
 	applyFilterOverride = true,
 	onApplyFilterOverrideChange,
 }) => {
+	// Kept here because the search itself goes away while the reader types a number.
+	const [featureSearchText, setFeatureSearchText] = useState("");
 	const { getTerm } = useTerminology();
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 	const throughputTerm = getTerm(TERMINOLOGY_KEYS.THROUGHPUT);
@@ -162,6 +165,8 @@ const ManualForecaster: React.FC<ManualForecasterProps> = ({
 						features={forecastInputCandidates?.features ?? []}
 						selectedFeatures={selectedFeatures}
 						zeroHint={zeroHint}
+						searchText={featureSearchText}
+						onSearchTextChange={setFeatureSearchText}
 						onFeatureSelectionChange={onFeatureSelectionChange}
 					/>
 				)}

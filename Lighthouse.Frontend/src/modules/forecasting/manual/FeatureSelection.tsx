@@ -8,7 +8,6 @@ import {
 	Typography,
 } from "@mui/material";
 import type React from "react";
-import { useState } from "react";
 import type { IFeatureCandidate } from "../../../models/Forecasts/ForecastInputCandidates";
 import { workLeftIn } from "./workLeftIn";
 
@@ -18,6 +17,8 @@ interface FeatureSelectionProps {
 	selectedFeatures: IFeatureCandidate[];
 	/** Shown while the chosen ones have no work left, because nothing can be forecast from that. */
 	zeroHint: string;
+	searchText: string;
+	onSearchTextChange: (text: string) => void;
 	onFeatureSelectionChange?: (features: IFeatureCandidate[]) => void;
 }
 
@@ -27,9 +28,10 @@ const FeatureSelection: React.FC<FeatureSelectionProps> = ({
 	features,
 	selectedFeatures,
 	zeroHint,
+	searchText,
+	onSearchTextChange,
 	onFeatureSelectionChange,
 }) => {
-	const [searchText, setSearchText] = useState("");
 	const workLeft = workLeftIn(selectedFeatures);
 	const notSelected = features.filter(
 		({ id }) => !selectedFeatures.some((selected) => selected.id === id),
@@ -48,12 +50,12 @@ const FeatureSelection: React.FC<FeatureSelectionProps> = ({
 					value={null}
 					inputValue={searchText}
 					onInputChange={(_, newValue, reason) => {
-						if (reason !== "reset") setSearchText(newValue);
+						if (reason !== "reset") onSearchTextChange(newValue);
 					}}
 					onChange={(_, chosen) => {
 						if (chosen) {
 							onFeatureSelectionChange?.([...selectedFeatures, chosen]);
-							setSearchText("");
+							onSearchTextChange("");
 						}
 					}}
 					noOptionsText="No more features to add"

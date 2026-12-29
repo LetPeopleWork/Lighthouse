@@ -554,6 +554,24 @@ describe("ManualForecaster component", () => {
 			});
 		});
 
+		it("keeps the text typed into the search while the reader looks at the number", async () => {
+			const form = (mode: "manual" | "features") => (
+				<ManualForecaster
+					{...defaultProps}
+					mode={mode}
+					forecastInputCandidates={candidatesWithFeatures}
+				/>
+			);
+			const { rerender } = render(form("features"));
+			await userEvent.type(screen.getByRole("combobox"), "Al");
+
+			rerender(form("manual"));
+			expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+			rerender(form("features"));
+
+			expect(screen.getByRole("combobox")).toHaveValue("Al");
+		});
+
 		it("should call onFeatureSelectionChange when a feature is selected from the autocomplete", async () => {
 			render(
 				<ManualForecaster
