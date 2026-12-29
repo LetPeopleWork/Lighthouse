@@ -477,7 +477,7 @@ describe("The other charts of a metrics report", () => {
 			/To Review/,
 		],
 	])(
-		"say %s where the selector stood: %s",
+		"say %s where the selector stood",
 		async (_what, chart, settings, words) => {
 			givePlotsASize();
 			aPageWith([{ id: "s1", chart, settings }], {
@@ -496,7 +496,7 @@ describe("The other charts of a metrics report", () => {
 		["that it is filtered", "throughput", /Filtered/],
 		["a Cycle Time of the unit's own", "cycle-time-scatterplot", /To Review/],
 	])(
-		"do not say %s where the section is not set so: %s",
+		"do not say %s where the section is not set so",
 		async (_what, chart, words) => {
 			givePlotsASize();
 			aPageWith([{ id: "s1", chart }], TO_REVIEW);
