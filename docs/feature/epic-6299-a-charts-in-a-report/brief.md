@@ -85,12 +85,18 @@ None.
 Outcome
 
 ```text
-An open metrics report shows its sections in the chosen order at full width, each chart with the title, look and numbers the Metrics tab shows for the same days. Its header names the days covered and when the unit's data was last updated. Opened on a later day it covers the days up to that day; no number is stored
+An open metrics report shows its sections in the chosen order at full width, each chart under the name the picker gives it, with the look and numbers the Metrics tab shows for the same days. Its header names the days covered and when the unit's data was last updated. Opened on a later day it covers the days up to that day; no number is stored
 ```
 
 #### Amendment
 
-None.
+```text
+the maintainer, approved sketches of 2026-12-29
+```
+
+```text
+The approved sketch names the chart 'Cycle Time Scatterplot' in the picker and above the section, where the Metrics tab shows only 'Cycle Time'
+```
 
 ### P7
 
@@ -170,6 +176,18 @@ The PDF is made only when every section has an answer that arrived after the exp
 
 None.
 
+### P13
+
+Outcome
+
+```text
+Whether a report's notes are printed in its PDF is a setting of every report, whatever its type: the step Sections offers 'Include notes in the PDF' and 'With author names' above the name, off at first. The notes then follow the last section. A Then & Now report keeps the choice it has
+```
+
+#### Amendment
+
+None.
+
 ## Scope
 
 ```text
@@ -234,6 +252,15 @@ A report stores what to show, never a number; the browser asks the flow metrics 
 Confirmed
 
 
+```text
+Notes in the PDF are a setting of any report, not of a type (maintainer, 2026-12-29, V7)
+```
+
+#### Status
+
+Confirmed
+
+
 ## Journey
 
 None.
@@ -255,6 +282,8 @@ P2
 P3
 
 P4
+
+P13
 
 #### Depends on
 
@@ -288,6 +317,8 @@ P9
 
 P10
 
+P13
+
 #### Depends on
 
 S1
@@ -312,9 +343,13 @@ P12
 
 P4
 
+P13
+
 #### Depends on
 
 S2
+
+S4
 
 #### Slice work
 
@@ -333,6 +368,8 @@ P8
 P1
 
 P4
+
+P13
 
 #### Depends on
 

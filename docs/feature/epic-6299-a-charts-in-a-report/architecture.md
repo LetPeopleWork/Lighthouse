@@ -32,6 +32,30 @@ REST and openapi/v1.json stay as they are: everything new travels in GraphQL onl
 A template, a chosen start for a report of any type, is built later. Nothing here stands in its way: a draft is made by newDraft of the type, and a later template is another producer of the same draft.
 ```
 
+#### D5
+
+```text
+Notes in the PDF, no migration. On the server one shared piece of code, Application/StoredNotesChoice.cs, reads and writes the root member notesInPdf of the stored content for every type, called by ReportCommands after Freeze and after Edit and by ReportQueries.Layout. It is the member old Then & Now rows hold already, so they keep their choice, and every other member stays. A column was weighed: it needs a copy of old rows and two places to read during a rollback, for nothing a user gets. REST and openapi/v1.json stay; NewReport, ReportEdit and Report have the field in the schema already. In the browser the shared step draws the choice for every type.
+```
+
+#### D6
+
+```text
+The order of delivery is S1, S2, S4, S3. S2 creates and opens a metrics report, S4 changes one, S3 exports it. No oracle file, kit or sample is shared by two slices.
+```
+
+#### D7
+
+```text
+Second look at the risks, a walkthrough on paper with stressors not used to make the design, nothing executed. (1) A later version stored settings, this one is rolled back to and renames the report: the first design lost them; now kept, S4. (2) A page is open over midnight: days and numbers both come from the answers read before, so they agree; the next opening moves on. (3) The unit moves to another level or is deleted while the page is open: sections say Could not load; the next read skips charts the new level lacks and keeps them stored. (4) A chart is taken out of the product: skipped, kept. (5) The licence lapses with two metrics reports: both open, change and delete; only a new one is refused. (6) Two exports at once: each counts only what arrived after its own start. (7) A 100 character name on paper: the title takes a second line, about 182 of the 186 mm in landscape A4; a third would push the credit to the next page, never cut a chart. (8) The same chart twice and failing: both say so, one Retry brings both back. (9) A read a chart makes beside the counted ones: found the names of parents, the SLE risk and blackout periods; counted now, S3.
+```
+
+#### D8
+
+```text
+Self-falsification. Tried to break: 'an edit loses nothing' with an unknown member at every level of the stored tree (range, named section, its settings, root): broke the first design, holds now. 'Both lists of charts agree' with a chart added on one side only: was untested, now two tests read one file. 'The PDF waits for everything' with a slow parent name: broke the first design, holds now. 'No title twice' with the scatterplot and Within SLE: broke the first design, the body now draws the one title. 'The step knows no type' with the notes choice: broke the first design, the shared step draws it now. Left open: how paper breaks in Chromium's hidden frame and in WebKit.
+```
+
 ### Constraints
 
 #### K1
@@ -49,7 +73,7 @@ Words a user can rename come from the terminology; chart and metric names use th
 #### K3
 
 ```text
-No migration, no new permission, no new REST route. Constructors keep at most 7 parameters.
+No migration, no new permission, no new REST route. A schema change only adds. Constructors keep at most 7 parameters.
 ```
 
 #### K4
@@ -67,7 +91,7 @@ A slice does not edit an oracle or support of an earlier slice. Existing tests n
 #### K6
 
 ```text
-All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V5 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)
+All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V6 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)
 ```
 
 #### K7
@@ -80,6 +104,18 @@ Templates to start from are a matter of any report type, not of the metrics repo
 
 ```text
 A report stores what to show, never a number; the browser asks the flow metrics for the numbers as the Metrics tab does (ADR-305, maintainer, 2026-12-26)
+```
+
+#### K9
+
+```text
+'Include notes in the PDF' is a generic setting of any report (maintainer, 2026-12-29, V7). It belongs to the report whatever its type, and no type can leave it out.
+```
+
+#### K10
+
+```text
+The sketches under 'Approved sketches' are binding for layout and wording: steps Type, Start, Sections; remove button instead of checkboxes; picker dialog; full-width sections; one portrait page per section in the PDF (maintainer, 2026-12-29, V3 and V6)
 ```
 
 ### Reuse
@@ -96,11 +132,7 @@ None.
 
 ### Not applicable
 
-contract_tests
-
-```text
-Browser and server ship together in one deployable; the committed schema file and its test hold the wire between them
-```
+None.
 
 ### Boundaries
 
@@ -460,6 +492,166 @@ Extend
 Creating step 3, Editing and the paragraph on several units describe adding and removing
 ```
 
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportRefusalCode\.ts
+
+Create
+
+```text
+Split out of reportRefusalCopy.ts
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/refusalWords\.ts
+
+Create
+
+```text
+Split out of reportRefusalCopy.ts
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/notCreatedWords\.ts
+
+Create
+
+```text
+Split out of reportRefusalCopy.ts
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/notesInPdf\.ts
+
+Create
+
+```text
+The rules of the choice, taken out of thenAndNowDraft.ts; no type owns them
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/NotesInPdfChoice\.tsx
+
+Create
+
+```text
+The control, moved here from thenAndNow
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/sections\/newSectionId\.ts
+
+Create
+
+```text
+No unsaved section has an id today, a metric key served
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/sections\/newSectionId\.test\.ts
+
+Create
+
+```text
+Its rule
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/ThenAndNowSectionsStep\.tsx
+
+Create
+
+```text
+Hands Then & Now's parts in between the moves and the change; gone at the end of the slice
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/thenAndNowDraft\.ts
+
+Extend
+
+```text
+The rules about notes move out
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/thenAndNowDraft\.test\.ts
+
+Extend
+
+```text
+Import
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/NotesInPdfChoice\.tsx
+
+Extend
+
+```text
+Moved to wizard/ and deleted here
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/ThenStep\.tsx
+
+Extend
+
+```text
+Import of the split types
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportWizardRules\.ts
+
+Extend
+
+```text
+Import of the split types
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportWizardRules\.test\.ts
+
+Extend
+
+```text
+Import of the split types
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportRefusalCopy\.test\.ts
+
+Extend
+
+```text
+Import of the split types
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/bulkWizardSteps\.ts
+
+Extend
+
+```text
+Import of the split types
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/ReportsApiChanges\.test\.ts
+
+Extend
+
+```text
+Import of the split types
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/visuallyHidden\.ts
+
+Create
+
+```text
+Split out of ThenNowLineParts.tsx; the shared step may not reach into Then & Now's panels for it
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/ThenNowLineParts\.tsx
+
+Extend
+
+```text
+Loses visuallyHidden
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ThenAndNowSummary\.tsx
+
+Extend
+
+```text
+Import
+```
+
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/sections\/SectionsStepOfAnyType\.test\.tsx
 
 #### Verification
@@ -485,15 +677,15 @@ None.
 #### Public oracle
 
 ```text
-In the step Sections of a made-up type with sections in two categories, one that may repeat and one that may not be added, and of Then & Now: press Add sections, search, Add, Done, move, remove, then save
+In the step Sections of a made-up type with sections in two categories, one that may repeat and one that may not be added, and of Then & Now: press Add sections, search, Add, Done, move, remove, tick 'Include notes in the PDF', then save; open a Then & Now report that shows a metric this version has no panel for
 ```
 
 ```text
-The step lists only what is in the report, numbered by its order; the picker stays open until Done, groups as promised, says No section matches, and names why a section cannot be added. Then & Now starts with its five, sends the removed one still in sections but not in shownMetricKeys, brings its numbers back when it is added, and sends no sections when none was touched
+The step lists only what is in the report, numbered by its order; the picker stays open until Done, groups as promised, says No section matches, and names why a section cannot be added. The choice about notes stands above the name for both types and changes the draft of both. Then & Now starts with its five, sends the removed one still in sections but not in shownMetricKeys, brings its numbers back when it is added, and sends no sections when none was touched. The metric without a panel is not listed and stays as stored; with no listed section the step says No sections yet and does not go on
 ```
 
 ```text
-A step that still draws checkboxes, lists a hidden metric, appends an added metric at its old place, groups a single category, or forgets the numbers of a removed metric
+A step that still draws checkboxes, lists a hidden metric, appends an added metric at its old place, groups a single category, forgets the numbers of a removed metric, shows the notes choice only for Then & Now, or saves with nothing listed because an unknown metric counts
 ```
 
 ##### Promises
@@ -509,7 +701,7 @@ P4
 #### Prefactoring
 
 ```text
-Behaviour-free commits before the change. reportTypes.ts: split-now, ReportTypeStepProps to wizard/reportTypeStepProps.ts, ReportTypeStep to wizard/reportTypeStep.ts, ReportTypeDefinition to wizard/reportTypeDefinition.ts; the record of types stays. thenAndNow/sectionsDraft.ts: split-now, OfferedNumber with offeredNumbersOf, withNumberTicked and lacksANumber to thenAndNow/metricNumbers.ts. thenAndNow/SectionsStep.tsx and SectionRow.tsx: moved to wizard/sections/ still drawing checkboxes, with the Then & Now parts handed in. Makes the shared step a change of one place.
+Behaviour-free commits before the change, one decision per file. reportTypes.ts: split-now, ReportTypeStepProps to wizard/reportTypeStepProps.ts, ReportTypeStep to wizard/reportTypeStep.ts, ReportTypeDefinition to wizard/reportTypeDefinition.ts; the record of types stays. thenAndNow/sectionsDraft.ts: split-now, OfferedNumber with offeredNumbersOf, withNumberTicked, lacksANumber and everyShownMetricHasANumber to thenAndNow/metricNumbers.ts. reportRefusalCopy.ts: split-now, ReportRefusalCode to wizard/reportRefusalCode.ts, RefusalWords to wizard/refusalWords.ts, NotCreatedWords to wizard/notCreatedWords.ts. thenAndNow/thenAndNowDraft.ts: not-applicable, ReportWindow and WindowsRelation belong to the step Then, which this slice does not change; only its rules about notes move to wizard/notesInPdf.ts. panels/ThenNowLineParts.tsx: visuallyHidden moves to panels/visuallyHidden.ts. BulkReportWizard.tsx: not touched by this slice. thenAndNow/SectionsStep.tsx and SectionRow.tsx (one props type each): moved to wizard/sections/ still drawing checkboxes, with the Then & Now parts handed in by thenAndNow/ThenAndNowSectionsStep.tsx until the behaviour commit replaces that file by thenAndNowSections.ts. sections/SectionsStep.tsx then holds ListedSection beside its props: ListedSection goes with that commit. NotesInPdfChoice.tsx: moved to wizard/. Makes the shared step a change of one place.
 ```
 
 ```text
@@ -534,7 +726,7 @@ ReportTypeDefinition gets NO member. Its steps stay the one list of steps, and s
 ```
 
 ```text
-ReportTypeSections<TDraft>: offered(draft, context): OfferedSection[]; inReport(draft, context): SectionInReport[]; add(draft, context, key); remove(draft, context, id); move(draft, context, id, 'up' | 'down'); mayRepeat: boolean; nameOf(draft, context) and withName(draft, name); isComplete?(draft, context) for what the type asks beyond a name and one section; Settings? (component, props sectionId, draft, onChange, context, disabled); BelowSections? (component). context is { templates, getTerm }.
+ReportTypeSections<TDraft>: offered(draft, context): OfferedSection[]; inReport(draft, context): SectionInReport[]; add(draft, context, key); remove(draft, context, id); move(draft, context, id, 'up' | 'down'); mayRepeat: boolean; nameOf(draft, context) and withName(draft, name); notesInPdfOf(draft) and withNotesInPdf(draft, choice); isComplete?(draft, context) for what the type asks beyond a name and one section; Settings? (component, props sectionId, draft, onChange, context, disabled). context is { templates, getTerm }. There is no slot for parts of a type below the list.
 ```
 
 ```text
@@ -550,7 +742,7 @@ sectionOrder.ts holds moved(ids, id, direction), used by every type. Then & Now 
 ```
 
 ```text
-Then & Now's own stays in thenAndNow/: thenAndNowSections.ts (its ReportTypeSections), sectionsDraft.ts (SectionsDraft, shown and captured metrics, changedSectionsOf), metricNumbers.ts, MetricNumbersChoice as Settings, NotesInPdfChoice as BelowSections. remove only takes the key out of shownMetricKeys; add puts it back and moves its entry behind the last one, so sections are then sent. withMetricTicked and listedMetricsOf go.
+Then & Now's own stays in thenAndNow/: thenAndNowSections.ts (its ReportTypeSections, in place of ThenAndNowSectionsStep.tsx), sectionsDraft.ts (SectionsDraft, shown and captured metrics, changedSectionsOf), metricNumbers.ts, MetricNumbersChoice as Settings. remove only takes the key out of shownMetricKeys; add puts it back and moves its entry behind the last one, so sections are then sent. withMetricTicked and listedMetricsOf go.
 ```
 
 ```text
@@ -567,6 +759,18 @@ An empty list shows 'No sections yet' in place of 'Choose at least one section';
 
 ```text
 The acceptance designer may add these targets as empty shapes so the RED compiles: reportTypeSections.ts (types only), sectionPicking.ts and sectionOrder.ts (functions answering an empty list or the list unchanged), sectionsStepOf.ts (a step that draws nothing). ReportSectionsTestKit.tsx is the crafter's; the oracles use their own kit.
+```
+
+```text
+Notes in the PDF: the shared step draws wizard/NotesInPdfChoice.tsx above the name, once, for every type; the rules (including brings the names) are in wizard/notesInPdf.ts. A type says only where its draft keeps the choice, with notesInPdfOf and withNotesInPdf, as it does for the name. Both are required members, so a type without them does not compile. What the type sends carries the choice when somebody changed it; the oracle of the slice that brings a type proves that for it.
+```
+
+```text
+What the step LISTS decides. A shown metric this version has no panel for is not listed and not offered, and it stays as stored, in sections and in shownMetricKeys, whatever is moved, added or removed. With nothing listed the step says 'No sections yet' and the wizard does not save, even when such a metric is there: the user would otherwise save a report that looks empty.
+```
+
+```text
+An unsaved section gets its id from newSectionId(ids) in wizard/sections/newSectionId.ts: 'new-<n>', n one above the highest such number in the draft. The id lives in the wizard only and is never sent; a section read from the server keeps its stored id. Then & Now needs none, its id is the metric key. A type whose sections repeat calls it in add; the made-up type of the oracle does.
 ```
 
 ##### Constraints
@@ -905,6 +1109,206 @@ Extend
 Creating step 3, Editing and the paragraph on several units describe adding and removing
 ```
 
+reportRefusalCode
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportRefusalCode\.ts
+
+CreateNew
+
+```text
+Split out of reportRefusalCopy.ts
+```
+
+refusalWords
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/refusalWords\.ts
+
+CreateNew
+
+```text
+Split out of reportRefusalCopy.ts
+```
+
+notCreatedWords
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/notCreatedWords\.ts
+
+CreateNew
+
+```text
+Split out of reportRefusalCopy.ts
+```
+
+notesInPdf
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/notesInPdf\.ts
+
+CreateNew
+
+```text
+The rules of the choice, taken out of thenAndNowDraft.ts; no type owns them
+```
+
+NotesInPdfChoice
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/NotesInPdfChoice\.tsx
+
+CreateNew
+
+```text
+The control, moved here from thenAndNow
+```
+
+newSectionId
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/sections\/newSectionId\.ts
+
+CreateNew
+
+```text
+No unsaved section has an id today, a metric key served
+```
+
+newSectionId
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/sections\/newSectionId\.test\.ts
+
+CreateNew
+
+```text
+Its rule
+```
+
+ThenAndNowSectionsStep
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/ThenAndNowSectionsStep\.tsx
+
+CreateNew
+
+```text
+Hands Then & Now's parts in between the moves and the change; gone at the end of the slice
+```
+
+ThenAndNowDraft
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/thenAndNowDraft\.ts\:29
+
+Extend
+
+```text
+The rules about notes move out
+```
+
+templates
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/thenAndNowDraft\.test\.ts\:34
+
+Extend
+
+```text
+Import
+```
+
+NotesInPdfChoice
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/NotesInPdfChoice\.tsx\:13
+
+Extend
+
+```text
+Moved to wizard/ and deleted here
+```
+
+ThenStep
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/ThenStep\.tsx\:21
+
+Extend
+
+```text
+Import of the split types
+```
+
+STALE\_SAVE
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportWizardRules\.ts\:11
+
+Extend
+
+```text
+Import of the split types
+```
+
+type
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportWizardRules\.test\.ts\:20
+
+Extend
+
+```text
+Import of the split types
+```
+
+words
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportRefusalCopy\.test\.ts\:12
+
+Extend
+
+```text
+Import of the split types
+```
+
+TYPE\_STEP
+
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/bulkWizardSteps\.ts\:15
+
+Extend
+
+```text
+Import of the split types
+```
+
+server
+
+Lighthouse\.Frontend\/src\/modules\/reports\/ReportsApiChanges\.test\.ts\:20
+
+Extend
+
+```text
+Import of the split types
+```
+
+visuallyHidden
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/visuallyHidden\.ts
+
+CreateNew
+
+```text
+Split out of ThenNowLineParts.tsx; the shared step may not reach into Then & Now's panels for it
+```
+
+ThenNowSideProps
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/ThenNowLineParts\.tsx\:21
+
+Extend
+
+```text
+Loses visuallyHidden
+```
+
+ThenAndNowSummary
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ThenAndNowSummary\.tsx\:82
+
+Extend
+
+```text
+Import
+```
+
 ##### Impact
 
 implementation
@@ -1237,6 +1641,206 @@ Changed
 Creating step 3, Editing and the paragraph on several units describe adding and removing
 ```
 
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportRefusalCode\.ts
+
+Changed
+
+```text
+Split out of reportRefusalCopy.ts
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/refusalWords\.ts
+
+Changed
+
+```text
+Split out of reportRefusalCopy.ts
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/notCreatedWords\.ts
+
+Changed
+
+```text
+Split out of reportRefusalCopy.ts
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/notesInPdf\.ts
+
+Changed
+
+```text
+The rules of the choice, taken out of thenAndNowDraft.ts; no type owns them
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/NotesInPdfChoice\.tsx
+
+Changed
+
+```text
+The control, moved here from thenAndNow
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/sections\/newSectionId\.ts
+
+Changed
+
+```text
+No unsaved section has an id today, a metric key served
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/sections\/newSectionId\.test\.ts
+
+Changed
+
+```text
+Its rule
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/ThenAndNowSectionsStep\.tsx
+
+Changed
+
+```text
+Hands Then & Now's parts in between the moves and the change; gone at the end of the slice
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/thenAndNowDraft\.ts
+
+Changed
+
+```text
+The rules about notes move out
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/thenAndNowDraft\.test\.ts
+
+Changed
+
+```text
+Import
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/NotesInPdfChoice\.tsx
+
+Changed
+
+```text
+Moved to wizard/ and deleted here
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/ThenStep\.tsx
+
+Changed
+
+```text
+Import of the split types
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportWizardRules\.ts
+
+Changed
+
+```text
+Import of the split types
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportWizardRules\.test\.ts
+
+Changed
+
+```text
+Import of the split types
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportRefusalCopy\.test\.ts
+
+Changed
+
+```text
+Import of the split types
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/bulkWizardSteps\.ts
+
+Changed
+
+```text
+Import of the split types
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/reports\/ReportsApiChanges\.test\.ts
+
+Changed
+
+```text
+Import of the split types
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/visuallyHidden\.ts
+
+Changed
+
+```text
+Split out of ThenNowLineParts.tsx; the shared step may not reach into Then & Now's panels for it
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/ThenNowLineParts\.tsx
+
+Changed
+
+```text
+Loses visuallyHidden
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ThenAndNowSummary\.tsx
+
+Changed
+
+```text
+Import
+```
+
 ##### Agreement
 
 None.
@@ -1302,6 +1906,10 @@ sectionsStepOf
 groupsOf
 
 \(offered\: readonly OfferedSection\[\]\, search\: string\) \=\> readonly SectionGroup\[\]
+
+newSectionId
+
+\(ids\: readonly string\[\]\) \=\> string
 
 ##### Laws
 
@@ -1553,12 +2161,38 @@ Its place relative to moved sections can shift
 
 thenAndNowSections\.ts
 
+###### Y6
+
+Stressor
+
+```text
+Two sections of one chart are added, the first removed and another added
+```
+
+```text
+Each row has an id of its own, so move, remove and focus reach the right one
+```
+
+```text
+A number is used again after the highest one is removed
+```
+
+```text
+Two rows with one id
+```
+
+```text
+None
+```
+
+newSectionId\.ts
+
 ##### Architectural tests
 
 ###### T1
 
 ```text
-Nothing under wizard/sections/ names a report type or imports from a type's folder
+Nothing under wizard/sections/ names a report type or imports from a type's folder. Imports from wizard/ itself, such as ../reportRefusalCopy and ../NotesInPdfChoice, are allowed
 ```
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/sections\/SectionsStepOfAnyType\.test\.tsx
@@ -1588,7 +2222,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsRepor
 Create
 
 ```text
-Rules of the ordered list; ReportSections is keyed by metric and forbids one twice
+Rules of the ordered list, new and read; ReportSections is keyed by metric and forbids one twice
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsReportSection\.cs
@@ -1596,7 +2230,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsRepor
 Create
 
 ```text
-One section with its id and chart, or the raw bytes of one not known
+One section with its id and chart
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsReportRange\.cs
@@ -1652,7 +2286,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/ReportLayout
 Extend
 
 ```text
-Metrics as init property
+Metrics as init property; the notes choice is set by the caller for every type
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/ReportLayoutChoice\.cs
@@ -1700,7 +2334,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ThenAnd
 Extend
 
 ```text
-The same members; no chart, for several units
+The same members; no chart, for several units; no longer reads or writes the notes choice
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/IReportQueries\.cs
@@ -1716,7 +2350,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ReportQ
 Extend
 
 ```text
-The same, blocked types, options without types for one unit
+Charts, blocked types, options without types for one unit, the notes choice for every type
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ReportCommands\.cs
@@ -1724,7 +2358,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ReportC
 Extend
 
 ```text
-Shown ids from Freeze
+Shown ids from Freeze; the notes choice for every type
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ReportBulkCommands\.cs
@@ -1784,14 +2418,6 @@ metrics, from the layout already read lazily
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/NewReportInput\.cs
-
-Extend
-
-```text
-metrics, the seventh parameter
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/ReportEditInput\.cs
 
 Extend
 
@@ -1991,22 +2617,6 @@ Create
 The charts a report can hold, from the tab's own placement
 ```
 
-Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/chartTitles\.ts
-
-Create
-
-```text
-Names outside the chart bodies; none can be asked for today
-```
-
-Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/chartTitles\.test\.tsx
-
-Create
-
-```text
-Name and heading agree
-```
-
 Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/dashboard\/ChartInAFrame\.tsx
 
 Create
@@ -2172,7 +2782,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypeDefinition\
 Extend
 
 ```text
-exportable; forOwners optional
+exportable; forOwners and edit optional
 ```
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/sections\/reportTypeSections\.ts
@@ -2308,7 +2918,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportList\.tsx
 Extend
 
 ```text
-Export only where exportable
+Export and Edit only where the type has them; types split out
 ```
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportsTab\.tsx
@@ -2407,6 +3017,262 @@ Extend
 blockedTemplateKeys
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/StoredNotesChoice\.cs
+
+Create
+
+```text
+The choice for a report of any type; it stood in ThenAndNowTemplate.cs. ReportNotesChoiceWords keeps the words
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ThenAndNowPayload\.cs
+
+Extend
+
+```text
+Loses NotesInPdf, which is no longer the type's; the member stays in the row
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Application\/StoredNotesChoiceTest\.cs
+
+Create
+
+```text
+Its rules
+```
+
+Lighthouse\.Frontend\/src\/utils\/charts\/chartWords\.ts
+
+Create
+
+```text
+Name and heading of each large chart; today a text in each body
+```
+
+Lighthouse\.Frontend\/src\/utils\/charts\/chartWords\.test\.ts
+
+Create
+
+```text
+Its words with renamed terms
+```
+
+Lighthouse\.Frontend\/src\/hooks\/useChartHeading\.ts
+
+Create
+
+```text
+What a body draws as its title, on the tab and in a report
+```
+
+Lighthouse\.Frontend\/src\/context\/ChartNaming\.tsx
+
+Create
+
+```text
+Says that the charts below stand in a report
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/CycleTimeScatterPlotChart\.tsx
+
+Extend
+
+```text
+Reads its heading
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/WorkItemAgingChart\.tsx
+
+Extend
+
+```text
+Reads its heading
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/LoadBalanceMatrixChart\.tsx
+
+Extend
+
+```text
+Reads its heading
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/CumulativeStateTimeChart\.tsx
+
+Extend
+
+```text
+Reads its heading
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/FeatureSizeScatterPlotChart\.tsx
+
+Extend
+
+```text
+Reads its heading
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/EstimationVsCycleTimeChart\.tsx
+
+Extend
+
+```text
+Reads its heading
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/ProcessBehaviourChart\.tsx
+
+Extend
+
+```text
+Takes its whole heading instead of adding words to a title
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/ProcessBehaviourChart\.test\.tsx
+
+Extend
+
+```text
+The heading it takes
+```
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/PercentilesOverTimeWidget\.tsx
+
+Extend
+
+```text
+Reads its heading
+```
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/PbcOverTimeWidget\.tsx
+
+Extend
+
+```text
+Reads its heading
+```
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/WithinSleOverTimeWidget\.tsx
+
+Extend
+
+```text
+Reads its heading; the target as a small line in a report
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/processBehaviour\/useProcessBehaviourChart\.tsx
+
+Extend
+
+```text
+Titles from chartWords
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/itemLists\.ts
+
+Extend
+
+```text
+closedTitle and startedTitle read chartWords
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/throughput\/useThroughputChart\.tsx
+
+Extend
+
+```text
+Title from useChartHeading
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/arrivals\/useArrivalsChart\.tsx
+
+Extend
+
+```text
+The same
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/workInProgress\/WorkInProgressChart\.tsx
+
+Extend
+
+```text
+The same
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/workInProgress\/useTotalAgeOverTimeChart\.tsx
+
+Extend
+
+```text
+The same
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/workInProgress\/useFlowDiagram\.tsx
+
+Extend
+
+```text
+The same
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/blocked\/useBlockedCharts\.tsx
+
+Extend
+
+```text
+The same
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/predictability\/PredictabilityBody\.tsx
+
+Extend
+
+```text
+The same
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/workDistribution\/useWorkDistributionChart\.tsx
+
+Extend
+
+```text
+The same
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/dashboard\/ChartInAFrame\.test\.tsx
+
+Create
+
+```text
+Each of the 23 in a report draws its name once and no other title
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/reportListActions\.ts
+
+Create
+
+```text
+Split out of ReportList.tsx
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/ReportsPage\.tsx
+
+Extend
+
+```text
+Import of the split types
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/useReportEditing\.tsx
+
+Extend
+
+```text
+Offers Edit where the type can be changed
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/MetricsReportsOverGraphQlTest\.cs
 
 #### Verification
@@ -2415,6 +3281,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/Met
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~MetricsReportsOverGraphQlTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'
 pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx
 pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/reportCharts.test.ts
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~CommittedGraphQlSchemaTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'
 ```
 
@@ -2424,9 +3291,13 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/MetricsReportOnTheReportPage\
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/CreatingAMetricsReport\.test\.tsx
 
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/reportCharts\.test\.ts
+
 Lighthouse\.Frontend\/src\/tests\/MetricsReportKit\.tsx
 
 Lighthouse\.Frontend\/src\/modules\/reports\/samples\/metrics\-report\-answers\.json
+
+Lighthouse\.Frontend\/src\/modules\/reports\/samples\/report\-charts\.json
 
 None.
 
@@ -2435,15 +3306,15 @@ None.
 #### Public oracle
 
 ```text
-Through the schema: create, read on a later day, edit and delete a report of the type metrics on a leaf and an upper unit, with a chart twice, a chart of another level, 0 and 3651 days, no section, an outdated token, a stored section of an unknown kind. In the browser: walk the wizard Type, Start, Sections, and open such a report with one chart failing
+Through the schema: create a report of the type metrics on a leaf and an upper unit and read it, also on a later day, with a chart twice, a chart of another level, 0 and 3651 days, no section, notes with names, a stored section of an unknown kind, a full type. In the browser: walk the wizard Type, Start, Sections, include the notes, and open such a report with one chart failing
 ```
 
 ```text
-The report answers the days up to today, both included, and its sections in order with ids of their own; each wrong request is refused with its reason and stores nothing; the unknown section is skipped when read and still stored after an edit. The page shows every chart under its title, the failing one says Could not load with Retry while the others show, and a full type says so on the type step
+The report answers the days up to today, both included, its sections in order with ids of their own, and the choice about notes; each wrong request is refused with its reason and stores nothing; the unknown section is skipped when read. The wizard sends days, charts and the choice. The page shows every chart under one title, the failing one says Could not load with Retry while the others show, and a full type says so on the type step
 ```
 
 ```text
-Storing the days instead of their number, dropping the unknown section on edit, refusing the same chart twice, offering a chart the level lacks, blocking the type step only when every type is full, or offering the type in the wizard for several units
+Storing the days instead of their number, refusing the same chart twice, offering a chart the level lacks, dropping the choice about notes for the new type, a title drawn twice, blocking the type step only when every type is full, or offering the type in the wizard for several units
 ```
 
 ##### Promises
@@ -2460,8 +3331,6 @@ P6
 
 P7
 
-P8
-
 P9
 
 P10
@@ -2469,11 +3338,11 @@ P10
 #### Prefactoring
 
 ```text
-Behaviour-free commits before the change. Domain/EditedReport.cs: not several types, renamed to StoredReportContent and answered by Freeze too, so ReportCommands takes the shown ids from the type in both cases. BaseMetricsView.tsx: the owner words for a chart's info text move to flow-metrics/dashboard/useChartInfo.ts. ReportView.tsx: what is drawn for Then & Now moves to unit/ThenAndNowReport.tsx. models/Report.ts: split-now, the wire types of one report move to models/thenAndNowReport.ts. reportAnswers.ts, categoryMetadata.ts, chartWidgets.ts: not-applicable, functions and records over one subject. IReportTemplate.cs: not-applicable, ReportCalendar is its parameter and both are listed as one port file.
+Behaviour-free commits before the change, one decision per file. Domain/EditedReport.cs: one type, renamed to StoredReportContent and answered by Freeze too, so ReportCommands takes the shown ids from the type in both cases. ThenAndNowTemplate.cs: one type; the notes choice moves out into StoredNotesChoice.cs. IReportTemplate.cs: not-applicable, ReportCalendar is its parameter and both are listed as one port file. BaseMetricsView.tsx: one type; the unit's words for a chart's info text move to flow-metrics/dashboard/useChartInfo.ts. The headings of the 23 charts are read from utils/charts/chartWords.ts, the tab reads the same. ReportView.tsx: one type; what is drawn for Then & Now moves to unit/ThenAndNowReport.tsx. models/Report.ts: split-now, the wire types of one Then & Now report move to models/thenAndNowReport.ts. ReportList.tsx: split-now, ReportListActions and ReportListEditorActions to unit/reportListActions.ts; its props stay with it. ReportsApi.ts: not-applicable, the interface and its one implementation; moving it would touch seven more files that only import it, with nothing here made easier. BulkReportWizard.tsx: not-applicable, five types private to the components in it. reportAnswers.ts: not-applicable, private shapes of one answer. CycleTimeScatterPlotChart.tsx, WorkItemAgingChart.tsx, LoadBalanceMatrixChart.tsx, CumulativeStateTimeChart.tsx, FeatureSizeScatterPlotChart.tsx, EstimationVsCycleTimeChart.tsx, ProcessBehaviourChart.tsx, PercentilesOverTimeWidget.tsx, PbcOverTimeWidget.tsx, WithinSleOverTimeWidget.tsx, useProcessBehaviourChart.tsx: not-applicable, only the line of the heading changes; their further types are private shapes of the drawing.
 ```
 
 ```text
-Then & Now is created, edited, shown and printed as before; the Metrics tab shows the same info texts
+Then & Now is created, edited, shown and printed as before; the Metrics tab shows the same headings and info texts
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Application\/ReportCommandsTest\.cs
@@ -2483,6 +3352,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Application\/
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~ReportCommandsTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~ReportSectionsOverGraphQlTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~ReportNotesInPdfAreKeptTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'
 pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportView.test.tsx src/pages/Common/MetricsView/BaseMetricsView.test.tsx
 ```
 
@@ -2491,15 +3361,15 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportView.test.tsx
 ##### Decisions
 
 ```text
-Stored in the row's payload, with TemplateKey "metrics": {"range":{"daysBack":90},"sections":[{"id":"s1","kind":"chart","settings":{"chart":"work-item-aging"}}]}. ShownMetricKeysJson holds the section ids in order. No number and no day is stored.
+Stored in the row's payload, with TemplateKey "metrics": {"range":{"daysBack":90},"sections":[{"id":"s1","kind":"chart","settings":{"chart":"work-item-aging"}}],"notesInPdf":"with-names"}, the last member only when asked. ShownMetricKeysJson holds the section ids in order. No number and no day is stored.
 ```
 
 ```text
-A new section gets the id s<n>, n one above the highest number any stored section of the report has, the skipped ones included. The browser sends no id for a new section. An id the report does not hold is refused UNKNOWN_SECTION, one named twice DUPLICATE_SECTION.
+The sections of a new report get the ids s1, s2 and so on in their order. A creation cannot name an id, its input has no field for one.
 ```
 
 ```text
-Reading skips a section whose kind or chart is unknown or whose chart the unit's level lacks. An edit keeps those behind the named ones with their bytes unchanged; a known section that is not named is gone. An unreadable range makes the whole report 'made by a newer version', as an unreadable Then & Now payload is today.
+Reading skips a section whose kind or chart is unknown or whose chart the unit's level lacks, and leaves the row as it is. An unreadable range makes the whole report 'made by a newer version', as an unreadable Then & Now payload is today.
 ```
 
 ```text
@@ -2511,7 +3381,7 @@ IReportTemplate.Freeze answers ReportOutcome<StoredReportContent>, the payload a
 ```
 
 ```text
-Domain gets ReportChartCatalog (closed list of 23 keys, each with the LevelRoles that have it: feature-size-process-behaviour upper units only, all others both), MetricsReportSections (the ordered list: new, edited, read) and MetricsReportRange (days back, From, To). Refusals of this slice: NO_SECTION, UNKNOWN_CHART, CHART_NOT_ON_THIS_LEVEL, RANGE_OUT_OF_BOUNDS. The class knows no settings, lists or showChart.
+Domain gets ReportChartCatalog (closed list of 23 keys, each with the LevelRoles that have it: feature-size-process-behaviour upper units only, all others both), MetricsReportSections (the ordered list: new, read) and MetricsReportRange (days back, From, To). Refusals of this slice: NO_SECTION, UNKNOWN_CHART, CHART_NOT_ON_THIS_LEVEL, RANGE_OUT_OF_BOUNDS.
 ```
 
 ```text
@@ -2519,11 +3389,19 @@ What is asked travels as an init property Metrics on ReportLayoutChoice, and wha
 ```
 
 ```text
-GraphQL. Report.metrics: MetricsReport { daysBack from to sections { id chart } }, null for Then & Now. NewReport and ReportEdit get metrics: MetricsReportInput { daysBack sections [{ id chart }] }, id nullable. ReportTemplate.charts: [ReportTemplateChart { key }], empty for Then & Now. ReportCreation.blockedTemplateKeys. No cost attribute: all come from the row or a list in memory, as Report.sections does.
+GraphQL. Report.metrics: MetricsReport { daysBack from to sections { id chart } }, null for Then & Now. NewReport.metrics: MetricsReportInput { daysBack sections [{ chart }] }. ReportTemplate.charts: [ReportTemplateChart { key }], empty for Then & Now. ReportCreation.blockedTemplateKeys. No cost attribute: all come from the row or a list in memory, as Report.sections does. ReportEdit stays as it is.
 ```
 
 ```text
-metrics together with thenAndNow, sections, notesInPdf or a non-empty shownMetricKeys, or missing for its type, is an invalid-request error, not a refusal: only a hand-written request can do it.
+metrics together with thenAndNow, sections or a non-empty shownMetricKeys, or missing for its type, is an invalid-request error, not a refusal: only a hand-written request can do it. notesInPdf goes with every type.
+```
+
+```text
+The choice about notes: StoredNotesChoice.Written(payloadJson, choice?) sets the one member and leaves the text as it is when no choice was named; StoredNotesChoice.Read(payloadJson) answers it. ReportLayout gets it from ReportQueries.Layout, no template reads or writes it. The crafter proves it in ReportCommandsTest with a made-up type whose template knows nothing of notes.
+```
+
+```text
+Changing a metrics report comes with the next slice. Until then MetricsReportTemplate.Edit answers TEMPLATE_NOT_SUPPORTED and the browser offers no Edit: draftOf and toChange of ReportTypeDefinition become one optional member edit: { draftOf, toChange }, and its presence decides the button on the page and in the list. Adding a note and deleting work for every type already.
 ```
 
 ```text
@@ -2535,23 +3413,39 @@ blockedByLimit becomes true only when every type is full; it is asked per type, 
 ```
 
 ```text
-The browser's chart registry is flow-metrics' own: dashboard/largeCharts.ts lists the 23 from categoryMetadata's placement with title, category and info text, and dashboard/chartWidgets.ts stays the one record of component and reads. categoryMetadata.ts and widgetInfoMetadata.ts stay in pages/: modules may import pages, flow-metrics does so already, and moving them would touch 20 files for nothing a user gets.
+The words of a chart have one owner: utils/charts/chartWords.ts answers for each of the 23 its name (picker, title of the section on the page and in the PDF, message when it cannot be loaded) and, only where it differs, the heading its body draws on the Metrics tab. It gets the terms, the level's word for its items and the word for size. The chart bodies read their heading from it with hooks/useChartHeading.ts; no chart keeps a text of its own. charts/chartTitles.ts of the first design is not built.
 ```
 
 ```text
-charts/chartTitles.ts holds the name of each large chart from the words in use. A chart's body keeps drawing its own heading. A test draws every chart and compares its heading with that name, so picker and chart cannot drift; Within SLE Over Time is the one exception, its heading names the unit's own target.
+The 23 names, {} being the organisation's word: cycleScatter '{Cycle Time} Scatterplot'; aging '{Work Item} Aging'; throughput '{items} Completed'; wipOverTime '{items} In Progress Over Time'; totalWorkItemAgeOverTime '{items} Total Work Item Age Over Time'; arrivals '{items} Started'; stacked 'Simplified Cumulative Flow Diagram'; loadBalanceMatrix 'Load Balance Matrix'; stateTimeCumulative 'Cumulative Time per State'; blockedCountHistory '{Blocked} Over Time'; predictabilityScoreDetails 'Predictability Score'; percentilesOverTime 'Percentiles Over Time'; withinSleOverTime 'Within {SLE} Over Time'; pbcOverTime 'PBC Over Time'; throughputPbc '{Throughput} Process Behaviour Chart'; arrivalsPbc 'Arrivals Process Behaviour Chart'; wipPbc '{Work In Progress} Process Behaviour Chart'; totalWorkItemAgePbc 'Total {Work Item Age} Process Behaviour Chart'; cycleTimePbc '{Cycle Time} Process Behaviour Chart'; featureSizePbc '{Features} {Size} Process Behaviour Chart'; workDistribution 'Work Distribution'; featureSize '{Features} {Size}'; estimationVsCycleTime 'Estimation vs. {Cycle Time}'. Items is the word of the unit's level.
 ```
 
 ```text
-flow-metrics exports in addition: largeChartsOf, LargeChartKey, ChartInAFrame, useChartUnit, UnitKey, DayRange. ChartInAFrame draws a chart by its key for a unit and range, the frame title only while the body is not drawn (loading, failed), the (i), and Retry; it has no trend, rating or View Data button.
+Two headings differ from the name. cycleScatter reads '{Cycle Time}' on the tab and '{Cycle Time} Scatterplot' in a report. withinSleOverTime names the unit's own target on the tab; in a report it is titled by its name and the target stands as a small line below. No section has two titles: a context, context/ChartNaming.tsx, tells useChartHeading that it is in a report, and the body then draws the name in the place of its heading. The frame draws the name only while there is no body (loading, failed). On the tab, without the context, every heading stays as it is.
 ```
 
 ```text
-The stored kebab names map to flow-metrics' keys in reports/unit/metricsReport/reportCharts.ts, a record over every LargeChartKey, so a chart added to the tab breaks the build until it is named here and in the catalog.
+The browser's chart registry is flow-metrics' own: dashboard/largeCharts.ts lists the 23 from categoryMetadata's placement with name, category and info text, and dashboard/chartWidgets.ts stays the one record of component and reads. categoryMetadata.ts and widgetInfoMetadata.ts stay in pages/: modules may import pages, flow-metrics does so already, and moving them would touch 20 files for nothing a user gets.
 ```
 
 ```text
-What the tab gives a chart and a report gives instead: hasBlockedConfig comes from the unit read by useChartUnit; the choice of a Cycle Time, a percentile or a horizon starts at the tab's default, can be changed on the page and is not kept; blackout periods are read by the chart itself; KeptReads is not used; isCommitPending is false; useIsEstimationChartPlaced is not asked, a unit without estimates reads 'No estimates to show' in that section.
+flow-metrics exports in addition: largeChartsOf, LargeChartKey, ChartInAFrame, useChartUnit, UnitKey, DayRange. ChartInAFrame draws a chart by its key for a unit and range, the (i), and Retry; it has no trend, rating or View Data button.
+```
+
+```text
+The stored names, in the order of the tab: cycle-time-scatterplot, work-item-aging, throughput, work-in-progress-over-time, total-work-item-age-over-time, arrivals, cumulative-flow, load-balance-matrix, time-per-state, blocked-over-time, predictability-score, percentiles-over-time, within-sle-over-time, process-behaviour-over-time, throughput-process-behaviour, arrivals-process-behaviour, work-in-progress-process-behaviour, total-work-item-age-process-behaviour, cycle-time-process-behaviour, feature-size-process-behaviour, work-distribution, feature-size, estimation-vs-cycle-time. They map to flow-metrics' keys in reports/unit/metricsReport/reportCharts.ts, a record over every LargeChartKey, so a chart added to the tab breaks the build until it is named here.
+```
+
+```text
+The shared list is Lighthouse.Frontend/src/modules/reports/samples/report-charts.json, { leaf: [22 names], upper: [23 names] }, where the other GraphQL samples stand. The server's oracle compares ReportTemplate.charts of a leaf and of an upper unit with it; reportCharts.test.ts compares what the browser's registry can draw on each. A chart added on one side turns that side red, and correcting the file turns the other red.
+```
+
+```text
+What the tab gives a chart and a report gives instead: hasBlockedConfig comes from the unit read by useChartUnit; the choice of a Cycle Time, a percentile or a horizon starts at the tab's default, can be changed on the page and is not kept; blackout periods are read by the chart itself; the level's words are given with TerminologyOverride and ItemSizeWord as the tab of an upper unit does; KeptReads is not used; isCommitPending is false; useIsEstimationChartPlaced is not asked, a unit without estimates reads 'No estimates to show' in that section.
+```
+
+```text
+On screen the parents' names in Work Distribution behave as on the tab: the ids stand until the names arrive. The numbers are right without them, so this slice leaves it; the PDF needs that read counted and the slice of the PDF does it, for the page too.
 ```
 
 ```text
@@ -2567,7 +3461,7 @@ The page takes From and To from the server's answer, never from the browser's cl
 ```
 
 ```text
-Browser types: ReportTemplateKey gains metrics; IReport, INewReport and ReportChange become unions told apart by templateKey. ReportTypeDefinition.forOwners becomes optional and exportable: boolean is added; metrics has neither yet. The icon, the page's button and the selection's Export PDF are left out or held back by exportable; the wizard for several units lists the types with forOwners. What a report draws on its page is kept apart in unit/reportContents.ts, so the print pages do not reach it through the wizard's record.
+Browser types: ReportTemplateKey gains metrics; IReport and INewReport become unions told apart by templateKey, with notesInPdf in what all have in common. ReportTypeDefinition.forOwners becomes optional and exportable: boolean is added; metrics has neither yet. The icon, the page's button and the selection's Export PDF are left out or held back by exportable; the wizard for several units lists the types with forOwners. What a report draws on its page is kept apart in unit/reportContents.ts, so the print pages do not reach it through the wizard's record.
 ```
 
 ```text
@@ -2575,7 +3469,7 @@ The wizard's chosen type becomes state; changing it starts a new draft. TypeStep
 ```
 
 ```text
-The type's texts: title 'Metrics', purpose 'The charts you pick, always up to date.', first name 'Metrics, last 90 days' following the days until the user types one. Its sections may repeat, so a chart in the report keeps its Add button and says 'in report' beside it. It has no choice about notes in the PDF. A report whose sections are all unknown to this version says 'This version can show none of the sections of this report.'
+The type's texts: title 'Metrics', purpose 'The charts you pick, always up to date.', first name 'Metrics, last 90 days' following the days until the user types one. Its sections may repeat, so a chart in the report keeps its Add button and says 'in report' beside it; add gives the new row its id with newSectionId. Its draft keeps the choice about notes and toNewReport sends it. A report whose sections are all unknown to this version says 'This version can show none of the sections of this report.'
 ```
 
 ```text
@@ -2583,17 +3477,17 @@ Usage data: UsageDataReportTemplate.Metrics is the next number, and the browser 
 ```
 
 ```text
-The acceptance designer may add these targets as empty shapes: ReportTemplateKey with metrics and its entry in reportTypes with empty steps, and unit/metricsReport/MetricsReport.tsx drawing nothing. The server oracle asks by text and needs none.
+Cost of the widest request, the list of reports with what may be created: unit 10, reports 10 and reportCreation 10 by the schema's own @cost, plus about 5 for objects, so about 35 of 1000, the limit per request the author believes to be HotChocolate's default; the app sets no other. Worked out by hand from schema.graphql, neither the sum nor the limit was measured; the new fields add 1 or 2. The schema oracle asks the full documents and would be refused over the limit. Each chart is a request of its own, as on the tab.
 ```
 
 ```text
-If one review cannot hold this slice, cut between creating, opening and changing a report with any charts (server, wizard, page), and what surrounds it: full types on the type step, near-viewport loading with Retry, usage data. The first part is of use alone.
+The acceptance designer may add these targets as empty shapes: ReportTemplateKey with metrics and its entry in reportTypes with empty steps, unit/metricsReport/MetricsReport.tsx drawing nothing, and unit/metricsReport/reportCharts.ts with chartNamesOn(level role) answering an empty list. The server oracle asks by text and needs none.
 ```
 
 ##### Constraints
 
 ```text
-The oracles of this slice do not assert that a metrics report cannot be exported, because the next slice makes it so; that rule is held by the crafter's own tests in ReportList.test.tsx and pickLimit.test.ts, which the next slice may change.
+The oracles of this slice assert neither that a metrics report has no Edit button nor that it cannot be exported, because later slices make both so. Those rules are held by the crafter's own tests in ReportList.test.tsx and pickLimit.test.ts, which later slices may change.
 ```
 
 ##### Reuse
@@ -2615,7 +3509,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsRepor
 CreateNew
 
 ```text
-Rules of the ordered list; ReportSections is keyed by metric and forbids one twice
+Rules of the ordered list, new and read; ReportSections is keyed by metric and forbids one twice
 ```
 
 MetricsReportSection
@@ -2625,7 +3519,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsRepor
 CreateNew
 
 ```text
-One section with its id and chart, or the raw bytes of one not known
+One section with its id and chart
 ```
 
 MetricsReportRange
@@ -2695,7 +3589,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/ReportLayout
 Extend
 
 ```text
-Metrics as init property
+Metrics as init property; the notes choice is set by the caller for every type
 ```
 
 ReportLayoutChoice
@@ -2755,7 +3649,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ThenAnd
 Extend
 
 ```text
-The same members; no chart, for several units
+The same members; no chart, for several units; no longer reads or writes the notes choice
 ```
 
 IReportQueries
@@ -2775,7 +3669,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ReportQ
 Extend
 
 ```text
-The same, blocked types, options without types for one unit
+Charts, blocked types, options without types for one unit, the notes choice for every type
 ```
 
 ReportCommands
@@ -2785,7 +3679,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ReportC
 Extend
 
 ```text
-Shown ids from Freeze
+Shown ids from Freeze; the notes choice for every type
 ```
 
 ReportBulkCommands
@@ -2861,16 +3755,6 @@ metrics, from the layout already read lazily
 NewReportInput
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/NewReportInput\.cs\:3
-
-Extend
-
-```text
-metrics, the seventh parameter
-```
-
-ReportEditInput
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/ReportEditInput\.cs\:3
 
 Extend
 
@@ -3118,26 +4002,6 @@ CreateNew
 The charts a report can hold, from the tab's own placement
 ```
 
-chartTitles
-
-Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/chartTitles\.ts
-
-CreateNew
-
-```text
-Names outside the chart bodies; none can be asked for today
-```
-
-chartTitles
-
-Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/chartTitles\.test\.tsx
-
-CreateNew
-
-```text
-Name and heading agree
-```
-
 ChartInAFrame
 
 Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/dashboard\/ChartInAFrame\.tsx
@@ -3175,7 +4039,7 @@ Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/index\.ts\:35
 Extend
 
 ```text
-Exports what a report needs
+Exports
 ```
 
 BaseMetricsView
@@ -3275,7 +4139,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/reportContentFragment\.ts\:11
 Extend
 
 ```text
-metrics beside thenAndNow
+metrics
 ```
 
 reportTemplatesQuery
@@ -3345,7 +4209,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypeDefinition\
 CreateNew
 
 ```text
-Created by an earlier slice of this feature; here: exportable; forOwners optional
+Created by an earlier slice of this feature; here: exportable; forOwners and edit optional
 ```
 
 reportTypeSections
@@ -3515,7 +4379,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportList\.tsx\:244
 Extend
 
 ```text
-Export only where exportable
+Export and Edit only where the type has them; types split out
 ```
 
 ReportsTab
@@ -3638,6 +4502,326 @@ Extend
 blockedTemplateKeys
 ```
 
+StoredNotesChoice
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/StoredNotesChoice\.cs
+
+CreateNew
+
+```text
+The choice for a report of any type; it stood in ThenAndNowTemplate.cs. ReportNotesChoiceWords keeps the words
+```
+
+ThenAndNowPayload
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ThenAndNowPayload\.cs\:11
+
+Extend
+
+```text
+Loses NotesInPdf, which is no longer the type's; the member stays in the row
+```
+
+StoredNotesChoiceTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Application\/StoredNotesChoiceTest\.cs
+
+CreateNew
+
+```text
+Its rules
+```
+
+chartWords
+
+Lighthouse\.Frontend\/src\/utils\/charts\/chartWords\.ts
+
+CreateNew
+
+```text
+Name and heading of each large chart; today a text in each body
+```
+
+chartWords
+
+Lighthouse\.Frontend\/src\/utils\/charts\/chartWords\.test\.ts
+
+CreateNew
+
+```text
+Its words with renamed terms
+```
+
+useChartHeading
+
+Lighthouse\.Frontend\/src\/hooks\/useChartHeading\.ts
+
+CreateNew
+
+```text
+What a body draws as its title, on the tab and in a report
+```
+
+ChartNaming
+
+Lighthouse\.Frontend\/src\/context\/ChartNaming\.tsx
+
+CreateNew
+
+```text
+Says that the charts below stand in a report
+```
+
+CycleTimeScatterPlotChart
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/CycleTimeScatterPlotChart\.tsx\:227
+
+Extend
+
+```text
+Reads its heading
+```
+
+WorkItemAgingChart
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/WorkItemAgingChart\.tsx\:346
+
+Extend
+
+```text
+Reads its heading
+```
+
+LoadBalanceMatrixChart
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/LoadBalanceMatrixChart\.tsx\:109
+
+Extend
+
+```text
+Reads its heading
+```
+
+CumulativeStateTimeChart
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/CumulativeStateTimeChart\.tsx\:282
+
+Extend
+
+```text
+Reads its heading
+```
+
+FeatureSizeScatterPlotChart
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/FeatureSizeScatterPlotChart\.tsx\:392
+
+Extend
+
+```text
+Reads its heading
+```
+
+EstimationVsCycleTimeChart
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/EstimationVsCycleTimeChart\.tsx\:94
+
+Extend
+
+```text
+Reads its heading
+```
+
+ProcessBehaviourChart
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/ProcessBehaviourChart\.tsx\:174
+
+Extend
+
+```text
+Takes its whole heading instead of adding words to a title
+```
+
+createMockWorkItem
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/ProcessBehaviourChart\.test\.tsx\:116
+
+Extend
+
+```text
+The heading it takes
+```
+
+PercentilesOverTimeWidget
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/PercentilesOverTimeWidget\.tsx\:85
+
+Extend
+
+```text
+Reads its heading
+```
+
+PbcOverTimeWidget
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/PbcOverTimeWidget\.tsx\:132
+
+Extend
+
+```text
+Reads its heading
+```
+
+WithinSleOverTimeWidget
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/WithinSleOverTimeWidget\.tsx\:34
+
+Extend
+
+```text
+Reads its heading; the target as a small line in a report
+```
+
+useProcessBehaviourChart
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/processBehaviour\/useProcessBehaviourChart\.tsx\:127
+
+Extend
+
+```text
+Titles from chartWords
+```
+
+closedTitle
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/itemLists\.ts\:14
+
+Extend
+
+```text
+closedTitle and startedTitle read chartWords
+```
+
+useThroughputChart
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/throughput\/useThroughputChart\.tsx\:26
+
+Extend
+
+```text
+Title from useChartHeading
+```
+
+useArrivalsChart
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/arrivals\/useArrivalsChart\.tsx\:13
+
+Extend
+
+```text
+The same
+```
+
+WorkInProgressChart
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/workInProgress\/WorkInProgressChart\.tsx\:6
+
+Extend
+
+```text
+The same
+```
+
+useTotalAgeOverTimeChart
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/workInProgress\/useTotalAgeOverTimeChart\.tsx\:19
+
+Extend
+
+```text
+The same
+```
+
+useFlowDiagram
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/workInProgress\/useFlowDiagram\.tsx\:24
+
+Extend
+
+```text
+The same
+```
+
+blockedTileReads
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/blocked\/useBlockedCharts\.tsx\:20
+
+Extend
+
+```text
+The same
+```
+
+PredictabilityBody
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/predictability\/PredictabilityBody\.tsx\:11
+
+Extend
+
+```text
+The same
+```
+
+useWorkDistributionChart
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/workDistribution\/useWorkDistributionChart\.tsx\:15
+
+Extend
+
+```text
+The same
+```
+
+ChartInAFrame
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/dashboard\/ChartInAFrame\.test\.tsx
+
+CreateNew
+
+```text
+Each of the 23 in a report draws its name once and no other title
+```
+
+reportListActions
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/reportListActions\.ts
+
+CreateNew
+
+```text
+Split out of ReportList.tsx
+```
+
+ReportsPage
+
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/ReportsPage\.tsx\:113
+
+Extend
+
+```text
+Import of the split types
+```
+
+useReportEditing
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/useReportEditing\.tsx\:38
+
+Extend
+
+```text
+Offers Edit where the type can be changed
+```
+
 ##### Impact
 
 implementation
@@ -3657,7 +4841,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsRepor
 Changed
 
 ```text
-Rules of the ordered list; ReportSections is keyed by metric and forbids one twice
+Rules of the ordered list, new and read; ReportSections is keyed by metric and forbids one twice
 ```
 
 implementation
@@ -3667,7 +4851,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsRepor
 Changed
 
 ```text
-One section with its id and chart, or the raw bytes of one not known
+One section with its id and chart
 ```
 
 implementation
@@ -3737,7 +4921,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/ReportLayout
 Changed
 
 ```text
-Metrics as init property
+Metrics as init property; the notes choice is set by the caller for every type
 ```
 
 implementation
@@ -3797,7 +4981,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ThenAnd
 Changed
 
 ```text
-The same members; no chart, for several units
+The same members; no chart, for several units; no longer reads or writes the notes choice
 ```
 
 implementation
@@ -3817,7 +5001,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ReportQ
 Changed
 
 ```text
-The same, blocked types, options without types for one unit
+Charts, blocked types, options without types for one unit, the notes choice for every type
 ```
 
 implementation
@@ -3827,7 +5011,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/ReportC
 Changed
 
 ```text
-Shown ids from Freeze
+Shown ids from Freeze; the notes choice for every type
 ```
 
 implementation
@@ -3903,16 +5087,6 @@ metrics, from the layout already read lazily
 implementation
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/NewReportInput\.cs
-
-Changed
-
-```text
-metrics, the seventh parameter
-```
-
-implementation
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/ReportEditInput\.cs
 
 Changed
 
@@ -4162,26 +5336,6 @@ The charts a report can hold, from the tab's own placement
 
 implementation
 
-Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/chartTitles\.ts
-
-Changed
-
-```text
-Names outside the chart bodies; none can be asked for today
-```
-
-test
-
-Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/chartTitles\.test\.tsx
-
-Changed
-
-```text
-Name and heading agree
-```
-
-implementation
-
 Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/dashboard\/ChartInAFrame\.tsx
 
 Changed
@@ -4387,7 +5541,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypeDefinition\
 Changed
 
 ```text
-exportable; forOwners optional
+exportable; forOwners and edit optional
 ```
 
 implementation
@@ -4557,7 +5711,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportList\.tsx
 Changed
 
 ```text
-Export only where exportable
+Export and Edit only where the type has them; types split out
 ```
 
 implementation
@@ -4680,6 +5834,326 @@ Changed
 blockedTemplateKeys
 ```
 
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/StoredNotesChoice\.cs
+
+Changed
+
+```text
+The choice for a report of any type; it stood in ThenAndNowTemplate.cs. ReportNotesChoiceWords keeps the words
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Reports\/ThenAndNowPayload\.cs
+
+Changed
+
+```text
+Loses NotesInPdf, which is no longer the type's; the member stays in the row
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Application\/StoredNotesChoiceTest\.cs
+
+Changed
+
+```text
+Its rules
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/utils\/charts\/chartWords\.ts
+
+Changed
+
+```text
+Name and heading of each large chart; today a text in each body
+```
+
+test
+
+Lighthouse\.Frontend\/src\/utils\/charts\/chartWords\.test\.ts
+
+Changed
+
+```text
+Its words with renamed terms
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/hooks\/useChartHeading\.ts
+
+Changed
+
+```text
+What a body draws as its title, on the tab and in a report
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/context\/ChartNaming\.tsx
+
+Changed
+
+```text
+Says that the charts below stand in a report
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/CycleTimeScatterPlotChart\.tsx
+
+Changed
+
+```text
+Reads its heading
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/WorkItemAgingChart\.tsx
+
+Changed
+
+```text
+Reads its heading
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/LoadBalanceMatrixChart\.tsx
+
+Changed
+
+```text
+Reads its heading
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/CumulativeStateTimeChart\.tsx
+
+Changed
+
+```text
+Reads its heading
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/FeatureSizeScatterPlotChart\.tsx
+
+Changed
+
+```text
+Reads its heading
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/EstimationVsCycleTimeChart\.tsx
+
+Changed
+
+```text
+Reads its heading
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/ProcessBehaviourChart\.tsx
+
+Changed
+
+```text
+Takes its whole heading instead of adding words to a title
+```
+
+test
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/ProcessBehaviourChart\.test\.tsx
+
+Changed
+
+```text
+The heading it takes
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/PercentilesOverTimeWidget\.tsx
+
+Changed
+
+```text
+Reads its heading
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/PbcOverTimeWidget\.tsx
+
+Changed
+
+```text
+Reads its heading
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/pages\/Common\/MetricsView\/WithinSleOverTimeWidget\.tsx
+
+Changed
+
+```text
+Reads its heading; the target as a small line in a report
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/processBehaviour\/useProcessBehaviourChart\.tsx
+
+Changed
+
+```text
+Titles from chartWords
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/itemLists\.ts
+
+Changed
+
+```text
+closedTitle and startedTitle read chartWords
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/throughput\/useThroughputChart\.tsx
+
+Changed
+
+```text
+Title from useChartHeading
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/arrivals\/useArrivalsChart\.tsx
+
+Changed
+
+```text
+The same
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/workInProgress\/WorkInProgressChart\.tsx
+
+Changed
+
+```text
+The same
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/workInProgress\/useTotalAgeOverTimeChart\.tsx
+
+Changed
+
+```text
+The same
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/workInProgress\/useFlowDiagram\.tsx
+
+Changed
+
+```text
+The same
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/blocked\/useBlockedCharts\.tsx
+
+Changed
+
+```text
+The same
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/predictability\/PredictabilityBody\.tsx
+
+Changed
+
+```text
+The same
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/workDistribution\/useWorkDistributionChart\.tsx
+
+Changed
+
+```text
+The same
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/dashboard\/ChartInAFrame\.test\.tsx
+
+Changed
+
+```text
+Each of the 23 in a report draws its name once and no other title
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/reportListActions\.ts
+
+Changed
+
+```text
+Split out of ReportList.tsx
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/ReportsPage\.tsx
+
+Changed
+
+```text
+Import of the split types
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/useReportEditing\.tsx
+
+Changed
+
+```text
+Offers Edit where the type can be changed
+```
+
 ##### Agreement
 
 GraphQL schema of reports
@@ -4740,6 +6214,42 @@ Migrated
 
 ```text
 A new template key; an older version lists such a report as not supported
+```
+
+Stored choice about notes
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/StoredNotesChoice\.cs
+
+Producer
+
+UnchangedCompatible
+
+```text
+Same member and words as old Then & Now rows; an older version reads it
+```
+
+Names of the charts
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/ReportChartCatalog\.cs
+
+Producer
+
+Migrated
+
+```text
+New closed list
+```
+
+Names of the charts
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/reportCharts\.ts
+
+Consumer
+
+Migrated
+
+```text
+New; held to the same file
 ```
 
 Usage data report type
@@ -4828,20 +6338,24 @@ None.
 
 ##### Constructors
 
-MetricsReportSections\.Of
+MetricsReportSections\.New
 
-\(IReadOnlyList\<AskedMetricsSection\> asked\, MetricsReportSections stored\, LevelRole role\) \-\> ReportOutcome\<MetricsReportSections\>
+\(IReadOnlyList\<AskedMetricsSection\> asked\, LevelRole role\) \-\> ReportOutcome\<MetricsReportSections\>
 
 MetricsReportRange\.Of
 
 \(int daysBack\) \-\> ReportOutcome\<MetricsReportRange\>
 
+chartWordsOf
+
+\(words\: \{ getTerm\, itemsWord\, sizeTitle \}\) \=\> Record\<LargeChart\, \{ name\: string\; heading\?\: string \}\>
+
 ##### Laws
 
-###### L3
+###### L7
 
 ```text
-Reading back what was stored gives the sections asked, in order, each with an id no other section of the report has
+Reading back what was created gives the sections asked, in order, each with an id no other section of the report has
 ```
 
 RoundTrip
@@ -4865,15 +6379,11 @@ the same chart twice
 ```
 
 ```text
-add after removing the last one
+all 23 on an upper unit
 ```
 
 ```text
-edit with an unknown section stored
-```
-
-```text
-unknown section holds the highest number
+a stored section of an unknown kind between two known ones
 ```
 
 ```text
@@ -4930,7 +6440,7 @@ A closed set of cases; the server has no property library
 
 None.
 
-###### L5
+###### L8
 
 ```text
 A chart is offered for a level exactly when it is accepted for that level and drawn on its Metrics tab
@@ -4949,11 +6459,57 @@ Finite
 ###### Cases
 
 ```text
-all 23 keys on a leaf unit
+all 23 names on a leaf unit
 ```
 
 ```text
-all 23 keys on an upper unit
+all 23 names on an upper unit
+```
+
+```text
+A closed set of cases; the server has no property library
+```
+
+###### Evidence
+
+None.
+
+###### L9
+
+```text
+The choice about notes read back is the one asked, for a report of any type, and nothing else of the stored content changes by it
+```
+
+RoundTrip
+
+Application
+
+StoredNotesChoice
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+none named
+```
+
+```text
+each of the three choices
+```
+
+```text
+a made-up type
+```
+
+```text
+a Then & Now row of an older version
+```
+
+```text
+a word a later version stored
 ```
 
 ```text
@@ -4978,9 +6534,21 @@ One chart may be in a report twice
 Two sections with throughput: removing one by its chart removes both
 ```
 
+```text
+A section's name and the heading of its chart are one text
+```
+
+```text
+On the tab the heading can lean on what stands around it
+```
+
+```text
+The scatterplot is headed 'Cycle Time', which in a picker says too little beside 'Cycle Time Process Behaviour Chart'
+```
+
 ##### Claims
 
-###### C2
+###### C4
 
 ```text
 A chart the unit's level lacks is never stored
@@ -4996,7 +6564,7 @@ MetricsReportSections
 AskedMetricsSection and LevelRole
 ```
 
-MetricsReportSections\.Of
+MetricsReportSections\.New
 
 MetricsReportTemplate
 
@@ -5043,7 +6611,7 @@ Pass
 DesignedNotBuilt
 
 ```text
-ReportTemplate.charts -> picker -> NewReport.metrics -> MetricsReportSections.Of -> payload -> Report.metrics -> reportCharts -> ChartInAFrame
+ReportTemplate.charts -> picker -> NewReport.metrics -> MetricsReportSections.New -> payload -> Report.metrics -> reportCharts -> ChartInAFrame
 ```
 
 ###### Evidence
@@ -5051,17 +6619,17 @@ ReportTemplate.charts -> picker -> NewReport.metrics -> MetricsReportSections.Of
 None.
 
 ```text
-Two saves of one report
+A valid report of the new type can be made
 ```
 
-Safety
+Inhabitation
 
 Pass
 
-Observed
+DesignedNotBuilt
 
 ```text
-The existing ConcurrencyToken; unchanged by this slice
+90 days and one chart of the level: the wizard's own start plus one Add
 ```
 
 ###### Evidence
@@ -5096,7 +6664,7 @@ Fast scrolling asks for many
 
 useNearViewport
 
-###### Y3
+###### Y7
 
 Bypass
 
@@ -5105,7 +6673,7 @@ A chart is added to the Metrics tab only
 ```
 
 ```text
-The build and the catalog test name it
+The build and the test of the two lists name it
 ```
 
 ```text
@@ -5121,6 +6689,84 @@ None
 ```
 
 reportCharts\.ts
+
+###### Y8
+
+Bypass
+
+```text
+A type's toNewReport leaves the choice about notes out
+```
+
+```text
+The step shows the choice for every type
+```
+
+```text
+Nothing
+```
+
+```text
+A choice made and not stored
+```
+
+```text
+A later type must have it in its own oracle, as this one has
+```
+
+metricsReportDraft\.ts
+
+###### Y9
+
+Stressor
+
+```text
+A page stays open over midnight, or its unit moves to another level
+```
+
+```text
+Days in the header and numbers belong to the same answer
+```
+
+```text
+Yesterday's days until the page is read again; a chart the new level lacks is skipped
+```
+
+```text
+A header with new days over old numbers
+```
+
+```text
+None
+```
+
+MetricsReport\.tsx
+
+###### Y10
+
+Stressor
+
+```text
+The licence lapses while a unit has two metrics reports
+```
+
+```text
+Both can be opened and deleted
+```
+
+```text
+A third is refused
+```
+
+```text
+An existing report locked
+```
+
+```text
+None
+```
+
+ReportCapPolicy
 
 ##### Architectural tests
 
@@ -5138,7 +6784,49 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualified
 
 ##### Contract tests
 
-None.
+###### T4
+
+```text
+The charts the server offers and accepts on a level are exactly those the browser can draw there; both are held to the one file report-charts.json
+```
+
+Names of the charts
+
+ReportChartCatalog through ReportTemplate\.charts
+
+Lighthouse\.Frontend\/src\/modules\/reports\/samples\/report\-charts\.json
+
+```text
+The names for a leaf and for an upper unit, equal as sets to the file's
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/MetricsReportsOverGraphQlTest\.cs
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~MetricsReportsOverGraphQlTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'
+```
+
+###### T5
+
+```text
+The charts the server offers and accepts on a level are exactly those the browser can draw there; both are held to the one file report-charts.json
+```
+
+Names of the charts
+
+reportCharts\.ts\, the browser\'s registry
+
+Lighthouse\.Frontend\/src\/modules\/reports\/samples\/report\-charts\.json
+
+```text
+The names for a leaf and for an upper unit, equal as sets to the file's
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/reportCharts\.test\.ts
+
+```text
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/reportCharts.test.ts
+```
 
 ### S3
 
@@ -5416,6 +7104,166 @@ Extend
 The export names the type
 ```
 
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printTerms\.ts
+
+Create
+
+```text
+Split out
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printContentEffects\.ts
+
+Create
+
+```text
+Split out
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printPageLook\.ts
+
+Create
+
+```text
+Split out
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/failureLook\.ts
+
+Create
+
+```text
+Split out
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/CreditFooter\.tsx
+
+Extend
+
+```text
+Import of the split types
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintPage\.tsx
+
+Extend
+
+```text
+Import of the split types
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportsPrintPage\.tsx
+
+Extend
+
+```text
+Import of the split types
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/reportPrintRoutes\.tsx
+
+Extend
+
+```text
+Import of the split types
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
+
+Extend
+
+```text
+Import of the split types
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/WorkDistributionChart\.tsx
+
+Extend
+
+```text
+Takes the names of the parents, asks nothing
+```
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/WorkDistributionChart\.test\.tsx
+
+Extend
+
+```text
+The same
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/workDistribution\/useWorkDistributionChart\.tsx
+
+Extend
+
+```text
+Asks the names and counts them
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/parentNamesRead\.ts
+
+Create
+
+```text
+useParentWorkItems asks for other screens and has no print question
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/parentNamesRead\.test\.ts
+
+Create
+
+```text
+Its rules
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/blackoutPeriodsRead\.ts
+
+Extend
+
+```text
+Tells a failure
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/cycleTimes\/useCycleTimeScatterplot\.tsx
+
+Extend
+
+```text
+None on a failure, and says so
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/sleRisk\/sleRiskOfUnit\.ts
+
+Extend
+
+```text
+Tells a failure
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/aging\/useAgingChart\.tsx
+
+Extend
+
+```text
+Says when the risk is missing
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/standAloneChart\.ts
+
+Extend
+
+```text
+isIncomplete
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/chartReads\.enforcement\.test\.ts
+
+Create
+
+```text
+No chart asks past the reads
+```
+
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/MetricsReportAsPdf\.test\.tsx
 
 #### Verification
@@ -5438,15 +7286,15 @@ None.
 #### Public oracle
 
 ```text
-Export a metrics report as PDF, alone and in a selection with a Then & Now report, with the screen still holding older answers of the same charts; then again with one chart failing, and with one that never answers
+Export a metrics report as PDF, alone and in a selection with a Then & Now report, with the screen still holding older answers of the same charts; with notes to print; then again with one chart failing, with one that never answers, and with the names of the parents in Work Distribution once late and once failing
 ```
 
 ```text
-Every chart asks the server anew and the dialog opens once, after the last answer; the document has one page per section in the report's order with its title, the unit, the days covered and the time of printing, in the light theme and without animation, and the Then & Now pages as before. A failing chart opens no dialog and is named with Retry, which asks again; no usage event but the export's own is sent
+Every chart asks the server anew and the dialog opens once, after the last answer; the document has one page per section in the report's order with its title, the unit, the days covered and the time of printing, in the light theme and without animation, the notes after the last section when the report says so, and the Then & Now pages as before. No parent stands as a bare id. A failing chart opens no dialog and is named with Retry, which asks again; no usage event but the export's own is sent
 ```
 
 ```text
-Printing an answer the screen kept, opening the dialog while a section is on its way, saying only that part of the page could not be loaded, or two sections on one page
+Printing an answer the screen kept, opening the dialog while a section is on its way, saying only that part of the page could not be loaded, printing ids because the names were late, leaving out the notes of a metrics report, or two sections on one page
 ```
 
 ##### Promises
@@ -5462,7 +7310,7 @@ P12
 #### Prefactoring
 
 ```text
-Behaviour-free commits before the change. ReportPrintDocument.tsx: the repeated line, the table and the room for the credit move to PrintedPages.tsx, what is Then & Now's stays. printPageState.ts: split-now, PrintPageInputs and PrintNotesRead to printPageInputs.ts, PrintLoadState to printLoadState.ts; PrintPageState stays with its rule. PrintFrameHost.tsx: timeAFrameIsGivenMs moves to timeAFrameIsGiven.ts. metricRead.ts: not-applicable, its types build one read and nothing here changes them.
+Behaviour-free commits before the change, one decision per file. ReportPrintDocument.tsx (one type): the repeated line, the table and the room for the credit move to PrintedPages.tsx, what is Then & Now's stays. printPageState.ts: split-now, PrintPageInputs and PrintNotesRead to printPageInputs.ts, PrintLoadState to printLoadState.ts; PrintPageState stays with its rule. PrintFrameHost.tsx: timeAFrameIsGivenMs moves to timeAFrameIsGiven.ts. ReportPrintContent.tsx: split-now, PrintTerms to printTerms.ts, PrintContentEffects to printContentEffects.ts, PrintPageLook to printPageLook.ts; its props and Printable stay, they are private. printFailureLook.ts: split-now, FailureLook to failureLook.ts; AsksAgain and ReadErrors stay, they are the private shape of its parameter. ReportPrintBundle.tsx: not-applicable, two props types private to its two components. standAloneChart.ts: not-applicable, what goes into a chart and what comes out of it, one contract that every chart file imports. WorkDistributionChart.tsx: not-applicable, private shapes of one drawing.
 ```
 
 ```text
@@ -5490,7 +7338,7 @@ A section is drawn in a box of 186 by 120 mm, the text width of A4 with 12 mm ma
 ```
 
 ```text
-Each sheet carries the repeated line of the report: unit, report name, 'Last 90 days, 1 Oct to 29 Dec 2026', 'Produced <day, time>'. The first page also has the report's name as its title, as Then & Now has. A metrics report prints no notes, because it has no choice about them.
+Each sheet carries the repeated line of the report: unit, report name, 'Last 90 days, 1 Oct to 29 Dec 2026', 'Produced <day, time>'. The first page also has the report's name as its title, as Then & Now has. A section's title stands once, drawn by the chart's body from chartWords as on the report page.
 ```
 
 ```text
@@ -5498,7 +7346,7 @@ What a print may read: the report, notes, unit name and terms through PrintReadP
 ```
 
 ```text
-flow-metrics gets PrintedCharts, a provider that holds the time it was mounted. Below it useMetricRead, useChosenRecord and useChartUnit use the read's print question (own key, refetchOnMount always) and count an answer only when it arrived after that time; an answer from before is as good as none, and no last answer stands in. Above it, on screen, nothing changes.
+flow-metrics gets PrintedCharts, a provider that holds the time it was mounted. Below it useQuestionOnScreen, which useMetricRead and the SLE risk stand on, useChosenRecord and useChartUnit use the read's print question (own key, refetchOnMount always) and count an answer only when it arrived after that time; an answer from before is as good as none, and no last answer stands in. Above it, on screen, nothing changes.
 ```
 
 ```text
@@ -5535,6 +7383,22 @@ Host check once built, no automated test can see paper: export a PDF with one Th
 
 ```text
 The acceptance designer may add as empty shapes the sections member of the inputs (not read yet) and an entry for metrics in printedReports.ts drawing nothing.
+```
+
+```text
+Notes print for a metrics report as for Then & Now: the same useNotesToPrint and ReportPrintNotes, asked by the report's own notesInPdf, on pages of their own after the last section. PrintedPages draws them, so no type hands them in.
+```
+
+```text
+Every read a chart makes, looked for in all 23 (components/Common/Charts, pages/Common/MetricsView, flow-metrics; by reading and text search on 2026-12-29). Outside the counted hooks stood three: the names of the parents (WorkDistributionChart.tsx, an effect that calls featureService), the SLE risk of the items in Work Item Aging (sleRiskOfUnit.ts, its loading counts, its failure is silent), and the blackout periods in the scatterplot (blackoutPeriodsRead.ts, counted, a failure becomes an empty list). The other effects in the charts keep what is shown and hidden, days and axes and ask nothing. Lists open on a click only and are not printed.
+```
+
+```text
+The names of the parents become a read as the others, reads/parentNamesRead.ts, made for the parents of the items shown as blackoutPeriodsRead is made for its service. useWorkDistributionChart asks it once the items are in and hands the names to the chart, which loses its effect. Loading counts in the chart's status, so the tab and the report page wait for the names instead of showing ids first; a failure there still shows the chart with the ids.
+```
+
+```text
+ChartView gets the optional member isIncomplete: a read the screen forgives has failed (names of parents, SLE risk, blackout periods). blackoutPeriodsRead and useSleRiskOfItems tell their failure for it. On screen nothing reads it and nothing changes. PrintedChart counts an incomplete chart as failed, so paper never shows ids, a missing risk or a missing blackout period without a word, and Retry asks those reads again too.
 ```
 
 ##### Constraints
@@ -5883,6 +7747,206 @@ Extend
 The export names the type
 ```
 
+printTerms
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printTerms\.ts
+
+CreateNew
+
+```text
+Split out
+```
+
+printContentEffects
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printContentEffects\.ts
+
+CreateNew
+
+```text
+Split out
+```
+
+printPageLook
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printPageLook\.ts
+
+CreateNew
+
+```text
+Split out
+```
+
+failureLook
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/failureLook\.ts
+
+CreateNew
+
+```text
+Split out
+```
+
+CreditFooter
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/CreditFooter\.tsx\:36
+
+Extend
+
+```text
+Import of the split types
+```
+
+ReportPrintPage
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintPage\.tsx\:25
+
+Extend
+
+```text
+Import of the split types
+```
+
+ReportsPrintPage
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportsPrintPage\.tsx\:24
+
+Extend
+
+```text
+Import of the split types
+```
+
+reportPrintRoutes
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/reportPrintRoutes\.tsx\:140
+
+Extend
+
+```text
+Import of the split types
+```
+
+theReport
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx\:64
+
+Extend
+
+```text
+Import of the split types
+```
+
+WorkDistributionChart
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/WorkDistributionChart\.tsx\:37
+
+Extend
+
+```text
+Takes the names of the parents, asks nothing
+```
+
+generateMockWorkItem
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/WorkDistributionChart\.test\.tsx\:80
+
+Extend
+
+```text
+The same
+```
+
+useWorkDistributionChart
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/workDistribution\/useWorkDistributionChart\.tsx\:15
+
+Extend
+
+```text
+Asks the names and counts them
+```
+
+parentNamesRead
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/parentNamesRead\.ts
+
+CreateNew
+
+```text
+useParentWorkItems asks for other screens and has no print question
+```
+
+parentNamesRead
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/parentNamesRead\.test\.ts
+
+CreateNew
+
+```text
+Its rules
+```
+
+blackoutPeriodsRead
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/blackoutPeriodsRead\.ts\:13
+
+Extend
+
+```text
+Tells a failure
+```
+
+useCycleTimeScatterplot
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/cycleTimes\/useCycleTimeScatterplot\.tsx\:70
+
+Extend
+
+```text
+None on a failure, and says so
+```
+
+withSleRiskOf
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/sleRisk\/sleRiskOfUnit\.ts\:11
+
+Extend
+
+```text
+Tells a failure
+```
+
+useAgingChart
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/aging\/useAgingChart\.tsx\:46
+
+Extend
+
+```text
+Says when the risk is missing
+```
+
+ChartView
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/standAloneChart\.ts\:12
+
+Extend
+
+```text
+isIncomplete
+```
+
+chartReads
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/chartReads\.enforcement\.test\.ts
+
+CreateNew
+
+```text
+No chart asks past the reads
+```
+
 ##### Impact
 
 implementation
@@ -6225,6 +8289,206 @@ Changed
 The export names the type
 ```
 
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printTerms\.ts
+
+Changed
+
+```text
+Split out
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printContentEffects\.ts
+
+Changed
+
+```text
+Split out
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printPageLook\.ts
+
+Changed
+
+```text
+Split out
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/failureLook\.ts
+
+Changed
+
+```text
+Split out
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/CreditFooter\.tsx
+
+Changed
+
+```text
+Import of the split types
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintPage\.tsx
+
+Changed
+
+```text
+Import of the split types
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportsPrintPage\.tsx
+
+Changed
+
+```text
+Import of the split types
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/reportPrintRoutes\.tsx
+
+Changed
+
+```text
+Import of the split types
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintedNotes\.test\.tsx
+
+Changed
+
+```text
+Import of the split types
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/WorkDistributionChart\.tsx
+
+Changed
+
+```text
+Takes the names of the parents, asks nothing
+```
+
+test
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/WorkDistributionChart\.test\.tsx
+
+Changed
+
+```text
+The same
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/workDistribution\/useWorkDistributionChart\.tsx
+
+Changed
+
+```text
+Asks the names and counts them
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/parentNamesRead\.ts
+
+Changed
+
+```text
+useParentWorkItems asks for other screens and has no print question
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/parentNamesRead\.test\.ts
+
+Changed
+
+```text
+Its rules
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/reads\/blackoutPeriodsRead\.ts
+
+Changed
+
+```text
+Tells a failure
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/cycleTimes\/useCycleTimeScatterplot\.tsx
+
+Changed
+
+```text
+None on a failure, and says so
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/sleRisk\/sleRiskOfUnit\.ts
+
+Changed
+
+```text
+Tells a failure
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/aging\/useAgingChart\.tsx
+
+Changed
+
+```text
+Says when the risk is missing
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/charts\/standAloneChart\.ts
+
+Changed
+
+```text
+isIncomplete
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/chartReads\.enforcement\.test\.ts
+
+Changed
+
+```text
+No chart asks past the reads
+```
+
 ##### Agreement
 
 PrintPageInputs
@@ -6253,7 +8517,11 @@ Decides from them; an empty list decides as today
 
 ##### Not applicable
 
-None.
+contract_tests
+
+```text
+Nothing new goes over the wire; the reads are the ones the screen uses
+```
 
 ##### Boundaries
 
@@ -6385,7 +8653,7 @@ Open the page, update the unit, export: the PDF would show the numbers from befo
 
 ##### Claims
 
-###### C3
+###### C6
 
 ```text
 An answer from before the export is never printed
@@ -6403,14 +8671,14 @@ Any cached answer
 
 PrintedCharts provider
 
-useMetricRead
+useQuestionOnScreen
 
 ```text
 A request per read, and the new number on the page
 ```
 
 ```text
-A chart that queries without useMetricRead; the oracle counts requests for all 23
+A chart that asks past flow-metrics' reads; an enforcement test forbids that for the 23 charts
 ```
 
 ##### States
@@ -6473,6 +8741,24 @@ The deadline from the mount turns every pending section into a failed one
 
 None.
 
+```text
+Every read of a chart is counted before paper
+```
+
+Safety
+
+Pass
+
+DesignedNotBuilt
+
+```text
+The three reads outside the counted hooks become reads of flow-metrics; isIncomplete carries a forgiven failure to PrintedChart
+```
+
+###### Evidence
+
+None.
+
 ##### Risks
 
 ###### Y4
@@ -6527,6 +8813,58 @@ Same rule as a failed part today
 
 printPageStateOf
 
+###### Y13
+
+Stressor
+
+```text
+Two exports of the same unit at once
+```
+
+```text
+Each prints only what arrived after its own start
+```
+
+```text
+Both use one request that is under way
+```
+
+```text
+One export printing an answer that came before it began
+```
+
+```text
+None
+```
+
+PrintedCharts
+
+###### Y14
+
+Stressor
+
+```text
+A long report name and chart name in landscape
+```
+
+```text
+The chart is whole
+```
+
+```text
+The credit moves to the next page
+```
+
+```text
+A chart cut or split
+```
+
+```text
+Seen on paper only, by the host
+```
+
+PrintedPages\.tsx
+
 ##### Architectural tests
 
 ###### T3
@@ -6540,6 +8878,1355 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/reportPrint\.enforceme
 ```text
 pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/print/reportPrint.enforcement.test.ts
 ```
+
+###### T6
+
+```text
+No file a large chart draws with asks a service by itself: what the 23 charts import under components/Common/Charts and pages/Common/MetricsView does not read ApiServiceContext, except a list opened by a click
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/chartReads\.enforcement\.test\.ts
+
+```text
+pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics/chartReads.enforcement.test.ts
+```
+
+##### Contract tests
+
+None.
+
+### S4
+
+#### Targets
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsReportSections\.cs
+
+Extend
+
+```text
+Keeps stored nodes; Edited
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsReportSection\.cs
+
+Extend
+
+```text
+The stored node of a section
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsReportRange\.cs
+
+Extend
+
+```text
+Writes the days into the stored range
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/AskedMetricsSection\.cs
+
+Extend
+
+```text
+An optional id
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/AskedMetricsReport\.cs
+
+Extend
+
+```text
+Days and sections may be left out
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/MetricsReportPayload\.cs
+
+Extend
+
+```text
+The stored tree to change
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/MetricsReportTemplate\.cs
+
+Extend
+
+```text
+Edit
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/MetricsReportEditInput\.cs
+
+Create
+
+```text
+MetricsReportInput asks everything and has no ids
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/MetricsReportSectionEditInput\.cs
+
+Create
+
+```text
+The same
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/ReportEditInput\.cs
+
+Extend
+
+```text
+metrics, the seventh parameter
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/ReportChangeFields\.cs
+
+Extend
+
+```text
+Passes metrics of an edit on and refuses a mix
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/ReportsModule\.cs
+
+Extend
+
+```text
+Registers the inputs
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReportsMembership\.cs
+
+Extend
+
+```text
+Places the new types
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Domain\/MetricsReportSectionsTest\.cs
+
+Extend
+
+```text
+The cases of Edited
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Domain\/MetricsReportRangeTest\.cs
+
+Extend
+
+```text
+An unknown member stays
+```
+
+Lighthouse\.Frontend\/schema\.graphql
+
+Extend
+
+```text
+Written with LIGHTHOUSE_WRITE_GRAPHQL_SCHEMA=1
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/models\/Report\.ts
+
+Extend
+
+```text
+ReportChange by type
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/models\/metricsReport\.ts
+
+Extend
+
+```text
+What a change sends
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypes\.ts
+
+Extend
+
+```text
+metrics gets its member edit
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypes\.test\.ts
+
+Extend
+
+```text
+The same
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportRefusalCopy\.ts
+
+Extend
+
+```text
+Words for the two refusals about ids of this type
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportRefusalCopy\.test\.ts
+
+Extend
+
+```text
+The same
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/metricsReportDraft\.ts
+
+Extend
+
+```text
+draftOf and toChange
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/metricsReportDraft\.test\.ts
+
+Extend
+
+```text
+The law of what is sent
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/metricsReportSections\.ts
+
+Extend
+
+```text
+Ids of read sections
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/StartStep\.tsx
+
+Extend
+
+```text
+Starts with the stored days
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportList\.test\.tsx
+
+Extend
+
+```text
+A metrics report can be changed now
+```
+
+docs\/reports\/metrics\.md
+
+Extend
+
+```text
+Changing it
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ChangingAMetricsReportOverGraphQlTest\.cs
+
+#### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~ChangingAMetricsReportOverGraphQlTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.test.ts
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~CommittedGraphQlSchemaTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'
+```
+
+#### Supports
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/ChangingAMetricsReport\.test\.tsx
+
+Lighthouse\.Frontend\/src\/tests\/ChangedMetricsReportKit\.tsx
+
+Lighthouse\.Frontend\/src\/modules\/reports\/samples\/metrics\-report\-change\-answers\.json
+
+None.
+
+None.
+
+#### Public oracle
+
+```text
+Through the schema: rename a metrics report whose row a later version wrote, with settings and a list in a known section, an unknown member in the range and at the root, and a section of an unknown kind; change days and sections, add after removing the last, name an id the report lacks, one twice, one with another chart, save on an outdated token, change the notes choice, add a note, delete. In the browser: open Edit on the page and in the list, move, remove, add the same chart again, save
+```
+
+```text
+After the rename the row's content is the same, member by member. Asked sections stand in the asked order with their ids and all their stored members, a new one has an id no section of the report had, unknown ones stand behind, an unnamed known one is gone. Each wrong request is refused with its reason and changes nothing; the outdated save is refused as today. The wizard starts with what is stored and sends ids for stored sections only
+```
+
+```text
+Writing the known members anew and so losing settings, list, or an unknown member anywhere; dropping an unknown section; giving a new section the id of a skipped one; sending the wizard's own id of an unsaved section
+```
+
+##### Promises
+
+P1
+
+P4
+
+P8
+
+#### Prefactoring
+
+None.
+
+#### Records
+
+##### Decisions
+
+```text
+An edit never writes the stored content anew, it changes the stored JSON tree, as ReportSections does for Then & Now. MetricsReportSections keeps the stored node of every section, and Edited(asked) takes a deep copy of the node of each named one. The range object and the root object are changed member by member. So every member this version does not know stays: at the root, in the range, in a named section and in its settings.
+```
+
+```text
+Edited answers the asked sections in the asked order, then every stored section this version cannot read or the level lacks, in their stored order. A known section that is not named was removed by the user and is gone, with all it held.
+```
+
+```text
+A stored section's chart cannot be changed: naming its id with another chart is refused UNKNOWN_SECTION, because settings kept from one chart would be wrong for another. The wizard never sends that. An id the report does not hold, or that of a section it does not show, is refused UNKNOWN_SECTION, one named twice DUPLICATE_SECTION, no section named NO_SECTION even when unknown ones are stored.
+```
+
+```text
+A new section gets s<n>, n one above the highest number any stored section has, those skipped or removed by this edit included.
+```
+
+```text
+ShownMetricKeysJson becomes the ids of all sections stored after the edit, the kept ones included.
+```
+
+```text
+GraphQL: ReportEdit.metrics: MetricsReportEditInput { daysBack sections [{ id chart }] }, both members optional, id null for a new section. A member not named is not changed, so a rename alone sends neither. metrics on a Then & Now report, or sections or a non-empty shownMetricKeys on a metrics report, is an invalid-request error. An input of its own, because a creation has no ids to name.
+```
+
+```text
+The type metrics gets its member edit: { draftOf, toChange }. With it the page and the list offer Edit; no change in ReportView, ReportList or useReportEditing. draftOf enters every field as read; the ids of the read sections become the ids of the rows. toChange sends the id of a section only when it was read from the server, and leaves metrics out when nothing of days and sections was changed.
+```
+
+```text
+The name of a report being edited is what is stored and no longer follows the days.
+```
+
+```text
+The choice about notes is read into the draft and sent when somebody changed it; StoredNotesChoice stores it as for every type, nothing is added on the server.
+```
+
+```text
+Two savers of one report: the ConcurrencyToken as today. Permissions, note and delete: as today, by code that knows no type; the oracle proves them for this one.
+```
+
+```text
+The acceptance designer may add as an empty shape the member edit of the type metrics, with a draft of 90 days without a section and an empty change. The server oracle asks by text and needs none.
+```
+
+##### Constraints
+
+```text
+The oracles of this slice do not assert that a metrics report cannot be exported, because the next slice makes it so. They import no kit or sample of the slice before.
+```
+
+##### Reuse
+
+MetricsReportSections
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsReportSections\.cs
+
+CreateNew
+
+```text
+Created by an earlier slice of this feature; here: Keeps stored nodes; Edited
+```
+
+MetricsReportSection
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsReportSection\.cs
+
+CreateNew
+
+```text
+Created by an earlier slice of this feature; here: The stored node of a section
+```
+
+MetricsReportRange
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsReportRange\.cs
+
+CreateNew
+
+```text
+Created by an earlier slice of this feature; here: Writes the days into the stored range
+```
+
+AskedMetricsSection
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/AskedMetricsSection\.cs
+
+CreateNew
+
+```text
+Created by an earlier slice of this feature; here: An optional id
+```
+
+AskedMetricsReport
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/AskedMetricsReport\.cs
+
+CreateNew
+
+```text
+Created by an earlier slice of this feature; here: Days and sections may be left out
+```
+
+MetricsReportPayload
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/MetricsReportPayload\.cs
+
+CreateNew
+
+```text
+Created by an earlier slice of this feature; here: The stored tree to change
+```
+
+MetricsReportTemplate
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/MetricsReportTemplate\.cs
+
+CreateNew
+
+```text
+Created by an earlier slice of this feature; here: Edit
+```
+
+MetricsReportEditInput
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/MetricsReportEditInput\.cs
+
+CreateNew
+
+```text
+MetricsReportInput asks everything and has no ids
+```
+
+MetricsReportSectionEditInput
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/MetricsReportSectionEditInput\.cs
+
+CreateNew
+
+```text
+The same
+```
+
+ReportEditInput
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/ReportEditInput\.cs\:3
+
+Extend
+
+```text
+metrics, the seventh parameter
+```
+
+ReportChangeFields
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/ReportChangeFields\.cs\:13
+
+Extend
+
+```text
+Passes metrics of an edit on and refuses a mix
+```
+
+ReportsModule
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/ReportsModule\.cs\:10
+
+Extend
+
+```text
+Registers the inputs
+```
+
+ReportsMembership
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReportsMembership\.cs\:67
+
+Extend
+
+```text
+Places the new types
+```
+
+MetricsReportSectionsTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Domain\/MetricsReportSectionsTest\.cs
+
+CreateNew
+
+```text
+Created by an earlier slice of this feature; here: The cases of Edited
+```
+
+MetricsReportRangeTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Domain\/MetricsReportRangeTest\.cs
+
+CreateNew
+
+```text
+Created by an earlier slice of this feature; here: An unknown member stays
+```
+
+Query
+
+Lighthouse\.Frontend\/schema\.graphql\:6
+
+Extend
+
+```text
+Written with LIGHTHOUSE_WRITE_GRAPHQL_SCHEMA=1
+```
+
+ReportOwnerRole
+
+Lighthouse\.Frontend\/src\/modules\/reports\/models\/Report\.ts\:2
+
+Extend
+
+```text
+ReportChange by type
+```
+
+metricsReport
+
+Lighthouse\.Frontend\/src\/modules\/reports\/models\/metricsReport\.ts
+
+CreateNew
+
+```text
+Created by an earlier slice of this feature; here: What a change sends
+```
+
+reportTypes
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypes\.ts\:76
+
+Extend
+
+```text
+metrics gets its member edit
+```
+
+templates
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypes\.test\.ts\:14
+
+Extend
+
+```text
+The same
+```
+
+ReportRefusalCode
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportRefusalCopy\.ts\:16
+
+Extend
+
+```text
+Words for the two refusals about ids of this type
+```
+
+words
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportRefusalCopy\.test\.ts\:12
+
+Extend
+
+```text
+The same
+```
+
+metricsReportDraft
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/metricsReportDraft\.ts
+
+CreateNew
+
+```text
+Created by an earlier slice of this feature; here: draftOf and toChange
+```
+
+metricsReportDraft
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/metricsReportDraft\.test\.ts
+
+CreateNew
+
+```text
+Created by an earlier slice of this feature; here: The law of what is sent
+```
+
+metricsReportSections
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/metricsReportSections\.ts
+
+CreateNew
+
+```text
+Created by an earlier slice of this feature; here: Ids of read sections
+```
+
+StartStep
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/StartStep\.tsx
+
+CreateNew
+
+```text
+Created by an earlier slice of this feature; here: Starts with the stored days
+```
+
+aReport
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportList\.test\.tsx\:22
+
+Extend
+
+```text
+A metrics report can be changed now
+```
+
+metrics
+
+docs\/reports\/metrics\.md
+
+CreateNew
+
+```text
+Created by an earlier slice of this feature; here: Changing it
+```
+
+##### Impact
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsReportSections\.cs
+
+Changed
+
+```text
+Keeps stored nodes; Edited
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsReportSection\.cs
+
+Changed
+
+```text
+The stored node of a section
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/MetricsReportRange\.cs
+
+Changed
+
+```text
+Writes the days into the stored range
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/AskedMetricsSection\.cs
+
+Changed
+
+```text
+An optional id
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/AskedMetricsReport\.cs
+
+Changed
+
+```text
+Days and sections may be left out
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/MetricsReportPayload\.cs
+
+Changed
+
+```text
+The stored tree to change
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/MetricsReportTemplate\.cs
+
+Changed
+
+```text
+Edit
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/MetricsReportEditInput\.cs
+
+Changed
+
+```text
+MetricsReportInput asks everything and has no ids
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/MetricsReportSectionEditInput\.cs
+
+Changed
+
+```text
+The same
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/ReportEditInput\.cs
+
+Changed
+
+```text
+metrics, the seventh parameter
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Adapters\/GraphQl\/ReportChangeFields\.cs
+
+Changed
+
+```text
+Passes metrics of an edit on and refuses a mix
+```
+
+implementation
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/ReportsModule\.cs
+
+Changed
+
+```text
+Registers the inputs
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ReportsMembership\.cs
+
+Changed
+
+```text
+Places the new types
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Domain\/MetricsReportSectionsTest\.cs
+
+Changed
+
+```text
+The cases of Edited
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Reports\/Domain\/MetricsReportRangeTest\.cs
+
+Changed
+
+```text
+An unknown member stays
+```
+
+implementation
+
+Lighthouse\.Frontend\/schema\.graphql
+
+Changed
+
+```text
+Written with LIGHTHOUSE_WRITE_GRAPHQL_SCHEMA=1
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/models\/Report\.ts
+
+Changed
+
+```text
+ReportChange by type
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/models\/metricsReport\.ts
+
+Changed
+
+```text
+What a change sends
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypes\.ts
+
+Changed
+
+```text
+metrics gets its member edit
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypes\.test\.ts
+
+Changed
+
+```text
+The same
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportRefusalCopy\.ts
+
+Changed
+
+```text
+Words for the two refusals about ids of this type
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportRefusalCopy\.test\.ts
+
+Changed
+
+```text
+The same
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/metricsReportDraft\.ts
+
+Changed
+
+```text
+draftOf and toChange
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/metricsReportDraft\.test\.ts
+
+Changed
+
+```text
+The law of what is sent
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/metricsReportSections\.ts
+
+Changed
+
+```text
+Ids of read sections
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/StartStep\.tsx
+
+Changed
+
+```text
+Starts with the stored days
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportList\.test\.tsx
+
+Changed
+
+```text
+A metrics report can be changed now
+```
+
+documentation
+
+docs\/reports\/metrics\.md
+
+Changed
+
+```text
+Changing it
+```
+
+##### Agreement
+
+GraphQL schema of reports
+
+Lighthouse\.Frontend\/schema\.graphql
+
+Producer
+
+Migrated
+
+```text
+ReportEdit gets one optional member
+```
+
+GraphQL schema of reports
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/metricsReportDraft\.ts
+
+Consumer
+
+Migrated
+
+```text
+Sends it
+```
+
+Stored report payload
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Application\/MetricsReportTemplate\.cs
+
+Producer
+
+UnchangedCompatible
+
+```text
+The form of the slice before; members of later versions stay
+```
+
+##### Not applicable
+
+prefactoring
+
+```text
+One decision per file. Every server file of this slice holds one type. models/metricsReport.ts: not-applicable, the shapes of one report's wire form. models/Report.ts: not-applicable here, split in the slice before. reportTypes.ts and reportRefusalCopy.ts: not-applicable, split in the first slice. metricsReportDraft.ts: not-applicable, one draft type. No structure has to move before the change: the member edit of a report type is there and empty.
+```
+
+architectural_tests
+
+```text
+No new boundary: the new types stand under rules that hold every type of the module already, and ReportsMembership names them
+```
+
+contract_tests
+
+```text
+Browser and server ship together; the committed schema file and its test hold this input
+```
+
+##### Boundaries
+
+```text
+editReport of the GraphQL schema; Edit on the report page and in the list, with the wizard on a stored report
+```
+
+###### Driven ports
+
+None.
+
+```text
+As shared: reports imports the public entry of flow-metrics, never the reverse
+```
+
+###### Failures
+
+####### B5
+
+```text
+The report was changed by somebody else meanwhile
+```
+
+Refusal
+
+```text
+O1
+```
+
+####### B6
+
+```text
+An id not in the report, twice, or with another chart
+```
+
+Refusal
+
+```text
+O1
+```
+
+##### Observations
+
+```text
+The row before and after an edit, compared member by member
+```
+
+Two JSON trees
+
+```text
+Blanks and the way a character is escaped
+```
+
+##### Equality
+
+None.
+
+##### Constructors
+
+MetricsReportSections\.Edited
+
+\(IReadOnlyList\<AskedMetricsSection\> asked\) \-\> ReportOutcome\<JsonArray\>
+
+##### Laws
+
+###### L10
+
+```text
+An edit changes only what was asked; every other member of the row stays, wherever it stands
+```
+
+Invariant
+
+Domain
+
+MetricsReportSections\.Edited\, MetricsReportTemplate\.Edit
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+a rename alone
+```
+
+```text
+a named known section holding settings and a list of a later version
+```
+
+```text
+an unknown member in the range while the days change
+```
+
+```text
+an unknown member at the root
+```
+
+```text
+a section of an unknown kind
+```
+
+```text
+a section of a chart the level lacks
+```
+
+```text
+A closed set of cases; the server has no property library
+```
+
+###### Evidence
+
+None.
+
+###### L11
+
+```text
+After an edit every section has an id of its own, a named one the id it had
+```
+
+Invariant
+
+Domain
+
+MetricsReportSections\.Edited
+
+###### Treatment
+
+Finite
+
+###### Cases
+
+```text
+add after removing the last one
+```
+
+```text
+the unknown section holds the highest number
+```
+
+```text
+the same chart twice, one removed
+```
+
+```text
+an id named twice is refused
+```
+
+```text
+an id with another chart is refused
+```
+
+```text
+A closed set of cases; the server has no property library
+```
+
+###### Evidence
+
+None.
+
+###### L12
+
+```text
+Whatever is moved, removed and added in the wizard, what is sent names the listed charts in the listed order, with an id exactly for those read from the server and never one twice
+```
+
+Invariant
+
+Application
+
+metricsReportDraft\.ts toChange
+
+###### Treatment
+
+Broad
+
+###### Generator
+
+```text
+A stored list of charts with ids and a run of commands add, remove, up, down
+```
+
+1 to 8 stored sections\, 0 to 20 commands
+
+fast\-check prints seed and path
+
+###### Must include
+
+```text
+the same chart twice
+```
+
+```text
+remove then add the same chart
+```
+
+```text
+no command
+```
+
+flat lists
+
+```text
+fast-check's own
+```
+
+```text
+A plain list model in the test
+```
+
+```text
+Sending 'new-1', or giving an added chart the id of the removed one
+```
+
+###### Evidence
+
+None.
+
+##### Refuted
+
+```text
+It is enough to keep the sections this version does not know
+```
+
+```text
+A later version also adds members to things this version knows
+```
+
+```text
+A later version stores percentiles in section s1, this one is rolled back to and renames the report: s1 is written with its chart only and the percentiles are gone
+```
+
+##### Claims
+
+###### C5
+
+```text
+No member this version does not know is lost by an edit
+```
+
+```text
+A rollback and a rename destroy settings without a sign
+```
+
+MetricsReportSections
+
+```text
+Any stored JSON object that opens
+```
+
+MetricsReportSections\.Edited
+
+ReportCommands\.Edit
+
+```text
+The row, compared as a tree
+```
+
+```text
+A row changed by hand while it is edited; the token does not see that
+```
+
+##### States
+
+Admitted
+
+```text
+A stored section with members this version does not know, shown without them and kept with them
+```
+
+None.
+
+Excluded
+
+```text
+A section whose settings belong to another chart than it names
+```
+
+None.
+
+##### Models
+
+None.
+
+##### Closure
+
+```text
+A change made in the wizard is stored
+```
+
+PublicReachability
+
+Pass
+
+DesignedNotBuilt
+
+```text
+Edit -> draftOf -> SectionsStep -> toChange -> ReportEdit.metrics -> MetricsReportTemplate.Edit -> ReportCommands -> row
+```
+
+###### Evidence
+
+None.
+
+```text
+Two saves of one report
+```
+
+Safety
+
+Pass
+
+Observed
+
+```text
+The existing ConcurrencyToken; unchanged by this slice
+```
+
+###### Evidence
+
+None.
+
+##### Risks
+
+###### Y11
+
+Stressor
+
+```text
+A version is rolled back after a later one stored settings and lists, then the report is changed
+```
+
+```text
+All of it is there again after the next update
+```
+
+```text
+The older version shows the charts without the settings
+```
+
+```text
+A silent loss
+```
+
+```text
+A section the user removes on the older version is gone with its settings
+```
+
+MetricsReportSections
+
+###### Y12
+
+Bypass
+
+```text
+A stored tree with one member name twice
+```
+
+```text
+The report is refused as made by a newer version
+```
+
+```text
+It cannot be changed
+```
+
+```text
+Keeping one of the two without a word
+```
+
+```text
+Only a row written by hand
+```
+
+MetricsReportPayload
+
+##### Architectural tests
+
+None.
 
 ##### Contract tests
 
