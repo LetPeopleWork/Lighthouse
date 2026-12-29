@@ -293,6 +293,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             CatalogueRow.Owned("Metrics.WithinSleDayDto", "FlowMetrics", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
             CatalogueRow.Owned("Metrics.WithinSleInfoDto", "FlowMetrics", Wire, KernelBlocker.Wire),
             CatalogueRow.Owned("Metrics.WithinSleOverTimeDto", "FlowMetrics", Wire, KernelBlocker.Wire),
+            CatalogueRow.Owned("Metrics.WithinSleHorizons", "FlowMetrics", Shared, KernelBlocker.Shared),
             CatalogueRow.Owned("Metrics.WithinSleVerdict", "FlowMetrics", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
             CatalogueRow.Owned("Metrics.XAxisKind", "FlowMetrics", Wire, KernelBlocker.Wire, KernelBlocker.HeldBy),
             CatalogueRow.Owned("NoteSignature", "OrganisationSetup", Held, KernelBlocker.HeldBy),

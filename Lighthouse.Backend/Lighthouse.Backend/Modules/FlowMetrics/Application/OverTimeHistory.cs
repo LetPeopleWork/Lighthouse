@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
         public OverTimeAnswer<WithinSleOverTimeDto> WithinSle(UnitId unit, int horizon, DateTime? start, DateTime? end)
         {
-            var refusal = WithinSleSnapshotWriter.Horizons.Contains(horizon) ? (OverTimeRefusal?)null : OverTimeRefusal.HorizonIsNotKept;
+            var refusal = WithinSleHorizons.InDays.Contains(horizon) ? (OverTimeRefusal?)null : OverTimeRefusal.HorizonIsNotKept;
 
             return Answer(unit, start, end, refusal, (owner, from, to) => withinSle.GetSeries(unit.Number, owner, horizon, from, to));
         }

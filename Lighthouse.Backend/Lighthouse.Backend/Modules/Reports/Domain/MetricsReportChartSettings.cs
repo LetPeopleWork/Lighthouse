@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Models.Reports;
 
 namespace Lighthouse.Backend.Modules.Reports.Domain
@@ -23,8 +24,6 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
         private static readonly string[] Metrics = ["throughput", "work-item-age", "work-in-progress", "cycle-time", "arrivals", FeatureSizeMetric];
 
         private static readonly string[] MeasuresOfPercentiles = ["work-item-age", "cycle-time-30", "cycle-time-60", "cycle-time-90"];
-
-        private static readonly int[] HorizonsInDays = [30, 60, 90];
 
         private static readonly Dictionary<string, Func<JsonElement, string?>> Refusals = new(StringComparer.Ordinal)
         {
@@ -115,7 +114,7 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
             => value.ValueKind == JsonValueKind.String && words.Contains(value.GetString()) ? null : ReportRefusalCodes.UnknownSelection;
 
         private static string? AHorizon(JsonElement value)
-            => value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var days) && HorizonsInDays.Contains(days) ? null : ReportRefusalCodes.UnknownSelection;
+            => value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var days) && WithinSleHorizons.InDays.Contains(days) ? null : ReportRefusalCodes.UnknownSelection;
 
         // Each at most once, so that a list is never longer than what there is to pick from.
         private static string? SomePercentiles(JsonElement value)
