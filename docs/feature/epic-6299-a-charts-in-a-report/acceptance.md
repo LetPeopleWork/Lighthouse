@@ -3853,20 +3853,10 @@ metrics-reports-show pdf: dark app gives white upright A4 pages, two charts per 
 
 ### E24
 
-unmet
+met
 
 #### Observations
 
 ```text
-metrics-reports-show free: without Premium the type step says 'Community includes 1 Metrics report per Team. Delete it, or use Premium for unlimited reports.' and greys that type before anything is filled, Then&Now still creatable, a second of each refused over GraphQL REPORT_CAP_REACHED. Wizard for several units offers only Then & Now and created 3.
+metrics-reports-show change step 8: after confirming Delete on the metrics report's page, the address is /levels/1/units/1/reports and the page shows the list 'Create Report / Name / Type / Created / Actions / Saved by Sam / Then & Now / Renamed here / Metrics' without the deleted report and no message. 'This report no longer exists.' appears only when the command then opens /levels/1/units/1/reports/1 again on purpose; opening the list again shows it as before; nothing stored for report 1.
 ```
-
-```text
-metrics-reports-show change, second run: same as first: right after confirming Delete on the metrics report's page the address is /levels/1/units/1/reports and the page reads 'Reports / This report no longer exists. / Back to Reports' instead of the list; a later view shows the list without the report.
-```
-
-product_violation
-
-#### Waiver
-
-None.

@@ -1561,7 +1561,7 @@
 "C": 6,
 "D": 8,
 "E": 24,
-"F": 1175,
+"F": 1176,
 "K": 12,
 "L": 12,
 "P": 13,
@@ -7449,12 +7449,10 @@
 "verdict": "met"
 },
 "E24": {
-"class": "product_violation",
 "observations": [
-"F1165",
-"F1167"
+"F1176"
 ],
-"verdict": "unmet"
+"verdict": "met"
 },
 "E3": {
 "observations": [
@@ -7822,16 +7820,8 @@
 "F1164": "metrics-reports-show slow: failing section 'Could not load.' with Retry, held section a spinner, others drawn; Retry brings it back; after days 90 to 30 and 30 to 60 with held or failing answers no old number was shown.",
 "F1165": "metrics-reports-show free: without Premium the type step says 'Community includes 1 Metrics report per Team. Delete it, or use Premium for unlimited reports.' and greys that type before anything is filled, Then&Now still creatable, a second of each refused over GraphQL REPORT_CAP_REACHED. Wizard for several units offers only Then & Now and created 3.",
 "F1166": "metrics-reports-show pdf: dark app gives white upright A4 pages, two charts per page in report order, each titled, unit/days/produced line on every page, drawings not cut; 23 charts on 12 pages, landscape one per page none split; no notes when untouched, notes after last chart with names when ticked, without when names unticked; combined PDF with two Then&Now keeps their text and each its own notes choice; failing chart: no print, 'Work Items Completed could not be loaded, so no PDF was made. / Retry', Retry prints.",
-"F1167": "metrics-reports-show change, second run: same as first: right after confirming Delete on the metrics report's page the address is /levels/1/units/1/reports and the page reads 'Reports / This report no longer exists. / Back to Reports' instead of the list; a later view shows the list without the report.",
-"F1168": "On a portfolio or higher unit without estimates, the picker offers Estimation vs. Cycle Time although that unit's Metrics tab does not show the chart; the report then reads 'No estimates to show'.",
-"F1169": "A reader comparing with the tab sees one chart more; 'No estimates to show' does not say that an estimation field has to be configured, or where.",
 "F117": "OfferedSection with notAddableBecause",
-"F1170": "Either say how to configure estimates in that section, or state in the docs that the chart is offered without estimates.",
-"F1171": "observation O2; step Sections picker on Project Apollo",
-"F1172": "After renaming WIP to Load, the names 'Work In Progress Process Behaviour Chart' keep the old words and searching 'load' finds only Load Balance Matrix; on level 3 the Metrics tab's Cycle Time chart shows no title.",
-"F1173": "A user searching in their own word for WIP does not find the WIP chart.",
-"F1174": "Check the chart names against the configurable terms.",
-"F1175": "observations O1 and O2",
+"F1176": "metrics-reports-show change step 8: after confirming Delete on the metrics report's page, the address is /levels/1/units/1/reports and the page shows the list 'Create Report / Name / Type / Created / Actions / Saved by Sam / Then & Now / Renamed here / Metrics' without the deleted report and no message. 'This report no longer exists.' appears only when the command then opens /levels/1/units/1/reports/1 again on purpose; opening the list again shows it as before; nothing stored for report 1.",
 "F118": "The reason stands where Add would",
 "F119": "A request written by hand; the server refuses it with METRIC_NOT_CAPTURED as today",
 "F12": "Until a type can be created for several units, or exported, the app does not offer that for it: the wizard for several units offers Then & Now only",
@@ -8695,22 +8685,6 @@
 "F997": "A stored metrics report is deleted",
 "F998": "It is gone from the unit",
 "F999": "A metrics report can be deleted"
-},
-"outside": {
-"notes": [
-{
-"how": "F1170",
-"locator": "F1171",
-"what": "F1168",
-"why": "F1169"
-},
-{
-"how": "F1174",
-"locator": "F1175",
-"what": "F1172",
-"why": "F1173"
-}
-]
 },
 "product": {
 "decisions": [
