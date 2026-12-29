@@ -143,16 +143,25 @@ def leaf_unit(at):
     return min(set(at.units[1]) - {NO_HISTORY})
 
 
-def prepared(app, **options):
-    at = Prepared(app, reports=False, **options)
+def give_the_items_a_day_of_creation(stopped):
+    stopped.sql('UPDATE "WorkItems" SET "CreatedDate"="StartedDate" WHERE "CreatedDate" IS NULL')
+
+
+def prepared(app, also=lambda stopped: None):
+    def arrange(stopped):
+        give_the_items_a_day_of_creation(stopped)
+        also(stopped)
+
+    at = Prepared(app, reports=False, before_sign_in=arrange)
     say("The instance: the product's own demo data for three levels. Days are counted from today, " + day(0) + ".")
+    say("The demo work items have no day of creation, which the new item forecast counts. This command gave each one the day it was started.")
     for level, number in at.every_unit():
         say(f"  level {level}, number {number}: {at.units[level][number]}")
     return at
 
 
 def with_a_unit_without_history(app):
-    return prepared(app, before_sign_in=lambda stopped: stopped.copy_unit(
+    return prepared(app, also=lambda stopped: stopped.copy_unit(
         1, min(row[0] for row in stopped.sql('SELECT "Id" FROM "Units" WHERE "LevelId"=1')), NO_HISTORY, "No history"))
 
 

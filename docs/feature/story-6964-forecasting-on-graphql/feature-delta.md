@@ -201,7 +201,7 @@ Every slice starts with behaviour-free commits that move the calculation it need
 | S2 | `ForecastRealityCheck.Slice01OneSentenceAboutYourSamplingWindowTest` | 51 | 27.0 s | Read first; the grading rules to unit level |
 | S2 | `ForecastRealityCheck.Slice06AnOperatorSeesEveryRealityCheckTest` (host) | 10 | 9.3 s | Service port; the log line is written in `Application` |
 | S2 | `Contracts.Forecasting.RealityCheckWireContractTest` | 28 | 18.5 s | Wire contract of REST; stays until #6969, rows about rules move |
-| S3 | `SkipUnchangedForecasts.Slice01UserPressScenarios` (host) | 9 | 25.6 s | Service port, on `ForecastRequests` |
+| S3 | `SkipUnchangedForecasts.UnchangedRoundsSkipAtThePortTest` (already at the service port since Story #6380; its host class of 9 rows and 25.6 s is gone) | | | Only its helper changes: it asks `ForecastRequests` |
 | S3 | `ForecastControllerAuthorizationTests` (host) | 2 | 0.6 s | Covered by the guard rows of S3; delete if so |
 | stay | The other `SkipUnchangedForecasts` classes, `DependencyAwareForecasting`, the container tests | | | Their subject is the forecast run, not an answer |
 | S2 | `TeamForecastView.realityCheck.*.test.tsx` (six files) | 124 | 31.3 s | Copy and grading onto their functions; keep a few for the wiring |
@@ -266,9 +266,6 @@ Two points for the design record, both inside the accepted decisions:
 | X6 | Clearing an input counts as the newer input. Until now a late answer could appear under an empty field | P5 |
 | X7 | `TeamForecastView.tsx` stays in `pages` and only puts the pieces of the module together | Six test files stand in for it |
 | X8 | No limit on how far away a target date may be. GraphQL ends a request after 30 seconds (documentation, not measured), REST had no limit | As today for any date a reader would pick; recorded as a risk |
-
-**Correction:** `Slice01UserPressScenarios` is gone; Story #6380 moved it to `UnchangedRoundsSkipAtThePortTest`. S3 only makes its helper ask
-`ForecastRequests`.
 
 **For the release notes, at /release:** a forecast counts to the day picked, and Feature lists that read over GraphQL show the right day west of UTC.
 

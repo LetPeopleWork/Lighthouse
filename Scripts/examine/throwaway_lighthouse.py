@@ -7,6 +7,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import secrets
 import shutil
 import signal
@@ -184,13 +185,20 @@ def show(what, answer, indent="    "):
     say(f"{indent}{what}: status {answer['status']}, body {answer['body'] if answer['body'] else '(empty)'}")
 
 
+def difference_in(first, second):
+    if first == second:
+        return "none, the same text"
+    without_trace_ids = [re.sub(r'"traceId":"[^"]*"', "", body) for body in (first, second)]
+    return "only the traceId, which every request gets anew" if without_trace_ids[0] == without_trace_ids[1] else "YES"
+
+
 def show_differences(first, second):
     """What differs between two whole answers, the Date header included."""
     names = sorted(set(first["headers"]) | set(second["headers"]))
     differing = [f"{name}: {first['headers'].get(name)!r} / {second['headers'].get(name)!r}"
                  for name in names if first["headers"].get(name) != second["headers"].get(name)]
     say(f"    difference in status: {'none' if first['status'] == second['status'] else 'YES'}; "
-        f"in body: {'none, the same text' if first['body'] == second['body'] else 'YES'}; "
+        f"in body: {difference_in(first['body'], second['body'])}; "
         f"in headers: {'none' if not differing else '; '.join(differing)}")
 
 

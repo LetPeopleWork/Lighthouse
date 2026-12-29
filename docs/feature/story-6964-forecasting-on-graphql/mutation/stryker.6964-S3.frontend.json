@@ -13,7 +13,7 @@
 		"json"
 	],
 	"coverageAnalysis": "perTest",
-	"concurrency": 4,
+	"concurrency": 2,
 	"timeoutMS": 120000,
 	"inPlace": true,
 	"incremental": true,
@@ -28,7 +28,7 @@
 	"incrementalFile": "reports/mutation/stryker-incremental-6964-S3.json",
 	"mutate": [
 		"src/modules/forecasting/changes/askForForecasts.ts",
-		"src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx:217-221",
+		"src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx:212-214",
 		"src/pages/Teams/Detail/LeafUnitDetail.tsx:178-182"
 	],
 	"thresholds": {
