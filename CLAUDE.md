@@ -432,8 +432,9 @@ checkout's `.nwave/afk.json` lists under `priority` go first (`/afk` asks for th
 script calls `flock -o <lock> <command>` itself. Never put one inside the other: the run would wait for itself.
 
 - **Heavy:** `Test-Fast.ps1` (with `-Changed` only when `-WhatIf` says the whole fast set or `Architecture`), the architecture tests, any backend filter with more than a few hundred tests, the full
-  `dotnet test`, `pnpm test`, `pnpm test --changed`, `pnpm build`, Stryker and E2E on a throwaway instance.
-- **Not heavy:** a focused run of a few classes or files, and `dotnet build`.
+  `dotnet test`, `pnpm test`, `pnpm test --changed` and Stryker.
+- **Not heavy:** a focused run of a few classes or files, `dotnet build`, `pnpm build`, and E2E on a throwaway instance
+  (one worker). When E2E goes red on a time limit beside a heavy run, run the named spec again.
 - The `-o` is required: without it the compiler server inherits the lock and keeps it long after the run.
 - Time spent waiting for the lock is waiting, not a hang. Run a large set once per committed step, not after every edit.
 - Every dispatch's `--root-context` carries this rule word for word when more than one agent is working.
