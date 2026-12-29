@@ -3646,24 +3646,18 @@ met
 #### Observations
 
 ```text
-wizard probe (scratch/wizard2.log) sections 1-6: days start 90, 0 and 3651 refused, 1 and 3650 accepted; empty step says 'No sections yet' and Create greyed; picker stays open until Done, added goes to end; moved by mouse and by keyboard alone (Enter, Space), removed; notes boxes above name, off at first; Alex saved report 'Chosen order' with one chart twice, page after reload and Edit show the same order.
+metrics-reports-show wizard: sections numbered in order; Add sections picker stays open after each Add until Done; new ones at end; moved by click and keyboard only and removed; emptied list says 'No sections yet' and Create greyed; saved report and reload show chosen order including a chart twice. Picker: categories with counts, search keeps headings, hides empty category, 'No section matches'; renamed terms (Lead Time, Output, Load, Waiting Age, Tickets) shown and found; Then&Now picker plain list. Days start 90; 0 and 3651 refused in UI and GraphQL RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; reports on levels 1,2,3. Notes box off at first, ticking gives With author names ticked; stored and kept in edit.
 ```
 
 ### E2
 
-unmet
+met
 
 #### Observations
 
 ```text
-wizard probe section 9: after renaming Cycle Time=Lead Time, Throughput=Output, WIP=Load, Work Item Age=Waiting Age, Work Items=Tickets: picker lists 'Lead Time Scatterplot', 'Total Waiting Age Process Behaviour Chart' but also 'Tickets Total Work Item Age Over Time'; search 'waiting age' returns only the Process Behaviour Chart, not the over-time chart. Categories keep headings and counts while searching, empty ones hidden, nonsense search says 'No section matches'.
+metrics-reports-show wizard: sections numbered in order; Add sections picker stays open after each Add until Done; new ones at end; moved by click and keyboard only and removed; emptied list says 'No sections yet' and Create greyed; saved report and reload show chosen order including a chart twice. Picker: categories with counts, search keeps headings, hides empty category, 'No section matches'; renamed terms (Lead Time, Output, Load, Waiting Age, Tickets) shown and found; Then&Now picker plain list. Days start 90; 0 and 3651 refused in UI and GraphQL RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; reports on levels 1,2,3. Notes box off at first, ticking gives With author names ticked; stored and kept in edit.
 ```
-
-product_violation
-
-#### Waiver
-
-None.
 
 ### E3
 
@@ -3692,7 +3686,7 @@ met
 #### Observations
 
 ```text
-before probe (scratch/before.log): five Then & Now reports from the pre-feature version show identical page text, PDF text and page count, REST answer and stored row; save without change alters only concurrencyToken. Edit wizard shows each stored notes choice (names on: both ticked; without names: include only; none: unticked) and PDF notes stay.
+metrics-reports-show before: five Then & Now reports made by the previous version (notes with names, without, none, nothing chosen, own order): page text, PDF text and page count, REST answer and stored row unchanged under this version; edit wizard shows each notes choice; Save without change keeps page, PDF with its notes, stored content (only concurrencyToken changes).
 ```
 
 ### E6
@@ -3702,15 +3696,11 @@ met
 #### Observations
 
 ```text
-wizard probe (scratch/wizard2.log) sections 1-6: days start 90, 0 and 3651 refused, 1 and 3650 accepted; empty step says 'No sections yet' and Create greyed; picker stays open until Done, added goes to end; moved by mouse and by keyboard alone (Enter, Space), removed; notes boxes above name, off at first; Alex saved report 'Chosen order' with one chart twice, page after reload and Edit show the same order.
+metrics-reports-show wizard: sections numbered in order; Add sections picker stays open after each Add until Done; new ones at end; moved by click and keyboard only and removed; emptied list says 'No sections yet' and Create greyed; saved report and reload show chosen order including a chart twice. Picker: categories with counts, search keeps headings, hides empty category, 'No section matches'; renamed terms (Lead Time, Output, Load, Waiting Age, Tickets) shown and found; Then&Now picker plain list. Days start 90; 0 and 3651 refused in UI and GraphQL RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; reports on levels 1,2,3. Notes box off at first, ticking gives With author names ticked; stored and kept in edit.
 ```
 
 ```text
-wizard probe sections 7-8: metrics reports created on levels 1, 2, 3; GraphQL days 0 and 3651 refused RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; header 'Last N days' ending 29 Dec 2026 with data updated time; stored content is daysBack and sections only, no dates or numbers.
-```
-
-```text
-change probe 4-6: reader Sam sees only Export PDF, create/edit/delete refused over GraphQL ('You are not allowed to change this unit.') and REST 403, report unchanged; stale save refused CHANGED_MEANWHILE with 'This report was changed by someone else. Reload to see their changes.' for metrics and Then & Now, first save kept.
+metrics-reports-show change: rename, days and sections edit, note add (there after reload) stored; reader Sam sees only Export, GraphQL create/edit/delete and REST delete refused; second save on outdated report refused 'This report was changed by someone else. Reload to see their changes.' for metrics and Then&Now, nothing lost. Stored row with unknown kind s90 and unknown chart s91 opens and keeps both after rename, move and add.
 ```
 
 ### E7
@@ -3720,11 +3710,7 @@ met
 #### Observations
 
 ```text
-charts probe (scratch/charts.log), levels 1,2,3: every large tab chart is offered under the same group names, all added and shown full width; numbers, texts and shapes match the tab apart from denser axis ticks/lines in the wider report and the title 'Cycle Time Scatterplot' vs tab 'Cycle Time'. Levels 2 and 3: picker also offers 'Estimation vs. Cycle Time' which that unit's tab does not show (docs: tab shows it only with an estimation field configured).
-```
-
-```text
-charts probe GraphQL: chart not on the level refused CHART_NOT_ON_THIS_LEVEL, unknown chart UNKNOWN_CHART, on create and edit, no report added and stored row unchanged.
+metrics-reports-show charts: per level, picker offers the tab's large charts under the same group names; on levels 2 and 3 it also offers Estimation vs. Cycle Time, which that unit's tab does not show (public docs: the tab hides it when no estimation field is configured; report section says 'No estimates to show'). Charts titled as in picker incl. 'Cycle Time Scatterplot' (tab 'Cycle Time'), also after reload; values and drawings match tab apart from axis ticks and a tab hover label. After 7 new items the unsaved report showed 38 instead of 31, as the tab did; stored row holds only days and sections. Wrong-level and unknown charts refused on create and edit (CHART_NOT_ON_THIS_LEVEL, UNKNOWN_CHART), stored row unchanged.
 ```
 
 ### E9
@@ -3734,28 +3720,18 @@ met
 #### Observations
 
 ```text
-wizard probe sections 7-8: metrics reports created on levels 1, 2, 3; GraphQL days 0 and 3651 refused RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; header 'Last N days' ending 29 Dec 2026 with data updated time; stored content is daysBack and sections only, no dates or numbers.
-```
-
-```text
-charts probe data change: after 7 more items and a refresh, the unsaved report shows Total 38 (was 31) and 'Data updated' 19:12, matching the tab; stored row holds daysBack and sections only.
+metrics-reports-show charts: per level, picker offers the tab's large charts under the same group names; on levels 2 and 3 it also offers Estimation vs. Cycle Time, which that unit's tab does not show (public docs: the tab hides it when no estimation field is configured; report section says 'No estimates to show'). Charts titled as in picker incl. 'Cycle Time Scatterplot' (tab 'Cycle Time'), also after reload; values and drawings match tab apart from axis ticks and a tab hover label. After 7 new items the unsaved report showed 38 instead of 31, as the tab did; stored row holds only days and sections. Wrong-level and unknown charts refused on create and edit (CHART_NOT_ON_THIS_LEVEL, UNKNOWN_CHART), stored row unchanged.
 ```
 
 ### E10
 
-unmet
+met
 
 #### Observations
 
 ```text
-slow probe 2: days changed 90 to 30 with answers held back: header already says 'Last 30 days, 30 Nov to 29 Dec 2026' while 'Work Items Completed' still shows 'Total: 94' (the 90-day number; 30-day value is 31) and both held charts redraw the 90 old points against NEW dates, axis running 11/30/2026 to 2/19/2027 (future), under a spinner and dimmed to 0.4.
+metrics-reports-show slow: failing section 'Could not load.' with Retry, held section a spinner, others drawn; Retry brings it back; after days 90 to 30 and 30 to 60 with held or failing answers no old number was shown.
 ```
-
-product_violation
-
-#### Waiver
-
-None.
 
 ### E11
 
@@ -3764,11 +3740,7 @@ met
 #### Observations
 
 ```text
-change probe (scratch/change.log) 1-3,8: rename persists after reload with identical stored content; days 30 to 14, add, move, remove saved, new section id s3 after removing s2; note added and there after reload; delete leaves nothing stored (page then showed 'This report no longer exists. / Back to Reports').
-```
-
-```text
-change probe 4-6: reader Sam sees only Export PDF, create/edit/delete refused over GraphQL ('You are not allowed to change this unit.') and REST 403, report unchanged; stale save refused CHANGED_MEANWHILE with 'This report was changed by someone else. Reload to see their changes.' for metrics and Then & Now, first save kept.
+metrics-reports-show change: rename, days and sections edit, note add (there after reload) stored; reader Sam sees only Export, GraphQL create/edit/delete and REST delete refused; second save on outdated report refused 'This report was changed by someone else. Reload to see their changes.' for metrics and Then&Now, nothing lost. Stored row with unknown kind s90 and unknown chart s91 opens and keeps both after rename, move and add.
 ```
 
 ### E12
@@ -3778,7 +3750,7 @@ met
 #### Observations
 
 ```text
-change probe 7: row with unknown kind 'text', unknown chart and extra setting opens showing the two known charts; after rename content identical; after move+add the unknown sections and extra member are still stored.
+metrics-reports-show change: rename, days and sections edit, note add (there after reload) stored; reader Sam sees only Export, GraphQL create/edit/delete and REST delete refused; second save on outdated report refused 'This report was changed by someone else. Reload to see their changes.' for metrics and Then&Now, nothing lost. Stored row with unknown kind s90 and unknown chart s91 opens and keeps both after rename, move and add.
 ```
 
 ### E13
@@ -3788,7 +3760,7 @@ met
 #### Observations
 
 ```text
-free probe (scratch/free.log): without licence, one metrics report beside one Then & Now; type step greys the taken type with 'Community includes 1 Metrics report per Team. Delete it, or use Premium...' (same for Then & Now), other type creatable; second of each over GraphQL refused REPORT_CAP_REACHED; list button greyed with the same hint when both exist.
+metrics-reports-show free: without Premium the type step says 'Community includes 1 Metrics report per Team. Delete it, or use Premium for unlimited reports.' and greys that type before anything is filled, Then&Now still creatable, a second of each refused over GraphQL REPORT_CAP_REACHED. Wizard for several units offers only Then & Now and created 3.
 ```
 
 ### E14
@@ -3798,7 +3770,7 @@ met
 #### Observations
 
 ```text
-free probe 1: wizard for several units offers only Then & Now, created 3 then-and-now reports on levels 1-3; no metrics report pickable.
+metrics-reports-show free: without Premium the type step says 'Community includes 1 Metrics report per Team. Delete it, or use Premium for unlimited reports.' and greys that type before anything is filled, Then&Now still creatable, a second of each refused over GraphQL REPORT_CAP_REACHED. Wizard for several units offers only Then & Now and created 3.
 ```
 
 ### E16
@@ -3828,11 +3800,7 @@ met
 #### Observations
 
 ```text
-charts probe (scratch/charts.log), levels 1,2,3: every large tab chart is offered under the same group names, all added and shown full width; numbers, texts and shapes match the tab apart from denser axis ticks/lines in the wider report and the title 'Cycle Time Scatterplot' vs tab 'Cycle Time'. Levels 2 and 3: picker also offers 'Estimation vs. Cycle Time' which that unit's tab does not show (docs: tab shows it only with an estimation field configured).
-```
-
-```text
-wizard probe section 9: after renaming Cycle Time=Lead Time, Throughput=Output, WIP=Load, Work Item Age=Waiting Age, Work Items=Tickets: picker lists 'Lead Time Scatterplot', 'Total Waiting Age Process Behaviour Chart' but also 'Tickets Total Work Item Age Over Time'; search 'waiting age' returns only the Process Behaviour Chart, not the over-time chart. Categories keep headings and counts while searching, empty ones hidden, nonsense search says 'No section matches'.
+metrics-reports-show charts: per level, picker offers the tab's large charts under the same group names; on levels 2 and 3 it also offers Estimation vs. Cycle Time, which that unit's tab does not show (public docs: the tab hides it when no estimation field is configured; report section says 'No estimates to show'). Charts titled as in picker incl. 'Cycle Time Scatterplot' (tab 'Cycle Time'), also after reload; values and drawings match tab apart from axis ticks and a tab hover label. After 7 new items the unsaved report showed 38 instead of 31, as the tab did; stored row holds only days and sections. Wrong-level and unknown charts refused on create and edit (CHART_NOT_ON_THIS_LEVEL, UNKNOWN_CHART), stored row unchanged.
 ```
 
 ### E20
@@ -3842,9 +3810,63 @@ met
 #### Observations
 
 ```text
-before probe (scratch/before.log): five Then & Now reports from the pre-feature version show identical page text, PDF text and page count, REST answer and stored row; save without change alters only concurrencyToken. Edit wizard shows each stored notes choice (names on: both ticked; without names: include only; none: unticked) and PDF notes stay.
+metrics-reports-show before: five Then & Now reports made by the previous version (notes with names, without, none, nothing chosen, own order): page text, PDF text and page count, REST answer and stored row unchanged under this version; edit wizard shows each notes choice; Save without change keeps page, PDF with its notes, stored content (only concurrencyToken changes).
 ```
 
 ```text
-pdf probe 3-5: ticking only 'Include notes in the PDF' also ticks 'With author names' (box shown only then); notes printed after last chart with names, without names after unticking, none when off; choice still set on reopening; combined PDF of metrics + two Then & Now keeps each report's own choice and each Then & Now page text as alone.
+metrics-reports-show pdf: dark app gives white upright A4 pages, two charts per page in report order, each titled, unit/days/produced line on every page, drawings not cut; 23 charts on 12 pages, landscape one per page none split; no notes when untouched, notes after last chart with names when ticked, without when names unticked; combined PDF with two Then&Now keeps their text and each its own notes choice; failing chart: no print, 'Work Items Completed could not be loaded, so no PDF was made. / Retry', Retry prints.
 ```
+
+### E21
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show charts: per level, picker offers the tab's large charts under the same group names; on levels 2 and 3 it also offers Estimation vs. Cycle Time, which that unit's tab does not show (public docs: the tab hides it when no estimation field is configured; report section says 'No estimates to show'). Charts titled as in picker incl. 'Cycle Time Scatterplot' (tab 'Cycle Time'), also after reload; values and drawings match tab apart from axis ticks and a tab hover label. After 7 new items the unsaved report showed 38 instead of 31, as the tab did; stored row holds only days and sections. Wrong-level and unknown charts refused on create and edit (CHART_NOT_ON_THIS_LEVEL, UNKNOWN_CHART), stored row unchanged.
+```
+
+### E22
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show pdf: dark app gives white upright A4 pages, two charts per page in report order, each titled, unit/days/produced line on every page, drawings not cut; 23 charts on 12 pages, landscape one per page none split; no notes when untouched, notes after last chart with names when ticked, without when names unticked; combined PDF with two Then&Now keeps their text and each its own notes choice; failing chart: no print, 'Work Items Completed could not be loaded, so no PDF was made. / Retry', Retry prints.
+```
+
+### E23
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show wizard: sections numbered in order; Add sections picker stays open after each Add until Done; new ones at end; moved by click and keyboard only and removed; emptied list says 'No sections yet' and Create greyed; saved report and reload show chosen order including a chart twice. Picker: categories with counts, search keeps headings, hides empty category, 'No section matches'; renamed terms (Lead Time, Output, Load, Waiting Age, Tickets) shown and found; Then&Now picker plain list. Days start 90; 0 and 3651 refused in UI and GraphQL RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; reports on levels 1,2,3. Notes box off at first, ticking gives With author names ticked; stored and kept in edit.
+```
+
+```text
+metrics-reports-show pdf: dark app gives white upright A4 pages, two charts per page in report order, each titled, unit/days/produced line on every page, drawings not cut; 23 charts on 12 pages, landscape one per page none split; no notes when untouched, notes after last chart with names when ticked, without when names unticked; combined PDF with two Then&Now keeps their text and each its own notes choice; failing chart: no print, 'Work Items Completed could not be loaded, so no PDF was made. / Retry', Retry prints.
+```
+
+### E24
+
+unmet
+
+#### Observations
+
+```text
+metrics-reports-show free: without Premium the type step says 'Community includes 1 Metrics report per Team. Delete it, or use Premium for unlimited reports.' and greys that type before anything is filled, Then&Now still creatable, a second of each refused over GraphQL REPORT_CAP_REACHED. Wizard for several units offers only Then & Now and created 3.
+```
+
+```text
+metrics-reports-show change, second run: same as first: right after confirming Delete on the metrics report's page the address is /levels/1/units/1/reports and the page reads 'Reports / This report no longer exists. / Back to Reports' instead of the list; a later view shows the list without the report.
+```
+
+product_violation
+
+#### Waiver
+
+None.
