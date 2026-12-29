@@ -7,7 +7,7 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F441",
+"still_passes_if": "F500",
 "test": "A_report_keeps_each_sections_own_title_and_settings_also_for_the_same_chart_twice",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs"
 },
@@ -196,7 +196,7 @@
 "test": "say so in the section of",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
 },
-"expected": "F477",
+"expected": "F501",
 "stimulus": "F476",
 "user_result": "F478"
 },
@@ -298,6 +298,130 @@
 "expected": "F498",
 "stimulus": "F497",
 "user_result": "F499"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "gives each of the three charts exactly its settings",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.test.ts"
+},
+"expected": "F503",
+"stimulus": "F502",
+"user_result": "F504"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "reads %j as %j",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.test.ts"
+},
+"expected": "F506",
+"stimulus": "F505",
+"user_result": "F507"
+},
+{
+"covers": [
+"P2",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "are stored again as they were read, with nothing that was not set",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.test.ts"
+},
+"expected": "F509",
+"stimulus": "F508",
+"user_result": "F510"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "start a chart without settings as the Metrics tab does",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F512",
+"stimulus": "F511",
+"user_result": "F513"
+},
+{
+"covers": [
+"P1",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F517",
+"test": "save a new section nobody touched without any settings",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F515",
+"stimulus": "F514",
+"user_result": "F516"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "open the items of a point that is clicked, under the section's own title",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F519",
+"stimulus": "F518",
+"user_result": "F520"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "say a section with settings could not be loaded, there alone, and draw it as set after Retry",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F522",
+"stimulus": "F521",
+"user_result": "F523"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says that every section could not be loaded when the unit cannot be read, until Retry reads it",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx"
+},
+"expected": "F525",
+"stimulus": "F524",
+"user_result": "F526"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F125"
+],
+"test": "have nothing to switch either in the report of a unit on an upper level",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F528",
+"stimulus": "F527",
+"user_result": "F529"
 }
 ]
 },
@@ -306,7 +430,7 @@
 "C": 11,
 "D": 4,
 "E": 18,
-"F": 499,
+"F": 529,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -4317,7 +4441,6 @@
 "F439": "Each section reads back and is stored with its own title and settings; a blank title is no title",
 "F44": "test-writing: server scenarios drive ServicePortHarness under Tests/Acceptance/<Feature>/, the OverGraphQl files are wire contracts through the schema; a Stryker run names those namespaces; rules are tested on functions, one render per wiring; a new view pins its loading and failure looks; no timeout or retry; a new test file stays under 2 s (.test.tsx) or 0.7 s (.test.ts).",
 "F440": "The report keeps what each section was set to show and is called",
-"F441": "The page draws defaults over the stored settings (browser rows are still owed)",
 "F442": "Ask for one value of every setting on every chart",
 "F443": "Only the settings a chart has are accepted; the others are refused as not on this chart",
 "F444": "Nobody can set a chart to something it does not have",
@@ -4356,7 +4479,6 @@
 "F474": "One line counting the outliers not drawn, none otherwise",
 "F475": "A reader is told what is left out",
 "F476": "Open a report set to a deleted or broken Cycle Time, or to estimates no longer set up",
-"F477": "That section says so in its sentence and the others draw",
 "F478": "A lost choice is told, never replaced by another chart",
 "F479": "Open the report while the unit has not answered",
 "F48": "Flow metrics reads already used by the charts",
@@ -4383,8 +4505,38 @@
 "F499": "The Metrics tab keeps its controls",
 "F5": "On the open report and in its PDF a chart has no switch, selector or clickable legend: what it shows comes from the report's settings alone, and the legend says what is drawn. Values on hover and the items behind a point can still be looked at on the page",
 "F50": "reports -> flow-metrics public entry -> components/hooks; never the reverse; server Domain depends on nothing",
+"F500": "The page draws defaults over the stored settings; the page rows observe that",
+"F501": "That section says so in its sentence and draws no plot, and the others draw. Filtered throughput, also part of P4, is not in this slice: S2 cites P4 and brings it",
+"F502": "Compare the browser table of settings per chart with the sample the server test also reads",
+"F503": "Each of the three charts has exactly the settings of the sample",
+"F504": "Server and page offer the same settings for a chart",
+"F505": "Turn the stored settings of a section into what a chart holds",
+"F506": "Names and values are translated, lists become switches, and an absent or empty member stays absent",
+"F507": "A chart shows what was set, not something else",
+"F508": "Turn any stored settings into what a chart holds and back",
+"F509": "The same settings again, with nothing that was not set",
 "F51": "Create a metrics report over GraphQL with a title and settings per chart, the same chart twice; open its page; edit it sending one section without settings; ask for a setting the chart lacks",
+"F510": "Saving a report does not change what was not touched",
+"F511": "Open a report whose scatterplot section has no settings",
+"F512": "SLE line shown, outliers hidden and counted, of equal percentiles only the highest, no controls",
+"F513": "A chart nobody set starts as it looks on the Metrics tab",
+"F514": "Add a chart in the step Sections, touch none of its settings, save",
+"F515": "The new section is sent with its chart only",
+"F516": "Nobody gets settings they did not choose",
+"F517": "Green before the slice by design: it guards against a wizard that writes the defaults",
+"F518": "Click a point of the scatterplot in a titled, set section on the report page",
+"F519": "The dialog with the items of that point opens",
 "F52": "Each section reads back and draws as set under its title or distinguishing name, with no control or clickable legend; the unsent section is unchanged; the wrong setting is refused and nothing is stored; a deleted named Cycle Time is said in its section; hidden outliers are counted in the body on page and paper",
+"F520": "A report chart still shows its items on click",
+"F521": "Open a report where the read of a set scatterplot fails, then Retry",
+"F522": "Could not load with Retry in that section only, the other section drawn; after Retry it is drawn as set",
+"F523": "A failed read is told where it happened and recovers",
+"F524": "Open a report when the unit cannot be read, then Retry",
+"F525": "Every section says it could not be loaded, until Retry reads the unit",
+"F526": "A failed unit read is never shown as an empty chart",
+"F527": "Open the report of a unit on an upper level with Work Item Aging and Feature Size",
+"F528": "Neither chart has a switch, selector or clickable legend",
+"F529": "A report looks the same on every level",
 "F53": "A control on a report chart, a default drawn over a setting, a lost unknown member, or a stored wrong setting",
 "F55": "Metrics tab and report behave as before",
 "F56": "One mechanism for every chart: components/Common/Charts/chartSettings.ts holds a ChartSettings context and useChartChoice(member, own state). Without a provider (Metrics tab) it answers the own state and its setter; with one (report) it answers the given value, else the default, and no setter. Every control is drawn only when there is a setter; a legend without setter draws plain labels of what is drawn (no button role, hidden entries left out). ChartInAFrame and PrintedChart take the settings and provide the context above the component calling useChart, so page and paper are the same. Hover and click-for-items are untouched.",

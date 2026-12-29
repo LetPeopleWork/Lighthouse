@@ -156,38 +156,3 @@ describe("The name of a section", () => {
 		expect(namesOf([scatterplot("s1", { title })])).toEqual([expected]);
 	});
 });
-
-/** The settings of each chart as the server offers them; its own tests read the same file. */
-const shared = Object.values(
-	import.meta.glob("../../samples/report-chart-settings.json", {
-		eager: true,
-		import: "default",
-	}),
-)[0];
-
-describe("The table of settings per chart that server and browser share", () => {
-	it("gives each of the three charts exactly its settings", () => {
-		expect(shared).toEqual({
-			"cycle-time-scatterplot": expect.arrayContaining([
-				"sleLine",
-				"percentileLines",
-				"hideOutliers",
-				"namedCycleTime",
-			]),
-			"work-item-aging": expect.arrayContaining([
-				"sleLine",
-				"percentileLines",
-				"ageLinesFrom",
-				"background",
-			]),
-			"feature-size": expect.arrayContaining([
-				"percentileLines",
-				"sizeAgainst",
-				"states",
-			]),
-		});
-		expect(
-			Object.values(shared as Record<string, string[]>).flat(),
-		).toHaveLength(11);
-	});
-});

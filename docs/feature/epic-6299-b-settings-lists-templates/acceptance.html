@@ -179,7 +179,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>A_report_keeps_each_sections_own_title_and_settings_also_for_the_same_chart_twice</p>
 
-<pre><code>The page draws defaults over the stored settings (browser rows are still owed)
+<pre><code>The page draws defaults over the stored settings; the page rows observe that
 </code></pre>
 
 <h6>Obligations</h6>
@@ -494,7 +494,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Open a report set to a deleted or broken Cycle Time, or to estimates no longer set up
 </code></pre>
 
-<pre><code>That section says so in its sentence and the others draw
+<pre><code>That section says so in its sentence and draws no plot, and the others draw. Filtered throughput, also part of P4, is not in this slice: S2 cites P4 and brings it
 </code></pre>
 
 <pre><code>A lost choice is told, never replaced by another chart
@@ -699,6 +699,255 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Lighthouse.Frontend/src/components/Common/Charts/WorkItemAgingChart.test.tsx</p>
 
 <p>toggles service level expectation visibility when chip is clicked</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Compare the browser table of settings per chart with the sample the server test also reads
+</code></pre>
+
+<pre><code>Each of the three charts has exactly the settings of the sample
+</code></pre>
+
+<pre><code>Server and page offer the same settings for a chart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.test.ts</p>
+
+<p>gives each of the three charts exactly its settings</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>Turn the stored settings of a section into what a chart holds
+</code></pre>
+
+<pre><code>Names and values are translated, lists become switches, and an absent or empty member stays absent
+</code></pre>
+
+<pre><code>A chart shows what was set, not something else
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.test.ts</p>
+
+<p>reads %j as %j</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P13</p>
+
+<pre><code>Turn any stored settings into what a chart holds and back
+</code></pre>
+
+<pre><code>The same settings again, with nothing that was not set
+</code></pre>
+
+<pre><code>Saving a report does not change what was not touched
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.test.ts</p>
+
+<p>are stored again as they were read, with nothing that was not set</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open a report whose scatterplot section has no settings
+</code></pre>
+
+<pre><code>SLE line shown, outliers hidden and counted, of equal percentiles only the highest, no controls
+</code></pre>
+
+<pre><code>A chart nobody set starts as it looks on the Metrics tab
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>start a chart without settings as the Metrics tab does</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P13</p>
+
+<pre><code>Add a chart in the step Sections, touch none of its settings, save
+</code></pre>
+
+<pre><code>The new section is sent with its chart only
+</code></pre>
+
+<pre><code>Nobody gets settings they did not choose
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>save a new section nobody touched without any settings</p>
+
+<pre><code>Green before the slice by design: it guards against a wizard that writes the defaults
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Click a point of the scatterplot in a titled, set section on the report page
+</code></pre>
+
+<pre><code>The dialog with the items of that point opens
+</code></pre>
+
+<pre><code>A report chart still shows its items on click
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>open the items of a point that is clicked, under the section&#x27;s own title</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Open a report where the read of a set scatterplot fails, then Retry
+</code></pre>
+
+<pre><code>Could not load with Retry in that section only, the other section drawn; after Retry it is drawn as set
+</code></pre>
+
+<pre><code>A failed read is told where it happened and recovers
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>say a section with settings could not be loaded, there alone, and draw it as set after Retry</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Open a report when the unit cannot be read, then Retry
+</code></pre>
+
+<pre><code>Every section says it could not be loaded, until Retry reads the unit
+</code></pre>
+
+<pre><code>A failed unit read is never shown as an empty chart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx</p>
+
+<p>says that every section could not be loaded when the unit cannot be read, until Retry reads it</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Open the report of a unit on an upper level with Work Item Aging and Feature Size
+</code></pre>
+
+<pre><code>Neither chart has a switch, selector or clickable legend
+</code></pre>
+
+<pre><code>A report looks the same on every level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>have nothing to switch either in the report of a unit on an upper level</p>
 
 <p>None.</p>
 

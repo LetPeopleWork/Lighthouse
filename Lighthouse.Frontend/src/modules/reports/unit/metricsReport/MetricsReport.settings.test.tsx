@@ -1,4 +1,10 @@
-import { renderHook, screen, waitFor, within } from "@testing-library/react";
+import {
+	fireEvent,
+	renderHook,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { InternalAxiosRequestConfig } from "axios";
 import { buildSchema, graphql } from "graphql";
@@ -10,6 +16,7 @@ import {
 	describe,
 	expect,
 	it,
+	onTestFinished,
 	vi,
 } from "vitest";
 import schemaText from "../../../../../schema.graphql?raw";
@@ -29,6 +36,7 @@ import {
 import {
 	aReportOf,
 	openTheReport,
+	PAYMENTS,
 	theServerAnswers,
 	theTitlesAmong,
 } from "../../../../tests/MetricsReportKit";
@@ -43,7 +51,12 @@ import {
 	thePrintPage,
 	thePrintPageIsReady,
 } from "../../../../tests/ReportPrintTestKit";
-import { press } from "../../../../tests/SectionsOfAMadeUpType";
+import {
+	closeThePicker,
+	openThePicker,
+	press,
+} from "../../../../tests/SectionsOfAMadeUpType";
+import type { IReportOwner } from "../../models/Report";
 import changeAnswers from "../../samples/metrics-report-change-answers.json";
 
 const network = await vi.hoisted(async () => {
@@ -139,6 +152,7 @@ const aPageWith = (
 	known: AlsoKnown & {
 		renamed?: Record<string, string>;
 		before?: (asked: string) => Promise<void> | void;
+		owner?: IReportOwner;
 	} = {},
 ) => {
 	theServerAnswers(network, {
@@ -147,7 +161,27 @@ const aPageWith = (
 		before: known.before,
 	});
 	alsoAnswering(sections, known);
-	openTheReport();
+	openTheReport(known.owner);
+};
+
+/** The plot of a chart, which the icons of a section are not. */
+const PLOT = ".MuiChartsSurface-root";
+
+/** Gives the plots a size, which jsdom does not: without one a chart draws its lines and no point. */
+const givePlotsASize = () => {
+	const computed = window.getComputedStyle.bind(window);
+	const size = vi
+		.spyOn(window, "getComputedStyle")
+		.mockImplementation((element, pseudo) =>
+			element.matches(PLOT)
+				? ({
+						width: "800px",
+						height: "400px",
+						getPropertyValue: () => "",
+					} as unknown as CSSStyleDeclaration)
+				: computed(element, pseudo),
+		);
+	onTestFinished(() => size.mockRestore());
 };
 
 /** The frames of the sections; the page draws other outlined boxes too. */
@@ -163,7 +197,7 @@ const theFramesOnceDrawn = async (count: number) => {
 	await waitFor(() => {
 		expect(theFrames()).toHaveLength(count);
 		for (const frame of theFrames()) {
-			expect(frame.querySelector("svg")).not.toBeNull();
+			expect(frame.querySelector(PLOT)).not.toBeNull();
 		}
 	});
 	return theFrames();
@@ -275,6 +309,94 @@ describe("The charts of a metrics report", () => {
 		expect(localStorage.getItem(AGING_BACKGROUND_STORAGE_KEY)).toBe("off");
 	});
 
+	it("start a chart without settings as the Metrics tab does", async () => {
+		aPageWith([{ id: "s1", chart: SCATTERPLOT }]);
+
+		const [frame] = await theFramesOnceDrawn(1);
+
+		await waitFor(() =>
+			expect(
+				within(frame).queryByText("1 outlier is not drawn on the chart."),
+			).toBeVisible(),
+		);
+		expect(within(frame).queryAllByText("95%")).not.toHaveLength(0);
+		expect(within(frame).queryAllByText("85%")).toHaveLength(0);
+		expect(frame.textContent).toMatch(/SLE/);
+		expect(theControlsIn(frame)).toEqual([]);
+	});
+
+	it("open the items of a point that is clicked, under the section's own title", async () => {
+		givePlotsASize();
+		aPageWith([
+			{
+				id: "s1",
+				chart: SCATTERPLOT,
+				title: "Lead time",
+				settings: { percentileLines: [85] },
+			},
+		]);
+		const [frame] = await theFramesOnceDrawn(1);
+		await waitFor(() => expect(headingOf(frame)).toBe("Lead time"));
+		expect(screen.queryByRole("dialog")).toBeNull();
+
+		fireEvent.click(
+			await within(frame).findByLabelText(/with cycle time 6 days/),
+		);
+
+		expect(await screen.findByRole("dialog")).toBeInTheDocument();
+	});
+
+	it("say a section with settings could not be loaded, there alone, and draw it as set after Retry", async () => {
+		let isGone = true;
+		aPageWith(
+			[
+				{
+					id: "s1",
+					chart: SCATTERPLOT,
+					title: "Lead time",
+					settings: { percentileLines: [50] },
+				},
+				{ id: "s2", chart: "throughput" },
+			],
+			{
+				before: (asked) => {
+					if (isGone && asked === "CycleTimePercentiles")
+						throw new Error("the server is gone");
+				},
+			},
+		);
+
+		await waitFor(() => expect(theFrames()).toHaveLength(2));
+		const [failed, other] = theFrames();
+		await waitFor(() => {
+			expect(within(failed).getByText("Could not load.")).toBeVisible();
+			expect(other.querySelector(PLOT)).not.toBeNull();
+		});
+		expect(within(other).queryByRole("button", { name: "Retry" })).toBeNull();
+		expect(headingOf(failed)).toBe("Lead time");
+		isGone = false;
+		fireEvent.click(within(failed).getByRole("button", { name: "Retry" }));
+
+		await waitFor(() =>
+			expect(within(failed).queryAllByText("50%")).not.toHaveLength(0),
+		);
+		expect(within(failed).queryAllByText("95%")).toHaveLength(0);
+	});
+
+	it("have nothing to switch either in the report of a unit on an upper level", async () => {
+		aPageWith(
+			[
+				{ id: "s1", chart: AGING },
+				{ id: "s2", chart: "feature-size" },
+			],
+			{ owner: PAYMENTS },
+		);
+
+		await theFramesOnceDrawn(2);
+
+		await waitFor(() => expect(theFrames().flatMap(theControlsIn)).toEqual([]));
+	});
+
 	it.each([
 		[[10071, 10072, 10073], true, "3 outliers are not drawn on the chart."],
 		[[10071], true, "1 outlier is not drawn on the chart."],
@@ -335,7 +457,8 @@ describe("The charts of a metrics report", () => {
 			expect(await screen.findByText(sentence)).toBeVisible();
 			const [lost, other] = theFrames();
 			expect(lost).toContainElement(screen.getByText(sentence));
-			await waitFor(() => expect(other.querySelector("svg")).not.toBeNull());
+			await waitFor(() => expect(other.querySelector(PLOT)).not.toBeNull());
+			expect(lost.querySelector(PLOT)).toBeNull();
 		},
 	);
 
@@ -410,6 +533,7 @@ describe("The charts of a metrics report on paper", () => {
 				"The Cycle Time chosen for this section no longer exists.",
 			),
 		).toBeVisible();
+		expect(paper.querySelector(PLOT)).toBeNull();
 	});
 });
 
@@ -496,5 +620,18 @@ describe("The settings of a section in the step Sections", () => {
 			[...aging.settings.percentileLines].sort((a: number, b: number) => a - b),
 		).toEqual([50, 70, 85]);
 		expect(throughput).toEqual({ id: "s2", chart: "throughput" });
+	});
+
+	it("save a new section nobody touched without any settings", async () => {
+		const user = await openTheStep();
+		await openThePicker(user);
+		await press(user, "Add Cycle Time Scatterplot");
+		await closeThePicker(user);
+
+		await press(user, "Save");
+
+		await waitFor(() => expect(theSavesSent(network)).toHaveLength(1));
+		const added = theSavesSent(network)[0].edit.metrics.sections.at(-1);
+		expect(added).toEqual({ chart: SCATTERPLOT });
 	});
 });

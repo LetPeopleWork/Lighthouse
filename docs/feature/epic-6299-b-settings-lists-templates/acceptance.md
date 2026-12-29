@@ -29,7 +29,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/Met
 A\_report\_keeps\_each\_sections\_own\_title\_and\_settings\_also\_for\_the\_same\_chart\_twice
 
 ```text
-The page draws defaults over the stored settings (browser rows are still owed)
+The page draws defaults over the stored settings; the page rows observe that
 ```
 
 ###### Obligations
@@ -380,7 +380,7 @@ Open a report set to a deleted or broken Cycle Time, or to estimates no longer s
 ```
 
 ```text
-That section says so in its sentence and the others draw
+That section says so in its sentence and draws no plot, and the others draw. Filtered throughput, also part of P4, is not in this slice: S2 cites P4 and brings it
 ```
 
 ```text
@@ -607,6 +607,283 @@ Tested
 Lighthouse\.Frontend\/src\/components\/Common\/Charts\/WorkItemAgingChart\.test\.tsx
 
 toggles service level expectation visibility when chip is clicked
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Compare the browser table of settings per chart with the sample the server test also reads
+```
+
+```text
+Each of the three charts has exactly the settings of the sample
+```
+
+```text
+Server and page offer the same settings for a chart
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/reportChartSettings\.test\.ts
+
+gives each of the three charts exactly its settings
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P3
+
+```text
+Turn the stored settings of a section into what a chart holds
+```
+
+```text
+Names and values are translated, lists become switches, and an absent or empty member stays absent
+```
+
+```text
+A chart shows what was set, not something else
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/reportChartSettings\.test\.ts
+
+reads \%j as \%j
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P13
+
+```text
+Turn any stored settings into what a chart holds and back
+```
+
+```text
+The same settings again, with nothing that was not set
+```
+
+```text
+Saving a report does not change what was not touched
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/reportChartSettings\.test\.ts
+
+are stored again as they were read\, with nothing that was not set
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Open a report whose scatterplot section has no settings
+```
+
+```text
+SLE line shown, outliers hidden and counted, of equal percentiles only the highest, no controls
+```
+
+```text
+A chart nobody set starts as it looks on the Metrics tab
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.settings\.test\.tsx
+
+start a chart without settings as the Metrics tab does
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P13
+
+```text
+Add a chart in the step Sections, touch none of its settings, save
+```
+
+```text
+The new section is sent with its chart only
+```
+
+```text
+Nobody gets settings they did not choose
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.settings\.test\.tsx
+
+save a new section nobody touched without any settings
+
+```text
+Green before the slice by design: it guards against a wizard that writes the defaults
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Click a point of the scatterplot in a titled, set section on the report page
+```
+
+```text
+The dialog with the items of that point opens
+```
+
+```text
+A report chart still shows its items on click
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.settings\.test\.tsx
+
+open the items of a point that is clicked\, under the section\'s own title
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Open a report where the read of a set scatterplot fails, then Retry
+```
+
+```text
+Could not load with Retry in that section only, the other section drawn; after Retry it is drawn as set
+```
+
+```text
+A failed read is told where it happened and recovers
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.settings\.test\.tsx
+
+say a section with settings could not be loaded\, there alone\, and draw it as set after Retry
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Open a report when the unit cannot be read, then Retry
+```
+
+```text
+Every section says it could not be loaded, until Retry reads the unit
+```
+
+```text
+A failed unit read is never shown as an empty chart
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/MetricsReportOnTheReportPage\.test\.tsx
+
+says that every section could not be loaded when the unit cannot be read\, until Retry reads it
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Open the report of a unit on an upper level with Work Item Aging and Feature Size
+```
+
+```text
+Neither chart has a switch, selector or clickable legend
+```
+
+```text
+A report looks the same on every level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.settings\.test\.tsx
+
+have nothing to switch either in the report of a unit on an upper level
 
 None.
 
