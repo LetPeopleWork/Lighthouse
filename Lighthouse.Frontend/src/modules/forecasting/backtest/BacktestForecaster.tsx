@@ -1,11 +1,4 @@
-import {
-	Box,
-	CircularProgress,
-	FormControlLabel,
-	Switch,
-	Tab,
-	Tabs,
-} from "@mui/material";
+import { Box, FormControlLabel, Switch, Tab, Tabs } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -13,7 +6,6 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
 import type React from "react";
 import { useState } from "react";
-import BarRunChart from "../../../components/Common/Charts/BarRunChart";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { ITeam } from "../../../models/Team/Team";
@@ -23,6 +15,7 @@ import { unitAskedOf, useThroughputOfBacktest } from "../../flow-metrics";
 import { localeDateFormat } from "../localeDateFormat";
 import type { BacktestResult } from "./BacktestResult";
 import BacktestResultDisplay from "./BacktestResultDisplay";
+import BacktestThroughputChart from "./BacktestThroughputChart";
 import {
 	dateLimitsOf,
 	type HistoricalMode,
@@ -54,11 +47,6 @@ interface BacktestForecasterProps {
 	onInputChange: (complete: boolean) => void;
 	realityCheck: React.ReactNode;
 }
-
-const OptionalFullWidthRow: React.FC<{ children?: React.ReactNode }> = ({
-	children,
-}) =>
-	children === undefined ? null : <Grid size={{ xs: 12 }}>{children}</Grid>;
 
 const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 	team,
@@ -102,7 +90,6 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 		backtestResult,
 		isFiltered,
 	);
-	const historicalStartDate = backtestResult?.historicalStartDate ?? null;
 
 	const reportInputChange = (
 		nextStartDate: dayjs.Dayjs | null,
@@ -268,7 +255,7 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 					)}
 				</Grid>
 			</Grid>
-			<OptionalFullWidthRow>{realityCheck}</OptionalFullWidthRow>
+			<Grid size={{ xs: 12 }}>{realityCheck}</Grid>
 			{backtestResult && (
 				<Grid size={{ xs: 12 }}>
 					<Box sx={{ borderBottom: 1, borderColor: "divider", mb: 2 }}>
@@ -316,32 +303,14 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 						sx={{ minHeight: 550 }}
 					>
 						{activeTab === 1 && (
-							<>
-								{isLoadingThroughput && (
-									<Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
-										<CircularProgress data-testid="loading-animation" />
-									</Box>
-								)}
-								{throughputError && (
-									<Box sx={{ color: "error.main", p: 2 }}>
-										{throughputError}
-									</Box>
-								)}
-								{historicalThroughput &&
-									!isLoadingThroughput &&
-									historicalStartDate && (
-										<Box sx={{ height: 550 }}>
-											<BarRunChart
-												chartData={historicalThroughput}
-												startDate={historicalStartDate}
-												title="Historical Throughput"
-												displayTotal={true}
-												dialogContext="closedItems"
-												ownerKind="team"
-											/>
-										</Box>
-									)}
-							</>
+							<BacktestThroughputChart
+								title="Historical Throughput"
+								chartData={historicalThroughput}
+								startDate={backtestResult.historicalStartDate}
+								isLoading={isLoadingThroughput}
+								errorMessage={throughputError}
+								loadingTestId="loading-animation"
+							/>
 						)}
 					</Box>
 					<Box
@@ -352,30 +321,14 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 						sx={{ minHeight: 550 }}
 					>
 						{activeTab === 2 && (
-							<>
-								{isLoadingThroughput && (
-									<Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
-										<CircularProgress data-testid="loading-animation-actual" />
-									</Box>
-								)}
-								{throughputError && (
-									<Box sx={{ color: "error.main", p: 2 }}>
-										{throughputError}
-									</Box>
-								)}
-								{actualPeriodThroughput && !isLoadingThroughput && (
-									<Box sx={{ height: 550 }}>
-										<BarRunChart
-											chartData={actualPeriodThroughput}
-											startDate={backtestResult.startDate}
-											title="Actual Throughput"
-											displayTotal={true}
-											dialogContext="closedItems"
-											ownerKind="team"
-										/>
-									</Box>
-								)}
-							</>
+							<BacktestThroughputChart
+								title="Actual Throughput"
+								chartData={actualPeriodThroughput}
+								startDate={backtestResult.startDate}
+								isLoading={isLoadingThroughput}
+								errorMessage={throughputError}
+								loadingTestId="loading-animation-actual"
+							/>
 						)}
 					</Box>
 				</Grid>

@@ -18,10 +18,10 @@ const shown = (limits: ReturnType<typeof dateLimitsOf>) =>
 describe("dateLimitsOf", () => {
 	it("limits each picker by the days picked beside it", () => {
 		const limits = dateLimitsOf(day("2026-06-30"), {
-			startDate: day("2026-05-01"),
-			endDate: day("2026-06-01"),
-			historicalFixedStartDate: day("2026-02-01"),
-			historicalFixedEndDate: day("2026-03-01"),
+			startDate: day("2026-05-01T12:00"),
+			endDate: day("2026-06-01T12:00"),
+			historicalFixedStartDate: day("2026-02-01T12:00"),
+			historicalFixedEndDate: day("2026-03-01T12:00"),
 		});
 
 		expect(shown(limits)).toEqual({

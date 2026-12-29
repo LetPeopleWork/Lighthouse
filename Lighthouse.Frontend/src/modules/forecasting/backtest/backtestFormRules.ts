@@ -41,12 +41,10 @@ export const isFormComplete = (
 			form.historicalFixedEndDate !== null
 		);
 	}
-	const days = form.historicalWindowDays;
-	return typeof days === "number" && Number.isFinite(days) && days > 0;
+	// An empty field counts as 0 and a number that cannot be read is never above it.
+	return Number(form.historicalWindowDays) > 0;
 };
 
 /** The window a reader who leaves the field is given; none when there is no number to correct. */
 export const windowDaysInRange = (days: number | ""): number | null =>
-	typeof days === "number" && Number.isFinite(days)
-		? Math.max(1, Math.min(365, days))
-		: null;
+	days === "" || Number.isNaN(days) ? null : Math.max(1, Math.min(365, days));
