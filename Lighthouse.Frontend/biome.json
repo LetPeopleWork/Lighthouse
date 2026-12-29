@@ -290,6 +290,8 @@
 			],
 			"plugins": [
 				"./biome-plugins/no-async-arrow-with-plain-value.grit",
+				"./biome-plugins/no-use-state-as-argument.grit",
+				"./biome-plugins/sort-needs-comparator.grit",
 				"./biome-plugins/no-object-literal-default-parameter.grit",
 				"./biome-plugins/use-string-raw-for-backslashes.grit"
 			]

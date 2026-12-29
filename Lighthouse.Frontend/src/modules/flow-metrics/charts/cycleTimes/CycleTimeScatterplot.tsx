@@ -1,8 +1,7 @@
 import { Typography } from "@mui/material";
-import { useState } from "react";
 import {
 	AT_FIRST,
-	useChartChoice,
+	useChartState,
 } from "../../../../components/Common/Charts/chartSettings";
 import { useLicenseRestrictions } from "../../../../hooks/useLicenseRestrictions";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
@@ -19,13 +18,10 @@ export function useCycleTimeScatterplotWithChoices(
 	unit: ChartUnit,
 	range: DayRange,
 ): ChartView {
-	const [definitionId, setDefinitionId] = useChartChoice(
-		"namedCycleTime",
-		useState<number | null>(null),
-	);
-	const [hideOutliers, setHideOutliers] = useChartChoice(
+	const [definitionId, setDefinitionId] = useChartState("namedCycleTime", null);
+	const [hideOutliers, setHideOutliers] = useChartState(
 		"hideOutliers",
-		useState(AT_FIRST.hideOutliers),
+		AT_FIRST.hideOutliers,
 	);
 	const { getTerm } = useTerminology();
 	const license = useLicenseRestrictions();

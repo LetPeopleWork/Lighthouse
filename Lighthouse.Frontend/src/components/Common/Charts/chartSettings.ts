@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useState } from "react";
 import type { AgingBackground } from "../../../hooks/useAgingBackground";
 import type { StateCategory } from "../../../models/WorkItem";
 
@@ -49,6 +49,15 @@ export function useChartChoice<Member extends keyof ChartSettings, Setter>(
 	// Nothing can change the chart's own state without a setter, so it is what a new chart starts with.
 	const value = told[member] ?? ALWAYS_FRESH[member] ?? own[0];
 	return [value as Required<ChartSettings>[Member], undefined];
+}
+
+/** A choice the chart keeps itself, starting with what it shows before anyone chooses. */
+export function useChartState<Member extends keyof ChartSettings>(
+	member: Member,
+	atFirst: Required<ChartSettings>[Member],
+) {
+	const [own, setOwn] = useState(atFirst);
+	return useChartChoice(member, [own, setOwn]);
 }
 
 /** A switch of a chart that no setting covers: it is the reader's on the Metrics tab, and nobody's in a report. */

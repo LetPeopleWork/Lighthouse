@@ -1,0 +1,4 @@
+`$hook($args)` where {
+    $args <: some r"(?:React\.)?useState\b[\s\S]*" as $state,
+    register_diagnostic(span=$state, message="Sonar S6754: useState has to be taken apart into [value, setValue] where it is called. Do that on its own line and hand the pair on.", severity="error")
+}
