@@ -1,4 +1,5 @@
 import { format } from "date-fns";
+import type { WidgetStatus } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { parseLocalDate } from "../../../../utils/date/localDate";
 import type { IMetricsReportContent } from "../../models/metricsReport";
 import { LONG_DAY, LONG_MOMENT } from "../wizard/longDay";
@@ -23,8 +24,20 @@ export const rangeLineOf = ({
 }: Pick<IMetricsReportContent, "daysBack" | "from" | "to">): string =>
 	`Last ${daysInWords(daysBack)}, ${daysOf(from, to)}`;
 
-/** When the data of the unit last changed; a unit that was never updated has no such moment. */
-export const updatedLineOf = (updatedAt: number): string =>
-	updatedAt > 0
-		? `Data updated ${format(updatedAt, LONG_MOMENT)}`
+/**
+ * When the data of the unit last changed; a unit that was never updated has no such moment. While the unit is being read, the
+ * moment known from before is not told as if it were current.
+ */
+export const updatedLineOf = ({
+	unit,
+	status,
+}: {
+	readonly unit: { readonly updatedAt: number } | null;
+	readonly status: WidgetStatus;
+}): string => {
+	if (status === "error") return "Could not load when the data was updated";
+	if (unit === null || status === "loading") return "Data updated …";
+	return unit.updatedAt > 0
+		? `Data updated ${format(unit.updatedAt, LONG_MOMENT)}`
 		: "Data not updated yet";
+};

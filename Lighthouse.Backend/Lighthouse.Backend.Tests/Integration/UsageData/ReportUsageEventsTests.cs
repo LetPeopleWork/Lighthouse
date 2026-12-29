@@ -16,9 +16,9 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
 {
     /// <summary>
     /// What Reports add to the usage data a consenting browser hands in. A report being created and a report
-    /// being opened each travel as one event carrying which type of report it was, from a closed list, a created
-    /// one also which sections it shows, and nothing else - not its name, its owner, its dates or its numbers. A report being deleted travels as its
-    /// name alone. Opening the Reports tab is the existing tab opening, naming one more tab of a Team or a
+    /// being opened each travel as one event carrying which type of report it was, from a closed list, and nothing
+    /// else - not its name, its owner, its dates or its numbers. Only a Then and Now report being created also says
+    /// which sections it shows. A report being deleted travels as its name alone. Opening the Reports tab is the existing tab opening, naming one more tab of a Team or a
     /// Portfolio.
     ///
     /// Written as what a browser posts and what reaches the collector, naming everything as text, because that

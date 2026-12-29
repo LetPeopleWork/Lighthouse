@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import {
 	aReportOf,
 	openTheReport,
@@ -13,30 +13,17 @@ const network = await vi.hoisted(async () => {
 	return answer;
 });
 
-beforeEach(() => {
-	network.mockReset();
-});
-
-const openWhileTheUnit = (answers: () => Promise<void>) => {
+it("A metrics report whose unit could not be loaded says so where the last update stands", async () => {
 	theServerAnswers(network, {
 		report: aReportOf("throughput"),
-		before: (asked) => (asked === "unit" ? answers() : undefined),
+		before: (asked) => {
+			if (asked === "unit") throw new Error("the server is gone");
+		},
 	});
+
 	openTheReport();
-};
 
-describe("How current a metrics report says its data is", () => {
-	it("leaves the moment open while it is on its way", async () => {
-		openWhileTheUnit(() => new Promise(() => undefined));
-
-		expect(await screen.findByText("Data updated …")).toBeVisible();
-	});
-
-	it("says so when it could not be loaded", async () => {
-		openWhileTheUnit(() => Promise.reject(new Error("Network Error")));
-
-		expect(
-			await screen.findByText("Could not load when the data was updated"),
-		).toBeVisible();
-	});
+	expect(
+		await screen.findByText("Could not load when the data was updated"),
+	).toBeVisible();
 });

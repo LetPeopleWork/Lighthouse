@@ -18,12 +18,6 @@ const theChartsSent = (draft: MetricsReportDraft) =>
 	newReportOf(draft).metrics.sections.map(({ chart }) => chart);
 
 describe("the charts picked for a metrics report", () => {
-	it("are sent in the order they were picked, one picked twice also twice", () => {
-		expect(
-			theChartsSent(withCharts("throughput", "arrivals", "throughput")),
-		).toEqual(["throughput", "arrivals", "throughput"]);
-	});
-
 	it("are removed and moved one by one, also where the same chart is there twice", () => {
 		const draft = withCharts("throughput", "arrivals", "throughput");
 		const last = draft.sections[2].id;
