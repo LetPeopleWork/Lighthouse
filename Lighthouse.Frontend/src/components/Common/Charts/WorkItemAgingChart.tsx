@@ -60,7 +60,11 @@ import { getColorMapForKeys } from "../../../utils/theme/colors";
 import { ForecastLevel } from "../Forecasts/ForecastLevel";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
-import { type PercentileSource, useChartChoice } from "./chartSettings";
+import {
+	type PercentileSource,
+	useChartChoice,
+	useOwnToggle,
+} from "./chartSettings";
 import LegendChip from "./LegendChip";
 import PercentileLegend from "./PercentileLegend";
 
@@ -394,6 +398,7 @@ const WorkItemAgingChart: React.FC<WorkItemAgingChartProps> = ({
 		percentiles: percentileValues,
 		types,
 	});
+	const typeToggleOf = useOwnToggle(toggleTypeVisibility);
 	const [visiblePercentiles, togglePercentileVisibility] = useChartChoice(
 		"percentileLines",
 		[ownPercentiles, toggleOwnPercentile],
@@ -620,7 +625,7 @@ const WorkItemAgingChart: React.FC<WorkItemAgingChartProps> = ({
 								label={type}
 								color={colorMap[type] ?? theme.palette.primary.main}
 								visible={visibleTypes[type] !== false}
-								onToggle={() => toggleTypeVisibility(type)}
+								onToggle={typeToggleOf(type)}
 							/>
 						))}
 					</Stack>

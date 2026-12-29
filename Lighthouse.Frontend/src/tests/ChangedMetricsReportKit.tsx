@@ -56,11 +56,24 @@ interface ServerWithAReport {
 
 const schema = buildSchema(schemaText);
 
+/** The templates of the sample, a chart without settings offering none. */
+const offeringSettings = () => {
+	const offered = answers.templates.data.unit.reportTemplates;
+	return {
+		...offered,
+		templates: offered.templates.map((template) => ({
+			...template,
+			charts: template.charts.map((chart) => ({ settings: [], ...chart })),
+		})),
+	};
+};
+
 const theDataOf = (stored: StoredReport, save: () => object) => {
 	const { reports, reportCreation } = answers.list.data.unit;
 	return {
 		unit: {
 			...answers.templates.data.unit,
+			reportTemplates: offeringSettings(),
 			report: { report: { ...stored, notes: [] }, refusal: null },
 			reports: {
 				reports: reports.reports.map((listed) => ({

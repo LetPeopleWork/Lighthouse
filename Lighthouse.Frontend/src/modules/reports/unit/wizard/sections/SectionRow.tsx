@@ -1,4 +1,5 @@
 import CloseIcon from "@mui/icons-material/Close";
+import SettingsIcon from "@mui/icons-material/Settings";
 import { Box, IconButton, Typography } from "@mui/material";
 import type React from "react";
 
@@ -11,6 +12,12 @@ interface SectionRowProps {
 	children?: React.ReactNode;
 	/** The buttons that move the section, before the one that removes it. */
 	moveButtons: React.ReactNode;
+	/** Opens and closes what is set under the row; without it the row has no such button. */
+	underTheRow?: {
+		readonly isOpen: boolean;
+		readonly onToggle: () => void;
+		readonly content: React.ReactNode;
+	};
 }
 
 /** One section of the report: what can be set inside it, its place, and taking it out. */
@@ -21,6 +28,7 @@ const SectionRow: React.FC<Readonly<SectionRowProps>> = ({
 	removeButtonRef,
 	children,
 	moveButtons,
+	underTheRow,
 }) => (
 	<Box
 		sx={{
@@ -43,6 +51,17 @@ const SectionRow: React.FC<Readonly<SectionRowProps>> = ({
 		</Typography>
 		<Box sx={{ gridArea: "settings" }}>{children}</Box>
 		<Box sx={{ gridArea: "buttons", display: "flex", pt: 0.5 }}>
+			{underTheRow && (
+				<IconButton
+					size="small"
+					aria-label={`Settings of ${name}`}
+					aria-expanded={underTheRow.isOpen}
+					disabled={disabled}
+					onClick={underTheRow.onToggle}
+				>
+					<SettingsIcon fontSize="small" />
+				</IconButton>
+			)}
 			{moveButtons}
 			<IconButton
 				size="small"
@@ -54,6 +73,9 @@ const SectionRow: React.FC<Readonly<SectionRowProps>> = ({
 				<CloseIcon fontSize="small" />
 			</IconButton>
 		</Box>
+		{underTheRow?.isOpen && (
+			<Box sx={{ gridColumn: "1 / -1", py: 1 }}>{underTheRow.content}</Box>
+		)}
 	</Box>
 );
 

@@ -55,7 +55,7 @@ import { getColorMapForKeys } from "../../../utils/theme/colors";
 import { ForecastLevel } from "../Forecasts/ForecastLevel";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
-import { useChartChoice } from "./chartSettings";
+import { useChartChoice, useOwnToggle } from "./chartSettings";
 import type { CycleTimeMeasure, PlottedWorkItem } from "./cycleTimeMeasure";
 import LegendChip from "./LegendChip";
 import OffScaleLineMarkers, { MARKER_ROW_HEIGHT } from "./OffScaleLineMarkers";
@@ -230,6 +230,23 @@ const plotMargin = (markerRows: number) =>
 		? { top: PLOT_TOP_MARGIN + markerRows * MARKER_ROW_HEIGHT }
 		: undefined;
 
+/** Where nobody can show the outliers again, the reader is told of them in words, also on paper. */
+function OutliersNotDrawn({
+	sentence,
+	isOffered,
+	count,
+}: {
+	readonly sentence: string;
+	readonly isOffered: boolean;
+	readonly count: number;
+}) {
+	return !isOffered && count > 0 ? (
+		<Typography variant="body2" color="text.secondary">
+			{sentence}
+		</Typography>
+	) : null;
+}
+
 function OutlierSwitch({
 	label,
 	checked,
@@ -340,6 +357,7 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 		canHideEveryType: true,
 		sleInitiallyVisible: true,
 	});
+	const typeToggleOf = useOwnToggle(toggleTypeVisibility);
 	const [visiblePercentiles, togglePercentileVisibility] = useChartChoice(
 		"percentileLines",
 		[ownPercentiles, toggleOwnPercentile],
@@ -562,6 +580,12 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 						/>
 					</Stack>
 
+					<OutliersNotDrawn
+						sentence={wording.notDrawnLine(visibleOutliers.length)}
+						isOffered={onHideOutliersChange !== undefined}
+						count={visibleOutliers.length}
+					/>
+
 					{effectiveDataPoints.length > 0 ? (
 						<>
 							<Stack
@@ -596,7 +620,7 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 												label={type}
 												color={colorMap[type]}
 												visible={visibleTypes[type] !== false}
-												onToggle={() => toggleTypeVisibility(type)}
+												onToggle={typeToggleOf(type)}
 											/>
 										))}
 									</Stack>

@@ -1,6 +1,7 @@
 import type {
 	IMetricsReportChange,
 	IMetricsReportContent,
+	ISentMetricsReportSection,
 } from "./metricsReport";
 import type { IThenAndNow } from "./thenAndNowReport";
 
@@ -41,7 +42,7 @@ export interface IReportTemplate {
 	templateKey: ReportTemplateKey;
 	metrics: IReportTemplateMetric[];
 	/** The charts a report of the type can hold on the unit, by name; missing when they are not asked for one unit. */
-	charts?: { key: string }[];
+	charts?: { key: string; settings: string[] }[];
 }
 
 /**
@@ -132,7 +133,7 @@ export interface INewMetricsReport {
 	sections?: never;
 	/** Left out while nobody chose; the server then prints none. */
 	notesInPdf?: ReportNotesInPdf;
-	metrics: { daysBack: number; sections: { chart: string }[] };
+	metrics: { daysBack: number; sections: ISentMetricsReportSection[] };
 }
 
 /** A report of any type to be created. */

@@ -16,6 +16,7 @@ export const reportTemplatesQuery = graphql(`
 					}
 					charts {
 						key
+						settings
 					}
 				}
 			}

@@ -43,6 +43,8 @@ export function outlierWording(terms: OutlierTerms) {
 	return {
 		hideOutliersLabel: "Hide outliers",
 		chipLabel: (count: number) => `${count} ${plural(count)}`,
+		notDrawnLine: (count: number) =>
+			`${count} ${plural(count)} ${count === 1 ? "is" : "are"} not drawn on the chart.`,
 		// A count shown while the widget reloads would belong to the previous answer.
 		chipLabelWhileLoading: "Outliers",
 		chipAccessibleName: (count: number, aboveTheAxisSentence: string | null) =>

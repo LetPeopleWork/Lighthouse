@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, useContext } from "react";
 import type { AgingBackground } from "../../../hooks/useAgingBackground";
 import type { StateCategory } from "../../../models/WorkItem";
 
@@ -20,13 +20,28 @@ export interface ChartSettings {
 
 export const ChartSettingsContext = createContext<ChartSettings | null>(null);
 
+// The one choice a chart may start with that is not its own: the reader's browser remembers a background.
+const ALWAYS_FRESH: Partial<Required<ChartSettings>> = { background: "off" };
+
 /**
  * One choice a chart offers its reader. Without a way to change it there is no control to draw,
  * so a caller draws one only when it is handed a setter.
  */
 export function useChartChoice<Member extends keyof ChartSettings, Setter>(
-	_member: Member,
+	member: Member,
 	own: readonly [Required<ChartSettings>[Member], Setter],
 ): readonly [Required<ChartSettings>[Member], Setter | undefined] {
-	return own;
+	const told = useContext(ChartSettingsContext);
+	if (told === null) return own;
+	// Nothing can change the chart's own state without a setter, so it is what a new chart starts with.
+	const value = told[member] ?? ALWAYS_FRESH[member] ?? own[0];
+	return [value as Required<ChartSettings>[Member], undefined];
+}
+
+/** A switch of a chart that no setting covers: it is the reader's on the Metrics tab, and nobody's in a report. */
+export function useOwnToggle<Key>(
+	toggle: (key: Key) => void,
+): (key: Key) => (() => void) | undefined {
+	const isToldWhatToShow = useContext(ChartSettingsContext) !== null;
+	return (key) => (isToldWhatToShow ? undefined : () => toggle(key));
 }

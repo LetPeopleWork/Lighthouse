@@ -11,6 +11,8 @@ import {
 import type { IMetricsReport } from "../../models/Report";
 import { rangeLineOf } from "../metricsReport/metricsReportLines";
 import { drawnSectionsOf, NOTHING_KNOWN } from "../metricsReport/reportCharts";
+import type { NamedSection } from "../metricsReport/sectionName";
+import { useShownSections } from "../metricsReport/useSectionHeadings";
 import PrintedPages from "./PrintedPages";
 import type { PrintedDocumentProps, TellSection } from "./printedReportType";
 import type { PrintLoadState } from "./printLoadState";
@@ -49,9 +51,18 @@ interface SectionProps {
 	readonly unit: UnitKey;
 	readonly range: { readonly from: string; readonly to: string };
 	readonly tellSection: TellSection;
+	readonly section: NamedSection;
+	readonly sections: readonly NamedSection[];
 }
 
-const Section: React.FC<SectionProps> = ({ id, tellSection, ...chart }) => {
+const Section: React.FC<SectionProps> = ({
+	id,
+	tellSection,
+	section,
+	sections,
+	...chart
+}) => {
+	const shownAs = useShownSections(chart.unit, sections);
 	const [room, setRoom] = useState<HTMLElement | null>(null);
 	const tell = useCallback(
 		(status: WidgetStatus) => tellSection(id, loadStates[status]),
@@ -60,7 +71,12 @@ const Section: React.FC<SectionProps> = ({ id, tellSection, ...chart }) => {
 	return (
 		<Box sx={SECTION}>
 			<Box sx={WHOLE_CHART}>
-				<PrintedChart {...chart} tell={tell} roomForTheList={room} />
+				<PrintedChart
+					{...chart}
+					{...shownAs(section)}
+					tell={tell}
+					roomForTheList={room}
+				/>
 			</Box>
 			<Box ref={setRoom} sx={ROOM_FOR_THE_LIST} />
 		</Box>
@@ -86,7 +102,7 @@ const PrintedMetricsReport: React.FC<PrintedDocumentProps<IMetricsReport>> = ({
 				{drawn.length === 0 && (
 					<Typography color="text.secondary">{NOTHING_KNOWN}</Typography>
 				)}
-				{drawn.map(({ id, chart }) => (
+				{drawn.map(({ id, chart, section }) => (
 					<Section
 						key={id}
 						id={id}
@@ -94,6 +110,8 @@ const PrintedMetricsReport: React.FC<PrintedDocumentProps<IMetricsReport>> = ({
 						unit={{ level: report.ownerLevel, number: report.ownerId }}
 						range={{ from, to }}
 						tellSection={tellSection}
+						section={section}
+						sections={report.metrics.sections}
 					/>
 				))}
 			</PrintedCharts>
