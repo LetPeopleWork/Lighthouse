@@ -269,25 +269,39 @@ describe("A large chart in a frame of its own", () => {
 		expect(wereAsked("/features/references")).toHaveLength(1);
 	});
 
-	it("dims the answer for the days before while the next one is on its way, and takes it away when that fails", async () => {
-		const next = deferred<void>();
+	it("shows nothing of the days before while the answer for other days is on its way, nor when that fails, until Retry brings it", async () => {
+		const first = deferred<void>();
+		const second = deferred<void>();
+		const answers = [first, second];
 		theUnitAnswers({}, ({ from }) =>
-			from === TEN_DAYS_BEFORE.from ? next.promise : undefined,
+			from === TEN_DAYS_BEFORE.from ? answers.shift()?.promise : undefined,
 		);
 		const chart = show("throughput");
 		await itHasArrived();
-		const body = () => screen.getByTestId("widget-shell-body-throughput");
-		expect(body()).not.toHaveStyle({ opacity: "0.4" });
+		const total = () => screen.queryByText(/^Total: /);
+		const drawings = () =>
+			screen
+				.getByTestId("widget-shell-body-throughput")
+				.querySelectorAll("svg:not([class*='CircularProgress'])");
+		expect(total()).toHaveTextContent("Total: 3 Work Items");
+		expect(drawings()).not.toHaveLength(0);
 
 		chart.over(TEN_DAYS_BEFORE);
 
 		expect(await screen.findByRole("progressbar")).toBeInTheDocument();
-		expect(screen.getByText("Total: 3 Work Items")).toBeVisible();
-		expect(body()).toHaveStyle({ opacity: "0.4" });
-		next.reject(new Error("the server is gone"));
-		await waitFor(() => expect(couldNotLoad()).toBeVisible());
-		expect(screen.getByText("Total: 3 Work Items")).not.toBeVisible();
+		expect(total()).toBeNull();
+		expect(drawings()).toHaveLength(0);
 		expect(theTitlesAmong(names.throughput)).toEqual([names.throughput]);
+		first.reject(new Error("the server is gone"));
+		await waitFor(() => expect(couldNotLoad()).toBeVisible());
+		expect(total()).toBeNull();
+
+		fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+		second.resolve();
+
+		await waitFor(() => expect(total()).toBeVisible());
+		expect(couldNotLoad()).toBeNull();
+		expect(screen.queryByRole("progressbar")).toBeNull();
 	});
 
 	it("counts the outliers beside its title only while the chart itself is there", async () => {
@@ -315,7 +329,7 @@ describe("A large chart in a frame of its own", () => {
 		chart.over(TEN_DAYS_BEFORE);
 
 		await screen.findByRole("progressbar");
-		expect(outliers()).toHaveAccessibleName("Outliers, loading");
+		expect(outliers()).toBeNull();
 		next.reject(new Error("the server is gone"));
 		await waitFor(() => expect(couldNotLoad()).toBeVisible());
 		expect(outliers()).toBeNull();

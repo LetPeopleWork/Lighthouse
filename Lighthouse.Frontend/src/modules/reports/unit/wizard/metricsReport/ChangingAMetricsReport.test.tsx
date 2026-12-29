@@ -1,16 +1,18 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
 	enterDaysBack,
 	enterName,
 	openTheReport,
+	openTheReportAtItsAddress,
 	openTheReportsTab,
 	theChangedReport,
 	theDaysBack,
 	theListedCharts,
 	theMoveUpButtonAt,
 	theName,
+	theNamesOfWhatWasSent,
 	theRemoveButtonAt,
 	theSavesSent,
 	theServerHolds,
@@ -57,6 +59,21 @@ const editFromThePage = () => {
 
 const theWizardIsClosed = () =>
 	waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+/** Notes whether these words are ever on the page from now on, however shortly. */
+const everSaid = (words: string) => {
+	let isSaid = false;
+	const watcher = new MutationObserver(() => {
+		isSaid ||= (document.body.textContent ?? "").includes(words);
+	});
+	watcher.observe(document.body, {
+		subtree: true,
+		childList: true,
+		characterData: true,
+	});
+	onTestFinished(() => watcher.disconnect());
+	return () => isSaid;
+};
 
 beforeEach(() => {
 	network.mockReset();
@@ -209,5 +226,33 @@ describe("Changing a metrics report", () => {
 			metrics: { sections: [{ id: "s2" }, { id: "s3" }] },
 		});
 		expect(later).toEqual([first, first]);
+	});
+});
+
+describe("Deleting a metrics report on its own page", () => {
+	it("leads to the list without it, and neither asks for it again nor says that it no longer exists", async () => {
+		theServerHolds(network, { report: theStoredReport });
+		openTheReportAtItsAddress();
+		const user = userEvent.setup();
+		const isSaidToBeGone = everSaid("This report no longer exists.");
+		await user.click(await screen.findByRole("button", { name: "Delete" }));
+
+		await user.click(
+			within(await screen.findByRole("dialog")).getByRole("button", {
+				name: "Delete",
+			}),
+		);
+
+		expect(
+			await screen.findByRole("button", { name: "Create Report" }),
+		).toBeVisible();
+		await waitFor(() =>
+			expect(screen.queryByText(theStoredReport.name)).toBeNull(),
+		);
+		const sent = theNamesOfWhatWasSent(network);
+		const afterTheDelete = sent.slice(sent.indexOf("DeleteReport") + 1);
+		expect(sent).toContain("DeleteReport");
+		expect(afterTheDelete).not.toContain("Report");
+		expect(isSaidToBeGone()).toBe(false);
 	});
 });

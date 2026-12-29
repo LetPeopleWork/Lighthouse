@@ -1265,15 +1265,15 @@ None.
 P6
 
 ```text
-Open a report of an upper unit, first while its data loads and then loaded.
+Open a report of an upper unit with its finished items, its started items and their size, first while its data loads and then loaded.
 ```
 
 ```text
-Both times the charts are named after the level's own items.
+Both times the charts are named after the level's own items, and the totals above the finished and the started ones count them by the same word.
 ```
 
 ```text
-The user reads the words of their level.
+The user reads the words of their level, in the title and in the total.
 ```
 
 ##### Disposition
@@ -1282,7 +1282,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/MetricsReportOnTheReportPage\.test\.tsx
 
-names the charts of a unit on an upper level after that level\'s own items
+names the charts of a unit on an upper level after that level\'s own items\, and counts them by that word
 
 ```text
 The word for the size is wrong inside the body of the chart.
@@ -1948,6 +1948,196 @@ None.
 
 ###### Obligations
 
+
+##### Covers
+
+P6
+
+```text
+The organisation calls Work Item Age 'Waiting Age'; draw the Load Balance Matrix.
+```
+
+```text
+Its age axis reads 'Total Waiting Age'.
+```
+
+```text
+The user reads their own word on the axis.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/LoadBalanceMatrixChart\.test\.tsx
+
+names its age axis in the organisation\'s own word
+
+```text
+The other axis and the labels of the averages keep a fixed abbreviation.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Change the days of a section that shows its chart, hold the new answer back, let it fail, then press Retry.
+```
+
+```text
+While it loads only the title and a spinner stand there, without the total or drawing of the days before; the failure shows 'Could not load' and Retry, also without the old total; then the new answer appears.
+```
+
+```text
+The user never takes a number of earlier days for a current one.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/dashboard\/ChartInAFrame\.test\.tsx
+
+shows nothing of the days before while the answer for other days is on its way\, nor when that fails\, until Retry brings it
+
+```text
+Reading the same days again hides the chart meanwhile.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Change the days of a Cycle Time Scatterplot that counts an outlier, while one of its two answers is held back and then fails.
+```
+
+```text
+The count of outliers is gone from beside the title while it loads and after it failed.
+```
+
+```text
+The user sees no count of earlier days and no control without a chart.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/dashboard\/ChartInAFrame\.test\.tsx
+
+counts the outliers beside its title only while the chart itself is there
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Open the chart of finished items of a unit on the lowest level and of one above it, outside of any report.
+```
+
+```text
+The total counts Work Items on the lowest level and Features above it, as the title does.
+```
+
+```text
+The user reads one word for the items in title and total, on the Metrics tab too.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/ThroughputOutsideTheTab\.test\.tsx
+
+draws a bar per day for \%s\, counts its items by their own word and opens those behind a bar
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P6
+
+```text
+The organisation calls Work Item Age 'Ticket Age' and its items Tickets.
+```
+
+```text
+The chart of the total age over time is called 'Tickets Total Ticket Age Over Time'.
+```
+
+```text
+The user reads their own word for the age wherever the chart is named.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/utils\/charts\/chartWords\.test\.ts
+
+calls \%s \%s everywhere
+
+```text
+A place takes the name of the chart from somewhere other than the one list of names.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P5
+
+```text
+The organisation calls Work Item Age 'Waiting Age'; search the picker of a new metrics report for 'waiting age'.
+```
+
+```text
+Both charts about it are found: the total over time and its process behaviour chart.
+```
+
+```text
+The user finds every chart about the age by their own word.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/CreatingAMetricsReport\.test\.tsx
+
+finds every chart about the age of the Work Items by the word the organisation has for it
+
+None.
+
+###### Obligations
+
+None.
 
 ### S3
 
@@ -2982,6 +3172,38 @@ a chart this version cannot name is sent at another place among the others
 
 
 
+
+##### Covers
+
+P8
+
+```text
+Open a metrics report at its own address, press Delete and confirm.
+```
+
+```text
+The list of the unit's reports opens without it; the deleted report is not asked for again, and the page never says that it no longer exists.
+```
+
+```text
+The user lands on the list and sees no message about a report they just deleted.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/ChangingAMetricsReport\.test\.tsx
+
+leads to the list without it\, and neither asks for it again nor says that it no longer exists
+
+```text
+The loading look of the report shows for a moment before the list opens, without a question to the server.
+```
+
+###### Obligations
+
+None.
 
 ## Expectations
 

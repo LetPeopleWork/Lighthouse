@@ -10,7 +10,7 @@ import {
 import type { InternalAxiosRequestConfig } from "axios";
 import { buildSchema, graphql } from "graphql";
 import type { ReactNode } from "react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { expect, type Mock } from "vitest";
 import schemaText from "../../schema.graphql?raw";
 import SnackbarErrorHandler from "../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
@@ -27,8 +27,8 @@ import { lightTheme } from "../utils/theme/appThemes";
 import { readingOf } from "./ReportsTestKit";
 
 /**
- * What the tests of changing a metrics report share: a server that holds one such report and answers as the schema says, the
- * two places the report is changed from, and the wizard as a person uses it. Only the network is stood in for.
+ * What the tests of changing a metrics report share: a server that holds one such report until it is deleted and answers as the
+ * schema says, the two places the report is changed from, and the wizard as a person uses it. Only the network is stood in for.
  */
 
 const CHECKOUT: IReportOwner = { level: 1, id: 7 };
@@ -56,21 +56,32 @@ interface ServerWithAReport {
 
 const schema = buildSchema(schemaText);
 
-const theDataOf = (stored: StoredReport, save: () => object) => {
+type Changes = {
+	readonly editReport: () => object;
+	readonly deleteReport: () => object;
+};
+
+const theDataOf = (stored: StoredReport | null, changes: Changes) => {
 	const { reports, reportCreation } = answers.list.data.unit;
 	return {
 		unit: {
 			...answers.templates.data.unit,
-			report: { report: { ...stored, notes: [] }, refusal: null },
+			report:
+				stored === null
+					? refusedAs("NOT_FOUND")
+					: { report: { ...stored, notes: [] }, refusal: null },
 			reports: {
-				reports: reports.reports.map((listed) => ({
-					...listed,
-					name: stored.name,
-				})),
+				reports:
+					stored === null
+						? []
+						: reports.reports.map((listed) => ({
+								...listed,
+								name: stored.name,
+							})),
 			},
 			reportCreation,
 		},
-		editReport: save,
+		...changes,
 	};
 };
 
@@ -103,7 +114,7 @@ export const theServerHolds = (
 	network: Mock,
 	{ report, saves = [] }: ServerWithAReport,
 ) => {
-	let stored = report;
+	let stored: StoredReport | null = report;
 	const answersToSaves = [...saves];
 	const save = () => {
 		const answer = answersToSaves.shift();
@@ -111,6 +122,10 @@ export const theServerHolds = (
 		if (typeof answer === "string") return refusedAs(answer);
 		stored = answer;
 		return { report: stored, refusal: null };
+	};
+	const remove = () => {
+		stored = null;
+		return { refusal: null };
 	};
 	const graphQlAnswerTo = async (request: string) => {
 		const { query, variables } = JSON.parse(request);
@@ -120,7 +135,10 @@ export const theServerHolds = (
 				schema,
 				source: query,
 				variableValues: variables,
-				rootValue: theDataOf(stored, save),
+				rootValue: theDataOf(stored, {
+					editReport: save,
+					deleteReport: remove,
+				}),
 			}),
 		);
 	};
@@ -146,19 +164,26 @@ const withoutNulls = (_: string, value: unknown) =>
 			)
 		: value;
 
-/** Every save that left the browser, in the order sent. */
-export const theSavesSent = (network: Mock) =>
+const theQuestionsSent = (network: Mock) =>
 	network.mock.calls
 		.filter(([{ url }]) => String(url).endsWith("/graphql"))
-		.map(([{ data }]) => JSON.parse(data, withoutNulls))
+		.map(([{ data }]) => JSON.parse(data, withoutNulls));
+
+/** The names of every question and change that left the browser, in the order sent. */
+export const theNamesOfWhatWasSent = (network: Mock): string[] =>
+	theQuestionsSent(network).map(({ operationName }) => operationName);
+
+/** Every save that left the browser, in the order sent. */
+export const theSavesSent = (network: Mock) =>
+	theQuestionsSent(network)
 		.filter(({ operationName }) => operationName === "EditReport")
 		.map(({ variables }) => variables);
 
-const openInTheApp = (page: ReactNode): RenderResult =>
+const openInTheApp = (page: ReactNode, address = "/"): RenderResult =>
 	render(
 		<QueryClientProvider client={new QueryClient()}>
 			<ThemeProvider theme={lightTheme}>
-				<MemoryRouter>
+				<MemoryRouter initialEntries={[address]}>
 					<ApiServiceContext.Provider value={getApiServices()}>
 						<TerminologyProvider>
 							<SnackbarErrorHandler>{page}</SnackbarErrorHandler>
@@ -174,6 +199,24 @@ export const openTheReport = (): RenderResult =>
 
 export const openTheReportsTab = (): RenderResult =>
 	openInTheApp(<ReportsTab owner={CHECKOUT} ownerName="Checkout" />);
+
+const REPORTS_ADDRESS = `/levels/${CHECKOUT.level}/units/${CHECKOUT.id}/reports`;
+
+/** The report at its own address, with the list of the unit's reports at the one above it. */
+export const openTheReportAtItsAddress = (): RenderResult =>
+	openInTheApp(
+		<Routes>
+			<Route
+				path={REPORTS_ADDRESS}
+				element={<ReportsTab owner={CHECKOUT} ownerName="Checkout" />}
+			/>
+			<Route
+				path={`${REPORTS_ADDRESS}/${theStoredReport.id}`}
+				element={<ReportView owner={CHECKOUT} reportId={theStoredReport.id} />}
+			/>
+		</Routes>,
+		`${REPORTS_ADDRESS}/${theStoredReport.id}`,
+	);
 
 // --- The wizard ---
 

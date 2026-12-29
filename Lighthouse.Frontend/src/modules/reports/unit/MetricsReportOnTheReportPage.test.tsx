@@ -109,17 +109,17 @@ describe("An open metrics report", () => {
 		}
 	});
 
-	it("names the charts of a unit on an upper level after that level's own items", async () => {
+	it("names the charts of a unit on an upper level after that level's own items, and counts them by that word", async () => {
 		const unit = deferred<void>();
 		theServerAnswers(network, {
-			report: aReportOf("throughput", "feature-size"),
+			report: aReportOf("throughput", "arrivals", "feature-size"),
 			before: (asked) => (asked === "unit" ? unit.promise : undefined),
 		});
 
 		openTheReport(PAYMENTS);
 		await screen.findByText("Initiatives Completed");
 		expect(screen.getByText("Initiatives Size")).toBeVisible();
-		expect(screen.getAllByRole("progressbar")).toHaveLength(2);
+		expect(screen.getAllByRole("progressbar")).toHaveLength(3);
 		unit.resolve();
 		await waitFor(() => expect(screen.queryByRole("progressbar")).toBeNull());
 		nothingFailed();
@@ -129,10 +129,20 @@ describe("An open metrics report", () => {
 				"Initiatives Completed",
 				"Features Completed",
 				"Work Items Completed",
+				"Initiatives Started",
+				"Features Started",
+				"Work Items Started",
 				"Initiatives Size",
 				"Features Size",
 			),
-		).toEqual(["Initiatives Completed", "Initiatives Size"]);
+		).toEqual([
+			"Initiatives Completed",
+			"Initiatives Started",
+			"Initiatives Size",
+		]);
+		expect(
+			screen.getAllByText(/^Total: /).map(({ textContent }) => textContent),
+		).toEqual(["Total: 3 Initiatives", "Total: 3 Initiatives"]);
 	});
 
 	it("explains a chart, and has none of the Metrics tab's list, trend and rating", async () => {

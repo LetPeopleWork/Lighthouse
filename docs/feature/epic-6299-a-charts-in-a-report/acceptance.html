@@ -1284,13 +1284,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P6</p>
 
-<pre><code>Open a report of an upper unit, first while its data loads and then loaded.
+<pre><code>Open a report of an upper unit with its finished items, its started items and their size, first while its data loads and then loaded.
 </code></pre>
 
-<pre><code>Both times the charts are named after the level&#x27;s own items.
+<pre><code>Both times the charts are named after the level&#x27;s own items, and the totals above the finished and the started ones count them by the same word.
 </code></pre>
 
-<pre><code>The user reads the words of their level.
+<pre><code>The user reads the words of their level, in the title and in the total.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1299,7 +1299,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx</p>
 
-<p>names the charts of a unit on an upper level after that level&#x27;s own items</p>
+<p>names the charts of a unit on an upper level after that level&#x27;s own items, and counts them by that word</p>
 
 <pre><code>The word for the size is wrong inside the body of the chart.
 </code></pre>
@@ -1891,6 +1891,175 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The organisation calls Work Item Age &#x27;Waiting Age&#x27;; draw the Load Balance Matrix.
+</code></pre>
+
+<pre><code>Its age axis reads &#x27;Total Waiting Age&#x27;.
+</code></pre>
+
+<pre><code>The user reads their own word on the axis.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/LoadBalanceMatrixChart.test.tsx</p>
+
+<p>names its age axis in the organisation&#x27;s own word</p>
+
+<pre><code>The other axis and the labels of the averages keep a fixed abbreviation.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Change the days of a section that shows its chart, hold the new answer back, let it fail, then press Retry.
+</code></pre>
+
+<pre><code>While it loads only the title and a spinner stand there, without the total or drawing of the days before; the failure shows &#x27;Could not load&#x27; and Retry, also without the old total; then the new answer appears.
+</code></pre>
+
+<pre><code>The user never takes a number of earlier days for a current one.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.test.tsx</p>
+
+<p>shows nothing of the days before while the answer for other days is on its way, nor when that fails, until Retry brings it</p>
+
+<pre><code>Reading the same days again hides the chart meanwhile.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Change the days of a Cycle Time Scatterplot that counts an outlier, while one of its two answers is held back and then fails.
+</code></pre>
+
+<pre><code>The count of outliers is gone from beside the title while it loads and after it failed.
+</code></pre>
+
+<pre><code>The user sees no count of earlier days and no control without a chart.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.test.tsx</p>
+
+<p>counts the outliers beside its title only while the chart itself is there</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Open the chart of finished items of a unit on the lowest level and of one above it, outside of any report.
+</code></pre>
+
+<pre><code>The total counts Work Items on the lowest level and Features above it, as the title does.
+</code></pre>
+
+<pre><code>The user reads one word for the items in title and total, on the Metrics tab too.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ThroughputOutsideTheTab.test.tsx</p>
+
+<p>draws a bar per day for %s, counts its items by their own word and opens those behind a bar</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P6</p>
+
+<pre><code>The organisation calls Work Item Age &#x27;Ticket Age&#x27; and its items Tickets.
+</code></pre>
+
+<pre><code>The chart of the total age over time is called &#x27;Tickets Total Ticket Age Over Time&#x27;.
+</code></pre>
+
+<pre><code>The user reads their own word for the age wherever the chart is named.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/utils/charts/chartWords.test.ts</p>
+
+<p>calls %s %s everywhere</p>
+
+<pre><code>A place takes the name of the chart from somewhere other than the one list of names.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P5</p>
+
+<pre><code>The organisation calls Work Item Age &#x27;Waiting Age&#x27;; search the picker of a new metrics report for &#x27;waiting age&#x27;.
+</code></pre>
+
+<pre><code>Both charts about it are found: the total over time and its process behaviour chart.
+</code></pre>
+
+<pre><code>The user finds every chart about the age by their own word.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx</p>
+
+<p>finds every chart about the age of the Work Items by the word the organisation has for it</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h3>S3</h3>
 
@@ -2804,6 +2973,34 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Open a metrics report at its own address, press Delete and confirm.
+</code></pre>
+
+<pre><code>The list of the unit&#x27;s reports opens without it; the deleted report is not asked for again, and the page never says that it no longer exists.
+</code></pre>
+
+<pre><code>The user lands on the list and sees no message about a report they just deleted.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx</p>
+
+<p>leads to the list without it, and neither asks for it again nor says that it no longer exists</p>
+
+<pre><code>The loading look of the report shows for a moment before the list opens, without a question to the server.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 
