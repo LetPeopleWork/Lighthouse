@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useChartChoice } from "../../../../components/Common/Charts/chartSettings";
 import type { DayRange } from "../../reads/metricRead";
 import type { ChartUnit } from "../chartUnit";
 import { StandAlone } from "../StandAlone";
@@ -10,8 +11,14 @@ export function useCycleTimeScatterplotWithChoices(
 	unit: ChartUnit,
 	range: DayRange,
 ): ChartView {
-	const [definitionId, setDefinitionId] = useState<number | null>(null);
-	const [hideOutliers, setHideOutliers] = useState(true);
+	const [definitionId, setDefinitionId] = useChartChoice(
+		"namedCycleTime",
+		useState<number | null>(null),
+	);
+	const [hideOutliers, setHideOutliers] = useChartChoice(
+		"hideOutliers",
+		useState(true),
+	);
 	return useCycleTimeScatterplot(unit, range, {
 		definitionId,
 		onDefinitionChange: setDefinitionId,

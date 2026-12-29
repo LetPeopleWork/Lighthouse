@@ -176,8 +176,8 @@ describe("The scatterplot of Cycle Times", () => {
 		const chart = () => useCycleTimeScatterplotWithChoices(unit, january);
 		const first = await open(chart, undefined);
 		await actAndSettle(() => {
-			drawnBy(first.now()).onHideOutliersChange(false);
-			drawnBy(first.now()).onDefinitionChange(TO_REVIEW);
+			drawnBy(first.now()).onHideOutliersChange?.(false);
+			drawnBy(first.now()).onDefinitionChange?.(TO_REVIEW);
 		});
 		expect(drawnBy(first.now())).toMatchObject({
 			definitionId: TO_REVIEW,
