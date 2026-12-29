@@ -291,6 +291,7 @@
 				"!src/main.tsx"
 			],
 			"plugins": [
+				"./biome-plugins/no-async-arrow-with-plain-value.grit",
 				"./biome-plugins/no-object-literal-default-parameter.grit",
 				"./biome-plugins/use-string-raw-for-backslashes.grit"
 			]

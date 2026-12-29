@@ -1,0 +1,19 @@
+// Biome's own rule for async without await does not look at an arrow function whose body is a single expression.
+// A call is left alone: it may answer a promise, which a pattern cannot know.
+JsArrowFunctionExpression(body = $body) as $arrow where {
+    $arrow <: r"(?s)^async\b.*",
+    $body <: or {
+        JsIdentifierExpression(),
+        JsStaticMemberExpression(),
+        JsParenthesizedExpression(),
+        JsArrayExpression(),
+        JsStringLiteralExpression(),
+        JsNumberLiteralExpression(),
+        JsBooleanLiteralExpression(),
+        JsNullLiteralExpression(),
+        JsTemplateExpression(),
+        JsArrowFunctionExpression()
+    },
+    $body <: not contains JsAwaitExpression(),
+    register_diagnostic(span=$body, message="This async function awaits nothing. Drop `async`, or answer Promise.resolve(...) where the caller needs a promise.", severity="error")
+}

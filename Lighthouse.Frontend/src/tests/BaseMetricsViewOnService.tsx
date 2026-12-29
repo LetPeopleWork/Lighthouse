@@ -29,7 +29,7 @@ export function BaseMetricsView<E extends IFeatureOwner>(
 			? new Proxy(metricsService, {
 					get: (service, name) =>
 						name === "getFeaturesInProgress"
-							? async () => featuresInProgress
+							? () => Promise.resolve(featuresInProgress)
 							: Reflect.get(service, name),
 				})
 			: metricsService,
