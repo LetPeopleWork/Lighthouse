@@ -2,7 +2,7 @@ import { Box, Divider, Stack, Typography } from "@mui/material";
 import { format } from "date-fns";
 import type React from "react";
 import type { LevelWords } from "../../../../models/Levels/LevelWords";
-import type { IReport, IReportOwner } from "../../models/Report";
+import type { IReportOwner, OpenedReport } from "../../models/Report";
 import type { IReportNote } from "../../models/ReportNote";
 import { LONG_MOMENT } from "../wizard/longDay";
 import { FOOTER_HEIGHT, GAP_TO_THE_FOOTER } from "./CreditFooter";
@@ -79,7 +79,7 @@ export const printTitleOf = (reportName: string, ownerLine: string): string =>
 	`${reportName} — ${ownerLine}`;
 
 interface PrintedPagesProps {
-	readonly report: Pick<IReport, "name" | "notesInPdf">;
+	readonly report: Pick<OpenedReport, "name" | "notesInPdf">;
 	/** The notes to print after the report; none when the report does not print them. */
 	readonly notes?: readonly IReportNote[];
 	readonly ownerLine: string;
@@ -87,6 +87,8 @@ interface PrintedPagesProps {
 	readonly daysCovered: string;
 	/** When the report was read, in the reader's local time. */
 	readonly producedAt: number;
+	/** Whether the notes begin a page instead of following the report on its last one. */
+	readonly notesStartAPage?: boolean;
 	/** What the report itself shows, under its name. */
 	readonly children: React.ReactNode;
 }
@@ -102,6 +104,7 @@ const PrintedPages: React.FC<PrintedPagesProps> = ({
 	ownerLine,
 	daysCovered,
 	producedAt,
+	notesStartAPage = false,
 	children,
 }) => (
 	<Box sx={THE_REPORT}>
@@ -132,6 +135,7 @@ const PrintedPages: React.FC<PrintedPagesProps> = ({
 			<ReportPrintNotes
 				notes={notes}
 				withNames={report.notesInPdf === "WITH_NAMES"}
+				startAPage={notesStartAPage}
 			/>
 		</Stack>
 		<Box sx={THE_ROOM_FOR_THE_CREDIT}>

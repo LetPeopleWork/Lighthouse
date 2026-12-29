@@ -11,7 +11,6 @@ import {
 import type React from "react";
 import { useLevelWords } from "../../../hooks/useLevelWords";
 import type { IReportAcrossOwners } from "../models/ReportsAcrossOwners";
-import { PART_OF_THE_PAGE_COULD_NOT_BE_LOADED } from "../unit/print/usePrintOnce";
 
 const TITLE_ID = "no-pdf-was-made-title";
 const DESCRIPTION_ID = "no-pdf-was-made-description";
@@ -19,6 +18,8 @@ const DESCRIPTION_ID = "no-pdf-was-made-description";
 interface NoPdfDialogProps {
 	/** The reports that could not be read, in print order; none when a part of the page failed. */
 	readonly failedReports: readonly IReportAcrossOwners[];
+	/** Said when no report is named, such as which charts could not be loaded. */
+	readonly message: string;
 	/** Offered only when leaving the failed reports out still leaves something to print. */
 	readonly onLeaveItOut: (() => void) | undefined;
 	readonly onRetry: () => void;
@@ -28,6 +29,7 @@ interface NoPdfDialogProps {
 /** Says why no PDF of the picked reports was made, naming each report that could not be read. */
 const NoPdfDialog: React.FC<NoPdfDialogProps> = ({
 	failedReports,
+	message,
 	onLeaveItOut,
 	onRetry,
 	onCancel,
@@ -47,7 +49,7 @@ const NoPdfDialog: React.FC<NoPdfDialogProps> = ({
 			<DialogTitle id={TITLE_ID}>No PDF was made</DialogTitle>
 			<DialogContent id={DESCRIPTION_ID}>
 				{failedReports.length === 0 ? (
-					<Typography>{PART_OF_THE_PAGE_COULD_NOT_BE_LOADED}</Typography>
+					<Typography>{message}</Typography>
 				) : (
 					<List dense>
 						{failedReports.map((report) => (

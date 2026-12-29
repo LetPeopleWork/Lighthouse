@@ -115,7 +115,7 @@ describe("A report list given no actions", () => {
 });
 
 describe("A metrics report in a list somebody may change", () => {
-	it("can be edited and deleted, but not yet exported", () => {
+	it("can be exported, edited and deleted", () => {
 		renderTheList({
 			owner: { level: 1, id: 1 },
 			reports: [
@@ -141,6 +141,10 @@ describe("A metrics report in a list somebody may change", () => {
 			screen
 				.getAllByRole("button", { name: /Flow review/ })
 				.map((button) => button.getAttribute("aria-label")),
-		).toEqual(["Edit Flow review", "Delete Flow review"]);
+		).toEqual([
+			"Export Flow review as PDF",
+			"Edit Flow review",
+			"Delete Flow review",
+		]);
 	});
 });

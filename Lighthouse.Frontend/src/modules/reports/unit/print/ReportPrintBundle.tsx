@@ -1,15 +1,11 @@
 import { Box } from "@mui/material";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-	type BundlePartState,
-	bundleStateOf,
-	type PrintedReport,
-} from "./bundleState";
+import { bundleLookOf, keyOf, type LooksByReport } from "./bundleLook";
+import type { PrintedReport } from "./bundleState";
 import { withTheCredit } from "./CreditFooter";
 import type { PrintContentEffects } from "./printContentEffects";
 import type { PrintPageLook } from "./printPageLook";
-import type { PrintPageState } from "./printPageState";
 import type { PrintReadPort } from "./printReadPort";
 import type { PrintTerms } from "./printTerms";
 import ReportPrintContent from "./ReportPrintContent";
@@ -17,22 +13,7 @@ import ReportPrintContent from "./ReportPrintContent";
 /** The name the PDF of several reports is offered under. */
 const SEVERAL_REPORTS_TITLE = "Lighthouse reports";
 
-const PREPARING_LOOK: PrintPageLook = {
-	state: "preparing",
-	failure: { retry: false },
-};
-
-const READY_LOOK: PrintPageLook = { state: "ready", failure: { retry: false } };
-
 const ON_A_PAGE_OF_ITS_OWN = { breakBefore: "page" };
-
-const partStateOf = (state: PrintPageState): BundlePartState => {
-	if (state === "failedRetryable" || state === "failedFinal") return "failed";
-	return state;
-};
-
-const keyOf = ({ owner, reportId }: PrintedReport) =>
-	`${owner.level}-${owner.id}-${reportId}`;
 
 interface PartProps {
 	readonly partKey: string;
@@ -43,35 +24,16 @@ interface PartProps {
 
 /** Passes on where one report stands once it has drawn, since the bundle cannot be changed while a report draws. */
 const Part: React.FC<PartProps> = ({ partKey, look, tell, children }) => {
-	const { state, failure } = look;
+	const { state, failure, sectionCount } = look;
+	const { message, retry, failedSections } = failure;
 	useEffect(() => {
 		tell(partKey, {
 			state,
-			failure: { message: failure.message, retry: failure.retry },
+			failure: { message, retry, failedSections },
+			sectionCount,
 		});
-	}, [partKey, state, failure.message, failure.retry, tell]);
+	}, [partKey, state, message, retry, failedSections, sectionCount, tell]);
 	return <>{children}</>;
-};
-
-/** The whole PDF's look: a failed PDF takes the failing report's look and names every report that could not be read. */
-const bundleLookOf = (
-	reports: readonly PrintedReport[],
-	looks: Readonly<Record<string, PrintPageLook>>,
-): PrintPageLook => {
-	const bundle = bundleStateOf(
-		reports.map((report) => {
-			const look = looks[keyOf(report)] ?? PREPARING_LOOK;
-			return { ...report, state: partStateOf(look.state), look };
-		}),
-	);
-	if (bundle.look === "preparing") return PREPARING_LOOK;
-	if (bundle.look === "ready") return READY_LOOK;
-	const { look } = bundle.failingAs;
-	if (bundle.failedReports.length === 0) return look;
-	return {
-		state: look.state,
-		failure: { ...look.failure, failedReports: bundle.failedReports },
-	};
 };
 
 interface ReportPrintBundleProps {
@@ -80,6 +42,8 @@ interface ReportPrintBundleProps {
 	readonly terms: PrintTerms;
 	readonly effects: PrintContentEffects;
 	readonly timedOut?: boolean;
+	/** Whether nobody sees the reports being drawn. */
+	readonly unseen?: boolean;
 	/** The one sheet every report is drawn on, told where the whole PDF stands. */
 	readonly renderSheet: (
 		look: PrintPageLook,
@@ -97,11 +61,10 @@ const ReportPrintBundle: React.FC<ReportPrintBundleProps> = ({
 	terms,
 	effects,
 	timedOut = false,
+	unseen = false,
 	renderSheet,
 }) => {
-	const [looks, setLooks] = useState<Readonly<Record<string, PrintPageLook>>>(
-		{},
-	);
+	const [looks, setLooks] = useState<LooksByReport>({});
 	const several = reports.length > 1;
 	const { setTitle } = effects;
 	const contentEffects: PrintContentEffects = useMemo(
@@ -130,6 +93,7 @@ const ReportPrintBundle: React.FC<ReportPrintBundleProps> = ({
 					terms={terms}
 					effects={contentEffects}
 					timedOut={timedOut}
+					unseen={unseen}
 					renderSheet={(look, drawnReport) => (
 						<Part partKey={key} look={look} tell={tell}>
 							{drawnReport}

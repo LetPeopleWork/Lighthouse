@@ -1,4 +1,5 @@
 import { type LargeChartKey, largeChartsOf } from "../../../flow-metrics";
+import type { IMetricsReportContent } from "../../models/metricsReport";
 import type { ReportOwnerRole } from "../../models/Report";
 
 /** What a stored report calls each chart. A name is kept for good: stored reports hold it. */
@@ -42,3 +43,19 @@ export const chartNamesOn = (role: ReportOwnerRole): readonly string[] =>
 /** The chart a stored name stands for, or undefined for one only a later version knows. */
 export const chartNamed = (name: string): LargeChartKey | undefined =>
 	chartsByName.get(name);
+
+/** The sections of a report this version can draw, in the report's order. */
+export const drawnSectionsOf = ({
+	sections,
+}: Pick<IMetricsReportContent, "sections">): {
+	id: string;
+	chart: LargeChartKey;
+}[] =>
+	sections.flatMap(({ id, chart: name }) => {
+		const chart = chartNamed(name);
+		return chart === undefined ? [] : [{ id, chart }];
+	});
+
+/** Said where a report shows nothing, because every section of it is of a later version. */
+export const NOTHING_KNOWN =
+	"This version can show none of the sections of this report.";

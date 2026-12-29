@@ -11,14 +11,20 @@ export interface ItemWordsOfUnit {
 	readonly sizedItems: string;
 }
 
+export const itemWordsOfUnit = (
+	owner: IReportOwner,
+	itemPlural: string,
+	getTerm: (key: string) => string,
+): ItemWordsOfUnit => ({
+	items: itemPlural,
+	sizedItems:
+		roleOfOwner(owner) === "leaf"
+			? getTerm(TERMINOLOGY_KEYS.FEATURES)
+			: itemPlural,
+});
+
 export const useItemWordsOfUnit = (owner: IReportOwner): ItemWordsOfUnit => {
 	const { getTerm } = useTerminology();
 	const { itemPlural } = useLevelItemWords()(owner.level);
-	return {
-		items: itemPlural,
-		sizedItems:
-			roleOfOwner(owner) === "leaf"
-				? getTerm(TERMINOLOGY_KEYS.FEATURES)
-				: itemPlural,
-	};
+	return itemWordsOfUnit(owner, itemPlural, getTerm);
 };

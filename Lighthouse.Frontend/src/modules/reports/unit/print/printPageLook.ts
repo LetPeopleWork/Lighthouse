@@ -5,4 +5,6 @@ import type { PrintFailureLook } from "./usePrintOnce";
 export interface PrintPageLook {
 	readonly state: PrintPageState;
 	readonly failure: PrintFailureLook;
+	/** How many sections load something of their own, as far as is known; each gets the export some more time. */
+	readonly sectionCount: number;
 }

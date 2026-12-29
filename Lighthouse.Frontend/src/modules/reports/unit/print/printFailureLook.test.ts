@@ -13,18 +13,37 @@ const askAgain = { forTheReport: vi.fn(), forTheFailedPart: vi.fn() };
 
 describe("What a page that cannot be printed says", () => {
 	it("says the report could not be loaded, and Retry reads the report again", () => {
-		expect(failureLookOf("failedRetryable", NO_ERRORS, askAgain)).toEqual({
+		expect(failureLookOf("failedRetryable", NO_ERRORS, askAgain, [])).toEqual({
 			message: THE_REPORT_COULD_NOT_BE_LOADED,
 			retry: askAgain.forTheReport,
 		});
 	});
 
 	it("says part of the page could not be loaded, and Retry asks for that part again", () => {
-		expect(failureLookOf("failedPart", NO_ERRORS, askAgain)).toEqual({
+		expect(failureLookOf("failedPart", NO_ERRORS, askAgain, [])).toEqual({
 			message: PART_OF_THE_PAGE_COULD_NOT_BE_LOADED,
 			retry: askAgain.forTheFailedPart,
 		});
 	});
+
+	it.each([
+		[["Work Distribution"], "Work Distribution"],
+		[
+			["Work Distribution", "Work Item Aging", "Work Distribution"],
+			"Work Distribution and Work Item Aging",
+		],
+		[["A", "B", "C"], "A, B, and C"],
+	])(
+		"names the sections %j that could not be loaded, each once",
+		(failedSections, named) => {
+			expect(
+				failureLookOf("failedPart", NO_ERRORS, askAgain, failedSections),
+			).toEqual({
+				message: `${named} could not be loaded, so no PDF was made.`,
+				retry: askAgain.forTheFailedPart,
+			});
+		},
+	);
 
 	it.each([
 		["the report is gone", aRefusal(404, "not-found"), NO_LONGER_EXISTS],
@@ -44,6 +63,7 @@ describe("What a page that cannot be printed says", () => {
 				"failedFinal",
 				{ ofTheReport: error, ofTheNotes: null },
 				askAgain,
+				[],
 			),
 		).toEqual({ message });
 	});
@@ -57,6 +77,7 @@ describe("What a page that cannot be printed says", () => {
 				"failedFinal",
 				{ ofTheReport: null, ofTheNotes: gone },
 				askAgain,
+				[],
 			),
 		).toEqual({ message: NO_LONGER_EXISTS });
 		expect(
@@ -64,6 +85,7 @@ describe("What a page that cannot be printed says", () => {
 				"failedFinal",
 				{ ofTheReport: gone, ofTheNotes: madeByANewerVersion },
 				askAgain,
+				[],
 			),
 		).toEqual({ message: NO_LONGER_EXISTS });
 	});
@@ -71,7 +93,7 @@ describe("What a page that cannot be printed says", () => {
 	it.each(["preparing", "ready"] as const)(
 		"says nothing while the page is %s",
 		(state) => {
-			expect(failureLookOf(state, NO_ERRORS, askAgain)).toEqual({});
+			expect(failureLookOf(state, NO_ERRORS, askAgain, [])).toEqual({});
 		},
 	);
 });

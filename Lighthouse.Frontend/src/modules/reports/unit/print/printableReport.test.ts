@@ -15,8 +15,17 @@ const aMetricsReport: IMetricsReport = {
 };
 
 describe("printing a report by its address", () => {
-	it("is refused for a metrics report, which has no printed form", () => {
-		expect(() => printableReport(aMetricsReport)).toThrow(
+	it("prints the report where its Type can be made into a PDF", () => {
+		expect(printableReport(aMetricsReport)).toBe(aMetricsReport);
+	});
+
+	it("is refused for a Type this version does not know", () => {
+		const ofALaterVersion = {
+			...aMetricsReport,
+			templateKey: "a-type-from-a-later-version",
+		} as unknown as IMetricsReport;
+
+		expect(() => printableReport(ofALaterVersion)).toThrow(
 			"The report cannot be printed.",
 		);
 	});

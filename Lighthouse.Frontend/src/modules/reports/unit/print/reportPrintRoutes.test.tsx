@@ -78,7 +78,14 @@ describe("what the print routes hand the print page", () => {
 			Object.keys(theInputHolding("getTerm") ?? {}).sort((a, b) =>
 				a.localeCompare(b),
 			),
-		).toEqual(["error", "getTerm", "isLoading", "refetch", "wordsOf"]);
+		).toEqual([
+			"error",
+			"getTerm",
+			"isLoading",
+			"itemWordsOf",
+			"refetch",
+			"wordsOf",
+		]);
 	});
 });
 

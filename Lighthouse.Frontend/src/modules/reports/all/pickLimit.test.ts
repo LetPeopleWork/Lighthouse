@@ -59,22 +59,34 @@ describe("The most reports that may be picked", () => {
 
 		it("names the one picked report no PDF can be made of", () => {
 			expect(
-				exportBlockedBecause([...reports(2), ...reports(1, "metrics")]),
+				exportBlockedBecause([
+					...reports(2),
+					...reports(1, "a-type-from-a-later-version"),
+				]),
 			).toBe(`"Report 1" can't be exported as a PDF. Unselect it.`);
 		});
 
 		it("counts several picked reports no PDF can be made of", () => {
 			expect(
-				exportBlockedBecause([...reports(3), ...reports(2, "metrics")]),
+				exportBlockedBecause([
+					...reports(3),
+					...reports(2, "a-type-from-a-later-version"),
+				]),
 			).toBe(
 				"2 of the 5 selected reports can't be exported as a PDF. Unselect them.",
 			);
 		});
 
 		it("names too many picked before reports no PDF can be made of", () => {
-			expect(exportBlockedBecause(reports(51, "metrics"))).toBe(
-				TOO_MANY_PICKED,
-			);
+			expect(
+				exportBlockedBecause(reports(51, "a-type-from-a-later-version")),
+			).toBe(TOO_MANY_PICKED);
+		});
+
+		it("gives no reason to hold back when reports of both types are picked", () => {
+			expect(
+				exportBlockedBecause([...reports(1), ...reports(1, "metrics")]),
+			).toBe("");
 		});
 
 		it.each([1, 50])("gives no reason to hold back at %i picked", (picked) => {

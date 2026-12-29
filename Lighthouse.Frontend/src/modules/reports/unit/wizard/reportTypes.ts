@@ -92,7 +92,7 @@ export const reportTypes = {
 		],
 		toNewReport: newMetricsReportOf,
 		edit: { draftOf: metricsReportDraftOf, toChange: metricsReportChangeOf },
-		exportable: false,
+		exportable: true,
 	},
 } satisfies DefinitionByType;
 

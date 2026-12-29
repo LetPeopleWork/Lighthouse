@@ -121,22 +121,32 @@ interface Budgeted {
 	readonly tell: PrintFrameHostProps["tell"];
 }
 
-/** Gives the export its time from the host's mount to asking for the dialog, and says when it has run out. */
+/**
+ * Gives the export its time from the host's mount to asking for the dialog, and says when it has run out. The time may grow
+ * once a report is read and its sections are known; it still counts from the mount.
+ */
 const useTimeToPrint = (
 	tell: PrintFrameHostProps["tell"],
 	budgetMs: number,
 ): Budgeted => {
 	const [timedOut, setTimedOut] = useState(false);
 	const clock = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const mountedAt = useRef(Date.now()).current;
+	const stopped = useRef(false);
 
 	useEffect(() => {
-		clock.current = setTimeout(() => setTimedOut(true), budgetMs);
+		if (stopped.current) return;
+		const timeLeft = mountedAt + budgetMs - Date.now();
+		clock.current = setTimeout(() => setTimedOut(true), timeLeft);
 		return () => clearTimeout(clock.current);
-	}, [budgetMs]);
+	}, [budgetMs, mountedAt]);
 
 	const tellAndStopTheClock = useCallback(
 		(outcome: PrintOutcome) => {
-			if (outcome.kind === "printing") clearTimeout(clock.current);
+			if (outcome.kind === "printing") {
+				stopped.current = true;
+				clearTimeout(clock.current);
+			}
 			tell(outcome);
 		},
 		[tell],
@@ -184,6 +194,8 @@ interface InTheFrameProps {
 	readonly look: PrintPageLook;
 	readonly effects: PrintEffectPort;
 	readonly tell: PrintFrameHostProps["tell"];
+	/** Hears how many sections the reports have, as far as they are read. */
+	readonly tellSectionCount: (count: number) => void;
 	readonly children: React.ReactNode;
 }
 
@@ -191,8 +203,14 @@ const InTheFrame: React.FC<InTheFrameProps> = ({
 	look,
 	effects,
 	tell,
+	tellSectionCount,
 	children,
 }) => {
+	const { sectionCount } = look;
+	useEffect(
+		() => tellSectionCount(sectionCount),
+		[sectionCount, tellSectionCount],
+	);
 	usePrintOnce({
 		state: look.state,
 		failure: look.failure,
@@ -209,9 +227,10 @@ const InTheFrame: React.FC<InTheFrameProps> = ({
  */
 const PrintFrameHost: React.FC<PrintFrameHostProps> = ({ reports, tell }) => {
 	const { reads, terms } = usePrintPagePorts();
+	const [sectionCount, setSectionCount] = useState(0);
 	const { timedOut, tell: tellTheHost } = useTimeToPrint(
 		tell,
-		timeAFrameIsGivenMs(reports.length),
+		timeAFrameIsGivenMs(reports.length, sectionCount),
 	);
 	const stillAskingForTheTerms = useTermsAskedForAgain(terms, timedOut);
 	const opened = useOpenedFrame(tellTheHost, timedOut);
@@ -231,8 +250,14 @@ const PrintFrameHost: React.FC<PrintFrameHostProps> = ({ reports, tell }) => {
 							terms={terms}
 							effects={effects}
 							timedOut={timedOut}
+							unseen
 							renderSheet={(look, drawn) => (
-								<InTheFrame look={look} effects={effects} tell={tellTheHost}>
+								<InTheFrame
+									look={look}
+									effects={effects}
+									tell={tellTheHost}
+									tellSectionCount={setSectionCount}
+								>
 									{drawn}
 								</InTheFrame>
 							)}

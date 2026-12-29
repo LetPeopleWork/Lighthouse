@@ -5,7 +5,11 @@ import { describe, expect, it } from "vitest";
 import { aRefusal } from "../../../../tests/ReportsTestKit";
 import type { PrintLoadState } from "./printLoadState";
 import type { PrintNotesRead, PrintPageInputs } from "./printPageInputs";
-import { type PrintPageState, printPageStateOf } from "./printPageState";
+import {
+	failedSectionsOf,
+	type PrintPageState,
+	printPageStateOf,
+} from "./printPageState";
 
 /**
  * What the print page shows is decided from what it has, and from nothing else. It is ready only when a report
@@ -28,6 +32,7 @@ const everythingIn: PrintPageInputs = {
 	termsError: null,
 	fonts: "loaded",
 	mark: "loaded",
+	sections: [],
 };
 
 describe("the print page's state", () => {
@@ -317,5 +322,21 @@ describe("the print page's state", () => {
 		expect(source).not.toMatch(
 			/from\s+"(react|react-router|@tanstack\/react-query)(\/[^"]*)?"/,
 		);
+	});
+});
+
+describe("the sections a page fails on", () => {
+	const sections = [
+		{ title: "Work Item Aging", state: "failed" },
+		{ title: "Work Distribution", state: "loaded" },
+		{ title: "Throughput", state: "pending" },
+	] as const;
+
+	it("are none while one is still on its way, and all that are not in once time ran out", () => {
+		expect(failedSectionsOf({ sections })).toEqual([]);
+		expect(failedSectionsOf({ sections, timedOut: true })).toEqual([
+			"Work Item Aging",
+			"Throughput",
+		]);
 	});
 });

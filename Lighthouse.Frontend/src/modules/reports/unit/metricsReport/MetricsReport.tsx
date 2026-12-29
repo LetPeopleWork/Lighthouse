@@ -3,21 +3,15 @@ import type React from "react";
 import { ChartInAFrame } from "../../../flow-metrics";
 import type { IMetricsReport } from "../../models/Report";
 import MetricsReportHeader from "./MetricsReportHeader";
-import { chartNamed } from "./reportCharts";
-
-const NOTHING_KNOWN =
-	"This version can show none of the sections of this report.";
+import { drawnSectionsOf, NOTHING_KNOWN } from "./reportCharts";
 
 /** An open metrics report: its charts one below the other, each asking for its own data. */
 const MetricsReport: React.FC<{ readonly report: IMetricsReport }> = ({
 	report,
 }) => {
 	const unit = { level: report.ownerLevel, number: report.ownerId };
-	const { from, to, sections } = report.metrics;
-	const drawn = sections.flatMap(({ id, chart: name }) => {
-		const chart = chartNamed(name);
-		return chart === undefined ? [] : [{ id, chart }];
-	});
+	const { from, to } = report.metrics;
+	const drawn = drawnSectionsOf(report.metrics);
 
 	return (
 		<Stack spacing={2}>

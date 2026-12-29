@@ -2,10 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import type { MetricsQuery } from "../../../hooks/metricsQuery";
 import { useLastAnswers } from "./lastAnswers";
 import type { DayRange, MetricRead, UnitAsked } from "./metricRead";
+import { answeredSince, questionFor, usePrintedSince } from "./printedSince";
 
 /**
  * The answer of a read for exactly what is asked, and nothing while that is on its way. For what must never
- * hold an earlier answer, such as a list of items somebody opens.
+ * hold an earlier answer, such as a list of items somebody opens. On paper only an answer that came since the print began counts.
  */
 export function useQuestionOnScreen<V>(
 	read: MetricRead<V>,
@@ -13,14 +14,14 @@ export function useQuestionOnScreen<V>(
 	range: DayRange,
 	isWanted: boolean,
 ) {
-	const question = read.live(unit, range);
-	return useQuery<V>({
-		...question,
-		enabled: isWanted ? question.enabled : false,
-	});
+	const printedSince = usePrintedSince();
+	const query = useQuery<V>(
+		questionFor(read, unit, range, isWanted, printedSince),
+	);
+	return answeredSince(query, printedSince);
 }
 
-/** The answer of a read for the unit and range on screen or, while it has none, the latest one there was. */
+/** The answer of a read for the unit and range on screen or, while it has none, the latest one there was; none stands in on paper. */
 export function useMetricRead<V>(
 	read: MetricRead<V>,
 	unit: UnitAsked,
@@ -28,6 +29,7 @@ export function useMetricRead<V>(
 	isWanted = true,
 ): MetricsQuery<V> {
 	const lastAnswers = useLastAnswers();
+	const isForPaper = usePrintedSince() !== null;
 	const query = useQuestionOnScreen(read, unit, range, isWanted);
 
 	const hasAnswered = query.isSuccess;
@@ -39,7 +41,8 @@ export function useMetricRead<V>(
 	const older = query.isError
 		? lastAnswers.of(read, unit)
 		: lastAnswers.ofAnyUnit(read);
-	const data = hasAnswered ? query.data : older;
+	const standIn = isForPaper ? undefined : older;
+	const data = hasAnswered ? query.data : standIn;
 
 	return {
 		progress: {

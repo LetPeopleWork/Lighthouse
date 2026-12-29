@@ -35,6 +35,8 @@ interface NoPdf {
 	readonly reports: readonly IReportAcrossOwners[];
 	/** Those that could not be read, in print order; none when a part of the page failed. */
 	readonly failed: readonly IReportAcrossOwners[];
+	/** Why no PDF was made, for when every report was read. */
+	readonly message: string;
 }
 
 const printedReportOf = (report: IReportAcrossOwners): PrintedReport => ({
@@ -90,6 +92,7 @@ export const useReportsPdfExport = (
 				setNoPdf({
 					reports,
 					failed: failedAmong(reports, outcome.failedReports ?? []),
+					message: outcome.message,
 				});
 		};
 
@@ -107,6 +110,7 @@ export const useReportsPdfExport = (
 			? null
 			: createElement(NoPdfDialog, {
 					failedReports: noPdf.failed,
+					message: noPdf.message,
 					onLeaveItOut: leaveOutTheFailedOf(noPdf),
 					onRetry: () => printFromAFreshFrame(noPdf.reports),
 					onCancel: () => setNoPdf(undefined),

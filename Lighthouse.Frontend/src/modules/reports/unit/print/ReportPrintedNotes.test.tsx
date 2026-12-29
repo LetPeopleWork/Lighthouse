@@ -112,6 +112,11 @@ const TERMS: PrintTerms = {
 		level === CHECKOUT.level
 			? { unitSingular: "Squad", unitPlural: "Squads" }
 			: { unitSingular: "Programme", unitPlural: "Programmes" },
+	itemWordsOf: () => ({
+		itemSingular: "Work Item",
+		itemPlural: "Work Items",
+		sizedBy: null,
+	}),
 	isLoading: false,
 	error: null,
 	refetch: () => undefined,
@@ -424,6 +429,7 @@ describe("the notes in one PDF of several reports", () => {
 				message: THE_REPORT_COULD_NOT_BE_LOADED,
 				retry: true,
 				failedReports: [expect.objectContaining(SEVERAL[1])],
+				failedSections: [],
 			}),
 		);
 		expect(renderReadiness()).toBe("false");

@@ -1,4 +1,5 @@
 import { isAFinalReadRefusal } from "../reportReadFailures";
+import type { PrintLoadState } from "./printLoadState";
 import type { PrintPageInputs } from "./printPageInputs";
 
 /**
@@ -45,6 +46,29 @@ const notesStateOf = (inputs: PrintPageInputs): PrintPageState | undefined => {
 	);
 };
 
+type SectionsInTime = Pick<PrintPageInputs, "sections" | "timedOut">;
+
+/**
+ * Where all sections together stand. A failed one waits until none is on its way, so the reader hears of all of them at once;
+ * when time runs out, one still on its way has failed too.
+ */
+const sectionsStateOf = ({
+	sections,
+	timedOut = false,
+}: SectionsInTime): PrintLoadState => {
+	if (sections.some(({ state }) => state === "pending"))
+		return timedOut ? "failed" : "pending";
+	return sections.some(({ state }) => state === "failed") ? "failed" : "loaded";
+};
+
+/** The titles of the sections a page fails on, in the report's order; none before all of them can be told. */
+export const failedSectionsOf = (inputs: SectionsInTime): string[] =>
+	sectionsStateOf(inputs) === "failed"
+		? inputs.sections
+				.filter(({ state }) => state !== "loaded")
+				.map(({ title }) => title)
+		: [];
+
 /** A page still preparing when time runs out failed on the report when no fresh answer came, else on a part of it. */
 const whenTimeRanOut = (inputs: PrintPageInputs): PrintPageState =>
 	isAFreshAnswer(inputs.fetchedAt, inputs.mountedAt)
@@ -59,11 +83,13 @@ export const printPageStateOf = (inputs: PrintPageInputs): PrintPageState => {
 			inputs.timedOut === true,
 		) ?? notesStateOf(inputs);
 	if (decidedByAFailedRead !== undefined) return decidedByAFailedRead;
+	const sections = sectionsStateOf(inputs);
 	if (
 		isAnError(inputs.ownerError) ||
 		isAnError(inputs.termsError) ||
 		inputs.fonts === "failed" ||
-		inputs.mark === "failed"
+		inputs.mark === "failed" ||
+		sections === "failed"
 	)
 		return "failedPart";
 
@@ -73,7 +99,8 @@ export const printPageStateOf = (inputs: PrintPageInputs): PrintPageState => {
 		inputs.ownerName !== null &&
 		!inputs.termsLoading &&
 		inputs.fonts === "loaded" &&
-		inputs.mark === "loaded";
+		inputs.mark === "loaded" &&
+		sections === "loaded";
 	if (everythingIsIn) return "ready";
 	return inputs.timedOut === true ? whenTimeRanOut(inputs) : "preparing";
 };

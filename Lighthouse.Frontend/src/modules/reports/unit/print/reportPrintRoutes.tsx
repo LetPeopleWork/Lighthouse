@@ -2,6 +2,7 @@ import { Box, CircularProgress } from "@mui/material";
 import type React from "react";
 import { lazy, Suspense, useContext, useMemo } from "react";
 import { Navigate, Route, useParams } from "react-router";
+import { useLevelItemWords } from "../../../../hooks/useLevelItemWords";
 import { useLevelWords } from "../../../../hooks/useLevelWords";
 import {
 	LEVEL_ABOVE_THE_LEAF_UNITS,
@@ -54,6 +55,7 @@ export const usePrintPagePorts = (): PrintPagePorts => {
 	const { reportsApi, unitService } = useContext(ApiServiceContext);
 	const { getTerm, isLoading, error, refetchTerminology } = useTerminology();
 	const wordsOf = useLevelWords();
+	const itemWordsOf = useLevelItemWords();
 
 	const reads: PrintReadPort = useMemo(
 		() => ({
@@ -67,11 +69,12 @@ export const usePrintPagePorts = (): PrintPagePorts => {
 		() => ({
 			getTerm,
 			wordsOf,
+			itemWordsOf,
 			isLoading,
 			error,
 			refetch: refetchTerminology,
 		}),
-		[getTerm, wordsOf, isLoading, error, refetchTerminology],
+		[getTerm, wordsOf, itemWordsOf, isLoading, error, refetchTerminology],
 	);
 	return useMemo(() => ({ reads, terms }), [reads, terms]);
 };

@@ -42,5 +42,8 @@ export {
 	largeChartLabelOf,
 	largeChartsOf,
 } from "./dashboard/largeCharts";
+export { PrintedChart } from "./dashboard/PrintedChart";
 export { useChartInfo } from "./dashboard/useChartInfo";
 export { WordsOfUnit } from "./dashboard/WordsOfUnit";
+export { PrintedCharts } from "./reads/PrintedCharts";
+export { useAskAgain } from "./reads/useAskAgain";
