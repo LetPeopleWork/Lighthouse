@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, screen } from "@testing-library/react";
@@ -112,7 +112,7 @@ describe("the sections of a report of any type", () => {
 			"Lead Time Spread",
 		]);
 
-		await searchFor(user, "ct-spread");
+		await searchFor(user, "weather");
 		expect(theLinesOfThePicker(...EVERY_LINE, NO_SECTION_MATCHES)).toEqual([
 			NO_SECTION_MATCHES,
 		]);
@@ -136,7 +136,7 @@ describe("the sections of a report of any type", () => {
 
 	it("are a plain list when all are of one kind, and are added once when they may not repeat", async () => {
 		const user = userEvent.setup();
-		renderTheStepOf(withEachSectionOnce, aDraftWith("wip-days"));
+		renderTheStepOf(withEachSectionOnce, aDraftWith());
 
 		await openThePicker(user);
 		expect(
@@ -147,16 +147,15 @@ describe("the sections of a report of any type", () => {
 				"Reading Guide",
 			),
 		).toEqual(["Lead Time Spread", "Open Work per Day", "Reading Guide"]);
+
+		await press(user, "Add Open Work per Day");
 		expect(theAddableSections()).toEqual(["Lead Time Spread", "Reading Guide"]);
 		expect(timesThePickerSays("in report")).toBe(1);
-
-		await press(user, "Add Lead Time Spread");
-		expect(theAddableSections()).toEqual(["Reading Guide"]);
 		expect(theButton("Add Reading Guide")).toHaveFocus();
 
 		await press(user, "Add Reading Guide");
-		expect(theAddableSections()).toEqual([]);
-		expect(timesThePickerSays("in report")).toBe(3);
+		expect(theAddableSections()).toEqual(["Lead Time Spread"]);
+		expect(timesThePickerSays("in report")).toBe(2);
 		expect(theButton("Done")).toHaveFocus();
 	});
 
@@ -241,9 +240,23 @@ describe("the sections of a report of any type", () => {
 });
 
 const here = dirname(fileURLToPath(import.meta.url));
-const wizard = resolve(here, "..");
+const reportsOfAUnit = resolve(here, "../..");
 
-/** What ties a file of the step to one type of report: the type's name, or an import from a type's own folder. */
+/** The one part outside the wizard that the step may use: hidden text for screen readers, which says nothing of a type. */
+const HIDDEN_TEXT = "panels/visuallyHidden";
+
+/** Whether an import stays among the step's own files and those directly in the wizard's folder, which know no type. */
+const isOfNoType = (path: string): boolean => {
+	const [folder, file, ...deeper] = path.split("/");
+	if (path === HIDDEN_TEXT) return true;
+	if (folder !== "wizard" || file === undefined) return false;
+	if (file === "sections") return true;
+	return (
+		deeper.length === 0 && !existsSync(resolve(reportsOfAUnit, "wizard", file))
+	);
+};
+
+/** What ties a file of the step to one type of report: the type's name, or an import of a part made for one type. */
 const tiesToATypeIn = (source: string): string[] => {
 	const names = Object.entries(reportTypes)
 		.flatMap(([key, { title }]) => [`"${key}"`, title])
@@ -251,18 +264,13 @@ const tiesToATypeIn = (source: string): string[] => {
 	const imports = Array.from(
 		source.matchAll(/(?:from|import)\s*\(?\s*"(\.[^"]+)"/g),
 		([, specifier]) =>
-			relative(wizard, resolve(here, specifier)).replaceAll("\\", "/"),
-	).filter(
-		(path) =>
-			!path.startsWith("..") &&
-			path.includes("/") &&
-			!path.startsWith("sections/"),
-	);
+			relative(reportsOfAUnit, resolve(here, specifier)).replaceAll("\\", "/"),
+	).filter((path) => !path.startsWith("..") && !isOfNoType(path));
 	return [...names, ...imports];
 };
 
 describe("the parts of the step", () => {
-	it("know no type of report: they name none and import nothing from a type's folder (T1)", () => {
+	it("know no type of report: they name none and import no part made for one", () => {
 		const parts = readdirSync(here).filter((file) => !file.includes(".test."));
 		expect(parts).toContain("sectionsStepOf.ts");
 
@@ -271,11 +279,22 @@ describe("the parts of the step", () => {
 				tiesToATypeIn(readFileSync(resolve(here, file), "utf8")),
 			),
 		).toEqual([]);
+	});
 
-		expect(
-			tiesToATypeIn(
-				'import { nameOf } from "../thenAndNow/thenAndNowDraft";\nimport A from "../NotesInPdfChoice";\nconst type = "then-and-now";',
-			),
-		).toEqual(['"then-and-now"', "thenAndNow/thenAndNowDraft"]);
+	it.each([
+		['const type = "then-and-now";', ['"then-and-now"']],
+		[
+			'import { nameOf } from "../thenAndNow/thenAndNowDraft";',
+			["wizard/thenAndNow/thenAndNowDraft"],
+		],
+		['import { nameOf } from "../thenAndNow";', ["wizard/thenAndNow"]],
+		[
+			'import { Side } from "../../panels/ThenNowLineParts";',
+			["panels/ThenNowLineParts"],
+		],
+		['import Choice from "../NotesInPdfChoice";', []],
+		['import { visuallyHidden } from "../../panels/visuallyHidden";', []],
+	])("would be tied to a type by %s: %j", (source, ties) => {
+		expect(tiesToATypeIn(source)).toEqual(ties);
 	});
 });

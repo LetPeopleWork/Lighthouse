@@ -379,6 +379,32 @@ describe("the sections of a Then & Now report being edited", () => {
 		);
 	});
 
+	it("come last with their own numbers when a hidden one is added and nothing else was touched, and all are sent", async () => {
+		const LEAD_TIME: IReportSection = {
+			id: "cycle-time",
+			metricSettings: { numbers: ["p70"] },
+		};
+		const { user, send } = await edit(
+			theEngagementStartReport({
+				sections: [LEAD_TIME, LATER_SECTION, ...rest],
+				shownMetricKeys: ["wip", A_LATER_METRIC],
+			}),
+			offeringALaterMetric,
+		);
+
+		await openThePicker(user);
+		await press(user, "Add Lead Time");
+		await closeThePicker(user);
+
+		expect(theSectionsInTheReport()).toEqual(["Open Work", "Lead Time"]);
+		expect(theNumbersOf("Lead Time")).toEqual(["70th"]);
+		const sent = await send();
+		expect(sent.sections).toEqual([LATER_SECTION, ...rest, LEAD_TIME]);
+		expect(new Set(sent.shownMetricKeys)).toEqual(
+			new Set(["wip", A_LATER_METRIC, "cycle-time"]),
+		);
+	});
+
 	it("are none yet when only such a metric is shown, and the report cannot be saved", async () => {
 		await edit(withALaterMetric(), offeringALaterMetric);
 

@@ -192,10 +192,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>Open the picker over sections of two categories and one without; search a renamed word in other letter case, then a key
+<pre><code>Open the picker over sections of two categories and one without; search a renamed word in other letter case, then a word no section has
 </code></pre>
 
-<pre><code>Speed (2), Load (2), Other (1) in this order; the search leaves one section under Speed (2); a key finds nothing and the picker says No section matches
+<pre><code>Speed (2), Load (2), Other (1) in this order; the search leaves one section under Speed (2); the unknown word finds nothing and the picker says No section matches
 </code></pre>
 
 <pre><code>The reader finds a section by the name they know
@@ -251,10 +251,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>Open the picker of a type with one category whose sections may be there once, and add the two that are missing
+<pre><code>Open the picker of an empty report whose type has one category and whose sections may be there once; add the middle one of the three, then the last
 </code></pre>
 
-<pre><code>No heading; an added one says in report in place of Add; the keyboard goes to the next Add, then to Done
+<pre><code>No heading; an added one says in report in place of Add; the keyboard goes to the next Add although an earlier one is left, then to Done
 </code></pre>
 
 <pre><code>A short list stays short, and nothing can be added twice
@@ -362,7 +362,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Read every file of the shared step
 </code></pre>
 
-<pre><code>None names a report type or imports from a type&#x27;s folder
+<pre><code>None names a report type; imports from the reports of a unit are only the step&#x27;s own folder, the files directly beside the wizard and the hidden-text style
 </code></pre>
 
 <pre><code>A later type gets the same step
@@ -374,9 +374,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx</p>
 
-<p>know no type of report: they name none and import nothing from a type&#x27;s folder (T1)</p>
+<p>know no type of report: they name none and import no part made for one</p>
 
-<pre><code>Green from the start. Evidence: the moved files already keep the rule; the planted violation inside the test is found. Still passes if a file reaches a type through a file outside the types&#x27; folders
+<pre><code>Green from the start. Evidence: the moved files already keep the rule; the table of planted lines beside it shows what is refused. Still passes if a file reaches a type through a file directly in the wizard folder
 </code></pre>
 
 <h6>Obligations</h6>
@@ -432,7 +432,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionPickingLaws.test.ts</p>
 
-<p>hold every match in exactly one group, as offered, under a heading that counts its whole category (L1)</p>
+<p>hold every match in exactly one group, as offered, under a heading that counts its whole category</p>
 
 <pre><code>Groups stand in another order than first named; the row for two categories covers it
 </code></pre>
@@ -450,7 +450,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>Generate a stored order, the shown ones and up to 20 commands
+<pre><code>Generate a report with changed sections, a stored one nobody touched or a new one, the shown ones and up to 20 commands
 </code></pre>
 
 <pre><code>Every section stays with its numbers; the list is as asked; a move changes no hidden place
@@ -465,7 +465,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionPickingLaws.test.ts</p>
 
-<p>are all kept with their numbers whatever is moved, removed and added; a move passes one shown section and no hidden one (L2)</p>
+<p>are all kept with their numbers whatever is moved, removed and added; a move passes one shown section and no hidden one</p>
 
 <p>None.</p>
 
@@ -789,6 +789,64 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<pre><code>Edit a report that has a hidden captured metric before a shown one and shows a metric without a panel; add the hidden one and touch nothing else; save
+</code></pre>
+
+<pre><code>It stands last with its stored number ticked; all sections are sent with it at the end, the metric without a panel in its place and still shown
+</code></pre>
+
+<pre><code>A metric that comes back comes last, also in a report nobody arranged before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx</p>
+
+<p>come last with their own numbers when a hidden one is added and nothing else was touched, and all are sent</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Give the guard six planted lines: a type&#x27;s key, two imports from a type&#x27;s folder, one of a type&#x27;s panel part, and two allowed imports
+</code></pre>
+
+<pre><code>The first four are found, the last two are not
+</code></pre>
+
+<pre><code>A later type gets the same step
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx</p>
+
+<p>would be tied to a type by %s: %j</p>
+
+<pre><code>Green from the start: it proves the guard and not the step
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

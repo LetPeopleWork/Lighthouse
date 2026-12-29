@@ -43,11 +43,11 @@ None.
 P2
 
 ```text
-Open the picker over sections of two categories and one without; search a renamed word in other letter case, then a key
+Open the picker over sections of two categories and one without; search a renamed word in other letter case, then a word no section has
 ```
 
 ```text
-Speed (2), Load (2), Other (1) in this order; the search leaves one section under Speed (2); a key finds nothing and the picker says No section matches
+Speed (2), Load (2), Other (1) in this order; the search leaves one section under Speed (2); the unknown word finds nothing and the picker says No section matches
 ```
 
 ```text
@@ -109,11 +109,11 @@ P2
 P3
 
 ```text
-Open the picker of a type with one category whose sections may be there once, and add the two that are missing
+Open the picker of an empty report whose type has one category and whose sections may be there once; add the middle one of the three, then the last
 ```
 
 ```text
-No heading; an added one says in report in place of Add; the keyboard goes to the next Add, then to Done
+No heading; an added one says in report in place of Add; the keyboard goes to the next Add although an earlier one is left, then to Done
 ```
 
 ```text
@@ -233,7 +233,7 @@ Read every file of the shared step
 ```
 
 ```text
-None names a report type or imports from a type's folder
+None names a report type; imports from the reports of a unit are only the step's own folder, the files directly beside the wizard and the hidden-text style
 ```
 
 ```text
@@ -246,10 +246,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/sections\/SectionsStepOfAnyType\.test\.tsx
 
-know no type of report\: they name none and import nothing from a type\'s folder \(T1\)
+know no type of report\: they name none and import no part made for one
 
 ```text
-Green from the start. Evidence: the moved files already keep the rule; the planted violation inside the test is found. Still passes if a file reaches a type through a file outside the types' folders
+Green from the start. Evidence: the moved files already keep the rule; the table of planted lines beside it shows what is refused. Still passes if a file reaches a type through a file directly in the wizard folder
 ```
 
 ###### Obligations
@@ -312,7 +312,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/sections\/sectionPickingLaws\.test\.ts
 
-hold every match in exactly one group\, as offered\, under a heading that counts its whole category \(L1\)
+hold every match in exactly one group\, as offered\, under a heading that counts its whole category
 
 ```text
 Groups stand in another order than first named; the row for two categories covers it
@@ -332,7 +332,7 @@ P1
 P3
 
 ```text
-Generate a stored order, the shown ones and up to 20 commands
+Generate a report with changed sections, a stored one nobody touched or a new one, the shown ones and up to 20 commands
 ```
 
 ```text
@@ -349,7 +349,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/sections\/sectionPickingLaws\.test\.ts
 
-are all kept with their numbers whatever is moved\, removed and added\; a move passes one shown section and no hidden one \(L2\)
+are all kept with their numbers whatever is moved\, removed and added\; a move passes one shown section and no hidden one
 
 None.
 
@@ -709,6 +709,71 @@ Green from the start. Evidence: with null in place of the touched choice in the 
 ###### Obligations
 
 None.
+
+##### Covers
+
+P1
+
+P3
+
+P4
+
+```text
+Edit a report that has a hidden captured metric before a shown one and shows a metric without a panel; add the hidden one and touch nothing else; save
+```
+
+```text
+It stands last with its stored number ticked; all sections are sent with it at the end, the metric without a panel in its place and still shown
+```
+
+```text
+A metric that comes back comes last, also in a report nobody arranged before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/ThenAndNowSectionsWithoutCheckboxes\.test\.tsx
+
+come last with their own numbers when a hidden one is added and nothing else was touched\, and all are sent
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Give the guard six planted lines: a type's key, two imports from a type's folder, one of a type's panel part, and two allowed imports
+```
+
+```text
+The first four are found, the last two are not
+```
+
+```text
+A later type gets the same step
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/sections\/SectionsStepOfAnyType\.test\.tsx
+
+would be tied to a type by \%s\: \%j
+
+```text
+Green from the start: it proves the guard and not the step
+```
+
+###### Obligations
+
 
 ## Expectations
 

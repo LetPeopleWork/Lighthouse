@@ -123,7 +123,7 @@ describe("the sections a picker lists", () => {
 		}),
 	);
 
-	it("hold every match in exactly one group, as offered, under a heading that counts its whole category (L1)", async () => {
+	it("hold every match in exactly one group, as offered, under a heading that counts its whole category", async () => {
 		await fc.assert(
 			fc.property(anOfferAndASearch, ({ offered, search }) => {
 				const groups = groupsOf(offered, search);
@@ -199,10 +199,31 @@ describe("the sections of a Then & Now report", () => {
 		fc.constantFrom("add", "remove", "up", "down", "number"),
 		fc.constantFrom(...METRICS),
 	);
-	const aStart = fc.record({
-		order: fc.shuffledSubarray(METRICS, { minLength: METRICS.length }),
-		shown: fc.subarray(METRICS),
-	});
+	/** A report whose sections were changed before, one read to be edited, or a new one nobody touched. */
+	interface Start {
+		from: "changed" | "read" | "new";
+		order: ReportMetricKey[];
+		shown: ReportMetricKey[];
+	}
+
+	const aStart: fc.Arbitrary<Start> = fc.oneof(
+		fc.record({
+			from: fc.constantFrom("changed" as const, "read" as const),
+			order: fc.shuffledSubarray(METRICS, { minLength: METRICS.length }),
+			shown: fc.subarray(METRICS),
+		}),
+		fc.constant<Start>({ from: "new", order: METRICS, shown: METRICS }),
+	);
+
+	const theDraftOf = ({ from, order, shown }: Start): ThenAndNowDraft => {
+		if (from === "new") return newThenAndNowDraft();
+		const sections = theSectionsStarting(order);
+		return {
+			...newThenAndNowDraft(),
+			shownMetricKeys: shown,
+			...(from === "read" ? { readSections: sections } : { sections }),
+		};
+	};
 
 	/** What the report should be: the listed sections in order, and the numbers of every one, listed or not. */
 	interface Model {
@@ -282,8 +303,19 @@ describe("the sections of a Then & Now report", () => {
 	const canBeAsked = ({ listed }: Model, [kind, key]: Command): boolean =>
 		kind === "number" || (kind === "add") !== listed.includes(key);
 
+	/** What the server stores: the sections sent, or while none are sent those it has already. */
 	const storedBy = (draft: ThenAndNowDraft): IReportSection[] =>
-		newReportOf(draft, templates).sections ?? [];
+		newReportOf(draft, templates).sections ??
+		draft.readSections ??
+		theSectionsStarting(METRICS);
+
+	const placesOfTheShown = (
+		draft: ThenAndNowDraft,
+		{ listed }: Model,
+	): string[] =>
+		storedBy(draft)
+			.map(({ id }) => id)
+			.filter((id) => (listed as string[]).includes(id));
 
 	/** The stored list with only the hidden sections named, so their places can be compared. */
 	const placesOfTheHidden = (
@@ -294,19 +326,15 @@ describe("the sections of a Then & Now report", () => {
 			(listed as string[]).includes(id) ? "shown" : id,
 		);
 
-	it("are all kept with their numbers whatever is moved, removed and added; a move passes one shown section and no hidden one (L2)", async () => {
+	it("are all kept with their numbers whatever is moved, removed and added; a move passes one shown section and no hidden one", async () => {
 		await fc.assert(
 			fc.property(
 				aStart,
 				fc.array(aCommand, { maxLength: 20 }),
-				({ order, shown }, commands) => {
-					let draft: ThenAndNowDraft = {
-						...newThenAndNowDraft(),
-						sections: theSectionsStarting(order),
-						shownMetricKeys: shown,
-					};
+				(start, commands) => {
+					let draft = theDraftOf(start);
 					let model: Model = {
-						listed: order.filter((key) => shown.includes(key)),
+						listed: start.order.filter((key) => start.shown.includes(key)),
 						numbers: Object.fromEntries(
 							METRICS.map((key) => [key, startingNumbersOf(key)]),
 						),
@@ -328,6 +356,7 @@ describe("the sections of a Then & Now report", () => {
 					expect(
 						new Set(newReportOf(draft, templates).shownMetricKeys),
 					).toEqual(new Set(model.listed));
+					expect(placesOfTheShown(draft, model)).toEqual(model.listed);
 					expect(storedBy(draft)).toHaveLength(METRICS.length);
 					expect(
 						Object.fromEntries(
@@ -342,9 +371,16 @@ describe("the sections of a Then & Now report", () => {
 			{
 				numRuns: 100,
 				examples: [
-					[{ order: METRICS, shown: ["cycle-time", "wip"] }, [["up", "wip"]]],
 					[
-						{ order: METRICS, shown: METRICS },
+						{ from: "changed", order: METRICS, shown: ["cycle-time", "wip"] },
+						[["up", "wip"]],
+					],
+					[
+						{ from: "read", order: METRICS, shown: ["wip"] },
+						[["add", "cycle-time"]],
+					],
+					[
+						{ from: "new", order: METRICS, shown: METRICS },
 						[
 							["number", "wip"],
 							["remove", "wip"],
