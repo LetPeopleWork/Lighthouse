@@ -16,6 +16,8 @@ namespace Lighthouse.Backend.Modules.Forecasting
         public static IServiceCollection AddForecasting(this IServiceCollection serviceCollection)
         {
             serviceCollection.AddForecastService();
+            serviceCollection.AddScoped<ManualForecasts>();
+            serviceCollection.AddScoped<NewItemForecasts>();
             serviceCollection.AddScoped<IForecastRealityCheckService, ForecastRealityCheckService>();
             serviceCollection.AddScoped<ItemForecastStore>();
             serviceCollection.AddScoped<IItemForecastReader>(sp => sp.GetRequiredService<ItemForecastStore>());

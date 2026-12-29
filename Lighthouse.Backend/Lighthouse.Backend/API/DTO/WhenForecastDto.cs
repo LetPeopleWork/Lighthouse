@@ -11,9 +11,12 @@ namespace Lighthouse.Backend.API.DTO
         }
 
         public WhenForecastDto(ForecastBase forecast, int probability, DateOnly today, IReadOnlyList<BlackoutPeriod> blackoutPeriods)
+            : this(ForecastDate.Of(forecast, probability, today, blackoutPeriods))
         {
-            var date = ForecastDate.Of(forecast, probability, today, blackoutPeriods);
+        }
 
+        public WhenForecastDto(ForecastDate date)
+        {
             Probability = date.Percentile;
             BeyondHorizon = date.BeyondHorizon;
             HorizonYears = date.HorizonYears;

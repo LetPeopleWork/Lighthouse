@@ -780,7 +780,18 @@ namespace Lighthouse.Backend.Tests.API
 
         private ForecastController CreateSubject()
         {
-            return new ForecastController(forecastUpdaterMock.Object, forecastServiceMock.Object, howManySimulationMock.Object, unitReaderMock.Object, featureWorkMock.Object, unitThroughputMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock, fingerprintStoreMock.Object, forecastThroughputMock.Object);
+            return new ForecastController(
+                forecastUpdaterMock.Object,
+                new ManualForecasts(forecastServiceMock.Object, howManySimulationMock.Object, forecastThroughputMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock),
+                new NewItemForecasts(howManySimulationMock.Object, TestToday.Clock),
+                howManySimulationMock.Object,
+                unitReaderMock.Object,
+                featureWorkMock.Object,
+                unitThroughputMock.Object,
+                blackoutPeriodServiceMock.Object,
+                TestToday.Clock,
+                fingerprintStoreMock.Object,
+                forecastThroughputMock.Object);
         }
     }
 }
