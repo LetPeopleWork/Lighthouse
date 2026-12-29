@@ -1,6 +1,13 @@
 import { ThemeProvider } from "@mui/material/styles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+	act,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
 import type { InternalAxiosRequestConfig } from "axios";
 import { buildSchema, graphql } from "graphql";
 import { MemoryRouter } from "react-router";
@@ -68,14 +75,15 @@ const flowMetricsOf = (kind: "leafUnit" | "upperUnit"): Values => {
 /** Answers every large chart from the samples; a test may replace an answer, hold it back or make it fail. */
 const theUnitAnswers = (
 	replaced: Values = {},
-	before: (range: Values) => Promise<void> | void = () => undefined,
+	before: (range: Values, asked: string) => Promise<void> | void = () =>
+		undefined,
 ) => {
 	theServerAnswers(network, {});
 	const everythingElse = network.getMockImplementation();
 	network.mockImplementation(async (config: InternalAxiosRequestConfig) => {
 		if (!config.url?.endsWith("/graphql")) return everythingElse?.(config);
-		const { query, variables } = JSON.parse(config.data);
-		await before(variables);
+		const { query, operationName, variables } = JSON.parse(config.data);
+		await before(variables, operationName);
 		const unit = ({ level, number }: UnitKey) => {
 			const kind = level === 1 ? "leafUnit" : "upperUnit";
 			return {
@@ -185,6 +193,21 @@ describe("A large chart in a frame of its own", () => {
 		expect(theTitlesAmong(name)).toEqual([name]);
 	});
 
+	it("names the state a bar of the time per state stands for", async () => {
+		show("stateTimeCumulative");
+		await itHasArrived();
+		const drawing = screen
+			.getByTestId("widget-shell-body-stateTimeCumulative")
+			.querySelector<HTMLElement>("[role='none'][tabindex='0']");
+		expect(drawing, "the bars cannot be reached by keyboard").not.toBeNull();
+
+		act(() => drawing?.focus());
+		fireEvent.keyDown(drawing as HTMLElement, { key: "ArrowRight" });
+
+		const ofTheBar = await screen.findByTestId("cumulative-state-bar-tooltip");
+		expect(within(ofTheBar).getByText("In Progress")).toBeVisible();
+	});
+
 	it.each([
 		[
 			"cycleScatter",
@@ -239,5 +262,36 @@ describe("A large chart in a frame of its own", () => {
 		await waitFor(() => expect(couldNotLoad()).toBeVisible());
 		expect(screen.getByText("Total: 3 Work Items")).not.toBeVisible();
 		expect(theTitlesAmong(names.throughput)).toEqual([names.throughput]);
+	});
+
+	it("counts the outliers beside its title only while the chart itself is there", async () => {
+		const next = deferred<void>();
+		theUnitAnswers(
+			{
+				cycleTimes: {
+					...cycleTimes.leafUnit.flowMetrics.cycleTimes,
+					outliers: { limit: 5.5, itemIds: [10073] },
+				},
+			},
+			({ from }, asked) =>
+				from === TEN_DAYS_BEFORE.from && asked === "CycleTimePercentiles"
+					? next.promise
+					: undefined,
+		);
+		const chart = show("cycleScatter");
+		await itHasArrived();
+		expect(
+			screen.getByRole("button", { name: "About Cycle Time Scatterplot" }),
+		).toBeVisible();
+		const outliers = () => screen.queryByTestId("outlier-chip");
+		expect(outliers()).toHaveTextContent("1 outlier");
+
+		chart.over(TEN_DAYS_BEFORE);
+
+		await screen.findByRole("progressbar");
+		expect(outliers()).toHaveAccessibleName("Outliers, loading");
+		next.reject(new Error("the server is gone"));
+		await waitFor(() => expect(couldNotLoad()).toBeVisible());
+		expect(outliers()).toBeNull();
 	});
 });

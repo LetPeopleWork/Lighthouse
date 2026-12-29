@@ -43,7 +43,7 @@ const rich = {
 		dates: [
 			{
 				percentile: 85,
-				expectedDate: "2026-02-03T00:00:00.000Z",
+				expectedDate: "2026-02-03",
 				beyondHorizon: false,
 				horizonYears: 2,
 				filterApplied: true,
@@ -51,7 +51,7 @@ const rich = {
 			},
 			{
 				percentile: 95,
-				expectedDate: "2026-03-04T00:00:00.000Z",
+				expectedDate: "2026-03-04",
 				beyondHorizon: true,
 				horizonYears: 2,
 				filterApplied: false,
@@ -112,7 +112,7 @@ describe("An item in progress as the schema answers it", () => {
 		expect(filtered).toBeInstanceOf(WhenForecast);
 		expect(filtered).toMatchObject({
 			probability: 85,
-			expectedDate: new Date("2026-02-03T00:00:00.000Z"),
+			expectedDate: new Date(2026, 1, 3),
 			beyondHorizon: false,
 			horizonYears: 2,
 			filterApplied: true,

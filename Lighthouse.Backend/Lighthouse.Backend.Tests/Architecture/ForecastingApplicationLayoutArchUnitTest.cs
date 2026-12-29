@@ -38,6 +38,10 @@ namespace Lighthouse.Backend.Tests.Architecture
             "ForecastThroughput",
             "ForecastLane",
             "IForecastUpdater",
+            "ManualForecasts",
+            "ManualForecast",
+            "ItemCountForecast",
+            "NewItemForecasts",
         ];
 
         private static readonly string[] PublishedTypes =
@@ -66,6 +70,10 @@ namespace Lighthouse.Backend.Tests.Architecture
             "ForecastThroughput.cs",
             "ForecastLane.cs",
             "IForecastUpdater.cs",
+            "ManualForecasts.cs",
+            "ManualForecast.cs",
+            "ItemCountForecast.cs",
+            "NewItemForecasts.cs",
         ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(Feature).Assembly));

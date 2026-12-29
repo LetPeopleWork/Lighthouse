@@ -243,125 +243,21 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task RunManualForecast_HasTargetDate_RunsHowManyForecast()
+        public async Task RunManualForecast_TeamExists_RepeatsTheQuestionBesideTheForecast()
         {
-            var expectedTeam = new Team();
-            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
-
-            var forecast = new HowManyForecast();
-
-            howManySimulationMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), 3)).Returns(forecast);
-            forecastThroughputMock
-                .Setup(x => x.StatusOf(expectedTeam, It.IsAny<ThroughputFilterMode>()))
-                .Returns(new ForecastThroughputStatus(new Throughput([]), false, null));
-
-            var subject = CreateSubject();
-
-            var manualForecastInput = new ForecastController.ManualForecastInputDto { TargetDate = TestToday.AmbientAsUtcMidnight.AddDays(3) };
-            var result = await subject.RunManualForecastAsync(12, manualForecastInput);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-
-                var okResult = result.Result as OkObjectResult;
-                Assert.That(okResult.StatusCode, Is.EqualTo(200));
-
-                var manualForecast = okResult.Value as ManualForecastDto;
-
-                Assert.That(manualForecast.HowManyForecasts, Has.Count.EqualTo(4));
-                Assert.That(manualForecast.WhenForecasts, Has.Count.EqualTo(0));
-                Assert.That(manualForecast.Likelihood, Is.Null);
-
-                forecastServiceMock.Verify(x => x.When(It.IsAny<Team>(), It.IsAny<int>(), It.IsAny<ThroughputFilterMode>()), Times.Never);
-            }
-        }
-
-        [Test]
-        public async Task RunManualForecast_HasRemainingItems_RunsWhenForecast()
-        {
-            var expectedTeam = new Team();
-            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
-            var forecast = new WhenForecast();
-
-            forecastServiceMock.Setup(x => x.When(expectedTeam, 42, It.IsAny<ThroughputFilterMode>())).Returns(Task.FromResult(forecast));
-
-            var subject = CreateSubject();
-
-            var manualForecastInput = new ForecastController.ManualForecastInputDto { RemainingItems = 42 };
-            var result = await subject.RunManualForecastAsync(12, manualForecastInput);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-
-                var okResult = result.Result as OkObjectResult;
-                Assert.That(okResult.StatusCode, Is.EqualTo(200));
-
-                var manualForecast = okResult.Value as ManualForecastDto;
-
-                Assert.That(manualForecast.HowManyForecasts, Has.Count.EqualTo(0));
-                Assert.That(manualForecast.WhenForecasts, Has.Count.EqualTo(4));
-                Assert.That(manualForecast.Likelihood, Is.Null);
-            }
-        }
-
-        [Test]
-        public async Task RunManualForecast_HasRemainingItemsAndTargetDate_IncludesLikelihood()
-        {
-            var expectedTeam = new Team();
-            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
-
-            var whenForecast = new WhenForecast(new Dictionary<int, int> { { 2, 30 }, { 5, 70 } });
-            forecastServiceMock.Setup(x => x.When(expectedTeam, 42, It.IsAny<ThroughputFilterMode>())).Returns(Task.FromResult(whenForecast));
+            var leafUnit = new Team();
+            var target = TestToday.AmbientAsUtcMidnight.AddDays(3).AddHours(14);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(leafUnit);
+            forecastServiceMock.Setup(x => x.When(leafUnit, 42, It.IsAny<ThroughputFilterMode>())).ReturnsAsync(new WhenForecast());
             howManySimulationMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), 3)).Returns(new HowManyForecast());
             forecastThroughputMock
-                .Setup(x => x.StatusOf(expectedTeam, It.IsAny<ThroughputFilterMode>()))
+                .Setup(x => x.StatusOf(leafUnit, It.IsAny<ThroughputFilterMode>()))
                 .Returns(new ForecastThroughputStatus(new Throughput([]), false, null));
 
-            var subject = CreateSubject();
+            var result = await CreateSubject().RunManualForecastAsync(12, new ForecastController.ManualForecastInputDto { RemainingItems = 42, TargetDate = target });
 
-            var manualForecastInput = new ForecastController.ManualForecastInputDto { RemainingItems = 42, TargetDate = TestToday.AmbientAsUtcMidnight.AddDays(3) };
-            var result = await subject.RunManualForecastAsync(12, manualForecastInput);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-
-                var okResult = result.Result as OkObjectResult;
-                Assert.That(okResult.StatusCode, Is.EqualTo(200));
-
-                var manualForecast = okResult.Value as ManualForecastDto;
-
-                Assert.That(manualForecast.HowManyForecasts, Has.Count.EqualTo(4));
-                Assert.That(manualForecast.WhenForecasts, Has.Count.EqualTo(4));
-                Assert.That(manualForecast.Likelihood, Is.Not.Zero);
-            }
-        }
-
-        [Test]
-        public async Task RunManualForecast_WhenForecastHasNoTrials_ReportsNoLikelihood()
-        {
-            var expectedTeam = new Team();
-            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
-
-            // A team with no usable throughput produces a forecast with no trials - there is no
-            // distribution to read a likelihood off, so the honest answer is none.
-            forecastServiceMock.Setup(x => x.When(expectedTeam, 42, It.IsAny<ThroughputFilterMode>())).Returns(Task.FromResult(new WhenForecast()));
-            howManySimulationMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), 3)).Returns(new HowManyForecast());
-            forecastThroughputMock
-                .Setup(x => x.StatusOf(expectedTeam, It.IsAny<ThroughputFilterMode>()))
-                .Returns(new ForecastThroughputStatus(new Throughput([]), false, null));
-
-            var subject = CreateSubject();
-
-            var manualForecastInput = new ForecastController.ManualForecastInputDto { RemainingItems = 42, TargetDate = TestToday.AmbientAsUtcMidnight.AddDays(3) };
-            var result = await subject.RunManualForecastAsync(12, manualForecastInput);
-
-            var okResult = result.Result as OkObjectResult;
-            var manualForecast = okResult.Value as ManualForecastDto;
-
-            Assert.That(manualForecast.Likelihood, Is.Null);
+            var forecast = (result.Result as OkObjectResult)?.Value as ManualForecastDto;
+            Assert.That((forecast?.RemainingItems, forecast?.TargetDate), Is.EqualTo(((int?)42, (DateTime?)target)));
         }
 
         [Test]
@@ -381,93 +277,25 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task RunManualForecast_NoRemainingItemsAndNoTargetDate_ReturnsEmptyForecast()
+        public void RunItemCreationPrediction_TeamExists_RepeatsTheTargetBesideTheForecast()
         {
-            var expectedTeam = new Team();
-            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
+            var leafUnit = new Team();
+            var target = TestToday.AmbientAsUtcMidnight.AddDays(30).AddHours(14);
+            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(leafUnit);
+            howManySimulationMock
+                .Setup(x => x.PredictWorkItemCreation(leafUnit, It.IsAny<string[]>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), 30))
+                .Returns(new HowManyForecast());
 
-            var subject = CreateSubject();
-
-            var result = await subject.RunManualForecastAsync(12, new ForecastController.ManualForecastInputDto());
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-
-                var okResult = result.Result as OkObjectResult;
-                Assert.That(okResult.StatusCode, Is.EqualTo(200));
-
-                var manualForecast = okResult.Value as ManualForecastDto;
-
-                Assert.That(manualForecast.HowManyForecasts, Has.Count.EqualTo(0));
-                Assert.That(manualForecast.WhenForecasts, Has.Count.EqualTo(0));
-                Assert.That(manualForecast.Likelihood, Is.Null);
-
-                forecastServiceMock.Verify(x => x.When(It.IsAny<Team>(), It.IsAny<int>()), Times.Never);
-                howManySimulationMock.Verify(x => x.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()), Times.Never);
-            }
-        }
-
-        [Test]
-        public void RunItemCreationPrediction_TeamExists_ReturnsPredictionForecast()
-        {
-            var subject = CreateSubject();
-
-            var expectedTeam = new Team();
-            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
-
-            var itemCreationPredictionInput = new ForecastController.ItemCreationPredictionInputDto
+            var result = CreateSubject().RunItemCreationPrediction(12, new ForecastController.ItemCreationPredictionInputDto
             {
                 WorkItemTypes = ["Bug", "Task"],
-                StartDate = TestToday.AmbientAsUtcMidnight.AddDays(-1),
-                EndDate = TestToday.AmbientAsUtcMidnight.AddDays(30),
-                TargetDate = TestToday.AmbientAsUtcMidnight.AddDays(30),
-            };
+                StartDate = TestToday.AmbientAsUtcMidnight.AddDays(-30),
+                EndDate = TestToday.AmbientAsUtcMidnight,
+                TargetDate = target,
+            });
 
-            var simulationResult = new Dictionary<int, int>
-            {
-                {9, 1 },
-                {3, 1 },
-                {7, 2 },
-                {5, 4 },
-                {4, 2 },
-                {6, 4 },
-                {2, 1 },
-                {8, 2 },
-                {0, 17 },
-                {1, 5 },
-            };
-
-            var expectedForecast = new HowManyForecast(simulationResult, 1, TestToday.FrozenNow.UtcDateTime);
-
-            howManySimulationMock.Setup(x => x.PredictWorkItemCreation(expectedTeam, itemCreationPredictionInput.WorkItemTypes, itemCreationPredictionInput.StartDate, itemCreationPredictionInput.EndDate, 30))
-                .Returns(expectedForecast);
-
-            var result = subject.RunItemCreationPrediction(12, itemCreationPredictionInput);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-
-                var okResult = result.Result as OkObjectResult;
-                Assert.That(okResult.StatusCode, Is.EqualTo(200));
-
-                var prediction = okResult.Value as ManualForecastDto;
-
-                Assert.That(prediction.WhenForecasts, Has.Count.EqualTo(0));
-                Assert.That(prediction.Likelihood, Is.Null);
-
-                var forecasts = prediction.HowManyForecasts;
-                Assert.That(forecasts, Has.Count.EqualTo(4));
-                Assert.That(forecasts[0].Value, Is.GreaterThan(forecasts[1].Value));
-                Assert.That(forecasts[1].Value, Is.GreaterThan(forecasts[2].Value));
-                Assert.That(forecasts[2].Value, Is.GreaterThan(forecasts[3].Value));
-
-                Assert.That(forecasts[0].Probability, Is.EqualTo(95));
-                Assert.That(forecasts[1].Probability, Is.EqualTo(85));
-                Assert.That(forecasts[2].Probability, Is.EqualTo(70));
-                Assert.That(forecasts[3].Probability, Is.EqualTo(50));
-            }
+            var forecast = (result.Result as OkObjectResult)?.Value as ManualForecastDto;
+            Assert.That((forecast?.RemainingItems, forecast?.TargetDate), Is.EqualTo(((int?)0, (DateTime?)target)));
         }
 
         [Test]
@@ -756,31 +584,20 @@ namespace Lighthouse.Backend.Tests.API
 
         #endregion
 
-        [Test]
-        public async Task RunManualForecast_TeamHasInsufficientData_DtoFlagsInsufficientData()
-        {
-            var expectedTeam = new Team();
-            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
-
-            howManySimulationMock.Setup(x => x.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
-                .Returns(new HowManyForecast());
-            forecastThroughputMock
-                .Setup(x => x.StatusOf(expectedTeam, It.IsAny<ThroughputFilterMode>()))
-                .Returns(new ForecastThroughputStatus(new Throughput([]), false, null, HasSufficientData: false));
-
-            var subject = CreateSubject();
-
-            var input = new ForecastController.ManualForecastInputDto { TargetDate = TestToday.AmbientAsUtcMidnight.AddDays(3) };
-            var result = await subject.RunManualForecastAsync(12, input);
-
-            var okResult = result.Result as OkObjectResult;
-            var manualForecast = okResult?.Value as ManualForecastDto;
-            Assert.That(manualForecast?.HasSufficientData, Is.False);
-        }
-
         private ForecastController CreateSubject()
         {
-            return new ForecastController(forecastUpdaterMock.Object, forecastServiceMock.Object, howManySimulationMock.Object, unitReaderMock.Object, featureWorkMock.Object, unitThroughputMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock, fingerprintStoreMock.Object, forecastThroughputMock.Object);
+            return new ForecastController(
+                forecastUpdaterMock.Object,
+                new ManualForecasts(forecastServiceMock.Object, howManySimulationMock.Object, forecastThroughputMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock),
+                new NewItemForecasts(howManySimulationMock.Object, TestToday.Clock),
+                howManySimulationMock.Object,
+                unitReaderMock.Object,
+                featureWorkMock.Object,
+                unitThroughputMock.Object,
+                blackoutPeriodServiceMock.Object,
+                TestToday.Clock,
+                fingerprintStoreMock.Object,
+                forecastThroughputMock.Object);
         }
     }
 }

@@ -322,7 +322,7 @@ describe("A process behaviour chart outside the Metrics tab", () => {
 	it("offers the forecast of a Feature of an upper unit in the list behind a point", async () => {
 		const user = userEvent.setup();
 		const sized = sample.upperUnit.FEATURE_SIZE;
-		const expected = "2026-10-12T00:00:00Z";
+		const expected = "2026-10-12";
 		const forecasts = {
 			dates: [
 				{
@@ -357,7 +357,7 @@ describe("A process behaviour chart outside the Metrics tab", () => {
 		expect(
 			cells[0],
 			"WHAT: the list behind a point holds no forecast for a Feature. WHY: the reader can turn the column on and would find it empty. HOW: ask for the forecasts of the items.",
-		).toHaveTextContent(new Date(expected).toLocaleDateString());
+		).toHaveTextContent("10/12/2026");
 	});
 
 	it("asks about the metric it is given", async () => {

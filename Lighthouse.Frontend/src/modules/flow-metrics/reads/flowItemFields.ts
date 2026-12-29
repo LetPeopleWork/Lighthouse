@@ -17,6 +17,7 @@ import type {
 	StaleReasonKind,
 	StateCategory,
 } from "../../../models/WorkItem";
+import { parseLocalDate } from "../../../utils/date/localDate";
 
 /** What a list of items shows of each item. */
 graphql(`
@@ -175,7 +176,7 @@ const forecastsOf = ({
 	forecasts: dates.map(({ percentile, expectedDate, ...horizon }) =>
 		WhenForecast.fromBackend({
 			probability: percentile,
-			expectedDate: new Date(expectedDate),
+			expectedDate: parseLocalDate(expectedDate) as Date,
 			...horizon,
 			excludedSummary: horizon.excludedSummary ?? undefined,
 		}),

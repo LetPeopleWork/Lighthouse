@@ -107,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             var day = Answered(answer, "flowMetricsOn");
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(InOneForm(WithDatesAsMoments(day)), Is.EqualTo(InOneForm(WithDatesAsMoments(await WhatRestAnswersForTheDay(unit)))), "WHAT: GraphQL and REST answer the items in progress on the same day differently. WHY: age, staleness, blocked since, state and forecasts must not change with the move. HOW: answer both from the same rows, counted to the day asked about.");
+                Assert.That(InOneForm(day), Is.EqualTo(InOneForm(await WhatRestAnswersForTheDay(unit))), "WHAT: GraphQL and REST answer the items in progress on the same day differently. WHY: age, staleness, blocked since, state and forecasts must not change with the move. HOW: answer both from the same rows, counted to the day asked about.");
                 Assert.That(day["itemsInProgress"]!.AsArray(), Has.Count.EqualTo(2), "WHAT: not the two items that were in progress that day. WHY: an empty list would agree with anything. HOW: list what was in progress on the day.");
             }
         }
@@ -205,7 +205,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
                 };
             }
 
-            Assert.That(InOneForm(AsCompared(answered)), Is.EqualTo(InOneForm(AsCompared(TheCommittedSample()))), "WHAT: the answers differ from the sample the frontend's tests read. WHY: those tests prove nothing about an answer the server does not give. HOW: give the names, values and formats of the sample, or change the sample together with the frontend.");
+            Assert.That(InOneForm(answered), Is.EqualTo(InOneForm(TheCommittedSample())), "WHAT: the answers differ from the sample the frontend's tests read. WHY: those tests prove nothing about an answer the server does not give. HOW: give the names, values and formats of the sample, or change the sample together with the frontend.");
         }
 
         [Test]
@@ -342,18 +342,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
         private static JsonNode ItemIn(JsonNode day, int id)
             => day["itemsInProgress"]!.AsArray().Single(item => item!["id"]!.GetValue<int>() == id)!;
 
-        /// <summary>The sample's two units, each date of a forecast as the moment it names.</summary>
-        private static JsonNode AsCompared(JsonNode units)
-        {
-            var copy = units.DeepClone();
-            foreach (var (_, unit) in copy.AsObject())
-            {
-                unit!["flowMetricsOn"] = WithDatesAsMoments(unit["flowMetricsOn"]!);
-            }
-
-            return copy;
-        }
-
         private static JsonNode TheCommittedSample()
         {
             var directory = new DirectoryInfo(AppContext.BaseDirectory);
@@ -364,21 +352,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
 
             Assert.That(directory, Is.Not.Null, "The repository was not found above the test assembly.");
             return JsonNode.Parse(File.ReadAllText(Path.Combine(directory!.FullName, "Lighthouse.Frontend", "src", "modules", "flow-metrics", "samples", "work-in-progress-answers.json")))!;
-        }
-
-        private static JsonNode WithDatesAsMoments(JsonNode answer)
-        {
-            var copy = answer.DeepClone();
-            foreach (var item in copy["itemsInProgress"]!.AsArray())
-            {
-                foreach (var date in item!["forecasts"]?["dates"]?.AsArray() ?? [])
-                {
-                    var moment = DateTimeOffset.Parse(date!["expectedDate"]!.GetValue<string>(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
-                    date["expectedDate"] = moment.UtcDateTime.ToString("O", CultureInfo.InvariantCulture);
-                }
-            }
-
-            return copy;
         }
 
         private JsonObject WhatRestAnswersForTheRange(UnitId unit)
@@ -474,7 +447,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             ["dates"] = new JsonArray([.. feature.Forecasts.Select(date => new JsonObject
             {
                 ["percentile"] = date.Probability,
-                ["expectedDate"] = Instant(date.ExpectedDate),
+                ["expectedDate"] = date.ExpectedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 ["beyondHorizon"] = date.BeyondHorizon,
                 ["horizonYears"] = date.HorizonYears,
                 ["filterApplied"] = date.FilterApplied,

@@ -106,6 +106,30 @@ export class ReportsListPage {
 		return new ReportPage(this.page).waitUntilReady();
 	}
 
+	/** A report of the given large charts of the Metrics tab, over the days the wizard starts with. */
+	async createMetricsReport(charts: readonly string[]): Promise<ReportPage> {
+		await this.openCreateReport();
+		await this.wizard.getByRole("radio", { name: /^Metrics/ }).check();
+		await this.nextStep();
+		await this.wizard.getByLabel("Time range in days back").waitFor();
+		await this.nextStep();
+		await this.wizard.getByRole("button", { name: "Add sections" }).click();
+
+		const picker = this.page.getByRole("dialog", { name: "Add sections" });
+		for (const chart of charts) {
+			await picker
+				.getByRole("button", { name: `Add ${chart}`, exact: true })
+				.click();
+		}
+		await picker.getByRole("button", { name: "Done" }).click();
+
+		await this.wizard
+			.getByRole("button", { name: "Create", exact: true })
+			.click();
+		await this.page.waitForURL(/\/levels\/\d+\/units\/\d+\/reports\/\d+$/);
+		return new ReportPage(this.page).waitUntilReady();
+	}
+
 	private async nextStep(): Promise<void> {
 		await this.wizard.getByRole("button", { name: "Next" }).click();
 	}

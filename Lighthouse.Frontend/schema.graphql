@@ -223,7 +223,7 @@ type FlowMetricsOnDay {
 
 type ForecastDate {
   percentile: Int!
-  expectedDate: DateTime!
+  expectedDate: LocalDate!
   beyondHorizon: Boolean!
   horizonYears: Int!
   filterApplied: Boolean!
@@ -234,6 +234,11 @@ type ForecastInputCandidates {
   currentWipCount: Int!
   backlogCount: Int!
   features: [FeatureCandidate!]!
+}
+
+type ItemCountForecast {
+  percentile: Int!
+  count: Int!
 }
 
 type ItemEstimate {
@@ -263,6 +268,15 @@ type LimitsOfDay {
   unpl: Int!
   average: Int!
   lnpl: Int!
+}
+
+type ManualForecast {
+  dates: [ForecastDate!]!
+  itemCounts: [ItemCountForecast!]!
+  likelihood: Float
+  filterApplied: Boolean!
+  excludedSummary: String
+  hasSufficientData: Boolean!
 }
 
 type MetricComparison {
@@ -298,6 +312,10 @@ type NamedCycleTime {
   definitionId: Int!
   days: Int!
   endDate: DateTime!
+}
+
+type NewItemForecast {
+  itemCounts: [ItemCountForecast!]!
 }
 
 type OccurrenceCount {
@@ -587,6 +605,17 @@ type Unit {
   flowMetricsOn(day: LocalDate!): FlowMetricsOnDay! @cost(weight: "10")
   sleRisk: [SleRisk!] @cost(weight: "10")
   forecastInputCandidates: ForecastInputCandidates @cost(weight: "10")
+  manualForecast(
+    remainingItems: Int
+    targetDate: LocalDate
+    filter: ForecastFilterChoice! = AS_CONFIGURED
+  ): ManualForecast @cost(weight: "200")
+  newItemForecast(
+    historyFrom: LocalDate!
+    historyTo: LocalDate!
+    targetDate: LocalDate!
+    itemTypes: [String!]!
+  ): NewItemForecast @cost(weight: "200")
   reports: UnitReports! @cost(weight: "10")
   report(id: Int!): ReportPayload! @cost(weight: "10")
   reportCreation: ReportCreation! @cost(weight: "10")
@@ -703,6 +732,12 @@ enum EstimationStatus {
   NOT_CONFIGURED
   NO_DATA
   READY
+}
+
+enum ForecastFilterChoice {
+  AS_CONFIGURED
+  ON
+  OFF
 }
 
 enum OutlookReasonKind {

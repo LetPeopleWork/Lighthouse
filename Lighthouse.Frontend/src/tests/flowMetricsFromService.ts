@@ -28,6 +28,7 @@ import type { IWithinSleOverTime } from "../models/Metrics/WithinSleOverTime";
 import type { IWorkItem } from "../models/WorkItem";
 import { outlookReasonKinds } from "../modules/flow-metrics/reads/flowItemFields";
 import type { MetricTotal } from "../modules/flow-metrics/reads/metricTotal";
+import { formatLocalDate } from "../utils/date/localDate";
 
 /**
  * Stands in for `askGraphQl` in a test that has a metrics service of its own: what the service answers to the
@@ -695,7 +696,7 @@ const forecastsFrom = (item: Row): ItemForecastFieldsFragment | null =>
 		? {
 				dates: item.forecasts.map((forecast) => ({
 					percentile: forecast.probability,
-					expectedDate: new Date(forecast.expectedDate).toISOString(),
+					expectedDate: formatLocalDate(new Date(forecast.expectedDate)),
 					beyondHorizon: forecast.beyondHorizon ?? false,
 					horizonYears: forecast.horizonYears ?? 0,
 					filterApplied: forecast.filterApplied ?? false,

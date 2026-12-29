@@ -9,14 +9,17 @@ import { describe, expect, it, vi } from "vitest";
 import { useAskAgain } from "./useAskAgain";
 
 describe("Asking again what failed", () => {
-	it("leaves alone what failed for another unit", async () => {
+	it("leaves alone what failed for another unit, and what is no flow metric", async () => {
 		const queryClient = new QueryClient({
 			defaultOptions: { queries: { retry: false } },
 		});
-		const failingReadOf = (unit: { level: number; number: number }) => {
+		const failingReadOf = (
+			unit: { level: number; number: number },
+			about = "flowMetrics",
+		) => {
 			const ask = vi.fn().mockRejectedValue(new Error("the server is gone"));
 			new QueryObserver(queryClient, {
-				queryKey: ["flowMetrics", "throughput", unit],
+				queryKey: [about, "throughput", unit],
 				queryFn: ask,
 			}).subscribe(() => undefined);
 			return ask;
@@ -24,13 +27,14 @@ describe("Asking again what failed", () => {
 		const own = failingReadOf({ level: 1, number: 7 });
 		const ofAnotherNumber = failingReadOf({ level: 1, number: 8 });
 		const ofAnotherLevel = failingReadOf({ level: 2, number: 7 });
+		const noFlowMetric = failingReadOf({ level: 1, number: 7 }, "forecast");
 		await waitFor(() =>
 			expect(
 				queryClient
 					.getQueryCache()
 					.getAll()
 					.map(({ state }) => state.status),
-			).toEqual(["error", "error", "error"]),
+			).toEqual(["error", "error", "error", "error"]),
 		);
 		const { result } = renderHook(() => useAskAgain({ level: 1, number: 7 }), {
 			wrapper: ({ children }: { children: ReactNode }) =>
@@ -42,6 +46,7 @@ describe("Asking again what failed", () => {
 		await waitFor(() => expect(own).toHaveBeenCalledTimes(2));
 		expect(ofAnotherNumber).toHaveBeenCalledOnce();
 		expect(ofAnotherLevel).toHaveBeenCalledOnce();
+		expect(noFlowMetric).toHaveBeenCalledOnce();
 		queryClient.clear();
 	});
 });

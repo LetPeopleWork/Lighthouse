@@ -24,10 +24,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         // Keys are full type names, so two types with the same simple name in different namespaces stay apart.
         private static readonly IReadOnlyDictionary<string, string> TypesAllowedToKeepAHostWithoutDrainingTheQueue = new Dictionary<string, string>
         {
-            ["Lighthouse.Backend.Tests.API.ForecastControllerCalendarDayAnchorTest"] = NeverStartsARefresh,
             ["Lighthouse.Backend.Tests.API.Integration.EncryptionControllerTests"] = NeverStartsARefresh,
             ["Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures.FastWithManyFeaturesAcceptanceTest"] = NeverStartsARefresh,
-            ["Lighthouse.Backend.Tests.API.Integration.InstanceDayForecastWindowIntegrationTest"] = NeverStartsARefresh,
             ["Lighthouse.Backend.Tests.API.Integration.JwtBearerAuthIntegrationTest"] = NeverStartsARefresh,
             ["Lighthouse.Backend.Tests.API.Integration.Refinement.RefinementAcceptanceTest"] = NeverStartsARefresh,
             ["Lighthouse.Backend.Tests.API.Integration.ViewerEmbedSessionJourneyTests"] = NeverStartsARefresh,

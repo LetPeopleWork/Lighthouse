@@ -392,8 +392,8 @@ outcomes:
         scenario: "@US-01 persists a valid edit automatically after the team-admin stops typing"
         tag: "@kpi"
         gate_type: hard
-      - file: Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.autorun.test.tsx
-        scenario: "@US-05 recomputes the new-item forecast automatically after a valid input change"
+      - file: Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts
+        scenario: "@US-05 The forecast of new items asks once the choosing has stopped, for thirty days back and thirty ahead until other days are picked"
         tag: "@kpi"
         gate_type: hard
       - file: Lighthouse.EndToEndTests/tests/specs/teams/ForecastFilter.spec.ts
@@ -438,12 +438,12 @@ outcomes:
       Monte Carlo days value (GetProbability) is unchanged with/without periods (D4).
     measurement_scope: per_instance
     acceptance_scenarios:
-      - file: Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftTeamForecastIntegrationTest.cs
-        scenario: "@US-01 manual When percentile date steps over a future blackout span (POST /forecast/manual/{id})"
+      - file: Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ManualForecastsTest.cs
+        scenario: "@US-01 The_dates_count_working_days_from_the_day_of_the_instance: the dates step over the blackout days on the way and never land on one"
         tag: "@kpi"
         gate_type: hard
-      - file: Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftItemPredictionIntegrationTest.cs
-        scenario: "@US-02 by-date how-many is scored on the working-day count (POST /forecast/manual/{id})"
+      - file: Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ManualForecastsTest.cs
+        scenario: "@US-02 How_many_are_done_by_a_day_counts_the_working_days_until_then: twelve days with two blackout days are asked as ten"
         tag: "@kpi"
         gate_type: hard
       - file: Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftDeliveryIntegrationTest.cs
@@ -475,16 +475,16 @@ outcomes:
       unchanged (D7 — only the blackout-day SET widens).
     measurement_scope: per_instance
     acceptance_scenarios:
-      - file: Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWeekendsForeverIntegrationTest.cs
-        scenario: "@US-01 a weekends-forever rule steps the When percentile dates over Saturday/Sunday"
+      - file: Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ManualForecastsTest.cs
+        scenario: "@US-01 A_rule_without_an_end_still_counts_for_the_date_furthest_away: a weekend rule without an end moves every date past the Saturdays and Sundays"
         tag: "@kpi"
         gate_type: hard
-      - file: Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesIntervalRuleIntegrationTest.cs
-        scenario: "@US-02 an every-4th-Friday bounded rule marks exactly the off-site Fridays and no off-week Friday"
+      - file: Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Domain/RecurringBlackoutRuleExtensionsTest.cs
+        scenario: "@US-02 ExpandToBlackoutDays_EveryFourthFriday_MatchesAnchoredFridaysAndSkipsOffWeekFridays: an every-4th-Friday bounded rule marks exactly its own Fridays"
         tag: "@kpi"
         gate_type: hard
-      - file: Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesDownstreamParityIntegrationTest.cs
-        scenario: "@US-03 a recurring-rule day shifts the percentile date identically to an equivalent one-off period"
+      - file: Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ManualForecastsTest.cs
+        scenario: "@US-03 The_dates_count_working_days_from_the_day_of_the_instance: the same two days by a rule give the same dates as a one-off period"
         tag: "@kpi"
         gate_type: hard
       - file: Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWriteBackIntegrationTest.cs
