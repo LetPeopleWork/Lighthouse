@@ -11,6 +11,7 @@ import type {
 	ReportNotesInPdf,
 } from "../../../models/Report";
 import { LONG_DAY } from "../longDay";
+import { choiceWhenIncluded, choiceWhenNamed } from "../notesInPdf";
 import {
 	type EnteredReportWindow,
 	type ReportWindowRefusal,
@@ -222,23 +223,22 @@ export const nameOf = (
 export const notesInPdfOf = (draft: ThenAndNowDraft): ReportNotesInPdf =>
 	draft.notesInPdf ?? draft.readNotesInPdf ?? "NONE";
 
+export const withNotesInPdf = (
+	draft: ThenAndNowDraft,
+	choice: ReportNotesInPdf,
+): ThenAndNowDraft => ({ ...draft, notesInPdf: choice });
+
 /** The draft with the notes in the PDF or not; turning them on includes the names, also when they were off before. */
 export const withNotesIncluded = (
 	draft: ThenAndNowDraft,
 	included: boolean,
-): ThenAndNowDraft => ({
-	...draft,
-	notesInPdf: included ? "WITH_NAMES" : "NONE",
-});
+): ThenAndNowDraft => withNotesInPdf(draft, choiceWhenIncluded(included));
 
 /** The draft with the names of the notes' authors printed or left out. */
 export const withAuthorNames = (
 	draft: ThenAndNowDraft,
 	named: boolean,
-): ThenAndNowDraft => ({
-	...draft,
-	notesInPdf: named ? "WITH_NAMES" : "WITHOUT_NAMES",
-});
+): ThenAndNowDraft => withNotesInPdf(draft, choiceWhenNamed(named));
 
 /** Nothing while nobody changed the choice, so the server keeps its own. */
 const changedNotesOf = ({

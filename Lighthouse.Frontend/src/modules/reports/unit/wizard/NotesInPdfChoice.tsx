@@ -1,20 +1,19 @@
 import { Box, Checkbox, FormControlLabel } from "@mui/material";
 import type React from "react";
-import type { ReportNotesInPdf } from "../../../models/Report";
+import type { ReportNotesInPdf } from "../../models/Report";
+import { choiceWhenIncluded, choiceWhenNamed } from "./notesInPdf";
 
 interface NotesInPdfChoiceProps {
 	choice: ReportNotesInPdf;
 	disabled: boolean;
-	onInclude: (included: boolean) => void;
-	onNames: (named: boolean) => void;
+	onChoose: (choice: ReportNotesInPdf) => void;
 }
 
 /** Whether the PDF prints the report's notes, and while it does, whether it names their authors. */
 const NotesInPdfChoice: React.FC<Readonly<NotesInPdfChoiceProps>> = ({
 	choice,
 	disabled,
-	onInclude,
-	onNames,
+	onChoose,
 }) => {
 	const isIncluded = choice !== "NONE";
 
@@ -26,7 +25,9 @@ const NotesInPdfChoice: React.FC<Readonly<NotesInPdfChoiceProps>> = ({
 					<Checkbox
 						checked={isIncluded}
 						disabled={disabled}
-						onChange={(event) => onInclude(event.target.checked)}
+						onChange={(event) =>
+							onChoose(choiceWhenIncluded(event.target.checked))
+						}
 					/>
 				}
 			/>
@@ -39,7 +40,9 @@ const NotesInPdfChoice: React.FC<Readonly<NotesInPdfChoiceProps>> = ({
 								size="small"
 								checked={choice === "WITH_NAMES"}
 								disabled={disabled}
-								onChange={(event) => onNames(event.target.checked)}
+								onChange={(event) =>
+									onChoose(choiceWhenNamed(event.target.checked))
+								}
 							/>
 						}
 					/>

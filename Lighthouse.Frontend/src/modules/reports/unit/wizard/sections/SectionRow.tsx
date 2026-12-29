@@ -2,13 +2,11 @@ import { Box, Checkbox, FormControlLabel, FormHelperText } from "@mui/material";
 import type React from "react";
 import { useId } from "react";
 
-const NOT_CAPTURED = "Not captured for this report";
-
 interface SectionRowProps {
 	name: string;
 	ticked: boolean;
-	/** False for a metric the report being edited holds no values for, which can only be unticked. */
-	captured: boolean;
+	/** Why the section cannot be ticked, for one that cannot; it can still be unticked. */
+	notAddableBecause?: string;
 	disabled: boolean;
 	onTick: (ticked: boolean) => void;
 	/** What can be set inside the section, beside its name and below it on a narrow screen. */
@@ -21,13 +19,14 @@ interface SectionRowProps {
 const SectionRow: React.FC<Readonly<SectionRowProps>> = ({
 	name,
 	ticked,
-	captured,
+	notAddableBecause,
 	disabled,
 	onTick,
 	children,
 	moveButtons,
 }) => {
 	const whyId = useId();
+	const isAddable = notAddableBecause === undefined;
 
 	return (
 		<Box
@@ -35,8 +34,8 @@ const SectionRow: React.FC<Readonly<SectionRowProps>> = ({
 				display: "grid",
 				gridTemplateColumns: { xs: "1fr auto", sm: "180px 1fr auto" },
 				gridTemplateAreas: {
-					xs: '"name buttons" "numbers numbers"',
-					sm: '"name numbers buttons"',
+					xs: '"name buttons" "settings settings"',
+					sm: '"name settings buttons"',
 				},
 				columnGap: 1,
 				alignItems: "start",
@@ -49,21 +48,21 @@ const SectionRow: React.FC<Readonly<SectionRowProps>> = ({
 					control={
 						<Checkbox
 							checked={ticked}
-							disabled={disabled || !(captured || ticked)}
+							disabled={disabled || !(isAddable || ticked)}
 							onChange={(event) => onTick(event.target.checked)}
 							slotProps={{
-								input: { "aria-describedby": captured ? undefined : whyId },
+								input: { "aria-describedby": isAddable ? undefined : whyId },
 							}}
 						/>
 					}
 				/>
-				{!captured && (
+				{!isAddable && (
 					<FormHelperText id={whyId} sx={{ mt: 0, ml: 4 }}>
-						{NOT_CAPTURED}
+						{notAddableBecause}
 					</FormHelperText>
 				)}
 			</Box>
-			<Box sx={{ gridArea: "numbers", ml: { xs: 4, sm: 0 } }}>{children}</Box>
+			<Box sx={{ gridArea: "settings", ml: { xs: 4, sm: 0 } }}>{children}</Box>
 			<Box sx={{ gridArea: "buttons", display: "flex", pt: 0.5 }}>
 				{moveButtons}
 			</Box>

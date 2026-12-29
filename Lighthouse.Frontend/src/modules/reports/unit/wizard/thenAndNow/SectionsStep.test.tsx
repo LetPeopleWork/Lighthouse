@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { TERMINOLOGY_KEYS } from "../../../../../models/TerminologyKeys";
 import { anOfferedMetric } from "../../../../../tests/ReportsTestKit";
 import type { IReportTemplates, ReportMetricKey } from "../../../models/Report";
-import SectionsStep from "./SectionsStep";
+import SectionsStep from "./ThenAndNowSectionsStep";
 import { newThenAndNowDraft, type ThenAndNowDraft } from "./thenAndNowDraft";
 
 vi.mock("../../../../../services/TerminologyContext", () => ({

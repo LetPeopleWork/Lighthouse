@@ -3,8 +3,8 @@ import type { IReportTemplates, ReportTemplateKey } from "../../models/Report";
 import type { IReportCreationOptions } from "../../models/ReportsAcrossOwners";
 import type { ReportTypeDefinition } from "./reportTypeDefinition";
 import { everyShownMetricHasANumber } from "./thenAndNow/metricNumbers";
-import SectionsStep from "./thenAndNow/SectionsStep";
 import { shownMetricsOf } from "./thenAndNow/sectionsDraft";
+import ThenAndNowSectionsStep from "./thenAndNow/ThenAndNowSectionsStep";
 import ThenStep from "./thenAndNow/ThenStep";
 import {
 	lengthOf,
@@ -41,7 +41,7 @@ export const reportTypes: {
 			},
 			{
 				label: "Sections",
-				component: SectionsStep,
+				component: ThenAndNowSectionsStep,
 				isComplete: (draft, templates) =>
 					nameOf(draft, templates).trim() !== "" &&
 					shownMetricsOf(draft, templates).length > 0 &&
