@@ -201,7 +201,7 @@ The REST addresses of reports: what is new is offered over GraphQL only
 ## Decisions
 
 ```text
-All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V15 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)
+All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V16 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)
 ```
 
 #### Status
@@ -237,6 +237,15 @@ Confirmed
 
 
 ```text
+The three templates hold the charts of V16 (maintainer, 2026-12-29)
+```
+
+#### Status
+
+Confirmed
+
+
+```text
 Notes in the PDF are a setting of every report, whatever its type (maintainer, 2026-12-29)
 ```
 
@@ -254,7 +263,7 @@ None.
 ### S1
 
 ```text
-Story 6999: a user changes what a chart in their report shows: SLE line, percentile lines, outliers, filtered throughput and what the chart's own controls offer, which then leave the report page
+Story 6999, first part: a user sets up what the Cycle Time Scatterplot, Work Item Aging and Feature Size show in their report and gives any section a title of their own; those charts have no controls on the report page any more
 ```
 
 #### Promises
@@ -280,7 +289,33 @@ None.
 ### S2
 
 ```text
-Story 7000: a section shows the list of the items behind its chart, with the columns, order and number of rows the user picks
+Story 6999, second part: a user sets up every other chart that has a choice, filtered throughput included; no chart on the report page has controls any more
+```
+
+#### Promises
+
+P1
+
+P2
+
+P3
+
+P4
+
+P13
+
+#### Depends on
+
+S1
+
+#### Slice work
+
+None.
+
+### S3
+
+```text
+Story 7000: a section shows the list of the items behind its chart, on the report page as in the PDF, with the columns, order and number of rows the user picks
 ```
 
 #### Promises
@@ -303,13 +338,13 @@ P13
 
 #### Depends on
 
-S1
+S2
 
 #### Slice work
 
 None.
 
-### S3
+### S4
 
 ```text
 Story 7001: a user starts from a ready-made template, and creates a metrics report for several units at once
@@ -327,7 +362,7 @@ P13
 
 #### Depends on
 
-S2
+S3
 
 #### Slice work
 

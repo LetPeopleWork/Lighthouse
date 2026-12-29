@@ -1,8 +1,8 @@
 {
 "counters": {
-"F": 28,
+"F": 30,
 "P": 13,
-"S": 3
+"S": 4
 },
 "facts": {
 "F1": "Epic 6299 Custom Metric Reports, second half. The user changes what a chart in a report shows, adds the list of the items behind it, starts from a ready-made template, and creates a metrics report for several units at once. Stories 6999, 7000 and 7001.",
@@ -18,15 +18,17 @@
 "F19": "Limits by value and filter rules on a list, picking single items in time per state, percentiles of the user's own, item types and special causes as a setting, the small tiles, forecasts, a fixed past period, templates users make themselves, landscape set by the app",
 "F2": "People shape each section of their report: what the chart shows, which items stand behind it, and a ready-made start",
 "F20": "The REST addresses of reports: what is new is offered over GraphQL only",
-"F21": "All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V15 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)",
+"F21": "All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V16 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)",
 "F22": "The table 'Which chart has which setting' there, as changed by V10 to V15, is the closed list of settings (maintainer, 2026-12-26 and 2026-12-29)",
 "F23": "The sketches under 'Approved sketches' are binding for layout and wording, without the button that adds a percentile (maintainer, 2026-12-29)",
 "F24": "Templates to start from are a matter of any report type, not of the metrics report (maintainer, 2026-12-29)",
-"F25": "Notes in the PDF are a setting of every report, whatever its type (maintainer, 2026-12-29)",
-"F26": "Story 6999: a user changes what a chart in their report shows: SLE line, percentile lines, outliers, filtered throughput and what the chart's own controls offer, which then leave the report page",
-"F27": "Story 7000: a section shows the list of the items behind its chart, with the columns, order and number of rows the user picks",
-"F28": "Story 7001: a user starts from a ready-made template, and creates a metrics report for several units at once",
+"F25": "The three templates hold the charts of V16 (maintainer, 2026-12-29)",
+"F26": "Notes in the PDF are a setting of every report, whatever its type (maintainer, 2026-12-29)",
+"F27": "Story 6999, first part: a user sets up what the Cycle Time Scatterplot, Work Item Aging and Feature Size show in their report and gives any section a title of their own; those charts have no controls on the report page any more",
+"F28": "Story 6999, second part: a user sets up every other chart that has a choice, filtered throughput included; no chart on the report page has controls any more",
+"F29": "Story 7000: a section shows the list of the items behind its chart, on the report page as in the PDF, with the columns, order and number of rows the user picks",
 "F3": "A section's settings open under its row in the step Sections, one section at a time. A section without settings offers none. Each chart offers only what the table 'Which chart has which setting' with V10 to V15 gives it, and only the regular percentiles. Filtered throughput is offered as on the Metrics tab: with Premium and a forecast filter on the unit. A section added newly starts as the chart looks on the Metrics tab",
+"F30": "Story 7001: a user starts from a ready-made template, and creates a metrics report for several units at once",
 "F4": "The open report and its PDF show each chart as it was set, also after a reload and for every other reader. The same chart can be in the report several times, each with its own settings, and its name in the step, on the page and in the PDF says what tells the copies apart. A section can have a title of the user's own, which then stands on the page and in the PDF instead; left empty it is the chart's name, and the step always shows which chart it is. The Metrics tab does not change",
 "F5": "On the open report and in its PDF a chart has no switch, selector or clickable legend: what it shows comes from the report's settings alone, and the legend says what is drawn. Values on hover and the items behind a point can still be looked at on the page",
 "F6": "A chart set to a named Cycle Time that was deleted since says so in its section; so does a chart set to filtered throughput whose unit has no filter any more; the report still opens and the other sections still show. A setting that this version does not know is kept when the report is edited. A setting a chart does not have is refused when asked for, and nothing is stored",
@@ -65,6 +67,12 @@
 "kind": "Confirmed"
 },
 "text": "F25"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F26"
 }
 ],
 "promises": [
@@ -146,7 +154,7 @@
 "slices": [
 {
 "id": "S1",
-"observation": "F26",
+"observation": "F27",
 "promises": [
 "P1",
 "P2",
@@ -160,7 +168,21 @@
 "S1"
 ],
 "id": "S2",
-"observation": "F27",
+"observation": "F28",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P13"
+]
+},
+{
+"depends_on": [
+"S2"
+],
+"id": "S3",
+"observation": "F29",
 "promises": [
 "P2",
 "P4",
@@ -174,10 +196,10 @@
 },
 {
 "depends_on": [
-"S2"
+"S3"
 ],
-"id": "S3",
-"observation": "F28",
+"id": "S4",
+"observation": "F30",
 "promises": [
 "P10",
 "P11",

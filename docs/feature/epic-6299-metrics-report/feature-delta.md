@@ -414,6 +414,7 @@ Wins over what stands above.
 | V13 | **Item types are no setting for now**, perhaps later. Highlighting special causes is none either | 2026-12-29 |
 | V14 | **What a chart shows comes from the report's settings alone.** On the report page the charts have no switches, selectors or clickable legends, on paper neither, so the PDF looks like the report. The Metrics tab keeps its controls. Comes with the settings (B1), so no choice is lost in between | 2026-12-29 |
 | V15 | **Every section of a metrics report can have a title of the user's own.** Left empty, it is the chart's name (with what tells copies apart, V11), which follows a renamed term; a title of one's own stays as typed. It stands on the report page and in the PDF instead of the name. The step shows the chart's name beside it, so the editor still sees which chart it is. As long as a report's name may be | 2026-12-29 |
+| V16 | **The three templates.** Daily (30 days): Work Item Aging with the SLE line and a list of the 5 items with the highest SLE risk, Blocked over time as a list only, longest blocked first, WIP over time, Work Items Completed. Are we predictable? (90 days): Cycle Time Scatterplot with the SLE line, Within SLE over time, the process behaviour charts of Throughput and Cycle Time, Predictability Score. How are we doing? (90 days): Work Items Completed, Arrivals, Cycle Time Scatterplot, **Cumulative Time per State (not Cumulative Flow)**, Total Work Item Age over time, Work Distribution, and above the leaf level the process behaviour chart of Feature Size | 2026-12-29 |
 
 What V5 means: a report type hands in its templates (a name, and the draft it starts with) in its definition, as it hands in its sections. "Start from" is one
 shared control that knows no type. The wizard puts it on top of the first step after Type, whichever that is, and leaves it out for a
@@ -479,9 +480,10 @@ S1 is really two things a reviewer judges apart, and nwdes takes at most five sl
 | | S2 (**A2**) | The metrics report with all 23 charts: create and open | #6997 | `thorough` |
 | | S4 (**A2b**) | Change a metrics report. Comes before S3 | #6997 | `thorough` |
 | | S3 (**A3**) | Its PDF | #6998 | `thorough` |
-| `epic-6299-b-settings-lists-templates` | S1 (**B1**) | Chart settings | #6999 | `standard` |
-| | S2 (**B2**) | Lists | #7000 | `standard` |
-| | S3 (**B3**) | Templates, several units at once | #7001 | `standard` |
+| `epic-6299-b-settings-lists-templates` | S1 (**B1**) | Settings of Cycle Time Scatterplot, Work Item Aging and Feature Size; titles of one's own | #6999 | `standard` |
+| | S2 (**B2**) | The settings of all other charts, filtered throughput included | #6999 | `standard` |
+| | S3 (**B3**) | Lists | #7000 | `standard` |
+| | S4 (**B4**) | Templates, several units at once | #7001 | `standard` |
 
 Each slice is pushed on its own; #6997 is Resolved with A2b. A2 was cut in two after the design review: its more than 100 files were too many for one
 review. Until A2b a metrics report has no Edit button.
