@@ -14,12 +14,16 @@ export const withSleRiskOf = (
 ): readonly MetricRead<unknown>[] =>
 	hasSizedItems(unit) ? reads : [...reads, sleRiskRead];
 
-/** The risk of the items a chart shows. Its status is never a failure: items without their risk are still worth showing. */
+/** The risk of the items a chart shows. Its status is never a failure: items without their risk are still worth showing, and it says apart when the risk is missing. */
 export function useSleRiskOfItems(
 	unit: ChartUnit,
 	range: DayRange,
-): { readonly sleRiskValues: ISleRisk[]; readonly riskStatus: WidgetStatus } {
-	const { data, isLoading } = useQuestionOnScreen(
+): {
+	readonly sleRiskValues: ISleRisk[];
+	readonly riskStatus: WidgetStatus;
+	readonly isRiskMissing: boolean;
+} {
+	const { data, isLoading, isError } = useQuestionOnScreen(
 		sleRiskRead,
 		unit,
 		range,
@@ -28,5 +32,6 @@ export function useSleRiskOfItems(
 	return {
 		sleRiskValues: data ?? NO_RISK,
 		riskStatus: isLoading ? "loading" : "ready",
+		isRiskMissing: isError,
 	};
 }

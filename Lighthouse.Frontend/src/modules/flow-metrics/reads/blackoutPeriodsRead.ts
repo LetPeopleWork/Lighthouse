@@ -2,8 +2,6 @@ import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
 import type { IBlackoutPeriodService } from "../../../services/Api/BlackoutPeriodService";
 import { type MetricRead, readOf } from "./metricRead";
 
-const failureMessage = "Error fetching blackout periods:";
-
 const reads = new WeakMap<
 	IBlackoutPeriodService,
 	MetricRead<IBlackoutPeriod[]>
@@ -18,16 +16,8 @@ export function blackoutPeriodsRead(
 	const read = readOf({
 		name: "blackoutPeriods",
 		askedOf: () => ({}),
-		// Without the blackout periods a chart simply marks none, so failing to read them is not a failed chart.
-		answer: async () => {
-			try {
-				return await service.getAll();
-			} catch (error) {
-				console.error(failureMessage, error);
-				return [];
-			}
-		},
-		failureMessage,
+		answer: () => service.getAll(),
+		failureMessage: "Error fetching blackout periods:",
 	});
 	reads.set(service, read);
 	return read;

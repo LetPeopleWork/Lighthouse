@@ -49,7 +49,10 @@ export function useAgingChart(
 	{ hasBlockedConfig }: AgingLines = {},
 ): ChartView {
 	const terms = useRagTerms();
-	const { sleRiskValues, riskStatus } = useSleRiskOfItems(unit, range);
+	const { sleRiskValues, riskStatus, isRiskMissing } = useSleRiskOfItems(
+		unit,
+		range,
+	);
 	const inProgress = useMetricRead(itemsInProgressRead, unit, range);
 	const cycleTimes = useMetricRead(cycleTimePercentilesRead(), unit, range);
 	const ageInState = useMetricRead(ageInStateRead, unit, range);
@@ -72,6 +75,7 @@ export function useAgingChart(
 	return {
 		status: combineWidgetStatuses([state.status, riskStatus]),
 		hasContentToDim: state.hasData,
+		isIncomplete: isRiskMissing,
 		body: state.hasData && (
 			<WorkItemAgingChart
 				inProgressItems={items}

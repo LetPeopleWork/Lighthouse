@@ -17,12 +17,12 @@ describe("The read of the blackout periods", () => {
 		expect(blackoutPeriodsRead(service(async () => []))).not.toBe(read);
 	});
 
-	it("marks no day when they cannot be read, and says so in the log", async () => {
+	it("fails when they cannot be read, so whoever draws them knows, and says so in the log", async () => {
 		const logged = vi.spyOn(console, "error").mockImplementation(() => {});
 		const gone = new Error("the server is gone");
 		const read = blackoutPeriodsRead(service(() => Promise.reject(gone)));
 
-		await expect(read.live(leafUnit, january).queryFn()).resolves.toEqual([]);
+		await expect(read.live(leafUnit, january).queryFn()).rejects.toBe(gone);
 
 		expect(logged).toHaveBeenCalledExactlyOnceWith(expect.any(String), gone);
 		logged.mockRestore();

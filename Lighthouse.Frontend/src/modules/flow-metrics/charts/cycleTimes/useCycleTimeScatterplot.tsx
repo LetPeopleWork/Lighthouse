@@ -3,6 +3,7 @@ import CycleTimeScatterPlotChart, {
 	type CycleTimeScatterplotSettings,
 	type NamedMeasure,
 } from "../../../../components/Common/Charts/CycleTimeScatterPlotChart";
+import type { IBlackoutPeriod } from "../../../../models/BlackoutPeriod";
 import type { IPercentileValue } from "../../../../models/PercentileValue";
 import { computeCycleTimeScatterplotRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
@@ -16,6 +17,7 @@ import { blackoutPeriodsRead } from "../../reads/blackoutPeriodsRead";
 import { closedItemsRead } from "../../reads/closedItemsRead";
 import { cycleTimeOutliersRead } from "../../reads/cycleTimeOutliersRead";
 import { cycleTimePercentilesRead } from "../../reads/cycleTimePercentilesRead";
+import { forgiven } from "../../reads/forgivenRead";
 import type { DayRange } from "../../reads/metricRead";
 import { useMetricRead } from "../../reads/useMetricRead";
 import { type ChartUnit, ownerKindOf } from "../chartUnit";
@@ -34,6 +36,7 @@ export const cycleTimeScatterplotReads = (
 	] as const;
 
 const NO_PERCENTILES: IPercentileValue[] = [];
+const NO_BLACKOUTS: IBlackoutPeriod[] = [];
 
 function useNamedMeasure(
 	unit: ChartUnit,
@@ -77,10 +80,10 @@ export function useCycleTimeScatterplot(
 	const terms = useRagTerms();
 	const closed = useMetricRead(closedItemsRead(), unit, range);
 	const percentiles = useMetricRead(cycleTimePercentilesRead(), unit, range);
-	const blackouts = useMetricRead(
-		blackoutPeriodsRead(blackoutPeriodService),
-		unit,
-		range,
+	// Without the blackout periods the chart marks none, which is still worth showing.
+	const blackouts = forgiven(
+		useMetricRead(blackoutPeriodsRead(blackoutPeriodService), unit, range),
+		NO_BLACKOUTS,
 	);
 	const outliers = useMetricRead(
 		cycleTimeOutliersRead(definitionId),
@@ -102,6 +105,7 @@ export function useCycleTimeScatterplot(
 			named?.status ?? "ready",
 		]),
 		hasContentToDim: drawnFrom.hasData,
+		isIncomplete: blackouts.isMissing,
 		body: closed.answer && percentiles.answer && blackouts.answer && (
 			<CycleTimeScatterPlotChart
 				{...settings}

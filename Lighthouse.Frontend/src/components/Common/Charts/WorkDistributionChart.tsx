@@ -12,10 +12,9 @@ import {
 } from "@mui/material";
 import { PieChart } from "@mui/x-charts";
 import type React from "react";
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
-import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { getColorMapForKeys, hexToRgba } from "../../../utils/theme/colors";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
@@ -23,6 +22,8 @@ import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialo
 
 interface WorkDistributionChartProps {
 	workItems: IWorkItem[];
+	/** What the parents are called, by their reference; one without a name is shown by its reference. */
+	parentNames?: ReadonlyMap<string, string>;
 	title?: string;
 	ownerKind: WorkItemsDialogOwnerKind;
 }
@@ -36,6 +37,7 @@ interface WorkDistributionData {
 
 const WorkDistributionChart: React.FC<WorkDistributionChartProps> = ({
 	workItems,
+	parentNames,
 	title = "Work Distribution by Parent",
 	ownerKind,
 }) => {
@@ -47,50 +49,9 @@ const WorkDistributionChart: React.FC<WorkDistributionChartProps> = ({
 			? getTerm(TERMINOLOGY_KEYS.FEATURES)
 			: getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 
-	const { featureService } = useContext(ApiServiceContext);
-
 	const [selectedItems, setSelectedItems] = useState<IWorkItem[]>([]);
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [dialogTitle, setDialogTitle] = useState<string>("");
-	const [parentNames, setParentNames] = useState<Map<string, string>>(
-		new Map(),
-	);
-
-	// Fetch parent work item names
-	useEffect(() => {
-		const fetchParentNames = async () => {
-			// Get unique parent references (excluding "No Parent")
-			const parentRefs = Array.from(
-				new Set(
-					workItems
-						.map((item) => item.parentWorkItemReference)
-						.filter((ref) => ref && ref.trim() !== ""),
-				),
-			);
-
-			if (parentRefs.length === 0) {
-				return;
-			}
-
-			try {
-				const features =
-					await featureService.getFeaturesByReferences(parentRefs);
-				const nameMap = new Map<string, string>();
-
-				for (const feature of features) {
-					nameMap.set(feature.referenceId, feature.name);
-				}
-
-				setParentNames(nameMap);
-			} catch (error) {
-				console.error("Failed to fetch parent work item names:", error);
-			}
-		};
-
-		fetchParentNames().catch((error) => {
-			console.error("Failed to fetch parent work item names:", error);
-		});
-	}, [workItems, featureService]);
 
 	// Group work items by parent reference
 	const groupedData = workItems.reduce(
@@ -112,7 +73,7 @@ const WorkDistributionChart: React.FC<WorkDistributionChartProps> = ({
 			const displayName =
 				parent === "No Parent"
 					? "No Parent"
-					: parentNames.get(parent) || parent;
+					: parentNames?.get(parent) || parent;
 
 			return {
 				id: parent,
