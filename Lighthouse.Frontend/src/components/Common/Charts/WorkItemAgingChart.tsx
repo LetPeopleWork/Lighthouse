@@ -62,6 +62,7 @@ import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
 import LegendChip from "./LegendChip";
 import PercentileLegend from "./PercentileLegend";
+import { usePaper } from "./paperContext";
 
 export const STATE_BAND_HALF_WIDTH = 0.5;
 
@@ -365,6 +366,7 @@ const WorkItemAgingChart: React.FC<WorkItemAgingChartProps> = ({
 		useState<PercentileSource>("cycleTime");
 	const { background, chooseBackground } = useAgingBackground();
 	const theme = useTheme();
+	const isOnPaper = usePaper() !== null;
 	const { getTerm } = useTerminology();
 	const heading = useChartHeading("aging");
 
@@ -550,7 +552,7 @@ const WorkItemAgingChart: React.FC<WorkItemAgingChartProps> = ({
 						direction="row"
 						spacing={1}
 						sx={{
-							mb: 2,
+							mb: isOnPaper ? 0.5 : 2,
 							flexWrap: "wrap",
 							gap: 1,
 							justifyContent: "space-between",
@@ -597,7 +599,7 @@ const WorkItemAgingChart: React.FC<WorkItemAgingChartProps> = ({
 					<Stack
 						direction="row"
 						spacing={1}
-						sx={{ mb: 2, flexWrap: "wrap", gap: 1, ml: "auto" }}
+						sx={{ mb: isOnPaper ? 0 : 2, flexWrap: "wrap", gap: 1, ml: "auto" }}
 					>
 						{types.map((type) => (
 							<LegendChip

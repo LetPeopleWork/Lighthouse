@@ -16,10 +16,11 @@ import type { PrintedDocumentProps, TellSection } from "./printedReportType";
 import type { PrintLoadState } from "./printLoadState";
 
 /**
- * As high as two charts can be to share a page: Letter, the lower of the two usual papers, leaves about 206mm under the report's
- * name, and the gap between the charts takes 4mm. A sheet turned on its side holds one, at the same size.
+ * Low enough for two charts to share a page: Letter, the lower of the two usual papers, leaves about 206mm under the report's
+ * name, the gap between the charts takes 4mm, and a name on two lines another 11mm. A sheet turned on its side holds one, at
+ * the same size.
  */
-const WHOLE_CHART = { height: "100mm", breakInside: "avoid" };
+const WHOLE_CHART = { height: "95mm", breakInside: "avoid" };
 
 /**
  * The text width of A4 within the margins, which fits Letter too. The room for a list takes half of it, and none while the chart

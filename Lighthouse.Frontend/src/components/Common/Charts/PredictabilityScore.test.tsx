@@ -94,6 +94,26 @@ describe("PredictabilityScore", () => {
 		expect(heightsOf({ roomForTheList: null })).not.toContain("400px");
 	});
 
+	it.each([
+		["explains the score on the screen", null, 1],
+		["leaves that room to the chart on paper", { roomForTheList: null }, 0],
+	])("%s", (_what, paper, explanations) => {
+		render(
+			<TestWrapper>
+				<PaperContext value={paper}>
+					<PredictabilityScore data={mockDataWithResults} />
+				</PaperContext>
+			</TestWrapper>,
+		);
+
+		expect(
+			screen.queryAllByText(/^The predictability score shows how/),
+		).toHaveLength(explanations);
+		expect(
+			screen.queryAllByText(/^The chart shows the result of a forecast/),
+		).toHaveLength(explanations);
+	});
+
 	it("renders with custom title", () => {
 		render(
 			<TestWrapper>

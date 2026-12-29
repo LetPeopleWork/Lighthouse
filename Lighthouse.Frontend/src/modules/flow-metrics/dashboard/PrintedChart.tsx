@@ -20,8 +20,14 @@ const NAME_ABOVE_THE_CHART = {
 	display: "flex",
 	flexDirection: "column",
 };
+/** A chart is low on paper, so the space a card keeps around it on the screen goes to its plot. */
+const WITHOUT_THE_SPACE_OF_ITS_CARD = {
+	"& .MuiCard-root": { padding: 0, boxShadow: "none" },
+	"& .MuiCardContent-root, & .MuiCardContent-root:last-child": { padding: 0 },
+};
 const WHAT_THE_NAME_LEAVES = {
 	...WITHOUT_ITS_OWN_TITLE,
+	...WITHOUT_THE_SPACE_OF_ITS_CARD,
 	flex: 1,
 	minHeight: 0,
 };
