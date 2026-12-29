@@ -57,7 +57,8 @@ export function useWorkDistributionChart(
 	);
 	const items = [...(closed.answer ?? []), ...(inProgress.answer ?? [])];
 	const parents = items.map((item) => item.parentWorkItemReference);
-	const parentNames = useParentNames(unit, range, parents);
+	// Not before both answers are in, or the names would be asked for twice.
+	const parentNames = useParentNames(unit, range, hasItems ? parents : []);
 
 	// The references are never shown first: until the names are there, what was drawn before them stays.
 	const drawn = useRef<{ items: typeof items; names: ParentNames } | null>(

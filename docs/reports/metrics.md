@@ -64,7 +64,7 @@ Click [**Export PDF**](./reports.html#export-pdf) on the report, or the PDF icon
 - **The notes** after the charts, on a page of their own, when the report is set to print them.
 - **The line at the top of every page** names the days, for example "Last 90 days, 5 Jul to 2 Oct 2026".
 
-Lighthouse asks for every chart again when you export, so the PDF shows the numbers of that moment, also when the report has been open for a while. Every chart is printed as it looks when you open the report: what you hid or switched in a chart on screen does not change the PDF.
+Lighthouse asks for every chart again when you export, so the PDF shows the numbers of that moment, also when the report has been open for a while. Every chart is printed as it looks when you open the report: what you hid or switched in a chart on screen does not change the PDF. The one exception is the background of Work Item Aging. Your browser remembers it, so it is printed as you last chose it.
 
 If a chart cannot be loaded, or lacks something it is drawn with, such as the blackout periods, no PDF is made, rather than one with a gap. The message names the charts, for example "Work Distribution and Work Item Aging could not be loaded, so no PDF was made.", and **Retry** asks for them again.
 
