@@ -6,6 +6,7 @@ import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
 import { useTerminology } from "../../../services/TerminologyContext";
+import { labelledNowAndThen } from "../../../utils/charts/chartAxisUtils";
 import { dayOfRun } from "../../../utils/date/dayOfRun";
 import { getWorkItemName } from "../../../utils/featureName";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
@@ -107,8 +108,9 @@ const BarRunChart: React.FC<BarRunChartProps> = ({
 									{
 										scaleType: "band",
 										dataKey: "day",
-										tickLabelInterval: (_, index) =>
-											index % Math.max(1, Math.ceil(data.length / 10)) === 0,
+										valueFormatter: labelledNowAndThen(
+											data.map(({ day }) => day),
+										),
 									},
 								]}
 								series={[
