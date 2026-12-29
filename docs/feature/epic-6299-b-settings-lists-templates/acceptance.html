@@ -992,10 +992,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P4</p>
 
-<pre><code>Ask for each of these settings on every chart in the list
+<pre><code>Ask for each setting that is new here on every chart in the list
 </code></pre>
 
-<pre><code>Only the charts that have a setting take it, every other one refuses and says the chart does not have it
+<pre><code>Only the charts that have a setting take it, every other one refuses and says the chart does not have it; the named Cycle Time is asked on every chart by the earlier settings row
 </code></pre>
 
 <pre><code>Nobody can store a setting a chart does not have
@@ -1078,7 +1078,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Open a report holding every chart the list offers, with a licence and a forecast filter on the unit
 </code></pre>
 
-<pre><code>No chart has a switch, selector, toggle or clickable legend
+<pre><code>No chart has a switch, selector, toggle or clickable legend. The 23 charts of an upper level are the whole list: the lowest level has the same without Feature Size process behaviour
 </code></pre>
 
 <pre><code>What a chart shows is what the report says
@@ -1160,10 +1160,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P13</p>
 
-<pre><code>Open sections set to a horizon, a measure or filtered throughput beside untouched ones
+<pre><code>Open sections set to a horizon, a measure, work item age percentiles or filtered throughput beside untouched ones
 </code></pre>
 
-<pre><code>Each section shows the set choice and an untouched one what the Metrics tab starts with
+<pre><code>Each section asks for the set choice and an untouched one for what the Metrics tab starts with
 </code></pre>
 
 <pre><code>The report shows what its author set
@@ -1395,6 +1395,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>Save a report without touching the settings of its sections, among them ones without settings
+</code></pre>
+
+<pre><code>The stored row is unchanged and reads back the same. A section without settings left as stored is also shown by the earlier row on an edit that names no settings
+</code></pre>
+
+<pre><code>Saving without a change changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/OtherChartSettingsTests.cs</p>
+
+<p>Saving_without_touching_the_settings_keeps_them_as_they_are_stored</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 

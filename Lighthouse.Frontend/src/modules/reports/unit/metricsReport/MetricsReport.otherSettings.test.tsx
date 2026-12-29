@@ -9,7 +9,6 @@ import {
 	describe,
 	expect,
 	it,
-	onTestFinished,
 	vi,
 } from "vitest";
 import schemaText from "../../../../../schema.graphql?raw";
@@ -19,6 +18,7 @@ import {
 	theStoredReport,
 	theWizard,
 } from "../../../../tests/ChangedMetricsReportKit";
+import { givePlotsASize } from "../../../../tests/givePlotsASize";
 import {
 	aReportOf,
 	openTheReport,
@@ -175,23 +175,6 @@ const aPageWith = (
 
 const PLOT = ".MuiChartsSurface-root";
 
-/** Gives the plots a size, which jsdom does not: without one a chart draws no line. */
-const givePlotsASize = () => {
-	const computed = window.getComputedStyle.bind(window);
-	const size = vi
-		.spyOn(window, "getComputedStyle")
-		.mockImplementation((element, pseudo) =>
-			element.matches(PLOT)
-				? ({
-						width: "800px",
-						height: "400px",
-						getPropertyValue: () => "",
-					} as unknown as CSSStyleDeclaration)
-				: computed(element, pseudo),
-		);
-	onTestFinished(() => size.mockRestore());
-};
-
 const theFrames = () =>
 	[...document.querySelectorAll<HTMLElement>(".MuiPaper-outlined")].filter(
 		(paper) =>
@@ -319,9 +302,14 @@ describe("The other charts of a metrics report", () => {
 			},
 			{ id: "s6", chart: "process-behaviour-over-time" },
 			{ id: "s7", chart: "throughput", settings: { filtered: true } },
+			{
+				id: "s8",
+				chart: "percentiles-over-time",
+				settings: { percentilesOf: "work-item-age" },
+			},
 		]);
 
-		await theFramesOnceAnswered(7);
+		await theFramesOnceAnswered(8);
 
 		const asked = (name: string, variable: string) =>
 			[
@@ -333,7 +321,15 @@ describe("The other charts of a metrics report", () => {
 						),
 				),
 			].sort((one, other) => one.localeCompare(other));
-		expect(asked("PercentilesOverTime", "horizon")).toEqual(["30", "60"]);
+		expect(asked("PercentilesOverTime", "horizon")).toEqual([
+			"30",
+			"60",
+			"null",
+		]);
+		expect(asked("PercentilesOverTime", "metric")).toEqual([
+			"CYCLE_TIME",
+			"WORK_ITEM_AGE",
+		]);
 		expect(asked("WithinSleOverTime", "horizon")).toEqual(["30", "90"]);
 		expect(asked("ProcessBehaviourOverTime", "metric")).toEqual([
 			"CYCLE_TIME",
@@ -379,6 +375,7 @@ describe("The other charts of a metrics report", () => {
 				expect(lost.querySelector(PLOT)).toBeNull();
 			}
 			expect(within(other).queryByText(sentence)).toBeNull();
+			await waitFor(() => expect(other.querySelector(PLOT)).not.toBeNull());
 		},
 	);
 

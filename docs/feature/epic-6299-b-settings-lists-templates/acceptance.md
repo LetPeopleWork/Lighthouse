@@ -933,11 +933,11 @@ P1
 P4
 
 ```text
-Ask for each of these settings on every chart in the list
+Ask for each setting that is new here on every chart in the list
 ```
 
 ```text
-Only the charts that have a setting take it, every other one refuses and says the chart does not have it
+Only the charts that have a setting take it, every other one refuses and says the chart does not have it; the named Cycle Time is asked on every chart by the earlier settings row
 ```
 
 ```text
@@ -1029,7 +1029,7 @@ Open a report holding every chart the list offers, with a licence and a forecast
 ```
 
 ```text
-No chart has a switch, selector, toggle or clickable legend
+No chart has a switch, selector, toggle or clickable legend. The 23 charts of an upper level are the whole list: the lowest level has the same without Feature Size process behaviour
 ```
 
 ```text
@@ -1119,11 +1119,11 @@ P2
 P13
 
 ```text
-Open sections set to a horizon, a measure or filtered throughput beside untouched ones
+Open sections set to a horizon, a measure, work item age percentiles or filtered throughput beside untouched ones
 ```
 
 ```text
-Each section shows the set choice and an untouched one what the Metrics tab starts with
+Each section asks for the set choice and an untouched one for what the Metrics tab starts with
 ```
 
 ```text
@@ -1380,6 +1380,36 @@ None.
 
 ###### Obligations
 
+
+##### Covers
+
+P13
+
+```text
+Save a report without touching the settings of its sections, among them ones without settings
+```
+
+```text
+The stored row is unchanged and reads back the same. A section without settings left as stored is also shown by the earlier row on an edit that names no settings
+```
+
+```text
+Saving without a change changes nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/OtherChartSettingsTests\.cs
+
+Saving\_without\_touching\_the\_settings\_keeps\_them\_as\_they\_are\_stored
+
+None.
+
+###### Obligations
+
+None.
 
 ## Expectations
 

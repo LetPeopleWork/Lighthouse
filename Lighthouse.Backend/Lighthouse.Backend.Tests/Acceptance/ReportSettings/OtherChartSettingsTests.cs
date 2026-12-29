@@ -16,17 +16,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSettings
 
         private static readonly (string Member, object Value)[] OneValueOfEach =
         [
-            ("filtered", true), ("wipLimitLine", false), ("trendLine", false), ("namedCycleTime", 7),
+            ("filtered", true), ("wipLimitLine", false), ("trendLine", false),
             ("percentilesOf", "work-item-age"), ("horizonDays", 90), ("metric", "work-in-progress"),
         ];
 
         private static readonly string[] TheNewSettingsOfEachChart =
         [
-            "cycle-time-scatterplot: namedCycleTime",
             "throughput: filtered",
             "work-in-progress-over-time: wipLimitLine",
             "cumulative-flow: trendLine",
-            "time-per-state: namedCycleTime",
             "predictability-score: filtered",
             "percentiles-over-time: percentilesOf",
             "within-sle-over-time: horizonDays",
@@ -137,6 +135,36 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSettings
             {
                 Assert.That(OutcomeOf(created), Is.EqualTo("UNKNOWN_SELECTION"), $"WHAT: the creation was answered {created}. WHY: a value outside the closed list is refused, never stored. HOW: refuse with its reason.");
                 Assert.That(await HowManyAreStored(), Is.Zero, "WHAT: a refused report was stored. WHY: a refusal changes nothing. HOW: judge every section before writing.");
+            }
+        }
+
+        [Test]
+        public async Task Saving_without_touching_the_settings_keeps_them_as_they_are_stored()
+        {
+            const string asStored =
+                """
+                [{"id":"s1","kind":"chart","settings":{"chart":"throughput","filtered":true}},
+                 {"id":"s2","kind":"chart","settings":{"chart":"work-in-progress-over-time","wipLimitLine":false}},
+                 {"id":"s3","kind":"chart","settings":{"chart":"arrivals"}}]
+                """;
+            await GivenTheUnits();
+            await GivenAStoredReport(5, asStored);
+
+            var edited = await WhenEdited(5, Section("throughput", id: "s1"), Section("work-in-progress-over-time", id: "s2"), Section("arrivals", id: "s3"));
+            var read = await WhenAsked(Alex, ReadTheOthers, new Dictionary<string, object?>(Unit(Leaf)) { ["id"] = 5 });
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(OutcomeOf(edited, "editReport"), Is.EqualTo("accepted"), $"WHAT: the edit was answered {edited}. WHY: sections sent as they are can be saved. HOW: take settings as optional.");
+                ThenTheyAre(await TheStoredSections(5), asStored, "saving without a change changes nothing of the row.");
+                ThenTheyAre(
+                    SectionsIn(read),
+                    """
+                    [{"id":"s1","chart":"throughput","settings":{"filtered":true}},
+                     {"id":"s2","chart":"work-in-progress-over-time","settings":{"wipLimitLine":false}},
+                     {"id":"s3","chart":"arrivals"}]
+                    """,
+                    "what was saved is still what a reader gets.");
             }
         }
 

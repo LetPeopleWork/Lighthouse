@@ -450,8 +450,8 @@
 "test": "Each_chart_accepts_these_settings_only_where_it_has_them",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/OtherChartSettingsTests.cs"
 },
-"expected": "F535",
-"stimulus": "F534",
+"expected": "F579",
+"stimulus": "F578",
 "user_result": "F536"
 },
 {
@@ -490,7 +490,7 @@
 "test": "on the report page: %s",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
 },
-"expected": "F544",
+"expected": "F580",
 "stimulus": "F543",
 "user_result": "F545"
 },
@@ -531,8 +531,8 @@
 "test": "ask for what each section is set to, and for the tab's start where nothing is said",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
 },
-"expected": "F552",
-"stimulus": "F551",
+"expected": "F582",
+"stimulus": "F581",
 "user_result": "F553"
 },
 {
@@ -647,6 +647,19 @@
 "expected": "F576",
 "stimulus": "F575",
 "user_result": "F577"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Saving_without_touching_the_settings_keeps_them_as_they_are_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/OtherChartSettingsTests.cs"
+},
+"expected": "F584",
+"stimulus": "F583",
+"user_result": "F493"
 }
 ]
 },
@@ -655,7 +668,7 @@
 "C": 11,
 "D": 4,
 "E": 18,
-"F": 577,
+"F": 584,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -4767,8 +4780,6 @@
 "F531": "Each setting is answered and stored as sent, a switched-off one included",
 "F532": "What the author set is what every reader gets",
 "F533": "the browser ignores a stored setting",
-"F534": "Ask for each of these settings on every chart in the list",
-"F535": "Only the charts that have a setting take it, every other one refuses and says the chart does not have it",
 "F536": "Nobody can store a setting a chart does not have",
 "F537": "Store each choice the Metrics tab offers for percentiles, horizon and measure",
 "F538": "Every one is accepted",
@@ -4777,7 +4788,6 @@
 "F541": "Refused as an unknown selection and nothing is stored",
 "F542": "A report never holds a choice that cannot be drawn",
 "F543": "Open a report holding every chart the list offers, with a licence and a forecast filter on the unit",
-"F544": "No chart has a switch, selector, toggle or clickable legend",
 "F545": "What a chart shows is what the report says",
 "F546": "Open the print page of a report holding every chart the list offers",
 "F547": "No chart on paper has a control",
@@ -4785,8 +4795,6 @@
 "F549": "The switched-off line and its legend entry are gone, the untouched copy keeps both",
 "F55": "Metrics tab and report behave as before",
 "F550": "Each section shows the lines it was set to",
-"F551": "Open sections set to a horizon, a measure or filtered throughput beside untouched ones",
-"F552": "Each section shows the set choice and an untouched one what the Metrics tab starts with",
 "F553": "The report shows what its author set",
 "F554": "Open a report with filtered sections after the forecast filter or the licence is gone",
 "F555": "Each filtered section says why in place of the chart and the others still draw",
@@ -4814,7 +4822,14 @@
 "F575": "Send every new setting through the schema and read it back",
 "F576": "It is stored and answered as sent",
 "F577": "A saved setting is what a reader gets",
+"F578": "Ask for each setting that is new here on every chart in the list",
+"F579": "Only the charts that have a setting take it, every other one refuses and says the chart does not have it; the named Cycle Time is asked on every chart by the earlier settings row",
 "F58": "On scatterplot, aging and Feature Size the controls no setting covers are drawn as the tab starts and become plain legend in a report: item-type chips all shown. The outlier chip lives in the widget header, which paper does not offer: with a settings provider the chart offers no chip to the header and draws a plain line in the body, the same on page and paper: '3 outliers are not drawn on the chart.' or '1 outlier is not drawn on the chart.' (number and words from utils/charts/outlierWording.ts), no line when there are none or when outliers are shown.",
+"F580": "No chart has a switch, selector, toggle or clickable legend. The 23 charts of an upper level are the whole list: the lowest level has the same without Feature Size process behaviour",
+"F581": "Open sections set to a horizon, a measure, work item age percentiles or filtered throughput beside untouched ones",
+"F582": "Each section asks for the set choice and an untouched one for what the Metrics tab starts with",
+"F583": "Save a report without touching the settings of its sections, among them ones without settings",
+"F584": "The stored row is unchanged and reads back the same. A section without settings left as stored is also shown by the earlier row on an edit that names no settings",
 "F59": "Wire and stored form: one flat object MetricsReportChartSettings with every member nullable (input and output), checked against the catalog's per-chart table. Chosen over a union per chart: GraphQL has no input union, 23 types would repeat shared members, and the query stays one object per section with no resolver and no nested list. Stored flat in the section's settings object beside chart; title is a member of the section. Absent member = default. An edit that sends a section without settings (or title) leaves them; with settings it sets the sent members, removes readable ones not sent, and keeps unreadable and unknown ones. Title: trimmed, empty removes it. A stored report without settings reads as all defaults and is never rewritten.",
 "F6": "A chart set to a named Cycle Time that was deleted since says so in its section; so does a chart set to filtered throughput whose unit has no filter any more; the report still opens and the other sections still show. A setting that this version does not know is kept when the report is edited. A setting a chart does not have is refused when asked for, and nothing is stored",
 "F60": "Refusals: setting-not-on-this-chart (a member the chart does not take), unknown-selection (value outside the closed list, or a non-positive id), percentile-out-of-bounds (not 50 70 85 95; narrower than the earlier 1 to 99 design), nothing-selected (empty states), title-too-long (over Report.LongestName). Whether a named Cycle Time id exists, or Premium and a forecast filter hold, is not checked when saving: Reports does not read those; the section says it when shown.",

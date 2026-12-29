@@ -16,7 +16,6 @@ import {
 	describe,
 	expect,
 	it,
-	onTestFinished,
 	vi,
 } from "vitest";
 import schemaText from "../../../../../schema.graphql?raw";
@@ -33,6 +32,7 @@ import {
 	theStoredReport,
 	theWizard,
 } from "../../../../tests/ChangedMetricsReportKit";
+import { givePlotsASize } from "../../../../tests/givePlotsASize";
 import {
 	aReportOf,
 	openTheReport,
@@ -166,23 +166,6 @@ const aPageWith = (
 
 /** The plot of a chart, which the icons of a section are not. */
 const PLOT = ".MuiChartsSurface-root";
-
-/** Gives the plots a size, which jsdom does not: without one a chart draws its lines and no point. */
-const givePlotsASize = () => {
-	const computed = window.getComputedStyle.bind(window);
-	const size = vi
-		.spyOn(window, "getComputedStyle")
-		.mockImplementation((element, pseudo) =>
-			element.matches(PLOT)
-				? ({
-						width: "800px",
-						height: "400px",
-						getPropertyValue: () => "",
-					} as unknown as CSSStyleDeclaration)
-				: computed(element, pseudo),
-		);
-	onTestFinished(() => size.mockRestore());
-};
 
 /** The frames of the sections; the page draws other outlined boxes too. */
 const theFrames = () =>
