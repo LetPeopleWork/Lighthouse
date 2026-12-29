@@ -987,6 +987,246 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P7</p>
+
+<pre><code>Ask the backtest of a leaf unit over the query interface for fixed periods and fixed draws, with each filter choice and with too little data
+</code></pre>
+
+<pre><code>The written-out figures that the old address gave before the move, and the same as that address gives now
+</code></pre>
+
+<pre><code>The backtest says the same as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs</p>
+
+<p>A_backtest_gives_the_figures_REST_gave</p>
+
+<pre><code>the filter left out and the filter switched on were swapped, because both give the same answer for these settings
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Ask a backtest at both sides of every date rule and with several rules broken at once
+</code></pre>
+
+<pre><code>Either the backtest or the first broken rule as a reason, never both, and no simulation when refused; the old address refuses with its sentence
+</code></pre>
+
+<pre><code>A backtest with dates that do not fit says why
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs</p>
+
+<p>A_backtest_names_the_first_date_rule_that_is_broken</p>
+
+<pre><code>a reason outside these borders were reported in another order that no row combines
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P7</p>
+
+<pre><code>Ask the reality check over the query interface with each filter choice and for histories that produce every reading
+</code></pre>
+
+<pre><code>The written-out figures and readings, the same as the old address gives
+</code></pre>
+
+<pre><code>The reality check says the same as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs</p>
+
+<p>A_reality_check_gives_every_reading_REST_gave</p>
+
+<pre><code>a reading that only the stand-in simulation produces were mapped wrongly for real draws
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Run reality checks over the query interface and over the old address, with each filter choice, and send one that is refused
+</code></pre>
+
+<pre><code>One log line per check that runs, with the same words and filter value as today, and none for a refused one
+</code></pre>
+
+<pre><code>An operator finds each check in the log once
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs</p>
+
+<p>An_operator_finds_each_reality_check_in_the_log_once</p>
+
+<pre><code>the line were written at another log level that the test logger also takes
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>Ask both on an upper unit, without the right to read, for a unit that does not exist, and all four calculations in one request
+</code></pre>
+
+<pre><code>Null on an upper unit even with wrong dates, not allowed without the right, not found for a missing unit, four calculations answered and a fifth refused
+</code></pre>
+
+<pre><code>Nobody learns what they may not, and the whole tab can be asked at once
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs</p>
+
+<p>Somebody_without_the_right_learns_nothing_of_a_backtest_or_a_check</p>
+
+<pre><code>an upper unit ran the calculation and then threw the answer away without writing a line
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Turn each of the four refusal reasons into words
+</code></pre>
+
+<pre><code>The four sentences the server says today
+</code></pre>
+
+<pre><code>The reader sees the same words as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/backtestRefusalSentence.test.ts</p>
+
+<p>A backtest that is refused says</p>
+
+<pre><code>an unknown reason showed an empty message
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<pre><code>Type and pick on the backtest form, empty the input while an answer is on its way, let answers arrive out of order, fail or refuse a run, change the unit
+</code></pre>
+
+<pre><code>Nothing asked before a change, only the newest question shown, an emptied input counts at once, a failed or refused run shows its message and keeps the last result, days travel as days
+</code></pre>
+
+<pre><code>The backtest never shows an answer to a question the reader has left
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/useBacktest.test.ts</p>
+
+<p>A backtest whose input is empty once</p>
+
+<pre><code>a half typed day were sent, because no row types a day
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<pre><code>Press the reality check, press again while it runs, close the dialog or leave the tab before the answer, let it fail, and read each verdict
+</code></pre>
+
+<pre><code>Asked at once and once at a time, every verdict and gap in the words of today, the usage noted once and only for an answer the reader sees
+</code></pre>
+
+<pre><code>The reality check behaves and reads as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/useRealityCheck.test.ts</p>
+
+<p>The reality check asks</p>
+
+<pre><code>a level that sometimes, always or never held were mapped to one another, because the screen shows them alike
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

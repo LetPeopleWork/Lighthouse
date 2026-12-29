@@ -306,3 +306,13 @@ last examination names the narrowed promise.
 3. After a failed run, the headings of the new item forecast name the types and the day of the result still shown.
 4. While a day of the new item forecast is half typed, the message is the existing sentence "Failed to run new item forecast. Please try again."
    instead of a technical text of the server.
+
+### S2: what its tests settled (2026-12-29)
+
+| # | Choice | Why |
+|---|---|---|
+| X12 | `ForecastRealityCheck` takes the unit's name from the page (`unitName`), so it changes by more than its imports | The label of its table names the unit, and the answer no longer carries that name. Nothing changes on the screen |
+| X13 | The crafter adds `backtest/backtestDays.westOfUtc.test.ts`: the days asked for and the days answered, west of UTC | The oracle runs in Zurich only. There a day read as UTC still shows as that day, so the mistake would pass |
+| X14 | `useBacktest(unit, hasForecastFilter)` and `backtestRefusalSentence(reason)` are the names the tests bind; the answer is `backtest { backtest refusal { reason } }` | The design named the hook and the enum, not their form |
+
+A half typed backtest date is not described anywhere. S2 keeps what happens today.

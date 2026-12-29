@@ -440,6 +440,127 @@
 "stimulus": "F569",
 "user_result": "F568"
 }
+],
+"S2": [
+{
+"covers": [
+"P1",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F573",
+"test": "A_backtest_gives_the_figures_REST_gave",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs"
+},
+"expected": "F571",
+"stimulus": "F570",
+"user_result": "F572"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F577",
+"test": "A_backtest_names_the_first_date_rule_that_is_broken",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs"
+},
+"expected": "F575",
+"stimulus": "F574",
+"user_result": "F576"
+},
+{
+"covers": [
+"P1",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F581",
+"test": "A_reality_check_gives_every_reading_REST_gave",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs"
+},
+"expected": "F579",
+"stimulus": "F578",
+"user_result": "F580"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F585",
+"test": "An_operator_finds_each_reality_check_in_the_log_once",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs"
+},
+"expected": "F583",
+"stimulus": "F582",
+"user_result": "F584"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F589",
+"test": "Somebody_without_the_right_learns_nothing_of_a_backtest_or_a_check",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs"
+},
+"expected": "F587",
+"stimulus": "F586",
+"user_result": "F588"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F593",
+"test": "A backtest that is refused says",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/backtest/backtestRefusalSentence.test.ts"
+},
+"expected": "F591",
+"stimulus": "F590",
+"user_result": "F592"
+},
+{
+"covers": [
+"P1",
+"P5",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F597",
+"test": "A backtest whose input is empty once",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/backtest/useBacktest.test.ts"
+},
+"expected": "F595",
+"stimulus": "F594",
+"user_result": "F596"
+},
+{
+"covers": [
+"P1",
+"P5",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F601",
+"test": "The reality check asks",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/reality-check/useRealityCheck.test.ts"
+},
+"expected": "F599",
+"stimulus": "F598",
+"user_result": "F600"
+}
 ]
 },
 "counters": {
@@ -447,7 +568,7 @@
 "C": 2,
 "D": 10,
 "E": 18,
-"F": 569,
+"F": 601,
 "K": 10,
 "L": 5,
 "P": 12,
@@ -5910,10 +6031,42 @@
 "F568": "A reader is not told of a failure that no longer matters",
 "F569": "An older forecast of new items fails after a newer one was asked for",
 "F57": "The test reads a captured logger, so it does not show that the entry appears in the log output of a running server at its normal log level.",
+"F570": "Ask the backtest of a leaf unit over the query interface for fixed periods and fixed draws, with each filter choice and with too little data",
+"F571": "The written-out figures that the old address gave before the move, and the same as that address gives now",
+"F572": "The backtest says the same as before",
+"F573": "the filter left out and the filter switched on were swapped, because both give the same answer for these settings",
+"F574": "Ask a backtest at both sides of every date rule and with several rules broken at once",
+"F575": "Either the backtest or the first broken rule as a reason, never both, and no simulation when refused; the old address refuses with its sentence",
+"F576": "A backtest with dates that do not fit says why",
+"F577": "a reason outside these borders were reported in another order that no row combines",
+"F578": "Ask the reality check over the query interface with each filter choice and for histories that produce every reading",
+"F579": "The written-out figures and readings, the same as the old address gives",
 "F58": "The REST addresses of the forecasts still answer as before: the same requests give the same status codes and the same answer contents.",
+"F580": "The reality check says the same as before",
+"F581": "a reading that only the stand-in simulation produces were mapped wrongly for real draws",
+"F582": "Run reality checks over the query interface and over the old address, with each filter choice, and send one that is refused",
+"F583": "One log line per check that runs, with the same words and filter value as today, and none for a refused one",
+"F584": "An operator finds each check in the log once",
+"F585": "the line were written at another log level that the test logger also takes",
+"F586": "Ask both on an upper unit, without the right to read, for a unit that does not exist, and all four calculations in one request",
+"F587": "Null on an upper unit even with wrong dates, not allowed without the right, not found for a missing unit, four calculations answered and a fifth refused",
+"F588": "Nobody learns what they may not, and the whole tab can be asked at once",
+"F589": "an upper unit ran the calculation and then threw the answer away without writing a line",
 "F59": "The test calls chosen requests, so it does not show other inputs that an existing client sends, such as other date formats, times of day or invalid values.",
+"F590": "Turn each of the four refusal reasons into words",
+"F591": "The four sentences the server says today",
+"F592": "The reader sees the same words as before",
+"F593": "an unknown reason showed an empty message",
+"F594": "Type and pick on the backtest form, empty the input while an answer is on its way, let answers arrive out of order, fail or refuse a run, change the unit",
+"F595": "Nothing asked before a change, only the newest question shown, an emptied input counts at once, a failed or refused run shows its message and keeps the last result, days travel as days",
+"F596": "The backtest never shows an answer to a question the reader has left",
+"F597": "a half typed day were sent, because no row types a day",
+"F598": "Press the reality check, press again while it runs, close the dialog or leave the tab before the answer, let it fail, and read each verdict",
+"F599": "Asked at once and once at a time, every verdict and gap in the words of today, the usage noted once and only for an answer the reader sees",
 "F6": "A backtest whose dates do not fit says why, in the same words as before",
 "F60": "The API description of the running server marks the REST addresses of the forecasts as deprecated.",
+"F600": "The reality check behaves and reads as before",
+"F601": "a level that sometimes, always or never held were mapped to one another, because the screen shows them alike",
 "F61": "The test does not show that the published description marks every forecast address, and none that is not a forecast address, as a person who reads it would see.",
 "F62": "Someone without write access who asks for a new forecast of an existing unit gets the answer 'not allowed', no forecast is asked for, and the stored forecasts stay as they were.",
 "F63": "The test watches its own stand-ins, so it does not show that the forecasts a reader sees on the running server are unchanged after the refused request.",

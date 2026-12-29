@@ -928,6 +928,278 @@ None.
 
 None.
 
+### S2
+
+##### Covers
+
+P1
+
+P7
+
+```text
+Ask the backtest of a leaf unit over the query interface for fixed periods and fixed draws, with each filter choice and with too little data
+```
+
+```text
+The written-out figures that the old address gave before the move, and the same as that address gives now
+```
+
+```text
+The backtest says the same as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/BacktestAndRealityCheckOverGraphQlTest\.cs
+
+A\_backtest\_gives\_the\_figures\_REST\_gave
+
+```text
+the filter left out and the filter switched on were swapped, because both give the same answer for these settings
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Ask a backtest at both sides of every date rule and with several rules broken at once
+```
+
+```text
+Either the backtest or the first broken rule as a reason, never both, and no simulation when refused; the old address refuses with its sentence
+```
+
+```text
+A backtest with dates that do not fit says why
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/BacktestAndRealityCheckOverGraphQlTest\.cs
+
+A\_backtest\_names\_the\_first\_date\_rule\_that\_is\_broken
+
+```text
+a reason outside these borders were reported in another order that no row combines
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P7
+
+```text
+Ask the reality check over the query interface with each filter choice and for histories that produce every reading
+```
+
+```text
+The written-out figures and readings, the same as the old address gives
+```
+
+```text
+The reality check says the same as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/BacktestAndRealityCheckOverGraphQlTest\.cs
+
+A\_reality\_check\_gives\_every\_reading\_REST\_gave
+
+```text
+a reading that only the stand-in simulation produces were mapped wrongly for real draws
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P10
+
+```text
+Run reality checks over the query interface and over the old address, with each filter choice, and send one that is refused
+```
+
+```text
+One log line per check that runs, with the same words and filter value as today, and none for a refused one
+```
+
+```text
+An operator finds each check in the log once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/BacktestAndRealityCheckOverGraphQlTest\.cs
+
+An\_operator\_finds\_each\_reality\_check\_in\_the\_log\_once
+
+```text
+the line were written at another log level that the test logger also takes
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P3
+
+```text
+Ask both on an upper unit, without the right to read, for a unit that does not exist, and all four calculations in one request
+```
+
+```text
+Null on an upper unit even with wrong dates, not allowed without the right, not found for a missing unit, four calculations answered and a fifth refused
+```
+
+```text
+Nobody learns what they may not, and the whole tab can be asked at once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/BacktestAndRealityCheckOverGraphQlTest\.cs
+
+Somebody\_without\_the\_right\_learns\_nothing\_of\_a\_backtest\_or\_a\_check
+
+```text
+an upper unit ran the calculation and then threw the answer away without writing a line
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Turn each of the four refusal reasons into words
+```
+
+```text
+The four sentences the server says today
+```
+
+```text
+The reader sees the same words as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/backtest\/backtestRefusalSentence\.test\.ts
+
+A backtest that is refused says
+
+```text
+an unknown reason showed an empty message
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P5
+
+P6
+
+```text
+Type and pick on the backtest form, empty the input while an answer is on its way, let answers arrive out of order, fail or refuse a run, change the unit
+```
+
+```text
+Nothing asked before a change, only the newest question shown, an emptied input counts at once, a failed or refused run shows its message and keeps the last result, days travel as days
+```
+
+```text
+The backtest never shows an answer to a question the reader has left
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/backtest\/useBacktest\.test\.ts
+
+A backtest whose input is empty once
+
+```text
+a half typed day were sent, because no row types a day
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P5
+
+P6
+
+```text
+Press the reality check, press again while it runs, close the dialog or leave the tab before the answer, let it fail, and read each verdict
+```
+
+```text
+Asked at once and once at a time, every verdict and gap in the words of today, the usage noted once and only for an answer the reader sees
+```
+
+```text
+The reality check behaves and reads as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/reality\-check\/useRealityCheck\.test\.ts
+
+The reality check asks
+
+```text
+a level that sometimes, always or never held were mapped to one another, because the screen shows them alike
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
