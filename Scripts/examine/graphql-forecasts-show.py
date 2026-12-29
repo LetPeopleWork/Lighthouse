@@ -288,7 +288,7 @@ def stored_forecasts(key):
 
 
 def show_stored(key, when):
-    say(f"    stored forecasts of Features {when} (upper unit: oldest, newest):")
+    say(f"    stored forecasts of Features {when} (upper unit: oldest, newest; 0001-01-01 = the Feature list gives no date):")
     for unit, (oldest, newest) in stored_forecasts(key).items():
         say(f"      {unit}: {oldest}, {newest}")
 
