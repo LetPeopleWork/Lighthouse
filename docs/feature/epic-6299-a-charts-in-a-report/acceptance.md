@@ -1949,6 +1949,484 @@ None.
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P12
+
+```text
+A report without any section, in time and after time ran out
+```
+
+```text
+Ready both times
+```
+
+```text
+The dialog opens only on a complete report, and a failure names every chart at once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printedSectionsRule\.test\.ts
+
+is ready without any section\, as a report of another type is
+
+```text
+Sections are ignored altogether; the rows for sections on their way and failed catch that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P12
+
+```text
+Any number of loaded sections up to ten, in time and after time ran out
+```
+
+```text
+Ready both times
+```
+
+```text
+The dialog opens only on a complete report, and a failure names every chart at once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printedSectionsRule\.test\.ts
+
+is ready when every section is loaded\, even if time ran out meanwhile
+
+```text
+Sections are ignored altogether; the rows for sections on their way and failed catch that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P12
+
+```text
+One to ten sections on their way among up to ten loaded ones, in any order
+```
+
+```text
+Preparing in time, a failed part once time ran out
+```
+
+```text
+The dialog opens only on a complete report, and a failure names every chart at once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printedSectionsRule\.test\.ts
+
+waits for the sections on their way\, and has failed when they are not in in time
+
+```text
+A section tells that it is loaded while it holds an answer from before the export; the export from the open report catches that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P12
+
+```text
+One to ten failed sections among up to ten loaded ones, in any order
+```
+
+```text
+A failed part, in time and after
+```
+
+```text
+The dialog opens only on a complete report, and a failure names every chart at once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printedSectionsRule\.test\.ts
+
+has failed once a section failed and no other is on its way
+
+```text
+The message names the wrong chart; the exports from the list catch that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P12
+
+```text
+One to ten failed sections with one to ten on their way and up to ten loaded, in any order
+```
+
+```text
+Preparing in time, a failed part once time ran out
+```
+
+```text
+The dialog opens only on a complete report, and a failure names every chart at once
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/printedSectionsRule\.test\.ts
+
+does not tell a failed section while another is on its way\, until time runs out
+
+```text
+The message names only the first failed chart; the export with two failing charts catches that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+The PDF is made on real paper sizes, portrait and landscape, with long names, in Chromium, Firefox and a WebKit browser
+```
+
+```text
+One page per section, no chart cut or split, Then & Now pages of the size they have today
+```
+
+```text
+The printed pages look right in the reader's browser
+```
+
+##### Disposition
+
+NotTested
+
+```text
+The test browser lays nothing out, so where a browser breaks a page cannot be seen there. The design assigns this to a look at real paper once the slice is built
+```
+
+host
+
+##### Covers
+
+P10
+
+P11
+
+P12
+
+P13
+
+```text
+A reader has a metrics report with Work Distribution and Work Items Completed open, in the dark theme; its data is updated, and Export PDF is pressed while the unit's settings and then the names of the parents are on their way
+```
+
+```text
+The print dialog stays shut while either is on its way and opens once after the last. One sheet per chart in the report's order, then the notes with their authors on a sheet of their own. Every sheet names the unit, the report, the last 10 days with their dates and the time of printing. The figures and parent names are the new ones, each title stands once, in dark ink, in a 120 mm box that is never broken, and the paper is asked for a margin only. One usage event is noted, the export of a metrics report
+```
+
+```text
+The PDF shows the report as it is now, a chart to a page, with its notes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/MetricsReportAsPdf\.test\.tsx
+
+has a sheet for each chart in the report\'s order and the notes last\, all as the server answers now and not as the page still shows them
+
+```text
+A browser breaks a sheet that runs over, the box is of the wrong width, or a chart kind other than these two keeps an answer of the screen
+```
+
+###### Obligations
+
+
+##### Covers
+
+P12
+
+P11
+
+```text
+A report of three charts is exported from the list; one chart fails at once and one never answers. After the failure Retry is pressed with the server answering again
+```
+
+```text
+Nothing is said before 33 seconds. Then one message names both charts, not the one that loaded, and says that no PDF was made; no dialog opens. Retry asks the server again and prints three sheets with the new figures, and only the export that printed is noted as usage
+```
+
+```text
+The reader knows which charts to remove or to try again, and never waits for ever
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/MetricsReportAsPdf\.test\.tsx
+
+is not made when one chart fails and another never answers\: both are named once the time for three charts is up\, and Retry asks again
+
+```text
+The further two seconds for each further report are not given, or the clock is off by less than about two seconds
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P12
+
+```text
+A report of Work Item Aging, Cycle Time Scatterplot and Work Distribution is exported while the risk, the blackout periods and the parents' names cannot be read; then Retry with the server answering again
+```
+
+```text
+No dialog opens and all three charts are named as not loaded. Retry prints three sheets with the parent's name and no bare id
+```
+
+```text
+A printed chart never lacks something without a word
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/MetricsReportAsPdf\.test\.tsx
+
+is not made of charts that lack what the screen can do without\: their risk\, their blackout days or the names of their parents
+
+```text
+Retry prints the aging chart without its risk colours or the scatterplot without its blackout days although both could be read
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+P10
+
+P11
+
+```text
+A reader whose system wants motion exports a Then & Now report alone, then together with a metrics report that also names a chart this version does not know
+```
+
+```text
+One dialog. The metrics report has one sheet for each chart that is known, with its own line and with its bars at full height at the moment of printing; the sheets of the Then & Now report have the same text and line as when it was exported alone
+```
+
+```text
+Reports of both kinds go into one PDF, and Then & Now prints as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/MetricsReportAsPdf\.test\.tsx
+
+goes with a Then \& Now report into one PDF\, fully drawn at once and without a chart only a later version knows\, and leaves the sheets of the other as they are alone
+
+```text
+The look of the Then & Now pages changes without its text or its sheets changing, or a chart kind that is not a bar chart is still moving
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P12
+
+```text
+The print page of a metrics report is opened by its address while one of its two charts cannot be read; then Retry with the server answering again
+```
+
+```text
+The page names that chart and is not ready. Retry asks for that chart once more and not for the other, and the page becomes ready with two sheets
+```
+
+```text
+The print page says what is missing and mends itself on Retry
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/MetricsReportAsPdf\.test\.tsx
+
+opened by its address names the chart that failed\, and Retry asks only for that one again
+
+```text
+Retry on this page does not ask again for a chart that lacks only its risk, blackout days or parents' names
+```
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Everything the print pages are made of
+```
+
+```text
+None of it reaches for the services of the app; it reads through what it is handed
+```
+
+```text
+A print reads only what a print may read
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/reportPrint\.enforcement\.test\.ts
+
+is the read port it is handed\, never the app\'s services
+
+```text
+The print pages reach the usage reporter through more than the three charts that report a click; the rule about that is changed while the slice is built, and until then its present form forbids all of them
+```
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+A metrics report is exported by a reader who agreed to usage data
+```
+
+```text
+The export itself is the only usage noted
+```
+
+```text
+Printing counts as one export and as nothing else
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/MetricsReportAsPdf\.test\.tsx
+
+has a sheet for each chart in the report\'s order and the notes last\, all as the server answers now and not as the page still shows them
+
+```text
+A chart kind other than Work Distribution and Work Items Completed notes something when it is printed
+```
+
+###### Obligations
+
+
+##### Covers
+
+P12
+
+```text
+A report of three charts is exported while what each asks beside its figures cannot be read: the risk, the blackout days, the parents' names
+```
+
+```text
+The export hears of each of these failures and names all three charts
+```
+
+```text
+No chart asks for something the export knows nothing of
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/MetricsReportAsPdf\.test\.tsx
+
+is not made of charts that lack what the screen can do without\: their risk\, their blackout days or the names of their parents
+
+```text
+One of the other twenty charts asks a service by itself; the general check over all 23 charts is a file the design has the crafter create
+```
+
+###### Obligations
+
+
+##### Covers
+
+P12
+
+P10
+
+```text
+A Then & Now report and a metrics report are picked and exported as one PDF while one chart of the metrics report cannot be read; then Retry with the server answering again
+```
+
+```text
+No print dialog opens. The dialog 'No PDF was made' names the chart by the name it is picked by, says that it could not be loaded, does not name the chart that loaded, and offers Cancel and Retry only. Retry asks again and the print dialog opens once, with the sheets of both reports
+```
+
+```text
+The reader of a selection also learns which chart failed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/MetricsReportAsPdf\.test\.tsx
+
+is not made of a selection when one chart fails\: the dialog names that chart\, and Retry asks again and prints once
+
+```text
+Two metrics reports of one selection each have a failing chart and only those of the first are named
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
