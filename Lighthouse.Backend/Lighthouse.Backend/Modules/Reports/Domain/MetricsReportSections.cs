@@ -97,14 +97,20 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
                 ?? asked.Select(ContentRefusalOf).FirstOrDefault(refusal => refusal is not null);
         }
 
-        private static string? ContentRefusalOf(AskedMetricsSection section)
+        private string? ContentRefusalOf(AskedMetricsSection section)
         {
             if (section.Title?.Trim().Length > Report.LongestName)
             {
                 return ReportRefusalCodes.TitleTooLong;
             }
 
-            return section.Settings is JsonElement settings ? MetricsReportChartSettings.For(section.Chart, settings).Code : null;
+            if (section.Settings is not JsonElement asked)
+            {
+                return null;
+            }
+
+            var settings = MetricsReportChartSettings.For(section.Chart, asked);
+            return settings.Code ?? settings.Value!.RefusalOn(role);
         }
 
         // A section whose title and settings are not named keeps its stored entry untouched.

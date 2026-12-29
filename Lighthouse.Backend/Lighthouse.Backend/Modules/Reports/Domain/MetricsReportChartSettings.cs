@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 
 namespace Lighthouse.Backend.Modules.Reports.Domain
@@ -14,6 +15,17 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
 
         private static readonly string[] States = ["to-do", "doing", "done"];
 
+        private const string MetricMember = "metric";
+
+        // The one measure that counts Features, which a unit of the lowest level does not have.
+        private const string FeatureSizeMetric = "feature-size";
+
+        private static readonly string[] Metrics = ["throughput", "work-item-age", "work-in-progress", "cycle-time", "arrivals", FeatureSizeMetric];
+
+        private static readonly string[] MeasuresOfPercentiles = ["work-item-age", "cycle-time-30", "cycle-time-60", "cycle-time-90"];
+
+        private static readonly int[] HorizonsInDays = [30, 60, 90];
+
         private static readonly Dictionary<string, Func<JsonElement, string?>> Refusals = new(StringComparer.Ordinal)
         {
             ["sleLine"] = OnOrOff,
@@ -24,6 +36,12 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
             ["background"] = value => OneOf(value, "off", "pace-percentiles"),
             ["sizeAgainst"] = value => OneOf(value, "estimate", "cycle-time", "closed-date"),
             ["states"] = SomeStates,
+            ["filtered"] = OnOrOff,
+            ["wipLimitLine"] = OnOrOff,
+            ["trendLine"] = OnOrOff,
+            ["percentilesOf"] = value => OneOf(value, MeasuresOfPercentiles),
+            ["horizonDays"] = AHorizon,
+            [MetricMember] = value => OneOf(value, Metrics),
         };
 
         private readonly Dictionary<string, JsonElement> members;
@@ -50,6 +68,12 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
 
             return ReportOutcome<MetricsReportChartSettings>.Done(new MetricsReportChartSettings(accepted));
         }
+
+        /// <summary>Why a unit of this level cannot be set to these, or null when it can.</summary>
+        public string? RefusalOn(LevelRole role)
+            => role == LevelRole.Leaf && members.TryGetValue(MetricMember, out var metric) && metric.ValueEquals(FeatureSizeMetric)
+                ? ReportRefusalCodes.UnknownSelection
+                : null;
 
         /// <summary>What this version can read of a section's stored settings, or null when that is nothing.</summary>
         public static MetricsReportChartSettings? Read(string chart, JsonElement stored)
@@ -89,6 +113,9 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
 
         private static string? OneOf(JsonElement value, params string[] words)
             => value.ValueKind == JsonValueKind.String && words.Contains(value.GetString()) ? null : ReportRefusalCodes.UnknownSelection;
+
+        private static string? AHorizon(JsonElement value)
+            => value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var days) && HorizonsInDays.Contains(days) ? null : ReportRefusalCodes.UnknownSelection;
 
         // Each at most once, so that a list is never longer than what there is to pick from.
         private static string? SomePercentiles(JsonElement value)

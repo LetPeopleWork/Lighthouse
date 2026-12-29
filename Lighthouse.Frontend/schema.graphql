@@ -326,6 +326,12 @@ type MetricsReportChartSettings {
   background: String
   sizeAgainst: String
   states: [String!]
+  filtered: Boolean
+  wipLimitLine: Boolean
+  trendLine: Boolean
+  percentilesOf: String
+  horizonDays: Int
+  metric: String
 }
 
 type MetricsReportSection {
@@ -790,6 +796,12 @@ input MetricsReportChartSettingsInput {
   background: String
   sizeAgainst: String
   states: [String!]
+  filtered: Boolean
+  wipLimitLine: Boolean
+  trendLine: Boolean
+  percentilesOf: String
+  horizonDays: Int
+  metric: String
 }
 
 input MetricsReportEditInput {
