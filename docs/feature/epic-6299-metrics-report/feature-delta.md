@@ -35,7 +35,7 @@ R14 held this Epic until #6707 is built. On 2026-12-26 the maintainer asked for 
 | M17 | No limit by value (such as "at least 70% SLE risk") and no filter rules on a list. A list does not change what its chart shows | Proposed |
 | M7 | Charts have settings: SLE line, percentile lines, outliers | Confirmed (R16) |
 | M18 | What a reader can switch on a chart today is a setting of its section (which measure, horizon or named Cycle Time) | Asked for by the maintainer (2026-12-26); the list under "Which chart has which setting" was accepted with the design |
-| M8 | Percentiles the user adds are a setting of this report, not of Then & Now | Confirmed (2026-12-26, V5 of #6707); the slice is Proposed |
+| M8 | ~~Percentiles the user adds are a setting of this report, not of Then & Now~~ Dropped, see V10 | Was confirmed (2026-12-26, V5 of #6707); the slice is Proposed |
 | M9 | Ready-made templates: Daily, Are we predictable?, How are we doing? The user changes them freely. "When will it be done?" is left out, because it needs forecasts | Confirmed (2026-12-26) |
 | M10 | The free version allows one report of this type per unit | Confirmed (R15) |
 | M11 | Nothing shows a person unless the user picks an additional field that holds one | Confirmed (R4) |
@@ -258,6 +258,8 @@ left, and would otherwise be refused at the end of the wizard.
 
 ### Which chart has which setting (S3)
 
+Changed on 2026-12-29 by V10 to V14 below: no percentiles of the user's own, more settings, and no controls on the charts of a report.
+
 | Setting | Charts |
 |---|---|
 | SLE line | Cycle Time scatterplot, Work Item Aging |
@@ -284,7 +286,7 @@ percentiles to those three fields.
 |---|---|---|
 | **S1** | The shared Sections step with its picker, Then & Now moved onto it. Type `metrics`, stored form, days back, order, report page with all 23 charts | `thorough` |
 | **S2** | PDF with every chart, ready rule, landscape pages | `thorough` |
-| **S3** | Chart settings, the charts' own selectors, own percentiles | `standard` |
+| **S3** | Chart settings instead of the charts' own controls (V10 to V14) | `standard` |
 | **S4** | Lists: columns, additional fields, order, first N; on screen and in the PDF | `standard` |
 | **S5** | The three templates; several units at once | `standard` |
 
@@ -405,6 +407,13 @@ Wins over what stands above.
 | V6 | **The PDF is portrait**, one page per section, the same page format as Then & Now. Replaces landscape in E13, the sketches and risk 1. A trial on 2026-12-29 showed that WebKit (Linux app) ignores the direction of a single page and shrinks the whole document to its widest section; Firefox and Chromium follow it. Portrait is the same everywhere and leaves room for a list under its chart; charts are about 19 cm wide instead of 27. The page still sets no paper size and no direction, so the reader can switch to landscape in the print dialog; a chart is then neither cut off nor split. We may come back to landscape later | 2026-12-29 |
 | V7 | **Notes in the PDF are a setting of every report**, whatever its type: the metrics report offers "Include notes in the PDF" and "With author names" as Then & Now does, off at first. The shared step draws the choice above the name; no type hands it in | 2026-12-29 |
 | V8 | No review window between the slices | 2026-12-29 |
+| V9 | **One chart per page in the PDF stays.** Two per page, or a choice on export, is judged once the maintainer has seen the finished report | 2026-12-29 |
+| V10 | **No percentiles of the user's own.** A section offers the regular ones only. Replaces M8 and "own ones included" in the table of settings; no new argument on the reads | 2026-12-29 |
+| V11 | **A chart can be in the report several times, each with its own settings**, for example Process behaviour over time once per metric. The section's name says what tells them apart | 2026-12-29 |
+| V12 | **More settings:** all or filtered throughput on Work Items Completed, Predictability Score and the throughput process behaviour chart (offered as on the Metrics tab: Premium, and a forecast filter on the unit); the WIP limit line of WIP over time; the trend line of the cumulative flow diagram; the background of Work Item Aging; To Do, Doing and Done of Feature Size | 2026-12-29 |
+| V13 | **Item types are no setting for now**, perhaps later. Highlighting special causes is none either | 2026-12-29 |
+| V14 | **What a chart shows comes from the report's settings alone.** On the report page the charts have no switches, selectors or clickable legends, on paper neither, so the PDF looks like the report. The Metrics tab keeps its controls. Comes with the settings (B1), so no choice is lost in between | 2026-12-29 |
+| V15 | **Every section of a metrics report can have a title of the user's own.** Left empty, it is the chart's name (with what tells copies apart, V11), which follows a renamed term; a title of one's own stays as typed. It stands on the report page and in the PDF instead of the name. The step shows the chart's name beside it, so the editor still sees which chart it is. As long as a report's name may be | 2026-12-29 |
 
 What V5 means: a report type hands in its templates (a name, and the draft it starts with) in its definition, as it hands in its sections. "Start from" is one
 shared control that knows no type. The wizard puts it on top of the first step after Type, whichever that is, and leaves it out for a

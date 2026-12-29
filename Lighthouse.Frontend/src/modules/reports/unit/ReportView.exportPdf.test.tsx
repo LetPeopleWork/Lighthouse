@@ -28,6 +28,7 @@ import {
 import {
 	APOLLO,
 	aReportsApi,
+	COULD_NOT_LOAD,
 	ENGAGEMENT_START,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
@@ -164,6 +165,17 @@ describe("Export PDF on the report view", () => {
 		expect(await theExportButton()).toBeDisabled();
 		expect(whereTheReaderIs().path).toBe(atTheReport);
 		expect(exportsReported()).toHaveLength(0);
+	});
+
+	it("offers no Export PDF for a report that could not be loaded", async () => {
+		onTheReportAlone(
+			aReportsApi({
+				getReport: vi.fn().mockRejectedValue(new Error("the network dropped")),
+			}),
+		);
+
+		expect(await screen.findByText(COULD_NOT_LOAD)).toBeVisible();
+		expect(screen.queryByRole("button", { name: EXPORT_PDF })).toBeNull();
 	});
 });
 
