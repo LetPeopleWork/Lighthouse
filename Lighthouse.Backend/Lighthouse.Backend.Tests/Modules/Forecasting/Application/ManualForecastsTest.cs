@@ -157,8 +157,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(forecast, Is.EqualTo(ManualForecast.NothingAsked));
-                Assert.That(forecast.HasSufficientData, Is.True);
+                Assert.That((forecast.Dates.Count, forecast.ItemCounts.Count, forecast.Likelihood), Is.EqualTo((0, 0, (double?)null)));
+                Assert.That((forecast.FilterApplied, forecast.ExcludedSummary, forecast.HasSufficientData), Is.EqualTo((false, (string?)null, true)));
             }
         }
 
