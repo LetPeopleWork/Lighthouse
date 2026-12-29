@@ -1464,7 +1464,7 @@
 "C": 6,
 "D": 8,
 "E": 20,
-"F": 1056,
+"F": 1063,
 "K": 11,
 "L": 12,
 "P": 13,
@@ -5390,13 +5390,13 @@
 ]
 },
 "public_oracle": {
-"expected": "F666",
-"falsifier": "F667",
+"expected": "F1062",
+"falsifier": "F1063",
 "promises": [
-"P4",
-"P10",
 "P11",
 "P12",
+"P4",
+"P10",
 "P13"
 ],
 "stimulus": "F665"
@@ -7518,7 +7518,14 @@
 "F1054": "No print dialog opens. The dialog 'No PDF was made' names the chart by the name it is picked by, says that it could not be loaded, does not name the chart that loaded, and offers Cancel and Retry only. Retry asks again and the print dialog opens once, with the sheets of both reports",
 "F1055": "The reader of a selection also learns which chart failed",
 "F1056": "Two metrics reports of one selection each have a failing chart and only those of the first are named",
+"F1057": "A metrics report can be exported as PDF, alone or together with other reports: upright pages with the sections one below the other in the report's order, two charts on an A4 or Letter page, each with its title, and on every page the unit, the days covered and the day of printing, in the light theme with the charts fully drawn. A section that does not fit whole moves to the next page. The page sets no paper size and no direction, so the reader can still choose landscape in the print dialog; a chart is then neither cut off nor split. Then & Now pages in the same PDF look as before",
+"F1058": "the maintainer, 2026-12-29, after trying the PDF",
+"F1059": "One chart left half of an upright page empty: optimize for portrait and put two per page as a default",
 "F106": "Any run of moves, removals and additions in Then & Now keeps every section with its numbers in the stored list; a move changes the place of one shown section by one shown place and of no hidden one",
+"F1060": "Two charts per page in the PDF, the notes right after the last chart (maintainer, 2026-12-29, V17)",
+"F1061": "Story 6998: a metrics report is exported as PDF, two charts on an upright page",
+"F1062": "Every chart asks the server anew and the dialog opens once, after the last answer; the document has the sections one below the other in the report's order, each whole with its title and none forcing a new page, low enough for two on A4 or Letter; every page has the unit, the days covered and the time of printing, in the light theme and without animation, the notes right after the last section when the report says so, and the Then & Now pages as before. No parent stands as a bare id. A failing chart opens no dialog and is named with Retry, which asks again; no usage event but the export's own is sent",
+"F1063": "Printing an answer the screen kept, opening the dialog while a section is on its way, saying only that part of the page could not be loaded, printing ids because the names were late, leaving out the notes of a metrics report, a section split between two pages, or a page with one chart where two fit",
 "F107": "A start draft and a list of commands add, remove, up, down, number",
 "F108": "a hidden section between two shown ones",
 "F109": "remove then add",
@@ -7782,12 +7789,8 @@
 "F391": "A page missing without a word",
 "F392": "Same rule as a failed part today",
 "F393": "Print pages reach the usage reporter only through the three chart files that report a click, and read no app service by themselves",
-"F394": "A metrics report can be exported as PDF, alone or together with other reports: one portrait page per section with its title, the unit, the days covered and the day of printing, in the light theme with the chart fully drawn. The page sets no paper size and no direction, so the reader can still choose landscape in the print dialog; a chart is then neither cut off nor split. Then & Now pages in the same PDF look as before",
-"F395": "the maintainer, 2026-12-29",
-"F396": "The maintainer chose portrait after a trial showed that WebKit ignores the direction of a single page and shrinks the whole document, and added: the print dialog lets people switch",
 "F397": "All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V6 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)",
 "F398": "The sketches under 'Approved sketches' are binding for layout and wording: steps Type, Start, Sections; remove button instead of checkboxes; picker dialog; full-width sections; one portrait page per section in the PDF (maintainer, 2026-12-29, V3 and V6)",
-"F399": "Story 6998: a metrics report is exported as PDF, one portrait page per section",
 "F4": "The picker finds a section by its name in the organisation's own words, in every group; without a match it says 'No section matches'. It groups the sections by category when at least two different categories are offered, with the number of sections of each, and is a plain list otherwise. Headings do not depend on what the search finds, except that a category without a match is hidden",
 "F40": "The metric reads of flow-metrics (GraphQL)",
 "F400": "In a real browser the step Sections of the report wizard lists only what is in the report, in its order. 'Add sections' opens a picker that stays open until Done, and each section added goes to the end. Sections move up and down by mouse and by keyboard alone and can be removed. An emptied list says 'No sections yet' and the report cannot be saved; the saved report shows the order that was chosen.",
@@ -8064,8 +8067,6 @@
 "F663": "isIncomplete",
 "F664": "No chart asks past the reads",
 "F665": "Export a metrics report as PDF, alone and in a selection with a Then & Now report, with the screen still holding older answers of the same charts; with notes to print; then again with one chart failing, with one that never answers, and with the names of the parents in Work Distribution once late and once failing",
-"F666": "Every chart asks the server anew and the dialog opens once, after the last answer; the document has one page per section in the report's order with its title, the unit, the days covered and the time of printing, in the light theme and without animation, the notes after the last section when the report says so, and the Then & Now pages as before. No parent stands as a bare id. A failing chart opens no dialog and is named with Retry, which asks again; no usage event but the export's own is sent",
-"F667": "Printing an answer the screen kept, opening the dialog while a section is on its way, saying only that part of the page could not be loaded, printing ids because the names were late, leaving out the notes of a metrics report, or two sections on one page",
 "F668": "Behaviour-free commits before the change, one decision per file. ReportPrintDocument.tsx (one type): the repeated line, the table and the room for the credit move to PrintedPages.tsx, what is Then & Now's stays. printPageState.ts: split-now, PrintPageInputs and PrintNotesRead to printPageInputs.ts, PrintLoadState to printLoadState.ts; PrintPageState stays with its rule. PrintFrameHost.tsx: timeAFrameIsGivenMs moves to timeAFrameIsGiven.ts. ReportPrintContent.tsx: split-now, PrintTerms to printTerms.ts, PrintContentEffects to printContentEffects.ts, PrintPageLook to printPageLook.ts; its props and Printable stay, they are private. printFailureLook.ts: split-now, FailureLook to failureLook.ts; AsksAgain and ReadErrors stay, they are the private shape of its parameter. ReportPrintBundle.tsx: not-applicable, two props types private to its two components. standAloneChart.ts: not-applicable, what goes into a chart and what comes out of it, one contract that every chart file imports. WorkDistributionChart.tsx: not-applicable, private shapes of one drawing.",
 "F669": "Each sheet carries the repeated line of the report: unit, report name, 'Last 90 days, 1 Oct to 29 Dec 2026', 'Produced <day, time>'. The first page also has the report's name as its title, as Then & Now has. A section's title stands once, drawn by the chart's body from chartWords as on the report page.",
 "F67": "Slow test: its section rules move to functions, the wiring stays",
@@ -8450,6 +8451,12 @@
 "kind": "Confirmed"
 },
 "text": "F693"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F1060"
 }
 ],
 "promises": [
@@ -8509,12 +8516,12 @@
 },
 {
 "amendment": {
-"authority": "F395",
-"reason": "F396"
+"authority": "F1058",
+"reason": "F1059"
 },
 "id": "P11",
 "kind": "Outcome",
-"text": "F394"
+"text": "F1057"
 },
 {
 "id": "P12",
@@ -8573,12 +8580,12 @@
 "S4"
 ],
 "id": "S3",
-"observation": "F399",
+"observation": "F1061",
 "promises": [
-"P10",
 "P11",
 "P12",
 "P4",
+"P10",
 "P13"
 ]
 },

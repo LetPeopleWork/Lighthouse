@@ -87,8 +87,6 @@ interface PrintedPagesProps {
 	readonly daysCovered: string;
 	/** When the report was read, in the reader's local time. */
 	readonly producedAt: number;
-	/** Whether the notes begin a page instead of following the report on its last one. */
-	readonly notesStartAPage?: boolean;
 	/** What the report itself shows, under its name. */
 	readonly children: React.ReactNode;
 }
@@ -104,7 +102,6 @@ const PrintedPages: React.FC<PrintedPagesProps> = ({
 	ownerLine,
 	daysCovered,
 	producedAt,
-	notesStartAPage = false,
 	children,
 }) => (
 	<Box sx={THE_REPORT}>
@@ -135,7 +132,6 @@ const PrintedPages: React.FC<PrintedPagesProps> = ({
 			<ReportPrintNotes
 				notes={notes}
 				withNames={report.notesInPdf === "WITH_NAMES"}
-				startAPage={notesStartAPage}
 			/>
 		</Stack>
 		<Box sx={THE_ROOM_FOR_THE_CREDIT}>

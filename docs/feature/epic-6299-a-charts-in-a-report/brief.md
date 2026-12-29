@@ -151,17 +151,17 @@ None.
 Outcome
 
 ```text
-A metrics report can be exported as PDF, alone or together with other reports: one portrait page per section with its title, the unit, the days covered and the day of printing, in the light theme with the chart fully drawn. The page sets no paper size and no direction, so the reader can still choose landscape in the print dialog; a chart is then neither cut off nor split. Then & Now pages in the same PDF look as before
+A metrics report can be exported as PDF, alone or together with other reports: upright pages with the sections one below the other in the report's order, two charts on an A4 or Letter page, each with its title, and on every page the unit, the days covered and the day of printing, in the light theme with the charts fully drawn. A section that does not fit whole moves to the next page. The page sets no paper size and no direction, so the reader can still choose landscape in the print dialog; a chart is then neither cut off nor split. Then & Now pages in the same PDF look as before
 ```
 
 #### Amendment
 
 ```text
-the maintainer, 2026-12-29
+the maintainer, 2026-12-29, after trying the PDF
 ```
 
 ```text
-The maintainer chose portrait after a trial showed that WebKit ignores the direction of a single page and shrinks the whole document, and added: the print dialog lets people switch
+One chart left half of an upright page empty: optimize for portrait and put two per page as a default
 ```
 
 ### P12
@@ -261,6 +261,15 @@ Notes in the PDF are a setting of any report, not of a type (maintainer, 2026-12
 Confirmed
 
 
+```text
+Two charts per page in the PDF, the notes right after the last chart (maintainer, 2026-12-29, V17)
+```
+
+#### Status
+
+Confirmed
+
+
 ## Journey
 
 None.
@@ -330,18 +339,18 @@ None.
 ### S3
 
 ```text
-Story 6998: a metrics report is exported as PDF, one portrait page per section
+Story 6998: a metrics report is exported as PDF, two charts on an upright page
 ```
 
 #### Promises
-
-P10
 
 P11
 
 P12
 
 P4
+
+P10
 
 P13
 

@@ -15,8 +15,11 @@ import PrintedPages from "./PrintedPages";
 import type { PrintedDocumentProps, TellSection } from "./printedReportType";
 import type { PrintLoadState } from "./printLoadState";
 
-/** Low enough for a sheet turned on its side, where the chart then stays whole at the same size. */
-const WHOLE_CHART = { height: "120mm", breakInside: "avoid" };
+/**
+ * As high as two charts can be to share a page: Letter, the lower of the two usual papers, leaves about 206mm under the report's
+ * name, and the gap between the charts takes 4mm. A sheet turned on its side holds one, at the same size.
+ */
+const WHOLE_CHART = { height: "100mm", breakInside: "avoid" };
 
 /**
  * The text width of A4 within the margins, which fits Letter too. The room for a list takes half of it, and none while the chart
@@ -29,7 +32,6 @@ const SECTION = {
 	gridAutoColumns: "minmax(0, 1fr)",
 	alignItems: "start",
 };
-const ON_A_PAGE_OF_ITS_OWN = { ...SECTION, breakBefore: "page" };
 const ROOM_FOR_THE_LIST = {
 	"&:empty": { display: "none" },
 	"& tr": { breakInside: "avoid" },
@@ -47,22 +49,16 @@ interface SectionProps {
 	readonly unit: UnitKey;
 	readonly range: { readonly from: string; readonly to: string };
 	readonly tellSection: TellSection;
-	readonly isFirst: boolean;
 }
 
-const Section: React.FC<SectionProps> = ({
-	id,
-	tellSection,
-	isFirst,
-	...chart
-}) => {
+const Section: React.FC<SectionProps> = ({ id, tellSection, ...chart }) => {
 	const [room, setRoom] = useState<HTMLElement | null>(null);
 	const tell = useCallback(
 		(status: WidgetStatus) => tellSection(id, loadStates[status]),
 		[id, tellSection],
 	);
 	return (
-		<Box sx={isFirst ? SECTION : ON_A_PAGE_OF_ITS_OWN}>
+		<Box sx={SECTION}>
 			<Box sx={WHOLE_CHART}>
 				<PrintedChart {...chart} tell={tell} roomForTheList={room} />
 			</Box>
@@ -71,7 +67,7 @@ const Section: React.FC<SectionProps> = ({
 	);
 };
 
-/** A metrics report as it goes on paper: its days in the line, and each chart on a page of its own. */
+/** A metrics report as it goes on paper: its days in the line, and its charts one below the other, none split between two pages. */
 const PrintedMetricsReport: React.FC<PrintedDocumentProps<IMetricsReport>> = ({
 	report,
 	tellSection,
@@ -85,13 +81,12 @@ const PrintedMetricsReport: React.FC<PrintedDocumentProps<IMetricsReport>> = ({
 			{...pages}
 			report={report}
 			daysCovered={rangeLineOf(report.metrics)}
-			notesStartAPage
 		>
 			<PrintedCharts>
 				{drawn.length === 0 && (
 					<Typography color="text.secondary">{NOTHING_KNOWN}</Typography>
 				)}
-				{drawn.map(({ id, chart }, index) => (
+				{drawn.map(({ id, chart }) => (
 					<Section
 						key={id}
 						id={id}
@@ -99,7 +94,6 @@ const PrintedMetricsReport: React.FC<PrintedDocumentProps<IMetricsReport>> = ({
 						unit={{ level: report.ownerLevel, number: report.ownerId }}
 						range={{ from, to }}
 						tellSection={tellSection}
-						isFirst={index === 0}
 					/>
 				))}
 			</PrintedCharts>
