@@ -408,8 +408,7 @@ describe("ManualForecaster component", () => {
 			expect(screen.getByTestId("forecast-likelihood")).toBeInTheDocument();
 		});
 
-		// Bug #5586: a target below the histogram's shortest run is an honest 0%, and it became
-		// common once no-evidence stopped answering 100. Hiding it would be new silence of our own.
+		// A target sooner than any run was done really has a chance of 0 %; hiding it would look like no answer.
 		it("should render a genuine zero likelihood instead of hiding it", () => {
 			const forecastResult = getMockManualForecast({ likelihood: 0 });
 			render(

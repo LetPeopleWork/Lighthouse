@@ -1,8 +1,5 @@
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
 import type React from "react";
 import ForecastInfoList from "../../../components/Common/Forecasts/ForecastInfoList";
@@ -10,7 +7,7 @@ import ItemListManager from "../../../components/Common/ItemListManager/ItemList
 import type { IHowManyForecast } from "../../../models/Forecasts/HowManyForecast";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
-import { localeDateFormat } from "../localeDateFormat";
+import DayPicker from "../DayPicker";
 
 /** The figures together with the types and the day they were asked for. */
 type NewItemForecastResult = {
@@ -71,33 +68,21 @@ const NewItemForecaster: React.FC<NewItemForecasterProps> = ({
 						</Typography>
 						<Grid container spacing={2}>
 							<Grid size={{ xs: 12 }}>
-								<LocalizationProvider dateAdapter={AdapterDayjs}>
-									<DatePicker
-										label="From"
-										value={startDate}
-										onChange={(value) =>
-											onStartDateChange(value as dayjs.Dayjs | null)
-										}
-										maxDate={endDate || undefined}
-										format={localeDateFormat()}
-										sx={{ width: "100%" }}
-									/>
-								</LocalizationProvider>
+								<DayPicker
+									label="From"
+									day={startDate}
+									onDayChange={onStartDateChange}
+									maxDate={endDate || undefined}
+								/>
 							</Grid>
 							<Grid size={{ xs: 12 }}>
-								<LocalizationProvider dateAdapter={AdapterDayjs}>
-									<DatePicker
-										label="To"
-										value={endDate}
-										onChange={(value) =>
-											onEndDateChange(value as dayjs.Dayjs | null)
-										}
-										minDate={startDate || undefined}
-										maxDate={targetDate || undefined}
-										format={localeDateFormat()}
-										sx={{ width: "100%" }}
-									/>
-								</LocalizationProvider>
+								<DayPicker
+									label="To"
+									day={endDate}
+									onDayChange={onEndDateChange}
+									minDate={startDate || undefined}
+									maxDate={targetDate || undefined}
+								/>
 							</Grid>
 						</Grid>
 
@@ -107,18 +92,12 @@ const NewItemForecaster: React.FC<NewItemForecasterProps> = ({
 						<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
 							How far into the future do you want to forecast
 						</Typography>
-						<LocalizationProvider dateAdapter={AdapterDayjs}>
-							<DatePicker
-								label="Target Date"
-								value={targetDate}
-								onChange={(value) =>
-									onTargetDateChange(value as dayjs.Dayjs | null)
-								}
-								minDate={endDate || dayjs()}
-								format={localeDateFormat()}
-								sx={{ width: "100%" }}
-							/>
-						</LocalizationProvider>
+						<DayPicker
+							label="Target Date"
+							day={targetDate}
+							onDayChange={onTargetDateChange}
+							minDate={endDate || dayjs()}
+						/>
 					</Grid>
 
 					<Grid size={{ xs: 6 }}>

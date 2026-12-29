@@ -1,10 +1,7 @@
 import { Chip, Stack } from "@mui/material";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
 import type React from "react";
-import { localeDateFormat } from "../localeDateFormat";
+import DayPicker from "../DayPicker";
 import { endOfMonth, endOfWeek } from "./quickPickDays";
 
 interface TargetDatePickerProps {
@@ -31,19 +28,13 @@ const TargetDatePicker: React.FC<TargetDatePickerProps> = ({
 
 	return (
 		<>
-			<LocalizationProvider dateAdapter={AdapterDayjs}>
-				<DatePicker
-					label="Target Date"
-					value={targetDate}
-					onChange={(value) => onTargetDateChange(value as dayjs.Dayjs | null)}
-					minDate={dayjs()}
-					format={localeDateFormat()}
-					sx={{ width: "100%" }}
-					slotProps={{
-						field: { clearable: true },
-					}}
-				/>
-			</LocalizationProvider>
+			<DayPicker
+				label="Target Date"
+				day={targetDate}
+				onDayChange={onTargetDateChange}
+				minDate={dayjs()}
+				clearable
+			/>
 			<Stack
 				direction="row"
 				spacing={1}

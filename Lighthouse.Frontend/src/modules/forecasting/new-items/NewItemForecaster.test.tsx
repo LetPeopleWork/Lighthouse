@@ -24,13 +24,17 @@ vi.mock("../../../components/Common/ItemListManager/ItemListManager", () => ({
 
 describe("NewItemForecaster", () => {
 	const onWorkItemTypesChange = vi.fn();
-	const showTheForm = () =>
+	const today = dayjs();
+	const showTheForm = ({
+		startDate = today.subtract(30, "day"),
+		targetDate = today.add(30, "day"),
+	} = {}) =>
 		render(
 			<NewItemForecaster
 				newItemForecastResult={null}
-				startDate={dayjs().subtract(30, "day")}
-				endDate={dayjs()}
-				targetDate={dayjs().add(30, "day")}
+				startDate={startDate}
+				endDate={today}
+				targetDate={targetDate}
 				selectedWorkItemTypes={["User Story"]}
 				onStartDateChange={vi.fn()}
 				onEndDateChange={vi.fn()}
@@ -50,6 +54,30 @@ describe("NewItemForecaster", () => {
 		expect(
 			screen.getAllByRole("heading").map(({ textContent }) => textContent),
 		).toEqual(["Historical Data", "Target Date", "Work Item Types"]);
+	});
+
+	it.each([
+		["in order", {}, []],
+		[
+			"with a history that starts after its end",
+			{ startDate: today.add(1, "day") },
+			["From", "To"],
+		],
+		[
+			"with a target before the end of the history",
+			{ targetDate: today.subtract(1, "day") },
+			["To", "Target Date"],
+		],
+	])("marks the days that do not fit together, %s", (_days, days, marked) => {
+		showTheForm(days);
+
+		expect(
+			["From", "To", "Target Date"].filter(
+				(name) =>
+					screen.getByRole("group", { name }).getAttribute("aria-invalid") ===
+					"true",
+			),
+		).toEqual(marked);
 	});
 
 	it("does not select the same work item type twice", () => {
