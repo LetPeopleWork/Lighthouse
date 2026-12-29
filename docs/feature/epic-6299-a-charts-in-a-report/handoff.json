@@ -3,8 +3,8 @@
 "B": 6,
 "C": 6,
 "D": 8,
-"E": 17,
-"F": 719,
+"E": 20,
+"F": 725,
 "K": 11,
 "L": 12,
 "P": 13,
@@ -5963,6 +5963,30 @@
 "P12"
 ],
 "text": "F432"
+},
+{
+"id": "E18",
+"lacuna": "F721",
+"promises": [
+"P6"
+],
+"text": "F720"
+},
+{
+"id": "E19",
+"lacuna": "F723",
+"promises": [
+"P13"
+],
+"text": "F722"
+},
+{
+"id": "E20",
+"lacuna": "F725",
+"promises": [
+"P13"
+],
+"text": "F724"
 }
 ]
 },
@@ -6582,6 +6606,12 @@
 "F718": "ReportTypeSections<TDraft>: offered(draft, context): OfferedSection[]; inReport(draft, context): SectionInReport[]; add(draft, context, key); remove(draft, context, id); move(draft, context, id, 'up' | 'down'); mayRepeat: boolean; nameOf(draft, context) and withName(draft, name); isComplete?(draft, context) for what the type asks beyond a name and one section; Settings? (component, props sectionId, draft, onChange, context, disabled). context is { templates, getTerm }. There is no slot for parts of a type below the list.",
 "F719": "Notes in the PDF belong to the draft of the report, not to that of its type. wizard/useNotesInPdf.ts holds the choice beside the type's draft in both wizards, null while nobody touched it, and answers the choice as it stands: touched, else the edited report's own, else none. The wizards hand it to every step as the required props notesInPdf and onNotesInPdfChange of ReportTypeStepProps; the shared step draws wizard/NotesInPdfChoice.tsx from them above the name. One pure function, requestWithNotes(content, touched) in wizard/notesInPdf.ts, makes the request of a new report, of several new ones and of a change from what the type answered: it adds notesInPdf when touched and nothing otherwise, as today. toNewReport and toChange answer their request with notesInPdf?: never, so a type that sends the choice does not compile. ThenAndNowDraft loses notesInPdf and readNotesInPdf; notesInPdfOf and withNotesInPdf go.",
 "F72": "The page object of the wizard reads rows, not checkboxes",
+"F720": "In an open metrics report every chart stands under the name the picker offers it by, for example 'Cycle Time Scatterplot' where the Metrics tab shows only 'Cycle Time', also after reload. This title is the one intended difference from the Metrics tab; look and numbers for the same days are the same.",
+"F721": "Compares the names of the charts the units of the demo set-up offer and that are added; names of sections after terms are renamed are sampled, not tried for every chart.",
+"F722": "The step Sections of a metrics report's wizard shows 'Include notes in the PDF' and 'With author names' above the report name, both off at first. A report made without touching them exports a PDF with no note. With the choice on, the exported PDF prints the report's notes after the last section, with author names when that is chosen and without them when it is not. The saved choice is still set after reload and when the report is edited.",
+"F723": "Read from the PDF text of one browser engine with a few short notes; long notes that span pages, and the choice on report types that do not exist yet, are not observed.",
+"F724": "A Then & Now report keeps the choice it has: one made by the version before with notes included, with or without author names, or without notes, shows that same choice in its edit wizard, and after a save that does not touch it its PDF prints notes and names as before. In one PDF of several reports, each report's notes follow its own choice.",
+"F725": "Covers the stored choices the command creates on the old version, not every stored shape in the field; the combined PDF is tried for one mix of reports.",
 "F73": "Same for the wizard for several units",
 "F74": "Creating step 3, Editing and the paragraph on several units describe adding and removing",
 "F82": "OfferedSection is { key, name, category?, notAddableBecause? }. SectionInReport is { id, key, name }: id tells two sections of one chart apart, and is the metric key in Then & Now.",

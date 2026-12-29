@@ -348,6 +348,66 @@ None.
 
 None.
 
+#### E18
+
+##### Promises
+
+P6
+
+```text
+In an open metrics report every chart stands under the name the picker offers it by, for example 'Cycle Time Scatterplot' where the Metrics tab shows only 'Cycle Time', also after reload. This title is the one intended difference from the Metrics tab; look and numbers for the same days are the same.
+```
+
+```text
+Compares the names of the charts the units of the demo set-up offer and that are added; names of sections after terms are renamed are sampled, not tried for every chart.
+```
+
+None.
+
+None.
+
+None.
+
+#### E19
+
+##### Promises
+
+P13
+
+```text
+The step Sections of a metrics report's wizard shows 'Include notes in the PDF' and 'With author names' above the report name, both off at first. A report made without touching them exports a PDF with no note. With the choice on, the exported PDF prints the report's notes after the last section, with author names when that is chosen and without them when it is not. The saved choice is still set after reload and when the report is edited.
+```
+
+```text
+Read from the PDF text of one browser engine with a few short notes; long notes that span pages, and the choice on report types that do not exist yet, are not observed.
+```
+
+None.
+
+None.
+
+None.
+
+#### E20
+
+##### Promises
+
+P13
+
+```text
+A Then & Now report keeps the choice it has: one made by the version before with notes included, with or without author names, or without notes, shows that same choice in its edit wizard, and after a save that does not touch it its PDF prints notes and names as before. In one PDF of several reports, each report's notes follow its own choice.
+```
+
+```text
+Covers the stored choices the command creates on the old version, not every stored shape in the field; the combined PDF is tried for one mix of reports.
+```
+
+None.
+
+None.
+
+None.
+
 ### Waivers
 
 None.
