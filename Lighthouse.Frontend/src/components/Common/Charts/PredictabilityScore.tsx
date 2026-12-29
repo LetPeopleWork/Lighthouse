@@ -22,6 +22,10 @@ const WITHIN_ITS_PAPER = {
 	flexDirection: "column",
 };
 const WHAT_THE_WORDS_LEAVE = { flex: 1, minHeight: 0 };
+/** The names of the percentiles stand above the plot, and the usual margin cuts them off at the top. */
+const ROOM_FOR_THE_PERCENTILES = { top: 28 };
+/** Paper is narrower than the screen, where the names of close percentiles would touch. */
+const PERCENTILE_NAMES_ON_PAPER = { fontSize: 12 };
 
 interface PredictabilityScoreProps {
 	data: IForecastPredictabilityScore;
@@ -131,6 +135,7 @@ const PredictabilityScore: React.FC<PredictabilityScoreProps> = ({
 				>
 					<ChartsContainer
 						height={isOnPaper ? undefined : HEIGHT_ON_SCREEN}
+						margin={isOnPaper ? ROOM_FOR_THE_PERCENTILES : undefined}
 						xAxis={[
 							{
 								id: "forecastAxis",
@@ -177,6 +182,7 @@ const PredictabilityScore: React.FC<PredictabilityScoreProps> = ({
 								labelStyle={{
 									textAnchor: "middle",
 									transform: "translateY(-25px)",
+									...(isOnPaper ? PERCENTILE_NAMES_ON_PAPER : {}),
 								}}
 								lineStyle={{
 									stroke: mark.color,
@@ -193,18 +199,19 @@ const PredictabilityScore: React.FC<PredictabilityScoreProps> = ({
 				</Box>
 			)}
 
-			{/* Explanation Text */}
-			<Box sx={{ mt: 2, textAlign: "center" }}>
-				<Typography variant="body2" color="text.secondary">
-					The predictability score shows how "close" the 50% and 95% chance are.
-					The closer they are, the more predictable you are. 100% means they are
-					exactly the same value. The higher number, the better.
-				</Typography>
-				<Typography variant="body2" color="text.secondary">
-					{`The chart shows the result of a forecast that was made based on the
+			{!isOnPaper && (
+				<Box sx={{ mt: 2, textAlign: "center" }}>
+					<Typography variant="body2" color="text.secondary">
+						The predictability score shows how "close" the 50% and 95% chance
+						are. The closer they are, the more predictable you are. 100% means
+						they are exactly the same value. The higher number, the better.
+					</Typography>
+					<Typography variant="body2" color="text.secondary">
+						{`The chart shows the result of a forecast that was made based on the
 					${throughputTerm} for the selected date range.`}
-				</Typography>
-			</Box>
+					</Typography>
+				</Box>
+			)}
 		</Box>
 	);
 };

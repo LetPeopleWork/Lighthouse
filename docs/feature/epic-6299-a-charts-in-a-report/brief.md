@@ -217,7 +217,7 @@ The REST addresses of reports: what is new is offered over GraphQL only
 ## Decisions
 
 ```text
-All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V6 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)
+All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V6, V17 and V18 of its last section winning, a later one over an earlier one (maintainer, 2026-12-26 to 2026-12-29)
 ```
 
 #### Status
@@ -226,7 +226,7 @@ Confirmed
 
 
 ```text
-The sketches under 'Approved sketches' are binding for layout and wording: steps Type, Start, Sections; remove button instead of checkboxes; picker dialog; full-width sections; one portrait page per section in the PDF (maintainer, 2026-12-29, V3 and V6)
+The sketches under 'Approved sketches' are binding for layout and wording: steps Type, Start, Sections; remove button instead of checkboxes; picker dialog; full-width sections. In the PDF two charts stand on a portrait page, not one (maintainer, 2026-12-29, V3, V6 and V17)
 ```
 
 #### Status

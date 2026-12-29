@@ -2475,6 +2475,38 @@ python3 -B "$repo/Scripts/examine/report-sections-show.py" "$repo" "\${1:-}" 2>&
 EOF
 chmod +x "$out/report-sections-show"
 
+cat > "$out/metrics-reports-show" <<EOF
+#!/usr/bin/env bash
+# Works with metrics reports on a real Lighthouse (creating, reading, changing and exporting them, and what they leave of
+# Then & Now reports) and prints what a person does, what the page then shows, the text and sizes of a real PDF page by
+# page, and what is stored. It starts its own server with its own database and removes both at the end.
+# Usage: metrics-reports-show <topic>   (each topic takes a few minutes)
+#   wizard  creating a metrics report on a unit of each of three levels: the type, the days and their limits, the sections,
+#           the picker with its search and groups, moving and removing with the mouse and with the keyboard alone, the
+#           boxes about notes, the picker after terms were renamed, and the same step for a Then & Now report
+#   charts  the picker and a report with every chart beside the Metrics tab of the same unit and days, on each level; the
+#           numbers after the unit's data changed; charts the unit does not have, asked for over GraphQL
+#   slow    a section whose answer is held back and one that fails, then Retry; other days chosen while answers are held back
+#   change  renaming, editing, noting on and deleting a report; a reader who may not change it; two people saving one
+#           report; a stored report with sections this version does not know
+#   free    without a Premium licence: one report of each type on a unit and a second one asked for; and the wizard for
+#           several units
+#   pdf     the PDF of a report while the app is dark, portrait and landscape, without notes, with them and with names, of
+#           several reports at once, while a chart fails, after the unit's data changed, and of every chart a unit has
+#   before  Then & Now reports made by the version before metrics reports, opened, saved and exported by this one, and one
+#           that lacks a metric
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+export PATH="$node_bin:\$PATH"
+python3 -B "$repo/Scripts/examine/metrics-reports-show.py" "$repo" "\${1:-}" 2>&1
+EOF
+chmod +x "$out/metrics-reports-show"
+
 cat > "$out/refresh-history-show" <<EOF
 #!/usr/bin/env bash
 # Shows Refresh History of a real Lighthouse whose three levels were renamed, and prints what a person sees there. It

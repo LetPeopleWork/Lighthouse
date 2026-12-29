@@ -163,7 +163,7 @@ describe("A metrics report as PDF", () => {
 		for (const title of [DISTRIBUTION, COMPLETED]) {
 			expect(theBoxOf(paper, title)).toEqual({
 				holdsTheChart: true,
-				height: "100mm",
+				height: "95mm",
 			});
 			expect(isInDarkInk(paper, title)).toBe(true);
 		}

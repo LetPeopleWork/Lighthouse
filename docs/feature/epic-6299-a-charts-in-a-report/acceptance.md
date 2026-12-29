@@ -2115,7 +2115,7 @@ The PDF is made on real paper sizes, portrait and landscape, with long names, in
 ```
 
 ```text
-One page per section, no chart cut or split, Then & Now pages of the size they have today
+Two charts to a portrait page of A4 or Letter where both fit, one when the sheet is turned; no chart cut or split, one that does not fit whole stands on the next page; the notes follow the last chart; Then & Now pages of the size they have today
 ```
 
 ```text
@@ -2127,7 +2127,7 @@ The printed pages look right in the reader's browser
 NotTested
 
 ```text
-The test browser lays nothing out, so where a browser breaks a page cannot be seen there. The design assigns this to a look at real paper once the slice is built
+The test browser lays nothing out, so where a browser breaks a page, and that two charts really fit on one, cannot be seen there. That is measured in real PDFs, by the host
 ```
 
 host
@@ -2147,11 +2147,11 @@ A reader has a metrics report with Work Distribution and Work Items Completed op
 ```
 
 ```text
-The print dialog stays shut while either is on its way and opens once after the last. One sheet per chart in the report's order, then the notes with their authors on a sheet of their own. Every sheet names the unit, the report, the last 10 days with their dates and the time of printing. The figures and parent names are the new ones, each title stands once, in dark ink, in a 120 mm box that is never broken, and the paper is asked for a margin only. One usage event is noted, the export of a metrics report
+The print dialog stays shut while either is on its way and opens once after the last. The charts follow each other in the report's order and the notes with their authors follow the last one, with no page break asked for between them. The line on top names the unit, the report, the last 10 days with their dates and the time of printing. The figures and parent names are the new ones, each title stands once, in dark ink, in a box 95 mm high that is never split, and the paper is asked for a margin only. One usage event is noted, the export of a metrics report
 ```
 
 ```text
-The PDF shows the report as it is now, a chart to a page, with its notes
+The PDF shows the report as it is now, its charts one below the other, with its notes
 ```
 
 ##### Disposition
@@ -2160,10 +2160,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/MetricsReportAsPdf\.test\.tsx
 
-has a sheet for each chart in the report\'s order and the notes last\, all as the server answers now and not as the page still shows them
+has its charts one after the other in the report\'s order and then the notes\, none on a sheet of its own\, all as the server answers now and not as the page still shows them
 
 ```text
-A browser breaks a sheet that runs over, the box is of the wrong width, or a chart kind other than these two keeps an answer of the screen
+Two charts do not fit on one page of paper, which only a real PDF shows, the box is of the wrong width, or a chart kind other than these two keeps an answer of the screen
 ```
 
 ###### Obligations
@@ -2180,7 +2180,7 @@ A report of three charts is exported from the list; one chart fails at once and 
 ```
 
 ```text
-Nothing is said before 33 seconds. Then one message names both charts, not the one that loaded, and says that no PDF was made; no dialog opens. Retry asks the server again and prints three sheets with the new figures, and only the export that printed is noted as usage
+Nothing is said before 33 seconds. Then one message names both charts, not the one that loaded, and says that no PDF was made; no dialog opens. Retry asks the server again and prints all three charts with the new figures, and only the export that printed is noted as usage
 ```
 
 ```text
@@ -2212,7 +2212,7 @@ A report of Work Item Aging, Cycle Time Scatterplot and Work Distribution is exp
 ```
 
 ```text
-No dialog opens and all three charts are named as not loaded. Retry prints three sheets with the parent's name and no bare id
+No dialog opens and all three charts are named as not loaded. Retry prints all three charts with the parent's name and no bare id
 ```
 
 ```text
@@ -2247,7 +2247,7 @@ A reader whose system wants motion exports a Then & Now report alone, then toget
 ```
 
 ```text
-One dialog. The metrics report has one sheet for each chart that is known, with its own line and with its bars at full height at the moment of printing; the sheets of the Then & Now report have the same text and line as when it was exported alone
+One dialog. The metrics report has each chart that is known, one after the other with no page break asked for between them, under its own line and with its bars at full height at the moment of printing; the sheets of the Then & Now report have the same text and line as when it was exported alone
 ```
 
 ```text
@@ -2279,7 +2279,7 @@ The print page of a metrics report is opened by its address while one of its two
 ```
 
 ```text
-The page names that chart and is not ready. Retry asks for that chart once more and not for the other, and the page becomes ready with two sheets
+The page names that chart and is not ready. Retry asks for that chart once more and not for the other, and the page becomes ready with both charts
 ```
 
 ```text
@@ -2354,7 +2354,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/MetricsReportAsPdf\.test\.tsx
 
-has a sheet for each chart in the report\'s order and the notes last\, all as the server answers now and not as the page still shows them
+has its charts one after the other in the report\'s order and then the notes\, none on a sheet of its own\, all as the server answers now and not as the page still shows them
 
 ```text
 A chart kind other than Work Distribution and Work Items Completed notes something when it is printed
