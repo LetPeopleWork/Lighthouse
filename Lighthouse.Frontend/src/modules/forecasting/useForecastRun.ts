@@ -42,10 +42,7 @@ export function useForecastRun<TInput, TResult>({
 	}, []);
 
 	const run = useCallback(async () => {
-		if (input === null) {
-			clear();
-			return;
-		}
+		if (input === null) return;
 
 		newestQuestion.current += 1;
 		const question = newestQuestion.current;
@@ -58,13 +55,18 @@ export function useForecastRun<TInput, TResult>({
 			if (isNewest())
 				showError(error instanceof Error ? error.message : failureMessage);
 		}
-	}, [level, number, input, ask, onAnswered, failureMessage, showError, clear]);
+	}, [level, number, input, ask, onAnswered, failureMessage, showError]);
 
 	useDebouncedRevisionRun(REVISION, run);
 
 	// Before the screen is painted, so the figures of one unit are never seen on the page of another.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the unit is not read here, it is what this waits for.
 	useLayoutEffect(clear, [level, number, clear]);
+
+	// An emptied input is the newest question and needs no pause: its answer is nothing, and none on its way may appear.
+	useLayoutEffect(() => {
+		if (input === null) clear();
+	}, [input, clear]);
 
 	return { kept, clear };
 }

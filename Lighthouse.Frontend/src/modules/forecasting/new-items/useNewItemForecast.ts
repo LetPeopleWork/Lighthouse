@@ -50,33 +50,22 @@ export function useNewItemForecast(unit: ForecastedUnit) {
 		[startDate, endDate, targetDate, itemTypes],
 	);
 
-	const { kept, clear } = useForecastRun({
+	const { kept } = useForecastRun({
 		unit,
 		input,
 		ask: askForPicked,
 		failureMessage: FAILURE,
 	});
 
-	// Without a day or a type there is no question any more, so its answer goes at once.
-	const changeDay =
-		(setDay: (day: dayjs.Dayjs | null) => void) =>
-		(day: dayjs.Dayjs | null) => {
-			setDay(day);
-			if (!day) clear();
-		};
-
 	return {
 		startDate,
-		onStartDateChange: changeDay(setStartDate),
+		onStartDateChange: setStartDate,
 		endDate,
-		onEndDateChange: changeDay(setEndDate),
+		onEndDateChange: setEndDate,
 		targetDate,
-		onTargetDateChange: changeDay(setTargetDate),
+		onTargetDateChange: setTargetDate,
 		selectedWorkItemTypes: itemTypes,
-		onWorkItemTypesChange: (types: string[]) => {
-			setItemTypes(types);
-			if (types.length === 0) clear();
-		},
+		onWorkItemTypesChange: setItemTypes,
 		newItemForecastResult: kept && {
 			itemTypes: kept.input.itemTypes,
 			targetDay: dayOf(kept.input.targetDate),
