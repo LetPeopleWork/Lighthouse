@@ -2404,6 +2404,7 @@ cat > "$out/graphql-flow-metrics-show" <<EOF
 #                 read everything asks for a number no unit has; no sign-in; a range that starts after its end
 #   other-levels  metrics that not every level has, beside a range in which nothing happened, on every level
 #   compression   which answers come compressed: flow metrics alone, together with other fields, and changes
+#   page-requests every request the web app sends while a browser opens each tab and each chart category of a unit
 set -euo pipefail
 if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
   sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'

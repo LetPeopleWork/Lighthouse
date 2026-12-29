@@ -10,6 +10,7 @@ Usage: graphql-flow-metrics-show <topic>
                 everything asks for a number no unit has; no sign-in; a range that starts after its end
   other-levels  metrics that not every level has, beside a range in which nothing happened, on every level
   compression   which answers come compressed: flow metrics alone, together with other fields, and changes
+  page-requests every request the web app sends while a browser opens each tab and each chart category of a unit
 
 It builds the checked-out version, runs it the way a release runs, on its own port with its own database, and removes
 everything at the end. It prints what was sent and what came back, and judges nothing.
@@ -19,7 +20,7 @@ import json
 import sys
 import urllib.parse
 
-from throwaway_lighthouse import MISSING, Prepared, ask, configure, run_topic, say, show, show_differences
+from throwaway_lighthouse import MISSING, Prepared, ask, configure, in_a_browser, run_topic, say, show, show_differences
 
 REPO = sys.argv[1]
 TOPIC = sys.argv[2] if len(sys.argv) > 2 else ""
@@ -316,6 +317,17 @@ def topic_compression(app):
                 f"content-encoding {answer['headers'].get('content-encoding', '(none)')}{body}")
 
 
+def topic_page_requests(app):
+    at = Prepared(app, reports=False)
+    shared = set(at.shared)
+    units = [next({"level": level, "number": number, "name": name} for number, name in held.items()
+                  if (level, number) not in shared) for level, held in at.units.items()]
+    say("Alex, who may do everything, opens a unit on each level in a browser: every tab, every category of the Metrics tab, "
+        "and a backtest where the page offers one. Below each step stands every request the pages sent to the API; for "
+        "/api/graphql the names of the questions follow in brackets.")
+    in_a_browser("flow-metrics-page-requests.mjs", at.keys["Alex"], "page-requests", units=units)
+
+
 run_topic({"numbers": topic_numbers, "more-numbers": topic_more_numbers, "hidden": topic_hidden,
            "refusals": topic_refusals, "other-levels": topic_other_levels,
-           "compression": topic_compression}, TOPIC, __doc__)
+           "compression": topic_compression, "page-requests": topic_page_requests}, TOPIC, __doc__)
