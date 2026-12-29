@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import { LineChart } from "@mui/x-charts";
 import type React from "react";
+import { useSizeWords } from "../../../hooks/ItemSizeWord";
 import { useChartHeading } from "../../../hooks/useChartHeading";
 import type {
 	ProcessBehaviorMetricType,
@@ -20,7 +21,6 @@ import type {
 import { processBehaviorMetricTypesFor } from "../../../models/Metrics/ProcessBehaviorSnapshot";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
-import { useSizeWords } from "./ItemSizeWord";
 import { OVER_TIME_EMPTY_COPY } from "./overTimeEmptyState";
 
 interface PbcOverTimeWidgetProps {

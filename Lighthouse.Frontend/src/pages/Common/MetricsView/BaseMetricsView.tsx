@@ -1,5 +1,6 @@
 import { Grid } from "@mui/material";
 import { useContext } from "react";
+import { ItemSizeWord } from "../../../hooks/ItemSizeWord";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import type { IStateMapping } from "../../../models/Common/StateMapping";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
@@ -22,7 +23,6 @@ import type { DashboardItem } from "./Dashboard";
 import Dashboard from "./Dashboard";
 import DashboardHeader from "./DashboardHeader";
 import { frameStateOf } from "./dashboardFrame";
-import { ItemSizeWord } from "./ItemSizeWord";
 import {
 	useCategorySelection,
 	useVisitedCategories,

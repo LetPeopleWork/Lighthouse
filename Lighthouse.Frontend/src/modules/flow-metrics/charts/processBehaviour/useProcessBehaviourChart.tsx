@@ -4,11 +4,11 @@ import ProcessBehaviourChartBody, {
 } from "../../../../components/Common/Charts/ProcessBehaviourChart";
 import ThroughputChartFilterToggle from "../../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
 import type { ProcessBehaviourMetric } from "../../../../generated/graphql";
+import { useSizeWords } from "../../../../hooks/ItemSizeWord";
 import { dayOf } from "../../../../hooks/metricsQuery";
 import { useLicenseRestrictions } from "../../../../hooks/useLicenseRestrictions";
 import type { ProcessBehaviourChartData } from "../../../../models/Metrics/ProcessBehaviourChartData";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
-import { useSizeWords } from "../../../../pages/Common/MetricsView/ItemSizeWord";
 import { computePbcRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import type { ViewDataPayload } from "../../../../pages/Common/MetricsView/WidgetShell";

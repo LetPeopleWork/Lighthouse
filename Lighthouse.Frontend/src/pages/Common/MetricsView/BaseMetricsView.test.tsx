@@ -35,6 +35,7 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 }));
 
 import type { WorkItemsDialogContextId } from "../../../components/Common/WorkItemsDialog/workItemsDialogContexts";
+import { ItemSizeWord } from "../../../hooks/ItemSizeWord";
 import type { IFeature } from "../../../models/Feature";
 import { ForecastPredictabilityScore } from "../../../models/Forecasts/ForecastPredictabilityScore";
 import type { ProcessBehaviourChartData } from "../../../models/Metrics/ProcessBehaviourChartData";
@@ -57,7 +58,6 @@ import { generateWorkItemMapForRunChart } from "../../../tests/TestDataProvider"
 import type { AgeBandColumnDescriptor } from "../../../utils/charts/paceBands";
 import type { SleRiskColumnDescriptor } from "../../../utils/charts/sleRisk";
 import { type CategoryKey, getWidgetsForCategory } from "./categoryMetadata";
-import { ItemSizeWord } from "./ItemSizeWord";
 
 // Mock the components used in BaseMetricsView
 vi.mock("../../../components/Common/Charts/BarRunChart", () => ({
