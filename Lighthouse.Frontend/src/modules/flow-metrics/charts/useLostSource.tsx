@@ -1,10 +1,6 @@
 import { Typography } from "@mui/material";
 import type React from "react";
-import {
-	unreadLicenseOf,
-	useLicenseRestrictions,
-	useLicenseStatusQuery,
-} from "../../../hooks/useLicenseRestrictions";
+import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
 import type { ChartUnit } from "./chartUnit";
@@ -47,13 +43,12 @@ export function useCycleTimeStillThere(
 	unit: ChartUnit,
 ): ChartView {
 	const { getTerm } = useTerminology();
-	// Asked only where there is something to say, so the Metrics tab reads no license for this.
-	const license = useLicenseStatusQuery({ enabled: askedFor !== null });
+	const license = useLicenseRestrictions();
 	const { chosen, isLost } = cycleTimeAskedFor(unit, askedFor);
 	if (!isLost) return view;
-	if (unreadLicenseOf(license) === "loading") return notShownYet("loading");
+	if (license.status === "loading") return notShownYet("loading");
 	const cycleTime = getTerm(TERMINOLOGY_KEYS.CYCLE_TIME);
-	return saying(lostCycleTimeNotice(cycleTime, chosen, license.data ?? null));
+	return saying(lostCycleTimeNotice(cycleTime, chosen, license.licenseStatus));
 }
 
 /** The view of a chart that was asked for filtered throughput, which needs a licence and a filter. */

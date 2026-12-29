@@ -29,13 +29,12 @@ export const LICENSE_STATUS_KEY = ["licenseStatus"] as const;
  * The one place the license is read for gating: every gate, the header icon and the survey nudge share this
  * query. The page-move refresh asks it again like the other shared reads, which is why each ask records its page.
  */
-export const useLicenseStatusQuery = ({ enabled = true } = {}) => {
+export const useLicenseStatusQuery = () => {
 	const { licensingService } = useContext(ApiServiceContext);
 	const page = useContext(PageMovesContext);
 
 	return useQuery({
 		queryKey: LICENSE_STATUS_KEY,
-		enabled,
 		queryFn: (context) => {
 			recordAskOnPageFor(context, page);
 			return licensingService.getLicenseStatus();
