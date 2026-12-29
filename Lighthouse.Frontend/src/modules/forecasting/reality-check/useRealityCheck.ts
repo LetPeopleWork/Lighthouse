@@ -17,7 +17,7 @@ const failedRun = (error: unknown): RealityCheckRun => ({
 	message: error instanceof Error ? error.message : FALLBACK_FAILURE_MESSAGE,
 });
 
-/** The dialog of the reality check and its run. One run at a time, and it starts the moment it is asked for. */
+/** The dialog of the reality check and its run. One run per question, and it starts the moment it is asked for. */
 export function useRealityCheck(
 	leafUnitNumber: number,
 	applyFilterOverride: boolean | undefined,
@@ -26,7 +26,7 @@ export function useRealityCheck(
 	const [isOpen, setIsOpen] = useState(false);
 	const [run, setRun] = useState<RealityCheckRun>(RUNNING);
 	// State updates land a render late, so a quick second press would still see the old values.
-	const isRunningRef = useRef(false);
+	const awaitedRef = useRef<{ question: string } | null>(null);
 	const isOpenRef = useRef(false);
 
 	// Leaving the tab mid-run closes the dialog as surely as closing it does.
@@ -46,26 +46,34 @@ export function useRealityCheck(
 	);
 
 	const runCheck = useCallback(async () => {
-		if (isRunningRef.current) {
+		const filter = filterChoiceOf(applyFilterOverride);
+		const question = `${leafUnitNumber} ${filter}`;
+		if (awaitedRef.current?.question === question) {
 			return;
 		}
 
-		isRunningRef.current = true;
+		// A run for another question takes the place of this one, and what this one brings is then dropped.
+		const thisRun = { question };
+		awaitedRef.current = thisRun;
 		setRun(RUNNING);
 
 		try {
 			const result = await askRealityCheck(
 				{ level: TEAM_LEVEL, number: leafUnitNumber },
-				filterChoiceOf(applyFilterOverride),
+				filter,
 			);
 			// Nobody is looking at an answer that lands after the dialog closed; the next open asks afresh.
-			if (isOpenRef.current) {
+			if (awaitedRef.current === thisRun && isOpenRef.current) {
 				settleAnswer(result);
 			}
 		} catch (error) {
-			setRun(failedRun(error));
+			if (awaitedRef.current === thisRun) {
+				setRun(failedRun(error));
+			}
 		} finally {
-			isRunningRef.current = false;
+			if (awaitedRef.current === thisRun) {
+				awaitedRef.current = null;
+			}
 		}
 	}, [leafUnitNumber, applyFilterOverride, settleAnswer]);
 
