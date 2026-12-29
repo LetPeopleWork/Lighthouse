@@ -206,6 +206,15 @@ five frontend runs of ~32 min each over 905 mutants, where only the survivors ne
 - **Incremental mode.** Frontend: run with `--incremental` and set
   `"incrementalFile": "reports/mutation/stryker-incremental-<id>.json"` (`reports/mutation/` is gitignored — never commit it).
   The next run re-tests only mutants whose code or covering tests changed.
+  - **It keeps old results of module-level constants.** When a kill round only adds tests, survivors in a constant (a table of
+    words, for example) are reused and still count as survived. Delete that file's entry under `files` in the incremental
+    report before the next run (Story 6964: 16 of them, 77.63 % instead of 80 %).
+  - **A file taken out of `mutate` still counts**, because the incremental report carries its old results into the new score.
+    Delete its entry there too.
+- **Leave files out that the change only moved.** Put a moved file in `mutate` only for the lines that changed. Story 6964 S2 started
+  with 1,185 mutants, heading for more than an hour, because whole moved files were in.
+- **To stop a frontend run, send SIGINT to the process named `stryker`**, not to the shell around it. It then restores the files and
+  saves what it has in the incremental report, so the next run goes on from there. Check `git status` all the same.
 - **Backend: do NOT use `--with-baseline` / `--since`.** Stryker.NET 5.0 marks it experimental, and
   story 6301 found it useless for a kill round, for two reasons:
   - It re-tests only mutants in *source* files that differ from the committish. A kill round

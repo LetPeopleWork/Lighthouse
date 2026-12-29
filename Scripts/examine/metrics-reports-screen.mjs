@@ -343,11 +343,20 @@ const oneRow = (statement, ...values) => {
 	}
 };
 
+const sayPage = async (page) => {
+	say(`    the page shows: ${await pageText(page)}`);
+	say(`    its buttons: ${quoted(await buttons(page, page.locator("main").first()))}`);
+};
+
 const VERBS = {
 	"open the page": async (page, { path }) => {
 		await goTo(page, path);
-		say(`    the page shows: ${await pageText(page)}`);
-		say(`    its buttons: ${quoted(await buttons(page, page.locator("main").first()))}`);
+		await sayPage(page);
+	},
+
+	"read the page": async (page) => {
+		say(`    the address is now ${new URL(page.url()).pathname}`);
+		await sayPage(page);
 	},
 
 	"open the report": async (page, { path }) => {

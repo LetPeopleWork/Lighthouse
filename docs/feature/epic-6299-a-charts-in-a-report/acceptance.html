@@ -1284,13 +1284,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P6</p>
 
-<pre><code>Open a report of an upper unit, first while its data loads and then loaded.
+<pre><code>Open a report of an upper unit with its finished items, its started items and their size, first while its data loads and then loaded.
 </code></pre>
 
-<pre><code>Both times the charts are named after the level&#x27;s own items.
+<pre><code>Both times the charts are named after the level&#x27;s own items, and the totals above the finished and the started ones count them by the same word.
 </code></pre>
 
-<pre><code>The user reads the words of their level.
+<pre><code>The user reads the words of their level, in the title and in the total.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1299,7 +1299,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx</p>
 
-<p>names the charts of a unit on an upper level after that level&#x27;s own items</p>
+<p>names the charts of a unit on an upper level after that level&#x27;s own items, and counts them by that word</p>
 
 <pre><code>The word for the size is wrong inside the body of the chart.
 </code></pre>
@@ -1891,6 +1891,175 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The organisation calls Work Item Age &#x27;Waiting Age&#x27;; draw the Load Balance Matrix.
+</code></pre>
+
+<pre><code>Its age axis reads &#x27;Total Waiting Age&#x27;.
+</code></pre>
+
+<pre><code>The user reads their own word on the axis.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/LoadBalanceMatrixChart.test.tsx</p>
+
+<p>names its age axis in the organisation&#x27;s own word</p>
+
+<pre><code>The other axis and the labels of the averages keep a fixed abbreviation.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Change the days of a section that shows its chart, hold the new answer back, let it fail, then press Retry.
+</code></pre>
+
+<pre><code>While it loads only the title and a spinner stand there, without the total or drawing of the days before; the failure shows &#x27;Could not load&#x27; and Retry, also without the old total; then the new answer appears.
+</code></pre>
+
+<pre><code>The user never takes a number of earlier days for a current one.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.test.tsx</p>
+
+<p>shows nothing of the days before while the answer for other days is on its way, nor when that fails, until Retry brings it</p>
+
+<pre><code>Reading the same days again hides the chart meanwhile.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Change the days of a Cycle Time Scatterplot that counts an outlier, while one of its two answers is held back and then fails.
+</code></pre>
+
+<pre><code>The count of outliers is gone from beside the title while it loads and after it failed.
+</code></pre>
+
+<pre><code>The user sees no count of earlier days and no control without a chart.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.test.tsx</p>
+
+<p>counts the outliers beside its title only while the chart itself is there</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Open the chart of finished items of a unit on the lowest level and of one above it, outside of any report.
+</code></pre>
+
+<pre><code>The total counts Work Items on the lowest level and Features above it, as the title does.
+</code></pre>
+
+<pre><code>The user reads one word for the items in title and total, on the Metrics tab too.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ThroughputOutsideTheTab.test.tsx</p>
+
+<p>draws a bar per day for %s, counts its items by their own word and opens those behind a bar</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P6</p>
+
+<pre><code>The organisation calls Work Item Age &#x27;Ticket Age&#x27; and its items Tickets.
+</code></pre>
+
+<pre><code>The chart of the total age over time is called &#x27;Tickets Total Ticket Age Over Time&#x27;.
+</code></pre>
+
+<pre><code>The user reads their own word for the age wherever the chart is named.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/utils/charts/chartWords.test.ts</p>
+
+<p>calls %s %s everywhere</p>
+
+<pre><code>A place takes the name of the chart from somewhere other than the one list of names.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P5</p>
+
+<pre><code>The organisation calls Work Item Age &#x27;Waiting Age&#x27;; search the picker of a new metrics report for &#x27;waiting age&#x27;.
+</code></pre>
+
+<pre><code>Both charts about it are found: the total over time and its process behaviour chart.
+</code></pre>
+
+<pre><code>The user finds every chart about the age by their own word.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx</p>
+
+<p>finds every chart about the age of the Work Items by the word the organisation has for it</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h3>S3</h3>
 
@@ -2805,6 +2974,34 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Open a metrics report at its own address, press Delete and confirm.
+</code></pre>
+
+<pre><code>The list of the unit&#x27;s reports opens without it; the deleted report is not asked for again, and the page never says that it no longer exists.
+</code></pre>
+
+<pre><code>The user lands on the list and sees no message about a report they just deleted.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx</p>
+
+<p>leads to the list without it, and neither asks for it again nor says that it no longer exists</p>
+
+<pre><code>The loading look of the report shows for a moment before the list opens, without a question to the server.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
@@ -2935,24 +3132,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<h4>E8</h4>
-
-<h5>Promises</h5>
-
-<p>P6</p>
-
-<pre><code>An open metrics report shows its sections in the chosen order at full width, each with the title, look and numbers that the Metrics tab of the same unit shows for the same days. Its header names the days covered, ending today and as many as chosen, and when the unit&#x27;s data was last updated.
-</code></pre>
-
-<pre><code>&#x27;Same look and numbers&#x27; is judged on the titles, texts, values and drawn chart of the charts compared, with demo data; hover details and data shapes the demo set does not have are not compared.
-</code></pre>
-
-<p>yes</p>
-
-<p>None.</p>
-
-<p>None.</p>
-
 <h4>E9</h4>
 
 <h5>Promises</h5>
@@ -3061,24 +3240,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<h4>E15</h4>
-
-<h5>Promises</h5>
-
-<p>P11</p>
-
-<pre><code>A metrics report exported as PDF has one portrait page per section, in the chosen order, each with its title, the unit, the days covered and the day of printing, light even when the app is dark, with the chart fully drawn, none cut off or split. Exported together with Then &amp; Now reports, those pages have the same text and page count as before.
-</code></pre>
-
-<pre><code>The PDF is produced by Chromium only. That WebKit (Linux and Mac app, Safari) and Firefox also give portrait pages without shrinking cannot be observed by the declared commands; it rests on the maintainer&#x27;s trial and a hand check.
-</code></pre>
-
-<p>yes</p>
-
-<p>None.</p>
-
-<p>None.</p>
-
 <h4>E16</h4>
 
 <h5>Promises</h5>
@@ -3133,24 +3294,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<h4>E19</h4>
-
-<h5>Promises</h5>
-
-<p>P13</p>
-
-<pre><code>The step Sections of a metrics report&#x27;s wizard shows &#x27;Include notes in the PDF&#x27; and &#x27;With author names&#x27; above the report name, both off at first. A report made without touching them exports a PDF with no note. With the choice on, the exported PDF prints the report&#x27;s notes after the last section, with author names when that is chosen and without them when it is not. The saved choice is still set after reload and when the report is edited.
-</code></pre>
-
-<pre><code>Read from the PDF text of one browser engine with a few short notes; long notes that span pages, and the choice on report types that do not exist yet, are not observed.
-</code></pre>
-
-<p>None.</p>
-
-<p>None.</p>
-
-<p>None.</p>
-
 <h4>E20</h4>
 
 <h5>Promises</h5>
@@ -3169,6 +3312,78 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h4>E21</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>An open metrics report shows its sections in the chosen order at full width, each chart under the name the picker offers it by, with the look and numbers the Metrics tab of the same unit shows for the same days. Its header names the days covered, ending today and as many as chosen, and when the unit&#x27;s data was last updated.
+</code></pre>
+
+<pre><code>Compared on the charts, texts, values and drawings reached with demo data; a wider report may draw more axis ticks and lines, and hover details and data shapes the demo set does not have are not compared.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E22</h4>
+
+<h5>Promises</h5>
+
+<p>P11</p>
+
+<pre><code>A metrics report exported as PDF has upright pages with the sections one below the other in the report&#x27;s order, two charts on an A4 or Letter page, each with its title, and on every page the unit, the days covered and the day of printing, in the light theme also when the app is dark, with the charts fully drawn and none cut off or split; a section that does not fit whole moves to the next page. Exported together with Then &amp; Now reports, those pages look as before.
+</code></pre>
+
+<pre><code>The PDF is produced by Chromium only; WebKit, Firefox and the print dialog are not observed. Then &amp; Now pages are compared by text and page count, not pixel by pixel.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E23</h4>
+
+<h5>Promises</h5>
+
+<p>P13</p>
+
+<pre><code>The step Sections of a metrics report&#x27;s wizard offers &#x27;Include notes in the PDF&#x27; above the report name, off at first; ticking it brings &#x27;With author names&#x27;, already ticked. A report made without touching it exports a PDF with no note. With notes included, the PDF prints the report&#x27;s notes after the last section, with author names when that is ticked and without them when it is not. The saved choice is still set after reload and when the report is edited.
+</code></pre>
+
+<pre><code>Read from the PDF text of one browser engine with a few short notes; long notes that span pages, and report types that do not exist yet, are not observed.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E24</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>After Delete on a metrics report&#x27;s own page and confirming, the reader is on the list of reports, the report is gone from it, and nothing tells the reader that the report no longer exists.
+</code></pre>
+
+<pre><code>Seen for the deleting reader only, in one browser engine; a message that shows and vanishes very quickly may be missed, and others who have the deleted report open are not covered.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
 <h3>Waivers</h3>
 
 <p>None.</p>
@@ -3179,6 +3394,202 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
-<p>None.</p>
+<h3>E1</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show wizard: sections numbered in order; Add sections picker stays open after each Add until Done; new ones at end; moved by click and keyboard only and removed; emptied list says &#x27;No sections yet&#x27; and Create greyed; saved report and reload show chosen order including a chart twice. Picker: categories with counts, search keeps headings, hides empty category, &#x27;No section matches&#x27;; renamed terms (Lead Time, Output, Load, Waiting Age, Tickets) shown and found; Then&amp;Now picker plain list. Days start 90; 0 and 3651 refused in UI and GraphQL RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; reports on levels 1,2,3. Notes box off at first, ticking gives With author names ticked; stored and kept in edit.
+</code></pre>
+
+<h3>E2</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show wizard: sections numbered in order; Add sections picker stays open after each Add until Done; new ones at end; moved by click and keyboard only and removed; emptied list says &#x27;No sections yet&#x27; and Create greyed; saved report and reload show chosen order including a chart twice. Picker: categories with counts, search keeps headings, hides empty category, &#x27;No section matches&#x27;; renamed terms (Lead Time, Output, Load, Waiting Age, Tickets) shown and found; Then&amp;Now picker plain list. Days start 90; 0 and 3651 refused in UI and GraphQL RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; reports on levels 1,2,3. Notes box off at first, ticking gives With author names ticked; stored and kept in edit.
+</code></pre>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>wizard probe section 10: Then &amp; Now step and picker are the same component: five metrics with numbers, plain list without heading, &#x27;in report&#x27; ones have no Add button; Load removed after ticking Average, report saved, edit re-adds Load at end with Average still ticked and its captured values shown; stored captures kept.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>before probe, report with WIP captures removed from its row: picker shows &#x27;WIP &lt;Not captured for this report&gt;&#x27; with no Add button, also when searched; other metrics stay addable.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show before: five Then &amp; Now reports made by the previous version (notes with names, without, none, nothing chosen, own order): page text, PDF text and page count, REST answer and stored row unchanged under this version; edit wizard shows each notes choice; Save without change keeps page, PDF with its notes, stored content (only concurrencyToken changes).
+</code></pre>
+
+<h3>E6</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show wizard: sections numbered in order; Add sections picker stays open after each Add until Done; new ones at end; moved by click and keyboard only and removed; emptied list says &#x27;No sections yet&#x27; and Create greyed; saved report and reload show chosen order including a chart twice. Picker: categories with counts, search keeps headings, hides empty category, &#x27;No section matches&#x27;; renamed terms (Lead Time, Output, Load, Waiting Age, Tickets) shown and found; Then&amp;Now picker plain list. Days start 90; 0 and 3651 refused in UI and GraphQL RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; reports on levels 1,2,3. Notes box off at first, ticking gives With author names ticked; stored and kept in edit.
+</code></pre>
+
+<pre><code>metrics-reports-show change: rename, days and sections edit, note add (there after reload) stored; reader Sam sees only Export, GraphQL create/edit/delete and REST delete refused; second save on outdated report refused &#x27;This report was changed by someone else. Reload to see their changes.&#x27; for metrics and Then&amp;Now, nothing lost. Stored row with unknown kind s90 and unknown chart s91 opens and keeps both after rename, move and add.
+</code></pre>
+
+<h3>E7</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show charts: per level, picker offers the tab&#x27;s large charts under the same group names; on levels 2 and 3 it also offers Estimation vs. Cycle Time, which that unit&#x27;s tab does not show (public docs: the tab hides it when no estimation field is configured; report section says &#x27;No estimates to show&#x27;). Charts titled as in picker incl. &#x27;Cycle Time Scatterplot&#x27; (tab &#x27;Cycle Time&#x27;), also after reload; values and drawings match tab apart from axis ticks and a tab hover label. After 7 new items the unsaved report showed 38 instead of 31, as the tab did; stored row holds only days and sections. Wrong-level and unknown charts refused on create and edit (CHART_NOT_ON_THIS_LEVEL, UNKNOWN_CHART), stored row unchanged.
+</code></pre>
+
+<h3>E9</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show charts: per level, picker offers the tab&#x27;s large charts under the same group names; on levels 2 and 3 it also offers Estimation vs. Cycle Time, which that unit&#x27;s tab does not show (public docs: the tab hides it when no estimation field is configured; report section says &#x27;No estimates to show&#x27;). Charts titled as in picker incl. &#x27;Cycle Time Scatterplot&#x27; (tab &#x27;Cycle Time&#x27;), also after reload; values and drawings match tab apart from axis ticks and a tab hover label. After 7 new items the unsaved report showed 38 instead of 31, as the tab did; stored row holds only days and sections. Wrong-level and unknown charts refused on create and edit (CHART_NOT_ON_THIS_LEVEL, UNKNOWN_CHART), stored row unchanged.
+</code></pre>
+
+<h3>E10</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show slow: failing section &#x27;Could not load.&#x27; with Retry, held section a spinner, others drawn; Retry brings it back; after days 90 to 30 and 30 to 60 with held or failing answers no old number was shown.
+</code></pre>
+
+<h3>E11</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show change: rename, days and sections edit, note add (there after reload) stored; reader Sam sees only Export, GraphQL create/edit/delete and REST delete refused; second save on outdated report refused &#x27;This report was changed by someone else. Reload to see their changes.&#x27; for metrics and Then&amp;Now, nothing lost. Stored row with unknown kind s90 and unknown chart s91 opens and keeps both after rename, move and add.
+</code></pre>
+
+<h3>E12</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show change: rename, days and sections edit, note add (there after reload) stored; reader Sam sees only Export, GraphQL create/edit/delete and REST delete refused; second save on outdated report refused &#x27;This report was changed by someone else. Reload to see their changes.&#x27; for metrics and Then&amp;Now, nothing lost. Stored row with unknown kind s90 and unknown chart s91 opens and keeps both after rename, move and add.
+</code></pre>
+
+<h3>E13</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show free: without Premium the type step says &#x27;Community includes 1 Metrics report per Team. Delete it, or use Premium for unlimited reports.&#x27; and greys that type before anything is filled, Then&amp;Now still creatable, a second of each refused over GraphQL REPORT_CAP_REACHED. Wizard for several units offers only Then &amp; Now and created 3.
+</code></pre>
+
+<h3>E14</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show free: without Premium the type step says &#x27;Community includes 1 Metrics report per Team. Delete it, or use Premium for unlimited reports.&#x27; and greys that type before anything is filled, Then&amp;Now still creatable, a second of each refused over GraphQL REPORT_CAP_REACHED. Wizard for several units offers only Then &amp; Now and created 3.
+</code></pre>
+
+<h3>E16</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>pdf probe 2,8 (scratch/pdf.log): dark app gives white A4 portrait pages; 3 charts on 2 pages, 23 charts on 12 pages (two per page), each with unit, days, &#x27;Produced&#x27; time; landscape option gives 3 and 23 pages, one chart per page, none split; page states only @page margin 12mm; axis titles not found by text extraction are the rotated ones; &#x27;Average = n&#x27; labels of some Process Behaviour Charts also not found.
+</code></pre>
+
+<h3>E17</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>pdf probe 6-7: failing chart that had loaded gives 0 print calls and &#x27;Work Items Completed could not be loaded, so no PDF was made. / Retry&#x27;; Retry after recovery prints once; after data change the PDF made from the open page shows Total 70 (page had 63).
+</code></pre>
+
+<h3>E18</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show charts: per level, picker offers the tab&#x27;s large charts under the same group names; on levels 2 and 3 it also offers Estimation vs. Cycle Time, which that unit&#x27;s tab does not show (public docs: the tab hides it when no estimation field is configured; report section says &#x27;No estimates to show&#x27;). Charts titled as in picker incl. &#x27;Cycle Time Scatterplot&#x27; (tab &#x27;Cycle Time&#x27;), also after reload; values and drawings match tab apart from axis ticks and a tab hover label. After 7 new items the unsaved report showed 38 instead of 31, as the tab did; stored row holds only days and sections. Wrong-level and unknown charts refused on create and edit (CHART_NOT_ON_THIS_LEVEL, UNKNOWN_CHART), stored row unchanged.
+</code></pre>
+
+<h3>E20</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show before: five Then &amp; Now reports made by the previous version (notes with names, without, none, nothing chosen, own order): page text, PDF text and page count, REST answer and stored row unchanged under this version; edit wizard shows each notes choice; Save without change keeps page, PDF with its notes, stored content (only concurrencyToken changes).
+</code></pre>
+
+<pre><code>metrics-reports-show pdf: dark app gives white upright A4 pages, two charts per page in report order, each titled, unit/days/produced line on every page, drawings not cut; 23 charts on 12 pages, landscape one per page none split; no notes when untouched, notes after last chart with names when ticked, without when names unticked; combined PDF with two Then&amp;Now keeps their text and each its own notes choice; failing chart: no print, &#x27;Work Items Completed could not be loaded, so no PDF was made. / Retry&#x27;, Retry prints.
+</code></pre>
+
+<h3>E21</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show charts: per level, picker offers the tab&#x27;s large charts under the same group names; on levels 2 and 3 it also offers Estimation vs. Cycle Time, which that unit&#x27;s tab does not show (public docs: the tab hides it when no estimation field is configured; report section says &#x27;No estimates to show&#x27;). Charts titled as in picker incl. &#x27;Cycle Time Scatterplot&#x27; (tab &#x27;Cycle Time&#x27;), also after reload; values and drawings match tab apart from axis ticks and a tab hover label. After 7 new items the unsaved report showed 38 instead of 31, as the tab did; stored row holds only days and sections. Wrong-level and unknown charts refused on create and edit (CHART_NOT_ON_THIS_LEVEL, UNKNOWN_CHART), stored row unchanged.
+</code></pre>
+
+<h3>E22</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show pdf: dark app gives white upright A4 pages, two charts per page in report order, each titled, unit/days/produced line on every page, drawings not cut; 23 charts on 12 pages, landscape one per page none split; no notes when untouched, notes after last chart with names when ticked, without when names unticked; combined PDF with two Then&amp;Now keeps their text and each its own notes choice; failing chart: no print, &#x27;Work Items Completed could not be loaded, so no PDF was made. / Retry&#x27;, Retry prints.
+</code></pre>
+
+<h3>E23</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show wizard: sections numbered in order; Add sections picker stays open after each Add until Done; new ones at end; moved by click and keyboard only and removed; emptied list says &#x27;No sections yet&#x27; and Create greyed; saved report and reload show chosen order including a chart twice. Picker: categories with counts, search keeps headings, hides empty category, &#x27;No section matches&#x27;; renamed terms (Lead Time, Output, Load, Waiting Age, Tickets) shown and found; Then&amp;Now picker plain list. Days start 90; 0 and 3651 refused in UI and GraphQL RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; reports on levels 1,2,3. Notes box off at first, ticking gives With author names ticked; stored and kept in edit.
+</code></pre>
+
+<pre><code>metrics-reports-show pdf: dark app gives white upright A4 pages, two charts per page in report order, each titled, unit/days/produced line on every page, drawings not cut; 23 charts on 12 pages, landscape one per page none split; no notes when untouched, notes after last chart with names when ticked, without when names unticked; combined PDF with two Then&amp;Now keeps their text and each its own notes choice; failing chart: no print, &#x27;Work Items Completed could not be loaded, so no PDF was made. / Retry&#x27;, Retry prints.
+</code></pre>
+
+<h3>E24</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>metrics-reports-show change step 8: after confirming Delete on the metrics report&#x27;s page, the address is /levels/1/units/1/reports and the page shows the list &#x27;Create Report / Name / Type / Created / Actions / Saved by Sam / Then &amp; Now / Renamed here / Metrics&#x27; without the deleted report and no message. &#x27;This report no longer exists.&#x27; appears only when the command then opens /levels/1/units/1/reports/1 again on purpose; opening the list again shows it as before; nothing stored for report 1.
+</code></pre>
 
 </body></html>

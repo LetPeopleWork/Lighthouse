@@ -185,14 +185,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
                 updater.Object,
                 new ManualForecasts(Mock.Of<IForecastService>(), Mock.Of<IHowManySimulation>(), Mock.Of<IForecastThroughput>(), Mock.Of<IBlackoutPeriodService>(), clock),
                 new NewItemForecasts(Mock.Of<IHowManySimulation>(), clock),
-                Mock.Of<IHowManySimulation>(),
+                new Backtests(Mock.Of<IUnitThroughput>(), Mock.Of<IHowManySimulation>(), Mock.Of<IBlackoutPeriodService>(), Mock.Of<IForecastThroughput>()),
                 scope.ServiceProvider.GetRequiredService<IUnitReader>(),
                 Mock.Of<IFeatureWorkReader>(),
-                Mock.Of<IUnitThroughput>(),
-                Mock.Of<IBlackoutPeriodService>(),
                 clock,
-                fingerprints.Object,
-                Mock.Of<IForecastThroughput>());
+                fingerprints.Object);
 
             var answer = await controller.UpdateForecastForProject(number, CancellationToken.None);
             return new ForecastRefresh(answer, invalidated, started);

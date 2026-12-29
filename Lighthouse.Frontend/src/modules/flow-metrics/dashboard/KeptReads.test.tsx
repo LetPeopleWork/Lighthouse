@@ -112,7 +112,7 @@ describe("The answers of the categories a reader has opened", () => {
 		await itReads("ready");
 
 		show("flow-metrics", february);
-		await screen.findByText("Total: 2 Work Items");
+		await screen.findByText("Total: 2 Stories");
 		show("flow-metrics", january);
 		await itReads("ready");
 
@@ -132,7 +132,7 @@ describe("The answers of the categories a reader has opened", () => {
 		show("flow-metrics", { from: "2026-03-01", to: "2026-03-10" });
 
 		expect(status()).toBe("loading");
-		expect(screen.getByText("Total: 2 Work Items")).toBeInTheDocument();
+		expect(screen.getByText("Total: 2 Stories")).toBeInTheDocument();
 	});
 
 	it("are not used for a printed page, which always asks the server and leaves the screen as it is", async () => {
@@ -147,6 +147,6 @@ describe("The answers of the categories a reader has opened", () => {
 		await theNextTimerTick();
 
 		expect(getThroughput).toHaveBeenCalledTimes(3);
-		expect(screen.getByText("Total: 1 Work Items")).toBeInTheDocument();
+		expect(screen.getByText("Total: 1 Stories")).toBeInTheDocument();
 	});
 });

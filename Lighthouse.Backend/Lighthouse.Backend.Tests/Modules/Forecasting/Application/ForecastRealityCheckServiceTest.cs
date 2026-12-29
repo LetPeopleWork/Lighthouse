@@ -9,6 +9,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Tests.API;
 using Lighthouse.Backend.Tests.TestDoubles;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
 using Lighthouse.Backend.Platform.Host;
@@ -53,6 +54,17 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private static readonly (int, int)[] EachLevelHeldInItsOwnNumberOfChecks = [(50, 4), (70, 8), (85, 12), (95, 16)];
 
+        private static readonly double[] TwelveChecksExpected = [6.0, 8.4, 10.2, 11.4];
+
+        private static readonly int[] OnlyTheShortestWindow = [14];
+
+        private static readonly int[] TheThreeLongerWindows = [30, 60, 90];
+
+        private static readonly (int, LevelReading)[] HeldOnlyAtTheTwoCautiousLevels =
+        [
+            (0, LevelReading.NeverHeld), (0, LevelReading.NeverHeld), (12, LevelReading.AlwaysHeld), (12, LevelReading.SometimesHeld),
+        ];
+
         private Mock<IHowManySimulation> howManySimulation = null!;
 
         private Mock<IUnitThroughput> unitThroughput = null!;
@@ -61,9 +73,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private Team team = null!;
 
+        private RecordingLogger<ForecastRealityCheckService> logger = null!;
+
         [SetUp]
         public void SetUp()
         {
+            logger = new RecordingLogger<ForecastRealityCheckService>();
             howManySimulation = new Mock<IHowManySimulation>();
             howManySimulation
                 .Setup(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
@@ -154,6 +169,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             {
                 Assert.That(result.StandardWindowDays, Is.EqualTo(StandardWindowDays));
                 Assert.That(result.SampledWindowDays, Is.EqualTo(expectedSampledWindowDays));
+                Assert.That(result.SoundWindow.CurrentSettingDays, Is.EqualTo(teamWindowDays));
                 Assert.That(result.Cells.Select(cell => (cell.SamplingWindowDays, cell.HorizonDays)),
                     Is.EquivalentTo(EveryCellOf(expectedSampledWindowDays)));
                 Assert.That(result.Denominator.RunsAttempted, Is.EqualTo(expectedSampledWindowDays.Length * HorizonDays.Length));
@@ -183,6 +199,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Assert.That(result.SampledWindowDays, Is.EqualTo(StandardWindowDays));
                 Assert.That(result.Denominator.RunsAttempted, Is.EqualTo(StandardWindowDays.Length * HorizonDays.Length));
                 Assert.That(result.SoundWindow.CurrentSettingStanding, Is.EqualTo(CurrentSettingStanding.NotTested));
+                Assert.That(result.SoundWindow.CurrentSettingNotTestedReason,
+                    Is.EqualTo(usesFixedDates ? NotTestedReason.UsesFixedDates : NotTestedReason.NotAPositiveLength));
                 Assert.That(result.SoundWindow.CurrentSettingDays, Is.EqualTo(storedWindowDays));
             }
         }
@@ -264,6 +282,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Assert.That(cell.LevelOutcomes!.Select(level => (level.ConfidenceLevel, level.ForecastValue, level.Held)),
                     Is.EqualTo(OnlyTheTwoLevelsAtOrBelowTwelveHeld));
                 Assert.That(cell.Sufficiency, Is.EqualTo(new RealityCheckSufficiencyDto(true, SufficiencyReason.Sufficient, 5)));
+                Assert.That(cell.Outcome, Is.EqualTo(CellOutcome.WithinBand));
             }
         }
 
@@ -337,6 +356,29 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 Assert.That(result.Cells.Select(cell => cell.Sufficiency),
                     Is.All.EqualTo(new RealityCheckSufficiencyDto(false, SufficiencyReason.DegenerateForecast, 5)));
                 AssertNothingWasReadOffAnyCell(result);
+            }
+        }
+
+        [Test]
+        public void Only_the_checks_that_could_run_are_counted_and_judged()
+        {
+            unitThroughput
+                .Setup(service => service.WithoutBlackoutDays(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
+                .Returns((Team _, DateTime start, DateTime end, ThroughputFilterMode _) => RunChartDataGenerator.GenerateThroughput(
+                    (end - start).Days + 1 == 14 ? SixDaysWithWorkFinishedOnFour : SevenDaysWithWorkFinishedOnFive));
+
+            var result = Run();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Cells, Has.Count.EqualTo(16), "a check that cannot run is still reported");
+                Assert.That(result.Cells.Where(cell => !cell.Sufficiency.IsSufficient).Select(cell => cell.SamplingWindowDays), Is.EqualTo(Enumerable.Repeat(14, 4)));
+                Assert.That(result.Denominator, Is.EqualTo(new RealityCheckDenominatorDto(16, 12, 4, 48)));
+                Assert.That(result.LevelCoverage.Select(line => line.ExpectedHeldCount), Is.EqualTo(TwelveChecksExpected).Within(0.0001));
+                Assert.That(result.LevelCoverage.Select(line => (line.HeldCount, line.Reading)), Is.EqualTo(HeldOnlyAtTheTwoCautiousLevels));
+                Assert.That(result.SoundWindow.UnevaluatedWindowDays, Is.EqualTo(OnlyTheShortestWindow));
+                Assert.That(result.SoundWindow.SoundWindowDays, Is.EqualTo(TheThreeLongerWindows));
+                Assert.That(result.SoundWindow.Determination, Is.EqualTo(Determination.SomeWindowsSound));
             }
         }
 
@@ -419,18 +461,36 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             Assert.That(reads, Is.EquivalentTo(new[] { (nameof(IUnitThroughput.Of), asked), (nameof(IUnitThroughput.WithoutBlackoutDays), asked) }));
         }
 
+        [TestCase(ThroughputFilterMode.RespectTeamSetting, "none")]
+        [TestCase(ThroughputFilterMode.ApplyFilter, "on")]
+        [TestCase(ThroughputFilterMode.SkipFilter, "off")]
+        public void Run_SaysWhatTheFilterDidAndWritesOneLineNamingTheChoice(ThroughputFilterMode asked, string named)
+        {
+            var result = Run(new FakeLighthouseClock(new DateTimeOffset(Today.ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero)), asked);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((result.FilterApplied, result.ExcludedSummary), Is.EqualTo((true, "Excluded 2 bugs")));
+                Assert.That(logger.Written(LogLevel.Information), Is.EqualTo(new[] { $"Reality check run for Team 7 (filter override: {named})" }));
+            }
+        }
+
         private RealityCheckResultDto Run()
             => Run(new FakeLighthouseClock(new DateTimeOffset(Today.ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero)));
 
         private RealityCheckResultDto Run(ILighthouseClock clock, ThroughputFilterMode mode = Mode)
         {
+            var filtered = new ForecastThroughputStatus(new Throughput([]), true, "Excluded 2 bugs");
             var subject = new ForecastRealityCheckService(
                 howManySimulation.Object,
                 unitThroughput.Object,
                 blackoutPeriodService.Object,
-                clock);
+                clock,
+                Mock.Of<ILeafCapacityStore>(store => store.ForTeam(UnitId.ForTeam(team.Id)) == UnitSettingsForms.CapacityOf(team)),
+                Mock.Of<IForecastThroughput>(forecastThroughput => forecastThroughput.StatusOf(team, mode) == filtered),
+                logger);
 
-            return subject.Run(team, UnitSettingsForms.CapacityOf(team), mode);
+            return subject.Run(team, mode);
         }
 
         private static DateTime AsDateTime(DateOnly day) => day.ToDateTime(TimeOnly.MinValue);

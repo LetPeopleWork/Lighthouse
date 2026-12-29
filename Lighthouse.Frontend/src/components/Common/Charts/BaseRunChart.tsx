@@ -16,6 +16,8 @@ export interface BaseRunChartProps {
 	startDate: Date;
 	title?: string;
 	displayTotal?: boolean;
+	/** What the total calls the items it counts; Work Items in the organisation's word when left out. */
+	totalItemsWord?: string;
 	children: (data: ChartDataItem[]) => React.ReactNode;
 }
 
@@ -24,10 +26,11 @@ const BaseRunChart: React.FC<BaseRunChartProps> = ({
 	startDate,
 	title = "Chart",
 	displayTotal = false,
+	totalItemsWord,
 	children,
 }) => {
 	const { getTerm } = useTerminology();
-	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
+	const countedItems = totalItemsWord ?? getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 
 	const blackoutSet = new Set(chartData.blackoutDayIndices ?? []);
 
@@ -48,7 +51,7 @@ const BaseRunChart: React.FC<BaseRunChartProps> = ({
 				<Typography variant="h6">{title}</Typography>
 				{displayTotal && (
 					<Typography variant="h6">
-						Total: {chartData.total} {workItemsTerm}
+						Total: {chartData.total} {countedItems}
 					</Typography>
 				)}
 				{/* Ensure the chart area grows to fill the CardContent */}

@@ -1,15 +1,11 @@
-﻿using Lighthouse.Backend.Modules.FlowMetrics.Application;
-using Lighthouse.Backend.Modules.WorkItems.Contracts;
+﻿using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
-using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
-using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using Microsoft.AspNetCore.Mvc;
@@ -25,14 +21,11 @@ namespace Lighthouse.Backend.API
         IForecastUpdater forecastUpdater,
         ManualForecasts manualForecasts,
         NewItemForecasts newItemForecasts,
-        IHowManySimulation howManySimulation,
+        Backtests backtests,
         IUnitReader unitReader,
         IFeatureWorkReader featureWork,
-        IUnitThroughput unitThroughput,
-        IBlackoutPeriodService blackoutPeriodService,
         ILighthouseClock clock,
-        IForecastInputFingerprintStore fingerprintStore,
-        IForecastThroughput forecastThroughput)
+        IForecastInputFingerprintStore fingerprintStore)
         : ControllerBase
     {
         /// <summary>
@@ -126,72 +119,40 @@ namespace Lighthouse.Backend.API
 
         private static ForecastDto ToDto(ItemCountForecast itemCount) => new() { Probability = itemCount.Percentile, Value = itemCount.Count };
 
-        private static string? ValidateBacktestInput(BacktestInputDto input, DateOnly today)
-        {
-            var minStartDate = today.AddDays(-14);
-            if (input.StartDate > minStartDate)
-            {
-                return "StartDate must be at least 14 days in the past.";
-            }
-
-            if (input.EndDate.DayNumber - input.StartDate.DayNumber < 14)
-            {
-                return "EndDate must be at least 14 days after StartDate.";
-            }
-
-            if (input.HistoricalEndDate > input.StartDate)
-            {
-                return "HistoricalEndDate must not be after StartDate.";
-            }
-
-            if (input.HistoricalStartDate >= input.HistoricalEndDate)
-            {
-                return "HistoricalStartDate must be before HistoricalEndDate.";
-            }
-
-            return null;
-        }
-
         [HttpPost("backtest/{teamId:int}")]
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
         public ActionResult<BacktestResultDto> RunBacktest(int teamId, [FromBody] BacktestInputDto input)
         {
-            var validationError = ValidateBacktestInput(input, clock.Today);
-            if (validationError != null)
+            if (!BacktestPeriods.TryCreate(clock.Today, input.StartDate, input.EndDate, input.HistoricalStartDate, input.HistoricalEndDate, out var periods, out var refusal))
             {
-                return BadRequest(validationError);
+                return BadRequest(SentenceFor(refusal));
             }
 
-            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, team =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, teamId, leafUnit =>
             {
-                var mode = ThroughputFilterOverride.ToFilterMode(input.ApplyFilterOverride);
-                var historyStart = input.HistoricalStartDate.ToDateTime(TimeOnly.MinValue);
-                var historyEnd = input.HistoricalEndDate.ToDateTime(TimeOnly.MinValue);
-                var historicalThroughput = unitThroughput.WithoutBlackoutDays(team, historyStart, historyEnd, mode);
-
-                var periodStart = input.StartDate.ToDateTime(TimeOnly.MinValue);
-                var periodEnd = input.EndDate.ToDateTime(TimeOnly.MinValue);
-                var blackoutPeriods = blackoutPeriodService.GetEffectiveBlackoutDays(periodStart, periodEnd);
-                var forecastDays = blackoutPeriods.CountWorkingDays(periodStart, periodEnd);
-
-                var howManyForecast = howManySimulation.HowMany(historicalThroughput, forecastDays);
-
-                var actualThroughput = unitThroughput.Of(team, periodStart, periodEnd, mode);
-
-                var status = forecastThroughput.StatusOf(team, mode);
+                var backtest = backtests.Of(leafUnit, periods, ThroughputFilterOverride.ToFilterMode(input.ApplyFilterOverride));
 
                 var result = new BacktestResultDto(input.StartDate, input.EndDate, input.HistoricalStartDate, input.HistoricalEndDate)
                 {
-                    ActualThroughput = actualThroughput.Total,
-                    FilterApplied = status.FilterApplied,
-                    ExcludedSummary = status.ExcludedSummary,
+                    ActualThroughput = backtest.ActualThroughput,
+                    FilterApplied = backtest.FilterApplied,
+                    ExcludedSummary = backtest.ExcludedSummary,
                 };
-
-                result.Percentiles.AddRange(howManyForecast.CreateForecastDtos(50, 70, 85, 95));
+                result.Percentiles.AddRange(backtest.Percentiles.Select(ToDto));
 
                 return result;
             });
         }
+
+#pragma warning disable CS8524 // Every named reason has its sentence, and a new one without a sentence still fails the build.
+        private static string SentenceFor(BacktestRefusalReason refusal) => refusal switch
+        {
+            BacktestRefusalReason.StartTooRecent => "StartDate must be at least 14 days in the past.",
+            BacktestRefusalReason.PeriodTooShort => "EndDate must be at least 14 days after StartDate.",
+            BacktestRefusalReason.HistoryEndsAfterStart => "HistoricalEndDate must not be after StartDate.",
+            BacktestRefusalReason.HistoryStartNotBeforeItsEnd => "HistoricalStartDate must be before HistoricalEndDate.",
+        };
+#pragma warning restore CS8524
 
         public class ManualForecastInputDto
         {

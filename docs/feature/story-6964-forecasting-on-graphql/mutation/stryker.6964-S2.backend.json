@@ -1,0 +1,40 @@
+{
+  "allowed-slow-classes": [
+    "Tests.Acceptance.ForecastingOverGraphQl"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/ForecastController.cs",
+      "**/API/ForecastRealityCheckController.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/BacktestAnswer.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/BacktestPayload.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/RealityCheckAnswer.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/RealityCheckReadings.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/UnitBacktestField.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/UnitRealityCheckField.cs",
+      "**/Modules/Forecasting/Application/BacktestPeriods.cs",
+      "**/Modules/Forecasting/Application/Backtests.cs",
+      "**/Modules/Forecasting/Application/ForecastRealityCheckService.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.BacktestsTest|FullyQualifiedName~.BacktestPeriodsTest|FullyQualifiedName~.ForecastRealityCheckServiceTest|FullyQualifiedName~.RealityCheckVerdictPolicyTest|FullyQualifiedName~.ManualForecastsTest|FullyQualifiedName~.NewItemForecastsTest|FullyQualifiedName~.ForecastControllerTest|FullyQualifiedName~Tests.Acceptance.ForecastingOverGraphQl|FullyQualifiedName~.CommittedGraphQlSchemaTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

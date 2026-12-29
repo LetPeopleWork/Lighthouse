@@ -1265,15 +1265,15 @@ None.
 P6
 
 ```text
-Open a report of an upper unit, first while its data loads and then loaded.
+Open a report of an upper unit with its finished items, its started items and their size, first while its data loads and then loaded.
 ```
 
 ```text
-Both times the charts are named after the level's own items.
+Both times the charts are named after the level's own items, and the totals above the finished and the started ones count them by the same word.
 ```
 
 ```text
-The user reads the words of their level.
+The user reads the words of their level, in the title and in the total.
 ```
 
 ##### Disposition
@@ -1282,7 +1282,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/MetricsReportOnTheReportPage\.test\.tsx
 
-names the charts of a unit on an upper level after that level\'s own items
+names the charts of a unit on an upper level after that level\'s own items\, and counts them by that word
 
 ```text
 The word for the size is wrong inside the body of the chart.
@@ -1948,6 +1948,196 @@ None.
 
 ###### Obligations
 
+
+##### Covers
+
+P6
+
+```text
+The organisation calls Work Item Age 'Waiting Age'; draw the Load Balance Matrix.
+```
+
+```text
+Its age axis reads 'Total Waiting Age'.
+```
+
+```text
+The user reads their own word on the axis.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/LoadBalanceMatrixChart\.test\.tsx
+
+names its age axis in the organisation\'s own word
+
+```text
+The other axis and the labels of the averages keep a fixed abbreviation.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Change the days of a section that shows its chart, hold the new answer back, let it fail, then press Retry.
+```
+
+```text
+While it loads only the title and a spinner stand there, without the total or drawing of the days before; the failure shows 'Could not load' and Retry, also without the old total; then the new answer appears.
+```
+
+```text
+The user never takes a number of earlier days for a current one.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/dashboard\/ChartInAFrame\.test\.tsx
+
+shows nothing of the days before while the answer for other days is on its way\, nor when that fails\, until Retry brings it
+
+```text
+Reading the same days again hides the chart meanwhile.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Change the days of a Cycle Time Scatterplot that counts an outlier, while one of its two answers is held back and then fails.
+```
+
+```text
+The count of outliers is gone from beside the title while it loads and after it failed.
+```
+
+```text
+The user sees no count of earlier days and no control without a chart.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/dashboard\/ChartInAFrame\.test\.tsx
+
+counts the outliers beside its title only while the chart itself is there
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Open the chart of finished items of a unit on the lowest level and of one above it, outside of any report.
+```
+
+```text
+The total counts Work Items on the lowest level and Features above it, as the title does.
+```
+
+```text
+The user reads one word for the items in title and total, on the Metrics tab too.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/ThroughputOutsideTheTab\.test\.tsx
+
+draws a bar per day for \%s\, counts its items by their own word and opens those behind a bar
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P6
+
+```text
+The organisation calls Work Item Age 'Ticket Age' and its items Tickets.
+```
+
+```text
+The chart of the total age over time is called 'Tickets Total Ticket Age Over Time'.
+```
+
+```text
+The user reads their own word for the age wherever the chart is named.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/utils\/charts\/chartWords\.test\.ts
+
+calls \%s \%s everywhere
+
+```text
+A place takes the name of the chart from somewhere other than the one list of names.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P5
+
+```text
+The organisation calls Work Item Age 'Waiting Age'; search the picker of a new metrics report for 'waiting age'.
+```
+
+```text
+Both charts about it are found: the total over time and its process behaviour chart.
+```
+
+```text
+The user finds every chart about the age by their own word.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/CreatingAMetricsReport\.test\.tsx
+
+finds every chart about the age of the Work Items by the word the organisation has for it
+
+None.
+
+###### Obligations
+
+None.
 
 ### S3
 
@@ -2983,6 +3173,38 @@ a chart this version cannot name is sent at another place among the others
 
 
 
+##### Covers
+
+P8
+
+```text
+Open a metrics report at its own address, press Delete and confirm.
+```
+
+```text
+The list of the unit's reports opens without it; the deleted report is not asked for again, and the page never says that it no longer exists.
+```
+
+```text
+The user lands on the list and sees no message about a report they just deleted.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/ChangingAMetricsReport\.test\.tsx
+
+leads to the list without it\, and neither asks for it again nor says that it no longer exists
+
+```text
+The loading look of the report shows for a moment before the list opens, without a question to the server.
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
@@ -3127,26 +3349,6 @@ None.
 
 None.
 
-#### E8
-
-##### Promises
-
-P6
-
-```text
-An open metrics report shows its sections in the chosen order at full width, each with the title, look and numbers that the Metrics tab of the same unit shows for the same days. Its header names the days covered, ending today and as many as chosen, and when the unit's data was last updated.
-```
-
-```text
-'Same look and numbers' is judged on the titles, texts, values and drawn chart of the charts compared, with demo data; hover details and data shapes the demo set does not have are not compared.
-```
-
-yes
-
-None.
-
-None.
-
 #### E9
 
 ##### Promises
@@ -3267,26 +3469,6 @@ None.
 
 None.
 
-#### E15
-
-##### Promises
-
-P11
-
-```text
-A metrics report exported as PDF has one portrait page per section, in the chosen order, each with its title, the unit, the days covered and the day of printing, light even when the app is dark, with the chart fully drawn, none cut off or split. Exported together with Then & Now reports, those pages have the same text and page count as before.
-```
-
-```text
-The PDF is produced by Chromium only. That WebKit (Linux and Mac app, Safari) and Firefox also give portrait pages without shrinking cannot be observed by the declared commands; it rests on the maintainer's trial and a hand check.
-```
-
-yes
-
-None.
-
-None.
-
 #### E16
 
 ##### Promises
@@ -3347,26 +3529,6 @@ None.
 
 None.
 
-#### E19
-
-##### Promises
-
-P13
-
-```text
-The step Sections of a metrics report's wizard shows 'Include notes in the PDF' and 'With author names' above the report name, both off at first. A report made without touching them exports a PDF with no note. With the choice on, the exported PDF prints the report's notes after the last section, with author names when that is chosen and without them when it is not. The saved choice is still set after reload and when the report is edited.
-```
-
-```text
-Read from the PDF text of one browser engine with a few short notes; long notes that span pages, and the choice on report types that do not exist yet, are not observed.
-```
-
-None.
-
-None.
-
-None.
-
 #### E20
 
 ##### Promises
@@ -3387,6 +3549,86 @@ None.
 
 None.
 
+#### E21
+
+##### Promises
+
+P6
+
+```text
+An open metrics report shows its sections in the chosen order at full width, each chart under the name the picker offers it by, with the look and numbers the Metrics tab of the same unit shows for the same days. Its header names the days covered, ending today and as many as chosen, and when the unit's data was last updated.
+```
+
+```text
+Compared on the charts, texts, values and drawings reached with demo data; a wider report may draw more axis ticks and lines, and hover details and data shapes the demo set does not have are not compared.
+```
+
+None.
+
+None.
+
+None.
+
+#### E22
+
+##### Promises
+
+P11
+
+```text
+A metrics report exported as PDF has upright pages with the sections one below the other in the report's order, two charts on an A4 or Letter page, each with its title, and on every page the unit, the days covered and the day of printing, in the light theme also when the app is dark, with the charts fully drawn and none cut off or split; a section that does not fit whole moves to the next page. Exported together with Then & Now reports, those pages look as before.
+```
+
+```text
+The PDF is produced by Chromium only; WebKit, Firefox and the print dialog are not observed. Then & Now pages are compared by text and page count, not pixel by pixel.
+```
+
+None.
+
+None.
+
+None.
+
+#### E23
+
+##### Promises
+
+P13
+
+```text
+The step Sections of a metrics report's wizard offers 'Include notes in the PDF' above the report name, off at first; ticking it brings 'With author names', already ticked. A report made without touching it exports a PDF with no note. With notes included, the PDF prints the report's notes after the last section, with author names when that is ticked and without them when it is not. The saved choice is still set after reload and when the report is edited.
+```
+
+```text
+Read from the PDF text of one browser engine with a few short notes; long notes that span pages, and report types that do not exist yet, are not observed.
+```
+
+None.
+
+None.
+
+None.
+
+#### E24
+
+##### Promises
+
+P8
+
+```text
+After Delete on a metrics report's own page and confirming, the reader is on the list of reports, the report is gone from it, and nothing tells the reader that the report no longer exists.
+```
+
+```text
+Seen for the deleting reader only, in one browser engine; a message that shows and vanishes very quickly may be missed, and others who have the deleted report open are not covered.
+```
+
+None.
+
+None.
+
+None.
+
 ### Waivers
 
 None.
@@ -3397,4 +3639,224 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show wizard: sections numbered in order; Add sections picker stays open after each Add until Done; new ones at end; moved by click and keyboard only and removed; emptied list says 'No sections yet' and Create greyed; saved report and reload show chosen order including a chart twice. Picker: categories with counts, search keeps headings, hides empty category, 'No section matches'; renamed terms (Lead Time, Output, Load, Waiting Age, Tickets) shown and found; Then&Now picker plain list. Days start 90; 0 and 3651 refused in UI and GraphQL RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; reports on levels 1,2,3. Notes box off at first, ticking gives With author names ticked; stored and kept in edit.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show wizard: sections numbered in order; Add sections picker stays open after each Add until Done; new ones at end; moved by click and keyboard only and removed; emptied list says 'No sections yet' and Create greyed; saved report and reload show chosen order including a chart twice. Picker: categories with counts, search keeps headings, hides empty category, 'No section matches'; renamed terms (Lead Time, Output, Load, Waiting Age, Tickets) shown and found; Then&Now picker plain list. Days start 90; 0 and 3651 refused in UI and GraphQL RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; reports on levels 1,2,3. Notes box off at first, ticking gives With author names ticked; stored and kept in edit.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+wizard probe section 10: Then & Now step and picker are the same component: five metrics with numbers, plain list without heading, 'in report' ones have no Add button; Load removed after ticking Average, report saved, edit re-adds Load at end with Average still ticked and its captured values shown; stored captures kept.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+before probe, report with WIP captures removed from its row: picker shows 'WIP <Not captured for this report>' with no Add button, also when searched; other metrics stay addable.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show before: five Then & Now reports made by the previous version (notes with names, without, none, nothing chosen, own order): page text, PDF text and page count, REST answer and stored row unchanged under this version; edit wizard shows each notes choice; Save without change keeps page, PDF with its notes, stored content (only concurrencyToken changes).
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show wizard: sections numbered in order; Add sections picker stays open after each Add until Done; new ones at end; moved by click and keyboard only and removed; emptied list says 'No sections yet' and Create greyed; saved report and reload show chosen order including a chart twice. Picker: categories with counts, search keeps headings, hides empty category, 'No section matches'; renamed terms (Lead Time, Output, Load, Waiting Age, Tickets) shown and found; Then&Now picker plain list. Days start 90; 0 and 3651 refused in UI and GraphQL RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; reports on levels 1,2,3. Notes box off at first, ticking gives With author names ticked; stored and kept in edit.
+```
+
+```text
+metrics-reports-show change: rename, days and sections edit, note add (there after reload) stored; reader Sam sees only Export, GraphQL create/edit/delete and REST delete refused; second save on outdated report refused 'This report was changed by someone else. Reload to see their changes.' for metrics and Then&Now, nothing lost. Stored row with unknown kind s90 and unknown chart s91 opens and keeps both after rename, move and add.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show charts: per level, picker offers the tab's large charts under the same group names; on levels 2 and 3 it also offers Estimation vs. Cycle Time, which that unit's tab does not show (public docs: the tab hides it when no estimation field is configured; report section says 'No estimates to show'). Charts titled as in picker incl. 'Cycle Time Scatterplot' (tab 'Cycle Time'), also after reload; values and drawings match tab apart from axis ticks and a tab hover label. After 7 new items the unsaved report showed 38 instead of 31, as the tab did; stored row holds only days and sections. Wrong-level and unknown charts refused on create and edit (CHART_NOT_ON_THIS_LEVEL, UNKNOWN_CHART), stored row unchanged.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show charts: per level, picker offers the tab's large charts under the same group names; on levels 2 and 3 it also offers Estimation vs. Cycle Time, which that unit's tab does not show (public docs: the tab hides it when no estimation field is configured; report section says 'No estimates to show'). Charts titled as in picker incl. 'Cycle Time Scatterplot' (tab 'Cycle Time'), also after reload; values and drawings match tab apart from axis ticks and a tab hover label. After 7 new items the unsaved report showed 38 instead of 31, as the tab did; stored row holds only days and sections. Wrong-level and unknown charts refused on create and edit (CHART_NOT_ON_THIS_LEVEL, UNKNOWN_CHART), stored row unchanged.
+```
+
+### E10
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show slow: failing section 'Could not load.' with Retry, held section a spinner, others drawn; Retry brings it back; after days 90 to 30 and 30 to 60 with held or failing answers no old number was shown.
+```
+
+### E11
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show change: rename, days and sections edit, note add (there after reload) stored; reader Sam sees only Export, GraphQL create/edit/delete and REST delete refused; second save on outdated report refused 'This report was changed by someone else. Reload to see their changes.' for metrics and Then&Now, nothing lost. Stored row with unknown kind s90 and unknown chart s91 opens and keeps both after rename, move and add.
+```
+
+### E12
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show change: rename, days and sections edit, note add (there after reload) stored; reader Sam sees only Export, GraphQL create/edit/delete and REST delete refused; second save on outdated report refused 'This report was changed by someone else. Reload to see their changes.' for metrics and Then&Now, nothing lost. Stored row with unknown kind s90 and unknown chart s91 opens and keeps both after rename, move and add.
+```
+
+### E13
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show free: without Premium the type step says 'Community includes 1 Metrics report per Team. Delete it, or use Premium for unlimited reports.' and greys that type before anything is filled, Then&Now still creatable, a second of each refused over GraphQL REPORT_CAP_REACHED. Wizard for several units offers only Then & Now and created 3.
+```
+
+### E14
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show free: without Premium the type step says 'Community includes 1 Metrics report per Team. Delete it, or use Premium for unlimited reports.' and greys that type before anything is filled, Then&Now still creatable, a second of each refused over GraphQL REPORT_CAP_REACHED. Wizard for several units offers only Then & Now and created 3.
+```
+
+### E16
+
+met
+
+#### Observations
+
+```text
+pdf probe 2,8 (scratch/pdf.log): dark app gives white A4 portrait pages; 3 charts on 2 pages, 23 charts on 12 pages (two per page), each with unit, days, 'Produced' time; landscape option gives 3 and 23 pages, one chart per page, none split; page states only @page margin 12mm; axis titles not found by text extraction are the rotated ones; 'Average = n' labels of some Process Behaviour Charts also not found.
+```
+
+### E17
+
+met
+
+#### Observations
+
+```text
+pdf probe 6-7: failing chart that had loaded gives 0 print calls and 'Work Items Completed could not be loaded, so no PDF was made. / Retry'; Retry after recovery prints once; after data change the PDF made from the open page shows Total 70 (page had 63).
+```
+
+### E18
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show charts: per level, picker offers the tab's large charts under the same group names; on levels 2 and 3 it also offers Estimation vs. Cycle Time, which that unit's tab does not show (public docs: the tab hides it when no estimation field is configured; report section says 'No estimates to show'). Charts titled as in picker incl. 'Cycle Time Scatterplot' (tab 'Cycle Time'), also after reload; values and drawings match tab apart from axis ticks and a tab hover label. After 7 new items the unsaved report showed 38 instead of 31, as the tab did; stored row holds only days and sections. Wrong-level and unknown charts refused on create and edit (CHART_NOT_ON_THIS_LEVEL, UNKNOWN_CHART), stored row unchanged.
+```
+
+### E20
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show before: five Then & Now reports made by the previous version (notes with names, without, none, nothing chosen, own order): page text, PDF text and page count, REST answer and stored row unchanged under this version; edit wizard shows each notes choice; Save without change keeps page, PDF with its notes, stored content (only concurrencyToken changes).
+```
+
+```text
+metrics-reports-show pdf: dark app gives white upright A4 pages, two charts per page in report order, each titled, unit/days/produced line on every page, drawings not cut; 23 charts on 12 pages, landscape one per page none split; no notes when untouched, notes after last chart with names when ticked, without when names unticked; combined PDF with two Then&Now keeps their text and each its own notes choice; failing chart: no print, 'Work Items Completed could not be loaded, so no PDF was made. / Retry', Retry prints.
+```
+
+### E21
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show charts: per level, picker offers the tab's large charts under the same group names; on levels 2 and 3 it also offers Estimation vs. Cycle Time, which that unit's tab does not show (public docs: the tab hides it when no estimation field is configured; report section says 'No estimates to show'). Charts titled as in picker incl. 'Cycle Time Scatterplot' (tab 'Cycle Time'), also after reload; values and drawings match tab apart from axis ticks and a tab hover label. After 7 new items the unsaved report showed 38 instead of 31, as the tab did; stored row holds only days and sections. Wrong-level and unknown charts refused on create and edit (CHART_NOT_ON_THIS_LEVEL, UNKNOWN_CHART), stored row unchanged.
+```
+
+### E22
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show pdf: dark app gives white upright A4 pages, two charts per page in report order, each titled, unit/days/produced line on every page, drawings not cut; 23 charts on 12 pages, landscape one per page none split; no notes when untouched, notes after last chart with names when ticked, without when names unticked; combined PDF with two Then&Now keeps their text and each its own notes choice; failing chart: no print, 'Work Items Completed could not be loaded, so no PDF was made. / Retry', Retry prints.
+```
+
+### E23
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show wizard: sections numbered in order; Add sections picker stays open after each Add until Done; new ones at end; moved by click and keyboard only and removed; emptied list says 'No sections yet' and Create greyed; saved report and reload show chosen order including a chart twice. Picker: categories with counts, search keeps headings, hides empty category, 'No section matches'; renamed terms (Lead Time, Output, Load, Waiting Age, Tickets) shown and found; Then&Now picker plain list. Days start 90; 0 and 3651 refused in UI and GraphQL RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; reports on levels 1,2,3. Notes box off at first, ticking gives With author names ticked; stored and kept in edit.
+```
+
+```text
+metrics-reports-show pdf: dark app gives white upright A4 pages, two charts per page in report order, each titled, unit/days/produced line on every page, drawings not cut; 23 charts on 12 pages, landscape one per page none split; no notes when untouched, notes after last chart with names when ticked, without when names unticked; combined PDF with two Then&Now keeps their text and each its own notes choice; failing chart: no print, 'Work Items Completed could not be loaded, so no PDF was made. / Retry', Retry prints.
+```
+
+### E24
+
+met
+
+#### Observations
+
+```text
+metrics-reports-show change step 8: after confirming Delete on the metrics report's page, the address is /levels/1/units/1/reports and the page shows the list 'Create Report / Name / Type / Created / Actions / Saved by Sam / Then & Now / Renamed here / Metrics' without the deleted report and no message. 'This report no longer exists.' appears only when the command then opens /levels/1/units/1/reports/1 again on purpose; opening the list again shows it as before; nothing stored for report 1.
+```

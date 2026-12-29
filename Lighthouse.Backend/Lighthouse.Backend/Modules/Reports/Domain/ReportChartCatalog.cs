@@ -45,6 +45,15 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
             ["cycle-time-scatterplot"] = ["sleLine", "percentileLines", "hideOutliers", "namedCycleTime"],
             ["work-item-aging"] = ["sleLine", "percentileLines", "ageLinesFrom", "background"],
             ["feature-size"] = ["percentileLines", "sizeAgainst", "states"],
+            ["throughput"] = ["filtered"],
+            ["work-in-progress-over-time"] = ["wipLimitLine"],
+            ["cumulative-flow"] = ["trendLine"],
+            ["time-per-state"] = ["namedCycleTime"],
+            ["predictability-score"] = ["filtered"],
+            ["percentiles-over-time"] = ["percentilesOf"],
+            ["within-sle-over-time"] = ["horizonDays"],
+            ["process-behaviour-over-time"] = ["metric"],
+            ["throughput-process-behaviour"] = ["filtered"],
         };
 
         public static IReadOnlyList<string> SettingsOf(string chart) => Settings.GetValueOrDefault(chart, []);

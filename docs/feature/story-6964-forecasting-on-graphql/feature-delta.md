@@ -306,3 +306,29 @@ last examination names the narrowed promise.
 3. After a failed run, the headings of the new item forecast name the types and the day of the result still shown.
 4. While a day of the new item forecast is half typed, the message is the existing sentence "Failed to run new item forecast. Please try again."
    instead of a technical text of the server.
+
+### S2: what its tests settled (2026-12-29)
+
+| # | Choice | Why |
+|---|---|---|
+| X12 | `ForecastRealityCheck` takes the unit's name from the page (`unitName`), so it changes by more than its imports | The label of its table names the unit, and the answer no longer carries that name. Nothing changes on the screen |
+| X13 | `backtest/backtestDays.westOfUtc.test.ts` belongs to the tests written before the code: the days asked for and the days answered, west of UTC. It is frozen like the others, but the nwdes record does not name it, so the host checks that it stays unchanged | The other tests run in Zurich only, where a day read as UTC still shows as that day. The first review asked for it. The record cannot be closed again: 15 entries of S1 name files that S1 moved or deleted, and S1 is delivered |
+| X14 | `useBacktest(unit, hasForecastFilter)` and `backtestRefusalSentence(reason)` are the names the tests bind; the answer is `backtest { backtest refusal { reason } }` | The design named the hook and the enum, not their form |
+| X15 | `BacktestPeriods` and `BacktestRefusalReason` live in the module's Application, not in its Domain. The nwdes design record still names the Domain paths, because it cannot be closed again (see X13) | The old address checks the dates before it looks up the unit and words the refusal, so `ForecastController` uses both types. The boundary rule lets the API reach Application and not Domain, and its list of exceptions may only shrink. `ItemCountForecast`, `ForecastDate` and `OutlookReason` already live there |
+| X16 | A reality check that is reopened while its run is still going asks again only when the filter choice or the unit is another one, and the older answer is then dropped. With the same question it keeps waiting for the run that is going | P5 and E7 together. The old page showed the answer for the old filter choice under the new one. The review of S2 found it |
+
+A half typed backtest date is not described anywhere. S2 keeps what happens today.
+
+**An idea for the improvement backlog, not part of this Story:** `ForecastingApplicationLayoutArchUnitTest` (Story 6380) names the types of the module by hand.
+A rule that reads them from the namespace would need no new entry per class. The review of S2's tests raised it; the maintainer decides.
+
+**Decision of the maintainer (2026-12-29)**
+
+| # | Decision |
+|---|---|
+| V8 | S2's code starts although the third review of its tests is recorded as rejected. The real gaps are fixed. The rows of the date rules get readable names; the hand list in `ForecastingApplicationLayoutArchUnitTest` stays as it is. S2's tests get no further review of their own; the review of the whole Story covers them |
+
+The reviewer's example for the hand list, a class of `Application` that uses a GraphQL adapter, is already forbidden for the whole module by namespace in
+`ForecastingModuleBoundariesArchUnitTest`.
+
+**Afterwards:** the reviewer read that rule, dropped the finding and accepted S2's tests at `d95b2ffb0`, with nothing open.

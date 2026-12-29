@@ -1,7 +1,9 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { RunChartData } from "../../../models/Metrics/RunChartData";
+import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
+import { TerminologyOverride } from "../../../services/TerminologyContext";
 import { formatLocalDate } from "../../../utils/date/localDate";
 import TotalWorkItemAgeRunChart from "./TotalWorkItemAgeRunChart";
 
@@ -46,11 +48,13 @@ const lineChartProps = vi.hoisted(() => ({
 			params: { dataIndex: number },
 		) => string;
 	}>,
+	ageAxisLabel: undefined as string | undefined,
 }));
 
 vi.mock("@mui/x-charts", () => ({
-	LineChart: vi.fn(({ series }) => {
+	LineChart: vi.fn(({ series, yAxis }) => {
 		lineChartProps.series = series;
+		lineChartProps.ageAxisLabel = yAxis?.[0]?.label;
 		return <div data-testid="line-chart" />;
 	}),
 }));
@@ -102,6 +106,23 @@ describe("TotalWorkItemAgeRunChart", () => {
 		expect(
 			screen.getByText("Total Work Item Age Over Time"),
 		).toBeInTheDocument();
+	});
+
+	it("names the chart and its age axis in the organisation's own word", () => {
+		render(
+			<TerminologyOverride
+				terms={{ [TERMINOLOGY_KEYS.WORK_ITEM_AGE]: "Waiting Age" }}
+			>
+				<TotalWorkItemAgeRunChart
+					ownerKind="team"
+					wipOverTimeData={new RunChartData({}, 0, 0)}
+					startDate={new Date("2025-01-01")}
+				/>
+			</TerminologyOverride>,
+		);
+
+		expect(screen.getByText("Total Waiting Age Over Time")).toBeInTheDocument();
+		expect(lineChartProps.ageAxisLabel).toBe("Total Waiting Age (days)");
 	});
 
 	it("renders with custom title", () => {

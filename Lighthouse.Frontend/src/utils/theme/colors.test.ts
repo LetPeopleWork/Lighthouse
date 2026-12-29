@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	FORECAST_GRADES,
 	type ForecastGrade,
-} from "../../models/Forecasts/RealityCheckResult";
+} from "../../models/Forecasts/ForecastGrade";
 import {
 	appColors,
 	calculateContrastRatio,

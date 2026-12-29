@@ -2,6 +2,8 @@ import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { render, screen } from "@testing-library/react";
 import type React from "react";
 import { describe, expect, it } from "vitest";
+import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { TerminologyOverride } from "../../../services/TerminologyContext";
 import { formatUtcDate } from "../../../utils/date/localDate";
 import { appColors } from "../../../utils/theme/colors";
 import LoadBalanceMatrixChart from "./LoadBalanceMatrixChart";
@@ -65,6 +67,18 @@ describe("LoadBalanceMatrixChart", () => {
 		expect(screen.getByText("Total Work Item Age")).toBeInTheDocument();
 		expect(screen.getByText("WIP")).toBeInTheDocument();
 		expect(screen.getByTestId("load-balance-matrix-svg")).toBeInTheDocument();
+	});
+
+	it("names its age axis in the organisation's own word", () => {
+		renderWithTheme(
+			<TerminologyOverride
+				terms={{ [TERMINOLOGY_KEYS.WORK_ITEM_AGE]: "Waiting Age" }}
+			>
+				<LoadBalanceMatrixChart data={createData()} />
+			</TerminologyOverride>,
+		);
+
+		expect(screen.getByText("Total Waiting Age")).toBeInTheDocument();
 	});
 
 	it("scales uniformly so matrix points stay circular on any container ratio", () => {

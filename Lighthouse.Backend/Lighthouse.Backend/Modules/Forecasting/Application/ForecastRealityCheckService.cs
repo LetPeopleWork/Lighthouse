@@ -14,7 +14,10 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         IHowManySimulation howManySimulation,
         IUnitThroughput unitThroughput,
         IBlackoutPeriodService blackoutPeriodService,
-        ILighthouseClock clock)
+        ILighthouseClock clock,
+        ILeafCapacityStore leafCapacityStore,
+        IForecastThroughput forecastThroughput,
+        ILogger<ForecastRealityCheckService> logger)
         : IForecastRealityCheckService
     {
         private static readonly int[] StandardWindowDays = [14, 30, 60, 90];
@@ -23,8 +26,11 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 
         private static readonly int[] ConfidenceLevels = [50, 70, 85, 95];
 
-        public RealityCheckResultDto Run(Team team, LeafCapacityView capacity, ThroughputFilterMode mode)
+        public RealityCheckResultDto Run(Team team, ThroughputFilterMode mode)
         {
+            logger.LogInformation("Reality check run for Team {TeamId} (filter override: {FilterOverride:l})", team.Id, FilterOverrideNamed(mode));
+
+            var capacity = leafCapacityStore.ForTeam(UnitId.ForTeam(team.Id));
             var anchorDate = clock.Today;
             var sampledWindowDays = WindowsToSample(capacity);
             var periods = HorizonDays
@@ -35,7 +41,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
                 .ToList();
             var denominator = CountWhatWasEvaluated(cells);
 
-            return new RealityCheckResultDto(
+            var result = new RealityCheckResultDto(
                 team.Id,
                 team.Name,
                 anchorDate,
@@ -49,7 +55,19 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
                 CoverageOfEachLevel(cells, denominator.RunsEvaluated),
                 cells,
                 [.. periods.Select(period => period.AsDto())]);
+            var status = forecastThroughput.StatusOf(team, mode);
+
+            return result with { FilterApplied = status.FilterApplied, ExcludedSummary = status.ExcludedSummary };
         }
+
+#pragma warning disable CS8524 // Every named mode has its word, and a new one without a word still fails the build.
+        private static string FilterOverrideNamed(ThroughputFilterMode mode) => mode switch
+        {
+            ThroughputFilterMode.ApplyFilter => "on",
+            ThroughputFilterMode.SkipFilter => "off",
+            ThroughputFilterMode.RespectTeamSetting => "none",
+        };
+#pragma warning restore CS8524
 
         // The Team's own setting is the window its forecasts actually use, so it is always among those checked,
         // even when it is not one of the standard lengths. A Team with no rolling window of its own adds nothing.

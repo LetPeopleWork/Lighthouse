@@ -362,8 +362,10 @@ def topic_change(app):
     show_row(app, later, "stored after that")
 
     in_the_browser(at, heading("8. Alex deletes the report"), ["open the report", path], ["press on the page", {"button": "Delete"}],
-                   ["read the question"], ["press", {"button": "Delete"}], ["open the page", path],
-                   ["read the row", {"report": report}], ["open the page", {"path": here}])
+                   ["read the question"], ["press", {"button": "Delete"}], ["read the page"],
+                   text(f"  Alex opens the address of the deleted report once more, {path['path']}:"), ["open the page", path],
+                   ["read the row", {"report": report}], text(f"  Alex opens the list of reports, {here}:"),
+                   ["open the page", {"path": here}])
 
 
 # ------------------------------------------------------------------------------------------------------------------ free

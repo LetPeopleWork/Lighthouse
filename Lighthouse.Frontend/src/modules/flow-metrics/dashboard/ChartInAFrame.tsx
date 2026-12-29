@@ -17,7 +17,7 @@ import {
 import type { ChartUnit, UnitKey } from "../charts/chartUnit";
 import type { ChartView } from "../charts/standAloneChart";
 import { useChartUnit } from "../charts/useChartUnit";
-import type { DayRange } from "../reads/metricRead";
+import { type DayRange, questionOf } from "../reads/metricRead";
 import { useAskAgain } from "../reads/useAskAgain";
 import { type ChartWidgetDefinition, chartWidgets } from "./chartWidgets";
 import type { LargeChartKey } from "./largeCharts";
@@ -163,7 +163,8 @@ export const ChartInAFrame = ({
 				{isNear && chartUnit !== null ? (
 					<ChartSettingsContext value={settings ?? null}>
 						<ChartOfUnit
-							key={chart}
+							// Other days start the chart anew, so nothing of the days before stands in while they load.
+							key={`${chart}:${questionOf(unit, range)}`}
 							chart={chart}
 							unit={chartUnit}
 							unitStatus={status}

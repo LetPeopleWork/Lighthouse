@@ -156,7 +156,7 @@ const openTheChart = (of = LEAF_UNIT) => {
 const barsOnScreen = () =>
 	screen.getAllByTestId("bar").map((bar) => bar.textContent);
 
-const theFrameAround = (text: string) =>
+const theFrameAround = (text: RegExp) =>
 	screen
 		.getByText(text)
 		.closest<HTMLElement>("[data-testid^='widget-shell-body-']");
@@ -182,6 +182,7 @@ describe("The throughput chart outside the Metrics tab", () => {
 			sample.leafUnit.throughput,
 			["ID", "Name", "Type", "State", "Closed", "Cycle Time"],
 			["User Story", "Bug"],
+			"Total: 3 Work Items",
 		],
 		[
 			"an upper unit",
@@ -189,15 +190,16 @@ describe("The throughput chart outside the Metrics tab", () => {
 			sample.upperUnit.throughput,
 			["ID", "Name", "Type", "State", "Owned by", "Closed", "Cycle Time"],
 			["Epic", "Payments"],
+			"Total: 3 Features",
 		],
 	])(
-		"draws a bar per day for %s and opens the items behind a bar",
-		async (_unit, of, answer, columns, inTheList) => {
+		"draws a bar per day for %s, counts its items by their own word and opens those behind a bar",
+		async (_unit, of, answer, columns, inTheList, total) => {
 			theServerAnswers(fromTheSample);
 
 			openTheChart(of);
 
-			expect(await screen.findByText("Total: 3 Work Items")).toBeVisible();
+			expect(await screen.findByText(total)).toBeVisible();
 			expect(barsOnScreen()).toEqual(barsOf(answer.days));
 
 			fireEvent.click(screen.getAllByTestId("bar")[2]);
@@ -287,14 +289,14 @@ describe("The throughput chart outside the Metrics tab", () => {
 			await vi.waitFor(() => expect(theQuestionsAsked()).toHaveLength(2));
 
 			expect(screen.getByRole("progressbar")).toBeInTheDocument();
-			expect(theFrameAround("Total: 3 Work Items")).toHaveStyle({
+			expect(theFrameAround(/^Total: 3 /)).toHaveStyle({
 				opacity: "0.4",
 			});
 			await actAndSettle(() =>
 				held.resolve(sample.leafUnit.throughputFiltered),
 			);
-			expect(await screen.findByText("Total: 2 Work Items")).toBeVisible();
-			expect(theFrameAround("Total: 2 Work Items")).not.toHaveStyle({
+			expect(await screen.findByText(/^Total: 2 /)).toBeVisible();
+			expect(theFrameAround(/^Total: 2 /)).not.toHaveStyle({
 				opacity: "0.4",
 			});
 			expect(screen.queryByRole("progressbar")).toBeNull();
@@ -318,8 +320,8 @@ describe("The throughput chart outside the Metrics tab", () => {
 			expect(screen.getByRole("progressbar")).toBeInTheDocument();
 			await actAndSettle(() => held[1](sample.leafUnit.throughput));
 
-			expect(await screen.findByText("Total: 3 Work Items")).toBeVisible();
-			expect(screen.queryByText("Total: 2 Work Items")).toBeNull();
+			expect(await screen.findByText(/^Total: 3 /)).toBeVisible();
+			expect(screen.queryByText(/^Total: 2 /)).toBeNull();
 		},
 	);
 });
