@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { timeAFrameIsGivenMs } from "./PrintFrameHost";
+import { timeAFrameIsGivenMs } from "./timeAFrameIsGiven";
 
 describe("the time a print frame is given", () => {
 	it.each([

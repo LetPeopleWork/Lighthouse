@@ -42,12 +42,11 @@ import { reportNotesQueryKeyOf } from "../reportOwner";
 import { requestWithNotes } from "../wizard/notesInPdf";
 import type { PrintedReport } from "./bundleState";
 import PrintSheet from "./PrintSheet";
+import type { PrintPageLook } from "./printPageLook";
 import type { PrintReadPort } from "./printReadPort";
+import type { PrintTerms } from "./printTerms";
 import ReportPrintBundle from "./ReportPrintBundle";
-import ReportPrintContent, {
-	type PrintPageLook,
-	type PrintTerms,
-} from "./ReportPrintContent";
+import ReportPrintContent from "./ReportPrintContent";
 
 /**
  * The notes of a report in its PDF: printed after the sections when the report's creator asked for them, with or

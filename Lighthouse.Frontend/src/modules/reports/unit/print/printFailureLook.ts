@@ -1,14 +1,10 @@
 import { finalFailureOf } from "../wizard/reportRefusalCopy";
+import type { FailureLook } from "./failureLook";
 import type { PrintPageState } from "./printPageState";
 import {
 	PART_OF_THE_PAGE_COULD_NOT_BE_LOADED,
 	THE_REPORT_COULD_NOT_BE_LOADED,
 } from "./usePrintOnce";
-
-export interface FailureLook {
-	readonly message?: string;
-	readonly retry?: () => void;
-}
 
 interface AsksAgain {
 	readonly forTheReport: () => void;

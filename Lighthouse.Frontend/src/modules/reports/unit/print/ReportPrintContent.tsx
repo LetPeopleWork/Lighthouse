@@ -1,13 +1,14 @@
 import type React from "react";
 import { useEffect, useRef } from "react";
 import { LIGHTHOUSE_MARK } from "../../../../components/App/LetPeopleWork/LighthouseLogo";
-import type { LevelWords } from "../../../../models/Levels/LevelWords";
 import { WidgetBody } from "../../../../pages/Common/MetricsView/WidgetShell";
 import type { WidgetStatus } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { IReport, IReportOwner } from "../../models/Report";
 import type { IReportNote } from "../../models/ReportNote";
 import { useReportRead } from "../useReportRead";
+import { ownerLineOf, printTitleOf } from "./PrintedPages";
 import { printableReport } from "./printableReport";
+import type { PrintContentEffects } from "./printContentEffects";
 import {
 	askAgain,
 	askAgainIfMissing,
@@ -15,16 +16,14 @@ import {
 	freshAnswerOf,
 } from "./printedRead";
 import { failureLookOf } from "./printFailureLook";
+import type { PrintPageLook } from "./printPageLook";
 import { type PrintPageState, printPageStateOf } from "./printPageState";
 import type { PrintReadPort } from "./printReadPort";
-import ReportPrintDocument, {
-	ownerLineOf,
-	printTitleOf,
-} from "./ReportPrintDocument";
+import type { PrintTerms } from "./printTerms";
+import ReportPrintDocument from "./ReportPrintDocument";
 import { useLoadedOnceDrawn } from "./useLoadedOnceDrawn";
 import { useNotesToPrint } from "./useNotesToPrint";
 import { useOwnerName } from "./useOwnerName";
-import type { PrintEffectPort, PrintFailureLook } from "./usePrintOnce";
 
 const PREPARING = "Preparing the PDF…";
 
@@ -33,28 +32,6 @@ const THE_PRINTED_FACES = [
 	'400 1em "Quicksand Variable"',
 	'700 1em "Quicksand Variable"',
 ];
-
-/** What the printed report needs of the instance's terms: reading them, and asking for them again, but never changing them. */
-export interface PrintTerms {
-	readonly getTerm: (key: string) => string;
-	/** The organization's words for the units of each level. */
-	readonly wordsOf: (level: number) => LevelWords;
-	readonly isLoading: boolean;
-	readonly error: string | null;
-	readonly refetch: () => void;
-}
-
-/** What the printed report asks of the browser of the window it is drawn in: its fonts, its pictures and its title. */
-export type PrintContentEffects = Pick<
-	PrintEffectPort,
-	"loadFonts" | "loadPicture" | "setTitle"
->;
-
-/** Where the printed report stands, for whatever it is drawn on. */
-export interface PrintPageLook {
-	readonly state: PrintPageState;
-	readonly failure: PrintFailureLook;
-}
 
 interface ReportPrintContentProps {
 	readonly owner: IReportOwner;

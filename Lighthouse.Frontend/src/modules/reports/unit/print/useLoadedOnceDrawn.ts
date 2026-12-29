@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { PrintLoadState } from "./printPageState";
+import type { PrintLoadState } from "./printLoadState";
 
 interface AskedOfTheBrowser {
 	readonly state: PrintLoadState;

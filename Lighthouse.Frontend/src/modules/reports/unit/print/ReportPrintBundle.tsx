@@ -7,13 +7,12 @@ import {
 	type PrintedReport,
 } from "./bundleState";
 import { withTheCredit } from "./CreditFooter";
+import type { PrintContentEffects } from "./printContentEffects";
+import type { PrintPageLook } from "./printPageLook";
 import type { PrintPageState } from "./printPageState";
 import type { PrintReadPort } from "./printReadPort";
-import ReportPrintContent, {
-	type PrintContentEffects,
-	type PrintPageLook,
-	type PrintTerms,
-} from "./ReportPrintContent";
+import type { PrintTerms } from "./printTerms";
+import ReportPrintContent from "./ReportPrintContent";
 
 /** The name the PDF of several reports is offered under. */
 const SEVERAL_REPORTS_TITLE = "Lighthouse reports";

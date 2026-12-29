@@ -1,7 +1,7 @@
 import { Box, Typography } from "@mui/material";
 import type React from "react";
 import LighthouseLogo from "../../../../components/App/LetPeopleWork/LighthouseLogo";
-import type { PrintPageLook } from "./ReportPrintContent";
+import type { PrintPageLook } from "./printPageLook";
 
 const BRANDING = "Made with Lighthouse by LetPeopleWork · letpeople.work";
 

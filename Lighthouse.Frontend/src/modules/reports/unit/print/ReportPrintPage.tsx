@@ -4,11 +4,10 @@ import type { IReportOwner } from "../../models/Report";
 import { reportsPathOf } from "../reportOwner";
 import { withTheCredit } from "./CreditFooter";
 import PrintSheet from "./PrintSheet";
+import type { PrintContentEffects } from "./printContentEffects";
 import type { PrintReadPort } from "./printReadPort";
-import ReportPrintContent, {
-	type PrintContentEffects,
-	type PrintTerms,
-} from "./ReportPrintContent";
+import type { PrintTerms } from "./printTerms";
+import ReportPrintContent from "./ReportPrintContent";
 
 interface ReportPrintPageProps {
 	readonly ownerLevel: IReportOwner["level"];

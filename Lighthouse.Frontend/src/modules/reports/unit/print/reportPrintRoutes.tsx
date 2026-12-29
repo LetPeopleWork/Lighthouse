@@ -12,8 +12,9 @@ import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import type { IReportOwner } from "../../models/Report";
 import { browserPrintEffects } from "./browserPrintEffects";
+import type { PrintContentEffects } from "./printContentEffects";
 import type { PrintReadPort } from "./printReadPort";
-import type { PrintContentEffects, PrintTerms } from "./ReportPrintContent";
+import type { PrintTerms } from "./printTerms";
 import type { PrintEffectPort } from "./usePrintOnce";
 
 const ReportPrintPage = lazy(() => import("./ReportPrintPage"));

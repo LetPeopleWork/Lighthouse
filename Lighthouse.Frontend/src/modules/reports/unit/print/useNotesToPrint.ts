@@ -4,7 +4,7 @@ import type { IReportNote } from "../../models/ReportNote";
 import { printedNotesQueryKeyOf } from "../reportOwner";
 import { useRetryUnlessFinal } from "../useRetryUnlessFinal";
 import { askAgainIfMissing, fetchedAtOf, freshAnswerOf } from "./printedRead";
-import type { PrintNotesRead } from "./printPageState";
+import type { PrintNotesRead } from "./printPageInputs";
 import type { PrintReadPort } from "./printReadPort";
 
 const NO_NOTES: readonly IReportNote[] = [];

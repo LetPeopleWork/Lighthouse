@@ -3,13 +3,9 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { aRefusal } from "../../../../tests/ReportsTestKit";
-import {
-	type PrintLoadState,
-	type PrintNotesRead,
-	type PrintPageInputs,
-	type PrintPageState,
-	printPageStateOf,
-} from "./printPageState";
+import type { PrintLoadState } from "./printLoadState";
+import type { PrintNotesRead, PrintPageInputs } from "./printPageInputs";
+import { type PrintPageState, printPageStateOf } from "./printPageState";
 
 /**
  * What the print page shows is decided from what it has, and from nothing else. It is ready only when a report
