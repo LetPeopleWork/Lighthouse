@@ -2,7 +2,6 @@ import { Box, Paper, Typography } from "@mui/material";
 import { type ReactNode, useMemo, useState } from "react";
 import { WidgetHeaderSlotContext } from "../../../components/Common/Charts/widgetHeaderSlot";
 import InfoPopoverButton from "../../../components/Common/InfoPopoverButton/InfoPopoverButton";
-import { ChartNaming } from "../../../context/ChartNaming";
 import { useChartName } from "../../../hooks/useChartHeading";
 import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
 import { useNearViewport } from "../../../hooks/useNearViewport";
@@ -25,6 +24,15 @@ import { WordsOfUnit } from "./WordsOfUnit";
 const FRAME_HEIGHT = 564;
 const COULD_NOT_LOAD = "Could not load.";
 
+/**
+ * The frame names the chart in every state, so the title every chart draws for the Metrics tab, its first h6, is taken out here:
+ * otherwise the (i) could not share the title's line, and the title would move when the chart arrives.
+ */
+const WITHOUT_ITS_OWN_TITLE = {
+	height: "100%",
+	"& h6:first-of-type": { display: "none" },
+};
+
 type ChartInAFrameProps = {
 	readonly chart: LargeChartKey;
 	readonly unit: UnitKey;
@@ -32,7 +40,7 @@ type ChartInAFrameProps = {
 };
 
 type InsideTheFrameProps = Pick<ChartInAFrameProps, "chart" | "unit"> &
-	Pick<ChartView, "status" | "hasContentToDim" | "body" | "isUntitled">;
+	Pick<ChartView, "status" | "hasContentToDim" | "body">;
 
 const InsideTheFrame = ({
 	chart,
@@ -40,7 +48,6 @@ const InsideTheFrame = ({
 	status,
 	hasContentToDim,
 	body,
-	isUntitled = false,
 }: InsideTheFrameProps) => {
 	const name = useChartName(chart, useLevelItemWords()(unit.level).itemPlural);
 	const info = useChartInfo(unit)(chart);
@@ -52,14 +59,19 @@ const InsideTheFrame = ({
 		[frameIsReady],
 	);
 	const isOnScreen = frameIsReady || (status === "loading" && hasContentToDim);
-	const isTitledByTheChart = isOnScreen && !isUntitled;
 
 	return (
 		<>
 			<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-				{!isTitledByTheChart && <Typography variant="h6">{name}</Typography>}
-				<Box sx={{ flex: 1 }} />
-				{isOnScreen && headerSlot}
+				<Typography
+					variant="h6"
+					sx={{ flex: "1 1 auto", overflowWrap: "break-word" }}
+				>
+					{name}
+				</Typography>
+				{isOnScreen && headerSlot && (
+					<Box sx={{ flex: "0 1 auto", textAlign: "right" }}>{headerSlot}</Box>
+				)}
 				{info && (
 					<InfoPopoverButton
 						label={`About ${name}`}
@@ -76,7 +88,7 @@ const InsideTheFrame = ({
 				onRetry={askAgain}
 			>
 				<WidgetHeaderSlotContext value={headerSlotOffer}>
-					{body}
+					<Box sx={WITHOUT_ITS_OWN_TITLE}>{body}</Box>
 				</WidgetHeaderSlotContext>
 			</WidgetBody>
 		</>
@@ -93,7 +105,7 @@ type ChartOfUnitProps = {
 const ChartOfUnit = ({ chart, unit, unitStatus, range }: ChartOfUnitProps) => {
 	const useChart: ChartWidgetDefinition["useChart"] =
 		chartWidgets[chart].useChart;
-	const { status, hasContentToDim, body, isUntitled } = useChart(unit, range);
+	const { status, hasContentToDim, body } = useChart(unit, range);
 	return (
 		<InsideTheFrame
 			chart={chart}
@@ -101,7 +113,6 @@ const ChartOfUnit = ({ chart, unit, unitStatus, range }: ChartOfUnitProps) => {
 			status={combineWidgetStatuses([unitStatus, status])}
 			hasContentToDim={hasContentToDim}
 			body={body}
-			isUntitled={isUntitled}
 		/>
 	);
 };
@@ -116,37 +127,35 @@ export const ChartInAFrame = ({ chart, unit, range }: ChartInAFrameProps) => {
 
 	return (
 		<WordsOfUnit level={unit.level}>
-			<ChartNaming value="name">
-				<Paper
-					ref={ref}
-					variant="outlined"
-					sx={{
-						height: FRAME_HEIGHT,
-						overflow: "auto",
-						display: "flex",
-						flexDirection: "column",
-						p: 1,
-					}}
-				>
-					{isNear && chartUnit !== null ? (
-						<ChartOfUnit
-							key={chart}
-							chart={chart}
-							unit={chartUnit}
-							unitStatus={status}
-							range={range}
-						/>
-					) : (
-						<InsideTheFrame
-							chart={chart}
-							unit={unit}
-							status={status === "error" ? "error" : "loading"}
-							hasContentToDim={false}
-							body={null}
-						/>
-					)}
-				</Paper>
-			</ChartNaming>
+			<Paper
+				ref={ref}
+				variant="outlined"
+				sx={{
+					height: FRAME_HEIGHT,
+					overflow: "auto",
+					display: "flex",
+					flexDirection: "column",
+					p: 1,
+				}}
+			>
+				{isNear && chartUnit !== null ? (
+					<ChartOfUnit
+						key={chart}
+						chart={chart}
+						unit={chartUnit}
+						unitStatus={status}
+						range={range}
+					/>
+				) : (
+					<InsideTheFrame
+						chart={chart}
+						unit={unit}
+						status={status === "error" ? "error" : "loading"}
+						hasContentToDim={false}
+						body={null}
+					/>
+				)}
+			</Paper>
 		</WordsOfUnit>
 	);
 };

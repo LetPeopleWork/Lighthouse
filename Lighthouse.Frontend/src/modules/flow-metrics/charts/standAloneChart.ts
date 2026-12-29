@@ -14,8 +14,6 @@ export type ChartView = {
 	readonly hasContentToDim: boolean;
 	/** Null until there is something to draw. */
 	readonly body: ReactNode;
-	/** Whether the body is only a sentence, without the title of the chart. */
-	readonly isUntitled?: boolean;
 	readonly header?: WidgetFooter;
 	readonly trend?: TrendPayload;
 	readonly viewData?: ViewDataPayload;

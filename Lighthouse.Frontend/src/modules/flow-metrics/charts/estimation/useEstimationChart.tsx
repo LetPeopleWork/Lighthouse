@@ -48,7 +48,6 @@ export function useEstimationChart(
 					No estimates to show
 				</Typography>
 			)),
-		isUntitled: points.length === 0,
 		header: computeEstimationVsCycleTimeRag(
 			answer?.status ?? "NotConfigured",
 			points.map((point) => ({

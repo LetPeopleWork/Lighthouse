@@ -1,5 +1,3 @@
-import { useContext } from "react";
-import { ChartNaming } from "../context/ChartNaming";
 import { useTerminology } from "../services/TerminologyContext";
 import {
 	chartWordsOf,
@@ -22,7 +20,6 @@ export const useChartName = (chart: LargeChart, itemsWord: string): string =>
 export function useChartHeading(chart: ItemChart, itemsWord: string): string;
 export function useChartHeading(chart: Exclude<LargeChart, ItemChart>): string;
 export function useChartHeading(chart: LargeChart, itemsWord = ""): string {
-	const naming = useContext(ChartNaming);
 	const { name, heading = name } = useWordsOf(chart, itemsWord);
-	return naming === "name" ? name : heading;
+	return heading;
 }
