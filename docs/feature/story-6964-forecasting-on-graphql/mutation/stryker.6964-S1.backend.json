@@ -1,0 +1,43 @@
+{
+  "allowed-slow-classes": [
+    "Tests.Acceptance.ForecastingOverGraphQl"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/WhenForecastDto.cs",
+      "**/API/ForecastController.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/ForecastFilterChoice.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/ItemCountForecastAnswer.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/ItemForecastAnswer.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/LeafUnitAsked.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/ManualForecastAnswer.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/NewItemForecastAnswer.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/UnitManualForecastField.cs",
+      "**/Modules/Forecasting/Adapters/GraphQl/UnitNewItemForecastField.cs",
+      "**/Modules/Forecasting/Application/ItemCountForecast.cs",
+      "**/Modules/Forecasting/Application/ManualForecast.cs",
+      "**/Modules/Forecasting/Application/ManualForecasts.cs",
+      "**/Modules/Forecasting/Application/NewItemForecasts.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ManualForecastsTest|FullyQualifiedName~.NewItemForecastsTest|FullyQualifiedName~.ForecastControllerTest|FullyQualifiedName~Tests.Acceptance.ForecastingOverGraphQl|FullyQualifiedName~.CommittedGraphQlSchemaTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

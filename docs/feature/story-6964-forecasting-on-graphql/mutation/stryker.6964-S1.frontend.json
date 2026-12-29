@@ -1,0 +1,57 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6964-S1.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 4,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": true,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"incrementalFile": "reports/mutation/stryker-incremental-6964-S1.json",
+	"mutate": [
+		"src/modules/forecasting/DayPicker.tsx",
+		"src/modules/forecasting/localeDateFormat.ts",
+		"src/modules/forecasting/useForecastRun.ts",
+		"src/modules/forecasting/manual/FeatureSelection.tsx",
+		"src/modules/forecasting/manual/ManualForecaster.tsx",
+		"src/modules/forecasting/manual/RemainingItemsInput.tsx",
+		"src/modules/forecasting/manual/TargetDatePicker.tsx",
+		"src/modules/forecasting/manual/quickPickDays.ts",
+		"src/modules/forecasting/manual/useManualForecast.ts",
+		"src/modules/forecasting/manual/workLeftIn.ts",
+		"src/modules/forecasting/new-items/NewItemForecaster.tsx",
+		"src/modules/forecasting/new-items/useNewItemForecast.ts",
+		"src/modules/forecasting/reads/forecastedUnit.ts",
+		"src/modules/forecasting/reads/manualForecastRead.ts",
+		"src/modules/forecasting/reads/newItemForecastRead.ts",
+		"src/utils/date/localDate.ts:24-24",
+		"src/modules/flow-metrics/reads/flowItemFields.ts:179-179"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6964-S1-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6964-S1"
+}
