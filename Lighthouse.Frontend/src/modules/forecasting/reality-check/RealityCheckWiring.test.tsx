@@ -179,7 +179,9 @@ describe("The dialog of the reality check", () => {
 		expect(dialog).toContainElement(focused as HTMLElement);
 		expect(within(dialog).queryAllByRole("textbox")).toHaveLength(0);
 		expect(status).toHaveTextContent(LOADING);
-		expect(within(status).getByRole("progressbar", { hidden: true }));
+		expect(
+			within(status).getByRole("progressbar", { hidden: true }),
+		).toBeInTheDocument();
 		expect(runAgain).toBeDisabled();
 
 		await act(async () => answer(aRealityCheckAnswer()));

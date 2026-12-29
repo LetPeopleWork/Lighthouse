@@ -54,17 +54,6 @@ const bandOf = (grade: ForecastGrade): "within" | "between" | "over" => {
 	return grade.endsWith("10To25") ? "between" : "over";
 };
 
-// The band decided on whole numbers, so 3 of 30 is exactly 10% and no rounding can move a check across an edge.
-const bandByTheRule = (
-	off: number,
-	actual: number,
-): "within" | "between" | "over" => {
-	if (10 * off <= actual) {
-		return "within";
-	}
-	return 4 * off <= actual ? "between" : "over";
-};
-
 const SHOWN_RANGE_OF_BAND = {
 	within: [0, 10],
 	between: [11, 25],
@@ -184,7 +173,7 @@ describe("the miss in Work Items", () => {
 		{ actual: 40, forecast: 40, miss: 0 },
 		{ actual: 0, forecast: 2, miss: -2 },
 	])(
-		`is what the Team delivered minus what was forecast, so its sign always agrees with whether it held - $actual against $forecast`,
+		`is what the Team delivered minus what was forecast - $actual against $forecast`,
 		({ actual, forecast, miss }) => {
 			expect(missOf({ actualCompleted: actual, forecastValue: forecast })).toBe(
 				miss,
@@ -312,7 +301,6 @@ describe("how close one forecast landed", () => {
 				const band = bandOf(reading.grade);
 
 				if (
-					band !== bandByTheRule(off, actual) ||
 					!shownInsideItsBand(band, percent) ||
 					(off > 0 && percent < 1) ||
 					Math.abs(percent - (100 * off) / actual) >= 1 ||

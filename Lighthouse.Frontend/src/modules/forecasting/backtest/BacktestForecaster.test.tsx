@@ -219,28 +219,6 @@ describe("BacktestForecaster component", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("reports completeness when an input changes", () => {
-		const onInputChange = vi.fn();
-		render(<ControlledHarness onInputChange={onInputChange} />);
-
-		fireEvent.change(screen.getByLabelText(/Historical Window \(Days\)/i), {
-			target: { value: "60" },
-		});
-
-		expect(onInputChange).toHaveBeenLastCalledWith(true);
-	});
-
-	it("reports incompleteness when the historical window is cleared", () => {
-		const onInputChange = vi.fn();
-		render(<ControlledHarness onInputChange={onInputChange} />);
-
-		fireEvent.change(screen.getByLabelText(/Historical Window \(Days\)/i), {
-			target: { value: "" },
-		});
-
-		expect(onInputChange).toHaveBeenLastCalledWith(false);
-	});
-
 	it("allows the user to clear the field and type a new value without prepending the minimum", async () => {
 		const user = userEvent.setup();
 		render(<ControlledHarness />);

@@ -41,22 +41,31 @@ describe("BacktestResultDisplay component", () => {
 	});
 
 	it("should display the date period information", () => {
-		const mockResult = createMockResult(12);
-		render(<BacktestResultDisplay backtestResult={mockResult} />);
+		const result = createMockResult(12);
+		render(<BacktestResultDisplay backtestResult={result} />);
 
-		// Check that period info contains historical window days
-		expect(screen.getByText(/historical data:/)).toBeInTheDocument();
+		const shown = (day: Date) => day.toLocaleDateString();
+		expect(
+			screen.getByText(
+				`Period: ${shown(result.startDate)} to ${shown(result.endDate)} (historical data: ${shown(result.historicalStartDate)} to ${shown(result.historicalEndDate)})`,
+			),
+		).toBeInTheDocument();
 	});
 
-	it("should display all percentile values in fixed order in the summary", () => {
-		const mockResult = createMockResult(12);
-		render(<BacktestResultDisplay backtestResult={mockResult} />);
+	it("lists the percentiles from 50 to 95 and then the actual, whatever order they arrive in", () => {
+		const result = createMockResult(7);
+		const { container } = render(
+			<BacktestResultDisplay
+				backtestResult={{
+					...result,
+					percentiles: [...result.percentiles].reverse(),
+				}}
+			/>,
+		);
 
-		// Summary should display percentiles in fixed order: 50%, 70%, 85%, 95%
-		expect(screen.getByText("50%: 10 Work Items")).toBeInTheDocument();
-		expect(screen.getByText("70%: 12 Work Items")).toBeInTheDocument();
-		expect(screen.getByText("85%: 15 Work Items")).toBeInTheDocument();
-		expect(screen.getByText("95%: 18 Work Items")).toBeInTheDocument();
+		expect(container).toHaveTextContent(
+			"Forecast Percentiles:50%: 10 Work Items70%: 12 Work Items85%: 15 Work Items95%: 18 Work ItemsActual Throughput:7 Work Items",
+		);
 	});
 
 	it("should display the actual throughput in the summary", () => {
@@ -76,34 +85,6 @@ describe("BacktestResultDisplay component", () => {
 		// The BarChart renders as an SVG
 		const svg = document.querySelector("svg");
 		expect(svg).toBeInTheDocument();
-	});
-
-	it("should maintain fixed summary order regardless of actual value position", () => {
-		// Actual is larger than all percentiles
-		const mockResultHighActual = createMockResult(25);
-		const { unmount } = render(
-			<BacktestResultDisplay backtestResult={mockResultHighActual} />,
-		);
-
-		// Summary should still show fixed order - percentiles first, then actual
-		expect(screen.getByText("50%: 10 Work Items")).toBeInTheDocument();
-		expect(screen.getByText("70%: 12 Work Items")).toBeInTheDocument();
-		expect(screen.getByText("85%: 15 Work Items")).toBeInTheDocument();
-		expect(screen.getByText("95%: 18 Work Items")).toBeInTheDocument();
-		expect(screen.getByText(/Actual Throughput:/)).toBeInTheDocument();
-
-		unmount();
-
-		// Actual is smaller than all percentiles
-		const mockResultLowActual = createMockResult(7);
-		render(<BacktestResultDisplay backtestResult={mockResultLowActual} />);
-
-		// Summary should still show fixed order - percentiles first, then actual
-		expect(screen.getByText("50%: 10 Work Items")).toBeInTheDocument();
-		expect(screen.getByText("70%: 12 Work Items")).toBeInTheDocument();
-		expect(screen.getByText("85%: 15 Work Items")).toBeInTheDocument();
-		expect(screen.getByText("95%: 18 Work Items")).toBeInTheDocument();
-		expect(screen.getByText(/Actual Throughput:/)).toBeInTheDocument();
 	});
 });
 
@@ -237,13 +218,9 @@ describe("BacktestResultDisplay with historical throughput", () => {
 			/>,
 		);
 
-		// Actual should appear as a reference line label, not in Y-axis bar labels
-		const svg = document.querySelector("svg");
-		expect(svg).toBeInTheDocument();
-
-		// The chart should have "Actual" text (as a reference line label)
-		const actualLabels = screen.getAllByText("Actual");
-		expect(actualLabels.length).toBeGreaterThan(0);
+		const labels = screen.getAllByText("Actual");
+		expect(labels).toHaveLength(1);
+		expect(labels[0].closest(".MuiChartsReferenceLine-root")).not.toBeNull();
 	});
 
 	it("should not display Average when historical throughput is not provided", () => {

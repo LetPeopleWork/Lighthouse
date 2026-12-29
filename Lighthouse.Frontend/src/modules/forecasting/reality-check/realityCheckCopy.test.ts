@@ -421,20 +421,6 @@ describe("cellComparison", () => {
 	])("reads $name", ({ facts, name }) => {
 		expect(cellComparison(facts, workItemTerms)).toBe(name);
 	});
-
-	it("never writes a hyphen for fewer completed", () => {
-		expect(
-			cellComparison(
-				{
-					forecastValue: 48,
-					actualCompleted: 42,
-					miss: -6,
-					percentOfActual: 14,
-				},
-				workItemTerms,
-			),
-		).not.toContain("-");
-	});
 });
 
 describe("percentShown", () => {

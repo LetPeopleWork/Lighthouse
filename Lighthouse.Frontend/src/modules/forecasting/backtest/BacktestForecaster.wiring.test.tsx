@@ -156,11 +156,14 @@ describe("The form of the backtest", () => {
 		expect(field).toHaveAttribute("max", "365");
 
 		fireEvent.change(field, { target: { value: "" } });
+		expect(onInputChange.mock.calls).toEqual([[false]]);
 		fireEvent.blur(field);
 		expect(onHistoricalWindowDaysChange.mock.calls).toEqual([[""]]);
 		expect(field).toHaveValue(null);
 
+		onInputChange.mockClear();
 		fireEvent.change(field, { target: { value: "400" } });
+		expect(onInputChange.mock.calls).toEqual([[true]]);
 		onInputChange.mockClear();
 		fireEvent.blur(field);
 		expect(onHistoricalWindowDaysChange).toHaveBeenLastCalledWith(365);
