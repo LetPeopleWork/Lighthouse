@@ -358,7 +358,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var result = subject.RunBacktest(12, input);
 
-            Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
+            Assert.That((result.Result as BadRequestObjectResult)?.Value, Is.EqualTo("StartDate must be at least 14 days in the past."));
         }
 
         [Test]
@@ -379,7 +379,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var result = subject.RunBacktest(12, input);
 
-            Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
+            Assert.That((result.Result as BadRequestObjectResult)?.Value, Is.EqualTo("EndDate must be at least 14 days after StartDate."));
         }
 
         [Test]
@@ -400,7 +400,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var result = subject.RunBacktest(12, input);
 
-            Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
+            Assert.That((result.Result as BadRequestObjectResult)?.Value, Is.EqualTo("HistoricalEndDate must not be after StartDate."));
         }
 
         [Test]
@@ -421,165 +421,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var result = subject.RunBacktest(12, input);
 
-            Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
-        }
-
-        [TestCase(null, ThroughputFilterMode.RespectTeamSetting)]
-        [TestCase(true, ThroughputFilterMode.ApplyFilter)]
-        [TestCase(false, ThroughputFilterMode.SkipFilter)]
-        public void RunBacktest_ReadsTheHistoryAndTheScoredPeriodWithTheModeTheRequestLeadsTo(bool? applyFilterOverride, ThroughputFilterMode expected)
-        {
-            var leafUnit = new Team { Id = 12, Name = "Test Team" };
-            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(leafUnit);
-            var finished = RunChartDataGenerator.GenerateThroughput([2, 1, 3]);
-            unitThroughputMock.Setup(x => x.WithoutBlackoutDays(leafUnit, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>())).Returns(finished);
-            unitThroughputMock.Setup(x => x.Of(leafUnit, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>())).Returns(finished);
-            forecastThroughputMock.Setup(x => x.StatusOf(leafUnit, expected)).Returns(new ForecastThroughputStatus(finished, false, null));
-            howManySimulationMock.Setup(x => x.HowMany(finished, It.IsAny<int>())).Returns(new HowManyForecast());
-            var startDate = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-60));
-
-            CreateSubject().RunBacktest(12, new BacktestInputDto
-            {
-                StartDate = startDate,
-                EndDate = startDate.AddDays(30),
-                HistoricalStartDate = startDate.AddDays(-30),
-                HistoricalEndDate = startDate,
-                ApplyFilterOverride = applyFilterOverride,
-            });
-
-            var reads = unitThroughputMock.Invocations.Select(read => (read.Method.Name, Mode: (ThroughputFilterMode)read.Arguments[3]!));
-            Assert.That(reads, Is.EquivalentTo(new[] { (nameof(IUnitThroughput.WithoutBlackoutDays), expected), (nameof(IUnitThroughput.Of), expected) }));
-        }
-
-        [Test]
-        public void RunBacktest_ValidInput_ReturnsBacktestResult()
-        {
-            var expectedTeam = new Team { Id = 12, Name = "Test Team" };
-            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
-
-            var startDate = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-60));
-            var endDate = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-30));
-            var historicalStartDate = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-90));
-            var historicalEndDate = startDate;
-            var forecastDays = endDate.DayNumber - startDate.DayNumber;
-
-            var historicalThroughput = RunChartDataGenerator.GenerateThroughput([2, 1, 3]);
-            unitThroughputMock.Setup(x => x.WithoutBlackoutDays(
-                expectedTeam,
-                historicalStartDate.ToDateTime(TimeOnly.MinValue),
-                historicalEndDate.ToDateTime(TimeOnly.MinValue),
-                ThroughputFilterMode.RespectTeamSetting))
-                .Returns(historicalThroughput);
-
-            forecastThroughputMock
-                .Setup(x => x.StatusOf(expectedTeam, ThroughputFilterMode.RespectTeamSetting))
-                .Returns(new ForecastThroughputStatus(historicalThroughput, false, null));
-
-            var actualThroughput = RunChartDataGenerator.GenerateThroughput([2, 3, 1]);
-            unitThroughputMock.Setup(x => x.Of(
-                expectedTeam,
-                startDate.ToDateTime(TimeOnly.MinValue),
-                endDate.ToDateTime(TimeOnly.MinValue),
-                ThroughputFilterMode.RespectTeamSetting))
-                .Returns(actualThroughput);
-
-            var howManyForecast = new HowManyForecast();
-            howManySimulationMock.Setup(x => x.HowMany(historicalThroughput, forecastDays))
-                .Returns(howManyForecast);
-
-            var subject = CreateSubject();
-
-            var input = new BacktestInputDto
-            {
-                StartDate = startDate,
-                EndDate = endDate,
-                HistoricalStartDate = historicalStartDate,
-                HistoricalEndDate = historicalEndDate,
-            };
-
-            var result = subject.RunBacktest(12, input);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-
-                var okResult = result.Result as OkObjectResult;
-                Assert.That(okResult.StatusCode, Is.EqualTo(200));
-
-                var backtestResult = okResult.Value as BacktestResultDto;
-                Assert.That(backtestResult, Is.Not.Null);
-                Assert.That(backtestResult.StartDate, Is.EqualTo(startDate));
-                Assert.That(backtestResult.EndDate, Is.EqualTo(endDate));
-                Assert.That(backtestResult.HistoricalStartDate, Is.EqualTo(historicalStartDate));
-                Assert.That(backtestResult.HistoricalEndDate, Is.EqualTo(historicalEndDate));
-                Assert.That(backtestResult.Percentiles, Has.Count.EqualTo(4));
-                Assert.That(backtestResult.ActualThroughput, Is.EqualTo(actualThroughput.Total));
-            }
-        }
-
-        [Test]
-        public void RunBacktest_RecurringRuleDayInForecastWindow_ReducesForecastDaysIdenticallyToOneOffPeriod()
-        {
-            var expectedTeam = new Team { Id = 12, Name = "Test Team" };
-            unitReaderMock.Setup(x => x.FindTeam(12)).Returns(expectedTeam);
-
-            var startDate = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-60));
-            var endDate = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-30));
-            var historicalStartDate = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight.AddDays(-90));
-            var historicalEndDate = startDate;
-            var calendarSpan = endDate.DayNumber - startDate.DayNumber;
-
-            var historicalThroughput = RunChartDataGenerator.GenerateThroughput([2, 1, 3]);
-            unitThroughputMock.Setup(x => x.WithoutBlackoutDays(
-                expectedTeam,
-                historicalStartDate.ToDateTime(TimeOnly.MinValue),
-                historicalEndDate.ToDateTime(TimeOnly.MinValue),
-                ThroughputFilterMode.RespectTeamSetting))
-                .Returns(historicalThroughput);
-            forecastThroughputMock
-                .Setup(x => x.StatusOf(expectedTeam, ThroughputFilterMode.RespectTeamSetting))
-                .Returns(new ForecastThroughputStatus(historicalThroughput, false, null));
-            unitThroughputMock.Setup(x => x.Of(
-                expectedTeam,
-                It.IsAny<DateTime>(),
-                It.IsAny<DateTime>(),
-                ThroughputFilterMode.RespectTeamSetting))
-                .Returns(RunChartDataGenerator.GenerateThroughput([2, 3, 1]));
-
-            var recurringDay = startDate.AddDays(5);
-            var materializedRecurringDay = new BlackoutPeriod(recurringDay, recurringDay, string.Empty) { Id = 0 };
-            blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(
-                startDate.ToDateTime(TimeOnly.MinValue),
-                endDate.ToDateTime(TimeOnly.MinValue)))
-                .Returns(new[] { materializedRecurringDay });
-
-            int? forecastDaysSeen = null;
-            howManySimulationMock.Setup(x => x.HowMany(historicalThroughput, It.IsAny<int>()))
-                .Callback((Throughput _, int days) => forecastDaysSeen = days)
-                .Returns(new HowManyForecast());
-
-            var subject = CreateSubject();
-
-            var input = new BacktestInputDto
-            {
-                StartDate = startDate,
-                EndDate = endDate,
-                HistoricalStartDate = historicalStartDate,
-                HistoricalEndDate = historicalEndDate,
-            };
-
-            var result = subject.RunBacktest(12, input);
-
-            var equivalentOneOff = new[] { materializedRecurringDay }.ToList().CountWorkingDays(
-                startDate.ToDateTime(TimeOnly.MinValue),
-                endDate.ToDateTime(TimeOnly.MinValue));
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-                Assert.That(forecastDaysSeen, Is.EqualTo(calendarSpan - 1), "the recurring-rule day must be excluded from the backtest forecast window");
-                Assert.That(forecastDaysSeen, Is.EqualTo(equivalentOneOff), "a recurring-rule day must reduce the forecast window identically to an equivalent one-off period");
-            }
+            Assert.That((result.Result as BadRequestObjectResult)?.Value, Is.EqualTo("HistoricalStartDate must be before HistoricalEndDate."));
         }
 
         #endregion
@@ -590,14 +432,11 @@ namespace Lighthouse.Backend.Tests.API
                 forecastUpdaterMock.Object,
                 new ManualForecasts(forecastServiceMock.Object, howManySimulationMock.Object, forecastThroughputMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock),
                 new NewItemForecasts(howManySimulationMock.Object, TestToday.Clock),
-                howManySimulationMock.Object,
+                new Backtests(unitThroughputMock.Object, howManySimulationMock.Object, blackoutPeriodServiceMock.Object, forecastThroughputMock.Object),
                 unitReaderMock.Object,
                 featureWorkMock.Object,
-                unitThroughputMock.Object,
-                blackoutPeriodServiceMock.Object,
                 TestToday.Clock,
-                fingerprintStoreMock.Object,
-                forecastThroughputMock.Object);
+                fingerprintStoreMock.Object);
         }
     }
 }

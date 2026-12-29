@@ -7,6 +7,6 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
 {
     public interface IForecastRealityCheckService
     {
-        RealityCheckResultDto Run(Team team, LeafCapacityView capacity, ThroughputFilterMode mode);
+        RealityCheckResultDto Run(Team team, ThroughputFilterMode mode);
     }
 }

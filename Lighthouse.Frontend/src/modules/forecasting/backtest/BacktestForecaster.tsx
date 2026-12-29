@@ -1,0 +1,340 @@
+import { Box, FormControlLabel, Switch, Tab, Tabs } from "@mui/material";
+import Grid from "@mui/material/Grid";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import dayjs from "dayjs";
+import type React from "react";
+import { useState } from "react";
+import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
+import type { ITeam } from "../../../models/Team/Team";
+import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { useTerminology } from "../../../services/TerminologyContext";
+import { unitAskedOf, useThroughputOfBacktest } from "../../flow-metrics";
+import { localeDateFormat } from "../localeDateFormat";
+import type { BacktestResult } from "./BacktestResult";
+import BacktestResultDisplay from "./BacktestResultDisplay";
+import BacktestThroughputChart from "./BacktestThroughputChart";
+import {
+	dateLimitsOf,
+	type HistoricalMode,
+	isFormComplete,
+} from "./backtestFormRules";
+import HistoricalWindowPicker from "./HistoricalWindowPicker";
+
+export type { HistoricalMode };
+
+interface BacktestForecasterProps {
+	team: ITeam;
+	backtestResult: BacktestResult | null;
+	onClearBacktestResult: () => void;
+	hasForecastFilter: boolean;
+	applyFilterOverride: boolean;
+	onApplyFilterOverrideChange: (apply: boolean) => void;
+	startDate: dayjs.Dayjs | null;
+	endDate: dayjs.Dayjs | null;
+	historicalMode: HistoricalMode;
+	historicalWindowDays: number | "";
+	historicalFixedStartDate: dayjs.Dayjs | null;
+	historicalFixedEndDate: dayjs.Dayjs | null;
+	onStartDateChange: (value: dayjs.Dayjs | null) => void;
+	onEndDateChange: (value: dayjs.Dayjs | null) => void;
+	onHistoricalModeChange: (mode: HistoricalMode) => void;
+	onHistoricalWindowDaysChange: (value: number | "") => void;
+	onHistoricalFixedStartDateChange: (value: dayjs.Dayjs | null) => void;
+	onHistoricalFixedEndDateChange: (value: dayjs.Dayjs | null) => void;
+	onInputChange: (complete: boolean) => void;
+	realityCheck: React.ReactNode;
+}
+
+const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
+	team,
+	backtestResult,
+	onClearBacktestResult,
+	hasForecastFilter,
+	applyFilterOverride,
+	onApplyFilterOverrideChange,
+	startDate,
+	endDate,
+	historicalMode,
+	historicalWindowDays,
+	historicalFixedStartDate,
+	historicalFixedEndDate,
+	onStartDateChange,
+	onEndDateChange,
+	onHistoricalModeChange,
+	onHistoricalWindowDaysChange,
+	onHistoricalFixedStartDateChange,
+	onHistoricalFixedEndDateChange,
+	onInputChange,
+	realityCheck,
+}) => {
+	const { licenseStatus } = useLicenseRestrictions();
+	const isPremium = licenseStatus?.canUsePremiumFeatures ?? false;
+	const showFilterToggle = isPremium && hasForecastFilter;
+	const { getTerm } = useTerminology();
+	const throughputTerm = getTerm(TERMINOLOGY_KEYS.THROUGHPUT);
+	const filterToggleLabel = `Use filtered ${throughputTerm}`;
+	const [activeTab, setActiveTab] = useState<number>(0);
+
+	const isFiltered =
+		applyFilterOverride === true && hasForecastFilter && isPremium;
+	const {
+		historical: historicalThroughput,
+		actual: actualPeriodThroughput,
+		isLoading: isLoadingThroughput,
+		errorMessage: throughputError,
+	} = useThroughputOfBacktest(
+		unitAskedOf(team, TEAM_LEVEL),
+		backtestResult,
+		isFiltered,
+	);
+
+	const reportInputChange = (
+		nextStartDate: dayjs.Dayjs | null,
+		nextEndDate: dayjs.Dayjs | null,
+		nextMode: HistoricalMode,
+		nextWindowDays: number | "",
+		nextFixedStartDate: dayjs.Dayjs | null,
+		nextFixedEndDate: dayjs.Dayjs | null,
+	) => {
+		onInputChange(
+			isFormComplete({
+				startDate: nextStartDate,
+				endDate: nextEndDate,
+				historicalMode: nextMode,
+				historicalWindowDays: nextWindowDays,
+				historicalFixedStartDate: nextFixedStartDate,
+				historicalFixedEndDate: nextFixedEndDate,
+			}),
+		);
+	};
+
+	const handleStartDateChange = (value: dayjs.Dayjs | null) => {
+		onStartDateChange(value);
+		reportInputChange(
+			value,
+			endDate,
+			historicalMode,
+			historicalWindowDays,
+			historicalFixedStartDate,
+			historicalFixedEndDate,
+		);
+	};
+
+	const handleEndDateChange = (value: dayjs.Dayjs | null) => {
+		onEndDateChange(value);
+		reportInputChange(
+			startDate,
+			value,
+			historicalMode,
+			historicalWindowDays,
+			historicalFixedStartDate,
+			historicalFixedEndDate,
+		);
+	};
+
+	const handleHistoricalModeChange = (mode: HistoricalMode) => {
+		onHistoricalModeChange(mode);
+		reportInputChange(
+			startDate,
+			endDate,
+			mode,
+			historicalWindowDays,
+			historicalFixedStartDate,
+			historicalFixedEndDate,
+		);
+	};
+
+	const handleHistoricalWindowDaysChange = (value: number | "") => {
+		onHistoricalWindowDaysChange(value);
+		reportInputChange(
+			startDate,
+			endDate,
+			historicalMode,
+			value,
+			historicalFixedStartDate,
+			historicalFixedEndDate,
+		);
+	};
+
+	const handleHistoricalFixedStartDateChange = (value: dayjs.Dayjs | null) => {
+		onHistoricalFixedStartDateChange(value);
+		reportInputChange(
+			startDate,
+			endDate,
+			historicalMode,
+			historicalWindowDays,
+			value,
+			historicalFixedEndDate,
+		);
+	};
+
+	const handleHistoricalFixedEndDateChange = (value: dayjs.Dayjs | null) => {
+		onHistoricalFixedEndDateChange(value);
+		reportInputChange(
+			startDate,
+			endDate,
+			historicalMode,
+			historicalWindowDays,
+			historicalFixedStartDate,
+			value,
+		);
+	};
+
+	const limits = dateLimitsOf(dayjs(), {
+		startDate,
+		endDate,
+		historicalFixedStartDate,
+		historicalFixedEndDate,
+	});
+
+	return (
+		<Grid container spacing={3}>
+			<Grid size={{ xs: 12 }}>
+				<Grid container spacing={2}>
+					<Grid size={{ xs: 3 }}>
+						<LocalizationProvider dateAdapter={AdapterDayjs}>
+							<DatePicker
+								label="Backtest Start Date"
+								value={startDate}
+								onChange={(value) =>
+									handleStartDateChange(value as dayjs.Dayjs | null)
+								}
+								minDate={limits.startAtLeast}
+								maxDate={limits.startAtMost}
+								format={localeDateFormat()}
+								sx={{ width: "100%" }}
+							/>
+						</LocalizationProvider>
+					</Grid>
+					<Grid size={{ xs: 3 }}>
+						<LocalizationProvider dateAdapter={AdapterDayjs}>
+							<DatePicker
+								label="Backtest End Date"
+								value={endDate}
+								onChange={(value) =>
+									handleEndDateChange(value as dayjs.Dayjs | null)
+								}
+								minDate={limits.endAtLeast}
+								maxDate={limits.endAtMost}
+								format={localeDateFormat()}
+								sx={{ width: "100%" }}
+							/>
+						</LocalizationProvider>
+					</Grid>
+					<HistoricalWindowPicker
+						startDate={startDate}
+						historicalMode={historicalMode}
+						historicalWindowDays={historicalWindowDays}
+						historicalFixedStartDate={historicalFixedStartDate}
+						historicalFixedEndDate={historicalFixedEndDate}
+						onHistoricalModeChange={handleHistoricalModeChange}
+						onHistoricalWindowDaysChange={handleHistoricalWindowDaysChange}
+						onHistoricalFixedStartDateChange={
+							handleHistoricalFixedStartDateChange
+						}
+						onHistoricalFixedEndDateChange={handleHistoricalFixedEndDateChange}
+					/>
+					{showFilterToggle && (
+						<Grid size={{ xs: 12 }}>
+							<FormControlLabel
+								control={
+									<Switch
+										checked={applyFilterOverride}
+										onChange={(event) => {
+											onApplyFilterOverrideChange(event.target.checked);
+											onClearBacktestResult();
+										}}
+									/>
+								}
+								label={filterToggleLabel}
+							/>
+						</Grid>
+					)}
+				</Grid>
+			</Grid>
+			<Grid size={{ xs: 12 }}>{realityCheck}</Grid>
+			{backtestResult && (
+				<Grid size={{ xs: 12 }}>
+					<Box sx={{ borderBottom: 1, borderColor: "divider", mb: 2 }}>
+						<Tabs
+							value={activeTab}
+							onChange={(_event, newValue) => setActiveTab(newValue)}
+							aria-label="Backtest result tabs"
+						>
+							<Tab
+								label="Results"
+								id="backtest-tab-0"
+								aria-controls="backtest-tabpanel-0"
+							/>
+							<Tab
+								label="Historical Throughput"
+								id="backtest-tab-1"
+								aria-controls="backtest-tabpanel-1"
+							/>
+							<Tab
+								label="Actual Throughput"
+								id="backtest-tab-2"
+								aria-controls="backtest-tabpanel-2"
+							/>
+						</Tabs>
+					</Box>
+					<Box
+						role="tabpanel"
+						hidden={activeTab !== 0}
+						id="backtest-tabpanel-0"
+						aria-labelledby="backtest-tab-0"
+						sx={{ minHeight: 550 }}
+					>
+						{activeTab === 0 && (
+							<BacktestResultDisplay
+								backtestResult={backtestResult}
+								historicalThroughput={historicalThroughput}
+							/>
+						)}
+					</Box>
+					<Box
+						role="tabpanel"
+						hidden={activeTab !== 1}
+						id="backtest-tabpanel-1"
+						aria-labelledby="backtest-tab-1"
+						sx={{ minHeight: 550 }}
+					>
+						{activeTab === 1 && (
+							<BacktestThroughputChart
+								title="Historical Throughput"
+								chartData={historicalThroughput}
+								startDate={backtestResult.historicalStartDate}
+								isLoading={isLoadingThroughput}
+								errorMessage={throughputError}
+								loadingTestId="loading-animation"
+							/>
+						)}
+					</Box>
+					<Box
+						role="tabpanel"
+						hidden={activeTab !== 2}
+						id="backtest-tabpanel-2"
+						aria-labelledby="backtest-tab-2"
+						sx={{ minHeight: 550 }}
+					>
+						{activeTab === 2 && (
+							<BacktestThroughputChart
+								title="Actual Throughput"
+								chartData={actualPeriodThroughput}
+								startDate={backtestResult.startDate}
+								isLoading={isLoadingThroughput}
+								errorMessage={throughputError}
+								loadingTestId="loading-animation-actual"
+							/>
+						)}
+					</Box>
+				</Grid>
+			)}
+		</Grid>
+	);
+};
+
+export default BacktestForecaster;

@@ -1,0 +1,64 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6964-S2.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 4,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": true,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"incrementalFile": "reports/mutation/stryker-incremental-6964-S2.json",
+	"mutate": [
+		"src/modules/forecasting/backtest/BacktestForecaster.tsx",
+		"src/modules/forecasting/backtest/BacktestThroughputChart.tsx",
+		"src/modules/forecasting/backtest/HistoricalWindowPicker.tsx",
+		"src/modules/forecasting/backtest/backtestFormRules.ts",
+		"src/modules/forecasting/backtest/backtestRefusalSentence.ts",
+		"src/modules/forecasting/backtest/useBacktest.ts",
+		"src/modules/forecasting/manual/useManualForecast.ts",
+		"src/modules/forecasting/reads/backtestRead.ts",
+		"src/modules/forecasting/reads/filterChoice.ts",
+		"src/modules/forecasting/reads/realityCheckRead.ts",
+		"src/modules/forecasting/reality-check/ForecastRealityCheck.tsx",
+		"src/modules/forecasting/reality-check/RealityCheckDialog.tsx",
+		"src/modules/forecasting/reality-check/RealityCheckGradedCell.tsx",
+		"src/modules/forecasting/reality-check/RealityCheckHeadline.tsx",
+		"src/modules/forecasting/reality-check/RealityCheckLegend.tsx",
+		"src/modules/forecasting/reality-check/RealityCheckLevelLabel.tsx",
+		"src/modules/forecasting/reality-check/RealityCheckLevelRow.tsx",
+		"src/modules/forecasting/reality-check/RealityCheckPeriodGroup.tsx",
+		"src/modules/forecasting/reality-check/RealityCheckSummary.tsx",
+		"src/modules/forecasting/reality-check/RealityCheckTable.tsx",
+		"src/modules/forecasting/reality-check/RealityCheckWindowBadge.tsx",
+		"src/modules/forecasting/reality-check/useRealityCheck.ts",
+		"src/pages/Teams/Detail/TeamForecastView.tsx",
+		"src/modules/forecasting/reality-check/realityCheckGrading.ts:206-213"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6964-S2-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6964-S2"
+}

@@ -15,6 +15,7 @@ using Lighthouse.Backend.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
@@ -86,9 +87,16 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
 
         private static void TheProductionSweepRunsOnce(Team team, UnitThroughput throughput, IHowManySimulation forecasts)
         {
-            var sweep = new ForecastRealityCheckService(forecasts, throughput, MetricsServiceBuilder.NoBlackoutPeriods(), TestToday.Clock);
+            // The capacity and the filter notice are stood in for, so that only the sweep's own reads are counted.
+            var capacities = Mock.Of<ILeafCapacityStore>(store => store.ForTeam(UnitId.ForTeam(team.Id)) == UnitSettingsForms.CapacityOf(team));
+            var unfiltered = new ForecastThroughputStatus(new Throughput([]), false, null);
+            var filterNotice = Mock.Of<IForecastThroughput>(forecastThroughput =>
+                forecastThroughput.StatusOf(team, ThroughputFilterMode.SkipFilter) == unfiltered);
+            var sweep = new ForecastRealityCheckService(
+                forecasts, throughput, MetricsServiceBuilder.NoBlackoutPeriods(), TestToday.Clock, capacities, filterNotice,
+                NullLogger<ForecastRealityCheckService>.Instance);
 
-            sweep.Run(team, UnitSettingsForms.CapacityOf(team), ThroughputFilterMode.SkipFilter);
+            sweep.Run(team, ThroughputFilterMode.SkipFilter);
         }
 
         private static Team GivenATeamThatFinishedWorkEveryDay(LighthouseAppContext context, int samplingWindowDays)
