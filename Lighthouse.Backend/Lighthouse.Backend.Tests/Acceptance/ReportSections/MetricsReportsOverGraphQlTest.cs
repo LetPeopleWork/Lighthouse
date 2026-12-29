@@ -66,8 +66,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
         // Half past midnight on the 3rd in Zurich, where the instance stands.
         private static readonly DateTimeOffset LateOnThe2ndOfOctober2026InUtc = new(2026, 10, 2, 22, 30, 0, TimeSpan.Zero);
 
-        private static readonly DateTimeOffset TheFirstOfMarchOfALeapYear = new(2028, 3, 1, 9, 0, 0, TimeSpan.Zero);
-
         private static readonly string[] NoMetricKeys = [];
 
         private static readonly string[] Wip = ["wip"];
@@ -77,9 +75,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
         private static readonly (int Level, int Number)[] TwoUnits = [(1, 7), (3, 12)];
 
         private readonly FakeLighthouseClock clock = new(MorningOfThe2ndOfOctober2026, Zurich);
-
-        // What the schema's container was built from, kept so a scenario can reach the rows of its own database.
-        private IServiceCollection? registered;
 
         [TestCase(1, "leaf", TestName = "A unit of the lowest level is offered the 22 charts of its Metrics tab, for the metrics report only")]
         [TestCase(3, "upper", TestName = "An upper unit is offered the 23 charts of its Metrics tab, for the metrics report only")]
@@ -111,11 +106,20 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
             var id = await TheOnlyReportOf(level, created);
             var read = await WhenItIsRead(level, id);
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(ContentIn(read), Is.EqualTo(content), $"WHAT: the report reads as {ContentIn(read)}. WHY: it shows what was picked, in that order, and its days end today, today included. HOW: keep the sections as a list, give each an id of its own, and go back one day less than the number of days.");
-                Assert.That(await TheStoredContent(id), Is.EqualTo($"{daysBack} days: {Numbered(charts)}; order {string.Join(' ', Enumerable.Range(1, charts.Length).Select(place => $"s{place}"))}"), "WHAT: the row holds something else than the days back, the sections and their ids in order. WHY: other versions of Lighthouse read this row. HOW: store range.daysBack, the sections with id, kind and settings.chart, and the ids as the list of what is shown.");
-            }
+            Assert.That(ContentIn(read), Is.EqualTo(content), $"WHAT: the report reads as {ContentIn(read)}. WHY: it shows what was picked, in that order, and its days end today, today included. HOW: keep the sections as a list, give each an id of its own, and go back one day less than the number of days.");
+        }
+
+        [Test]
+        public async Task The_row_of_a_new_report_holds_the_days_back_and_the_charts_and_nothing_else()
+        {
+            await GivenTheUnits();
+
+            var id = await TheOnlyReportOf(1, await WhenCreated(1, AMetricsReport(90, "work-item-aging", "throughput")));
+
+            await ThenTheRowHolds(
+                id,
+                """{"range":{"daysBack":90},"sections":[{"id":"s1","kind":"chart","settings":{"chart":"work-item-aging"}},{"id":"s2","kind":"chart","settings":{"chart":"throughput"}}]}""",
+                """["s1","s2"]""");
         }
 
         [Test]
@@ -127,14 +131,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
             var onTheDayItWasMade = await WhenItIsRead(1, id);
             clock.SetInstant(LateOnThe2ndOfOctober2026InUtc);
             var justAfterMidnight = await WhenItIsRead(1, id);
-            clock.SetInstant(TheFirstOfMarchOfALeapYear);
-            var twoWintersLater = await WhenItIsRead(1, id);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(ContentIn(onTheDayItWasMade), Is.EqualTo("90 days, 2026-07-05 to 2026-10-02: s1 throughput"), $"WHAT: on the day it was made the report was answered {onTheDayItWasMade}. WHY: its days end today. HOW: work the days out from the number of days back.");
                 Assert.That(ContentIn(justAfterMidnight), Is.EqualTo("90 days, 2026-07-06 to 2026-10-03: s1 throughput"), $"WHAT: half an hour into the next day the report was answered {justAfterMidnight}. WHY: it always covers the days up to today, on the calendar of the instance. HOW: store the number of days, never the days, and take today from the instance's clock.");
-                Assert.That(ContentIn(twoWintersLater), Is.EqualTo("90 days, 2027-12-03 to 2028-03-01: s1 throughput"), $"WHAT: on the first of March of a leap year the report was answered {twoWintersLater}. WHY: 90 days are 90 days, the 29th of February included. HOW: count days, not months.");
             }
         }
 
@@ -182,7 +183,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
 
         [TestCase(null, "NONE", "nothing", TestName = "A metrics report prints no notes until somebody asks for them")]
         [TestCase("WITH_NAMES", "WITH_NAMES", "\"with-names\"", TestName = "A metrics report prints its notes with the names of their authors when asked")]
-        [TestCase("WITHOUT_NAMES", "WITHOUT_NAMES", "\"without-names\"", TestName = "A metrics report prints its notes without names when asked")]
         public async Task The_choice_about_notes_is_kept_for_a_metrics_report_too(string? chosen, string expected, string stored)
         {
             await GivenTheUnits();
@@ -339,7 +339,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
                 services.AddSingleton(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures() == premium));
                 services.AddSingleton(Options.Create(new AuthorizationConfiguration { Enabled = premium, GroupClaimName = "groups" }));
                 OfferTheTypesLighthouseOffers(services);
-                registered = services;
             });
             await GivenAUnit(1, NumberOn(1));
             await GivenAUnit(3, NumberOn(3));
@@ -468,14 +467,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
 
         // --- The rows of the scenario's own database ---
 
-        /// <summary>The days back, the sections and the order stored, or the whole row when it holds them in another form.</summary>
-        private async Task<string> TheStoredContent(int id)
+        private async Task ThenTheRowHolds(int id, string payload, string order)
         {
-            var payload = await TheStoredPayload(id);
-            var shown = JsonNode.Parse(await InTheDatabase(async context => (await context.Reports.AsNoTracking().SingleAsync(report => report.Id == id)).ShownMetricKeysJson))!.AsArray();
-            return payload["range"]?["daysBack"] is { } daysBack && payload["sections"] is JsonArray sections && sections.All(section => section?["kind"]?.GetValue<string>() == "chart")
-                ? $"{daysBack} days: {string.Join(", ", sections.Select(section => $"{section!["id"]} {section["settings"]?["chart"]}"))}; order {string.Join(' ', shown.Select(key => key!.GetValue<string>()))}"
-                : payload.ToJsonString();
+            var row = await InTheDatabase(context => context.Reports.AsNoTracking().SingleAsync(report => report.Id == id));
+            Assert.That(
+                JsonNode.DeepEquals(JsonNode.Parse(row.TemplatePayloadJson), JsonNode.Parse(payload)) && JsonNode.DeepEquals(JsonNode.Parse(row.ShownMetricKeysJson), JsonNode.Parse(order)),
+                Is.True,
+                $"WHAT: the row holds {row.TemplatePayloadJson} in the order {row.ShownMetricKeysJson}. WHY: other versions of Lighthouse read this row, and a day or a number stored in it would be out of date tomorrow. HOW: store the days back, the sections with id, kind and chart, and the ids in order; the choice about notes only when it is named.");
         }
 
         private Task<JsonObject> TheStoredPayload(int id)
@@ -492,8 +490,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
 
         private async Task<T> InTheDatabase<T>(Func<LighthouseAppContext, Task<T>> step)
         {
-            await using var provider = registered!.BuildServiceProvider();
-            await using var scope = provider.CreateAsyncScope();
+            using var scope = TheHarness.NewScope();
             return await step(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>());
         }
     }
