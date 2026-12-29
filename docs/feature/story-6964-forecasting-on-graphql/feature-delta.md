@@ -262,7 +262,7 @@ Two points for the design record, both inside the accepted decisions:
 | X2 | The new item forecast over REST passes `from` = day of the start and `to` = `from` + whole days between start and end | The only input where a plain conversion to days changes a REST answer: a range with times of day. The manual forecast already reads only the day, the backtest takes days |
 | X3 | Order of refusals over GraphQL: access, existence, level (null), dates. REST keeps its order | ADR-301 rule 6 and the schema section above |
 | X4 | Each calculation costs 200 of the 1000 a request may cost: all four together pass, a fifth is refused | E9 |
-| X5 | A history of new items whose start is after its end is an invalid request over GraphQL. REST answers 500 today and still does | A wrong question, not a crash |
+| X5 | A history of new items whose start is after its end is an invalid request over GraphQL. REST behaves as today | A wrong question, not a crash |
 | X6 | Clearing an input counts as the newer input. Until now a late answer could appear under an empty field | P5 |
 | X7 | `TeamForecastView.tsx` stays in `pages` and only puts the pieces of the module together | Six test files stand in for it |
 | X8 | No limit on how far away a target date may be. GraphQL ends a request after 30 seconds (documentation, not measured), REST had no limit | As today for any date a reader would pick; recorded as a risk |
@@ -271,3 +271,16 @@ Two points for the design record, both inside the accepted decisions:
 `ForecastRequests`.
 
 **For the release notes, at /release:** a forecast counts to the day picked, and Feature lists that read over GraphQL show the right day west of UTC.
+
+**More decisions of the maintainer (2026-12-29)**
+
+| # | Decision |
+|---|---|
+| V4 | P6 is narrowed: a failed forecast shows the same message as before, except for the technical text of an unexpected server error. That one may be the text GraphQL gives, as in the charts and reports already moved |
+| V5 | No review windows between the slices. The summary of each slice is still posted |
+| V6 | After S3: finalize, push, close the Story once CI is green, then hold. No new Story starts |
+| V7 | The frontend of the module moves into `src/modules/forecasting`, and on both stacks the slow tests in the area become fast ones where that is possible. Each slice summary names what moved and what did not, with the reason |
+
+**Design review, round 1 (2026-12-29): rejected** with three gaps in the lists of files, none in the approach. X2, X4 and the order of refusals held when
+the reviewer tried to refute them. One note is taken as a rule for the tests: REST and GraphQL ask the same class, so comparing the two cannot
+see a calculation that broke on the way. The oracles therefore hold written-out figures, taken from REST before the move.

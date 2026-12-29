@@ -85,12 +85,18 @@ None.
 Outcome
 
 ```text
-A failed forecast shows the same message as before, and the last result stays, under headings that belong to that result
+A failed forecast shows the same message as before, except for the technical text of an unexpected server error, and the last result stays, under headings that belong to that result
 ```
 
 #### Amendment
 
-None.
+```text
+The maintainer, 2026-12-29, choosing "Accept the other text"
+```
+
+```text
+Only this rare technical text differs, as in the charts and reports already moved
+```
 
 ### P7
 

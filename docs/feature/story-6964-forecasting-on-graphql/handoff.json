@@ -4,7 +4,7 @@
 "C": 2,
 "D": 10,
 "E": 18,
-"F": 444,
+"F": 480,
 "K": 10,
 "L": 5,
 "P": 12,
@@ -196,7 +196,7 @@
 },
 {
 "id": "K4",
-"text": "F79"
+"text": "F451"
 },
 {
 "id": "K5",
@@ -262,7 +262,7 @@
 },
 {
 "id": "D2",
-"text": "F67"
+"text": "F448"
 },
 {
 "id": "D3",
@@ -286,11 +286,11 @@
 },
 {
 "id": "D8",
-"text": "F73"
+"text": "F449"
 },
 {
 "id": "D9",
-"text": "F74"
+"text": "F450"
 },
 {
 "id": "D10",
@@ -309,7 +309,7 @@
 "kind": "Refinement",
 "layer": "Adapter",
 "owner": "Modules.Forecasting.Adapters.GraphQl",
-"statement": "F110",
+"statement": "F452",
 "treatment": {
 "cases": [
 "F111",
@@ -319,7 +319,7 @@
 "F115"
 ],
 "kind": "Finite",
-"reason": "F116"
+"reason": "F453"
 }
 },
 {
@@ -506,8 +506,8 @@
 ]
 },
 "public_oracle": {
-"expected": "F260",
-"falsifier": "F261",
+"expected": "F461",
+"falsifier": "F462",
 "promises": [
 "P1",
 "P2",
@@ -516,7 +516,7 @@
 "P6",
 "P7"
 ],
-"stimulus": "F259"
+"stimulus": "F460"
 },
 "records": {
 "agreement": [
@@ -533,6 +533,20 @@
 "locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts",
 "party": "Consumer",
 "reason": "F281"
+},
+{
+"contract": "ForecastDate.expectedDate",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx",
+"party": "Producer",
+"reason": "F468"
+},
+{
+"contract": "ForecastDate.expectedDate",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/tests/flowMetricsFromService.ts",
+"party": "Producer",
+"reason": "F469"
 }
 ],
 "boundaries": {
@@ -546,11 +560,11 @@
 "decisions": [
 "F264",
 "F265",
-"F266",
+"F463",
 "F267",
 "F268",
-"F269",
-"F270",
+"F464",
+"F465",
 "F271"
 ],
 "impact": [
@@ -1003,6 +1017,78 @@
 "kind": "test",
 "locator": "Lighthouse.EndToEndTests/tests/models/teams/TeamDetailPage.ts",
 "reason": "F279"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/modules/forecasting/ManualForecast.ts",
+"reason": "F455"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.compact.test.tsx",
+"reason": "F456"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.dialog.test.tsx",
+"reason": "F456"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.grading.test.tsx",
+"reason": "F456"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.summary.test.tsx",
+"reason": "F456"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.trigger.test.tsx",
+"reason": "F456"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.usageData.test.tsx",
+"reason": "F456"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx",
+"reason": "F457"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/tests/flowMetricsFromService.ts",
+"reason": "F458"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/InstanceCalendarTest.cs",
+"reason": "F459"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/tests/RealityCheckFixture.tsx",
+"reason": "F466"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/models/Forecasts/ManualForecast.ts",
+"reason": "F467"
 }
 ],
 "reuse": [
@@ -1467,6 +1553,66 @@
 "locator": "Lighthouse.Frontend/src/models/Forecasts/WhenForecast.ts:20",
 "reason": "F276",
 "symbol": "WhenForecast"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/forecasting/ManualForecast.ts",
+"reason": "F455",
+"symbol": "ManualForecast"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.compact.test.tsx:91",
+"reason": "F456",
+"symbol": "ManualForecaster"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.dialog.test.tsx:84",
+"reason": "F456",
+"symbol": "ManualForecaster"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.grading.test.tsx:67",
+"reason": "F456",
+"symbol": "ManualForecaster"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.summary.test.tsx:102",
+"reason": "F456",
+"symbol": "ManualForecaster"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.trigger.test.tsx:88",
+"reason": "F456",
+"symbol": "ManualForecaster"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.usageData.test.tsx:103",
+"reason": "F456",
+"symbol": "ManualForecaster"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx:330",
+"reason": "F457",
+"symbol": "expectedDate"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/tests/flowMetricsFromService.ts:698",
+"reason": "F458",
+"symbol": "expectedDate"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/InstanceCalendarTest.cs:24",
+"reason": "F459",
+"symbol": "InstanceCalendarTest"
 }
 ],
 "risks": [
@@ -1847,6 +1993,56 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingUnitTestPlacementTest.cs",
 "reason": "F258"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/forecasting/ManualForecast.ts",
+"reason": "F455"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.compact.test.tsx",
+"reason": "F456"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.dialog.test.tsx",
+"reason": "F456"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.grading.test.tsx",
+"reason": "F456"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.summary.test.tsx",
+"reason": "F456"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.trigger.test.tsx",
+"reason": "F456"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.usageData.test.tsx",
+"reason": "F456"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx",
+"reason": "F457"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/tests/flowMetricsFromService.ts",
+"reason": "F458"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/InstanceCalendarTest.cs",
+"reason": "F459"
 }
 ],
 "verification": [
@@ -1867,8 +2063,8 @@
 ]
 },
 "public_oracle": {
-"expected": "F351",
-"falsifier": "F352",
+"expected": "F475",
+"falsifier": "F476",
 "promises": [
 "P1",
 "P2",
@@ -1879,7 +2075,7 @@
 "P7",
 "P10"
 ],
-"stimulus": "F350"
+"stimulus": "F474"
 },
 "records": {
 "agreement": [
@@ -1912,9 +2108,9 @@
 "F357",
 "F358",
 "F359",
-"F360",
-"F361",
-"F362"
+"F477",
+"F478",
+"F479"
 ],
 "impact": [
 {
@@ -2540,6 +2736,42 @@
 "kind": "source",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/RealityCheckResultDto.cs",
 "reason": "F365"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.autorun.test.tsx",
+"reason": "F470"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.unitSettings.test.tsx",
+"reason": "F471"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestResult.ts",
+"reason": "F472"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckResult.ts",
+"reason": "F473"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/models/Forecasts/forecastSchemas.ts",
+"reason": "F480"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/models/Forecasts/BacktestResult.ts",
+"reason": "F480"
 }
 ],
 "reuse": [
@@ -3154,6 +3386,30 @@
 "locator": "Lighthouse.Frontend/src/pages/Teams/Detail/useFocusTooltip.ts:10",
 "reason": "F363",
 "symbol": "useFocusTooltip"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.autorun.test.tsx:76",
+"reason": "F470",
+"symbol": "BacktestForecaster"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.unitSettings.test.tsx:45",
+"reason": "F471",
+"symbol": "forecastService"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestResult.ts",
+"reason": "F472",
+"symbol": "BacktestResult"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckResult.ts",
+"reason": "F473",
+"symbol": "RealityCheckResult"
 }
 ],
 "risks": [
@@ -3684,6 +3940,26 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingUnitTestPlacementTest.cs",
 "reason": "F258"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.autorun.test.tsx",
+"reason": "F470"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.unitSettings.test.tsx",
+"reason": "F471"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestResult.ts",
+"reason": "F472"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckResult.ts",
+"reason": "F473"
 }
 ],
 "verification": [
@@ -3746,7 +4022,7 @@
 "decisions": [
 "F421",
 "F422",
-"F423",
+"F454",
 "F424",
 "F425",
 "F426",
@@ -4701,13 +4977,11 @@
 "F108": "a request that was refused from one that was never sent",
 "F109": "With the same draws and the same days: the same percentiles, dates, counts, likelihood, filter notice and too-little-data mark. Names, enum spelling and the day form of a date may differ.",
 "F11": "Asking again always leads to a new forecast, even when nothing changed",
-"F110": "With fixed draws, a GraphQL calculation equals the REST calculation for the same days.",
 "F111": "manual forecast with items, with a target, with both",
 "F112": "new items over a range with a blackout day",
 "F113": "backtest at an allowed period",
 "F114": "reality check with each filter choice",
 "F115": "a unit with too little data",
-"F116": "The calculations are unchanged and shared; a row per field and choice shows a swapped percentile or a lost inversion.",
 "F117": "The day range REST hands over has as many days and the same first day as REST counts today.",
 "F118": "start later in the day than the end",
 "F119": "start earlier in the day than the end",
@@ -4865,20 +5139,14 @@
 "F256": "The two new Unit fields join the list",
 "F257": "The new Application types join the list",
 "F258": "The two new test classes join the list",
-"F259": "Ask Query.unit for manualForecast and newItemForecast with days, on a leaf and an upper unit, as readers and strangers, both in one request and five in one. In the browser hooks pick days, type on, clear, and let a run fail or answer late; one run west of UTC and one late in the evening.",
 "F26": "The backtest and the reality check of a leaf unit are asked over GraphQL",
-"F260": "Same figures as REST for the same days and draws; null on an upper unit; not-allowed alike for stored and missing units, not-found for a missing one; five calculations refused. The picked day is the day sent; only the newest input shows; a failed run keeps the last result with its own heading and says today's message.",
-"F261": "A swapped percentile, a lost inversion of new items, a day more or less, an empty answer instead of null, a leaked number, a late answer that replaces a newer one or returns after clearing, or a heading that reads the input of a failed run.",
 "F262": "Move the manual and the new item calculation out of ForecastController into ManualForecasts and NewItemForecasts, and the two forms into modules/forecasting. Makes the two GraphQL fields possible without a second calculation.",
 "F263": "The REST answers of manual and itemprediction, the anchor day and the look of both forms",
 "F264": "ManualForecasts.Of(leaf unit, remainingItems, target day, filter mode) and NewItemForecasts.Of(leaf unit, from, to, target day, item types) hold what the controller does today: working days from the instance's today, blackout days, percentiles 50/70/85/95, for new items 50/30/15/5 turned into 100 - p and sorted high to low. The status fields come from the how-many run when there is a target, otherwise from the date run, as today. ManualForecast (record) carries dates as ForecastDate and counts as ItemCountForecast (percentile, count). The REST controller maps them to ManualForecastDto and keeps the echo of its input.",
 "F265": "IHowManySimulation.PredictWorkItemCreation keeps its DateTime parameters; NewItemForecasts passes midnights. Its stored created-items answer has only days as its key. Today a REST answer with one day less can be handed to a later question for the full range; with whole days in the calculation this no longer happens.",
-"F266": "Fields: UnitManualForecastField and UnitNewItemForecastField, each [ExtendObjectType(\"Unit\")] with [UnitRead], [Cost(200)] and [SafeToCompress]. ForecastFilterChoice (AS_CONFIGURED, ON, OFF) maps to ThroughputFilterMode by a total switch. A history that ends before it starts is invalid-request, as flowMetrics answers a wrong range; there is no such answer today, REST fails with 500.",
 "F267": "Web: useForecastRun is the one rule for all three waiting forecasts. It builds on useDebouncedRevisionRun (300 ms), counts runs, drops every answer but the newest, keeps { input, result } together, keeps them when a run fails, and counts clearing the input or a change of the unit as newer. Nothing is asked before the reader touched an input. Every run asks the server again; no query cache. useManualForecast and useNewItemForecast hold the input and build the variables.",
 "F268": "Days: formatLocalDate gets a year of four digits, because typing a year passes through 0002 and 2-01-05 is no LocalDate. A half-typed target of a manual forecast counts as no target, as today; a half-typed day of a new item forecast fails with a message and keeps the last result. Headings read items, types and day from the kept input. TeamManualForecastRun is still reported once per answer that arrives, with a test.",
-"F269": "Failure text: the message of the error, else today's sentence (Failed to run manual forecast. Please try again. / Failed to run new item forecast. Please try again.). askGraphQl supplies the message, so an unexpected failure of the server reads differently from the REST words Request failed with status code 500. Named for the maintainer.",
 "F27": "The whole Forecast tab reads from one module",
-"F270": "Prefactoring per file. Split now: ForecastController.cs, two calculations to ManualForecasts.cs and NewItemForecasts.cs. Moved with only their imports changed: ManualForecaster.tsx, NewItemForecaster.tsx and their tests. Not applicable, one responsibility each: ForecastingModule.cs, FlowItemForecastLoader.cs, flowItemFields.ts, localDate.ts. ItemForecastAnswer.cs keeps its four small types: one answer, and a split helps nothing here.",
 "F271": "Slow tests: the four RecurringBlackoutRules classes and the two BlackoutForecastShift classes ask ManualForecasts at the service port or below; the rows that only save and list a rule are deleted where RecurringBlackoutRulesLifecycleIntegrationTest proves them, otherwise they go there. InstanceDayForecastWindow and ForecastControllerCalendarDayAnchor become rows of ManualForecastsTest and NewItemForecastsTest with a fixed clock; the row about the pinned time zone of the test host is kept in a small class without a host. Their lines leave HostUsersStillToMove.",
 "F272": "Percentile to date stays in one place; its DateTime stays for REST",
 "F273": "The 300 ms wait, used by useForecastRun and useDateRange; not changed",
@@ -4967,9 +5235,6 @@
 "F348": "The line of Slice06 goes",
 "F349": "The new Domain types join the list",
 "F35": "The test uses a prepared identity, so it does not show that no number, name or other hint about the unit appears anywhere in a full answer of the running server, or on the page of a really signed-in user.",
-"F350": "Ask Query.unit for backtest and realityCheck on a leaf and an upper unit, as readers and strangers, at both sides of each date rule and with each filter choice, and for all four calculations in one request. In the browser hooks pick wrong dates, let answers come late or fail, and run the check twice.",
-"F351": "Same figures as REST for the same days and draws; one reason per broken date rule, shown in today's sentence; null on an upper unit, even with wrong dates; not-allowed and not-found as in S1; four calculations in one request are answered. Each check that runs writes today's log line once, a refused one writes none.",
-"F352": "A wrong or missing reason at a border, a reason on an upper unit, a figure or reading other than REST, a request for four refused, a log line missing, doubled or written for a refused request, or a second check started while one runs.",
 "F353": "Move the backtest and its date rules out of ForecastController, and capacity, filter status and log line of the reality check into its service; move their components, copy and grading into modules/forecasting. Makes the two GraphQL fields possible on the same classes.",
 "F354": "The REST answers of backtest and reality-check, the order of refusals, the words of the log line, and the look of both parts",
 "F355": "BacktestPeriods (Domain) owns the four date rules and their order: START_TOO_RECENT, PERIOD_TOO_SHORT, HISTORY_ENDS_AFTER_START, HISTORY_START_NOT_BEFORE_ITS_END. Backtests.Of(leaf unit, periods, filter mode) takes only checked periods. BacktestPayload holds a backtest or a refusal, never both, as ReportPayload does. REST maps a reason to today's English sentence with status 400; the browser holds the same four sentences in backtestRefusalSentence.ts.",
@@ -4978,9 +5243,6 @@
 "F358": "realityCheck answers types of its own: RealityCheck with periods, checks per window and horizon, counts, levels and the sound window; enums Determination, CellOutcome, LevelReading, SufficiencyReason, CurrentSettingStanding, NotTestedReason. It leaves out the id and name of the leaf unit, because the question names the unit. Days are LocalDate.",
 "F359": "Web: useBacktest uses useForecastRun with the four days and the filter; useRealityCheck has no wait and no late answer, its button is blocked while it runs. useThroughputOfBacktest of Flow metrics takes the two day ranges of the kept input instead of BacktestResult. ForecastGrade gets a file of its own in models/Forecasts, because utils/theme/colors.ts reads it and must not reach into a module. The usage event of the check is sent only when its dialog is still open, as today, with a test.",
 "F36": "Someone who may read and asks for one of these four forecasts with a unit number that does not exist gets the answer 'not found'.",
-"F360": "Failure text as in S1, with today's fallbacks Failed to run backtest. Please try again. and The reality check could not be run. Please try again.",
-"F361": "Prefactoring per file. Split now: ForecastController.cs, backtest to Backtests.cs, Backtest.cs, BacktestPeriods.cs, BacktestRefusalReason.cs; RealityCheckResult.ts, ForecastGrade to ForecastGrade.ts. Moved with only their imports changed: BacktestForecaster.tsx, BacktestResultDisplay.tsx, ForecastRealityCheck.tsx, the ten RealityCheck components, realityCheckCopy.ts, realityCheckGrading.ts. Not applicable, one responsibility each: ForecastRealityCheckService.cs, its interface, ForecastingModule.cs, useForecastReads.ts, colors.ts.",
-"F362": "Slow tests. Read Slice01OneSentenceAboutYourSamplingWindow first: a row about grading, coverage or the sound window goes to RealityCheckVerdictPolicyTest, a row about windows and periods to ForecastRealityCheckServiceTest, a repeat is deleted; a few rows stay at the port. Slice06 goes to the service port without a host: one row per filter choice for the line, one for a missing unit. RealityCheckWireContractTest keeps names, enum words, null members, dates, status codes and the single backtest; rows about rules move or go. The six frontend files shrink to one wiring test; their copy and grading rows go to realityCheckCopy.test.ts and realityCheckGrading.test.ts.",
 "F363": "Also used by Refinement; stays and is imported",
 "F364": "The name and the way of the usage event stay",
 "F365": "REST answer; moves with Story 6978",
@@ -5048,7 +5310,6 @@
 "F420": "The status codes and numbers of both REST addresses, and that a request always leads to a new forecast",
 "F421": "ForecastRequests.Ask(UnitId) answers how many forecasts it asked for, or nothing for a missing unit. An upper unit asks for its own, a leaf unit for each unit GetPortfolioIdsForTeam names. It forgets the fingerprints first and asks then; the other way round a quick run could skip. REST keeps 202 without a body for an upper unit, 202 with the number for a leaf unit, 404 for a missing one. REST knows only the number, so it finds the upper unit first and hands its UnitId over.",
 "F422": "UpdateForecastsField: [ExtendObjectType(\"Mutation\")], [UnitWrite], argument unit: UnitKey, no [SafeToCompress], default cost. UpdateForecastsPayload has only requested. Order: write access, existence, then the request; there is no level refusal, because every level can ask.",
-"F423": "Web: askForForecasts(unit) in the module, exported by index.ts, replaces refreshForecastsForPortfolio and updateForecastsForTeamPortfolios in UpperUnitOnItsLevel.tsx and LeafUnitDetail.tsx. The words, the update signs and the way a failure shows stay. The file ForecastService.ts, its test, its place in ApiServiceContext and in the mocks, the models and schemas only it used go; forecastSchemas.ts keeps what models/Feature.ts reads.",
 "F424": "[ReplacedByGraphQl] on the six actions; openapi/v1.json is written anew once. MetricsRoutesAreDeprecatedTest counts the deprecated addresses outside the metrics and says to raise the number on purpose; it rises by the forecast addresses. ForecastRoutesAreDeprecatedTest names the six.",
 "F425": "Probe for the last examination: Scripts/examine/graphql-forecasts-show.py, declared as graphql-forecasts-show with 600 s in .nwave/examine.json and wrapped by build-examine-commands, on a port of its own and a throwaway instance with demo data. Topics over the real HTTP port: same-results (REST beside GraphQL, two runs each, so the spread of the draws shows), picked-day (a REST time of day beside the GraphQL day), refusals, other-levels, backtest-reasons, too-little-data, new-forecast (number, asked twice, refused leaves the refresh history as it was), check-in-the-log, deprecated, many-at-once (four pass, five refused), page-requests (forecast-page-requests.mjs opens the tab in a browser, also west of UTC, fails and delays answers, and lists requests, messages and headings). The usage line of each topic says what it shows.",
 "F426": "Slow tests: Slice01UserPressScenarios is already at the port since Story 6380, as two rows of UnchangedRoundsSkipAtThePortTest; RoundsThatMaySkipTheForecast now asks ForecastRequests instead of the controller. ForecastControllerAuthorizationTests is deleted: the guard rows of the oracle and the not-found row of ForecastControllerTest cover it. Its line leaves HostUsersStillToMove.",
@@ -5072,10 +5333,46 @@
 "F442": "Forget first, ask second; a row in ForecastRequestsTest",
 "F443": "The committed API description equals the code and breaks no client",
 "F444": "The built description equals the committed file",
+"F445": "A failed forecast shows the same message as before, except for the technical text of an unexpected server error, and the last result stays, under headings that belong to that result",
+"F446": "The maintainer, 2026-12-29, choosing \"Accept the other text\"",
+"F447": "Only this rare technical text differs, as in the charts and reports already moved",
+"F448": "Point 1, ForecastDate.expectedDate: S1 changes it from DateTime to LocalDate. Found by search: one schema type (ItemForecastDate, GraphQL name ForecastDate) and one production reader (modules/flow-metrics/reads/flowItemFields.ts). Its test, three samples, SizeAndEstimatesOutsideTheTab.test.tsx, LeafUnitMetricsOutsideTheTab.test.tsx, ProcessBehaviourOutsideTheTab.test.tsx and the helper tests/flowMetricsFromService.ts give or expect the value. All of them change to a day in S1; one that still answers a point in time gives the reader no date. The value is midnight UTC of a day of the instance, so DateOnly.FromDateTime loses nothing. The reader parses it with parseLocalDate; new Date of the day shows the day before west of UTC. Application record ForecastDate and the REST answers keep their DateTime. Effect: Feature lists fed by GraphQL now show the right day west of UTC. An already open old browser tab still reads the new spelling.",
+"F449": "Tests: backend oracles run the schema in process on ServicePortHarness with the real access rules, no web host. The simulation draws from a fixed stream through IDrawStreamFactory, the throughput is uneven and a blackout day lies in the range. New fixtures live below Tests/Acceptance/ForecastingOverGraphQl; none below Tests/Contracts. An existing test that a slice edits, moves or deletes is a target. Tests a slice changes move down: the rows of the slow tests go to the Application class they are about. REST and GraphQL ask the same class, so comparing the two cannot see a calculation that broke while it moved. The oracles of S1 and S2 therefore also hold written-out figures for fixed draws, taken from REST before the move. V7: each slice summary names which slow tests moved and which did not, with the reason.",
 "F45": "The test makes one kind of failure, so it does not show the message for a lost connection, a server error or a refused request on the running application.",
+"F450": "Behaviour-free moves open each slice, in commits of their own. S1: manual and new item calculation out of ForecastController into ManualForecasts and NewItemForecasts; ManualForecaster and NewItemForecaster into the frontend module. S2: backtest into Backtests and its four date checks into BacktestPeriods; capacity, filter status and log line of the reality check into ForecastRealityCheckService; the backtest and reality check components, copy and grading into the frontend module. S3: the two update requests into ForecastRequests. Types of the frontend: S1 creates modules/forecasting/ManualForecast.ts; S2 creates backtest/BacktestResult.ts and reality-check/RealityCheckResult.ts in the module and models/Forecasts/ForecastGrade.ts. The slice that creates a type points all its readers there, except ForecastService.ts, forecastSchemas.ts and their tests, which keep the old files until S3 deletes them together. The app and its tests build after every slice.",
+"F451": "The three slices, their promises and rigor, and V1 to V7 in feature-delta.md bind. New names say unit, level, leaf unit, upper unit, never Team or Portfolio; existing names stay as they are. No constructor passes seven parameters.",
+"F452": "With fixed draws, a GraphQL calculation gives the written-out figures that REST gave before the calculation moved, and equals the REST calculation for the same days.",
+"F453": "Both ways ask one class, so only written-out figures show a calculation that broke while it moved; the comparison shows a field that is wired or mapped wrongly. A row per field and choice.",
+"F454": "Web: askForForecasts(unit) in the module, exported by index.ts, replaces refreshForecastsForPortfolio and updateForecastsForTeamPortfolios in UpperUnitOnItsLevel.tsx and LeafUnitDetail.tsx. The words, the update signs and the way a failure shows stay. The file ForecastService.ts, its test, its place in ApiServiceContext and in the mocks, the models and schemas only it used go; forecastSchemas.ts keeps what models/Feature.ts reads. ManualForecast.ts, BacktestResult.ts and RealityCheckResult.ts in models/Forecasts have no reader left but ForecastService.ts, forecastSchemas.ts and their tests, because S1 and S2 pointed the others at the types of the module.",
+"F455": "The type both forms show; the same members as models/Forecasts/ManualForecast.ts, which only ForecastService.ts reads after this slice",
+"F456": "Stands in for the two forms at their new place; nothing else changes until S2",
+"F457": "Its answer gives expectedDate as a day, and the row expects that day",
+"F458": "Answers expectedDate as a day instead of a point in time",
+"F459": "Only its comment, which names the test of the pinned time zone at its old place",
 "F46": "When a forecast fails, the last successful result stays on the page, under headings that describe the input of that result and not the input that failed.",
+"F460": "With fixed draws, ask Query.unit for manualForecast and newItemForecast with days, on a leaf and an upper unit, as readers and strangers, both in one request and five in one. In the browser hooks pick days, type on, clear, and let a run fail or answer late; one run west of UTC and one late in the evening.",
+"F461": "The written-out figures that REST gave before the move for the fixed draws, and the same as REST now; null on an upper unit; not-allowed alike for stored and missing units, not-found for a missing one; five calculations refused. The picked day is the day sent; only the newest input shows; a failed run keeps the last result with its own heading and says today's message, except the technical text of an unexpected server error.",
+"F462": "A figure other than the written-out one, also when REST and GraphQL agree on it; a swapped percentile, a lost inversion of new items, a day more or less, an empty answer instead of null, a leaked number, a late answer that replaces a newer one or returns after clearing, or a heading that reads the input of a failed run.",
+"F463": "Fields: UnitManualForecastField and UnitNewItemForecastField, each [ExtendObjectType(\"Unit\")] with [UnitRead], [Cost(200)] and [SafeToCompress]. ForecastFilterChoice (AS_CONFIGURED, ON, OFF) maps to ThroughputFilterMode by a total switch. A history that ends before it starts is invalid-request, as flowMetrics answers a wrong range; REST behaves as today.",
+"F464": "Failure text: the message of the error, else today's sentence (Failed to run manual forecast. Please try again. / Failed to run new item forecast. Please try again.). askGraphQl supplies the message, so an unexpected failure of the server reads differently from the REST words Request failed with status code 500. The maintainer accepted that on 2026-12-29 (V4); every other message stays as it is.",
+"F465": "Prefactoring per file. Split now: ForecastController.cs, two calculations to ManualForecasts.cs and NewItemForecasts.cs. Moved with only their imports changed: ManualForecaster.tsx, NewItemForecaster.tsx and their tests. They, and TeamForecastView.tsx, read ManualForecast from modules/forecasting/ManualForecast.ts. The six realityCheck tests stand in for both forms at the new place. Not applicable, one responsibility each: ForecastingModule.cs, FlowItemForecastLoader.cs, flowItemFields.ts, localDate.ts. ItemForecastAnswer.cs keeps its four small types: one answer, and a split helps nothing here.",
+"F466": "Renders TeamForecastView, which keeps its place; the two forms are stood in for and ask nothing",
+"F467": "Only ForecastService.ts and two tests read it from now on; S3 deletes it",
+"F468": "Its GraphQL answer gives a day.",
+"F469": "The answers it builds for GraphQL give a day.",
 "F47": "The test looks at chosen texts, so it does not show whether every heading, date and number that a person reads near the old result still belongs to it.",
+"F470": "Its backtest rules go to useBacktest.test.ts; the stand-in for BacktestForecaster and the forecastService mock go",
+"F471": "Loses its forecastService mock; the backtest asks GraphQL",
+"F472": "The type of the backtest result in the module; the same members as models/Forecasts/BacktestResult.ts",
+"F473": "The types and closed word lists of the check in the module, without ForecastGrade",
+"F474": "With fixed draws, ask Query.unit for backtest and realityCheck on a leaf and an upper unit, as readers and strangers, at both sides of each date rule and with each filter choice, and for all four calculations in one request. In the browser hooks pick wrong dates, let answers come late or fail, and run the check twice.",
+"F475": "The written-out figures that REST gave before the move for the fixed draws, and the same as REST now; one reason per broken date rule, shown in today's sentence; null on an upper unit, even with wrong dates; not-allowed and not-found as in S1; four calculations in one request are answered. Each check that runs writes today's log line once, a refused one writes none.",
+"F476": "A figure other than the written-out one, also when REST and GraphQL agree on it; a wrong or missing reason at a border, a reason on an upper unit, a figure or reading other than REST, a request for four refused, a log line missing, doubled or written for a refused request, or a second check started while one runs.",
+"F477": "Failure text as in S1, with today's fallbacks Failed to run backtest. Please try again. and The reality check could not be run. Please try again. The technical text of an unexpected server error may differ here too (V4).",
+"F478": "Prefactoring per file. Split now: ForecastController.cs, backtest to Backtests.cs, Backtest.cs, BacktestPeriods.cs, BacktestRefusalReason.cs; RealityCheckResult.ts, ForecastGrade to ForecastGrade.ts. Moved with only their imports changed: BacktestForecaster.tsx, BacktestResultDisplay.tsx, ForecastRealityCheck.tsx, the ten RealityCheck components, realityCheckCopy.ts, realityCheckGrading.ts. The moved files, their tests, useForecastReads.test.ts and TeamForecastView.tsx read BacktestResult and RealityCheckResult from the module; ForecastGrade is read from its own file. Not applicable, one responsibility each: ForecastRealityCheckService.cs, its interface, ForecastingModule.cs, useForecastReads.ts, colors.ts.",
+"F479": "Slow tests. Read Slice01OneSentenceAboutYourSamplingWindow first: a row about grading, coverage or the sound window goes to RealityCheckVerdictPolicyTest, a row about windows and periods to ForecastRealityCheckServiceTest, a repeat is deleted; a few rows stay at the port. Slice06 goes to the service port without a host: one row per filter choice for the line, one for a missing unit. RealityCheckWireContractTest keeps names, enum words, null members, dates, status codes and the single backtest; rows about rules move or go. The six frontend files shrink to one wiring test; their copy and grading rows go to realityCheckCopy.test.ts and realityCheckGrading.test.ts. The backtest rows of TeamForecastView.autorun.test.tsx go to useBacktest.test.ts; the file goes when no wiring row is left. After this slice no test but those of ForecastService.ts and the shared mocks names forecastService.",
 "F48": "When there is too little data for a forecast, the server answer and the page say so as before, and do not present forecast figures as if they were real.",
+"F480": "Only ForecastService.ts and its test read the REST shapes from now on; S3 removes them",
 "F49": "The test builds its own thin data set, so it does not show what each of the four forecasts shows for a real unit with no or very little history.",
 "F5": "On a level without its own throughput these four forecasts are answered as 'not available' (null)",
 "F50": "Someone with write access to a unit can ask for a new forecast, and the answer says how many forecasts were asked for.",
@@ -5096,21 +5393,16 @@
 "F64": "Asking for a new forecast of a unit number that does not exist, by someone who would otherwise be allowed to, is answered 'not found', no forecast is asked for, and nothing stored is forgotten.",
 "F65": "The test checks one missing number, so it does not show that the forecasts of other units on the running server are unchanged afterwards.",
 "F66": "Record E1 to E10 as accepted, against the merged code; no accepted decision failed there. GraphQL fields and one mutation by type extension in Modules/Forecasting/Adapters/GraphQl, one calculation class each in Modules/Forecasting/Application, REST and GraphQL both on it. In the web app src/modules/forecasting (reads, manual, new-items, backtest, reality-check, one public entry index.ts); pages/Teams/Detail/TeamForecastView.tsx stays where it is and only composes the parts of that entry. Searches: code-fact: not used (memory); typesafe: jev unauthorized.",
-"F67": "Point 1, ForecastDate.expectedDate: S1 changes it from DateTime to LocalDate. Readers found by search: one schema type (ItemForecastDate, GraphQL name ForecastDate) and one production reader (modules/flow-metrics/reads/flowItemFields.ts), plus its samples and tests. The value is midnight UTC of a day of the instance, so DateOnly.FromDateTime loses nothing. The reader parses it with parseLocalDate; new Date of the day shows the day before west of UTC. Application record ForecastDate and the REST answers keep their DateTime. Effect: Feature lists fed by GraphQL now show the right day west of UTC. An already open old browser tab still reads the new spelling.",
 "F68": "Point 2, REST takes points in time, Application takes days. The controller converts, and Application never sees a time of day. Target of a manual forecast: no input changes the answer, because CountWorkingDays and the blackout days already read only the day; a target today or in the past gives no item counts, with and without a time. Target of new items: (target - today).Days cuts the time off, so today and later days give the same count; in the past it is 0 or less either way and both simulate no day. REST echoes targetDate as it was sent and remainingItems as 0 when none was sent.",
 "F69": "Point 2, history range of new items: the only input where a plain conversion changes a REST answer. REST counts (end - start).Days + 1, so 1 Jan 23:00 to 30 Jan 01:00 is 29 days and plain days are 30; an end less than 24 hours before the start on the day before counts 1 day, plain days 0. REST keeps its answer: the controller passes from = day of start and to = from + (end - start).Days. That gives today's number of days and today's first day for every input, an inverted range included. The browser sends days over GraphQL, so there both ends count. The backtest already takes days in REST and changes nothing.",
 "F7": "A late answer to an earlier input never replaces the newer one",
 "F70": "Who refuses, in this order, over GraphQL. 1 access: UnitAccessCheck by [UnitRead] or [UnitWrite], before any look-up, so a missing and a stored unit answer alike to somebody without the right (not-allowed). 2 existence: Query.unit answers not-found; a field looks its unit up again through IUnitReader in LeafUnitAsked and answers not-found if it went away meanwhile. 3 level: LeafUnitAsked gives no leaf unit for an upper unit and the field answers null. 4 dates: BacktestPeriods.Of gives the reason in the payload; an inverted history of new items is the error invalid-request. REST keeps its own order: RbacGuard, the dates of a backtest (400), existence (404).",
 "F71": "Cost: [Cost(200)] on each of the four calculations. The library allows 1000 of field cost for a request and counts 10 for a resolver (HotChocolate 16.8.3; CostOptions printed MaxFieldCost=1000 and DefaultResolverCost=10; Platform/Host/GraphQlApi.cs sets EnforceCostLimits and no other limit). Unit 10 + four calculations 800 passes, a fifth makes 1010 and is refused before anything runs. The nested fields are plain properties and cost nothing. updateForecasts keeps the default cost of a resolver: it only puts requests in the queue.",
 "F72": "Checkers: no formal model. The answers are read-only, the mutation keeps today's queue and order, and the late-answer rule stays one counter. C# records and enums, the committed schema and the generated TypeScript types carry the shapes. Date rules and conversions have few borders, so example rows at each border test them; no property test and no nine-run timing, as the test-writing skill of the project says.",
-"F73": "Tests: backend oracles run the schema in process on ServicePortHarness with the real access rules, no web host. The simulation draws from a fixed stream through IDrawStreamFactory, the throughput is uneven and a blackout day lies in the range. New fixtures live below Tests/Acceptance/ForecastingOverGraphQl; none below Tests/Contracts. An existing test that a slice edits, moves or deletes is a target. Tests a slice changes move down: the rows of the slow tests go to the Application class they are about.",
-"F74": "Behaviour-free moves open each slice, in commits of their own. S1: manual and new item calculation out of ForecastController into ManualForecasts and NewItemForecasts; ManualForecaster and NewItemForecaster into the frontend module. S2: backtest into Backtests and its four date checks into BacktestPeriods; capacity, filter status and log line of the reality check into ForecastRealityCheckService; the backtest and reality check components, copy and grading into the frontend module. S3: the two update requests into ForecastRequests.",
 "F75": "Types go one per file. Exception, as the module does today in ItemForecastAnswer.cs: the records of the reality check answer stand together in RealityCheckAnswer.cs and its six enums in RealityCheckReadings.cs. The schema has types and enums of its own; the records in Models/Forecast are the REST answer until Story 6978. No name in the schema says Team or Portfolio. The mappings between enums are total switches, so a new member breaks the build.",
 "F76": "No change for the user except E4: a forecast counts to exactly the day picked. No permission, migration, setting, usage event, external call or edge between contexts is added.",
 "F77": "REST answers, status codes and their order stay as they are until Story 6969; openapi/v1.json changes only in S3 and only by the deprecation marks.",
 "F78": "Bounds as today: remaining items of zero or less give no dates; no upper bound on remaining items or on the target date exists and none is added. A backtest starts at least 14 days ago, covers at least 14 days, and its history starts before it ends and ends no later than the backtest starts.",
-"F79": "The three slices, their promises and rigor, and V1 to V3 in feature-delta.md bind. New names say unit, level, leaf unit, upper unit, never Team or Portfolio; existing names stay as they are. No constructor passes seven parameters.",
-"F8": "A failed forecast shows the same message as before, and the last result stays, under headings that belong to that result",
 "F80": "The day in every heading and every picked day is a day of the calendar, never a point in time. Any day the browser sends has the form yyyy-MM-dd with a year of four digits.",
 "F81": "Adds four fields and one mutation; changes ForecastDate.expectedDate to a day in S1.",
 "F82": "The only production reader of expectedDate; reads a calendar day from S1 on.",
@@ -5193,9 +5485,13 @@
 "text": "F7"
 },
 {
+"amendment": {
+"authority": "F446",
+"reason": "F447"
+},
 "id": "P6",
 "kind": "Outcome",
-"text": "F8"
+"text": "F445"
 },
 {
 "id": "P7",

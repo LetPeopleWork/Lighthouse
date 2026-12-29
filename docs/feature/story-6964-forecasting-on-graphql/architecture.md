@@ -17,7 +17,7 @@ Record E1 to E10 as accepted, against the merged code; no accepted decision fail
 #### D2
 
 ```text
-Point 1, ForecastDate.expectedDate: S1 changes it from DateTime to LocalDate. Readers found by search: one schema type (ItemForecastDate, GraphQL name ForecastDate) and one production reader (modules/flow-metrics/reads/flowItemFields.ts), plus its samples and tests. The value is midnight UTC of a day of the instance, so DateOnly.FromDateTime loses nothing. The reader parses it with parseLocalDate; new Date of the day shows the day before west of UTC. Application record ForecastDate and the REST answers keep their DateTime. Effect: Feature lists fed by GraphQL now show the right day west of UTC. An already open old browser tab still reads the new spelling.
+Point 1, ForecastDate.expectedDate: S1 changes it from DateTime to LocalDate. Found by search: one schema type (ItemForecastDate, GraphQL name ForecastDate) and one production reader (modules/flow-metrics/reads/flowItemFields.ts). Its test, three samples, SizeAndEstimatesOutsideTheTab.test.tsx, LeafUnitMetricsOutsideTheTab.test.tsx, ProcessBehaviourOutsideTheTab.test.tsx and the helper tests/flowMetricsFromService.ts give or expect the value. All of them change to a day in S1; one that still answers a point in time gives the reader no date. The value is midnight UTC of a day of the instance, so DateOnly.FromDateTime loses nothing. The reader parses it with parseLocalDate; new Date of the day shows the day before west of UTC. Application record ForecastDate and the REST answers keep their DateTime. Effect: Feature lists fed by GraphQL now show the right day west of UTC. An already open old browser tab still reads the new spelling.
 ```
 
 #### D3
@@ -53,13 +53,13 @@ Checkers: no formal model. The answers are read-only, the mutation keeps today's
 #### D8
 
 ```text
-Tests: backend oracles run the schema in process on ServicePortHarness with the real access rules, no web host. The simulation draws from a fixed stream through IDrawStreamFactory, the throughput is uneven and a blackout day lies in the range. New fixtures live below Tests/Acceptance/ForecastingOverGraphQl; none below Tests/Contracts. An existing test that a slice edits, moves or deletes is a target. Tests a slice changes move down: the rows of the slow tests go to the Application class they are about.
+Tests: backend oracles run the schema in process on ServicePortHarness with the real access rules, no web host. The simulation draws from a fixed stream through IDrawStreamFactory, the throughput is uneven and a blackout day lies in the range. New fixtures live below Tests/Acceptance/ForecastingOverGraphQl; none below Tests/Contracts. An existing test that a slice edits, moves or deletes is a target. Tests a slice changes move down: the rows of the slow tests go to the Application class they are about. REST and GraphQL ask the same class, so comparing the two cannot see a calculation that broke while it moved. The oracles of S1 and S2 therefore also hold written-out figures for fixed draws, taken from REST before the move. V7: each slice summary names which slow tests moved and which did not, with the reason.
 ```
 
 #### D9
 
 ```text
-Behaviour-free moves open each slice, in commits of their own. S1: manual and new item calculation out of ForecastController into ManualForecasts and NewItemForecasts; ManualForecaster and NewItemForecaster into the frontend module. S2: backtest into Backtests and its four date checks into BacktestPeriods; capacity, filter status and log line of the reality check into ForecastRealityCheckService; the backtest and reality check components, copy and grading into the frontend module. S3: the two update requests into ForecastRequests.
+Behaviour-free moves open each slice, in commits of their own. S1: manual and new item calculation out of ForecastController into ManualForecasts and NewItemForecasts; ManualForecaster and NewItemForecaster into the frontend module. S2: backtest into Backtests and its four date checks into BacktestPeriods; capacity, filter status and log line of the reality check into ForecastRealityCheckService; the backtest and reality check components, copy and grading into the frontend module. S3: the two update requests into ForecastRequests. Types of the frontend: S1 creates modules/forecasting/ManualForecast.ts; S2 creates backtest/BacktestResult.ts and reality-check/RealityCheckResult.ts in the module and models/Forecasts/ForecastGrade.ts. The slice that creates a type points all its readers there, except ForecastService.ts, forecastSchemas.ts and their tests, which keep the old files until S3 deletes them together. The app and its tests build after every slice.
 ```
 
 #### D10
@@ -91,7 +91,7 @@ Bounds as today: remaining items of zero or less give no dates; no upper bound o
 #### K4
 
 ```text
-The three slices, their promises and rigor, and V1 to V3 in feature-delta.md bind. New names say unit, level, leaf unit, upper unit, never Team or Portfolio; existing names stay as they are. No constructor passes seven parameters.
+The three slices, their promises and rigor, and V1 to V7 in feature-delta.md bind. New names say unit, level, leaf unit, upper unit, never Team or Portfolio; existing names stay as they are. No constructor passes seven parameters.
 ```
 
 #### K5
@@ -361,7 +361,7 @@ LeafUnitAsked
 #### L1
 
 ```text
-With fixed draws, a GraphQL calculation equals the REST calculation for the same days.
+With fixed draws, a GraphQL calculation gives the written-out figures that REST gave before the calculation moved, and equals the REST calculation for the same days.
 ```
 
 Refinement
@@ -397,7 +397,7 @@ a unit with too little data
 ```
 
 ```text
-The calculations are unchanged and shared; a row per field and choice shows a swapped percentile or a lost inversion.
+Both ways ask one class, so only written-out figures show a calculation that broke while it moved; the comparison shows a field that is wired or mapped wrongly. A row per field and choice.
 ```
 
 ##### Evidence
@@ -1576,6 +1576,86 @@ Extend
 The two new test classes join the list
 ```
 
+Lighthouse\.Frontend\/src\/modules\/forecasting\/ManualForecast\.ts
+
+Create
+
+```text
+The type both forms show; the same members as models/Forecasts/ManualForecast.ts, which only ForecastService.ts reads after this slice
+```
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.compact\.test\.tsx
+
+Extend
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.dialog\.test\.tsx
+
+Extend
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.grading\.test\.tsx
+
+Extend
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.summary\.test\.tsx
+
+Extend
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.trigger\.test\.tsx
+
+Extend
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.usageData\.test\.tsx
+
+Extend
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/ProcessBehaviourOutsideTheTab\.test\.tsx
+
+Extend
+
+```text
+Its answer gives expectedDate as a day, and the row expects that day
+```
+
+Lighthouse\.Frontend\/src\/tests\/flowMetricsFromService\.ts
+
+Extend
+
+```text
+Answers expectedDate as a day instead of a point in time
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/InstanceCalendarTest\.cs
+
+Extend
+
+```text
+Only its comment, which names the test of the pinned time zone at its old place
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/ManualAndNewItemForecastsOverGraphQlTest\.cs
 
 #### Verification
@@ -1600,15 +1680,15 @@ None.
 #### Public oracle
 
 ```text
-Ask Query.unit for manualForecast and newItemForecast with days, on a leaf and an upper unit, as readers and strangers, both in one request and five in one. In the browser hooks pick days, type on, clear, and let a run fail or answer late; one run west of UTC and one late in the evening.
+With fixed draws, ask Query.unit for manualForecast and newItemForecast with days, on a leaf and an upper unit, as readers and strangers, both in one request and five in one. In the browser hooks pick days, type on, clear, and let a run fail or answer late; one run west of UTC and one late in the evening.
 ```
 
 ```text
-Same figures as REST for the same days and draws; null on an upper unit; not-allowed alike for stored and missing units, not-found for a missing one; five calculations refused. The picked day is the day sent; only the newest input shows; a failed run keeps the last result with its own heading and says today's message.
+The written-out figures that REST gave before the move for the fixed draws, and the same as REST now; null on an upper unit; not-allowed alike for stored and missing units, not-found for a missing one; five calculations refused. The picked day is the day sent; only the newest input shows; a failed run keeps the last result with its own heading and says today's message, except the technical text of an unexpected server error.
 ```
 
 ```text
-A swapped percentile, a lost inversion of new items, a day more or less, an empty answer instead of null, a leaked number, a late answer that replaces a newer one or returns after clearing, or a heading that reads the input of a failed run.
+A figure other than the written-out one, also when REST and GraphQL agree on it; a swapped percentile, a lost inversion of new items, a day more or less, an empty answer instead of null, a leaked number, a late answer that replaces a newer one or returns after clearing, or a heading that reads the input of a failed run.
 ```
 
 ##### Promises
@@ -1658,7 +1738,7 @@ IHowManySimulation.PredictWorkItemCreation keeps its DateTime parameters; NewIte
 ```
 
 ```text
-Fields: UnitManualForecastField and UnitNewItemForecastField, each [ExtendObjectType("Unit")] with [UnitRead], [Cost(200)] and [SafeToCompress]. ForecastFilterChoice (AS_CONFIGURED, ON, OFF) maps to ThroughputFilterMode by a total switch. A history that ends before it starts is invalid-request, as flowMetrics answers a wrong range; there is no such answer today, REST fails with 500.
+Fields: UnitManualForecastField and UnitNewItemForecastField, each [ExtendObjectType("Unit")] with [UnitRead], [Cost(200)] and [SafeToCompress]. ForecastFilterChoice (AS_CONFIGURED, ON, OFF) maps to ThroughputFilterMode by a total switch. A history that ends before it starts is invalid-request, as flowMetrics answers a wrong range; REST behaves as today.
 ```
 
 ```text
@@ -1670,11 +1750,11 @@ Days: formatLocalDate gets a year of four digits, because typing a year passes t
 ```
 
 ```text
-Failure text: the message of the error, else today's sentence (Failed to run manual forecast. Please try again. / Failed to run new item forecast. Please try again.). askGraphQl supplies the message, so an unexpected failure of the server reads differently from the REST words Request failed with status code 500. Named for the maintainer.
+Failure text: the message of the error, else today's sentence (Failed to run manual forecast. Please try again. / Failed to run new item forecast. Please try again.). askGraphQl supplies the message, so an unexpected failure of the server reads differently from the REST words Request failed with status code 500. The maintainer accepted that on 2026-12-29 (V4); every other message stays as it is.
 ```
 
 ```text
-Prefactoring per file. Split now: ForecastController.cs, two calculations to ManualForecasts.cs and NewItemForecasts.cs. Moved with only their imports changed: ManualForecaster.tsx, NewItemForecaster.tsx and their tests. Not applicable, one responsibility each: ForecastingModule.cs, FlowItemForecastLoader.cs, flowItemFields.ts, localDate.ts. ItemForecastAnswer.cs keeps its four small types: one answer, and a split helps nothing here.
+Prefactoring per file. Split now: ForecastController.cs, two calculations to ManualForecasts.cs and NewItemForecasts.cs. Moved with only their imports changed: ManualForecaster.tsx, NewItemForecaster.tsx and their tests. They, and TeamForecastView.tsx, read ManualForecast from modules/forecasting/ManualForecast.ts. The six realityCheck tests stand in for both forms at the new place. Not applicable, one responsibility each: ForecastingModule.cs, FlowItemForecastLoader.cs, flowItemFields.ts, localDate.ts. ItemForecastAnswer.cs keeps its four small types: one answer, and a split helps nothing here.
 ```
 
 ```text
@@ -2457,6 +2537,106 @@ Reuse
 View models Deliveries and items show too; stay until Story 6961
 ```
 
+ManualForecast
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/ManualForecast\.ts
+
+CreateNew
+
+```text
+The type both forms show; the same members as models/Forecasts/ManualForecast.ts, which only ForecastService.ts reads after this slice
+```
+
+ManualForecaster
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.compact\.test\.tsx\:91
+
+Extend
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+ManualForecaster
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.dialog\.test\.tsx\:84
+
+Extend
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+ManualForecaster
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.grading\.test\.tsx\:67
+
+Extend
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+ManualForecaster
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.summary\.test\.tsx\:102
+
+Extend
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+ManualForecaster
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.trigger\.test\.tsx\:88
+
+Extend
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+ManualForecaster
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.usageData\.test\.tsx\:103
+
+Extend
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+expectedDate
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/ProcessBehaviourOutsideTheTab\.test\.tsx\:330
+
+Extend
+
+```text
+Its answer gives expectedDate as a day, and the row expects that day
+```
+
+expectedDate
+
+Lighthouse\.Frontend\/src\/tests\/flowMetricsFromService\.ts\:698
+
+Extend
+
+```text
+Answers expectedDate as a day instead of a point in time
+```
+
+InstanceCalendarTest
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/InstanceCalendarTest\.cs\:24
+
+Extend
+
+```text
+Only its comment, which names the test of the pinned time zone at its old place
+```
+
 ##### Impact
 
 source
@@ -3209,6 +3389,126 @@ UnchangedCompatible
 Same screen; run the Forecast specs once, because an API and its form change
 ```
 
+source
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/ManualForecast\.ts
+
+Changed
+
+```text
+The type both forms show; the same members as models/Forecasts/ManualForecast.ts, which only ForecastService.ts reads after this slice
+```
+
+test
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.compact\.test\.tsx
+
+Changed
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+test
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.dialog\.test\.tsx
+
+Changed
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+test
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.grading\.test\.tsx
+
+Changed
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+test
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.summary\.test\.tsx
+
+Changed
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+test
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.trigger\.test\.tsx
+
+Changed
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+test
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.realityCheck\.usageData\.test\.tsx
+
+Changed
+
+```text
+Stands in for the two forms at their new place; nothing else changes until S2
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/ProcessBehaviourOutsideTheTab\.test\.tsx
+
+Changed
+
+```text
+Its answer gives expectedDate as a day, and the row expects that day
+```
+
+test
+
+Lighthouse\.Frontend\/src\/tests\/flowMetricsFromService\.ts
+
+Changed
+
+```text
+Answers expectedDate as a day instead of a point in time
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Models\/InstanceCalendarTest\.cs
+
+Changed
+
+```text
+Only its comment, which names the test of the pinned time zone at its old place
+```
+
+test
+
+Lighthouse\.Frontend\/src\/tests\/RealityCheckFixture\.tsx
+
+UnchangedCompatible
+
+```text
+Renders TeamForecastView, which keeps its place; the two forms are stood in for and ask nothing
+```
+
+source
+
+Lighthouse\.Frontend\/src\/models\/Forecasts\/ManualForecast\.ts
+
+UnchangedCompatible
+
+```text
+Only ForecastService.ts and two tests read it from now on; S3 deletes it
+```
+
 ##### Agreement
 
 ForecastDate\.expectedDate
@@ -3233,6 +3533,30 @@ Migrated
 
 ```text
 Same release; reads a calendar day.
+```
+
+ForecastDate\.expectedDate
+
+Lighthouse\.Frontend\/src\/modules\/flow\-metrics\/ProcessBehaviourOutsideTheTab\.test\.tsx
+
+Producer
+
+Migrated
+
+```text
+Its GraphQL answer gives a day.
+```
+
+ForecastDate\.expectedDate
+
+Lighthouse\.Frontend\/src\/tests\/flowMetricsFromService\.ts
+
+Producer
+
+Migrated
+
+```text
+The answers it builds for GraphQL give a day.
 ```
 
 ##### Not applicable
@@ -4155,6 +4479,38 @@ Extend
 The two new test classes join the list
 ```
 
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.autorun\.test\.tsx
+
+Extend
+
+```text
+Its backtest rules go to useBacktest.test.ts; the stand-in for BacktestForecaster and the forecastService mock go
+```
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.unitSettings\.test\.tsx
+
+Extend
+
+```text
+Loses its forecastService mock; the backtest asks GraphQL
+```
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/backtest\/BacktestResult\.ts
+
+Create
+
+```text
+The type of the backtest result in the module; the same members as models/Forecasts/BacktestResult.ts
+```
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/reality\-check\/RealityCheckResult\.ts
+
+Create
+
+```text
+The types and closed word lists of the check in the module, without ForecastGrade
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/BacktestAndRealityCheckOverGraphQlTest\.cs
 
 #### Verification
@@ -4179,15 +4535,15 @@ None.
 #### Public oracle
 
 ```text
-Ask Query.unit for backtest and realityCheck on a leaf and an upper unit, as readers and strangers, at both sides of each date rule and with each filter choice, and for all four calculations in one request. In the browser hooks pick wrong dates, let answers come late or fail, and run the check twice.
+With fixed draws, ask Query.unit for backtest and realityCheck on a leaf and an upper unit, as readers and strangers, at both sides of each date rule and with each filter choice, and for all four calculations in one request. In the browser hooks pick wrong dates, let answers come late or fail, and run the check twice.
 ```
 
 ```text
-Same figures as REST for the same days and draws; one reason per broken date rule, shown in today's sentence; null on an upper unit, even with wrong dates; not-allowed and not-found as in S1; four calculations in one request are answered. Each check that runs writes today's log line once, a refused one writes none.
+The written-out figures that REST gave before the move for the fixed draws, and the same as REST now; one reason per broken date rule, shown in today's sentence; null on an upper unit, even with wrong dates; not-allowed and not-found as in S1; four calculations in one request are answered. Each check that runs writes today's log line once, a refused one writes none.
 ```
 
 ```text
-A wrong or missing reason at a border, a reason on an upper unit, a figure or reading other than REST, a request for four refused, a log line missing, doubled or written for a refused request, or a second check started while one runs.
+A figure other than the written-out one, also when REST and GraphQL agree on it; a wrong or missing reason at a border, a reason on an upper unit, a figure or reading other than REST, a request for four refused, a log line missing, doubled or written for a refused request, or a second check started while one runs.
 ```
 
 ##### Promises
@@ -4253,15 +4609,15 @@ Web: useBacktest uses useForecastRun with the four days and the filter; useReali
 ```
 
 ```text
-Failure text as in S1, with today's fallbacks Failed to run backtest. Please try again. and The reality check could not be run. Please try again.
+Failure text as in S1, with today's fallbacks Failed to run backtest. Please try again. and The reality check could not be run. Please try again. The technical text of an unexpected server error may differ here too (V4).
 ```
 
 ```text
-Prefactoring per file. Split now: ForecastController.cs, backtest to Backtests.cs, Backtest.cs, BacktestPeriods.cs, BacktestRefusalReason.cs; RealityCheckResult.ts, ForecastGrade to ForecastGrade.ts. Moved with only their imports changed: BacktestForecaster.tsx, BacktestResultDisplay.tsx, ForecastRealityCheck.tsx, the ten RealityCheck components, realityCheckCopy.ts, realityCheckGrading.ts. Not applicable, one responsibility each: ForecastRealityCheckService.cs, its interface, ForecastingModule.cs, useForecastReads.ts, colors.ts.
+Prefactoring per file. Split now: ForecastController.cs, backtest to Backtests.cs, Backtest.cs, BacktestPeriods.cs, BacktestRefusalReason.cs; RealityCheckResult.ts, ForecastGrade to ForecastGrade.ts. Moved with only their imports changed: BacktestForecaster.tsx, BacktestResultDisplay.tsx, ForecastRealityCheck.tsx, the ten RealityCheck components, realityCheckCopy.ts, realityCheckGrading.ts. The moved files, their tests, useForecastReads.test.ts and TeamForecastView.tsx read BacktestResult and RealityCheckResult from the module; ForecastGrade is read from its own file. Not applicable, one responsibility each: ForecastRealityCheckService.cs, its interface, ForecastingModule.cs, useForecastReads.ts, colors.ts.
 ```
 
 ```text
-Slow tests. Read Slice01OneSentenceAboutYourSamplingWindow first: a row about grading, coverage or the sound window goes to RealityCheckVerdictPolicyTest, a row about windows and periods to ForecastRealityCheckServiceTest, a repeat is deleted; a few rows stay at the port. Slice06 goes to the service port without a host: one row per filter choice for the line, one for a missing unit. RealityCheckWireContractTest keeps names, enum words, null members, dates, status codes and the single backtest; rows about rules move or go. The six frontend files shrink to one wiring test; their copy and grading rows go to realityCheckCopy.test.ts and realityCheckGrading.test.ts.
+Slow tests. Read Slice01OneSentenceAboutYourSamplingWindow first: a row about grading, coverage or the sound window goes to RealityCheckVerdictPolicyTest, a row about windows and periods to ForecastRealityCheckServiceTest, a repeat is deleted; a few rows stay at the port. Slice06 goes to the service port without a host: one row per filter choice for the line, one for a missing unit. RealityCheckWireContractTest keeps names, enum words, null members, dates, status codes and the single backtest; rows about rules move or go. The six frontend files shrink to one wiring test; their copy and grading rows go to realityCheckCopy.test.ts and realityCheckGrading.test.ts. The backtest rows of TeamForecastView.autorun.test.tsx go to useBacktest.test.ts; the file goes when no wiring row is left. After this slice no test but those of ForecastService.ts and the shared mocks names forecastService.
 ```
 
 ##### Constraints
@@ -5288,6 +5644,46 @@ Reuse
 
 ```text
 Also used by Refinement; stays and is imported
+```
+
+BacktestForecaster
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.autorun\.test\.tsx\:76
+
+Extend
+
+```text
+Its backtest rules go to useBacktest.test.ts; the stand-in for BacktestForecaster and the forecastService mock go
+```
+
+forecastService
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.unitSettings\.test\.tsx\:45
+
+Extend
+
+```text
+Loses its forecastService mock; the backtest asks GraphQL
+```
+
+BacktestResult
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/backtest\/BacktestResult\.ts
+
+CreateNew
+
+```text
+The type of the backtest result in the module; the same members as models/Forecasts/BacktestResult.ts
+```
+
+RealityCheckResult
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/reality\-check\/RealityCheckResult\.ts
+
+CreateNew
+
+```text
+The types and closed word lists of the check in the module, without ForecastGrade
 ```
 
 ##### Impact
@@ -6332,6 +6728,66 @@ UnchangedCompatible
 REST answer; moves with Story 6978
 ```
 
+test
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.autorun\.test\.tsx
+
+Changed
+
+```text
+Its backtest rules go to useBacktest.test.ts; the stand-in for BacktestForecaster and the forecastService mock go
+```
+
+test
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamForecastView\.unitSettings\.test\.tsx
+
+Changed
+
+```text
+Loses its forecastService mock; the backtest asks GraphQL
+```
+
+source
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/backtest\/BacktestResult\.ts
+
+Changed
+
+```text
+The type of the backtest result in the module; the same members as models/Forecasts/BacktestResult.ts
+```
+
+source
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/reality\-check\/RealityCheckResult\.ts
+
+Changed
+
+```text
+The types and closed word lists of the check in the module, without ForecastGrade
+```
+
+source
+
+Lighthouse\.Frontend\/src\/models\/Forecasts\/forecastSchemas\.ts
+
+UnchangedCompatible
+
+```text
+Only ForecastService.ts and its test read the REST shapes from now on; S3 removes them
+```
+
+source
+
+Lighthouse\.Frontend\/src\/models\/Forecasts\/BacktestResult\.ts
+
+UnchangedCompatible
+
+```text
+Only ForecastService.ts and its test read the REST shapes from now on; S3 removes them
+```
+
 ##### Agreement
 
 useThroughputOfBacktest
@@ -6883,7 +7339,7 @@ UpdateForecastsField: [ExtendObjectType("Mutation")], [UnitWrite], argument unit
 ```
 
 ```text
-Web: askForForecasts(unit) in the module, exported by index.ts, replaces refreshForecastsForPortfolio and updateForecastsForTeamPortfolios in UpperUnitOnItsLevel.tsx and LeafUnitDetail.tsx. The words, the update signs and the way a failure shows stay. The file ForecastService.ts, its test, its place in ApiServiceContext and in the mocks, the models and schemas only it used go; forecastSchemas.ts keeps what models/Feature.ts reads.
+Web: askForForecasts(unit) in the module, exported by index.ts, replaces refreshForecastsForPortfolio and updateForecastsForTeamPortfolios in UpperUnitOnItsLevel.tsx and LeafUnitDetail.tsx. The words, the update signs and the way a failure shows stay. The file ForecastService.ts, its test, its place in ApiServiceContext and in the mocks, the models and schemas only it used go; forecastSchemas.ts keeps what models/Feature.ts reads. ManualForecast.ts, BacktestResult.ts and RealityCheckResult.ts in models/Forecasts have no reader left but ForecastService.ts, forecastSchemas.ts and their tests, because S1 and S2 pointed the others at the types of the module.
 ```
 
 ```text
