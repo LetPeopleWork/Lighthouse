@@ -1,5 +1,6 @@
 import TotalWorkItemAgeRunChart from "../../../../components/Common/Charts/TotalWorkItemAgeRunChart";
 import { dayOf } from "../../../../hooks/metricsQuery";
+import { useChartHeading } from "../../../../hooks/useChartHeading";
 import { computeTotalWorkItemAgeOverTimeRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
@@ -21,6 +22,7 @@ export function useTotalAgeOverTimeChart(
 	range: DayRange,
 ): ChartView {
 	const terms = useRagTerms();
+	const heading = useChartHeading("totalWorkItemAgeOverTime", unit.itemsWord);
 	const { answer, progress } = useMetricRead(workInProgressRead, unit, range);
 	// The rating weighs the total age the range began and ended with.
 	const behaviour = useMetricRead(
@@ -35,7 +37,7 @@ export function useTotalAgeOverTimeChart(
 		hasContentToDim: answer !== null,
 		body: answer && (
 			<TotalWorkItemAgeRunChart
-				title={`${unit.itemsWord} Total Work Item Age Over Time`}
+				title={heading}
 				startDate={dayOf(range.from)}
 				wipOverTimeData={answer}
 				ownerKind={ownerKindOf(unit)}

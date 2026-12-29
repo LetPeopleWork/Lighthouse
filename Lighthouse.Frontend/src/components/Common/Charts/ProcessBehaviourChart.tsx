@@ -26,12 +26,14 @@ import {
 	useMemo,
 	useState,
 } from "react";
+import { useChartHeading } from "../../../hooks/useChartHeading";
 import type {
 	ProcessBehaviourChartData,
 	ProcessBehaviourChartDataPoint,
 	SpecialCauseType,
 } from "../../../models/Metrics/ProcessBehaviourChartData";
 import type { IWorkItem } from "../../../models/WorkItem";
+import type { LargeChart } from "../../../utils/charts/chartWords";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type {
 	WorkItemsDialogContextId,
@@ -160,8 +162,18 @@ const MEASURES_AGE_ON_THE_CLICKED_DAY = new Set([
 	ProcessBehaviourChartType.WorkInProgress,
 ]);
 
+const chartOfType = {
+	[ProcessBehaviourChartType.Throughput]: "throughputPbc",
+	[ProcessBehaviourChartType.Arrivals]: "arrivalsPbc",
+	[ProcessBehaviourChartType.WorkInProgress]: "wipPbc",
+	[ProcessBehaviourChartType.TotalWorkItemAge]: "totalWorkItemAgePbc",
+	[ProcessBehaviourChartType.CycleTime]: "cycleTimePbc",
+	[ProcessBehaviourChartType.FeatureSize]: "featureSizePbc",
+} as const satisfies Record<ProcessBehaviourChartType, LargeChart>;
+
 interface ProcessBehaviourChartProps {
 	data: ProcessBehaviourChartData;
+	/** What the chart measures, which names the list behind a point. */
 	title: string;
 	workItemLookup?: Map<number, IWorkItem>;
 	type: ProcessBehaviourChartType;
@@ -181,6 +193,7 @@ const ProcessBehaviourChart: React.FC<ProcessBehaviourChartProps> = ({
 	noDataText,
 }) => {
 	const theme = useTheme();
+	const heading = useChartHeading(chartOfType[type]);
 
 	const [selectedSpecialCause, setSelectedSpecialCause] =
 		useState<SpecialCauseType | null>(null);
@@ -312,7 +325,7 @@ const ProcessBehaviourChart: React.FC<ProcessBehaviourChartProps> = ({
 		return (
 			<Card sx={{ p: 2, borderRadius: 2 }}>
 				<CardContent>
-					<Typography variant="h6">{`${title} Process Behaviour Chart`}</Typography>
+					<Typography variant="h6">{heading}</Typography>
 					<Typography variant="body2" color="text.secondary">
 						{data.status === "InsufficientData" && noDataText !== undefined
 							? noDataText
@@ -327,7 +340,7 @@ const ProcessBehaviourChart: React.FC<ProcessBehaviourChartProps> = ({
 		return (
 			<Card sx={{ p: 2, borderRadius: 2 }}>
 				<CardContent>
-					<Typography variant="h6">{`${title} Process Behaviour Chart`}</Typography>
+					<Typography variant="h6">{heading}</Typography>
 					<Typography variant="body2" color="text.secondary">
 						{noDataText ?? "No data available"}
 					</Typography>
@@ -351,7 +364,7 @@ const ProcessBehaviourChart: React.FC<ProcessBehaviourChartProps> = ({
 						}}
 					>
 						<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-							<Typography variant="h6">{`${title} Process Behaviour Chart`}</Typography>
+							<Typography variant="h6">{heading}</Typography>
 							{filterToggle}
 						</Stack>
 						{hasAnySpecialCause && (

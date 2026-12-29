@@ -11,6 +11,7 @@ import {
 import { LineChart } from "@mui/x-charts";
 import type React from "react";
 import { ForecastLevel } from "../../../components/Common/Forecasts/ForecastLevel";
+import { useChartHeading } from "../../../hooks/useChartHeading";
 import type {
 	PercentilesOverTimeSnapshot,
 	PercentilesSelection,
@@ -28,7 +29,6 @@ interface PercentilesOverTimeWidgetProps {
 	series: readonly RecordedDay[] | null;
 	selection: PercentilesSelection;
 	onSelectionChange: (selection: PercentilesSelection) => void;
-	title?: string;
 }
 
 /** Re-exported so tests assert the shipped string rather than a duplicated copy of the prose. */
@@ -86,8 +86,8 @@ const PercentilesOverTimeWidget: React.FC<PercentilesOverTimeWidgetProps> = ({
 	series,
 	selection,
 	onSelectionChange,
-	title = "Percentiles Over Time",
 }) => {
+	const heading = useChartHeading("percentilesOverTime");
 	const chips = PERCENTILES_SELECTIONS.map(describeSelection);
 
 	// All four percentile lines share one plain-circle marker — the red→green
@@ -121,7 +121,7 @@ const PercentilesOverTimeWidget: React.FC<PercentilesOverTimeWidgetProps> = ({
 						flexWrap: "wrap",
 					}}
 				>
-					<Typography variant="h6">{title}</Typography>
+					<Typography variant="h6">{heading}</Typography>
 					<ToggleButtonGroup
 						size="small"
 						exclusive

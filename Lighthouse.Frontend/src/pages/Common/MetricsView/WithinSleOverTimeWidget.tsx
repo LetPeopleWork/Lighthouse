@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import { LineChart } from "@mui/x-charts";
 import type React from "react";
+import { useChartHeading } from "../../../hooks/useChartHeading";
 import { minimumClosedOf } from "../../../models/Metrics/WithinSleMinimumClosed";
 import type {
 	IWithinSleOverTime,
@@ -38,6 +39,7 @@ const WithinSleOverTimeWidget: React.FC<WithinSleOverTimeWidgetProps> = ({
 }) => {
 	const theme = useTheme();
 	const { getTerm } = useTerminology();
+	const heading = useChartHeading("withinSleOverTime");
 	const sle = getTerm(TERMINOLOGY_KEYS.SLE);
 	const workItems = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 	const reportUsage = useUsageDataReporter();
@@ -126,7 +128,7 @@ const WithinSleOverTimeWidget: React.FC<WithinSleOverTimeWidgetProps> = ({
 						flexWrap: "wrap",
 					}}
 				>
-					<Typography variant="h6">{`Within ${sle} Over Time`}</Typography>
+					<Typography variant="h6">{heading}</Typography>
 					<ToggleButtonGroup
 						size="small"
 						exclusive

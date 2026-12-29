@@ -13,6 +13,7 @@ import {
 } from "@mui/x-charts/ChartsTooltip";
 import type React from "react";
 import { createContext, type ReactNode, useContext, useMemo } from "react";
+import { useChartHeading } from "../../../hooks/useChartHeading";
 import { useTypesVisibility } from "../../../hooks/useChartVisibility";
 import type { IStateMapping } from "../../../models/Common/StateMapping";
 import type {
@@ -289,6 +290,7 @@ const CumulativeStateTimeChart: React.FC<CumulativeStateTimeChartProps> = ({
 	stateMappings = NO_STATE_MAPPINGS,
 }) => {
 	const theme = useTheme();
+	const heading = useChartHeading("stateTimeCumulative");
 
 	const completionClasses = useMemo(
 		() =>
@@ -450,7 +452,7 @@ const CumulativeStateTimeChart: React.FC<CumulativeStateTimeChartProps> = ({
 						spacing={0.25}
 						data-testid="cumulative-state-time-title-block"
 					>
-						<Typography variant="h6">Cumulative Time per State</Typography>
+						<Typography variant="h6">{heading}</Typography>
 						<FlowEfficiencyFigure
 							rows={orderedStates}
 							waitStates={waitStates}

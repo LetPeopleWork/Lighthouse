@@ -1,5 +1,6 @@
 import StackedAreaChart from "../../../../components/Common/Charts/StackedAreaChart";
 import { dayOf } from "../../../../hooks/metricsQuery";
+import { useChartHeading } from "../../../../hooks/useChartHeading";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import { computeSimplifiedCfdRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
@@ -23,6 +24,7 @@ export const flowDiagramReads = [
 
 export function useFlowDiagram(unit: ChartUnit, range: DayRange): ChartView {
 	const { getTerm } = useTerminology();
+	const heading = useChartHeading("stacked");
 	const { terms, started, closed, totals, progress } = useStartedAndClosed(
 		unit,
 		range,
@@ -43,7 +45,7 @@ export function useFlowDiagram(unit: ChartUnit, range: DayRange): ChartView {
 		hasContentToDim: hasData,
 		body: hasData && started && closed && (
 			<StackedAreaChart
-				title="Simplified Cumulative Flow Diagram"
+				title={heading}
 				startDate={dayOf(range.from)}
 				areas={[
 					{

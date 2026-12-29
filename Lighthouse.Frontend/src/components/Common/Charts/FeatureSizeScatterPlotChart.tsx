@@ -20,6 +20,7 @@ import {
 } from "@mui/x-charts";
 import type React from "react";
 import { type JSX, useCallback, useEffect, useMemo, useState } from "react";
+import { useChartHeading } from "../../../hooks/useChartHeading";
 import { useChartVisibility } from "../../../hooks/useChartVisibility";
 import type { IFeature } from "../../../models/Feature";
 import type { IFeatureSizeEstimationResponse } from "../../../models/Metrics/FeatureSizeEstimationData";
@@ -400,6 +401,7 @@ const FeatureSizeScatterPlotChart: React.FC<
 }) => {
 	const theme = useTheme();
 	const { getTerm } = useTerminology();
+	const heading = useChartHeading("featureSize");
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
 	const cycleTimeTerm = getTerm(TERMINOLOGY_KEYS.CYCLE_TIME);
 	const sizeTerm = "Size";
@@ -693,9 +695,7 @@ const FeatureSizeScatterPlotChart: React.FC<
 				<CardContent
 					sx={{ height: "100%", display: "flex", flexDirection: "column" }}
 				>
-					<Typography variant="h6">
-						{featuresTerm} {sizeTerm}
-					</Typography>
+					<Typography variant="h6">{heading}</Typography>
 					<Stack
 						direction="row"
 						spacing={1}
@@ -863,9 +863,7 @@ const FeatureSizeScatterPlotChart: React.FC<
 	) : (
 		<Card sx={{ p: 2, borderRadius: 2, height: "100%" }}>
 			<CardContent>
-				<Typography variant="h6">
-					{featuresTerm} {sizeTerm}
-				</Typography>
+				<Typography variant="h6">{heading}</Typography>
 				{hiddenCount === 0 && (
 					<Typography variant="body2" color="text.secondary">
 						No {featuresTerm} to show.

@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import BlockedItemsOverTimeChart from "../../../../components/Common/Charts/BlockedItemsOverTimeChart";
+import { useChartHeading } from "../../../../hooks/useChartHeading";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import BlockedOverviewWidget from "../../../../pages/Common/MetricsView/BlockedOverviewWidget";
 import { computeBlockedMaxAgeRag } from "../../../../pages/Common/MetricsView/blockedMaxAgeRag";
@@ -67,7 +68,7 @@ export function useBlockedOverTimeChart(
 	range: DayRange,
 ): ChartView {
 	const terms = useRagTerms();
-	const blockedTerm = useTerminology().getTerm(TERMINOLOGY_KEYS.BLOCKED);
+	const heading = useChartHeading("blockedCountHistory");
 	const queryClient = useQueryClient();
 	const counts = useMetricRead(blockedCountsRead, unit, range);
 	// The age in the footer comes from the items, so the chart is complete only with both.
@@ -90,7 +91,7 @@ export function useBlockedOverTimeChart(
 				key={questionOf(unit, range)}
 				snapshots={counts.answer}
 				loadBlockedItems={loadBlockedItems}
-				title={`${blockedTerm} Over Time`}
+				title={heading}
 				ownerKind={ownerKindOf(unit)}
 			/>
 		),
