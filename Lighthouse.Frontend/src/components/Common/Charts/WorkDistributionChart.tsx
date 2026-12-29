@@ -13,12 +13,14 @@ import {
 import { PieChart } from "@mui/x-charts";
 import type React from "react";
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { getColorMapForKeys, hexToRgba } from "../../../utils/theme/colors";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
+import { usePaper } from "./paperContext";
 
 interface WorkDistributionChartProps {
 	workItems: IWorkItem[];
@@ -42,6 +44,7 @@ const WorkDistributionChart: React.FC<WorkDistributionChartProps> = ({
 	ownerKind,
 }) => {
 	const theme = useTheme();
+	const paper = usePaper();
 	const { getTerm } = useTerminology();
 
 	const workItemsTerm =
@@ -139,8 +142,82 @@ const WorkDistributionChart: React.FC<WorkDistributionChartProps> = ({
 		);
 	}
 
+	const list = (
+		<Table size="small" sx={{ minWidth: 200 }}>
+			<TableHead>
+				<TableRow>
+					<TableCell sx={{ py: 1, fontWeight: 600 }}>Name</TableCell>
+					<TableCell align="right" sx={{ py: 1, fontWeight: 600 }}>
+						%
+					</TableCell>
+					<TableCell align="right" sx={{ py: 1, fontWeight: 600 }}>
+						{workItemsTerm}
+					</TableCell>
+				</TableRow>
+			</TableHead>
+			<TableBody>
+				{pieData.map((item, index) => {
+					const percentage = ((item.value / workItems.length) * 100).toFixed(1);
+					return (
+						<TableRow
+							key={item.id}
+							onClick={() => handleTableRowClick(index)}
+							sx={{
+								cursor: "pointer",
+								"&:hover": {
+									backgroundColor: theme.palette.action.hover,
+								},
+							}}
+						>
+							<TableCell
+								sx={{
+									py: 1,
+									display: "flex",
+									alignItems: "center",
+									gap: 1,
+								}}
+							>
+								<Box
+									sx={{
+										width: 12,
+										height: 12,
+										borderRadius: "50%",
+										backgroundColor:
+											colorMap[item.id] ||
+											hexToRgba(theme.palette.primary.main, 1),
+										flexShrink: 0,
+									}}
+									data-testid={`color-box-${index}`}
+								/>
+								<Typography
+									variant="body2"
+									sx={{
+										fontWeight: 500,
+										overflow: "hidden",
+										textOverflow: "ellipsis",
+									}}
+								>
+									{item.label}
+								</Typography>
+							</TableCell>
+							<TableCell align="right" sx={{ py: 1, whiteSpace: "nowrap" }}>
+								<Typography variant="body2" color="text.secondary">
+									{percentage}%
+								</Typography>
+							</TableCell>
+							<TableCell align="right" sx={{ py: 1, whiteSpace: "nowrap" }}>
+								<Typography variant="body2">{item.value}</Typography>
+							</TableCell>
+						</TableRow>
+					);
+				})}
+			</TableBody>
+		</Table>
+	);
+
 	return (
 		<>
+			{paper?.roomForTheList && createPortal(list, paper.roomForTheList)}
 			<Card sx={{ p: 1, borderRadius: 2, height: "100%" }}>
 				<CardContent
 					sx={{
@@ -217,94 +294,18 @@ const WorkDistributionChart: React.FC<WorkDistributionChartProps> = ({
 						</Box>
 
 						{/* Table View */}
-						<Box
-							sx={{
-								flex: 1,
-								minWidth: 0,
-								overflow: "auto",
-								maxHeight: "100%",
-							}}
-						>
-							<Table size="small" sx={{ minWidth: 200 }}>
-								<TableHead>
-									<TableRow>
-										<TableCell sx={{ py: 1, fontWeight: 600 }}>Name</TableCell>
-										<TableCell align="right" sx={{ py: 1, fontWeight: 600 }}>
-											%
-										</TableCell>
-										<TableCell align="right" sx={{ py: 1, fontWeight: 600 }}>
-											{workItemsTerm}
-										</TableCell>
-									</TableRow>
-								</TableHead>
-								<TableBody>
-									{pieData.map((item, index) => {
-										const percentage = (
-											(item.value / workItems.length) *
-											100
-										).toFixed(1);
-										return (
-											<TableRow
-												key={item.id}
-												onClick={() => handleTableRowClick(index)}
-												sx={{
-													cursor: "pointer",
-													"&:hover": {
-														backgroundColor: theme.palette.action.hover,
-													},
-												}}
-											>
-												<TableCell
-													sx={{
-														py: 1,
-														display: "flex",
-														alignItems: "center",
-														gap: 1,
-													}}
-												>
-													<Box
-														sx={{
-															width: 12,
-															height: 12,
-															borderRadius: "50%",
-															backgroundColor:
-																colorMap[item.id] ||
-																hexToRgba(theme.palette.primary.main, 1),
-															flexShrink: 0,
-														}}
-														data-testid={`color-box-${index}`}
-													/>
-													<Typography
-														variant="body2"
-														sx={{
-															fontWeight: 500,
-															overflow: "hidden",
-															textOverflow: "ellipsis",
-														}}
-													>
-														{item.label}
-													</Typography>
-												</TableCell>
-												<TableCell
-													align="right"
-													sx={{ py: 1, whiteSpace: "nowrap" }}
-												>
-													<Typography variant="body2" color="text.secondary">
-														{percentage}%
-													</Typography>
-												</TableCell>
-												<TableCell
-													align="right"
-													sx={{ py: 1, whiteSpace: "nowrap" }}
-												>
-													<Typography variant="body2">{item.value}</Typography>
-												</TableCell>
-											</TableRow>
-										);
-									})}
-								</TableBody>
-							</Table>
-						</Box>
+						{paper === null && (
+							<Box
+								sx={{
+									flex: 1,
+									minWidth: 0,
+									overflow: "auto",
+									maxHeight: "100%",
+								}}
+							>
+								{list}
+							</Box>
+						)}
 					</Box>
 				</CardContent>
 			</Card>

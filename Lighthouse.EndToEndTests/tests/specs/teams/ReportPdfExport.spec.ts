@@ -131,3 +131,32 @@ testWithDemo(
 		);
 	},
 );
+
+// Paper cannot be scrolled: what a section hides there is lost to the reader, and labels that overlap cannot be read.
+testWithDemo(
+	"the PDF of a metrics report shows each chart and list whole, with no date under a chart running into the next",
+	async ({ testData, overviewPage, page }) => {
+		expect(testData.teams.map((team) => team.name)).toContain(LIGHTSPEED);
+
+		const lightspeed = await overviewPage.goToTeam(LIGHTSPEED);
+		const reports = await lightspeed.goToReports();
+		const report = await reports.createMetricsReport([
+			"Predictability Score",
+			"Work Distribution",
+			"Work Items Completed",
+		]);
+		const printed = await ReportPrintPage.openByItsAddress(
+			page,
+			report.address(),
+		);
+
+		await expect.poll(() => printed.cutOffInPrint()).toEqual([]);
+		const [dates, ...others] = await printed.labelsUnderTheChartsInPrint();
+		expect(others).toEqual([]);
+		expect(dates.length).toBeGreaterThan(1);
+		const runIntoTheNext = dates.filter(
+			({ right }, index) => right > (dates[index + 1]?.left ?? Infinity),
+		);
+		expect(runIntoTheNext).toEqual([]);
+	},
+);
