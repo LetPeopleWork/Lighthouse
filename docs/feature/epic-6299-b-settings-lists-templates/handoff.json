@@ -1,10 +1,10 @@
 {
 "counters": {
 "B": 5,
-"C": 8,
+"C": 11,
 "D": 4,
 "E": 18,
-"F": 421,
+"F": 437,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -309,6 +309,28 @@
 "owner": "sectionNameOf",
 "proposition": "F387",
 "public_observation": "F390"
+},
+{
+"admitted_input": "F424",
+"bypass": "F426",
+"constructor": "MetricsReportSections.Edited",
+"consumer": "report.metrics and the saved Reports row",
+"harm": "F423",
+"id": "C9",
+"owner": "MetricsReportSections",
+"proposition": "F422",
+"public_observation": "F425"
+},
+{
+"admitted_input": "F429",
+"bypass": "F431",
+"constructor": "useChartChoice",
+"consumer": "ChartInAFrame, PrintedChart and the Metrics tab",
+"harm": "F428",
+"id": "C10",
+"owner": "chartSettings",
+"proposition": "F427",
+"public_observation": "F430"
 }
 ],
 "closure": [
@@ -1376,7 +1398,7 @@
 "id": "C2",
 "owner": "ChartSettings",
 "proposition": "F193",
-"public_observation": "F195"
+"public_observation": "F437"
 }
 ],
 "closure": [
@@ -2021,6 +2043,17 @@
 "owner": "ReportChartCatalog",
 "proposition": "F405",
 "public_observation": "F385"
+},
+{
+"admitted_input": "F434",
+"bypass": "F436",
+"constructor": "ItemList.Of",
+"consumer": "the list table on the report page and in the PDF",
+"harm": "F433",
+"id": "C11",
+"owner": "sortAndCut",
+"proposition": "F432",
+"public_observation": "F435"
 }
 ],
 "closure": [
@@ -3693,7 +3726,6 @@
 "F192": "closed list of charts",
 "F193": "A report shows what its settings say on every chart",
 "F194": "A reader changes or sees something the author did not set",
-"F195": "plain legends and no control on the report and print pages",
 "F196": "a new chart that adds a control without asking for a setter",
 "F197": "filtered stored for a unit that lost filter or Premium",
 "F198": "a setting of the second part stored on a chart that does not take it",
@@ -3932,7 +3964,23 @@
 "F42": "ADR-299: a new Reports type is listed in ReportsMembership.cs and ReportsModuleBoundariesArchUnitTest.cs; an unknown or unreadable stored value never makes a report unreadable and is kept until changed. ADR-304: chart is hook plus body; bodies and frames fetch nothing and the frame belongs to the place. ADR-305: the server holds the closed list of charts, columns and settings and refuses the rest; the print page reads charts, unit, blackout periods, parent names and field names, changes nothing, and prints when every section answered.",
 "F420": "out: used by DeliveryEpicSizeChart and DeliveryFeverChart only, none of the 23 (useLegendFilter likewise)",
 "F421": "stays on the page: enlarging does not change the picture",
+"F422": "L1: what an edit stores reads back as sent, members it cannot name are kept, and a section nobody changed is not rewritten",
+"F423": "Settings or members of a later version are lost by an edit, or a report nobody changed is rewritten",
+"F424": "asked sections of editReport over a stored row, with or without title and settings",
+"F425": "editReport then report.metrics returns the sent title and settings; after an edit sending neither, or saving a report without settings unchanged, the stored section is equal as parsed JSON and unknown members are still there",
+"F426": "a row written outside the service; an unreadable value is skipped when read and kept",
+"F427": "L4: Cycle Time Scatterplot, Work Item Aging and Feature Size have no switch, selector or clickable legend in a report or on paper, and keep them on the Metrics tab",
+"F428": "The page shows something the report does not say, and page and PDF differ",
+"F429": "a section of one of the three charts, with or without settings",
 "F43": "docs/ci-learnings.md: new request members are nullable, never JsonRequired; no collection is sized from a request, long lists are refused; cognitive complexity at most 15; a removed or renamed control is searched in Lighthouse.EndToEndTests page objects and screenshot specs in the same edit; a server null arrives as null, so the browser reads new members as nullish and sends no title or settings when unset; copy is pinned against literals.",
+"F430": "on the report and print pages none of the three charts has a switch, toggle, select or button-role legend entry; on the Metrics tab each still has them",
+"F431": "a control added later without asking for a setter",
+"F432": "L6: the rows are the chart's items in the chosen order, a missing value last, cut to the first N with 'N of total' said",
+"F433": "Items are missing and nobody is told",
+"F434": "viewData of the chart hook with the section's order column, direction and first",
+"F435": "with more items than N the table has N rows and the line says N of total; a missing value is the last in both directions; without first every item of the chart is a row",
+"F436": "none in the report; items the reader may not open are counted as hidden, not listed",
+"F437": "plain legends and no control on the report and print pages; a chart without a setting starts as a fresh Metrics tab does",
 "F44": "test-writing: server scenarios drive ServicePortHarness under Tests/Acceptance/<Feature>/, the OverGraphQl files are wire contracts through the schema; a Stryker run names those namespaces; rules are tested on functions, one render per wiring; a new view pins its loading and failure looks; no timeout or retry; a new test file stays under 2 s (.test.tsx) or 0.7 s (.test.ts).",
 "F45": "Frozen first-half lists stay unedited: chartReads.enforcement (new reads go through useMetricRead and name neither ApiServiceContext nor useQuery), reportPrint.enforcement (new modules do not import usageDataReporter), sample report-charts.json.",
 "F46": "The general laws layerBoundaries.enforcement and chartReads.enforcement already cover the boundaries these slices touch (bodies below modules, reports importing only the flow-metrics entry, reads declared). No new costly boundary; no row.",

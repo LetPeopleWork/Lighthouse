@@ -1965,6 +1965,52 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 <pre><code>two equal titles typed by the user are kept
 </code></pre>
 
+<h6>C9</h6>
+
+<pre><code>L1: what an edit stores reads back as sent, members it cannot name are kept, and a section nobody changed is not rewritten
+</code></pre>
+
+<pre><code>Settings or members of a later version are lost by an edit, or a report nobody changed is rewritten
+</code></pre>
+
+<p>MetricsReportSections</p>
+
+<pre><code>asked sections of editReport over a stored row, with or without title and settings
+</code></pre>
+
+<p>MetricsReportSections.Edited</p>
+
+<p>report.metrics and the saved Reports row</p>
+
+<pre><code>editReport then report.metrics returns the sent title and settings; after an edit sending neither, or saving a report without settings unchanged, the stored section is equal as parsed JSON and unknown members are still there
+</code></pre>
+
+<pre><code>a row written outside the service; an unreadable value is skipped when read and kept
+</code></pre>
+
+<h6>C10</h6>
+
+<pre><code>L4: Cycle Time Scatterplot, Work Item Aging and Feature Size have no switch, selector or clickable legend in a report or on paper, and keep them on the Metrics tab
+</code></pre>
+
+<pre><code>The page shows something the report does not say, and page and PDF differ
+</code></pre>
+
+<p>chartSettings</p>
+
+<pre><code>a section of one of the three charts, with or without settings
+</code></pre>
+
+<p>useChartChoice</p>
+
+<p>ChartInAFrame, PrintedChart and the Metrics tab</p>
+
+<pre><code>on the report and print pages none of the three charts has a switch, toggle, select or button-role legend entry; on the Metrics tab each still has them
+</code></pre>
+
+<pre><code>a control added later without asking for a setter
+</code></pre>
+
 <h5>States</h5>
 
 <p>Excluded</p>
@@ -3054,7 +3100,7 @@ totalWorkItemAgeOverTime, arrivals, loadBalanceMatrix, blockedCountHistory, work
 
 <p>ChartInAFrame and PrintedChart</p>
 
-<pre><code>plain legends and no control on the report and print pages
+<pre><code>plain legends and no control on the report and print pages; a chart without a setting starts as a fresh Metrics tab does
 </code></pre>
 
 <pre><code>a new chart that adds a control without asking for a setter
@@ -4638,6 +4684,29 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 </code></pre>
 
 <pre><code>a column of a deleted field is skipped when drawn
+</code></pre>
+
+<h6>C11</h6>
+
+<pre><code>L6: the rows are the chart&#x27;s items in the chosen order, a missing value last, cut to the first N with &#x27;N of total&#x27; said
+</code></pre>
+
+<pre><code>Items are missing and nobody is told
+</code></pre>
+
+<p>sortAndCut</p>
+
+<pre><code>viewData of the chart hook with the section&#x27;s order column, direction and first
+</code></pre>
+
+<p>ItemList.Of</p>
+
+<p>the list table on the report page and in the PDF</p>
+
+<pre><code>with more items than N the table has N rows and the line says N of total; a missing value is the last in both directions; without first every item of the chart is a row
+</code></pre>
+
+<pre><code>none in the report; items the reader may not open are counted as hidden, not listed
 </code></pre>
 
 <h5>States</h5>

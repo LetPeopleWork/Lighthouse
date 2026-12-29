@@ -2002,6 +2002,62 @@ headings on the report and print pages
 two equal titles typed by the user are kept
 ```
 
+###### C9
+
+```text
+L1: what an edit stores reads back as sent, members it cannot name are kept, and a section nobody changed is not rewritten
+```
+
+```text
+Settings or members of a later version are lost by an edit, or a report nobody changed is rewritten
+```
+
+MetricsReportSections
+
+```text
+asked sections of editReport over a stored row, with or without title and settings
+```
+
+MetricsReportSections\.Edited
+
+report\.metrics and the saved Reports row
+
+```text
+editReport then report.metrics returns the sent title and settings; after an edit sending neither, or saving a report without settings unchanged, the stored section is equal as parsed JSON and unknown members are still there
+```
+
+```text
+a row written outside the service; an unreadable value is skipped when read and kept
+```
+
+###### C10
+
+```text
+L4: Cycle Time Scatterplot, Work Item Aging and Feature Size have no switch, selector or clickable legend in a report or on paper, and keep them on the Metrics tab
+```
+
+```text
+The page shows something the report does not say, and page and PDF differ
+```
+
+chartSettings
+
+```text
+a section of one of the three charts, with or without settings
+```
+
+useChartChoice
+
+ChartInAFrame\, PrintedChart and the Metrics tab
+
+```text
+on the report and print pages none of the three charts has a switch, toggle, select or button-role legend entry; on the Metrics tab each still has them
+```
+
+```text
+a control added later without asking for a setter
+```
+
 ##### States
 
 Excluded
@@ -3211,7 +3267,7 @@ MetricsReportSections\.Edited
 ChartInAFrame and PrintedChart
 
 ```text
-plain legends and no control on the report and print pages
+plain legends and no control on the report and print pages; a chart without a setting starts as a fresh Metrics tab does
 ```
 
 ```text
@@ -4959,6 +5015,34 @@ refusal code and nothing stored
 
 ```text
 a column of a deleted field is skipped when drawn
+```
+
+###### C11
+
+```text
+L6: the rows are the chart's items in the chosen order, a missing value last, cut to the first N with 'N of total' said
+```
+
+```text
+Items are missing and nobody is told
+```
+
+sortAndCut
+
+```text
+viewData of the chart hook with the section's order column, direction and first
+```
+
+ItemList\.Of
+
+the list table on the report page and in the PDF
+
+```text
+with more items than N the table has N rows and the line says N of total; a missing value is the last in both directions; without first every item of the chart is a row
+```
+
+```text
+none in the report; items the reader may not open are counted as hidden, not listed
 ```
 
 ##### States
