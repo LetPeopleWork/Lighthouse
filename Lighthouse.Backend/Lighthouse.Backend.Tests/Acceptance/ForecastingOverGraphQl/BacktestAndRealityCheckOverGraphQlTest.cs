@@ -95,10 +95,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
 
         private LinesOfTheCheck lines = new();
 
-        [TestCase(null, null, TheBacktestWithTheFilter)]
-        [TestCase("AS_CONFIGURED", null, TheBacktestWithTheFilter)]
-        [TestCase("ON", true, TheBacktestWithTheFilter)]
-        [TestCase("OFF", false, TheBacktestWithoutTheFilter)]
+        [TestCase(null, null, TheBacktestWithTheFilter, TestName = "{m}(the filter choice left out)")]
+        [TestCase("AS_CONFIGURED", null, TheBacktestWithTheFilter, TestName = "{m}(as the settings say)")]
+        [TestCase("ON", true, TheBacktestWithTheFilter, TestName = "{m}(with the filter)")]
+        [TestCase("OFF", false, TheBacktestWithoutTheFilter, TestName = "{m}(without the filter)")]
         public async Task A_backtest_gives_the_same_figures_as_before(string? filter, bool? applyFilter, string figures)
         {
             await GivenForecastsCanBeAsked();
@@ -121,17 +121,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
             ThenTheBacktestIs("counts [50: 1, 70: 0, 85: 0, 95: 0] finished 2 filter true (Excluded 4 work items via team forecast filter)", answer, unit, Dates("2026-09-10", "2026-09-30", "2026-08-01", "2026-09-09", null));
         }
 
-        [TestCase("2026-09-18", "2026-10-02", "2026-08-01", "2026-09-17", null, null)]
-        [TestCase("2026-09-19", "2026-10-03", "2026-08-01", "2026-09-17", "START_TOO_RECENT", "StartDate must be at least 14 days in the past.")]
-        [TestCase("2026-09-01", "2026-09-15", "2026-08-01", "2026-08-31", null, null)]
-        [TestCase("2026-09-01", "2026-09-14", "2026-08-01", "2026-08-31", "PERIOD_TOO_SHORT", "EndDate must be at least 14 days after StartDate.")]
-        [TestCase("2026-09-10", "2026-09-30", "2026-08-01", "2026-09-10", null, null)]
-        [TestCase("2026-09-10", "2026-09-30", "2026-08-01", "2026-09-11", "HISTORY_ENDS_AFTER_START", "HistoricalEndDate must not be after StartDate.")]
-        [TestCase("2026-09-10", "2026-09-30", "2026-08-30", "2026-08-31", null, null)]
-        [TestCase("2026-09-10", "2026-09-30", "2026-08-31", "2026-08-31", "HISTORY_START_NOT_BEFORE_ITS_END", "HistoricalStartDate must be before HistoricalEndDate.")]
-        [TestCase("2026-09-19", "2026-09-20", "2026-09-22", "2026-09-21", "START_TOO_RECENT", "StartDate must be at least 14 days in the past.")]
-        [TestCase("2026-09-10", "2026-09-11", "2026-09-22", "2026-09-21", "PERIOD_TOO_SHORT", "EndDate must be at least 14 days after StartDate.")]
-        [TestCase("2026-09-10", "2026-09-30", "2026-09-22", "2026-09-21", "HISTORY_ENDS_AFTER_START", "HistoricalEndDate must not be after StartDate.")]
+        [TestCase("2026-09-18", "2026-10-02", "2026-08-01", "2026-09-17", null, null, TestName = "{m}(A start exactly 14 days ago is accepted)")]
+        [TestCase("2026-09-19", "2026-10-03", "2026-08-01", "2026-09-17", "START_TOO_RECENT", "StartDate must be at least 14 days in the past.", TestName = "{m}(A start 13 days ago is refused as too recent)")]
+        [TestCase("2026-09-01", "2026-09-15", "2026-08-01", "2026-08-31", null, null, TestName = "{m}(An end 14 days after the start is accepted)")]
+        [TestCase("2026-09-01", "2026-09-14", "2026-08-01", "2026-08-31", "PERIOD_TOO_SHORT", "EndDate must be at least 14 days after StartDate.", TestName = "{m}(An end 13 days after the start is refused as too short a period)")]
+        [TestCase("2026-09-10", "2026-09-30", "2026-08-01", "2026-09-10", null, null, TestName = "{m}(A history ending on the start day is accepted)")]
+        [TestCase("2026-09-10", "2026-09-30", "2026-08-01", "2026-09-11", "HISTORY_ENDS_AFTER_START", "HistoricalEndDate must not be after StartDate.", TestName = "{m}(A history ending the day after the start is refused)")]
+        [TestCase("2026-09-10", "2026-09-30", "2026-08-30", "2026-08-31", null, null, TestName = "{m}(A history starting the day before its end is accepted)")]
+        [TestCase("2026-09-10", "2026-09-30", "2026-08-31", "2026-08-31", "HISTORY_START_NOT_BEFORE_ITS_END", "HistoricalStartDate must be before HistoricalEndDate.", TestName = "{m}(A history starting on its end day is refused)")]
+        [TestCase("2026-09-19", "2026-09-20", "2026-09-22", "2026-09-21", "START_TOO_RECENT", "StartDate must be at least 14 days in the past.", TestName = "{m}(With all four date rules broken the too recent start is named)")]
+        [TestCase("2026-09-10", "2026-09-11", "2026-09-22", "2026-09-21", "PERIOD_TOO_SHORT", "EndDate must be at least 14 days after StartDate.", TestName = "{m}(With the other three date rules broken the short period is named)")]
+        [TestCase("2026-09-10", "2026-09-30", "2026-09-22", "2026-09-21", "HISTORY_ENDS_AFTER_START", "HistoricalEndDate must not be after StartDate.", TestName = "{m}(A history ending after the start and before it begins is refused for ending after the start)")]
         public async Task A_backtest_names_the_first_date_rule_that_is_broken(string start, string end, string historyStart, string historyEnd, string? reason, string? sentence)
         {
             await GivenForecastsCanBeAsked();
@@ -151,10 +151,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
             }
         }
 
-        [TestCase(null, null, TheCheckWithTheFilter)]
-        [TestCase("AS_CONFIGURED", null, TheCheckWithTheFilter)]
-        [TestCase("ON", true, TheCheckWithTheFilter)]
-        [TestCase("OFF", false, TheCheckWithoutTheFilter)]
+        [TestCase(null, null, TheCheckWithTheFilter, TestName = "{m}(the filter choice left out)")]
+        [TestCase("AS_CONFIGURED", null, TheCheckWithTheFilter, TestName = "{m}(as the settings say)")]
+        [TestCase("ON", true, TheCheckWithTheFilter, TestName = "{m}(with the filter)")]
+        [TestCase("OFF", false, TheCheckWithoutTheFilter, TestName = "{m}(without the filter)")]
         public async Task A_reality_check_gives_the_same_figures_as_before(string? filter, bool? applyFilter, string figures)
         {
             await GivenForecastsCanBeAsked();
@@ -174,13 +174,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
             }
         }
 
-        [TestCase("steady", "ALL_WINDOWS_ALIKE INSIDE tested sound [14,30,45,60,90] of 20/20 [50 ALWAYS_HELD 20, 70 ALWAYS_HELD 20, 85 ALWAYS_HELD 20, 95 ALWAYS_HELD 20] SUFFICIENT; under,within")]
-        [TestCase("slowing down", "NO_WINDOW_SOUND OUTSIDE tested sound [] of 20/20 [50 SOMETIMES_HELD 1, 70 SOMETIMES_HELD 1, 85 SOMETIMES_HELD 1, 95 SOMETIMES_HELD 1] SUFFICIENT; over,within")]
-        [TestCase("faster long ago", "SOME_WINDOWS_SOUND INSIDE tested sound [14,30,45] of 20/20 [50 SOMETIMES_HELD 12, 70 SOMETIMES_HELD 12, 85 SOMETIMES_HELD 12, 95 SOMETIMES_HELD 13] SUFFICIENT; over,under,within")]
-        [TestCase("two Stories among many Bugs", "SOME_WINDOWS_SOUND INSIDE tested sound [45,60,90] of 3/20 [50 NEVER_HELD 0, 70 NEVER_HELD 0, 85 NEVER_HELD 0, 95 SOMETIMES_HELD 3] SUFFICIENT,TOO_FEW_ACTIVE_DAYS; none,within")]
-        [TestCase("fixed dates", "SOME_WINDOWS_SOUND NOT_TESTED USES_FIXED_DATES sound [14] of 16/16 [50 NEVER_HELD 0, 70 SOMETIMES_HELD 5, 85 SOMETIMES_HELD 6, 95 SOMETIMES_HELD 8] SUFFICIENT; over,within")]
-        [TestCase("no window of its own", "SOME_WINDOWS_SOUND NOT_TESTED NOT_A_POSITIVE_LENGTH sound [14] of 16/16 [50 NEVER_HELD 0, 70 SOMETIMES_HELD 5, 85 SOMETIMES_HELD 6, 95 SOMETIMES_HELD 8] SUFFICIENT; over,within")]
-        [TestCase("no forecast to read", "NOT_ENOUGH_EVIDENCE NOT_DETERMINED tested sound [] of 0/20 [50 NOT_EVALUATED 0, 70 NOT_EVALUATED 0, 85 NOT_EVALUATED 0, 95 NOT_EVALUATED 0] DEGENERATE_FORECAST; none")]
+        [TestCase("steady", "ALL_WINDOWS_ALIKE INSIDE tested sound [14,30,45,60,90] of 20/20 [50 ALWAYS_HELD 20, 70 ALWAYS_HELD 20, 85 ALWAYS_HELD 20, 95 ALWAYS_HELD 20] SUFFICIENT; under,within", TestName = "{m}(a steady history)")]
+        [TestCase("slowing down", "NO_WINDOW_SOUND OUTSIDE tested sound [] of 20/20 [50 SOMETIMES_HELD 1, 70 SOMETIMES_HELD 1, 85 SOMETIMES_HELD 1, 95 SOMETIMES_HELD 1] SUFFICIENT; over,within", TestName = "{m}(a unit that is slowing down)")]
+        [TestCase("faster long ago", "SOME_WINDOWS_SOUND INSIDE tested sound [14,30,45] of 20/20 [50 SOMETIMES_HELD 12, 70 SOMETIMES_HELD 12, 85 SOMETIMES_HELD 12, 95 SOMETIMES_HELD 13] SUFFICIENT; over,under,within", TestName = "{m}(a unit that was faster long ago)")]
+        [TestCase("two Stories among many Bugs", "SOME_WINDOWS_SOUND INSIDE tested sound [45,60,90] of 3/20 [50 NEVER_HELD 0, 70 NEVER_HELD 0, 85 NEVER_HELD 0, 95 SOMETIMES_HELD 3] SUFFICIENT,TOO_FEW_ACTIVE_DAYS; none,within", TestName = "{m}(two Stories among many Bugs)")]
+        [TestCase("fixed dates", "SOME_WINDOWS_SOUND NOT_TESTED USES_FIXED_DATES sound [14] of 16/16 [50 NEVER_HELD 0, 70 SOMETIMES_HELD 5, 85 SOMETIMES_HELD 6, 95 SOMETIMES_HELD 8] SUFFICIENT; over,within", TestName = "{m}(a unit that forecasts from fixed dates)")]
+        [TestCase("no window of its own", "SOME_WINDOWS_SOUND NOT_TESTED NOT_A_POSITIVE_LENGTH sound [14] of 16/16 [50 NEVER_HELD 0, 70 SOMETIMES_HELD 5, 85 SOMETIMES_HELD 6, 95 SOMETIMES_HELD 8] SUFFICIENT; over,within", TestName = "{m}(a unit without a window of its own)")]
+        [TestCase("no forecast to read", "NOT_ENOUGH_EVIDENCE NOT_DETERMINED tested sound [] of 0/20 [50 NOT_EVALUATED 0, 70 NOT_EVALUATED 0, 85 NOT_EVALUATED 0, 95 NOT_EVALUATED 0] DEGENERATE_FORECAST; none", TestName = "{m}(a history with no forecast to read)")]
         public async Task A_reality_check_gives_the_same_readings_as_before(string history, string reading)
         {
             await GivenForecastsCanBeAsked(history == "no forecast to read" ? services => services.AddScoped<IHowManySimulation, NothingToReadOff>() : null);
@@ -198,10 +198,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
             }
         }
 
-        [TestCase("realityCheck", "none")]
-        [TestCase("realityCheck(filter: AS_CONFIGURED)", "none")]
-        [TestCase("realityCheck(filter: ON)", "on")]
-        [TestCase("realityCheck(filter: OFF)", "off")]
+        [TestCase("realityCheck", "none", TestName = "{m}(the filter choice left out)")]
+        [TestCase("realityCheck(filter: AS_CONFIGURED)", "none", TestName = "{m}(as the settings say)")]
+        [TestCase("realityCheck(filter: ON)", "on", TestName = "{m}(with the filter)")]
+        [TestCase("realityCheck(filter: OFF)", "off", TestName = "{m}(without the filter)")]
         public async Task An_operator_finds_each_reality_check_in_the_log_once(string asked, string filterNamed)
         {
             await GivenForecastsCanBeAsked();
@@ -216,9 +216,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
             }
         }
 
-        [TestCase(null, "none")]
-        [TestCase(true, "on")]
-        [TestCase(false, "off")]
+        [TestCase(null, "none", TestName = "{m}(the filter choice left out)")]
+        [TestCase(true, "on", TestName = "{m}(with the filter)")]
+        [TestCase(false, "off", TestName = "{m}(without the filter)")]
         public async Task A_reality_check_asked_over_the_old_address_is_in_the_log_once(bool? applyFilter, string filterNamed)
         {
             await GivenForecastsCanBeAsked();
@@ -229,8 +229,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
             Assert.That(lines.Written, Is.EqualTo(new[] { $"Reality check run for Team {LeafUnitNumber} (filter override: {filterNamed})" }), "WHAT: the log does not hold exactly this one line. WHY: a check asked over REST is found by the same words, once. HOW: take the line out of the controller when the check writes it.");
         }
 
-        [TestCase(2)]
-        [TestCase(3)]
+        [TestCase(2, TestName = "{m}(a unit on level 2)")]
+        [TestCase(3, TestName = "{m}(a unit on level 3)")]
         public async Task An_upper_unit_has_neither_a_backtest_nor_a_reality_check(int level)
         {
             await GivenForecastsCanBeAsked();
@@ -245,9 +245,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
             }
         }
 
-        [TestCase("backtest", Backtest)]
-        [TestCase("backtest", BacktestOfTooShortAPeriod)]
-        [TestCase("realityCheck", RealityCheck)]
+        [TestCase("backtest", Backtest, TestName = "{m}(a backtest)")]
+        [TestCase("backtest", BacktestOfTooShortAPeriod, TestName = "{m}(a backtest over too short a period)")]
+        [TestCase("realityCheck", RealityCheck, TestName = "{m}(a reality check)")]
         public async Task Somebody_without_the_right_learns_nothing_of_a_backtest_or_a_check(string field, string asked)
         {
             await GivenForecastsCanBeAsked();
@@ -278,11 +278,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
             }
         }
 
-        [TestCase(1, NotStored, BacktestOfTooShortAPeriod)]
-        [TestCase(1, NotStored, RealityCheck)]
-        [TestCase(2, LeafUnitNumber, Backtest)]
-        [TestCase(2, LeafUnitNumber, RealityCheck)]
-        [TestCase(3, NotStored, RealityCheck)]
+        [TestCase(1, NotStored, BacktestOfTooShortAPeriod, TestName = "{m}(a backtest over too short a period of a leaf unit that is not stored)")]
+        [TestCase(1, NotStored, RealityCheck, TestName = "{m}(a reality check of a leaf unit that is not stored)")]
+        [TestCase(2, LeafUnitNumber, Backtest, TestName = "{m}(a backtest on level 2 of a number only level 1 has)")]
+        [TestCase(2, LeafUnitNumber, RealityCheck, TestName = "{m}(a reality check on level 2 of a number only level 1 has)")]
+        [TestCase(3, NotStored, RealityCheck, TestName = "{m}(a reality check on level 3 of a number it does not have)")]
         public async Task A_backtest_or_a_check_of_a_unit_that_does_not_exist_is_not_found(int level, int number, string asked)
         {
             await GivenForecastsCanBeAsked();

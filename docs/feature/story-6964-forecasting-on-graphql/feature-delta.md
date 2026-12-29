@@ -319,3 +319,12 @@ A half typed backtest date is not described anywhere. S2 keeps what happens toda
 
 **An idea for the improvement backlog, not part of this Story:** `ForecastingApplicationLayoutArchUnitTest` (Story 6380) names the types of the module by hand.
 A rule that reads them from the namespace would need no new entry per class. The review of S2's tests raised it; the maintainer decides.
+
+**Decision of the maintainer (2026-12-29)**
+
+| # | Decision |
+|---|---|
+| V8 | S2's code starts although the third review of its tests is recorded as rejected. The real gaps are fixed. The rows of the date rules get readable names; the hand list in `ForecastingApplicationLayoutArchUnitTest` stays as it is. S2's tests get no further review of their own; the review of the whole Story covers them |
+
+The reviewer's example for the hand list, a class of `Application` that uses a GraphQL adapter, is already forbidden for the whole module by namespace in
+`ForecastingModuleBoundariesArchUnitTest`.
