@@ -1949,6 +1949,562 @@ None.
 ###### Obligations
 
 
+### S4
+
+##### Covers
+
+P1
+
+P8
+
+```text
+A report a later version stored, with settings, a list and unknown members and sections, is only renamed; gets other days; has sections moved, added and removed; has two sections of the same chart change places; has a chart removed and added again over the longest range
+```
+
+```text
+The row differs only in what was asked, member by member. Asked sections stand in the asked order with all they held, a new one gets a number above every stored one, sections this version does not show stand behind, and the list of section ids follows. The answer names the days and the shown sections as saved
+```
+
+```text
+After a change the report shows what the user chose, and nothing a newer version stored is lost
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ChangingAMetricsReportOverGraphQlTest\.cs
+
+A\_change\_stores\_what\_was\_asked\_and\_keeps\_everything\_else
+
+None.
+
+###### Obligations
+
+
+
+
+
+
+
+
+
+##### Covers
+
+P1
+
+P8
+
+```text
+In one change the last section is removed and another added; in the report of an upper unit a chart only upper units have is kept and added
+```
+
+```text
+The added section gets an id the report never had, the kept ones keep theirs, and the upper unit holds its own chart twice
+```
+
+```text
+An added chart is a new section and does not take over what a removed one held
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ChangingAMetricsReportOverGraphQlTest\.cs
+
+A\_changed\_report\_holds\_the\_charts\_its\_unit\_has\_each\_with\_an\_id\_of\_its\_own
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+P13
+
+```text
+A metrics report is saved with another choice about notes in the PDF, and nothing said about days and sections
+```
+
+```text
+The new choice is answered and stored, and the rest of the row stays as it was apart from the name
+```
+
+```text
+The choice whether notes are printed can be changed on a metrics report too
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ChangingAMetricsReportOverGraphQlTest\.cs
+
+Another\_choice\_about\_notes\_is\_stored\_and\_changes\_nothing\_else
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P8
+
+```text
+A section the report does not hold, one of an unknown kind, one whose chart the level lacks, one given another chart, one named twice, no section left, an unknown chart, a chart the level lacks, 0 days and 3651 days
+```
+
+```text
+Each is refused with its own reason, and the row stays as it was, its name included
+```
+
+```text
+The user is told why the change was not saved, and the report stays as it was
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ChangingAMetricsReportOverGraphQlTest\.cs
+
+A\_change\_that\_cannot\_be\_made\_is\_refused\_with\_its\_reason\_and\_changes\_nothing
+
+```text
+the reason named first differs when one request is wrong in two ways
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P8
+
+```text
+Other days and sections are saved on a report somebody else changed meanwhile
+```
+
+```text
+The save is refused as outdated, with the answer the wizard is tested with, and the row stays
+```
+
+```text
+Nobody overwrites another person's change without knowing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ChangingAMetricsReportOverGraphQlTest\.cs
+
+Sections\_chosen\_on\_an\_outdated\_report\_are\_refused\_and\_the\_other\_persons\_choice\_stays
+
+```text
+two saves arriving at the same moment both succeed
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+P8
+
+```text
+Charts sent for a Then & Now report, numbers of a metric sent for a metrics report, shown metrics sent for a metrics report
+```
+
+```text
+Each is an invalid request and leaves the row as it was
+```
+
+```text
+A Then & Now report is not touched by the settings of another type, nor the other way round
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ChangingAMetricsReportOverGraphQlTest\.cs
+
+A\_change\_meant\_for\_another\_type\_of\_report\_is\_an\_invalid\_request\_and\_changes\_nothing
+
+```text
+the Then & Now part sent for a metrics report is accepted
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Days back are sent for a report that belongs to another unit
+```
+
+```text
+The change is refused as not found
+```
+
+```text
+A report can be changed only on its own unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ChangingAMetricsReportOverGraphQlTest\.cs
+
+Charts\_for\_a\_report\_of\_another\_unit\_are\_answered\_as\_not\_found
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+A change of a report over a fixed period, of one whose row names its days twice, and of one whose row names a setting twice
+```
+
+```text
+Each is refused as made by a newer version, and the row stays as it was
+```
+
+```text
+A report this version cannot read safely is left alone
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ChangingAMetricsReportOverGraphQlTest\.cs
+
+A\_report\_this\_version\_cannot\_read\_safely\_is\_refused\_as\_made\_by\_a\_later\_one\_and\_not\_overwritten
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+P13
+
+```text
+The report types, the list, the report and a save of new days, order, charts and name are asked of the server
+```
+
+```text
+The answers equal the sample the browser tests read, apart from the token a save makes anew
+```
+
+```text
+What the wizard and the page are tested with is what users get
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ChangingAMetricsReportOverGraphQlTest\.cs
+
+The\_answers\_the\_frontend\_is\_tested\_with\_are\_the\_answers\_the\_server\_gives
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+P13
+
+```text
+Edit is pressed on the page of a report over 45 days; the days are changed and the steps walked back to the type
+```
+
+```text
+The wizard shows the stored charts in order, the notes choice, 45 days and the stored name. The name stays when the days change, and the type cannot be changed
+```
+
+```text
+The user changes the report as it is and does not start again
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/ChangingAMetricsReport\.test\.tsx
+
+opens on the stored charts\, notes choice\, days and name\, keeps that name when the days change\, and locks the type
+
+```text
+the step for the type leaves out the other types
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P8
+
+```text
+A chart is moved up, one of two equal charts is removed and the same chart added again, the name and the days are changed, and the report is saved
+```
+
+```text
+The new name, the days and the charts in the listed order are sent with the token as read, with an id only for stored sections. The page then shows the new name, days, charts and order
+```
+
+```text
+The page shows the report as the user changed it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/ChangingAMetricsReport\.test\.tsx
+
+sends the new days and the charts as they are listed\, by their ids where they were stored\, and shows the report as saved
+
+```text
+the page shows something wrong for a moment before the report is read again
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P8
+
+```text
+Edit is pressed in the list of reports, only the name is changed, and the report is saved
+```
+
+```text
+The wizard starts with what is stored. Only the name and the token are sent, no days and no sections, and the list shows the new name
+```
+
+```text
+A report can be renamed from the list without touching its content
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/ChangingAMetricsReport\.test\.tsx
+
+renames the report from the list\, and says nothing about its days and charts
+
+```text
+days and sections are sent after a move that was moved back
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+A save is refused for an unknown section, for a section named twice, and because somebody else changed the report
+```
+
+```text
+The wizard stays open with the entered name and charts and names the reason; an outdated save reads as it does for Then & Now
+```
+
+```text
+The user learns why nothing was saved and loses no work
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/ChangingAMetricsReport\.test\.tsx
+
+says why a save was refused and keeps what was entered\, also when somebody else changed the report meanwhile
+
+```text
+the words name a section but do not help the user
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Somebody without the right to change the unit creates, changes or deletes a report
+```
+
+```text
+It is refused and nothing is stored or removed. The right is judged before the report is looked up, so its type makes no difference
+```
+
+```text
+Only those who may change a unit change its reports
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportChangesOverGraphQlTest\.cs
+
+Without\_the\_right\_to\_change\_nothing\_is\_stored\_or\_removed
+
+```text
+the right is judged by the type of the report, since the example is a Then & Now report
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Somebody who may change a unit writes, changes and removes notes on a report
+```
+
+```text
+The notes are stored, changed and removed by code that knows no type
+```
+
+```text
+Notes work on a metrics report as on any other
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportNotesOverGraphQlTest\.cs
+
+Someone\_who\_may\_change\_a\_unit\_writes\_changes\_and\_removes\_notes\_on\_any\_level
+
+```text
+notes are refused for one type of report, since the example names no metrics report
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+A stored metrics report is deleted
+```
+
+```text
+It is gone from the unit
+```
+
+```text
+A metrics report can be deleted
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/MetricsReportsWithoutGraphQlTest\.cs
+
+A\_stored\_metrics\_report\_is\_listed\_opens\_without\_content\_and\_can\_be\_deleted
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+P1
+
+```text
+Any run of up to 20 adds, removals and moves on 1 to 8 stored charts, some of them unknown to this version, with the days changed or not
+```
+
+```text
+The listed charts are sent in the listed order, with an id for exactly those that were stored and none twice. A stored chart this version cannot name is sent once with its id. Days and charts are left out when both are as they were, also after a move that was moved back
+```
+
+```text
+However the user rearranges the charts, the report holds what the wizard lists and loses nothing the wizard cannot show
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/metricsReportChangeLaws\.test\.ts
+
+is the listed charts in the listed order\, with an id for exactly those that were stored\, and nothing about days and charts while they are as they were
+
+```text
+a chart this version cannot name is sent at another place among the others
+```
+
+###### Obligations
+
+
+
+
+
 ## Expectations
 
 ### Rows
