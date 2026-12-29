@@ -9,6 +9,7 @@ import type {
 	SectionsContext,
 } from "../sections/reportTypeSections";
 import {
+	isAsStored,
 	type MetricsReportDraft,
 	nameOf,
 	withChart,
@@ -54,6 +55,8 @@ export const metricsReportSections: ReportTypeSections<MetricsReportDraft> = {
 	add: (draft, _, key) => withChart(draft, key),
 	remove: (draft, _, id) => withoutSection(draft, id),
 	move: (draft, _, id, direction) => withSectionMoved(draft, id, direction),
+	// A report whose every chart is of a later version can still be renamed.
+	mayListNone: isAsStored,
 	nameOf,
 	withName: (draft, name) => ({ ...draft, name }),
 };

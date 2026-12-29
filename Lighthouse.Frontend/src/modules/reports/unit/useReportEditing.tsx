@@ -17,7 +17,6 @@ import {
 	NO_ACCESS_TO_REPORT,
 	NO_LONGER_EXISTS,
 } from "./wizard/reportRefusalCopy";
-import { isEditable } from "./wizard/reportTypes";
 
 export interface ReportEditing {
 	/** Reads the report, then opens Edit report on it; a second press while it is being read does nothing. */
@@ -55,10 +54,6 @@ export const useReportEditing = (
 				queryKey,
 				queryFn: () => reportsApi.getReport(reportOwner, reportId),
 			});
-			if (!isEditable(report.templateKey)) {
-				setFailure(COULD_NOT_LOAD_REPORT);
-				return;
-			}
 			setEditing({ report, owner: reportOwner });
 		} catch (error) {
 			if (isAReadNotAllowed(error)) {

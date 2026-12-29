@@ -19,7 +19,7 @@ beforeEach(() => {
 });
 
 describe("What a reader can do with an open metrics report", () => {
-	it("is to delete it, but not yet to edit or export it, also while it is read again", async () => {
+	it("is to edit and delete it, but not yet to export it, also while it is read again", async () => {
 		const secondAnswer = deferred<void>();
 		let timesRead = 0;
 		theServerAnswers(network, {
@@ -37,7 +37,7 @@ describe("What a reader can do with an open metrics report", () => {
 		await waitFor(() =>
 			expect(screen.getByRole("button", { name: /delete/i })).toBeVisible(),
 		);
-		expect(screen.queryByRole("button", { name: /edit/i })).toBeNull();
+		expect(screen.getByRole("button", { name: /edit/i })).toBeVisible();
 		expect(screen.queryByRole("button", { name: /export/i })).toBeNull();
 
 		// The reader comes back to the window.

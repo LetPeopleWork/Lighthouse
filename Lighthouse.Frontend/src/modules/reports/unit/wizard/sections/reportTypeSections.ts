@@ -50,6 +50,8 @@ export interface ReportTypeSections<TDraft> {
 	mayRepeat: boolean;
 	nameOf: (draft: TDraft, context: SectionsContext) => string;
 	withName: (draft: TDraft, name: string) => TDraft;
+	/** Whether the report can be saved although the step lists none of its sections; missing for a type that always needs one. */
+	mayListNone?: (draft: TDraft) => boolean;
 	/** What the type asks beyond a name and one section. */
 	isComplete?: (draft: TDraft, context: SectionsContext) => boolean;
 	Settings?: React.FC<Readonly<SectionSettingsProps<TDraft>>>;

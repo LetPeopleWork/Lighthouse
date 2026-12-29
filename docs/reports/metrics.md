@@ -46,10 +46,19 @@ Each chart loads on its own when you scroll near it. If one cannot be loaded, on
 
 The report uses today's data and today's settings of the Team or Portfolio. The same report can therefore show different numbers tomorrow. If you need numbers that stay as they were, create a [Then & Now](./thenandnow.html) report.
 
+# Editing a Metrics Report
+
+[Open the report for editing](./reports.html#editing-a-report) from its page or from its row. The wizard opens on **Sections**, with everything as it is stored. You can add, remove and move charts, choose whether the notes are printed, and change the name. Click **Back** to change how many days back the report reaches. The **Type** is locked.
+
+- The name stays as it is when you change the days. If it says "Metrics, last 90 days" and you now want 30, change the name too.
+- A chart you remove is gone from the report. You can add it again at any time.
+- If you only change the name, the days and the charts stay as they are.
+
+The report shows the new days and charts as soon as you save. Everyone who opens it sees them, because the report is shared.
+
 # What Is Different from Other Reports
 
-- A Metrics report **cannot be edited** once it exists. To change its charts or its days, create a new one and delete the old one.
-- It **cannot be exported as a PDF**. On the [Reports page](./reports.html#the-reports-page), **Export PDF** is held back while a Metrics report is among the selected ones, and its hint says which report to unselect.
+- A Metrics report **cannot be exported as a PDF**. On the [Reports page](./reports.html#the-reports-page), **Export PDF** is held back while a Metrics report is among the selected ones, and its hint says which report to unselect.
 - It is created for **one Team or Portfolio at a time**. *Create reports* on the Reports page does not offer it.
 
 You can add [notes](./reports.html#notes) to it, and [delete](./reports.html#deleting-a-report) it, like any other report.

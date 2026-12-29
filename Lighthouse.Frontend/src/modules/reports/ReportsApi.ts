@@ -1,12 +1,12 @@
 import { ApiError } from "../../services/Api/ApiError";
 import { askGraphQl } from "../../services/Api/askGraphQl";
 import type {
-	IReportEdit,
 	IReportList,
 	IReportOwner,
 	IReportTemplates,
 	NewReport,
 	OpenedReport,
+	ReportEdit,
 } from "./models/Report";
 import type { IReportNote } from "./models/ReportNote";
 import type {
@@ -56,7 +56,7 @@ export interface IReportsApi {
 	editReport(
 		owner: IReportOwner,
 		reportId: number,
-		edit: IReportEdit,
+		edit: ReportEdit,
 	): Promise<OpenedReport>;
 	deleteReport(owner: IReportOwner, reportId: number): Promise<void>;
 	/** The notes of one report, newest first. */
@@ -160,7 +160,7 @@ export class ReportsApi implements IReportsApi {
 	async editReport(
 		owner: IReportOwner,
 		reportId: number,
-		edit: IReportEdit,
+		edit: ReportEdit,
 	): Promise<OpenedReport> {
 		const { editReport } = await askGraphQl(editReportMutation, {
 			unit: unitKeyOf(owner),

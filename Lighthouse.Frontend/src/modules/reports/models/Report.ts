@@ -1,4 +1,7 @@
-import type { IMetricsReportContent } from "./metricsReport";
+import type {
+	IMetricsReportChange,
+	IMetricsReportContent,
+} from "./metricsReport";
 import type { IThenAndNow } from "./thenAndNowReport";
 
 /** A leaf unit sits on the Teams level; an upper unit on any level above it. */
@@ -141,7 +144,7 @@ export interface INewMetricsReport {
 /** A report of any type to be created. */
 export type NewReport = INewReport | INewMetricsReport;
 
-/** Then is never part of an edit: it stays as it was frozen. */
+/** An edit of a Then & Now report. Then is never part of it: it stays as it was frozen. */
 export interface IReportEdit {
 	name: string;
 	shownMetricKeys: ReportMetricKey[];
@@ -152,5 +155,24 @@ export interface IReportEdit {
 	concurrencyToken: string;
 }
 
+export interface IMetricsReportEdit {
+	name: string;
+	/** Always empty: its sections are charts, and say which themselves. */
+	shownMetricKeys: [];
+	/** Only a Then & Now report has these; the charts are named under metrics. */
+	sections?: never;
+	/** Left out while neither the days nor the charts changed. */
+	metrics?: IMetricsReportChange;
+	/** Left out while nobody changed it; the server then keeps the one it has. */
+	notesInPdf?: ReportNotesInPdf;
+	concurrencyToken: string;
+}
+
+/** An edit of a report of any type. */
+export type ReportEdit = IReportEdit | IMetricsReportEdit;
+
 /** An edit as the wizard makes it; the token comes from the report as it was read. */
-export type ReportChange = Omit<IReportEdit, "concurrencyToken">;
+export type WithoutToken<TEdit> = TEdit extends unknown
+	? Omit<TEdit, "concurrencyToken">
+	: never;
+export type ReportChange = WithoutToken<ReportEdit>;

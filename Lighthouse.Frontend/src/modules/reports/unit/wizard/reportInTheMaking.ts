@@ -41,17 +41,10 @@ export interface ReportInTheMaking {
 	readonly toNewReport: (
 		templates: IReportTemplates,
 	) => WithoutNotesInPdf<NewReport>;
-	/** Missing for a type whose reports cannot be changed. */
-	readonly toChange?: (
+	readonly toChange: (
 		templates: IReportTemplates,
 	) => WithoutNotesInPdf<ReportChange>;
 }
-
-const changeOf = <TDraft, TReport>(
-	{ edit }: ReportTypeDefinition<TDraft, TReport>,
-	draft: TDraft,
-): ReportInTheMaking["toChange"] =>
-	edit && ((templates) => edit.toChange(draft, templates));
 
 const withDraft = <TDraft, TReport>(
 	type: ReportTypeOfWizard,
@@ -63,7 +56,7 @@ const withDraft = <TDraft, TReport>(
 	stepLabels: definition.steps.map(({ label }) => label),
 	windowLengthDays: definition.windowLengthOf?.(draft) ?? null,
 	toNewReport: (templates) => definition.toNewReport(draft, templates),
-	toChange: changeOf(definition, draft),
+	toChange: (templates) => definition.edit.toChange(draft, templates),
 	stepAt: (position) => {
 		const step: ReportTypeStep<TDraft> | undefined = definition.steps[position];
 		return (
@@ -94,18 +87,13 @@ export const newReportInTheMaking = <K extends ReportTypeOfWizard>(
 const reportOfTypeBeingChanged = <K extends ReportTypeOfWizard>(
 	type: K,
 	report: ReportByType[K],
-): ReportInTheMaking | undefined => {
+): ReportInTheMaking => {
 	const definition = definitionOf(type);
-	return (
-		definition.edit &&
-		withDraft(type, definition, definition.edit.draftOf(report))
-	);
+	return withDraft(type, definition, definition.edit.draftOf(report));
 };
 
-/** A report that was created before, as it stands, or undefined for a type whose reports cannot be changed. */
-export const reportBeingChanged = (
-	report: OpenedReport,
-): ReportInTheMaking | undefined =>
+/** A report that was created before, as it stands. */
+export const reportBeingChanged = (report: OpenedReport): ReportInTheMaking =>
 	"metrics" in report
 		? reportOfTypeBeingChanged("metrics", report)
 		: reportOfTypeBeingChanged("then-and-now", report);

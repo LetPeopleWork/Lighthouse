@@ -37,9 +37,7 @@ When you click *Create* on the last step, the new report opens. If it could not 
 
 # Editing a Report
 
-Open the report and click **Edit report** next to its name, or click the ✏️ icon in its row on the Reports tab. The same wizard opens, in edit mode. Some choices cannot be changed once a report exists, for example the Type. They are shown, but locked. Click *Save* on the last step.
-
-A Metrics report cannot be edited, so neither the report nor its row offers it.
+Open the report and click **Edit report** next to its name, or click the ✏️ icon in its row on the Reports tab. The same wizard opens, in edit mode. Some choices cannot be changed once a report exists, for example the Type. They are shown, but locked. Click *Save* on the last step. What you can change depends on the Type: see [Editing a Then & Now Report](./thenandnow.html#editing-a-then--now-report) and [Editing a Metrics Report](./metrics.html#editing-a-metrics-report).
 
 If someone else changed the report while you were editing it, Lighthouse does not overwrite their change. It tells you to reload so you can see what they changed.
 
@@ -138,7 +136,7 @@ The table has the columns **Name**, **Type**, **Owner**, **Created** and *Action
 
 Long names are cut with an ellipsis and show in full on hover or keyboard focus. The *Actions* column is pinned as the last column, and a soft shadow on an edge shows that more columns are out of sight; on a narrow window the table scrolls inside itself.
 
-The row icons are the same as on a Reports tab: export as PDF, edit and delete. A Metrics report has only delete. Edit and delete show only on rows of Teams and Portfolios you may change.
+The row icons are the same as on a Reports tab: export as PDF, edit and delete. A Metrics report has no export. Edit and delete show only on rows of Teams and Portfolios you may change.
 
 ## Finding Reports
 

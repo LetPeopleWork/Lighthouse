@@ -17,8 +17,8 @@ export interface ReportTypeDefinition<TDraft, TReport> {
 		draft: TDraft,
 		templates: IReportTemplates,
 	) => WithoutNotesInPdf<NewReport>;
-	/** How a report of the type is changed; missing for a type that cannot be. */
-	edit?: {
+	/** How a report of the type is changed. */
+	edit: {
 		draftOf: (report: TReport) => TDraft;
 		toChange: (
 			draft: TDraft,

@@ -117,11 +117,13 @@ describe("reportTypeTitleOf", () => {
 
 describe("what can be done with a report of a type", () => {
 	it.each([
-		["then-and-now", true],
-		["metrics", false],
-		["a-type-from-a-later-version", false],
-	])("lets %j be changed and exported: %j", (templateKey, expected) => {
-		expect(isEditable(templateKey)).toBe(expected);
-		expect(isExportable(templateKey)).toBe(expected);
+		["then-and-now", { editable: true, exportable: true }],
+		["metrics", { editable: true, exportable: false }],
+		["a-type-from-a-later-version", { editable: false, exportable: false }],
+	])("is for %j: %j", (templateKey, expected) => {
+		expect({
+			editable: isEditable(templateKey),
+			exportable: isExportable(templateKey),
+		}).toEqual(expected);
 	});
 });

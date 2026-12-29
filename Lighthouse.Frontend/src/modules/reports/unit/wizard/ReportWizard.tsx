@@ -70,10 +70,10 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 	const isEditing = editing !== undefined;
 	const [activeStep, setActiveStep] = useState(firstStepOf(isEditing));
 	const words = isEditing ? EDITING : CREATING;
-	const [report, setReport] = useState(
-		() =>
-			(editing && reportBeingChanged(editing)) ??
-			newReportInTheMaking(startingTypeOf(fullTypes)),
+	const [report, setReport] = useState(() =>
+		editing === undefined
+			? newReportInTheMaking(startingTypeOf(fullTypes))
+			: reportBeingChanged(editing),
 	);
 	const { notesInPdf, touched, onNotesInPdfChange } = useNotesInPdf(
 		editing?.notesInPdf,
@@ -174,11 +174,10 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 		onClose();
 	};
 
-	const submit = (bounds: IReportTemplates) => {
-		if (editing === undefined) return create(bounds);
-		const change = report.toChange?.(bounds);
-		return change && save(editing, change, bounds);
-	};
+	const submit = (bounds: IReportTemplates) =>
+		editing === undefined
+			? create(bounds)
+			: save(editing, report.toChange(bounds), bounds);
 
 	return (
 		<Dialog

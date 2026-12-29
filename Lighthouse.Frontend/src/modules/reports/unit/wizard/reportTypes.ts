@@ -8,6 +8,8 @@ import type { IReportCreationOptions } from "../../models/ReportsAcrossOwners";
 import { daysBackOf } from "./metricsReport/daysBack";
 import {
 	type MetricsReportDraft,
+	reportChangeOf as metricsReportChangeOf,
+	metricsReportDraftOf,
 	newMetricsReportDraft,
 	newReportOf as newMetricsReportOf,
 } from "./metricsReport/metricsReportDraft";
@@ -89,6 +91,7 @@ export const reportTypes = {
 			sectionsStepOf(metricsReportSections),
 		],
 		toNewReport: newMetricsReportOf,
+		edit: { draftOf: metricsReportDraftOf, toChange: metricsReportChangeOf },
 		exportable: false,
 	},
 } satisfies DefinitionByType;
@@ -149,4 +152,4 @@ export const isExportable = (templateKey: string): boolean =>
 
 /** Whether a report of the Type can be changed; never for one this version does not know. */
 export const isEditable = (templateKey: string): boolean =>
-	knownDefinitionOf(templateKey)?.edit !== undefined;
+	knownDefinitionOf(templateKey) !== undefined;

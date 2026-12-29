@@ -5,6 +5,13 @@ interface IMetricsReportSection {
 	chart: string;
 }
 
+/** What an edit changes of it; a member left out stays as it is stored. */
+export interface IMetricsReportChange {
+	daysBack?: number;
+	/** Every section from then on, in this order; one that is not stored yet has no id. */
+	sections?: { id?: string; chart: string }[];
+}
+
 /** What a metrics report shows: which days, up to the server's today, and which charts, in this order. It holds no number. */
 export interface IMetricsReportContent {
 	daysBack: number;

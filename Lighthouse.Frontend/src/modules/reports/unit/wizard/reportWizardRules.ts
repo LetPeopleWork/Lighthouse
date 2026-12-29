@@ -11,7 +11,7 @@ import type { ReportTypeStep } from "./reportTypeStep";
 export const STALE_SAVE =
 	"This report was changed by someone else. Reload to see their changes.";
 export const TYPE_STEP = 0;
-/** Type and Then are locked on an edit, so it opens on Sections, the first step it can change. */
+/** An edit opens on Sections, the step with the name and most of what can be changed; the others are a step back. */
 const FIRST_EDITABLE_STEP = 2;
 
 export const firstStepOf = (isEditing: boolean): number =>
