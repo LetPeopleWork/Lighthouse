@@ -8,13 +8,15 @@ namespace Lighthouse.Backend.Tests.API.Integration
     [Category("epic-5305-k8s-readiness")]
     public class MetricsEndpointIntegrationTest : IntegrationFixture
     {
+        private const string RequestDuration = "http_server_request_duration_seconds";
+
         [Test]
         public async Task Metrics_Endpoint_ReturnsPrometheusFormatWithHttpServerMetrics()
         {
             using var host = new TelemetryTestHost(telemetryEnabled: true);
             await host.GetAsync(HealthCheckTestHost.LivePath);
 
-            var metrics = await host.GetMetricsAsync();
+            var metrics = await host.GetMetricsOnceTheyContainAsync(RequestDuration);
 
             using (Assert.EnterMultipleScope())
             {
@@ -22,7 +24,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 Assert.That(host.HasMetricsEndpoint, Is.True, "/metrics route must be mapped when telemetry is on");
                 Assert.That(metrics.IsOk, Is.True, $"/metrics returned {metrics.StatusCode}");
                 Assert.That(metrics.Body, Does.Contain("# TYPE"), "Prometheus exposition format marker missing");
-                Assert.That(metrics.Body, Does.Contain("http_server_request_duration_seconds"), "HTTP server metric missing");
+                Assert.That(metrics.Body, Does.Contain(RequestDuration), "HTTP server metric missing");
             }
         }
 
@@ -34,12 +36,12 @@ namespace Lighthouse.Backend.Tests.API.Integration
             await host.GetAsync(HealthCheckTestHost.ReadyPath);
             await host.GetAsync(HealthCheckTestHost.StartupPath);
 
-            var metrics = await host.GetMetricsAsync();
+            var metrics = await host.GetMetricsOnceTheyContainAsync(RequestDuration);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(metrics.Body, Does.Contain("http_server_request_duration_seconds_count"), "request count metric missing");
-                Assert.That(metrics.Body, Does.Contain("http_server_request_duration_seconds_sum"), "request latency metric missing");
+                Assert.That(metrics.Body, Does.Contain($"{RequestDuration}_count"), "request count metric missing");
+                Assert.That(metrics.Body, Does.Contain($"{RequestDuration}_sum"), "request latency metric missing");
             }
         }
 
