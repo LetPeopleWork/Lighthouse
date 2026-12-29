@@ -41,24 +41,8 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             {
                 Assert.That(frozen.Code, Is.EqualTo(expectedRefusal),
                     "WHAT: the freeze answered another refusal. WHY: Now is always as long as Then. HOW: refuse an unequal Now with now-length-differs-from-then.");
-                Assert.That(frozen.Value?.Contains("nowLengthDays", StringComparison.OrdinalIgnoreCase) ?? false, Is.False,
+                Assert.That(frozen.Value?.PayloadJson.Contains("nowLengthDays", StringComparison.OrdinalIgnoreCase) ?? false, Is.False,
                     "WHAT: the frozen payload stores a Now length. WHY: Now is worked out from Then's length on every read. HOW: write no Now length.");
-            }
-        }
-
-        [Test]
-        public void A_new_report_stores_a_notes_choice_only_when_one_was_named()
-        {
-            static string Frozen(ReportLayoutChoice layout) => Subject().Freeze(
-                Lightspeed,
-                new NewReport(ThenAndNowTemplate.TemplateKey, "Engagement start", CycleTimeShown, new NewThenAndNow(Today, 90, 90)),
-                layout,
-                new ReportCalendar(Today, 365)).Value!;
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(Frozen(ReportLayoutChoice.NotNamed), Does.Not.Contain("notesInPdf"));
-                Assert.That(Frozen(new ReportLayoutChoice(Sections: null, ReportNotesChoice.None)), Does.Contain("\"notesInPdf\":\"none\""));
             }
         }
 
@@ -73,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                 ReportLayoutChoice.NotNamed,
                 calendar);
             var report = Report.For(Lightspeed, ThenAndNowTemplate.TemplateKey, "Engagement start", new DateTime(2026, 10, 2, 7, 0, 0, DateTimeKind.Utc));
-            report.TemplatePayloadJson = frozen.Value ?? "{}";
+            report.TemplatePayloadJson = frozen.Value?.PayloadJson ?? "{}";
             report.ShownMetricKeysJson = JsonSerializer.Serialize(CycleTimeShownTwice);
 
             var read = subject.Read(report, calendar);

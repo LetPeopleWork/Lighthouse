@@ -84,6 +84,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             var started = timeProvider.GetTimestamp();
             var today = clock.Today;
             var offered = templates
+                .Where(template => !template.IsForOneUnitOnly)
                 .Select(template => new ReportCreationTemplate(template.Key, Enum.GetValues<ReportOwnerKind>().ToDictionary(kind => kind, kind => template.MetricKeysFor(StoredUnitKind.UnitOf(kind, 0).Role))))
                 .ToList();
             var readableOwners = owners.All()
@@ -115,20 +116,25 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             return outcome;
         }
 
+        public string? TemplateKeyOf(ReportOwner owner, int reportId) => reader.GetForOwner(owner, reportId)?.TemplateKey;
+
         public ReportOutcome<ReportLayout> Layout(ReportOwner owner, int reportId)
             => reader.GetForOwner(owner, reportId) is Report report
-                ? ReadWithItsTemplate(report, template => template.Layout(report))
+                ? ReadWithItsTemplate(report, template => template.Layout(report) with { NotesInPdf = StoredNotesChoice.Read(report.TemplatePayloadJson) })
                 : ReportOutcome<ReportLayout>.NotFound();
 
         public IReadOnlyList<OfferedSection> OfferedSections(string templateKey)
             => templates.Find(template => template.Key == templateKey)?.OfferedSections() ?? [];
 
+        public IReadOnlyList<string> ChartKeys(string templateKey, LevelRole role)
+            => templates.Find(template => template.Key == templateKey)?.ChartKeysFor(role) ?? [];
+
         private ReportCreation CreationGiven(Func<string, int> countOfTemplate)
         {
             var premium = licenseService.CanUsePremiumFeatures();
-            var blocked = templates.TrueForAll(template => !ReportCapPolicy.MayCreate(premium, countOfTemplate(template.Key)));
+            var blocked = templates.Select(template => template.Key).Where(key => !ReportCapPolicy.MayCreate(premium, countOfTemplate(key))).ToList();
 
-            return new ReportCreation(blocked, ReportCapPolicy.CommunityCap);
+            return new ReportCreation(blocked.Count == templates.Count, ReportCapPolicy.CommunityCap, blocked);
         }
 
         private ReportOutcome<T> ReadWithItsTemplate<T>(Report report, Func<IReportTemplate, T> read)

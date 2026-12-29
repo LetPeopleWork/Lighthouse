@@ -136,9 +136,9 @@ describe("Editing a report", () => {
 
 		expect(wizard).toHaveTextContent(FROZEN);
 		expect(wizard).not.toHaveTextContent(/template/i);
-		expect(
-			within(wizard).getByRole("radio", { name: /Then & Now/ }),
-		).toBeDisabled();
+		const itsType = within(wizard).getByRole("radio", { name: /Then & Now/ });
+		expect(itsType).toBeDisabled();
+		expect(itsType).toBeChecked();
 	});
 
 	it("saves a new name and the shown metrics over the report as it was read, reading again only that report and the lists naming it", async () => {

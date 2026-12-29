@@ -487,12 +487,12 @@ describe("the wizard's choice for the notes of a report", () => {
 		"opens an edit of a report that prints them %s as it is, and a new name alone sends nothing about notes",
 		(_, answer, boxes) => {
 			const report = theReport(answer);
-			const draft = thenAndNow.draftOf(report);
+			const draft = thenAndNow.edit.draftOf(report);
 			const theDraft = renderTheStep(draft, FOR_ONE_UNIT, report.notesInPdf);
 
 			expect(theNotesChoice()).toEqual(boxes);
 			const change = requestWithNotes(
-				thenAndNow.toChange({ ...draft, name: "Renamed" }, FOR_ONE_UNIT),
+				thenAndNow.edit.toChange({ ...draft, name: "Renamed" }, FOR_ONE_UNIT),
 				theDraft.touchedNotes(),
 			);
 			expect(change.name).toBe("Renamed");
@@ -503,14 +503,14 @@ describe("the wizard's choice for the notes of a report", () => {
 	it("sends that an edited report no longer prints its notes, and brings the names back with the notes", () => {
 		const report = theReport("withoutNames");
 		const theDraft = renderTheStep(
-			thenAndNow.draftOf(report),
+			thenAndNow.edit.draftOf(report),
 			FOR_ONE_UNIT,
 			report.notesInPdf,
 		);
 		const sent = () =>
 			theChoiceSentBy(
 				requestWithNotes(
-					thenAndNow.toChange(theDraft(), FOR_ONE_UNIT),
+					thenAndNow.edit.toChange(theDraft(), FOR_ONE_UNIT),
 					theDraft.touchedNotes(),
 				),
 			);

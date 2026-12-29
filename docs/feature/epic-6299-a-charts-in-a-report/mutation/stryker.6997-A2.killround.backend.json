@@ -1,0 +1,31 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Reports/Application/MetricsReportTemplate.cs",
+      "**/Modules/Reports/Application/ReportCommands.cs",
+      "**/Modules/Reports/Application/ReportQueries.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportChangeFields.cs",
+      "**/Modules/Reports/Adapters/GraphQl/BulkReportChangeFields.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.MetricsReportsOverGraphQlTest|FullyQualifiedName~.MetricsReportTemplateTest|FullyQualifiedName~.ReportQueriesTest|FullyQualifiedName~.ReportCommandsTest|FullyQualifiedName~.ReportLoggingTest|FullyQualifiedName~.ReportChangesOverGraphQlTest|FullyQualifiedName~.ReportsAcrossUnitsOverGraphQlTest|FullyQualifiedName~.SeveralReportChangesInOneRequestTest|FullyQualifiedName~.CallersMistakeOverGraphQlTest|FullyQualifiedName~.ReportSectionsOverGraphQlTest|FullyQualifiedName~.UnitReportsOverGraphQlTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

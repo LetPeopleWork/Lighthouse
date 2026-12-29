@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { anOfferedMetric } from "../../../../tests/ReportsTestKit";
 import type { IReportTemplates } from "../../models/Report";
 import {
+	isEditable,
+	isExportable,
 	reportTypes,
 	reportTypeTitleOf,
 	templatesForOwnersOf,
@@ -110,5 +112,18 @@ describe("reportTypeTitleOf", () => {
 		["a-type-from-a-later-version", undefined],
 	])("names %j as %j", (templateKey, expected) => {
 		expect(reportTypeTitleOf(templateKey)).toBe(expected);
+	});
+});
+
+describe("what can be done with a report of a type", () => {
+	it.each([
+		["then-and-now", { editable: true, exportable: true }],
+		["metrics", { editable: true, exportable: false }],
+		["a-type-from-a-later-version", { editable: false, exportable: false }],
+	])("is for %j: %j", (templateKey, expected) => {
+		expect({
+			editable: isEditable(templateKey),
+			exportable: isExportable(templateKey),
+		}).toEqual(expected);
 	});
 });

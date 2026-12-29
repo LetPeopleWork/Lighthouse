@@ -1,10 +1,13 @@
 import type React from "react";
 import type { IReportTemplates } from "../../../models/Report";
+import type { ItemWordsOfUnit } from "../itemWordsOfUnit";
 
 /** What the server offers for a report, and the words of the instance. */
 export interface SectionsContext {
 	templates: IReportTemplates;
 	getTerm: (key: string) => string;
+	/** What the unit's level calls its items; missing where the report is not for one unit. */
+	itemWords?: ItemWordsOfUnit;
 }
 
 /** A section the type can put into a report. */
@@ -47,6 +50,8 @@ export interface ReportTypeSections<TDraft> {
 	mayRepeat: boolean;
 	nameOf: (draft: TDraft, context: SectionsContext) => string;
 	withName: (draft: TDraft, name: string) => TDraft;
+	/** Whether the report can be saved although the step lists none of its sections; missing for a type that always needs one. */
+	mayListNone?: (draft: TDraft) => boolean;
 	/** What the type asks beyond a name and one section. */
 	isComplete?: (draft: TDraft, context: SectionsContext) => boolean;
 	Settings?: React.FC<Readonly<SectionSettingsProps<TDraft>>>;

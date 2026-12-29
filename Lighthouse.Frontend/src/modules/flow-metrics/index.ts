@@ -1,3 +1,4 @@
+export type { UnitKey } from "./charts/chartUnit";
 export {
 	chartUnitOf,
 	hasStaleConfigOf,
@@ -25,6 +26,7 @@ export {
 	WorkDistributionChart,
 } from "./charts/sizeAndEstimates";
 export { default as ThroughputChart } from "./charts/throughput/ThroughputChart";
+export { useChartUnit } from "./charts/useChartUnit";
 export {
 	BlockedOverTimeChart,
 	BlockedTile,
@@ -32,5 +34,13 @@ export {
 	TimePerStateChart,
 } from "./charts/whereTimeGoes";
 export { default as WorkInProgressChart } from "./charts/workInProgress/WorkInProgressChart";
+export { ChartInAFrame } from "./dashboard/ChartInAFrame";
 export { ChartWidget } from "./dashboard/ChartWidget";
 export { KeptReads } from "./dashboard/KeptReads";
+export {
+	type LargeChartKey,
+	largeChartLabelOf,
+	largeChartsOf,
+} from "./dashboard/largeCharts";
+export { useChartInfo } from "./dashboard/useChartInfo";
+export { WordsOfUnit } from "./dashboard/WordsOfUnit";

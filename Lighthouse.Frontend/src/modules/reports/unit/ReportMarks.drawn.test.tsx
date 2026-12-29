@@ -22,7 +22,8 @@ import {
 	theEngagementStartReport,
 } from "../../../tests/ReportsTestKit";
 import { appColors } from "../../../utils/theme/colors";
-import type { IReport, IReportMetric, ReportMetricKey } from "../models/Report";
+import type { IReport, ReportMetricKey } from "../models/Report";
+import type { IReportMetric } from "../models/thenAndNowReport";
 
 /**
  * The marks that say which way a report moved are drawn, not typed, so they look the same on every machine and in

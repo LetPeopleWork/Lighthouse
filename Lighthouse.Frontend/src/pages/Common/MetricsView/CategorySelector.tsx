@@ -9,7 +9,11 @@ import type React from "react";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
 import type { CategoryKey } from "./categoryMetadata";
-import { categoryHoverText, getCategories } from "./categoryMetadata";
+import {
+	categoryHoverText,
+	categoryNameOf,
+	getCategories,
+} from "./categoryMetadata";
 
 const iconMap: Record<string, React.ReactElement> = {
 	Dashboard: <DashboardOutlinedIcon fontSize="small" />,
@@ -42,7 +46,7 @@ const CategorySelector: React.FC<CategorySelectorProps> = ({
 				<Tooltip key={cat.key} title={categoryHoverText(cat, items)} arrow>
 					<Chip
 						icon={iconMap[cat.icon]}
-						label={cat.key === "portfolio" ? items : cat.displayName}
+						label={categoryNameOf(cat, items)}
 						variant={selectedCategory === cat.key ? "filled" : "outlined"}
 						color={selectedCategory === cat.key ? "primary" : "default"}
 						onClick={() => onSelectCategory(cat.key)}

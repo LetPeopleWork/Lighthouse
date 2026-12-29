@@ -20,10 +20,12 @@ import type {
 	IReportSection,
 	IReportTemplateMetric,
 	IReportTemplates,
-	IReportValue,
-	ReportAbsentReason,
 	ReportMetricKey,
 } from "../modules/reports/models/Report";
+import type {
+	IReportValue,
+	ReportAbsentReason,
+} from "../modules/reports/models/thenAndNowReport";
 import type { IReportsApi } from "../modules/reports/ReportsApi";
 import { roleOfOwner } from "../modules/reports/unit/reportOwner";
 import { ApiError } from "../services/Api/ApiError";
@@ -75,7 +77,7 @@ export const defaultTerms: Record<string, string> = {
 };
 
 export const CAP_SENTENCE =
-	"Community includes 1 Then & Now report per Team. Delete it, or use Premium for unlimited reports.";
+	"Community includes 1 report of each type per Team. Delete one, or use Premium for unlimited reports.";
 /** The line that refuses a Then the owner's kept history cannot hold, naming the owner, the oldest kept day and the length. */
 export const tooLittleHistory = (
 	ownerName: string,
@@ -190,7 +192,12 @@ export const aListedReportOfALaterType = (): IReportListItem => ({
 export const aReportList = (
 	reports: IReportListItem[],
 	creationBlockedByCap = false,
-): IReportList => ({ reports, creationBlockedByCap, communityCap: 1 });
+): IReportList => ({
+	reports,
+	creationBlockedByCap,
+	communityCap: 1,
+	fullTypes: creationBlockedByCap ? ["then-and-now", "metrics"] : [],
+});
 
 export const shown = (
 	value: number,

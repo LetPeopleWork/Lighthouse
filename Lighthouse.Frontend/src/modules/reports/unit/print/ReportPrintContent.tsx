@@ -7,6 +7,7 @@ import type { WidgetStatus } from "../../../../pages/Common/MetricsView/widgetSt
 import type { IReport, IReportOwner } from "../../models/Report";
 import type { IReportNote } from "../../models/ReportNote";
 import { useReportRead } from "../useReportRead";
+import { printableReport } from "./printableReport";
 import {
 	askAgain,
 	askAgainIfMissing,
@@ -126,7 +127,7 @@ const ReportPrintContent: React.FC<ReportPrintContentProps> = ({
 	const report = useReportRead(
 		owner,
 		reportId,
-		() => reads.getReport(owner, reportId),
+		async () => printableReport(await reads.getReport(owner, reportId)),
 		{ refetchOnMount: "always" },
 	);
 	const ownerName = useOwnerName(owner, reads);

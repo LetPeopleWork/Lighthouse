@@ -99,7 +99,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(WhatItSays(stored), Is.EqualTo("level 1 number 7: [The one free report]"), "WHAT: an instance without access rules refuses a unit's reports. WHY: where no access rules are in force, everybody reads every unit, as over REST. HOW: ask the access service, which knows whether rules are in force, and demand no signed-in person of its own.");
-                Assert.That(stored, Does.Contain("\"reportCreation\":{\"blockedByLimit\":true,\"freeLimit\":1}"), "WHAT: the answer does not say that the free report is used up. WHY: the unit's page tells a Community instance why no further report can be made. HOW: answer both facts of the limit on the unit's field for creating a report.");
+                Assert.That(stored, Does.Contain("\"reportCreation\":{\"blockedByLimit\":false,\"freeLimit\":1}"), "WHAT: the one free Then & Now report says that no report can be made, or the free limit is missing. WHY: the limit counts each type on its own, and another type is still free. HOW: answer that the limit blocks only once every type is used up.");
                 Assert.That(WhatItSays(missing), Is.EqualTo(NotFound), "WHAT: a number no unit has is not answered as not found. WHY: everybody may read here, so a missing unit is missing. HOW: answer not-found once the right is there.");
             }
         }

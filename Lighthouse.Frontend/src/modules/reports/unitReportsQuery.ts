@@ -15,6 +15,7 @@ export const unitReportsQuery = graphql(`
 			reportCreation {
 				blockedByLimit
 				freeLimit
+				blockedTemplateKeys
 			}
 		}
 	}

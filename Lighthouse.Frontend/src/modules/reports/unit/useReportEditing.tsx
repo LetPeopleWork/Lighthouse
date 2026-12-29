@@ -4,7 +4,7 @@ import type React from "react";
 import { useContext, useState } from "react";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IReport, IReportOwner } from "../models/Report";
+import type { IReportOwner, OpenedReport } from "../models/Report";
 import {
 	ALL_REPORTS_QUERY_KEY,
 	reportQueryKeyOf,
@@ -42,7 +42,7 @@ export const useReportEditing = (
 	const queryClient = useQueryClient();
 	const [readingId, setReadingId] = useState<number | undefined>();
 	const [editing, setEditing] = useState<{
-		report: IReport;
+		report: OpenedReport;
 		owner: IReportOwner;
 	} | null>(null);
 	const [failure, setFailure] = useState<string | undefined>();

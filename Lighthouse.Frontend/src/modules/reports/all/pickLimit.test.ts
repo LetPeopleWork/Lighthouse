@@ -47,16 +47,42 @@ describe("The most reports that may be picked", () => {
 	});
 
 	describe("Export PDF", () => {
+		const reports = (count: number, templateKey = "then-and-now") =>
+			Array.from({ length: count }, (_, index) => ({
+				name: `Report ${index + 1}`,
+				templateKey,
+			}));
+
 		it("asks for at least one report when none is picked", () => {
-			expect(exportBlockedBecause(0)).toBe("Select at least one report.");
+			expect(exportBlockedBecause([])).toBe("Select at least one report.");
+		});
+
+		it("names the one picked report no PDF can be made of", () => {
+			expect(
+				exportBlockedBecause([...reports(2), ...reports(1, "metrics")]),
+			).toBe(`"Report 1" can't be exported as a PDF. Unselect it.`);
+		});
+
+		it("counts several picked reports no PDF can be made of", () => {
+			expect(
+				exportBlockedBecause([...reports(3), ...reports(2, "metrics")]),
+			).toBe(
+				"2 of the 5 selected reports can't be exported as a PDF. Unselect them.",
+			);
+		});
+
+		it("names too many picked before reports no PDF can be made of", () => {
+			expect(exportBlockedBecause(reports(51, "metrics"))).toBe(
+				TOO_MANY_PICKED,
+			);
 		});
 
 		it.each([1, 50])("gives no reason to hold back at %i picked", (picked) => {
-			expect(exportBlockedBecause(picked)).toBe("");
+			expect(exportBlockedBecause(reports(picked))).toBe("");
 		});
 
 		it.each([51, 101])("is held back above 50, at %i picked", (picked) => {
-			expect(exportBlockedBecause(picked)).toBe(TOO_MANY_PICKED);
+			expect(exportBlockedBecause(reports(picked))).toBe(TOO_MANY_PICKED);
 		});
 	});
 });

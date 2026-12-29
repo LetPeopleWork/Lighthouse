@@ -16,6 +16,15 @@ graphql(`
 				numbers
 			}
 		}
+		metrics {
+			daysBack
+			from
+			to
+			sections {
+				id
+				chart
+			}
+		}
 		thenAndNow {
 			thenWindow {
 				start

@@ -41,6 +41,14 @@ namespace Lighthouse.Backend.Models.Reports
 
         public const string DuplicateSection = "duplicate-section";
 
+        public const string NoSection = "no-section";
+
+        public const string UnknownChart = "unknown-chart";
+
+        public const string ChartNotOnThisLevel = "chart-not-on-this-level";
+
+        public const string RangeOutOfBounds = "range-out-of-bounds";
+
         public const string ReportCapReached = "report-cap-reached";
 
         public const string NotAdmin = "not-admin";

@@ -16,6 +16,7 @@ const words: RefusalWords = {
 	workItemsTerm: "Work Items",
 	ownerName: "Lightspeed",
 	thenLengthDays: 90,
+	typeTitle: "Metrics",
 };
 
 const COULD_NOT_CREATE = "The report couldn't be created. Try again.";
@@ -50,9 +51,12 @@ describe("refusalCopyFor", () => {
 		],
 		[
 			"unknown-section",
-			"One of the sections isn't known to this version of Lighthouse.",
+			"One of the sections is no longer available, perhaps because someone else removed it. Reload the page and choose the sections again.",
 		],
-		["duplicate-section", "A section is listed twice."],
+		[
+			"duplicate-section",
+			"One of the sections was sent twice. Reload the page and choose the sections again.",
+		],
 		["duplicate-metric", "A metric is listed twice."],
 		[
 			"unknown-metric",
@@ -66,9 +70,19 @@ describe("refusalCopyFor", () => {
 			"template-not-supported",
 			"This Type of report can't be created by this version of Lighthouse.",
 		],
+		["no-section", "Choose at least one section"],
+		[
+			"unknown-chart",
+			"One of the charts isn't known to the server. Reload the page and choose the charts again.",
+		],
+		[
+			"chart-not-on-this-level",
+			"One of the charts isn't available for this Team. Reload the page and choose the charts again.",
+		],
+		["range-out-of-bounds", "Choose 1 to 3650 days"],
 		[
 			"report-cap-reached",
-			"Community includes 1 Then & Now report per Team. Delete it, or use Premium for unlimited reports.",
+			"Community includes 1 Metrics report per Team. Delete it, or use Premium for unlimited reports.",
 		],
 		["owner-not-found", "This Team no longer exists."],
 		["not-admin", "You are no longer Admin of this Team."],

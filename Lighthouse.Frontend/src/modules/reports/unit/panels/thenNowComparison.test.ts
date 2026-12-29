@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
+import type { ReportMetricKey } from "../../models/Report";
 import type {
 	IReportMetric,
 	IReportValue,
 	ReportAbsentReason,
-	ReportMetricKey,
-} from "../../models/Report";
+} from "../../models/thenAndNowReport";
 import { reportPanelRegistry } from "./reportPanelRegistry";
 import {
 	absentReasonText,

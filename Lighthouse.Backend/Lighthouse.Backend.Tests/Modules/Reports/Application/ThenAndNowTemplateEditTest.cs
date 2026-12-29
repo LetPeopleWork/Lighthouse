@@ -31,8 +31,6 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
         private static readonly ReportLayoutChoice OnlyTheMedianOfCycleTime = new([new AskedSection(CycleTimeReportMetric.MetricKey, ["p50"])]);
 
-        private static readonly ReportLayoutChoice OnlyTheNotes = new(Sections: null, ReportNotesChoice.WithoutNames);
-
         private static readonly string[] NoMetric = [];
 
         private static readonly string[] NotInTheCatalog = ["velocity"];
@@ -61,21 +59,31 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         }
 
         [Test]
-        public void An_edit_changes_only_the_one_of_sections_and_notes_it_names()
+        public void An_edit_that_names_sections_changes_them_and_leaves_the_choice_about_notes_alone()
         {
             var report = AReportWithALaterVersionsMember();
             var before = JsonNode.Parse(report.TemplatePayloadJson)!.AsObject();
 
             var sectionsNamed = ThePayloadAfter(report, OnlyTheMedianOfCycleTime);
-            var notesNamed = ThePayloadAfter(report, OnlyTheNotes);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(sectionsNamed["sections"]!.ToJsonString(), Is.Not.EqualTo(before["sections"]!.ToJsonString()));
                 Assert.That(sectionsNamed["notesInPdf"]!.GetValue<string>(), Is.EqualTo(ALaterNotesChoice));
-                Assert.That(notesNamed["sections"]!.ToJsonString(), Is.EqualTo(before["sections"]!.ToJsonString()));
-                Assert.That(notesNamed["notesInPdf"]!.GetValue<string>(), Is.EqualTo("without-names"));
             }
+        }
+
+        [Test]
+        public void An_edit_that_names_only_the_choice_about_notes_changes_nothing_else_that_is_stored()
+        {
+            var report = AReportWithALaterVersionsMember();
+            var expected = JsonNode.Parse(report.TemplatePayloadJson)!.AsObject();
+            expected["notesInPdf"] = "without-names";
+
+            var edited = ThePayloadAfter(report, new ReportLayoutChoice(Sections: null, ReportNotesChoice.WithoutNames));
+            var stored = StoredNotesChoice.Written(edited.ToJsonString(), ReportNotesChoice.WithoutNames);
+
+            Assert.That(JsonNode.DeepEquals(JsonNode.Parse(stored), expected), Is.True, $"stored was {stored}");
         }
 
         [TestCase(45)]
@@ -161,7 +169,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             yield return new TestCaseData(CycleTimeShownTwice, ReportRefusalCodes.DuplicateMetric);
         }
 
-        private static void ThenItIsRefused(ReportOutcome<EditedReport> edited, string expectedRefusal, Report report, string stored)
+        private static void ThenItIsRefused(ReportOutcome<StoredReportContent> edited, string expectedRefusal, Report report, string stored)
         {
             using (Assert.EnterMultipleScope())
             {
@@ -186,7 +194,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
                 new NewReport(ThenAndNowTemplate.TemplateKey, Name, CycleTimeShown, new NewThenAndNow(Today, 90, 90)),
                 ReportLayoutChoice.NotNamed,
                 Calendar);
-            var payload = JsonNode.Parse(frozen.Value!)!.AsObject();
+            var payload = JsonNode.Parse(frozen.Value!.PayloadJson)!.AsObject();
             payload["nowLengthDays"] = StoredByAnOlderVersion;
             payload["notesInPdf"] = ALaterNotesChoice;
             payload["authorNotes"] = new JsonObject { [CycleTimeReportMetric.MetricKey] = "a note a later version wrote" };

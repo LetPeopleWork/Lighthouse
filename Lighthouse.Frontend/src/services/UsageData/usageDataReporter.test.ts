@@ -114,6 +114,7 @@ describe("usageDataWorkTrackingSystemFor", () => {
 describe("usageDataReportTemplateOf", () => {
 	it.each([
 		["then-and-now", "ThenAndNow"],
+		["metrics", "Metrics"],
 		["a-type-from-a-later-version", undefined],
 	])("discloses a report of Type %j as %j", (templateKey, expected) => {
 		expect(usageDataReportTemplateOf(templateKey)).toBe(expected);

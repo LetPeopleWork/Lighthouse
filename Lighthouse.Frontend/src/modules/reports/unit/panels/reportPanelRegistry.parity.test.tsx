@@ -1,11 +1,11 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { readingOf } from "../../../../tests/ReportsTestKit";
+import type { ReportMetricKey } from "../../models/Report";
 import type {
 	IReportMetric,
 	IReportValue,
-	ReportMetricKey,
-} from "../../models/Report";
+} from "../../models/thenAndNowReport";
 import {
 	type ReportPanelDefinition,
 	reportPanelRegistry,

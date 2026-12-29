@@ -3,6 +3,7 @@ import type {
 	IReportTemplates,
 	ReportNotesInPdf,
 } from "../../models/Report";
+import type { ItemWordsOfUnit } from "./itemWordsOfUnit";
 
 export interface ReportTypeStepProps<TDraft> {
 	owner: IReportOwner;
@@ -21,4 +22,6 @@ export interface ReportTypeStepProps<TDraft> {
 	forSeveralOwners?: boolean;
 	/** The name of the unit the report is for, when the wizard was opened on one. */
 	ownerName?: string;
+	/** What the charts of that unit call its items; missing when the report is for several units. */
+	itemWords?: ItemWordsOfUnit;
 }

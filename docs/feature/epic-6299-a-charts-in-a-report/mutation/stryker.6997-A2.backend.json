@@ -1,0 +1,40 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Reports/Domain/ReportChartCatalog.cs",
+      "**/Modules/Reports/Domain/MetricsReportSections.cs",
+      "**/Modules/Reports/Domain/MetricsReportRange.cs",
+      "**/Modules/Reports/Domain/MetricsReportPayload.cs",
+      "**/Modules/Reports/Domain/StoredNotesChoice.cs",
+      "**/Modules/Reports/Domain/ReportLayout.cs",
+      "**/Modules/Reports/Application/MetricsReportTemplate.cs",
+      "**/Modules/Reports/Application/ReportBulkCommands.cs",
+      "**/Modules/Reports/Application/ReportCommands.cs",
+      "**/Modules/Reports/Application/ReportQueries.cs",
+      "**/Modules/Reports/Application/ThenAndNowTemplate.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportChangeFields.cs",
+      "**/Modules/Reports/Adapters/GraphQl/BulkReportChangeFields.cs",
+      "**/Modules/Reports/Adapters/GraphQl/UnitReportTemplatesField.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.MetricsReportsOverGraphQlTest|FullyQualifiedName~.MetricsReportsWithoutGraphQlTest|FullyQualifiedName~.ReportSectionsAreKeptTest|FullyQualifiedName~.MetricsReportTemplateTest|FullyQualifiedName~.MetricsReportRangeTest|FullyQualifiedName~.MetricsReportSectionsTest|FullyQualifiedName~.StoredNotesChoiceTest|FullyQualifiedName~.ReportQueriesTest|FullyQualifiedName~.ReportCommandsTest|FullyQualifiedName~.ReportBulkCommandsTest|FullyQualifiedName~.ReportLoggingTest|FullyQualifiedName~.ThenAndNowTemplateTest|FullyQualifiedName~.ThenAndNowTemplateEditTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

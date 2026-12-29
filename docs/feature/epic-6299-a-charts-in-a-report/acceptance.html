@@ -848,6 +848,1545 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Ask what a new report may hold, for a unit of the lowest level and for an upper unit.
+</code></pre>
+
+<pre><code>The metrics report offers the 22 or 23 charts of the Metrics tab on that level; Then &amp; Now offers none.
+</code></pre>
+
+<pre><code>The user can pick every chart their level has, and none it lacks.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>A_unit_is_offered_exactly_the_charts_its_level_has</p>
+
+<pre><code>The charts are answered in another order.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P5</p>
+
+<pre><code>Create a report over 1, 90 and 3650 days, with one chart twice and with every chart of each level, last first.
+</code></pre>
+
+<pre><code>The report reads back with the charts in the order asked, an id for each place, and days that end today, today included.
+</code></pre>
+
+<pre><code>The report holds what was picked, in that order.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>A_new_report_holds_the_picked_charts_in_their_order_over_the_days_up_to_today</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Create a report with two charts and look at what is stored.
+</code></pre>
+
+<pre><code>The number of days back and the two charts with their ids are stored, and nothing else.
+</code></pre>
+
+<pre><code>The report stays up to date, because no day and no number is kept.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>The_row_of_a_new_report_holds_the_days_back_and_the_charts_and_nothing_else</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<pre><code>Read the same report on the day it was made and half an hour into the next day of the instance.
+</code></pre>
+
+<pre><code>The first covers 5 Jul to 2 Oct 2026, the second 6 Jul to 3 Oct 2026.
+</code></pre>
+
+<pre><code>Opened later, the report covers the days up to that day.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>A_report_read_on_a_later_day_covers_the_days_up_to_that_day</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Ask for a report without a section, with an unknown chart, with a chart of another level, over 0 days and over 3651 days.
+</code></pre>
+
+<pre><code>Each is refused with its own reason and nothing is stored.
+</code></pre>
+
+<pre><code>The user is told why, and no broken report appears.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>A_report_that_could_not_be_shown_is_refused_with_its_reason_and_not_stored</p>
+
+<pre><code>Two reasons apply at once and the other one is named.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<pre><code>Send the content of one type under the other, or a metrics report without days and charts, for one unit and for several.
+</code></pre>
+
+<pre><code>The request is answered as invalid and nothing is stored.
+</code></pre>
+
+<pre><code>No report of a mixed kind can appear among the user&#x27;s reports.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>A_request_that_mixes_two_types_is_an_invalid_request_and_stores_nothing</p>
+
+<pre><code>The words of the message are unhelpful.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>Create a report without a choice about notes, and one with notes and the names of their authors.
+</code></pre>
+
+<pre><code>The first reads as no notes and stores no choice; the second keeps the choice in the words a Then &amp; Now report uses.
+</code></pre>
+
+<pre><code>The notes choice works for this type as for the other.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>The_choice_about_notes_is_kept_for_a_metrics_report_too</p>
+
+<pre><code>Notes that are turned off explicitly are stored in other words.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Read a report of a later version that holds an unknown kind of section, an unknown chart and a chart of another level.
+</code></pre>
+
+<pre><code>The known sections are answered with their ids, and the stored report is unchanged.
+</code></pre>
+
+<pre><code>The report opens with what this version can show, and loses nothing.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>A_report_of_a_later_version_opens_without_what_is_unknown_and_reading_leaves_its_row_alone</p>
+
+<pre><code>Nothing is written to the log about what was skipped.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Read and list a report whose range is a fixed period, a word, or days that are no number.
+</code></pre>
+
+<pre><code>Reading it is refused as made by a later version, and the list still names it.
+</code></pre>
+
+<pre><code>The user never sees numbers for days nobody chose, and can still find the report.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>A_report_whose_range_cannot_be_read_is_listed_and_says_that_a_later_version_made_it</p>
+
+<pre><code>The range is missing altogether, or is a stored 0, and a default is taken.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>On the free version, read what may be created with no report, with a Then &amp; Now report and with one of each, and ask for a second metrics report.
+</code></pre>
+
+<pre><code>The full types are named, creation is blocked only when all are full, the first metrics report is made and the second refused.
+</code></pre>
+
+<pre><code>A user of the free version gets one metrics report beside their Then &amp; Now report.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>The_free_version_allows_one_report_of_each_type_and_names_the_types_that_are_used_up</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Read the choices for several units, and ask for a metrics report on two units.
+</code></pre>
+
+<pre><code>Only Then &amp; Now is offered; each unit is answered that the type is not supported, and nothing is stored.
+</code></pre>
+
+<pre><code>Nobody is offered something that cannot be made yet.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>A_metrics_report_is_neither_offered_nor_made_for_several_units_at_once</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Read a Then &amp; Now report together with the content of a metrics report.
+</code></pre>
+
+<pre><code>It is answered as before, and has no metrics content.
+</code></pre>
+
+<pre><code>An existing Then &amp; Now report stays what it was.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>A_then_and_now_report_holds_no_days_back_and_no_charts</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P9</p>
+
+<pre><code>Ask for the list, the choices and a whole metrics report in one request.
+</code></pre>
+
+<pre><code>All of it is answered without an error.
+</code></pre>
+
+<pre><code>No page is refused for asking too much.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>A_page_may_ask_the_list_the_choices_and_a_whole_report_in_one_request</p>
+
+<pre><code>The cost of the request rises but stays below the limit.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P9</p>
+
+<p>P13</p>
+
+<pre><code>Compare the answers the browser tests use with those the server gives.
+</code></pre>
+
+<pre><code>They are the same.
+</code></pre>
+
+<pre><code>What the browser tests prove holds with the real server.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>The_answers_the_frontend_is_tested_with_are_the_answers_the_server_gives</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Open a report with three charts, the scatterplot twice, where the organisation renamed its terms.
+</code></pre>
+
+<pre><code>The charts show in the chosen order under their picker names, once each, for the days the server names; the header names the days and the last update.
+</code></pre>
+
+<pre><code>The user reads the report as it was put together, and knows what it covers.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx</p>
+
+<p>shows its charts in the chosen order, one of them twice, each once under its name in the organisation&#x27;s words, for the days the server names</p>
+
+<pre><code>The order is reversed, because this report reads the same both ways; the rows about upper units, loading, failures and scrolling catch that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Open a report of an upper unit, first while its data loads and then loaded.
+</code></pre>
+
+<pre><code>Both times the charts are named after the level&#x27;s own items.
+</code></pre>
+
+<pre><code>The user reads the words of their level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx</p>
+
+<p>names the charts of a unit on an upper level after that level&#x27;s own items</p>
+
+<pre><code>The word for the size is wrong inside the body of the chart.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Open the explanation of a chart in a report.
+</code></pre>
+
+<pre><code>The explanation opens; there is no list of data, no trend and no rating.
+</code></pre>
+
+<pre><code>The report is for reading, and still explains its charts.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx</p>
+
+<p>explains a chart, and has none of the Metrics tab&#x27;s list, trend and rating</p>
+
+<pre><code>The same controls are there under other labels.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Open a report while the answers of its sections are held back one by one.
+</code></pre>
+
+<pre><code>Each section shows its title and a spinner until its own answer is there.
+</code></pre>
+
+<pre><code>A slow section keeps no other from being read.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx</p>
+
+<p>shows each section&#x27;s title and a spinner until its own answer arrives</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Open a report where two of three sections fail, then press Retry.
+</code></pre>
+
+<pre><code>The two say that they could not load, the third shows, and Retry asks exactly the two failed questions again.
+</code></pre>
+
+<pre><code>The user knows what is missing and can get it back.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx</p>
+
+<p>says which sections could not be loaded while the others show, and Retry asks again only what failed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Open a report while its unit cannot be read, then press Retry once.
+</code></pre>
+
+<pre><code>Every section says that it could not load, and all come back after the Retry.
+</code></pre>
+
+<pre><code>One press brings the report back.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx</p>
+
+<p>says that every section could not be loaded when the unit cannot be read, until Retry reads it</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Open a report with one section 0.9 screens below what is in view and one 3 screens below, then scroll.
+</code></pre>
+
+<pre><code>The near one loads, the far one waits with its spinner until it comes near.
+</code></pre>
+
+<pre><code>A long report opens quickly.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx</p>
+
+<p>asks for a section only once it comes within one screen of what is in view</p>
+
+<pre><code>The reach is any other distance from 0.9 up to 3 screens.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Open a report of a later version of which no section is known.
+</code></pre>
+
+<pre><code>It says that this version can show none of the sections.
+</code></pre>
+
+<pre><code>The user is not left with an empty page.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx</p>
+
+<p>says so when this version knows none of its sections</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<pre><code>Compare the charts the page can draw with those the server offers, for the lowest level and for upper levels.
+</code></pre>
+
+<pre><code>They are the same charts, each once.
+</code></pre>
+
+<pre><code>Every chart that can be picked can also be shown.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportCharts.test.ts</p>
+
+<p>are exactly those the server offers a unit on the %s side of the structure</p>
+
+<pre><code>A name is tied to the wrong chart.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P5</p>
+
+<pre><code>Choose Metrics, enter 30 days, add four charts with one of them twice, remove one, move one up, create.
+</code></pre>
+
+<pre><code>The steps are Type, Start and Sections; 90 days stand there at first; Create waits for a chart; the days and the charts are sent as listed, and the new report opens.
+</code></pre>
+
+<pre><code>The user gets the report they put together.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx</p>
+
+<p>goes from Type to Start to Sections, starts with 90 days and no chart, and sends the days and the charts as they are listed</p>
+
+<pre><code>Pressing Create twice quickly sends two reports.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Enter 0, 3651, -5, 1.5 and nothing, then 1 and 3650.
+</code></pre>
+
+<pre><code>For the first five, Next is disabled and the field says &#x27;Choose 1 to 3650 days&#x27;; for the last two, Next works and the words are gone.
+</code></pre>
+
+<pre><code>The user learns at once which numbers are possible.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx</p>
+
+<p>goes on only with a whole number of days from 1 to 3650, and says so at the field for any other</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Go to the name with 90 days and with 1 day, then type a name and change the days again.
+</code></pre>
+
+<pre><code>The name reads &#x27;Metrics, last 90 days&#x27;, then &#x27;Metrics, last day&#x27;, and the typed name stays.
+</code></pre>
+
+<pre><code>The name fits the report, and one&#x27;s own name is never overwritten.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx</p>
+
+<p>names the report after its days until the user names it</p>
+
+<pre><code>A name that was emptied comes back after the days change.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P5</p>
+
+<pre><code>Open the picker on a unit of the lowest level with six renamed terms, and on an upper unit.
+</code></pre>
+
+<pre><code>The charts stand in the three groups of the Metrics tab with the number of each, in its order, under names in the organisation&#x27;s words.
+</code></pre>
+
+<pre><code>The user finds a chart where and as they know it from the Metrics tab.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx</p>
+
+<p>offers the charts on the Metrics tab of a unit $unit, in the same groups</p>
+
+<pre><code>The organisation renamed Work Item or Feature and the picker keeps the default word.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P13</p>
+
+<pre><code>Fill in a metrics report with notes in the PDF, change to Then &amp; Now and back, then create.
+</code></pre>
+
+<pre><code>Days, charts and name start afresh each time; the notes choice stays and is sent with the names of the authors.
+</code></pre>
+
+<pre><code>Nothing of one type ends up in the other, and the notes choice is made once.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx</p>
+
+<p>starts anew when the type changes, and keeps only the choice about notes, which it sends</p>
+
+<pre><code>Notes without the names of their authors are not sent for this type.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P9</p>
+
+<pre><code>Open the wizard with both types free and create without changing anything.
+</code></pre>
+
+<pre><code>Then &amp; Now is chosen, and its report is sent exactly as before the new type existed.
+</code></pre>
+
+<pre><code>Users of Then &amp; Now notice no difference.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx</p>
+
+<p>starts on Then &amp; Now while it is free, and sends such a report as it always did</p>
+
+<pre><code>A Then &amp; Now report the user changed is sent differently; the existing tests of its steps hold that.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Open the wizard on the free version when one of the two types has its one report.
+</code></pre>
+
+<pre><code>The full type cannot be chosen and says why by its name; the other one is chosen and Next works.
+</code></pre>
+
+<pre><code>The user knows before filling anything in, and can still create the other type.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx</p>
+
+<p>says that the free version allows no second $taken report, and starts on $free</p>
+
+<pre><code>The sentence stands under the wrong type.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Open the wizard for several units.
+</code></pre>
+
+<pre><code>Then &amp; Now is the only type.
+</code></pre>
+
+<pre><code>Nobody picks a type that would be refused.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx</p>
+
+<p>offers Then &amp; Now alone when a report is created for several units</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>Save a report with notes and names, with notes without names, and with notes turned off.
+</code></pre>
+
+<pre><code>Each choice is stored in its own word, which other versions read.
+</code></pre>
+
+<pre><code>The choice made is the one the report keeps.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfAreKeptTest.cs</p>
+
+<p>The_choice_is_stored_in_words_other_versions_read</p>
+
+<pre><code>Notes without names, or turned off explicitly, are kept wrongly for a metrics report alone; this test uses a Then &amp; Now report.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>Read and rename a report whose notes choice this version has no word for.
+</code></pre>
+
+<pre><code>It reads as no notes, and the stored choice stays.
+</code></pre>
+
+<pre><code>No name is printed by mistake, and the later version finds its choice again.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfAreKeptTest.cs</p>
+
+<p>A_choice_of_a_later_version_reads_as_no_notes_and_stays</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P13</p>
+
+<pre><code>Read a Then &amp; Now report of an older version, choose notes, then change something else.
+</code></pre>
+
+<pre><code>It prints no notes at first, and keeps the choice after the other change.
+</code></pre>
+
+<pre><code>An existing Then &amp; Now report keeps the choice it has.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfOverGraphQlTest.cs</p>
+
+<p>A_report_from_before_prints_no_notes_until_chosen_and_an_edit_about_something_else_keeps_the_choice</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>Fill in the step Sections for a made-up type that knows nothing about notes, and choose notes without names.
+</code></pre>
+
+<pre><code>The choice stands between the sections and the name, and is sent once it was touched.
+</code></pre>
+
+<pre><code>Every type of report has the notes choice.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx</p>
+
+<p>stand above the choice for the notes and the name, and the choice is sent once touched, though the type knows of none</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Look at the layer of every type of the reports module.
+</code></pre>
+
+<pre><code>Each one is placed in its layer, the new ones included.
+</code></pre>
+
+<pre><code>Nothing visible; later changes to reports stay cheap.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>EveryReportsType_LivesInItsLayer_AndNoneIsLeftUnderServices</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Compare what the compiled reports module reaches, and who reaches it, with the lists of what is allowed.
+</code></pre>
+
+<pre><code>Reports reaches flow metrics through its public entry only, and flow metrics never reaches reports.
+</code></pre>
+
+<pre><code>Nothing visible; later changes to flow metrics do not break reports.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>AReportsListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P8</p>
+
+<pre><code>A report a later version stored, with settings, a list and unknown members and sections, is only renamed; gets other days; has sections moved, added and removed; has two sections of the same chart change places; has a chart removed and added again over the longest range
+</code></pre>
+
+<pre><code>The row differs only in what was asked, member by member. Asked sections stand in the asked order with all they held, a new one gets a number above every stored one, sections this version does not show stand behind, and the list of section ids follows. The answer names the days and the shown sections as saved
+</code></pre>
+
+<pre><code>After a change the report shows what the user chose, and nothing a newer version stored is lost
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs</p>
+
+<p>A_change_stores_what_was_asked_and_keeps_everything_else</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P8</p>
+
+<pre><code>In one change the last section is removed and another added; in the report of an upper unit a chart only upper units have is kept and added
+</code></pre>
+
+<pre><code>The added section gets an id the report never had, the kept ones keep theirs, and the upper unit holds its own chart twice
+</code></pre>
+
+<pre><code>An added chart is a new section and does not take over what a removed one held
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs</p>
+
+<p>A_changed_report_holds_the_charts_its_unit_has_each_with_an_id_of_its_own</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<p>P13</p>
+
+<pre><code>A metrics report is saved with another choice about notes in the PDF, and nothing said about days and sections
+</code></pre>
+
+<pre><code>The new choice is answered and stored, and the rest of the row stays as it was apart from the name
+</code></pre>
+
+<pre><code>The choice whether notes are printed can be changed on a metrics report too
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs</p>
+
+<p>Another_choice_about_notes_is_stored_and_changes_nothing_else</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P8</p>
+
+<pre><code>A section the report does not hold, one of an unknown kind, one whose chart the level lacks, one given another chart, one named twice, no section left, an unknown chart, a chart the level lacks, 0 days and 3651 days
+</code></pre>
+
+<pre><code>Each is refused with its own reason, and the row stays as it was, its name included
+</code></pre>
+
+<pre><code>The user is told why the change was not saved, and the report stays as it was
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs</p>
+
+<p>A_change_that_cannot_be_made_is_refused_with_its_reason_and_changes_nothing</p>
+
+<pre><code>the reason named first differs when one request is wrong in two ways
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Other days and sections are saved on a report somebody else changed meanwhile
+</code></pre>
+
+<pre><code>The save is refused as outdated, with the answer the wizard is tested with, and the row stays
+</code></pre>
+
+<pre><code>Nobody overwrites another person&#x27;s change without knowing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs</p>
+
+<p>Sections_chosen_on_an_outdated_report_are_refused_and_the_other_persons_choice_stays</p>
+
+<pre><code>two saves arriving at the same moment both succeed
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P8</p>
+
+<pre><code>Charts sent for a Then &amp; Now report, numbers of a metric sent for a metrics report, shown metrics sent for a metrics report
+</code></pre>
+
+<pre><code>Each is an invalid request and leaves the row as it was
+</code></pre>
+
+<pre><code>A Then &amp; Now report is not touched by the settings of another type, nor the other way round
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs</p>
+
+<p>A_change_meant_for_another_type_of_report_is_an_invalid_request_and_changes_nothing</p>
+
+<pre><code>the Then &amp; Now part sent for a metrics report is accepted
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Days back are sent for a report that belongs to another unit
+</code></pre>
+
+<pre><code>The change is refused as not found
+</code></pre>
+
+<pre><code>A report can be changed only on its own unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs</p>
+
+<p>Charts_for_a_report_of_another_unit_are_answered_as_not_found</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A change of a report over a fixed period, of one whose row names its days twice, and of one whose row names a setting twice
+</code></pre>
+
+<pre><code>Each is refused as made by a newer version, and the row stays as it was
+</code></pre>
+
+<pre><code>A report this version cannot read safely is left alone
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs</p>
+
+<p>A_report_this_version_cannot_read_safely_is_refused_as_made_by_a_later_one_and_not_overwritten</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<p>P13</p>
+
+<pre><code>The report types, the list, the report and a save of new days, order, charts and name are asked of the server
+</code></pre>
+
+<pre><code>The answers equal the sample the browser tests read, apart from the token a save makes anew
+</code></pre>
+
+<pre><code>What the wizard and the page are tested with is what users get
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs</p>
+
+<p>The_answers_the_frontend_is_tested_with_are_the_answers_the_server_gives</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<p>P13</p>
+
+<pre><code>Edit is pressed on the page of a report over 45 days; the days are changed and the steps walked back to the type
+</code></pre>
+
+<pre><code>The wizard shows the stored charts in order, the notes choice, 45 days and the stored name. The name stays when the days change, and the type cannot be changed
+</code></pre>
+
+<pre><code>The user changes the report as it is and does not start again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx</p>
+
+<p>opens on the stored charts, notes choice, days and name, keeps that name when the days change, and locks the type</p>
+
+<pre><code>the step for the type leaves out the other types
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P8</p>
+
+<pre><code>A chart is moved up, one of two equal charts is removed and the same chart added again, the name and the days are changed, and the report is saved
+</code></pre>
+
+<pre><code>The new name, the days and the charts in the listed order are sent with the token as read, with an id only for stored sections. The page then shows the new name, days, charts and order
+</code></pre>
+
+<pre><code>The page shows the report as the user changed it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx</p>
+
+<p>sends the new days and the charts as they are listed, by their ids where they were stored, and shows the report as saved</p>
+
+<pre><code>the page shows something wrong for a moment before the report is read again
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Edit is pressed in the list of reports, only the name is changed, and the report is saved
+</code></pre>
+
+<pre><code>The wizard starts with what is stored. Only the name and the token are sent, no days and no sections, and the list shows the new name
+</code></pre>
+
+<pre><code>A report can be renamed from the list without touching its content
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx</p>
+
+<p>renames the report from the list, and says nothing about its days and charts</p>
+
+<pre><code>days and sections are sent after a move that was moved back
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A save is refused for an unknown section, for a section named twice, and because somebody else changed the report
+</code></pre>
+
+<pre><code>The wizard stays open with the entered name and charts and names the reason; an outdated save reads as it does for Then &amp; Now
+</code></pre>
+
+<pre><code>The user learns why nothing was saved and loses no work
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx</p>
+
+<p>says why a save was refused and keeps what was entered, also when somebody else changed the report meanwhile</p>
+
+<pre><code>the words name a section but do not help the user
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Somebody without the right to change the unit creates, changes or deletes a report
+</code></pre>
+
+<pre><code>It is refused and nothing is stored or removed. The right is judged before the report is looked up, so its type makes no difference
+</code></pre>
+
+<pre><code>Only those who may change a unit change its reports
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportChangesOverGraphQlTest.cs</p>
+
+<p>Without_the_right_to_change_nothing_is_stored_or_removed</p>
+
+<pre><code>the right is judged by the type of the report, since the example is a Then &amp; Now report
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Somebody who may change a unit writes, changes and removes notes on a report
+</code></pre>
+
+<pre><code>The notes are stored, changed and removed by code that knows no type
+</code></pre>
+
+<pre><code>Notes work on a metrics report as on any other
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs</p>
+
+<p>Someone_who_may_change_a_unit_writes_changes_and_removes_notes_on_any_level</p>
+
+<pre><code>notes are refused for one type of report, since the example names no metrics report
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A stored metrics report is deleted
+</code></pre>
+
+<pre><code>It is gone from the unit
+</code></pre>
+
+<pre><code>A metrics report can be deleted
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsWithoutGraphQlTest.cs</p>
+
+<p>A_stored_metrics_report_is_listed_opens_without_content_and_can_be_deleted</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<p>P1</p>
+
+<pre><code>Any run of up to 20 adds, removals and moves on 1 to 8 stored charts, some of them unknown to this version, with the days changed or not
+</code></pre>
+
+<pre><code>The listed charts are sent in the listed order, with an id for exactly those that were stored and none twice. A stored chart this version cannot name is sent once with its id. Days and charts are left out when both are as they were, also after a move that was moved back
+</code></pre>
+
+<pre><code>However the user rearranges the charts, the report holds what the wizard lists and loses nothing the wizard cannot show
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportChangeLaws.test.ts</p>
+
+<p>is the listed charts in the listed order, with an id for exactly those that were stored, and nothing about days and charts while they are as they were</p>
+
+<pre><code>a chart this version cannot name is sent at another place among the others
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

@@ -13,13 +13,20 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         IReadOnlyList<string> MetricKeysFor(LevelRole ownerRole);
 
+        /// <summary>The charts a report of this type can hold for a unit of this level; none for a type without charts.</summary>
+        IReadOnlyList<string> ChartKeysFor(LevelRole ownerRole);
+
+        /// <summary>Whether a report of this type is made for one unit at a time and never for several at once.</summary>
+        bool IsForOneUnitOnly { get; }
+
         /// <summary>Every section this type of report can show, in the order a report that stores no sections shows them.</summary>
         IReadOnlyList<OfferedSection> OfferedSections();
 
-        ReportOutcome<string> Freeze(ReportOwner owner, NewReport request, ReportLayoutChoice layout, ReportCalendar calendar);
+        /// <summary>What a new report keeps on its row, or why it cannot be made.</summary>
+        ReportOutcome<StoredReportContent> Freeze(ReportOwner owner, NewReport request, ReportLayoutChoice layout, ReportCalendar calendar);
 
         /// <summary>The report's row with the edit applied, leaving everything the edit may not change as it was stored.</summary>
-        ReportOutcome<EditedReport> Edit(Report report, ReportEdit edit, ReportCalendar calendar);
+        ReportOutcome<StoredReportContent> Edit(Report report, ReportEdit edit, ReportCalendar calendar);
 
         ReportRead Read(Report report, ReportCalendar calendar);
 

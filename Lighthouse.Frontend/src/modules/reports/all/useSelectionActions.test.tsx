@@ -194,8 +194,10 @@ describe("Removing the picked reports from the toolbar", () => {
 });
 
 describe("Exporting the picked reports from the toolbar", () => {
-	const ExportButton: React.FC = () =>
-		useSelectionExport(picksOf([]), {
+	const ExportButton: React.FC<
+		Readonly<{ picked?: IReportAcrossOwners[] }>
+	> = ({ picked = [] }) =>
+		useSelectionExport(picksOf(picked), {
 			exportPdf: () => undefined,
 			exportOne: () => undefined,
 			preparing: false,
@@ -212,6 +214,22 @@ describe("Exporting the picked reports from the toolbar", () => {
 			await theReasonOnHover(userEvent.setup(), exportSeveral),
 		).toHaveTextContent(
 			new RegExp(`^${NOTHING_SELECTED_TO_EXPORT.replaceAll(".", "\\.")}$`),
+		);
+	});
+
+	it("with a metrics report among the picked ones, Export PDF is disabled and names it", async () => {
+		const flowReview = aReportOn(ZENITH, "Flow review", {
+			templateKey: "metrics",
+			thenAndNow: undefined,
+		});
+		render(<ExportButton picked={[zenithsQuarter, flowReview]} />);
+
+		const exportSeveral = screen.getByRole("button", { name: exportButton(2) });
+		expect(exportSeveral).toBeDisabled();
+		expect(
+			await theReasonOnHover(userEvent.setup(), exportSeveral),
+		).toHaveTextContent(
+			`"Flow review" can't be exported as a PDF. Unselect it.`,
 		);
 	});
 });

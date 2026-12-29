@@ -20,6 +20,9 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         /// <summary>Every section in the report's order, hidden ones too.</summary>
         public IReadOnlyList<ReportSectionDetails> GetSections() => [.. Layout.Value.Sections.Select(ReportSectionDetails.Of)];
 
+        /// <summary>The days and charts of a metrics report; null for every other type.</summary>
+        public MetricsReportDetails? GetMetrics() => Layout.Value.Metrics is { } content ? MetricsReportDetails.Of(content) : null;
+
 #pragma warning disable CS8524 // Every named choice has an arm, so a new one fails the build; an int cast outside the enum is not a choice.
         public ReportNotesInPdf GetNotesInPdf() => Layout.Value.NotesInPdf switch
         {

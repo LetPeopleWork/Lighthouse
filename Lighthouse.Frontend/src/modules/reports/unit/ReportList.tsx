@@ -24,6 +24,10 @@ import { isTauriOnMac } from "../../../utils/tauri";
 import type { IReportListItem, IReportOwner } from "../models/Report";
 import type { IReportAcrossOwners } from "../models/ReportsAcrossOwners";
 import { PDF_EXPORT_UNAVAILABLE_ON_MAC } from "./pdfExportCopy";
+import type {
+	ReportListActions,
+	ReportListEditorActions,
+} from "./reportListActions";
 import {
 	ownerOfReport,
 	ownerPathOf,
@@ -31,27 +35,11 @@ import {
 	roleOfOwner,
 } from "./reportOwner";
 import { CANNOT_BE_REBUILT } from "./thenRebuildCopy";
-import { isShownByThisVersion, reportTypeTitleOf } from "./wizard/reportTypes";
-
-/** What somebody who may change the reports can do from a row. */
-export interface ReportListEditorActions {
-	onEdit: (report: IReportListItem) => void;
-	onDelete: (report: IReportListItem) => void;
-	/** The report being read before its edit opens, whose Edit waits meanwhile. */
-	readingId: number | undefined;
-}
-
-/** What every reader can do from a row, and, for somebody who may change the reports, what else. */
-export interface ReportListActions {
-	onExportPdf: (report: IReportListItem) => void;
-	/** The report whose PDF is being prepared, whose icon waits while every other PDF icon is held back. */
-	preparingId: number | undefined;
-	/** Holds back every PDF icon while some other PDF on the page is prepared, such as one of several reports. */
-	exportHeldBack?: boolean;
-	editor?: ReportListEditorActions;
-	/** Narrows the editor's icons to the rows it may change, when the rows have different owners. */
-	mayEditRow?: (report: IReportListItem) => boolean;
-}
+import {
+	isEditable,
+	isExportable,
+	reportTypeTitleOf,
+} from "./wizard/reportTypes";
 
 interface ReportListProps {
 	/** The owner whose Reports tab this is; absent on the page that lists every owner's reports. */
@@ -150,11 +138,12 @@ const RowActions: React.FC<{
 }> = ({ report, actions }) => {
 	const editor =
 		actions.mayEditRow?.(report) === false ? undefined : actions.editor;
-	const isShown = isShownByThisVersion(report.templateKey);
 	return (
 		<>
-			{isShown && <ExportPdfButton report={report} actions={actions} />}
-			{isShown && editor !== undefined && (
+			{isExportable(report.templateKey) && (
+				<ExportPdfButton report={report} actions={actions} />
+			)}
+			{isEditable(report.templateKey) && editor !== undefined && (
 				<EditButton report={report} actions={editor} />
 			)}
 			{editor !== undefined && (

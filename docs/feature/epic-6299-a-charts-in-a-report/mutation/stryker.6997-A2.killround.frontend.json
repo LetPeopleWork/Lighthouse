@@ -1,0 +1,61 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6997-A2.killround.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 4,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": false,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/hooks/useNearViewport.ts:18-23",
+		"src/modules/flow-metrics/charts/estimation/useEstimationChart.tsx:38-50",
+		"src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:57-62",
+		"src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:73-73",
+		"src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:78-78",
+		"src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:155-155",
+		"src/modules/flow-metrics/dashboard/WordsOfUnit.tsx:30-35",
+		"src/modules/flow-metrics/reads/useAskAgain.ts:4-28",
+		"src/modules/reports/reportAnswers.ts:186-188",
+		"src/modules/reports/reportRefusalFailure.ts:34-37",
+		"src/modules/reports/unit/ReportList.tsx:143-148",
+		"src/modules/reports/unit/ReportView.tsx:71-71",
+		"src/modules/reports/unit/ReportView.tsx:89-89",
+		"src/modules/reports/unit/metricsReport/MetricsReport.tsx:17-27",
+		"src/modules/reports/unit/useReportEditing.tsx:61-65",
+		"src/modules/reports/unit/wizard/ReportWizard.tsx:96-98",
+		"src/modules/reports/unit/wizard/TypeStep.tsx:45-45",
+		"src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts:34-37",
+		"src/modules/reports/unit/wizard/reportInTheMaking.ts:71-71",
+		"src/modules/reports/unit/wizard/reportInTheMaking.ts:97-97",
+		"src/modules/reports/unit/wizard/reportRefusalCopy.ts:69-72",
+		"src/modules/reports/unit/wizard/wholeDays.ts:2-5"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6997-A2-killround-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6997-A2-killround"
+}

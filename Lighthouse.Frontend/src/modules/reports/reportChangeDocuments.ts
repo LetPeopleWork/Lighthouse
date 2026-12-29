@@ -14,6 +14,9 @@ export const reportTemplatesQuery = graphql(`
 						numbers
 						startingNumbers
 					}
+					charts {
+						key
+					}
 				}
 			}
 		}

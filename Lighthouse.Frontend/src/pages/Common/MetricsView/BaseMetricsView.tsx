@@ -1,11 +1,8 @@
 import { Grid } from "@mui/material";
-import { useContext } from "react";
-import { ItemSizeWord } from "../../../hooks/ItemSizeWord";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import type { IStateMapping } from "../../../models/Common/StateMapping";
 import type { IFeatureOwner } from "../../../models/IFeatureOwner";
 import type { ICycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import {
 	ChartWidget,
 	chartUnitOf,
@@ -13,10 +10,10 @@ import {
 	KeptReads,
 	offeredCycleTimes,
 	ownerKindOf,
+	useChartInfo,
 	useIsEstimationChartPlaced,
 } from "../../../modules/flow-metrics";
 import { useScopeChoice } from "../../../modules/flow-metrics/charts/useScopeChoice";
-import { useTerminology } from "../../../services/TerminologyContext";
 import { formatLocalDate } from "../../../utils/date/localDate";
 import { getWidgetsForCategory } from "./categoryMetadata";
 import type { DashboardItem } from "./Dashboard";
@@ -29,7 +26,6 @@ import {
 } from "./useCategorySelection";
 import { useDateRange } from "./useDateRange";
 import { useShowTips } from "./useShowTips";
-import { getWidgetInfo, type WidgetInfoOwner } from "./widgetInfoMetadata";
 import type { WidgetStatus } from "./widgetStatus";
 
 export interface BaseMetricsViewProps<E extends IFeatureOwner> {
@@ -120,11 +116,6 @@ export const BaseMetricsView = <E extends IFeatureOwner>({
 			onDefinitionChange: choosePercentilesOf,
 		},
 	};
-	const { getTerm } = useTerminology();
-	const sizedBy = useContext(ItemSizeWord);
-	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
-	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
-
 	const { showTips, toggleShowTips } = useShowTips(ownerType, entity.id);
 
 	const chartUnit = chartUnitOf(entity, level, {
@@ -143,18 +134,7 @@ export const BaseMetricsView = <E extends IFeatureOwner>({
 		blockedStalenessThresholdDays,
 	});
 
-	const infoOwner: WidgetInfoOwner = {
-		kind: ownerType,
-		terms: {
-			feature: featureTerm,
-			features: featuresTerm,
-			team: getTerm(TERMINOLOGY_KEYS.TEAM),
-			workItems: getTerm(TERMINOLOGY_KEYS.WORK_ITEMS),
-			workItem: getTerm(TERMINOLOGY_KEYS.WORK_ITEM),
-			cycleTime: getTerm(TERMINOLOGY_KEYS.CYCLE_TIME),
-			sizedBy: sizedBy?.plural ?? null,
-		},
-	};
+	const infoOf = useChartInfo(chartUnit);
 	const selectedRange = {
 		from: formatLocalDate(startDate),
 		to: formatLocalDate(endDate),
@@ -179,7 +159,7 @@ export const BaseMetricsView = <E extends IFeatureOwner>({
 					range={selectedRange}
 					isCommitPending={isCommitPending}
 					showTips={showTips}
-					info={getWidgetInfo(w.widgetKey, infoOwner)}
+					info={infoOf(w.widgetKey)}
 					extras={chartWidgetExtras}
 					tabState={frameStateOf(w.widgetKey, doingStatesStatus)}
 				/>

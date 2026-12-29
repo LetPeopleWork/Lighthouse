@@ -7,16 +7,14 @@ import type {
 	UnitReportsQuery,
 } from "../../generated/graphql";
 import { ApiError } from "../../services/Api/ApiError";
-import {
-	absentReasonOf,
-	type IReport,
-	type IReportListItem,
-	type IReportOwner,
-	type IReportTemplateMetric,
-	type IThenAndNow,
-	type ReportMetricKey,
-	type ReportMetricSide,
-	type ReportOwnerRole,
+import type {
+	IReport,
+	IReportListItem,
+	IReportOwner,
+	IReportTemplateMetric,
+	OpenedReport,
+	ReportMetricKey,
+	ReportOwnerRole,
 } from "./models/Report";
 import type {
 	IReportAcrossOwners,
@@ -24,6 +22,11 @@ import type {
 	IReportCreationOutcome,
 	IReportRemovalOutcome,
 } from "./models/ReportsAcrossOwners";
+import {
+	absentReasonOf,
+	type IThenAndNow,
+	type ReportMetricSide,
+} from "./models/thenAndNowReport";
 import { failureOf } from "./reportRefusalFailure";
 
 export const unexpectedAnswer = () =>
@@ -157,7 +160,7 @@ const thenAndNowOf = ({
 });
 
 export const reportOf = (
-	{ thenAndNow, shownMetricKeys, ...report }: AnsweredReport,
+	{ thenAndNow, metrics: _metrics, shownMetricKeys, ...report }: AnsweredReport,
 	owner: IReportOwner,
 ): IReport => {
 	if (thenAndNow === null) {
@@ -171,5 +174,25 @@ export const reportOf = (
 		// A later version may show a metric this one has no name for; the view says that it cannot show it.
 		shownMetricKeys: shownMetricKeys as ReportMetricKey[],
 		thenAndNow: thenAndNowOf(thenAndNow),
+	};
+};
+
+/** A report of any type this version can open, told apart by what it holds. */
+export const openedReportOf = (
+	answer: AnsweredReport,
+	owner: IReportOwner,
+): OpenedReport => {
+	const { id, name, createdOn, concurrencyToken, notesInPdf, metrics } = answer;
+	if (!metrics) return reportOf(answer, owner);
+	return {
+		templateKey: "metrics",
+		id,
+		name,
+		ownerLevel: owner.level,
+		ownerId: owner.id,
+		createdOn,
+		concurrencyToken,
+		notesInPdf,
+		metrics,
 	};
 };

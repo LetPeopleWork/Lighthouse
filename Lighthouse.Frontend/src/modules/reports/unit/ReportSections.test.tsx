@@ -17,11 +17,8 @@ import {
 	theWarning,
 	tickNumber,
 } from "../../../tests/ReportSectionsTestKit";
-import type {
-	IReport,
-	ReportMetricKey,
-	ReportMetricSide,
-} from "../models/Report";
+import type { IReport, ReportMetricKey } from "../models/Report";
+import type { ReportMetricSide } from "../models/thenAndNowReport";
 import ThenAndNowSummary from "./ThenAndNowSummary";
 
 /**
@@ -244,7 +241,7 @@ describe("the wizard's step for the sections of a report", () => {
 	] as const)(
 		"opens an edit with the numbers of the report, %s",
 		(_, answer, throughput) => {
-			renderTheStep(thenAndNow.draftOf(theReport(answer)));
+			renderTheStep(thenAndNow.edit.draftOf(theReport(answer)));
 
 			expect(theChoiceOf("Throughput")).toBe(throughput);
 		},
@@ -279,11 +276,11 @@ describe("the wizard's step for the sections of a report", () => {
 
 	it("sends no sections when an edit changes only the name", () => {
 		const renamed = {
-			...thenAndNow.draftOf(theReport("reportFromBefore")),
+			...thenAndNow.edit.draftOf(theReport("reportFromBefore")),
 			name: "Renamed",
 		};
 
-		const change = thenAndNow.toChange(renamed, FOR_ONE_UNIT);
+		const change = thenAndNow.edit.toChange(renamed, FOR_ONE_UNIT);
 
 		expect(change.name).toBe("Renamed");
 		expect(theSectionsSentBy(change)).toBe("no sections");
@@ -291,14 +288,14 @@ describe("the wizard's step for the sections of a report", () => {
 
 	it("sends every section of an edited report in order, hidden ones too, once a number is changed", () => {
 		const theDraft = renderTheStep(
-			thenAndNow.draftOf(theReport("reportFromBefore")),
+			thenAndNow.edit.draftOf(theReport("reportFromBefore")),
 		);
 		expect(theChoiceOf("WIP")).toBe("[x] Average [x] Median [x] Min [x] Max");
 
 		tickNumber("WIP", "Average");
 
 		expect(
-			theSectionsSentBy(thenAndNow.toChange(theDraft(), FOR_ONE_UNIT)),
+			theSectionsSentBy(thenAndNow.edit.toChange(theDraft(), FOR_ONE_UNIT)),
 		).toEqual([
 			"cycle-time: p95 p85 p70 p50",
 			"throughput: total perDay",

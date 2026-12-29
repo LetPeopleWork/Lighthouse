@@ -6,8 +6,9 @@ import {
 import type {
 	INewReport,
 	IReport,
+	IReportEdit,
 	IReportTemplates,
-	ReportChange,
+	WithoutToken,
 } from "../../../models/Report";
 import { LONG_DAY } from "../longDay";
 import type { WithoutNotesInPdf } from "../notesInPdf";
@@ -16,6 +17,7 @@ import {
 	type ReportWindowRefusal,
 	reportWindowCheck,
 } from "../reportWindowCheck";
+import { wholeDaysOf } from "../wholeDays";
 import {
 	changedSectionsOf,
 	type SectionsDraft,
@@ -65,11 +67,6 @@ export const thenEndOf = (
 	draft: ThenAndNowDraft,
 	templates: IReportTemplates,
 ): string => draft.thenEnd ?? dayBeforeNowStarts(draft, templates);
-
-const wholeDaysOf = (text: string): number | null => {
-	const days = Number(text);
-	return text.trim() !== "" && Number.isInteger(days) ? days : null;
-};
 
 export const lengthOf = (text: string): number | null => {
 	const days = wholeDaysOf(text);
@@ -233,7 +230,7 @@ export const newReportOf = (
 export const reportChangeOf = (
 	draft: ThenAndNowDraft,
 	templates: IReportTemplates,
-): WithoutNotesInPdf<ReportChange> => ({
+): WithoutNotesInPdf<WithoutToken<IReportEdit>> => ({
 	name: nameOf(draft, templates),
 	shownMetricKeys: shownMetricsOf(draft, templates),
 	...changedSectionsOf(draft),

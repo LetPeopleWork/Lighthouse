@@ -1,7 +1,10 @@
 import type { SvgIconComponent } from "@mui/icons-material";
 import { Box, Typography } from "@mui/material";
 import type React from "react";
-import type { IReportMetric, ReportMetricSide } from "../../models/Report";
+import type {
+	IReportMetric,
+	ReportMetricSide,
+} from "../../models/thenAndNowReport";
 import { ChangeMarkIcon } from "./ChangeMarkIcon";
 import { PanelLine } from "./ThenNowPanelFrame";
 import {

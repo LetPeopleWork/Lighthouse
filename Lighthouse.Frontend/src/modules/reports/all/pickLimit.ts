@@ -1,5 +1,9 @@
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { MOST_PER_BULK_RUN } from "../models/ReportsAcrossOwners";
+import {
+	type IReportAcrossOwners,
+	MOST_PER_BULK_RUN,
+} from "../models/ReportsAcrossOwners";
+import { isExportable } from "../unit/wizard/reportTypes";
 
 export const TOO_MANY_PICKED = `Pick at most ${MOST_PER_BULK_RUN} reports.`;
 
@@ -20,9 +24,17 @@ export const removeBlockedBecause = (
 	return `${notAdmin} of the ${picked} selected reports ${notAdmin === 1 ? "is" : "are"} on a ${getTerm(TERMINOLOGY_KEYS.TEAM)} or ${getTerm(TERMINOLOGY_KEYS.PORTFOLIO)} you are not Admin of.`;
 };
 
-/** Why Export PDF is held back, or "" when it is not. */
-export const exportBlockedBecause = (picked: number): string => {
-	if (picked === 0) return "Select at least one report.";
-	if (picked > MOST_PER_BULK_RUN) return TOO_MANY_PICKED;
-	return "";
+/** Why Export PDF is held back, or "" when it is not; too many picked comes before picks no PDF can be made of. */
+export const exportBlockedBecause = (
+	picked: readonly Pick<IReportAcrossOwners, "name" | "templateKey">[],
+): string => {
+	if (picked.length === 0) return "Select at least one report.";
+	if (picked.length > MOST_PER_BULK_RUN) return TOO_MANY_PICKED;
+	const [first, ...others] = picked.filter(
+		({ templateKey }) => !isExportable(templateKey),
+	);
+	if (first === undefined) return "";
+	return others.length === 0
+		? `"${first.name}" can't be exported as a PDF. Unselect it.`
+		: `${others.length + 1} of the ${picked.length} selected reports can't be exported as a PDF. Unselect them.`;
 };

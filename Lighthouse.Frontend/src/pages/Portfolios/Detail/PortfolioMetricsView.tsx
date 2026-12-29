@@ -1,11 +1,9 @@
 import type React from "react";
-import { useCallback, useContext, useMemo } from "react";
-import { ItemSizeWord } from "../../../hooks/ItemSizeWord";
+import { useCallback, useContext } from "react";
 import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { WordsOfUnit } from "../../../modules/flow-metrics";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { TerminologyOverride } from "../../../services/TerminologyContext";
 import { BaseMetricsView } from "../../Common/MetricsView/BaseMetricsView";
 import { useOwnerMetricsSettings } from "../../Common/MetricsView/useOwnerMetricsSettings";
 
@@ -36,33 +34,23 @@ const PortfolioMetricsView: React.FC<PortfolioMetricsViewProps> = ({
 	} = useOwnerMetricsSettings(portfolio.id, getSettingsOfUnit, "portfolio");
 
 	const words = useLevelItemWords()(level);
-	const itemTerms = useMemo(
-		() => ({
-			[TERMINOLOGY_KEYS.FEATURE]: words.itemSingular,
-			[TERMINOLOGY_KEYS.FEATURES]: words.itemPlural,
-		}),
-		[words.itemSingular, words.itemPlural],
-	);
-
 	return (
-		<TerminologyOverride terms={itemTerms}>
-			<ItemSizeWord.Provider value={words.sizedBy}>
-				<BaseMetricsView
-					entity={portfolio}
-					level={level}
-					title={words.itemPlural}
-					defaultDateRange={90}
-					hasBlockedConfig={hasBlockedConfig}
-					doingStates={doingStates}
-					doingStatesStatus={doingStatesStatus}
-					waitStates={waitStates}
-					stateMappings={stateMappings}
-					cycleTimeDefinitions={cycleTimeDefinitions}
-					stalenessThresholdDays={stalenessThresholdDays}
-					blockedStalenessThresholdDays={blockedStalenessThresholdDays}
-				/>
-			</ItemSizeWord.Provider>
-		</TerminologyOverride>
+		<WordsOfUnit level={level}>
+			<BaseMetricsView
+				entity={portfolio}
+				level={level}
+				title={words.itemPlural}
+				defaultDateRange={90}
+				hasBlockedConfig={hasBlockedConfig}
+				doingStates={doingStates}
+				doingStatesStatus={doingStatesStatus}
+				waitStates={waitStates}
+				stateMappings={stateMappings}
+				cycleTimeDefinitions={cycleTimeDefinitions}
+				stalenessThresholdDays={stalenessThresholdDays}
+				blockedStalenessThresholdDays={blockedStalenessThresholdDays}
+			/>
+		</WordsOfUnit>
 	);
 };
 

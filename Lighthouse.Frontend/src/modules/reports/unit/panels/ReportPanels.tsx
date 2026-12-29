@@ -1,7 +1,8 @@
 import type React from "react";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import { useTerminology } from "../../../../services/TerminologyContext";
-import type { IReport, IReportMetric } from "../../models/Report";
+import type { IReport } from "../../models/Report";
+import type { IReportMetric } from "../../models/thenAndNowReport";
 import { metricNameOf, panelTitleOf } from "./reportPanelRegistry";
 import { shownSectionsOf } from "./shownSections";
 import UnsupportedMetricPanel from "./UnsupportedMetricPanel";

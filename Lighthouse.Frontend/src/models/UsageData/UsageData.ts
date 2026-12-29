@@ -151,6 +151,7 @@ export type UsageDataRefinementVerdict =
  */
 export const UsageDataReportTemplate = {
 	ThenAndNow: "ThenAndNow",
+	Metrics: "Metrics",
 } as const;
 
 export type UsageDataReportTemplate =

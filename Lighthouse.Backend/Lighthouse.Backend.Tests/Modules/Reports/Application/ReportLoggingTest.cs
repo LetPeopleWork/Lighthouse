@@ -91,6 +91,25 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             Assert.That(logger.Lines.Single().Level, Is.EqualTo(LogLevel.Information));
         }
 
+        [TestCase(10, LogLevel.Information, "was created in", TestName = "A metrics report created in exactly ten seconds is logged with its days and its number of charts")]
+        [TestCase(11, LogLevel.Warning, "report-creation-slow", TestName = "A metrics report that takes longer than ten seconds to create is a slow creation")]
+        public async Task A_created_metrics_report_logs_what_it_holds_and_never_the_name(int seconds, LogLevel level, string words)
+        {
+            var asked = ReportLayoutChoice.NotNamed with { Metrics = new AskedMetricsReport(90, [new AskedMetricsSection("throughput"), new AskedMetricsSection("arrivals")]) };
+
+            await Subject(seconds).Create(Lightspeed, new NewReport(MetricsReportTemplate.TemplateKey, SecretName, [], null), asked);
+
+            var line = logger.Lines.Single();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(line.Level, Is.EqualTo(level));
+                Assert.That(line.Message, Does.Contain(words));
+                Assert.That(line.Fields["DaysBack"], Is.EqualTo(90));
+                Assert.That(line.Fields["Charts"], Is.EqualTo(2));
+                Assert.That(line.Message, Does.Not.Contain(SecretName));
+            }
+        }
+
         [Test]
         public async Task A_create_without_a_Now_length_logs_Now_as_long_as_Then()
         {
@@ -409,7 +428,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             writer.Setup(w => w.FindForEdit(Lightspeed, 17)).Returns(() => stored);
             writer.Setup(w => w.Save()).Callback(() => timeProvider.Advance(TimeSpan.FromSeconds(seconds))).Returns(Task.CompletedTask);
 
-            return new ReportCommands(writer.Object, Owners(), [Template(clock)], Mock.Of<ILicenseService>(), clock, timeProvider, logger);
+            return new ReportCommands(writer.Object, Owners(), [Template(clock), new MetricsReportTemplate(clock)], Mock.Of<ILicenseService>(), clock, timeProvider, logger);
         }
 
         private ReportQueries Queries(IReportReader reader)

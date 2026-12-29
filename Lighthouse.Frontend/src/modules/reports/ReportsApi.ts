@@ -1,12 +1,12 @@
 import { ApiError } from "../../services/Api/ApiError";
 import { askGraphQl } from "../../services/Api/askGraphQl";
 import type {
-	INewReport,
-	IReport,
-	IReportEdit,
 	IReportList,
 	IReportOwner,
 	IReportTemplates,
+	NewReport,
+	OpenedReport,
+	ReportEdit,
 } from "./models/Report";
 import type { IReportNote } from "./models/ReportNote";
 import type {
@@ -21,8 +21,8 @@ import {
 	creationOutcomeOf,
 	listItemAcrossOf,
 	listItemOf,
+	openedReportOf,
 	removalOutcomeOf,
-	reportOf,
 	unexpectedAnswer,
 } from "./reportAnswers";
 import {
@@ -49,15 +49,15 @@ import { unitReportsQuery } from "./unitReportsQuery";
 
 export interface IReportsApi {
 	getReports(owner: IReportOwner): Promise<IReportList>;
-	getReport(owner: IReportOwner, reportId: number): Promise<IReport>;
+	getReport(owner: IReportOwner, reportId: number): Promise<OpenedReport>;
 	getTemplates(owner: IReportOwner): Promise<IReportTemplates>;
 	/** Answers the new report's id. */
-	createReport(owner: IReportOwner, report: INewReport): Promise<number>;
+	createReport(owner: IReportOwner, report: NewReport): Promise<number>;
 	editReport(
 		owner: IReportOwner,
 		reportId: number,
-		edit: IReportEdit,
-	): Promise<IReport>;
+		edit: ReportEdit,
+	): Promise<OpenedReport>;
 	deleteReport(owner: IReportOwner, reportId: number): Promise<void>;
 	/** The notes of one report, newest first. */
 	getNotes(owner: IReportOwner, reportId: number): Promise<IReportNote[]>;
@@ -119,22 +119,27 @@ export class ReportsApi implements IReportsApi {
 	async getReports(owner: IReportOwner): Promise<IReportList> {
 		const { unit } = await askGraphQl(unitReportsQuery, unitKeyOf(owner));
 		if (unit === null) throw noSuchUnit();
-		const { blockedByLimit, freeLimit } = unit.reportCreation;
+		const { blockedByLimit, blockedTemplateKeys, freeLimit } =
+			unit.reportCreation;
 
 		return {
 			creationBlockedByCap: blockedByLimit,
+			fullTypes: blockedTemplateKeys,
 			communityCap: freeLimit,
 			reports: unit.reports.reports.map((report) => listItemOf(report, owner)),
 		};
 	}
 
-	async getReport(owner: IReportOwner, reportId: number): Promise<IReport> {
+	async getReport(
+		owner: IReportOwner,
+		reportId: number,
+	): Promise<OpenedReport> {
 		const { unit } = await askGraphQl(reportQuery, {
 			...unitKeyOf(owner),
 			id: reportId,
 		});
 		if (unit === null) throw noSuchUnit();
-		return reportOf(reportIn(unit.report), owner);
+		return openedReportOf(reportIn(unit.report), owner);
 	}
 
 	async getTemplates(owner: IReportOwner): Promise<IReportTemplates> {
@@ -144,7 +149,7 @@ export class ReportsApi implements IReportsApi {
 		return unit.reportTemplates as IReportTemplates;
 	}
 
-	async createReport(owner: IReportOwner, report: INewReport): Promise<number> {
+	async createReport(owner: IReportOwner, report: NewReport): Promise<number> {
 		const { createReport } = await askGraphQl(createReportMutation, {
 			unit: unitKeyOf(owner),
 			report,
@@ -155,14 +160,14 @@ export class ReportsApi implements IReportsApi {
 	async editReport(
 		owner: IReportOwner,
 		reportId: number,
-		edit: IReportEdit,
-	): Promise<IReport> {
+		edit: ReportEdit,
+	): Promise<OpenedReport> {
 		const { editReport } = await askGraphQl(editReportMutation, {
 			unit: unitKeyOf(owner),
 			id: reportId,
 			edit,
 		});
-		return reportOf(reportIn(editReport), owner);
+		return openedReportOf(reportIn(editReport), owner);
 	}
 
 	async deleteReport(owner: IReportOwner, reportId: number): Promise<void> {

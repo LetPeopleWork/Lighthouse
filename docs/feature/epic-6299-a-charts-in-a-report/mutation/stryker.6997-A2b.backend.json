@@ -1,0 +1,33 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Reports/Domain/MetricsReportSections.cs",
+      "**/Modules/Reports/Domain/MetricsReportRange.cs",
+      "**/Modules/Reports/Domain/MetricsReportPayload.cs",
+      "**/Modules/Reports/Application/MetricsReportTemplate.cs",
+      "**/Modules/Reports/Application/ReportCommands.cs",
+      "**/Modules/Reports/Application/ReportQueries.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportChangeFields.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ChangingAMetricsReportOverGraphQlTest|FullyQualifiedName~.MetricsReportsOverGraphQlTest|FullyQualifiedName~.MetricsReportsWithoutGraphQlTest|FullyQualifiedName~.MetricsReportTemplateTest|FullyQualifiedName~.MetricsReportRangeTest|FullyQualifiedName~.MetricsReportSectionsTest|FullyQualifiedName~.ReportChangeFieldsTest|FullyQualifiedName~.ReportQueriesTest|FullyQualifiedName~.ReportCommandsTest|FullyQualifiedName~.ReportLoggingTest|FullyQualifiedName~.ReportChangesOverGraphQlTest|FullyQualifiedName~.ReportSectionsOverGraphQlTest|FullyQualifiedName~.CallersMistakeOverGraphQlTest|FullyQualifiedName~.SeveralReportChangesInOneRequestTest|FullyQualifiedName~.UnitReportsOverGraphQlTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

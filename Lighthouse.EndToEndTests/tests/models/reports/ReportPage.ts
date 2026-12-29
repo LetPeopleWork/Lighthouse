@@ -49,6 +49,15 @@ export class ReportPage {
 		return this.page.getByRole("region", { name: title });
 	}
 
+	/** What a chart of a metrics report draws, inside the frame that carries its name; absent until its data is there. */
+	drawingOf(chart: string): Locator {
+		return this.ready
+			.locator(".MuiPaper-root")
+			.filter({ has: this.page.getByRole("heading", { name: chart }) })
+			.locator(".MuiChartsSurface-root")
+			.first();
+	}
+
 	get notes(): Locator {
 		return this.page.getByTestId("report-notes");
 	}

@@ -3,12 +3,14 @@ import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { everySection } from "../../../tests/ReportsTestKit";
 import type {
 	IReport,
-	IReportMetric,
 	IReportSection,
-	IThenAndNow,
 	ReportMetricKey,
-	ReportMetricSide,
 } from "../models/Report";
+import type {
+	IReportMetric,
+	IThenAndNow,
+	ReportMetricSide,
+} from "../models/thenAndNowReport";
 import {
 	changeGroupLinesOf,
 	closedLineOf,

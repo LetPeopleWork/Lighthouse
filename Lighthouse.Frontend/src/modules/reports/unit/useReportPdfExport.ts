@@ -17,7 +17,7 @@ import {
 	usageDataReportTemplateOf,
 	useUsageDataReporter,
 } from "../../../services/UsageData/usageDataReporter";
-import type { IReport, IReportOwner } from "../models/Report";
+import type { IReportListItem, IReportOwner } from "../models/Report";
 import type { PrintedReport } from "./print/bundleState";
 import PrintFrameHost from "./print/PrintFrameHost";
 import type { PrintOutcome } from "./print/usePrintOnce";
@@ -26,7 +26,7 @@ import {
 	usePrintFrameAttempts,
 } from "./usePrintFrameAttempts";
 
-type Exported = Pick<IReport, "id" | "templateKey">;
+type Exported = Pick<IReportListItem, "id" | "templateKey">;
 
 /** Counts one export with the report's Type, before anything is made for it; a Type usage data has no word for counts nothing. */
 const useExportCounter = () => {

@@ -1,6 +1,7 @@
 import type React from "react";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
-import type { IReportMetric, ReportMetricKey } from "../../models/Report";
+import type { ReportMetricKey } from "../../models/Report";
+import type { IReportMetric } from "../../models/thenAndNowReport";
 import ArrivalsPanel, {
 	ARRIVALS_CHANGE_LINES,
 	ARRIVALS_CHOICES,

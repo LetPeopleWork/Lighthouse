@@ -3,18 +3,18 @@ import { format } from "date-fns";
 import type React from "react";
 import { memo } from "react";
 import type { LevelWords } from "../../../../models/Levels/LevelWords";
-import type { IReport, IReportOwner, IReportWindow } from "../../models/Report";
+import type { IReport, IReportOwner } from "../../models/Report";
 import type { IReportNote } from "../../models/ReportNote";
+import type { IReportWindow } from "../../models/thenAndNowReport";
 import ReportPanels from "../panels/ReportPanels";
 import { DASH } from "../panels/thenNowComparison";
 import ThenAndNowSummary from "../ThenAndNowSummary";
+import { LONG_MOMENT } from "../wizard/longDay";
 import { windowDaysOf } from "../wizard/thenAndNow/thenAndNowDraft";
 import { FOOTER_HEIGHT, GAP_TO_THE_FOOTER } from "./CreditFooter";
 import ReportPrintNotes from "./ReportPrintNotes";
 
 const NO_NOTES: readonly IReportNote[] = [];
-
-const PRODUCED_AT = "d MMM yyyy, HH:mm";
 
 /**
  * On paper the report is a table, with the line as its header group. The browser repeats a table's header and footer
@@ -130,7 +130,7 @@ const ReportPrintDocument: React.FC<ReportPrintDocumentProps> = ({
 							{`Then ${daysOf(thenWindow)} · Now ${daysOf(nowWindow)}`}
 						</Typography>
 						<Typography variant="caption" component="p" sx={DATE_PART}>
-							{`Produced ${format(producedAt, PRODUCED_AT)}`}
+							{`Produced ${format(producedAt, LONG_MOMENT)}`}
 						</Typography>
 					</Box>
 					<Divider sx={{ mt: 0.5 }} />

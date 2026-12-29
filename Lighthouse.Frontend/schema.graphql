@@ -290,6 +290,18 @@ type MetricComparison {
   detailRows: [ComparisonDetail!]
 }
 
+type MetricsReport {
+  daysBack: Int!
+  from: LocalDate!
+  to: LocalDate!
+  sections: [MetricsReportSection!]!
+}
+
+type MetricsReportSection {
+  id: String!
+  chart: String!
+}
+
 type MetricTotal {
   total: Int!
   dailyAverage: Float!
@@ -370,6 +382,7 @@ type ProcessBehaviourPoint {
 
 type Report {
   sections: [ReportSection!]!
+  metrics: MetricsReport
   notesInPdf: ReportNotesInPdf!
   id: Int!
   name: String!
@@ -384,6 +397,7 @@ type Report {
 type ReportCreation {
   blockedByLimit: Boolean!
   freeLimit: Int!
+  blockedTemplateKeys: [String!]!
 }
 
 type ReportCreationOptions {
@@ -483,8 +497,13 @@ type ReportSummary {
 }
 
 type ReportTemplate {
+  charts: [ReportTemplateChart!]!
   templateKey: String!
   metrics: [ReportTemplateMetric!]!
+}
+
+type ReportTemplateChart {
+  key: String!
 }
 
 type ReportTemplateMetric {
@@ -639,6 +658,25 @@ type WithinSleShare {
   comparison: MetricComparison!
 }
 
+input MetricsReportEditInput {
+  daysBack: Int
+  sections: [MetricsReportSectionEditInput!]
+}
+
+input MetricsReportInput {
+  daysBack: Int!
+  sections: [MetricsReportSectionInput!]!
+}
+
+input MetricsReportSectionEditInput {
+  id: String
+  chart: String!
+}
+
+input MetricsReportSectionInput {
+  chart: String!
+}
+
 input NewReport {
   templateKey: String!
   name: String!
@@ -646,6 +684,7 @@ input NewReport {
   thenAndNow: NewThenAndNow
   sections: [ReportSectionInput!]
   notesInPdf: ReportNotesInPdf
+  metrics: MetricsReportInput
 }
 
 input NewThenAndNow {
@@ -661,6 +700,7 @@ input ReportEdit {
   thenAndNow: ReportEditThenAndNow
   sections: [ReportSectionInput!]
   notesInPdf: ReportNotesInPdf
+  metrics: MetricsReportEditInput
 }
 
 input ReportEditThenAndNow {
@@ -746,6 +786,10 @@ enum ReportRefusalReason {
   UNKNOWN_NUMBER
   UNKNOWN_SECTION
   DUPLICATE_SECTION
+  NO_SECTION
+  UNKNOWN_CHART
+  CHART_NOT_ON_THIS_LEVEL
+  RANGE_OUT_OF_BOUNDS
   REPORT_CAP_REACHED
   NOT_ADMIN
   OWNER_NOT_FOUND

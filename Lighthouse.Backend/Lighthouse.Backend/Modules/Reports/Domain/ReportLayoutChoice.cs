@@ -4,5 +4,8 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
     public sealed record ReportLayoutChoice(IReadOnlyList<AskedSection>? Sections, ReportNotesChoice? NotesInPdf = null)
     {
         public static ReportLayoutChoice NotNamed { get; } = new(Sections: null);
+
+        /// <summary>The days and charts asked of a metrics report.</summary>
+        public AskedMetricsReport? Metrics { get; init; }
     }
 }

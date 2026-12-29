@@ -26,6 +26,10 @@
 									"key": "arrivals"
 								}
 							]
+						},
+						{
+							"templateKey": "metrics",
+							"metrics": []
 						}
 					]
 				}

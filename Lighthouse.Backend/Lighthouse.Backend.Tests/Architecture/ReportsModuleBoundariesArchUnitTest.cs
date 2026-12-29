@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // placed here on purpose.
         private static readonly Dictionary<string, string[]> TypesByLayer = new(StringComparer.Ordinal)
         {
-            [ReportsDomainNamespace] = ["AskedSection", "CallerReadsInTurn", "EditedReport", "NewReportFactory", "OfferedSection", "ReportCapPolicy", "ReportCreation", "ReportLayout", "ReportLayoutChoice", "ReportNoteCaller", "ReportNoteCallers", "ReportNoteRead", "ReportNotesChoice", "ReportNotesChoiceWords", "ReportOwnerGoneException", "ReportSection", "ReportSections", "ReportSeriesReading", "ReportWindowPolicy"],
+            [ReportsDomainNamespace] = ["AskedMetricsReport", "AskedMetricsSection", "AskedSection", "CallerReadsInTurn", "MetricsReportContent", "MetricsReportPayload", "MetricsReportRange", "MetricsReportSection", "MetricsReportSections", "NewReportFactory", "OfferedSection", "ReportCapPolicy", "ReportChartCatalog", "ReportCreation", "ReportLayout", "ReportLayoutChoice", "ReportNoteCaller", "ReportNoteCallers", "ReportNoteRead", "ReportNotesChoice", "ReportNotesChoiceWords", "ReportOwnerGoneException", "ReportSection", "ReportSections", "ReportSeriesReading", "ReportWindowPolicy", "StoredNotesChoice", "StoredReportContent"],
             [ReportsApplicationNamespace] =
             [
                 "CycleTimePercentiles",
@@ -132,6 +132,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "ReportOwnerRow",
                 "ReportQueries",
                 "LeafUnitReportMetricSeries",
+                "MetricsReportTemplate",
                 "ThenAndNowTemplate",
             ],
             [ReportsMetricsNamespace] =
@@ -168,6 +169,13 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "ReportChangeFields",
                 "ReportEditInput",
                 "ReportEditThenAndNowInput",
+                "MetricsReportDetails",
+                "MetricsReportEditInput",
+                "MetricsReportInput",
+                "MetricsReportSectionDetails",
+                "MetricsReportSectionEditInput",
+                "MetricsReportSectionInput",
+                "ReportTemplateChartDetails",
                 "ReportTemplateDetails",
                 "ReportTemplateMetricDetails",
                 "ReportTemplatesDetails",
@@ -217,7 +225,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         // The edges from Reports' Application into Flow metrics' Domain, Licensing, Organisation set-up and the platform
         // infrastructure: the summary takes its percentile from Flow metrics, the commands and queries ask Licensing whether
-        // reports may be used, and six types read the clock. The list only shrinks.
+        // reports may be used, and seven types read the clock. The list only shrinks.
         private static readonly string[] EdgesOfTheApplicationIntoFlowMetricsLicensingSetUpAndPlatform =
         [
             "Lighthouse.Backend.Modules.Reports.Application.UpperUnitReportMetricSeries -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
@@ -225,6 +233,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.Reports.Application.ReportCommands -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.Reports.Application.ReportQueries -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.Reports.Application.LeafUnitReportMetricSeries -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
+            "Lighthouse.Backend.Modules.Reports.Application.MetricsReportTemplate -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
             "Lighthouse.Backend.Modules.Reports.Application.ThenAndNowTemplate -> Lighthouse.Backend.Platform.Host.ILighthouseClock",
         ];
 

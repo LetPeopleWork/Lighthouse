@@ -1,3 +1,9 @@
+import type {
+	IMetricsReportChange,
+	IMetricsReportContent,
+} from "./metricsReport";
+import type { IThenAndNow } from "./thenAndNowReport";
+
 /** A leaf unit sits on the Teams level; an upper unit on any level above it. */
 export type ReportOwnerRole = "leaf" | "upper";
 
@@ -8,7 +14,7 @@ export interface IReportOwner {
 }
 
 /** The type of a report, as the server names it. Users read it as the report's Type. */
-export type ReportTemplateKey = "then-and-now";
+export type ReportTemplateKey = "then-and-now" | "metrics";
 
 export type ReportMetricKey =
 	"cycle-time" | "throughput" | "wip" | "work-item-age" | "arrivals";
@@ -34,6 +40,8 @@ export type ReportNotesInPdf = "NONE" | "WITH_NAMES" | "WITHOUT_NAMES";
 export interface IReportTemplate {
 	templateKey: ReportTemplateKey;
 	metrics: IReportTemplateMetric[];
+	/** The charts a report of the type can hold on the unit, by name; missing when they are not asked for one unit. */
+	charts?: { key: string }[];
 }
 
 /**
@@ -64,78 +72,51 @@ export interface IReportListItem {
 
 export interface IReportList {
 	reports: IReportListItem[];
+	/** Whether the unit has its one free report of every type. */
 	creationBlockedByCap: boolean;
+	/** The types the unit has its one free report of, as the server names them. */
+	fullTypes: string[];
 	communityCap: number;
 }
 
-/** Why a value cannot be shown; the value then reads as a dash. A reason this version has no words for reads as unknown. */
-export type ReportAbsentReason = "no-finished-items" | "unknown";
-
-export interface IReportValue {
-	value: number | null;
-	sampleSize: number | null;
-	absentReason: ReportAbsentReason | null;
-}
-
-/** One side of a metric: only the members that metric has are present, and one never captured is missing or null. */
-export type ReportMetricSide = Partial<
-	Record<
-		| "p95"
-		| "p85"
-		| "p70"
-		| "p50"
-		| "total"
-		| "perDay"
-		| "throughputPerDay"
-		| "gapPerDay"
-		| "average"
-		| "median"
-		| "min"
-		| "max",
-		IReportValue | null
-	>
->;
-
-/**
- * The two sides of a metric, named as the server names them. Neither side is called `then`: an object
- * carrying a `then` member looks like a promise to anything that awaits it.
- */
-export interface IReportMetric {
-	atThen: ReportMetricSide;
-	atNow: ReportMetricSide;
-}
-
-export interface IReportWindow {
-	start: string;
-	end: string;
-	lengthDays: number;
-}
-
-export interface IThenAndNow {
-	thenWindow: IReportWindow;
-	nowWindow: IReportWindow;
-	thenRebuildable: boolean;
-	/** A metric the report never captured is missing here. */
-	metrics: Partial<Record<ReportMetricKey, IReportMetric | null>>;
-}
-
-export interface IReport {
+/** What a report has whatever its type. */
+interface IReportOfSomeType {
 	id: number;
 	name: string;
-	templateKey: string;
 	ownerLevel: number;
 	ownerId: number;
 	createdOn: string;
 	concurrencyToken: string;
+	notesInPdf: ReportNotesInPdf;
+}
+
+/** A Then & Now report. */
+export interface IReport extends IReportOfSomeType {
+	/** As the server names it: a later version may know a type this one does not. */
+	templateKey: string;
 	shownMetricKeys: ReportMetricKey[];
 	/** Every section, hidden ones too, in the report's order. */
 	sections: IReportSection[];
-	notesInPdf: ReportNotesInPdf;
 	thenAndNow: IThenAndNow;
 }
 
+export interface IMetricsReport extends IReportOfSomeType {
+	templateKey: "metrics";
+	metrics: IMetricsReportContent;
+}
+
+/** A report as it is opened, told apart by what it holds. */
+export type OpenedReport = IReport | IMetricsReport;
+
+/** The report where it is a Then & Now report, the only one that can be printed so far. */
+export const thenAndNowReportIn = (
+	report: OpenedReport | undefined,
+): IReport | undefined =>
+	report !== undefined && "thenAndNow" in report ? report : undefined;
+
+/** A new Then & Now report. */
 export interface INewReport {
-	templateKey: ReportTemplateKey;
+	templateKey: "then-and-now";
 	name: string;
 	shownMetricKeys: ReportMetricKey[];
 	/** Left out while nobody changed them; the server then starts with its own. */
@@ -148,7 +129,22 @@ export interface INewReport {
 	};
 }
 
-/** Then is never part of an edit: it stays as it was frozen. */
+export interface INewMetricsReport {
+	templateKey: "metrics";
+	name: string;
+	/** Always empty: its sections are charts, and say which themselves. */
+	shownMetricKeys: [];
+	/** Only a Then & Now report has these; the charts are named under metrics. */
+	sections?: never;
+	/** Left out while nobody chose; the server then prints none. */
+	notesInPdf?: ReportNotesInPdf;
+	metrics: { daysBack: number; sections: { chart: string }[] };
+}
+
+/** A report of any type to be created. */
+export type NewReport = INewReport | INewMetricsReport;
+
+/** An edit of a Then & Now report. Then is never part of it: it stays as it was frozen. */
 export interface IReportEdit {
 	name: string;
 	shownMetricKeys: ReportMetricKey[];
@@ -159,17 +155,24 @@ export interface IReportEdit {
 	concurrencyToken: string;
 }
 
+export interface IMetricsReportEdit {
+	name: string;
+	/** Always empty: its sections are charts, and say which themselves. */
+	shownMetricKeys: [];
+	/** Only a Then & Now report has these; the charts are named under metrics. */
+	sections?: never;
+	/** Left out while neither the days nor the charts changed. */
+	metrics?: IMetricsReportChange;
+	/** Left out while nobody changed it; the server then keeps the one it has. */
+	notesInPdf?: ReportNotesInPdf;
+	concurrencyToken: string;
+}
+
+/** An edit of a report of any type. */
+export type ReportEdit = IReportEdit | IMetricsReportEdit;
+
 /** An edit as the wizard makes it; the token comes from the report as it was read. */
-export type ReportChange = Omit<IReportEdit, "concurrencyToken">;
-
-const KNOWN_ABSENT_REASONS: readonly ReportAbsentReason[] = [
-	"no-finished-items",
-];
-
-/** A report frozen by a later version may give a reason this one does not know; refusing it would lose the whole report. */
-export const absentReasonOf = (
-	reason: string | null,
-): ReportAbsentReason | null =>
-	reason === null
-		? null
-		: (KNOWN_ABSENT_REASONS.find((known) => known === reason) ?? "unknown");
+export type WithoutToken<TEdit> = TEdit extends unknown
+	? Omit<TEdit, "concurrencyToken">
+	: never;
+export type ReportChange = WithoutToken<ReportEdit>;

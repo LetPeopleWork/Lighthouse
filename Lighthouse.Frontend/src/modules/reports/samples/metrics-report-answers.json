@@ -1,0 +1,250 @@
+{
+	"templates": {
+		"data": {
+			"unit": {
+				"reportTemplates": {
+					"today": "2026-10-02",
+					"earliestStart": "2025-10-02",
+					"minimumLengthDays": 14,
+					"templates": [
+						{
+							"templateKey": "then-and-now",
+							"metrics": [
+								{
+									"key": "cycle-time",
+									"numbers": [
+										"p95",
+										"p85",
+										"p70",
+										"p50"
+									],
+									"startingNumbers": [
+										"p85",
+										"p50"
+									]
+								},
+								{
+									"key": "throughput",
+									"numbers": [
+										"total",
+										"perDay"
+									],
+									"startingNumbers": [
+										"total",
+										"perDay"
+									]
+								},
+								{
+									"key": "wip",
+									"numbers": [
+										"average",
+										"median",
+										"min",
+										"max"
+									],
+									"startingNumbers": [
+										"median",
+										"max"
+									]
+								},
+								{
+									"key": "work-item-age",
+									"numbers": [
+										"average",
+										"median",
+										"min",
+										"max"
+									],
+									"startingNumbers": [
+										"median",
+										"max"
+									]
+								},
+								{
+									"key": "arrivals",
+									"numbers": [
+										"total",
+										"perDay"
+									],
+									"startingNumbers": [
+										"total",
+										"perDay"
+									]
+								}
+							],
+							"charts": []
+						},
+						{
+							"templateKey": "metrics",
+							"metrics": [],
+							"charts": [
+								{
+									"key": "cycle-time-scatterplot"
+								},
+								{
+									"key": "work-item-aging"
+								},
+								{
+									"key": "throughput"
+								},
+								{
+									"key": "work-in-progress-over-time"
+								},
+								{
+									"key": "total-work-item-age-over-time"
+								},
+								{
+									"key": "arrivals"
+								},
+								{
+									"key": "cumulative-flow"
+								},
+								{
+									"key": "load-balance-matrix"
+								},
+								{
+									"key": "time-per-state"
+								},
+								{
+									"key": "blocked-over-time"
+								},
+								{
+									"key": "predictability-score"
+								},
+								{
+									"key": "percentiles-over-time"
+								},
+								{
+									"key": "within-sle-over-time"
+								},
+								{
+									"key": "process-behaviour-over-time"
+								},
+								{
+									"key": "throughput-process-behaviour"
+								},
+								{
+									"key": "arrivals-process-behaviour"
+								},
+								{
+									"key": "work-in-progress-process-behaviour"
+								},
+								{
+									"key": "total-work-item-age-process-behaviour"
+								},
+								{
+									"key": "cycle-time-process-behaviour"
+								},
+								{
+									"key": "work-distribution"
+								},
+								{
+									"key": "feature-size"
+								},
+								{
+									"key": "estimation-vs-cycle-time"
+								}
+							]
+						}
+					]
+				}
+			}
+		}
+	},
+	"list": {
+		"data": {
+			"unit": {
+				"reports": {
+					"reports": [
+						{
+							"id": 5,
+							"name": "How we are doing",
+							"templateKey": "metrics",
+							"createdOn": "2026-09-01",
+							"thenRebuildable": null
+						},
+						{
+							"id": 6,
+							"name": "Made by a later version",
+							"templateKey": "metrics",
+							"createdOn": "2026-09-01",
+							"thenRebuildable": null
+						}
+					]
+				},
+				"reportCreation": {
+					"blockedByLimit": false,
+					"freeLimit": 1,
+					"blockedTemplateKeys": [
+						"metrics"
+					]
+				}
+			}
+		}
+	},
+	"report": {
+		"data": {
+			"unit": {
+				"report": {
+					"report": {
+						"id": 5,
+						"name": "How we are doing",
+						"templateKey": "metrics",
+						"createdOn": "2026-09-01",
+						"concurrencyToken": "11111111-1111-1111-1111-111111111111",
+						"shownMetricKeys": [],
+						"notesInPdf": "WITH_NAMES",
+						"sections": [],
+						"thenAndNow": null,
+						"metrics": {
+							"daysBack": 90,
+							"from": "2026-07-05",
+							"to": "2026-10-02",
+							"sections": [
+								{
+									"id": "s1",
+									"chart": "cycle-time-scatterplot"
+								},
+								{
+									"id": "s2",
+									"chart": "work-item-aging"
+								},
+								{
+									"id": "s3",
+									"chart": "cycle-time-scatterplot"
+								}
+							]
+						}
+					},
+					"refusal": null
+				}
+			}
+		}
+	},
+	"reportOfUnknownSections": {
+		"data": {
+			"unit": {
+				"report": {
+					"report": {
+						"id": 6,
+						"name": "Made by a later version",
+						"templateKey": "metrics",
+						"createdOn": "2026-09-01",
+						"concurrencyToken": "11111111-1111-1111-1111-111111111111",
+						"shownMetricKeys": [],
+						"notesInPdf": "NONE",
+						"sections": [],
+						"thenAndNow": null,
+						"metrics": {
+							"daysBack": 30,
+							"from": "2026-09-03",
+							"to": "2026-10-02",
+							"sections": []
+						}
+					},
+					"refusal": null
+				}
+			}
+		}
+	}
+}

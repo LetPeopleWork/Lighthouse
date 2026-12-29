@@ -109,6 +109,12 @@ const categoryWidgets = {
 export type WidgetKey =
 	(typeof categoryWidgets)[CategoryKey][number]["widgetKey"];
 
+/** The widgets that are charts of their own rather than tiles. */
+export type LargeWidgetKey = Extract<
+	(typeof categoryWidgets)[CategoryKey][number],
+	{ readonly size: "large" }
+>["widgetKey"];
+
 export type WidgetPlacement = Placement & { readonly widgetKey: WidgetKey };
 
 const trendPolicies: Record<string, TrendPolicy> = {
@@ -184,6 +190,14 @@ export function getWidgetsForCategory(
 
 export function getTrendPolicy(widgetKey: string): TrendPolicy {
 	return trendPolicies[widgetKey] ?? "none";
+}
+
+/** The name of a category; the one about the unit's items is named after them. */
+export function categoryNameOf(
+	category: CategoryDefinition,
+	items: string,
+): string {
+	return category.key === "portfolio" ? items : category.displayName;
 }
 
 /** The hover of a category, naming the unit's items in its own words where it speaks of them. */

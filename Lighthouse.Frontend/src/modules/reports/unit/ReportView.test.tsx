@@ -27,11 +27,11 @@ import {
 	thePanel,
 	thePanelTitles,
 } from "../../../tests/ReportsTestKit";
+import type { IReport } from "../models/Report";
 import type {
-	IReport,
 	IReportMetric,
 	ReportMetricSide,
-} from "../models/Report";
+} from "../models/thenAndNowReport";
 import ReportView from "./ReportView";
 
 /**

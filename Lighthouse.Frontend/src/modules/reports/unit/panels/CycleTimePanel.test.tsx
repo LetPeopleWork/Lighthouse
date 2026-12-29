@@ -4,7 +4,7 @@ import type {
 	IReportMetric,
 	IReportValue,
 	ReportAbsentReason,
-} from "../../models/Report";
+} from "../../models/thenAndNowReport";
 import CycleTimePanel, { PERCENTILES } from "./CycleTimePanel";
 
 const shown = (value: number, sampleSize: number): IReportValue => ({

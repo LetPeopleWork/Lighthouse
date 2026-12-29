@@ -92,16 +92,16 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             }
         }
 
-        [Test]
-        public void A_report_of_a_type_from_a_later_version_does_not_use_up_the_free_limit()
+        [TestCase("then-and-now from-a-later-version", false, TestName = "A report of a type from a later version does not use up the place of one this version makes")]
+        [TestCase("then-and-now metrics", true, TestName = "The free limit blocks once every type this version makes is used up")]
+        public void The_free_limit_blocks_only_when_no_type_has_a_place_left(string types, bool blocked)
         {
-            Stored(PayloadOf(ThenInsideTheKeptYear)).TemplateKey = "from-a-later-version";
+            foreach (var type in types.Split(' '))
+            {
+                Stored(PayloadOf(ThenInsideTheKeptYear)).TemplateKey = type;
+            }
 
-            Assert.That(Subject().List(Lightspeed).Value!.CreationBlockedByCap, Is.False);
-
-            Stored(PayloadOf(ThenInsideTheKeptYear));
-
-            Assert.That(Subject().List(Lightspeed).Value!.CreationBlockedByCap, Is.True);
+            Assert.That(Subject().List(Lightspeed).Value!.CreationBlockedByCap, Is.EqualTo(blocked));
         }
 
         [TestCase("from-a-later-version", "{}")]
@@ -142,9 +142,11 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         }
 
         [Test]
-        public void A_type_of_report_this_version_does_not_know_offers_no_sections()
+        public void A_type_of_report_this_version_does_not_know_offers_no_sections_and_no_charts()
         {
-            Assert.That(Subject().OfferedSections("from-a-later-version"), Is.Empty);
+            var subject = Subject();
+
+            Assert.That((subject.OfferedSections("from-a-later-version").Count, subject.ChartKeys("from-a-later-version", LevelRole.Leaf).Count), Is.EqualTo((0, 0)));
         }
 
         [Test]
@@ -297,7 +299,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             series.Setup(s => s.CycleTimePercentiles(Lightspeed, It.IsAny<ReportWindow>())).Returns(new CycleTimePercentiles(6, 11, 21, 30, 20));
             var template = new ThenAndNowTemplate(new ReportMetricCatalog([new CycleTimeReportMetric(series.Object)]), clock, NullLogger<ThenAndNowTemplate>.Instance);
 
-            return new ReportQueries(reader.Object, owners.Object, [template], Mock.Of<ILicenseService>(), clock, new FakeTimeProvider(Now), logger.Object);
+            return new ReportQueries(reader.Object, owners.Object, [template, new MetricsReportTemplate(clock)], Mock.Of<ILicenseService>(), clock, new FakeTimeProvider(Now), logger.Object);
         }
     }
 }

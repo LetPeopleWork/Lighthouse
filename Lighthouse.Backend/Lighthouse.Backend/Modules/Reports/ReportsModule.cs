@@ -28,6 +28,7 @@ namespace Lighthouse.Backend.Modules.Reports
             serviceCollection.AddScoped<IReportMetric, ArrivalsReportMetric>();
             serviceCollection.AddScoped<ReportMetricCatalog>();
             serviceCollection.AddScoped<IReportTemplate, ThenAndNowTemplate>();
+            serviceCollection.AddScoped<IReportTemplate, MetricsReportTemplate>();
             serviceCollection.AddScoped<IReportQueries, ReportQueries>();
             serviceCollection.AddScoped<IReportCommands, ReportCommands>();
             serviceCollection.AddScoped<IReportBulkCommands, ReportBulkCommands>();

@@ -1,0 +1,22 @@
+/** A chart of a metrics report. The same chart can be there twice, so a section has an id of its own. */
+interface IMetricsReportSection {
+	id: string;
+	/** The chart as the server names it; a later version may know one this version does not. */
+	chart: string;
+}
+
+/** What an edit changes of it; a member left out stays as it is stored. */
+export interface IMetricsReportChange {
+	daysBack?: number;
+	/** Every section from then on, in this order; one that is not stored yet has no id. */
+	sections?: { id?: string; chart: string }[];
+}
+
+/** What a metrics report shows: which days, up to the server's today, and which charts, in this order. It holds no number. */
+export interface IMetricsReportContent {
+	daysBack: number;
+	/** The first and the last day, both included, as yyyy-MM-dd. */
+	from: string;
+	to: string;
+	sections: IMetricsReportSection[];
+}

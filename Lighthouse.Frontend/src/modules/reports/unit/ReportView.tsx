@@ -6,12 +6,11 @@ import { WidgetBody } from "../../../pages/Common/MetricsView/WidgetShell";
 import { queryStatusOf } from "../../../pages/Common/MetricsView/widgetStatus";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { reportFailedNavigation } from "../../../utils/navigation";
-import type { IReport, IReportOwner } from "../models/Report";
-import ReportPanels from "./panels/ReportPanels";
+import type { IReportOwner, OpenedReport } from "../models/Report";
+import ReportContent from "./ReportContent";
 import ReportNotes from "./ReportNotes";
 import { reportsPathOf } from "./reportOwner";
 import ThenAndNowHeader from "./ThenAndNowHeader";
-import ThenAndNowSummary from "./ThenAndNowSummary";
 import { useMayEditReports } from "./useMayEditReports";
 import { useReportDeletion } from "./useReportDeletion";
 import { useReportOpenedReporter } from "./useReportOpenedReporter";
@@ -22,10 +21,13 @@ import {
 	COULD_NOT_LOAD_REPORT,
 	finalFailureOf,
 } from "./wizard/reportRefusalCopy";
-import { isShownByThisVersion } from "./wizard/reportTypes";
+import { isExportable } from "./wizard/reportTypes";
 
 const LOADING = "Loading report…";
 const BODY_MIN_HEIGHT = 120;
+
+const isPrintable = (report: OpenedReport | undefined): boolean =>
+	report !== undefined && isExportable(report.templateKey);
 
 interface ReportViewProps {
 	owner: IReportOwner;
@@ -55,17 +57,13 @@ const ReportView: React.FC<Readonly<ReportViewProps>> = ({
 	const deletion = useReportDeletion(owner, () =>
 		reportFailedNavigation(navigate(reportsPath)),
 	);
-	const [editing, setEditing] = useState<IReport | null>(null);
+	const [editing, setEditing] = useState<OpenedReport | null>(null);
 	const status = queryStatusOf(isFetching, isError);
 	const finalFailure = finalFailureOf(error);
-	const mayChange = isEditor && report !== undefined;
+	const changeable = isEditor ? report : undefined;
 	const pdfExport = useReportPdfExport(owner);
 	const exportWaiting = report === undefined && status === "loading";
-	const mayExport =
-		exportWaiting ||
-		(report !== undefined &&
-			!isError &&
-			isShownByThisVersion(report.templateKey));
+	const mayExport = exportWaiting || (!isError && isPrintable(report));
 	const exportThisReport = () => {
 		// The button cannot be pressed until the report has arrived.
 		if (report !== undefined) {
@@ -81,8 +79,8 @@ const ReportView: React.FC<Readonly<ReportViewProps>> = ({
 				onExport={mayExport ? exportThisReport : undefined}
 				exportWaiting={exportWaiting}
 				exportPreparing={pdfExport.preparingId !== undefined}
-				onEdit={mayChange ? () => setEditing(report) : undefined}
-				onDelete={mayChange ? () => deletion.ask(report) : undefined}
+				onEdit={changeable && (() => setEditing(changeable))}
+				onDelete={changeable && (() => deletion.ask(changeable))}
 			/>
 			{report !== undefined && (
 				<ReportNotes owner={owner} reportId={reportId} mayWrite={isEditor} />
@@ -103,12 +101,7 @@ const ReportView: React.FC<Readonly<ReportViewProps>> = ({
 					failureMessage={finalFailure ?? COULD_NOT_LOAD_REPORT}
 					onRetry={finalFailure === undefined ? () => refetch() : undefined}
 				>
-					{report !== undefined && (
-						<Stack spacing={2}>
-							<ThenAndNowSummary report={report} />
-							<ReportPanels report={report} />
-						</Stack>
-					)}
+					{report !== undefined && <ReportContent report={report} />}
 				</WidgetBody>
 			</Box>
 			{status === "error" && finalFailure !== undefined && (

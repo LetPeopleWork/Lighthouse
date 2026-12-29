@@ -1,9 +1,9 @@
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import type { IReport } from "../models/Report";
 import type {
-	IReport,
 	IReportWindow,
 	ReportMetricSide,
-} from "../models/Report";
+} from "../models/thenAndNowReport";
 import {
 	type ChangeKind,
 	linesThatGotWorse,

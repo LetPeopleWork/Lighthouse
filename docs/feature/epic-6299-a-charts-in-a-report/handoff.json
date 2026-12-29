@@ -361,6 +361,844 @@
 "stimulus": "F810",
 "user_result": "F751"
 }
+],
+"S2": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F525",
+"L8/F526",
+"T4"
+],
+"still_passes_if": "F816",
+"test": "A_unit_is_offered_exactly_the_charts_its_level_has",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs"
+},
+"expected": "F814",
+"stimulus": "F813",
+"user_result": "F815"
+},
+{
+"covers": [
+"P1",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F266",
+"L7/F267",
+"L7/F523",
+"L4/F273",
+"L4/F275",
+"L4/F276",
+"L8/F525",
+"L8/F526",
+"T4"
+],
+"test": "A_new_report_holds_the_picked_charts_in_their_order_over_the_days_up_to_today",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs"
+},
+"expected": "F818",
+"stimulus": "F817",
+"user_result": "F819"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_row_of_a_new_report_holds_the_days_back_and_the_charts_and_nothing_else",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs"
+},
+"expected": "F821",
+"stimulus": "F820",
+"user_result": "F822"
+},
+{
+"covers": [
+"P5",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F274"
+],
+"test": "A_report_read_on_a_later_day_covers_the_days_up_to_that_day",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs"
+},
+"expected": "F824",
+"stimulus": "F823",
+"user_result": "F825"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F277",
+"L8/F525"
+],
+"still_passes_if": "F829",
+"test": "A_report_that_could_not_be_shown_is_refused_with_its_reason_and_not_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs"
+},
+"expected": "F827",
+"stimulus": "F826",
+"user_result": "F828"
+},
+{
+"covers": [
+"P4",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F833",
+"test": "A_request_that_mixes_two_types_is_an_invalid_request_and_stores_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs"
+},
+"expected": "F831",
+"stimulus": "F830",
+"user_result": "F832"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F528"
+],
+"still_passes_if": "F837",
+"test": "The_choice_about_notes_is_kept_for_a_metrics_report_too",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs"
+},
+"expected": "F835",
+"stimulus": "F834",
+"user_result": "F836"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F524"
+],
+"still_passes_if": "F841",
+"test": "A_report_of_a_later_version_opens_without_what_is_unknown_and_reading_leaves_its_row_alone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs"
+},
+"expected": "F839",
+"stimulus": "F838",
+"user_result": "F840"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F845",
+"test": "A_report_whose_range_cannot_be_read_is_listed_and_says_that_a_later_version_made_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs"
+},
+"expected": "F843",
+"stimulus": "F842",
+"user_result": "F844"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_free_version_allows_one_report_of_each_type_and_names_the_types_that_are_used_up",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs"
+},
+"expected": "F847",
+"stimulus": "F846",
+"user_result": "F848"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_metrics_report_is_neither_offered_nor_made_for_several_units_at_once",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs"
+},
+"expected": "F850",
+"stimulus": "F849",
+"user_result": "F851"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_then_and_now_report_holds_no_days_back_and_no_charts",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs"
+},
+"expected": "F853",
+"stimulus": "F852",
+"user_result": "F854"
+},
+{
+"covers": [
+"P5",
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F858",
+"test": "A_page_may_ask_the_list_the_choices_and_a_whole_report_in_one_request",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs"
+},
+"expected": "F856",
+"stimulus": "F855",
+"user_result": "F857"
+},
+{
+"covers": [
+"P5",
+"P9",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_answers_the_frontend_is_tested_with_are_the_answers_the_server_gives",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs"
+},
+"expected": "F860",
+"stimulus": "F859",
+"user_result": "F861"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F865",
+"test": "shows its charts in the chosen order, one of them twice, each once under its name in the organisation's words, for the days the server names",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx"
+},
+"expected": "F863",
+"stimulus": "F862",
+"user_result": "F864"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F869",
+"test": "names the charts of a unit on an upper level after that level's own items",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx"
+},
+"expected": "F867",
+"stimulus": "F866",
+"user_result": "F868"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F873",
+"test": "explains a chart, and has none of the Metrics tab's list, trend and rating",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx"
+},
+"expected": "F871",
+"stimulus": "F870",
+"user_result": "F872"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows each section's title and a spinner until its own answer arrives",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx"
+},
+"expected": "F875",
+"stimulus": "F874",
+"user_result": "F876"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says which sections could not be loaded while the others show, and Retry asks again only what failed",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx"
+},
+"expected": "F878",
+"stimulus": "F877",
+"user_result": "F879"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says that every section could not be loaded when the unit cannot be read, until Retry reads it",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx"
+},
+"expected": "F881",
+"stimulus": "F880",
+"user_result": "F882"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F886",
+"test": "asks for a section only once it comes within one screen of what is in view",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx"
+},
+"expected": "F884",
+"stimulus": "F883",
+"user_result": "F885"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says so when this version knows none of its sections",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx"
+},
+"expected": "F888",
+"stimulus": "F887",
+"user_result": "F889"
+},
+{
+"covers": [
+"P5",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5",
+"L8/F525",
+"L8/F526"
+],
+"still_passes_if": "F893",
+"test": "are exactly those the server offers a unit on the %s side of the structure",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportCharts.test.ts"
+},
+"expected": "F891",
+"stimulus": "F890",
+"user_result": "F892"
+},
+{
+"covers": [
+"P1",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F897",
+"test": "goes from Type to Start to Sections, starts with 90 days and no chart, and sends the days and the charts as they are listed",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx"
+},
+"expected": "F895",
+"stimulus": "F894",
+"user_result": "F896"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "goes on only with a whole number of days from 1 to 3650, and says so at the field for any other",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx"
+},
+"expected": "F899",
+"stimulus": "F898",
+"user_result": "F900"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F904",
+"test": "names the report after its days until the user names it",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx"
+},
+"expected": "F902",
+"stimulus": "F901",
+"user_result": "F903"
+},
+{
+"covers": [
+"P2",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F908",
+"test": "offers the charts on the Metrics tab of a unit $unit, in the same groups",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx"
+},
+"expected": "F906",
+"stimulus": "F905",
+"user_result": "F907"
+},
+{
+"covers": [
+"P5",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F912",
+"test": "starts anew when the type changes, and keeps only the choice about notes, which it sends",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx"
+},
+"expected": "F910",
+"stimulus": "F909",
+"user_result": "F911"
+},
+{
+"covers": [
+"P4",
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F916",
+"test": "starts on Then & Now while it is free, and sends such a report as it always did",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx"
+},
+"expected": "F914",
+"stimulus": "F913",
+"user_result": "F915"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F920",
+"test": "says that the free version allows no second $taken report, and starts on $free",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx"
+},
+"expected": "F918",
+"stimulus": "F917",
+"user_result": "F919"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"test": "offers Then & Now alone when a report is created for several units",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx"
+},
+"expected": "F922",
+"stimulus": "F921",
+"user_result": "F923"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F529"
+],
+"still_passes_if": "F927",
+"test": "The_choice_is_stored_in_words_other_versions_read",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfAreKeptTest.cs"
+},
+"expected": "F925",
+"stimulus": "F924",
+"user_result": "F926"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F532"
+],
+"test": "A_choice_of_a_later_version_reads_as_no_notes_and_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfAreKeptTest.cs"
+},
+"expected": "F929",
+"stimulus": "F928",
+"user_result": "F930"
+},
+{
+"covers": [
+"P4",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F531"
+],
+"test": "A_report_from_before_prints_no_notes_until_chosen_and_an_edit_about_something_else_keeps_the_choice",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ReportNotesInPdfOverGraphQlTest.cs"
+},
+"expected": "F932",
+"stimulus": "F931",
+"user_result": "F933"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9/F530"
+],
+"test": "stand above the choice for the notes and the name, and the choice is sent once touched, though the type knows of none",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx"
+},
+"expected": "F935",
+"stimulus": "F934",
+"user_result": "F936"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "EveryReportsType_LivesInItsLayer_AndNoneIsLeftUnderServices",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F938",
+"stimulus": "F937",
+"user_result": "F939"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "AReportsListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F941",
+"stimulus": "F940",
+"user_result": "F942"
+}
+],
+"S4": [
+{
+"covers": [
+"P1",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10/F618",
+"L10/F619",
+"L10/F620",
+"L10/F621",
+"L10/F622",
+"L10/F623",
+"L11/F625",
+"L11/F626"
+],
+"test": "A_change_stores_what_was_asked_and_keeps_everything_else",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F944",
+"stimulus": "F943",
+"user_result": "F945"
+},
+{
+"covers": [
+"P1",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11/F268"
+],
+"test": "A_changed_report_holds_the_charts_its_unit_has_each_with_an_id_of_its_own",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F947",
+"stimulus": "F946",
+"user_result": "F948"
+},
+{
+"covers": [
+"P8",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Another_choice_about_notes_is_stored_and_changes_nothing_else",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F950",
+"stimulus": "F949",
+"user_result": "F951"
+},
+{
+"covers": [
+"P1",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11/F627",
+"L11/F628"
+],
+"still_passes_if": "F955",
+"test": "A_change_that_cannot_be_made_is_refused_with_its_reason_and_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F953",
+"stimulus": "F952",
+"user_result": "F954"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F959",
+"test": "Sections_chosen_on_an_outdated_report_are_refused_and_the_other_persons_choice_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F957",
+"stimulus": "F956",
+"user_result": "F958"
+},
+{
+"covers": [
+"P4",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F963",
+"test": "A_change_meant_for_another_type_of_report_is_an_invalid_request_and_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F961",
+"stimulus": "F960",
+"user_result": "F962"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Charts_for_a_report_of_another_unit_are_answered_as_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F965",
+"stimulus": "F964",
+"user_result": "F966"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_report_this_version_cannot_read_safely_is_refused_as_made_by_a_later_one_and_not_overwritten",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F968",
+"stimulus": "F967",
+"user_result": "F969"
+},
+{
+"covers": [
+"P8",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_answers_the_frontend_is_tested_with_are_the_answers_the_server_gives",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F971",
+"stimulus": "F970",
+"user_result": "F972"
+},
+{
+"covers": [
+"P8",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F976",
+"test": "opens on the stored charts, notes choice, days and name, keeps that name when the days change, and locks the type",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx"
+},
+"expected": "F974",
+"stimulus": "F973",
+"user_result": "F975"
+},
+{
+"covers": [
+"P1",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12/F267",
+"L12/F631"
+],
+"still_passes_if": "F980",
+"test": "sends the new days and the charts as they are listed, by their ids where they were stored, and shows the report as saved",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx"
+},
+"expected": "F978",
+"stimulus": "F977",
+"user_result": "F979"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12/F632"
+],
+"still_passes_if": "F984",
+"test": "renames the report from the list, and says nothing about its days and charts",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx"
+},
+"expected": "F982",
+"stimulus": "F981",
+"user_result": "F983"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F988",
+"test": "says why a save was refused and keeps what was entered, also when somebody else changed the report meanwhile",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx"
+},
+"expected": "F986",
+"stimulus": "F985",
+"user_result": "F987"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F992",
+"test": "Without_the_right_to_change_nothing_is_stored_or_removed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportChangesOverGraphQlTest.cs"
+},
+"expected": "F990",
+"stimulus": "F989",
+"user_result": "F991"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F996",
+"test": "Someone_who_may_change_a_unit_writes_changes_and_removes_notes_on_any_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs"
+},
+"expected": "F994",
+"stimulus": "F993",
+"user_result": "F995"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_stored_metrics_report_is_listed_opens_without_content_and_can_be_deleted",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsWithoutGraphQlTest.cs"
+},
+"expected": "F998",
+"stimulus": "F997",
+"user_result": "F999"
+},
+{
+"covers": [
+"P8",
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12",
+"L12/F267",
+"L12/F631",
+"L12/F632"
+],
+"still_passes_if": "F1003",
+"test": "is the listed charts in the listed order, with an id for exactly those that were stored, and nothing about days and charts while they are as they were",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportChangeLaws.test.ts"
+},
+"expected": "F1001",
+"stimulus": "F1000",
+"user_result": "F1002"
+}
 ]
 },
 "counters": {
@@ -368,7 +1206,7 @@
 "C": 6,
 "D": 8,
 "E": 20,
-"F": 812,
+"F": 1003,
 "K": 11,
 "L": 12,
 "P": 13,
@@ -5453,9 +6291,9 @@
 "expected": "F577",
 "falsifier": "F578",
 "promises": [
+"P8",
 "P1",
 "P4",
-"P8",
 "P13"
 ],
 "stimulus": "F576"
@@ -6019,6 +6857,7 @@
 },
 "supports": [
 "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx",
+"Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportChangeLaws.test.ts",
 "Lighthouse.Frontend/src/tests/ChangedMetricsReportKit.tsx",
 "Lighthouse.Frontend/src/modules/reports/samples/metrics-report-change-answers.json"
 ],
@@ -6167,6 +7006,7 @@
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~ChangingAMetricsReportOverGraphQlTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
 "pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx",
+"pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/metricsReport/metricsReportChangeLaws.test.ts",
 "pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.test.ts",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~CommittedGraphQlSchemaTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'"
 ]
@@ -6358,6 +7198,10 @@
 "F1": "Epic 6299 Custom Metric Reports, first half: a new report type on the Reports foundation. The user picks a time range and chooses from all the charts Lighthouse already offers (the large widgets of the Metrics tab), building their own report. Sections are picked from groups with a search, in one step that every report type shares. The report can be exported as PDF. Stories 6997 and 6998.",
 "F10": "A metrics report can be renamed, edited, noted on and deleted like a Then & Now report, under the same permissions, and a save on an outdated report is refused as today. A section of a kind or chart this version does not know is skipped when shown and kept when edited",
 "F100": "no category",
+"F1000": "Any run of up to 20 adds, removals and moves on 1 to 8 stored charts, some of them unknown to this version, with the days changed or not",
+"F1001": "The listed charts are sent in the listed order, with an id for exactly those that were stored and none twice. A stored chart this version cannot name is sent once with its id. Days and charts are left out when both are as they were, also after a move that was moved back",
+"F1002": "However the user rearranges the charts, the report holds what the wizard lists and loses nothing the wizard cannot show",
+"F1003": "a chart this version cannot name is sent at another place among the others",
 "F101": "some with and some without a category",
 "F102": "a search without a match",
 "F103": "fast-check's own",
@@ -7058,24 +7902,211 @@
 "F810": "Give the guard six planted lines: a type's key, two imports from a type's folder, one of a type's panel part, and two allowed imports",
 "F811": "The first four are found, the last two are not",
 "F812": "Green from the start: it proves the guard and not the step",
+"F813": "Ask what a new report may hold, for a unit of the lowest level and for an upper unit.",
+"F814": "The metrics report offers the 22 or 23 charts of the Metrics tab on that level; Then & Now offers none.",
+"F815": "The user can pick every chart their level has, and none it lacks.",
+"F816": "The charts are answered in another order.",
+"F817": "Create a report over 1, 90 and 3650 days, with one chart twice and with every chart of each level, last first.",
+"F818": "The report reads back with the charts in the order asked, an id for each place, and days that end today, today included.",
+"F819": "The report holds what was picked, in that order.",
 "F82": "OfferedSection is { key, name, category?, notAddableBecause? }. SectionInReport is { id, key, name }: id tells two sections of one chart apart, and is the metric key in Then & Now.",
+"F820": "Create a report with two charts and look at what is stored.",
+"F821": "The number of days back and the two charts with their ids are stored, and nothing else.",
+"F822": "The report stays up to date, because no day and no number is kept.",
+"F823": "Read the same report on the day it was made and half an hour into the next day of the instance.",
+"F824": "The first covers 5 Jul to 2 Oct 2026, the second 6 Jul to 3 Oct 2026.",
+"F825": "Opened later, the report covers the days up to that day.",
+"F826": "Ask for a report without a section, with an unknown chart, with a chart of another level, over 0 days and over 3651 days.",
+"F827": "Each is refused with its own reason and nothing is stored.",
+"F828": "The user is told why, and no broken report appears.",
+"F829": "Two reasons apply at once and the other one is named.",
 "F83": "sectionPicking.ts holds the pure rules: groupsOf(offered, search) answers { heading?, count, sections }[]; a heading exists only when two different categories are offered, counting sections without one as Other, last; count is of all offered in it, not of the matches; a group without a match is left out. Search ignores case and outer blanks and looks at the name only.",
+"F830": "Send the content of one type under the other, or a metrics report without days and charts, for one unit and for several.",
+"F831": "The request is answered as invalid and nothing is stored.",
+"F832": "No report of a mixed kind can appear among the user's reports.",
+"F833": "The words of the message are unhelpful.",
+"F834": "Create a report without a choice about notes, and one with notes and the names of their authors.",
+"F835": "The first reads as no notes and stores no choice; the second keeps the choice in the words a Then & Now report uses.",
+"F836": "The notes choice works for this type as for the other.",
+"F837": "Notes that are turned off explicitly are stored in other words.",
+"F838": "Read a report of a later version that holds an unknown kind of section, an unknown chart and a chart of another level.",
+"F839": "The known sections are answered with their ids, and the stored report is unchanged.",
 "F84": "sectionOrder.ts holds moved(ids, id, direction), used by every type. Then & Now applies it to what is shown and leaves each hidden section where it is in the stored list.",
+"F840": "The report opens with what this version can show, and loses nothing.",
+"F841": "Nothing is written to the log about what was skipped.",
+"F842": "Read and list a report whose range is a fixed period, a word, or days that are no number.",
+"F843": "Reading it is refused as made by a later version, and the list still names it.",
+"F844": "The user never sees numbers for days nobody chose, and can still find the report.",
+"F845": "The range is missing altogether, or is a stored 0, and a default is taken.",
+"F846": "On the free version, read what may be created with no report, with a Then & Now report and with one of each, and ask for a second metrics report.",
+"F847": "The full types are named, creation is blocked only when all are full, the first metrics report is made and the second refused.",
+"F848": "A user of the free version gets one metrics report beside their Then & Now report.",
+"F849": "Read the choices for several units, and ask for a metrics report on two units.",
+"F850": "Only Then & Now is offered; each unit is answered that the type is not supported, and nothing is stored.",
+"F851": "Nobody is offered something that cannot be made yet.",
+"F852": "Read a Then & Now report together with the content of a metrics report.",
+"F853": "It is answered as before, and has no metrics content.",
+"F854": "An existing Then & Now report stays what it was.",
+"F855": "Ask for the list, the choices and a whole metrics report in one request.",
+"F856": "All of it is answered without an error.",
+"F857": "No page is refused for asking too much.",
+"F858": "The cost of the request rises but stays below the limit.",
+"F859": "Compare the answers the browser tests use with those the server gives.",
 "F86": "Then & Now offers no category and mayRepeat is false. A metric in the report reads 'in report' in the picker in place of Add. When editing, one that was not captured reads 'Not captured for this report'. One that is shown but not captured can be removed, and then not added again.",
+"F860": "They are the same.",
+"F861": "What the browser tests prove holds with the real server.",
+"F862": "Open a report with three charts, the scatterplot twice, where the organisation renamed its terms.",
+"F863": "The charts show in the chosen order under their picker names, once each, for the days the server names; the header names the days and the last update.",
+"F864": "The user reads the report as it was put together, and knows what it covers.",
+"F865": "The order is reversed, because this report reads the same both ways; the rows about upper units, loading, failures and scrolling catch that.",
+"F866": "Open a report of an upper unit, first while its data loads and then loaded.",
+"F867": "Both times the charts are named after the level's own items.",
+"F868": "The user reads the words of their level.",
+"F869": "The word for the size is wrong inside the body of the chart.",
 "F87": "Buttons are named 'Add <name>', 'Remove <name>' and as today for the moves. Removing puts the focus on the next row's remove button, else the previous one's, else 'Add sections'; adding a section that cannot be added again puts it on the next Add, else Done. The role=status line says '<name> is now n of m', '<name> added', '<name> removed'.",
+"F870": "Open the explanation of a chart in a report.",
+"F871": "The explanation opens; there is no list of data, no trend and no rating.",
+"F872": "The report is for reading, and still explains its charts.",
+"F873": "The same controls are there under other labels.",
+"F874": "Open a report while the answers of its sections are held back one by one.",
+"F875": "Each section shows its title and a spinner until its own answer is there.",
+"F876": "A slow section keeps no other from being read.",
+"F877": "Open a report where two of three sections fail, then press Retry.",
+"F878": "The two say that they could not load, the third shows, and Retry asks exactly the two failed questions again.",
+"F879": "The user knows what is missing and can get it back.",
 "F88": "An empty list shows 'No sections yet' in place of 'Choose at least one section'; the server's refusal copy stays for a refusal.",
+"F880": "Open a report while its unit cannot be read, then press Retry once.",
+"F881": "Every section says that it could not load, and all come back after the Retry.",
+"F882": "One press brings the report back.",
+"F883": "Open a report with one section 0.9 screens below what is in view and one 3 screens below, then scroll.",
+"F884": "The near one loads, the far one waits with its spinner until it comes near.",
+"F885": "A long report opens quickly.",
+"F886": "The reach is any other distance from 0.9 up to 3 screens.",
+"F887": "Open a report of a later version of which no section is known.",
+"F888": "It says that this version can show none of the sections.",
+"F889": "The user is not left with an empty page.",
 "F89": "The acceptance designer may add these targets as empty shapes so the RED compiles: reportTypeSections.ts (types only), sectionPicking.ts and sectionOrder.ts (functions answering an empty list or the list unchanged), sectionsStepOf.ts (a step that draws nothing). ReportSectionsTestKit.tsx is the crafter's; the oracles use their own kit.",
+"F890": "Compare the charts the page can draw with those the server offers, for the lowest level and for upper levels.",
+"F891": "They are the same charts, each once.",
+"F892": "Every chart that can be picked can also be shown.",
+"F893": "A name is tied to the wrong chart.",
+"F894": "Choose Metrics, enter 30 days, add four charts with one of them twice, remove one, move one up, create.",
+"F895": "The steps are Type, Start and Sections; 90 days stand there at first; Create waits for a chart; the days and the charts are sent as listed, and the new report opens.",
+"F896": "The user gets the report they put together.",
+"F897": "Pressing Create twice quickly sends two reports.",
+"F898": "Enter 0, 3651, -5, 1.5 and nothing, then 1 and 3650.",
+"F899": "For the first five, Next is disabled and the field says 'Choose 1 to 3650 days'; for the last two, Next works and the words are gone.",
 "F9": "Each section loads on its own: its title with a spinner while it loads, 'Could not load' with Retry when it fails, while the others still show. A number of an earlier range is never shown as current",
 "F90": "Browser only: what the wizard sends for Then & Now, its fields and their meaning, does not change",
+"F900": "The user learns at once which numbers are possible.",
+"F901": "Go to the name with 90 days and with 1 day, then type a name and change the days again.",
+"F902": "The name reads 'Metrics, last 90 days', then 'Metrics, last day', and the typed name stays.",
+"F903": "The name fits the report, and one's own name is never overwritten.",
+"F904": "A name that was emptied comes back after the days change.",
+"F905": "Open the picker on a unit of the lowest level with six renamed terms, and on an upper unit.",
+"F906": "The charts stand in the three groups of the Metrics tab with the number of each, in its order, under names in the organisation's words.",
+"F907": "The user finds a chart where and as they know it from the Metrics tab.",
+"F908": "The organisation renamed Work Item or Feature and the picker keeps the default word.",
+"F909": "Fill in a metrics report with notes in the PDF, change to Then & Now and back, then create.",
 "F91": "Step Sections in the report wizard of one and of several units",
+"F910": "Days, charts and name start afresh each time; the notes choice stays and is sent with the names of the authors.",
+"F911": "Nothing of one type ends up in the other, and the notes choice is made once.",
+"F912": "Notes without the names of their authors are not sent for this type.",
+"F913": "Open the wizard with both types free and create without changing anything.",
+"F914": "Then & Now is chosen, and its report is sent exactly as before the new type existed.",
+"F915": "Users of Then & Now notice no difference.",
+"F916": "A Then & Now report the user changed is sent differently; the existing tests of its steps hold that.",
+"F917": "Open the wizard on the free version when one of the two types has its one report.",
+"F918": "The full type cannot be chosen and says why by its name; the other one is chosen and Next works.",
+"F919": "The user knows before filling anything in, and can still create the other type.",
 "F92": "As shared: reports imports the public entry of flow-metrics, never the reverse",
+"F920": "The sentence stands under the wrong type.",
+"F921": "Open the wizard for several units.",
+"F922": "Then & Now is the only type.",
+"F923": "Nobody picks a type that would be refused.",
+"F924": "Save a report with notes and names, with notes without names, and with notes turned off.",
+"F925": "Each choice is stored in its own word, which other versions read.",
+"F926": "The choice made is the one the report keeps.",
+"F927": "Notes without names, or turned off explicitly, are kept wrongly for a metrics report alone; this test uses a Then & Now report.",
+"F928": "Read and rename a report whose notes choice this version has no word for.",
+"F929": "It reads as no notes, and the stored choice stays.",
 "F93": "The search matches nothing",
+"F930": "No name is printed by mistake, and the later version finds its choice again.",
+"F931": "Read a Then & Now report of an older version, choose notes, then change something else.",
+"F932": "It prints no notes at first, and keeps the choice after the other change.",
+"F933": "An existing Then & Now report keeps the choice it has.",
+"F934": "Fill in the step Sections for a made-up type that knows nothing about notes, and choose notes without names.",
+"F935": "The choice stands between the sections and the name, and is sent once it was touched.",
+"F936": "Every type of report has the notes choice.",
+"F937": "Look at the layer of every type of the reports module.",
+"F938": "Each one is placed in its layer, the new ones included.",
+"F939": "Nothing visible; later changes to reports stay cheap.",
 "F94": "O1",
+"F940": "Compare what the compiled reports module reaches, and who reaches it, with the lists of what is allowed.",
+"F941": "Reports reaches flow metrics through its public entry only, and flow metrics never reaches reports.",
+"F942": "Nothing visible; later changes to flow metrics do not break reports.",
+"F943": "A report a later version stored, with settings, a list and unknown members and sections, is only renamed; gets other days; has sections moved, added and removed; has two sections of the same chart change places; has a chart removed and added again over the longest range",
+"F944": "The row differs only in what was asked, member by member. Asked sections stand in the asked order with all they held, a new one gets a number above every stored one, sections this version does not show stand behind, and the list of section ids follows. The answer names the days and the shown sections as saved",
+"F945": "After a change the report shows what the user chose, and nothing a newer version stored is lost",
+"F946": "In one change the last section is removed and another added; in the report of an upper unit a chart only upper units have is kept and added",
+"F947": "The added section gets an id the report never had, the kept ones keep theirs, and the upper unit holds its own chart twice",
+"F948": "An added chart is a new section and does not take over what a removed one held",
+"F949": "A metrics report is saved with another choice about notes in the PDF, and nothing said about days and sections",
 "F95": "The sections a creation or an edit sends",
+"F950": "The new choice is answered and stored, and the rest of the row stays as it was apart from the name",
+"F951": "The choice whether notes are printed can be changed on a metrics report too",
+"F952": "A section the report does not hold, one of an unknown kind, one whose chart the level lacks, one given another chart, one named twice, no section left, an unknown chart, a chart the level lacks, 0 days and 3651 days",
+"F953": "Each is refused with its own reason, and the row stays as it was, its name included",
+"F954": "The user is told why the change was not saved, and the report stays as it was",
+"F955": "the reason named first differs when one request is wrong in two ways",
+"F956": "Other days and sections are saved on a report somebody else changed meanwhile",
+"F957": "The save is refused as outdated, with the answer the wizard is tested with, and the row stays",
+"F958": "Nobody overwrites another person's change without knowing",
+"F959": "two saves arriving at the same moment both succeed",
 "F96": "Whether an unchanged order was touched and put back",
+"F960": "Charts sent for a Then & Now report, numbers of a metric sent for a metrics report, shown metrics sent for a metrics report",
+"F961": "Each is an invalid request and leaves the row as it was",
+"F962": "A Then & Now report is not touched by the settings of another type, nor the other way round",
+"F963": "the Then & Now part sent for a metrics report is accepted",
+"F964": "Days back are sent for a report that belongs to another unit",
+"F965": "The change is refused as not found",
+"F966": "A report can be changed only on its own unit",
+"F967": "A change of a report over a fixed period, of one whose row names its days twice, and of one whose row names a setting twice",
+"F968": "Each is refused as made by a newer version, and the row stays as it was",
+"F969": "A report this version cannot read safely is left alone",
 "F97": "Every offered section that matches is in exactly one group, in the order offered, and every heading's count is that of its category without a search",
+"F970": "The report types, the list, the report and a save of new days, order, charts and name are asked of the server",
+"F971": "The answers equal the sample the browser tests read, apart from the token a save makes anew",
+"F972": "What the wizard and the page are tested with is what users get",
+"F973": "Edit is pressed on the page of a report over 45 days; the days are changed and the steps walked back to the type",
+"F974": "The wizard shows the stored charts in order, the notes choice, 45 days and the stored name. The name stays when the days change, and the type cannot be changed",
+"F975": "The user changes the report as it is and does not start again",
+"F976": "the step for the type leaves out the other types",
+"F977": "A chart is moved up, one of two equal charts is removed and the same chart added again, the name and the days are changed, and the report is saved",
+"F978": "The new name, the days and the charts in the listed order are sent with the token as read, with an id only for stored sections. The page then shows the new name, days, charts and order",
+"F979": "The page shows the report as the user changed it",
 "F98": "Offered sections with an optional category out of four, and a search taken from a name or made up",
-"F99": "one category only"
+"F980": "the page shows something wrong for a moment before the report is read again",
+"F981": "Edit is pressed in the list of reports, only the name is changed, and the report is saved",
+"F982": "The wizard starts with what is stored. Only the name and the token are sent, no days and no sections, and the list shows the new name",
+"F983": "A report can be renamed from the list without touching its content",
+"F984": "days and sections are sent after a move that was moved back",
+"F985": "A save is refused for an unknown section, for a section named twice, and because somebody else changed the report",
+"F986": "The wizard stays open with the entered name and charts and names the reason; an outdated save reads as it does for Then & Now",
+"F987": "The user learns why nothing was saved and loses no work",
+"F988": "the words name a section but do not help the user",
+"F989": "Somebody without the right to change the unit creates, changes or deletes a report",
+"F99": "one category only",
+"F990": "It is refused and nothing is stored or removed. The right is judged before the report is looked up, so its type makes no difference",
+"F991": "Only those who may change a unit change its reports",
+"F992": "the right is judged by the type of the report, since the example is a Then & Now report",
+"F993": "Somebody who may change a unit writes, changes and removes notes on a report",
+"F994": "The notes are stored, changed and removed by code that knows no type",
+"F995": "Notes work on a metrics report as on any other",
+"F996": "notes are refused for one type of report, since the example names no metrics report",
+"F997": "A stored metrics report is deleted",
+"F998": "It is gone from the unit",
+"F999": "A metrics report can be deleted"
 },
 "product": {
 "decisions": [
