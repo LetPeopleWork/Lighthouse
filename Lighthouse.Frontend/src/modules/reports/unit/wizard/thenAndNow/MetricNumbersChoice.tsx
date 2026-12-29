@@ -8,7 +8,7 @@ import {
 import type React from "react";
 import { useId } from "react";
 import { NO_NUMBER_SHOWN } from "../reportRefusalCopy";
-import { lacksANumber, type OfferedNumber } from "./sectionsDraft";
+import { lacksANumber, type OfferedNumber } from "./metricNumbers";
 
 interface MetricNumbersChoiceProps {
 	/** The metric the numbers belong to, which names their group. */

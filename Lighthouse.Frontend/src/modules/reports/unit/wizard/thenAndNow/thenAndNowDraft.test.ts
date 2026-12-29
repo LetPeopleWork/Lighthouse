@@ -10,7 +10,8 @@ import type {
 	IReportTemplates,
 	ReportNotesInPdf,
 } from "../../../models/Report";
-import { withMetricTicked, withNumberTicked } from "./sectionsDraft";
+import { withNumberTicked } from "./metricNumbers";
+import { withMetricTicked } from "./sectionsDraft";
 import {
 	defaultNameOf,
 	lengthOf,

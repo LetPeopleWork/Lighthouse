@@ -16,16 +16,15 @@ import { visuallyHidden } from "../../panels/ThenNowLineParts";
 import { NO_SECTION_SHOWN } from "../reportRefusalCopy";
 import type { ReportTypeStepProps } from "../reportTypeStepProps";
 import MetricNumbersChoice from "./MetricNumbersChoice";
+import { offeredNumbersOf, withNumberTicked } from "./metricNumbers";
 import NotesInPdfChoice from "./NotesInPdfChoice";
 import SectionRow from "./SectionRow";
 import {
 	isCaptured,
 	listedMetricsOf,
 	moveSection,
-	offeredNumbersOf,
 	shownMetricsOf,
 	withMetricTicked,
-	withNumberTicked,
 } from "./sectionsDraft";
 import {
 	nameOf,

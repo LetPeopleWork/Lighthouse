@@ -8,12 +8,11 @@ import type {
 	IReportTemplates,
 	ReportMetricKey,
 } from "../../../models/Report";
+import { everyShownMetricHasANumber, offeredNumbersOf } from "./metricNumbers";
 import {
-	everyShownMetricHasANumber,
 	listedMetricsOf,
 	moveSection,
 	offeredMetricsOf,
-	offeredNumbersOf,
 	type SectionsDraft,
 	withMetricTicked,
 } from "./sectionsDraft";
