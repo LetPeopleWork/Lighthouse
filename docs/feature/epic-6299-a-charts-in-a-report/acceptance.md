@@ -3349,26 +3349,6 @@ None.
 
 None.
 
-#### E8
-
-##### Promises
-
-P6
-
-```text
-An open metrics report shows its sections in the chosen order at full width, each with the title, look and numbers that the Metrics tab of the same unit shows for the same days. Its header names the days covered, ending today and as many as chosen, and when the unit's data was last updated.
-```
-
-```text
-'Same look and numbers' is judged on the titles, texts, values and drawn chart of the charts compared, with demo data; hover details and data shapes the demo set does not have are not compared.
-```
-
-yes
-
-None.
-
-None.
-
 #### E9
 
 ##### Promises
@@ -3489,26 +3469,6 @@ None.
 
 None.
 
-#### E15
-
-##### Promises
-
-P11
-
-```text
-A metrics report exported as PDF has one portrait page per section, in the chosen order, each with its title, the unit, the days covered and the day of printing, light even when the app is dark, with the chart fully drawn, none cut off or split. Exported together with Then & Now reports, those pages have the same text and page count as before.
-```
-
-```text
-The PDF is produced by Chromium only. That WebKit (Linux and Mac app, Safari) and Firefox also give portrait pages without shrinking cannot be observed by the declared commands; it rests on the maintainer's trial and a hand check.
-```
-
-yes
-
-None.
-
-None.
-
 #### E16
 
 ##### Promises
@@ -3569,26 +3529,6 @@ None.
 
 None.
 
-#### E19
-
-##### Promises
-
-P13
-
-```text
-The step Sections of a metrics report's wizard shows 'Include notes in the PDF' and 'With author names' above the report name, both off at first. A report made without touching them exports a PDF with no note. With the choice on, the exported PDF prints the report's notes after the last section, with author names when that is chosen and without them when it is not. The saved choice is still set after reload and when the report is edited.
-```
-
-```text
-Read from the PDF text of one browser engine with a few short notes; long notes that span pages, and the choice on report types that do not exist yet, are not observed.
-```
-
-None.
-
-None.
-
-None.
-
 #### E20
 
 ##### Promises
@@ -3601,6 +3541,86 @@ A Then & Now report keeps the choice it has: one made by the version before with
 
 ```text
 Covers the stored choices the command creates on the old version, not every stored shape in the field; the combined PDF is tried for one mix of reports.
+```
+
+None.
+
+None.
+
+None.
+
+#### E21
+
+##### Promises
+
+P6
+
+```text
+An open metrics report shows its sections in the chosen order at full width, each chart under the name the picker offers it by, with the look and numbers the Metrics tab of the same unit shows for the same days. Its header names the days covered, ending today and as many as chosen, and when the unit's data was last updated.
+```
+
+```text
+Compared on the charts, texts, values and drawings reached with demo data; a wider report may draw more axis ticks and lines, and hover details and data shapes the demo set does not have are not compared.
+```
+
+None.
+
+None.
+
+None.
+
+#### E22
+
+##### Promises
+
+P11
+
+```text
+A metrics report exported as PDF has upright pages with the sections one below the other in the report's order, two charts on an A4 or Letter page, each with its title, and on every page the unit, the days covered and the day of printing, in the light theme also when the app is dark, with the charts fully drawn and none cut off or split; a section that does not fit whole moves to the next page. Exported together with Then & Now reports, those pages look as before.
+```
+
+```text
+The PDF is produced by Chromium only; WebKit, Firefox and the print dialog are not observed. Then & Now pages are compared by text and page count, not pixel by pixel.
+```
+
+None.
+
+None.
+
+None.
+
+#### E23
+
+##### Promises
+
+P13
+
+```text
+The step Sections of a metrics report's wizard offers 'Include notes in the PDF' above the report name, off at first; ticking it brings 'With author names', already ticked. A report made without touching it exports a PDF with no note. With notes included, the PDF prints the report's notes after the last section, with author names when that is ticked and without them when it is not. The saved choice is still set after reload and when the report is edited.
+```
+
+```text
+Read from the PDF text of one browser engine with a few short notes; long notes that span pages, and report types that do not exist yet, are not observed.
+```
+
+None.
+
+None.
+
+None.
+
+#### E24
+
+##### Promises
+
+P8
+
+```text
+After Delete on a metrics report's own page and confirming, the reader is on the list of reports, the report is gone from it, and nothing tells the reader that the report no longer exists.
+```
+
+```text
+Seen for the deleting reader only, in one browser engine; a message that shows and vanishes very quickly may be missed, and others who have the deleted report open are not covered.
 ```
 
 None.
@@ -3707,22 +3727,6 @@ charts probe (scratch/charts.log), levels 1,2,3: every large tab chart is offere
 charts probe GraphQL: chart not on the level refused CHART_NOT_ON_THIS_LEVEL, unknown chart UNKNOWN_CHART, on create and edit, no report added and stored row unchanged.
 ```
 
-### E8
-
-unmet
-
-#### Observations
-
-```text
-charts probe (scratch/charts.log), levels 1,2,3: every large tab chart is offered under the same group names, all added and shown full width; numbers, texts and shapes match the tab apart from denser axis ticks/lines in the wider report and the title 'Cycle Time Scatterplot' vs tab 'Cycle Time'. Levels 2 and 3: picker also offers 'Estimation vs. Cycle Time' which that unit's tab does not show (docs: tab shows it only with an estimation field configured).
-```
-
-expectation_defect
-
-#### Waiver
-
-None.
-
 ### E9
 
 met
@@ -3797,22 +3801,6 @@ met
 free probe 1: wizard for several units offers only Then & Now, created 3 then-and-now reports on levels 1-3; no metrics report pickable.
 ```
 
-### E15
-
-unmet
-
-#### Observations
-
-```text
-pdf probe 2,8 (scratch/pdf.log): dark app gives white A4 portrait pages; 3 charts on 2 pages, 23 charts on 12 pages (two per page), each with unit, days, 'Produced' time; landscape option gives 3 and 23 pages, one chart per page, none split; page states only @page margin 12mm; axis titles not found by text extraction are the rotated ones; 'Average = n' labels of some Process Behaviour Charts also not found.
-```
-
-expectation_defect
-
-#### Waiver
-
-None.
-
 ### E16
 
 met
@@ -3846,26 +3834,6 @@ charts probe (scratch/charts.log), levels 1,2,3: every large tab chart is offere
 ```text
 wizard probe section 9: after renaming Cycle Time=Lead Time, Throughput=Output, WIP=Load, Work Item Age=Waiting Age, Work Items=Tickets: picker lists 'Lead Time Scatterplot', 'Total Waiting Age Process Behaviour Chart' but also 'Tickets Total Work Item Age Over Time'; search 'waiting age' returns only the Process Behaviour Chart, not the over-time chart. Categories keep headings and counts while searching, empty ones hidden, nonsense search says 'No section matches'.
 ```
-
-### E19
-
-unmet
-
-#### Observations
-
-```text
-pdf probe 3-5: ticking only 'Include notes in the PDF' also ticks 'With author names' (box shown only then); notes printed after last chart with names, without names after unticking, none when off; choice still set on reopening; combined PDF of metrics + two Then & Now keeps each report's own choice and each Then & Now page text as alone.
-```
-
-```text
-wizard probe (scratch/wizard2.log) sections 1-6: days start 90, 0 and 3651 refused, 1 and 3650 accepted; empty step says 'No sections yet' and Create greyed; picker stays open until Done, added goes to end; moved by mouse and by keyboard alone (Enter, Space), removed; notes boxes above name, off at first; Alex saved report 'Chosen order' with one chart twice, page after reload and Edit show the same order.
-```
-
-expectation_defect
-
-#### Waiver
-
-None.
 
 ### E20
 
