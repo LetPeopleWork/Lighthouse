@@ -7,7 +7,7 @@ interface SectionRowProps {
 	disabled: boolean;
 	onRemove: () => void;
 	removeButtonRef: React.Ref<HTMLButtonElement>;
-	/** What can be set inside the section, beside its name and below it on a narrow screen. */
+	/** What can be set inside the section, beside its name and below it on a narrow screen. Without it the name has the room. */
 	children?: React.ReactNode;
 	/** The buttons that move the section, before the one that removes it. */
 	moveButtons: React.ReactNode;
@@ -25,7 +25,10 @@ const SectionRow: React.FC<Readonly<SectionRowProps>> = ({
 	<Box
 		sx={{
 			display: "grid",
-			gridTemplateColumns: { xs: "1fr auto", sm: "180px 1fr auto" },
+			gridTemplateColumns: {
+				xs: "1fr auto",
+				sm: children ? "180px 1fr auto" : "1fr auto auto",
+			},
 			gridTemplateAreas: {
 				xs: '"name buttons" "settings settings"',
 				sm: '"name settings buttons"',
