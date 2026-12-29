@@ -7,12 +7,21 @@ import dayjs from "dayjs";
 import type React from "react";
 import ForecastInfoList from "../../../components/Common/Forecasts/ForecastInfoList";
 import ItemListManager from "../../../components/Common/ItemListManager/ItemListManager";
-import type { ManualForecast } from "../../../models/Forecasts/ManualForecast";
+import type { IHowManyForecast } from "../../../models/Forecasts/HowManyForecast";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
+import { localeDateFormat } from "../localeDateFormat";
+
+/** The figures together with the types and the day they were asked for. */
+type NewItemForecastResult = {
+	readonly itemTypes: readonly string[];
+	/** As yyyy-MM-dd. */
+	readonly targetDay: string;
+	readonly howManyForecasts: IHowManyForecast[];
+};
 
 interface NewItemForecasterProps {
-	newItemForecastResult: ManualForecast | null;
+	newItemForecastResult: NewItemForecastResult | null;
 	startDate: dayjs.Dayjs | null;
 	endDate: dayjs.Dayjs | null;
 	targetDate: dayjs.Dayjs | null;
@@ -21,7 +30,6 @@ interface NewItemForecasterProps {
 	onEndDateChange: (value: dayjs.Dayjs | null) => void;
 	onTargetDateChange: (value: dayjs.Dayjs | null) => void;
 	onWorkItemTypesChange: (types: string[]) => void;
-	onInputChange: (complete: boolean) => void;
 	workItemTypes: string[];
 }
 
@@ -35,77 +43,20 @@ const NewItemForecaster: React.FC<NewItemForecasterProps> = ({
 	onEndDateChange,
 	onTargetDateChange,
 	onWorkItemTypesChange,
-	onInputChange,
 	workItemTypes,
 }) => {
 	const { getTerm } = useTerminology();
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 
-	const reportInputChange = (
-		nextStartDate: dayjs.Dayjs | null,
-		nextEndDate: dayjs.Dayjs | null,
-		nextTargetDate: dayjs.Dayjs | null,
-		nextWorkItemTypes: string[],
-	) => {
-		onInputChange(
-			nextStartDate !== null &&
-				nextEndDate !== null &&
-				nextTargetDate !== null &&
-				nextWorkItemTypes.length > 0,
-		);
-	};
-
-	const handleStartDateChange = (value: dayjs.Dayjs | null) => {
-		onStartDateChange(value);
-		reportInputChange(value, endDate, targetDate, selectedWorkItemTypes);
-	};
-
-	const handleEndDateChange = (value: dayjs.Dayjs | null) => {
-		onEndDateChange(value);
-		reportInputChange(startDate, value, targetDate, selectedWorkItemTypes);
-	};
-
-	const handleTargetDateChange = (value: dayjs.Dayjs | null) => {
-		onTargetDateChange(value);
-		reportInputChange(startDate, endDate, value, selectedWorkItemTypes);
-	};
-
 	const handleAddWorkItemType = (type: string) => {
-		if (selectedWorkItemTypes.includes(type)) {
-			return;
+		if (!selectedWorkItemTypes.includes(type)) {
+			onWorkItemTypesChange([...selectedWorkItemTypes, type]);
 		}
-		const next = [...selectedWorkItemTypes, type];
-		onWorkItemTypesChange(next);
-		reportInputChange(startDate, endDate, targetDate, next);
 	};
 
 	const handleRemoveWorkItemType = (type: string) => {
-		const next = selectedWorkItemTypes.filter((t) => t !== type);
-		onWorkItemTypesChange(next);
-		reportInputChange(startDate, endDate, targetDate, next);
+		onWorkItemTypesChange(selectedWorkItemTypes.filter((t) => t !== type));
 	};
-
-	function getLocaleDateFormat(): string {
-		const date = new Date(2000, 0, 2);
-		const formatter = new Intl.DateTimeFormat(undefined);
-		const parts = formatter.formatToParts(date);
-		const format = parts
-			.map((part) => {
-				switch (part.type) {
-					case "day":
-						return "DD";
-					case "month":
-						return "MM";
-					case "year":
-						return "YYYY";
-					default:
-						return part.value;
-				}
-			})
-			.join("");
-
-		return format;
-	}
 
 	return (
 		<Grid container spacing={3}>
@@ -125,10 +76,10 @@ const NewItemForecaster: React.FC<NewItemForecasterProps> = ({
 										label="From"
 										value={startDate}
 										onChange={(value) =>
-											handleStartDateChange(value as dayjs.Dayjs | null)
+											onStartDateChange(value as dayjs.Dayjs | null)
 										}
 										maxDate={endDate || undefined}
-										format={getLocaleDateFormat()}
+										format={localeDateFormat()}
 										sx={{ width: "100%" }}
 									/>
 								</LocalizationProvider>
@@ -139,11 +90,11 @@ const NewItemForecaster: React.FC<NewItemForecasterProps> = ({
 										label="To"
 										value={endDate}
 										onChange={(value) =>
-											handleEndDateChange(value as dayjs.Dayjs | null)
+											onEndDateChange(value as dayjs.Dayjs | null)
 										}
 										minDate={startDate || undefined}
 										maxDate={targetDate || undefined}
-										format={getLocaleDateFormat()}
+										format={localeDateFormat()}
 										sx={{ width: "100%" }}
 									/>
 								</LocalizationProvider>
@@ -161,10 +112,10 @@ const NewItemForecaster: React.FC<NewItemForecasterProps> = ({
 								label="Target Date"
 								value={targetDate}
 								onChange={(value) =>
-									handleTargetDateChange(value as dayjs.Dayjs | null)
+									onTargetDateChange(value as dayjs.Dayjs | null)
 								}
 								minDate={endDate || dayjs()}
-								format={getLocaleDateFormat()}
+								format={localeDateFormat()}
 								sx={{ width: "100%" }}
 							/>
 						</LocalizationProvider>
@@ -189,9 +140,9 @@ const NewItemForecaster: React.FC<NewItemForecasterProps> = ({
 
 						<Grid container spacing={2} sx={{ mt: 1 }}>
 							<Grid size={{ xs: 12 }}>
-								{newItemForecastResult && selectedWorkItemTypes.length > 0 && (
+								{newItemForecastResult && (
 									<ForecastInfoList
-										title={`How many ${selectedWorkItemTypes.join(", ")} ${workItemsTerm} will you add until ${targetDate?.format("YYYY-MM-DD")}?`}
+										title={`How many ${newItemForecastResult.itemTypes.join(", ")} ${workItemsTerm} will you add until ${newItemForecastResult.targetDay}?`}
 										forecasts={newItemForecastResult.howManyForecasts}
 									/>
 								)}

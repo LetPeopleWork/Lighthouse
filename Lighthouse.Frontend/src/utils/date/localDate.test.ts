@@ -33,6 +33,13 @@ describe("formatLocalDate", () => {
 		);
 	});
 
+	it("writes four digits for a year that is still being typed", () => {
+		const day = new Date(2026, 0, 5);
+		day.setFullYear(20);
+
+		expect(formatLocalDate(day)).toBe("0020-01-05");
+	});
+
 	it("refuses a date that could not be parsed", () => {
 		// Left unchecked this returns the string "NaN-NaN-NaN", which reads as a
 		// day everywhere it is used and corrupts a URL param or a query string

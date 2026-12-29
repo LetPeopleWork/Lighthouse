@@ -297,3 +297,12 @@ last examination names the narrowed promise.
 | X11 | `NewItemForecast` answers `itemCounts` with a percentile and a count, as `ManualForecast` does | Its fields were not listed |
 
 `AS_CONFIGURED` and `ON` give the same answer today, for REST as well, so no test can tell them apart.
+
+**What a user can notice after S1.** All of it follows from E4, E10 and P5; none of it is a new look.
+
+1. A forecast counts to exactly the day picked, also around midnight, and Feature dates behind the metrics charts are right west of UTC.
+2. An answer that comes late no longer appears after the input was cleared, the mode switched, a day removed or another unit opened. The result of the
+   unit left goes at once.
+3. After a failed run, the headings of the new item forecast name the types and the day of the result still shown.
+4. While a day of the new item forecast is half typed, the message is the existing sentence "Failed to run new item forecast. Please try again."
+   instead of a technical text of the server.

@@ -61,7 +61,9 @@ namespace Lighthouse.Backend.Modules.Forecasting
         public static IRequestExecutorBuilder AddForecastingToSchema(this IRequestExecutorBuilder schema)
             => schema
                 .AddDataLoader<FlowItemForecastLoader>()
-                .AddTypeExtension<FlowItemForecastField>();
+                .AddTypeExtension<FlowItemForecastField>()
+                .AddTypeExtension<UnitManualForecastField>()
+                .AddTypeExtension<UnitNewItemForecastField>();
 
         public static IServiceCollection AddLeafCapacity(this IServiceCollection services)
         {

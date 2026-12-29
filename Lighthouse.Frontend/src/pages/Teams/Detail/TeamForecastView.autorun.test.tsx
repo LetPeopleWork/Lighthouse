@@ -41,34 +41,12 @@ vi.mock("../../../components/Common/InputGroup/InputGroup", () => ({
 	),
 }));
 
-vi.mock("./ManualForecaster", () => ({
+vi.mock("../../../modules/forecasting/manual/ManualForecaster", () => ({
 	default: () => <div data-testid="manual-forecaster" />,
 }));
 
-vi.mock("./NewItemForecaster", () => ({
-	default: (props: Record<string, unknown>) => {
-		const onInputChange = props.onInputChange as
-			| ((complete: boolean) => void)
-			| undefined;
-		return (
-			<div data-testid="new-item-forecaster">
-				<button
-					type="button"
-					data-testid="widen-new-item-window"
-					onClick={() => onInputChange?.(true)}
-				>
-					Widen historical window
-				</button>
-				<button
-					type="button"
-					data-testid="clear-new-item-types"
-					onClick={() => onInputChange?.(false)}
-				>
-					Clear work item types
-				</button>
-			</div>
-		);
-	},
+vi.mock("../../../modules/forecasting/new-items/NewItemForecaster", () => ({
+	default: () => <div data-testid="new-item-forecaster" />,
 }));
 
 const backtestWindowSpy = vi.fn<(value: number | "") => void>();
@@ -110,7 +88,7 @@ const atlasTeam: Team = {
 
 const forecastService = {
 	runManualForecast: vi.fn(),
-	runItemPrediction: vi.fn().mockResolvedValue({}),
+	runItemPrediction: vi.fn(),
 	runBacktest: vi.fn().mockResolvedValue({}),
 	runRealityCheck: vi.fn(),
 };
@@ -127,81 +105,6 @@ const renderForecastView = () =>
 			</ApiServiceContext.Provider>
 		</SnackbarErrorHandler>,
 	);
-
-describe("auto-run new-item forecast", () => {
-	beforeEach(() => {
-		vi.useFakeTimers();
-		vi.clearAllMocks();
-		forecastService.runItemPrediction.mockResolvedValue({});
-	});
-
-	it("recomputes the new-item forecast automatically after a valid input change", async () => {
-		renderForecastView();
-		await act(async () => {
-			await vi.runAllTimersAsync();
-		});
-		forecastService.runItemPrediction.mockClear();
-
-		act(() => {
-			screen.getByTestId("widen-new-item-window").click();
-		});
-		act(() => {
-			vi.advanceTimersByTime(DEBOUNCE_MS);
-		});
-
-		expect(forecastService.runItemPrediction).toHaveBeenCalledTimes(1);
-	});
-
-	it("fires no run on page load until an input changes", async () => {
-		renderForecastView();
-
-		await act(async () => {
-			await vi.advanceTimersByTimeAsync(DEBOUNCE_MS * 2);
-		});
-
-		expect(forecastService.runItemPrediction).not.toHaveBeenCalled();
-	});
-
-	it("fires no run when the inputs become incomplete", async () => {
-		renderForecastView();
-		await act(async () => {
-			await vi.runAllTimersAsync();
-		});
-		forecastService.runItemPrediction.mockClear();
-
-		act(() => {
-			screen.getByTestId("clear-new-item-types").click();
-		});
-		act(() => {
-			vi.advanceTimersByTime(DEBOUNCE_MS);
-		});
-
-		expect(forecastService.runItemPrediction).not.toHaveBeenCalled();
-	});
-
-	it("shows only the latest run when input changes arrive in rapid succession", async () => {
-		renderForecastView();
-		await act(async () => {
-			await vi.runAllTimersAsync();
-		});
-		forecastService.runItemPrediction.mockClear();
-
-		act(() => {
-			screen.getByTestId("widen-new-item-window").click();
-		});
-		act(() => {
-			vi.advanceTimersByTime(DEBOUNCE_MS - 1);
-		});
-		act(() => {
-			screen.getByTestId("widen-new-item-window").click();
-		});
-		act(() => {
-			vi.advanceTimersByTime(DEBOUNCE_MS);
-		});
-
-		expect(forecastService.runItemPrediction).toHaveBeenCalledTimes(1);
-	});
-});
 
 describe("auto-run backtest", () => {
 	beforeEach(() => {

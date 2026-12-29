@@ -7,9 +7,8 @@ import type {
 	IForecastInputCandidates,
 } from "../../../models/Forecasts/ForecastInputCandidates";
 import { HowManyForecast } from "../../../models/Forecasts/HowManyForecast";
-import type { IManualForecast } from "../../../models/Forecasts/ManualForecast";
-import { ManualForecast } from "../../../models/Forecasts/ManualForecast";
 import { WhenForecast } from "../../../models/Forecasts/WhenForecast";
+import type { ManualForecast } from "../ManualForecast";
 import ManualForecaster from "./ManualForecaster";
 
 const mockCanUsePremiumFeatures = vi.fn(() => true);
@@ -28,34 +27,19 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 
 // Test data factory function
 const getMockManualForecast = (
-	overrides?: Partial<IManualForecast>,
-): ManualForecast => {
-	const defaults: IManualForecast = {
-		remainingItems: 10,
-		targetDate: new Date(),
-		whenForecasts: [
-			WhenForecast.new(50, dayjs().add(1, "week").toDate()),
-			WhenForecast.new(70, dayjs().add(2, "weeks").toDate()),
-		],
-		howManyForecasts: [
-			new HowManyForecast(60, 15),
-			new HowManyForecast(80, 20),
-		],
-		likelihood: 70,
-		filterApplied: false,
-	};
-
-	const merged = { ...defaults, ...overrides };
-	return new ManualForecast(
-		merged.remainingItems,
-		merged.targetDate,
-		merged.whenForecasts,
-		merged.howManyForecasts,
-		merged.likelihood,
-		merged.filterApplied,
-		merged.excludedSummary,
-	);
-};
+	overrides: Partial<ManualForecast> = {},
+): ManualForecast => ({
+	remainingItems: 10,
+	targetDate: new Date(),
+	whenForecasts: [
+		WhenForecast.new(50, dayjs().add(1, "week").toDate()),
+		WhenForecast.new(70, dayjs().add(2, "weeks").toDate()),
+	],
+	howManyForecasts: [new HowManyForecast(60, 15), new HowManyForecast(80, 20)],
+	likelihood: 70,
+	filterApplied: false,
+	...overrides,
+});
 
 vi.mock("@mui/x-date-pickers/DatePicker", () => ({
 	DatePicker: ({
@@ -157,23 +141,6 @@ describe("ManualForecaster component", () => {
 			expect(
 				screen.getByText("What is your target completion date?"),
 			).toBeInTheDocument();
-		});
-
-		it("should NOT render old 'When?' label", () => {
-			render(<ManualForecaster {...defaultProps} />);
-			expect(screen.queryByText("When?")).not.toBeInTheDocument();
-		});
-
-		it("should NOT render old 'How Many?' label", () => {
-			render(<ManualForecaster {...defaultProps} />);
-			expect(screen.queryByText("How Many?")).not.toBeInTheDocument();
-		});
-	});
-
-	describe("No Forecast button", () => {
-		it("should NOT render a Forecast button", () => {
-			render(<ManualForecaster {...defaultProps} />);
-			expect(screen.queryByText("Forecast")).not.toBeInTheDocument();
 		});
 	});
 

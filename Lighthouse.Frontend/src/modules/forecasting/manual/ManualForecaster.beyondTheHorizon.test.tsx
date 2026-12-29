@@ -2,8 +2,8 @@ import { render, screen } from "@testing-library/react";
 import type dayjs from "dayjs";
 import type React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { ManualForecast } from "../../../models/Forecasts/ManualForecast";
 import { WhenForecast } from "../../../models/Forecasts/WhenForecast";
+import type { ManualForecast } from "../ManualForecast";
 import ManualForecaster from "./ManualForecaster";
 
 vi.mock("../../../hooks/useLicenseRestrictions", () => ({
@@ -41,20 +41,20 @@ const percentile = (probability: number, beyondHorizon: boolean) => {
 	return forecast;
 };
 
-/** 480 Work Items for a Team that delivers about one every ten days: only the 50% has a day. */
-const theAnswer = () =>
-	new ManualForecast(
-		480,
-		new Date("2027-01-01T00:00:00Z"),
-		[
-			percentile(50, false),
-			percentile(70, true),
-			percentile(85, true),
-			percentile(95, true),
-		],
-		[],
-		0,
-	);
+/** 480 Work Items for a leaf unit that delivers about one every ten days: only the 50% has a day. */
+const theAnswer = (): ManualForecast => ({
+	remainingItems: 480,
+	targetDate: new Date("2027-01-01T00:00:00Z"),
+	whenForecasts: [
+		percentile(50, false),
+		percentile(70, true),
+		percentile(85, true),
+		percentile(95, true),
+	],
+	howManyForecasts: [],
+	likelihood: 0,
+	filterApplied: false,
+});
 
 const renderTheForecaster = () =>
 	render(
