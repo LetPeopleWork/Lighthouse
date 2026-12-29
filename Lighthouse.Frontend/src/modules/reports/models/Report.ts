@@ -105,7 +105,7 @@ export interface IMetricsReport extends IReportOfSomeType {
 /** A report as it is opened, told apart by what it holds. */
 export type OpenedReport = IReport | IMetricsReport;
 
-/** The report where it is a Then & Now report, the only one that can be edited and printed so far. */
+/** The report where it is a Then & Now report, the only one that can be printed so far. */
 export const thenAndNowReportIn = (
 	report: OpenedReport | undefined,
 ): IReport | undefined =>

@@ -1,7 +1,6 @@
 import { ApiError } from "../../services/Api/ApiError";
 import { askGraphQl } from "../../services/Api/askGraphQl";
 import type {
-	IReport,
 	IReportEdit,
 	IReportList,
 	IReportOwner,
@@ -24,7 +23,6 @@ import {
 	listItemOf,
 	openedReportOf,
 	removalOutcomeOf,
-	reportOf,
 	unexpectedAnswer,
 } from "./reportAnswers";
 import {
@@ -59,7 +57,7 @@ export interface IReportsApi {
 		owner: IReportOwner,
 		reportId: number,
 		edit: IReportEdit,
-	): Promise<IReport>;
+	): Promise<OpenedReport>;
 	deleteReport(owner: IReportOwner, reportId: number): Promise<void>;
 	/** The notes of one report, newest first. */
 	getNotes(owner: IReportOwner, reportId: number): Promise<IReportNote[]>;
@@ -163,13 +161,13 @@ export class ReportsApi implements IReportsApi {
 		owner: IReportOwner,
 		reportId: number,
 		edit: IReportEdit,
-	): Promise<IReport> {
+	): Promise<OpenedReport> {
 		const { editReport } = await askGraphQl(editReportMutation, {
 			unit: unitKeyOf(owner),
 			id: reportId,
 			edit,
 		});
-		return reportOf(reportIn(editReport), owner);
+		return openedReportOf(reportIn(editReport), owner);
 	}
 
 	async deleteReport(owner: IReportOwner, reportId: number): Promise<void> {

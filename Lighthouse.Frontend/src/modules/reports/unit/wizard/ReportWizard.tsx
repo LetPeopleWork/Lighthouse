@@ -10,9 +10,9 @@ import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { useUsageDataReporter } from "../../../../services/UsageData/usageDataReporter";
 import { reportFailedNavigation } from "../../../../utils/navigation";
 import type {
-	IReport,
 	IReportOwner,
 	IReportTemplates,
+	OpenedReport,
 	ReportChange,
 } from "../../models/Report";
 import { createdReportEventOf } from "../createdReportEvent";
@@ -49,7 +49,7 @@ interface ReportWizardProps {
 	ownerName?: string;
 	onClose: () => void;
 	/** The report as it was read, when the wizard changes it instead of creating one. */
-	editing?: IReport;
+	editing?: OpenedReport;
 	/** The types the unit already has its one free report of, as the server names them. */
 	fullTypes?: readonly string[];
 }
@@ -70,10 +70,10 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 	const isEditing = editing !== undefined;
 	const [activeStep, setActiveStep] = useState(firstStepOf(isEditing));
 	const words = isEditing ? EDITING : CREATING;
-	const [report, setReport] = useState(() =>
-		editing === undefined
-			? newReportInTheMaking(startingTypeOf(fullTypes))
-			: reportBeingChanged(editing),
+	const [report, setReport] = useState(
+		() =>
+			(editing && reportBeingChanged(editing)) ??
+			newReportInTheMaking(startingTypeOf(fullTypes)),
 	);
 	const { notesInPdf, touched, onNotesInPdfChange } = useNotesInPdf(
 		editing?.notesInPdf,
@@ -143,12 +143,12 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 	};
 
 	const save = async (
-		{ id, concurrencyToken }: IReport,
+		{ id, concurrencyToken }: OpenedReport,
 		change: WithoutNotesInPdf<ReportChange>,
 		bounds: IReportTemplates,
 	) => {
 		startSubmitting();
-		let saved: IReport;
+		let saved: OpenedReport;
 		try {
 			saved = await reportsApi.editReport(owner, id, {
 				...requestWithNotes(change, touched),

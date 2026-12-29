@@ -1,8 +1,8 @@
 import { createElement, type ReactElement } from "react";
 import type {
-	IReport,
 	IReportTemplates,
 	NewReport,
+	OpenedReport,
 	ReportChange,
 } from "../../models/Report";
 import type { WithoutNotesInPdf } from "./notesInPdf";
@@ -11,8 +11,8 @@ import type { ReportTypeStep } from "./reportTypeStep";
 import type { ReportTypeStepProps } from "./reportTypeStepProps";
 import {
 	definitionOf,
+	type ReportByType,
 	type ReportTypeOfWizard,
-	reportTypes,
 } from "./reportTypes";
 import { canMoveOn } from "./reportWizardRules";
 
@@ -47,15 +47,15 @@ export interface ReportInTheMaking {
 	) => WithoutNotesInPdf<ReportChange>;
 }
 
-const changeOf = <TDraft>(
-	{ edit }: ReportTypeDefinition<TDraft>,
+const changeOf = <TDraft, TReport>(
+	{ edit }: ReportTypeDefinition<TDraft, TReport>,
 	draft: TDraft,
 ): ReportInTheMaking["toChange"] =>
 	edit && ((templates) => edit.toChange(draft, templates));
 
-const withDraft = <TDraft>(
+const withDraft = <TDraft, TReport>(
 	type: ReportTypeOfWizard,
-	definition: ReportTypeDefinition<TDraft>,
+	definition: ReportTypeDefinition<TDraft, TReport>,
 	draft: TDraft,
 ): ReportInTheMaking => ({
 	type,
@@ -91,8 +91,21 @@ export const newReportInTheMaking = <K extends ReportTypeOfWizard>(
 	return withDraft(type, definition, definition.newDraft());
 };
 
-/** A report that was created before, as it stands. */
-export const reportBeingChanged = (report: IReport): ReportInTheMaking => {
-	const definition = reportTypes["then-and-now"];
-	return withDraft("then-and-now", definition, definition.edit.draftOf(report));
+const reportOfTypeBeingChanged = <K extends ReportTypeOfWizard>(
+	type: K,
+	report: ReportByType[K],
+): ReportInTheMaking | undefined => {
+	const definition = definitionOf(type);
+	return (
+		definition.edit &&
+		withDraft(type, definition, definition.edit.draftOf(report))
+	);
 };
+
+/** A report that was created before, as it stands, or undefined for a type whose reports cannot be changed. */
+export const reportBeingChanged = (
+	report: OpenedReport,
+): ReportInTheMaking | undefined =>
+	"metrics" in report
+		? reportOfTypeBeingChanged("metrics", report)
+		: reportOfTypeBeingChanged("then-and-now", report);

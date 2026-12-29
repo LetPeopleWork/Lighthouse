@@ -6,12 +6,7 @@ import { WidgetBody } from "../../../pages/Common/MetricsView/WidgetShell";
 import { queryStatusOf } from "../../../pages/Common/MetricsView/widgetStatus";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { reportFailedNavigation } from "../../../utils/navigation";
-import {
-	type IReport,
-	type IReportOwner,
-	type OpenedReport,
-	thenAndNowReportIn,
-} from "../models/Report";
+import type { IReportOwner, OpenedReport } from "../models/Report";
 import ReportContent from "./ReportContent";
 import ReportNotes from "./ReportNotes";
 import { reportsPathOf } from "./reportOwner";
@@ -26,13 +21,18 @@ import {
 	COULD_NOT_LOAD_REPORT,
 	finalFailureOf,
 } from "./wizard/reportRefusalCopy";
-import { isExportable } from "./wizard/reportTypes";
+import { isEditable, isExportable } from "./wizard/reportTypes";
 
 const LOADING = "Loading report…";
 const BODY_MIN_HEIGHT = 120;
 
 const isPrintable = (report: OpenedReport | undefined): boolean =>
 	report !== undefined && isExportable(report.templateKey);
+
+const editableIn = (
+	report: OpenedReport | undefined,
+): OpenedReport | undefined =>
+	report !== undefined && isEditable(report.templateKey) ? report : undefined;
 
 interface ReportViewProps {
 	owner: IReportOwner;
@@ -62,11 +62,11 @@ const ReportView: React.FC<Readonly<ReportViewProps>> = ({
 	const deletion = useReportDeletion(owner, () =>
 		reportFailedNavigation(navigate(reportsPath)),
 	);
-	const [editing, setEditing] = useState<IReport | null>(null);
+	const [editing, setEditing] = useState<OpenedReport | null>(null);
 	const status = queryStatusOf(isFetching, isError);
 	const finalFailure = finalFailureOf(error);
 	const changeable = isEditor ? report : undefined;
-	const editable = thenAndNowReportIn(changeable);
+	const editable = editableIn(changeable);
 	const pdfExport = useReportPdfExport(owner);
 	const exportWaiting = report === undefined && status === "loading";
 	const mayExport = exportWaiting || (!isError && isPrintable(report));
