@@ -11,7 +11,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import SnackbarErrorHandler from "../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import { Team } from "../../models/Team/Team";
 import { COULD_NOT_LOAD_MESSAGE } from "../../pages/Common/MetricsView/WidgetShell";
-import BacktestForecaster from "../../pages/Teams/Detail/BacktestForecaster";
 import TeamForecastView from "../../pages/Teams/Detail/TeamForecastView";
 import {
 	ApiServiceContext,
@@ -26,6 +25,7 @@ import {
 } from "../../tests/timeAndBlockedServer";
 import { cellText, turnColumn } from "../../tests/WorkItemsDialogTestKit";
 import { lightTheme } from "../../utils/theme/appThemes";
+import BacktestForecaster from "../forecasting/backtest/BacktestForecaster";
 import sample from "./samples/leaf-unit-metrics-answers.json";
 import throughputSample from "./samples/throughput-and-arrivals-answers.json";
 
@@ -96,10 +96,10 @@ vi.mock("../forecasting/manual/ManualForecaster", () => ({
 vi.mock("../forecasting/new-items/NewItemForecaster", () => ({
 	default: () => null,
 }));
-vi.mock("../../pages/Teams/Detail/ForecastRealityCheck", () => ({
+vi.mock("../forecasting/reality-check/ForecastRealityCheck", () => ({
 	default: () => null,
 }));
-vi.mock("../../pages/Teams/Detail/BacktestResultDisplay", () => ({
+vi.mock("../forecasting/backtest/BacktestResultDisplay", () => ({
 	default: () => null,
 }));
 vi.mock("../../components/Common/Charts/BarRunChart", () => ({
@@ -608,6 +608,8 @@ describe("The forecast view and the backtest of a leaf unit", () => {
 				onClearBacktestResult={nothing}
 				hasForecastFilter={filtered}
 				applyFilterOverride={true}
+				onApplyFilterOverrideChange={nothing}
+				realityCheck={undefined}
 				startDate={null}
 				endDate={null}
 				historicalMode="rolling"

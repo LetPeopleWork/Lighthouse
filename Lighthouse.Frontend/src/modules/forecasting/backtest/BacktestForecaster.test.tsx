@@ -5,7 +5,6 @@ import userEvent from "@testing-library/user-event";
 import dayjs from "dayjs";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { BacktestResult } from "../../../models/Forecasts/BacktestResult";
 import { HowManyForecast } from "../../../models/Forecasts/HowManyForecast";
 import { RunChartData } from "../../../models/Metrics/RunChartData";
 import { Team } from "../../../models/Team/Team";
@@ -17,6 +16,7 @@ import {
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import BacktestForecaster, { type HistoricalMode } from "./BacktestForecaster";
+import type { BacktestResult } from "./BacktestResult";
 
 vi.mock("../../../services/Api/askGraphQl", async (importOriginal) => ({
 	...(await importOriginal<object>()),
@@ -95,10 +95,10 @@ interface HarnessProps {
 const ControlledHarness = ({
 	onInputChange = () => {},
 	onClearBacktestResult = () => {},
-	onApplyFilterOverrideChange,
+	onApplyFilterOverrideChange = () => {},
 	backtestResult = null,
-	hasForecastFilter,
-	applyFilterOverride,
+	hasForecastFilter = false,
+	applyFilterOverride = true,
 	team = buildTeam(),
 	initialMode = "rolling",
 	initialWindowDays = 30,
@@ -124,6 +124,7 @@ const ControlledHarness = ({
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BacktestForecaster
 					team={team}
+					realityCheck={undefined}
 					backtestResult={backtestResult}
 					onClearBacktestResult={onClearBacktestResult}
 					hasForecastFilter={hasForecastFilter}

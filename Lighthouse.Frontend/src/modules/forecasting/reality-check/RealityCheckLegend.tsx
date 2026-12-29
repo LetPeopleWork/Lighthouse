@@ -1,6 +1,6 @@
 import { Box, Stack, Typography } from "@mui/material";
 import type React from "react";
-import { FORECAST_GRADES } from "../../../models/Forecasts/RealityCheckResult";
+import { FORECAST_GRADES } from "../../../models/Forecasts/ForecastGrade";
 import { appColors } from "../../../utils/theme/colors";
 import { gradeLegendCopy, legendTitles } from "./realityCheckCopy";
 import { GRADE_HELD } from "./realityCheckGrading";

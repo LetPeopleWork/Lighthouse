@@ -11,12 +11,12 @@ import {
 import { differenceInCalendarDays } from "date-fns";
 import type React from "react";
 import { useMemo } from "react";
-import type { BacktestResult } from "../../../models/Forecasts/BacktestResult";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { getPercentileColor } from "../../../utils/forecast/percentileColor";
 import { defaultColor } from "../../../utils/theme/colors";
+import type { BacktestResult } from "./BacktestResult";
 
 const ResultHeader = styled(Typography)({
 	marginBottom: "8px",

@@ -1,9 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import dayjs from "dayjs";
 import { describe, expect, it, vi } from "vitest";
-import type { BacktestResult } from "../../../models/Forecasts/BacktestResult";
 import { HowManyForecast } from "../../../models/Forecasts/HowManyForecast";
 import { RunChartData } from "../../../models/Metrics/RunChartData";
+import type { BacktestResult } from "./BacktestResult";
 import BacktestResultDisplay, {
 	computeAverageForecast,
 } from "./BacktestResultDisplay";

@@ -3,8 +3,6 @@ import userEvent from "@testing-library/user-event";
 import dayjs from "dayjs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
-import type { BacktestResult } from "../../../models/Forecasts/BacktestResult";
-import { HowManyForecast } from "../../../models/Forecasts/HowManyForecast";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -14,6 +12,7 @@ import {
 	createMockTeamService,
 } from "../../../tests/MockApiServiceProvider";
 import {
+	answerTheRealityCheckWith,
 	aRealityCheckAnswer,
 	OCEAN_EXPLORER,
 	readingOf,
@@ -44,8 +43,15 @@ const { terms } = vi.hoisted(() => ({
 
 vi.mock("../../../services/Api/askGraphQl", async (importOriginal) => ({
 	...(await importOriginal<object>()),
-	// No check here depends on an answer of the server, and no test may ask a real one.
-	askGraphQl: () => new Promise(() => {}),
+	// The backtest is the one question answered here, and no test may ask a real server.
+	askGraphQl: async (document: unknown) =>
+		String(document).includes("query Backtest(")
+			? {
+					unit: {
+						backtest: { backtest: aBacktestAsAnswered(), refusal: null },
+					},
+				}
+			: new Promise(() => {}),
 }));
 
 vi.mock("../../../services/TerminologyContext", () => ({
@@ -93,7 +99,7 @@ vi.mock("../../../modules/forecasting/new-items/NewItemForecaster", () => ({
 	default: () => <div data-testid="new-item-forecaster" />,
 }));
 
-vi.mock("./BacktestResultDisplay", () => ({
+vi.mock("../../../modules/forecasting/backtest/BacktestResultDisplay", () => ({
 	default: () => <div data-testid="backtest-result-display" />,
 }));
 
@@ -103,19 +109,27 @@ vi.mock("../../../components/Common/Charts/BarRunChart", () => ({
 
 const runRealityCheck = vi.fn();
 
-const aSingleBacktestResult = (): BacktestResult => ({
-	startDate: dayjs().subtract(31, "day").toDate(),
-	endDate: dayjs().toDate(),
-	historicalStartDate: dayjs().subtract(76, "day").toDate(),
-	historicalEndDate: dayjs().subtract(32, "day").toDate(),
-	percentiles: [
-		new HowManyForecast(50, 10),
-		new HowManyForecast(70, 12),
-		new HowManyForecast(85, 15),
-		new HowManyForecast(95, 18),
-	],
-	actualThroughput: 12,
-});
+const aDay = (daysAgo: number) =>
+	dayjs().subtract(daysAgo, "day").format("YYYY-MM-DD");
+
+// Hoisted with the stand-in that uses it.
+function aBacktestAsAnswered() {
+	return {
+		startDate: aDay(31),
+		endDate: aDay(0),
+		historicalStartDate: aDay(76),
+		historicalEndDate: aDay(32),
+		percentiles: [
+			{ percentile: 50, count: 10 },
+			{ percentile: 70, count: 12 },
+			{ percentile: 85, count: 15 },
+			{ percentile: 95, count: 18 },
+		],
+		actualThroughput: 12,
+		filterApplied: false,
+		excludedSummary: null,
+	};
+}
 
 const aTeamServiceWithoutAForecastFilter = () => {
 	const teamService = createMockTeamService();
@@ -130,9 +144,8 @@ const renderTheForecastTabWithItsBacktestInputs = (
 	const forecastService = {
 		runManualForecast: vi.fn(),
 		runItemPrediction: vi.fn().mockResolvedValue({}),
-		runBacktest: vi.fn().mockResolvedValue(aSingleBacktestResult()),
-		runRealityCheck,
 	};
+	answerTheRealityCheckWith(runRealityCheck);
 
 	render(
 		<SnackbarErrorHandler>

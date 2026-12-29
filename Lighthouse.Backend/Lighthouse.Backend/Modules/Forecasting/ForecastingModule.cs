@@ -64,7 +64,9 @@ namespace Lighthouse.Backend.Modules.Forecasting
                 .AddDataLoader<FlowItemForecastLoader>()
                 .AddTypeExtension<FlowItemForecastField>()
                 .AddTypeExtension<UnitManualForecastField>()
-                .AddTypeExtension<UnitNewItemForecastField>();
+                .AddTypeExtension<UnitNewItemForecastField>()
+                .AddTypeExtension<UnitBacktestField>()
+                .AddTypeExtension<UnitRealityCheckField>();
 
         public static IServiceCollection AddLeafCapacity(this IServiceCollection services)
         {

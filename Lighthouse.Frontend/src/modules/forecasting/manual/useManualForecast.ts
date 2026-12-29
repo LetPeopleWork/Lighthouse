@@ -1,11 +1,11 @@
 import type dayjs from "dayjs";
 import { useCallback, useMemo, useState } from "react";
-import type { ForecastFilterChoice } from "../../../generated/graphql";
 import type { IFeatureCandidate } from "../../../models/Forecasts/ForecastInputCandidates";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import { formatLocalDate, parseLocalDate } from "../../../utils/date/localDate";
 import type { ManualForecast } from "../ManualForecast";
+import { filterChoiceOf } from "../reads/filterChoice";
 import type { ForecastedUnit } from "../reads/forecastedUnit";
 import {
 	askManualForecast,
@@ -19,14 +19,6 @@ export type ManualForecastMode = "manual" | "features";
 /** A day that is only half typed is no target yet. */
 const targetDayOf = (day: dayjs.Dayjs | null): string | null =>
 	day?.isValid() ? formatLocalDate(day.toDate()) : null;
-
-const filterChoiceOf = (
-	hasForecastFilter: boolean,
-	applyFilter: boolean,
-): ForecastFilterChoice => {
-	if (!hasForecastFilter) return "AS_CONFIGURED";
-	return applyFilter ? "ON" : "OFF";
-};
 
 /** Nothing can be said without a number and without a day, and nothing about no items at all. */
 const isWorthAsking = (
@@ -51,7 +43,9 @@ export function useManualForecast(
 	const remainingItems =
 		mode === "features" ? workLeftIn(selectedFeatures) : typedItems;
 	const targetDay = targetDayOf(targetDate);
-	const filter = filterChoiceOf(hasForecastFilter, applyFilterOverride);
+	const filter = filterChoiceOf(
+		hasForecastFilter ? applyFilterOverride : undefined,
+	);
 
 	const input = useMemo<ManualForecastAsked | null>(
 		() =>

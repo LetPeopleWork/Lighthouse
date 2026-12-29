@@ -1,9 +1,9 @@
+import type { ForecastGrade } from "../../../models/Forecasts/ForecastGrade";
 import type {
-	ForecastGrade,
 	NotTestedReason,
 	RealityCheckCell,
 	RealityCheckSoundWindow,
-} from "../../../models/Forecasts/RealityCheckResult";
+} from "./RealityCheckResult";
 
 /** One level of one check as the server sends it; whether it held is the server's judgement, never recounted. */
 export interface GradedCheck {

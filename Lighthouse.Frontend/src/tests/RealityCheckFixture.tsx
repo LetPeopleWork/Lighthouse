@@ -6,6 +6,7 @@ import type { Team } from "../models/Team/Team";
 import TeamForecastView from "../pages/Teams/Detail/TeamForecastView";
 import type { IApiServiceContext } from "../services/Api/ApiServiceContext";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
+import * as graphQlApi from "../services/Api/askGraphQl";
 import { formatUtcDate } from "../utils/date/localDate";
 import { inSequence } from "./inSequence";
 import { createMockApiServiceContext } from "./MockApiServiceProvider";
@@ -348,6 +349,46 @@ export const OCEAN_EXPLORER: Team = {
  * Backtesting group, where the check lives. The test file stands in for the group's other forecasters,
  * so every control left in the group is the check's own.
  */
+const WORDS_OF_THE_CHECK = new Set([
+	"determination",
+	"currentSettingStanding",
+	"currentSettingNotTestedReason",
+	"reading",
+	"reason",
+	"outcome",
+]);
+
+/** The words as the schema writes them: AllWindowsAlike travels as ALL_WINDOWS_ALIKE. */
+const asAnswered = (check: unknown): unknown =>
+	JSON.parse(JSON.stringify(check), (key, value) =>
+		WORDS_OF_THE_CHECK.has(key) && typeof value === "string"
+			? value.replace(/(?!^)([A-Z])/g, "_$1").toUpperCase()
+			: value,
+	);
+
+const FILTER_ASKED = new Map<unknown, boolean>([
+	["ON", true],
+	["OFF", false],
+]);
+
+const askTheServer = graphQlApi.askGraphQl;
+
+/** Stands in for the server's answer to the reality check; every other question goes on as it would. */
+export const answerTheRealityCheckWith = (runRealityCheck: Mock) =>
+	vi.spyOn(graphQlApi, "askGraphQl").mockImplementation((async (
+		document: Parameters<typeof askTheServer>[0],
+		variables: { number: number; filter?: string },
+	) => {
+		if (!String(document).includes("query RealityCheck(")) {
+			return askTheServer(document, variables);
+		}
+		const check = await runRealityCheck(
+			variables.number,
+			FILTER_ASKED.get(variables.filter),
+		);
+		return { unit: { realityCheck: asAnswered(check) } };
+	}) as typeof askTheServer);
+
 export const renderTheForecastTab = (
 	runRealityCheck: Mock,
 	teamService?: IApiServiceContext["teamService"],
@@ -355,9 +396,8 @@ export const renderTheForecastTab = (
 	const forecastService = {
 		runManualForecast: vi.fn(),
 		runItemPrediction: vi.fn().mockResolvedValue({}),
-		runBacktest: vi.fn().mockResolvedValue({}),
-		runRealityCheck,
 	};
+	answerTheRealityCheckWith(runRealityCheck);
 
 	render(
 		<SnackbarErrorHandler>

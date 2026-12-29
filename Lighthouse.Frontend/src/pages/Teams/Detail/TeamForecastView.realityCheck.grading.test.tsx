@@ -1,6 +1,6 @@
 import { within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ForecastGrade } from "../../../models/Forecasts/RealityCheckResult";
+import type { ForecastGrade } from "../../../models/Forecasts/ForecastGrade";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import {
 	aRealityCheckAnswer,
@@ -73,7 +73,7 @@ vi.mock("../../../modules/forecasting/new-items/NewItemForecaster", () => ({
 }));
 
 // Renders the slot the reality check's trigger moves into, so the button is found wherever it sits.
-vi.mock("./BacktestForecaster", () => ({
+vi.mock("../../../modules/forecasting/backtest/BacktestForecaster", () => ({
 	default: ({ realityCheck }: { realityCheck?: React.ReactNode }) => (
 		<div data-testid="backtest-forecaster">{realityCheck}</div>
 	),

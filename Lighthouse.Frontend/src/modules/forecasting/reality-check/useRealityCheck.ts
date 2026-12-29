@@ -1,19 +1,11 @@
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import { Box, Button, IconButton, Tooltip } from "@mui/material";
-import type React from "react";
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import type { RealityCheckResult } from "../../../models/Forecasts/RealityCheckResult";
-import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
-import { useTerminology } from "../../../services/TerminologyContext";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
-import RealityCheckDialog, { type RealityCheckRun } from "./RealityCheckDialog";
-import { triggerExplanation } from "./realityCheckCopy";
-
-interface ForecastRealityCheckProps {
-	teamId: number;
-	applyFilterOverride?: boolean;
-}
+import { filterChoiceOf } from "../reads/filterChoice";
+import { askRealityCheck } from "../reads/realityCheckRead";
+import type { RealityCheckRun } from "./RealityCheckDialog";
+import type { RealityCheckResult } from "./RealityCheckResult";
 
 const RUNNING: RealityCheckRun = { state: "running" };
 
@@ -25,13 +17,12 @@ const failedRun = (error: unknown): RealityCheckRun => ({
 	message: error instanceof Error ? error.message : FALLBACK_FAILURE_MESSAGE,
 });
 
-const ForecastRealityCheck: React.FC<ForecastRealityCheckProps> = ({
-	teamId,
-	applyFilterOverride,
-}) => {
-	const { forecastService } = useContext(ApiServiceContext);
+/** The dialog of the reality check and its run. One run at a time, and it starts the moment it is asked for. */
+export function useRealityCheck(
+	leafUnitNumber: number,
+	applyFilterOverride: boolean | undefined,
+) {
 	const reportUsage = useUsageDataReporter();
-	const { getTerm } = useTerminology();
 	const [isOpen, setIsOpen] = useState(false);
 	const [run, setRun] = useState<RealityCheckRun>(RUNNING);
 	// State updates land a render late, so a quick second press would still see the old values.
@@ -63,9 +54,9 @@ const ForecastRealityCheck: React.FC<ForecastRealityCheckProps> = ({
 		setRun(RUNNING);
 
 		try {
-			const result = await forecastService.runRealityCheck(
-				teamId,
-				applyFilterOverride,
+			const result = await askRealityCheck(
+				{ level: TEAM_LEVEL, number: leafUnitNumber },
+				filterChoiceOf(applyFilterOverride),
 			);
 			// Nobody is looking at an answer that lands after the dialog closed; the next open asks afresh.
 			if (isOpenRef.current) {
@@ -76,7 +67,7 @@ const ForecastRealityCheck: React.FC<ForecastRealityCheckProps> = ({
 		} finally {
 			isRunningRef.current = false;
 		}
-	}, [forecastService, teamId, applyFilterOverride, settleAnswer]);
+	}, [leafUnitNumber, applyFilterOverride, settleAnswer]);
 
 	// runCheck settles every failure itself, so the launched promise has nothing left to report.
 	const startCheck = () => {
@@ -94,33 +85,5 @@ const ForecastRealityCheck: React.FC<ForecastRealityCheckProps> = ({
 		setIsOpen(false);
 	};
 
-	return (
-		<>
-			<Box
-				sx={{
-					display: "flex",
-					justifyContent: "flex-end",
-					alignItems: "center",
-					gap: 1,
-				}}
-			>
-				<Tooltip title={triggerExplanation(getTerm)} describeChild>
-					<IconButton aria-label="What does the reality check do?">
-						<InfoOutlinedIcon fontSize="small" />
-					</IconButton>
-				</Tooltip>
-				<Button variant="contained" onClick={openAndRun}>
-					Run reality check
-				</Button>
-			</Box>
-			<RealityCheckDialog
-				open={isOpen}
-				run={run}
-				onRunAgain={startCheck}
-				onClose={close}
-			/>
-		</>
-	);
-};
-
-export default ForecastRealityCheck;
+	return { isOpen, run, openAndRun, startCheck, close };
+}

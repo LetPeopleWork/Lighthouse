@@ -14,8 +14,8 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { useId } from "react";
-import type { RealityCheckResult } from "../../../models/Forecasts/RealityCheckResult";
 import RealityCheckLegend from "./RealityCheckLegend";
+import type { RealityCheckResult } from "./RealityCheckResult";
 import RealityCheckSummary from "./RealityCheckSummary";
 import RealityCheckTable from "./RealityCheckTable";
 import { LOADING } from "./realityCheckCopy";
@@ -28,17 +28,19 @@ export type RealityCheckRun =
 interface RealityCheckDialogProps {
 	open: boolean;
 	run: RealityCheckRun;
+	unitName: string;
 	onRunAgain: () => void;
 	onClose: () => void;
 }
 
 interface RealityCheckRunContentProps {
 	run: RealityCheckRun;
+	unitName: string;
 }
 
 const RealityCheckRunContent: React.FC<
 	Readonly<RealityCheckRunContentProps>
-> = ({ run }) => {
+> = ({ run, unitName }) => {
 	if (run.state === "running") {
 		return null;
 	}
@@ -48,7 +50,7 @@ const RealityCheckRunContent: React.FC<
 	return (
 		<Stack spacing={3}>
 			<RealityCheckSummary result={run.result} />
-			<RealityCheckTable result={run.result} />
+			<RealityCheckTable result={run.result} unitName={unitName} />
 			<RealityCheckLegend />
 		</Stack>
 	);
@@ -57,6 +59,7 @@ const RealityCheckRunContent: React.FC<
 const RealityCheckDialog: React.FC<Readonly<RealityCheckDialogProps>> = ({
 	open,
 	run,
+	unitName,
 	onRunAgain,
 	onClose,
 }) => {
@@ -98,7 +101,7 @@ const RealityCheckDialog: React.FC<Readonly<RealityCheckDialogProps>> = ({
 						</>
 					) : null}
 				</Stack>
-				<RealityCheckRunContent run={run} />
+				<RealityCheckRunContent run={run} unitName={unitName} />
 			</DialogContent>
 			<DialogActions>
 				<Button onClick={onRunAgain} disabled={run.state === "running"}>

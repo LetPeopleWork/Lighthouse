@@ -1,11 +1,11 @@
 import { Box, LinearProgress, Stack, Typography } from "@mui/material";
 import type React from "react";
 import { ForecastLevel } from "../../../components/Common/Forecasts/ForecastLevel";
+import RealityCheckLevelLabel from "./RealityCheckLevelLabel";
 import type {
 	RealityCheckCell,
 	RealityCheckLevelCoverage,
-} from "../../../models/Forecasts/RealityCheckResult";
-import RealityCheckLevelLabel from "./RealityCheckLevelLabel";
+} from "./RealityCheckResult";
 import {
 	type LevelRowFacts,
 	levelBarName,

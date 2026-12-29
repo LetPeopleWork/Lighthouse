@@ -1,4 +1,10 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+	act,
+	fireEvent,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import type { Team } from "../../../models/Team/Team";
@@ -65,41 +71,6 @@ vi.mock("../../../components/Common/ItemListManager/ItemListManager", () => ({
 				Add {type}
 			</button>
 		)),
-}));
-
-vi.mock("./BacktestForecaster", () => ({
-	default: ({
-		onInputChange,
-		onClearBacktestResult,
-	}: {
-		onInputChange: (complete: boolean) => void;
-		backtestResult: unknown;
-		onClearBacktestResult?: () => void;
-	}) => (
-		<div data-testid="backtest-forecaster">
-			<button
-				type="button"
-				onClick={() => onInputChange(true)}
-				data-testid="backtest-valid-change"
-			>
-				Valid backtest input change
-			</button>
-			<button
-				type="button"
-				onClick={() => onInputChange(false)}
-				data-testid="backtest-incomplete-change"
-			>
-				Incomplete backtest input change
-			</button>
-			<button
-				type="button"
-				onClick={() => onClearBacktestResult?.()}
-				data-testid="clear-backtest-result"
-			>
-				Clear Backtest Result
-			</button>
-		</div>
-	),
 }));
 
 describe("TeamForecastView component", () => {
@@ -174,8 +145,12 @@ describe("TeamForecastView component", () => {
 		theUnitsFilterHas([{ fieldKey: "workitem.type" }]);
 		renderWithProviders(<TeamForecastView team={mockTeam} />);
 
+		const manualForecast = screen.getByRole("region", {
+			name: "Team Forecast",
+		});
+
 		expect(
-			await screen.findByLabelText("Use filtered Throughput"),
+			await within(manualForecast).findByLabelText("Use filtered Throughput"),
 		).toBeChecked();
 	});
 
@@ -188,31 +163,8 @@ describe("TeamForecastView component", () => {
 		expect(screen.queryByLabelText("Use filtered Throughput")).toBeNull();
 	});
 
-	describe("BacktestForecaster functionality", () => {
-		it("should render the Forecast Backtesting section", () => {
-			renderWithProviders(<TeamForecastView team={mockTeam} />);
-
-			expect(screen.getByText("Forecast Backtesting")).toBeInTheDocument();
-			expect(screen.getByTestId("backtest-forecaster")).toBeInTheDocument();
-		});
-
-		it("should auto-run the backtest service after a valid input change", async () => {
-			const mockBacktestResult = {
-				startDate: new Date(),
-				endDate: new Date(),
-				historicalStartDate: new Date(),
-				historicalEndDate: new Date(),
-				percentiles: [
-					{ probability: 50, value: 10 },
-					{ probability: 70, value: 12 },
-					{ probability: 85, value: 15 },
-					{ probability: 95, value: 18 },
-				],
-				actualThroughput: 12,
-				interpretation: "Actual throughput within expected range",
-			};
-			mockForecastService.runBacktest.mockResolvedValueOnce(mockBacktestResult);
-
+	describe("Forecast backtesting", () => {
+		it("asks for the backtest of this unit once the reader has typed a window", async () => {
 			vi.useFakeTimers();
 			try {
 				await actAndSettle(() => {
@@ -220,125 +172,23 @@ describe("TeamForecastView component", () => {
 				});
 
 				await actAndSettle(() => {
-					fireEvent.click(screen.getByTestId("backtest-valid-change"));
+					fireEvent.change(screen.getByLabelText("Historical Window (Days)"), {
+						target: { value: "20" },
+					});
 				});
 				await act(async () => {
 					await vi.advanceTimersByTimeAsync(300);
 				});
 
-				expect(mockForecastService.runBacktest).toHaveBeenCalledWith(
-					mockTeam.id,
-					expect.any(Date),
-					expect.any(Date),
-					expect.any(Date),
-					expect.any(Date),
-					undefined,
+				const backtests = askGraphQl.mock.calls.filter(([document]) =>
+					String(document).includes("query Backtest("),
 				);
+				expect(backtests.map(([, variables]) => variables)).toEqual([
+					expect.objectContaining({ level: 1, number: mockTeam.id }),
+				]);
 			} finally {
 				vi.useRealTimers();
 			}
-		});
-
-		it("should display error snackbar when the auto-run backtest service fails", async () => {
-			const errorMessage = "Backtest service failed";
-			mockForecastService.runBacktest.mockRejectedValueOnce(
-				new Error(errorMessage),
-			);
-
-			vi.useFakeTimers();
-			try {
-				await actAndSettle(() => {
-					renderWithProviders(<TeamForecastView team={mockTeam} />);
-				});
-
-				await actAndSettle(() => {
-					fireEvent.click(screen.getByTestId("backtest-valid-change"));
-				});
-				await act(async () => {
-					await vi.advanceTimersByTimeAsync(300);
-				});
-
-				expect(screen.getByText(errorMessage)).toBeInTheDocument();
-			} finally {
-				vi.useRealTimers();
-			}
-		});
-
-		it("should display generic error message for non-Error objects in the auto-run backtest", async () => {
-			mockForecastService.runBacktest.mockRejectedValueOnce(
-				"String error message",
-			);
-
-			vi.useFakeTimers();
-			try {
-				await actAndSettle(() => {
-					renderWithProviders(<TeamForecastView team={mockTeam} />);
-				});
-
-				await actAndSettle(() => {
-					fireEvent.click(screen.getByTestId("backtest-valid-change"));
-				});
-				await act(async () => {
-					await vi.advanceTimersByTimeAsync(300);
-				});
-
-				expect(
-					screen.getByText("Failed to run backtest. Please try again."),
-				).toBeInTheDocument();
-			} finally {
-				vi.useRealTimers();
-			}
-		});
-
-		it("should not run the backtest while inputs are incomplete", async () => {
-			vi.useFakeTimers();
-			try {
-				await actAndSettle(() => {
-					renderWithProviders(<TeamForecastView team={mockTeam} />);
-				});
-
-				await actAndSettle(() => {
-					fireEvent.click(screen.getByTestId("backtest-incomplete-change"));
-				});
-				act(() => {
-					vi.advanceTimersByTime(300);
-				});
-
-				expect(mockForecastService.runBacktest).not.toHaveBeenCalled();
-			} finally {
-				vi.useRealTimers();
-			}
-		});
-
-		it("should not run backtest when team is missing", async () => {
-			const nullTeam = {} as Team;
-
-			vi.useFakeTimers();
-			try {
-				await actAndSettle(() => {
-					renderWithProviders(<TeamForecastView team={nullTeam} />);
-				});
-
-				await actAndSettle(() => {
-					fireEvent.click(screen.getByTestId("backtest-valid-change"));
-				});
-				await act(async () => {
-					await vi.advanceTimersByTimeAsync(300);
-				});
-
-				expect(mockForecastService.runBacktest).not.toHaveBeenCalled();
-			} finally {
-				vi.useRealTimers();
-			}
-		});
-
-		it("should provide onClearBacktestResult callback to BacktestForecaster", () => {
-			renderWithProviders(<TeamForecastView team={mockTeam} />);
-
-			const clearButton = screen.getByTestId("clear-backtest-result");
-			expect(clearButton).toBeInTheDocument();
-
-			expect(() => fireEvent.click(clearButton)).not.toThrow();
 		});
 	});
 });

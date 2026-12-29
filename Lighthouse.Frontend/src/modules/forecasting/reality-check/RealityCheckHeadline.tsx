@@ -9,8 +9,8 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { useState } from "react";
-import type { RealityCheckResult } from "../../../models/Forecasts/RealityCheckResult";
 import { useTerminology } from "../../../services/TerminologyContext";
+import type { RealityCheckResult } from "./RealityCheckResult";
 import {
 	CREDIT_LEAD,
 	EXPLANATION_NAME,

@@ -1,14 +1,14 @@
 import { TableBody, TableCell, TableRow } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material/styles";
 import type React from "react";
-import type {
-	RealityCheckCell,
-	RealityCheckResult,
-} from "../../../models/Forecasts/RealityCheckResult";
 import { useTerminology } from "../../../services/TerminologyContext";
 import RealityCheckGradedCell, {
 	RealityCheckNotCheckedCell,
 } from "./RealityCheckGradedCell";
+import type {
+	RealityCheckCell,
+	RealityCheckResult,
+} from "./RealityCheckResult";
 import {
 	periodHeader,
 	unevaluableRowCopy,

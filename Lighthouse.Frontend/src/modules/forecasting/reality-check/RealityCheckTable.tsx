@@ -6,27 +6,29 @@ import {
 	TableRow,
 } from "@mui/material";
 import type React from "react";
-import type { RealityCheckResult } from "../../../models/Forecasts/RealityCheckResult";
 import RealityCheckLevelLabel from "./RealityCheckLevelLabel";
 import RealityCheckPeriodGroup, {
 	stickyHeaderCellSx,
 } from "./RealityCheckPeriodGroup";
+import type { RealityCheckResult } from "./RealityCheckResult";
 import { tableRegionName } from "./realityCheckCopy";
 
 interface RealityCheckTableProps {
 	result: RealityCheckResult;
+	unitName: string;
 }
 
 // A plain table, never a data grid: a sortable grid would let a reader rank the sampling windows, and the
 // checks cannot honestly be ranked against each other.
 const RealityCheckTable: React.FC<Readonly<RealityCheckTableProps>> = ({
 	result,
+	unitName,
 }) => {
 	// A region that scrolls must take focus, or a keyboard alone could never scroll it.
 	return (
 		<TableContainer
 			component="section"
-			aria-label={tableRegionName(result.teamName)}
+			aria-label={tableRegionName(unitName)}
 			tabIndex={0}
 			sx={{ overflowX: "auto" }}
 		>

@@ -1,14 +1,14 @@
 import { Box, Chip, Tooltip } from "@mui/material";
 import type React from "react";
-import type { RealityCheckSoundWindow } from "../../../models/Forecasts/RealityCheckResult";
+import { useFocusTooltip } from "../../../pages/Teams/Detail/useFocusTooltip";
 import { useTerminology } from "../../../services/TerminologyContext";
+import type { RealityCheckSoundWindow } from "./RealityCheckResult";
 import {
 	badgeWords,
 	heldUpMeans,
 	unevaluatedSentence,
 } from "./realityCheckCopy";
 import { type WindowBadgeState, windowBadgeOf } from "./realityCheckGrading";
-import { useFocusTooltip } from "./useFocusTooltip";
 
 const TONE: Record<WindowBadgeState, "success" | "warning" | "default"> = {
 	Fine: "success",

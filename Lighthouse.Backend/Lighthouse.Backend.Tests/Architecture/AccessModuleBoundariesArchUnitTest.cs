@@ -122,6 +122,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.Forecasting.Adapters.GraphQl.FlowItemForecastLoader",
             "Lighthouse.Backend.Modules.Forecasting.Adapters.GraphQl.UnitManualForecastField",
             "Lighthouse.Backend.Modules.Forecasting.Adapters.GraphQl.UnitNewItemForecastField",
+            "Lighthouse.Backend.Modules.Forecasting.Adapters.GraphQl.UnitBacktestField",
+            "Lighthouse.Backend.Modules.Forecasting.Adapters.GraphQl.UnitRealityCheckField",
             "Lighthouse.Backend.Modules.Forecasting.Application.OutlookReason",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.UnitQuery",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.UnitType",

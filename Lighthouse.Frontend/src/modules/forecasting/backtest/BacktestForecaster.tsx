@@ -18,38 +18,14 @@ import type React from "react";
 import { useState } from "react";
 import BarRunChart from "../../../components/Common/Charts/BarRunChart";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
-import type { BacktestResult } from "../../../models/Forecasts/BacktestResult";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { ITeam } from "../../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import {
-	unitAskedOf,
-	useThroughputOfBacktest,
-} from "../../../modules/flow-metrics";
 import { useTerminology } from "../../../services/TerminologyContext";
+import { unitAskedOf, useThroughputOfBacktest } from "../../flow-metrics";
+import { localeDateFormat } from "../localeDateFormat";
+import type { BacktestResult } from "./BacktestResult";
 import BacktestResultDisplay from "./BacktestResultDisplay";
-
-function getLocaleDateFormat(): string {
-	const date = new Date(2000, 0, 2);
-	const formatter = new Intl.DateTimeFormat(undefined);
-	const parts = formatter.formatToParts(date);
-	const format = parts
-		.map((part) => {
-			switch (part.type) {
-				case "day":
-					return "DD";
-				case "month":
-					return "MM";
-				case "year":
-					return "YYYY";
-				default:
-					return part.value;
-			}
-		})
-		.join("");
-
-	return format;
-}
 
 export type HistoricalMode = "rolling" | "dateRange";
 
@@ -57,9 +33,9 @@ interface BacktestForecasterProps {
 	team: ITeam;
 	backtestResult: BacktestResult | null;
 	onClearBacktestResult: () => void;
-	hasForecastFilter?: boolean;
-	applyFilterOverride?: boolean;
-	onApplyFilterOverrideChange?: (apply: boolean) => void;
+	hasForecastFilter: boolean;
+	applyFilterOverride: boolean;
+	onApplyFilterOverrideChange: (apply: boolean) => void;
 	startDate: dayjs.Dayjs | null;
 	endDate: dayjs.Dayjs | null;
 	historicalMode: HistoricalMode;
@@ -73,7 +49,7 @@ interface BacktestForecasterProps {
 	onHistoricalFixedStartDateChange: (value: dayjs.Dayjs | null) => void;
 	onHistoricalFixedEndDateChange: (value: dayjs.Dayjs | null) => void;
 	onInputChange: (complete: boolean) => void;
-	realityCheck?: React.ReactNode;
+	realityCheck: React.ReactNode;
 }
 
 const OptionalFullWidthRow: React.FC<{ children?: React.ReactNode }> = ({
@@ -85,8 +61,8 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 	team,
 	backtestResult,
 	onClearBacktestResult,
-	hasForecastFilter = false,
-	applyFilterOverride = true,
+	hasForecastFilter,
+	applyFilterOverride,
 	onApplyFilterOverrideChange,
 	startDate,
 	endDate,
@@ -233,7 +209,7 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 								}
 								minDate={minStartDate}
 								maxDate={endDate?.subtract(14, "day") ?? maxStartDate}
-								format={getLocaleDateFormat()}
+								format={localeDateFormat()}
 								sx={{ width: "100%" }}
 							/>
 						</LocalizationProvider>
@@ -248,7 +224,7 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 								}
 								minDate={startDate?.add(14, "day") ?? minStartDate}
 								maxDate={maxEndDate}
-								format={getLocaleDateFormat()}
+								format={localeDateFormat()}
 								sx={{ width: "100%" }}
 							/>
 						</LocalizationProvider>
@@ -326,7 +302,7 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 												historicalFixedEndDate?.subtract(1, "day") ??
 												minStartDate
 											}
-											format={getLocaleDateFormat()}
+											format={localeDateFormat()}
 											sx={{ width: "100%" }}
 										/>
 										<DatePicker
@@ -341,7 +317,7 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 												historicalFixedStartDate?.add(1, "day") ?? minStartDate
 											}
 											maxDate={startDate?.subtract(1, "day") ?? maxStartDate}
-											format={getLocaleDateFormat()}
+											format={localeDateFormat()}
 											sx={{ width: "100%" }}
 										/>
 									</Box>
@@ -356,7 +332,7 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 									<Switch
 										checked={applyFilterOverride}
 										onChange={(event) => {
-											onApplyFilterOverrideChange?.(event.target.checked);
+											onApplyFilterOverrideChange(event.target.checked);
 											onClearBacktestResult();
 										}}
 									/>

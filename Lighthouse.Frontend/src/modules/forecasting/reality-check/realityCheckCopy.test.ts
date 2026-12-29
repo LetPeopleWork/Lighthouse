@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type {
-	ForecastGrade,
-	RealityCheckCell,
-} from "../../../models/Forecasts/RealityCheckResult";
+import type { ForecastGrade } from "../../../models/Forecasts/ForecastGrade";
+import type { RealityCheckCell } from "./RealityCheckResult";
 import {
 	ACCURATE_MEANS,
 	badgeWords,

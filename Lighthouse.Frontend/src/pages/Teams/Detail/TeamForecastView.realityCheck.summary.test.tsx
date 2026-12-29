@@ -108,7 +108,7 @@ vi.mock("../../../modules/forecasting/new-items/NewItemForecaster", () => ({
 }));
 
 // Renders the slot the reality check's trigger moves into, so the button is found wherever it sits.
-vi.mock("./BacktestForecaster", () => ({
+vi.mock("../../../modules/forecasting/backtest/BacktestForecaster", () => ({
 	default: ({ realityCheck }: { realityCheck?: React.ReactNode }) => (
 		<div data-testid="backtest-forecaster">{realityCheck}</div>
 	),

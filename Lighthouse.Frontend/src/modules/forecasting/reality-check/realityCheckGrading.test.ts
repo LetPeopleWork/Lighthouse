@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
+import type { ForecastGrade } from "../../../models/Forecasts/ForecastGrade";
 import type {
 	Determination,
-	ForecastGrade,
 	NotTestedReason,
 	RealityCheckCell,
 	RealityCheckLevelOutcome,
 	Standing,
-} from "../../../models/Forecasts/RealityCheckResult";
+} from "./RealityCheckResult";
 import {
 	GRADE_HELD,
 	type GradedCheck,

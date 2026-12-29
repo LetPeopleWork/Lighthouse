@@ -1,10 +1,10 @@
 import { TableCell, Tooltip, useTheme } from "@mui/material";
 import type React from "react";
+import { useFocusTooltip } from "../../../pages/Teams/Detail/useFocusTooltip";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { appColors, getContrastText } from "../../../utils/theme/colors";
 import { cellComparison, heldGlyph, notCheckedCell } from "./realityCheckCopy";
 import { type GradedCheck, readCheck } from "./realityCheckGrading";
-import { useFocusTooltip } from "./useFocusTooltip";
 
 // Inset, so a neighbouring cell's fill never paints over the outline of the one in focus.
 const focusOutline = (colour: string) => ({

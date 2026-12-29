@@ -1,13 +1,13 @@
+import type { ForecastGrade } from "../../../models/Forecasts/ForecastGrade";
+import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { parseLocalDate } from "../../../utils/date/localDate";
 import {
-	type ForecastGrade,
 	type RealityCheckCell,
 	type RealityCheckDenominator,
 	type RealityCheckScoredPeriod,
 	SUFFICIENCY_REASONS,
 	type SufficiencyReason,
-} from "../../../models/Forecasts/RealityCheckResult";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { parseLocalDate } from "../../../utils/date/localDate";
+} from "./RealityCheckResult";
 import type { WindowBadgeState } from "./realityCheckGrading";
 
 type TermGetter = (key: string) => string;

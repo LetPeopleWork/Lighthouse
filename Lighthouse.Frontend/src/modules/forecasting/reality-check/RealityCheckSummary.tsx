@@ -1,8 +1,8 @@
 import { Stack } from "@mui/material";
 import type React from "react";
-import type { RealityCheckResult } from "../../../models/Forecasts/RealityCheckResult";
 import RealityCheckHeadline from "./RealityCheckHeadline";
 import RealityCheckLevelRow from "./RealityCheckLevelRow";
+import type { RealityCheckResult } from "./RealityCheckResult";
 import RealityCheckWindowBadge from "./RealityCheckWindowBadge";
 
 interface RealityCheckSummaryProps {
