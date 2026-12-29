@@ -12,7 +12,6 @@ import {
 	MONTH,
 	NO_PDF_WAS_MADE,
 	OCEAN_EXPLORER,
-	PART_OF_THE_PAGE_FAILED,
 	QUARTER,
 	RETRY,
 	VOYAGER,
@@ -33,6 +32,9 @@ import NoPdfDialog from "./NoPdfDialog";
 const voyagersQuarter = aReportOn(VOYAGER, QUARTER, { id: 903 });
 const oceanExplorersMonth = aReportOn(OCEAN_EXPLORER, MONTH, { id: 906 });
 const zenithsQuarter = aReportOn(ZENITH, QUARTER, { id: 901 });
+
+const WHAT_THE_EXPORT_SAID =
+	"Throughput could not be loaded, so no PDF was made.";
 
 const handlersOf = () => ({
 	onCancel: vi.fn(),
@@ -63,6 +65,7 @@ const renderTheDialog = (
 	render(
 		<NoPdfDialog
 			failedReports={failedReports}
+			message={WHAT_THE_EXPORT_SAID}
 			onLeaveItOut={leaveItOutOffered ? handlers.onLeaveItOut : undefined}
 			onRetry={handlers.onRetry}
 			onCancel={handlers.onCancel}
@@ -108,13 +111,13 @@ describe("the word that no PDF was made", () => {
 		);
 	});
 
-	it("says that part of the page could not be loaded when no report is named", () => {
+	it("says why in the words of the export when no report is named", () => {
 		renderTheDialog([], handlersOf(), false);
 
 		expect(
-			within(theDialog()).getByText(PART_OF_THE_PAGE_FAILED, { exact: true }),
+			within(theDialog()).getByText(WHAT_THE_EXPORT_SAID),
 		).toBeInTheDocument();
-		expect(theDialog()).toHaveAccessibleDescription(PART_OF_THE_PAGE_FAILED);
+		expect(theDialog()).toHaveAccessibleDescription(WHAT_THE_EXPORT_SAID);
 		expect(within(theDialog()).queryByRole("list")).not.toBeInTheDocument();
 		expect(theButtonsOffered()).toEqual([CANCEL, RETRY]);
 	});

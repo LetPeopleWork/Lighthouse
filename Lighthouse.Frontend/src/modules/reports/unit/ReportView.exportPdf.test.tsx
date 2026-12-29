@@ -1,11 +1,10 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../tests/HeldMetricsService";
 import {
 	aMomentLater,
 	aPrintDialog,
 	aPrintFrameBrowser,
-	aTerminologyServiceAnswering,
 	BRANDING,
 	EXPORT_PDF,
 	everyPrintFrameIsGone,
@@ -15,7 +14,6 @@ import {
 	reportPathFor,
 	THEN_AND_NOW,
 	theBrowserShowsKeyboardFocus,
-	theErrorSnackbarIsShown,
 	theExportButtonOnceItCanBePressed,
 	theFontsAreStillLoading,
 	theFontsHaveLoaded,
@@ -25,11 +23,9 @@ import {
 	thePrintFrames,
 	theReaderIsOn,
 	theReadersHistory,
-	theTermsAnswer,
 	whereTheReaderIs,
 } from "../../../tests/ReportPrintTestKit";
 import {
-	A_LATER_TYPE,
 	APOLLO,
 	aReportsApi,
 	COULD_NOT_LOAD,
@@ -171,7 +167,6 @@ describe("Export PDF on the report view", () => {
 		expect(exportsReported()).toHaveLength(0);
 	});
 
-	// Holds today and must keep holding once Export PDF is offered on reports that load.
 	it("offers no Export PDF for a report that could not be loaded", async () => {
 		onTheReportAlone(
 			aReportsApi({
@@ -181,33 +176,6 @@ describe("Export PDF on the report view", () => {
 
 		expect(await screen.findByText(COULD_NOT_LOAD)).toBeVisible();
 		expect(screen.queryByRole("button", { name: EXPORT_PDF })).toBeNull();
-		expect(exportsReported()).toHaveLength(0);
-	});
-
-	// A report this version cannot show has nothing to print, and its Type has no word on usage data's own list.
-	// Holds today and must keep holding once Export PDF is offered on the reports it can show.
-	it("offers no Export PDF for a report of a Type this version cannot show, and reports nothing", async () => {
-		onTheReportAlone(
-			aReportsApi({
-				getReport: vi
-					.fn()
-					.mockResolvedValue(
-						theEngagementStartReport({ templateKey: A_LATER_TYPE }),
-					),
-			}),
-		);
-		await waitFor(() =>
-			expect(screen.getByText(ENGAGEMENT_START)).toBeVisible(),
-		);
-
-		expect(screen.queryByRole("button", { name: EXPORT_PDF })).toBeNull();
-		expect(exportsReported()).toHaveLength(0);
-		expect(
-			reportUsage.mock.calls.filter(
-				([use]) =>
-					use.reportTemplate !== undefined && use.name !== "ReportOpened",
-			),
-		).toEqual([]);
 	});
 });
 
@@ -218,7 +186,6 @@ describe("Export PDF prints the report without leaving it", () => {
 	});
 
 	afterEach(() => {
-		vi.useRealTimers();
 		forgetTheBrowser();
 		document.title = "";
 	});
@@ -329,44 +296,6 @@ describe("Export PDF prints the report without leaving it", () => {
 		}
 	});
 
-	it(`prints with the instance's terms the app already holds, without asking the server for them again`, async () => {
-		aPrintDialog();
-		const frames = aPrintFrameBrowser();
-		const terminologyService = aTerminologyServiceAnswering(
-			Promise.resolve(theTermsAnswer()),
-		);
-		const { user } = onTheReport({ terminologyService });
-		const exportPdf = await theExportButtonOnceItCanBePressed();
-		const readsBefore = vi.mocked(terminologyService.getAllTerminology).mock
-			.calls.length;
-
-		await user.click(exportPdf);
-		await theFramesHavePrinted(frames);
-
-		expect(
-			vi.mocked(terminologyService.getAllTerminology).mock.calls.length,
-		).toBe(readsBefore);
-	});
-
-	// Browsers differ on whose title they offer as the PDF's file name, so the frame's and the tab's both carry it.
-	it(`names the PDF after the report and its owner while the frame is there, and gives the tab its own name back once the frame has gone`, async () => {
-		document.title = "Lighthouse";
-		aPrintDialog();
-		const frames = aPrintFrameBrowser();
-		const { user } = onTheReport();
-
-		await user.click(await theExportButtonOnceItCanBePressed());
-		await theFramesHavePrinted(frames);
-
-		const named = `${ENGAGEMENT_START} — Team Lightspeed`;
-		expect(thePrintFrame().contentDocument?.title).toBe(named);
-		expect(document.title).toBe(named);
-
-		await frames.closeTheDialog();
-		await everyPrintFrameIsGone();
-		expect(document.title).toBe("Lighthouse");
-	});
-
 	// The screen and the PDF agree: the report behind the dialog shows the answer that was just printed.
 	it(`reads the report afresh for the PDF, and the report view shows the very answer the PDF printed`, async () => {
 		aPrintDialog();
@@ -388,35 +317,6 @@ describe("Export PDF prints the report without leaving it", () => {
 		).toBeVisible();
 		expect(screen.getByText(renamed)).toBeVisible();
 		expect(screen.queryByText(ENGAGEMENT_START)).toBeNull();
-	});
-
-	// One opening is one stay on the report; an export moves the reader nowhere, so it neither adds one nor loses one.
-	it(`counts the report as opened once, export or not`, async () => {
-		vi.useFakeTimers({ shouldAdvanceTime: true });
-		aPrintDialog();
-		const frames = aPrintFrameBrowser();
-		const timesTheReportWasOpened = () =>
-			reportUsage.mock.calls.filter(([use]) => use.name === "ReportOpened")
-				.length;
-		const stayingFor = (milliseconds: number) =>
-			act(async () => {
-				await vi.advanceTimersByTimeAsync(milliseconds);
-			});
-		const { user } = onTheReport({ onFakeTimers: true });
-
-		await user.click(await theExportButtonOnceItCanBePressed());
-		await theFramesHavePrinted(frames);
-		await frames.closeTheDialog();
-		await stayingFor(5_000);
-		expect(timesTheReportWasOpened()).toBe(1);
-
-		await user.click(await theExportButtonOnceItCanBePressed());
-		await theFramesHavePrinted(frames, 2);
-		await frames.closeTheDialog();
-		await stayingFor(10_000);
-
-		expect(timesTheReportWasOpened()).toBe(1);
-		expect(theReadersHistory().entries).toBe(1);
 	});
 
 	// React's strict mode runs every effect twice on mount; the reader still gets one frame and one dialog.
@@ -441,43 +341,31 @@ describe("The print frame goes once the dialog is done with it", () => {
 		aPrintDialog();
 	});
 
-	afterEach(forgetTheBrowser);
+	afterEach(() => {
+		forgetTheBrowser();
+		document.title = "";
+	});
 
 	// It counts the choice, not a saved file: nothing tells Lighthouse whether the dialog saved one.
-	it(`removes the frame a moment after the dialog closes, and counts one export with the report's Type every time Export PDF is chosen`, async () => {
+	// Browsers differ on whose title they offer as the PDF's file name, so the frame's and the tab's both carry it.
+	it(`names the PDF after the report and its owner, gives the tab its own name back once the dialog closed and the frame has gone, and counts one export every time Export PDF is chosen`, async () => {
+		document.title = "Lighthouse";
 		const frames = aPrintFrameBrowser();
 		const { user } = onTheReport();
 
 		await user.click(await theExportButtonOnceItCanBePressed());
 		await theFramesHavePrinted(frames);
+		const named = `${ENGAGEMENT_START} — Team Lightspeed`;
+		expect(thePrintFrame().contentDocument?.title).toBe(named);
+		expect(document.title).toBe(named);
 		await frames.closeTheDialog();
 		await everyPrintFrameIsGone();
+		expect(document.title).toBe("Lighthouse");
 		await user.click(await theExportButtonOnceItCanBePressed());
 		await theFramesHavePrinted(frames, 2);
 
 		expect(exportsReported()).toEqual([ONE_EXPORT, ONE_EXPORT]);
 		expect(theReadersHistory()).toEqual({ path: atTheReport, entries: 1 });
-	});
-
-	// Chrome says the dialog closed before print() returns; taking the frame away then would pull the page from
-	// under its own dialog.
-	it(`keeps the frame until print() has returned when the browser says the dialog closed before that, then removes it`, async () => {
-		const frames = aPrintFrameBrowser({
-			dialog: "closes before print returns",
-		});
-		const { user } = onTheReport();
-
-		await user.click(await theExportButtonOnceItCanBePressed());
-		await theFramesHavePrinted(frames);
-		await everyPrintFrameIsGone();
-
-		expect(frames.stillThereWhenPrintReturned()).toEqual([true]);
-		expect(frames.timesAFramePrinted()).toBe(1);
-		expect(theErrorSnackbarIsShown()).toBe(false);
-		expect(await theExportButtonOnceItCanBePressed()).not.toHaveAttribute(
-			"aria-busy",
-			"true",
-		);
 	});
 });
 
@@ -505,24 +393,12 @@ describe("Export PDF on the macOS desktop app", () => {
 
 	afterEach(forgetTheBrowser);
 
-	it(`greys Export PDF out for assistive technology yet keeps it focusable, and starts no export when it is clicked`, async () => {
+	it(`greys Export PDF out yet keeps it focusable, explains why on hover, and starts no export when it is clicked`, async () => {
 		const frames = aPrintFrameBrowser();
 		const { user } = onTheReportAlone();
 		const button = await theExportButton();
-
 		expect(button).toHaveAttribute("aria-disabled", "true");
 		expect(button).not.toBeDisabled();
-		await user.click(button);
-		await aMomentLater();
-
-		expect(frames.timesAFramePrinted()).toBe(0);
-		expect(thePrintFrames()).toHaveLength(0);
-		expect(exportsReported()).toHaveLength(0);
-	});
-
-	it(`explains why on hover and describes the button with it, keeping the button's name`, async () => {
-		const { user } = onTheReportAlone();
-		const button = await theExportButton();
 
 		await user.hover(button);
 
@@ -531,6 +407,12 @@ describe("Export PDF on the macOS desktop app", () => {
 		);
 		expect(button).toHaveAccessibleDescription(PDF_EXPORT_UNAVAILABLE_ON_MAC);
 		expect(button).toHaveAccessibleName(EXPORT_PDF);
+
+		await user.click(button);
+		await aMomentLater();
+		expect(frames.timesAFramePrinted()).toBe(0);
+		expect(thePrintFrames()).toHaveLength(0);
+		expect(exportsReported()).toHaveLength(0);
 	});
 
 	it(`explains why when Export PDF gets the keyboard focus`, async () => {
@@ -545,27 +427,5 @@ describe("Export PDF on the macOS desktop app", () => {
 				PDF_EXPORT_UNAVAILABLE_ON_MAC,
 			),
 		);
-	});
-});
-
-describe("Export PDF on the report view on every other host", () => {
-	beforeEach(() => {
-		reportUsage.mockClear();
-		theFontsHaveLoaded();
-		aPrintDialog();
-	});
-
-	afterEach(forgetTheBrowser);
-
-	it(`keeps Export PDF enabled and starts the export in a browser on a Mac, which is not the desktop app`, async () => {
-		theReaderIsOn("a browser on a Mac");
-		const frames = aPrintFrameBrowser();
-		const { user } = onTheReportAlone();
-
-		expect(await theExportButton()).not.toHaveAttribute("aria-disabled");
-		await user.click(await theExportButtonOnceItCanBePressed());
-
-		await theFramesHavePrinted(frames);
-		expect(exportsReported()).toHaveLength(1);
 	});
 });

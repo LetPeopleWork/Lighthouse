@@ -42,12 +42,11 @@ import { reportNotesQueryKeyOf } from "../reportOwner";
 import { requestWithNotes } from "../wizard/notesInPdf";
 import type { PrintedReport } from "./bundleState";
 import PrintSheet from "./PrintSheet";
+import type { PrintPageLook } from "./printPageLook";
 import type { PrintReadPort } from "./printReadPort";
+import type { PrintTerms } from "./printTerms";
 import ReportPrintBundle from "./ReportPrintBundle";
-import ReportPrintContent, {
-	type PrintPageLook,
-	type PrintTerms,
-} from "./ReportPrintContent";
+import ReportPrintContent from "./ReportPrintContent";
 
 /**
  * The notes of a report in its PDF: printed after the sections when the report's creator asked for them, with or
@@ -113,6 +112,11 @@ const TERMS: PrintTerms = {
 		level === CHECKOUT.level
 			? { unitSingular: "Squad", unitPlural: "Squads" }
 			: { unitSingular: "Programme", unitPlural: "Programmes" },
+	itemWordsOf: () => ({
+		itemSingular: "Work Item",
+		itemPlural: "Work Items",
+		sizedBy: null,
+	}),
 	isLoading: false,
 	error: null,
 	refetch: () => undefined,
@@ -425,6 +429,7 @@ describe("the notes in one PDF of several reports", () => {
 				message: THE_REPORT_COULD_NOT_BE_LOADED,
 				retry: true,
 				failedReports: [expect.objectContaining(SEVERAL[1])],
+				failedSections: [],
 			}),
 		);
 		expect(renderReadiness()).toBe("false");

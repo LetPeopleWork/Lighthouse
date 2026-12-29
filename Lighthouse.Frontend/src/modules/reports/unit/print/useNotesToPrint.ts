@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import type { IReport, IReportOwner } from "../../models/Report";
+import type { IReportOwner, OpenedReport } from "../../models/Report";
 import type { IReportNote } from "../../models/ReportNote";
 import { printedNotesQueryKeyOf } from "../reportOwner";
 import { useRetryUnlessFinal } from "../useRetryUnlessFinal";
 import { askAgainIfMissing, fetchedAtOf, freshAnswerOf } from "./printedRead";
-import type { PrintNotesRead } from "./printPageState";
+import type { PrintNotesRead } from "./printPageInputs";
 import type { PrintReadPort } from "./printReadPort";
 
 const NO_NOTES: readonly IReportNote[] = [];
@@ -24,7 +24,7 @@ interface NotesToPrint {
 export const useNotesToPrint = (
 	owner: IReportOwner,
 	reportId: number,
-	report: IReport | undefined,
+	report: Pick<OpenedReport, "notesInPdf"> | undefined,
 	reads: PrintReadPort,
 	mountedAt: number,
 ): NotesToPrint => {

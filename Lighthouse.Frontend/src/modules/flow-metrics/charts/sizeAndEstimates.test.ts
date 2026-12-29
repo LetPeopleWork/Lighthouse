@@ -1,5 +1,7 @@
 import { renderHook } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { DayRange, MetricRead } from "../reads/metricRead";
 import type { ChartUnit } from "./chartUnit";
 import {
 	useEstimationChart,
@@ -16,6 +18,10 @@ const answers = new Map<string, unknown>();
 const failed = new Set<string>();
 /** The reads whose answer is still the one of the range before. */
 const earlier = new Set<string>();
+/** The reads that have not answered yet. */
+const onTheirWay = new Set<string>();
+/** The references whose names were asked for. */
+const namesAsked: unknown[] = [];
 
 vi.mock("../reads/useMetricRead", () => ({
 	useMetricRead: ({ name }: { name: string }) => ({
@@ -27,6 +33,19 @@ vi.mock("../reads/useMetricRead", () => ({
 			data: answers.get(name),
 		},
 	}),
+	useQuestionOnScreen: (
+		read: MetricRead<unknown>,
+		asked: ChartUnit,
+		days: DayRange,
+		isWanted: boolean,
+	) => {
+		if (isWanted) namesAsked.push(read.live(asked, days).queryKey.at(-1));
+		return {
+			data: answers.get(read.name),
+			isPending: !isWanted || onTheirWay.has(read.name),
+			isError: failed.has(read.name),
+		};
+	},
 }));
 vi.mock("../../../pages/Common/MetricsView/useRagTerms", () => ({
 	useRagTerms: () => ({
@@ -54,6 +73,8 @@ beforeEach(() => {
 	answers.clear();
 	failed.clear();
 	earlier.clear();
+	onTheirWay.clear();
+	namesAsked.length = 0;
 });
 
 describe("The lists behind the charts of size and estimates", () => {
@@ -177,6 +198,82 @@ describe("What the charts of size and estimates ask and show", () => {
 		);
 
 		expect(result.current.header?.ragStatus).toBe("green");
+	});
+});
+
+describe("The names of the parents in the work distribution", () => {
+	const linkedTo = (id: number, parentWorkItemReference: string) => ({
+		...item(id),
+		parentWorkItemReference,
+	});
+	const distribution = () =>
+		renderHook(() => useWorkDistributionChart(unit, range));
+	const drawnIn = ({ result }: ReturnType<typeof distribution>) =>
+		(
+			result.current.body as ReactElement<{
+				workItems: { id: number }[];
+				parentNames: ReadonlyMap<string, string>;
+			}> | null
+		)?.props;
+
+	it("are asked for once each, and nothing is drawn before they are there", () => {
+		answers.set("closedItems", [linkedTo(1, "F-1"), linkedTo(2, "F-1")]);
+		answers.set("itemsInProgress", [linkedTo(3, "F-2"), linkedTo(4, " ")]);
+		onTheirWay.add("parentNames");
+
+		const chart = distribution();
+
+		expect(namesAsked).toEqual([
+			expect.objectContaining({ references: ["F-1", "F-2"] }),
+		]);
+		expect(chart.result.current).toMatchObject({
+			status: "loading",
+			hasContentToDim: false,
+			body: null,
+		});
+	});
+
+	it("leave the picture before them drawn while those of other items are on their way", () => {
+		answers.set("closedItems", [linkedTo(1, "F-1")]);
+		answers.set("itemsInProgress", []);
+		answers.set("parentNames", new Map([["F-1", "Payments"]]));
+		const chart = distribution();
+		answers.set("closedItems", [linkedTo(2, "F-2")]);
+		answers.delete("parentNames");
+		onTheirWay.add("parentNames");
+
+		chart.rerender();
+
+		expect(chart.result.current).toMatchObject({
+			status: "loading",
+			hasContentToDim: true,
+		});
+		expect(idsOf(drawnIn(chart)?.workItems)).toEqual([1]);
+		expect(drawnIn(chart)?.parentNames.get("F-1")).toBe("Payments");
+	});
+
+	it("are done without when they cannot be read, and the chart says it lacks something", () => {
+		answers.set("closedItems", [linkedTo(1, "F-1")]);
+		answers.set("itemsInProgress", []);
+		failed.add("parentNames");
+
+		const chart = distribution();
+
+		expect(chart.result.current).toMatchObject({
+			status: "ready",
+			isIncomplete: true,
+		});
+		expect(idsOf(drawnIn(chart)?.workItems)).toEqual([1]);
+	});
+
+	it("are not waited for when no item has a parent", () => {
+		answers.set("closedItems", [linkedTo(1, "")]);
+		answers.set("itemsInProgress", []);
+
+		const { current } = distribution().result;
+
+		expect(namesAsked).toEqual([]);
+		expect(current).toMatchObject({ status: "ready", isIncomplete: false });
 	});
 });
 

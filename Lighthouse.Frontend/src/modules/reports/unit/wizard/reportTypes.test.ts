@@ -118,7 +118,7 @@ describe("reportTypeTitleOf", () => {
 describe("what can be done with a report of a type", () => {
 	it.each([
 		["then-and-now", { editable: true, exportable: true }],
-		["metrics", { editable: true, exportable: false }],
+		["metrics", { editable: true, exportable: true }],
 		["a-type-from-a-later-version", { editable: false, exportable: false }],
 	])("is for %j: %j", (templateKey, expected) => {
 		expect({

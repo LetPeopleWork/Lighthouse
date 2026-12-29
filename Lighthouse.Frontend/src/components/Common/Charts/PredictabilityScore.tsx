@@ -12,6 +12,16 @@ import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { getPercentileColor } from "../../../utils/forecast/percentileColor";
 import { getPredictabilityScoreColor } from "../../../utils/theme/colors";
+import { usePaper } from "./paperContext";
+
+const HEIGHT_ON_SCREEN = 400;
+const WITHIN_ITS_PAPER = {
+	boxSizing: "border-box",
+	height: "100%",
+	display: "flex",
+	flexDirection: "column",
+};
+const WHAT_THE_WORDS_LEAVE = { flex: 1, minHeight: 0 };
 
 interface PredictabilityScoreProps {
 	data: IForecastPredictabilityScore;
@@ -23,6 +33,7 @@ const PredictabilityScore: React.FC<PredictabilityScoreProps> = ({
 	title = "Predictability Score",
 }) => {
 	const theme = useTheme();
+	const isOnPaper = usePaper() !== null;
 
 	const { getTerm } = useTerminology();
 	const throughputTerm = getTerm(TERMINOLOGY_KEYS.THROUGHPUT);
@@ -80,6 +91,7 @@ const PredictabilityScore: React.FC<PredictabilityScoreProps> = ({
 							backgroundColor: theme.palette.background.paper,
 						}
 					: {}),
+				...(isOnPaper ? WITHIN_ITS_PAPER : {}),
 			}}
 		>
 			{title && (
@@ -109,9 +121,16 @@ const PredictabilityScore: React.FC<PredictabilityScoreProps> = ({
 
 			{/* Bar Chart with Percentiles */}
 			{hasResults && (
-				<Box sx={{ position: "relative", height: 400 }}>
+				<Box
+					sx={{
+						position: "relative",
+						...(isOnPaper
+							? WHAT_THE_WORDS_LEAVE
+							: { height: HEIGHT_ON_SCREEN }),
+					}}
+				>
 					<ChartsContainer
-						height={400}
+						height={isOnPaper ? undefined : HEIGHT_ON_SCREEN}
 						xAxis={[
 							{
 								id: "forecastAxis",

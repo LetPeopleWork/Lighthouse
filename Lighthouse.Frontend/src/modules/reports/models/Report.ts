@@ -108,12 +108,6 @@ export interface IMetricsReport extends IReportOfSomeType {
 /** A report as it is opened, told apart by what it holds. */
 export type OpenedReport = IReport | IMetricsReport;
 
-/** The report where it is a Then & Now report, the only one that can be printed so far. */
-export const thenAndNowReportIn = (
-	report: OpenedReport | undefined,
-): IReport | undefined =>
-	report !== undefined && "thenAndNow" in report ? report : undefined;
-
 /** A new Then & Now report. */
 export interface INewReport {
 	templateKey: "then-and-now";

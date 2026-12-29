@@ -217,9 +217,9 @@ describe("Exporting the picked reports from the toolbar", () => {
 		);
 	});
 
-	it("with a metrics report among the picked ones, Export PDF is disabled and names it", async () => {
+	it("with a report of a later version among the picked ones, Export PDF is disabled and names it", async () => {
 		const flowReview = aReportOn(ZENITH, "Flow review", {
-			templateKey: "metrics",
+			templateKey: "a-type-from-a-later-version",
 			thenAndNow: undefined,
 		});
 		render(<ExportButton picked={[zenithsQuarter, flowReview]} />);

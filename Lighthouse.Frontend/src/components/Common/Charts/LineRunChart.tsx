@@ -6,6 +6,7 @@ import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
 import { useTerminology } from "../../../services/TerminologyContext";
+import { labelledNowAndThen } from "../../../utils/charts/chartAxisUtils";
 import { dayOfRun } from "../../../utils/date/dayOfRun";
 import { getWorkItemName } from "../../../utils/featureName";
 import { hexToRgba } from "../../../utils/theme/colors";
@@ -147,9 +148,7 @@ const LineRunChart: React.FC<LineRunChartProps> = ({
 										{
 											data: xLabels,
 											scaleType: "point",
-											tickLabelInterval: (_, index) =>
-												index % Math.max(1, Math.ceil(xLabels.length / 10)) ===
-												0,
+											valueFormatter: labelledNowAndThen(xLabels),
 										},
 									]}
 									series={[

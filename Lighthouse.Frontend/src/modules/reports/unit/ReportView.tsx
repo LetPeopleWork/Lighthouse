@@ -7,6 +7,7 @@ import { queryStatusOf } from "../../../pages/Common/MetricsView/widgetStatus";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { reportFailedNavigation } from "../../../utils/navigation";
 import type { IReportOwner, OpenedReport } from "../models/Report";
+import { exportOfferOf } from "./exportOffer";
 import ReportContent from "./ReportContent";
 import ReportNotes from "./ReportNotes";
 import { reportsPathOf } from "./reportOwner";
@@ -21,13 +22,9 @@ import {
 	COULD_NOT_LOAD_REPORT,
 	finalFailureOf,
 } from "./wizard/reportRefusalCopy";
-import { isExportable } from "./wizard/reportTypes";
 
 const LOADING = "Loading report…";
 const BODY_MIN_HEIGHT = 120;
-
-const isPrintable = (report: OpenedReport | undefined): boolean =>
-	report !== undefined && isExportable(report.templateKey);
 
 interface ReportViewProps {
 	owner: IReportOwner;
@@ -62,8 +59,7 @@ const ReportView: React.FC<Readonly<ReportViewProps>> = ({
 	const finalFailure = finalFailureOf(error);
 	const changeable = isEditor ? report : undefined;
 	const pdfExport = useReportPdfExport(owner);
-	const exportWaiting = report === undefined && status === "loading";
-	const mayExport = exportWaiting || (!isError && isPrintable(report));
+	const exportOffer = exportOfferOf({ report, isFetching, isError });
 	const exportThisReport = () => {
 		// The button cannot be pressed until the report has arrived.
 		if (report !== undefined) {
@@ -76,8 +72,8 @@ const ReportView: React.FC<Readonly<ReportViewProps>> = ({
 			<ThenAndNowHeader
 				reportsPath={reportsPath}
 				name={report?.name}
-				onExport={mayExport ? exportThisReport : undefined}
-				exportWaiting={exportWaiting}
+				onExport={exportOffer === "none" ? undefined : exportThisReport}
+				exportWaiting={exportOffer === "waiting"}
 				exportPreparing={pdfExport.preparingId !== undefined}
 				onEdit={changeable && (() => setEditing(changeable))}
 				onDelete={changeable && (() => deletion.ask(changeable))}

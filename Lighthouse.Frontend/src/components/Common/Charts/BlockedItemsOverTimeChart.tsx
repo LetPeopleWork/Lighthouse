@@ -4,6 +4,7 @@ import type React from "react";
 import { useRef, useState } from "react";
 import type { BlockedCountSnapshot } from "../../../models/BlockedCountSnapshot";
 import type { IWorkItem } from "../../../models/WorkItem";
+import { labelledNowAndThen } from "../../../utils/charts/chartAxisUtils";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import { errorColor } from "../../../utils/theme/colors";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
@@ -111,8 +112,9 @@ const BlockedItemsOverTimeChart: React.FC<BlockedItemsOverTimeChartProps> = ({
 							{
 								scaleType: "band",
 								dataKey: "label",
-								tickLabelInterval: (_: unknown, index: number) =>
-									index % Math.max(1, Math.ceil(dataset.length / 10)) === 0,
+								valueFormatter: labelledNowAndThen(
+									dataset.map(({ label }) => label),
+								),
 							},
 						]}
 						series={[

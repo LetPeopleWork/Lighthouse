@@ -47,6 +47,8 @@ export interface PrintFailureLook {
 	readonly message?: string;
 	readonly retry: boolean;
 	readonly failedReports?: readonly PrintedReport[];
+	/** The titles of the sections that could not be loaded, for a PDF of several reports to name them all. */
+	readonly failedSections?: readonly string[];
 }
 
 /** The frame window's print dialog and its closing: all the print-once rule asks of the browser. */

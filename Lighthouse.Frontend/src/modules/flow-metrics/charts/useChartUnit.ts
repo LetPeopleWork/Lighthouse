@@ -14,6 +14,8 @@ import type {
 	IUnitService,
 	UnitSettingsOfLevel,
 } from "../../../services/Api/UnitService";
+import { askWhileWanted } from "../reads/metricRead";
+import { answeredSince, usePrintedSince } from "../reads/printedSince";
 import {
 	type ChartUnit,
 	chartUnitOf,
@@ -53,7 +55,7 @@ const readUnit = async (
 	};
 };
 
-/** The unit a chart is drawn for, read from the server; the one before it until the new one has arrived. */
+/** The unit a chart is drawn for, read from the server; on screen the one before it until the new one has arrived. */
 export function useChartUnit(unit: UnitKey): {
 	readonly unit: ChartUnit | null;
 	readonly status: WidgetStatus;
@@ -61,23 +63,31 @@ export function useChartUnit(unit: UnitKey): {
 	const { unitService } = useContext(ApiServiceContext);
 	const wordsOfLevel = useLevelItemWords();
 	const { licenseStatus } = useLicenseRestrictions();
-	const query = useQuery({
+	const printedSince = usePrintedSince();
+	const queryKey = [
+		"flowMetrics",
+		"unit",
+		{ level: unit.level, number: unit.number },
+	];
+	const ask = async () => {
+		try {
+			return await readUnit(unitService, unit);
+		} catch (error) {
+			console.error("Error reading the unit of a chart:", error);
+			throw error;
+		}
+	};
+	const asked = useQuery({
 		...metricsQueryOptions,
-		queryKey: [
-			"flowMetrics",
-			"unit",
-			{ level: unit.level, number: unit.number },
-		],
-		queryFn: async () => {
-			try {
-				return await readUnit(unitService, unit);
-			} catch (error) {
-				console.error("Error reading the unit of a chart:", error);
-				throw error;
-			}
-		},
-		placeholderData: keepPreviousData,
+		...(printedSince === null
+			? { queryKey, queryFn: ask, placeholderData: keepPreviousData }
+			: {
+					queryKey: [...queryKey, "print"],
+					queryFn: askWhileWanted(ask),
+					refetchOnMount: "always" as const,
+				}),
 	});
+	const query = answeredSince(asked, printedSince);
 
 	return {
 		unit: query.data

@@ -1,6 +1,7 @@
 import { useQueries } from "@tanstack/react-query";
 import { useState } from "react";
 import type { DayRange, MetricRead, UnitAsked } from "../../reads/metricRead";
+import { questionFor, usePrintedSince } from "../../reads/printedSince";
 import { useMetricRead } from "../../reads/useMetricRead";
 
 /**
@@ -19,11 +20,11 @@ export function useChosenRecord<V>(
 	if (chosen.shown !== shown || !held.includes(read)) {
 		setChosen({ shown, reads: held.includes(read) ? held : [...held, read] });
 	}
+	const printedSince = usePrintedSince();
 	useQueries({
-		queries: held.map((earlier: MetricRead<V>) => ({
-			...earlier.live(unit, range),
-			...(isWanted ? {} : { enabled: false }),
-		})),
+		queries: held.map((earlier: MetricRead<V>) =>
+			questionFor(earlier, unit, range, isWanted, printedSince),
+		),
 	});
 	const { answer, progress } = useMetricRead(read, unit, range, isWanted);
 

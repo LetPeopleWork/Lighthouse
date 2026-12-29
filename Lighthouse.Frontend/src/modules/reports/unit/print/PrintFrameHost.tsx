@@ -11,15 +11,17 @@ import {
 } from "./browserPrintEffects";
 import type { PrintedReport } from "./bundleState";
 import PrintSheet from "./PrintSheet";
+import type { PrintPageLook } from "./printPageLook";
 import ReportPrintBundle from "./ReportPrintBundle";
-import type { PrintPageLook, PrintTerms } from "./ReportPrintContent";
 import { usePrintPagePorts } from "./reportPrintRoutes";
+import { timeAFrameIsGivenMs } from "./timeAFrameIsGiven";
 import {
 	A_PART_COULD_NOT_BE_LOADED,
 	type PrintEffectPort,
 	type PrintOutcome,
 	usePrintOnce,
 } from "./usePrintOnce";
+import { useTermsAskedForAgain } from "./useTermsAskedForAgain";
 
 interface PrintFrameHostProps {
 	/** The reports to print as one PDF, in the order they print. */
@@ -92,60 +94,38 @@ const useOpenedFrame = (
 	return opened;
 };
 
-/**
- * The app reads its terms once and never again on its own, so an export that finds them failed asks once more, and
- * says it is still asking until an answer to that ask has begun, so the report is not drawn against the old failure.
- * Terms that never change are given up on with everything else when time runs out.
- */
-const useTermsAskedForAgain = (
-	terms: PrintTerms,
-	timedOut: boolean,
-): boolean => {
-	const termsAtMount = useRef(terms);
-
-	useEffect(() => {
-		const { error, refetch } = termsAtMount.current;
-		// biome-ignore lint/plugin/no-floating-refetch: this refetch is typed to return nothing, so there is no promise to handle
-		if (error !== null) refetch();
-	}, []);
-
-	const failedAtMount = termsAtMount.current.error !== null;
-	return failedAtMount && terms === termsAtMount.current && !timedOut;
-};
-
-// The frame cannot be seen, so a read, a font or a picture that never arrives would leave the spinner turning with no
-// word; this leaves room for a slow connection's retried reads while still ending. Each further report adds its own
-// reads, fonts and charts to draw.
-const THE_TIME_A_FRAME_IS_GIVEN_MS = 30_000;
-const THE_TIME_EACH_FURTHER_REPORT_ADDS_MS = 2_000;
-
-/** How long a frame printing this many reports is given, from its mount to asking for the dialog. */
-export const timeAFrameIsGivenMs = (reportCount: number): number =>
-	THE_TIME_A_FRAME_IS_GIVEN_MS +
-	THE_TIME_EACH_FURTHER_REPORT_ADDS_MS * Math.max(0, reportCount - 1);
-
 interface Budgeted {
 	readonly timedOut: boolean;
 	/** Tells the host, and stops the clock once the dialog is asked for, since some browsers return only when it closes. */
 	readonly tell: PrintFrameHostProps["tell"];
 }
 
-/** Gives the export its time from the host's mount to asking for the dialog, and says when it has run out. */
+/**
+ * Gives the export its time from the host's mount to asking for the dialog, and says when it has run out. The time may grow
+ * once a report is read and its sections are known; it still counts from the mount.
+ */
 const useTimeToPrint = (
 	tell: PrintFrameHostProps["tell"],
 	budgetMs: number,
 ): Budgeted => {
 	const [timedOut, setTimedOut] = useState(false);
 	const clock = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const mountedAt = useRef(Date.now()).current;
+	const stopped = useRef(false);
 
 	useEffect(() => {
-		clock.current = setTimeout(() => setTimedOut(true), budgetMs);
+		if (stopped.current) return;
+		const timeLeft = mountedAt + budgetMs - Date.now();
+		clock.current = setTimeout(() => setTimedOut(true), timeLeft);
 		return () => clearTimeout(clock.current);
-	}, [budgetMs]);
+	}, [budgetMs, mountedAt]);
 
 	const tellAndStopTheClock = useCallback(
 		(outcome: PrintOutcome) => {
-			if (outcome.kind === "printing") clearTimeout(clock.current);
+			if (outcome.kind === "printing") {
+				stopped.current = true;
+				clearTimeout(clock.current);
+			}
 			tell(outcome);
 		},
 		[tell],
@@ -193,6 +173,8 @@ interface InTheFrameProps {
 	readonly look: PrintPageLook;
 	readonly effects: PrintEffectPort;
 	readonly tell: PrintFrameHostProps["tell"];
+	/** Hears how many sections the reports have, as far as they are read. */
+	readonly tellSectionCount: (count: number) => void;
 	readonly children: React.ReactNode;
 }
 
@@ -200,8 +182,14 @@ const InTheFrame: React.FC<InTheFrameProps> = ({
 	look,
 	effects,
 	tell,
+	tellSectionCount,
 	children,
 }) => {
+	const { sectionCount } = look;
+	useEffect(
+		() => tellSectionCount(sectionCount),
+		[sectionCount, tellSectionCount],
+	);
 	usePrintOnce({
 		state: look.state,
 		failure: look.failure,
@@ -218,9 +206,10 @@ const InTheFrame: React.FC<InTheFrameProps> = ({
  */
 const PrintFrameHost: React.FC<PrintFrameHostProps> = ({ reports, tell }) => {
 	const { reads, terms } = usePrintPagePorts();
+	const [sectionCount, setSectionCount] = useState(0);
 	const { timedOut, tell: tellTheHost } = useTimeToPrint(
 		tell,
-		timeAFrameIsGivenMs(reports.length),
+		timeAFrameIsGivenMs(reports.length, sectionCount),
 	);
 	const stillAskingForTheTerms = useTermsAskedForAgain(terms, timedOut);
 	const opened = useOpenedFrame(tellTheHost, timedOut);
@@ -240,8 +229,14 @@ const PrintFrameHost: React.FC<PrintFrameHostProps> = ({ reports, tell }) => {
 							terms={terms}
 							effects={effects}
 							timedOut={timedOut}
+							unseen
 							renderSheet={(look, drawn) => (
-								<InTheFrame look={look} effects={effects} tell={tellTheHost}>
+								<InTheFrame
+									look={look}
+									effects={effects}
+									tell={tellTheHost}
+									tellSectionCount={setSectionCount}
+								>
 									{drawn}
 								</InTheFrame>
 							)}

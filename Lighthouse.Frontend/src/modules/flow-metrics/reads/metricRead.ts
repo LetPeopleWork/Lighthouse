@@ -36,8 +36,24 @@ type LiveQuestion<V> = Omit<typeof metricsQueryOptions, "staleTime"> & {
 
 type PrintQuestion<V> = Omit<
 	LiveQuestion<V>,
-	"refetchOnMount" | "enabled" | "staleTime"
-> & { readonly staleTime: 0; readonly refetchOnMount: "always" };
+	"refetchOnMount" | "enabled" | "staleTime" | "queryFn"
+> & {
+	readonly staleTime: 0;
+	readonly refetchOnMount: "always";
+	readonly queryFn: (asked: { readonly signal: AbortSignal }) => Promise<V>;
+};
+
+/**
+ * Asks for a page that may go before it is answered. Because the signal is used, the question goes with the last page that
+ * waits for it, so a new page never waits for an answer that already failed to come once.
+ */
+export const askWhileWanted =
+	<V>(ask: () => Promise<V>): PrintQuestion<V>["queryFn"] =>
+	async ({ signal }) => {
+		const answered = await ask();
+		signal.throwIfAborted();
+		return answered;
+	};
 
 /** One question to the server about a unit and a range, and how long its answer is kept. */
 export type MetricRead<V> = {
@@ -110,7 +126,7 @@ export function readOf<V, TAsked extends object>({
 			...metricsQueryOptions,
 			refetchOnMount: "always",
 			queryKey: ["flowMetrics", name, keyOf(unit, range), "print"],
-			queryFn: () => ask(unit, range),
+			queryFn: askWhileWanted(() => ask(unit, range)),
 		}),
 	};
 }

@@ -1,8 +1,4 @@
-import { TERMINOLOGY_KEYS } from "../../../../../models/TerminologyKeys";
-import {
-	type LargeChartKey,
-	largeChartLabelOf,
-} from "../../../../flow-metrics";
+import { chartLabelOf } from "../../metricsReport/chartLabel";
 import { chartNamed } from "../../metricsReport/reportCharts";
 import type {
 	ReportTypeSections,
@@ -16,16 +12,6 @@ import {
 	withoutSection,
 	withSectionMoved,
 } from "./metricsReportDraft";
-
-const labelOf = (
-	chart: LargeChartKey,
-	{ getTerm, itemWords }: SectionsContext,
-) =>
-	largeChartLabelOf(chart, {
-		getTerm,
-		itemsWord: itemWords?.items ?? getTerm(TERMINOLOGY_KEYS.WORK_ITEMS),
-		sizedItemsWord: itemWords?.sizedItems ?? getTerm(TERMINOLOGY_KEYS.FEATURES),
-	});
 
 /** The charts the server has for the unit, but for any only a later version can draw. */
 const offeredChartsOf = ({ templates }: SectionsContext) =>
@@ -43,14 +29,14 @@ export const metricsReportSections: ReportTypeSections<MetricsReportDraft> = {
 	offered: (_, context) =>
 		offeredChartsOf(context).map(({ key, chart }) => ({
 			key,
-			...labelOf(chart, context),
+			...chartLabelOf(chart, context),
 		})),
 	inReport: ({ sections }, context) =>
 		sections.flatMap(({ id, chart: key }) => {
 			const chart = chartNamed(key);
 			return chart === undefined
 				? []
-				: [{ id, key, name: labelOf(chart, context).name }];
+				: [{ id, key, name: chartLabelOf(chart, context).name }];
 		}),
 	add: (draft, _, key) => withChart(draft, key),
 	remove: (draft, _, id) => withoutSection(draft, id),

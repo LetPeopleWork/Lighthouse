@@ -2,48 +2,22 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import {
+	importersOf,
+	sourceRoot,
+	sourcesReachedFrom,
+} from "../../../../tests/sourcesReached";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const sourceRoot = resolve(here, "../../../..");
 /** The kits tests are built from; they name what they check for, and ship nowhere. */
 const testSupport = resolve(sourceRoot, "tests");
 
 const THE_PRINT_PAGES = resolve(here, "reportPrintRoutes.tsx");
 const THE_BINDING = "modules/reports/unit/print/browserPrintEffects.ts";
 
-/** Static imports and re-exports, and the `import("./…")` a lazily loaded page is reached through. */
-const relativeImportsOf = (file: string): string[] => {
-	const source = readFileSync(file, "utf8");
-	return [
-		...source.matchAll(
-			/^\s*(?:import|export)[^;]*?from\s+"(\.{1,2}\/[^"]+)";/gms,
-		),
-		...source.matchAll(/\bimport\(\s*"(\.{1,2}\/[^"]+)"\s*\)/g),
-	].map(([, specifier]) => specifier);
-};
-
-const fileOf = (from: string, specifier: string): string | undefined =>
-	["", ".ts", ".tsx", "/index.ts", "/index.tsx"]
-		.map((ending) => resolve(dirname(from), specifier + ending))
-		.find((candidate) => existsSync(candidate) && statSync(candidate).isFile());
-
 /** Every source file a module reaches through its imports, the print pages unless told otherwise, relative to src. */
-const whatThePrintPagesReach = (from: string = THE_PRINT_PAGES): string[] => {
-	const reached = new Set<string>();
-	const toVisit = [from];
-	while (toVisit.length > 0) {
-		const file = toVisit.pop() as string;
-		if (reached.has(file)) continue;
-		reached.add(file);
-		for (const specifier of relativeImportsOf(file)) {
-			const next = fileOf(file, specifier);
-			if (next !== undefined) toVisit.push(next);
-		}
-	}
-	return [...reached].map((file) =>
-		relative(sourceRoot, file).replaceAll("\\", "/"),
-	);
-};
+const whatThePrintPagesReach = (from: string = THE_PRINT_PAGES): string[] =>
+	sourcesReachedFrom(from);
 
 const productionSourcesUnder = (directory: string): string[] =>
 	readdirSync(directory).flatMap((entry) => {
@@ -75,7 +49,6 @@ describe("what the print pages are built from", () => {
 		"components/App/Footer/Footer.tsx",
 		"components/SurveyNudge/SurveyNudge.tsx",
 		"components/UsageData/UsageDataAsk.tsx",
-		"services/UsageData/usageDataReporter.ts",
 		"modules/reports/unit/useReportOpenedReporter.ts",
 	])("never reaches %s", (file) => {
 		const reached = whatThePrintPagesReach();
@@ -83,6 +56,32 @@ describe("what the print pages are built from", () => {
 		expect(reached).toContain("modules/reports/unit/print/ReportPrintPage.tsx");
 		expect(reached).not.toContain(file);
 	});
+});
+
+describe("what the print pages report as usage", () => {
+	/** Each notes that a reader clicked something in the chart, which nobody does on paper. */
+	const CHARTS_THAT_NOTE_A_CLICK = [
+		"components/Common/Charts/CycleTimeScatterPlotChart.tsx",
+		"modules/flow-metrics/charts/cycleTimes/useWithinSleTile.tsx",
+		"pages/Common/MetricsView/WithinSleOverTimeWidget.tsx",
+	];
+
+	it.each([
+		["the print pages", THE_PRINT_PAGES],
+		["the frame an export prints from", resolve(here, "PrintFrameHost.tsx")],
+	])(
+		"reaches the reporter from %s through the charts that note a click only",
+		(_what, from) => {
+			const reporters = importersOf(
+				"services/UsageData/usageDataReporter.ts",
+				sourcesReachedFrom(from),
+			);
+
+			expect(reporters.toSorted((a, b) => a.localeCompare(b))).toEqual(
+				CHARTS_THAT_NOTE_A_CLICK,
+			);
+		},
+	);
 });
 
 describe("what the print pages leave out", () => {
@@ -213,7 +212,6 @@ describe("what prints without moving the reader", () => {
 			"components/App/Footer/Footer.tsx",
 			"components/SurveyNudge/SurveyNudge.tsx",
 			"components/UsageData/UsageDataAsk.tsx",
-			"services/UsageData/usageDataReporter.ts",
 			"modules/reports/unit/useReportOpenedReporter.ts",
 		]) {
 			expect(reached).not.toContain(chrome);

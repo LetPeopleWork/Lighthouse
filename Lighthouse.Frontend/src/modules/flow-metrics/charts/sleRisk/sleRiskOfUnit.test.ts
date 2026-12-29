@@ -45,6 +45,23 @@ beforeEach(() => {
 	notifyManager.setScheduler(queueMicrotask);
 });
 
+describe("What the aging chart tells about the risk of its items", () => {
+	it.each([
+		[
+			"that it is missing when it could not be loaded",
+			Promise.reject.bind(Promise),
+			true,
+		],
+		["nothing when it is there", async () => [], false],
+	])("is %s", async (_what, risk, isIncomplete) => {
+		const { current } = await open(useAgingChart, () =>
+			risk(new Error("the server is gone")),
+		);
+
+		expect(current).toMatchObject({ status: "ready", isIncomplete });
+	});
+});
+
 describe.each(charts)("%s", (_name, useChart) => {
 	it("is loading until the risk of its items is there, and never reads as items without a risk", async () => {
 		let answer: (risks: unknown[]) => void = () => {};

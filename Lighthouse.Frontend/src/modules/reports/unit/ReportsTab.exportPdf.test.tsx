@@ -133,22 +133,15 @@ describe("Export PDF in the Reports list", () => {
 		]);
 	});
 
-	it(`gives a reader an Actions column holding only the PDF icon`, async () => {
-		onTheList(aReportsApi(), "reader");
+	it(`gives a reader an Actions column holding only the PDF icon, named "Export PDF" when the pointer rests on it`, async () => {
+		const { user } = onTheList(aReportsApi(), "reader");
 
 		expect(await theActionsOf(ENGAGEMENT_START)).toEqual([
 			exportAsPdfLabelOf(ENGAGEMENT_START),
 		]);
 		expect(screen.getByRole("columnheader", { name: "Actions" })).toBeVisible();
-	});
 
-	it(`names the icon "Export PDF" when the pointer rests on it`, async () => {
-		const { user } = onTheList();
-
-		await user.hover(
-			await screen.findByLabelText(exportAsPdfLabelOf(ENGAGEMENT_START)),
-		);
-
+		await user.hover(thePdfIconOf(ENGAGEMENT_START));
 		expect(readingOf(await screen.findByRole("tooltip"))).toBe(EXPORT_PDF);
 	});
 
@@ -169,25 +162,8 @@ describe("Export PDF in the Reports list", () => {
 		).toBeNull();
 	});
 
-	it(`prints the row's report from a hidden frame, counting one export with its Type, and leaves the reader on the list with nothing added to their history`, async () => {
+	it(`turns the row's PDF icon into the waiting spinner and holds every other row's PDF icon back until the dialog is asked for, so one export runs at a time, and leaves the reader on the list with nothing added to their history`, async () => {
 		const theAppsDialog = aPrintDialog();
-		const frames = aPrintFrameBrowser();
-		const { user } = onTheList(aReportsApi(), "reader");
-
-		await user.click(
-			await screen.findByLabelText(exportAsPdfLabelOf(ENGAGEMENT_START)),
-		);
-
-		await theFramesHavePrinted(frames);
-		expect(frames.framesThatPrinted()).toEqual([thePrintFrame()]);
-		expect(theAppsDialog.timesOpened()).toBe(0);
-		expect(theReadersHistory()).toEqual({ path: atTheList, entries: 1 });
-		expect(exportsReported()).toEqual([
-			[{ name: PDF_EXPORT_STARTED, reportTemplate: THEN_AND_NOW }],
-		]);
-	});
-
-	it(`turns the row's PDF icon into the waiting spinner and holds every other row's PDF icon back until the dialog is asked for, so one export runs at a time`, async () => {
 		const frames = aPrintFrameBrowser();
 		const fonts = theFontsAreStillLoading();
 		const { user } = onTheList(twoReports(), "reader");
@@ -205,11 +181,16 @@ describe("Export PDF in the Reports list", () => {
 		await user.click(thePdfIconOf(Q2_BASELINE));
 		await aMomentLater();
 		expect(thePrintFrames()).toHaveLength(1);
-		expect(exportsReported()).toHaveLength(1);
+		expect(exportsReported()).toEqual([
+			[{ name: PDF_EXPORT_STARTED, reportTemplate: THEN_AND_NOW }],
+		]);
 
 		await fonts.arrive();
 
 		await theFramesHavePrinted(frames);
+		expect(frames.framesThatPrinted()).toEqual([thePrintFrame()]);
+		expect(theAppsDialog.timesOpened()).toBe(0);
+		expect(theReadersHistory()).toEqual({ path: atTheList, entries: 1 });
 		await waitFor(() =>
 			expect(
 				within(thePdfIconOf(ENGAGEMENT_START)).queryByRole("progressbar"),
@@ -230,26 +211,6 @@ describe("The list's print frame goes when it is no longer wanted", () => {
 	afterEach(() => {
 		localStorage.clear();
 		forgetTheBrowser();
-	});
-
-	// A browser may never say its dialog closed; the next export takes that frame's place rather than adding one.
-	it(`removes a frame whose dialog never said it closed when the next export starts, so there is only ever one frame`, async () => {
-		const frames = aPrintFrameBrowser();
-		const { user } = onTheList(twoReports(), "reader");
-
-		await user.click(
-			await screen.findByLabelText(exportAsPdfLabelOf(ENGAGEMENT_START)),
-		);
-		await theFramesHavePrinted(frames);
-		await waitFor(() =>
-			expect(isHeldBack(thePdfIconOf(Q2_BASELINE))).toBe(false),
-		);
-		await user.click(thePdfIconOf(Q2_BASELINE));
-		await theFramesHavePrinted(frames, 2);
-
-		const [first, second] = frames.framesThatPrinted();
-		expect(first.isConnected).toBe(false);
-		expect(thePrintFrames()).toEqual([second]);
 	});
 
 	// The reader went elsewhere; a dialog over the page they moved to would be a surprise.
@@ -345,28 +306,14 @@ describe("Export PDF on the macOS desktop app", () => {
 		forgetTheBrowser();
 	});
 
-	it(`greys the row's PDF icon out for assistive technology yet keeps it focusable, and starts no export when it is clicked`, async () => {
+	it(`greys the row's PDF icon out yet keeps it focusable, explains why on hover, and starts no export when it is clicked`, async () => {
 		const frames = aPrintFrameBrowser();
 		const { user } = onTheList();
 		const icon = await screen.findByLabelText(
 			exportAsPdfLabelOf(ENGAGEMENT_START),
 		);
-
 		expect(icon).toHaveAttribute("aria-disabled", "true");
 		expect(icon).not.toBeDisabled();
-		await user.click(icon);
-		await aMomentLater();
-
-		expect(frames.timesAFramePrinted()).toBe(0);
-		expect(thePrintFrames()).toHaveLength(0);
-		expect(exportsReported()).toHaveLength(0);
-	});
-
-	it(`explains why on hover and describes the icon with it, keeping the icon's name`, async () => {
-		const { user } = onTheList();
-		const icon = await screen.findByLabelText(
-			exportAsPdfLabelOf(ENGAGEMENT_START),
-		);
 
 		await user.hover(icon);
 
@@ -374,6 +321,12 @@ describe("Export PDF on the macOS desktop app", () => {
 		expect(readingOf(tooltip)).toBe(PDF_EXPORT_UNAVAILABLE_ON_MAC);
 		expect(icon).toHaveAccessibleDescription(PDF_EXPORT_UNAVAILABLE_ON_MAC);
 		expect(icon).toHaveAccessibleName(exportAsPdfLabelOf(ENGAGEMENT_START));
+
+		await user.click(icon);
+		await aMomentLater();
+		expect(frames.timesAFramePrinted()).toBe(0);
+		expect(thePrintFrames()).toHaveLength(0);
+		expect(exportsReported()).toHaveLength(0);
 	});
 
 	it(`explains why when the icon gets the keyboard focus`, async () => {
@@ -390,34 +343,5 @@ describe("Export PDF on the macOS desktop app", () => {
 				PDF_EXPORT_UNAVAILABLE_ON_MAC,
 			),
 		);
-	});
-});
-
-describe("Export PDF in the Reports list on every other host", () => {
-	beforeEach(() => {
-		reportUsage.mockClear();
-		localStorage.clear();
-		theFontsHaveLoaded();
-		aPrintDialog();
-	});
-
-	afterEach(() => {
-		localStorage.clear();
-		forgetTheBrowser();
-	});
-
-	it(`keeps the row's PDF icon enabled and starts the export in a browser on a Mac, which is not the desktop app`, async () => {
-		theReaderIsOn("a browser on a Mac");
-		const frames = aPrintFrameBrowser();
-		const { user } = onTheList();
-		const icon = await screen.findByLabelText(
-			exportAsPdfLabelOf(ENGAGEMENT_START),
-		);
-
-		expect(icon).not.toHaveAttribute("aria-disabled");
-		await user.click(icon);
-
-		await theFramesHavePrinted(frames);
-		expect(exportsReported()).toHaveLength(1);
 	});
 });

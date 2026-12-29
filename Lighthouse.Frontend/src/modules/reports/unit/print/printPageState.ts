@@ -1,4 +1,6 @@
 import { isAFinalReadRefusal } from "../reportReadFailures";
+import type { PrintLoadState } from "./printLoadState";
+import type { PrintPageInputs } from "./printPageInputs";
 
 /**
  * What the print page shows, decided from what it has: still preparing; the report could not be read, with a way to
@@ -7,40 +9,6 @@ import { isAFinalReadRefusal } from "../reportReadFailures";
  */
 export type PrintPageState =
 	"preparing" | "failedRetryable" | "failedPart" | "failedFinal" | "ready";
-
-/** Where something the page asks the browser to load stands: still being asked for, in, or it could not be loaded. */
-export type PrintLoadState = "pending" | "loaded" | "failed";
-
-/** Where the read of the report's notes stands. */
-export interface PrintNotesRead {
-	/** Whether the report prints its notes; when it does not, nothing else here counts. */
-	readonly wanted: boolean;
-	/** When the notes in hand arrived, or null when there are none. */
-	readonly fetchedAt: number | null;
-	readonly error: unknown;
-	readonly fetching: boolean;
-}
-
-/** Everything the print page's state depends on, and nothing else. */
-export interface PrintPageInputs {
-	/** When the report answer in hand arrived, or null when there is none. */
-	readonly fetchedAt: number | null;
-	/** When the print page was opened; an answer from before it is held but never printed. */
-	readonly mountedAt: number;
-	readonly reportError: unknown;
-	/** Whether the report is being read at this moment, as Retry does; a failure that read may mend is not shown meanwhile. */
-	readonly reportFetching?: boolean;
-	readonly notes: PrintNotesRead;
-	readonly ownerName: string | null;
-	readonly ownerError: unknown;
-	readonly termsLoading: boolean;
-	readonly termsError: unknown;
-	readonly fonts: PrintLoadState;
-	/** The Lighthouse mark in the footer, a picture the browser fetches. */
-	readonly mark: PrintLoadState;
-	/** Whether the time a hidden frame allows has run out; the print page opened by its address has no such limit. */
-	readonly timedOut?: boolean;
-}
 
 /** Whether an answer in hand, the report or its notes, arrived after the page opened; only such an answer is ever printed. */
 export const isAFreshAnswer = (
@@ -78,6 +46,29 @@ const notesStateOf = (inputs: PrintPageInputs): PrintPageState | undefined => {
 	);
 };
 
+type SectionsInTime = Pick<PrintPageInputs, "sections" | "timedOut">;
+
+/**
+ * Where all sections together stand. A failed one waits until none is on its way, so the reader hears of all of them at once;
+ * when time runs out, one still on its way has failed too.
+ */
+const sectionsStateOf = ({
+	sections,
+	timedOut = false,
+}: SectionsInTime): PrintLoadState => {
+	if (sections.some(({ state }) => state === "pending"))
+		return timedOut ? "failed" : "pending";
+	return sections.some(({ state }) => state === "failed") ? "failed" : "loaded";
+};
+
+/** The titles of the sections a page fails on, in the report's order; none before all of them can be told. */
+export const failedSectionsOf = (inputs: SectionsInTime): string[] =>
+	sectionsStateOf(inputs) === "failed"
+		? inputs.sections
+				.filter(({ state }) => state !== "loaded")
+				.map(({ title }) => title)
+		: [];
+
 /** A page still preparing when time runs out failed on the report when no fresh answer came, else on a part of it. */
 const whenTimeRanOut = (inputs: PrintPageInputs): PrintPageState =>
 	isAFreshAnswer(inputs.fetchedAt, inputs.mountedAt)
@@ -92,11 +83,13 @@ export const printPageStateOf = (inputs: PrintPageInputs): PrintPageState => {
 			inputs.timedOut === true,
 		) ?? notesStateOf(inputs);
 	if (decidedByAFailedRead !== undefined) return decidedByAFailedRead;
+	const sections = sectionsStateOf(inputs);
 	if (
 		isAnError(inputs.ownerError) ||
 		isAnError(inputs.termsError) ||
 		inputs.fonts === "failed" ||
-		inputs.mark === "failed"
+		inputs.mark === "failed" ||
+		sections === "failed"
 	)
 		return "failedPart";
 
@@ -106,7 +99,8 @@ export const printPageStateOf = (inputs: PrintPageInputs): PrintPageState => {
 		inputs.ownerName !== null &&
 		!inputs.termsLoading &&
 		inputs.fonts === "loaded" &&
-		inputs.mark === "loaded";
+		inputs.mark === "loaded" &&
+		sections === "loaded";
 	if (everythingIsIn) return "ready";
 	return inputs.timedOut === true ? whenTimeRanOut(inputs) : "preparing";
 };

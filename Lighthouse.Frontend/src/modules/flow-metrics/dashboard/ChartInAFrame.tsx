@@ -19,20 +19,11 @@ import { type ChartWidgetDefinition, chartWidgets } from "./chartWidgets";
 import type { LargeChartKey } from "./largeCharts";
 import { useChartInfo } from "./useChartInfo";
 import { WordsOfUnit } from "./WordsOfUnit";
+import { WITHOUT_ITS_OWN_TITLE } from "./withoutItsOwnTitle";
 
 /** As high as a large chart stands on the Metrics tab, also before there is one, so nothing moves when it arrives. */
 const FRAME_HEIGHT = 564;
 const COULD_NOT_LOAD = "Could not load.";
-
-/**
- * The frame names the chart in every state, so the title every chart draws for the Metrics tab is taken out here: otherwise the (i)
- * could not share the title's line, and the title would move when the chart arrives. The title is found by its h6 look and not by
- * its element, because MUI also draws smaller texts as h6 elements, such as the name of a state in a tooltip.
- */
-const WITHOUT_ITS_OWN_TITLE = {
-	height: "100%",
-	"& .MuiTypography-h6:first-of-type": { display: "none" },
-};
 
 type ChartInAFrameProps = {
 	readonly chart: LargeChartKey;

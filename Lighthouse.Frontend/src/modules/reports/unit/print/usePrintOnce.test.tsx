@@ -169,6 +169,18 @@ describe("hearing the frame's dialog close", () => {
 		expect(frame.happened()).toEqual(["printing", "print", "closed"]);
 	});
 
+	it(`tells the host of a dialog that says it closed before print() has returned`, () => {
+		const frame = aFakeFrame(() => frame.closeTheDialog());
+		const { rerender } = renderHook(
+			(state: PrintPageState) => usePrintOnce(inputs(frame, { state })),
+			{ initialProps: "preparing" as PrintPageState },
+		);
+
+		rerender("ready");
+
+		expect(frame.happened()).toEqual(["printing", "print", "closed"]);
+	});
+
 	// A dialog the frame did not open is none of the host's business, and a frame gone hears nothing.
 	it(`listens once for as long as it is mounted, tells nothing of a dialog it did not open, and stops listening once gone`, () => {
 		const frame = aFakeFrame();

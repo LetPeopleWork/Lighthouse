@@ -8,6 +8,23 @@ export const dateValueFormatter = (value: number): string => {
 	return new Date(value).toLocaleDateString();
 };
 
+const MOST_LABELS = 10;
+
+/**
+ * Labels at most ten marks of an axis that has one for every day or item, evenly apart. The others get no words rather than being
+ * left out by `tickLabelInterval`: an axis given a rule of its own there draws its labels however little room they have, and
+ * without one it leaves out those that would run into each other. Away from the axis, as in a tooltip, every value has its words.
+ */
+export const labelledNowAndThen = <TValue extends string | number>(
+	values: readonly TValue[],
+	wordsOf: (value: TValue) => string = String,
+) => {
+	const step = Math.max(1, Math.ceil(values.length / MOST_LABELS));
+	const labelled = new Set(values.filter((_, index) => index % step === 0));
+	return (value: TValue, asked?: { readonly location: string }) =>
+		asked?.location === "tick" && !labelled.has(value) ? "" : wordsOf(value);
+};
+
 export interface GetMaxYAxisHeightParams<T> {
 	percentiles: IPercentileValue[];
 	serviceLevelExpectation?: IPercentileValue | null;

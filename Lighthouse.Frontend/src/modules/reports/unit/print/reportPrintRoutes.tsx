@@ -2,6 +2,7 @@ import { Box, CircularProgress } from "@mui/material";
 import type React from "react";
 import { lazy, Suspense, useContext, useMemo } from "react";
 import { Navigate, Route, useParams } from "react-router";
+import { useLevelItemWords } from "../../../../hooks/useLevelItemWords";
 import { useLevelWords } from "../../../../hooks/useLevelWords";
 import {
 	LEVEL_ABOVE_THE_LEAF_UNITS,
@@ -12,8 +13,9 @@ import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import type { IReportOwner } from "../../models/Report";
 import { browserPrintEffects } from "./browserPrintEffects";
+import type { PrintContentEffects } from "./printContentEffects";
 import type { PrintReadPort } from "./printReadPort";
-import type { PrintContentEffects, PrintTerms } from "./ReportPrintContent";
+import type { PrintTerms } from "./printTerms";
 import type { PrintEffectPort } from "./usePrintOnce";
 
 const ReportPrintPage = lazy(() => import("./ReportPrintPage"));
@@ -53,6 +55,7 @@ export const usePrintPagePorts = (): PrintPagePorts => {
 	const { reportsApi, unitService } = useContext(ApiServiceContext);
 	const { getTerm, isLoading, error, refetchTerminology } = useTerminology();
 	const wordsOf = useLevelWords();
+	const itemWordsOf = useLevelItemWords();
 
 	const reads: PrintReadPort = useMemo(
 		() => ({
@@ -66,11 +69,12 @@ export const usePrintPagePorts = (): PrintPagePorts => {
 		() => ({
 			getTerm,
 			wordsOf,
+			itemWordsOf,
 			isLoading,
 			error,
 			refetch: refetchTerminology,
 		}),
-		[getTerm, wordsOf, isLoading, error, refetchTerminology],
+		[getTerm, wordsOf, itemWordsOf, isLoading, error, refetchTerminology],
 	);
 	return useMemo(() => ({ reads, terms }), [reads, terms]);
 };

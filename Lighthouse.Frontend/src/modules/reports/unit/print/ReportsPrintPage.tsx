@@ -3,10 +3,11 @@ import type React from "react";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
 import PrintSheet from "./PrintSheet";
+import type { PrintContentEffects } from "./printContentEffects";
 import { printedReportsOf } from "./printedReportsQuery";
 import type { PrintReadPort } from "./printReadPort";
+import type { PrintTerms } from "./printTerms";
 import ReportPrintBundle from "./ReportPrintBundle";
-import type { PrintContentEffects, PrintTerms } from "./ReportPrintContent";
 
 const NOTHING_NAMED = "No reports were named to print.";
 const REPORTS_PATH = "/reports";

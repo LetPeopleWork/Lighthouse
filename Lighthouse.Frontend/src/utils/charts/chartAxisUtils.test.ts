@@ -7,9 +7,45 @@ import {
 	getDateOnlyTimestamp,
 	getMaxYAxisHeight,
 	integerValueFormatter,
+	labelledNowAndThen,
 } from "./chartAxisUtils";
 
 describe("chartAxisUtils", () => {
+	describe("labelledNowAndThen", () => {
+		const daysOf = (count: number) =>
+			Array.from({ length: count }, (_, index) => `day ${index}`);
+		const labelsOn = (days: readonly string[]) => {
+			const label = labelledNowAndThen(days);
+			return days
+				.map((day) => label(day, { location: "tick" }))
+				.filter((words) => words !== "");
+		};
+
+		it.each([
+			[0, []],
+			[3, ["day 0", "day 1", "day 2"]],
+			[10, daysOf(10)],
+			[11, ["day 0", "day 2", "day 4", "day 6", "day 8", "day 10"]],
+			[90, [0, 9, 18, 27, 36, 45, 54, 63, 72, 81].map((day) => `day ${day}`)],
+		])(
+			"labels at most ten marks of %i, evenly apart from the first",
+			(count, labels) => {
+				expect(labelsOn(daysOf(count))).toEqual(labels);
+			},
+		);
+
+		it("says every value in the words it is given, also one without a label once a tooltip asks", () => {
+			const label = labelledNowAndThen(
+				Array.from({ length: 20 }, (_, index) => index),
+				(index) => `item ${index}`,
+			);
+
+			expect(label(2, { location: "tick" })).toBe("item 2");
+			expect(label(3, { location: "tick" })).toBe("");
+			expect(label(3, { location: "tooltip" })).toBe("item 3");
+		});
+	});
+
 	describe("integerValueFormatter", () => {
 		it("should return string for integer values", () => {
 			expect(integerValueFormatter(5)).toBe("5");

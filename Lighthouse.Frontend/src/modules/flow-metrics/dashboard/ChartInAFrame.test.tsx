@@ -243,6 +243,32 @@ describe("A large chart in a frame of its own", () => {
 		},
 	);
 
+	it("asks for the names of the parents once, after all of its items are in", async () => {
+		const itemsInProgress = deferred<void>();
+		const { cycleTimes: closed } = cycleTimes.leafUnit.flowMetrics;
+		const itsParentHasNoItemInProgress = {
+			...closed.items[0],
+			parentReferenceId: "PAY-2",
+		};
+		theUnitAnswers(
+			{ cycleTimes: { ...closed, items: [itsParentHasNoItemInProgress] } },
+			(_, asked) =>
+				asked === "ItemsInProgress" ? itemsInProgress.promise : undefined,
+		);
+		const wereAsked = (what: string) =>
+			network.mock.calls.filter(([{ url, data }]) =>
+				`${url} ${data}`.includes(what),
+			);
+		show("workDistribution");
+		await waitFor(() => expect(wereAsked("ClosedItems")).toHaveLength(1));
+		await act(async () => undefined);
+
+		itemsInProgress.resolve();
+		await itHasArrived();
+
+		expect(wereAsked("/features/references")).toHaveLength(1);
+	});
+
 	it("dims the answer for the days before while the next one is on its way, and takes it away when that fails", async () => {
 		const next = deferred<void>();
 		theUnitAnswers({}, ({ from }) =>

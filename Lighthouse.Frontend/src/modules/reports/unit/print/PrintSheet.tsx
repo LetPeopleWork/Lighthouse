@@ -8,7 +8,7 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { Link as RouterLink } from "react-router";
-import { lightTheme } from "../../../../utils/theme/appThemes";
+import { printTheme } from "./printTheme";
 
 const SCREEN_ONLY = { "@media print": { display: "none" } };
 const BODY: SxProps<Theme> = {
@@ -56,7 +56,7 @@ const PrintSheet: React.FC<PrintSheetProps> = ({
 	reportsPath,
 	children,
 }) => (
-	<ThemeProvider theme={lightTheme}>
+	<ThemeProvider theme={printTheme}>
 		<GlobalStyles styles={WHITE_PAPER} />
 		<Box data-render-ready={ready ? "true" : "false"} sx={LIGHT_GROUND}>
 			{reportsPath === undefined ? null : (

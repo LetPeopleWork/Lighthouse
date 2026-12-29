@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { PrintLoadState } from "./printPageState";
+import type { PrintLoadState } from "./printLoadState";
 import { useLoadedOnceDrawn } from "./useLoadedOnceDrawn";
 
 const THE_FACES = "the faces of the report";

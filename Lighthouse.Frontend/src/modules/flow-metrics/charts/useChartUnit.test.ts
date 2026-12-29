@@ -1,9 +1,13 @@
 import { notifyManager, QueryClient } from "@tanstack/react-query";
 import { renderHook } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import { surroundings } from "../../../tests/flowMetricsHarness";
 import { deferred } from "../../../tests/HeldMetricsService";
+import { PrintedCharts } from "../reads/PrintedCharts";
+import { useAskAgain } from "../reads/useAskAgain";
+import type { UnitKey } from "./chartUnit";
 import { useChartUnit } from "./useChartUnit";
 
 const entity = { id: 7, lastUpdated: new Date(5), systemWIPLimit: 0 };
@@ -132,5 +136,92 @@ describe("The unit of a chart that stands alone", () => {
 		await actAndSettle(() => unitAnswer.resolve(entity));
 
 		expect(unit.current.unit?.cycleTimeDefinitions).toEqual([]);
+	});
+});
+
+describe("Asking for the unit of a chart again", () => {
+	const seven = { level: 1, number: 7 };
+	const eight = { level: 1, number: 8 };
+	const itself = (_level: number, number: number): Promise<unknown> =>
+		Promise.resolve({ ...entity, id: number });
+	const getUnit = vi.fn(itself);
+	const around = (client: QueryClient) =>
+		surroundings(client, {
+			unitService: { getUnit, getUnitSettings: async () => ({}) } as never,
+			licensingService: { getLicenseStatus: premium } as never,
+		});
+	const onPaper = (client: QueryClient) => {
+		const Around = around(client);
+		return ({ children }: { readonly children: ReactNode }) =>
+			createElement(Around, null, createElement(PrintedCharts, null, children));
+	};
+	const settled = () => actAndSettle(() => {});
+
+	beforeEach(() => {
+		getUnit.mockReset();
+		getUnit.mockImplementation(itself);
+	});
+
+	it("is what Retry does once it could not be read", async () => {
+		const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+		getUnit.mockRejectedValueOnce(new Error("gone"));
+		const { result } = renderHook(
+			() => ({ unit: useChartUnit(seven), askAgain: useAskAgain(seven) }),
+			{ wrapper: around(new QueryClient()) },
+		);
+		await settled();
+		expect(result.current.unit.status).toBe("error");
+
+		await actAndSettle(() => result.current.askAgain());
+
+		expect(result.current.unit).toMatchObject({
+			status: "ready",
+			unit: { number: 7 },
+		});
+		logged.mockRestore();
+	});
+
+	it("leaves the unit before it on screen until the new one has arrived", async () => {
+		const { result, rerender } = renderHook(
+			(unit: UnitKey) => useChartUnit(unit),
+			{ wrapper: around(new QueryClient()), initialProps: seven },
+		);
+		await settled();
+		getUnit.mockReturnValue(new Promise(() => {}));
+
+		rerender(eight);
+		await settled();
+
+		expect(result.current).toMatchObject({
+			status: "loading",
+			unit: { number: 7 },
+		});
+	});
+
+	it("is what the next printed page does when the one before it was never answered", async () => {
+		const client = new QueryClient();
+		const print = () =>
+			renderHook(() => useChartUnit(seven), { wrapper: onPaper(client) });
+		getUnit.mockReturnValueOnce(new Promise(() => {}));
+		const first = print();
+		await settled();
+		expect(first.result.current.status).toBe("loading");
+		first.unmount();
+
+		const second = print();
+		await settled();
+
+		expect(second.result.current.status).toBe("ready");
+	});
+
+	it("keeps two units on one printed page apart", async () => {
+		const { result } = renderHook(
+			() => [useChartUnit(seven), useChartUnit(eight)],
+			{ wrapper: onPaper(new QueryClient()) },
+		);
+
+		await settled();
+
+		expect(result.current.map(({ unit }) => unit?.number)).toEqual([7, 8]);
 	});
 });

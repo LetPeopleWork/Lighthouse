@@ -77,7 +77,7 @@ The notes are printed in the [PDF](#what-the-pdf-holds) only when the report is 
 
 # Export PDF
 
-A report often has to reach people who never open Lighthouse: a sponsor, a steering meeting, a slide deck. **Export PDF** turns the report into a dated, branded file you can send to them. A Metrics report cannot be exported, so neither the report nor its row offers it.
+A report often has to reach people who never open Lighthouse: a sponsor, a steering meeting, a slide deck. **Export PDF** turns the report into a dated, branded file you can send to them.
 
 There are two ways to start it:
 
@@ -90,14 +90,14 @@ While the PDF is being prepared, the button (or the row's icon) shows a small sp
 
 ## What the PDF Holds
 
-- **A line at the top of every page** with the Team or Portfolio, the report's name, its windows, and when the PDF was produced, for example "Produced 20 Oct 2026, 12:21". The time is your local time.
-- **The report itself**, with its name as the title on the first page, followed by its summary and panels, as on screen.
-- **The notes**, after the panels, when the report is set to print them. The newest comes first, each with the day it was written and, where it is known, the name of its author. Whether notes are printed, and with names, is [chosen in the wizard](./thenandnow.html#printing-the-notes). A report without notes prints nothing about them.
+- **A line at the top of every page** with the Team or Portfolio, the report's name, the days it covers, and when the PDF was produced, for example "Produced 20 Oct 2026, 12:21". The time is your local time.
+- **The report itself**, with its name as the title on the first page, followed by its summary and panels, or its charts, as on screen.
+- **The notes**, after the panels or the charts, when the report is set to print them. The newest comes first, each with the day it was written and, where it is known, the name of its author. Whether notes are printed, and with names, is [chosen in the wizard](./thenandnow.html#printing-the-notes). A report without notes prints nothing about them.
 - **A footer on every page** with the Lighthouse mark and "Made with Lighthouse by LetPeopleWork · letpeople.work".
 
 The PDF is always light, whatever theme you use in Lighthouse. Your browser usually suggests the report's name and its Team or Portfolio as the file name.
 
-What a Then & Now report looks like on paper is described in [Then & Now](./thenandnow.html#in-the-pdf).
+What each Type looks like on paper is described with it: [Then & Now](./thenandnow.html#in-the-pdf) and [Metrics](./metrics.html#the-report-as-a-pdf).
 
 ## A Fresh Read, Nothing Stored
 
@@ -107,7 +107,9 @@ Nothing is stored. Lighthouse keeps no copy of the PDF and no record of what you
 
 ## When No PDF Can Be Made
 
-If the report or part of the page could not be loaded, no print dialog opens. A message at the bottom of the screen says why, for example "This report couldn't be loaded, so no PDF was made.", with a **Retry** button. Retry tries the export again. If the report itself could not be read and you exported from the report, the report on screen says so too. If preparing the PDF takes longer than 30 seconds, the export stops with the same message and Retry.
+If the report or part of the page could not be loaded, no print dialog opens. A message at the bottom of the screen says why, for example "This report couldn't be loaded, so no PDF was made.", with a **Retry** button. Retry tries the export again. If the report itself could not be read and you exported from the report, the report on screen says so too. If preparing the PDF takes longer than 30 seconds, the export stops with the same message and Retry. A Metrics report gets one more second for each of its charts.
+
+If charts of a Metrics report are what is missing, the message names them, for example "Work Distribution and Work Item Aging could not be loaded, so no PDF was made."
 
 Notes that should be printed are part of the report. If they cannot be loaded, no PDF is made, rather than one without them, and Retry reads them again.
 
@@ -136,7 +138,7 @@ The table has the columns **Name**, **Type**, **Owner**, **Created** and *Action
 
 Long names are cut with an ellipsis and show in full on hover or keyboard focus. The *Actions* column is pinned as the last column, and a soft shadow on an edge shows that more columns are out of sight; on a narrow window the table scrolls inside itself.
 
-The row icons are the same as on a Reports tab: export as PDF, edit and delete. A Metrics report has no export. Edit and delete show only on rows of Teams and Portfolios you may change.
+The row icons are the same as on a Reports tab: export as PDF, edit and delete. Edit and delete show only on rows of Teams and Portfolios you may change.
 
 ## Finding Reports
 
@@ -149,7 +151,7 @@ Tick the checkbox at the start of a row to select a report, or the checkbox in t
 - **Remove (n)** and **Export PDF (n)** show how many reports are selected.
 - A button that cannot be used right now says why when you hover over it.
 - One run acts on at most **50** reports. With more selected, **Remove** and **Export PDF** are held back, and their hint reads "Pick at most 50 reports."
-- **Export PDF** is also held back while a Metrics report is selected. The hint names the report, or counts them if there are several: "2 of the 5 selected reports can't be exported as a PDF. Unselect them."
+- **Export PDF** is also held back while a report is selected whose Type this version of Lighthouse does not know. The hint names the report, or counts them if there are several: "2 of the 5 selected reports can't be exported as a PDF. Unselect them."
 
 While the list is loading, it is dimmed under a small spinner. If it cannot be loaded, the page says "The reports couldn't be loaded." and offers a retry. If there are no reports yet, it tells you that they are created on a Team's or Portfolio's Reports tab, or here with **Create reports**.
 
@@ -207,18 +209,18 @@ The result lists "*n* reports removed" and, for each report that stayed, a line 
 Select two or more reports and click **Export PDF (n)** above the table. Lighthouse prepares them as one PDF and opens your browser's print dialog, as for [a single report](#export-pdf). Choose **Save as PDF** as the destination.
 
 - **The reports follow the order of the table**, as sorted and filtered when you click.
-- **Every report starts on a page of its own**, with its own line at the top of each page: the Team or Portfolio, the report's name, its windows and when the PDF was produced.
-- **Each report prints its notes, or not, as it is set**, right after its own panels.
+- **Every report starts on a page of its own**, with its own line at the top of each page: the Team or Portfolio, the report's name, the days it covers and when the PDF was produced.
+- **Each report prints its notes, or not, as it is set**, right after its own panels or charts.
 - **There is one footer** with the Lighthouse mark and "Made with Lighthouse by LetPeopleWork · letpeople.work". It closes the whole document.
 - Your browser suggests the file name "Lighthouse reports", rather than the name of one report.
 
-Everyone who can read the reports can export them. Metrics reports cannot be exported; unselect them first. You can select up to **50** reports. With none selected the button's hint reads "Select at least one report.", and with more than 50 it reads "Pick at most 50 reports." With exactly one report selected, **Export PDF (1)** gives the report's own PDF, as its row's icon does.
+Everyone who can read the reports can export them. You can select up to **50** reports. With none selected the button's hint reads "Select at least one report.", and with more than 50 it reads "Pick at most 50 reports." With exactly one report selected, **Export PDF (1)** gives the report's own PDF, as its row's icon does.
 
 While the PDF is prepared, the button shows a small spinner, and the PDF icons in the rows wait. Lighthouse reads every report again, so the PDF shows the values as they are at that moment. Nothing is stored.
 
 ## When No PDF Can Be Made
 
-If a report cannot be read, no print dialog opens. Instead, a dialog titled **No PDF was made** names each report that could not be read, or whose notes could not, for example: Team Zenith's report "Then & Now — 90 days to 15 Oct 2026" couldn't be loaded. If a part of the page failed rather than a report, it says "Part of the page couldn't be loaded, so no PDF was made." It offers:
+If a report cannot be read, no print dialog opens. Instead, a dialog titled **No PDF was made** names each report that could not be read, or whose notes could not, for example: Team Zenith's report "Then & Now — 90 days to 15 Oct 2026" couldn't be loaded. If charts of Metrics reports failed, it names those charts instead, whichever of the reports they belong to: "Work Distribution and Work Item Aging could not be loaded, so no PDF was made." If another part of the page failed, it says "Part of the page couldn't be loaded, so no PDF was made." It offers:
 
 - **Cancel**: close the dialog and change nothing.
 - **Leave it out**: unselect the reports that failed and print the rest. It is offered only when something is left to print.

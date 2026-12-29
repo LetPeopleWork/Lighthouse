@@ -33,6 +33,7 @@ import type {
 	SpecialCauseType,
 } from "../../../models/Metrics/ProcessBehaviourChartData";
 import type { IWorkItem } from "../../../models/WorkItem";
+import { labelledNowAndThen } from "../../../utils/charts/chartAxisUtils";
 import type { LargeChart } from "../../../utils/charts/chartWords";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type {
@@ -422,14 +423,13 @@ const ProcessBehaviourChart: React.FC<ProcessBehaviourChartProps> = ({
 												id: "xAxis" as const,
 												data: chartData.xValues,
 												scaleType: "band" as const,
-												valueFormatter: (value: number) => {
-													if (value >= 0 && value < data.dataPoints.length) {
-														return new Date(
+												valueFormatter: labelledNowAndThen(
+													chartData.xValues,
+													(value) =>
+														new Date(
 															data.dataPoints[value].xValue,
-														).toLocaleDateString();
-													}
-													return String(value);
-												},
+														).toLocaleDateString(),
+												),
 											}
 										: {
 												id: "xAxis" as const,
@@ -481,20 +481,7 @@ const ProcessBehaviourChart: React.FC<ProcessBehaviourChartProps> = ({
 								]}
 								sx={{ flex: 1, minHeight: 0, height: "100%" }}
 							>
-								<ChartsXAxis
-									axisId="xAxis"
-									tickLabelInterval={
-										useEqualSpacing
-											? (_, index) =>
-													index %
-														Math.max(
-															1,
-															Math.ceil(chartData.xValues.length / 10),
-														) ===
-													0
-											: undefined
-									}
-								/>
+								<ChartsXAxis axisId="xAxis" />
 								<ChartsYAxis axisId="yAxis" />
 								<PbcBlackoutOverlay
 									dataPoints={data.dataPoints}
