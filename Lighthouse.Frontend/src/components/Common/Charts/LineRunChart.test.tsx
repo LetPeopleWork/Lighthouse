@@ -391,4 +391,26 @@ describe("LineRunChart component", () => {
 		// WIP limit chip should not be in the document
 		expect(screen.queryByText("System WIP Limit")).not.toBeInTheDocument();
 	});
+
+	it("hides and shows a limit of one where the reader can choose", () => {
+		renderWithTheme(
+			<LineRunChart
+				dialogContext="inProgress"
+				ownerKind="team"
+				chartData={
+					new RunChartData(generateWorkItemMapForRunChart([1, 2]), 2, 30)
+				}
+				startDate={new Date()}
+				wipLimit={1}
+			/>,
+		);
+		const chip = () => screen.getByRole("button", { name: "System WIP Limit" });
+		expect(chip()).toHaveClass("MuiChip-filled");
+
+		fireEvent.click(chip());
+		expect(chip()).toHaveClass("MuiChip-outlined");
+
+		fireEvent.click(chip());
+		expect(chip()).toHaveClass("MuiChip-filled");
+	});
 });
