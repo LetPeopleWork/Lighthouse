@@ -60,6 +60,12 @@ import { getColorMapForKeys } from "../../../utils/theme/colors";
 import { ForecastLevel } from "../Forecasts/ForecastLevel";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
+import {
+	AT_FIRST,
+	type PercentileSource,
+	useChartChoice,
+	useOwnToggle,
+} from "./chartSettings";
 import LegendChip from "./LegendChip";
 import PercentileLegend from "./PercentileLegend";
 import { usePaper } from "./paperContext";
@@ -317,8 +323,6 @@ const groupWorkItems = (
 	return Object.values(groups);
 };
 
-type PercentileSource = "cycleTime" | "workItemAge";
-
 interface WorkItemAgingChartProps {
 	inProgressItems: IWorkItem[];
 	/**
@@ -362,9 +366,15 @@ const WorkItemAgingChart: React.FC<WorkItemAgingChartProps> = ({
 	>([]);
 	const [dialogOpen, setDialogOpen] = useState<boolean>(false);
 	const [selectedItems, setSelectedItems] = useState<IWorkItem[]>([]);
-	const [percentileSource, setPercentileSource] =
-		useState<PercentileSource>("cycleTime");
-	const { background, chooseBackground } = useAgingBackground();
+	const [percentileSource, setPercentileSource] = useChartChoice(
+		"ageLinesFrom",
+		useState<PercentileSource>("cycleTime"),
+	);
+	const remembered = useAgingBackground();
+	const [background, chooseBackground] = useChartChoice("background", [
+		remembered.background,
+		remembered.chooseBackground,
+	]);
 	const theme = useTheme();
 	const isOnPaper = usePaper() !== null;
 	const { getTerm } = useTerminology();
@@ -381,16 +391,26 @@ const WorkItemAgingChart: React.FC<WorkItemAgingChartProps> = ({
 	const colorMap = useMemo(() => getColorMapForKeys(types), [types]);
 
 	const {
-		visiblePercentiles,
-		togglePercentileVisibility,
-		sleVisible,
-		toggleSleVisibility,
+		visiblePercentiles: ownPercentiles,
+		togglePercentileVisibility: toggleOwnPercentile,
+		sleVisible: ownSleVisible,
+		toggleSleVisibility: toggleOwnSle,
 		visibleTypes,
 		toggleTypeVisibility,
 	} = useChartVisibility({
 		percentiles: percentileValues,
 		types,
+		sleInitiallyVisible: AT_FIRST.sleLineOnAging,
 	});
+	const typeToggleOf = useOwnToggle(toggleTypeVisibility);
+	const [visiblePercentiles, togglePercentileVisibility] = useChartChoice(
+		"percentileLines",
+		[ownPercentiles, toggleOwnPercentile],
+	);
+	const [sleVisible, toggleSleVisibility] = useChartChoice("sleLine", [
+		ownSleVisible,
+		toggleOwnSle,
+	]);
 
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 	const workItemTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEM);
@@ -513,7 +533,7 @@ const WorkItemAgingChart: React.FC<WorkItemAgingChartProps> = ({
 						}}
 					>
 						<Typography variant="h6">{heading}</Typography>
-						{backgroundModes.length > 1 && (
+						{chooseBackground && backgroundModes.length > 1 && (
 							<ToggleButtonGroup
 								value={background}
 								exclusive
@@ -568,33 +588,35 @@ const WorkItemAgingChart: React.FC<WorkItemAgingChartProps> = ({
 							sleVisible={sleVisible}
 							onToggleSle={toggleSleVisibility}
 						/>
-						<ToggleButtonGroup
-							value={percentileSource}
-							exclusive
-							onChange={(_e, newSource) => {
-								if (newSource !== null) {
-									setPercentileSource(newSource as PercentileSource);
-								}
-							}}
-							size="small"
-							aria-label="Reference line source"
-							sx={{
-								height: 28,
-								"& .MuiToggleButton-root": {
-									fontSize: "0.75rem",
-									py: 0,
-									px: 1,
-									textTransform: "none",
-								},
-							}}
-						>
-							<ToggleButton value="cycleTime" aria-label={cycleTimeTerm}>
-								{cycleTimeTerm}
-							</ToggleButton>
-							<ToggleButton value="workItemAge" aria-label={workItemAgeTerm}>
-								{workItemAgeTerm}
-							</ToggleButton>
-						</ToggleButtonGroup>
+						{setPercentileSource && (
+							<ToggleButtonGroup
+								value={percentileSource}
+								exclusive
+								onChange={(_e, newSource) => {
+									if (newSource !== null) {
+										setPercentileSource(newSource as PercentileSource);
+									}
+								}}
+								size="small"
+								aria-label="Reference line source"
+								sx={{
+									height: 28,
+									"& .MuiToggleButton-root": {
+										fontSize: "0.75rem",
+										py: 0,
+										px: 1,
+										textTransform: "none",
+									},
+								}}
+							>
+								<ToggleButton value="cycleTime" aria-label={cycleTimeTerm}>
+									{cycleTimeTerm}
+								</ToggleButton>
+								<ToggleButton value="workItemAge" aria-label={workItemAgeTerm}>
+									{workItemAgeTerm}
+								</ToggleButton>
+							</ToggleButtonGroup>
+						)}
 					</Stack>
 					<Stack
 						direction="row"
@@ -607,7 +629,7 @@ const WorkItemAgingChart: React.FC<WorkItemAgingChartProps> = ({
 								label={type}
 								color={colorMap[type] ?? theme.palette.primary.main}
 								visible={visibleTypes[type] !== false}
-								onToggle={() => toggleTypeVisibility(type)}
+								onToggle={typeToggleOf(type)}
 							/>
 						))}
 					</Stack>

@@ -1,6 +1,7 @@
 import type {
 	IMetricsReportChange,
 	IMetricsReportContent,
+	ISentMetricsReportSection,
 } from "../../../models/metricsReport";
 import type {
 	IMetricsReport,
@@ -8,6 +9,7 @@ import type {
 	INewMetricsReport,
 	WithoutToken,
 } from "../../../models/Report";
+import type { StoredChartSettings } from "../../metricsReport/reportChartSettings";
 import { chartNamed } from "../../metricsReport/reportCharts";
 import type { WithoutNotesInPdf } from "../notesInPdf";
 import { newSectionId } from "../sections/newSectionId";
@@ -18,6 +20,8 @@ import { daysBackOf, daysInWords } from "./daysBack";
 interface PickedChart {
 	readonly id: string;
 	readonly chart: string;
+	readonly title?: string | null;
+	readonly settings?: StoredChartSettings | null;
 }
 
 /** What the user has entered so far; a null name still follows the days. */
@@ -56,6 +60,18 @@ export const withChart = (
 	],
 });
 
+/** The draft with a title or other settings on one section. */
+export const withSection = (
+	draft: MetricsReportDraft,
+	id: string,
+	change: Partial<Pick<PickedChart, "title" | "settings">>,
+): MetricsReportDraft => ({
+	...draft,
+	sections: draft.sections.map((section) =>
+		section.id === id ? { ...section, ...change } : section,
+	),
+});
+
 export const withoutSection = (
 	draft: MetricsReportDraft,
 	id: string,
@@ -89,6 +105,34 @@ export const withSectionMoved = (
 	};
 };
 
+const setMembersOf = (
+	settings: StoredChartSettings | null | undefined,
+): StoredChartSettings =>
+	Object.fromEntries(
+		Object.entries(settings ?? {}).filter(([, value]) => value != null),
+	);
+
+const comparable = (settings: StoredChartSettings | null | undefined) =>
+	JSON.stringify(
+		Object.entries(setMembersOf(settings))
+			.sort(([one], [other]) => one.localeCompare(other))
+			.map(([member, value]) => [
+				member,
+				Array.isArray(value) ? value.map(String).sort() : value,
+			]),
+	);
+
+/** The title and settings to send: only what differs from what the server holds, which keeps the rest. */
+const changedOf = (
+	{ title, settings }: PickedChart,
+	stored?: Pick<PickedChart, "title" | "settings">,
+): Pick<ISentMetricsReportSection, "title" | "settings"> => ({
+	...((title ?? "") !== (stored?.title ?? "") && { title: title ?? "" }),
+	...(comparable(settings) !== comparable(stored?.settings) && {
+		settings: setMembersOf(settings),
+	}),
+});
+
 // Every step is complete by the time something is sent, so the days are a number the server takes.
 const daysSentOf = ({ daysBack }: MetricsReportDraft): number =>
 	daysBackOf(daysBack) ?? 0;
@@ -102,7 +146,10 @@ export const newReportOf = (
 	shownMetricKeys: [],
 	metrics: {
 		daysBack: daysSentOf(draft),
-		sections: draft.sections.map(({ chart }) => ({ chart })),
+		sections: draft.sections.map((section) => ({
+			chart: section.chart,
+			...changedOf(section),
+		})),
 	},
 });
 
@@ -126,17 +173,22 @@ const changedSectionsOf = ({
 	sections,
 	stored,
 }: MetricsReportDraft): IMetricsReportChange => {
-	const storedIds = stored?.sections.map(({ id }) => id) ?? [];
+	const storedSections = stored?.sections ?? [];
+	const sent = sections.map((section) => {
+		const before = storedSections.find(({ id }) => id === section.id);
+		const changed = changedOf(section, before);
+		return before
+			? { id: section.id, chart: section.chart, ...changed }
+			: { chart: section.chart, ...changed };
+	});
 	const isUnchanged =
-		sections.length === storedIds.length &&
-		sections.every(({ id }, place) => id === storedIds[place]);
-	return isUnchanged
-		? {}
-		: {
-				sections: sections.map(({ id, chart }) =>
-					storedIds.includes(id) ? { id, chart } : { chart },
-				),
-			};
+		sections.length === storedSections.length &&
+		sections.every(({ id }, place) => id === storedSections[place].id) &&
+		sections.every(
+			(section, place) =>
+				Object.keys(changedOf(section, storedSections[place])).length === 0,
+		);
+	return isUnchanged ? {} : { sections: sent };
 };
 
 const changedContentOf = (draft: MetricsReportDraft): IMetricsReportChange => ({

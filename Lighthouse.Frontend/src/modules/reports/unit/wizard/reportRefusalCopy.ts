@@ -116,6 +116,14 @@ const REFUSAL_COPY: Record<ReportRefusalCode, (words: RefusalWords) => string> =
 		"chart-not-on-this-level": (words) =>
 			`One of the charts isn't available for this ${words.ownerTerm}. Reload the page and choose the charts again.`,
 		"range-out-of-bounds": () => WRONG_DAYS_BACK,
+		"setting-not-on-this-chart": () =>
+			"One of the settings doesn't belong to its chart. Reload the page and set the sections again.",
+		"unknown-selection": () =>
+			"One of the chosen settings isn't known to the server. Reload the page and set the sections again.",
+		"percentile-out-of-bounds": () =>
+			"Only the 50%, 70%, 85% and 95% lines can be chosen.",
+		"nothing-selected": () => "Choose at least one state.",
+		"title-too-long": () => "A title can be at most 200 characters.",
 		"template-not-supported": () =>
 			"This Type of report can't be created by this version of Lighthouse.",
 		"report-cap-reached": (words) =>

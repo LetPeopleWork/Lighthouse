@@ -55,6 +55,7 @@ import { getColorMapForKeys } from "../../../utils/theme/colors";
 import { ForecastLevel } from "../Forecasts/ForecastLevel";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
+import { AT_FIRST, useChartChoice, useOwnToggle } from "./chartSettings";
 import type { CycleTimeMeasure, PlottedWorkItem } from "./cycleTimeMeasure";
 import LegendChip from "./LegendChip";
 import OffScaleLineMarkers, { MARKER_ROW_HEIGHT } from "./OffScaleLineMarkers";
@@ -161,9 +162,9 @@ const ScatterMarker = (
 export type CycleTimeScatterplotSettings = {
 	/** The Cycle Time the unit defined that is drawn, or null for the default one. */
 	readonly definitionId: number | null;
-	readonly onDefinitionChange: (definitionId: number | null) => void;
+	readonly onDefinitionChange?: (definitionId: number | null) => void;
 	readonly hideOutliers: boolean;
-	readonly onHideOutliersChange: (hideOutliers: boolean) => void;
+	readonly onHideOutliersChange?: (hideOutliers: boolean) => void;
 };
 
 /** What the chosen Cycle Time measured, where it is not the default one. */
@@ -189,13 +190,17 @@ type CycleTimeScatterPlotChartProps = CycleTimeScatterplotSettings & {
 interface OutlierHandling {
 	readonly hideOutliers: boolean;
 	readonly verdict: ICycleTimeOutliers | null;
+	/** A reader who cannot change what happens to outliers is offered no chip either. */
+	readonly offersChoice: boolean;
 }
 
 // Without limits nobody judged the items, so a count would mislead: the reason takes the chip's place.
 function outlierHeaderSlot(
-	{ hideOutliers, verdict }: OutlierHandling,
+	{ hideOutliers, verdict, offersChoice }: OutlierHandling,
 	chip: Parameters<typeof outlierHeaderChip>[0],
 ): React.ReactNode {
+	if (!offersChoice) return null;
+
 	if (hideOutliers && verdict?.status === "NoLimits") {
 		return (
 			<Typography variant="body2" color="text.secondary">
@@ -224,6 +229,55 @@ const plotMargin = (markerRows: number) =>
 	markerRows > 0
 		? { top: PLOT_TOP_MARGIN + markerRows * MARKER_ROW_HEIGHT }
 		: undefined;
+
+/** Where nobody can show the outliers again, the reader is told of them in words, also on paper. */
+function OutliersNotDrawn({
+	sentence,
+	isOffered,
+	count,
+}: {
+	readonly sentence: string;
+	readonly isOffered: boolean;
+	readonly count: number;
+}) {
+	return !isOffered && count > 0 ? (
+		<Typography variant="body2" color="text.secondary">
+			{sentence}
+		</Typography>
+	) : null;
+}
+
+function OutlierSwitch({
+	label,
+	checked,
+	onChange,
+}: {
+	readonly label: string;
+	readonly checked: boolean;
+	readonly onChange: CycleTimeScatterplotSettings["onHideOutliersChange"];
+}) {
+	const reportUsage = useUsageDataReporter();
+	if (!onChange) return null;
+
+	return (
+		<FormControlLabel
+			label={label}
+			control={
+				<Switch
+					checked={checked}
+					onChange={(event) => {
+						if (!event.target.checked) {
+							reportUsage({
+								name: UsageDataEventName.OutlierHandlingSwitchedOff,
+							});
+						}
+						onChange(event.target.checked);
+					}}
+				/>
+			}
+		/>
+	);
+}
 
 const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 	percentileValues,
@@ -263,7 +317,7 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 			(definition) => definition.id === selectedDefinitionId,
 		);
 		if (!selected || selected.isValid === false) {
-			onDefinitionChange(null);
+			onDefinitionChange?.(null);
 		}
 	}, [selectedDefinitionId, namedCycleTimeDefinitions, onDefinitionChange]);
 
@@ -291,18 +345,27 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 	const colorMap = useMemo(() => getColorMapForKeys(types), [types]);
 
 	const {
-		visiblePercentiles,
-		togglePercentileVisibility,
-		sleVisible,
-		toggleSleVisibility,
+		visiblePercentiles: ownPercentiles,
+		togglePercentileVisibility: toggleOwnPercentile,
+		sleVisible: ownSleVisible,
+		toggleSleVisibility: toggleOwnSle,
 		visibleTypes,
 		toggleTypeVisibility,
 	} = useChartVisibility({
 		percentiles: effectivePercentiles,
 		types,
 		canHideEveryType: true,
-		sleInitiallyVisible: true,
+		sleInitiallyVisible: AT_FIRST.sleLineOnScatterplot,
 	});
+	const typeToggleOf = useOwnToggle(toggleTypeVisibility);
+	const [visiblePercentiles, togglePercentileVisibility] = useChartChoice(
+		"percentileLines",
+		[ownPercentiles, toggleOwnPercentile],
+	);
+	const [sleVisible, toggleSleVisibility] = useChartChoice("sleLine", [
+		ownSleVisible,
+		toggleOwnSle,
+	]);
 
 	const chipRef = useRef<HTMLDivElement>(null);
 	const [dialogOpen, setDialogOpen] = useState<boolean>(false);
@@ -429,7 +492,11 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 
 	useHeaderSlotContent(
 		outlierHeaderSlot(
-			{ hideOutliers, verdict },
+			{
+				hideOutliers,
+				verdict,
+				offersChoice: onHideOutliersChange !== undefined,
+			},
 			{
 				wording,
 				outliers: visibleOutliers,
@@ -449,27 +516,8 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 		),
 	);
 
-	const outlierSwitch = (
-		<FormControlLabel
-			label={wording.hideOutliersLabel}
-			control={
-				<Switch
-					checked={hideOutliers}
-					onChange={(event) => {
-						if (!event.target.checked) {
-							reportUsage({
-								name: UsageDataEventName.OutlierHandlingSwitchedOff,
-							});
-						}
-						onHideOutliersChange(event.target.checked);
-					}}
-				/>
-			}
-		/>
-	);
-
 	const cycleTimeSelector =
-		namedCycleTimeDefinitions.length > 0 ? (
+		onDefinitionChange && namedCycleTimeDefinitions.length > 0 ? (
 			<FormControl size="small" sx={{ minWidth: 200 }}>
 				<Select
 					value={
@@ -525,8 +573,18 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 					>
 						<Typography variant="h6">{heading}</Typography>
 						{cycleTimeSelector}
-						{outlierSwitch}
+						<OutlierSwitch
+							label={wording.hideOutliersLabel}
+							checked={hideOutliers}
+							onChange={onHideOutliersChange}
+						/>
 					</Stack>
+
+					<OutliersNotDrawn
+						sentence={wording.notDrawnLine(visibleOutliers.length)}
+						isOffered={onHideOutliersChange !== undefined}
+						count={visibleOutliers.length}
+					/>
 
 					{effectiveDataPoints.length > 0 ? (
 						<>
@@ -562,7 +620,7 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 												label={type}
 												color={colorMap[type]}
 												visible={visibleTypes[type] !== false}
-												onToggle={() => toggleTypeVisibility(type)}
+												onToggle={typeToggleOf(type)}
 											/>
 										))}
 									</Stack>

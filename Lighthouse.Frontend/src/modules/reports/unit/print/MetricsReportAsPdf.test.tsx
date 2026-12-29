@@ -267,7 +267,7 @@ describe("A metrics report as PDF", () => {
 		const itsCharts = theSectionsOf(theFramesPage());
 		expect(itsCharts).toHaveLength(2);
 		for (const chart of itsCharts) {
-			expect(chart).toMatch(/^Work Items Completed Total: /);
+			expect(chart).toMatch(/^Work Items Completed (2 )?Total: /);
 		}
 		expect(metricsReport.text).toBe(
 			[THE_METRICS_REPORT, ...itsCharts].join(" "),

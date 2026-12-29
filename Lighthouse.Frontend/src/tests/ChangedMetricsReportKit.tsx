@@ -56,6 +56,18 @@ interface ServerWithAReport {
 
 const schema = buildSchema(schemaText);
 
+/** The templates of the sample, a chart without settings offering none. */
+const offeringSettings = () => {
+	const offered = answers.templates.data.unit.reportTemplates;
+	return {
+		...offered,
+		templates: offered.templates.map((template) => ({
+			...template,
+			charts: template.charts.map((chart) => ({ settings: [], ...chart })),
+		})),
+	};
+};
+
 type Changes = {
 	readonly editReport: () => object;
 	readonly deleteReport: () => object;
@@ -66,6 +78,7 @@ const theDataOf = (stored: StoredReport | null, changes: Changes) => {
 	return {
 		unit: {
 			...answers.templates.data.unit,
+			reportTemplates: offeringSettings(),
 			report:
 				stored === null
 					? refusedAs("NOT_FOUND")

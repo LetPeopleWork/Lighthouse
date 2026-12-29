@@ -29,6 +29,8 @@ export type ChartUnitSettings = {
 	readonly blockedStalenessThresholdDays?: number;
 	/** Whether the unit says when an item counts as stale. */
 	readonly hasStaleConfig?: boolean;
+	/** Whether the unit says where the estimates of its items come from. */
+	readonly hasEstimates?: boolean;
 	/** The Cycle Times of the unit's own that a reader may choose. */
 	readonly cycleTimeDefinitions?: INamedCycleTimeDefinition[];
 };

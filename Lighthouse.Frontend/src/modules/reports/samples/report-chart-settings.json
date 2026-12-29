@@ -1,0 +1,15 @@
+{
+	"cycle-time-scatterplot": [
+		"sleLine",
+		"percentileLines",
+		"hideOutliers",
+		"namedCycleTime"
+	],
+	"work-item-aging": [
+		"sleLine",
+		"percentileLines",
+		"ageLinesFrom",
+		"background"
+	],
+	"feature-size": ["percentileLines", "sizeAgainst", "states"]
+}

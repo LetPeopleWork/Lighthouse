@@ -94,7 +94,7 @@ describe("Changing a metrics report", () => {
 		});
 		const user = await editFromThePage();
 
-		expect(theListedCharts()).toEqual([SCATTERPLOT, AGING, SCATTERPLOT]);
+		expect(theListedCharts()).toEqual([SCATTERPLOT, AGING, `${SCATTERPLOT} 2`]);
 		expect(theName()).toHaveValue("Metrics, last 45 days");
 		expect(screen.getByRole("checkbox", { name: INCLUDE_NOTES })).toBeChecked();
 		expect(screen.getByRole("checkbox", { name: WITH_NAMES })).toBeChecked();
@@ -128,7 +128,7 @@ describe("Changing a metrics report", () => {
 		await openThePicker(user);
 		await press(user, `Add ${SCATTERPLOT}`);
 		await closeThePicker(user);
-		expect(theListedCharts()).toEqual([AGING, SCATTERPLOT, SCATTERPLOT]);
+		expect(theListedCharts()).toEqual([AGING, SCATTERPLOT, `${SCATTERPLOT} 2`]);
 		enterName("How we did");
 		await press(user, "Back");
 		enterDaysBack("60");
@@ -161,9 +161,9 @@ describe("Changing a metrics report", () => {
 		expect(screen.getByText("How we did")).toBeVisible();
 		expect(
 			screen
-				.getAllByText(new RegExp(`^(${SCATTERPLOT}|${AGING})$`))
+				.getAllByText(new RegExp(`^(${SCATTERPLOT}|${AGING})( 2)?$`))
 				.map(({ textContent }) => textContent),
-		).toEqual([AGING, SCATTERPLOT, SCATTERPLOT]);
+		).toEqual([AGING, SCATTERPLOT, `${SCATTERPLOT} 2`]);
 	});
 
 	it("renames the report from the list, and says nothing about its days and charts", async () => {
@@ -174,7 +174,7 @@ describe("Changing a metrics report", () => {
 		openTheReportsTab();
 		const user = await pressEdit("Edit How we are doing");
 
-		expect(theListedCharts()).toEqual([SCATTERPLOT, AGING, SCATTERPLOT]);
+		expect(theListedCharts()).toEqual([SCATTERPLOT, AGING, `${SCATTERPLOT} 2`]);
 		expect(theName()).toHaveValue("How we are doing");
 		enterName("Flow review");
 		await press(user, "Save");

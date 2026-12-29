@@ -172,7 +172,7 @@ describe("Creating a metrics report", () => {
 		expect(theSectionsInTheReport()).toEqual([
 			"Cycle Time Scatterplot",
 			"Work Item Aging",
-			"Cycle Time Scatterplot",
+			"Cycle Time Scatterplot 2",
 			"Work Items Completed",
 		]);
 		await press(user, "Remove Cycle Time Scatterplot");

@@ -1,5 +1,9 @@
 import { Box, Paper, Typography } from "@mui/material";
 import { type ReactNode, useMemo, useState } from "react";
+import {
+	type ChartSettings,
+	ChartSettingsContext,
+} from "../../../components/Common/Charts/chartSettings";
 import { WidgetHeaderSlotContext } from "../../../components/Common/Charts/widgetHeaderSlot";
 import InfoPopoverButton from "../../../components/Common/InfoPopoverButton/InfoPopoverButton";
 import { useChartName } from "../../../hooks/useChartHeading";
@@ -29,19 +33,31 @@ type ChartInAFrameProps = {
 	readonly chart: LargeChartKey;
 	readonly unit: UnitKey;
 	readonly range: DayRange;
+	/** What a report calls the chart; without it the chart goes by its own name. */
+	readonly headingOf?: (chartName: string) => string;
+	/** Set where a report says what the chart shows; the reader then has nothing to change. */
+	readonly settings?: ChartSettings;
 };
 
-type InsideTheFrameProps = Pick<ChartInAFrameProps, "chart" | "unit"> &
+type InsideTheFrameProps = Pick<
+	ChartInAFrameProps,
+	"chart" | "unit" | "headingOf"
+> &
 	Pick<ChartView, "status" | "hasContentToDim" | "body">;
 
 const InsideTheFrame = ({
 	chart,
 	unit,
+	headingOf,
 	status,
 	hasContentToDim,
 	body,
 }: InsideTheFrameProps) => {
-	const name = useChartName(chart, useLevelItemWords()(unit.level).itemPlural);
+	const chartName = useChartName(
+		chart,
+		useLevelItemWords()(unit.level).itemPlural,
+	);
+	const name = headingOf?.(chartName) ?? chartName;
 	const info = useChartInfo(unit)(chart);
 	const askAgain = useAskAgain(unit);
 	const [headerSlot, setHeaderSlot] = useState<ReactNode>(null);
@@ -92,9 +108,16 @@ type ChartOfUnitProps = {
 	readonly unit: ChartUnit;
 	readonly unitStatus: WidgetStatus;
 	readonly range: DayRange;
+	readonly headingOf: ChartInAFrameProps["headingOf"];
 };
 
-const ChartOfUnit = ({ chart, unit, unitStatus, range }: ChartOfUnitProps) => {
+const ChartOfUnit = ({
+	chart,
+	unit,
+	unitStatus,
+	range,
+	headingOf,
+}: ChartOfUnitProps) => {
 	const useChart: ChartWidgetDefinition["useChart"] =
 		chartWidgets[chart].useChart;
 	const { status, hasContentToDim, body } = useChart(unit, range);
@@ -102,6 +125,7 @@ const ChartOfUnit = ({ chart, unit, unitStatus, range }: ChartOfUnitProps) => {
 		<InsideTheFrame
 			chart={chart}
 			unit={unit}
+			headingOf={headingOf}
 			status={combineWidgetStatuses([unitStatus, status])}
 			hasContentToDim={hasContentToDim}
 			body={body}
@@ -113,7 +137,13 @@ const ChartOfUnit = ({ chart, unit, unitStatus, range }: ChartOfUnitProps) => {
  * A large chart of the Metrics tab on a page of its own: given which chart, unit and days, it finds out the rest once the reader
  * comes near it. It explains the chart and offers Retry, and has none of the tab's list, trend and rating.
  */
-export const ChartInAFrame = ({ chart, unit, range }: ChartInAFrameProps) => {
+export const ChartInAFrame = ({
+	chart,
+	unit,
+	range,
+	headingOf,
+	settings,
+}: ChartInAFrameProps) => {
 	const { ref, isNear } = useNearViewport<HTMLDivElement>();
 	const { unit: chartUnit, status } = useChartUnit(unit);
 
@@ -131,18 +161,22 @@ export const ChartInAFrame = ({ chart, unit, range }: ChartInAFrameProps) => {
 				}}
 			>
 				{isNear && chartUnit !== null ? (
-					<ChartOfUnit
-						// Other days start the chart anew, so nothing of the days before stands in while they load.
-						key={`${chart}:${questionOf(unit, range)}`}
-						chart={chart}
-						unit={chartUnit}
-						unitStatus={status}
-						range={range}
-					/>
+					<ChartSettingsContext value={settings ?? null}>
+						<ChartOfUnit
+							// Other days start the chart anew, so nothing of the days before stands in while they load.
+							key={`${chart}:${questionOf(unit, range)}`}
+							chart={chart}
+							unit={chartUnit}
+							unitStatus={status}
+							range={range}
+							headingOf={headingOf}
+						/>
+					</ChartSettingsContext>
 				) : (
 					<InsideTheFrame
 						chart={chart}
 						unit={unit}
+						headingOf={headingOf}
 						status={status === "error" ? "error" : "loading"}
 						hasContentToDim={false}
 						body={null}

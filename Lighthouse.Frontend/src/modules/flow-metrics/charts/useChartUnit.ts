@@ -47,6 +47,9 @@ const readUnit = async (
 		doingStates: settings.doingStates,
 		hasStaleConfig: hasStaleConfigOf(settings),
 		cycleTimeDefinitions: settings.cycleTimeDefinitions,
+		hasEstimates:
+			"estimationAdditionalFieldDefinitionId" in settings &&
+			settings.estimationAdditionalFieldDefinitionId != null,
 		waitStates: settings.waitStates,
 		stateMappings: settings.stateMappings,
 		hasBlockedConfig:
@@ -97,6 +100,7 @@ export function useChartUnit(unit: UnitKey): {
 					featureWip: query.data.featureWip,
 					doingStates: query.data.doingStates,
 					hasStaleConfig: query.data.hasStaleConfig,
+					hasEstimates: query.data.hasEstimates,
 					waitStates: query.data.waitStates,
 					stateMappings: query.data.stateMappings,
 					hasBlockedConfig: query.data.hasBlockedConfig,

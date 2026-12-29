@@ -1,0 +1,4775 @@
+{
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F500",
+"test": "A_report_keeps_each_sections_own_title_and_settings_also_for_the_same_chart_twice",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs"
+},
+"expected": "F439",
+"stimulus": "F438",
+"user_result": "F440"
+},
+{
+"covers": [
+"P1",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F114"
+],
+"test": "Each_chart_accepts_exactly_the_settings_it_has",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs"
+},
+"expected": "F443",
+"stimulus": "F442",
+"user_result": "F444"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F115"
+],
+"test": "A_value_that_cannot_be_drawn_is_refused_and_nothing_is_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs"
+},
+"expected": "F446",
+"stimulus": "F445",
+"user_result": "F447"
+},
+{
+"covers": [
+"P4",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F109",
+"L1/F110"
+],
+"test": "What_this_version_cannot_read_is_left_out_of_the_answer_and_kept_by_an_edit_that_names_no_settings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs"
+},
+"expected": "F449",
+"stimulus": "F448",
+"user_result": "F450"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F108"
+],
+"test": "Sent_settings_replace_the_readable_ones_and_keep_what_this_version_cannot_read",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs"
+},
+"expected": "F452",
+"stimulus": "F451",
+"user_result": "F453"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "An_edit_with_one_wrong_setting_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs"
+},
+"expected": "F455",
+"stimulus": "F454",
+"user_result": "F456"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "The_settings_offered_for_each_chart_are_those_the_browser_knows",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsOverGraphQlTest.cs"
+},
+"expected": "F458",
+"stimulus": "F457",
+"user_result": "F459"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F118",
+"L3/F119",
+"L3/F120"
+],
+"still_passes_if": "F463",
+"test": "is the title where there is one, never the same as another untitled one",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.test.ts"
+},
+"expected": "F461",
+"stimulus": "F460",
+"user_result": "F462"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F125"
+],
+"test": "draw what each section is set to under its own name, with nothing to switch",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F465",
+"stimulus": "F464",
+"user_result": "F466"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "draw the set background and measure, and only the set states, with nothing to switch",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F468",
+"stimulus": "F467",
+"user_result": "F469"
+},
+{
+"covers": [
+"P3",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "carry the names, settings and outlier line of the page, with nothing to switch",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F471",
+"stimulus": "F470",
+"user_result": "F472"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "say of the outliers",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F474",
+"stimulus": "F473",
+"user_result": "F475"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "say so in the section of",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F501",
+"stimulus": "F476",
+"user_result": "F478"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "say nothing of a lost Cycle Time while the unit is still on its way",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F480",
+"stimulus": "F479",
+"user_result": "F481"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "count a section that says its Cycle Time is gone as ready to print",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F483",
+"stimulus": "F482",
+"user_result": "F484"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "open one section at a time, a chart without settings offering its title only",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F486",
+"stimulus": "F485",
+"user_result": "F487"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "save what was set, the chart still named beside its title",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F489",
+"stimulus": "F488",
+"user_result": "F490"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "What_this_version_cannot_read_is_left_out_of_the_answer_and_kept_by_an_edit_that_names_no_settings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs"
+},
+"expected": "F492",
+"stimulus": "F491",
+"user_result": "F493"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F111"
+],
+"test": "A_change_stores_what_was_asked_and_keeps_everything_else",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F495",
+"stimulus": "F494",
+"user_result": "F496"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F126"
+],
+"test": "toggles service level expectation visibility when chip is clicked",
+"test_path": "Lighthouse.Frontend/src/components/Common/Charts/WorkItemAgingChart.test.tsx"
+},
+"expected": "F498",
+"stimulus": "F497",
+"user_result": "F499"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "gives each of the three charts exactly its settings",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.test.ts"
+},
+"expected": "F503",
+"stimulus": "F502",
+"user_result": "F504"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "reads %j as %j",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.test.ts"
+},
+"expected": "F506",
+"stimulus": "F505",
+"user_result": "F507"
+},
+{
+"covers": [
+"P2",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "are stored again as they were read, with nothing that was not set",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.test.ts"
+},
+"expected": "F509",
+"stimulus": "F508",
+"user_result": "F510"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "start a chart without settings as the Metrics tab does",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F512",
+"stimulus": "F511",
+"user_result": "F513"
+},
+{
+"covers": [
+"P1",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F517",
+"test": "save a new section nobody touched without any settings",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F515",
+"stimulus": "F514",
+"user_result": "F516"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "open the items of a point that is clicked, under the section's own title",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F519",
+"stimulus": "F518",
+"user_result": "F520"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "say a section with settings could not be loaded, there alone, and draw it as set after Retry",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F522",
+"stimulus": "F521",
+"user_result": "F523"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says that every section could not be loaded when the unit cannot be read, until Retry reads it",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx"
+},
+"expected": "F525",
+"stimulus": "F524",
+"user_result": "F526"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F125"
+],
+"test": "have nothing to switch either in the report of a unit on an upper level",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F528",
+"stimulus": "F527",
+"user_result": "F529"
+}
+]
+},
+"counters": {
+"B": 5,
+"C": 11,
+"D": 4,
+"E": 18,
+"F": 529,
+"K": 19,
+"L": 8,
+"P": 13,
+"S": 4,
+"T": 4,
+"Y": 9
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F50",
+"driven_ports": [
+"F48",
+"F49"
+],
+"driving_port": "F47"
+},
+"constraints": [
+{
+"id": "K1",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F33"
+},
+{
+"id": "K2",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F34"
+},
+{
+"id": "K3",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F35"
+},
+{
+"id": "K10",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F42"
+},
+{
+"id": "K11",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F43"
+},
+{
+"id": "K12",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F44"
+},
+{
+"id": "K13",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F45"
+},
+{
+"id": "K14",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F21"
+},
+{
+"id": "K15",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F22"
+},
+{
+"id": "K16",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F23"
+},
+{
+"id": "K17",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F24"
+},
+{
+"id": "K18",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F25"
+},
+{
+"id": "K19",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F26"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F31"
+},
+{
+"id": "D2",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F32"
+},
+{
+"id": "D3",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F378"
+},
+{
+"id": "D4",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F379"
+}
+],
+"not_applicable": [
+{
+"analysis": "architectural_tests",
+"reason": "F46"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx",
+"move": "F380",
+"preserved": "F55",
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics src/components/Common/Charts"
+]
+},
+"public_oracle": {
+"expected": "F52",
+"falsifier": "F53",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P13"
+],
+"stimulus": "F51"
+},
+"records": {
+"agreement": [
+{
+"contract": "report GraphQL schema",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs:1",
+"party": "Producer",
+"reason": "F93"
+},
+{
+"contract": "report GraphQL schema",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts:1",
+"party": "Consumer",
+"reason": "F94"
+},
+{
+"contract": "stored metrics payload",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs:1",
+"party": "Producer",
+"reason": "F95"
+},
+{
+"contract": "stored metrics payload",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/MetricsReportTemplate.cs:1",
+"party": "Consumer",
+"reason": "F96"
+},
+{
+"contract": "chart catalog sample",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1",
+"party": "Producer",
+"reason": "F97"
+}
+],
+"boundaries": {
+"dependency_direction": "F50",
+"driving_port": "F47",
+"failures": [
+{
+"condition": "F98",
+"id": "B1",
+"observation": "F99",
+"outcome": "Indeterminate"
+},
+{
+"condition": "F100",
+"id": "B2",
+"observation": "F101",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F132",
+"bypass": "F134",
+"constructor": "MetricsReportSections.Edited",
+"consumer": "ChartInAFrame and PrintedChart",
+"harm": "F131",
+"id": "C1",
+"owner": "ChartSettings",
+"proposition": "F130",
+"public_observation": "F133"
+},
+{
+"admitted_input": "F384",
+"bypass": "F386",
+"constructor": "MetricsReportChartSettings.For",
+"consumer": "MetricsReportSections.Edited",
+"harm": "F383",
+"id": "C5",
+"owner": "ReportChartCatalog",
+"proposition": "F382",
+"public_observation": "F385"
+},
+{
+"admitted_input": "F389",
+"bypass": "F391",
+"constructor": "sectionNameOf",
+"consumer": "step, page, popover label and PDF",
+"harm": "F388",
+"id": "C6",
+"owner": "sectionNameOf",
+"proposition": "F387",
+"public_observation": "F390"
+},
+{
+"admitted_input": "F424",
+"bypass": "F426",
+"constructor": "MetricsReportSections.Edited",
+"consumer": "report.metrics and the saved Reports row",
+"harm": "F423",
+"id": "C9",
+"owner": "MetricsReportSections",
+"proposition": "F422",
+"public_observation": "F425"
+},
+{
+"admitted_input": "F429",
+"bypass": "F431",
+"constructor": "useChartChoice",
+"consumer": "ChartInAFrame, PrintedChart and the Metrics tab",
+"harm": "F428",
+"id": "C10",
+"owner": "chartSettings",
+"proposition": "F427",
+"public_observation": "F430"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F139",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F138"
+},
+{
+"axis": "Inhabitation",
+"basis": "F140",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F138"
+},
+{
+"axis": "PublicReachability",
+"basis": "F141",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F138"
+},
+{
+"axis": "Liveness",
+"basis": "F142",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F138"
+}
+],
+"constraints": [
+"F64"
+],
+"constructors": [
+{
+"name": "MetricsReportSections.Edited",
+"signature": "(asked sections) -> ReportOutcome<MetricsReportSections>"
+},
+{
+"name": "MetricsReportChartSettings.For",
+"signature": "(chart, asked members) -> ReportOutcome<MetricsReportChartSettings>"
+},
+{
+"name": "sectionNameOf",
+"signature": "(title, chartName, section, sections, words) -> string"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~MetricsReportSettingsOverGraphQlTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"consumer": "Lighthouse.Frontend/src/modules/reports",
+"contract": "GraphQL report sections",
+"id": "T1",
+"obligation": "F163",
+"observation": "F164",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsOverGraphQlTest.cs",
+"producer": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl"
+}
+],
+"decisions": [
+"F56",
+"F57",
+"F58",
+"F59",
+"F60",
+"F61",
+"F62",
+"F63",
+"F381"
+],
+"equality": [
+{
+"definition": "F106",
+"under": "stored section"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs:9",
+"reason": "F65"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportChartSettings.cs:1",
+"reason": "F66"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs:13",
+"reason": "F67"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSection.cs:4",
+"reason": "F68"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsSection.cs:4",
+"reason": "F69"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs:4",
+"reason": "F70"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs:3",
+"reason": "F71"
+},
+{
+"decision": "Changed",
+"kind": "adapter",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs:3",
+"reason": "F72"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsInput.cs:1",
+"reason": "F73"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsDetails.cs:1",
+"reason": "F74"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionInput.cs:3",
+"reason": "F75"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionEditInput.cs:4",
+"reason": "F75"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs:7",
+"reason": "F75"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportInput.cs:3",
+"reason": "F75"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportEditInput.cs:4",
+"reason": "F75"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs:6",
+"reason": "F75"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateDetails.cs:6",
+"reason": "F75"
+},
+{
+"decision": "Changed",
+"kind": "interface",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/chartSettings.ts:1",
+"reason": "F76"
+},
+{
+"decision": "Changed",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/LegendChip.tsx:13",
+"reason": "F77"
+},
+{
+"decision": "Changed",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/PercentileLegend.tsx:17",
+"reason": "F77"
+},
+{
+"decision": "Changed",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/CycleTimeScatterPlotChart.tsx:228",
+"reason": "F77"
+},
+{
+"decision": "Changed",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/WorkItemAgingChart.tsx:347",
+"reason": "F77"
+},
+{
+"decision": "Changed",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:393",
+"reason": "F77"
+},
+{
+"decision": "Changed",
+"kind": "hook",
+"locator": "Lighthouse.Frontend/src/hooks/useAgingBackground.ts:44",
+"reason": "F78"
+},
+{
+"decision": "Changed",
+"kind": "hook",
+"locator": "Lighthouse.Frontend/src/hooks/useChartVisibility.ts:156",
+"reason": "F79"
+},
+{
+"decision": "Changed",
+"kind": "chart",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx:24",
+"reason": "F80"
+},
+{
+"decision": "Changed",
+"kind": "chart-host",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:116",
+"reason": "F81"
+},
+{
+"decision": "Changed",
+"kind": "chart-host",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/PrintedChart.tsx:90",
+"reason": "F81"
+},
+{
+"decision": "Changed",
+"kind": "chart-host",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/index.ts:37",
+"reason": "F81"
+},
+{
+"decision": "Changed",
+"kind": "rule",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts:1",
+"reason": "F82"
+},
+{
+"decision": "Changed",
+"kind": "rule",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.ts:1",
+"reason": "F83"
+},
+{
+"decision": "Changed",
+"kind": "ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:1",
+"reason": "F84"
+},
+{
+"decision": "Changed",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/utils/charts/outlierWording.ts:37",
+"reason": "F85"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67",
+"reason": "F86"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:41",
+"reason": "F87"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.tsx:9",
+"reason": "F88"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.tsx:75",
+"reason": "F88"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts:27",
+"reason": "F88"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStep.tsx:28",
+"reason": "F88"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionRow.tsx:17",
+"reason": "F88"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts:9",
+"reason": "F88"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportCharts.ts:40",
+"reason": "F88"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts:24",
+"reason": "F88"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/reportTypeSections.ts:6",
+"reason": "F88"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts:5",
+"reason": "F89"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Frontend/schema.graphql:1",
+"reason": "F90"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1",
+"reason": "F91"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/reports/metrics.md:1",
+"reason": "F92"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "RoundTrip",
+"layer": "Domain",
+"owner": "MetricsReportSections",
+"statement": "F107",
+"treatment": {
+"cases": [
+"F108",
+"F109",
+"F110",
+"F111"
+],
+"kind": "Finite",
+"reason": "F112"
+}
+},
+{
+"id": "L2",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "ReportChartCatalog",
+"statement": "F113",
+"treatment": {
+"cases": [
+"F114",
+"F115"
+],
+"kind": "Finite",
+"reason": "F112"
+}
+},
+{
+"id": "L3",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "sectionNameOf",
+"statement": "F116",
+"treatment": {
+"falsifier": "F123",
+"generator": {
+"depth_bound": "1",
+"domain": "F117",
+"must_include": [
+"F118",
+"F119",
+"F120"
+],
+"seed_policy": "fast-check random seed, printed on failure",
+"shrinking": "F121",
+"size_bound": "1 to 8 sections"
+},
+"independent_observation": "F122",
+"kind": "Broad"
+}
+},
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "chartSettings",
+"statement": "F124",
+"treatment": {
+"cases": [
+"F125",
+"F126"
+],
+"kind": "Finite",
+"reason": "F112"
+}
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F103",
+"description": "F102",
+"result_type": "MetricsReportSection"
+},
+{
+"cannot_distinguish": "F105",
+"description": "F104",
+"result_type": "DOM"
+}
+],
+"refuted": [
+{
+"cause": "F128",
+"counterexample": "F129",
+"statement": "F127"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs:9",
+"reason": "F65",
+"symbol": "ReportChartCatalog"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportChartSettings.cs:1",
+"reason": "F66",
+"symbol": "MetricsReportChartSettings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs:13",
+"reason": "F67",
+"symbol": "MetricsReportSections"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSection.cs:4",
+"reason": "F68",
+"symbol": "MetricsReportSection"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsSection.cs:4",
+"reason": "F69",
+"symbol": "AskedMetricsSection"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs:4",
+"reason": "F70",
+"symbol": "ReportRefusalCodes"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs:3",
+"reason": "F71",
+"symbol": "ReportRefusalReason"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs:3",
+"reason": "F72",
+"symbol": "ReportRefusalReasons"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsInput.cs:1",
+"reason": "F73",
+"symbol": "MetricsReportChartSettingsInput"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsDetails.cs:1",
+"reason": "F74",
+"symbol": "MetricsReportChartSettingsDetails"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionInput.cs:3",
+"reason": "F75",
+"symbol": "MetricsReportSectionInput"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionEditInput.cs:4",
+"reason": "F75",
+"symbol": "MetricsReportSectionEditInput"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs:7",
+"reason": "F75",
+"symbol": "MetricsReportSectionDetails"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportInput.cs:3",
+"reason": "F75",
+"symbol": "MetricsReportInput"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportEditInput.cs:4",
+"reason": "F75",
+"symbol": "MetricsReportEditInput"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs:6",
+"reason": "F75",
+"symbol": "ReportTemplateChartDetails"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateDetails.cs:6",
+"reason": "F75",
+"symbol": "ReportTemplateDetails"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/chartSettings.ts:1",
+"reason": "F76",
+"symbol": "chartSettings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/LegendChip.tsx:13",
+"reason": "F77",
+"symbol": "LegendChip"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/PercentileLegend.tsx:17",
+"reason": "F77",
+"symbol": "PercentileLegend"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/CycleTimeScatterPlotChart.tsx:228",
+"reason": "F77",
+"symbol": "CycleTimeScatterPlotChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/WorkItemAgingChart.tsx:347",
+"reason": "F77",
+"symbol": "WorkItemAgingChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:393",
+"reason": "F77",
+"symbol": "FeatureSizeScatterPlotChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/useAgingBackground.ts:44",
+"reason": "F78",
+"symbol": "useAgingBackground"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/hooks/useChartVisibility.ts:156",
+"reason": "F79",
+"symbol": "useChartVisibility"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx:24",
+"reason": "F80",
+"symbol": "CycleTimeScatterplot"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:116",
+"reason": "F81",
+"symbol": "ChartInAFrame"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/PrintedChart.tsx:90",
+"reason": "F81",
+"symbol": "PrintedChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/index.ts:37",
+"reason": "F81",
+"symbol": "ChartInAFrame"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts:1",
+"reason": "F82",
+"symbol": "sectionName"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.ts:1",
+"reason": "F83",
+"symbol": "reportChartSettings"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:1",
+"reason": "F84",
+"symbol": "ChartSettingsPanel"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/utils/charts/outlierWording.ts:37",
+"reason": "F85",
+"symbol": "outlierWording"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67",
+"reason": "F86",
+"symbol": "ReportsMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:41",
+"reason": "F87",
+"symbol": "ReportsModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.tsx:9",
+"reason": "F88",
+"symbol": "MetricsReport"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.tsx:75",
+"reason": "F88",
+"symbol": "PrintedMetricsReport"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts:27",
+"reason": "F88",
+"symbol": "metricsReportSections"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStep.tsx:28",
+"reason": "F88",
+"symbol": "SectionsStep"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionRow.tsx:17",
+"reason": "F88",
+"symbol": "SectionRow"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts:9",
+"reason": "F88",
+"symbol": "IMetricsReportChange"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportCharts.ts:40",
+"reason": "F88",
+"symbol": "chartNamesOn"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts:24",
+"reason": "F88",
+"symbol": "MetricsReportDraft"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/reportTypeSections.ts:6",
+"reason": "F88",
+"symbol": "SectionsContext"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts:5",
+"reason": "F89",
+"symbol": "ReportContent"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/schema.graphql:1",
+"reason": "F90",
+"symbol": "schema"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1",
+"reason": "F91",
+"symbol": "report-chart-settings"
+},
+{
+"decision": "Extend",
+"locator": "docs/reports/metrics.md:1",
+"reason": "F92",
+"symbol": "metrics"
+}
+],
+"risks": [
+{
+"allowed": "F145",
+"forbidden": "F146",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "report section",
+"preserved": "F144",
+"residue": "F147",
+"source": "F143"
+},
+{
+"allowed": "F150",
+"forbidden": "F151",
+"id": "Y2",
+"kind": "Bypass",
+"owner": "MetricsReportSections",
+"preserved": "F149",
+"residue": "F152",
+"source": "F148"
+},
+{
+"allowed": "F155",
+"forbidden": "F156",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "useAgingBackground",
+"preserved": "F154",
+"residue": "F157",
+"source": "F153"
+},
+{
+"allowed": "F160",
+"forbidden": "F161",
+"id": "Y4",
+"kind": "Stressor",
+"owner": "PrintedChart",
+"preserved": "F159",
+"residue": "F162",
+"source": "F158"
+}
+],
+"states": [
+{
+"kind": "Excluded",
+"state": "F135"
+},
+{
+"kind": "Admitted",
+"owner": "the report section",
+"state": "F136"
+},
+{
+"kind": "Unknown",
+"owner": "MetricsReportSections",
+"state": "F137"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsOverGraphQlTest.cs",
+"Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx",
+"Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.test.ts"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportChartSettings.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSection.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsSection.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsInput.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsDetails.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionInput.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionEditInput.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportInput.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportEditInput.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateDetails.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/chartSettings.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/LegendChip.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/PercentileLegend.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/CycleTimeScatterPlotChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/WorkItemAgingChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useAgingBackground.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useChartVisibility.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/PrintedChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/index.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/utils/charts/outlierWording.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStep.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionRow.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/schema.graphql"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json"
+},
+{
+"change": "Extend",
+"path": "docs/reports/metrics.md"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportCharts.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/reportTypeSections.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~MetricsReportSettingsTests&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx src/modules/reports/unit/metricsReport/sectionName.test.ts"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/OtherChartSettingsTests.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx",
+"move": "F410",
+"preserved": "F55",
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics src/components/Common/Charts"
+]
+},
+"public_oracle": {
+"expected": "F166",
+"falsifier": "F167",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P13"
+],
+"stimulus": "F165"
+},
+"records": {
+"agreement": [
+{
+"contract": "report GraphQL schema",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsDetails.cs:1",
+"party": "Producer",
+"reason": "F183"
+},
+{
+"contract": "report GraphQL schema",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts:1",
+"party": "Consumer",
+"reason": "F184"
+}
+],
+"boundaries": {
+"dependency_direction": "F50",
+"driving_port": "F47",
+"failures": [
+{
+"condition": "F185",
+"id": "B3",
+"observation": "F186",
+"outcome": "Indeterminate"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F132",
+"bypass": "F196",
+"constructor": "MetricsReportSections.Edited",
+"consumer": "ChartInAFrame and PrintedChart",
+"harm": "F194",
+"id": "C2",
+"owner": "ChartSettings",
+"proposition": "F193",
+"public_observation": "F437"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F139",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F199"
+},
+{
+"axis": "Inhabitation",
+"basis": "F200",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F199"
+},
+{
+"axis": "PublicReachability",
+"basis": "F201",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F199"
+},
+{
+"axis": "Liveness",
+"basis": "F202",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F199"
+}
+],
+"constructors": [
+{
+"name": "MetricsReportChartSettings.For",
+"signature": "(chart, asked members) -> ReportOutcome<MetricsReportChartSettings>"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~OtherChartSettingsTests&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"consumer": "Lighthouse.Frontend/src/modules/reports",
+"contract": "GraphQL report sections",
+"id": "T2",
+"obligation": "F207",
+"observation": "F208",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/OtherChartSettingsTests.cs",
+"producer": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl"
+}
+],
+"decisions": [
+"F169",
+"F170",
+"F171",
+"F411",
+"F412"
+],
+"equality": [
+{
+"definition": "F106",
+"under": "stored section"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs:9",
+"reason": "F172"
+},
+{
+"decision": "Changed",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/LineRunChart.tsx:32",
+"reason": "F77"
+},
+{
+"decision": "Changed",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/StackedAreaChart.tsx:30",
+"reason": "F77"
+},
+{
+"decision": "Changed",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/ProcessBehaviourChart.tsx:187",
+"reason": "F77"
+},
+{
+"decision": "Changed",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/CumulativeStateTimeChart.tsx:283",
+"reason": "F77"
+},
+{
+"decision": "Changed",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle.tsx:14",
+"reason": "F77"
+},
+{
+"decision": "Changed",
+"kind": "chart",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/useProcessBehaviourOverTimeChart.tsx:23",
+"reason": "F173"
+},
+{
+"decision": "Changed",
+"kind": "chart",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/usePercentilesOverTimeChart.tsx:20",
+"reason": "F173"
+},
+{
+"decision": "Changed",
+"kind": "chart",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/useWithinSleOverTimeChart.tsx:20",
+"reason": "F173"
+},
+{
+"decision": "Changed",
+"kind": "chart",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/predictability/usePredictabilityChart.tsx:19",
+"reason": "F173"
+},
+{
+"decision": "Changed",
+"kind": "chart",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/throughput/ThroughputChart.tsx:21",
+"reason": "F173"
+},
+{
+"decision": "Changed",
+"kind": "chart",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/processBehaviour/useProcessBehaviourChart.tsx:127",
+"reason": "F173"
+},
+{
+"decision": "Changed",
+"kind": "chart",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/timePerState/useTimePerStateChart.tsx:24",
+"reason": "F173"
+},
+{
+"decision": "Changed",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/PbcOverTimeWidget.tsx:132",
+"reason": "F174"
+},
+{
+"decision": "Changed",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/PercentilesOverTimeWidget.tsx:85",
+"reason": "F174"
+},
+{
+"decision": "Changed",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/WithinSleOverTimeWidget.tsx:35",
+"reason": "F174"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts:9",
+"reason": "F175"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportChartSettings.cs:1",
+"reason": "F180"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsInput.cs:1",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsDetails.cs:1",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.ts:1",
+"reason": "F182"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts:1",
+"reason": "F182"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:1",
+"reason": "F182"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Frontend/schema.graphql:1",
+"reason": "F90"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1",
+"reason": "F179"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/reports/metrics.md:1",
+"reason": "F92"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/DeliveryPredictabilityChart.tsx:397",
+"reason": "F417"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/CumulativeStateTimeItemPicker.tsx:121",
+"reason": "F418"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/CumulativeStateTimeScopeControl.tsx:35",
+"reason": "F419"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/ChartLegend.tsx:67",
+"reason": "F420"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/EnlargeableChart.tsx:46",
+"reason": "F421"
+}
+],
+"laws": [
+{
+"id": "L5",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "chartSettings",
+"statement": "F189",
+"treatment": {
+"cases": [
+"F190",
+"F191"
+],
+"kind": "Finite",
+"reason": "F192"
+}
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F188",
+"description": "F187",
+"result_type": "DOM"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs:9",
+"reason": "F172",
+"symbol": "ReportChartCatalog"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/LineRunChart.tsx:32",
+"reason": "F77",
+"symbol": "LineRunChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/StackedAreaChart.tsx:30",
+"reason": "F77",
+"symbol": "StackedAreaChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/ProcessBehaviourChart.tsx:187",
+"reason": "F77",
+"symbol": "ProcessBehaviourChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/CumulativeStateTimeChart.tsx:283",
+"reason": "F77",
+"symbol": "CumulativeStateTimeChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle.tsx:14",
+"reason": "F77",
+"symbol": "ThroughputChartFilterToggle"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/useProcessBehaviourOverTimeChart.tsx:23",
+"reason": "F173",
+"symbol": "useProcessBehaviourOverTimeChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/usePercentilesOverTimeChart.tsx:20",
+"reason": "F173",
+"symbol": "usePercentilesOverTimeChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/useWithinSleOverTimeChart.tsx:20",
+"reason": "F173",
+"symbol": "useWithinSleOverTimeChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/predictability/usePredictabilityChart.tsx:19",
+"reason": "F173",
+"symbol": "usePredictabilityChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/throughput/ThroughputChart.tsx:21",
+"reason": "F173",
+"symbol": "ThroughputChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/processBehaviour/useProcessBehaviourChart.tsx:127",
+"reason": "F173",
+"symbol": "useProcessBehaviourChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/timePerState/useTimePerStateChart.tsx:24",
+"reason": "F173",
+"symbol": "useTimePerStateChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/PbcOverTimeWidget.tsx:132",
+"reason": "F174",
+"symbol": "PbcOverTimeWidget"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/PercentilesOverTimeWidget.tsx:85",
+"reason": "F174",
+"symbol": "PercentilesOverTimeWidget"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/pages/Common/MetricsView/WithinSleOverTimeWidget.tsx:35",
+"reason": "F174",
+"symbol": "WithinSleOverTimeWidget"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts:9",
+"reason": "F175",
+"symbol": "IMetricsReportChange"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportChartSettings.cs:1",
+"reason": "F413",
+"symbol": "MetricsReportChartSettings"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsInput.cs:1",
+"reason": "F414",
+"symbol": "MetricsReportChartSettingsInput"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsDetails.cs:1",
+"reason": "F414",
+"symbol": "MetricsReportChartSettingsDetails"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.ts:1",
+"reason": "F415",
+"symbol": "reportChartSettings"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts:1",
+"reason": "F416",
+"symbol": "sectionName"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:1",
+"reason": "F415",
+"symbol": "ChartSettingsPanel"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/schema.graphql:1",
+"reason": "F90",
+"symbol": "schema"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1",
+"reason": "F401",
+"symbol": "report-chart-settings"
+},
+{
+"decision": "Extend",
+"locator": "docs/reports/metrics.md:1",
+"reason": "F92",
+"symbol": "metrics"
+}
+],
+"risks": [
+{
+"allowed": "F204",
+"forbidden": "F205",
+"id": "Y5",
+"kind": "Stressor",
+"owner": "report section",
+"preserved": "F144",
+"residue": "F206",
+"source": "F203"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "the report section",
+"state": "F197"
+},
+{
+"kind": "Excluded",
+"state": "F198"
+}
+]
+},
+"supports": [
+"Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/LineRunChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/StackedAreaChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/ProcessBehaviourChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/CumulativeStateTimeChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/useProcessBehaviourOverTimeChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/usePercentilesOverTimeChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/useWithinSleOverTimeChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/charts/predictability/usePredictabilityChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/charts/throughput/ThroughputChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/charts/processBehaviour/useProcessBehaviourChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/charts/timePerState/useTimePerStateChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/MetricsView/PbcOverTimeWidget.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/MetricsView/PercentilesOverTimeWidget.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Common/MetricsView/WithinSleOverTimeWidget.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/schema.graphql"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json"
+},
+{
+"change": "Extend",
+"path": "docs/reports/metrics.md"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportChartSettings.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsInput.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsDetails.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~OtherChartSettingsTests&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+]
+},
+"S3": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/MetricsReportListsTests.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemsDialogContexts.test.ts",
+"move": "F398",
+"preserved": "F213",
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/components/Common/WorkItemsDialog"
+]
+},
+"public_oracle": {
+"expected": "F210",
+"falsifier": "F211",
+"promises": [
+"P2",
+"P4",
+"P5",
+"P6",
+"P7",
+"P8",
+"P9",
+"P13"
+],
+"stimulus": "F209"
+},
+"records": {
+"agreement": [
+{
+"contract": "report GraphQL schema",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs:1",
+"party": "Producer",
+"reason": "F245"
+},
+{
+"contract": "FlowItem",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FlowItemType.cs:37",
+"party": "Producer",
+"reason": "F403"
+},
+{
+"contract": "FlowItem",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts:1",
+"party": "Consumer",
+"reason": "F404"
+}
+],
+"boundaries": {
+"dependency_direction": "F50",
+"driving_port": "F47",
+"failures": [
+{
+"condition": "F248",
+"id": "B4",
+"observation": "F249",
+"outcome": "Indeterminate"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F268",
+"bypass": "F270",
+"constructor": "ItemList.Of",
+"consumer": "the list table",
+"harm": "F267",
+"id": "C3",
+"owner": "ItemList.Of",
+"proposition": "F266",
+"public_observation": "F269"
+},
+{
+"admitted_input": "F407",
+"bypass": "F408",
+"constructor": "MetricsReportList",
+"consumer": "the list table",
+"harm": "F406",
+"id": "C8",
+"owner": "ReportChartCatalog",
+"proposition": "F405",
+"public_observation": "F385"
+},
+{
+"admitted_input": "F434",
+"bypass": "F436",
+"constructor": "ItemList.Of",
+"consumer": "the list table on the report page and in the PDF",
+"harm": "F433",
+"id": "C11",
+"owner": "sortAndCut",
+"proposition": "F432",
+"public_observation": "F435"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F274",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F273"
+},
+{
+"axis": "Inhabitation",
+"basis": "F275",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F273"
+},
+{
+"axis": "PublicReachability",
+"basis": "F276",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F273"
+},
+{
+"axis": "Liveness",
+"basis": "F277",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F273"
+}
+],
+"constraints": [
+"F221",
+"F222"
+],
+"constructors": [
+{
+"name": "ItemList.Of",
+"signature": "(items, list settings, columns) -> {rows, total, hidden}"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~ItemListsOverGraphQlTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"consumer": "Lighthouse.Frontend/src/modules/flow-metrics/reads",
+"contract": "Unit.itemFields and FlowItem",
+"id": "T3",
+"obligation": "F409",
+"observation": "F289",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/ItemListsOverGraphQlTest.cs",
+"producer": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl"
+}
+],
+"decisions": [
+"F214",
+"F215",
+"F216",
+"F217",
+"F399",
+"F219",
+"F220"
+],
+"equality": [
+{
+"definition": "F252",
+"under": "drawn list"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs:9",
+"reason": "F223"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportList.cs:1",
+"reason": "F224"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs:13",
+"reason": "F225"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSection.cs:4",
+"reason": "F225"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsSection.cs:4",
+"reason": "F225"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs:4",
+"reason": "F226"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs:3",
+"reason": "F227"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs:3",
+"reason": "F227"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionInput.cs:3",
+"reason": "F227"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionEditInput.cs:4",
+"reason": "F227"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs:7",
+"reason": "F227"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportInput.cs:3",
+"reason": "F227"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportEditInput.cs:4",
+"reason": "F227"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs:6",
+"reason": "F227"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportListInput.cs:1",
+"reason": "F228"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportListDetails.cs:1",
+"reason": "F229"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/UnitItemFieldsField.cs:1",
+"reason": "F230"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts:117",
+"reason": "F232"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/itemFieldsRead.ts:1",
+"reason": "F233"
+},
+{
+"decision": "Changed",
+"kind": "rule",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/listColumns.ts:1",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "ui",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemColumns.tsx:56",
+"reason": "F235"
+},
+{
+"decision": "Changed",
+"kind": "chart",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/blocked/useBlockedCharts.tsx:21",
+"reason": "F236"
+},
+{
+"decision": "Changed",
+"kind": "chart-host",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:116",
+"reason": "F237"
+},
+{
+"decision": "Changed",
+"kind": "chart-host",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/PrintedChart.tsx:90",
+"reason": "F237"
+},
+{
+"decision": "Changed",
+"kind": "chart-host",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/index.ts:37",
+"reason": "F237"
+},
+{
+"decision": "Changed",
+"kind": "rule",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.ts:1",
+"reason": "F238"
+},
+{
+"decision": "Changed",
+"kind": "ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/ItemListTable.tsx:1",
+"reason": "F239"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts:9",
+"reason": "F240"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.tsx:9",
+"reason": "F240"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts:1",
+"reason": "F240"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.tsx:75",
+"reason": "F240"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/print/printReadPort.ts:5",
+"reason": "F240"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:1",
+"reason": "F240"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts:24",
+"reason": "F240"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67",
+"reason": "F242"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:41",
+"reason": "F243"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Frontend/schema.graphql:1",
+"reason": "F90"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1",
+"reason": "F179"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/reports/metrics.md:1",
+"reason": "F92"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/metrics/metrics.md:1",
+"reason": "F244"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/closedItemsRead.ts:20",
+"reason": "F402"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsInProgressRead.ts:12",
+"reason": "F402"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsPerDay.ts:14",
+"reason": "F402"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedRead.ts:49",
+"reason": "F402"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/featureSizesRead.ts:21",
+"reason": "F402"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/processBehaviourItemsRead.ts:24",
+"reason": "F402"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/estimationRead.ts:94",
+"reason": "F402"
+}
+],
+"laws": [
+{
+"id": "L6",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "sortAndCut",
+"statement": "F253",
+"treatment": {
+"falsifier": "F259",
+"generator": {
+"depth_bound": "1",
+"domain": "F254",
+"must_include": [
+"F255",
+"F256",
+"F257"
+],
+"seed_policy": "fast-check random seed, printed on failure",
+"shrinking": "F121",
+"size_bound": "0 to 40 items"
+},
+"independent_observation": "F258",
+"kind": "Broad"
+}
+},
+{
+"id": "L7",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "ReportChartCatalog",
+"statement": "F260",
+"treatment": {
+"cases": [
+"F115",
+"F261"
+],
+"kind": "Finite",
+"reason": "F262"
+}
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F251",
+"description": "F250",
+"result_type": "ItemList"
+}
+],
+"refuted": [
+{
+"cause": "F264",
+"counterexample": "F265",
+"statement": "F263"
+}
+],
+"reuse": [
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs:9",
+"reason": "F223",
+"symbol": "ReportChartCatalog"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportList.cs:1",
+"reason": "F224",
+"symbol": "MetricsReportList"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs:13",
+"reason": "F225",
+"symbol": "MetricsReportSections"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSection.cs:4",
+"reason": "F225",
+"symbol": "MetricsReportSection"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsSection.cs:4",
+"reason": "F225",
+"symbol": "AskedMetricsSection"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs:4",
+"reason": "F226",
+"symbol": "ReportRefusalCodes"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs:3",
+"reason": "F227",
+"symbol": "ReportRefusalReason"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs:3",
+"reason": "F227",
+"symbol": "ReportRefusalReasons"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionInput.cs:3",
+"reason": "F227",
+"symbol": "MetricsReportSectionInput"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionEditInput.cs:4",
+"reason": "F227",
+"symbol": "MetricsReportSectionEditInput"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs:7",
+"reason": "F227",
+"symbol": "MetricsReportSectionDetails"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportInput.cs:3",
+"reason": "F227",
+"symbol": "MetricsReportInput"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportEditInput.cs:4",
+"reason": "F227",
+"symbol": "MetricsReportEditInput"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs:6",
+"reason": "F227",
+"symbol": "ReportTemplateChartDetails"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportListInput.cs:1",
+"reason": "F228",
+"symbol": "MetricsReportListInput"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportListDetails.cs:1",
+"reason": "F229",
+"symbol": "MetricsReportListDetails"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/UnitItemFieldsField.cs:1",
+"reason": "F230",
+"symbol": "UnitItemFieldsField"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts:117",
+"reason": "F232",
+"symbol": "outlookReasonKinds"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/itemFieldsRead.ts:1",
+"reason": "F233",
+"symbol": "itemFieldsRead"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/listColumns.ts:1",
+"reason": "F234",
+"symbol": "listColumns"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemColumns.tsx:56",
+"reason": "F235",
+"symbol": "CatalogueColumnSettings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/charts/blocked/useBlockedCharts.tsx:21",
+"reason": "F236",
+"symbol": "blockedTileReads"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:116",
+"reason": "F237",
+"symbol": "ChartInAFrame"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/PrintedChart.tsx:90",
+"reason": "F237",
+"symbol": "PrintedChart"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/index.ts:37",
+"reason": "F237",
+"symbol": "ChartInAFrame"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.ts:1",
+"reason": "F238",
+"symbol": "itemList"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/ItemListTable.tsx:1",
+"reason": "F239",
+"symbol": "ItemListTable"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts:9",
+"reason": "F240",
+"symbol": "IMetricsReportChange"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.tsx:9",
+"reason": "F240",
+"symbol": "MetricsReport"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts:1",
+"reason": "F400",
+"symbol": "sectionName"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.tsx:75",
+"reason": "F240",
+"symbol": "PrintedMetricsReport"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/print/printReadPort.ts:5",
+"reason": "F240",
+"symbol": "PrintReadPort"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:1",
+"reason": "F400",
+"symbol": "ChartSettingsPanel"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts:24",
+"reason": "F240",
+"symbol": "MetricsReportDraft"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67",
+"reason": "F242",
+"symbol": "ReportsMembership"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:41",
+"reason": "F243",
+"symbol": "ReportsModuleBoundariesArchUnitTest"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/schema.graphql:1",
+"reason": "F90",
+"symbol": "schema"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1",
+"reason": "F401",
+"symbol": "report-chart-settings"
+},
+{
+"decision": "Extend",
+"locator": "docs/reports/metrics.md:1",
+"reason": "F92",
+"symbol": "metrics"
+},
+{
+"decision": "Extend",
+"locator": "docs/metrics/metrics.md:1",
+"reason": "F244",
+"symbol": "metrics"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/closedItemsRead.ts:20",
+"reason": "F402",
+"symbol": "FlowItemClosedFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsInProgressRead.ts:12",
+"reason": "F402",
+"symbol": "FlowItemProgressFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsPerDay.ts:14",
+"reason": "F402",
+"symbol": "FlowItemFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedRead.ts:49",
+"reason": "F402",
+"symbol": "FlowItemFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/featureSizesRead.ts:21",
+"reason": "F402",
+"symbol": "FlowItemForecastedFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/processBehaviourItemsRead.ts:24",
+"reason": "F402",
+"symbol": "FlowItemForecastedFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/estimationRead.ts:94",
+"reason": "F402",
+"symbol": "FlowItemForecastedFields"
+}
+],
+"risks": [
+{
+"allowed": "F280",
+"forbidden": "F281",
+"id": "Y6",
+"kind": "Stressor",
+"owner": "list table",
+"preserved": "F279",
+"residue": "F282",
+"source": "F278"
+},
+{
+"allowed": "F285",
+"forbidden": "F286",
+"id": "Y7",
+"kind": "Stressor",
+"owner": "ReportChartCatalog",
+"preserved": "F284",
+"residue": "F287",
+"source": "F283"
+}
+],
+"states": [
+{
+"kind": "Excluded",
+"state": "F271"
+},
+{
+"kind": "Unknown",
+"owner": "MetricsReportSections",
+"state": "F272"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/ItemListsOverGraphQlTest.cs",
+"Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx",
+"Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.test.ts"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportList.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSection.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsSection.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionInput.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionEditInput.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportInput.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportEditInput.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportListInput.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportListDetails.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/UnitItemFieldsField.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/itemFieldsRead.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/listColumns.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemColumns.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/charts/blocked/useBlockedCharts.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/PrintedChart.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/index.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/ItemListTable.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/print/printReadPort.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/schema.graphql"
+},
+{
+"change": "Extend",
+"path": "docs/reports/metrics.md"
+},
+{
+"change": "Extend",
+"path": "docs/metrics/metrics.md"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/closedItemsRead.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsInProgressRead.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsPerDay.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedRead.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/featureSizesRead.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/processBehaviourItemsRead.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/estimationRead.ts"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~MetricsReportListsTests&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx src/modules/reports/unit/metricsReport/itemList.test.ts"
+]
+},
+"S4": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportStarts/MetricsReportsForSeveralUnitsTests.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/BulkReportsUsageEventTests.cs",
+"move": "F392",
+"preserved": "F294",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~BulkReportsUsageEventTests&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+},
+"public_oracle": {
+"expected": "F291",
+"falsifier": "F292",
+"promises": [
+"P10",
+"P11",
+"P12",
+"P13"
+],
+"stimulus": "F290"
+},
+"records": {
+"agreement": [
+{
+"contract": "report creation for several units",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportBulkCommands.cs:1",
+"party": "Consumer",
+"reason": "F308"
+},
+{
+"contract": "report creation for several units",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/reports/reportsAcrossUnitsDocuments.ts:1",
+"party": "Producer",
+"reason": "F309"
+}
+],
+"boundaries": {
+"dependency_direction": "F50",
+"driving_port": "F47",
+"failures": [
+{
+"condition": "F310",
+"id": "B5",
+"observation": "F311",
+"outcome": "Refusal"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F321",
+"bypass": "F323",
+"constructor": "ReportStart.draft",
+"consumer": "createReport",
+"harm": "F320",
+"id": "C4",
+"owner": "ReportStart",
+"proposition": "F319",
+"public_observation": "F322"
+},
+{
+"admitted_input": "F395",
+"bypass": "F397",
+"constructor": "ReportStart.draft",
+"consumer": "createReport and bulk creation",
+"harm": "F394",
+"id": "C7",
+"owner": "metricsReportStarts",
+"proposition": "F393",
+"public_observation": "F396"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F326",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F325"
+},
+{
+"axis": "Inhabitation",
+"basis": "F327",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F325"
+},
+{
+"axis": "PublicReachability",
+"basis": "F328",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F325"
+},
+{
+"axis": "Liveness",
+"basis": "F329",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F325"
+}
+],
+"constraints": [
+"F299",
+"F300"
+],
+"constructors": [
+{
+"name": "ReportStart.draft",
+"signature": "(context) -> TDraft"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~MetricsReportsForSeveralUnitsOverGraphQlTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"consumer": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports",
+"contract": "bulk creation GraphQL",
+"id": "T4",
+"obligation": "F340",
+"observation": "F341",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportStarts/MetricsReportsForSeveralUnitsOverGraphQlTest.cs",
+"producer": "Lighthouse.Frontend/src/modules/reports"
+}
+],
+"decisions": [
+"F295",
+"F296",
+"F297",
+"F298"
+],
+"equality": [
+{
+"definition": "F314",
+"under": "filled draft"
+}
+],
+"impact": [
+{
+"decision": "Changed",
+"kind": "ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/StartFrom.tsx:1",
+"reason": "F301"
+},
+{
+"decision": "Changed",
+"kind": "rule",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportStarts.ts:1",
+"reason": "F302"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeDefinition.ts:11",
+"reason": "F303"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts:54",
+"reason": "F303"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx:58",
+"reason": "F303"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/StartStep.tsx:15",
+"reason": "F303"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts:27",
+"reason": "F303"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.tsx:354",
+"reason": "F303"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/all/useReportCreationOptions.ts:9",
+"reason": "F303"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/all/pickedReports.ts:5",
+"reason": "F303"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/all/useBulkReportCreation.ts:28",
+"reason": "F303"
+},
+{
+"decision": "Changed",
+"kind": "report-ui",
+"locator": "Lighthouse.Frontend/src/modules/reports/reportsAcrossUnitsDocuments.ts:3",
+"reason": "F303"
+},
+{
+"decision": "Changed",
+"kind": "domain",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/MetricsReportTemplate.cs:13",
+"reason": "F304"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs",
+"reason": "F307"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/reports/metrics.md:1",
+"reason": "F92"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/reports/reports.md:1",
+"reason": "F306"
+}
+],
+"laws": [
+{
+"id": "L8",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "metricsReportStarts",
+"statement": "F315",
+"treatment": {
+"cases": [
+"F316",
+"F317"
+],
+"kind": "Finite",
+"reason": "F318"
+}
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F313",
+"description": "F312",
+"result_type": "BulkCreationPayload"
+}
+],
+"reuse": [
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/StartFrom.tsx:1",
+"reason": "F301",
+"symbol": "StartFrom"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportStarts.ts:1",
+"reason": "F302",
+"symbol": "metricsReportStarts"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeDefinition.ts:11",
+"reason": "F303",
+"symbol": "ReportTypeDefinition"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts:54",
+"reason": "F303",
+"symbol": "reportTypes"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx:58",
+"reason": "F303",
+"symbol": "ReportWizard"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/StartStep.tsx:15",
+"reason": "F303",
+"symbol": "StartStep"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts:27",
+"reason": "F303",
+"symbol": "metricsReportSections"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.tsx:354",
+"reason": "F303",
+"symbol": "BulkReportWizard"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/all/useReportCreationOptions.ts:9",
+"reason": "F303",
+"symbol": "useReportCreationOptions"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/all/pickedReports.ts:5",
+"reason": "F303",
+"symbol": "pickedReports"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/all/useBulkReportCreation.ts:28",
+"reason": "F303",
+"symbol": "useBulkReportCreation"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/reportsAcrossUnitsDocuments.ts:3",
+"reason": "F303",
+"symbol": "allReportsQuery"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/MetricsReportTemplate.cs:13",
+"reason": "F304",
+"symbol": "MetricsReportTemplate"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs:262",
+"reason": "F305",
+"symbol": "A_metrics_report_is_neither_offered_nor_made_for_several_units_at_once"
+},
+{
+"decision": "Extend",
+"locator": "docs/reports/metrics.md:1",
+"reason": "F92",
+"symbol": "metrics"
+},
+{
+"decision": "Extend",
+"locator": "docs/reports/reports.md:1",
+"reason": "F306",
+"symbol": "reports"
+}
+],
+"risks": [
+{
+"allowed": "F332",
+"forbidden": "F333",
+"id": "Y8",
+"kind": "Stressor",
+"owner": "BulkReportWizard",
+"preserved": "F331",
+"residue": "F334",
+"source": "F330"
+},
+{
+"allowed": "F337",
+"forbidden": "F338",
+"id": "Y9",
+"kind": "Stressor",
+"owner": "ReportBulkCommands",
+"preserved": "F336",
+"residue": "F339",
+"source": "F335"
+}
+],
+"states": [
+{
+"kind": "Excluded",
+"state": "F324"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportStarts/MetricsReportsForSeveralUnitsOverGraphQlTest.cs",
+"Lighthouse.Frontend/src/modules/reports/unit/wizard/StartFrom.test.tsx",
+"Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportStarts.test.ts"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/StartFrom.tsx"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportStarts.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeDefinition.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/StartStep.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/all/useReportCreationOptions.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/all/pickedReports.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/all/useBulkReportCreation.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/reportsAcrossUnitsDocuments.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/MetricsReportTemplate.cs"
+},
+{
+"change": "Extend",
+"path": "docs/reports/metrics.md"
+},
+{
+"change": "Extend",
+"path": "docs/reports/reports.md"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~MetricsReportsForSeveralUnitsTests&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/StartFrom.test.tsx src/modules/reports/unit/wizard/metricsReport/metricsReportStarts.test.ts"
+]
+}
+}
+},
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F343",
+"promises": [
+"P1"
+],
+"text": "F342"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F345",
+"promises": [
+"P1"
+],
+"text": "F344"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "yes",
+"lacuna": "F347",
+"promises": [
+"P2"
+],
+"text": "F346"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "no",
+"lacuna": "F349",
+"promises": [
+"P2"
+],
+"text": "F348"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"isolated": "no",
+"lacuna": "F351",
+"promises": [
+"P2"
+],
+"text": "F350"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"isolated": "no",
+"lacuna": "F353",
+"promises": [
+"P3"
+],
+"text": "F352"
+},
+{
+"blocking": "yes",
+"id": "E7",
+"isolated": "yes",
+"lacuna": "F355",
+"promises": [
+"P4"
+],
+"text": "F354"
+},
+{
+"blocking": "yes",
+"id": "E8",
+"isolated": "yes",
+"lacuna": "F357",
+"promises": [
+"P4"
+],
+"text": "F356"
+},
+{
+"blocking": "yes",
+"id": "E9",
+"isolated": "no",
+"lacuna": "F359",
+"promises": [
+"P5"
+],
+"text": "F358"
+},
+{
+"blocking": "yes",
+"id": "E10",
+"isolated": "no",
+"lacuna": "F361",
+"promises": [
+"P6"
+],
+"text": "F360"
+},
+{
+"blocking": "yes",
+"id": "E11",
+"isolated": "no",
+"lacuna": "F363",
+"promises": [
+"P6"
+],
+"text": "F362"
+},
+{
+"blocking": "yes",
+"id": "E12",
+"isolated": "yes",
+"lacuna": "F365",
+"promises": [
+"P7"
+],
+"text": "F364"
+},
+{
+"blocking": "yes",
+"id": "E13",
+"isolated": "no",
+"lacuna": "F367",
+"promises": [
+"P8"
+],
+"text": "F366"
+},
+{
+"blocking": "yes",
+"id": "E14",
+"isolated": "no",
+"lacuna": "F369",
+"promises": [
+"P9"
+],
+"text": "F368"
+},
+{
+"blocking": "yes",
+"id": "E15",
+"isolated": "yes",
+"lacuna": "F371",
+"promises": [
+"P10"
+],
+"text": "F370"
+},
+{
+"blocking": "yes",
+"id": "E16",
+"isolated": "no",
+"lacuna": "F373",
+"promises": [
+"P11"
+],
+"text": "F372"
+},
+{
+"blocking": "yes",
+"id": "E17",
+"isolated": "yes",
+"lacuna": "F375",
+"promises": [
+"P12"
+],
+"text": "F374"
+},
+{
+"blocking": "yes",
+"id": "E18",
+"isolated": "yes",
+"lacuna": "F377",
+"promises": [
+"P13"
+],
+"text": "F376"
+}
+]
+},
+"facts": {
+"F1": "Epic 6299 Custom Metric Reports, second half. The user changes what a chart in a report shows, adds the list of the items behind it, starts from a ready-made template, and creates a metrics report for several units at once. Stories 6999, 7000 and 7001.",
+"F10": "The PDF prints the list with its rows and columns, up to the count set, below its chart; a list that does not fit on the page goes on with its header row repeated",
+"F100": "setting the chart does not take",
+"F101": "setting-not-on-this-chart and nothing stored",
+"F102": "The section as read back over GraphQL: title and settings; refusal code",
+"F103": "An absent member from a default chosen explicitly once the browser has applied it",
+"F104": "The drawn report page: headings, plain legend entries, lines, controls present",
+"F105": "Colours and pixel geometry of the chart",
+"F106": "Same id, chart, title and the same JSON members with equal values; order of members ignored",
+"F107": "Reading what an edit stored gives back the sent title and members; members the sender could not name are still stored; an edit sending neither title nor settings stores the section byte-equal as parsed JSON",
+"F108": "each member set and reset",
+"F109": "unknown member and unreadable value kept",
+"F11": "Blocked over time gets a list of the items blocked today, and on the Metrics tab View Data with the same items",
+"F110": "section sent without settings",
+"F111": "report without any settings saved unchanged",
+"F112": "closed finite table of charts and members",
+"F113": "A member is accepted iff the catalog's table gives it to that chart and its value is in the closed list; otherwise the request is refused and nothing is stored",
+"F114": "every chart with every member it takes",
+"F115": "each refusal code once",
+"F116": "Without a title, two sections of one report never get the same name, and a chart that is there once is named as on the Metrics tab; with a title the name is the title",
+"F117": "reports of the offered charts with random valid settings and titles",
+"F118": "identical copies",
+"F119": "copies differing in one member",
+"F12": "The step Start offers 'Start from' Daily, Are we predictable?, How are we doing? or Empty. A choice fills in the time range, the sections and the name, and the user changes them freely; a later change of a template changes no report. A chart the unit's level does not have is left out of it",
+"F120": "one chart once",
+"F121": "fast-check default",
+"F122": "set size of names; equality with the plain chart name",
+"F123": "two copies with equal names, or a suffix on a single chart",
+"F124": "In a report no chart draws a switch, selector, toggle or clickable legend, for scatterplot, aging and Feature Size at every level; on the Metrics tab each control is as before",
+"F125": "the three charts in a report",
+"F126": "each chart with a control on the tab (existing tests)",
+"F127": "One optional member named selection per section is enough",
+"F128": "Several charts have more than one control",
+"F129": "work-item-aging: SLE line, percentiles, line source and background at once",
+"F13": "Templates belong to no report type: any type can hand in its own, the wizard then offers 'Start from' on its first step after Type, and leaves it out for a type without templates, such as Then & Now",
+"F130": "The PDF shows each section with the same settings as the page",
+"F131": "A reader gets a different chart on paper",
+"F132": "a stored section",
+"F133": "print page and report page draw the same legend and heading",
+"F134": "A future host of a chart that provides no context draws the tab's controls",
+"F135": "a stored setting a chart does not take, written by this version",
+"F136": "a stored namedCycleTime whose definition was deleted",
+"F137": "a setting stored by a later version",
+"F138": "settings from wizard to page and PDF",
+"F139": "closed catalog table refused at save",
+"F14": "A metrics report is created for several units at once. The wizard offers only the charts every picked unit has, and no named Cycle Time. A unit that already has its one free report is refused with the reason while the others are created",
+"F140": "every value of the table is offered by the Settings panel",
+"F141": "createReport/editReport -> report.metrics -> ChartInAFrame/PrintedChart",
+"F142": "Not applicable: synchronous functions; loading and failure end states are the existing frame's",
+"F143": "Assumption 'a named Cycle Time stays' negated",
+"F144": "report opens, other sections drawn",
+"F145": "that section says it is gone",
+"F146": "another Cycle Time shown silently",
+"F147": "user picks again",
+"F148": "Older version after rollback edits the report",
+"F149": "stored members",
+"F15": "Existing reports, Then & Now and metrics reports without settings, show the same data as before on screen and in their PDF, metrics reports without the controls on the charts, and saving one without a change changes nothing of it",
+"F150": "draws defaults",
+"F151": "settings lost",
+"F152": "members kept by the stored node",
+"F153": "Second walk, not used to design: browser holds a remembered aging background or has another theme",
+"F154": "settings decide",
+"F155": "theme colours differ",
+"F156": "two readers see different lines or bands",
+"F157": "report reads no localStorage; a metrics report saved before this slice stops showing a reader's remembered pace bands",
+"F158": "Outlier chip lives in the header slot, which paper does not offer",
+"F159": "same data",
+"F16": "The report wizard for one unit, for several units and for editing; the open report; the print page and the PDF",
+"F160": "chip placed inside the chart on paper",
+"F161": "page hides outliers and paper does not say so",
+"F162": "crafter checks the print of the scatterplot with outliers hidden",
+"F163": "Server table and browser table give the same settings per chart, and the browser's documents are answered by the schema",
+"F164": "setting names per chart and a settings round trip",
+"F165": "Create a report with each remaining setting set, among them filtered throughput; open and print it; then remove the unit's filter and open it again",
+"F166": "Each chart draws as set with plain legends and no control; the filtered section then says why in place of the chart",
+"F167": "A control on any report chart, a default over a setting, or unfiltered numbers in a filtered section",
+"F169": "Closed table, second part, on the same carriers as S1. throughput, predictability-score, throughput-process-behaviour: filtered on|off, off. work-in-progress-over-time: wipLimitLine, on. cumulative-flow: trendLine, on. time-per-state: namedCycleTime. percentiles-over-time: percentilesOf work-item-age|cycle-time-30|cycle-time-60|cycle-time-90, cycle-time-30. within-sle-over-time: horizonDays 30|60|90, 30. process-behaviour-over-time: metric = the metric types of the tab, its default. The other 11 charts have no setting and no control to remove.",
+"F17": "View Data of Blocked over time on the Metrics tab",
+"F170": "Now no chart of a report has a control: Completed and Ongoing of time per state become plain legend, both shown; its item picker is hidden; the special-cause chips of the six process behaviour charts keep the tab's default highlight, named in a plain legend. A report draws no RAG or trend, so filtered throughput changes no rating. filtered is offered only with Premium and a forecast filter on the unit.",
+"F171": "Sentences in place of a chart, with the configured terms: 'There is no forecast filter any more, so filtered {Throughput} cannot be shown.'; 'Filtered {Throughput} needs a Premium licence.'; for a deleted or broken named Cycle Time of time per state the two sentences of S1.",
+"F172": "gains the settings of the other charts",
+"F173": "reads its choice through useChartChoice; says a lost source",
+"F174": "selector drawn only with a setter",
+"F175": "carries the other members",
+"F179": "not an independent new owner: S1 creates the sample and this slice adds to it",
+"F18": "The docs pages under docs/reports and docs/metrics, as far as each slice makes them wrong",
+"F180": "gains the other members and their values",
+"F181": "gains the other members",
+"F182": "choices and names of the other charts; filtered only where the unit allows",
+"F183": "adds nullable members",
+"F184": "asks them in the same commit",
+"F185": "filter or licence lost after saving",
+"F186": "the sentence in place of the chart, page and PDF",
+"F187": "The drawn report page of the remaining charts: lines, plain legend entries, controls present",
+"F188": "Colours and pixel geometry",
+"F189": "Every chart with a setting draws the set value, else the Metrics tab's start, and no chart of either level draws a switch, selector, toggle or clickable legend in a report",
+"F19": "Limits by value and filter rules on a list, picking single items in time per state, percentiles of the user's own, item types and special causes as a setting, the small tiles, forecasts, a fixed past period, templates users make themselves, landscape set by the app",
+"F190": "each of the 23 charts in a report",
+"F191": "each setting of the second part set and unset",
+"F192": "closed list of charts",
+"F193": "A report shows what its settings say on every chart",
+"F194": "A reader changes or sees something the author did not set",
+"F196": "a new chart that adds a control without asking for a setter",
+"F197": "filtered stored for a unit that lost filter or Premium",
+"F198": "a setting of the second part stored on a chart that does not take it",
+"F199": "remaining settings from wizard to page and PDF",
+"F2": "People shape each section of their report: what the chart shows, which items stand behind it, and a ready-made start",
+"F20": "The REST addresses of reports: what is new is offered over GraphQL only",
+"F200": "every value is offered by the Settings panel",
+"F201": "editReport -> report.metrics -> chart frames",
+"F202": "Not applicable: synchronous functions; read end states are the frame's",
+"F203": "Assumption 'a forecast filter stays' negated",
+"F204": "that section says why",
+"F205": "unfiltered numbers under a filtered name",
+"F206": "user restores the filter or unsets the choice",
+"F207": "The other settings round-trip through the schema and both tables name the same settings per chart",
+"F208": "setting names per chart and a round trip",
+"F209": "Create a report with a chart and list, a list alone and a list of blocked items; open and print it; ask for a list on a chart without one and a section with neither",
+"F21": "All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V16 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)",
+"F210": "Rows equal the chart's items in the picked order with missing values last, cut to N with the total; hidden items counted; header row repeats on paper; both bad requests refused with nothing stored; blocked over time has View Data with the same items",
+"F211": "A row the chart does not stand on, a missing value first, a silent cut, or a stored refused list",
+"F213": "Dialog shows and sorts as before",
+"F214": "A section carries showChart and an optional list {columns, orderBy, descending, first}; no list means none, no first means all; a stored section without showChart shows its chart. Server: ReportChartCatalog owns which charts have a list and the columns per chart and level: id, name, type, state, tags, the item dialog's catalogue ids of that chart's list context, and field:<definitionId>. SLE risk only on the leaf level for items in progress; age for items in progress, started items and items in progress on any day of the range; blocked since only for Work Items; size and forecasts only for Features. Refusals section-shows-nothing, chart-has-no-list, unknown-column, order-by-column-not-shown, count-out-of-bounds (1 to 500). Additional field ids are not checked for existence; unknown stored columns are skipped and kept.",
+"F215": "Lists by chart: finished items (cycle time scatterplot, throughput, their process behaviour charts, estimate against cycle time); in progress today (work item aging); in progress on any day of the range (WIP over time, total work item age over time, their process behaviour charts); started (arrivals and its process behaviour chart); both (cumulative flow, work distribution); features (feature size and its process behaviour chart); blocked today (blocked over time); none (load balance, time per state, predictability score, percentiles / SLE share / process behaviour over time). The items are the viewData the chart's own hook hands over, so list and chart cannot differ and nothing new is asked.",
+"F216": "One pure function per column in components/Common/WorkItemsDialog/listColumns.ts gives the sort value and the text; the dialog's columns use the same functions. Sorting: no value last in both directions; a field:<id> column compares as numbers when every present value is a number, as days when every one is a date, else natural text; ties keep the hook's order; then cut to first. The line above the table says shown of total, the order, and how many the reader may not open (viewData.hiddenCount). Empty says 'No <Work Items> match'.",
+"F217": "The list is a plain table (not DataGridBase), one component for page and paper, below the chart. ChartInAFrame and PrintedChart take a render prop for what stands below, given the hook's viewData, so flow-metrics knows nothing of list settings. With showChart off the hook still runs and only the heading and list are drawn. On paper the table is outside the chart's fixed height and outside the side room, thead repeats and a row does not split. A list showing SLE risk or age band is ready only when those reads are. Item names link as in the dialog.",
+"F219": "Blocked over time: its hook hands over viewData with the items blocked today (the blocked read the tile uses), which gives View Data on the Metrics tab and the list in a report.",
+"F22": "The table 'Which chart has which setting' there, as changed by V10 to V15, is the closed list of settings (maintainer, 2026-12-26 and 2026-12-29)",
+"F220": "Settings panel: Show chart, Show list, Columns, Order by (offers picked columns), Descending or Ascending, All or First N. A new list starts with name, state and the chart's own measure (finished: cycle time; in progress and started: work item age, plus SLE risk where offered; features: size; blocked: blocked since), ordered by that measure descending, first 10. No column about a person is in a default. The section name's copy suffix gains 'list' or 'chart and list' when copies differ only in that.",
+"F221": "first is 1 to 500; columns non-empty, no duplicates, no upper bound beyond those offered. Behaviour-free commit first: the dialog's columns take value and text from listColumns. Supports the acceptance designer may add: listColumns.ts and itemList.ts with empty signatures, list input and details records, itemFields field returning none.",
+"F222": "Columns are refused before any of them is used when a name is unknown or repeated, so no collection is sized from the request. Lists are drawn on the report page as in the PDF.",
+"F223": "list kinds and columns per chart and level",
+"F224": "no owner of a list's columns, order and count",
+"F225": "stores showChart and list beside settings",
+"F226": "list refusals",
+"F227": "carries list and columns",
+"F228": "wire input of a list",
+"F229": "wire output of a list",
+"F23": "The sketches under 'Approved sketches' are binding for layout and wording, without the button that adds a percentile (maintainer, 2026-12-29)",
+"F230": "field names are only on admin connection settings today",
+"F232": "asks and maps the new item members",
+"F233": "read of field names",
+"F234": "value and text rules move out of the column builders",
+"F235": "uses listColumns",
+"F236": "hands over blocked items as viewData",
+"F237": "draws what stands below a chart from viewData; may hide the chart",
+"F238": "sort, cut and count of a report list",
+"F239": "plain table for page and paper; DataGridBase draws only rows in view",
+"F24": "Templates to start from are a matter of any report type, not of the metrics report (maintainer, 2026-12-29)",
+"F240": "carries, shows or prints the list",
+"F242": "ADR-299: MetricsReportList, its Input and Details",
+"F243": "layer list gains MetricsReportList, its Input and Details; first-half oracle, host renews approval",
+"F244": "blocked over time gains View Data on the Metrics tab",
+"F245": "adds showChart and list",
+"F248": "SLE risk, itemFields or parent names fail",
+"F249": "that section or column says could not load; print names it and offers Retry",
+"F25": "The three templates hold the charts of V16 (maintainer, 2026-12-29)",
+"F250": "Table headers, rows in order, count line, refusal code",
+"F251": "Ties among equal values beyond the chart's order",
+"F252": "Same headers, same row texts in the same order, same count line",
+"F253": "The rows are a permutation-prefix of the chart's items: total equals the item count, shown equals min(first, total), ordered by the column with missing values last in both directions",
+"F254": "item lists with missing, numeric, date and text values",
+"F255": "all values missing",
+"F256": "mixed numbers and text",
+"F257": "first larger than total",
+"F258": "multiset of ids and pairwise order",
+"F259": "missing value first, lost or invented row",
+"F26": "Notes in the PDF are a setting of every report, whatever its type (maintainer, 2026-12-29)",
+"F260": "A list is accepted iff the chart has one for the level, every column is offered, orderBy is among the columns and first is 1 to 500, and the section shows a chart or a list",
+"F261": "count 0, 1, 500, 501",
+"F262": "closed table",
+"F263": "The wire already carries what a list may show",
+"F264": "FlowItem has no tags and no additional field values",
+"F265": "a list with column tags or field:12",
+"F266": "A list shows exactly the items behind its chart",
+"F267": "Report and Metrics tab disagree",
+"F268": "viewData of the chart hook",
+"F269": "same ids as View Data on the tab",
+"F27": "Story 6999, first part: a user sets up what the Cycle Time Scatterplot, Work Item Aging and Feature Size show in their report and gives any section a title of their own; those charts have no controls on the report page any more",
+"F270": "a chart hook that hands over two viewData over time",
+"F271": "a section with neither chart nor list",
+"F272": "a column of a later version or a deleted field",
+"F273": "list from settings to PDF",
+"F274": "closed columns refused at save",
+"F275": "every offered column has a value function",
+"F276": "editReport -> report.metrics -> hook viewData -> table",
+"F277": "Not applicable: pure functions; read end states are loaded or failed",
+"F278": "Assumption 'items are few' negated: all items of 3650 days",
+"F279": "report opens",
+"F28": "Story 6999, second part: a user sets up every other chart that has a choice, filtered throughput included; no chart on the report page has controls any more",
+"F280": "slow long table and long PDF",
+"F281": "silently cut rows",
+"F282": "user sets first N",
+"F283": "Second walk: the reader may not open some items; a field holds a person's name",
+"F284": "access rules of the reads",
+"F285": "count of hidden items",
+"F286": "a hidden item's values or a person shown unpicked",
+"F287": "defaults hold no field column",
+"F289": "names and values through the schema with the real access rules",
+"F29": "Story 7000: a section shows the list of the items behind its chart, on the report page as in the PDF, with the columns, order and number of rows the user picks",
+"F290": "Pick each start for a unit of each level and with a made-up report type; create a metrics report for several units, one already holding its free report",
+"F291": "Days, sections and name filled and editable; no control for a type without starts; only charts every unit has; the full unit refused with the reason, the others created",
+"F292": "A chart the level lacks, a start shown for a type without any, or one refusal stopping the rest",
+"F294": "Bulk creation of Then & Now unchanged",
+"F295": "A report type hands in starts in its ReportTypeDefinition: {key, name, draft(context)}. The word is start, since templateKey already means the type. One shared control StartFrom, knowing no type, stands on top of the first step after Type and is left out for a type with none; Empty is its own choice. Choosing fills days, sections and name of the draft, replacing what was there without asking; the report does not remember it; not offered when editing.",
+"F296": "DECIDED (V16) metrics templates. Daily, 30 days, name 'Daily': Work Item Aging with the SLE line and a list (name, state, age, SLE risk) of the 5 items with the highest SLE risk; Blocked over time as a list only (name, blocked since ascending: longest blocked first); WIP over time (limit line); Work Items Completed (throughput). Are we predictable?, 90 days, that name: Cycle Time Scatterplot with the SLE line, Within SLE over time (30), process behaviour of Throughput and of Cycle Time, Predictability Score. How are we doing?, 90 days, that name: Work Items Completed, Arrivals, Cycle Time Scatterplot, Cumulative Time per State (time-per-state, not Cumulative Flow), Total Work Item Age over time, Work Distribution, and above the leaf level the process behaviour chart of Feature Size. Percentiles 50 and 85. SLE risk and its order fall back to age above the leaf level. A chart or column the level lacks is dropped.",
+"F297": "Several units: MetricsReportTemplate.IsForOneUnitOnly becomes false; the bulk wizard offers the charts and columns every picked unit's level has, no named Cycle Time, no field column, filtered throughput only when every picked unit allows it; a start drops what is not offered. ReportBulkCommands creates one report per unit with the same layout; the existing one-free-report-per-type policy refuses a unit with the reason while the others are created.",
+"F298": "Verified for several units: ReportBulkCommands needs no change. Changes: MetricsReportTemplate.IsForOneUnitOnly false (MetricsReportTemplateTest may state the old value and is edited with it); useBulkReportCreation sends metrics and the notes choice, not only templateKey and shownMetricKeys; reportsAcrossUnitsDocuments asks charts, settings and columns of the templates.",
+"F299": "Usage event names keep numbers 0 to 20 when the bulk usage event test moves off the host; sections of a metrics report are not sent. Supports the acceptance designer may add: the start type and an optional starts member on ReportTypeDefinition, an empty StartFrom.",
+"F3": "A section's settings open under its row in the step Sections, one section at a time. A section without settings offers none. Each chart offers only what the table 'Which chart has which setting' with V10 to V15 gives it, and only the regular percentiles. Filtered throughput is offered as on the Metrics tab: with Premium and a forecast filter on the unit. A section added newly starts as the chart looks on the Metrics tab",
+"F30": "Story 7001: a user starts from a ready-made template, and creates a metrics report for several units at once",
+"F300": "S4 retires the row A_metrics_report_is_neither_offered_nor_made_for_several_units_at_once of Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs (first half, examined and closed before S4 starts); the S4 oracle states the opposite: a metrics report is offered and made for several units.",
+"F301": "no shared start control",
+"F302": "the three starts of this type",
+"F303": "offers starts and several units",
+"F304": "may be made for several units",
+"F305": "states the opposite of E16; retired with the host's approval",
+"F306": "user docs of reports say templates and several units",
+"F307": "one row retired",
+"F308": "verified: BulkReportChangeFields.CreateReports passes LayoutChoiceOf, metrics included, to each unit; the only gate is templateKeysForOneUnitOnly",
+"F309": "the mutation sends the whole NewReport; its templates query gains charts with settings and columns",
+"F31": "Carriers: a section's stored title and settings are owned by MetricsReportSections (server); which chart takes which setting, list and column by ReportChartCatalog; the settings of a drawn chart by the ChartSettings context in components/Common/Charts; the name of a section by sectionNameOf in modules/reports. Refusals are codes in ReportRefusalCodes returned as ReportOutcome. No per-process state.",
+"F310": "unit at its free report limit or deleted during the run",
+"F311": "that unit listed with the reason, others created",
+"F312": "Start choices per type, filled draft, per-unit creation outcomes",
+"F313": "Which start a stored report came from",
+"F314": "Same days, name and sections with equal settings, ids ignored",
+"F315": "Every draft a start makes for a level is accepted by the server for that level",
+"F316": "each of 3 starts on each level",
+"F317": "several units of both levels",
+"F318": "closed lists on both sides, compared through shared sample",
+"F319": "A later change of a start changes no report",
+"F32": "No formal model: every new rule is a pure function of one draft, one row or one list of answered items; no new shared state, protocol, retry or crash window, and two savers stay held apart by ConcurrencyToken. Laws are checked by fast-check properties in the browser and finite cases on the server, which has no property library.",
+"F320": "Stored reports change under the user",
+"F321": "a start key",
+"F322": "stored sections are spelled out, no start key",
+"F323": "none: the input has no start member",
+"F324": "a chart offered for several units that one picked unit lacks",
+"F325": "start and several units",
+"F326": "server refuses per unit",
+"F327": "each start yields a non-empty draft on each level",
+"F328": "wizard -> createReport / bulk creation",
+"F329": "Not applicable: bulk run is bounded by the picked units, unchanged",
+"F33": "No type, member, route, field or test is named after Team or Portfolio. No migration, no new permission, no REST change; the GraphQL schema only adds. Constructors keep at most 7 parameters. A slice edits no oracle or support of an earlier slice or of the first half of the feature, with two named exceptions the host approved: ReportsModuleBoundariesArchUnitTest.cs gains new type names (S1, S3), and S4 retires one row of MetricsReportsOverGraphQlTest.cs. Comments cite no internal reference. All files LF; frontend files Biome-formatted.",
+"F330": "Assumption 'picked units share a connection' negated",
+"F331": "each report opens",
+"F332": "fewer choices offered",
+"F333": "a named Cycle Time or field of one unit stored on another",
+"F334": "user adds them per report",
+"F335": "Second walk: a unit changes level between picking and creating",
+"F336": "other units created",
+"F337": "that unit refused chart-not-on-this-level",
+"F338": "half-made report",
+"F339": "retry",
+"F34": "New backend scenarios run at the application-service port or through the schema in process: no web host, container or E2E test. Every backend filter ends with the five connector exclusions. layerBoundaries.enforcement.test.ts runs after a frontend file is added or moved; bodies in components/ import nothing from modules/ or pages/.",
+"F340": "Creation for several units takes a metrics report and refuses per unit",
+"F341": "created and refused units",
+"F342": "Settings of a section open under its own row in the step Sections, one section at a time, with no dialog; a section without settings shows no settings control at all.",
+"F343": "Shows only the opening of one or two sections in a probe; does not prove that every one of the 23 charts behaves so, nor the no-dialog layout beyond what a capture shows.",
+"F344": "Each chart offers in its settings exactly the controls the table of which chart has which setting gives (V10 to V15): regular percentiles 50, 70, 85, 95 only; filtered throughput only with Premium and a forecast filter on the unit; a section added newly starts as the chart looks on the Metrics tab.",
+"F345": "Per-chart control sets are only seen for the charts a probe opens; the Premium and forecast-filter gate needs a licence and unit fixture; the equality with the Metrics tab needs a second capture of that tab.",
+"F346": "The open report and its PDF show each chart as it was set, also after a reload of the page and for another reader of the same report.",
+"F347": "A reload in one browser and a second reader need two sessions in the probe; a single session shows the saved state only, not what another reader's browser draws.",
+"F348": "The same chart can be in a report several times, each copy with its own settings; the copies' names in the step, on the page and in the PDF tell them apart; a section title of the user's own stands on the page and in the PDF instead of the chart name, empty means the chart's name, and the step always shows the chart's name.",
+"F349": "Shows that the names are present and differ in a sample, not that they are clear to a stranger; a renamed term is followed only if the probe changes the terminology; the title rule is checked on the cases a probe enters.",
+"F35": "A report stores what to show and never a number; the range stays 1 to 3650 days ending on the server's today. One chart has two hosts: no chart, read or title is copied. The Metrics tab keeps its own state and controls.",
+"F350": "The Metrics tab looks and works as before: the same charts, the same controls, and creating or editing a metrics report changes nothing on it.",
+"F351": "Sameness needs a baseline capture of the Metrics tab from before the change; the probe compares only what it captured then and now.",
+"F352": "On the open report and in its PDF no chart has a switch, selector or clickable legend; what it shows comes from the report's settings alone, the legend says what is drawn, and values on hover and the items behind a point can still be looked at on the page.",
+"F353": "A PDF read as text cannot show a clickable legend or a switch; a hover check needs a pointer in a rendered page, so a probe that reads only the markup proves absence in markup, not in the view.",
+"F354": "A section set to a named Cycle Time that was deleted since says so in its section; a section set to filtered throughput whose unit has no filter any more says so too; the report still opens and the other sections still show.",
+"F355": "The probe must delete the named Cycle Time and the unit filter through the public surface first; the outcome of a deletion made elsewhere is not seen, and the wording is judged by the reader only once it is on screen.",
+"F356": "A setting this version does not know is kept when the report is edited and saved; a setting that a chart does not have is refused when asked for, and nothing is stored.",
+"F357": "A setting unknown to this version cannot be created from the public surface, so keeping it needs a seeded stored value; the refusal is seen only through a direct request, not through any screen.",
+"F358": "Each section shows its chart, the list of the items behind it, or both, never neither; the list shows exactly the items the chart stands on, the ones View Data shows for it on the Metrics tab; a chart without items behind it offers no list.",
+"F359": "Equality with View Data needs the same unit and range captured on both tabs; a chart with no items must be known in advance to be looked for, so a probe may miss a chart that has none.",
+"F360": "The user picks a section's list columns from the fields Lighthouse knows of an item, additional fields included, orders by any picked column ascending or descending, and shows all items or the first N; a sensible set of columns is there at the start.",
+"F361": "The set of known fields is seen only as far as the picker offers it; the order of rows for each direction is checked on the captured values, not on every field's type.",
+"F362": "A list shows nothing about a person unless the user picks a field that holds one.",
+"F363": "Which fields hold a person is known to the product, not to the probe; the probe sees a person only in a field it knows to be one, so an unlabelled person field could pass unseen.",
+"F364": "Items without a value in the column a list is ordered by come last in both directions; a list shortened to N says how many items there are in all; an empty list says so and is shown; a list that leaves out items the reader may not open says how many; a field deleted since is left out.",
+"F365": "Each case needs its own data set (no value, a hidden item, a deleted field, an empty list); a probe over one report covers only the cases it creates, and the hidden-items case needs a second reader without access.",
+"F366": "The PDF prints a section's list with its rows and columns, up to the count set, below its chart; a list that does not fit on the page goes on to the next page with its header row repeated.",
+"F367": "Page breaks depend on the PDF engine and the browser; the probe reads the exported file, so a break that only a rendered view shows (a chart cut at a page edge) is not seen.",
+"F368": "Blocked over time gets a list of the items blocked today, and on the Metrics tab View Data shows the same items.",
+"F369": "Shows the list and the View Data for one unit and day; whether 'blocked today' matches the product's own blocked rule needs a known blocked fixture the probe may not have.",
+"F370": "The step Start offers 'Start from' with Daily, Are we predictable?, How are we doing? or Empty; a choice fills in the time range, the sections and the name, the user changes them freely, and a later change of a template changes no report already made; a chart the unit's level does not have is left out.",
+"F371": "The later-change-of-template rule needs a changed template, which a probe cannot change from outside; the level-based omission needs units at two levels; the probe sees what the wizard fills, not what a template change would do to an existing report.",
+"F372": "Any report type can offer its own templates; the wizard then offers 'Start from' on its first step after Type, and leaves it out for a type without templates, such as Then & Now.",
+"F373": "Only the types the product ships are visible from outside; a type with its own templates cannot be made from a probe, so the made-up-type case is proven by the tests alone.",
+"F374": "A metrics report is created for several units at once; the wizard offers only the charts every picked unit has, and no named Cycle Time; a unit that already has its one free report is refused with the reason while the others are created.",
+"F375": "Needs at least two units with different charts and one unit at its report limit; a probe with one unit cannot show the intersection or the partial creation.",
+"F376": "Existing reports, Then & Now and metrics reports without settings show the same data as before on screen and in their PDF; metrics reports show no chart controls; saving one without a change changes nothing of it.",
+"F377": "'The same data as before' needs a baseline captured before the change; a probe compares only the reports it has captured then and now, and the byte-level no-change of a save is seen only as far as the saved form is exported.",
+"F378": "Cross-layer algebra: wire input -> For (refuse or value) -> stored node (merge: sent members replace, unsent stay, unknown kept) -> read (unknown skipped, absent = default) -> ChartSettings context -> drawn chart. Equality is that of stored section and drawn list. Round trips owed by the representation change: an old row read and saved unchanged is byte-equal as parsed JSON; sent settings stored and read back are equal. Failure: a refusal stores nothing; a lost source is said; a failed read is could not load.",
+"F379": "Self-falsification (by reading, nothing run): 'the server item lacks tags and field values' was false (FlowItemType.cs:37-38); 'S2 covers every switch' did not name the delivery chart, item picker or scope select; 'CreateNew' rows for files an earlier slice creates were wrong. Still unproven: that every control is reached by the setter rule, checked only by the S2 oracle over all 23 charts.",
+"F380": "Legend entries accept no toggle and every chart state in the table is read through useChartChoice; names the follow-up: the report provides settings. no file is split Per file (split/move decision): ReportChartCatalog.cs: none (at most one type); MetricsReportSections.cs: none (MetricsReportSections, StoredEntry: helper, row or props types of the file's one owner; this slice adds members, none changes owner); MetricsReportSection.cs: none (at most one type); AskedMetricsSection.cs: none (at most one type); ReportRefusalCodes.cs: none (at most one type); ReportRefusalReason.cs: none (at most one type); ReportRefusalReasons.cs: none (at most one type); MetricsReportSectionInput.cs: none (at most one type); MetricsReportSectionEditInput.cs: none (at most one type); MetricsReportSectionDetails.cs: none (at most one type); MetricsReportInput.cs: none (at most one type); MetricsReportEditInput.cs: none (at most one type); ReportTemplateChartDetails.cs: none (at most one type); ReportTemplateDetails.cs: none (at most one type); LegendChip.tsx: none (at most one type); PercentileLegend.tsx: none (at most one type); CycleTimeScatterPlotChart.tsx: none (IGroupedWorkItem, CycleTimeScatterplotSettings, NamedMeasure, CycleTimeScatterPlotChartProps, OutlierHandling: helper, row or props types of the file's one owner; this slice adds members, none changes owner); WorkItemAgingChart.tsx: none (IPaceBandRect, PaceBandGeometryConfig, ScatterMarkerProps, IGroupedWorkItem, ScatterMarkerConfig, PercentileSource, WorkItemAgingChartProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); FeatureSizeScatterPlotChart.tsx: none (SizedItem, IGroupedFeature, ScatterDatum, ScatterPropsExtended, MarkerOptions, BubbleText, BubbleDescriber, FeatureSizeScatterPlotChartProps, ChartMode, SeriesDataPointOptions, YAxisLabelOptions: helper, row or props types of the file's one owner; this slice adds members, none changes owner); useAgingBackground.ts: none (AgingBackground, UseAgingBackgroundResult: helper, row or props types of the file's one owner; this slice adds members, none changes owner); useChartVisibility.ts: none (at most one type); CycleTimeScatterplot.tsx: none (at most one type); ChartInAFrame.tsx: none (ChartInAFrameProps, InsideTheFrameProps, ChartOfUnitProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); PrintedChart.tsx: none (Tell, DrawnChartProps, PrintedChartProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); index.ts: none (at most one type); outlierWording.ts: none (OutlierTerms, AboveAxisLine, OutlierRuleTerms, OutlierWording: helper, row or props types of the file's one owner; this slice adds members, none changes owner); MetricsReport.tsx: none (at most one type); PrintedMetricsReport.tsx: none (at most one type); metricsReportSections.ts: none (at most one type); SectionsStep.tsx: none (at most one type); SectionRow.tsx: none (at most one type); metricsReport.ts: none (IMetricsReportSection, IMetricsReportChange, IMetricsReportContent: helper, row or props types of the file's one owner; this slice adds members, none changes owner); reportCharts.ts: none (at most one type); metricsReportDraft.ts: none (PickedChart, MetricsReportDraft: helper, row or props types of the file's one owner; this slice adds members, none changes owner); reportTypeSections.ts: none (SectionsContext, OfferedSection, SectionInReport, SectionSettingsProps, ReportTypeSections: helper, row or props types of the file's one owner; this slice adds members, none changes owner); reportContentFragment.ts: none (at most one type). Files a slice creates hold one type from the start.",
+"F381": "Accepted interim (host): after S1 the 20 other charts still have their controls in a report; S2 follows directly and removes them.",
+"F382": "A member is stored only on a chart that takes it and only with a listed value",
+"F383": "A report draws something its author could not have set",
+"F384": "asked members of createReport or editReport",
+"F385": "refusal code and nothing stored",
+"F386": "a row written outside the service; reading skips it",
+"F387": "No two sections of a report bear the same name unless the user typed it",
+"F388": "A reader takes one copy for the other",
+"F389": "title, chart and settings of each section",
+"F390": "headings on the report and print pages",
+"F391": "two equal titles typed by the user are kept",
+"F392": "none needed beyond an optional starts member; rules of the bulk wizard the slice touches move to pickedReports functions with tests; follow-up: offering only shared charts. no file is split Per file (split/move decision): reportTypeDefinition.ts: none (at most one type); reportTypes.ts: none (DraftByType, ReportByType, ReportTypeOfWizard, DefinitionByType: helper, row or props types of the file's one owner; this slice adds members, none changes owner); ReportWizard.tsx: none (at most one type); StartStep.tsx: none (at most one type); metricsReportSections.ts: none (at most one type); BulkReportWizard.tsx: none (IsAdmin, StepContentProps, ReadyWizardProps, CouldNotLoadProps, BulkReportWizardProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); useReportCreationOptions.ts: none (at most one type); pickedReports.ts: none (at most one type); useBulkReportCreation.ts: none (at most one type); reportsAcrossUnitsDocuments.ts: none (at most one type); MetricsReportTemplate.cs: none (at most one type). Files a slice creates hold one type from the start.",
+"F393": "A started draft holds only charts and columns the level of every picked unit has",
+"F394": "Creation is refused for a choice the user never made",
+"F395": "a start key and the picked units",
+"F396": "each unit created, none refused chart-not-on-this-level",
+"F397": "a unit that changes level before creation is refused by the server",
+"F398": "Column value and text rules move into listColumns, used by the dialog; follow-up: report lists sort by the same rules. no file is split Per file (split/move decision): ReportChartCatalog.cs: none (at most one type); MetricsReportSections.cs: none (MetricsReportSections, StoredEntry: helper, row or props types of the file's one owner; this slice adds members, none changes owner); MetricsReportSection.cs: none (at most one type); AskedMetricsSection.cs: none (at most one type); ReportRefusalCodes.cs: none (at most one type); ReportRefusalReason.cs: none (at most one type); ReportRefusalReasons.cs: none (at most one type); MetricsReportSectionInput.cs: none (at most one type); MetricsReportSectionEditInput.cs: none (at most one type); MetricsReportSectionDetails.cs: none (at most one type); MetricsReportInput.cs: none (at most one type); MetricsReportEditInput.cs: none (at most one type); ReportTemplateChartDetails.cs: none (at most one type); flowItemFields.ts: none (at most one type); workItemColumns.tsx: none (WorkItemRow, CatalogueColumnSettings, CatalogueEntry, ServerDate, ContextGridLayout: helper, row or props types of the file's one owner; this slice adds members, none changes owner); useBlockedCharts.tsx: none (at most one type); ChartInAFrame.tsx: none (ChartInAFrameProps, InsideTheFrameProps, ChartOfUnitProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); PrintedChart.tsx: none (Tell, DrawnChartProps, PrintedChartProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); index.ts: none (at most one type); metricsReport.ts: none (IMetricsReportSection, IMetricsReportChange, IMetricsReportContent: helper, row or props types of the file's one owner; this slice adds members, none changes owner); MetricsReport.tsx: none (at most one type); PrintedMetricsReport.tsx: none (at most one type); printReadPort.ts: none (at most one type); metricsReportDraft.ts: none (PickedChart, MetricsReportDraft: helper, row or props types of the file's one owner; this slice adds members, none changes owner); closedItemsRead.ts: none (at most one type); itemsInProgressRead.ts: none (at most one type); itemsPerDay.ts: none (at most one type); blockedRead.ts: none (at most one type); featureSizesRead.ts: none (at most one type); processBehaviourItemsRead.ts: none (at most one type); estimationRead.ts: none (at most one type). Files a slice creates hold one type from the start.",
+"F399": "Unit.itemFields {id name} is the only new server member (FlowMetrics module, open to whoever may read the unit). FlowItem already exposes tags and additionalFieldValues (FlowItemType.cs:37-38); only the browser does not ask for them. A new fragment FlowItemListedFields {tags additionalFieldValues} in reads/flowItemFields.ts is spread only by the documents behind a chart that has a list: closedItemsRead, itemsInProgressRead, itemsPerDay, blockedRead, featureSizesRead, processBehaviourItemsRead, estimationRead. FlowItemFields itself stays, so tiles, time per state and featuresWorkedOn lists stay as small. The print page's read port allows itemFields and parent names. A deleted field leaves its column out; a failed itemFields read says could not load in the header and is never treated as deleted.",
+"F4": "The open report and its PDF show each chart as it was set, also after a reload and for every other reader. The same chart can be in the report several times, each with its own settings, and its name in the step, on the page and in the PDF says what tells the copies apart. A section can have a title of the user's own, which then stands on the page and in the PDF instead; left empty it is the chart's name, and the step always shows which chart it is. The Metrics tab does not change",
+"F400": "not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: carries, shows or prints the list",
+"F401": "not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); S1 creates the sample and this slice adds to it",
+"F402": "spreads FlowItemListedFields: its items can stand in a report list",
+"F403": "tags and additionalFieldValues are already exposed",
+"F404": "asks the two existing members, only for the reads of charts with a list",
+"F405": "A stored list names only columns its chart and level offer, shown in the order column",
+"F406": "A list shows a column that means nothing there or an order the reader cannot see",
+"F407": "asked list of createReport or editReport",
+"F408": "a column of a deleted field is skipped when drawn",
+"F409": "The browser documents get tags and field values from the unchanged item type, and itemFields names those field ids, only to a reader of the unit",
+"F410": "Legend entries of these charts accept no toggle and their chart state is read through useChartChoice with no provider; follow-up: the report provides these settings. no file is split Per file (split/move decision): ReportChartCatalog.cs: none (at most one type); LineRunChart.tsx: none (at most one type); StackedAreaChart.tsx: none (AreaChartItem, StackedAreaChartProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); ProcessBehaviourChart.tsx: none (SpecialCauseMarkContextValue, ProcessBehaviourChartType, ProcessBehaviourChartProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); CumulativeStateTimeChart.tsx: none (CumulativeStateTimeChartProps, BarTooltipData, CompletionLegendButtonProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); ThroughputChartFilterToggle.tsx: none (at most one type); useProcessBehaviourOverTimeChart.tsx: none (at most one type); usePercentilesOverTimeChart.tsx: none (at most one type); useWithinSleOverTimeChart.tsx: none (at most one type); usePredictabilityChart.tsx: none (at most one type); ThroughputChart.tsx: none (at most one type); useProcessBehaviourChart.tsx: none (ProcessBehaviourSettings, MetricWords, ListAsked, BehaviourMetric: helper, row or props types of the file's one owner; this slice adds members, none changes owner); useTimePerStateChart.tsx: none (at most one type); PbcOverTimeWidget.tsx: none (at most one type); PercentilesOverTimeWidget.tsx: none (RecordedDay, PercentilesOverTimeWidgetProps, SelectionChip: helper, row or props types of the file's one owner; this slice adds members, none changes owner); WithinSleOverTimeWidget.tsx: none (at most one type); metricsReport.ts: none (IMetricsReportSection, IMetricsReportChange, IMetricsReportContent: helper, row or props types of the file's one owner; this slice adds members, none changes owner). Files a slice creates hold one type from the start.",
+"F411": "DeliveryPredictabilityChart is out: it is a chart of a delivery, not one of the 23 report charts.",
+"F412": "All controls of the 23 charts (chart key: control = fate, slice; default = what the Metrics tab starts with, under components/Common/Charts unless a path is given). A click on a point, bar, slice or row that opens items stays on the page everywhere, as does the enlarge button.\ncycleScatter: hide outliers = setting hideOutliers S1, on (flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx:14); Cycle Time select = setting namedCycleTime S1, none (same file:13); percentile chips = setting percentileLines S1, highest of equal values (hooks/useChartVisibility.ts:24-27); SLE chip = setting sleLine S1, on (CycleTimeScatterPlotChart.tsx:304); item-type chips = gone S1, all shown (hooks/useChartVisibility.ts:94); outlier chip = gone S1, replaced by the plain line.\naging: background = setting S1, off (hooks/useAgingBackground.ts:45); line source = setting ageLinesFrom S1, cycle time (WorkItemAgingChart.tsx:365); percentile chips = setting S1; SLE chip = setting S1, off (hooks/useChartVisibility.ts:68); type chips = gone S1, all shown.\nfeatureSize: percentile chips = setting S1; y-axis toggle = setting sizeAgainst S1, estimate when ready else cycle time (FeatureSizeScatterPlotChart.tsx:425); state chips = setting states S1, Done (same file:472).\nthroughput, predictabilityScoreDetails, throughputPbc: filtered switch = setting filtered S2, off (flow-metrics/charts: throughput/ThroughputChart.tsx:13, predictability/usePredictabilityChart.tsx:23, processBehaviour/useProcessBehaviourChart.tsx:236).\nwipOverTime: WIP limit chip = setting wipLimitLine S2, on when a limit is set (LineRunChart.tsx:46-48). stacked: trend switch = setting trendLine S2, on (StackedAreaChart.tsx:37).\nstateTimeCumulative: scope select = setting namedCycleTime S2, none (flow-metrics/charts/timePerState/useTimePerStateChart.tsx:31); item picker = gone S2, all items (same file:30); Completed/Ongoing toggles = gone S2, both shown (CumulativeStateTimeChart.tsx:301).\npercentilesOverTime: selector = setting percentilesOf S2, cycle time 30 (flow-metrics/charts/overTime/usePercentilesOverTimeChart.tsx:48). withinSleOverTime: horizon = setting horizonDays S2, 30 (overTime/useWithinSleOverTimeChart.tsx:48). pbcOverTime: metric selector = setting metric S2, DEFAULT_PROCESS_BEHAVIOR_METRIC_TYPE (overTime/useProcessBehaviourOverTimeChart.tsx:54-55).\nthroughputPbc, arrivalsPbc, wipPbc, totalWorkItemAgePbc, cycleTimePbc, featureSizePbc: special-cause chips = gone S2, the default highlight stays, first present cause by priority (ProcessBehaviourChart.tsx:230-232).\ntotalWorkItemAgeOverTime, arrivals, loadBalanceMatrix, blockedCountHistory, workDistribution, estimationVsCycleTime: no control.",
+"F413": "not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: gains the other members and their values",
+"F414": "not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: gains the other members",
+"F415": "not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: choices and names of the other charts; filtered only where the unit allows",
+"F416": "not a second owner: S1 creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet)",
+"F417": "out: a chart of a delivery, not one of the 23 report charts; its How Likely/When switch stays",
+"F418": "not edited: useTimePerStateChart renders the picker only with a setter, so a report does not draw it",
+"F419": "not edited: useTimePerStateChart renders the select only with a setter; its value is the namedCycleTime setting",
+"F42": "ADR-299: a new Reports type is listed in ReportsMembership.cs and ReportsModuleBoundariesArchUnitTest.cs; an unknown or unreadable stored value never makes a report unreadable and is kept until changed. ADR-304: chart is hook plus body; bodies and frames fetch nothing and the frame belongs to the place. ADR-305: the server holds the closed list of charts, columns and settings and refuses the rest; the print page reads charts, unit, blackout periods, parent names and field names, changes nothing, and prints when every section answered.",
+"F420": "out: used by DeliveryEpicSizeChart and DeliveryFeverChart only, none of the 23 (useLegendFilter likewise)",
+"F421": "stays on the page: enlarging does not change the picture",
+"F422": "L1: what an edit stores reads back as sent, members it cannot name are kept, and a section nobody changed is not rewritten",
+"F423": "Settings or members of a later version are lost by an edit, or a report nobody changed is rewritten",
+"F424": "asked sections of editReport over a stored row, with or without title and settings",
+"F425": "editReport then report.metrics returns the sent title and settings; after an edit sending neither, or saving a report without settings unchanged, the stored section is equal as parsed JSON and unknown members are still there",
+"F426": "a row written outside the service; an unreadable value is skipped when read and kept",
+"F427": "L4: Cycle Time Scatterplot, Work Item Aging and Feature Size have no switch, selector or clickable legend in a report or on paper, and keep them on the Metrics tab",
+"F428": "The page shows something the report does not say, and page and PDF differ",
+"F429": "a section of one of the three charts, with or without settings",
+"F43": "docs/ci-learnings.md: new request members are nullable, never JsonRequired; no collection is sized from a request, long lists are refused; cognitive complexity at most 15; a removed or renamed control is searched in Lighthouse.EndToEndTests page objects and screenshot specs in the same edit; a server null arrives as null, so the browser reads new members as nullish and sends no title or settings when unset; copy is pinned against literals.",
+"F430": "on the report and print pages none of the three charts has a switch, toggle, select or button-role legend entry; on the Metrics tab each still has them",
+"F431": "a control added later without asking for a setter",
+"F432": "L6: the rows are the chart's items in the chosen order, a missing value last, cut to the first N with 'N of total' said",
+"F433": "Items are missing and nobody is told",
+"F434": "viewData of the chart hook with the section's order column, direction and first",
+"F435": "with more items than N the table has N rows and the line says N of total; a missing value is the last in both directions; without first every item of the chart is a row",
+"F436": "none in the report; items the reader may not open are counted as hidden, not listed",
+"F437": "plain legends and no control on the report and print pages; a chart without a setting starts as a fresh Metrics tab does",
+"F438": "Create a metrics report with a title and settings per chart, one chart twice, one title blank",
+"F439": "Each section reads back and is stored with its own title and settings; a blank title is no title",
+"F44": "test-writing: server scenarios drive ServicePortHarness under Tests/Acceptance/<Feature>/, the OverGraphQl files are wire contracts through the schema; a Stryker run names those namespaces; rules are tested on functions, one render per wiring; a new view pins its loading and failure looks; no timeout or retry; a new test file stays under 2 s (.test.tsx) or 0.7 s (.test.ts).",
+"F440": "The report keeps what each section was set to show and is called",
+"F442": "Ask for one value of every setting on every chart",
+"F443": "Only the settings a chart has are accepted; the others are refused as not on this chart",
+"F444": "Nobody can set a chart to something it does not have",
+"F445": "Create a report with one fine section and one holding a value outside the closed list, an empty choice or a title too long",
+"F446": "Refused with its reason and nothing stored; the refusal of a setting a chart does not have is observed in the edit row",
+"F447": "A wrong choice is told and never silently put right",
+"F448": "Read a report a later version stored, then save it without titles or settings",
+"F449": "Unreadable values are left out when read; the row is unchanged by reading and its sections by the save",
+"F45": "Frozen first-half lists stay unedited: chartReads.enforcement (new reads go through useMetricRead and name neither ApiServiceContext nor useQuery), reportPrint.enforcement (new modules do not import usageDataReporter), sample report-charts.json.",
+"F450": "Nothing is lost by opening or saving a report",
+"F451": "Edit a stored report sending new settings, an empty title and a new title",
+"F452": "Sent settings replace readable ones, an empty title removes it, unknown members stay, and reading back shows what was sent",
+"F453": "A change takes effect and keeps what a later version added",
+"F454": "Edit a report with one valid and one wrong setting",
+"F455": "Refused and the row unchanged",
+"F456": "A refused save changes nothing",
+"F457": "Ask which settings each chart offers, for a lowest and an upper unit",
+"F458": "The same settings per chart as the sample the browser is tested with",
+"F459": "The wizard offers for a chart only what it has",
+"F46": "The general laws layerBoundaries.enforcement and chartReads.enforcement already cover the boundaries these slices touch (bodies below modules, reports importing only the flow-metrics entry, reads declared). No new costly boundary; no row.",
+"F460": "Name the sections of generated reports with copies and titles",
+"F461": "A title wins; untitled names never repeat; a chart there once keeps its plain name",
+"F462": "A reader can always tell two charts apart",
+"F463": "Copies differ only by a suffix in words the user cannot connect to the settings",
+"F464": "Open a report with a titled chart, its untitled copy and an ageing chart without settings in a browser that remembers bands",
+"F465": "Each draws its own lines under its own name; no remembered bands; nothing to switch",
+"F466": "Every reader sees the report as its author set it",
+"F467": "Open a report with a set background, measure and states",
+"F468": "Drawn as set with no switch, selector or clickable legend; the remembered choice is not written",
+"F469": "Nothing on a report can be switched",
+"F47": "GraphQL: createReport, editReport, report.metrics, unit report templates; browser: the wizard, the report page and the print page",
+"F470": "Export the report to paper",
+"F471": "Same names, lines and outlier line, no controls",
+"F472": "The PDF looks like the report",
+"F473": "Draw a scatterplot with three, one or no hidden outliers, or with outliers shown",
+"F474": "One line counting the outliers not drawn, none otherwise",
+"F475": "A reader is told what is left out",
+"F476": "Open a report set to a deleted or broken Cycle Time, or to estimates no longer set up",
+"F478": "A lost choice is told, never replaced by another chart",
+"F479": "Open the report while the unit has not answered",
+"F48": "Flow metrics reads already used by the charts",
+"F480": "Loading, then the sentence",
+"F481": "No false alarm while loading",
+"F482": "Export a report with a deleted Cycle Time",
+"F483": "The paper carries the sentence and is ready to print",
+"F484": "The export still works",
+"F485": "Open the settings of one section, then another",
+"F486": "One panel open; a chart without settings offers only the title",
+"F487": "Each chart offers only what it has",
+"F488": "Set a title, the expectation line and percentiles and save",
+"F489": "What is saved is what was set; the chart name stays visible; the other section is sent as before",
+"F49": "Reports table via ReportRepository",
+"F490": "The editor gets what they set",
+"F491": "Open and save an existing report without changing it",
+"F492": "Its sections are stored as before",
+"F493": "Saving without a change changes nothing",
+"F494": "Change a stored report that has no settings, naming only part of it",
+"F495": "What the change does not name stays as stored",
+"F496": "An existing report is not rewritten",
+"F497": "Use the controls of a chart on the Metrics tab",
+"F498": "The tab still switches what it shows; the same holds in the existing scatterplot and Feature Size chart tests",
+"F499": "The Metrics tab keeps its controls",
+"F5": "On the open report and in its PDF a chart has no switch, selector or clickable legend: what it shows comes from the report's settings alone, and the legend says what is drawn. Values on hover and the items behind a point can still be looked at on the page",
+"F50": "reports -> flow-metrics public entry -> components/hooks; never the reverse; server Domain depends on nothing",
+"F500": "The page draws defaults over the stored settings; the page rows observe that",
+"F501": "That section says so in its sentence and draws no plot, and the others draw. Filtered throughput, also part of P4, is not in this slice: S2 cites P4 and brings it",
+"F502": "Compare the browser table of settings per chart with the sample the server test also reads",
+"F503": "Each of the three charts has exactly the settings of the sample",
+"F504": "Server and page offer the same settings for a chart",
+"F505": "Turn the stored settings of a section into what a chart holds",
+"F506": "Names and values are translated, lists become switches, and an absent or empty member stays absent",
+"F507": "A chart shows what was set, not something else",
+"F508": "Turn any stored settings into what a chart holds and back",
+"F509": "The same settings again, with nothing that was not set",
+"F51": "Create a metrics report over GraphQL with a title and settings per chart, the same chart twice; open its page; edit it sending one section without settings; ask for a setting the chart lacks",
+"F510": "Saving a report does not change what was not touched",
+"F511": "Open a report whose scatterplot section has no settings",
+"F512": "SLE line shown, outliers hidden and counted, of equal percentiles only the highest, no controls",
+"F513": "A chart nobody set starts as it looks on the Metrics tab",
+"F514": "Add a chart in the step Sections, touch none of its settings, save",
+"F515": "The new section is sent with its chart only",
+"F516": "Nobody gets settings they did not choose",
+"F517": "Green before the slice by design: it guards against a wizard that writes the defaults",
+"F518": "Click a point of the scatterplot in a titled, set section on the report page",
+"F519": "The dialog with the items of that point opens",
+"F52": "Each section reads back and draws as set under its title or distinguishing name, with no control or clickable legend; the unsent section is unchanged; the wrong setting is refused and nothing is stored; a deleted named Cycle Time is said in its section; hidden outliers are counted in the body on page and paper",
+"F520": "A report chart still shows its items on click",
+"F521": "Open a report where the read of a set scatterplot fails, then Retry",
+"F522": "Could not load with Retry in that section only, the other section drawn; after Retry it is drawn as set",
+"F523": "A failed read is told where it happened and recovers",
+"F524": "Open a report when the unit cannot be read, then Retry",
+"F525": "Every section says it could not be loaded, until Retry reads the unit",
+"F526": "A failed unit read is never shown as an empty chart",
+"F527": "Open the report of a unit on an upper level with Work Item Aging and Feature Size",
+"F528": "Neither chart has a switch, selector or clickable legend",
+"F529": "A report looks the same on every level",
+"F53": "A control on a report chart, a default drawn over a setting, a lost unknown member, or a stored wrong setting",
+"F55": "Metrics tab and report behave as before",
+"F56": "One mechanism for every chart: components/Common/Charts/chartSettings.ts holds a ChartSettings context and useChartChoice(member, own state). Without a provider (Metrics tab) it answers the own state and its setter; with one (report) it answers the given value, else the default, and no setter. Every control is drawn only when there is a setter; a legend without setter draws plain labels of what is drawn (no button role, hidden entries left out). ChartInAFrame and PrintedChart take the settings and provide the context above the component calling useChart, so page and paper are the same. Hover and click-for-items are untouched.",
+"F57": "Closed table, first part (member: values, default = a fresh Metrics tab). cycle-time-scatterplot: sleLine on|off, on; percentileLines subset of 50 70 85 95, default = the tab's (of equal values only the highest); hideOutliers on|off, on; namedCycleTime id, none = default Cycle Time. work-item-aging: sleLine, off; percentileLines; ageLinesFrom cycle-time|work-item-age, cycle-time; background off|pace-percentiles, off (a report ignores the browser's remembered choice). feature-size: percentileLines; sizeAgainst estimate|cycle-time|closed-date, estimate when estimation is ready else cycle-time; states non-empty subset of to-do doing done, done. The other charts take no setting in this slice and keep their controls until S2; every section takes a title.",
+"F58": "On scatterplot, aging and Feature Size the controls no setting covers are drawn as the tab starts and become plain legend in a report: item-type chips all shown. The outlier chip lives in the widget header, which paper does not offer: with a settings provider the chart offers no chip to the header and draws a plain line in the body, the same on page and paper: '3 outliers are not drawn on the chart.' or '1 outlier is not drawn on the chart.' (number and words from utils/charts/outlierWording.ts), no line when there are none or when outliers are shown.",
+"F59": "Wire and stored form: one flat object MetricsReportChartSettings with every member nullable (input and output), checked against the catalog's per-chart table. Chosen over a union per chart: GraphQL has no input union, 23 types would repeat shared members, and the query stays one object per section with no resolver and no nested list. Stored flat in the section's settings object beside chart; title is a member of the section. Absent member = default. An edit that sends a section without settings (or title) leaves them; with settings it sets the sent members, removes readable ones not sent, and keeps unreadable and unknown ones. Title: trimmed, empty removes it. A stored report without settings reads as all defaults and is never rewritten.",
+"F6": "A chart set to a named Cycle Time that was deleted since says so in its section; so does a chart set to filtered throughput whose unit has no filter any more; the report still opens and the other sections still show. A setting that this version does not know is kept when the report is edited. A setting a chart does not have is refused when asked for, and nothing is stored",
+"F60": "Refusals: setting-not-on-this-chart (a member the chart does not take), unknown-selection (value outside the closed list, or a non-positive id), percentile-out-of-bounds (not 50 70 85 95; narrower than the earlier 1 to 99 design), nothing-selected (empty states), title-too-long (over Report.LongestName). Whether a named Cycle Time id exists, or Premium and a forecast filter hold, is not checked when saving: Reports does not read those; the section says it when shown.",
+"F61": "A chart that cannot show what it is set to draws a sentence in its place, never a default, and counts as ready so the PDF prints it. Exact words with the configured term: 'The {Cycle Time} chosen for this section no longer exists.'; 'The {Cycle Time} \"{name}\" cannot be worked out until its states are fixed.'; 'Estimates are no longer set up, so this chart cannot be drawn against them.' While the unit or the definitions load the section shows loading; if they fail, could not load.",
+"F62": "sectionNameOf(title, chartName, section, sections, words) is the only namer, used by step, page, popover label and PDF: a title wins; else the chart name, and only when the report holds that chart more than once, ' (' + the values of the members that differ among the copies, in the table's order, in the user's words + ')'; copies that do not differ get ' 2', ' 3' in report order. The step row always shows the chart name with that suffix, and the title beside it when there is one. ChartInAFrame and PrintedChart take the heading as a prop. Example: 'Cycle Time Scatterplot (Lead Time)'. A title is stored, sent and drawn for every chart from this slice on, converted or not.",
+"F63": "Settings UI: the section row of SectionsStep opens one panel at a time under the row through the type's existing Settings; a chart without settings still offers the title field and so a settings button. Offer of choices comes from ReportTemplate.charts.settings (server list) and the unit: named Cycle Times of the unit, percentiles 50 70 85 95, sizeAgainst estimate only with estimation.",
+"F64": "Behaviour-free commits first: (1) LegendChip, PercentileLegend and CompletionLegendButton accept no toggle; (2) every state named in the first part of the settings table is read through useChartChoice with no provider. Supports the acceptance designer may add so tests compile: chartSettings.ts (context type, provider, hook returning own state), sectionName.ts (returns chartName), records MetricsReportChartSettingsInput and Details, optional Settings and Title on AskedMetricsSection, MetricsReportSection and the section inputs.",
+"F65": "owns the closed list of charts; gains the settings each takes",
+"F66": "no owner of a chart's settings values and refusals exists",
+"F67": "owns stored form and edits; keeps unknown members",
+"F68": "carries title and settings",
+"F69": "carries asked title and settings",
+"F7": "A section shows its chart, the list of the items behind it, or both, never neither. The list shows exactly the items the chart stands on, the ones View Data shows for it on the Metrics tab. A chart without items behind it offers no list",
+"F70": "new refusal codes",
+"F71": "wire names of the new codes",
+"F72": "maps the new codes",
+"F73": "flat wire input",
+"F74": "flat wire output",
+"F75": "carries title, settings or the offered setting names",
+"F76": "no carrier gives a body its settings from outside; PaperContext owns only paper layout",
+"F77": "draws its control only with a setter; plain legend otherwise",
+"F78": "background comes from the setting in a report",
+"F79": "starting visibility can be given from outside",
+"F8": "The user picks the list's columns from the fields Lighthouse knows of an item, additional fields included, orders by any picked column, ascending or descending, and shows all items or the first N. It starts with a sensible set, and shows nothing about a person unless the user picks a field that holds one",
+"F80": "reads the named Cycle Time through useChartChoice; says a lost one",
+"F81": "takes heading and settings, provides the context",
+"F82": "no namer of copies or titles exists",
+"F83": "browser table: stored names and values to the context, choices per chart",
+"F84": "settings and title of one section",
+"F85": "words of the outlier line",
+"F86": "ADR-299 lists every Reports type: MetricsReportChartSettings, its Input and Details",
+"F87": "layer list gains MetricsReportChartSettings, its Input and Details; first-half oracle, host renews approval",
+"F88": "carries or shows title and settings; a changed title or setting counts as a change",
+"F89": "asks title and settings of a section",
+"F9": "Items without a value in the column a list is ordered by come last in both directions. A list shortened to N says how many items there are in all. An empty list says so and is not hidden. A list that leaves out items the reader may not open says how many. A field deleted since is left out",
+"F90": "the checked-in schema follows the server's new members",
+"F91": "the first-half sample report-charts.json is frozen; settings per chart need their own sample read by both sides",
+"F92": "user docs of the metrics report say what this slice adds",
+"F93": "adds nullable title and settings",
+"F94": "asks the new members in the same commit",
+"F95": "writes optional members beside chart",
+"F96": "rows without the members read as defaults; an older version ignores them and keeps the node",
+"F97": "new sample of the settings per chart, read by both sides; the first-half sample report-charts.json is not edited",
+"F98": "chart read or unit read fails",
+"F99": "Could not load with Retry in that section only"
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F21"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F22"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F23"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F24"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F25"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F26"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F9"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F10"
+},
+{
+"id": "P9",
+"kind": "Outcome",
+"text": "F11"
+},
+{
+"id": "P10",
+"kind": "Outcome",
+"text": "F12"
+},
+{
+"id": "P11",
+"kind": "Outcome",
+"text": "F13"
+},
+{
+"id": "P12",
+"kind": "Outcome",
+"text": "F14"
+},
+{
+"id": "P13",
+"kind": "Outcome",
+"text": "F15"
+}
+],
+"scope_in": [
+"F16",
+"F17",
+"F18"
+],
+"scope_out": [
+"F19",
+"F20"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F27",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P13"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F28",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P13"
+]
+},
+{
+"depends_on": [
+"S2"
+],
+"id": "S3",
+"observation": "F29",
+"promises": [
+"P2",
+"P4",
+"P5",
+"P6",
+"P7",
+"P8",
+"P9",
+"P13"
+]
+},
+{
+"depends_on": [
+"S3"
+],
+"id": "S4",
+"observation": "F30",
+"promises": [
+"P10",
+"P11",
+"P12",
+"P13"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "epic-6299-b-settings-lists-templates",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}

@@ -19,6 +19,8 @@ import { useSpokenLine } from "./useSpokenLine";
 
 const NAME_MAX_LENGTH = 200;
 
+const useNoUnitContext = () => ({});
+
 interface SectionsStepProps<TDraft> extends ReportTypeStepProps<TDraft> {
 	/** What the type of the report says about its sections. */
 	type: ReportTypeSections<TDraft>;
@@ -27,6 +29,7 @@ interface SectionsStepProps<TDraft> extends ReportTypeStepProps<TDraft> {
 /** The step every type of report has: its sections and their order, the notes in the PDF, and its name. */
 const SectionsStep = <TDraft,>({
 	type,
+	owner,
 	templates,
 	draft,
 	onChange,
@@ -41,7 +44,17 @@ const SectionsStep = <TDraft,>({
 	const addButton = useRef<HTMLButtonElement>(null);
 	const removeButtons = useRef(new Map<string, HTMLButtonElement | null>());
 
-	const context = { templates, getTerm, itemWords };
+	const [openSection, setOpenSection] = useState<string | null>(null);
+	// The type of a step never changes while it is up, so this is the same hook on every draw.
+	const useUnitContext = type.useUnitContext ?? useNoUnitContext;
+
+	const context = {
+		templates,
+		getTerm,
+		itemWords,
+		unit: owner,
+		...useUnitContext(owner),
+	};
 	const sections = type.inReport(draft, context);
 	const lastPosition = sections.length - 1;
 	const { Settings } = type;
@@ -69,37 +82,56 @@ const SectionsStep = <TDraft,>({
 				<Typography color="text.secondary">No sections yet</Typography>
 			) : (
 				<Stack divider={<Divider />}>
-					{sections.map(({ id, name }, position) => (
-						<SectionRow
-							key={id}
-							name={name}
-							disabled={disabled}
-							onRemove={() => remove(position)}
-							removeButtonRef={(button) => {
-								removeButtons.current.set(id, button);
-							}}
-							moveButtons={
-								<MoveButtons
-									name={name}
-									position={position}
-									canMoveUp={!disabled && position > 0}
-									canMoveDown={!disabled && position < lastPosition}
-									onMoveUp={() => move(position, "up")}
-									onMoveDown={() => move(position, "down")}
-								/>
-							}
-						>
-							{Settings && (
-								<Settings
-									sectionId={id}
-									draft={draft}
-									onChange={onChange}
-									context={context}
-									disabled={disabled}
-								/>
-							)}
-						</SectionRow>
-					))}
+					{sections.map(({ id, name, title }, position) => {
+						const settings = Settings && (
+							<Settings
+								sectionId={id}
+								draft={draft}
+								onChange={onChange}
+								context={context}
+								disabled={disabled}
+							/>
+						);
+						return (
+							<SectionRow
+								key={id}
+								name={name}
+								underTheRow={
+									type.settingsOpenUnderTheRow
+										? {
+												isOpen: openSection === id,
+												onToggle: () =>
+													setOpenSection(openSection === id ? null : id),
+												content: settings,
+											}
+										: undefined
+								}
+								disabled={disabled}
+								onRemove={() => remove(position)}
+								removeButtonRef={(button) => {
+									removeButtons.current.set(id, button);
+								}}
+								moveButtons={
+									<MoveButtons
+										name={name}
+										position={position}
+										canMoveUp={!disabled && position > 0}
+										canMoveDown={!disabled && position < lastPosition}
+										onMoveUp={() => move(position, "up")}
+										onMoveDown={() => move(position, "down")}
+									/>
+								}
+							>
+								{type.settingsOpenUnderTheRow
+									? title && (
+											<Typography color="text.secondary" sx={{ py: 1 }}>
+												{title}
+											</Typography>
+										)
+									: settings}
+							</SectionRow>
+						);
+					})}
 				</Stack>
 			)}
 			<Box>

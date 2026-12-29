@@ -50,10 +50,11 @@ export const drawnSectionsOf = ({
 }: Pick<IMetricsReportContent, "sections">): {
 	id: string;
 	chart: LargeChartKey;
+	section: IMetricsReportContent["sections"][number];
 }[] =>
-	sections.flatMap(({ id, chart: name }) => {
-		const chart = chartNamed(name);
-		return chart === undefined ? [] : [{ id, chart }];
+	sections.flatMap((section) => {
+		const chart = chartNamed(section.chart);
+		return chart === undefined ? [] : [{ id: section.id, chart, section }];
 	});
 
 /** Said where a report shows nothing, because every section of it is of a later version. */

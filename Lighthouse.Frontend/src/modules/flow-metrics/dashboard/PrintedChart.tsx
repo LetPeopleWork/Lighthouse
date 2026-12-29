@@ -1,5 +1,9 @@
 import { Box, Typography } from "@mui/material";
 import { useEffect, useMemo } from "react";
+import {
+	type ChartSettings,
+	ChartSettingsContext,
+} from "../../../components/Common/Charts/chartSettings";
 import { PaperContext } from "../../../components/Common/Charts/paperContext";
 import { useChartName } from "../../../hooks/useChartHeading";
 import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
@@ -48,6 +52,7 @@ type DrawnChartProps = Tell & {
 	readonly unitStatus: WidgetStatus;
 	readonly range: DayRange;
 	readonly roomForTheList: HTMLElement | null;
+	readonly headingOf?: (chartName: string) => string;
 };
 
 const DrawnChart = ({
@@ -57,15 +62,21 @@ const DrawnChart = ({
 	range,
 	tell,
 	roomForTheList,
+	headingOf,
 }: DrawnChartProps) => {
 	const useChart: ChartWidgetDefinition["useChart"] =
 		chartWidgets[chart].useChart;
 	const { status, body, isIncomplete = false } = useChart(unit, range);
-	const name = useChartName(chart, useLevelItemWords()(unit.level).itemPlural);
+	const chartName = useChartName(
+		chart,
+		useLevelItemWords()(unit.level).itemPlural,
+	);
 	const paper = useMemo(() => ({ roomForTheList }), [roomForTheList]);
 	return (
 		<Box sx={NAME_ABOVE_THE_CHART}>
-			<Typography variant="h6">{name}</Typography>
+			<Typography variant="h6">
+				{headingOf?.(chartName) ?? chartName}
+			</Typography>
 			<Box sx={WHAT_THE_NAME_LEAVES}>
 				<PaperContext value={paper}>{body}</PaperContext>
 			</Box>
@@ -87,6 +98,9 @@ type PrintedChartProps = Tell & {
 	readonly range: DayRange;
 	/** Where the chart puts a list that may be longer than the chart is high; null until it is on the page. */
 	readonly roomForTheList: HTMLElement | null;
+	readonly headingOf?: (chartName: string) => string;
+	/** What the report says the chart shows. */
+	readonly settings?: ChartSettings;
 };
 
 /**
@@ -99,6 +113,8 @@ export const PrintedChart = ({
 	range,
 	tell,
 	roomForTheList,
+	headingOf,
+	settings,
 }: PrintedChartProps) => {
 	const { unit: chartUnit, status } = useChartUnit(unit);
 	return (
@@ -106,14 +122,17 @@ export const PrintedChart = ({
 			{chartUnit === null ? (
 				<Told status={status} tell={tell} />
 			) : (
-				<DrawnChart
-					chart={chart}
-					unit={chartUnit}
-					unitStatus={status}
-					range={range}
-					tell={tell}
-					roomForTheList={roomForTheList}
-				/>
+				<ChartSettingsContext value={settings ?? null}>
+					<DrawnChart
+						chart={chart}
+						unit={chartUnit}
+						unitStatus={status}
+						range={range}
+						tell={tell}
+						roomForTheList={roomForTheList}
+						headingOf={headingOf}
+					/>
+				</ChartSettingsContext>
 			)}
 		</WordsOfUnit>
 	);

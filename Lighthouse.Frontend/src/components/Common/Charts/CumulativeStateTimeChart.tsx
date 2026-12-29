@@ -233,37 +233,49 @@ interface CompletionLegendButtonProps {
 	label: string;
 	color: string;
 	visible: boolean;
-	onToggle: () => void;
+	/** Without it this is only the key to a colour, and a hidden class has none. */
+	onToggle?: () => void;
 }
 
-const CompletionLegendButton: React.FC<CompletionLegendButtonProps> = ({
+export const CompletionLegendButton: React.FC<CompletionLegendButtonProps> = ({
 	label,
 	color,
 	visible,
 	onToggle,
-}) => (
-	<Box
-		component="button"
-		type="button"
-		onClick={onToggle}
-		aria-pressed={visible}
-		aria-label={`${label} visibility toggle`}
-		sx={{
-			display: "flex",
-			alignItems: "center",
-			gap: 0.75,
-			border: "none",
-			background: "none",
-			cursor: "pointer",
-			p: 0,
-			color: "text.primary",
-			opacity: visible ? 1 : 0.4,
-		}}
-	>
-		<LegendSwatch color={color} />
-		<Typography variant="body2">{label}</Typography>
-	</Box>
-);
+}) => {
+	if (!onToggle) {
+		return visible ? (
+			<Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+				<LegendSwatch color={color} />
+				<Typography variant="body2">{label}</Typography>
+			</Box>
+		) : null;
+	}
+
+	return (
+		<Box
+			component="button"
+			type="button"
+			onClick={onToggle}
+			aria-pressed={visible}
+			aria-label={`${label} visibility toggle`}
+			sx={{
+				display: "flex",
+				alignItems: "center",
+				gap: 0.75,
+				border: "none",
+				background: "none",
+				cursor: "pointer",
+				p: 0,
+				color: "text.primary",
+				opacity: visible ? 1 : 0.4,
+			}}
+		>
+			<LegendSwatch color={color} />
+			<Typography variant="body2">{label}</Typography>
+		</Box>
+	);
+};
 
 const WaitColourKey: React.FC<{ color: string }> = ({ color }) => (
 	<Box

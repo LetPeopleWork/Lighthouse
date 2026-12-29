@@ -87,6 +87,7 @@ describe("An open metrics report", () => {
 		expect(
 			theTitlesAmong(
 				"Lead Time Scatterplot",
+				"Lead Time Scatterplot 2",
 				"Lead Time",
 				"Cycle Time Scatterplot",
 				"Cycle Time",
@@ -96,7 +97,7 @@ describe("An open metrics report", () => {
 		).toEqual([
 			"Lead Time Scatterplot",
 			"Ticket Aging",
-			"Lead Time Scatterplot",
+			"Lead Time Scatterplot 2",
 		]);
 		expect(thePageReads()).toContain("Last 90 days, 5 Jul to 2 Oct 2026");
 		expect(thePageReads()).toContain("Data updated 2 Oct 2026, 09:00");
