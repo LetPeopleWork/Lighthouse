@@ -1,10 +1,10 @@
 {
 "counters": {
 "B": 5,
-"C": 4,
-"D": 2,
+"C": 8,
+"D": 4,
 "E": 18,
-"F": 377,
+"F": 421,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -175,6 +175,26 @@
 "S4"
 ],
 "text": "F32"
+},
+{
+"id": "D3",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F378"
+},
+{
+"id": "D4",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4"
+],
+"text": "F379"
 }
 ],
 "not_applicable": [
@@ -189,7 +209,7 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx",
-"move": "F54",
+"move": "F380",
 "preserved": "F55",
 "verification": [
 "pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics src/components/Common/Charts"
@@ -267,6 +287,28 @@
 "owner": "ChartSettings",
 "proposition": "F130",
 "public_observation": "F133"
+},
+{
+"admitted_input": "F384",
+"bypass": "F386",
+"constructor": "MetricsReportChartSettings.For",
+"consumer": "MetricsReportSections.Edited",
+"harm": "F383",
+"id": "C5",
+"owner": "ReportChartCatalog",
+"proposition": "F382",
+"public_observation": "F385"
+},
+{
+"admitted_input": "F389",
+"bypass": "F391",
+"constructor": "sectionNameOf",
+"consumer": "step, page, popover label and PDF",
+"harm": "F388",
+"id": "C6",
+"owner": "sectionNameOf",
+"proposition": "F387",
+"public_observation": "F390"
 }
 ],
 "closure": [
@@ -336,7 +378,8 @@
 "F60",
 "F61",
 "F62",
-"F63"
+"F63",
+"F381"
 ],
 "equality": [
 {
@@ -1283,7 +1326,7 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/OtherChartSettingsTests.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx",
-"move": "F168",
+"move": "F410",
 "preserved": "F55",
 "verification": [
 "pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics src/components/Common/Charts"
@@ -1387,7 +1430,9 @@
 "decisions": [
 "F169",
 "F170",
-"F171"
+"F171",
+"F411",
+"F412"
 ],
 "equality": [
 {
@@ -1551,6 +1596,36 @@
 "kind": "documentation",
 "locator": "docs/reports/metrics.md:1",
 "reason": "F92"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/DeliveryPredictabilityChart.tsx:397",
+"reason": "F417"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/CumulativeStateTimeItemPicker.tsx:121",
+"reason": "F418"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/CumulativeStateTimeScopeControl.tsx:35",
+"reason": "F419"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/ChartLegend.tsx:67",
+"reason": "F420"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "body",
+"locator": "Lighthouse.Frontend/src/components/Common/Charts/EnlargeableChart.tsx:46",
+"reason": "F421"
 }
 ],
 "laws": [
@@ -1683,37 +1758,37 @@
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportChartSettings.cs:1",
-"reason": "F176",
+"reason": "F413",
 "symbol": "MetricsReportChartSettings"
 },
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsInput.cs:1",
-"reason": "F177",
+"reason": "F414",
 "symbol": "MetricsReportChartSettingsInput"
 },
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsDetails.cs:1",
-"reason": "F177",
+"reason": "F414",
 "symbol": "MetricsReportChartSettingsDetails"
 },
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.ts:1",
-"reason": "F178",
+"reason": "F415",
 "symbol": "reportChartSettings"
 },
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts:1",
-"reason": "F178",
+"reason": "F416",
 "symbol": "sectionName"
 },
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:1",
-"reason": "F178",
+"reason": "F415",
 "symbol": "ChartSettingsPanel"
 },
 {
@@ -1725,7 +1800,7 @@
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1",
-"reason": "F179",
+"reason": "F401",
 "symbol": "report-chart-settings"
 },
 {
@@ -1877,7 +1952,7 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/MetricsReportListsTests.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemsDialogContexts.test.ts",
-"move": "F212",
+"move": "F398",
 "preserved": "F213",
 "verification": [
 "pnpm --dir Lighthouse.Frontend test src/components/Common/WorkItemsDialog"
@@ -1899,17 +1974,17 @@
 },
 {
 "contract": "FlowItem",
-"decision": "Migrated",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FlowItemType.cs:1",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FlowItemType.cs:37",
 "party": "Producer",
-"reason": "F246"
+"reason": "F403"
 },
 {
 "contract": "FlowItem",
 "decision": "Migrated",
 "locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts:1",
 "party": "Consumer",
-"reason": "F247"
+"reason": "F404"
 }
 ],
 "boundaries": {
@@ -1935,6 +2010,17 @@
 "owner": "ItemList.Of",
 "proposition": "F266",
 "public_observation": "F269"
+},
+{
+"admitted_input": "F407",
+"bypass": "F408",
+"constructor": "MetricsReportList",
+"consumer": "the list table",
+"harm": "F406",
+"id": "C8",
+"owner": "ReportChartCatalog",
+"proposition": "F405",
+"public_observation": "F385"
 }
 ],
 "closure": [
@@ -1983,7 +2069,7 @@
 "consumer": "Lighthouse.Frontend/src/modules/flow-metrics/reads",
 "contract": "Unit.itemFields and FlowItem",
 "id": "T3",
-"obligation": "F288",
+"obligation": "F409",
 "observation": "F289",
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/ItemListsOverGraphQlTest.cs",
 "producer": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl"
@@ -1994,7 +2080,7 @@
 "F215",
 "F216",
 "F217",
-"F218",
+"F399",
 "F219",
 "F220"
 ],
@@ -2106,12 +2192,6 @@
 "kind": "read",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/UnitItemFieldsField.cs:1",
 "reason": "F230"
-},
-{
-"decision": "Changed",
-"kind": "contract",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FlowItemType.cs:9",
-"reason": "F231"
 },
 {
 "decision": "Changed",
@@ -2250,6 +2330,48 @@
 "kind": "documentation",
 "locator": "docs/metrics/metrics.md:1",
 "reason": "F244"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/closedItemsRead.ts:20",
+"reason": "F402"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsInProgressRead.ts:12",
+"reason": "F402"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsPerDay.ts:14",
+"reason": "F402"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedRead.ts:49",
+"reason": "F402"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/featureSizesRead.ts:21",
+"reason": "F402"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/processBehaviourItemsRead.ts:24",
+"reason": "F402"
+},
+{
+"decision": "Changed",
+"kind": "read",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/estimationRead.ts:94",
+"reason": "F402"
 }
 ],
 "laws": [
@@ -2412,12 +2534,6 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FlowItemType.cs:9",
-"reason": "F231",
-"symbol": "FlowItemType"
-},
-{
-"decision": "Extend",
 "locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts:117",
 "reason": "F232",
 "symbol": "outlookReasonKinds"
@@ -2491,7 +2607,7 @@
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts:1",
-"reason": "F241",
+"reason": "F400",
 "symbol": "sectionName"
 },
 {
@@ -2509,7 +2625,7 @@
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:1",
-"reason": "F241",
+"reason": "F400",
 "symbol": "ChartSettingsPanel"
 },
 {
@@ -2539,7 +2655,7 @@
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1",
-"reason": "F179",
+"reason": "F401",
 "symbol": "report-chart-settings"
 },
 {
@@ -2553,6 +2669,48 @@
 "locator": "docs/metrics/metrics.md:1",
 "reason": "F244",
 "symbol": "metrics"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/closedItemsRead.ts:20",
+"reason": "F402",
+"symbol": "FlowItemClosedFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsInProgressRead.ts:12",
+"reason": "F402",
+"symbol": "FlowItemProgressFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsPerDay.ts:14",
+"reason": "F402",
+"symbol": "FlowItemFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedRead.ts:49",
+"reason": "F402",
+"symbol": "FlowItemFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/featureSizesRead.ts:21",
+"reason": "F402",
+"symbol": "FlowItemForecastedFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/processBehaviourItemsRead.ts:24",
+"reason": "F402",
+"symbol": "FlowItemForecastedFields"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/flow-metrics/reads/estimationRead.ts:94",
+"reason": "F402",
+"symbol": "FlowItemForecastedFields"
 }
 ],
 "risks": [
@@ -2665,10 +2823,6 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FlowItemType.cs"
-},
-{
-"change": "Extend",
 "path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts"
 },
 {
@@ -2758,6 +2912,34 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/closedItemsRead.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsInProgressRead.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsPerDay.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedRead.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/featureSizesRead.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/processBehaviourItemsRead.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/flow-metrics/reads/estimationRead.ts"
 }
 ],
 "verification": [
@@ -2769,7 +2951,7 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportStarts/MetricsReportsForSeveralUnitsTests.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/BulkReportsUsageEventTests.cs",
-"move": "F293",
+"move": "F392",
 "preserved": "F294",
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"FullyQualifiedName~BulkReportsUsageEventTests&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
@@ -2820,6 +3002,17 @@
 "owner": "ReportStart",
 "proposition": "F319",
 "public_observation": "F322"
+},
+{
+"admitted_input": "F395",
+"bypass": "F397",
+"constructor": "ReportStart.draft",
+"consumer": "createReport and bulk creation",
+"harm": "F394",
+"id": "C7",
+"owner": "metricsReportStarts",
+"proposition": "F393",
+"public_observation": "F396"
 }
 ],
 "closure": [
@@ -3474,7 +3667,6 @@
 "F165": "Create a report with each remaining setting set, among them filtered throughput; open and print it; then remove the unit's filter and open it again",
 "F166": "Each chart draws as set with plain legends and no control; the filtered section then says why in place of the chart",
 "F167": "A control on any report chart, a default over a setting, or unfiltered numbers in a filtered section",
-"F168": "Legend entries of these charts accept no toggle and their chart state is read through useChartChoice with no provider; follow-up: the report provides these settings. Touched files hold one type each",
 "F169": "Closed table, second part, on the same carriers as S1. throughput, predictability-score, throughput-process-behaviour: filtered on|off, off. work-in-progress-over-time: wipLimitLine, on. cumulative-flow: trendLine, on. time-per-state: namedCycleTime. percentiles-over-time: percentilesOf work-item-age|cycle-time-30|cycle-time-60|cycle-time-90, cycle-time-30. within-sle-over-time: horizonDays 30|60|90, 30. process-behaviour-over-time: metric = the metric types of the tab, its default. The other 11 charts have no setting and no control to remove.",
 "F17": "View Data of Blocked over time on the Metrics tab",
 "F170": "Now no chart of a report has a control: Completed and Ongoing of time per state become plain legend, both shown; its item picker is hidden; the special-cause chips of the six process behaviour charts keep the tab's default highlight, named in a plain legend. A report draws no RAG or trend, so filtered throughput changes no rating. filtered is offered only with Premium and a forecast filter on the unit.",
@@ -3483,9 +3675,6 @@
 "F173": "reads its choice through useChartChoice; says a lost source",
 "F174": "selector drawn only with a setter",
 "F175": "carries the other members",
-"F176": "not an independent new owner: an earlier slice of this feature creates it and this slice adds to it: gains the other members and their values",
-"F177": "not an independent new owner: an earlier slice of this feature creates it and this slice adds to it: gains the other members",
-"F178": "not an independent new owner: an earlier slice of this feature creates it and this slice adds to it: choices and names of the other charts; filtered only where the unit allows",
 "F179": "not an independent new owner: S1 creates the sample and this slice adds to it",
 "F18": "The docs pages under docs/reports and docs/metrics, as far as each slice makes them wrong",
 "F180": "gains the other members and their values",
@@ -3524,13 +3713,11 @@
 "F21": "All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V16 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)",
 "F210": "Rows equal the chart's items in the picked order with missing values last, cut to N with the total; hidden items counted; header row repeats on paper; both bad requests refused with nothing stored; blocked over time has View Data with the same items",
 "F211": "A row the chart does not stand on, a missing value first, a silent cut, or a stored refused list",
-"F212": "Column value and text rules move into listColumns, used by the dialog; follow-up: report lists sort by the same rules. Each touched file holds one type or a sum type; workItemColumns builders stay",
 "F213": "Dialog shows and sorts as before",
 "F214": "A section carries showChart and an optional list {columns, orderBy, descending, first}; no list means none, no first means all; a stored section without showChart shows its chart. Server: ReportChartCatalog owns which charts have a list and the columns per chart and level: id, name, type, state, tags, the item dialog's catalogue ids of that chart's list context, and field:<definitionId>. SLE risk only on the leaf level for items in progress; age for items in progress, started items and items in progress on any day of the range; blocked since only for Work Items; size and forecasts only for Features. Refusals section-shows-nothing, chart-has-no-list, unknown-column, order-by-column-not-shown, count-out-of-bounds (1 to 500). Additional field ids are not checked for existence; unknown stored columns are skipped and kept.",
 "F215": "Lists by chart: finished items (cycle time scatterplot, throughput, their process behaviour charts, estimate against cycle time); in progress today (work item aging); in progress on any day of the range (WIP over time, total work item age over time, their process behaviour charts); started (arrivals and its process behaviour chart); both (cumulative flow, work distribution); features (feature size and its process behaviour chart); blocked today (blocked over time); none (load balance, time per state, predictability score, percentiles / SLE share / process behaviour over time). The items are the viewData the chart's own hook hands over, so list and chart cannot differ and nothing new is asked.",
 "F216": "One pure function per column in components/Common/WorkItemsDialog/listColumns.ts gives the sort value and the text; the dialog's columns use the same functions. Sorting: no value last in both directions; a field:<id> column compares as numbers when every present value is a number, as days when every one is a date, else natural text; ties keep the hook's order; then cut to first. The line above the table says shown of total, the order, and how many the reader may not open (viewData.hiddenCount). Empty says 'No <Work Items> match'.",
 "F217": "The list is a plain table (not DataGridBase), one component for page and paper, below the chart. ChartInAFrame and PrintedChart take a render prop for what stands below, given the hook's viewData, so flow-metrics knows nothing of list settings. With showChart off the hook still runs and only the heading and list are drawn. On paper the table is outside the chart's fixed height and outside the side room, thead repeats and a row does not split. A list showing SLE risk or age band is ready only when those reads are. Item names link as in the dialog.",
-"F218": "Unit.itemFields {id name} is a new GraphQL field of the FlowMetrics module, open to whoever may read the unit, and FlowItem gains tags and additionalFieldValues {definitionId value}; both are absent today. The print page's read port allows itemFields and parent names. A deleted field leaves its column out; a failed itemFields read says could not load in the header and is never treated as deleted.",
 "F219": "Blocked over time: its hook hands over viewData with the items blocked today (the blocked read the tile uses), which gives View Data on the Metrics tab and the list in a report.",
 "F22": "The table 'Which chart has which setting' there, as changed by V10 to V15, is the closed list of settings (maintainer, 2026-12-26 and 2026-12-29)",
 "F220": "Settings panel: Show chart, Show list, Columns, Order by (offers picked columns), Descending or Ascending, All or First N. A new list starts with name, state and the chart's own measure (finished: cycle time; in progress and started: work item age, plus SLE risk where offered; features: size; blocked: blocked since), ordered by that measure descending, first 10. No column about a person is in a default. The section name's copy suffix gains 'list' or 'chart and list' when copies differ only in that.",
@@ -3545,7 +3732,6 @@
 "F229": "wire output of a list",
 "F23": "The sketches under 'Approved sketches' are binding for layout and wording, without the button that adds a percentile (maintainer, 2026-12-29)",
 "F230": "field names are only on admin connection settings today",
-"F231": "gains tags and additional field values",
 "F232": "asks and maps the new item members",
 "F233": "read of field names",
 "F234": "value and text rules move out of the column builders",
@@ -3556,13 +3742,10 @@
 "F239": "plain table for page and paper; DataGridBase draws only rows in view",
 "F24": "Templates to start from are a matter of any report type, not of the metrics report (maintainer, 2026-12-29)",
 "F240": "carries, shows or prints the list",
-"F241": "not an independent new owner: an earlier slice of this feature creates it and this slice adds to it: carries, shows or prints the list",
 "F242": "ADR-299: MetricsReportList, its Input and Details",
 "F243": "layer list gains MetricsReportList, its Input and Details; first-half oracle, host renews approval",
 "F244": "blocked over time gains View Data on the Metrics tab",
 "F245": "adds showChart and list",
-"F246": "adds two members",
-"F247": "asks them",
 "F248": "SLE risk, itemFields or parent names fail",
 "F249": "that section or column says could not load; print names it and offers Retry",
 "F25": "The three templates hold the charts of V16 (maintainer, 2026-12-29)",
@@ -3607,13 +3790,11 @@
 "F285": "count of hidden items",
 "F286": "a hidden item's values or a person shown unpicked",
 "F287": "defaults hold no field column",
-"F288": "Items carry tags and field values, and itemFields names them, only to a reader of the unit",
 "F289": "names and values through the schema with the real access rules",
 "F29": "Story 7000: a section shows the list of the items behind its chart, on the report page as in the PDF, with the columns, order and number of rows the user picks",
 "F290": "Pick each start for a unit of each level and with a made-up report type; create a metrics report for several units, one already holding its free report",
 "F291": "Days, sections and name filled and editable; no control for a type without starts; only charts every unit has; the full unit refused with the reason, the others created",
 "F292": "A chart the level lacks, a start shown for a type without any, or one refusal stopping the rest",
-"F293": "none needed beyond an optional starts member; rules of the bulk wizard the slice touches move to pickedReports functions with tests; follow-up: offering only shared charts. Touched files hold one type each",
 "F294": "Bulk creation of Then & Now unchanged",
 "F295": "A report type hands in starts in its ReportTypeDefinition: {key, name, draft(context)}. The word is start, since templateKey already means the type. One shared control StartFrom, knowing no type, stands on top of the first step after Type and is left out for a type with none; Empty is its own choice. Choosing fills days, sections and name of the draft, replacing what was there without asking; the report does not remember it; not offered when editing.",
 "F296": "DECIDED (V16) metrics templates. Daily, 30 days, name 'Daily': Work Item Aging with the SLE line and a list (name, state, age, SLE risk) of the 5 items with the highest SLE risk; Blocked over time as a list only (name, blocked since ascending: longest blocked first); WIP over time (limit line); Work Items Completed (throughput). Are we predictable?, 90 days, that name: Cycle Time Scatterplot with the SLE line, Within SLE over time (30), process behaviour of Throughput and of Cycle Time, Predictability Score. How are we doing?, 90 days, that name: Work Items Completed, Arrivals, Cycle Time Scatterplot, Cumulative Time per State (time-per-state, not Cumulative Flow), Total Work Item Age over time, Work Distribution, and above the leaf level the process behaviour chart of Feature Size. Percentiles 50 and 85. SLE risk and its order fall back to age above the leaf level. A chart or column the level lacks is dropped.",
@@ -3705,8 +3886,52 @@
 "F375": "Needs at least two units with different charts and one unit at its report limit; a probe with one unit cannot show the intersection or the partial creation.",
 "F376": "Existing reports, Then & Now and metrics reports without settings show the same data as before on screen and in their PDF; metrics reports show no chart controls; saving one without a change changes nothing of it.",
 "F377": "'The same data as before' needs a baseline captured before the change; a probe compares only the reports it has captured then and now, and the byte-level no-change of a save is seen only as far as the saved form is exported.",
+"F378": "Cross-layer algebra: wire input -> For (refuse or value) -> stored node (merge: sent members replace, unsent stay, unknown kept) -> read (unknown skipped, absent = default) -> ChartSettings context -> drawn chart. Equality is that of stored section and drawn list. Round trips owed by the representation change: an old row read and saved unchanged is byte-equal as parsed JSON; sent settings stored and read back are equal. Failure: a refusal stores nothing; a lost source is said; a failed read is could not load.",
+"F379": "Self-falsification (by reading, nothing run): 'the server item lacks tags and field values' was false (FlowItemType.cs:37-38); 'S2 covers every switch' did not name the delivery chart, item picker or scope select; 'CreateNew' rows for files an earlier slice creates were wrong. Still unproven: that every control is reached by the setter rule, checked only by the S2 oracle over all 23 charts.",
+"F380": "Legend entries accept no toggle and every chart state in the table is read through useChartChoice; names the follow-up: the report provides settings. no file is split Per file (split/move decision): ReportChartCatalog.cs: none (at most one type); MetricsReportSections.cs: none (MetricsReportSections, StoredEntry: helper, row or props types of the file's one owner; this slice adds members, none changes owner); MetricsReportSection.cs: none (at most one type); AskedMetricsSection.cs: none (at most one type); ReportRefusalCodes.cs: none (at most one type); ReportRefusalReason.cs: none (at most one type); ReportRefusalReasons.cs: none (at most one type); MetricsReportSectionInput.cs: none (at most one type); MetricsReportSectionEditInput.cs: none (at most one type); MetricsReportSectionDetails.cs: none (at most one type); MetricsReportInput.cs: none (at most one type); MetricsReportEditInput.cs: none (at most one type); ReportTemplateChartDetails.cs: none (at most one type); ReportTemplateDetails.cs: none (at most one type); LegendChip.tsx: none (at most one type); PercentileLegend.tsx: none (at most one type); CycleTimeScatterPlotChart.tsx: none (IGroupedWorkItem, CycleTimeScatterplotSettings, NamedMeasure, CycleTimeScatterPlotChartProps, OutlierHandling: helper, row or props types of the file's one owner; this slice adds members, none changes owner); WorkItemAgingChart.tsx: none (IPaceBandRect, PaceBandGeometryConfig, ScatterMarkerProps, IGroupedWorkItem, ScatterMarkerConfig, PercentileSource, WorkItemAgingChartProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); FeatureSizeScatterPlotChart.tsx: none (SizedItem, IGroupedFeature, ScatterDatum, ScatterPropsExtended, MarkerOptions, BubbleText, BubbleDescriber, FeatureSizeScatterPlotChartProps, ChartMode, SeriesDataPointOptions, YAxisLabelOptions: helper, row or props types of the file's one owner; this slice adds members, none changes owner); useAgingBackground.ts: none (AgingBackground, UseAgingBackgroundResult: helper, row or props types of the file's one owner; this slice adds members, none changes owner); useChartVisibility.ts: none (at most one type); CycleTimeScatterplot.tsx: none (at most one type); ChartInAFrame.tsx: none (ChartInAFrameProps, InsideTheFrameProps, ChartOfUnitProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); PrintedChart.tsx: none (Tell, DrawnChartProps, PrintedChartProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); index.ts: none (at most one type); outlierWording.ts: none (OutlierTerms, AboveAxisLine, OutlierRuleTerms, OutlierWording: helper, row or props types of the file's one owner; this slice adds members, none changes owner); MetricsReport.tsx: none (at most one type); PrintedMetricsReport.tsx: none (at most one type); metricsReportSections.ts: none (at most one type); SectionsStep.tsx: none (at most one type); SectionRow.tsx: none (at most one type); metricsReport.ts: none (IMetricsReportSection, IMetricsReportChange, IMetricsReportContent: helper, row or props types of the file's one owner; this slice adds members, none changes owner); reportCharts.ts: none (at most one type); metricsReportDraft.ts: none (PickedChart, MetricsReportDraft: helper, row or props types of the file's one owner; this slice adds members, none changes owner); reportTypeSections.ts: none (SectionsContext, OfferedSection, SectionInReport, SectionSettingsProps, ReportTypeSections: helper, row or props types of the file's one owner; this slice adds members, none changes owner); reportContentFragment.ts: none (at most one type). Files a slice creates hold one type from the start.",
+"F381": "Accepted interim (host): after S1 the 20 other charts still have their controls in a report; S2 follows directly and removes them.",
+"F382": "A member is stored only on a chart that takes it and only with a listed value",
+"F383": "A report draws something its author could not have set",
+"F384": "asked members of createReport or editReport",
+"F385": "refusal code and nothing stored",
+"F386": "a row written outside the service; reading skips it",
+"F387": "No two sections of a report bear the same name unless the user typed it",
+"F388": "A reader takes one copy for the other",
+"F389": "title, chart and settings of each section",
+"F390": "headings on the report and print pages",
+"F391": "two equal titles typed by the user are kept",
+"F392": "none needed beyond an optional starts member; rules of the bulk wizard the slice touches move to pickedReports functions with tests; follow-up: offering only shared charts. no file is split Per file (split/move decision): reportTypeDefinition.ts: none (at most one type); reportTypes.ts: none (DraftByType, ReportByType, ReportTypeOfWizard, DefinitionByType: helper, row or props types of the file's one owner; this slice adds members, none changes owner); ReportWizard.tsx: none (at most one type); StartStep.tsx: none (at most one type); metricsReportSections.ts: none (at most one type); BulkReportWizard.tsx: none (IsAdmin, StepContentProps, ReadyWizardProps, CouldNotLoadProps, BulkReportWizardProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); useReportCreationOptions.ts: none (at most one type); pickedReports.ts: none (at most one type); useBulkReportCreation.ts: none (at most one type); reportsAcrossUnitsDocuments.ts: none (at most one type); MetricsReportTemplate.cs: none (at most one type). Files a slice creates hold one type from the start.",
+"F393": "A started draft holds only charts and columns the level of every picked unit has",
+"F394": "Creation is refused for a choice the user never made",
+"F395": "a start key and the picked units",
+"F396": "each unit created, none refused chart-not-on-this-level",
+"F397": "a unit that changes level before creation is refused by the server",
+"F398": "Column value and text rules move into listColumns, used by the dialog; follow-up: report lists sort by the same rules. no file is split Per file (split/move decision): ReportChartCatalog.cs: none (at most one type); MetricsReportSections.cs: none (MetricsReportSections, StoredEntry: helper, row or props types of the file's one owner; this slice adds members, none changes owner); MetricsReportSection.cs: none (at most one type); AskedMetricsSection.cs: none (at most one type); ReportRefusalCodes.cs: none (at most one type); ReportRefusalReason.cs: none (at most one type); ReportRefusalReasons.cs: none (at most one type); MetricsReportSectionInput.cs: none (at most one type); MetricsReportSectionEditInput.cs: none (at most one type); MetricsReportSectionDetails.cs: none (at most one type); MetricsReportInput.cs: none (at most one type); MetricsReportEditInput.cs: none (at most one type); ReportTemplateChartDetails.cs: none (at most one type); flowItemFields.ts: none (at most one type); workItemColumns.tsx: none (WorkItemRow, CatalogueColumnSettings, CatalogueEntry, ServerDate, ContextGridLayout: helper, row or props types of the file's one owner; this slice adds members, none changes owner); useBlockedCharts.tsx: none (at most one type); ChartInAFrame.tsx: none (ChartInAFrameProps, InsideTheFrameProps, ChartOfUnitProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); PrintedChart.tsx: none (Tell, DrawnChartProps, PrintedChartProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); index.ts: none (at most one type); metricsReport.ts: none (IMetricsReportSection, IMetricsReportChange, IMetricsReportContent: helper, row or props types of the file's one owner; this slice adds members, none changes owner); MetricsReport.tsx: none (at most one type); PrintedMetricsReport.tsx: none (at most one type); printReadPort.ts: none (at most one type); metricsReportDraft.ts: none (PickedChart, MetricsReportDraft: helper, row or props types of the file's one owner; this slice adds members, none changes owner); closedItemsRead.ts: none (at most one type); itemsInProgressRead.ts: none (at most one type); itemsPerDay.ts: none (at most one type); blockedRead.ts: none (at most one type); featureSizesRead.ts: none (at most one type); processBehaviourItemsRead.ts: none (at most one type); estimationRead.ts: none (at most one type). Files a slice creates hold one type from the start.",
+"F399": "Unit.itemFields {id name} is the only new server member (FlowMetrics module, open to whoever may read the unit). FlowItem already exposes tags and additionalFieldValues (FlowItemType.cs:37-38); only the browser does not ask for them. A new fragment FlowItemListedFields {tags additionalFieldValues} in reads/flowItemFields.ts is spread only by the documents behind a chart that has a list: closedItemsRead, itemsInProgressRead, itemsPerDay, blockedRead, featureSizesRead, processBehaviourItemsRead, estimationRead. FlowItemFields itself stays, so tiles, time per state and featuresWorkedOn lists stay as small. The print page's read port allows itemFields and parent names. A deleted field leaves its column out; a failed itemFields read says could not load in the header and is never treated as deleted.",
 "F4": "The open report and its PDF show each chart as it was set, also after a reload and for every other reader. The same chart can be in the report several times, each with its own settings, and its name in the step, on the page and in the PDF says what tells the copies apart. A section can have a title of the user's own, which then stands on the page and in the PDF instead; left empty it is the chart's name, and the step always shows which chart it is. The Metrics tab does not change",
+"F400": "not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: carries, shows or prints the list",
+"F401": "not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); S1 creates the sample and this slice adds to it",
+"F402": "spreads FlowItemListedFields: its items can stand in a report list",
+"F403": "tags and additionalFieldValues are already exposed",
+"F404": "asks the two existing members, only for the reads of charts with a list",
+"F405": "A stored list names only columns its chart and level offer, shown in the order column",
+"F406": "A list shows a column that means nothing there or an order the reader cannot see",
+"F407": "asked list of createReport or editReport",
+"F408": "a column of a deleted field is skipped when drawn",
+"F409": "The browser documents get tags and field values from the unchanged item type, and itemFields names those field ids, only to a reader of the unit",
+"F410": "Legend entries of these charts accept no toggle and their chart state is read through useChartChoice with no provider; follow-up: the report provides these settings. no file is split Per file (split/move decision): ReportChartCatalog.cs: none (at most one type); LineRunChart.tsx: none (at most one type); StackedAreaChart.tsx: none (AreaChartItem, StackedAreaChartProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); ProcessBehaviourChart.tsx: none (SpecialCauseMarkContextValue, ProcessBehaviourChartType, ProcessBehaviourChartProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); CumulativeStateTimeChart.tsx: none (CumulativeStateTimeChartProps, BarTooltipData, CompletionLegendButtonProps: helper, row or props types of the file's one owner; this slice adds members, none changes owner); ThroughputChartFilterToggle.tsx: none (at most one type); useProcessBehaviourOverTimeChart.tsx: none (at most one type); usePercentilesOverTimeChart.tsx: none (at most one type); useWithinSleOverTimeChart.tsx: none (at most one type); usePredictabilityChart.tsx: none (at most one type); ThroughputChart.tsx: none (at most one type); useProcessBehaviourChart.tsx: none (ProcessBehaviourSettings, MetricWords, ListAsked, BehaviourMetric: helper, row or props types of the file's one owner; this slice adds members, none changes owner); useTimePerStateChart.tsx: none (at most one type); PbcOverTimeWidget.tsx: none (at most one type); PercentilesOverTimeWidget.tsx: none (RecordedDay, PercentilesOverTimeWidgetProps, SelectionChip: helper, row or props types of the file's one owner; this slice adds members, none changes owner); WithinSleOverTimeWidget.tsx: none (at most one type); metricsReport.ts: none (IMetricsReportSection, IMetricsReportChange, IMetricsReportContent: helper, row or props types of the file's one owner; this slice adds members, none changes owner). Files a slice creates hold one type from the start.",
+"F411": "DeliveryPredictabilityChart is out: it is a chart of a delivery, not one of the 23 report charts.",
+"F412": "All controls of the 23 charts (chart key: control = fate, slice; default = what the Metrics tab starts with, under components/Common/Charts unless a path is given). A click on a point, bar, slice or row that opens items stays on the page everywhere, as does the enlarge button.\ncycleScatter: hide outliers = setting hideOutliers S1, on (flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx:14); Cycle Time select = setting namedCycleTime S1, none (same file:13); percentile chips = setting percentileLines S1, highest of equal values (hooks/useChartVisibility.ts:24-27); SLE chip = setting sleLine S1, on (CycleTimeScatterPlotChart.tsx:304); item-type chips = gone S1, all shown (hooks/useChartVisibility.ts:94); outlier chip = gone S1, replaced by the plain line.\naging: background = setting S1, off (hooks/useAgingBackground.ts:45); line source = setting ageLinesFrom S1, cycle time (WorkItemAgingChart.tsx:365); percentile chips = setting S1; SLE chip = setting S1, off (hooks/useChartVisibility.ts:68); type chips = gone S1, all shown.\nfeatureSize: percentile chips = setting S1; y-axis toggle = setting sizeAgainst S1, estimate when ready else cycle time (FeatureSizeScatterPlotChart.tsx:425); state chips = setting states S1, Done (same file:472).\nthroughput, predictabilityScoreDetails, throughputPbc: filtered switch = setting filtered S2, off (flow-metrics/charts: throughput/ThroughputChart.tsx:13, predictability/usePredictabilityChart.tsx:23, processBehaviour/useProcessBehaviourChart.tsx:236).\nwipOverTime: WIP limit chip = setting wipLimitLine S2, on when a limit is set (LineRunChart.tsx:46-48). stacked: trend switch = setting trendLine S2, on (StackedAreaChart.tsx:37).\nstateTimeCumulative: scope select = setting namedCycleTime S2, none (flow-metrics/charts/timePerState/useTimePerStateChart.tsx:31); item picker = gone S2, all items (same file:30); Completed/Ongoing toggles = gone S2, both shown (CumulativeStateTimeChart.tsx:301).\npercentilesOverTime: selector = setting percentilesOf S2, cycle time 30 (flow-metrics/charts/overTime/usePercentilesOverTimeChart.tsx:48). withinSleOverTime: horizon = setting horizonDays S2, 30 (overTime/useWithinSleOverTimeChart.tsx:48). pbcOverTime: metric selector = setting metric S2, DEFAULT_PROCESS_BEHAVIOR_METRIC_TYPE (overTime/useProcessBehaviourOverTimeChart.tsx:54-55).\nthroughputPbc, arrivalsPbc, wipPbc, totalWorkItemAgePbc, cycleTimePbc, featureSizePbc: special-cause chips = gone S2, the default highlight stays, first present cause by priority (ProcessBehaviourChart.tsx:230-232).\ntotalWorkItemAgeOverTime, arrivals, loadBalanceMatrix, blockedCountHistory, workDistribution, estimationVsCycleTime: no control.",
+"F413": "not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: gains the other members and their values",
+"F414": "not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: gains the other members",
+"F415": "not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: choices and names of the other charts; filtered only where the unit allows",
+"F416": "not a second owner: S1 creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet)",
+"F417": "out: a chart of a delivery, not one of the 23 report charts; its How Likely/When switch stays",
+"F418": "not edited: useTimePerStateChart renders the picker only with a setter, so a report does not draw it",
+"F419": "not edited: useTimePerStateChart renders the select only with a setter; its value is the namedCycleTime setting",
 "F42": "ADR-299: a new Reports type is listed in ReportsMembership.cs and ReportsModuleBoundariesArchUnitTest.cs; an unknown or unreadable stored value never makes a report unreadable and is kept until changed. ADR-304: chart is hook plus body; bodies and frames fetch nothing and the frame belongs to the place. ADR-305: the server holds the closed list of charts, columns and settings and refuses the rest; the print page reads charts, unit, blackout periods, parent names and field names, changes nothing, and prints when every section answered.",
+"F420": "out: used by DeliveryEpicSizeChart and DeliveryFeverChart only, none of the 23 (useLegendFilter likewise)",
+"F421": "stays on the page: enlarging does not change the picture",
 "F43": "docs/ci-learnings.md: new request members are nullable, never JsonRequired; no collection is sized from a request, long lists are refused; cognitive complexity at most 15; a removed or renamed control is searched in Lighthouse.EndToEndTests page objects and screenshot specs in the same edit; a server null arrives as null, so the browser reads new members as nullish and sends no title or settings when unset; copy is pinned against literals.",
 "F44": "test-writing: server scenarios drive ServicePortHarness under Tests/Acceptance/<Feature>/, the OverGraphQl files are wire contracts through the schema; a Stryker run names those namespaces; rules are tested on functions, one render per wiring; a new view pins its loading and failure looks; no timeout or retry; a new test file stays under 2 s (.test.tsx) or 0.7 s (.test.ts).",
 "F45": "Frozen first-half lists stay unedited: chartReads.enforcement (new reads go through useMetricRead and name neither ApiServiceContext nor useQuery), reportPrint.enforcement (new modules do not import usageDataReporter), sample report-charts.json.",
@@ -3719,7 +3944,6 @@
 "F51": "Create a metrics report over GraphQL with a title and settings per chart, the same chart twice; open its page; edit it sending one section without settings; ask for a setting the chart lacks",
 "F52": "Each section reads back and draws as set under its title or distinguishing name, with no control or clickable legend; the unsent section is unchanged; the wrong setting is refused and nothing is stored; a deleted named Cycle Time is said in its section; hidden outliers are counted in the body on page and paper",
 "F53": "A control on a report chart, a default drawn over a setting, a lost unknown member, or a stored wrong setting",
-"F54": "Legend entries accept no toggle and every chart state in the table is read through useChartChoice; names the follow-up: the report provides settings. Server and body files hold one type each (sum types aside), nothing to split",
 "F55": "Metrics tab and report behave as before",
 "F56": "One mechanism for every chart: components/Common/Charts/chartSettings.ts holds a ChartSettings context and useChartChoice(member, own state). Without a provider (Metrics tab) it answers the own state and its setter; with one (report) it answers the given value, else the default, and no setter. Every control is drawn only when there is a setter; a legend without setter draws plain labels of what is drawn (no button role, hidden entries left out). ChartInAFrame and PrintedChart take the settings and provide the context above the component calling useChart, so page and paper are the same. Hover and click-for-items are untouched.",
 "F57": "Closed table, first part (member: values, default = a fresh Metrics tab). cycle-time-scatterplot: sleLine on|off, on; percentileLines subset of 50 70 85 95, default = the tab's (of equal values only the highest); hideOutliers on|off, on; namedCycleTime id, none = default Cycle Time. work-item-aging: sleLine, off; percentileLines; ageLinesFrom cycle-time|work-item-age, cycle-time; background off|pace-percentiles, off (a report ignores the browser's remembered choice). feature-size: percentileLines; sizeAgainst estimate|cycle-time|closed-date, estimate when estimation is ready else cycle-time; states non-empty subset of to-do doing done, done. The other charts take no setting in this slice and keep their controls until S2; every section takes a title.",

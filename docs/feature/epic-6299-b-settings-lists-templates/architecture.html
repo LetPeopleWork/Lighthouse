@@ -174,6 +174,18 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 <p>Governed slices: S1, S2, S3, S4</p>
 
+<h4>D3</h4>
+
+<pre><code>Cross-layer algebra: wire input -&gt; For (refuse or value) -&gt; stored node (merge: sent members replace, unsent stay, unknown kept) -&gt; read (unknown skipped, absent = default) -&gt; ChartSettings context -&gt; drawn chart. Equality is that of stored section and drawn list. Round trips owed by the representation change: an old row read and saved unchanged is byte-equal as parsed JSON; sent settings stored and read back are equal. Failure: a refusal stores nothing; a lost source is said; a failed read is could not load.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D4</h4>
+
+<pre><code>Self-falsification (by reading, nothing run): &#x27;the server item lacks tags and field values&#x27; was false (FlowItemType.cs:37-38); &#x27;S2 covers every switch&#x27; did not name the delivery chart, item picker or scope select; &#x27;CreateNew&#x27; rows for files an earlier slice creates were wrong. Still unproven: that every control is reached by the setter rule, checked only by the S2 oracle over all 23 charts.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
 <h3>Constraints</h3>
 
 <h4>K1</h4>
@@ -672,7 +684,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <h4>Prefactoring</h4>
 
-<pre><code>Legend entries accept no toggle and every chart state in the table is read through useChartChoice; names the follow-up: the report provides settings. Server and body files hold one type each (sum types aside), nothing to split
+<pre><code>Legend entries accept no toggle and every chart state in the table is read through useChartChoice; names the follow-up: the report provides settings. no file is split Per file (split/move decision): ReportChartCatalog.cs: none (at most one type); MetricsReportSections.cs: none (MetricsReportSections, StoredEntry: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); MetricsReportSection.cs: none (at most one type); AskedMetricsSection.cs: none (at most one type); ReportRefusalCodes.cs: none (at most one type); ReportRefusalReason.cs: none (at most one type); ReportRefusalReasons.cs: none (at most one type); MetricsReportSectionInput.cs: none (at most one type); MetricsReportSectionEditInput.cs: none (at most one type); MetricsReportSectionDetails.cs: none (at most one type); MetricsReportInput.cs: none (at most one type); MetricsReportEditInput.cs: none (at most one type); ReportTemplateChartDetails.cs: none (at most one type); ReportTemplateDetails.cs: none (at most one type); LegendChip.tsx: none (at most one type); PercentileLegend.tsx: none (at most one type); CycleTimeScatterPlotChart.tsx: none (IGroupedWorkItem, CycleTimeScatterplotSettings, NamedMeasure, CycleTimeScatterPlotChartProps, OutlierHandling: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); WorkItemAgingChart.tsx: none (IPaceBandRect, PaceBandGeometryConfig, ScatterMarkerProps, IGroupedWorkItem, ScatterMarkerConfig, PercentileSource, WorkItemAgingChartProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); FeatureSizeScatterPlotChart.tsx: none (SizedItem, IGroupedFeature, ScatterDatum, ScatterPropsExtended, MarkerOptions, BubbleText, BubbleDescriber, FeatureSizeScatterPlotChartProps, ChartMode, SeriesDataPointOptions, YAxisLabelOptions: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); useAgingBackground.ts: none (AgingBackground, UseAgingBackgroundResult: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); useChartVisibility.ts: none (at most one type); CycleTimeScatterplot.tsx: none (at most one type); ChartInAFrame.tsx: none (ChartInAFrameProps, InsideTheFrameProps, ChartOfUnitProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); PrintedChart.tsx: none (Tell, DrawnChartProps, PrintedChartProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); index.ts: none (at most one type); outlierWording.ts: none (OutlierTerms, AboveAxisLine, OutlierRuleTerms, OutlierWording: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); MetricsReport.tsx: none (at most one type); PrintedMetricsReport.tsx: none (at most one type); metricsReportSections.ts: none (at most one type); SectionsStep.tsx: none (at most one type); SectionRow.tsx: none (at most one type); metricsReport.ts: none (IMetricsReportSection, IMetricsReportChange, IMetricsReportContent: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); reportCharts.ts: none (at most one type); metricsReportDraft.ts: none (PickedChart, MetricsReportDraft: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); reportTypeSections.ts: none (SectionsContext, OfferedSection, SectionInReport, SectionSettingsProps, ReportTypeSections: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); reportContentFragment.ts: none (at most one type). Files a slice creates hold one type from the start.
 </code></pre>
 
 <pre><code>Metrics tab and report behave as before
@@ -711,6 +723,9 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 </code></pre>
 
 <pre><code>Settings UI: the section row of SectionsStep opens one panel at a time under the row through the type&#x27;s existing Settings; a chart without settings still offers the title field and so a settings button. Offer of choices comes from ReportTemplate.charts.settings (server list) and the unit: named Cycle Times of the unit, percentiles 50 70 85 95, sizeAgainst estimate only with estimation.
+</code></pre>
+
+<pre><code>Accepted interim (host): after S1 the 20 other charts still have their controls in a report; S2 follows directly and removes them.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -1904,6 +1919,52 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 <pre><code>A future host of a chart that provides no context draws the tab&#x27;s controls
 </code></pre>
 
+<h6>C5</h6>
+
+<pre><code>A member is stored only on a chart that takes it and only with a listed value
+</code></pre>
+
+<pre><code>A report draws something its author could not have set
+</code></pre>
+
+<p>ReportChartCatalog</p>
+
+<pre><code>asked members of createReport or editReport
+</code></pre>
+
+<p>MetricsReportChartSettings.For</p>
+
+<p>MetricsReportSections.Edited</p>
+
+<pre><code>refusal code and nothing stored
+</code></pre>
+
+<pre><code>a row written outside the service; reading skips it
+</code></pre>
+
+<h6>C6</h6>
+
+<pre><code>No two sections of a report bear the same name unless the user typed it
+</code></pre>
+
+<pre><code>A reader takes one copy for the other
+</code></pre>
+
+<p>sectionNameOf</p>
+
+<pre><code>title, chart and settings of each section
+</code></pre>
+
+<p>sectionNameOf</p>
+
+<p>step, page, popover label and PDF</p>
+
+<pre><code>headings on the report and print pages
+</code></pre>
+
+<pre><code>two equal titles typed by the user are kept
+</code></pre>
+
 <h5>States</h5>
 
 <p>Excluded</p>
@@ -2301,7 +2362,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <h4>Prefactoring</h4>
 
-<pre><code>Legend entries of these charts accept no toggle and their chart state is read through useChartChoice with no provider; follow-up: the report provides these settings. Touched files hold one type each
+<pre><code>Legend entries of these charts accept no toggle and their chart state is read through useChartChoice with no provider; follow-up: the report provides these settings. no file is split Per file (split/move decision): ReportChartCatalog.cs: none (at most one type); LineRunChart.tsx: none (at most one type); StackedAreaChart.tsx: none (AreaChartItem, StackedAreaChartProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); ProcessBehaviourChart.tsx: none (SpecialCauseMarkContextValue, ProcessBehaviourChartType, ProcessBehaviourChartProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); CumulativeStateTimeChart.tsx: none (CumulativeStateTimeChartProps, BarTooltipData, CompletionLegendButtonProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); ThroughputChartFilterToggle.tsx: none (at most one type); useProcessBehaviourOverTimeChart.tsx: none (at most one type); usePercentilesOverTimeChart.tsx: none (at most one type); useWithinSleOverTimeChart.tsx: none (at most one type); usePredictabilityChart.tsx: none (at most one type); ThroughputChart.tsx: none (at most one type); useProcessBehaviourChart.tsx: none (ProcessBehaviourSettings, MetricWords, ListAsked, BehaviourMetric: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); useTimePerStateChart.tsx: none (at most one type); PbcOverTimeWidget.tsx: none (at most one type); PercentilesOverTimeWidget.tsx: none (RecordedDay, PercentilesOverTimeWidgetProps, SelectionChip: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); WithinSleOverTimeWidget.tsx: none (at most one type); metricsReport.ts: none (IMetricsReportSection, IMetricsReportChange, IMetricsReportContent: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner). Files a slice creates hold one type from the start.
 </code></pre>
 
 <pre><code>Metrics tab and report behave as before
@@ -2325,6 +2386,21 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 </code></pre>
 
 <pre><code>Sentences in place of a chart, with the configured terms: &#x27;There is no forecast filter any more, so filtered {Throughput} cannot be shown.&#x27;; &#x27;Filtered {Throughput} needs a Premium licence.&#x27;; for a deleted or broken named Cycle Time of time per state the two sentences of S1.
+</code></pre>
+
+<pre><code>DeliveryPredictabilityChart is out: it is a chart of a delivery, not one of the 23 report charts.
+</code></pre>
+
+<pre><code>All controls of the 23 charts (chart key: control = fate, slice; default = what the Metrics tab starts with, under components/Common/Charts unless a path is given). A click on a point, bar, slice or row that opens items stays on the page everywhere, as does the enlarge button.
+cycleScatter: hide outliers = setting hideOutliers S1, on (flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx:14); Cycle Time select = setting namedCycleTime S1, none (same file:13); percentile chips = setting percentileLines S1, highest of equal values (hooks/useChartVisibility.ts:24-27); SLE chip = setting sleLine S1, on (CycleTimeScatterPlotChart.tsx:304); item-type chips = gone S1, all shown (hooks/useChartVisibility.ts:94); outlier chip = gone S1, replaced by the plain line.
+aging: background = setting S1, off (hooks/useAgingBackground.ts:45); line source = setting ageLinesFrom S1, cycle time (WorkItemAgingChart.tsx:365); percentile chips = setting S1; SLE chip = setting S1, off (hooks/useChartVisibility.ts:68); type chips = gone S1, all shown.
+featureSize: percentile chips = setting S1; y-axis toggle = setting sizeAgainst S1, estimate when ready else cycle time (FeatureSizeScatterPlotChart.tsx:425); state chips = setting states S1, Done (same file:472).
+throughput, predictabilityScoreDetails, throughputPbc: filtered switch = setting filtered S2, off (flow-metrics/charts: throughput/ThroughputChart.tsx:13, predictability/usePredictabilityChart.tsx:23, processBehaviour/useProcessBehaviourChart.tsx:236).
+wipOverTime: WIP limit chip = setting wipLimitLine S2, on when a limit is set (LineRunChart.tsx:46-48). stacked: trend switch = setting trendLine S2, on (StackedAreaChart.tsx:37).
+stateTimeCumulative: scope select = setting namedCycleTime S2, none (flow-metrics/charts/timePerState/useTimePerStateChart.tsx:31); item picker = gone S2, all items (same file:30); Completed/Ongoing toggles = gone S2, both shown (CumulativeStateTimeChart.tsx:301).
+percentilesOverTime: selector = setting percentilesOf S2, cycle time 30 (flow-metrics/charts/overTime/usePercentilesOverTimeChart.tsx:48). withinSleOverTime: horizon = setting horizonDays S2, 30 (overTime/useWithinSleOverTimeChart.tsx:48). pbcOverTime: metric selector = setting metric S2, DEFAULT_PROCESS_BEHAVIOR_METRIC_TYPE (overTime/useProcessBehaviourOverTimeChart.tsx:54-55).
+throughputPbc, arrivalsPbc, wipPbc, totalWorkItemAgePbc, cycleTimePbc, featureSizePbc: special-cause chips = gone S2, the default highlight stays, first present cause by priority (ProcessBehaviourChart.tsx:230-232).
+totalWorkItemAgeOverTime, arrivals, loadBalanceMatrix, blockedCountHistory, workDistribution, estimationVsCycleTime: no control.
 </code></pre>
 
 <h5>Constraints</h5>
@@ -2492,7 +2568,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <p>CreateNew</p>
 
-<pre><code>not an independent new owner: an earlier slice of this feature creates it and this slice adds to it: gains the other members and their values
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: gains the other members and their values
 </code></pre>
 
 <p>MetricsReportChartSettingsInput</p>
@@ -2501,7 +2577,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <p>CreateNew</p>
 
-<pre><code>not an independent new owner: an earlier slice of this feature creates it and this slice adds to it: gains the other members
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: gains the other members
 </code></pre>
 
 <p>MetricsReportChartSettingsDetails</p>
@@ -2510,7 +2586,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <p>CreateNew</p>
 
-<pre><code>not an independent new owner: an earlier slice of this feature creates it and this slice adds to it: gains the other members
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: gains the other members
 </code></pre>
 
 <p>reportChartSettings</p>
@@ -2519,7 +2595,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <p>CreateNew</p>
 
-<pre><code>not an independent new owner: an earlier slice of this feature creates it and this slice adds to it: choices and names of the other charts; filtered only where the unit allows
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: choices and names of the other charts; filtered only where the unit allows
 </code></pre>
 
 <p>sectionName</p>
@@ -2528,7 +2604,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <p>CreateNew</p>
 
-<pre><code>not an independent new owner: an earlier slice of this feature creates it and this slice adds to it: choices and names of the other charts; filtered only where the unit allows
+<pre><code>not a second owner: S1 creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet)
 </code></pre>
 
 <p>ChartSettingsPanel</p>
@@ -2537,7 +2613,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <p>CreateNew</p>
 
-<pre><code>not an independent new owner: an earlier slice of this feature creates it and this slice adds to it: choices and names of the other charts; filtered only where the unit allows
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: choices and names of the other charts; filtered only where the unit allows
 </code></pre>
 
 <p>schema</p>
@@ -2555,7 +2631,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <p>CreateNew</p>
 
-<pre><code>not an independent new owner: S1 creates the sample and this slice adds to it
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); S1 creates the sample and this slice adds to it
 </code></pre>
 
 <p>metrics</p>
@@ -2801,6 +2877,51 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 <p>Changed</p>
 
 <pre><code>user docs of the metrics report say what this slice adds
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/DeliveryPredictabilityChart.tsx:397</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>out: a chart of a delivery, not one of the 23 report charts; its How Likely/When switch stays
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/CumulativeStateTimeItemPicker.tsx:121</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>not edited: useTimePerStateChart renders the picker only with a setter, so a report does not draw it
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/CumulativeStateTimeScopeControl.tsx:35</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>not edited: useTimePerStateChart renders the select only with a setter; its value is the namedCycleTime setting
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/ChartLegend.tsx:67</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>out: used by DeliveryEpicSizeChart and DeliveryFeverChart only, none of the 23 (useLegendFilter likewise)
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/EnlargeableChart.tsx:46</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>stays on the page: enlarging does not change the picture
 </code></pre>
 
 <h5>Agreement</h5>
@@ -3179,12 +3300,6 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <p>None.</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FlowItemType.cs</p>
-
-<p>Extend</p>
-
-<p>None.</p>
-
 <p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts</p>
 
 <p>Extend</p>
@@ -3323,6 +3438,48 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <p>None.</p>
 
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/closedItemsRead.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsInProgressRead.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsPerDay.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedRead.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/featureSizesRead.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/processBehaviourItemsRead.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/estimationRead.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/MetricsReportListsTests.cs</p>
 
 <h4>Verification</h4>
@@ -3360,7 +3517,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <h4>Prefactoring</h4>
 
-<pre><code>Column value and text rules move into listColumns, used by the dialog; follow-up: report lists sort by the same rules. Each touched file holds one type or a sum type; workItemColumns builders stay
+<pre><code>Column value and text rules move into listColumns, used by the dialog; follow-up: report lists sort by the same rules. no file is split Per file (split/move decision): ReportChartCatalog.cs: none (at most one type); MetricsReportSections.cs: none (MetricsReportSections, StoredEntry: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); MetricsReportSection.cs: none (at most one type); AskedMetricsSection.cs: none (at most one type); ReportRefusalCodes.cs: none (at most one type); ReportRefusalReason.cs: none (at most one type); ReportRefusalReasons.cs: none (at most one type); MetricsReportSectionInput.cs: none (at most one type); MetricsReportSectionEditInput.cs: none (at most one type); MetricsReportSectionDetails.cs: none (at most one type); MetricsReportInput.cs: none (at most one type); MetricsReportEditInput.cs: none (at most one type); ReportTemplateChartDetails.cs: none (at most one type); flowItemFields.ts: none (at most one type); workItemColumns.tsx: none (WorkItemRow, CatalogueColumnSettings, CatalogueEntry, ServerDate, ContextGridLayout: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); useBlockedCharts.tsx: none (at most one type); ChartInAFrame.tsx: none (ChartInAFrameProps, InsideTheFrameProps, ChartOfUnitProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); PrintedChart.tsx: none (Tell, DrawnChartProps, PrintedChartProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); index.ts: none (at most one type); metricsReport.ts: none (IMetricsReportSection, IMetricsReportChange, IMetricsReportContent: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); MetricsReport.tsx: none (at most one type); PrintedMetricsReport.tsx: none (at most one type); printReadPort.ts: none (at most one type); metricsReportDraft.ts: none (PickedChart, MetricsReportDraft: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); closedItemsRead.ts: none (at most one type); itemsInProgressRead.ts: none (at most one type); itemsPerDay.ts: none (at most one type); blockedRead.ts: none (at most one type); featureSizesRead.ts: none (at most one type); processBehaviourItemsRead.ts: none (at most one type); estimationRead.ts: none (at most one type). Files a slice creates hold one type from the start.
 </code></pre>
 
 <pre><code>Dialog shows and sorts as before
@@ -3389,7 +3546,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 <pre><code>The list is a plain table (not DataGridBase), one component for page and paper, below the chart. ChartInAFrame and PrintedChart take a render prop for what stands below, given the hook&#x27;s viewData, so flow-metrics knows nothing of list settings. With showChart off the hook still runs and only the heading and list are drawn. On paper the table is outside the chart&#x27;s fixed height and outside the side room, thead repeats and a row does not split. A list showing SLE risk or age band is ready only when those reads are. Item names link as in the dialog.
 </code></pre>
 
-<pre><code>Unit.itemFields {id name} is a new GraphQL field of the FlowMetrics module, open to whoever may read the unit, and FlowItem gains tags and additionalFieldValues {definitionId value}; both are absent today. The print page&#x27;s read port allows itemFields and parent names. A deleted field leaves its column out; a failed itemFields read says could not load in the header and is never treated as deleted.
+<pre><code>Unit.itemFields {id name} is the only new server member (FlowMetrics module, open to whoever may read the unit). FlowItem already exposes tags and additionalFieldValues (FlowItemType.cs:37-38); only the browser does not ask for them. A new fragment FlowItemListedFields {tags additionalFieldValues} in reads/flowItemFields.ts is spread only by the documents behind a chart that has a list: closedItemsRead, itemsInProgressRead, itemsPerDay, blockedRead, featureSizesRead, processBehaviourItemsRead, estimationRead. FlowItemFields itself stays, so tiles, time per state and featuresWorkedOn lists stay as small. The print page&#x27;s read port allows itemFields and parent names. A deleted field leaves its column out; a failed itemFields read says could not load in the header and is never treated as deleted.
 </code></pre>
 
 <pre><code>Blocked over time: its hook hands over viewData with the items blocked today (the blocked read the tile uses), which gives View Data on the Metrics tab and the list in a report.
@@ -3561,15 +3718,6 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 <pre><code>field names are only on admin connection settings today
 </code></pre>
 
-<p>FlowItemType</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FlowItemType.cs:9</p>
-
-<p>Extend</p>
-
-<pre><code>gains tags and additional field values
-</code></pre>
-
 <p>outlookReasonKinds</p>
 
 <p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts:117</p>
@@ -3684,7 +3832,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <p>CreateNew</p>
 
-<pre><code>not an independent new owner: an earlier slice of this feature creates it and this slice adds to it: carries, shows or prints the list
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: carries, shows or prints the list
 </code></pre>
 
 <p>PrintedMetricsReport</p>
@@ -3711,7 +3859,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <p>CreateNew</p>
 
-<pre><code>not an independent new owner: an earlier slice of this feature creates it and this slice adds to it: carries, shows or prints the list
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: carries, shows or prints the list
 </code></pre>
 
 <p>MetricsReportDraft</p>
@@ -3756,7 +3904,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <p>CreateNew</p>
 
-<pre><code>not an independent new owner: S1 creates the sample and this slice adds to it
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); S1 creates the sample and this slice adds to it
 </code></pre>
 
 <p>metrics</p>
@@ -3775,6 +3923,69 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 <p>Extend</p>
 
 <pre><code>blocked over time gains View Data on the Metrics tab
+</code></pre>
+
+<p>FlowItemClosedFields</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/closedItemsRead.ts:20</p>
+
+<p>Extend</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>FlowItemProgressFields</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsInProgressRead.ts:12</p>
+
+<p>Extend</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>FlowItemFields</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsPerDay.ts:14</p>
+
+<p>Extend</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>FlowItemFields</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedRead.ts:49</p>
+
+<p>Extend</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>FlowItemForecastedFields</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/featureSizesRead.ts:21</p>
+
+<p>Extend</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>FlowItemForecastedFields</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/processBehaviourItemsRead.ts:24</p>
+
+<p>Extend</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>FlowItemForecastedFields</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/estimationRead.ts:94</p>
+
+<p>Extend</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
 </code></pre>
 
 <h5>Impact</h5>
@@ -3930,15 +4141,6 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 <p>Changed</p>
 
 <pre><code>field names are only on admin connection settings today
-</code></pre>
-
-<p>contract</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FlowItemType.cs:9</p>
-
-<p>Changed</p>
-
-<pre><code>gains tags and additional field values
 </code></pre>
 
 <p>read</p>
@@ -4148,6 +4350,69 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 <pre><code>blocked over time gains View Data on the Metrics tab
 </code></pre>
 
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/closedItemsRead.ts:20</p>
+
+<p>Changed</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsInProgressRead.ts:12</p>
+
+<p>Changed</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsPerDay.ts:14</p>
+
+<p>Changed</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedRead.ts:49</p>
+
+<p>Changed</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/featureSizesRead.ts:21</p>
+
+<p>Changed</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/processBehaviourItemsRead.ts:24</p>
+
+<p>Changed</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/estimationRead.ts:94</p>
+
+<p>Changed</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
 <h5>Agreement</h5>
 
 <p>report GraphQL schema</p>
@@ -4163,13 +4428,13 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <p>FlowItem</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FlowItemType.cs:1</p>
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FlowItemType.cs:37</p>
 
 <p>Producer</p>
 
-<p>Migrated</p>
+<p>UnchangedCompatible</p>
 
-<pre><code>adds two members
+<pre><code>tags and additionalFieldValues are already exposed
 </code></pre>
 
 <p>FlowItem</p>
@@ -4180,7 +4445,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <p>Migrated</p>
 
-<pre><code>asks them
+<pre><code>asks the two existing members, only for the reads of charts with a list
 </code></pre>
 
 <h5>Not applicable</h5>
@@ -4352,6 +4617,29 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 <pre><code>a chart hook that hands over two viewData over time
 </code></pre>
 
+<h6>C8</h6>
+
+<pre><code>A stored list names only columns its chart and level offer, shown in the order column
+</code></pre>
+
+<pre><code>A list shows a column that means nothing there or an order the reader cannot see
+</code></pre>
+
+<p>ReportChartCatalog</p>
+
+<pre><code>asked list of createReport or editReport
+</code></pre>
+
+<p>MetricsReportList</p>
+
+<p>the list table</p>
+
+<pre><code>refusal code and nothing stored
+</code></pre>
+
+<pre><code>a column of a deleted field is skipped when drawn
+</code></pre>
+
 <h5>States</h5>
 
 <p>Excluded</p>
@@ -4490,7 +4778,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/Metri
 
 <h6>T3</h6>
 
-<pre><code>Items carry tags and field values, and itemFields names them, only to a reader of the unit
+<pre><code>The browser documents get tags and field values from the unchanged item type, and itemFields names those field ids, only to a reader of the unit
 </code></pre>
 
 <p>Unit.itemFields and FlowItem</p>
@@ -4644,7 +4932,7 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/StartFrom.te
 
 <h4>Prefactoring</h4>
 
-<pre><code>none needed beyond an optional starts member; rules of the bulk wizard the slice touches move to pickedReports functions with tests; follow-up: offering only shared charts. Touched files hold one type each
+<pre><code>none needed beyond an optional starts member; rules of the bulk wizard the slice touches move to pickedReports functions with tests; follow-up: offering only shared charts. no file is split Per file (split/move decision): reportTypeDefinition.ts: none (at most one type); reportTypes.ts: none (DraftByType, ReportByType, ReportTypeOfWizard, DefinitionByType: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); ReportWizard.tsx: none (at most one type); StartStep.tsx: none (at most one type); metricsReportSections.ts: none (at most one type); BulkReportWizard.tsx: none (IsAdmin, StepContentProps, ReadyWizardProps, CouldNotLoadProps, BulkReportWizardProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); useReportCreationOptions.ts: none (at most one type); pickedReports.ts: none (at most one type); useBulkReportCreation.ts: none (at most one type); reportsAcrossUnitsDocuments.ts: none (at most one type); MetricsReportTemplate.cs: none (at most one type). Files a slice creates hold one type from the start.
 </code></pre>
 
 <pre><code>Bulk creation of Then &amp; Now unchanged
@@ -5107,6 +5395,29 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/StartFrom.te
 </code></pre>
 
 <pre><code>none: the input has no start member
+</code></pre>
+
+<h6>C7</h6>
+
+<pre><code>A started draft holds only charts and columns the level of every picked unit has
+</code></pre>
+
+<pre><code>Creation is refused for a choice the user never made
+</code></pre>
+
+<p>metricsReportStarts</p>
+
+<pre><code>a start key and the picked units
+</code></pre>
+
+<p>ReportStart.draft</p>
+
+<p>createReport and bulk creation</p>
+
+<pre><code>each unit created, none refused chart-not-on-this-level
+</code></pre>
+
+<pre><code>a unit that changes level before creation is refused by the server
 </code></pre>
 
 <h5>States</h5>
