@@ -25,12 +25,13 @@ const FRAME_HEIGHT = 564;
 const COULD_NOT_LOAD = "Could not load.";
 
 /**
- * The frame names the chart in every state, so the title every chart draws for the Metrics tab, its first h6, is taken out here:
- * otherwise the (i) could not share the title's line, and the title would move when the chart arrives.
+ * The frame names the chart in every state, so the title every chart draws for the Metrics tab is taken out here: otherwise the (i)
+ * could not share the title's line, and the title would move when the chart arrives. The title is found by its h6 look and not by
+ * its element, because MUI also draws smaller texts as h6 elements, such as the name of a state in a tooltip.
  */
 const WITHOUT_ITS_OWN_TITLE = {
 	height: "100%",
-	"& h6:first-of-type": { display: "none" },
+	"& .MuiTypography-h6:first-of-type": { display: "none" },
 };
 
 type ChartInAFrameProps = {

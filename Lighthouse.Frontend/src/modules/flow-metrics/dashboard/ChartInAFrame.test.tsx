@@ -1,6 +1,13 @@
 import { ThemeProvider } from "@mui/material/styles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+	act,
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
 import type { InternalAxiosRequestConfig } from "axios";
 import { buildSchema, graphql } from "graphql";
 import { MemoryRouter } from "react-router";
@@ -183,6 +190,21 @@ describe("A large chart in a frame of its own", () => {
 		await itHasArrived();
 
 		expect(theTitlesAmong(name)).toEqual([name]);
+	});
+
+	it("names the state a bar of the time per state stands for", async () => {
+		show("stateTimeCumulative");
+		await itHasArrived();
+		const drawing = screen
+			.getByTestId("widget-shell-body-stateTimeCumulative")
+			.querySelector<HTMLElement>("[role='none'][tabindex='0']");
+		expect(drawing, "the bars cannot be reached by keyboard").not.toBeNull();
+
+		act(() => drawing?.focus());
+		fireEvent.keyDown(drawing as HTMLElement, { key: "ArrowRight" });
+
+		const ofTheBar = await screen.findByTestId("cumulative-state-bar-tooltip");
+		expect(within(ofTheBar).getByText("In Progress")).toBeVisible();
 	});
 
 	it.each([
