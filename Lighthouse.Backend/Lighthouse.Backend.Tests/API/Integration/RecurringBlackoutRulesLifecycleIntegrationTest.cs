@@ -11,29 +11,29 @@ namespace Lighthouse.Backend.Tests.API.Integration
     public class RecurringBlackoutRulesLifecycleIntegrationTest : RecurringBlackoutRulesTestBase
     {
         [Test]
-        public async Task EditRule_ChangeWeekendsToFridayOnly_ListReflectsTheNewWeekday()
+        public async Task EditRule_WeekendsBecomeEveryFourthFriday_TheListShowsTheRuleAsItIsAtEachMoment()
         {
             Client.AsSystemAdmin();
             var ruleId = await CreateWeekendsForeverRuleReturningId();
+            var listedAfterCreating = await ListedRules();
 
+            Client.AsSystemAdmin();
             var edited = new
             {
                 weekdays = new[] { "Friday" },
-                intervalWeeks = 1,
+                intervalWeeks = 4,
                 start = DateOnly.FromDateTime(Today).ToString("yyyy-MM-dd"),
                 end = (string?)null,
-                description = "Fridays only",
+                description = "Every fourth Friday",
             };
             var updateResponse = await Client.PutAsJsonAsync($"/api/latest/recurring-blackout-rules/{ruleId}", edited);
             Assert.That(updateResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK),
                 await updateResponse.Content.ReadAsStringAsync());
 
-            Client.AsViewer();
-            var listBody = await (await Client.GetAsync("/api/latest/recurring-blackout-rules")).Content.ReadAsStringAsync();
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(listBody, Does.Contain("Friday").Or.Contain("Fri"), listBody);
-                Assert.That(listBody, Does.Not.Contain("Saturday"), listBody);
+                Assert.That(listedAfterCreating, Is.EqualTo("Saturday, Sunday every 1 week(s)"));
+                Assert.That(await ListedRules(), Is.EqualTo("Friday every 4 week(s)"));
             }
         }
 
@@ -132,6 +132,16 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest), body);
                 Assert.That(body, Does.Contain("End date must be on or after the start date."), body);
             }
+        }
+
+        private async Task<string> ListedRules()
+        {
+            Client.AsViewer();
+            var listBody = await Client.GetStringAsync("/api/latest/recurring-blackout-rules");
+            using var document = JsonDocument.Parse(listBody);
+
+            return string.Join("; ", document.RootElement.EnumerateArray().Select(rule =>
+                $"{string.Join(", ", rule.GetProperty("weekdays").EnumerateArray())} every {rule.GetProperty("intervalWeeks")} week(s)"));
         }
 
         private async Task<int> CreateWeekendsForeverRuleReturningId()

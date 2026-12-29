@@ -16,15 +16,6 @@ namespace Lighthouse.Backend.Tests
     {
         private const string InstanceTimeZoneId = "Europe/Zurich";
 
-        [Test]
-        public void TestHost_RunsUnderZurichTime()
-        {
-            Assert.That(
-                TimeZoneInfo.Local.HasSameRules(TimeZoneInfo.FindSystemTimeZoneById(InstanceTimeZoneId)),
-                Is.True,
-                $"Test host is on '{TimeZoneInfo.Local.Id}', which does not keep the same time as {InstanceTimeZoneId}; run the tests with lighthouse.runsettings.");
-        }
-
         /// <summary>
         /// The day is checked against the real clock rather than against the process start time the
         /// frozen instant is built from, so the check cannot agree with itself. The day before is

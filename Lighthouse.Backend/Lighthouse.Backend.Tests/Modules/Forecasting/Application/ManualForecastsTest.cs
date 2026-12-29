@@ -50,11 +50,18 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             recurringRules = [];
         }
 
+        public enum TwoDaysAway
+        {
+            NotAtAll,
+            ByAPeriod,
+            ByARule,
+        }
+
         private static IEnumerable<TestCaseData> BlackoutDaysAndTheDatesTheyLeadTo()
         {
             yield return Row("no blackout day", [], [], "50: 2026-01-18, 70: 2026-01-20, 85: 2026-01-22, 95: 2026-01-24");
             yield return Row("two days on the way", [Away(19, 20)], [], "50: 2026-01-18, 70: 2026-01-22, 85: 2026-01-24, 95: 2026-01-26");
-            yield return Row("the same two days by a rule", [], [EveryWeek(new DateOnly(2026, 1, 19), new DateOnly(2026, 1, 20), DayOfWeek.Monday, DayOfWeek.Tuesday)], "50: 2026-01-18, 70: 2026-01-22, 85: 2026-01-24, 95: 2026-01-26");
+            yield return Row("the same two days by a rule", [], [MondayAndTuesdayOnce()], "50: 2026-01-18, 70: 2026-01-22, 85: 2026-01-24, 95: 2026-01-26");
             yield return Row("three days that start where a date would fall", [Away(18, 20)], [], "50: 2026-01-21, 70: 2026-01-23, 85: 2026-01-25, 95: 2026-01-27");
 
             static TestCaseData Row(string name, BlackoutPeriod[] periods, RecurringBlackoutRule[] rules, string dates) => new TestCaseData(periods, rules, dates).SetArgDisplayNames(name);
@@ -83,9 +90,9 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             Assert.That(Dates(forecast), Is.EqualTo("50: 2026-01-30, 70: 2026-01-30, 85: 2026-01-30, 95: 2026-06-05"));
         }
 
-        [TestCase(false, 12)]
-        [TestCase(true, 10)]
-        public async Task How_many_are_done_by_a_day_counts_the_working_days_until_then(bool twoDaysAway, int workingDays)
+        [TestCase(TwoDaysAway.NotAtAll, 12)]
+        [TestCase(TwoDaysAway.ByAPeriod, 10)]
+        public async Task How_many_are_done_by_a_day_counts_the_working_days_until_then(TwoDaysAway twoDaysAway, int workingDays)
         {
             GivenTwoDaysAway(twoDaysAway);
             GivenItemsAreDoneWithin(workingDays, NineToOneItems);
@@ -100,13 +107,14 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             }
         }
 
-        [TestCase(false, 100)]
-        [TestCase(true, 40)]
-        public async Task The_likelihood_counts_the_working_days_until_the_target(bool twoDaysAway, double likelihood)
+        [TestCase(TwoDaysAway.NotAtAll, 100)]
+        [TestCase(TwoDaysAway.ByAPeriod, 40)]
+        [TestCase(TwoDaysAway.ByARule, 40)]
+        public async Task The_likelihood_counts_the_working_days_until_the_target(TwoDaysAway twoDaysAway, double likelihood)
         {
             GivenTwoDaysAway(twoDaysAway);
             GivenTheItemsAreDoneIn(new Dictionary<int, int> { [10] = 40, [12] = 60 });
-            GivenItemsAreDoneWithin(twoDaysAway ? 10 : 12, NineToOneItems);
+            GivenItemsAreDoneWithin(twoDaysAway is TwoDaysAway.NotAtAll ? 12 : 10, NineToOneItems);
 
             var forecast = await Ask(remainingItems: 5, targetDay: Today.AddDays(12));
 
@@ -190,16 +198,24 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 .Returns(new HowManyForecast(itemCounts, workingDays, DateTime.UnixEpoch));
         }
 
-        private void GivenTwoDaysAway(bool twoDaysAway)
+        private void GivenTwoDaysAway(TwoDaysAway twoDaysAway)
         {
-            if (twoDaysAway)
+            if (twoDaysAway is TwoDaysAway.ByAPeriod)
             {
                 blackoutPeriods.Add(Away(19, 20));
+            }
+
+            if (twoDaysAway is TwoDaysAway.ByARule)
+            {
+                recurringRules.Add(MondayAndTuesdayOnce());
             }
         }
 
         private static BlackoutPeriod Away(int firstDayOfJanuary, int lastDayOfJanuary)
             => new(new DateOnly(2026, 1, firstDayOfJanuary), new DateOnly(2026, 1, lastDayOfJanuary), "Away together");
+
+        private static RecurringBlackoutRule MondayAndTuesdayOnce()
+            => EveryWeek(new DateOnly(2026, 1, 19), new DateOnly(2026, 1, 20), DayOfWeek.Monday, DayOfWeek.Tuesday);
 
         private static RecurringBlackoutRule EveryWeek(DateOnly start, DateOnly? end, params DayOfWeek[] weekdays)
             => new(weekdays, 1, start, end, "Away together");
