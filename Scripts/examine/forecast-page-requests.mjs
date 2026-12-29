@@ -310,11 +310,31 @@ const outcomesOfRefusedDates = async () => {
 		const page = await open("UTC", undefined, false);
 		await page.goto(`${address}/levels/1/units/${details.unit}/forecasts`);
 		await settle(page);
+		// Without a historical window the form is not complete, and the page asks for nothing.
+		if (!way.startsWith("the history")) {
+			await page.getByLabel("Historical Window (Days)").fill("40");
+			await settle(page);
+		}
 		await choose(page);
 		await settle(page);
 		outcome(`backtest, ${way}: message`, await messagesOn(page));
+		const marked = await page
+			.getByRole("group", { name: /^(Backtest|Historical) / })
+			.evaluateAll((fields) =>
+				fields
+					.filter((field) =>
+						field.querySelector('[aria-invalid="true"]') ||
+						field.getAttribute("aria-invalid") === "true" ||
+						field.closest(".Mui-error"),
+					)
+					.map((field) => field.getAttribute("aria-label") ?? field.textContent),
+			);
 		outcome(
-			`backtest, ${way}: is a result shown`,
+			`backtest, ${way}: date fields marked as wrong`,
+			`${marked.length}`,
+		);
+		outcome(
+			`backtest, ${way}: is the result of the earlier, fitting dates still shown`,
 			(await forecastsOn(page)).includes("Backtest Results") ? "yes" : "no",
 		);
 		await page.context().close();

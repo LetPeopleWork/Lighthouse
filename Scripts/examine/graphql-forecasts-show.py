@@ -327,6 +327,11 @@ def asked(key, what, send, *answered_by):
         say("      " + ", ".join(f"{name}={entry.get(name)}" for name in
                                   ("entityName", "entityId", "executedAt", "success", "skipped", "cancelled", "itemCount")))
     show_stored(key, "after")
+    asked_for = {str(entry.get("entityId")) for entry in new}
+    for unit, (oldest, _) in stored_forecasts(key).items():
+        if unit.split(" ")[0] in asked_for and not oldest.startswith("0001"):
+            made = datetime.datetime.fromisoformat(oldest[:26].rstrip("Z") + "+00:00")
+            say(f"    {unit}: every stored forecast was made after the last request was sent: {'yes' if made > sent else 'NO'}")
 
 
 def topic_new_forecast(app):
@@ -394,6 +399,15 @@ def topic_deprecated(app):
             "from the checked-in Lighthouse.Backend/openapi/v1.json instead:")
         with open(f"{REPO}/Lighthouse.Backend/openapi/v1.json", encoding="utf-8") as file:
             paths = json.load(file)["paths"]
+    before = json.loads(subprocess.run(["git", "-C", REPO, "show", f"{BEFORE}:Lighthouse.Backend/openapi/v1.json"], check=True,
+                                       capture_output=True, text=True).stdout)["paths"]
+    marks = [{(verb.upper(), path) for path, verbs in description.items() for verb, held in verbs.items()
+              if isinstance(held, dict) and held.get("deprecated")} for description in (before, paths)]
+    say(f"  Of all addresses, marked since commit {BEFORE}, from before the forecasts moved to GraphQL:")
+    for verb, path in sorted(marks[1] - marks[0]):
+        say(f"    {verb} {path}")
+    say(f"  No longer marked: {sorted(marks[0] - marks[1]) or 'none'}")
+    say("  Every address with the word forecast in it:")
     for path, verbs in sorted(paths.items()):
         if "forecast" in path.lower():
             for verb, held in verbs.items():
