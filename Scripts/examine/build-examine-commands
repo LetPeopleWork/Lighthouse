@@ -2417,6 +2417,38 @@ python3 -B "$repo/Scripts/examine/graphql-flow-metrics-show.py" "$repo" "\${1:-}
 EOF
 chmod +x "$out/graphql-flow-metrics-show"
 
+cat > "$out/graphql-forecasts-show" <<EOF
+#!/usr/bin/env bash
+# Asks a real Lighthouse with sign-in on for forecasts and new forecasts and prints what a user sees and what a caller
+# gets back. It starts its own server with its own database and removes both at the end.
+# Usage: graphql-forecasts-show <topic>   (each topic takes up to about five minutes)
+#   same-results      the four forecasts of one unit over REST and GraphQL, each twice
+#   picked-day        one day sent to REST with times of day and time zones, beside the day sent to GraphQL
+#   refusals          the four forecasts without the right to read and for a missing unit, whole answers compared
+#   other-levels      the four forecasts on every level
+#   backtest-reasons  backtest dates that do not fit, the reason over REST and GraphQL
+#   too-little-data   the four forecasts of a unit with no history
+#   new-forecast      asking for a new forecast on every level, twice, refused and missing; refresh history and dates
+#   check-in-the-log  the server log lines of reality checks
+#   deprecated        which forecast addresses the API description marks as deprecated
+#   many-at-once      one request with one to nine forecasts
+#   page-requests     the Forecast tab in a browser in several time zones: requests and headings
+#   page-late         an earlier answer that arrives after a newer one
+#   page-failures     each forecast failing after it succeeded
+#   page-readers      a unit with no history, a level without forecasts, a missing unit, a user without the right
+#   page-update       saving a quick setting: requests, and whether the forecasts became newer
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+export PATH="$node_bin:\$PATH"
+python3 -B "$repo/Scripts/examine/graphql-forecasts-show.py" "$repo" "\${1:-}" 2>&1
+EOF
+chmod +x "$out/graphql-forecasts-show"
+
 cat > "$out/report-work-show" <<EOF
 #!/usr/bin/env bash
 # Works with reports on a real Lighthouse with sign-in on (open, export, create, edit, delete, notes, the page of all

@@ -154,6 +154,11 @@
       "timeout": 600
     },
     {
+      "name": "graphql-forecasts-show",
+      "path": "Scripts/examine/bin/graphql-forecasts-show",
+      "timeout": 600
+    },
+    {
       "name": "report-work-show",
       "path": "Scripts/examine/bin/report-work-show",
       "timeout": 1800
