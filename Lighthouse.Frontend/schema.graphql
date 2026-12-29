@@ -10,6 +10,7 @@ type Query {
 }
 
 type Mutation {
+  updateForecasts(unit: UnitKey!): UpdateForecastsPayload! @cost(weight: "10")
   createReports(units: [UnitKey!]!, report: NewReport!): BulkCreationPayload!
     @cost(weight: "10")
   deleteReports(ids: [Int!]!): BulkRemovalPayload! @cost(weight: "10")
@@ -725,6 +726,10 @@ type Unit {
 
 type UnitReports {
   reports: [ReportSummary!]!
+}
+
+type UpdateForecastsPayload {
+  requested: Int!
 }
 
 type WithinSleOfDay {

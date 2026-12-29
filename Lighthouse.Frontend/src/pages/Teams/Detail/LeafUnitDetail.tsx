@@ -35,6 +35,7 @@ import type { Team } from "../../../models/Team/Team";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { unitAddress } from "../../../models/Units/unitAddress";
+import { askForForecasts } from "../../../modules/forecasting";
 import { ReportsTab, ReportView } from "../../../modules/reports";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
@@ -175,10 +176,10 @@ const LeafUnitDetail: React.FC = () => {
 			await fetchTeam();
 
 			if (shouldUpdatePortfolioForecasts) {
-				await teamService.updateForecastsForTeamPortfolios(team.id);
+				await askForForecasts({ level: TEAM_LEVEL, number: team.id });
 			}
 		},
-		[team, teamService, unitService, fetchTeam, unitListsChanged],
+		[team, unitService, fetchTeam, unitListsChanged],
 	);
 
 	// The save already went through, so a failed read here keeps the Team on screen rather than

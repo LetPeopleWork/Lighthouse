@@ -80,16 +80,9 @@ describe("TeamForecastView component", () => {
 		workItemTypes: ["User Story", "Bug", "Task"],
 	} as Team;
 
-	const mockForecastService = {
-		runManualForecast: vi.fn(),
-		runItemPrediction: vi.fn(),
-		runBacktest: vi.fn(),
-		runRealityCheck: vi.fn(),
-	};
 	const unitService = createMockUnitService();
 
 	const mockApiServiceContext = createMockApiServiceContext({
-		forecastService: mockForecastService,
 		unitService,
 	});
 

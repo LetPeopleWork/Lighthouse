@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
@@ -23,6 +24,7 @@ namespace Lighthouse.Backend.API
         : ControllerBase
     {
         [HttpPost("reality-check/{teamId:int}")]
+        [ReplacedByGraphQl]
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
         public ActionResult<RealityCheckResultDto> RunRealityCheck(int teamId, [FromBody] RealityCheckInputDto input)
         {

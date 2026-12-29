@@ -30,7 +30,6 @@ import {
 	type IEncryptionService,
 } from "./EncryptionService";
 import { FeatureService, type IFeatureService } from "./FeatureService";
-import { ForecastService, type IForecastService } from "./ForecastService";
 import { type ILevelService, LevelService } from "./LevelService";
 import { type ILicensingService, LicensingService } from "./LicensingService";
 import { type ILogService, LogService } from "./LogService";
@@ -80,7 +79,6 @@ import {
 export interface IApiServiceContext {
 	authService: IAuthService;
 	apiKeyService: IApiKeyService;
-	forecastService: IForecastService;
 	logService: ILogService;
 	portfolioService: IPortfolioService;
 	settingsService: ISettingsService;
@@ -117,7 +115,6 @@ export interface IApiServiceContext {
 const defaultServices: IApiServiceContext = {
 	authService: new AuthService(),
 	apiKeyService: new ApiKeyService(),
-	forecastService: new ForecastService(),
 	logService: new LogService(),
 	portfolioService: new PortfolioService(),
 	settingsService: new SettingsService(),

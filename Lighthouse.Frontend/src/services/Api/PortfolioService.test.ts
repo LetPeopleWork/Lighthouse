@@ -87,19 +87,4 @@ describe("PortfolioService", () => {
 			newProjectSettings,
 		);
 	});
-
-	it("should refresh forecasts for a project by id", async () => {
-		const project = new Portfolio();
-		project.name = "Project 1";
-		project.id = 1;
-		project.lastUpdated = new Date("2023-09-01T12:00:00Z");
-
-		const mockProject: IUpperUnit = project;
-
-		mockedAxios.post.mockResolvedValueOnce({ data: mockProject });
-
-		await portfolioService.refreshForecastsForPortfolio(1);
-
-		expect(mockedAxios.post).toHaveBeenCalledWith("/forecast/update/1");
-	});
 });

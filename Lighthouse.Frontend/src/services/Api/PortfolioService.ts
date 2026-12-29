@@ -11,7 +11,6 @@ export interface IPortfolioService {
 	createPortfolio(
 		portfolioSettings: IPortfolioSettings,
 	): Promise<IPortfolioSettings>;
-	refreshForecastsForPortfolio(id: number): Promise<void>;
 }
 
 export class PortfolioService
@@ -78,12 +77,6 @@ export class PortfolioService
 				portfolioSettings,
 			);
 			return response.data;
-		});
-	}
-
-	async refreshForecastsForPortfolio(id: number): Promise<void> {
-		await this.withErrorHandling(async () => {
-			await this.apiService.post<IUpperUnit>(`/forecast/update/${id}`);
 		});
 	}
 }

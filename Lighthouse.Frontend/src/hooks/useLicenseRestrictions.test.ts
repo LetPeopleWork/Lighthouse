@@ -22,7 +22,6 @@ const mockTeamService = {
 	getTeamSettings: vi.fn(),
 	validateTeamSettings: vi.fn(),
 	createTeam: vi.fn(),
-	updateForecastsForTeamPortfolios: vi.fn(),
 	getForecastFilterSchema: vi.fn(),
 };
 
@@ -31,7 +30,6 @@ const mockPortfolioService = {
 	getPortfolio: vi.fn(),
 	getPortfolioSettings: vi.fn(),
 	createPortfolio: vi.fn(),
-	refreshForecastsForPortfolio: vi.fn(),
 };
 
 const mockApiServiceContext = createMockApiServiceContext({

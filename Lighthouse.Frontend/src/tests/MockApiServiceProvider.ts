@@ -88,7 +88,6 @@ export const createMockApiServiceContext = (
 	return {
 		authService: null as unknown as IApiServiceContext["authService"],
 		apiKeyService: null as unknown as IApiServiceContext["apiKeyService"],
-		forecastService: null as unknown as IApiServiceContext["forecastService"],
 		// A real one rather than the null the rest of this default context still holds: the header's
 		// popover reads recent problems on every render, and a null here made that read throw, which
 		// left the section absent from every test that did not ask for it by name. A section nothing
@@ -333,7 +332,6 @@ export const createMockPortfolioService = (): IPortfolioService => {
 		createPortfolio: vi.fn(),
 		getPortfolios: vi.fn(),
 		getPortfolio: vi.fn(),
-		refreshForecastsForPortfolio: vi.fn(),
 	};
 };
 
@@ -358,7 +356,6 @@ export const createMockTeamService = (): ITeamService => {
 		getTeamSettings: vi.fn(),
 		validateTeamSettings: vi.fn(),
 		createTeam: vi.fn(),
-		updateForecastsForTeamPortfolios: vi.fn(),
 		getForecastFilterSchema: vi.fn().mockResolvedValue({
 			fields: [],
 			operators: [],

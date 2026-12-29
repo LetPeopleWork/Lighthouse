@@ -11,7 +11,6 @@ export interface ITeamService {
 	getTeamSettings(id: number): Promise<ITeamSettings>;
 	validateTeamSettings(teamSettings: ITeamSettings): Promise<boolean>;
 	createTeam(teamSettings: ITeamSettings): Promise<ITeamSettings>;
-	updateForecastsForTeamPortfolios(teamId: number): Promise<void>;
 	getForecastFilterSchema(teamId: number): Promise<IWorkItemRuleSchema>;
 }
 
@@ -95,14 +94,6 @@ export class TeamService extends BaseApiService implements ITeamService {
 			}
 
 			return response.data.isValid === true;
-		});
-	}
-
-	async updateForecastsForTeamPortfolios(teamId: number): Promise<void> {
-		await this.withErrorHandling(async () => {
-			await this.apiService.post<void>(
-				`/forecast/update-portfolios-for-team/${teamId}`,
-			);
 		});
 	}
 

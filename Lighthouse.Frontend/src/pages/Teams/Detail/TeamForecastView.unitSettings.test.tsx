@@ -43,12 +43,6 @@ const viewOf = (team: Team, unitService = createMockUnitService()) => {
 	unitService.getUnitSettings = vi.fn().mockResolvedValue({});
 	const context = createMockApiServiceContext({
 		unitService,
-		forecastService: {
-			runManualForecast: vi.fn(),
-			runItemPrediction: vi.fn(),
-			runBacktest: vi.fn(),
-			runRealityCheck: vi.fn(),
-		},
 	});
 	return {
 		unitService,

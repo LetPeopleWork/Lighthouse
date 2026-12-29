@@ -1,11 +1,6 @@
-import axios from "axios";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ForecastService } from "../../services/Api/ForecastService";
+import { describe, expect, it } from "vitest";
 import { Feature, FeatureSchema } from "../Feature";
 import { type IWhenForecast, WhenForecast } from "./WhenForecast";
-
-vi.mock("axios");
-const mockedAxios = vi.mocked(axios, true);
 
 /**
  * Every screen that words a percentile reads it from a model the client rebuilt from the wire. Each
@@ -105,36 +100,6 @@ describe("a percentile beyond the horizon, as the client rebuilds it", () => {
 			expect(readAs(rebuilt())).toEqual(asSent);
 		},
 	);
-
-	describe("a forecast asked for by hand", () => {
-		beforeEach(() => {
-			mockedAxios.create.mockReturnThis();
-		});
-
-		afterEach(() => {
-			vi.resetAllMocks();
-		});
-
-		it("keeps the flag and the years", async () => {
-			mockedAxios.post.mockResolvedValueOnce({
-				data: {
-					remainingItems: 480,
-					targetDate: "2027-01-01T00:00:00Z",
-					whenForecasts: onTheWire,
-					howManyForecasts: [],
-					likelihood: 0,
-				},
-			});
-
-			const result = await new ForecastService().runManualForecast(
-				1,
-				480,
-				new Date("2027-01-01T00:00:00Z"),
-			);
-
-			expect(readAs(result.whenForecasts)).toEqual(asSent);
-		});
-	});
 
 	/** Already true; the guard that an older backend, which sends no flag, still reads as dates. */
 	it("reads a percentile from a backend that sends no flag as one with a date", () => {

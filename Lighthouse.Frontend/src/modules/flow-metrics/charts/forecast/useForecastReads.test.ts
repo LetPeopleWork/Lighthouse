@@ -1,9 +1,9 @@
 import { notifyManager } from "@tanstack/react-query";
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { BacktestResult } from "../../../../models/Forecasts/BacktestResult";
 import { actAndSettle } from "../../../../tests/actAndSettle";
 import { leafUnit, surroundings } from "../../../../tests/flowMetricsHarness";
+import type { BacktestResult } from "../../../forecasting/backtest/BacktestResult";
 import { useThroughputOfBacktest } from "./useForecastReads";
 
 type Asked = { readonly from: string; readonly view: string };

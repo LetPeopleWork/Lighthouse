@@ -37,6 +37,7 @@ import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSett
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { unitAddress } from "../../../models/Units/unitAddress";
+import { askForForecasts } from "../../../modules/forecasting";
 import { ReportsTab, ReportView } from "../../../modules/reports";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -109,12 +110,8 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 
 	const [involvedTeams, setInvolvedTeams] = useState<ITeamSettings[]>([]);
 
-	const {
-		portfolioService,
-		unitService,
-		updateSubscriptionService,
-		workTrackingSystemService,
-	} = useContext(ApiServiceContext);
+	const { unitService, updateSubscriptionService, workTrackingSystemService } =
+		useContext(ApiServiceContext);
 	const unitListsChanged = useUnitListsChanged();
 	const getAllTeams = useTeamsLoader();
 	const reportUsage = useUsageDataReporter();
@@ -218,16 +215,10 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 			await fetchPortfolio();
 
 			if (shouldRefreshForecasts) {
-				await portfolioService.refreshForecastsForPortfolio(portfolio.id);
+				await askForForecasts({ level: unitLevel, number: portfolio.id });
 			}
 		},
-		[
-			portfolio,
-			unitService,
-			portfolioService,
-			fetchPortfolio,
-			unitListsChanged,
-		],
+		[portfolio, unitService, unitLevel, fetchPortfolio, unitListsChanged],
 	);
 
 	const onRefreshFeatures = async () => {

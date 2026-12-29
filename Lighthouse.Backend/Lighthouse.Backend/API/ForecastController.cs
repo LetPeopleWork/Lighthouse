@@ -1,4 +1,5 @@
 ﻿using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
@@ -31,6 +32,7 @@ namespace Lighthouse.Backend.API
         /// about a portfolio that does not exist would be a claim about a run that will never happen.
         /// </summary>
         [HttpPost("update/{id:int}")]
+        [ReplacedByGraphQl]
         [RbacGuard(RbacGuardRequirement.PortfolioWrite, ScopeIdRouteKey = "id")]
         public async Task<ActionResult> UpdateForecastForProject(int id, CancellationToken cancellationToken)
         {
@@ -50,6 +52,7 @@ namespace Lighthouse.Backend.API
         /// a change that was never going to come.
         /// </summary>
         [HttpPost("update-portfolios-for-team/{teamId:int}")]
+        [ReplacedByGraphQl]
         [RbacGuard(RbacGuardRequirement.TeamWrite, ScopeIdRouteKey = "teamId")]
         public async Task<ActionResult<int>> UpdateForecastsForUpperUnitsOfLeafUnit(int teamId, CancellationToken cancellationToken)
         {
@@ -59,6 +62,7 @@ namespace Lighthouse.Backend.API
         }
 
         [HttpPost("itemprediction/{id:int}")]
+        [ReplacedByGraphQl]
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "id")]
         public ActionResult<ManualForecastDto> RunItemCreationPrediction(int id, [FromBody] ItemCreationPredictionInputDto input)
         {
@@ -79,6 +83,7 @@ namespace Lighthouse.Backend.API
         }
 
         [HttpPost("manual/{id:int}")]
+        [ReplacedByGraphQl]
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "id")]
         public async Task<ActionResult<ManualForecastDto>> RunManualForecastAsync(int id, [FromBody] ManualForecastInputDto input)
         {
@@ -104,6 +109,7 @@ namespace Lighthouse.Backend.API
         private static ForecastDto ToDto(ItemCountForecast itemCount) => new() { Probability = itemCount.Percentile, Value = itemCount.Count };
 
         [HttpPost("backtest/{teamId:int}")]
+        [ReplacedByGraphQl]
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "teamId")]
         public ActionResult<BacktestResultDto> RunBacktest(int teamId, [FromBody] BacktestInputDto input)
         {
