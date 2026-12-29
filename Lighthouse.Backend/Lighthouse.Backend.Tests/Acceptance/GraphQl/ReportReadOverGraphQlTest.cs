@@ -187,19 +187,20 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
             }
         }
 
-        [TestCase(false, 0, false, TestName = "A free instance with no report of the unit may create one")]
-        [TestCase(false, 2, true, TestName = "A free instance holding more reports than the limit may create none")]
-        [TestCase(true, 1, false, TestName = "A Premium instance may create more than the free limit")]
-        public async Task What_may_still_be_created_for_a_unit_follows_the_licence_and_its_reports(bool premium, int stored, bool blocked)
+        [TestCase(false, "", false, TestName = "A free instance with no report of the unit may create one")]
+        [TestCase(false, "then-and-now then-and-now", false, TestName = "A free instance holding more reports of one type than the limit may create one of another type")]
+        [TestCase(false, "then-and-now metrics", true, TestName = "A free instance holding a report of every type may create none")]
+        [TestCase(true, "then-and-now metrics", false, TestName = "A Premium instance may create more than the free limit")]
+        public async Task What_may_still_be_created_for_a_unit_follows_the_licence_and_its_reports(bool premium, string stored, bool blocked)
         {
             GivenAccessRulesAreOff(premium);
-            await GivenAUnit(1, 7, [.. Enumerable.Range(1, stored).Select(id => new ReportToStore(id, $"Report {id}"))]);
+            await GivenAUnit(1, 7, [.. stored.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select((type, place) => new ReportToStore(place + 1, $"Report {place + 1}") { Template = type })]);
 
             var answer = await WhenAsked(Nobody, "{ unit(level: 1, number: 7) { reportCreation { blockedByLimit freeLimit } } }");
 
             var limit = new JsonObject { ["blockedByLimit"] = blocked, ["freeLimit"] = 1 };
             var expected = new JsonObject { ["data"] = new JsonObject { ["unit"] = new JsonObject { ["reportCreation"] = limit } } };
-            AssertSameContent(answer, expected, $"WHAT: with {stored} reports and Premium {premium} the answer was {answer}. WHY: the page offers to create a report only where one can be made. HOW: answer the free limit and whether it is used up, as the report rules decide it.");
+            AssertSameContent(answer, expected, $"WHAT: with the reports [{stored}] and Premium {premium} the answer was {answer}. WHY: the page offers to create a report only where one can be made. HOW: answer the free limit and whether it is used up, as the report rules decide it.");
         }
 
         private static JsonObject Frozen(string values) => JsonNode.Parse(values)!.AsObject();

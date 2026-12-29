@@ -14,13 +14,17 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
     {
         private const string InvalidRequest = "invalid-request";
 
+        private const string OnlyAMetricsReportNamesCharts = "A metrics report needs its number of days back and its sections in metrics, and no other type of report takes them.";
+
+        private const string AMetricsReportNamesNothingElse = "A metrics report takes no windows, no shown metrics and no sections of another type of report.";
+
         [UnitWrite]
         public async Task<ReportPayload> CreateReport(UnitKey unit, NewReportInput report, IReportOwnerLookup owners, IReportCommands commands, IReportQueries queries)
         {
             var owner = UnitReportsField.OwnerOf(unit, owners);
             var newReport = NewReportOf(report);
 
-            return Answer(await commands.Create(owner, newReport, LayoutChoiceOf(report.Sections, report.NotesInPdf)), owner, queries);
+            return Answer(await commands.Create(owner, newReport, LayoutChoiceOf(report)), owner, queries);
         }
 
         [UnitWrite]
@@ -46,12 +50,36 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
 
         internal static NewReport NewReportOf(NewReportInput report)
         {
+            if (MixOfTypesIn(report) is string mix)
+            {
+                throw InvalidRequestSaying(mix);
+            }
+
             var thenAndNow = report.ThenAndNow is { } windows ? new NewThenAndNow(windows.ThenEndDate, windows.ThenLengthDays, windows.NowLengthDays) : null;
             return NewReportFactory.Of(report.TemplateKey, report.Name, report.ShownMetricKeys, thenAndNow)
                 ?? throw InvalidRequestSaying(NewReportFactory.ThenAndNowIncomplete);
         }
 
-        internal static ReportLayoutChoice LayoutChoiceOf(IReadOnlyList<ReportSectionInput>? sections, ReportNotesInPdf? notesInPdf)
+        internal static ReportLayoutChoice LayoutChoiceOf(NewReportInput report)
+            => LayoutChoiceOf(report.Sections, report.NotesInPdf) with
+            {
+                Metrics = report.Metrics is { } metrics ? new AskedMetricsReport(metrics.DaysBack, [.. metrics.Sections.Select(section => new AskedMetricsSection(section.Chart))]) : null,
+            };
+
+        private static string? MixOfTypesIn(NewReportInput report)
+        {
+            var isMetricsReport = report.TemplateKey == MetricsReportTemplate.TemplateKey;
+            if (isMetricsReport != report.Metrics is not null)
+            {
+                return OnlyAMetricsReportNamesCharts;
+            }
+
+            return isMetricsReport && (report.ThenAndNow is not null || report.Sections is not null || report.ShownMetricKeys.Count > 0)
+                ? AMetricsReportNamesNothingElse
+                : null;
+        }
+
+        private static ReportLayoutChoice LayoutChoiceOf(IReadOnlyList<ReportSectionInput>? sections, ReportNotesInPdf? notesInPdf)
             => new(
                 sections is null ? null : [.. sections.Select(section => new AskedSection(section.Id, section.MetricSettings?.Numbers))],
                 notesInPdf is { } asked ? NotesChoiceOf(asked) : null);

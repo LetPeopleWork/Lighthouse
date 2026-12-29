@@ -22421,7 +22421,8 @@
       },
       "UsageDataReportTemplate": {
         "enum": [
-          "ThenAndNow"
+          "ThenAndNow",
+          "Metrics"
         ],
         "type": "string"
       },

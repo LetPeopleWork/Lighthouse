@@ -72,6 +72,10 @@
 									]
 								}
 							]
+						},
+						{
+							"templateKey": "metrics",
+							"metrics": []
 						}
 					]
 				}

@@ -11,6 +11,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
             descriptor.Name("ReportCreation").BindFieldsExplicitly();
             descriptor.Field(creation => creation.BlockedByLimit);
             descriptor.Field(creation => creation.FreeLimit);
+            descriptor.Field(creation => creation.BlockedTemplateKeys);
         }
     }
 }

@@ -15,6 +15,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         private readonly HashSet<string> offeredTemplateKeys = templates.Select(template => template.Key).ToHashSet(StringComparer.Ordinal);
 
+        private readonly HashSet<string> templateKeysForOneUnitOnly = templates.Where(template => template.IsForOneUnitOnly).Select(template => template.Key).ToHashSet(StringComparer.Ordinal);
+
         public async Task<IReadOnlyList<ReportOwnerOutcome>> CreateForEach(IReadOnlyList<ReportOwner> owners, NewReport request, ReportLayoutChoice layout, IReportOwnerWriteAccess writeAccess)
         {
             var started = timeProvider.GetTimestamp();
@@ -45,7 +47,9 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             ReportOutcome<ReportRead> created;
             try
             {
-                created = await commands.Create(owner, request, layout);
+                created = templateKeysForOneUnitOnly.Contains(request.TemplateKey)
+                    ? ReportOutcome<ReportRead>.Refused(ReportRefusalCodes.TemplateNotSupported)
+                    : await commands.Create(owner, request, layout);
             }
             catch (Exception failure) when (failure is DbUpdateException or ReportOwnerGoneException)
             {

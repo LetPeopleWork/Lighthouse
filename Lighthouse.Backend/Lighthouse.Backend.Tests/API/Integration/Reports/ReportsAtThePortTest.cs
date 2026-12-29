@@ -462,6 +462,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             services.AddScoped<IReportMetric, ArrivalsReportMetric>();
             services.AddScoped<ReportMetricCatalog>();
             services.AddScoped<IReportTemplate, ThenAndNowTemplate>();
+            services.AddScoped<IReportTemplate, MetricsReportTemplate>();
             services.AddScoped<IReportQueries, ReportQueries>();
             services.AddScoped<IReportCommands, ReportCommands>();
             services.AddScoped<IReportBulkCommands, ReportBulkCommands>();
@@ -533,7 +534,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
         {
             var owner = AnOwner(ownerKind);
 
-            var offered = TheTypesOfReportFor(owner).Value!.Templates.Single().Metrics.Select(metric => metric.Key).ToList();
+            var offered = TheTypesOfReportFor(owner).Value!.Templates.Single(type => type.TemplateKey == ThenAndNowTemplate.TemplateKey).Metrics.Select(metric => metric.Key).ToList();
             var created = await CreateAReport(owner, ArrivalsOverThirtyDays);
             Assert.That(created.Status, Is.EqualTo(ReportOutcomeStatus.Done), $"the report was not created: {created.Code}");
             var read = ReadAReport(owner, created.Value!.Id);

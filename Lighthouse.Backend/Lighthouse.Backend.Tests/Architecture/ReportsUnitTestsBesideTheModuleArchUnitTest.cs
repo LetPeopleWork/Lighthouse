@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] BuildOutputFolders = ["bin/", "obj/"];
 
-        private static readonly string[] DomainTests = ["ReportCapPolicyTest", "ReportNotesChoiceTest", "ReportSectionsTest", "ReportWindowPolicyTest", "StoredNotesChoiceTest"];
+        private static readonly string[] DomainTests = ["MetricsReportRangeTest", "MetricsReportSectionsTest", "ReportCapPolicyTest", "ReportNotesChoiceTest", "ReportSectionsTest", "ReportWindowPolicyTest", "StoredNotesChoiceTest"];
 
         private static readonly string[] MetricsTests =
         [
@@ -44,6 +44,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "ReportOwnerLookupTest",
             "ReportQueriesTest",
             "LeafUnitReportMetricSeriesTest",
+            "MetricsReportTemplateTest",
             "ThenAndNowTemplateEditTest",
             "ThenAndNowTemplateTest",
         ];
@@ -88,11 +89,11 @@ namespace Lighthouse.Backend.Tests.Architecture
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(all, Has.Count.EqualTo(22).And.Unique, $"The list of Reports unit tests holds {all.Count} entries. Why it matters: the move is judged against the 22 unit tests that exist, and a shorter or doubled list lets one stay behind unseen. How to fix: list each of the 22 once.");
-                Assert.That(DomainTests, Has.Length.EqualTo(5), "Domain holds the two policy tests and those of the notes choice, how it is stored, and the sections. Why it matters: the layer split is part of what is promised. How to fix: list ReportCapPolicyTest, ReportNotesChoiceTest, ReportSectionsTest, ReportWindowPolicyTest and StoredNotesChoiceTest.");
+                Assert.That(all, Has.Count.EqualTo(25).And.Unique, $"The list of Reports unit tests holds {all.Count} entries. Why it matters: the move is judged against the 25 unit tests that exist, and a shorter or doubled list lets one stay behind unseen. How to fix: list each of the 25 once.");
+                Assert.That(DomainTests, Has.Length.EqualTo(7), "Domain holds the two policy tests and those of the notes choice, how it is stored, the sections and the range and sections of a metrics report. Why it matters: the layer split is part of what is promised. How to fix: list MetricsReportRangeTest, MetricsReportSectionsTest, ReportCapPolicyTest, ReportNotesChoiceTest, ReportSectionsTest, ReportWindowPolicyTest and StoredNotesChoiceTest.");
                 Assert.That(MetricsTests, Has.Length.EqualTo(5), "Application/Metrics holds the five metric and series-summary tests. Why it matters: the layer split is part of what is promised. How to fix: list the five.");
                 Assert.That(PersistenceTests, Has.Length.EqualTo(1), "Adapters/Persistence holds the repository test. Why it matters: the layer split is part of what is promised. How to fix: list ReportRepositoryTest.");
-                Assert.That(ApplicationTests, Has.Length.EqualTo(11), "Application holds the other eleven tests. Why it matters: the layer split is part of what is promised. How to fix: list the eleven.");
+                Assert.That(ApplicationTests, Has.Length.EqualTo(12), "Application holds the other twelve tests. Why it matters: the layer split is part of what is promised. How to fix: list the twelve.");
             }
         }
 

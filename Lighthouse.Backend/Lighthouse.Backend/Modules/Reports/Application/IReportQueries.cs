@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Reports;
 using Lighthouse.Backend.Modules.Reports.Domain;
 
@@ -22,5 +23,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         /// <summary>Every section a type of report can show; none for a type this version does not know.</summary>
         IReadOnlyList<OfferedSection> OfferedSections(string templateKey);
+
+        /// <summary>The charts a type of report can hold for a unit of this level; none for a type without charts or one this version does not know.</summary>
+        IReadOnlyList<string> ChartKeys(string templateKey, LevelRole role);
     }
 }

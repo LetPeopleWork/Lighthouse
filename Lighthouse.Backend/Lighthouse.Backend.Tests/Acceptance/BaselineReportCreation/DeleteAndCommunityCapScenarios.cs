@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(belowTheCap, Is.False);
-                Assert.That(atTheCap.CreationBlockedByCap, Is.True);
+                Assert.That(atTheCap.CreationBlockedByCap, Is.False, "the place of another type of report is still free");
                 Assert.That(atTheCap.CommunityCap, Is.EqualTo(1));
                 ThenItIsRefusedFor(refused, ReportRefusalCodes.ReportCapReached);
                 Assert.That(ReportNamesIn(TheListOf(lightspeed)), Is.EqualTo(TheEngagementStartAlone));
@@ -162,7 +162,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
                 ThenItIsRefusedFor(refused, ReportRefusalCodes.ReportCapReached);
                 Assert.That(deleted, Is.EqualTo(ReportOutcomeStatus.Done));
                 Assert.That(afterOneDelete.Reports, Has.Count.EqualTo(3));
-                Assert.That(afterOneDelete.CreationBlockedByCap, Is.True, "three reports are still above Community's one");
+                Assert.That(afterOneDelete.CreationBlockedByCap, Is.False, "three reports are above Community's one, and the place of another type of report is still free");
             }
         }
 
@@ -244,7 +244,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             using (Assert.EnterMultipleScope())
             {
                 ThenItIsRefusedFor(refused, ReportRefusalCodes.ReportCapReached);
-                Assert.That(stillListed.CreationBlockedByCap, Is.True);
+                Assert.That(stillListed.CreationBlockedByCap, Is.False, "the place of another type of report is still free");
                 Assert.That(ReportNamesIn(stillListed), Is.EqualTo(TheEngagementStartAlone));
             }
         }
