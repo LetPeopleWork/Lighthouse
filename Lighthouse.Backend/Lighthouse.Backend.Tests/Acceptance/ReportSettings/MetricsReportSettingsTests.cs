@@ -237,6 +237,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSettings
             "cycle-time-scatterplot: sleLine percentileLines hideOutliers namedCycleTime",
             "work-item-aging: sleLine percentileLines ageLinesFrom background",
             "feature-size: percentileLines sizeAgainst states",
+            "time-per-state: namedCycleTime",
         ];
 
         private static readonly string[] OnlyNotOnThisChart = ["SETTING_NOT_ON_THIS_CHART"];

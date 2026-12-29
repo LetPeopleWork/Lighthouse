@@ -423,6 +423,231 @@
 "stimulus": "F527",
 "user_result": "F529"
 }
+],
+"S2": [
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F533",
+"test": "A_report_keeps_what_each_of_these_charts_is_set_to_show",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/OtherChartSettingsTests.cs"
+},
+"expected": "F531",
+"stimulus": "F530",
+"user_result": "F532"
+},
+{
+"covers": [
+"P1",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Each_chart_accepts_these_settings_only_where_it_has_them",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/OtherChartSettingsTests.cs"
+},
+"expected": "F535",
+"stimulus": "F534",
+"user_result": "F536"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Every_choice_a_chart_offers_on_the_Metrics_tab_can_be_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/OtherChartSettingsTests.cs"
+},
+"expected": "F538",
+"stimulus": "F537",
+"user_result": "F539"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_choice_outside_the_list_is_refused_and_nothing_is_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/OtherChartSettingsTests.cs"
+},
+"expected": "F541",
+"stimulus": "F540",
+"user_result": "F542"
+},
+{
+"covers": [
+"P3",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "on the report page: %s",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+},
+"expected": "F544",
+"stimulus": "F543",
+"user_result": "F545"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "on paper: %s",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+},
+"expected": "F547",
+"stimulus": "F546",
+"user_result": "F472"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "leave the line of %s and its legend away where it is switched off, and keep both where nothing is said",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+},
+"expected": "F549",
+"stimulus": "F548",
+"user_result": "F550"
+},
+{
+"covers": [
+"P2",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "ask for what each section is set to, and for the tab's start where nothing is said",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+},
+"expected": "F552",
+"stimulus": "F551",
+"user_result": "F553"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "say why in place of a filtered chart when %s, and draw the others",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+},
+"expected": "F555",
+"stimulus": "F554",
+"user_result": "F556"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "say in the section that the chosen Cycle Time of the time per state no longer exists",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+},
+"expected": "F558",
+"stimulus": "F557",
+"user_result": "F559"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "show both the completed and the ongoing time per state",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+},
+"expected": "F561",
+"stimulus": "F560",
+"user_result": "F562"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "%s",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+},
+"expected": "F564",
+"stimulus": "F563",
+"user_result": "F565"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "come back from a chart as they were stored: %j",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.others.test.ts"
+},
+"expected": "F567",
+"stimulus": "F566",
+"user_result": "F568"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F190"
+],
+"test": "No chart of a metrics report has a control",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+},
+"expected": "F570",
+"stimulus": "F569",
+"user_result": "F571"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F191"
+],
+"test": "The other charts of a metrics report",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+},
+"expected": "F573",
+"stimulus": "F572",
+"user_result": "F574"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "A_report_keeps_what_each_of_these_charts_is_set_to_show",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/OtherChartSettingsTests.cs"
+},
+"expected": "F576",
+"stimulus": "F575",
+"user_result": "F577"
+}
 ]
 },
 "counters": {
@@ -430,7 +655,7 @@
 "C": 11,
 "D": 4,
 "E": 18,
-"F": 529,
+"F": 577,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -4538,9 +4763,57 @@
 "F528": "Neither chart has a switch, selector or clickable legend",
 "F529": "A report looks the same on every level",
 "F53": "A control on a report chart, a default drawn over a setting, a lost unknown member, or a stored wrong setting",
+"F530": "Create a report with each remaining setting set and read it back",
+"F531": "Each setting is answered and stored as sent, a switched-off one included",
+"F532": "What the author set is what every reader gets",
+"F533": "the browser ignores a stored setting",
+"F534": "Ask for each of these settings on every chart in the list",
+"F535": "Only the charts that have a setting take it, every other one refuses and says the chart does not have it",
+"F536": "Nobody can store a setting a chart does not have",
+"F537": "Store each choice the Metrics tab offers for percentiles, horizon and measure",
+"F538": "Every one is accepted",
+"F539": "The author picks among the same choices as on the Metrics tab",
+"F540": "Ask for a percentile source, horizon or measure that is not offered",
+"F541": "Refused as an unknown selection and nothing is stored",
+"F542": "A report never holds a choice that cannot be drawn",
+"F543": "Open a report holding every chart the list offers, with a licence and a forecast filter on the unit",
+"F544": "No chart has a switch, selector, toggle or clickable legend",
+"F545": "What a chart shows is what the report says",
+"F546": "Open the print page of a report holding every chart the list offers",
+"F547": "No chart on paper has a control",
+"F548": "Switch off the WIP limit line or the trend line beside an untouched copy of the chart",
+"F549": "The switched-off line and its legend entry are gone, the untouched copy keeps both",
 "F55": "Metrics tab and report behave as before",
+"F550": "Each section shows the lines it was set to",
+"F551": "Open sections set to a horizon, a measure or filtered throughput beside untouched ones",
+"F552": "Each section shows the set choice and an untouched one what the Metrics tab starts with",
+"F553": "The report shows what its author set",
+"F554": "Open a report with filtered sections after the forecast filter or the licence is gone",
+"F555": "Each filtered section says why in place of the chart and the others still draw",
+"F556": "Unfiltered numbers never stand under a filtered setting",
+"F557": "Open a time per state section set to a Cycle Time that was deleted",
+"F558": "The section says the Cycle Time no longer exists",
+"F559": "A lost choice is said, not drawn as something else",
 "F56": "One mechanism for every chart: components/Common/Charts/chartSettings.ts holds a ChartSettings context and useChartChoice(member, own state). Without a provider (Metrics tab) it answers the own state and its setter; with one (report) it answers the given value, else the default, and no setter. Every control is drawn only when there is a setter; a legend without setter draws plain labels of what is drawn (no button role, hidden entries left out). ChartInAFrame and PrintedChart take the settings and provide the context above the component calling useChart, so page and paper are the same. Hover and click-for-items are untouched.",
+"F560": "Open a time per state section",
+"F561": "Completed and ongoing time are both shown with no item picker or toggle",
+"F562": "The reader sees both without switching",
+"F563": "Open the settings of a throughput section with and without licence and forecast filter",
+"F564": "Filtered throughput is offered only with both",
+"F565": "The author is offered what can be drawn",
+"F566": "Hand the new stored settings to a chart and back",
+"F567": "They come back as stored",
+"F568": "A saved choice is not lost on an edit",
+"F569": "Put each chart of the server's list into a report and open it",
 "F57": "Closed table, first part (member: values, default = a fresh Metrics tab). cycle-time-scatterplot: sleLine on|off, on; percentileLines subset of 50 70 85 95, default = the tab's (of equal values only the highest); hideOutliers on|off, on; namedCycleTime id, none = default Cycle Time. work-item-aging: sleLine, off; percentileLines; ageLinesFrom cycle-time|work-item-age, cycle-time; background off|pace-percentiles, off (a report ignores the browser's remembered choice). feature-size: percentileLines; sizeAgainst estimate|cycle-time|closed-date, estimate when estimation is ready else cycle-time; states non-empty subset of to-do doing done, done. The other charts take no setting in this slice and keep their controls until S2; every section takes a title.",
+"F570": "Each chart is drawn and offers nothing to switch",
+"F571": "No chart of a report can be changed by its reader",
+"F572": "Open each new setting once set and once unset",
+"F573": "The set value is drawn, else the Metrics tab's start",
+"F574": "A report shows its settings and otherwise the usual start",
+"F575": "Send every new setting through the schema and read it back",
+"F576": "It is stored and answered as sent",
+"F577": "A saved setting is what a reader gets",
 "F58": "On scatterplot, aging and Feature Size the controls no setting covers are drawn as the tab starts and become plain legend in a report: item-type chips all shown. The outlier chip lives in the widget header, which paper does not offer: with a settings provider the chart offers no chip to the header and draws a plain line in the body, the same on page and paper: '3 outliers are not drawn on the chart.' or '1 outlier is not drawn on the chart.' (number and words from utils/charts/outlierWording.ts), no line when there are none or when outliers are shown.",
 "F59": "Wire and stored form: one flat object MetricsReportChartSettings with every member nullable (input and output), checked against the catalog's per-chart table. Chosen over a union per chart: GraphQL has no input union, 23 types would repeat shared members, and the query stays one object per section with no resolver and no nested list. Stored flat in the section's settings object beside chart; title is a member of the section. Absent member = default. An edit that sends a section without settings (or title) leaves them; with settings it sets the sent members, removes readable ones not sent, and keeps unreadable and unknown ones. Title: trimmed, empty removes it. A stored report without settings reads as all defaults and is never rewritten.",
 "F6": "A chart set to a named Cycle Time that was deleted since says so in its section; so does a chart set to filtered throughput whose unit has no filter any more; the report still opens and the other sections still show. A setting that this version does not know is kept when the report is edited. A setting a chart does not have is refused when asked for, and nothing is stored",

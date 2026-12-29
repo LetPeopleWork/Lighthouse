@@ -890,6 +890,497 @@ None.
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P1
+
+P2
+
+```text
+Create a report with each remaining setting set and read it back
+```
+
+```text
+Each setting is answered and stored as sent, a switched-off one included
+```
+
+```text
+What the author set is what every reader gets
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/OtherChartSettingsTests\.cs
+
+A\_report\_keeps\_what\_each\_of\_these\_charts\_is\_set\_to\_show
+
+```text
+the browser ignores a stored setting
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P4
+
+```text
+Ask for each of these settings on every chart in the list
+```
+
+```text
+Only the charts that have a setting take it, every other one refuses and says the chart does not have it
+```
+
+```text
+Nobody can store a setting a chart does not have
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/OtherChartSettingsTests\.cs
+
+Each\_chart\_accepts\_these\_settings\_only\_where\_it\_has\_them
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Store each choice the Metrics tab offers for percentiles, horizon and measure
+```
+
+```text
+Every one is accepted
+```
+
+```text
+The author picks among the same choices as on the Metrics tab
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/OtherChartSettingsTests\.cs
+
+Every\_choice\_a\_chart\_offers\_on\_the\_Metrics\_tab\_can\_be\_stored
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Ask for a percentile source, horizon or measure that is not offered
+```
+
+```text
+Refused as an unknown selection and nothing is stored
+```
+
+```text
+A report never holds a choice that cannot be drawn
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/OtherChartSettingsTests\.cs
+
+A\_choice\_outside\_the\_list\_is\_refused\_and\_nothing\_is\_stored
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+P13
+
+```text
+Open a report holding every chart the list offers, with a licence and a forecast filter on the unit
+```
+
+```text
+No chart has a switch, selector, toggle or clickable legend
+```
+
+```text
+What a chart shows is what the report says
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.otherSettings\.test\.tsx
+
+on the report page\: \%s
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Open the print page of a report holding every chart the list offers
+```
+
+```text
+No chart on paper has a control
+```
+
+```text
+The PDF looks like the report
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.otherSettings\.test\.tsx
+
+on paper\: \%s
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P3
+
+```text
+Switch off the WIP limit line or the trend line beside an untouched copy of the chart
+```
+
+```text
+The switched-off line and its legend entry are gone, the untouched copy keeps both
+```
+
+```text
+Each section shows the lines it was set to
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.otherSettings\.test\.tsx
+
+leave the line of \%s and its legend away where it is switched off\, and keep both where nothing is said
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P13
+
+```text
+Open sections set to a horizon, a measure or filtered throughput beside untouched ones
+```
+
+```text
+Each section shows the set choice and an untouched one what the Metrics tab starts with
+```
+
+```text
+The report shows what its author set
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.otherSettings\.test\.tsx
+
+ask for what each section is set to\, and for the tab\'s start where nothing is said
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Open a report with filtered sections after the forecast filter or the licence is gone
+```
+
+```text
+Each filtered section says why in place of the chart and the others still draw
+```
+
+```text
+Unfiltered numbers never stand under a filtered setting
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.otherSettings\.test\.tsx
+
+say why in place of a filtered chart when \%s\, and draw the others
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Open a time per state section set to a Cycle Time that was deleted
+```
+
+```text
+The section says the Cycle Time no longer exists
+```
+
+```text
+A lost choice is said, not drawn as something else
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.otherSettings\.test\.tsx
+
+say in the section that the chosen Cycle Time of the time per state no longer exists
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Open a time per state section
+```
+
+```text
+Completed and ongoing time are both shown with no item picker or toggle
+```
+
+```text
+The reader sees both without switching
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.otherSettings\.test\.tsx
+
+show both the completed and the ongoing time per state
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Open the settings of a throughput section with and without licence and forecast filter
+```
+
+```text
+Filtered throughput is offered only with both
+```
+
+```text
+The author is offered what can be drawn
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.otherSettings\.test\.tsx
+
+\%s
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Hand the new stored settings to a chart and back
+```
+
+```text
+They come back as stored
+```
+
+```text
+A saved choice is not lost on an edit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/reportChartSettings\.others\.test\.ts
+
+come back from a chart as they were stored\: \%j
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Put each chart of the server's list into a report and open it
+```
+
+```text
+Each chart is drawn and offers nothing to switch
+```
+
+```text
+No chart of a report can be changed by its reader
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.otherSettings\.test\.tsx
+
+No chart of a metrics report has a control
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Open each new setting once set and once unset
+```
+
+```text
+The set value is drawn, else the Metrics tab's start
+```
+
+```text
+A report shows its settings and otherwise the usual start
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.otherSettings\.test\.tsx
+
+The other charts of a metrics report
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Send every new setting through the schema and read it back
+```
+
+```text
+It is stored and answered as sent
+```
+
+```text
+A saved setting is what a reader gets
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/OtherChartSettingsTests\.cs
+
+A\_report\_keeps\_what\_each\_of\_these\_charts\_is\_set\_to\_show
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
