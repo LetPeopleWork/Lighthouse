@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { useChartChoice } from "../../../../components/Common/Charts/chartSettings";
+import { useChartState } from "../../../../components/Common/Charts/chartSettings";
 import type { DayRange } from "../../reads/metricRead";
 import type { ChartUnit } from "../chartUnit";
 import { StandAlone } from "../StandAlone";
@@ -12,7 +11,7 @@ export function useThroughputWithFilter(
 	unit: ChartUnit,
 	range: DayRange,
 ): ChartView {
-	const [filtered, setFiltered] = useChartChoice("filtered", useState(false));
+	const [filtered, setFiltered] = useChartState("filtered", false);
 	const view = useThroughputChart(unit, range, {
 		filtered,
 		onFilteredChange: setFiltered,

@@ -1,7 +1,6 @@
-import { useState } from "react";
 import {
 	AT_FIRST,
-	useChartChoice,
+	useChartState,
 } from "../../../../components/Common/Charts/chartSettings";
 import type { DayRange } from "../../reads/metricRead";
 import type { ChartUnit } from "../chartUnit";
@@ -15,13 +14,10 @@ export function useCycleTimeScatterplotWithChoices(
 	unit: ChartUnit,
 	range: DayRange,
 ): ChartView {
-	const [definitionId, setDefinitionId] = useChartChoice(
-		"namedCycleTime",
-		useState<number | null>(null),
-	);
-	const [hideOutliers, setHideOutliers] = useChartChoice(
+	const [definitionId, setDefinitionId] = useChartState("namedCycleTime", null);
+	const [hideOutliers, setHideOutliers] = useChartState(
 		"hideOutliers",
-		useState(AT_FIRST.hideOutliers),
+		AT_FIRST.hideOutliers,
 	);
 	// The Metrics tab goes back to the default by itself; a report asks for what it was set to.
 	const askedFor = setDefinitionId === undefined ? definitionId : null;

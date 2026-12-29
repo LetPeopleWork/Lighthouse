@@ -12,7 +12,7 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import { hexToRgba } from "../../../utils/theme/colors";
-import { useChartChoice } from "./chartSettings";
+import { useChartState } from "./chartSettings";
 
 export interface AreaChartItem {
 	index: number;
@@ -35,10 +35,7 @@ const StackedAreaChart: React.FC<StackedAreaChartProps> = ({
 }) => {
 	const theme = useTheme();
 	const [chartData, setChartData] = useState<Date[]>([]);
-	const [showTrend, setShowTrend] = useChartChoice(
-		"trendLine",
-		useState<boolean>(true),
-	);
+	const [showTrend, setShowTrend] = useChartState("trendLine", true);
 
 	const sortedAreas = [...areas].sort((a, b) => a.index - b.index);
 

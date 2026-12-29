@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { useChartChoice } from "../../../../components/Common/Charts/chartSettings";
+import { useChartState } from "../../../../components/Common/Charts/chartSettings";
 import type { WithinSleHorizon } from "../../../../models/Metrics/WithinSleOverTime";
 import WithinSleOverTimeWidget from "../../../../pages/Common/MetricsView/WithinSleOverTimeWidget";
 import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
@@ -46,10 +45,7 @@ export function useWithinSleOverTimeWithHorizon(
 	unit: ChartUnit,
 	range: DayRange,
 ): ChartView {
-	const [horizon, setHorizon] = useChartChoice(
-		"horizonDays",
-		useState<WithinSleHorizon>(30),
-	);
+	const [horizon, setHorizon] = useChartState("horizonDays", 30);
 	return useWithinSleOverTimeChart(unit, range, {
 		horizon,
 		onHorizonChange: setHorizon,

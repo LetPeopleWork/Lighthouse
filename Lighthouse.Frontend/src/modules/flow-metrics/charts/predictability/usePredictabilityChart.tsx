@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { useChartChoice } from "../../../../components/Common/Charts/chartSettings";
+import { useChartState } from "../../../../components/Common/Charts/chartSettings";
 import ThroughputChartFilterToggle from "../../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
 import { useLicenseRestrictions } from "../../../../hooks/useLicenseRestrictions";
 import { computePredictabilityScoreRag } from "../../../../pages/Common/MetricsView/ragRulesOverview";
@@ -22,7 +21,7 @@ export function usePredictabilityChart(
 	unit: ChartUnit,
 	range: DayRange,
 ): ChartView {
-	const [filtered, setFiltered] = useChartChoice("filtered", useState(false));
+	const [filtered, setFiltered] = useChartState("filtered", false);
 	const { licenseStatus } = useLicenseRestrictions();
 	const terms = useRagTerms();
 	const everything = useMetricRead(predictabilityRead, unit, range);

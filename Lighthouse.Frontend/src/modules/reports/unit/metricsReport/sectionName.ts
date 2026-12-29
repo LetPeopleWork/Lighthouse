@@ -111,7 +111,11 @@ const settingOf = (
 ) => (settings as StoredChartSettings | null | undefined)?.[member] ?? null;
 
 const comparable = (value: unknown): string =>
-	JSON.stringify(Array.isArray(value) ? value.map(String).sort() : value);
+	JSON.stringify(
+		Array.isArray(value)
+			? value.map(String).sort((one, other) => one.localeCompare(other))
+			: value,
+	);
 
 /** The chart's name, followed by what this section is set to where the copies of the chart differ. */
 const toldApart = (

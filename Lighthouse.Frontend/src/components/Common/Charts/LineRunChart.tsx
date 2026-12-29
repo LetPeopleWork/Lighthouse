@@ -17,7 +17,7 @@ import type {
 } from "../WorkItemsDialog/workItemsDialogContexts";
 import BaseRunChart from "./BaseRunChart";
 import BlackoutOverlay from "./BlackoutOverlay";
-import { useChartChoice } from "./chartSettings";
+import { useChartState } from "./chartSettings";
 
 interface LineRunChartProps {
 	chartData: RunChartData;
@@ -44,9 +44,9 @@ const LineRunChart: React.FC<LineRunChartProps> = ({
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [dialogTitle, setDialogTitle] = useState<string>("");
 	const [clickedDay, setClickedDay] = useState<Date | undefined>(undefined);
-	const [wipLimitVisible, setWipLimitVisible] = useChartChoice(
+	const [wipLimitVisible, setWipLimitVisible] = useChartState(
 		"wipLimitLine",
-		useState<boolean>(!!wipLimit && wipLimit >= 1),
+		!!wipLimit && wipLimit >= 1,
 	);
 
 	const { getTerm } = useTerminology();

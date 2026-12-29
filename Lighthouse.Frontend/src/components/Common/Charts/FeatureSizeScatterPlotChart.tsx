@@ -45,7 +45,12 @@ import { ForecastLevel } from "../Forecasts/ForecastLevel";
 import HiddenItemsLine from "../WorkItemsDialog/HiddenItemsLine";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
-import { AT_FIRST, type ChartMode, useChartChoice } from "./chartSettings";
+import {
+	AT_FIRST,
+	type ChartMode,
+	useChartChoice,
+	useChartState,
+} from "./chartSettings";
 import LegendChip from "./LegendChip";
 import PercentileLegend from "./PercentileLegend";
 
@@ -420,9 +425,9 @@ const FeatureSizeScatterPlotChart: React.FC<
 	const showEstimationToggle =
 		estimationData?.status === "Ready" && !!estimationData?.estimationUnit;
 
-	const [chartMode, setChartMode] = useChartChoice(
+	const [chartMode, setChartMode] = useChartState(
 		"sizeAgainst",
-		useState<ChartMode>(showEstimationToggle ? "estimation" : "cycleTime"),
+		showEstimationToggle ? "estimation" : "cycleTime",
 	);
 
 	const today = useMemo(() => Date.now(), []);

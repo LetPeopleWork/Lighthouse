@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { useChartChoice } from "../../../../components/Common/Charts/chartSettings";
+import { useChartState } from "../../../../components/Common/Charts/chartSettings";
 import ProcessBehaviourChartBody, {
 	ProcessBehaviourChartType,
 } from "../../../../components/Common/Charts/ProcessBehaviourChart";
@@ -239,7 +238,7 @@ const widgetOf = (metric: ProcessBehaviourMetric) => ({
 		unit: ChartUnit,
 		range: DayRange,
 	): ChartView {
-		const [filtered, setFiltered] = useChartChoice("filtered", useState(false));
+		const [filtered, setFiltered] = useChartState("filtered", false);
 		return useProcessBehaviourChart(unit, range, {
 			metric,
 			filtered,

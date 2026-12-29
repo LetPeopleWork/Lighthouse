@@ -64,6 +64,7 @@ import {
 	AT_FIRST,
 	type PercentileSource,
 	useChartChoice,
+	useChartState,
 	useOwnToggle,
 } from "./chartSettings";
 import LegendChip from "./LegendChip";
@@ -366,9 +367,9 @@ const WorkItemAgingChart: React.FC<WorkItemAgingChartProps> = ({
 	>([]);
 	const [dialogOpen, setDialogOpen] = useState<boolean>(false);
 	const [selectedItems, setSelectedItems] = useState<IWorkItem[]>([]);
-	const [percentileSource, setPercentileSource] = useChartChoice(
+	const [percentileSource, setPercentileSource] = useChartState(
 		"ageLinesFrom",
-		useState<PercentileSource>("cycleTime"),
+		"cycleTime",
 	);
 	const remembered = useAgingBackground();
 	const [background, chooseBackground] = useChartChoice("background", [

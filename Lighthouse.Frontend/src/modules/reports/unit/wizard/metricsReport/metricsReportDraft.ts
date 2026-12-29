@@ -118,7 +118,9 @@ const comparable = (settings: StoredChartSettings | null | undefined) =>
 			.sort(([one], [other]) => one.localeCompare(other))
 			.map(([member, value]) => [
 				member,
-				Array.isArray(value) ? value.map(String).sort() : value,
+				Array.isArray(value)
+					? value.map(String).sort((one, other) => one.localeCompare(other))
+					: value,
 			]),
 	);
 
