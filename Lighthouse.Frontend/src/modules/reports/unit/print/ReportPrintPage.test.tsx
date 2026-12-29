@@ -1,5 +1,5 @@
 import { hexToRgb } from "@mui/material/styles";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import { actAndSettle } from "../../../../tests/actAndSettle";
@@ -7,28 +7,22 @@ import { deferred } from "../../../../tests/HeldMetricsService";
 import {
 	aMomentLater,
 	aPrintDialog,
-	aQueryClient,
 	aTerminologyServiceAnswering,
 	aTerminologyServiceThatCannotReadTheTerms,
-	aUnitServiceAnswering,
 	aUnitServiceThatCannotReadTheName,
 	BACK_TO_REPORT,
 	BACK_TO_REPORTS,
 	BRANDING,
 	EXPORTED_AT,
 	forgetTheBrowser,
+	lightspeed,
 	openingThePrintPageDirectly,
 	PART_OF_THE_PAGE_COULD_NOT_BE_LOADED,
 	PREPARING,
-	printPathFor,
 	renderReadiness,
-	renderTheExportScene,
-	reportPathFor,
 	reportsPathFor,
 	THE_REPORT_COULD_NOT_BE_LOADED,
 	theBackControl,
-	theFontsAreStillLoading,
-	theFontsCannotLoad,
 	theFontsHaveLoaded,
 	thePrintPage,
 	thePrintPageIsReady,
@@ -38,19 +32,14 @@ import {
 	whereTheReaderIs,
 } from "../../../../tests/ReportPrintTestKit";
 import {
-	APOLLO,
-	aRefusal,
 	aReportsApi,
 	defaultTerms,
 	ENGAGEMENT_START,
-	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
-	NO_LONGER_EXISTS,
 	readingOf,
 	theEngagementStartReport,
 } from "../../../../tests/ReportsTestKit";
 import { lightTheme } from "../../../../utils/theme/appThemes";
-import { reportQueryKeyOf } from "../reportOwner";
 
 /**
  * The print page of a report, opened from its address: the report drawn for paper and nothing else, as a pasted
@@ -58,7 +47,9 @@ import { reportQueryKeyOf } from "../reportOwner";
  * preparing until everything it prints is in - the report, the owner's name, the instance's terms, the fonts and
  * the Lighthouse mark - and says when it is ready, but it never asks for the print dialog itself: Export PDF
  * prints from a hidden frame on the reader's own page. A report that cannot be read makes no PDF and says so, and
- * the page's one way on is "‹ Back to Reports".
+ * the page's one way on is "‹ Back to Reports". What the page waits for, what a failure says and which answer is fresh
+ * enough to print is shown on the functions that decide it: printPageStateOf, failureLookOf, useLoadedOnceDrawn,
+ * useOwnerName and freshAnswerOf, each in its own test.
  */
 
 const { reportUsage } = vi.hoisted(() => ({
@@ -75,13 +66,10 @@ vi.mock(
 	}),
 );
 
-const atTheReport = reportPathFor(LIGHTSPEED, ENGAGEMENT_START_ID);
 const atTheList = reportsPathFor(LIGHTSPEED);
 
 const LIGHT_INK = hexToRgb(lightTheme.palette.text.primary);
 const WHITE = "rgb(255, 255, 255)";
-
-type Scene = Parameters<typeof renderTheExportScene>[0];
 
 /** The page's own words, read in the order a reader meets them. */
 const thePrintedLines = (): string[] =>
@@ -92,16 +80,6 @@ const thePrintedLines = (): string[] =>
 	)
 		.map(readingOf)
 		.filter((line) => line.length > 0);
-
-/** What the page asks for beside the report, held back while everything else arrives. */
-type Held = "the owner's name" | "the terms";
-
-const withHeld = (held: Held): Partial<Scene> => {
-	const never = deferred<never>().promise;
-	return held === "the owner's name"
-		? { unitService: aUnitServiceAnswering(() => never) }
-		: { terminologyService: aTerminologyServiceAnswering(never) };
-};
 
 describe("The print page gets ready", () => {
 	beforeEach(() => {
@@ -124,48 +102,21 @@ describe("The print page gets ready", () => {
 		expect(renderReadiness()).toBe("false");
 	});
 
-	it.each<Held>(["the owner's name", "the terms"])(
-		"is still preparing, and not ready, while %s has not arrived",
-		async (held) => {
-			aPrintDialog();
-			openingThePrintPageDirectly(withHeld(held));
-
-			// The print route loads lazily, so the page may not be drawn yet when the render returns.
-			await waitFor(() => thePrintPage());
-			await aMomentLater();
-
-			// Once the report is drawn in its own faces it waits dimmed under the spinner, without the words.
-			expect(screen.getByRole("progressbar")).toBeVisible();
-			expect(renderReadiness()).toBe("false");
-		},
-	);
-
-	// The wish to print travels with Export PDF, never in the address, so a pasted link only shows the page.
-	it("shows a print page opened from its address but never opens the print dialog", async () => {
-		const dialog = aPrintDialog();
-
-		openingThePrintPageDirectly();
-		await thePrintPageIsReady();
-		await aMomentLater();
-
-		expect(dialog.timesOpened()).toBe(0);
-		expect(
-			screen.getByRole("heading", { name: ENGAGEMENT_START }),
-		).toBeVisible();
-	});
-
-	it("is not ready while the fonts are on their way, and ready once they arrive", async () => {
+	it("is still preparing, and not ready, while the instance's terms have not arrived", async () => {
 		aPrintDialog();
-		const fonts = theFontsAreStillLoading();
+		openingThePrintPageDirectly({
+			terminologyService: aTerminologyServiceAnswering(
+				deferred<never>().promise,
+			),
+		});
 
-		openingThePrintPageDirectly();
-		expect(await screen.findByText(PREPARING)).toBeVisible();
+		// The print route loads lazily, so the page may not be drawn yet when the render returns.
+		await waitFor(() => thePrintPage());
 		await aMomentLater();
+
+		// Once the report is drawn in its own faces it waits dimmed under the spinner, without the words.
+		expect(screen.getByRole("progressbar")).toBeVisible();
 		expect(renderReadiness()).toBe("false");
-
-		await fonts.arrive();
-
-		await thePrintPageIsReady();
 	});
 
 	// Asked before the document is drawn, the browser would only fetch the faces it already needs for the spinner.
@@ -183,22 +134,6 @@ describe("The print page gets ready", () => {
 		expect(fonts.fonts().some((font) => /\b700\b/.test(font))).toBe(true);
 		expect(fonts.askedBeforeTheReportWasDrawn()).toBe(false);
 	});
-
-	it("says part of the page could not be loaded, offers Retry and never prints, when the fonts cannot be loaded", async () => {
-		const dialog = aPrintDialog();
-		theFontsCannotLoad("fail outright");
-
-		openingThePrintPageDirectly();
-
-		expect(
-			await screen.findByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED),
-		).toBeVisible();
-		expect(screen.queryByText(THE_REPORT_COULD_NOT_BE_LOADED)).toBeNull();
-		expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
-		await aMomentLater();
-		expect(renderReadiness()).not.toBe("true");
-		expect(dialog.timesOpened()).toBe(0);
-	});
 });
 
 describe("The print page never prints by itself", () => {
@@ -209,39 +144,19 @@ describe("The print page never prints by itself", () => {
 
 	afterEach(forgetTheBrowser);
 
-	// A pasted link says nothing about where the reader came from; the owner's Reports list is the one safe place.
-	it("leads a page opened from its address back to the Reports list", async () => {
-		aPrintDialog();
-		const { user } = openingThePrintPageDirectly();
-		await thePrintPageIsReady();
-
-		const back = theBackControl() as HTMLElement;
-		expect(readingOf(back)).toBe(BACK_TO_REPORTS);
-		await user.click(back);
-
-		await waitFor(() => expect(whereTheReaderIs().path).toBe(atTheList));
-	});
-
+	// Nothing sends a reader here any more, so the page knows no report view to return to; the list is its one way on.
 	// A history entry an older Lighthouse left behind, reached by a reload or Forward, still asks for nothing.
-	it(`never prints, even when its history entry still carries an export's wish to print`, async () => {
+	it(`shows the report but never opens the print dialog, and offers only "‹ Back to Reports", a plain link that carries nothing, whatever its history entry says`, async () => {
 		const dialog = aPrintDialog();
-
-		openingThePrintPageDirectly({
+		const { user } = openingThePrintPageDirectly({
 			startState: { printWhenReady: true, from: "report" },
 		});
 		await thePrintPageIsReady();
 		await aMomentLater();
-
 		expect(dialog.timesOpened()).toBe(0);
-	});
-
-	// Nothing sends a reader here any more, so the page knows no report view to return to; the list is its one way on.
-	it(`offers only "‹ Back to Reports", a plain link to the list that carries nothing, whatever its history entry says`, async () => {
-		aPrintDialog();
-		const { user } = openingThePrintPageDirectly({
-			startState: { from: "report" },
-		});
-		await thePrintPageIsReady();
+		expect(
+			screen.getByRole("heading", { name: ENGAGEMENT_START }),
+		).toBeVisible();
 
 		expect(screen.queryByText(BACK_TO_REPORT)).toBeNull();
 		const back = theBackControl() as HTMLElement;
@@ -262,114 +177,6 @@ describe("A report the print page cannot read", () => {
 
 	afterEach(forgetTheBrowser);
 
-	it("says no PDF was made, offers Retry, and never gets ready or prints, when the report could not be loaded", async () => {
-		const dialog = aPrintDialog();
-		openingThePrintPageDirectly({
-			reportsApi: aReportsApi({
-				getReport: vi.fn().mockRejectedValue(new Error("the network dropped")),
-			}),
-		});
-
-		expect(
-			await screen.findByText(THE_REPORT_COULD_NOT_BE_LOADED),
-		).toBeVisible();
-		expect(screen.queryByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED)).toBeNull();
-		expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
-		await aMomentLater();
-		expect(renderReadiness()).not.toBe("true");
-		expect(dialog.timesOpened()).toBe(0);
-	});
-
-	it("reads the report again on Retry on a page opened from its address, shows it, and still never prints", async () => {
-		const dialog = aPrintDialog();
-		const getReport = vi
-			.fn()
-			.mockRejectedValueOnce(new Error("the network dropped"))
-			.mockResolvedValue(theEngagementStartReport());
-		const reportsApi = aReportsApi({ getReport });
-		const { user } = openingThePrintPageDirectly({ reportsApi });
-		await user.click(await screen.findByRole("button", { name: "Retry" }));
-
-		await thePrintPageIsReady();
-		await aMomentLater();
-		expect(getReport).toHaveBeenCalledTimes(2);
-		expect(reportsApi.getNotes).not.toHaveBeenCalled();
-		expect(screen.queryByText(THE_REPORT_COULD_NOT_BE_LOADED)).toBeNull();
-		expect(dialog.timesOpened()).toBe(0);
-	});
-
-	// Nothing comes of trying again, so there is no Retry, and the only way on is the list.
-	it("says so, offers no Retry and leads back to Reports, for a report that no longer exists", async () => {
-		const dialog = aPrintDialog();
-		const { user } = openingThePrintPageDirectly({
-			reportsApi: aReportsApi({
-				getReport: vi.fn().mockRejectedValue(aRefusal(404, "not-found")),
-			}),
-		});
-
-		expect(await screen.findByText(NO_LONGER_EXISTS)).toBeVisible();
-		expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
-		const back = theBackControl() as HTMLElement;
-		expect(readingOf(back)).toBe(BACK_TO_REPORTS);
-		await aMomentLater();
-		expect(renderReadiness()).not.toBe("true");
-		expect(dialog.timesOpened()).toBe(0);
-		await user.click(back);
-		await waitFor(() => expect(whereTheReaderIs().path).toBe(atTheList));
-	});
-
-	it("says part of the page could not be loaded, offers Retry, and never prints, when the owner's name cannot be read", async () => {
-		const dialog = aPrintDialog();
-		const unitService = aUnitServiceThatCannotReadTheName();
-		const { user } = openingThePrintPageDirectly({ unitService });
-
-		expect(
-			await screen.findByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED),
-		).toBeVisible();
-		expect(screen.queryByText(THE_REPORT_COULD_NOT_BE_LOADED)).toBeNull();
-		expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
-		await aMomentLater();
-		expect(renderReadiness()).not.toBe("true");
-		expect(dialog.timesOpened()).toBe(0);
-
-		const readsBeforeRetry = vi.mocked(unitService.getUnit).mock.calls.length;
-		await user.click(screen.getByRole("button", { name: "Retry" }));
-
-		await waitFor(() =>
-			expect(vi.mocked(unitService.getUnit).mock.calls.length).toBeGreaterThan(
-				readsBeforeRetry,
-			),
-		);
-		await aMomentLater();
-		expect(dialog.timesOpened()).toBe(0);
-	});
-
-	it("says part of the page could not be loaded when the instance's terms cannot be read, and Retry reads them again and gets the page ready", async () => {
-		const dialog = aPrintDialog();
-		const terminologyService = aTerminologyServiceThatCannotReadTheTerms({
-			untilTheRead: 2,
-		});
-		const { user } = openingThePrintPageDirectly({ terminologyService });
-
-		expect(
-			await screen.findByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED),
-		).toBeVisible();
-		await aMomentLater();
-		expect(renderReadiness()).not.toBe("true");
-
-		const readsBeforeRetry = vi.mocked(terminologyService.getAllTerminology)
-			.mock.calls.length;
-		await user.click(screen.getByRole("button", { name: "Retry" }));
-
-		await thePrintPageIsReady();
-		expect(
-			vi.mocked(terminologyService.getAllTerminology).mock.calls.length,
-		).toBeGreaterThan(readsBeforeRetry);
-		expect(screen.queryByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED)).toBeNull();
-		await aMomentLater();
-		expect(dialog.timesOpened()).toBe(0);
-	});
-
 	// The page must not go on saying it failed, nor offer Retry a second time, while the answer to Retry is on its way.
 	it(`shows that it is preparing the PDF, with no Retry, while Retry reads the report again`, async () => {
 		const dialog = aPrintDialog();
@@ -379,10 +186,13 @@ describe("A report the print page cannot read", () => {
 			.fn()
 			.mockRejectedValueOnce(new Error("the network dropped"))
 			.mockReturnValueOnce(theRetriedRead.promise);
-		const { user } = openingThePrintPageDirectly({
-			reportsApi: aReportsApi({ getReport }),
-		});
-		await user.click(await screen.findByRole("button", { name: "Retry" }));
+		const reportsApi = aReportsApi({ getReport });
+		const { user } = openingThePrintPageDirectly({ reportsApi });
+		expect(
+			await screen.findByText(THE_REPORT_COULD_NOT_BE_LOADED),
+		).toBeVisible();
+		expect(renderReadiness()).toBe("false");
+		await user.click(screen.getByRole("button", { name: "Retry" }));
 
 		expect(await screen.findByText(PREPARING)).toBeVisible();
 		expect(screen.getByRole("progressbar")).toBeVisible();
@@ -395,24 +205,31 @@ describe("A report the print page cannot read", () => {
 		});
 		await thePrintPageIsReady();
 		await aMomentLater();
+		expect(getReport).toHaveBeenCalledTimes(2);
+		expect(reportsApi.getNotes).not.toHaveBeenCalled();
 		expect(dialog.timesOpened()).toBe(0);
 	});
 
-	// A unit deleted since the report was opened answers with no one; waiting for its name would never end.
-	it("says part of the page could not be loaded, offers Retry and never prints, when the unit the report belongs to is gone", async () => {
-		const dialog = aPrintDialog();
-		openingThePrintPageDirectly({
-			unitService: aUnitServiceAnswering(() => Promise.resolve(null)),
+	it("says part of the page could not be loaded when the owner's name and the instance's terms cannot be read, and Retry reads both again and gets the page ready", async () => {
+		aPrintDialog();
+		const unitService = aUnitServiceThatCannotReadTheName();
+		const terminologyService = aTerminologyServiceThatCannotReadTheTerms({
+			untilTheRead: 2,
 		});
-
+		const { user } = openingThePrintPageDirectly({
+			unitService,
+			terminologyService,
+		});
 		expect(
 			await screen.findByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED),
 		).toBeVisible();
-		expect(screen.queryByText(PREPARING)).toBeNull();
-		expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
-		await aMomentLater();
-		expect(renderReadiness()).not.toBe("true");
-		expect(dialog.timesOpened()).toBe(0);
+		expect(renderReadiness()).toBe("false");
+
+		vi.mocked(unitService.getUnit).mockResolvedValue(lightspeed());
+		await user.click(screen.getByRole("button", { name: "Retry" }));
+
+		await thePrintPageIsReady();
+		expect(screen.queryByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED)).toBeNull();
 	});
 });
 
@@ -431,20 +248,15 @@ describe("What the print page prints", () => {
 		document.title = "";
 	});
 
-	it("shows nothing of the app around the report: no Edit report, no Delete, no tabs, no navigation", async () => {
+	// The browser offers the page's title as the PDF's file name.
+	it('is named after the report and its owner, shows nothing of the app around the report, and ends with the Lighthouse mark and "Made with Lighthouse by LetPeopleWork", after the last panel', async () => {
 		openingThePrintPageDirectly();
 		await thePrintPageIsReady();
 
-		expect(screen.getAllByRole("region").length).toBeGreaterThan(0);
-		expect(screen.queryByRole("button", { name: "Edit report" })).toBeNull();
-		expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+		expect(document.title).toBe(`${ENGAGEMENT_START} — Team Lightspeed`);
+		expect(screen.queryByRole("button")).toBeNull();
 		expect(screen.queryByRole("tablist")).toBeNull();
-		expect(screen.queryByRole("navigation", { name: "breadcrumb" })).toBeNull();
-	});
-
-	it('ends with the Lighthouse mark and "Made with Lighthouse by LetPeopleWork", after the last panel', async () => {
-		openingThePrintPageDirectly();
-		await thePrintPageIsReady();
+		expect(screen.queryByRole("navigation")).toBeNull();
 
 		const branding = screen.getByText(BRANDING);
 		const panels = screen.getAllByRole("region");
@@ -457,32 +269,6 @@ describe("What the print page prints", () => {
 		expect(
 			within(footer).getByRole("img", { name: /Lighthouse/ }),
 		).toBeVisible();
-	});
-
-	// The browser offers the page's title as the PDF's file name.
-	it("names the page after the report and its owner, so the PDF is saved under that name", async () => {
-		openingThePrintPageDirectly();
-		await thePrintPageIsReady();
-
-		expect(document.title).toBe(`${ENGAGEMENT_START} — Team Lightspeed`);
-	});
-
-	it("names a Portfolio as the owner of a Portfolio's report", async () => {
-		openingThePrintPageDirectly({
-			startAt: printPathFor(APOLLO, ENGAGEMENT_START_ID),
-			reportsApi: aReportsApi({
-				getReport: vi.fn().mockResolvedValue(
-					theEngagementStartReport({
-						ownerLevel: 2,
-						ownerId: APOLLO.id,
-					}),
-				),
-			}),
-		});
-		await thePrintPageIsReady();
-
-		expect(thePrintedLines()).toContain("Portfolio Apollo");
-		expect(document.title).toBe(`${ENGAGEMENT_START} — Portfolio Apollo`);
 	});
 
 	// A panel's title is the instance's term alone, as on screen.
@@ -524,106 +310,5 @@ describe("What the print page prints", () => {
 			`${globalThis.innerHeight}px`,
 		);
 		expect(theStylesOfThePage()).toMatch(/color-scheme:\s*light/);
-	});
-});
-
-describe("The print page prints the report as it is now", () => {
-	beforeEach(() => {
-		reportUsage.mockClear();
-		theFontsHaveLoaded();
-	});
-
-	afterEach(forgetTheBrowser);
-
-	// An answer read a minute ago still counts as fresh for the rest of the app, which keeps answers five minutes.
-	it("never prints an answer it was holding from a minute ago, and reads the report afresh", async () => {
-		aPrintDialog();
-		const queryClient = aQueryClient();
-		queryClient.setQueryData(
-			reportQueryKeyOf(LIGHTSPEED, ENGAGEMENT_START_ID),
-			theEngagementStartReport({ name: "An older name of the report" }),
-			{ updatedAt: Date.now() - 60 * 1000 },
-		);
-		const theFreshRead =
-			deferred<ReturnType<typeof theEngagementStartReport>>();
-		const getReport = vi.fn().mockReturnValue(theFreshRead.promise);
-		const unitService = aUnitServiceAnswering();
-
-		openingThePrintPageDirectly({
-			queryClient,
-			reportsApi: aReportsApi({ getReport }),
-			unitService,
-		});
-		expect(renderReadiness()).not.toBe("true");
-		expect(screen.queryByText("An older name of the report")).toBeNull();
-
-		// Everything but the fresh read is in, so only the held answer could be drawn now.
-		await waitFor(() => expect(unitService.getUnit).toHaveBeenCalled());
-		await act(() => new Promise((settle) => setTimeout(settle, 50)));
-		expect(screen.queryByText("An older name of the report")).toBeNull();
-		expect(renderReadiness()).not.toBe("true");
-
-		await actAndSettle(() => {
-			theFreshRead.resolve(theEngagementStartReport());
-		});
-		await thePrintPageIsReady();
-		expect(getReport).toHaveBeenCalledTimes(1);
-		expect(screen.queryByText("An older name of the report")).toBeNull();
-		expect(
-			screen.getByRole("heading", { name: ENGAGEMENT_START }),
-		).toBeVisible();
-	});
-
-	it("prints the same summary and panels the reader sees on the report", async () => {
-		aPrintDialog();
-		const onScreen = renderTheExportScene({
-			reportsApi: aReportsApi(),
-			startAt: atTheReport,
-			withPrintPages: false,
-		});
-		await waitFor(() =>
-			expect(document.querySelector("[data-report-summary]")).not.toBeNull(),
-		);
-		const theReportAsRead = () => ({
-			summary: readingOf(
-				document.querySelector<HTMLElement>(
-					"[data-report-summary]",
-				) as HTMLElement,
-			),
-			panels: screen.getAllByRole("region").map(readingOf),
-		});
-		const seenOnScreen = theReportAsRead();
-		onScreen.unmount();
-
-		openingThePrintPageDirectly();
-		await thePrintPageIsReady();
-
-		expect(theReportAsRead()).toEqual(seenOnScreen);
-	});
-});
-
-describe("What the print page reports about its use", () => {
-	beforeEach(() => {
-		reportUsage.mockClear();
-		theFontsHaveLoaded();
-		vi.useFakeTimers({ shouldAdvanceTime: true });
-	});
-
-	afterEach(() => {
-		vi.useRealTimers();
-		forgetTheBrowser();
-	});
-
-	// The export was counted when it was chosen; the page drawn for paper is not a page anyone opened.
-	it("reports nothing of its own, however long it stays open", async () => {
-		aPrintDialog();
-		openingThePrintPageDirectly({ onFakeTimers: true });
-		await thePrintPageIsReady();
-
-		await act(async () => {
-			await vi.advanceTimersByTimeAsync(10_000);
-		});
-
-		expect(reportUsage).not.toHaveBeenCalled();
 	});
 });

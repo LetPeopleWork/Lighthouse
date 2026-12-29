@@ -164,7 +164,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.Integration.UsageData.BulkReportsUsageEventTests",
             "Lighthouse.Backend.Tests.Integration.UsageData.OptionalFeatureToggledEventTests",
             "Lighthouse.Backend.Tests.Integration.UsageData.ParentSourcesUsageEventTests",
-            "Lighthouse.Backend.Tests.Integration.UsageData.ReportPdfExportUsageEventTests",
             "Lighthouse.Backend.Tests.Integration.UsageData.Slice04ProductEventsTests",
             "Lighthouse.Backend.Tests.Integration.UsageData.Story6193EveryEventSaysItsSourceTest",
             "Lighthouse.Backend.Tests.Integration.UsageData.Story6404FeaturesHeldUsageEventTests",

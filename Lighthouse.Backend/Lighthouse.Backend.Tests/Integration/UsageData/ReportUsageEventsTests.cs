@@ -15,8 +15,8 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Integration.UsageData
 {
     /// <summary>
-    /// What Reports add to the usage data a consenting browser hands in. A report being created and a report
-    /// being opened each travel as one event carrying which type of report it was, from a closed list, and nothing
+    /// What Reports add to the usage data a consenting browser hands in. A report being created, opened or exported
+    /// as a PDF each travel as one event carrying which type of report it was, from a closed list, and nothing
     /// else - not its name, its owner, its dates or its numbers. Only a Then and Now report being created also says
     /// which sections it shows. A report being deleted travels as its name alone. Opening the Reports tab is the existing tab opening, naming one more tab of a Team or a
     /// Portfolio.
@@ -38,6 +38,8 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
         private const string ReportOpened = "ReportOpened";
 
         private const string ReportDeleted = "ReportDeleted";
+
+        private const string ReportPdfExportStarted = "ReportPdfExportStarted";
 
         private const string ThenAndNow = "ThenAndNow";
 
@@ -96,6 +98,7 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
 
         [TestCase(ReportCreated)]
         [TestCase(ReportOpened)]
+        [TestCase(ReportPdfExportStarted)]
         public async Task A_metrics_report_travels_with_its_type_and_says_nothing_about_its_charts(string name)
         {
             var messages = EveryMessageIn(await WhatTheCollectorReceivesFor(AnEvent(name, $",\"reportTemplate\":\"{Metrics}\"")));
@@ -104,6 +107,7 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
             var properties = messages[0].GetProperty("properties");
             using (Assert.EnterMultipleScope())
             {
+                Assert.That(messages[0].GetProperty("event").GetString(), Is.EqualTo(name));
                 Assert.That(PropertyNames(properties), Is.EquivalentTo([.. EverythingThePageSaysTravels, TemplateOnTheWire]));
                 Assert.That(properties.GetProperty(TemplateOnTheWire).GetString(), Is.EqualTo(Metrics));
             }
