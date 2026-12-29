@@ -1464,7 +1464,7 @@
 "C": 6,
 "D": 8,
 "E": 20,
-"F": 1081,
+"F": 1123,
 "K": 12,
 "L": 12,
 "P": 13,
@@ -7264,6 +7264,141 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F1082"
+],
+"verdict": "met"
+},
+"E10": {
+"class": "product_violation",
+"observations": [
+"F1088"
+],
+"verdict": "unmet"
+},
+"E11": {
+"observations": [
+"F1089",
+"F1084"
+],
+"verdict": "met"
+},
+"E12": {
+"observations": [
+"F1090"
+],
+"verdict": "met"
+},
+"E13": {
+"observations": [
+"F1095"
+],
+"verdict": "met"
+},
+"E14": {
+"observations": [
+"F1096"
+],
+"verdict": "met"
+},
+"E15": {
+"class": "expectation_defect",
+"observations": [
+"F1097"
+],
+"verdict": "unmet"
+},
+"E16": {
+"observations": [
+"F1097"
+],
+"verdict": "met"
+},
+"E17": {
+"observations": [
+"F1098"
+],
+"verdict": "met"
+},
+"E18": {
+"observations": [
+"F1085",
+"F1091"
+],
+"verdict": "met"
+},
+"E19": {
+"class": "expectation_defect",
+"observations": [
+"F1099",
+"F1082"
+],
+"verdict": "unmet"
+},
+"E2": {
+"class": "product_violation",
+"observations": [
+"F1091"
+],
+"verdict": "unmet"
+},
+"E20": {
+"observations": [
+"F1094",
+"F1099"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F1092"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F1093"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F1094"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F1082",
+"F1083",
+"F1084"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F1085",
+"F1086"
+],
+"verdict": "met"
+},
+"E8": {
+"class": "expectation_defect",
+"observations": [
+"F1085"
+],
+"verdict": "unmet"
+},
+"E9": {
+"observations": [
+"F1083",
+"F1087"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -7530,11 +7665,53 @@
 "F108": "a hidden section between two shown ones",
 "F1080": "The second chart moves to the next page",
 "F1081": "All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V6, V17 and V18 of its last section winning, a later one over an earlier one (maintainer, 2026-12-26 to 2026-12-29)",
+"F1082": "wizard probe (scratch/wizard2.log) sections 1-6: days start 90, 0 and 3651 refused, 1 and 3650 accepted; empty step says 'No sections yet' and Create greyed; picker stays open until Done, added goes to end; moved by mouse and by keyboard alone (Enter, Space), removed; notes boxes above name, off at first; Alex saved report 'Chosen order' with one chart twice, page after reload and Edit show the same order.",
+"F1083": "wizard probe sections 7-8: metrics reports created on levels 1, 2, 3; GraphQL days 0 and 3651 refused RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; header 'Last N days' ending 29 Dec 2026 with data updated time; stored content is daysBack and sections only, no dates or numbers.",
+"F1084": "change probe 4-6: reader Sam sees only Export PDF, create/edit/delete refused over GraphQL ('You are not allowed to change this unit.') and REST 403, report unchanged; stale save refused CHANGED_MEANWHILE with 'This report was changed by someone else. Reload to see their changes.' for metrics and Then & Now, first save kept.",
+"F1085": "charts probe (scratch/charts.log), levels 1,2,3: every large tab chart is offered under the same group names, all added and shown full width; numbers, texts and shapes match the tab apart from denser axis ticks/lines in the wider report and the title 'Cycle Time Scatterplot' vs tab 'Cycle Time'. Levels 2 and 3: picker also offers 'Estimation vs. Cycle Time' which that unit's tab does not show (docs: tab shows it only with an estimation field configured).",
+"F1086": "charts probe GraphQL: chart not on the level refused CHART_NOT_ON_THIS_LEVEL, unknown chart UNKNOWN_CHART, on create and edit, no report added and stored row unchanged.",
+"F1087": "charts probe data change: after 7 more items and a refresh, the unsaved report shows Total 38 (was 31) and 'Data updated' 19:12, matching the tab; stored row holds daysBack and sections only.",
+"F1088": "slow probe 2: days changed 90 to 30 with answers held back: header already says 'Last 30 days, 30 Nov to 29 Dec 2026' while 'Work Items Completed' still shows 'Total: 94' (the 90-day number; 30-day value is 31) and both held charts redraw the 90 old points against NEW dates, axis running 11/30/2026 to 2/19/2027 (future), under a spinner and dimmed to 0.4.",
+"F1089": "change probe (scratch/change.log) 1-3,8: rename persists after reload with identical stored content; days 30 to 14, add, move, remove saved, new section id s3 after removing s2; note added and there after reload; delete leaves nothing stored (page then showed 'This report no longer exists. / Back to Reports').",
 "F109": "remove then add",
+"F1090": "change probe 7: row with unknown kind 'text', unknown chart and extra setting opens showing the two known charts; after rename content identical; after move+add the unknown sections and extra member are still stored.",
+"F1091": "wizard probe section 9: after renaming Cycle Time=Lead Time, Throughput=Output, WIP=Load, Work Item Age=Waiting Age, Work Items=Tickets: picker lists 'Lead Time Scatterplot', 'Total Waiting Age Process Behaviour Chart' but also 'Tickets Total Work Item Age Over Time'; search 'waiting age' returns only the Process Behaviour Chart, not the over-time chart. Categories keep headings and counts while searching, empty ones hidden, nonsense search says 'No section matches'.",
+"F1092": "wizard probe section 10: Then & Now step and picker are the same component: five metrics with numbers, plain list without heading, 'in report' ones have no Add button; Load removed after ticking Average, report saved, edit re-adds Load at end with Average still ticked and its captured values shown; stored captures kept.",
+"F1093": "before probe, report with WIP captures removed from its row: picker shows 'WIP <Not captured for this report>' with no Add button, also when searched; other metrics stay addable.",
+"F1094": "before probe (scratch/before.log): five Then & Now reports from the pre-feature version show identical page text, PDF text and page count, REST answer and stored row; save without change alters only concurrencyToken. Edit wizard shows each stored notes choice (names on: both ticked; without names: include only; none: unticked) and PDF notes stay.",
+"F1095": "free probe (scratch/free.log): without licence, one metrics report beside one Then & Now; type step greys the taken type with 'Community includes 1 Metrics report per Team. Delete it, or use Premium...' (same for Then & Now), other type creatable; second of each over GraphQL refused REPORT_CAP_REACHED; list button greyed with the same hint when both exist.",
+"F1096": "free probe 1: wizard for several units offers only Then & Now, created 3 then-and-now reports on levels 1-3; no metrics report pickable.",
+"F1097": "pdf probe 2,8 (scratch/pdf.log): dark app gives white A4 portrait pages; 3 charts on 2 pages, 23 charts on 12 pages (two per page), each with unit, days, 'Produced' time; landscape option gives 3 and 23 pages, one chart per page, none split; page states only @page margin 12mm; axis titles not found by text extraction are the rotated ones; 'Average = n' labels of some Process Behaviour Charts also not found.",
+"F1098": "pdf probe 6-7: failing chart that had loaded gives 0 print calls and 'Work Items Completed could not be loaded, so no PDF was made. / Retry'; Retry after recovery prints once; after data change the PDF made from the open page shows Total 70 (page had 63).",
+"F1099": "pdf probe 3-5: ticking only 'Include notes in the PDF' also ticks 'With author names' (box shown only then); notes printed after last chart with names, without names after unticking, none when off; choice still set on reopening; combined PDF of metrics + two Then & Now keeps each report's own choice and each Then & Now page text as alone.",
 "F11": "The free version allows one metrics report per unit, beside its one Then & Now report. The type step says so for a type whose one report exists already, before the wizard is filled in",
 "F110": "A list model in the test: shown order and a map of numbers",
+"F1100": "EXA-2: two refusals give no way out",
+"F1101": "Reader over GraphQL gets 'You are not allowed to change this unit.' with no remedy; failed export says what could not load and offers Retry but not why; other refusals seen say what to do (GraphQL refusals are reason codes).",
+"F1102": "Add who can grant the permission; optionally a cause hint.",
+"F1103": "change.log section 4, pdf.log section 6",
+"F1104": "After Delete on the report page the page shows 'This report no longer exists.' with Back to Reports",
+"F1105": "Reads like an error right after a successful delete the user asked for.",
+"F1106": "Go straight to the reports list.",
+"F1107": "change.log section 8",
+"F1108": "On upper levels the chart total says 'Work Items' under a title naming Features or Objectives; also '1 Work Items'",
+"F1109": "Same on the Metrics tab, so not introduced here, but a reader sees two words for one thing.",
 "F111": "Swapping with a hidden neighbour, or dropping the entry on remove",
+"F1110": "Use the level's term and singular in the total.",
+"F1111": "pdf.log section 8 page 2; wizard.log section 7",
+"F1112": "'Estimation vs. Cycle Time' is offered and printed for a unit whose Metrics tab does not show it; its section says 'No estimates to show' and takes a page alone",
+"F1113": "Unit has no estimation field (docs: the tab hides the chart then); E7 judged met because the level has the chart.",
+"F1114": "Maintainer decides whether the picker should follow the tab.",
+"F1115": "charts.log level 2 entry 23; pdf.log section 8 page 12",
+"F1116": "PDF text extraction did not find 'Average = n' labels on several Process Behaviour Charts",
+"F1117": "Could be overlap or clipping at the right edge; not verifiable from text.",
+"F1118": "Look at one printed page by eye.",
+"F1119": "pdf.log section 8 chart summary",
 "F112": "Removing a section can be the same operation for every type",
+"F1120": "EXA-1: yes",
+"F1121": "Help of metrics-reports-show and report-sections-show runs and says what each does.",
+"F1122": "Nothing to do.",
+"F1123": "observation O1 run",
 "F113": "Then & Now holds frozen values that cannot be made again",
 "F114": "Remove Cycle Time from an old report and add it: a dropped entry would lose its numbers and its Then",
 "F115": "A section that cannot be added offers no Add button",
@@ -8412,6 +8589,46 @@
 "F997": "A stored metrics report is deleted",
 "F998": "It is gone from the unit",
 "F999": "A metrics report can be deleted"
+},
+"outside": {
+"notes": [
+{
+"how": "F1102",
+"locator": "F1103",
+"what": "F1100",
+"why": "F1101"
+},
+{
+"how": "F1106",
+"locator": "F1107",
+"what": "F1104",
+"why": "F1105"
+},
+{
+"how": "F1110",
+"locator": "F1111",
+"what": "F1108",
+"why": "F1109"
+},
+{
+"how": "F1114",
+"locator": "F1115",
+"what": "F1112",
+"why": "F1113"
+},
+{
+"how": "F1118",
+"locator": "F1119",
+"what": "F1116",
+"why": "F1117"
+},
+{
+"how": "F1122",
+"locator": "F1123",
+"what": "F1120",
+"why": "F1121"
+}
+]
 },
 "product": {
 "decisions": [

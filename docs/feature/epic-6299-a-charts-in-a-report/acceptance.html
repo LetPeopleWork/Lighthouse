@@ -3179,6 +3179,238 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Examination</h2>
 
+<h3>E1</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>wizard probe (scratch/wizard2.log) sections 1-6: days start 90, 0 and 3651 refused, 1 and 3650 accepted; empty step says &#x27;No sections yet&#x27; and Create greyed; picker stays open until Done, added goes to end; moved by mouse and by keyboard alone (Enter, Space), removed; notes boxes above name, off at first; Alex saved report &#x27;Chosen order&#x27; with one chart twice, page after reload and Edit show the same order.
+</code></pre>
+
+<h3>E2</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>wizard probe section 9: after renaming Cycle Time=Lead Time, Throughput=Output, WIP=Load, Work Item Age=Waiting Age, Work Items=Tickets: picker lists &#x27;Lead Time Scatterplot&#x27;, &#x27;Total Waiting Age Process Behaviour Chart&#x27; but also &#x27;Tickets Total Work Item Age Over Time&#x27;; search &#x27;waiting age&#x27; returns only the Process Behaviour Chart, not the over-time chart. Categories keep headings and counts while searching, empty ones hidden, nonsense search says &#x27;No section matches&#x27;.
+</code></pre>
+
+<p>product_violation</p>
+
+<h4>Waiver</h4>
+
 <p>None.</p>
+
+<h3>E3</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>wizard probe section 10: Then &amp; Now step and picker are the same component: five metrics with numbers, plain list without heading, &#x27;in report&#x27; ones have no Add button; Load removed after ticking Average, report saved, edit re-adds Load at end with Average still ticked and its captured values shown; stored captures kept.
+</code></pre>
+
+<h3>E4</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>before probe, report with WIP captures removed from its row: picker shows &#x27;WIP &lt;Not captured for this report&gt;&#x27; with no Add button, also when searched; other metrics stay addable.
+</code></pre>
+
+<h3>E5</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>before probe (scratch/before.log): five Then &amp; Now reports from the pre-feature version show identical page text, PDF text and page count, REST answer and stored row; save without change alters only concurrencyToken. Edit wizard shows each stored notes choice (names on: both ticked; without names: include only; none: unticked) and PDF notes stay.
+</code></pre>
+
+<h3>E6</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>wizard probe (scratch/wizard2.log) sections 1-6: days start 90, 0 and 3651 refused, 1 and 3650 accepted; empty step says &#x27;No sections yet&#x27; and Create greyed; picker stays open until Done, added goes to end; moved by mouse and by keyboard alone (Enter, Space), removed; notes boxes above name, off at first; Alex saved report &#x27;Chosen order&#x27; with one chart twice, page after reload and Edit show the same order.
+</code></pre>
+
+<pre><code>wizard probe sections 7-8: metrics reports created on levels 1, 2, 3; GraphQL days 0 and 3651 refused RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; header &#x27;Last N days&#x27; ending 29 Dec 2026 with data updated time; stored content is daysBack and sections only, no dates or numbers.
+</code></pre>
+
+<pre><code>change probe 4-6: reader Sam sees only Export PDF, create/edit/delete refused over GraphQL (&#x27;You are not allowed to change this unit.&#x27;) and REST 403, report unchanged; stale save refused CHANGED_MEANWHILE with &#x27;This report was changed by someone else. Reload to see their changes.&#x27; for metrics and Then &amp; Now, first save kept.
+</code></pre>
+
+<h3>E7</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>charts probe (scratch/charts.log), levels 1,2,3: every large tab chart is offered under the same group names, all added and shown full width; numbers, texts and shapes match the tab apart from denser axis ticks/lines in the wider report and the title &#x27;Cycle Time Scatterplot&#x27; vs tab &#x27;Cycle Time&#x27;. Levels 2 and 3: picker also offers &#x27;Estimation vs. Cycle Time&#x27; which that unit&#x27;s tab does not show (docs: tab shows it only with an estimation field configured).
+</code></pre>
+
+<pre><code>charts probe GraphQL: chart not on the level refused CHART_NOT_ON_THIS_LEVEL, unknown chart UNKNOWN_CHART, on create and edit, no report added and stored row unchanged.
+</code></pre>
+
+<h3>E8</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>charts probe (scratch/charts.log), levels 1,2,3: every large tab chart is offered under the same group names, all added and shown full width; numbers, texts and shapes match the tab apart from denser axis ticks/lines in the wider report and the title &#x27;Cycle Time Scatterplot&#x27; vs tab &#x27;Cycle Time&#x27;. Levels 2 and 3: picker also offers &#x27;Estimation vs. Cycle Time&#x27; which that unit&#x27;s tab does not show (docs: tab shows it only with an estimation field configured).
+</code></pre>
+
+<p>expectation_defect</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E9</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>wizard probe sections 7-8: metrics reports created on levels 1, 2, 3; GraphQL days 0 and 3651 refused RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; header &#x27;Last N days&#x27; ending 29 Dec 2026 with data updated time; stored content is daysBack and sections only, no dates or numbers.
+</code></pre>
+
+<pre><code>charts probe data change: after 7 more items and a refresh, the unsaved report shows Total 38 (was 31) and &#x27;Data updated&#x27; 19:12, matching the tab; stored row holds daysBack and sections only.
+</code></pre>
+
+<h3>E10</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>slow probe 2: days changed 90 to 30 with answers held back: header already says &#x27;Last 30 days, 30 Nov to 29 Dec 2026&#x27; while &#x27;Work Items Completed&#x27; still shows &#x27;Total: 94&#x27; (the 90-day number; 30-day value is 31) and both held charts redraw the 90 old points against NEW dates, axis running 11/30/2026 to 2/19/2027 (future), under a spinner and dimmed to 0.4.
+</code></pre>
+
+<p>product_violation</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E11</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>change probe (scratch/change.log) 1-3,8: rename persists after reload with identical stored content; days 30 to 14, add, move, remove saved, new section id s3 after removing s2; note added and there after reload; delete leaves nothing stored (page then showed &#x27;This report no longer exists. / Back to Reports&#x27;).
+</code></pre>
+
+<pre><code>change probe 4-6: reader Sam sees only Export PDF, create/edit/delete refused over GraphQL (&#x27;You are not allowed to change this unit.&#x27;) and REST 403, report unchanged; stale save refused CHANGED_MEANWHILE with &#x27;This report was changed by someone else. Reload to see their changes.&#x27; for metrics and Then &amp; Now, first save kept.
+</code></pre>
+
+<h3>E12</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>change probe 7: row with unknown kind &#x27;text&#x27;, unknown chart and extra setting opens showing the two known charts; after rename content identical; after move+add the unknown sections and extra member are still stored.
+</code></pre>
+
+<h3>E13</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>free probe (scratch/free.log): without licence, one metrics report beside one Then &amp; Now; type step greys the taken type with &#x27;Community includes 1 Metrics report per Team. Delete it, or use Premium...&#x27; (same for Then &amp; Now), other type creatable; second of each over GraphQL refused REPORT_CAP_REACHED; list button greyed with the same hint when both exist.
+</code></pre>
+
+<h3>E14</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>free probe 1: wizard for several units offers only Then &amp; Now, created 3 then-and-now reports on levels 1-3; no metrics report pickable.
+</code></pre>
+
+<h3>E15</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>pdf probe 2,8 (scratch/pdf.log): dark app gives white A4 portrait pages; 3 charts on 2 pages, 23 charts on 12 pages (two per page), each with unit, days, &#x27;Produced&#x27; time; landscape option gives 3 and 23 pages, one chart per page, none split; page states only @page margin 12mm; axis titles not found by text extraction are the rotated ones; &#x27;Average = n&#x27; labels of some Process Behaviour Charts also not found.
+</code></pre>
+
+<p>expectation_defect</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E16</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>pdf probe 2,8 (scratch/pdf.log): dark app gives white A4 portrait pages; 3 charts on 2 pages, 23 charts on 12 pages (two per page), each with unit, days, &#x27;Produced&#x27; time; landscape option gives 3 and 23 pages, one chart per page, none split; page states only @page margin 12mm; axis titles not found by text extraction are the rotated ones; &#x27;Average = n&#x27; labels of some Process Behaviour Charts also not found.
+</code></pre>
+
+<h3>E17</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>pdf probe 6-7: failing chart that had loaded gives 0 print calls and &#x27;Work Items Completed could not be loaded, so no PDF was made. / Retry&#x27;; Retry after recovery prints once; after data change the PDF made from the open page shows Total 70 (page had 63).
+</code></pre>
+
+<h3>E18</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>charts probe (scratch/charts.log), levels 1,2,3: every large tab chart is offered under the same group names, all added and shown full width; numbers, texts and shapes match the tab apart from denser axis ticks/lines in the wider report and the title &#x27;Cycle Time Scatterplot&#x27; vs tab &#x27;Cycle Time&#x27;. Levels 2 and 3: picker also offers &#x27;Estimation vs. Cycle Time&#x27; which that unit&#x27;s tab does not show (docs: tab shows it only with an estimation field configured).
+</code></pre>
+
+<pre><code>wizard probe section 9: after renaming Cycle Time=Lead Time, Throughput=Output, WIP=Load, Work Item Age=Waiting Age, Work Items=Tickets: picker lists &#x27;Lead Time Scatterplot&#x27;, &#x27;Total Waiting Age Process Behaviour Chart&#x27; but also &#x27;Tickets Total Work Item Age Over Time&#x27;; search &#x27;waiting age&#x27; returns only the Process Behaviour Chart, not the over-time chart. Categories keep headings and counts while searching, empty ones hidden, nonsense search says &#x27;No section matches&#x27;.
+</code></pre>
+
+<h3>E19</h3>
+
+<p>unmet</p>
+
+<h4>Observations</h4>
+
+<pre><code>pdf probe 3-5: ticking only &#x27;Include notes in the PDF&#x27; also ticks &#x27;With author names&#x27; (box shown only then); notes printed after last chart with names, without names after unticking, none when off; choice still set on reopening; combined PDF of metrics + two Then &amp; Now keeps each report&#x27;s own choice and each Then &amp; Now page text as alone.
+</code></pre>
+
+<pre><code>wizard probe (scratch/wizard2.log) sections 1-6: days start 90, 0 and 3651 refused, 1 and 3650 accepted; empty step says &#x27;No sections yet&#x27; and Create greyed; picker stays open until Done, added goes to end; moved by mouse and by keyboard alone (Enter, Space), removed; notes boxes above name, off at first; Alex saved report &#x27;Chosen order&#x27; with one chart twice, page after reload and Edit show the same order.
+</code></pre>
+
+<p>expectation_defect</p>
+
+<h4>Waiver</h4>
+
+<p>None.</p>
+
+<h3>E20</h3>
+
+<p>met</p>
+
+<h4>Observations</h4>
+
+<pre><code>before probe (scratch/before.log): five Then &amp; Now reports from the pre-feature version show identical page text, PDF text and page count, REST answer and stored row; save without change alters only concurrencyToken. Edit wizard shows each stored notes choice (names on: both ticked; without names: include only; none: unticked) and PDF notes stay.
+</code></pre>
+
+<pre><code>pdf probe 3-5: ticking only &#x27;Include notes in the PDF&#x27; also ticks &#x27;With author names&#x27; (box shown only then); notes printed after last chart with names, without names after unticking, none when off; choice still set on reopening; combined PDF of metrics + two Then &amp; Now keeps each report&#x27;s own choice and each Then &amp; Now page text as alone.
+</code></pre>
 
 </body></html>
