@@ -13,19 +13,21 @@ import {
 	shownMetricsOf,
 	withMetricTicked,
 } from "./sectionsDraft";
-import {
-	nameOf,
-	notesInPdfOf,
-	type ThenAndNowDraft,
-	withNotesInPdf,
-} from "./thenAndNowDraft";
+import { nameOf, type ThenAndNowDraft } from "./thenAndNowDraft";
 
 const NOT_CAPTURED = "Not captured for this report";
 
 /** The Sections step with the metrics of Then & Now as its sections. */
 const ThenAndNowSectionsStep: React.FC<
 	Readonly<ReportTypeStepProps<ThenAndNowDraft>>
-> = ({ templates, draft, onChange, disabled }) => {
+> = ({
+	templates,
+	draft,
+	onChange,
+	notesInPdf,
+	onNotesInPdfChange,
+	disabled,
+}) => {
 	const { getTerm } = useTerminology();
 	const shown = shownMetricsOf(draft, templates);
 
@@ -70,8 +72,8 @@ const ThenAndNowSectionsStep: React.FC<
 			}
 			nameOf={(current) => nameOf(current, templates)}
 			withName={(current, name) => ({ ...current, name })}
-			notesInPdfOf={notesInPdfOf}
-			withNotesInPdf={withNotesInPdf}
+			notesInPdf={notesInPdf}
+			onNotesInPdfChange={onNotesInPdfChange}
 		/>
 	);
 };

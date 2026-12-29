@@ -24,6 +24,7 @@ import {
 	reportQueryKeyOf,
 	reportsQueryKeyOf,
 } from "../reportOwner";
+import { requestWithNotes } from "./notesInPdf";
 import { refusalCopyFor, useRefusalWords } from "./reportRefusalCopy";
 import { reportTypes } from "./reportTypes";
 import {
@@ -34,6 +35,7 @@ import {
 	TYPE_STEP,
 } from "./reportWizardRules";
 import TypeStep from "./TypeStep";
+import { useNotesInPdf } from "./useNotesInPdf";
 
 const TITLE_ID = "report-wizard-title";
 
@@ -67,6 +69,9 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 	const words = isEditing ? EDITING : CREATING;
 	const [draft, setDraft] = useState(() =>
 		editing === undefined ? type.newDraft() : type.draftOf(editing),
+	);
+	const { notesInPdf, touched, onNotesInPdfChange } = useNotesInPdf(
+		editing?.notesInPdf,
 	);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [refusal, setRefusal] = useState<string | null>(null);
@@ -104,7 +109,7 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 
 	const create = async (bounds: IReportTemplates) => {
 		startSubmitting();
-		const request = type.toNewReport(draft, bounds);
+		const request = requestWithNotes(type.toNewReport(draft, bounds), touched);
 		let reportId: number;
 		try {
 			reportId = await reportsApi.createReport(owner, request);
@@ -135,7 +140,7 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 		let saved: IReport;
 		try {
 			saved = await reportsApi.editReport(owner, report.id, {
-				...type.toChange(draft, bounds),
+				...requestWithNotes(type.toChange(draft, bounds), touched),
 				concurrencyToken: report.concurrencyToken,
 			});
 		} catch (error) {
@@ -216,6 +221,8 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 						templates={templates}
 						draft={draft}
 						onChange={setDraft}
+						notesInPdf={notesInPdf}
+						onNotesInPdfChange={onNotesInPdfChange}
 						disabled={isSubmitting}
 						frozen={isFrozen}
 						ownerName={ownerName}

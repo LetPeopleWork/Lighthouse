@@ -50,6 +50,8 @@ const renderStep = (
 			templates={templates}
 			draft={draft}
 			onChange={onChange}
+			notesInPdf="NONE"
+			onNotesInPdfChange={vi.fn()}
 			disabled={false}
 		/>,
 	);
@@ -109,8 +111,10 @@ describe("the Sections step", () => {
 			<SectionsStep
 				owner={{ level: 1, id: 7 }}
 				templates={offering("cycle-time")}
-				draft={{ ...newThenAndNowDraft(), notesInPdf: "WITH_NAMES" }}
+				draft={newThenAndNowDraft()}
 				onChange={vi.fn()}
+				notesInPdf="WITH_NAMES"
+				onNotesInPdfChange={vi.fn()}
 				disabled={true}
 			/>,
 		);

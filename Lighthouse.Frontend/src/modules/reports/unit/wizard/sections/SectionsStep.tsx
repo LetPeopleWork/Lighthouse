@@ -40,8 +40,8 @@ interface SectionsStepProps<TDraft> {
 	withMoved: (draft: TDraft, id: string, direction: "up" | "down") => TDraft;
 	nameOf: (draft: TDraft) => string;
 	withName: (draft: TDraft, name: string) => TDraft;
-	notesInPdfOf: (draft: TDraft) => ReportNotesInPdf;
-	withNotesInPdf: (draft: TDraft, choice: ReportNotesInPdf) => TDraft;
+	notesInPdf: ReportNotesInPdf;
+	onNotesInPdfChange: (choice: ReportNotesInPdf) => void;
 }
 
 /** The step every type of report has: its sections and their order, the notes in the PDF, and its name. */
@@ -55,8 +55,8 @@ const SectionsStep = <TDraft,>({
 	withMoved,
 	nameOf,
 	withName,
-	notesInPdfOf,
-	withNotesInPdf,
+	notesInPdf,
+	onNotesInPdfChange,
 }: Readonly<SectionsStepProps<TDraft>>) => {
 	const [moveAnnouncement, setMoveAnnouncement] = useState("");
 	const lastPosition = sections.length - 1;
@@ -103,9 +103,9 @@ const SectionsStep = <TDraft,>({
 				{moveAnnouncement}
 			</Box>
 			<NotesInPdfChoice
-				choice={notesInPdfOf(draft)}
+				choice={notesInPdf}
 				disabled={disabled}
-				onChoose={(choice) => onChange(withNotesInPdf(draft, choice))}
+				onChoose={onNotesInPdfChange}
 			/>
 			<TextField
 				label="Name"

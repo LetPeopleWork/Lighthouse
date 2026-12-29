@@ -5,11 +5,7 @@ import {
 	theEngagementStartReport,
 } from "../../../../../tests/ReportsTestKit";
 import { formatLocalDate } from "../../../../../utils/date/localDate";
-import type {
-	IReportSection,
-	IReportTemplates,
-	ReportNotesInPdf,
-} from "../../../models/Report";
+import type { IReportSection, IReportTemplates } from "../../../models/Report";
 import { withNumberTicked } from "./metricNumbers";
 import { withMetricTicked } from "./sectionsDraft";
 import {
@@ -18,7 +14,6 @@ import {
 	nameOf,
 	newReportOf,
 	newThenAndNowDraft,
-	notesInPdfOf,
 	reportChangeOf,
 	type ThenAndNowDraft,
 	thenAndNowDraftOf,
@@ -28,8 +23,6 @@ import {
 	windowsOf,
 	windowsRelationLineOf,
 	windowsRelationOf,
-	withAuthorNames,
-	withNotesIncluded,
 } from "./thenAndNowDraft";
 
 const templates: IReportTemplates = {
@@ -358,41 +351,6 @@ describe("reportChangeOf", () => {
 		});
 
 		expect(reportChangeOf(draft, templates)).not.toHaveProperty("thenAndNow");
-	});
-});
-
-describe("the choice for the notes in the PDF", () => {
-	const editing = () =>
-		thenAndNowDraftOf(
-			theEngagementStartReport({ notesInPdf: "WITHOUT_NAMES" }),
-		);
-
-	it("is none for a new report and the one it has for a report being edited, and neither is sent", () => {
-		expect(notesInPdfOf(newThenAndNowDraft())).toBe("NONE");
-		expect(notesInPdfOf(editing())).toBe("WITHOUT_NAMES");
-		expect(newReportOf(newThenAndNowDraft(), templates)).not.toHaveProperty(
-			"notesInPdf",
-		);
-		expect(reportChangeOf(editing(), templates)).not.toHaveProperty(
-			"notesInPdf",
-		);
-	});
-
-	it.each<
-		[string, (draft: ThenAndNowDraft) => ThenAndNowDraft, ReportNotesInPdf]
-	>([
-		["included", (draft) => withNotesIncluded(draft, true), "WITH_NAMES"],
-		["left out", (draft) => withNotesIncluded(draft, false), "NONE"],
-		["named", (draft) => withAuthorNames(draft, true), "WITH_NAMES"],
-		["unnamed", (draft) => withAuthorNames(draft, false), "WITHOUT_NAMES"],
-	])("stands and is sent once the notes are %s", (_, change, expected) => {
-		expect(notesInPdfOf(change(editing()))).toBe(expected);
-		expect(reportChangeOf(change(editing()), templates).notesInPdf).toBe(
-			expected,
-		);
-		expect(
-			newReportOf(change(newThenAndNowDraft()), templates).notesInPdf,
-		).toBe(expected);
 	});
 });
 
