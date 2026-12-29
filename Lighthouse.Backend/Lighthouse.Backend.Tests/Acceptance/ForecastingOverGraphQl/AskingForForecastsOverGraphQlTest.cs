@@ -19,7 +19,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
     /// <summary>
     /// Someone asks for a new forecast of a unit. Leaf unit 7 works for the upper units 12 and 13, leaf unit 8 for 14 and
     /// leaf unit 9 for none. Unit 15 sits a level higher. Each of 12, 13 and 14 remembers what its last forecast was made
-    /// from, which would let the next run skip it.
+    /// from, which would let the next run skip it. Only units right above the leaf units remember that, so a higher one is
+    /// always calculated again.
     /// </summary>
     public class AskingForForecastsOverGraphQlTest : FlowMetricsAtThePortTest
     {
@@ -55,6 +56,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
 
         [TestCase(2, 12, 1, "12 forgotten before it was queued", "12 forgotten, 13 kept, 14 kept", TestName = "Asking a second time for an upper unit queues it again")]
         [TestCase(1, LeafUnitForTwo, 2, "12 forgotten before it was queued, 13 forgotten before it was queued", "12 forgotten, 13 forgotten, 14 kept", TestName = "Asking a second time for a leaf unit queues its units again")]
+        [TestCase(3, HighestUnit, 1, "15 had nothing remembered", "12 kept, 13 kept, 14 kept", TestName = "Asking a second time for a unit two levels up queues it again")]
         public async Task Asking_again_with_nothing_changed_leads_to_a_new_forecast(int level, int number, int requested, string expectedQueue, string remembered)
         {
             await GivenUnitsThatWorkForEachOther();

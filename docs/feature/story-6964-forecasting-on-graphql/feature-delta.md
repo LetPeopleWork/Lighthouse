@@ -319,6 +319,12 @@ last examination names the narrowed promise.
 
 A half typed backtest date is not described anywhere. S2 keeps what happens today.
 
+### S3: what its tests settled (2026-12-29)
+
+| # | Choice | Why |
+|---|---|---|
+| X17 | For a unit two or more levels above the leaf units the tests hold that a forecast is queued once each time it is asked for, and not that something is forgotten | Only units right above the leaf units remember what a forecast was made from (`ForecastInputFingerprintStore`), so a higher one is always calculated again |
+
 **An idea for the improvement backlog, not part of this Story:** `ForecastingApplicationLayoutArchUnitTest` (Story 6380) names the types of the module by hand.
 A rule that reads them from the namespace would need no new entry per class. The review of S2's tests raised it; the maintainer decides.
 
