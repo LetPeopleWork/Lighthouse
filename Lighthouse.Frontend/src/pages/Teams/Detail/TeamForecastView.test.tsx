@@ -163,6 +163,29 @@ describe("TeamForecastView component", () => {
 		expect(screen.queryByLabelText("Use filtered Throughput")).toBeNull();
 	});
 
+	it.each([
+		{ filter: [{ fieldKey: "workitem.type" }], choice: "ON" },
+		{ filter: [], choice: "AS_CONFIGURED" },
+	])(
+		"runs the reality check of this unit with the filter choice $choice",
+		async ({ filter, choice }) => {
+			theUnitsFilterHas(filter);
+			await actAndSettle(() => {
+				renderWithProviders(<TeamForecastView team={mockTeam} />);
+			});
+
+			await actAndSettle(() => {
+				fireEvent.click(
+					screen.getByRole("button", { name: "Run reality check" }),
+				);
+			});
+
+			expect(asked("RealityCheck")).toEqual([
+				{ level: 1, number: mockTeam.id, filter: choice },
+			]);
+		},
+	);
+
 	describe("Forecast backtesting", () => {
 		it("asks for the backtest of this unit once the reader has typed a window", async () => {
 			vi.useFakeTimers();

@@ -1,21 +1,16 @@
-import { screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, type Mock, vi } from "vitest";
-import SnackbarErrorHandler from "../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import type { Team } from "../models/Team/Team";
-import TeamForecastView from "../pages/Teams/Detail/TeamForecastView";
-import type { IApiServiceContext } from "../services/Api/ApiServiceContext";
-import { ApiServiceContext } from "../services/Api/ApiServiceContext";
+import ForecastRealityCheck from "../modules/forecasting/reality-check/ForecastRealityCheck";
 import * as graphQlApi from "../services/Api/askGraphQl";
 import { formatUtcDate } from "../utils/date/localDate";
 import { inSequence } from "./inSequence";
-import { createMockApiServiceContext } from "./MockApiServiceProvider";
-import { renderWithQueryClient as render } from "./renderWithQueryClient";
 
 /**
- * The Forecast Reality Check's answer, shaped exactly as it travels on the wire, for the Team Forecast
- * view's acceptance tests. It describes the wire rather than importing the client's model, so the tests
- * feed the view what the server sends and not what the client hopes to receive.
+ * The Forecast Reality Check's answer, shaped exactly as it travels on the wire, for the
+ * reality check's component tests. It describes the wire rather than importing the client's model, so the tests
+ * feed the check what the server sends and not what the client hopes to receive.
  *
  * Every check ends on the same pinned day and reaches back by its own horizon; its history sits
  * immediately before what it scores and holds exactly its own length, first and last day included.
@@ -389,31 +384,19 @@ export const answerTheRealityCheckWith = (runRealityCheck: Mock) =>
 		return { unit: { realityCheck: asAnswered(check) } };
 	}) as typeof askTheServer);
 
-export const renderTheForecastTab = (
+/** The check as the Forecast tab places it, with its request answered by `runRealityCheck`. */
+export const renderTheRealityCheck = (
 	runRealityCheck: Mock,
-	teamService?: IApiServiceContext["teamService"],
+	applyFilterOverride?: boolean,
 ): HTMLElement => {
-	const forecastService = {
-		runManualForecast: vi.fn(),
-		runItemPrediction: vi.fn().mockResolvedValue({}),
-	};
 	answerTheRealityCheckWith(runRealityCheck);
-
-	render(
-		<SnackbarErrorHandler>
-			<ApiServiceContext.Provider
-				value={createMockApiServiceContext({
-					forecastService:
-						forecastService as unknown as IApiServiceContext["forecastService"],
-					teamService,
-				})}
-			>
-				<TeamForecastView team={OCEAN_EXPLORER} />
-			</ApiServiceContext.Provider>
-		</SnackbarErrorHandler>,
-	);
-
-	return screen.getByRole("region", { name: "Forecast Backtesting" });
+	return render(
+		<ForecastRealityCheck
+			teamId={42}
+			unitName="Ocean Explorer"
+			applyFilterOverride={applyFilterOverride}
+		/>,
+	).baseElement;
 };
 
 export const pressRunRealityCheck = async (group: HTMLElement) => {
@@ -478,7 +461,7 @@ export const theDialogWithTheAnswer = async (
 	answer: RealityCheckWireAnswer,
 ): Promise<HTMLElement> => {
 	runRealityCheck.mockResolvedValue(answer);
-	const group = renderTheForecastTab(runRealityCheck);
+	const group = renderTheRealityCheck(runRealityCheck);
 	await pressRunRealityCheck(group);
 	const dialog = await theRealityCheckDialog();
 	await within(dialog).findByRole("table");

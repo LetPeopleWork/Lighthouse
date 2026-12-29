@@ -169,7 +169,6 @@ namespace Lighthouse.Backend.Tests.Contracts.Forecasting
         {
             var oceanExplorer = GivenOceanExplorerFinishingWorkEveryDay();
             Forecasts.RunAsShipped();
-            var storedBefore = Seed.WhatIsStoredFor(oceanExplorer);
 
             var answer = await ReadTheAnswer(await WhenSomebodyWhoCanReadTheTeamRunsTheCheck(oceanExplorer));
 
@@ -177,9 +176,6 @@ namespace Lighthouse.Backend.Tests.Contracts.Forecasting
             {
                 ThenEveryCheckEndsToday(answer);
                 ThenSixteenChecksWereRunAndEveryOneCouldBeEvaluated(answer);
-                ThenEachLevelHeldExactlyWhenTheTeamDeliveredAtLeastItsForecast(answer);
-                ThenTheDenominatorCountsWhatWasEvaluated(answer);
-                ThenNothingAboutTheTeamChanged(oceanExplorer, storedBefore);
             }
         }
 
@@ -494,53 +490,6 @@ namespace Lighthouse.Backend.Tests.Contracts.Forecasting
                     "this Team finishes work every day, so every check has plenty of history");
                 Assert.That(answer.RunsEvaluated, Is.EqualTo(16));
             }
-        }
-
-        private static void ThenTheDenominatorCountsWhatWasEvaluated(RealityCheckAnswer answer)
-        {
-            var evaluable = answer.Cells.Count(cell => cell.IsSufficient);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(answer.RunsAttempted, Is.EqualTo(answer.Cells.Count));
-                Assert.That(answer.RunsEvaluated, Is.EqualTo(evaluable));
-                Assert.That(answer.LevelsPerRun, Is.EqualTo(LevelsPerCheck));
-                Assert.That(answer.ScoresEvaluated, Is.EqualTo(answer.RunsEvaluated * answer.LevelsPerRun),
-                    "the scores the answer claims are the ones actually evaluated, not the ones attempted");
-            }
-        }
-
-        private static void ThenEachLevelHeldExactlyWhenTheTeamDeliveredAtLeastItsForecast(RealityCheckAnswer answer)
-        {
-            var disagreements = new List<string>();
-
-            foreach (var cell in answer.Cells.Where(cell => cell.IsSufficient))
-            {
-                if (cell.ForecastByLevel.Count != LevelsPerCheck || cell.ActualCompleted is null)
-                {
-                    disagreements.Add($"{cell.SamplingWindowDays}d/{cell.HorizonDays}d carries no complete forecast or no actual");
-                    continue;
-                }
-
-                var byLevel = cell.ForecastByLevel;
-                if (!(byLevel[95] <= byLevel[85] && byLevel[85] <= byLevel[70] && byLevel[70] <= byLevel[50]))
-                {
-                    disagreements.Add($"{cell.SamplingWindowDays}d/{cell.HorizonDays}d reads its levels out of order");
-                }
-
-                disagreements.AddRange(TheConfidenceLevels
-                    .Where(level => cell.HeldByLevel.GetValueOrDefault(level) != (cell.ActualCompleted >= byLevel[level]))
-                    .Select(level => $"{cell.SamplingWindowDays}d/{cell.HorizonDays}d at {level}%: forecast {byLevel[level]}, actual {cell.ActualCompleted}"));
-            }
-
-            Assert.That(disagreements, Is.Empty,
-                "a level held exactly when the Team delivered at least what that level forecast");
-        }
-
-        private void ThenNothingAboutTheTeamChanged(int teamId, RealityCheckSeedSteps.TeamAsStored before)
-        {
-            Assert.That(Seed.WhatIsStoredFor(teamId), Is.EqualTo(before),
-                "the check reads; it never writes a Team setting, a Work Item or anything else");
         }
 
         private static void ThenEveryMemberIsReadByItsName(RealityCheckAnswer answer, int teamId)

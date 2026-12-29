@@ -16,6 +16,7 @@ import {
 	levelCloseness,
 	missOf,
 	readCheck,
+	WINDOW_BADGE_TONE,
 	type WindowBadgeState,
 	windowBadgeOf,
 } from "./realityCheckGrading";
@@ -497,5 +498,18 @@ describe("how the Team's own sampling window stands on its badge", () => {
 				currentSettingNotTestedReason: reason,
 			}),
 		).toBe(state);
+	});
+});
+
+describe("the colour of the window badge", () => {
+	it("warns only for a window that did not hold up", () => {
+		expect(WINDOW_BADGE_TONE).toEqual({
+			Fine: "success",
+			DidNotHoldUp: "warning",
+			NoWindowHeldUp: "warning",
+			CouldNotBeChecked: "default",
+			FixedDates: "default",
+			NotAPositiveLength: "default",
+		});
 	});
 });
