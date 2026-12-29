@@ -160,6 +160,316 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>In a real browser the step Sections of the report wizard lists only what is in the report, in its order. &#x27;Add sections&#x27; opens a picker that stays open until Done, and each section added goes to the end. Sections move up and down by mouse and by keyboard alone and can be removed. An emptied list says &#x27;No sections yet&#x27; and the report cannot be saved; the saved report shows the order that was chosen.
+</code></pre>
+
+<pre><code>Seen in one browser engine and for the moves tried. Screen reader wording and every list length are left to the tests.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>In the picker of a metrics report, a search by a section&#x27;s name in the organisation&#x27;s own words, after terms are renamed, finds it in every group, and a search matching nothing says &#x27;No section matches&#x27;. The sections stand in the categories of the Metrics tab, each with the number offered; while searching, headings and numbers stay, except that a category without a match is hidden. The Then &amp; Now picker is a plain list.
+</code></pre>
+
+<pre><code>No real report type offers exactly one category, or some sections with and some without one, so the plain-list rule for one category is seen only on Then &amp; Now, which has none. The rest is left to tests with a made-up type.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>The wizards of Then &amp; Now and of a metrics report show the same step and picker. A new Then &amp; Now report starts with its five metrics and the same numbers as before, each can be in the report only once, and a metric removed, saved and added again comes back with its values, numbers and settings.
+</code></pre>
+
+<pre><code>That the step knows no report type cannot be seen from outside; it is left to the tests with a made-up type and to candidate review.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>Editing a Then &amp; Now report for which a metric was not captured, the picker does not let that metric be added and says why.
+</code></pre>
+
+<pre><code>Needs a stored report lacking a capture, made by the version before or prepared in the throwaway database. Other reasons for a missing capture are not tried.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>A Then &amp; Now report made by the version before this feature, opened by this one, has the same page and the same PDF text and pages. Opening its edit wizard and saving without a change to its sections leaves what the public API answers and what is stored for it as before.
+</code></pre>
+
+<pre><code>Compares the reports the command creates, not every stored shape in the field; visual layout is judged from text, order and page count, not pixel by pixel.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>A user who may edit a unit creates a metrics report on a unit of each level: the days back start at 90, 1 and 3650 are accepted, 0 and 3651 are not. The same chart can be added twice and both are saved and shown. A user who may only read the unit cannot create one, in the app or over the public API.
+</code></pre>
+
+<pre><code>Only the boundary values and one unit per level are tried; other inputs rest on tests.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>The picker offers exactly the large charts that the Metrics tab of the same unit&#x27;s level has, under the same group names. Asking the public API to create or edit a report with a chart that level does not have, or with an unknown chart, is refused and nothing is changed.
+</code></pre>
+
+<pre><code>Compares names offered with the tab for the three levels of the demo set-up; an organisation with other levels is not tried.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>An open metrics report shows its sections in the chosen order at full width, each with the title, look and numbers that the Metrics tab of the same unit shows for the same days. Its header names the days covered, ending today and as many as chosen, and when the unit&#x27;s data was last updated.
+</code></pre>
+
+<pre><code>&#x27;Same look and numbers&#x27; is judged on the titles, texts, values and drawn chart of the charts compared, with demo data; hover details and data shapes the demo set does not have are not compared.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>A saved metrics report holds the days back and the chosen sections and no number: after the unit&#x27;s data changes, the report shows the new numbers without being saved again, as the Metrics tab does.
+</code></pre>
+
+<pre><code>Opening on a later day cannot be observed without moving the server&#x27;s clock. That the days end on the day of opening is left to tests; only today&#x27;s range and the absence of stored dates and numbers are seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>While one section&#x27;s answer is held back it shows its title and a spinner, and when it fails it shows &#x27;Could not load&#x27; with Retry, while the other sections show their charts; Retry brings the section back. After the days back are changed, no number of the earlier range is shown as if it belonged to the new one.
+</code></pre>
+
+<pre><code>Holds back and fails the requests of chosen sections only, not of every chart; sections that share one request are expected to fail together.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E11</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>A metrics report is renamed, edited, noted on and deleted in the app, and each change is still there or gone after reload; a reader without edit permission can open it but not change or delete it. A save made on a report that somebody else changed meanwhile is refused with the same message as for Then &amp; Now and loses nothing.
+</code></pre>
+
+<pre><code>One pair of users and one order of two saves; other interleavings are not tried.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E12</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>A report whose stored row holds a section of a kind or a chart this version does not know still opens and shows the others, and after an edit and save the unknown section is still stored.
+</code></pre>
+
+<pre><code>The unknown entry has to be written into the throwaway database by hand, so it stands for one possible shape of a later version&#x27;s data.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E13</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<pre><code>Without a Premium licence a unit can have one metrics report beside one Then &amp; Now report. For a type whose report exists, the wizard&#x27;s type step says so before anything is filled in, the other type can still be created, and a second one asked for over the public API is refused.
+</code></pre>
+
+<pre><code>Seen on one unit; a licence that changes while the wizard is open is not tried.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E14</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>The wizard for several units offers Then &amp; Now only and creates it as before; no metrics report can be picked there.
+</code></pre>
+
+<pre><code>The export half of this promise no longer shows once the PDF of this feature exists. Whether the API refuses a metrics report for several units is not part of the promise as worded and rests on the tests.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E15</h4>
+
+<h5>Promises</h5>
+
+<p>P11</p>
+
+<pre><code>A metrics report exported as PDF has one portrait page per section, in the chosen order, each with its title, the unit, the days covered and the day of printing, light even when the app is dark, with the chart fully drawn, none cut off or split. Exported together with Then &amp; Now reports, those pages have the same text and page count as before.
+</code></pre>
+
+<pre><code>The PDF is produced by Chromium only. That WebKit (Linux and Mac app, Safari) and Firefox also give portrait pages without shrinking cannot be observed by the declared commands; it rests on the maintainer&#x27;s trial and a hand check.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E16</h4>
+
+<h5>Promises</h5>
+
+<p>P11</p>
+
+<pre><code>The printed page sets no paper size and no direction: printing the same document as landscape still gives one page per section with no chart cut off or split.
+</code></pre>
+
+<pre><code>Landscape is produced by a Chromium print option in place of a reader choosing it in the print dialog; the dialog itself and other browsers are not observed.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E17</h4>
+
+<h5>Promises</h5>
+
+<p>P12</p>
+
+<pre><code>Exporting while a section&#x27;s request fails, also after that section had loaded on screen, makes no PDF; the message names the section and offers Retry, and once it can load again Retry leads to a PDF with every section. A PDF made after the unit&#x27;s data changed since the page was opened shows the new numbers.
+</code></pre>
+
+<pre><code>Fails chosen sections in one browser engine. That every single answer arrived after the export started is seen only through failures and changed data; the timing rule itself rests on tests.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
