@@ -1,0 +1,53 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6997-A2b.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 4,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": false,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/modules/reports/ReportsApi.ts:160-171",
+		"src/modules/reports/unit/ReportView.tsx:60-63",
+		"src/modules/reports/unit/ReportView.tsx:82-83",
+		"src/modules/reports/unit/ReportView.tsx:116-122",
+		"src/modules/reports/unit/useReportEditing.tsx:44-78",
+		"src/modules/reports/unit/wizard/ReportWizard.tsx:145-180",
+		"src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts:67-158",
+		"src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts:41-62",
+		"src/modules/reports/unit/wizard/reportInTheMaking.ts:49-99",
+		"src/modules/reports/unit/wizard/reportRefusalCopy.ts:107-113",
+		"src/modules/reports/unit/wizard/reportTypes.ts:94-94",
+		"src/modules/reports/unit/wizard/reportTypes.ts:140-155",
+		"src/modules/reports/unit/wizard/reportWizardRules.ts:14-19",
+		"src/modules/reports/unit/wizard/sections/sectionsStepOf.ts:14-23"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6997-A2b-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6997-A2b"
+}
