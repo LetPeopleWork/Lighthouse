@@ -522,7 +522,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             ["dates"] = new JsonArray([.. feature.Forecasts.Select(date => new JsonObject
             {
                 ["percentile"] = date.Probability,
-                ["expectedDate"] = Instant(date.ExpectedDate),
+                ["expectedDate"] = date.ExpectedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 ["beyondHorizon"] = date.BeyondHorizon,
                 ["horizonYears"] = date.HorizonYears,
                 ["filterApplied"] = date.FilterApplied,

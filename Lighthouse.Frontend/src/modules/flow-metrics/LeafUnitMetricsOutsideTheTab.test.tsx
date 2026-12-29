@@ -70,7 +70,7 @@ vi.mock("../../components/Common/Charts/WorkItemAgingChart", () => ({
 }));
 
 // The forms around the answers are not asked about; they say what they are handed.
-vi.mock("../../pages/Teams/Detail/ManualForecaster", () => ({
+vi.mock("../forecasting/manual/ManualForecaster", () => ({
 	default: ({
 		forecastInputCandidates,
 	}: {
@@ -93,7 +93,7 @@ vi.mock("../../pages/Teams/Detail/ManualForecaster", () => ({
 		</p>
 	),
 }));
-vi.mock("../../pages/Teams/Detail/NewItemForecaster", () => ({
+vi.mock("../forecasting/new-items/NewItemForecaster", () => ({
 	default: () => null,
 }));
 vi.mock("../../pages/Teams/Detail/ForecastRealityCheck", () => ({

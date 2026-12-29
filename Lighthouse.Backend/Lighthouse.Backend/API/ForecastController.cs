@@ -14,7 +14,6 @@ using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json.Serialization;
-using Microsoft.VisualStudio.Services.Common;
 using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.API
@@ -24,7 +23,8 @@ namespace Lighthouse.Backend.API
     [ApiController]
     public class ForecastController(
         IForecastUpdater forecastUpdater,
-        IForecastService forecastService,
+        ManualForecasts manualForecasts,
+        NewItemForecasts newItemForecasts,
         IHowManySimulation howManySimulation,
         IUnitReader unitReader,
         IFeatureWorkReader featureWork,
@@ -85,20 +85,19 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "id")]
         public ActionResult<ManualForecastDto> RunItemCreationPrediction(int id, [FromBody] ItemCreationPredictionInputDto input)
         {
-            return this.GetTeamByIdAnExecuteAction(unitReader, id, team =>
+            return this.GetTeamByIdAnExecuteAction(unitReader, id, leafUnit =>
             {
-                var itemCreationPrediction = new ManualForecastDto(0, input.TargetDate);
-                var timeToTargetDate = (input.TargetDate - clock.TodayAsUtcMidnight).Days;
+                // Whole days between two points in time, not between their days: a script that sends times of day is
+                // answered for as many days as before.
+                var historyFrom = DateOnly.FromDateTime(input.StartDate);
+                var historyTo = historyFrom.AddDays((input.EndDate - input.StartDate).Days);
 
-                var howManyForecast = howManySimulation.PredictWorkItemCreation(team, input.WorkItemTypes, input.StartDate, input.EndDate, timeToTargetDate);
+                var itemCounts = newItemForecasts.Of(leafUnit, historyFrom, historyTo, DateOnly.FromDateTime(input.TargetDate), input.WorkItemTypes);
 
-                // "X or less" forecast: invert the percentiles (50/30/15/5) and the probability so high probabilities map to low item counts.
-                var forecastDtos = howManyForecast.CreateForecastDtos(50, 30, 15, 5);
-                forecastDtos.ForEach(f => f.Probability = 100 - f.Probability);
+                var newItemForecast = new ManualForecastDto(0, input.TargetDate);
+                newItemForecast.HowManyForecasts.AddRange(itemCounts.Select(ToDto));
 
-                itemCreationPrediction.HowManyForecasts.AddRange(forecastDtos.OrderByDescending(x => x.Probability));
-
-                return itemCreationPrediction;
+                return newItemForecast;
             });
         }
 
@@ -106,53 +105,26 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.TeamRead, ScopeIdRouteKey = "id")]
         public async Task<ActionResult<ManualForecastDto>> RunManualForecastAsync(int id, [FromBody] ManualForecastInputDto input)
         {
-            return await this.GetTeamByIdAnExecuteAction(unitReader, id, async team =>
+            return await this.GetTeamByIdAnExecuteAction(unitReader, id, async leafUnit =>
             {
-                var manualForecast = new ManualForecastDto(input.RemainingItems ?? 0, input.TargetDate);
-                var mode = ThroughputFilterOverride.ToFilterMode(input.ApplyFilterOverride);
-                var forecastWindowStart = clock.TodayAsUtcMidnight;
+                DateOnly? targetDay = input.TargetDate is { } target ? DateOnly.FromDateTime(target) : null;
+                var forecast = await manualForecasts.Of(leafUnit, input.RemainingItems, targetDay, ThroughputFilterOverride.ToFilterMode(input.ApplyFilterOverride));
 
-                var timeToTargetDate = input.TargetDate.HasValue
-                    ? blackoutPeriodService
-                        .GetEffectiveBlackoutDays(forecastWindowStart, input.TargetDate.Value)
-                        .CountWorkingDays(forecastWindowStart, input.TargetDate.Value)
-                    : 0;
-
-                if (input.RemainingItems is > 0)
+                var manualForecast = new ManualForecastDto(input.RemainingItems ?? 0, input.TargetDate)
                 {
-                    var whenForecast = await forecastService.When(team, input.RemainingItems.Value, mode);
-
-                    var effectiveBlackoutDays = blackoutPeriodService.GetEffectiveBlackoutDays(
-                        forecastWindowStart,
-                        FeatureForecastWindow.EndFor(forecastWindowStart, whenForecast));
-
-                    manualForecast.WhenForecasts.AddRange(whenForecast.CreateForecastDtos(clock.Today, effectiveBlackoutDays, 50, 70, 85, 95));
-                    manualForecast.FilterApplied = whenForecast.FilterApplied;
-                    manualForecast.ExcludedSummary = whenForecast.ExcludedSummary;
-                    manualForecast.HasSufficientData = whenForecast.HasSufficientData;
-
-                    if (timeToTargetDate > 0 && whenForecast.TotalTrials > 0)
-                    {
-                        manualForecast.Likelihood = whenForecast.GetLikelihood(timeToTargetDate);
-                    }
-                }
-
-                if (timeToTargetDate <= 0)
-                {
-                    return manualForecast;
-                }
-
-                var status = forecastThroughput.StatusOf(team, mode);
-                var howManyForecast = howManySimulation.HowMany(status.Throughput, timeToTargetDate);
-
-                manualForecast.HowManyForecasts.AddRange(howManyForecast.CreateForecastDtos(50, 70, 85, 95));
-                manualForecast.FilterApplied = status.FilterApplied;
-                manualForecast.ExcludedSummary = status.ExcludedSummary;
-                manualForecast.HasSufficientData = status.HasSufficientData;
+                    Likelihood = forecast.Likelihood,
+                    FilterApplied = forecast.FilterApplied,
+                    ExcludedSummary = forecast.ExcludedSummary,
+                    HasSufficientData = forecast.HasSufficientData,
+                };
+                manualForecast.WhenForecasts.AddRange(forecast.Dates.Select(date => new WhenForecastDto(date)));
+                manualForecast.HowManyForecasts.AddRange(forecast.ItemCounts.Select(ToDto));
 
                 return manualForecast;
             });
         }
+
+        private static ForecastDto ToDto(ItemCountForecast itemCount) => new() { Probability = itemCount.Percentile, Value = itemCount.Count };
 
         private static string? ValidateBacktestInput(BacktestInputDto input, DateOnly today)
         {

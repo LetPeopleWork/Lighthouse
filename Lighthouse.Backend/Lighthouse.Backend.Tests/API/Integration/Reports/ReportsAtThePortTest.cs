@@ -180,15 +180,17 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             var updater = new Mock<IForecastUpdater>();
             updater.Setup(forecasts => forecasts.TriggerImmediateUpdate(It.IsAny<int>())).Callback<int>(started.Add);
 
+            var clock = scope.ServiceProvider.GetRequiredService<ILighthouseClock>();
             var controller = new ForecastController(
                 updater.Object,
-                Mock.Of<IForecastService>(),
+                new ManualForecasts(Mock.Of<IForecastService>(), Mock.Of<IHowManySimulation>(), Mock.Of<IForecastThroughput>(), Mock.Of<IBlackoutPeriodService>(), clock),
+                new NewItemForecasts(Mock.Of<IHowManySimulation>(), clock),
                 Mock.Of<IHowManySimulation>(),
                 scope.ServiceProvider.GetRequiredService<IUnitReader>(),
                 Mock.Of<IFeatureWorkReader>(),
                 Mock.Of<IUnitThroughput>(),
                 Mock.Of<IBlackoutPeriodService>(),
-                scope.ServiceProvider.GetRequiredService<ILighthouseClock>(),
+                clock,
                 fingerprints.Object,
                 Mock.Of<IForecastThroughput>());
 

@@ -81,11 +81,11 @@ vi.mock("../../../components/Common/InputGroup/InputGroup", () => ({
 	),
 }));
 
-vi.mock("./ManualForecaster", () => ({
+vi.mock("../../../modules/forecasting/manual/ManualForecaster", () => ({
 	default: () => <div data-testid="manual-forecaster" />,
 }));
 
-vi.mock("./NewItemForecaster", () => ({
+vi.mock("../../../modules/forecasting/new-items/NewItemForecaster", () => ({
 	default: () => <div data-testid="new-item-forecaster" />,
 }));
 

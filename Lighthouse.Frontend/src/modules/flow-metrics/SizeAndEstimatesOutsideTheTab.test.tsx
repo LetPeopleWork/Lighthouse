@@ -20,6 +20,7 @@ import {
 	questionIn,
 } from "../../tests/timeAndBlockedServer";
 import { turnColumn } from "../../tests/WorkItemsDialogTestKit";
+import { parseLocalDate } from "../../utils/date/localDate";
 import { lightTheme } from "../../utils/theme/appThemes";
 import sample from "./samples/size-and-estimates-answers.json";
 
@@ -425,7 +426,9 @@ describe("The charts of size and estimates outside the Metrics tab", () => {
 		const feature = sample.upperUnit.flowMetrics.featureSizes.items.find(
 			({ name }) => name === "Pay by card",
 		);
-		const expected = new Date(feature?.forecasts.dates[0].expectedDate ?? "");
+		const expected = parseLocalDate(
+			feature?.forecasts.dates[0].expectedDate ?? "",
+		) as Date;
 
 		await user.click(
 			theChart("FeatureSizeChart").getByTestId("widget-view-data-featureSize"),

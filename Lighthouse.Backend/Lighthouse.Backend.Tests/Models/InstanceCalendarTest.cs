@@ -3,22 +3,21 @@ using Lighthouse.Backend.Models;
 namespace Lighthouse.Backend.Tests.Models
 {
     /// <summary>
-    /// Bug #5567 - <see cref="InstanceCalendar.DayOf"/> is the one place the whole fix reduces an
-    /// instant to a calendar day, so its handling of the incoming <see cref="DateTimeKind"/> is
+    /// <see cref="InstanceCalendar.DayOf"/> is the one place where an
+    /// instant becomes a calendar day, so its handling of the incoming <see cref="DateTimeKind"/> is
     /// load-bearing rather than defensive tidying:
     ///
     /// - a <see cref="DateTimeKind.Local"/> value carries a wall-clock reading in the HOST zone and
     ///   must be CONVERTED, because relabelling it Utc moves the underlying instant by the host
-    ///   offset - the standalone-distribution half of this bug (RCA branch B);
+    ///   offset;
     /// - an <see cref="DateTimeKind.Unspecified"/> value is a stored instant that lost its kind on
     ///   the way through a provider or a parser, and must be RELABELLED Utc, because converting it
     ///   would apply the host offset a second time.
     ///
     /// Both directions need a host zone that is NOT UTC to be observable at all - UTC is the one
     /// offset at which the mistake cancels out. lighthouse.runsettings pins the test host to
-    /// Europe/Zurich for exactly that reason and
-    /// ForecastControllerCalendarDayAnchorTest.TestHost_RunsUnderThePinnedInstanceTimeZone fails
-    /// loudly if the pin ever goes inert.
+    /// Europe/Zurich for exactly that reason and PinnedTimeZoneTest fails loudly if the pin ever
+    /// goes inert.
     /// </summary>
     [TestFixture]
     public class InstanceCalendarTest

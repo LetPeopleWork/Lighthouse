@@ -1077,7 +1077,7 @@
 						"dates": [
 							{
 								"percentile": 50,
-								"expectedDate": "2026-10-12T00:00:00Z",
+								"expectedDate": "2026-10-12",
 								"beyondHorizon": false,
 								"horizonYears": 5,
 								"filterApplied": false,
@@ -1085,7 +1085,7 @@
 							},
 							{
 								"percentile": 70,
-								"expectedDate": "2026-10-12T00:00:00Z",
+								"expectedDate": "2026-10-12",
 								"beyondHorizon": false,
 								"horizonYears": 5,
 								"filterApplied": false,
@@ -1093,7 +1093,7 @@
 							},
 							{
 								"percentile": 85,
-								"expectedDate": "2026-10-12T00:00:00Z",
+								"expectedDate": "2026-10-12",
 								"beyondHorizon": false,
 								"horizonYears": 5,
 								"filterApplied": false,
@@ -1101,7 +1101,7 @@
 							},
 							{
 								"percentile": 95,
-								"expectedDate": "2026-10-12T00:00:00Z",
+								"expectedDate": "2026-10-12",
 								"beyondHorizon": false,
 								"horizonYears": 5,
 								"filterApplied": false,

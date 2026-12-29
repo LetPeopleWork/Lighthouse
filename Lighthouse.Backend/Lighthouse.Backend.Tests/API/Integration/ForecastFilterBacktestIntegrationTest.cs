@@ -63,7 +63,8 @@ namespace Lighthouse.Backend.Tests.API.Integration
 
             subject = new ForecastController(
                 forecastUpdaterMock.Object,
-                Mock.Of<IForecastService>(),
+                new ManualForecasts(Mock.Of<IForecastService>(), howManySimulationMock.Object, forecastThroughputMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock),
+                new NewItemForecasts(howManySimulationMock.Object, TestToday.Clock),
                 howManySimulationMock.Object,
                 unitReaderMock.Object,
                 Mock.Of<IFeatureWorkReader>(),

@@ -232,3 +232,77 @@ review read the code; nothing was built or run.
 1. Done: the maintainer accepted the design and the rigor per slice on 2026-12-27.
 2. #6963 is merged as a whole, because its slice B3 works in the same files, and the names in this file are checked against the merged code.
 3. The maintainer says so. The Story stays in `Next` until then.
+
+## Wave: DELIVER / Start (2026-12-29)
+
+The maintainer said to start. #6963 is closed and merged (`03ffa25e8`). One nwdes feature, `story-6964-forecasting-on-graphql`, in the worktree without
+a lane; its S1 to S3 are the slices above, with the rigor accepted there.
+
+**Check against the merged code.** Every type and helper of the reuse table is there under its name. No sketch is due, because no look changes.
+Two points for the design record, both inside the accepted decisions:
+
+- `ForecastDate.expectedDate` of the schema (#6963) is a point in time. E4 says days travel as days, everywhere.
+- REST takes points in time and must answer as before (P11), while the calculations in `Application` take days (E2, E4).
+
+**Decisions for the run (maintainer, 2026-12-29).** They bind every later step.
+
+| # | Decision |
+|---|---|
+| V1 | AFK mode. Each slice ends with refactor, review and its own mutation run, and is pushed on its own with CI watched |
+| V2 | When `origin/main` moved before a push: merge it if possible, rebase if not. Both stacks are built again before the push. A conflict that is not trivial is a stop |
+| V3 | The heavy runs of Epic #6299, which runs in the main checkout, go first |
+
+### Design record (2026-12-29)
+
+`architecture.md` of this folder. No accepted decision failed in the code.
+
+| # | Choice (engineering, open to revision) | Why |
+|---|---|---|
+| X1 | `ForecastDate.expectedDate` of the schema becomes a `LocalDate` in S1. REST and the record in `Application` keep their type | E4. One production reader, `flowItemFields.ts`; the value was always midnight UTC of a day |
+| X2 | The new item forecast over REST passes `from` = day of the start and `to` = `from` + whole days between start and end | The only input where a plain conversion to days changes a REST answer: a range with times of day. The manual forecast already reads only the day, the backtest takes days |
+| X3 | Order of refusals over GraphQL: access, existence, level (null), dates. REST keeps its order | ADR-301 rule 6 and the schema section above |
+| X4 | Each calculation costs 200 of the 1000 a request may cost: all four together pass, a fifth is refused | E9 |
+| X5 | A history of new items whose start is after its end is an invalid request over GraphQL. REST behaves as today | A wrong question, not a crash |
+| X6 | Clearing an input counts as the newer input. Until now a late answer could appear under an empty field | P5 |
+| X7 | `TeamForecastView.tsx` stays in `pages` and only puts the pieces of the module together | Six test files stand in for it |
+| X8 | No limit on how far away a target date may be. GraphQL ends a request after 30 seconds (documentation, not measured), REST had no limit | As today for any date a reader would pick; recorded as a risk |
+
+**Correction:** `Slice01UserPressScenarios` is gone; Story #6380 moved it to `UnchangedRoundsSkipAtThePortTest`. S3 only makes its helper ask
+`ForecastRequests`.
+
+**For the release notes, at /release:** a forecast counts to the day picked, and Feature lists that read over GraphQL show the right day west of UTC.
+
+**More decisions of the maintainer (2026-12-29)**
+
+| # | Decision |
+|---|---|
+| V4 | P6 is narrowed: a failed forecast shows the same message as before, except for the technical text of an unexpected server error. That one may be the text GraphQL gives, as in the charts and reports already moved |
+| V5 | No review windows between the slices. The summary of each slice is still posted |
+| V6 | After S3: finalize, push, close the Story once CI is green, then hold. No new Story starts |
+| V7 | The frontend of the module moves into `src/modules/forecasting`, and on both stacks the slow tests in the area become fast ones where that is possible. Each slice summary names what moved and what did not, with the reason |
+
+**Design review, round 1 (2026-12-29): rejected** with three gaps in the lists of files, none in the approach. X2, X4 and the order of refusals held when
+the reviewer tried to refute them. One note is taken as a rule for the tests: REST and GraphQL ask the same class, so comparing the two cannot
+see a calculation that broke on the way. The oracles therefore hold written-out figures, taken from REST before the move.
+
+**Design review, round 2 (2026-12-29): accepted**, no open finding. Expectation E8 still carries the wording of P6 from before V4: the dispatch of the
+last examination names the narrowed promise.
+
+### S1: what its tests settled (2026-12-29)
+
+| # | Choice | Why |
+|---|---|---|
+| X9 | The hooks are `useManualForecast(unit, hasForecastFilter)` and `useNewItemForecast(unit)`. What a hook returns is handed to its form | The design named the hooks, not what they take. The tests drive the form and read the screen, so names inside stay free |
+| X10 | The headings of `NewItemForecaster` read the kept input, so the form changes by more than its imports | E10. The design record said both |
+| X11 | `NewItemForecast` answers `itemCounts` with a percentile and a count, as `ManualForecast` does | Its fields were not listed |
+
+`AS_CONFIGURED` and `ON` give the same answer today, for REST as well, so no test can tell them apart.
+
+**What a user can notice after S1.** All of it follows from E4, E10 and P5; none of it is a new look.
+
+1. A forecast counts to exactly the day picked, also around midnight, and Feature dates behind the metrics charts are right west of UTC.
+2. An answer that comes late no longer appears after the input was cleared, the mode switched, a day removed or another unit opened. The result of the
+   unit left goes at once.
+3. After a failed run, the headings of the new item forecast name the types and the day of the result still shown.
+4. While a day of the new item forecast is half typed, the message is the existing sentence "Failed to run new item forecast. Please try again."
+   instead of a technical text of the server.

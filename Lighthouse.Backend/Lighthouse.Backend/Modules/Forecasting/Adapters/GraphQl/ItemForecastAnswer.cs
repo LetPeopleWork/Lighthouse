@@ -10,11 +10,11 @@ namespace Lighthouse.Backend.Modules.Forecasting.Adapters.GraphQl
         IReadOnlyList<ItemOutlookReason> OutlookReasons);
 
     [GraphQLName("ForecastDate")]
-    public sealed record ItemForecastDate(int Percentile, DateTimeOffset ExpectedDate, bool BeyondHorizon, int HorizonYears, bool FilterApplied, string? ExcludedSummary)
+    public sealed record ItemForecastDate(int Percentile, DateOnly ExpectedDate, bool BeyondHorizon, int HorizonYears, bool FilterApplied, string? ExcludedSummary)
     {
         public static ItemForecastDate Of(ForecastDate date) => new(
             date.Percentile,
-            new DateTimeOffset(DateTime.SpecifyKind(date.ExpectedDate, DateTimeKind.Utc)),
+            DateOnly.FromDateTime(date.ExpectedDate),
             date.BeyondHorizon,
             date.HorizonYears,
             date.FilterApplied,

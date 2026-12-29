@@ -7,12 +7,15 @@ import type {
 	IForecastInputCandidates,
 } from "../../../models/Forecasts/ForecastInputCandidates";
 import { HowManyForecast } from "../../../models/Forecasts/HowManyForecast";
-import type { IManualForecast } from "../../../models/Forecasts/ManualForecast";
-import { ManualForecast } from "../../../models/Forecasts/ManualForecast";
 import { WhenForecast } from "../../../models/Forecasts/WhenForecast";
+import type { ManualForecast } from "../ManualForecast";
 import ManualForecaster from "./ManualForecaster";
 
-const mockCanUsePremiumFeatures = vi.fn(() => true);
+/** Null while the license has not been read. */
+const mockCanUsePremiumFeatures = vi.fn<() => boolean | null>(() => true);
+
+const licenseThatAllows = (canUsePremiumFeatures: boolean | null) =>
+	canUsePremiumFeatures === null ? null : { canUsePremiumFeatures };
 
 vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({
@@ -20,7 +23,7 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 		canUpdateTeamData: true,
 		canCreatePortfolio: true,
 		canUpdatePortfolioData: true,
-		licenseStatus: { canUsePremiumFeatures: mockCanUsePremiumFeatures() },
+		licenseStatus: licenseThatAllows(mockCanUsePremiumFeatures()),
 		maxTeamsWithoutPremium: 3,
 		maxPortfoliosWithoutPremium: 1,
 	}),
@@ -28,34 +31,19 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 
 // Test data factory function
 const getMockManualForecast = (
-	overrides?: Partial<IManualForecast>,
-): ManualForecast => {
-	const defaults: IManualForecast = {
-		remainingItems: 10,
-		targetDate: new Date(),
-		whenForecasts: [
-			WhenForecast.new(50, dayjs().add(1, "week").toDate()),
-			WhenForecast.new(70, dayjs().add(2, "weeks").toDate()),
-		],
-		howManyForecasts: [
-			new HowManyForecast(60, 15),
-			new HowManyForecast(80, 20),
-		],
-		likelihood: 70,
-		filterApplied: false,
-	};
-
-	const merged = { ...defaults, ...overrides };
-	return new ManualForecast(
-		merged.remainingItems,
-		merged.targetDate,
-		merged.whenForecasts,
-		merged.howManyForecasts,
-		merged.likelihood,
-		merged.filterApplied,
-		merged.excludedSummary,
-	);
-};
+	overrides: Partial<ManualForecast> = {},
+): ManualForecast => ({
+	remainingItems: 10,
+	targetDate: new Date(),
+	whenForecasts: [
+		WhenForecast.new(50, dayjs().add(1, "week").toDate()),
+		WhenForecast.new(70, dayjs().add(2, "weeks").toDate()),
+	],
+	howManyForecasts: [new HowManyForecast(60, 15), new HowManyForecast(80, 20)],
+	likelihood: 70,
+	filterApplied: false,
+	...overrides,
+});
 
 vi.mock("@mui/x-date-pickers/DatePicker", () => ({
 	DatePicker: ({
@@ -157,23 +145,6 @@ describe("ManualForecaster component", () => {
 			expect(
 				screen.getByText("What is your target completion date?"),
 			).toBeInTheDocument();
-		});
-
-		it("should NOT render old 'When?' label", () => {
-			render(<ManualForecaster {...defaultProps} />);
-			expect(screen.queryByText("When?")).not.toBeInTheDocument();
-		});
-
-		it("should NOT render old 'How Many?' label", () => {
-			render(<ManualForecaster {...defaultProps} />);
-			expect(screen.queryByText("How Many?")).not.toBeInTheDocument();
-		});
-	});
-
-	describe("No Forecast button", () => {
-		it("should NOT render a Forecast button", () => {
-			render(<ManualForecaster {...defaultProps} />);
-			expect(screen.queryByText("Forecast")).not.toBeInTheDocument();
 		});
 	});
 
@@ -441,8 +412,7 @@ describe("ManualForecaster component", () => {
 			expect(screen.getByTestId("forecast-likelihood")).toBeInTheDocument();
 		});
 
-		// Bug #5586: a target below the histogram's shortest run is an honest 0%, and it became
-		// common once no-evidence stopped answering 100. Hiding it would be new silence of our own.
+		// A target sooner than any run was done really has a chance of 0 %; hiding it would look like no answer.
 		it("should render a genuine zero likelihood instead of hiding it", () => {
 			const forecastResult = getMockManualForecast({ likelihood: 0 });
 			render(
@@ -498,6 +468,13 @@ describe("ManualForecaster component", () => {
 			render(<ManualForecaster {...defaultProps} mode="manual" />);
 			fireEvent.click(screen.getByRole("button", { name: "Features" }));
 			expect(mockOnModeChange).toHaveBeenCalledWith("features");
+			expect(mockOnRemainingItemsChange).not.toHaveBeenCalled();
+		});
+
+		it("stays in the mode whose button is clicked again", () => {
+			render(<ManualForecaster {...defaultProps} mode="manual" />);
+			fireEvent.click(screen.getByRole("button", { name: "Manual" }));
+			expect(mockOnModeChange).not.toHaveBeenCalled();
 		});
 
 		it("should call onModeChange with 'manual' when Manual toggle clicked in Features mode", () => {
@@ -586,6 +563,24 @@ describe("ManualForecaster component", () => {
 					screen.queryByRole("option", { name: "Feature Gamma" }),
 				).not.toBeInTheDocument();
 			});
+		});
+
+		it("keeps the text typed into the search while the reader looks at the number", async () => {
+			const form = (mode: "manual" | "features") => (
+				<ManualForecaster
+					{...defaultProps}
+					mode={mode}
+					forecastInputCandidates={candidatesWithFeatures}
+				/>
+			);
+			const { rerender } = render(form("features"));
+			await userEvent.type(screen.getByRole("combobox"), "Al");
+
+			rerender(form("manual"));
+			expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+			rerender(form("features"));
+
+			expect(screen.getByRole("combobox")).toHaveValue("Al");
 		});
 
 		it("should call onFeatureSelectionChange when a feature is selected from the autocomplete", async () => {
@@ -685,6 +680,9 @@ describe("ManualForecaster component", () => {
 				/>,
 			);
 			expect(screen.getByText(/13 work items/i)).toBeInTheDocument();
+			expect(
+				screen.queryByText(/Forecasting requires at least 1/i),
+			).not.toBeInTheDocument();
 		});
 
 		it("should show zero-hint when no features are selected in Features mode", () => {
@@ -703,17 +701,18 @@ describe("ManualForecaster component", () => {
 			).toBeInTheDocument();
 		});
 
-		it("should show empty-state message when no features are available", () => {
-			const candidatesNoFeatures: IForecastInputCandidates = {
-				currentWipCount: 3,
-				backlogCount: 12,
-				features: [],
-			};
+		it.each([
+			[
+				"there are none",
+				{ currentWipCount: 3, backlogCount: 12, features: [] },
+			],
+			["nothing is known about them", null],
+		])("should offer no features when %s", (_why, candidates) => {
 			render(
 				<ManualForecaster
 					{...defaultProps}
 					mode="features"
-					forecastInputCandidates={candidatesNoFeatures}
+					forecastInputCandidates={candidates}
 				/>,
 			);
 			expect(screen.getByText(/no features available/i)).toBeInTheDocument();
@@ -769,8 +768,11 @@ describe("ManualForecaster component", () => {
 			expect(screen.getByLabelText(TOGGLE_LABEL)).toBeInTheDocument();
 		});
 
-		it("hides the toggle on non-premium tenants", () => {
-			mockCanUsePremiumFeatures.mockReturnValue(false);
+		it.each([
+			["the license is not premium", false],
+			["the license is not read yet", null],
+		])("hides the toggle while %s", (_license, premium) => {
+			mockCanUsePremiumFeatures.mockReturnValue(premium);
 			render(<ManualForecaster {...defaultProps} hasForecastFilter={true} />);
 			expect(screen.queryByLabelText(TOGGLE_LABEL)).not.toBeInTheDocument();
 		});
