@@ -313,10 +313,13 @@ const printedCharts = (page) =>
 
 const withoutSpaces = (text) => text.replaceAll(/\s/g, "");
 
+/** A list beside a chart puts its column names on the line of the chart's name. */
+const beforeItsList = (line) => line.split("    ")[0];
+
 const sayCharts = (charts, sheets) => {
 	say(`      ${charts.length} chart(s) on ${sheets.length} page(s):`);
 	for (const { name, high, wide, texts } of charts) {
-		const on = sheets.flatMap(({ lines }, at) => (lines.some((line) => withoutSpaces(line) === withoutSpaces(name)) ? [at] : []));
+		const on = sheets.flatMap(({ lines }, at) => (lines.some((line) => withoutSpaces(beforeItsList(line)) === withoutSpaces(name)) ? [at] : []));
 		if (!high) {
 			say(`        "${name}": its name stands on page ${on.map((at) => at + 1).join(", ") || "(none)"}; it has no drawing, only text`);
 			continue;
