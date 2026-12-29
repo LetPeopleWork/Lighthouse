@@ -130,7 +130,9 @@ describe("The form of the backtest", () => {
 		press("Rolling Period");
 		expect(onHistoricalModeChange).not.toHaveBeenCalled();
 
+		onInputChange.mockClear();
 		press("Date Range");
+		expect(onInputChange.mock.calls).toEqual([[true]]);
 		expect(shownDay(calendar("Historical Start Date").maxDate)).toBe(
 			"2026-05-19",
 		);

@@ -31,4 +31,42 @@ describe("A period of the reality check", () => {
 			screen.getByText("No forecast came back for this check."),
 		).toBeInTheDocument();
 	});
+
+	it.each([
+		{ missing: "the outcomes", levelOutcomes: null, actualCompleted: 4 },
+		{ missing: "what was completed", levelOutcomes: [], actualCompleted: null },
+	])(
+		"has no forecast to grade for a check without $missing, under a header spanning the table",
+		({ levelOutcomes, actualCompleted }) => {
+			const cell = {
+				horizonDays: 14,
+				samplingWindowDays: 30,
+				sufficiency: { reason: "Sufficient", daysWithCompletedWork: 9 },
+				levelOutcomes,
+				actualCompleted,
+			};
+			render(
+				<table>
+					<RealityCheckPeriodGroup
+						result={
+							{
+								...resultWithoutChecks,
+								confidenceLevels: [70, 85],
+								cells: [cell],
+							} as unknown as RealityCheckResult
+						}
+						horizonDays={14}
+					/>
+				</table>,
+			);
+
+			expect(
+				screen.getByText("No forecast came back for this check."),
+			).toHaveAttribute("colspan", "2");
+			expect(screen.getAllByRole("rowheader")[0]).toHaveAttribute(
+				"colspan",
+				"3",
+			);
+		},
+	);
 });
