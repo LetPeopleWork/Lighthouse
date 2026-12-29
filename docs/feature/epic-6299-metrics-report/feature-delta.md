@@ -413,6 +413,7 @@ Wins over what stands above.
 | V12 | **More settings:** all or filtered throughput on Work Items Completed, Predictability Score and the throughput process behaviour chart (offered as on the Metrics tab: Premium, and a forecast filter on the unit); the WIP limit line of WIP over time; the trend line of the cumulative flow diagram; the background of Work Item Aging; To Do, Doing and Done of Feature Size | 2026-12-29 |
 | V13 | **Item types are no setting for now**, perhaps later. Highlighting special causes is none either | 2026-12-29 |
 | V14 | **What a chart shows comes from the report's settings alone.** On the report page the charts have no switches, selectors or clickable legends, on paper neither, so the PDF looks like the report. The Metrics tab keeps its controls. Comes with the settings (B1), so no choice is lost in between | 2026-12-29 |
+| V15 | **Every section of a metrics report can have a title of the user's own.** Left empty, it is the chart's name (with what tells copies apart, V11), which follows a renamed term; a title of one's own stays as typed. It stands on the report page and in the PDF instead of the name. The step shows the chart's name beside it, so the editor still sees which chart it is. As long as a report's name may be | 2026-12-29 |
 
 What V5 means: a report type hands in its templates (a name, and the draft it starts with) in its definition, as it hands in its sections. "Start from" is one
 shared control that knows no type. The wizard puts it on top of the first step after Type, whichever that is, and leaves it out for a
