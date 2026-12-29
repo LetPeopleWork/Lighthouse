@@ -59,6 +59,8 @@ interface Section {
 interface Unit {
 	readonly hasForecastFilter?: boolean;
 	readonly isPremium?: boolean;
+	/** The Cycle Times of the unit's own. */
+	readonly cycleTimes?: readonly object[];
 }
 
 const schema = buildSchema(schemaText);
@@ -113,7 +115,7 @@ const theNumbersOf = (level: number, number: number) => {
 /** Lays over the kit's server the report's settings, the unit's numbers, the unit's forecast filter and the licence. */
 const alsoAnswering = (
 	sections: readonly Section[],
-	{ hasForecastFilter = true, isPremium = true }: Unit = {},
+	{ hasForecastFilter = true, isPremium = true, cycleTimes = [] }: Unit = {},
 ) => {
 	const kit = network.getMockImplementation() as (
 		config: InternalAxiosRequestConfig,
@@ -136,7 +138,7 @@ const alsoAnswering = (
 		if (/\/units\/\d+\/settings$/.test(url)) {
 			Object.assign(data, {
 				forecastFilterRuleSetJson: hasForecastFilter ? A_FILTER : null,
-				cycleTimeDefinitions: [],
+				cycleTimeDefinitions: cycleTimes,
 			});
 		} else if (url.includes("/license")) {
 			Object.assign(data, { canUsePremiumFeatures: isPremium });
@@ -379,20 +381,132 @@ describe("The other charts of a metrics report", () => {
 		},
 	);
 
-	it("say in the section that the chosen Cycle Time of the time per state no longer exists", async () => {
-		aPageWith([
-			{ id: "s1", chart: "time-per-state", settings: { namedCycleTime: 99 } },
-		]);
+	it.each<[string, number, Unit, string]>([
+		[
+			"no longer exists",
+			99,
+			{},
+			"The Cycle Time chosen for this section no longer exists.",
+		],
+		[
+			"can no longer be worked out",
+			4,
+			{ cycleTimes: [{ id: 4, name: "To Review", isValid: false }] },
+			'The Cycle Time "To Review" cannot be worked out until its states are fixed.',
+		],
+	])(
+		"say in the section that the chosen Cycle Time of the time per state %s",
+		async (_why, namedCycleTime, unit, sentence) => {
+			aPageWith(
+				[{ id: "s1", chart: "time-per-state", settings: { namedCycleTime } }],
+				unit,
+			);
 
-		const [lost] = await theFramesOnceAnswered(1);
+			const [lost] = await theFramesOnceAnswered(1);
 
-		expect(
-			within(lost).getByText(
-				"The Cycle Time chosen for this section no longer exists.",
-			),
-		).toBeVisible();
-		expect(lost.querySelector(PLOT)).toBeNull();
-	});
+			await waitFor(() =>
+				expect(within(lost).getByText(sentence)).toBeVisible(),
+			);
+			expect(lost.querySelector(PLOT)).toBeNull();
+		},
+	);
+
+	const TO_REVIEW: Unit = {
+		cycleTimes: [{ id: 4, name: "To Review", isValid: true }],
+	};
+
+	/** What the frame says apart from its heading. */
+	const saidIn = (frame: HTMLElement, words: RegExp) =>
+		within(frame).queryAllByText(words, {
+			ignore: "h6, h6 *, script, style",
+		});
+
+	it.each<[string, string, Record<string, unknown>, RegExp]>([
+		[
+			"that the percentiles are of the age",
+			"percentiles-over-time",
+			{ percentilesOf: "work-item-age" },
+			/\bAge\b/,
+		],
+		[
+			"the horizon of the percentiles",
+			"percentiles-over-time",
+			{ percentilesOf: "cycle-time-60" },
+			/\b60 days\b/,
+		],
+		[
+			"the horizon of the share within the target",
+			"within-sle-over-time",
+			{ horizonDays: 90 },
+			/\b90 days\b/,
+		],
+		[
+			"the measure of the limits over time",
+			"process-behaviour-over-time",
+			{ metric: "cycle-time" },
+			/Lead Time/,
+		],
+		[
+			"that the items completed are filtered",
+			"throughput",
+			{ filtered: true },
+			/Filtered Delivery Rate/,
+		],
+		[
+			"that the score is filtered",
+			"predictability-score",
+			{ filtered: true },
+			/Filtered Delivery Rate/,
+		],
+		[
+			"that the limits of the completed are filtered",
+			"throughput-process-behaviour",
+			{ filtered: true },
+			/Filtered Delivery Rate/,
+		],
+		[
+			"which Cycle Time of the unit's own the time per state is for",
+			"time-per-state",
+			{ namedCycleTime: 4 },
+			/To Review/,
+		],
+		[
+			"which Cycle Time of the unit's own the items closed are measured by",
+			"cycle-time-scatterplot",
+			{ namedCycleTime: 4 },
+			/To Review/,
+		],
+	])(
+		"say %s where the selector stood: %s",
+		async (_what, chart, settings, words) => {
+			givePlotsASize();
+			aPageWith([{ id: "s1", chart, settings }], {
+				...TO_REVIEW,
+				renamed: { throughput: "Delivery Rate", cycleTime: "Lead Time" },
+			});
+
+			const [frame] = await theFramesOnceAnswered(1);
+
+			await waitFor(() => expect(saidIn(frame, words)).not.toHaveLength(0));
+			expect(theControlsIn(frame)).toEqual([]);
+		},
+	);
+
+	it.each<[string, string, RegExp]>([
+		["that it is filtered", "throughput", /Filtered/],
+		["a Cycle Time of the unit's own", "cycle-time-scatterplot", /To Review/],
+	])(
+		"do not say %s where the section is not set so: %s",
+		async (_what, chart, words) => {
+			givePlotsASize();
+			aPageWith([{ id: "s1", chart }], TO_REVIEW);
+
+			const [frame] = await theFramesOnceAnswered(1);
+
+			await waitFor(() => expect(frame.querySelector(PLOT)).not.toBeNull());
+			expect(saidIn(frame, words)).toHaveLength(0);
+		},
+	);
 
 	it("show both the completed and the ongoing time per state", async () => {
 		givePlotsASize();
@@ -407,37 +521,91 @@ describe("The other charts of a metrics report", () => {
 	});
 });
 
-describe("Filtered throughput in the settings of a section", () => {
-	const aReportToChange = {
-		...theStoredReport,
-		metrics: {
-			...theStoredReport.metrics,
-			sections: [{ id: "s1", chart: "throughput" }],
-		},
-	};
+/**
+ * Answers for the unit and the licence at once. The server of a changed report never answers about a unit, so
+ * these are not passed on to it.
+ */
+const theUnitAnswers = ({
+	hasForecastFilter = true,
+	isPremium = true,
+}: Unit) => {
+	const kit = network.getMockImplementation() as (
+		config: InternalAxiosRequestConfig,
+	) => Promise<{ data: unknown }>;
+	const answered = (config: InternalAxiosRequestConfig, data: object) =>
+		Promise.resolve({
+			data,
+			status: 200,
+			statusText: "OK",
+			headers: {},
+			config,
+		});
+	network.mockImplementation((config: InternalAxiosRequestConfig) => {
+		const url = config.url ?? "";
+		if (url.includes("/license")) {
+			return answered(config, {
+				hasLicense: isPremium,
+				isValid: isPremium,
+				canUsePremiumFeatures: isPremium,
+			});
+		}
+		if (/\/units\/\d+\/settings$/.test(url)) {
+			return answered(config, {
+				id: 7,
+				name: "Checkout",
+				doingStates: [],
+				forecastFilterRuleSetJson: hasForecastFilter ? A_FILTER : null,
+				cycleTimeDefinitions: [],
+			});
+		}
+		if (/\/units\/\d+$/.test(url)) {
+			return answered(config, {
+				id: 7,
+				name: "Checkout",
+				lastUpdated: "2026-10-02T07:00:00Z",
+				systemWIPLimit: 0,
+				features: [],
+				involvedTeams: [],
+			});
+		}
+		return kit(config);
+	});
+};
 
-	it.each<[string, Unit, number]>([
-		["is offered with a licence and a forecast filter", {}, 1],
-		["is not offered without a licence", { isPremium: false }, 0],
-		[
-			"is not offered without a forecast filter",
-			{ hasForecastFilter: false },
-			0,
-		],
-	])("%s", async (_name, unit, offered) => {
+describe("Filtered throughput in the settings of a section", () => {
+	/**
+	 * Opens the settings of a throughput section that also names a Cycle Time which is gone. What the panel says
+	 * about that one needs the unit and the licence, so once it is said, both have arrived.
+	 */
+	const theSettingsOfASection = async (
+		unit: Unit,
+		settings: Record<string, unknown>,
+		saidOfTheCycleTime: string,
+	) => {
 		for (const template of changeAnswers.templates.data.unit.reportTemplates
 			.templates) {
 			for (const chart of template.charts) {
 				Object.assign(chart, {
-					settings: chart.key === "throughput" ? ["filtered"] : [],
+					settings:
+						chart.key === "throughput" ? ["namedCycleTime", "filtered"] : [],
 				});
 			}
 		}
-		theServerHolds(network, {
-			report: aReportToChange,
-			saves: [aReportToChange],
-		});
-		alsoAnswering(aReportToChange.metrics.sections, unit);
+		const report = {
+			...theStoredReport,
+			metrics: {
+				...theStoredReport.metrics,
+				sections: [
+					{
+						id: "s1",
+						chart: "throughput",
+						settings: { namedCycleTime: 99, ...settings },
+					},
+				],
+			},
+		};
+		theServerHolds(network, { report, saves: [report] });
+		theUnitAnswers(unit);
 		openTheReportToChange();
 		const user = userEvent.setup();
 		await user.click(
@@ -449,13 +617,55 @@ describe("Filtered throughput in the settings of a section", () => {
 			within(theWizard()).getByRole("button", { name: /settings/i }),
 		);
 
-		expect(
-			within(theWizard()).getByRole("textbox", { name: /title/i }),
-		).toBeVisible();
 		await waitFor(() =>
-			expect(within(theWizard()).queryAllByLabelText(/filtered/i)).toHaveLength(
-				offered,
-			),
+			expect(within(theWizard()).getByText(saidOfTheCycleTime)).toBeVisible(),
 		);
+		return within(theWizard()).queryAllByRole("checkbox", {
+			name: /^filtered/i,
+		});
+	};
+
+	it.each<[string, Unit, string, number]>([
+		[
+			"is offered with a licence and a forecast filter",
+			{},
+			"No longer exists",
+			1,
+		],
+		[
+			"is not offered without a licence",
+			{ isPremium: false },
+			"Needs a Premium licence",
+			0,
+		],
+		[
+			"is not offered without a forecast filter",
+			{ hasForecastFilter: false },
+			"No longer exists",
+			0,
+		],
+	])("%s", async (_name, unit, said, offered) => {
+		expect(await theSettingsOfASection(unit, {}, said)).toHaveLength(offered);
 	});
+
+	it.each<[string, Unit, string]>([
+		[
+			"the forecast filter is gone",
+			{ hasForecastFilter: false },
+			"No longer exists",
+		],
+		["the licence is gone", { isPremium: false }, "Needs a Premium licence"],
+	])(
+		"stays offered and ticked for a filtered section when %s, so that it can be switched off",
+		async (_what, unit, said) => {
+			const offered = await theSettingsOfASection(
+				unit,
+				{ filtered: true },
+				said,
+			);
+
+			expect(offered).toHaveLength(1);
+			expect(offered[0]).toBeChecked();
+		},
+	);
 });

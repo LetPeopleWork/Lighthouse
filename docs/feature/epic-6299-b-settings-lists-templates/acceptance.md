@@ -1411,6 +1411,130 @@ None.
 
 None.
 
+##### Covers
+
+P1
+
+P4
+
+```text
+Edit a report whose throughput section is filtered after the forecast filter or the licence is gone
+```
+
+```text
+The filtered box is still offered and ticked
+```
+
+```text
+The user can switch the filtered choice off
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.otherSettings\.test\.tsx
+
+stays offered and ticked for a filtered section
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Open a report with one section of a chart set to a choice its selector used to show
+```
+
+```text
+The section says the choice in plain words, with no control; nothing is said for an unfiltered or default section
+```
+
+```text
+The reader knows what the chart shows
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.otherSettings\.test\.tsx
+
+where the selector stood
+
+```text
+the words stand in an odd place inside the frame
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Open the settings of a throughput section with or without a licence and a forecast filter
+```
+
+```text
+The filtered box is offered only with both, judged after unit and licence have arrived
+```
+
+```text
+The choice is offered as on the Metrics tab
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.otherSettings\.test\.tsx
+
+is not offered without a forecast filter
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Open a report whose time per state names a Cycle Time that can no longer be worked out
+```
+
+```text
+The section says so and draws no chart
+```
+
+```text
+The reader learns why the chart is missing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.otherSettings\.test\.tsx
+
+can no longer be worked out
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

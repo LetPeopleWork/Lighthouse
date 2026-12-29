@@ -660,6 +660,60 @@
 "expected": "F584",
 "stimulus": "F583",
 "user_result": "F493"
+},
+{
+"covers": [
+"P1",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "stays offered and ticked for a filtered section",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+},
+"expected": "F586",
+"stimulus": "F585",
+"user_result": "F587"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F591",
+"test": "where the selector stood",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+},
+"expected": "F589",
+"stimulus": "F588",
+"user_result": "F590"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "is not offered without a forecast filter",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+},
+"expected": "F593",
+"stimulus": "F592",
+"user_result": "F594"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "can no longer be worked out",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx"
+},
+"expected": "F596",
+"stimulus": "F595",
+"user_result": "F597"
 }
 ]
 },
@@ -668,7 +722,7 @@
 "C": 11,
 "D": 4,
 "E": 18,
-"F": 584,
+"F": 597,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -4830,7 +4884,20 @@
 "F582": "Each section asks for the set choice and an untouched one for what the Metrics tab starts with",
 "F583": "Save a report without touching the settings of its sections, among them ones without settings",
 "F584": "The stored row is unchanged and reads back the same. A section without settings left as stored is also shown by the earlier row on an edit that names no settings",
+"F585": "Edit a report whose throughput section is filtered after the forecast filter or the licence is gone",
+"F586": "The filtered box is still offered and ticked",
+"F587": "The user can switch the filtered choice off",
+"F588": "Open a report with one section of a chart set to a choice its selector used to show",
+"F589": "The section says the choice in plain words, with no control; nothing is said for an unfiltered or default section",
 "F59": "Wire and stored form: one flat object MetricsReportChartSettings with every member nullable (input and output), checked against the catalog's per-chart table. Chosen over a union per chart: GraphQL has no input union, 23 types would repeat shared members, and the query stays one object per section with no resolver and no nested list. Stored flat in the section's settings object beside chart; title is a member of the section. Absent member = default. An edit that sends a section without settings (or title) leaves them; with settings it sets the sent members, removes readable ones not sent, and keeps unreadable and unknown ones. Title: trimmed, empty removes it. A stored report without settings reads as all defaults and is never rewritten.",
+"F590": "The reader knows what the chart shows",
+"F591": "the words stand in an odd place inside the frame",
+"F592": "Open the settings of a throughput section with or without a licence and a forecast filter",
+"F593": "The filtered box is offered only with both, judged after unit and licence have arrived",
+"F594": "The choice is offered as on the Metrics tab",
+"F595": "Open a report whose time per state names a Cycle Time that can no longer be worked out",
+"F596": "The section says so and draws no chart",
+"F597": "The reader learns why the chart is missing",
 "F6": "A chart set to a named Cycle Time that was deleted since says so in its section; so does a chart set to filtered throughput whose unit has no filter any more; the report still opens and the other sections still show. A setting that this version does not know is kept when the report is edited. A setting a chart does not have is refused when asked for, and nothing is stored",
 "F60": "Refusals: setting-not-on-this-chart (a member the chart does not take), unknown-selection (value outside the closed list, or a non-positive id), percentile-out-of-bounds (not 50 70 85 95; narrower than the earlier 1 to 99 design), nothing-selected (empty states), title-too-long (over Report.LongestName). Whether a named Cycle Time id exists, or Premium and a forecast filter hold, is not checked when saving: Reports does not read those; the section says it when shown.",
 "F61": "A chart that cannot show what it is set to draws a sentence in its place, never a default, and counts as ready so the PDF prints it. Exact words with the configured term: 'The {Cycle Time} chosen for this section no longer exists.'; 'The {Cycle Time} \"{name}\" cannot be worked out until its states are fixed.'; 'Estimates are no longer set up, so this chart cannot be drawn against them.' While the unit or the definitions load the section shows loading; if they fail, could not load.",
