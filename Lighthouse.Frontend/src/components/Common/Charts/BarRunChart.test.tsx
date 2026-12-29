@@ -384,4 +384,27 @@ describe("Blackout Day visualization", () => {
 		expect(dataset[1].value).toBe(20);
 		expect(dataset[2].value).toBe(30);
 	});
+
+	it("writes the day below its bar", async () => {
+		const { BarChart } = vi.mocked(await import("@mui/x-charts"));
+		render(
+			<BarRunChart
+				dialogContext="closedItems"
+				ownerKind="team"
+				chartData={
+					new RunChartData(generateWorkItemMapForRunChart([1, 2]), 2, 3)
+				}
+				startDate={new Date(2026, 5, 1)}
+			/>,
+		);
+
+		const drawn = BarChart.mock.lastCall?.[0];
+		const [{ day }] = (drawn?.dataset ?? []) as { day: string }[];
+		const below = drawn?.xAxis?.[0].valueFormatter as unknown as (
+			day: string,
+			place: { location: string },
+		) => string;
+		expect(day).not.toBe("");
+		expect(below(day, { location: "tick" })).toBe(day);
+	});
 });

@@ -207,6 +207,25 @@ describe("BlockedItemsOverTimeChart", () => {
 		expect(screen.getByTestId("mock-bar-chart")).toBeInTheDocument();
 	});
 
+	it("writes the day below its bar", () => {
+		render(
+			<BlockedItemsOverTimeChart
+				ownerKind="team"
+				snapshots={[{ recordedAt: "2026-06-01", blockedCount: 3 }]}
+				loadBlockedItems={loaderOf(createMockMetricsService(), 1)}
+			/>,
+		);
+
+		const drawn = vi.mocked(BarChart).mock.lastCall?.[0];
+		const [{ label }] = (drawn?.dataset ?? []) as { label: string }[];
+		const below = drawn?.xAxis?.[0].valueFormatter as unknown as (
+			day: string,
+			place: { location: string },
+		) => string;
+		expect(label).not.toBe("");
+		expect(below(label, { location: "tick" })).toBe(label);
+	});
+
 	it("renders bars using the blocked/error color", () => {
 		const snapshots: BlockedCountSnapshot[] = [
 			{ recordedAt: "2026-06-01", blockedCount: 3 },

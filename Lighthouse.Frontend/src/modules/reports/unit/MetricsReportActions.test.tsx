@@ -51,4 +51,23 @@ describe("What a reader can do with an open metrics report", () => {
 		).toBeVisible();
 		expect(screen.getByRole("button", { name: /export/i })).toBeVisible();
 	});
+
+	it("is not to export it when it could not be loaded", async () => {
+		theServerAnswers(network, {
+			report: aReportOf("throughput"),
+			before: (asked) =>
+				asked === "Report"
+					? Promise.reject(new Error("the server is gone"))
+					: undefined,
+		});
+
+		openTheReport();
+
+		await waitFor(() =>
+			expect(
+				document.querySelector("[data-report-status='error']"),
+			).toBeVisible(),
+		);
+		expect(screen.queryByRole("button", { name: /export/i })).toBeNull();
+	});
 });

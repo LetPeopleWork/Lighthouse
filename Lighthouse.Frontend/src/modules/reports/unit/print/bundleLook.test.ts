@@ -47,11 +47,14 @@ describe("What a PDF of several reports says", () => {
 		expect(failure.message).toBe("one report's own words");
 	});
 
-	it("names the report that could not be read before any chart", () => {
+	it.each([
+		["could not be read", "failedRetryable"],
+		["no longer exists", "failedFinal"],
+	] as const)("names the report that %s before any chart", (_why, state) => {
 		const { failure } = bundleLookOf(
 			reports,
 			looksOf(failedOn("Throughput"), ready, {
-				state: "failedRetryable",
+				state,
 				failure: { message: "the report's words", retry: true },
 				sectionCount: 0,
 			}),

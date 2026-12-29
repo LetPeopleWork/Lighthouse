@@ -628,3 +628,23 @@ describe("The tile of the Work Item Age percentiles", () => {
 		expect(now().viewData?.sleRiskColumn).toBeDefined();
 	});
 });
+
+describe("The scatterplot whose blackout periods cannot be read", () => {
+	it("is drawn without any, and says that it lacks something", async () => {
+		theServerAnswers();
+		const { result } = renderHook(() => scatterplot({}), {
+			wrapper: surroundings(undefined, {
+				blackoutPeriodService: { getAll: theServerIsGone } as never,
+			}),
+		});
+
+		await settled();
+
+		expect(result.current).toMatchObject({
+			status: "ready",
+			hasContentToDim: true,
+			isIncomplete: true,
+		});
+		expect(drawnBy(result.current).blackoutPeriods).toEqual([]);
+	});
+});
