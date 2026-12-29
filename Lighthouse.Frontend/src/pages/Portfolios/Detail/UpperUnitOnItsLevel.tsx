@@ -201,11 +201,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 	);
 
 	const updateTeamSettingsFromPortfolio = useCallback(
-		async (
-			teamId: number,
-			updateFn: (settings: ITeamSettings) => void,
-			shouldRefreshForecasts = false,
-		) => {
+		async (teamId: number, updateFn: (settings: ITeamSettings) => void) => {
 			if (!portfolio) return;
 
 			const settings = await unitService.getUnitSettings(TEAM_LEVEL, teamId);
@@ -214,9 +210,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 			await unitListsChanged();
 			await fetchPortfolio();
 
-			if (shouldRefreshForecasts) {
-				await askForForecasts({ level: unitLevel, number: portfolio.id });
-			}
+			await askForForecasts({ level: unitLevel, number: portfolio.id });
 		},
 		[portfolio, unitService, unitLevel, fetchPortfolio, unitListsChanged],
 	);
@@ -404,7 +398,6 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 															(settings) => {
 																settings.featureWIP = featureWip;
 															},
-															true,
 														);
 													}}
 													disabled={!canUpdatePortfolioData}

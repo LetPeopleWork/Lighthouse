@@ -27,6 +27,16 @@ vi.mock(
 	}),
 );
 vi.mock(
+	"../../../components/Common/QuickSettings/SystemWipQuickSetting",
+	() => ({
+		default: ({ onSave }: { onSave: (wipLimit: number) => void }) => (
+			<button type="button" onClick={() => onSave(4)}>
+				save system wip
+			</button>
+		),
+	}),
+);
+vi.mock(
 	"../../../components/Common/QuickSettings/FeatureWipQuickSetting",
 	() => ({
 		default: ({ onSave }: { onSave: (featureWip: number) => void }) => (
@@ -37,8 +47,8 @@ vi.mock(
 	}),
 );
 
-describe("Saving a quick setting that changes the forecasts of a leaf unit", () => {
-	it("asks for new forecasts of this unit, for the throughput and for the Feature WIP", async () => {
+describe("Saving a quick setting of a leaf unit", () => {
+	it("asks for new forecasts after the throughput and the Feature WIP, and not after the System WIP", async () => {
 		const unitService = createMockUnitService();
 		const leafUnit = new Team();
 		leafUnit.id = 7;
@@ -66,7 +76,12 @@ describe("Saving a quick setting that changes the forecasts of a leaf unit", () 
 			</ApiServiceContext.Provider>,
 		);
 
-		fireEvent.click(await screen.findByText("save throughput"));
+		fireEvent.click(await screen.findByText("save system wip"));
+		// The page reads the unit again as the last step of a save, so the save is over by then.
+		await waitFor(() => expect(unitService.getUnit).toHaveBeenCalledTimes(2));
+		expect(forecasting.askForForecasts).not.toHaveBeenCalled();
+
+		fireEvent.click(screen.getByText("save throughput"));
 		fireEvent.click(screen.getByText("save feature wip"));
 
 		await waitFor(() =>
