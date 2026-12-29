@@ -465,13 +465,15 @@ S1 is really two things a reviewer judges apart, and nwdes takes at most five sl
 | nwdes feature | Slice there | Delivers | Story | Rigor |
 |---|---|---|---|---|
 | `epic-6299-a-charts-in-a-report` | S1 (**A1**) | The shared Sections step with its picker, Then & Now moved onto it | #6997 | `thorough` |
-| | S2 (**A2**) | The metrics report with all 23 charts: create, edit, open | #6997 | `thorough` |
+| | S2 (**A2**) | The metrics report with all 23 charts: create and open | #6997 | `thorough` |
+| | S4 (**A2b**) | Change a metrics report. Comes before S3 | #6997 | `thorough` |
 | | S3 (**A3**) | Its PDF | #6998 | `thorough` |
 | `epic-6299-b-settings-lists-templates` | S1 (**B1**) | Chart settings | #6999 | `standard` |
 | | S2 (**B2**) | Lists | #7000 | `standard` |
 | | S3 (**B3**) | Templates, several units at once | #7001 | `standard` |
 
-A1 is pushed on its own; #6997 is Resolved with A2.
+Each slice is pushed on its own; #6997 is Resolved with A2b. A2 was cut in two after the design review: its more than 100 files were too many for one
+review. Until A2b a metrics report has no Edit button.
 
 ### Slow tests of the area (CI run of 2026-12-29, 52415447692)
 

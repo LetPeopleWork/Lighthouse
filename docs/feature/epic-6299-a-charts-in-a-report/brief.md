@@ -267,7 +267,7 @@ None.
 ### S2
 
 ```text
-Story 6997, second part: a user creates a report from the charts they pick and a number of days back, and opens and edits it
+Story 6997, second part: a user creates a report from the charts they pick and a number of days back, and opens it
 ```
 
 #### Promises
@@ -283,8 +283,6 @@ P5
 P6
 
 P7
-
-P8
 
 P9
 
@@ -311,6 +309,28 @@ P10
 P11
 
 P12
+
+P4
+
+#### Depends on
+
+S2
+
+#### Slice work
+
+None.
+
+### S4
+
+```text
+Story 6997, third part: a user changes a metrics report: its name, its days back and its sections
+```
+
+#### Promises
+
+P8
+
+P1
 
 P4
 

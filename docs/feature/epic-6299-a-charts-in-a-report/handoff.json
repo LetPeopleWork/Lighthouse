@@ -4,11 +4,11 @@
 "C": 3,
 "D": 4,
 "E": 17,
-"F": 433,
+"F": 435,
 "K": 8,
 "L": 6,
 "P": 12,
-"S": 3,
+"S": 4,
 "T": 3,
 "Y": 5
 },
@@ -4040,7 +4040,6 @@
 "F257": "A new template key; an older version lists such a report as not supported",
 "F258": "Appended",
 "F259": "Names the new type",
-"F26": "Story 6997, second part: a user creates a report from the charts they pick and a number of days back, and opens and edits it",
 "F260": "The GraphQL schema of reports; the report wizard and the report page",
 "F261": "A chart's read fails",
 "F262": "Wrong section, chart or range",
@@ -4233,6 +4232,8 @@
 "F431": "Landscape is produced by a Chromium print option in place of a reader choosing it in the print dialog; the dialog itself and other browsers are not observed.",
 "F432": "Exporting while a section's request fails, also after that section had loaded on screen, makes no PDF; the message names the section and offers Retry, and once it can load again Retry leads to a PDF with every section. A PDF made after the unit's data changed since the page was opened shows the new numbers.",
 "F433": "Fails chosen sections in one browser engine. That every single answer arrived after the export started is seen only through failures and changed data; the timing rule itself rests on tests.",
+"F434": "Story 6997, second part: a user creates a report from the charts they pick and a number of days back, and opens it",
+"F435": "Story 6997, third part: a user changes a metrics report: its name, its days back and its sections",
 "F44": "How a draft is kept, which component draws a row, or when an answer was cached",
 "F45": "Two reports are equal when they show the same sections in the same order with the same settings for the same days",
 "F46": "What a type says about its sections; no owner exists, today the step imports Then & Now's functions directly",
@@ -4414,7 +4415,7 @@
 "S1"
 ],
 "id": "S2",
-"observation": "F26",
+"observation": "F434",
 "promises": [
 "P1",
 "P2",
@@ -4422,7 +4423,6 @@
 "P5",
 "P6",
 "P7",
-"P8",
 "P9",
 "P10"
 ]
@@ -4437,6 +4437,18 @@
 "P10",
 "P11",
 "P12",
+"P4"
+]
+},
+{
+"depends_on": [
+"S2"
+],
+"id": "S4",
+"observation": "F435",
+"promises": [
+"P8",
+"P1",
 "P4"
 ]
 }
