@@ -40,6 +40,7 @@ const network = await vi.hoisted(async () => {
 
 const METRICS = "Metrics";
 const THEN_AND_NOW = "Then & Now";
+const WRONG_DAYS = "Choose 1 to 3650 days";
 
 const theWizard = () => screen.getByRole("dialog");
 
@@ -202,7 +203,7 @@ describe("Creating a metrics report", () => {
 		]);
 	});
 
-	it("goes on only with a whole number of days from 1 to 3650", async () => {
+	it("goes on only with a whole number of days from 1 to 3650, and says so at the field for any other", async () => {
 		const user = await openTheWizard();
 		await choose(user, METRICS);
 		await goOn(user);
@@ -211,10 +212,12 @@ describe("Creating a metrics report", () => {
 		for (const refused of ["0", "3651", "-5", "1.5", ""]) {
 			enterDaysBack(refused);
 			expect(next(), `"${refused}" days back`).toBeDisabled();
+			expect(theDaysBack()).toHaveAccessibleDescription(WRONG_DAYS);
 		}
 		for (const accepted of ["1", "3650"]) {
 			enterDaysBack(accepted);
 			expect(next(), `"${accepted}" days back`).toBeEnabled();
+			expect(readingOf(theWizard())).not.toContain(WRONG_DAYS);
 		}
 	});
 
@@ -223,9 +226,9 @@ describe("Creating a metrics report", () => {
 
 		expect(theName()).toHaveValue("Metrics, last 90 days");
 		await goBack(user);
-		enterDaysBack("45");
+		enterDaysBack("1");
 		await goOn(user);
-		expect(theName()).toHaveValue("Metrics, last 45 days");
+		expect(theName()).toHaveValue("Metrics, last day");
 		enterName("How we are doing");
 		await goBack(user);
 		enterDaysBack("60");
