@@ -156,6 +156,646 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A leaf unit with uneven history, days without work and a filter is asked for a manual forecast by number, by day and by both, with each filter choice
+</code></pre>
+
+<pre><code>The written-out days, counts and likelihood that REST gave before the move, and every member the same as REST gives now
+</code></pre>
+
+<pre><code>A reader sees the same forecast as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs</p>
+
+<p>A_manual_forecast_gives_the_figures_REST_gave</p>
+
+<pre><code>AS_CONFIGURED and ON are exchanged: the calculation treats both alike today
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The same question for a unit that finished items on two days, and on none
+</code></pre>
+
+<pre><code>The written-out figures of REST and the word that there is not enough data
+</code></pre>
+
+<pre><code>A reader is told that a figure rests on too little data
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs</p>
+
+<p>A_manual_forecast_from_too_little_data_says_so</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>New items asked by days, and through REST by moments: at midnight, start earlier in the day than the end, start later, and end before start by less than a day
+</code></pre>
+
+<pre><code>The written-out counts at 95, 85, 70 and 50 percent, equal to REST for the days REST counted
+</code></pre>
+
+<pre><code>A reader sees the same counts as before for the days picked
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs</p>
+
+<p>A_new_item_forecast_counts_the_days_and_gives_the_figures_REST_gave</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Both forecasts asked for a unit of the second and of the third level
+</code></pre>
+
+<pre><code>Null for each, without an error
+</code></pre>
+
+<pre><code>An upper unit shows no invented forecast
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs</p>
+
+<p>An_upper_unit_has_neither_forecast</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Somebody without the right to read asks for a stored unit and for one that does not exist, and asks again with the right
+</code></pre>
+
+<pre><code>The same not-allowed for both without a figure, and a forecast once the right is there
+</code></pre>
+
+<pre><code>Nobody learns figures or existence of a unit they may not read
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs</p>
+
+<p>Somebody_without_the_right_learns_neither_a_figure_nor_whether_the_unit_exists</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Somebody with every right asks for a unit that does not exist
+</code></pre>
+
+<pre><code>Refused as not-found
+</code></pre>
+
+<pre><code>A reader is told that the unit is not there
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs</p>
+
+<p>A_unit_that_does_not_exist_is_not_found</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>New items asked for a history that ends before it starts
+</code></pre>
+
+<pre><code>Refused as invalid-request
+</code></pre>
+
+<pre><code>A wrong range is refused and no figure is shown for it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs</p>
+
+<p>A_history_that_ends_before_it_starts_is_refused</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>One request with four forecasts, and one with five
+</code></pre>
+
+<pre><code>Four answers from four calculations; the five are refused and nothing is calculated
+</code></pre>
+
+<pre><code>One request cannot keep the server busy for everybody else
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs</p>
+
+<p>One_request_may_ask_both_forecasts_twice_but_no_fifth</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Two numbers typed one after the other, the older answer comes last
+</code></pre>
+
+<pre><code>Only the answer to the newest number, under that number
+</code></pre>
+
+<pre><code>A reader never sees the answer to an older input
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>only the answer to the newest number when an older one comes last</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The number is cleared while the question is out
+</code></pre>
+
+<pre><code>No result
+</code></pre>
+
+<pre><code>A cleared form stays empty
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>nothing when the answer comes after the number was cleared</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Another unit is opened while the question is out
+</code></pre>
+
+<pre><code>No result of the unit that was left
+</code></pre>
+
+<pre><code>A reader never sees another unit&#x27;s forecast
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>nothing of the unit the reader has left</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Two choices of types one after the other, the older answer comes last
+</code></pre>
+
+<pre><code>Only the answer to the newest choice, under its types
+</code></pre>
+
+<pre><code>A reader never sees the answer to an older input
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts</p>
+
+<p>only the answer to the newest choice when an older one comes last</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A day is cleared while the question is out
+</code></pre>
+
+<pre><code>No result
+</code></pre>
+
+<pre><code>A cleared form stays empty
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts</p>
+
+<p>nothing when the answer comes after a day was cleared</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Another unit is opened while the question is out
+</code></pre>
+
+<pre><code>No result of the unit that was left
+</code></pre>
+
+<pre><code>A reader never sees another unit&#x27;s forecast
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts</p>
+
+<p>nothing of the unit the reader has left</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A reader types a number and corrects it
+</code></pre>
+
+<pre><code>One question, 300 milliseconds after the last key, for the last number
+</code></pre>
+
+<pre><code>The page waits until the reader has finished
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>once the typing has stopped, and only for the newest number</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A reader chooses two types in a row
+</code></pre>
+
+<pre><code>One question, 300 milliseconds after the last choice, with both types and the days on the form
+</code></pre>
+
+<pre><code>The page waits until the reader has finished
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts</p>
+
+<p>once the choosing has stopped, for thirty days back and thirty ahead until other days are picked</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A newer manual forecast fails, once with a reason and once without
+</code></pre>
+
+<pre><code>The reason, or the usual sentence to try again; the last result stays under its own number and day
+</code></pre>
+
+<pre><code>A reader knows that it failed and what the shown figures belong to
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>and leaves the last result under its own number and day</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A newer forecast of new items fails, once with a reason and once without
+</code></pre>
+
+<pre><code>The reason, or the usual sentence to try again; the last result stays under its own types and day
+</code></pre>
+
+<pre><code>A reader knows that it failed and what the shown figures belong to
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts</p>
+
+<p>and leaves the last result under its own types and day</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The target day of new items is only half typed
+</code></pre>
+
+<pre><code>A message, no question, and the last result under its own day
+</code></pre>
+
+<pre><code>A reader keeps the last result while typing a day
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts</p>
+
+<p>says so while a day is only half typed, asks nothing and leaves the last result</p>
+
+<pre><code>The words of the message change: no sentence is promised for this case
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The answer says that there is not enough data
+</code></pre>
+
+<pre><code>The usual sentence about too little data in place of the likelihood
+</code></pre>
+
+<pre><code>A reader does not trust a figure that rests on too little data
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>no likelihood when there is too little data to trust one</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A day picked just after midnight in Zurich, and a year that is still being typed
+</code></pre>
+
+<pre><code>That day as year, month and day, the year with four digits
+</code></pre>
+
+<pre><code>The forecast is for the day the reader picked
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>as that day of the calendar</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The three days of a forecast of new items picked just after midnight in Zurich
+</code></pre>
+
+<pre><code>Exactly those three days
+</code></pre>
+
+<pre><code>The forecast is for the days the reader picked
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts</p>
+
+<p>for days picked just after midnight as those days of the calendar</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A day picked late in the evening in New York
+</code></pre>
+
+<pre><code>That day is asked for, and the answered day and the heading show no other day
+</code></pre>
+
+<pre><code>A reader west of Greenwich sees the right days
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/pickedDays.westOfUtc.test.ts</p>
+
+<p>a manual forecast asks for the picked day and shows the answered one unchanged</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Three days picked late in the evening in New York
+</code></pre>
+
+<pre><code>Exactly those three days are asked for and the heading names the target
+</code></pre>
+
+<pre><code>A reader west of Greenwich sees the right days
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/pickedDays.westOfUtc.test.ts</p>
+
+<p>a forecast of new items asks for the three picked days and names the target unchanged</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>

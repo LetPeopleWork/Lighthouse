@@ -287,3 +287,13 @@ see a calculation that broke on the way. The oracles therefore hold written-out 
 
 **Design review, round 2 (2026-12-29): accepted**, no open finding. Expectation E8 still carries the wording of P6 from before V4: the dispatch of the
 last examination names the narrowed promise.
+
+### S1: what its tests settled (2026-12-29)
+
+| # | Choice | Why |
+|---|---|---|
+| X9 | The hooks are `useManualForecast(unit, hasForecastFilter)` and `useNewItemForecast(unit)`. What a hook returns is handed to its form | The design named the hooks, not what they take. The tests drive the form and read the screen, so names inside stay free |
+| X10 | The headings of `NewItemForecaster` read the kept input, so the form changes by more than its imports | E10. The design record said both |
+| X11 | `NewItemForecast` answers `itemCounts` with a percentile and a count, as `ManualForecast` does | Its fields were not listed |
+
+`AS_CONFIGURED` and `ON` give the same answer today, for REST as well, so no test can tell them apart.

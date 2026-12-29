@@ -1,10 +1,362 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F484",
+"test": "A_manual_forecast_gives_the_figures_REST_gave",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs"
+},
+"expected": "F482",
+"stimulus": "F481",
+"user_result": "F483"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "A_manual_forecast_from_too_little_data_says_so",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs"
+},
+"expected": "F486",
+"stimulus": "F485",
+"user_result": "F487"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L2"
+],
+"test": "A_new_item_forecast_counts_the_days_and_gives_the_figures_REST_gave",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs"
+},
+"expected": "F489",
+"stimulus": "F488",
+"user_result": "F490"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "An_upper_unit_has_neither_forecast",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs"
+},
+"expected": "F492",
+"stimulus": "F491",
+"user_result": "F493"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Somebody_without_the_right_learns_neither_a_figure_nor_whether_the_unit_exists",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs"
+},
+"expected": "F495",
+"stimulus": "F494",
+"user_result": "F496"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_unit_that_does_not_exist_is_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs"
+},
+"expected": "F498",
+"stimulus": "F497",
+"user_result": "F499"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_history_that_ends_before_it_starts_is_refused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs"
+},
+"expected": "F501",
+"stimulus": "F500",
+"user_result": "F502"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "One_request_may_ask_both_forecasts_twice_but_no_fifth",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs"
+},
+"expected": "F504",
+"stimulus": "F503",
+"user_result": "F505"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "only the answer to the newest number when an older one comes last",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts"
+},
+"expected": "F507",
+"stimulus": "F506",
+"user_result": "F508"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "nothing when the answer comes after the number was cleared",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts"
+},
+"expected": "F510",
+"stimulus": "F509",
+"user_result": "F511"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "nothing of the unit the reader has left",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts"
+},
+"expected": "F513",
+"stimulus": "F512",
+"user_result": "F514"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "only the answer to the newest choice when an older one comes last",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts"
+},
+"expected": "F516",
+"stimulus": "F515",
+"user_result": "F508"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "nothing when the answer comes after a day was cleared",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts"
+},
+"expected": "F510",
+"stimulus": "F517",
+"user_result": "F511"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "nothing of the unit the reader has left",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts"
+},
+"expected": "F513",
+"stimulus": "F512",
+"user_result": "F514"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "once the typing has stopped, and only for the newest number",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts"
+},
+"expected": "F519",
+"stimulus": "F518",
+"user_result": "F520"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "once the choosing has stopped, for thirty days back and thirty ahead until other days are picked",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts"
+},
+"expected": "F522",
+"stimulus": "F521",
+"user_result": "F520"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "and leaves the last result under its own number and day",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts"
+},
+"expected": "F524",
+"stimulus": "F523",
+"user_result": "F525"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4"
+],
+"test": "and leaves the last result under its own types and day",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts"
+},
+"expected": "F527",
+"stimulus": "F526",
+"user_result": "F525"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F531",
+"test": "says so while a day is only half typed, asks nothing and leaves the last result",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts"
+},
+"expected": "F529",
+"stimulus": "F528",
+"user_result": "F530"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "no likelihood when there is too little data to trust one",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts"
+},
+"expected": "F533",
+"stimulus": "F532",
+"user_result": "F534"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "as that day of the calendar",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts"
+},
+"expected": "F536",
+"stimulus": "F535",
+"user_result": "F537"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "for days picked just after midnight as those days of the calendar",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts"
+},
+"expected": "F539",
+"stimulus": "F538",
+"user_result": "F540"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "a manual forecast asks for the picked day and shows the answered one unchanged",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/pickedDays.westOfUtc.test.ts"
+},
+"expected": "F542",
+"stimulus": "F541",
+"user_result": "F543"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "a forecast of new items asks for the three picked days and names the target unchanged",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/pickedDays.westOfUtc.test.ts"
+},
+"expected": "F545",
+"stimulus": "F544",
+"user_result": "F543"
+}
+]
+},
 "counters": {
 "B": 5,
 "C": 2,
 "D": 10,
 "E": 18,
-"F": 480,
+"F": 545,
 "K": 10,
 "L": 5,
 "P": 12,
@@ -5373,13 +5725,78 @@
 "F479": "Slow tests. Read Slice01OneSentenceAboutYourSamplingWindow first: a row about grading, coverage or the sound window goes to RealityCheckVerdictPolicyTest, a row about windows and periods to ForecastRealityCheckServiceTest, a repeat is deleted; a few rows stay at the port. Slice06 goes to the service port without a host: one row per filter choice for the line, one for a missing unit. RealityCheckWireContractTest keeps names, enum words, null members, dates, status codes and the single backtest; rows about rules move or go. The six frontend files shrink to one wiring test; their copy and grading rows go to realityCheckCopy.test.ts and realityCheckGrading.test.ts. The backtest rows of TeamForecastView.autorun.test.tsx go to useBacktest.test.ts; the file goes when no wiring row is left. After this slice no test but those of ForecastService.ts and the shared mocks names forecastService.",
 "F48": "When there is too little data for a forecast, the server answer and the page say so as before, and do not present forecast figures as if they were real.",
 "F480": "Only ForecastService.ts and its test read the REST shapes from now on; S3 removes them",
+"F481": "A leaf unit with uneven history, days without work and a filter is asked for a manual forecast by number, by day and by both, with each filter choice",
+"F482": "The written-out days, counts and likelihood that REST gave before the move, and every member the same as REST gives now",
+"F483": "A reader sees the same forecast as before",
+"F484": "AS_CONFIGURED and ON are exchanged: the calculation treats both alike today",
+"F485": "The same question for a unit that finished items on two days, and on none",
+"F486": "The written-out figures of REST and the word that there is not enough data",
+"F487": "A reader is told that a figure rests on too little data",
+"F488": "New items asked by days, and through REST by moments: at midnight, start earlier in the day than the end, start later, and end before start by less than a day",
+"F489": "The written-out counts at 95, 85, 70 and 50 percent, equal to REST for the days REST counted",
 "F49": "The test builds its own thin data set, so it does not show what each of the four forecasts shows for a real unit with no or very little history.",
+"F490": "A reader sees the same counts as before for the days picked",
+"F491": "Both forecasts asked for a unit of the second and of the third level",
+"F492": "Null for each, without an error",
+"F493": "An upper unit shows no invented forecast",
+"F494": "Somebody without the right to read asks for a stored unit and for one that does not exist, and asks again with the right",
+"F495": "The same not-allowed for both without a figure, and a forecast once the right is there",
+"F496": "Nobody learns figures or existence of a unit they may not read",
+"F497": "Somebody with every right asks for a unit that does not exist",
+"F498": "Refused as not-found",
+"F499": "A reader is told that the unit is not there",
 "F5": "On a level without its own throughput these four forecasts are answered as 'not available' (null)",
 "F50": "Someone with write access to a unit can ask for a new forecast, and the answer says how many forecasts were asked for.",
+"F500": "New items asked for a history that ends before it starts",
+"F501": "Refused as invalid-request",
+"F502": "A wrong range is refused and no figure is shown for it",
+"F503": "One request with four forecasts, and one with five",
+"F504": "Four answers from four calculations; the five are refused and nothing is calculated",
+"F505": "One request cannot keep the server busy for everybody else",
+"F506": "Two numbers typed one after the other, the older answer comes last",
+"F507": "Only the answer to the newest number, under that number",
+"F508": "A reader never sees the answer to an older input",
+"F509": "The number is cleared while the question is out",
 "F51": "The test reads the count from the answer, so it does not show that new forecasts then really appear, or what a person sees in the web app after asking.",
+"F510": "No result",
+"F511": "A cleared form stays empty",
+"F512": "Another unit is opened while the question is out",
+"F513": "No result of the unit that was left",
+"F514": "A reader never sees another unit's forecast",
+"F515": "Two choices of types one after the other, the older answer comes last",
+"F516": "Only the answer to the newest choice, under its types",
+"F517": "A day is cleared while the question is out",
+"F518": "A reader types a number and corrects it",
+"F519": "One question, 300 milliseconds after the last key, for the last number",
 "F52": "Asking for a new forecast for a leaf unit asks for a new forecast of every unit that the leaf unit works for, and the number in the answer agrees with these.",
+"F520": "The page waits until the reader has finished",
+"F521": "A reader chooses two types in a row",
+"F522": "One question, 300 milliseconds after the last choice, with both types and the days on the form",
+"F523": "A newer manual forecast fails, once with a reason and once without",
+"F524": "The reason, or the usual sentence to try again; the last result stays under its own number and day",
+"F525": "A reader knows that it failed and what the shown figures belong to",
+"F526": "A newer forecast of new items fails, once with a reason and once without",
+"F527": "The reason, or the usual sentence to try again; the last result stays under its own types and day",
+"F528": "The target day of new items is only half typed",
+"F529": "A message, no question, and the last result under its own day",
 "F53": "The test counts requests inside its own set-up, so it does not show that the pages of all those units show a newer forecast afterwards.",
+"F530": "A reader keeps the last result while typing a day",
+"F531": "The words of the message change: no sentence is promised for this case",
+"F532": "The answer says that there is not enough data",
+"F533": "The usual sentence about too little data in place of the likelihood",
+"F534": "A reader does not trust a figure that rests on too little data",
+"F535": "A day picked just after midnight in Zurich, and a year that is still being typed",
+"F536": "That day as year, month and day, the year with four digits",
+"F537": "The forecast is for the day the reader picked",
+"F538": "The three days of a forecast of new items picked just after midnight in Zurich",
+"F539": "Exactly those three days",
 "F54": "Each time someone with write access asks again for a new forecast, a new forecast is made, also when nothing changed since the last one.",
+"F540": "The forecast is for the days the reader picked",
+"F541": "A day picked late in the evening in New York",
+"F542": "That day is asked for, and the answered day and the heading show no other day",
+"F543": "A reader west of Greenwich sees the right days",
+"F544": "Three days picked late in the evening in New York",
+"F545": "Exactly those three days are asked for and the heading names the target",
 "F55": "The test observes that the request is passed on, so it does not show that the running server does not skip a repeated or closely following request before a new forecast is stored.",
 "F56": "Each reality check that is run can be found by an operator in the server log, with the same information as before.",
 "F57": "The test reads a captured logger, so it does not show that the entry appears in the log output of a running server at its normal log level.",

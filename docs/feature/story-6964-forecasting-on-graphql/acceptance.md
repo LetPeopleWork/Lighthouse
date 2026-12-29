@@ -2,6 +2,720 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+A leaf unit with uneven history, days without work and a filter is asked for a manual forecast by number, by day and by both, with each filter choice
+```
+
+```text
+The written-out days, counts and likelihood that REST gave before the move, and every member the same as REST gives now
+```
+
+```text
+A reader sees the same forecast as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/ManualAndNewItemForecastsOverGraphQlTest\.cs
+
+A\_manual\_forecast\_gives\_the\_figures\_REST\_gave
+
+```text
+AS_CONFIGURED and ON are exchanged: the calculation treats both alike today
+```
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+```text
+The same question for a unit that finished items on two days, and on none
+```
+
+```text
+The written-out figures of REST and the word that there is not enough data
+```
+
+```text
+A reader is told that a figure rests on too little data
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/ManualAndNewItemForecastsOverGraphQlTest\.cs
+
+A\_manual\_forecast\_from\_too\_little\_data\_says\_so
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+New items asked by days, and through REST by moments: at midnight, start earlier in the day than the end, start later, and end before start by less than a day
+```
+
+```text
+The written-out counts at 95, 85, 70 and 50 percent, equal to REST for the days REST counted
+```
+
+```text
+A reader sees the same counts as before for the days picked
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/ManualAndNewItemForecastsOverGraphQlTest\.cs
+
+A\_new\_item\_forecast\_counts\_the\_days\_and\_gives\_the\_figures\_REST\_gave
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+Both forecasts asked for a unit of the second and of the third level
+```
+
+```text
+Null for each, without an error
+```
+
+```text
+An upper unit shows no invented forecast
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/ManualAndNewItemForecastsOverGraphQlTest\.cs
+
+An\_upper\_unit\_has\_neither\_forecast
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Somebody without the right to read asks for a stored unit and for one that does not exist, and asks again with the right
+```
+
+```text
+The same not-allowed for both without a figure, and a forecast once the right is there
+```
+
+```text
+Nobody learns figures or existence of a unit they may not read
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/ManualAndNewItemForecastsOverGraphQlTest\.cs
+
+Somebody\_without\_the\_right\_learns\_neither\_a\_figure\_nor\_whether\_the\_unit\_exists
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Somebody with every right asks for a unit that does not exist
+```
+
+```text
+Refused as not-found
+```
+
+```text
+A reader is told that the unit is not there
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/ManualAndNewItemForecastsOverGraphQlTest\.cs
+
+A\_unit\_that\_does\_not\_exist\_is\_not\_found
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+New items asked for a history that ends before it starts
+```
+
+```text
+Refused as invalid-request
+```
+
+```text
+A wrong range is refused and no figure is shown for it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/ManualAndNewItemForecastsOverGraphQlTest\.cs
+
+A\_history\_that\_ends\_before\_it\_starts\_is\_refused
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+One request with four forecasts, and one with five
+```
+
+```text
+Four answers from four calculations; the five are refused and nothing is calculated
+```
+
+```text
+One request cannot keep the server busy for everybody else
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/ManualAndNewItemForecastsOverGraphQlTest\.cs
+
+One\_request\_may\_ask\_both\_forecasts\_twice\_but\_no\_fifth
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Two numbers typed one after the other, the older answer comes last
+```
+
+```text
+Only the answer to the newest number, under that number
+```
+
+```text
+A reader never sees the answer to an older input
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/manual\/useManualForecast\.test\.ts
+
+only the answer to the newest number when an older one comes last
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The number is cleared while the question is out
+```
+
+```text
+No result
+```
+
+```text
+A cleared form stays empty
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/manual\/useManualForecast\.test\.ts
+
+nothing when the answer comes after the number was cleared
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Another unit is opened while the question is out
+```
+
+```text
+No result of the unit that was left
+```
+
+```text
+A reader never sees another unit's forecast
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/manual\/useManualForecast\.test\.ts
+
+nothing of the unit the reader has left
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Two choices of types one after the other, the older answer comes last
+```
+
+```text
+Only the answer to the newest choice, under its types
+```
+
+```text
+A reader never sees the answer to an older input
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/new\-items\/useNewItemForecast\.test\.ts
+
+only the answer to the newest choice when an older one comes last
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+A day is cleared while the question is out
+```
+
+```text
+No result
+```
+
+```text
+A cleared form stays empty
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/new\-items\/useNewItemForecast\.test\.ts
+
+nothing when the answer comes after a day was cleared
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+Another unit is opened while the question is out
+```
+
+```text
+No result of the unit that was left
+```
+
+```text
+A reader never sees another unit's forecast
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/new\-items\/useNewItemForecast\.test\.ts
+
+nothing of the unit the reader has left
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+A reader types a number and corrects it
+```
+
+```text
+One question, 300 milliseconds after the last key, for the last number
+```
+
+```text
+The page waits until the reader has finished
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/manual\/useManualForecast\.test\.ts
+
+once the typing has stopped\, and only for the newest number
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+A reader chooses two types in a row
+```
+
+```text
+One question, 300 milliseconds after the last choice, with both types and the days on the form
+```
+
+```text
+The page waits until the reader has finished
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/new\-items\/useNewItemForecast\.test\.ts
+
+once the choosing has stopped\, for thirty days back and thirty ahead until other days are picked
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+A newer manual forecast fails, once with a reason and once without
+```
+
+```text
+The reason, or the usual sentence to try again; the last result stays under its own number and day
+```
+
+```text
+A reader knows that it failed and what the shown figures belong to
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/manual\/useManualForecast\.test\.ts
+
+and leaves the last result under its own number and day
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+A newer forecast of new items fails, once with a reason and once without
+```
+
+```text
+The reason, or the usual sentence to try again; the last result stays under its own types and day
+```
+
+```text
+A reader knows that it failed and what the shown figures belong to
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/new\-items\/useNewItemForecast\.test\.ts
+
+and leaves the last result under its own types and day
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+The target day of new items is only half typed
+```
+
+```text
+A message, no question, and the last result under its own day
+```
+
+```text
+A reader keeps the last result while typing a day
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/new\-items\/useNewItemForecast\.test\.ts
+
+says so while a day is only half typed\, asks nothing and leaves the last result
+
+```text
+The words of the message change: no sentence is promised for this case
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+The answer says that there is not enough data
+```
+
+```text
+The usual sentence about too little data in place of the likelihood
+```
+
+```text
+A reader does not trust a figure that rests on too little data
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/manual\/useManualForecast\.test\.ts
+
+no likelihood when there is too little data to trust one
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A day picked just after midnight in Zurich, and a year that is still being typed
+```
+
+```text
+That day as year, month and day, the year with four digits
+```
+
+```text
+The forecast is for the day the reader picked
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/manual\/useManualForecast\.test\.ts
+
+as that day of the calendar
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The three days of a forecast of new items picked just after midnight in Zurich
+```
+
+```text
+Exactly those three days
+```
+
+```text
+The forecast is for the days the reader picked
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/new\-items\/useNewItemForecast\.test\.ts
+
+for days picked just after midnight as those days of the calendar
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A day picked late in the evening in New York
+```
+
+```text
+That day is asked for, and the answered day and the heading show no other day
+```
+
+```text
+A reader west of Greenwich sees the right days
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/pickedDays\.westOfUtc\.test\.ts
+
+a manual forecast asks for the picked day and shows the answered one unchanged
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Three days picked late in the evening in New York
+```
+
+```text
+Exactly those three days are asked for and the heading names the target
+```
+
+```text
+A reader west of Greenwich sees the right days
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/pickedDays\.westOfUtc\.test\.ts
+
+a forecast of new items asks for the three picked days and names the target unchanged
+
+None.
+
+###### Obligations
+
 None.
 
 ## Expectations
