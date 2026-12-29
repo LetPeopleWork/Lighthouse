@@ -11,7 +11,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("Whether a section is near what is in view", () => {
 	it("stays true once it was, and is not watched any longer", () => {
-		let tell: (isIntersecting: boolean) => void = () => undefined;
+		let tell: (...isIntersecting: boolean[]) => void = () => undefined;
 		const stopped = vi.fn();
 		vi.stubGlobal(
 			"IntersectionObserver",
@@ -19,7 +19,10 @@ describe("Whether a section is near what is in view", () => {
 				disconnect = stopped;
 				observe = vi.fn();
 				constructor(notify: (entries: object[]) => void) {
-					tell = (isIntersecting) => act(() => notify([{ isIntersecting }]));
+					tell = (...told) =>
+						act(() =>
+							notify(told.map((isIntersecting) => ({ isIntersecting }))),
+						);
 				}
 			},
 		);
@@ -28,7 +31,8 @@ describe("Whether a section is near what is in view", () => {
 		tell(false);
 		expect(screen.getByText("far")).toBeVisible();
 		expect(stopped).not.toHaveBeenCalled();
-		tell(true);
+		// A browser tells of a quick scroll past the section in one go.
+		tell(true, false);
 		expect(screen.getByText("near")).toBeVisible();
 		expect(stopped).toHaveBeenCalledOnce();
 		tell(false);

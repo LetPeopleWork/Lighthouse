@@ -75,14 +75,15 @@ const flowMetricsOf = (kind: "leafUnit" | "upperUnit"): Values => {
 /** Answers every large chart from the samples; a test may replace an answer, hold it back or make it fail. */
 const theUnitAnswers = (
 	replaced: Values = {},
-	before: (range: Values) => Promise<void> | void = () => undefined,
+	before: (range: Values, asked: string) => Promise<void> | void = () =>
+		undefined,
 ) => {
 	theServerAnswers(network, {});
 	const everythingElse = network.getMockImplementation();
 	network.mockImplementation(async (config: InternalAxiosRequestConfig) => {
 		if (!config.url?.endsWith("/graphql")) return everythingElse?.(config);
-		const { query, variables } = JSON.parse(config.data);
-		await before(variables);
+		const { query, operationName, variables } = JSON.parse(config.data);
+		await before(variables, operationName);
 		const unit = ({ level, number }: UnitKey) => {
 			const kind = level === 1 ? "leafUnit" : "upperUnit";
 			return {
@@ -261,5 +262,36 @@ describe("A large chart in a frame of its own", () => {
 		await waitFor(() => expect(couldNotLoad()).toBeVisible());
 		expect(screen.getByText("Total: 3 Work Items")).not.toBeVisible();
 		expect(theTitlesAmong(names.throughput)).toEqual([names.throughput]);
+	});
+
+	it("counts the outliers beside its title only while the chart itself is there", async () => {
+		const next = deferred<void>();
+		theUnitAnswers(
+			{
+				cycleTimes: {
+					...cycleTimes.leafUnit.flowMetrics.cycleTimes,
+					outliers: { limit: 5.5, itemIds: [10073] },
+				},
+			},
+			({ from }, asked) =>
+				from === TEN_DAYS_BEFORE.from && asked === "CycleTimePercentiles"
+					? next.promise
+					: undefined,
+		);
+		const chart = show("cycleScatter");
+		await itHasArrived();
+		expect(
+			screen.getByRole("button", { name: "About Cycle Time Scatterplot" }),
+		).toBeVisible();
+		const outliers = () => screen.queryByTestId("outlier-chip");
+		expect(outliers()).toHaveTextContent("1 outlier");
+
+		chart.over(TEN_DAYS_BEFORE);
+
+		await screen.findByRole("progressbar");
+		expect(outliers()).toHaveAccessibleName("Outliers, loading");
+		next.reject(new Error("the server is gone"));
+		await waitFor(() => expect(couldNotLoad()).toBeVisible());
+		expect(outliers()).toBeNull();
 	});
 });

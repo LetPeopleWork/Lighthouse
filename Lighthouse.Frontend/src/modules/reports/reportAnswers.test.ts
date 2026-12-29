@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { creationOptionsOf, listItemAcrossOf } from "./reportAnswers";
+import {
+	creationOptionsOf,
+	listItemAcrossOf,
+	openedReportOf,
+} from "./reportAnswers";
 
 describe("a report in the list across units", () => {
 	it("is refused when its unit has no name, rather than shown without one", () => {
@@ -17,6 +21,35 @@ describe("a report in the list across units", () => {
 		expect(() => listItemAcrossOf(unnamed)).toThrow(
 			"Received an unexpected response from the server.",
 		);
+	});
+});
+
+describe("a metrics report that was read", () => {
+	it("says its type, which its page and the usage data go by", () => {
+		const metrics = {
+			daysBack: 90,
+			from: "2026-07-05",
+			to: "2026-10-02",
+			sections: [{ id: "s1", chart: "throughput" }],
+		};
+
+		expect(
+			openedReportOf(
+				{
+					id: 5,
+					name: "Flow review",
+					templateKey: "metrics",
+					createdOn: "2026-10-02",
+					concurrencyToken: "token-1",
+					notesInPdf: "NONE",
+					shownMetricKeys: [],
+					sections: [],
+					thenAndNow: null,
+					metrics,
+				},
+				{ level: 1, id: 7 },
+			),
+		).toMatchObject({ templateKey: "metrics", metrics });
 	});
 });
 
