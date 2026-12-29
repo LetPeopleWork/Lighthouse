@@ -333,6 +333,10 @@ A change is **not done** until every gate below passes locally. CI enforces them
 - Run tests through the package scripts, for a few files too (`pnpm test src/pages/Settings`), never `pnpm vitest` directly.
   `src/generated` (the GraphQL types) is gitignored and the scripts generate it first. In a fresh worktree, after
   `pnpm install`, a bare `vitest` fails whole test files on the missing import, which looks like a broken baseline and is not.
+- **Never link `node_modules` into a scratch copy of the frontend.** `pnpm test` there rewrites the links of the shared folder, and
+  they break once the copy is deleted: hundreds of tests fail because `vi.mock` no longer applies, and `pnpm build` cannot resolve
+  a package. Try a deliberate break in place and undo it. Repair: delete that checkout's `node_modules`, then
+  `pnpm install --frozen-lockfile`. Say this in every dispatch that runs frontend tests, the reviewers' included.
 - `pnpm build` — must complete with zero errors and zero warnings (runs `tsc -b` then `vite build`).
 - Biome — zero errors and zero warnings on `./src`. `pnpm build`'s `prebuild` runs `pnpm biome check --write ./src`, so a clean `pnpm build` implies a clean Biome check (and may have rewritten files — check `git status` afterwards).
 
