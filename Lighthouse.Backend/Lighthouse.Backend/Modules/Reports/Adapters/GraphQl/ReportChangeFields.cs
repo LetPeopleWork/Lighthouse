@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
     {
         private const string InvalidRequest = "invalid-request";
 
-        private const string OnlyAMetricsReportNamesCharts = "A metrics report needs its number of days back and its sections in metrics, and no other type of report takes them.";
+        private const string OnlyAMetricsReportNamesCharts = "Only a metrics report takes a number of days back and sections in metrics, and a new one needs both.";
 
         private const string AMetricsReportNamesNothingElse = "A metrics report takes no windows, no shown metrics and no sections of another type of report.";
 
