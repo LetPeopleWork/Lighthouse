@@ -53,6 +53,7 @@ const TeamForecastView: React.FC<TeamForecastViewProps> = ({ team }) => {
 				);
 			})
 			.catch(() => {
+				if (cancelled) return;
 				setHasForecastFilter(false);
 			});
 
