@@ -126,35 +126,39 @@ const theUnitAnswers = (replaced: Values = {}) => {
 };
 
 const print = async (chart: LargeChartKey) => {
+	const client = new QueryClient();
+	const services = getApiServices();
 	const tell = vi.fn();
 	const roomForTheList = document.createElement("div");
 	const unit = chartsOfALeafUnit.includes(chart)
 		? { level: 1, number: 7 }
 		: { level: 3, number: 12 };
-	const { container } = render(
-		<QueryClientProvider client={new QueryClient()}>
+	const page = (room: HTMLElement | null) => (
+		<QueryClientProvider client={client}>
 			<ThemeProvider theme={lightTheme}>
 				<MemoryRouter>
-					<ApiServiceContext.Provider value={getApiServices()}>
+					<ApiServiceContext.Provider value={services}>
 						<TerminologyProvider>
 							<PrintedChart
 								chart={chart}
 								unit={unit}
 								range={TEN_DAYS}
 								tell={tell}
-								roomForTheList={roomForTheList}
+								roomForTheList={room}
 							/>
 						</TerminologyProvider>
 					</ApiServiceContext.Provider>
 				</MemoryRouter>
 			</ThemeProvider>
-		</QueryClientProvider>,
-		{
-			container: document.body.appendChild(document.createElement("section")),
-		},
+		</QueryClientProvider>
 	);
+	const { container, rerender } = render(page(null), {
+		container: document.body.appendChild(document.createElement("section")),
+	});
 	container.after(roomForTheList);
 	await waitFor(() => expect(tell).toHaveBeenLastCalledWith("ready"));
+	// A page has the room only once it stands, which may be after the chart is drawn.
+	rerender(page(roomForTheList));
 	return { roomForTheList, container };
 };
 

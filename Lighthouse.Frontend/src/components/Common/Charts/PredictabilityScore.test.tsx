@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IForecastPredictabilityScore } from "../../../models/Forecasts/ForecastPredictabilityScore";
 import PredictabilityScore from "./PredictabilityScore";
+import { PaperContext } from "./paperContext";
 
 // Create a default theme for testing
 const theme = createTheme();
@@ -73,6 +74,24 @@ describe("PredictabilityScore", () => {
 		expect(
 			screen.getByRole("heading", { name: "Predictability Score" }),
 		).toBeInTheDocument();
+	});
+
+	it("has a height of its own on screen, and none on paper, where it has to fit the height it is given", () => {
+		const heightsOf = (paper: { roomForTheList: null } | null) => {
+			const { container } = render(
+				<TestWrapper>
+					<PaperContext value={paper}>
+						<PredictabilityScore data={mockDataWithResults} />
+					</PaperContext>
+				</TestWrapper>,
+			);
+			return [...container.querySelectorAll("*")].map(
+				(element) => getComputedStyle(element).height,
+			);
+		};
+
+		expect(heightsOf(null)).toContain("400px");
+		expect(heightsOf({ roomForTheList: null })).not.toContain("400px");
 	});
 
 	it("renders with custom title", () => {

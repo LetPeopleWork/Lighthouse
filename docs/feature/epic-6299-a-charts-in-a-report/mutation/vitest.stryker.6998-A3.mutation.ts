@@ -1,0 +1,87 @@
+// @ts-nocheck
+import { defineConfig } from "vitest/config";
+import { EXPECTED_TEST_FAILURE } from "./src/tests/ExpectedTestFailure.ts";
+
+export default defineConfig({
+	test: {
+		globals: true,
+		// A failure a test provokes on purpose is not a broken run; Stryker crashes on one it cannot print.
+		onUnhandledError: (error) => error.name !== EXPECTED_TEST_FAILURE,
+		environment: "jsdom",
+		setupFiles: ["./setupTests.ts"],
+		env: {
+			VITE_API_SERVICE_TYPE: "DEMO",
+		},
+		css: {
+			modules: {
+				classNameStrategy: "non-scoped",
+			},
+		},
+		// Only the specs that cover the mutated files run; sweeping the whole suite per mutant runs out of node heap.
+		include: [
+			"src/components/Common/Charts/BarRunChart.test.tsx",
+			"src/components/Common/Charts/BlockedItemsOverTimeChart.test.tsx",
+			"src/components/Common/Charts/LineRunChart.test.tsx",
+			"src/components/Common/Charts/PredictabilityScore.test.tsx",
+			"src/components/Common/Charts/ProcessBehaviourChart.test.tsx",
+			"src/components/Common/Charts/TotalWorkItemAgeRunChart.test.tsx",
+			"src/components/Common/Charts/WorkDistributionChart.test.tsx",
+			"src/hooks/useLevelItemWords.test.tsx",
+			"src/modules/flow-metrics/charts/cycleTimes/useCycleTimeCharts.test.ts",
+			"src/modules/flow-metrics/charts/overTime/useOverTimeCharts.test.ts",
+			"src/modules/flow-metrics/charts/sizeAndEstimates.test.ts",
+			"src/modules/flow-metrics/charts/sleRisk/sleRiskOfUnit.test.ts",
+			"src/modules/flow-metrics/charts/useChartUnit.test.ts",
+			"src/modules/flow-metrics/charts/workInProgress/useWorkInProgressCharts.test.ts",
+			"src/modules/flow-metrics/dashboard/ChartInAFrame.test.tsx",
+			"src/modules/flow-metrics/dashboard/PrintedChart.test.tsx",
+			"src/modules/flow-metrics/reads/blackoutPeriodsRead.test.ts",
+			"src/modules/flow-metrics/reads/metricRead.test.ts",
+			"src/modules/flow-metrics/reads/parentNamesRead.test.ts",
+			"src/modules/flow-metrics/reads/printedSince.test.ts",
+			"src/modules/flow-metrics/reads/useMetricRead.test.ts",
+			"src/modules/reports/all/NoPdfDialog.test.tsx",
+			"src/modules/reports/all/ReportsPage.combinedPdf.test.tsx",
+			"src/modules/reports/all/useReportsPdfExport.test.tsx",
+			"src/modules/reports/unit/ReportView.exportPdf.failures.test.tsx",
+			"src/modules/reports/unit/ReportView.exportPdf.test.tsx",
+			"src/modules/reports/unit/exportOffer.test.ts",
+			"src/modules/reports/unit/metricsReport/MetricsReport.test.tsx",
+			"src/modules/reports/unit/metricsReport/chartNamed.test.ts",
+			"src/modules/reports/unit/metricsReport/reportCharts.test.ts",
+			"src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx",
+			"src/modules/reports/unit/print/PrintFrameHost.budget.test.ts",
+			"src/modules/reports/unit/print/PrintedCharts.usageData.test.tsx",
+			"src/modules/reports/unit/print/ReportPrintPage.loading.test.tsx",
+			"src/modules/reports/unit/print/ReportPrintPage.runningHeader.test.tsx",
+			"src/modules/reports/unit/print/ReportPrintPage.test.tsx",
+			"src/modules/reports/unit/print/ReportPrintedNotes.test.tsx",
+			"src/modules/reports/unit/print/bundleLook.test.ts",
+			"src/modules/reports/unit/print/printFailureLook.test.ts",
+			"src/modules/reports/unit/print/printPageState.test.ts",
+			"src/modules/reports/unit/print/printableReport.test.ts",
+			"src/modules/reports/unit/print/printedReports.test.ts",
+			"src/modules/reports/unit/print/printedSectionsRule.test.ts",
+			"src/modules/reports/unit/print/useLoadedOnceDrawn.test.ts",
+			"src/modules/reports/unit/print/useNotesToPrint.test.ts",
+			"src/modules/reports/unit/print/usePrintOnce.test.tsx",
+			"src/modules/reports/unit/print/useTermsAskedForAgain.test.ts",
+			"src/modules/reports/unit/wizard/metricsReport/metricsReportSections.test.ts",
+			"src/modules/reports/unit/wizard/reportTypes.test.ts",
+			"src/utils/charts/chartAxisUtils.test.ts",
+		],
+		exclude: [
+			"**/node_modules/**",
+			"**/dist/**",
+			"**/.stryker-tmp*/**",
+			"**/StrykerOutput/**",
+		],
+		server: {
+			deps: {
+				inline: [/@mui\//, /react-transition-group/],
+			},
+		},
+		pool: "threads",
+		isolate: true,
+	},
+});

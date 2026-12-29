@@ -1,0 +1,57 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6998-A3.killround.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 4,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": false,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/components/Common/Charts/BarRunChart.tsx:111-113",
+		"src/components/Common/Charts/BlockedItemsOverTimeChart.tsx:115-117",
+		"src/components/Common/Charts/PredictabilityScore.tsx:36-36",
+		"src/components/Common/Charts/PredictabilityScore.tsx:127-133",
+		"src/modules/flow-metrics/charts/cycleTimes/useCycleTimeScatterplot.tsx:39-39",
+		"src/modules/flow-metrics/charts/useChartUnit.ts:66-90",
+		"src/modules/flow-metrics/dashboard/PrintedChart.tsx:59-59",
+		"src/modules/flow-metrics/reads/forgivenRead.ts:9-24",
+		"src/modules/reports/unit/ReportView.tsx:75-75",
+		"src/modules/reports/unit/metricsReport/reportCharts.ts:60-61",
+		"src/modules/reports/unit/print/PrintedMetricsReport.tsx:91-93",
+		"src/modules/reports/unit/print/PrintedPages.tsx:107-107",
+		"src/modules/reports/unit/print/ReportPrintContent.tsx:135-135",
+		"src/modules/reports/unit/print/ReportPrintContent.tsx:179-180",
+		"src/modules/reports/unit/print/ReportPrintContent.tsx:192-192",
+		"src/modules/reports/unit/print/bundleLook.ts:18-21",
+		"src/modules/reports/unit/print/usePrintedSections.ts:9-36",
+		"src/modules/reports/unit/wizard/itemWordsOfUnit.ts:26-30"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6998-A3-killround-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6998-A3-killround"
+}
