@@ -156,6 +156,638 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>In an empty report of a made-up type press Add sections, add one section, another, and the first again, press Done, save, remove one of the two equal ones, then clear the name
+</code></pre>
+
+<pre><code>No sections yet and no saving at first; the picker stays open until Done; the sections stand in the order added, without a checkbox, and are saved so; removing one of two equal ones leaves the other; without a name nothing is saved
+</code></pre>
+
+<pre><code>The reader builds a report in one go and sees only what is in it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx</p>
+
+<p>are added in one go to the end, the same one twice, and saved in that order</p>
+
+<pre><code>A number of an unsaved section is used again after the highest one was removed, which the design accepts
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Open the picker over sections of two categories and one without; search a renamed word in other letter case, then a key
+</code></pre>
+
+<pre><code>Speed (2), Load (2), Other (1) in this order; the search leaves one section under Speed (2); a key finds nothing and the picker says No section matches
+</code></pre>
+
+<pre><code>The reader finds a section by the name they know
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx</p>
+
+<p>are picked from groups, narrowed by a search for the names the reader sees</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>Open the picker with one section already in the report and one that cannot be added
+</code></pre>
+
+<pre><code>The one that cannot be added has no Add but its reason; the one in the report says in report and still has Add
+</code></pre>
+
+<pre><code>The reader knows why a section is not to be had
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx</p>
+
+<p>have no Add when they cannot be added, and say why; one that may repeat keeps it beside &#x27;in report&#x27;</p>
+
+<pre><code>The reason stands in the picker, but not in the row of its section
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>Open the picker of a type with one category whose sections may be there once, and add the two that are missing
+</code></pre>
+
+<pre><code>No heading; an added one says in report in place of Add; the keyboard goes to the next Add, then to Done
+</code></pre>
+
+<pre><code>A short list stays short, and nothing can be added twice
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx</p>
+
+<p>are a plain list when all are of one kind, and are added once when they may not repeat</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Move a section up and down and remove the first of two equal ones
+</code></pre>
+
+<pre><code>The order follows, the status line says the new place and the removal, the other equal one stays and is saved
+</code></pre>
+
+<pre><code>The reader orders the report and is told where a section went
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx</p>
+
+<p>are moved and removed one by one, also when two of them are the same</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Remove all three sections with Enter
+</code></pre>
+
+<pre><code>The focus goes to the next remove button, then the previous one, then Add sections; then No sections yet and no saving
+</code></pre>
+
+<pre><code>The keyboard is never lost
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx</p>
+
+<p>are removed with the keyboard, which goes on to the next one and at last to adding</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>Open a report of a made-up type printed without author names, save, untick the notes, save
+</code></pre>
+
+<pre><code>The choice stands between sections and name and starts as the report has it; the first save sends no choice, the second does
+</code></pre>
+
+<pre><code>Every report can print its notes, whatever its type
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx</p>
+
+<p>stand above the choice for the notes and the name, and the choice is sent once touched, though the type knows of none</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read every file of the shared step
+</code></pre>
+
+<pre><code>None names a report type or imports from a type&#x27;s folder
+</code></pre>
+
+<pre><code>A later type gets the same step
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx</p>
+
+<p>know no type of report: they name none and import nothing from a type&#x27;s folder (T1)</p>
+
+<pre><code>Green from the start. Evidence: the moved files already keep the rule; the planted violation inside the test is found. Still passes if a file reaches a type through a file outside the types&#x27; folders
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ask for the groups of offered sections without, with one and with two categories, and with searches
+</code></pre>
+
+<pre><code>Plain list or groups in the order first named, Other last, counts of all offered, names only, any letter case, blanks ignored
+</code></pre>
+
+<pre><code>The reader gets headings only where they help
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionPickingLaws.test.ts</p>
+
+<p>the sections a picker lists (eight rows)</p>
+
+<pre><code>Two rows, the key and the category not searched, are green on the empty shape; a planted search in the key and a planted empty group turned them red
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Generate up to 30 sections and a search
+</code></pre>
+
+<pre><code>Each match is in exactly one group, in the order offered, under the count of its whole category
+</code></pre>
+
+<pre><code>No section gets lost in the picker
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionPickingLaws.test.ts</p>
+
+<p>hold every match in exactly one group, as offered, under a heading that counts its whole category (L1)</p>
+
+<pre><code>Groups stand in another order than first named; the row for two categories covers it
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Generate a stored order, the shown ones and up to 20 commands
+</code></pre>
+
+<pre><code>Every section stays with its numbers; the list is as asked; a move changes no hidden place
+</code></pre>
+
+<pre><code>Nothing of a report is lost by arranging it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionPickingLaws.test.ts</p>
+
+<p>are all kept with their numbers whatever is moved, removed and added; a move passes one shown section and no hidden one (L2)</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Go through the wizard of a new Then &amp; Now report without touching its sections and create it
+</code></pre>
+
+<pre><code>Its five metrics with the starting numbers beside them, no checkbox in front; no sections are sent
+</code></pre>
+
+<pre><code>A new report starts as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx</p>
+
+<p>are its five metrics with their numbers, and are not sent while nobody touched them</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Untick a number of the first metric, remove it, add it again, create
+</code></pre>
+
+<pre><code>A plain list says in report four times and offers only the removed one; it comes back last with the number still unticked, and is sent so
+</code></pre>
+
+<pre><code>Removing is no loss
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx</p>
+
+<p>come back at the end with the numbers they had, when removed and added again from a plain list</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Remove the second metric, move the third up, create
+</code></pre>
+
+<pre><code>It is now 1 of 4; the removed one is sent at its old place and is not among the shown
+</code></pre>
+
+<pre><code>The place told is the place seen
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx</p>
+
+<p>move past those in the report only; a removed one is still sent in its place, but not as shown</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<pre><code>Edit a report that shows two of its metrics, rename it, save
+</code></pre>
+
+<pre><code>Only the two are listed; name, shown metrics and token are sent, no sections and no choice about notes
+</code></pre>
+
+<pre><code>Renaming a report changes nothing else
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx</p>
+
+<p>are the shown ones alone, and renaming the report changes none of them</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Edit a report that shows a metric it never captured; remove it and a captured one; open the picker
+</code></pre>
+
+<pre><code>Only the captured one can be added; the others read Not captured for this report
+</code></pre>
+
+<pre><code>The reader learns why a metric is not to be had
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx</p>
+
+<p>can be removed but not added when the report never captured them, and the picker says so</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<pre><code>Edit a report showing a metric without a panel; move and remove others; save
+</code></pre>
+
+<pre><code>The metric is neither listed nor offered and is sent as stored, at its place and as shown
+</code></pre>
+
+<pre><code>A newer version finds its metric again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx</p>
+
+<p>leave out a metric this version cannot show, which stays as stored while the others move</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P4</p>
+
+<pre><code>Edit a report that shows only a metric without a panel
+</code></pre>
+
+<pre><code>No sections yet, and Save cannot be pressed
+</code></pre>
+
+<pre><code>Nobody saves a report that looks empty
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx</p>
+
+<p>are none yet when only such a metric is shown, and the report cannot be saved</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Remove a metric in the wizard for several units and create for one
+</code></pre>
+
+<pre><code>No checkbox in front of a metric; the removed one is not among the shown
+</code></pre>
+
+<pre><code>One step for one unit and for several
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx</p>
+
+<p>are removed as in the wizard for one unit, and every unit gets the rest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>Tick Include notes, untick With author names, create
+</code></pre>
+
+<pre><code>WITHOUT_NAMES is sent
+</code></pre>
+
+<pre><code>The PDF prints what was chosen
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx</p>
+
+<p>is sent with a new report once touched</p>
+
+<pre><code>Green from the start. Evidence: with null handed on in place of the touched choice in the wizard&#x27;s create, this test alone of the three went red
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<p>P4</p>
+
+<pre><code>Edit a report printed without author names, tick them, save
+</code></pre>
+
+<pre><code>It starts included without names; WITH_NAMES is sent
+</code></pre>
+
+<pre><code>A report keeps the choice it has
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx</p>
+
+<p>starts as the edited report has it, and is sent once touched</p>
+
+<pre><code>Green from the start. Evidence: with null in place of the touched choice in the wizard&#x27;s save, and with the report&#x27;s own choice dropped, it went red
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>Tick Include notes in the wizard for several units and create
+</code></pre>
+
+<pre><code>WITH_NAMES is sent
+</code></pre>
+
+<pre><code>All units get the same choice
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx</p>
+
+<p>is sent once for all when a report is created for several units</p>
+
+<pre><code>Green from the start. Evidence: with null in place of the touched choice in the wizard for several units, it went red
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>

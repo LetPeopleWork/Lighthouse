@@ -1,10 +1,342 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F729",
+"test": "are added in one go to the end, the same one twice, and saved in that order",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx"
+},
+"expected": "F727",
+"stimulus": "F726",
+"user_result": "F728"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "are picked from groups, narrowed by a search for the names the reader sees",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx"
+},
+"expected": "F731",
+"stimulus": "F730",
+"user_result": "F732"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F736",
+"test": "have no Add when they cannot be added, and say why; one that may repeat keeps it beside 'in report'",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx"
+},
+"expected": "F734",
+"stimulus": "F733",
+"user_result": "F735"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "are a plain list when all are of one kind, and are added once when they may not repeat",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx"
+},
+"expected": "F738",
+"stimulus": "F737",
+"user_result": "F739"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "are moved and removed one by one, also when two of them are the same",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx"
+},
+"expected": "F741",
+"stimulus": "F740",
+"user_result": "F742"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "are removed with the keyboard, which goes on to the next one and at last to adding",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx"
+},
+"expected": "F744",
+"stimulus": "F743",
+"user_result": "F745"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "stand above the choice for the notes and the name, and the choice is sent once touched, though the type knows of none",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx"
+},
+"expected": "F747",
+"stimulus": "F746",
+"user_result": "F748"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F752",
+"test": "know no type of report: they name none and import nothing from a type's folder (T1)",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx"
+},
+"expected": "F750",
+"stimulus": "F749",
+"user_result": "F751"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F99",
+"L1/F100",
+"L1/F101",
+"L1/F102"
+],
+"still_passes_if": "F756",
+"test": "the sections a picker lists (eight rows)",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionPickingLaws.test.ts"
+},
+"expected": "F754",
+"stimulus": "F753",
+"user_result": "F755"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F99",
+"L1/F100",
+"L1/F101",
+"L1/F102"
+],
+"still_passes_if": "F760",
+"test": "hold every match in exactly one group, as offered, under a heading that counts its whole category (L1)",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionPickingLaws.test.ts"
+},
+"expected": "F758",
+"stimulus": "F757",
+"user_result": "F759"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F108",
+"L2/F109"
+],
+"test": "are all kept with their numbers whatever is moved, removed and added; a move passes one shown section and no hidden one (L2)",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionPickingLaws.test.ts"
+},
+"expected": "F762",
+"stimulus": "F761",
+"user_result": "F763"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "are its five metrics with their numbers, and are not sent while nobody touched them",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx"
+},
+"expected": "F765",
+"stimulus": "F764",
+"user_result": "F766"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "come back at the end with the numbers they had, when removed and added again from a plain list",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx"
+},
+"expected": "F768",
+"stimulus": "F767",
+"user_result": "F769"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "move past those in the report only; a removed one is still sent in its place, but not as shown",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx"
+},
+"expected": "F771",
+"stimulus": "F770",
+"user_result": "F772"
+},
+{
+"covers": [
+"P3",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "are the shown ones alone, and renaming the report changes none of them",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx"
+},
+"expected": "F774",
+"stimulus": "F773",
+"user_result": "F775"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "can be removed but not added when the report never captured them, and the picker says so",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx"
+},
+"expected": "F777",
+"stimulus": "F776",
+"user_result": "F778"
+},
+{
+"covers": [
+"P3",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "leave out a metric this version cannot show, which stays as stored while the others move",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx"
+},
+"expected": "F780",
+"stimulus": "F779",
+"user_result": "F781"
+},
+{
+"covers": [
+"P1",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "are none yet when only such a metric is shown, and the report cannot be saved",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx"
+},
+"expected": "F783",
+"stimulus": "F782",
+"user_result": "F784"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "are removed as in the wizard for one unit, and every unit gets the rest",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx"
+},
+"expected": "F786",
+"stimulus": "F785",
+"user_result": "F787"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F791",
+"test": "is sent with a new report once touched",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx"
+},
+"expected": "F789",
+"stimulus": "F788",
+"user_result": "F790"
+},
+{
+"covers": [
+"P13",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F795",
+"test": "starts as the edited report has it, and is sent once touched",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx"
+},
+"expected": "F793",
+"stimulus": "F792",
+"user_result": "F794"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F799",
+"test": "is sent once for all when a report is created for several units",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx"
+},
+"expected": "F797",
+"stimulus": "F796",
+"user_result": "F798"
+}
+]
+},
 "counters": {
 "B": 6,
 "C": 6,
 "D": 8,
 "E": 20,
-"F": 725,
+"F": 799,
 "K": 11,
 "L": 12,
 "P": 13,
@@ -6612,8 +6944,82 @@
 "F723": "Read from the PDF text of one browser engine with a few short notes; long notes that span pages, and the choice on report types that do not exist yet, are not observed.",
 "F724": "A Then & Now report keeps the choice it has: one made by the version before with notes included, with or without author names, or without notes, shows that same choice in its edit wizard, and after a save that does not touch it its PDF prints notes and names as before. In one PDF of several reports, each report's notes follow its own choice.",
 "F725": "Covers the stored choices the command creates on the old version, not every stored shape in the field; the combined PDF is tried for one mix of reports.",
+"F726": "In an empty report of a made-up type press Add sections, add one section, another, and the first again, press Done, save, remove one of the two equal ones, then clear the name",
+"F727": "No sections yet and no saving at first; the picker stays open until Done; the sections stand in the order added, without a checkbox, and are saved so; removing one of two equal ones leaves the other; without a name nothing is saved",
+"F728": "The reader builds a report in one go and sees only what is in it",
+"F729": "A number of an unsaved section is used again after the highest one was removed, which the design accepts",
 "F73": "Same for the wizard for several units",
+"F730": "Open the picker over sections of two categories and one without; search a renamed word in other letter case, then a key",
+"F731": "Speed (2), Load (2), Other (1) in this order; the search leaves one section under Speed (2); a key finds nothing and the picker says No section matches",
+"F732": "The reader finds a section by the name they know",
+"F733": "Open the picker with one section already in the report and one that cannot be added",
+"F734": "The one that cannot be added has no Add but its reason; the one in the report says in report and still has Add",
+"F735": "The reader knows why a section is not to be had",
+"F736": "The reason stands in the picker, but not in the row of its section",
+"F737": "Open the picker of a type with one category whose sections may be there once, and add the two that are missing",
+"F738": "No heading; an added one says in report in place of Add; the keyboard goes to the next Add, then to Done",
+"F739": "A short list stays short, and nothing can be added twice",
 "F74": "Creating step 3, Editing and the paragraph on several units describe adding and removing",
+"F740": "Move a section up and down and remove the first of two equal ones",
+"F741": "The order follows, the status line says the new place and the removal, the other equal one stays and is saved",
+"F742": "The reader orders the report and is told where a section went",
+"F743": "Remove all three sections with Enter",
+"F744": "The focus goes to the next remove button, then the previous one, then Add sections; then No sections yet and no saving",
+"F745": "The keyboard is never lost",
+"F746": "Open a report of a made-up type printed without author names, save, untick the notes, save",
+"F747": "The choice stands between sections and name and starts as the report has it; the first save sends no choice, the second does",
+"F748": "Every report can print its notes, whatever its type",
+"F749": "Read every file of the shared step",
+"F750": "None names a report type or imports from a type's folder",
+"F751": "A later type gets the same step",
+"F752": "Green from the start. Evidence: the moved files already keep the rule; the planted violation inside the test is found. Still passes if a file reaches a type through a file outside the types' folders",
+"F753": "Ask for the groups of offered sections without, with one and with two categories, and with searches",
+"F754": "Plain list or groups in the order first named, Other last, counts of all offered, names only, any letter case, blanks ignored",
+"F755": "The reader gets headings only where they help",
+"F756": "Two rows, the key and the category not searched, are green on the empty shape; a planted search in the key and a planted empty group turned them red",
+"F757": "Generate up to 30 sections and a search",
+"F758": "Each match is in exactly one group, in the order offered, under the count of its whole category",
+"F759": "No section gets lost in the picker",
+"F760": "Groups stand in another order than first named; the row for two categories covers it",
+"F761": "Generate a stored order, the shown ones and up to 20 commands",
+"F762": "Every section stays with its numbers; the list is as asked; a move changes no hidden place",
+"F763": "Nothing of a report is lost by arranging it",
+"F764": "Go through the wizard of a new Then & Now report without touching its sections and create it",
+"F765": "Its five metrics with the starting numbers beside them, no checkbox in front; no sections are sent",
+"F766": "A new report starts as before",
+"F767": "Untick a number of the first metric, remove it, add it again, create",
+"F768": "A plain list says in report four times and offers only the removed one; it comes back last with the number still unticked, and is sent so",
+"F769": "Removing is no loss",
+"F770": "Remove the second metric, move the third up, create",
+"F771": "It is now 1 of 4; the removed one is sent at its old place and is not among the shown",
+"F772": "The place told is the place seen",
+"F773": "Edit a report that shows two of its metrics, rename it, save",
+"F774": "Only the two are listed; name, shown metrics and token are sent, no sections and no choice about notes",
+"F775": "Renaming a report changes nothing else",
+"F776": "Edit a report that shows a metric it never captured; remove it and a captured one; open the picker",
+"F777": "Only the captured one can be added; the others read Not captured for this report",
+"F778": "The reader learns why a metric is not to be had",
+"F779": "Edit a report showing a metric without a panel; move and remove others; save",
+"F780": "The metric is neither listed nor offered and is sent as stored, at its place and as shown",
+"F781": "A newer version finds its metric again",
+"F782": "Edit a report that shows only a metric without a panel",
+"F783": "No sections yet, and Save cannot be pressed",
+"F784": "Nobody saves a report that looks empty",
+"F785": "Remove a metric in the wizard for several units and create for one",
+"F786": "No checkbox in front of a metric; the removed one is not among the shown",
+"F787": "One step for one unit and for several",
+"F788": "Tick Include notes, untick With author names, create",
+"F789": "WITHOUT_NAMES is sent",
+"F790": "The PDF prints what was chosen",
+"F791": "Green from the start. Evidence: with null handed on in place of the touched choice in the wizard's create, this test alone of the three went red",
+"F792": "Edit a report printed without author names, tick them, save",
+"F793": "It starts included without names; WITH_NAMES is sent",
+"F794": "A report keeps the choice it has",
+"F795": "Green from the start. Evidence: with null in place of the touched choice in the wizard's save, and with the report's own choice dropped, it went red",
+"F796": "Tick Include notes in the wizard for several units and create",
+"F797": "WITH_NAMES is sent",
+"F798": "All units get the same choice",
+"F799": "Green from the start. Evidence: with null in place of the touched choice in the wizard for several units, it went red",
 "F82": "OfferedSection is { key, name, category?, notAddableBecause? }. SectionInReport is { id, key, name }: id tells two sections of one chart apart, and is the metric key in Then & Now.",
 "F83": "sectionPicking.ts holds the pure rules: groupsOf(offered, search) answers { heading?, count, sections }[]; a heading exists only when two different categories are offered, counting sections without one as Other, last; count is of all offered in it, not of the matches; a group without a match is left out. Search ignores case and outer blanks and looks at the name only.",
 "F84": "sectionOrder.ts holds moved(ids, id, direction), used by every type. Then & Now applies it to what is shown and leaves each hidden section where it is in the stored list.",

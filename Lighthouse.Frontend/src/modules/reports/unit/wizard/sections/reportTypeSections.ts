@@ -1,0 +1,53 @@
+import type React from "react";
+import type { IReportTemplates } from "../../../models/Report";
+
+/** What the server offers for a report, and the words of the instance. */
+export interface SectionsContext {
+	templates: IReportTemplates;
+	getTerm: (key: string) => string;
+}
+
+/** A section the type can put into a report. */
+export interface OfferedSection {
+	key: string;
+	name: string;
+	category?: string;
+	/** Why the section cannot be added, for one that cannot. */
+	notAddableBecause?: string;
+}
+
+/** A section of the report; the id tells two sections of one key apart. */
+export interface SectionInReport {
+	id: string;
+	key: string;
+	name: string;
+}
+
+export interface SectionSettingsProps<TDraft> {
+	sectionId: string;
+	draft: TDraft;
+	onChange: (draft: TDraft) => void;
+	context: SectionsContext;
+	disabled: boolean;
+}
+
+/** What a type of report says about its sections; the step that shows them knows no type. */
+export interface ReportTypeSections<TDraft> {
+	offered: (draft: TDraft, context: SectionsContext) => OfferedSection[];
+	/** The sections the step lists, in the report's order. */
+	inReport: (draft: TDraft, context: SectionsContext) => SectionInReport[];
+	add: (draft: TDraft, context: SectionsContext, key: string) => TDraft;
+	remove: (draft: TDraft, context: SectionsContext, id: string) => TDraft;
+	move: (
+		draft: TDraft,
+		context: SectionsContext,
+		id: string,
+		direction: "up" | "down",
+	) => TDraft;
+	mayRepeat: boolean;
+	nameOf: (draft: TDraft, context: SectionsContext) => string;
+	withName: (draft: TDraft, name: string) => TDraft;
+	/** What the type asks beyond a name and one section. */
+	isComplete?: (draft: TDraft, context: SectionsContext) => boolean;
+	Settings?: React.FC<Readonly<SectionSettingsProps<TDraft>>>;
+}
