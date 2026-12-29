@@ -1,0 +1,8 @@
+language js
+
+or {
+    `import {} from $source`,
+    `import type {} from $source`
+} as $import where {
+    register_diagnostic(span=$import, message="Sonar S7787: this import names nothing. Import the module by its path alone when it only has to be loaded or only adds types; otherwise name what is used.", severity="error")
+}
