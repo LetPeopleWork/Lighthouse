@@ -85,17 +85,17 @@ None.
 Outcome
 
 ```text
-A failed forecast shows the same message as before, except for the technical text of an unexpected server error, and the last result stays, under headings that belong to that result
+A failed forecast shows the same message as before, except for the technical text of an unexpected server error, and the last result stays, under headings that belong to that result. The reality check is exempt from keeping its last result: each run starts afresh, as before, and a failed one shows its message
 ```
 
 #### Amendment
 
 ```text
-The maintainer, 2026-12-29, choosing "Accept the other text"
+The maintainer, 2026-12-29, choosing "Accept the other text", and later the same day, about the reality check: "exempt it."
 ```
 
 ```text
-Only this rare technical text differs, as in the charts and reports already moved
+Only this rare technical text differs, as in the charts and reports already moved. The reality check never kept its last result after a failure, before this Story either
 ```
 
 ### P7

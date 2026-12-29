@@ -331,6 +331,7 @@ A rule that reads them from the namespace would need no new entry per class. The
 |---|---|
 | V8 | S2's code starts although the third review of its tests is recorded as rejected. The real gaps are fixed. The rows of the date rules get readable names; the hand list in `ForecastingApplicationLayoutArchUnitTest` stays as it is. S2's tests get no further review of their own; the review of the whole Story covers them |
 | V9 | S3 is not pushed on its own. The whole Story is wrapped up first (final review, examination, finalize checklist), and all of it is pushed together, only after the other session has repaired CI on `main` |
+| V10 | The reality check is exempt from "the last result stays" (P6). Each run starts afresh and a failed one shows its message, as before this Story. The first examination had rejected it by the letter of P6 |
 
 The reviewer's example for the hand list, a class of `Application` that uses a GraphQL adapter, is already forbidden for the whole module by namespace in
 `ForecastingModuleBoundariesArchUnitTest`.

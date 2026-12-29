@@ -950,7 +950,7 @@
 "C": 2,
 "D": 10,
 "E": 18,
-"F": 684,
+"F": 687,
 "K": 10,
 "L": 5,
 "P": 12,
@@ -6412,9 +6412,6 @@
 "F442": "Forget first, ask second; a row in ForecastRequestsTest",
 "F443": "The committed API description equals the code and breaks no client",
 "F444": "The built description equals the committed file",
-"F445": "A failed forecast shows the same message as before, except for the technical text of an unexpected server error, and the last result stays, under headings that belong to that result",
-"F446": "The maintainer, 2026-12-29, choosing \"Accept the other text\"",
-"F447": "Only this rare technical text differs, as in the charts and reports already moved",
 "F448": "Point 1, ForecastDate.expectedDate: S1 changes it from DateTime to LocalDate. Found by search: one schema type (ItemForecastDate, GraphQL name ForecastDate) and one production reader (modules/flow-metrics/reads/flowItemFields.ts). Its test, three samples, SizeAndEstimatesOutsideTheTab.test.tsx, LeafUnitMetricsOutsideTheTab.test.tsx, ProcessBehaviourOutsideTheTab.test.tsx and the helper tests/flowMetricsFromService.ts give or expect the value. All of them change to a day in S1; one that still answers a point in time gives the reader no date. The value is midnight UTC of a day of the instance, so DateOnly.FromDateTime loses nothing. The reader parses it with parseLocalDate; new Date of the day shows the day before west of UTC. Application record ForecastDate and the REST answers keep their DateTime. Effect: Feature lists fed by GraphQL now show the right day west of UTC. An already open old browser tab still reads the new spelling.",
 "F449": "Tests: backend oracles run the schema in process on ServicePortHarness with the real access rules, no web host. The simulation draws from a fixed stream through IDrawStreamFactory, the throughput is uneven and a blackout day lies in the range. New fixtures live below Tests/Acceptance/ForecastingOverGraphQl; none below Tests/Contracts. An existing test that a slice edits, moves or deletes is a target. Tests a slice changes move down: the rows of the slow tests go to the Application class they are about. REST and GraphQL ask the same class, so comparing the two cannot see a calculation that broke while it moved. The oracles of S1 and S2 therefore also hold written-out figures for fixed draws, taken from REST before the move. V7: each slice summary names which slow tests moved and which did not, with the reason.",
 "F45": "The test makes one kind of failure, so it does not show the message for a lost connection, a server error or a refused request on the running application.",
@@ -6672,6 +6669,9 @@
 "F682": "Probe graphql-forecasts-show too-little-data (unit level1 no.990 'No history', no work items; unit no.1 has history). Unit 990 manual forecast remainingItems 20 target 2027-01-28: REST hasSufficientData false, likelihood null, whenForecasts expectedDate 2026-12-29 for all percentiles; GraphQL manualForecast hasSufficientData false, dates 2026-12-29 all, itemCounts 0. New item forecast 990: REST remainingItems 0 howManyForecasts 0,0,0,0 hasSufficientData TRUE; GraphQL newItemForecast itemCounts 0 (no sufficiency field selected). Backtest 990: REST percentiles 0 actualThroughput 0 no refusal text; GraphQL percentiles 0 refusal null. Reality check 990: REST denominator runsEvaluated 0 soundWindow determination NotEnoughEvidence, reason TOO_FEW_ACTIVE_DAYS; GraphQL NOT_ENOUGH_EVIDENCE, reading NOT_EVALUATED all levels, reasons TOO_FEW_ACTIVE_DAYS. Unit 1 manual hasSufficientData true likelihood 98.04. Backtest with historical window before first item (unit 1, hist 2016-01-16..2016-04-25): REST and GraphQL percentiles 0, actualThroughput 33, no refusal.",
 "F683": "Probe graphql-forecasts-show check-in-the-log (running server log, team 1). Each reality check writes one INFORMATION line 'ForecastRealityCheckService: Reality check run for Team 1 (filter override: none|on|off)' once per run, for REST no-choice, REST filter on, REST filter off, GraphQL no-choice, GraphQL filter on, GraphQL filter off, timestamps 22:24:04 to 22:24:13. Each run exactly one line; no extra lines captured for refused requests (none sent in this topic).",
 "F684": "Probe graphql-forecasts-show deprecated (running server GET /swagger/v1/swagger.json). Deprecated: POST /api/v1/Forecast/backtest/{teamId}, /itemprediction/{id}, /manual/{id}, /update-portfolios-for-team/{teamId}, /update/{id}, POST /api/v1/forecast/reality-check/{teamId} (the six forecast addresses). ALSO deprecated: GET /api/v1/portfolios/{portfolioId}/metrics/multiitemforecastpredictabilityscore, GET /api/v1/teams/{teamId}/metrics/forecastInputCandidates, GET /api/v1/teams/{teamId}/metrics/multiitemforecastpredictabilityscore (three non-six marks, metrics addresses). NOT deprecated: GET /api/v1/teams/{teamId}/forecast-filter/schema.",
+"F685": "A failed forecast shows the same message as before, except for the technical text of an unexpected server error, and the last result stays, under headings that belong to that result. The reality check is exempt from keeping its last result: each run starts afresh, as before, and a failed one shows its message",
+"F686": "The maintainer, 2026-12-29, choosing \"Accept the other text\", and later the same day, about the reality check: \"exempt it.\"",
+"F687": "Only this rare technical text differs, as in the charts and reports already moved. The reality check never kept its last result after a failure, before this Story either",
 "F69": "Point 2, history range of new items: the only input where a plain conversion changes a REST answer. REST counts (end - start).Days + 1, so 1 Jan 23:00 to 30 Jan 01:00 is 29 days and plain days are 30; an end less than 24 hours before the start on the day before counts 1 day, plain days 0. REST keeps its answer: the controller passes from = day of start and to = from + (end - start).Days. That gives today's number of days and today's first day for every input, an inverted range included. The browser sends days over GraphQL, so there both ends count. The backtest already takes days in REST and changes nothing.",
 "F7": "A late answer to an earlier input never replaces the newer one",
 "F70": "Who refuses, in this order, over GraphQL. 1 access: UnitAccessCheck by [UnitRead] or [UnitWrite], before any look-up, so a missing and a stored unit answer alike to somebody without the right (not-allowed). 2 existence: Query.unit answers not-found; a field looks its unit up again through IUnitReader in LeafUnitAsked and answers not-found if it went away meanwhile. 3 level: LeafUnitAsked gives no leaf unit for an upper unit and the field answers null. 4 dates: BacktestPeriods.Of gives the reason in the payload; an inverted history of new items is the error invalid-request. REST keeps its own order: RbacGuard, the dates of a backtest (400), existence (404).",
@@ -6764,12 +6764,12 @@
 },
 {
 "amendment": {
-"authority": "F446",
-"reason": "F447"
+"authority": "F686",
+"reason": "F687"
 },
 "id": "P6",
 "kind": "Outcome",
-"text": "F445"
+"text": "F685"
 },
 {
 "id": "P7",
