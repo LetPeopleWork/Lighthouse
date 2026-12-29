@@ -1,10 +1,312 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F441",
+"test": "A_report_keeps_each_sections_own_title_and_settings_also_for_the_same_chart_twice",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs"
+},
+"expected": "F439",
+"stimulus": "F438",
+"user_result": "F440"
+},
+{
+"covers": [
+"P1",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F114"
+],
+"test": "Each_chart_accepts_exactly_the_settings_it_has",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs"
+},
+"expected": "F443",
+"stimulus": "F442",
+"user_result": "F444"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F115"
+],
+"test": "A_value_that_cannot_be_drawn_is_refused_and_nothing_is_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs"
+},
+"expected": "F446",
+"stimulus": "F445",
+"user_result": "F447"
+},
+{
+"covers": [
+"P4",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F109",
+"L1/F110"
+],
+"test": "What_this_version_cannot_read_is_left_out_of_the_answer_and_kept_by_an_edit_that_names_no_settings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs"
+},
+"expected": "F449",
+"stimulus": "F448",
+"user_result": "F450"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F108"
+],
+"test": "Sent_settings_replace_the_readable_ones_and_keep_what_this_version_cannot_read",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs"
+},
+"expected": "F452",
+"stimulus": "F451",
+"user_result": "F453"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "An_edit_with_one_wrong_setting_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs"
+},
+"expected": "F455",
+"stimulus": "F454",
+"user_result": "F456"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "The_settings_offered_for_each_chart_are_those_the_browser_knows",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsOverGraphQlTest.cs"
+},
+"expected": "F458",
+"stimulus": "F457",
+"user_result": "F459"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F118",
+"L3/F119",
+"L3/F120"
+],
+"still_passes_if": "F463",
+"test": "is the title where there is one, never the same as another untitled one",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.test.ts"
+},
+"expected": "F461",
+"stimulus": "F460",
+"user_result": "F462"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F125"
+],
+"test": "draw what each section is set to under its own name, with nothing to switch",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F465",
+"stimulus": "F464",
+"user_result": "F466"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "draw the set background and measure, and only the set states, with nothing to switch",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F468",
+"stimulus": "F467",
+"user_result": "F469"
+},
+{
+"covers": [
+"P3",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "carry the names, settings and outlier line of the page, with nothing to switch",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F471",
+"stimulus": "F470",
+"user_result": "F472"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "say of the outliers",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F474",
+"stimulus": "F473",
+"user_result": "F475"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "say so in the section of",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F477",
+"stimulus": "F476",
+"user_result": "F478"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "say nothing of a lost Cycle Time while the unit is still on its way",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F480",
+"stimulus": "F479",
+"user_result": "F481"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "count a section that says its Cycle Time is gone as ready to print",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F483",
+"stimulus": "F482",
+"user_result": "F484"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "open one section at a time, a chart without settings offering its title only",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F486",
+"stimulus": "F485",
+"user_result": "F487"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "save what was set, the chart still named beside its title",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F489",
+"stimulus": "F488",
+"user_result": "F490"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "What_this_version_cannot_read_is_left_out_of_the_answer_and_kept_by_an_edit_that_names_no_settings",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs"
+},
+"expected": "F492",
+"stimulus": "F491",
+"user_result": "F493"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F111"
+],
+"test": "A_change_stores_what_was_asked_and_keeps_everything_else",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F495",
+"stimulus": "F494",
+"user_result": "F496"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F126"
+],
+"test": "toggles service level expectation visibility when chip is clicked",
+"test_path": "Lighthouse.Frontend/src/components/Common/Charts/WorkItemAgingChart.test.tsx"
+},
+"expected": "F498",
+"stimulus": "F497",
+"user_result": "F499"
+}
+]
+},
 "counters": {
 "B": 5,
 "C": 11,
 "D": 4,
 "E": 18,
-"F": 437,
+"F": 499,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -4011,12 +4313,74 @@
 "F435": "with more items than N the table has N rows and the line says N of total; a missing value is the last in both directions; without first every item of the chart is a row",
 "F436": "none in the report; items the reader may not open are counted as hidden, not listed",
 "F437": "plain legends and no control on the report and print pages; a chart without a setting starts as a fresh Metrics tab does",
+"F438": "Create a metrics report with a title and settings per chart, one chart twice, one title blank",
+"F439": "Each section reads back and is stored with its own title and settings; a blank title is no title",
 "F44": "test-writing: server scenarios drive ServicePortHarness under Tests/Acceptance/<Feature>/, the OverGraphQl files are wire contracts through the schema; a Stryker run names those namespaces; rules are tested on functions, one render per wiring; a new view pins its loading and failure looks; no timeout or retry; a new test file stays under 2 s (.test.tsx) or 0.7 s (.test.ts).",
+"F440": "The report keeps what each section was set to show and is called",
+"F441": "The page draws defaults over the stored settings (browser rows are still owed)",
+"F442": "Ask for one value of every setting on every chart",
+"F443": "Only the settings a chart has are accepted; the others are refused as not on this chart",
+"F444": "Nobody can set a chart to something it does not have",
+"F445": "Create a report with one fine section and one holding a value outside the closed list, an empty choice or a title too long",
+"F446": "Refused with its reason and nothing stored; the refusal of a setting a chart does not have is observed in the edit row",
+"F447": "A wrong choice is told and never silently put right",
+"F448": "Read a report a later version stored, then save it without titles or settings",
+"F449": "Unreadable values are left out when read; the row is unchanged by reading and its sections by the save",
 "F45": "Frozen first-half lists stay unedited: chartReads.enforcement (new reads go through useMetricRead and name neither ApiServiceContext nor useQuery), reportPrint.enforcement (new modules do not import usageDataReporter), sample report-charts.json.",
+"F450": "Nothing is lost by opening or saving a report",
+"F451": "Edit a stored report sending new settings, an empty title and a new title",
+"F452": "Sent settings replace readable ones, an empty title removes it, unknown members stay, and reading back shows what was sent",
+"F453": "A change takes effect and keeps what a later version added",
+"F454": "Edit a report with one valid and one wrong setting",
+"F455": "Refused and the row unchanged",
+"F456": "A refused save changes nothing",
+"F457": "Ask which settings each chart offers, for a lowest and an upper unit",
+"F458": "The same settings per chart as the sample the browser is tested with",
+"F459": "The wizard offers for a chart only what it has",
 "F46": "The general laws layerBoundaries.enforcement and chartReads.enforcement already cover the boundaries these slices touch (bodies below modules, reports importing only the flow-metrics entry, reads declared). No new costly boundary; no row.",
+"F460": "Name the sections of generated reports with copies and titles",
+"F461": "A title wins; untitled names never repeat; a chart there once keeps its plain name",
+"F462": "A reader can always tell two charts apart",
+"F463": "Copies differ only by a suffix in words the user cannot connect to the settings",
+"F464": "Open a report with a titled chart, its untitled copy and an ageing chart without settings in a browser that remembers bands",
+"F465": "Each draws its own lines under its own name; no remembered bands; nothing to switch",
+"F466": "Every reader sees the report as its author set it",
+"F467": "Open a report with a set background, measure and states",
+"F468": "Drawn as set with no switch, selector or clickable legend; the remembered choice is not written",
+"F469": "Nothing on a report can be switched",
 "F47": "GraphQL: createReport, editReport, report.metrics, unit report templates; browser: the wizard, the report page and the print page",
+"F470": "Export the report to paper",
+"F471": "Same names, lines and outlier line, no controls",
+"F472": "The PDF looks like the report",
+"F473": "Draw a scatterplot with three, one or no hidden outliers, or with outliers shown",
+"F474": "One line counting the outliers not drawn, none otherwise",
+"F475": "A reader is told what is left out",
+"F476": "Open a report set to a deleted or broken Cycle Time, or to estimates no longer set up",
+"F477": "That section says so in its sentence and the others draw",
+"F478": "A lost choice is told, never replaced by another chart",
+"F479": "Open the report while the unit has not answered",
 "F48": "Flow metrics reads already used by the charts",
+"F480": "Loading, then the sentence",
+"F481": "No false alarm while loading",
+"F482": "Export a report with a deleted Cycle Time",
+"F483": "The paper carries the sentence and is ready to print",
+"F484": "The export still works",
+"F485": "Open the settings of one section, then another",
+"F486": "One panel open; a chart without settings offers only the title",
+"F487": "Each chart offers only what it has",
+"F488": "Set a title, the expectation line and percentiles and save",
+"F489": "What is saved is what was set; the chart name stays visible; the other section is sent as before",
 "F49": "Reports table via ReportRepository",
+"F490": "The editor gets what they set",
+"F491": "Open and save an existing report without changing it",
+"F492": "Its sections are stored as before",
+"F493": "Saving without a change changes nothing",
+"F494": "Change a stored report that has no settings, naming only part of it",
+"F495": "What the change does not name stays as stored",
+"F496": "An existing report is not rewritten",
+"F497": "Use the controls of a chart on the Metrics tab",
+"F498": "The tab still switches what it shows; the same holds in the existing scatterplot and Feature Size chart tests",
+"F499": "The Metrics tab keeps its controls",
 "F5": "On the open report and in its PDF a chart has no switch, selector or clickable legend: what it shows comes from the report's settings alone, and the legend says what is drawn. Values on hover and the items behind a point can still be looked at on the page",
 "F50": "reports -> flow-metrics public entry -> components/hooks; never the reverse; server Domain depends on nothing",
 "F51": "Create a metrics report over GraphQL with a title and settings per chart, the same chart twice; open its page; edit it sending one section without settings; ask for a setting the chart lacks",

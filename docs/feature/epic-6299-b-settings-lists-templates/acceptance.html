@@ -156,7 +156,554 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Create a metrics report with a title and settings per chart, one chart twice, one title blank
+</code></pre>
+
+<pre><code>Each section reads back and is stored with its own title and settings; a blank title is no title
+</code></pre>
+
+<pre><code>The report keeps what each section was set to show and is called
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs</p>
+
+<p>A_report_keeps_each_sections_own_title_and_settings_also_for_the_same_chart_twice</p>
+
+<pre><code>The page draws defaults over the stored settings (browser rows are still owed)
+</code></pre>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P4</p>
+
+<pre><code>Ask for one value of every setting on every chart
+</code></pre>
+
+<pre><code>Only the settings a chart has are accepted; the others are refused as not on this chart
+</code></pre>
+
+<pre><code>Nobody can set a chart to something it does not have
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs</p>
+
+<p>Each_chart_accepts_exactly_the_settings_it_has</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Create a report with one fine section and one holding a value outside the closed list, an empty choice or a title too long
+</code></pre>
+
+<pre><code>Refused with its reason and nothing stored; the refusal of a setting a chart does not have is observed in the edit row
+</code></pre>
+
+<pre><code>A wrong choice is told and never silently put right
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs</p>
+
+<p>A_value_that_cannot_be_drawn_is_refused_and_nothing_is_stored</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P13</p>
+
+<pre><code>Read a report a later version stored, then save it without titles or settings
+</code></pre>
+
+<pre><code>Unreadable values are left out when read; the row is unchanged by reading and its sections by the save
+</code></pre>
+
+<pre><code>Nothing is lost by opening or saving a report
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs</p>
+
+<p>What_this_version_cannot_read_is_left_out_of_the_answer_and_kept_by_an_edit_that_names_no_settings</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Edit a stored report sending new settings, an empty title and a new title
+</code></pre>
+
+<pre><code>Sent settings replace readable ones, an empty title removes it, unknown members stay, and reading back shows what was sent
+</code></pre>
+
+<pre><code>A change takes effect and keeps what a later version added
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs</p>
+
+<p>Sent_settings_replace_the_readable_ones_and_keep_what_this_version_cannot_read</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Edit a report with one valid and one wrong setting
+</code></pre>
+
+<pre><code>Refused and the row unchanged
+</code></pre>
+
+<pre><code>A refused save changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs</p>
+
+<p>An_edit_with_one_wrong_setting_changes_nothing</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask which settings each chart offers, for a lowest and an upper unit
+</code></pre>
+
+<pre><code>The same settings per chart as the sample the browser is tested with
+</code></pre>
+
+<pre><code>The wizard offers for a chart only what it has
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsOverGraphQlTest.cs</p>
+
+<p>The_settings_offered_for_each_chart_are_those_the_browser_knows</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Name the sections of generated reports with copies and titles
+</code></pre>
+
+<pre><code>A title wins; untitled names never repeat; a chart there once keeps its plain name
+</code></pre>
+
+<pre><code>A reader can always tell two charts apart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.test.ts</p>
+
+<p>is the title where there is one, never the same as another untitled one</p>
+
+<pre><code>Copies differ only by a suffix in words the user cannot connect to the settings
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Open a report with a titled chart, its untitled copy and an ageing chart without settings in a browser that remembers bands
+</code></pre>
+
+<pre><code>Each draws its own lines under its own name; no remembered bands; nothing to switch
+</code></pre>
+
+<pre><code>Every reader sees the report as its author set it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>draw what each section is set to under its own name, with nothing to switch</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Open a report with a set background, measure and states
+</code></pre>
+
+<pre><code>Drawn as set with no switch, selector or clickable legend; the remembered choice is not written
+</code></pre>
+
+<pre><code>Nothing on a report can be switched
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>draw the set background and measure, and only the set states, with nothing to switch</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P2</p>
+
+<pre><code>Export the report to paper
+</code></pre>
+
+<pre><code>Same names, lines and outlier line, no controls
+</code></pre>
+
+<pre><code>The PDF looks like the report
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>carry the names, settings and outlier line of the page, with nothing to switch</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Draw a scatterplot with three, one or no hidden outliers, or with outliers shown
+</code></pre>
+
+<pre><code>One line counting the outliers not drawn, none otherwise
+</code></pre>
+
+<pre><code>A reader is told what is left out
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>say of the outliers</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Open a report set to a deleted or broken Cycle Time, or to estimates no longer set up
+</code></pre>
+
+<pre><code>That section says so in its sentence and the others draw
+</code></pre>
+
+<pre><code>A lost choice is told, never replaced by another chart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>say so in the section of</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Open the report while the unit has not answered
+</code></pre>
+
+<pre><code>Loading, then the sentence
+</code></pre>
+
+<pre><code>No false alarm while loading
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>say nothing of a lost Cycle Time while the unit is still on its way</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Export a report with a deleted Cycle Time
+</code></pre>
+
+<pre><code>The paper carries the sentence and is ready to print
+</code></pre>
+
+<pre><code>The export still works
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>count a section that says its Cycle Time is gone as ready to print</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the settings of one section, then another
+</code></pre>
+
+<pre><code>One panel open; a chart without settings offers only the title
+</code></pre>
+
+<pre><code>Each chart offers only what it has
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>open one section at a time, a chart without settings offering its title only</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>Set a title, the expectation line and percentiles and save
+</code></pre>
+
+<pre><code>What is saved is what was set; the chart name stays visible; the other section is sent as before
+</code></pre>
+
+<pre><code>The editor gets what they set
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>save what was set, the chart still named beside its title</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>Open and save an existing report without changing it
+</code></pre>
+
+<pre><code>Its sections are stored as before
+</code></pre>
+
+<pre><code>Saving without a change changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs</p>
+
+<p>What_this_version_cannot_read_is_left_out_of_the_answer_and_kept_by_an_edit_that_names_no_settings</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>Change a stored report that has no settings, naming only part of it
+</code></pre>
+
+<pre><code>What the change does not name stays as stored
+</code></pre>
+
+<pre><code>An existing report is not rewritten
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs</p>
+
+<p>A_change_stores_what_was_asked_and_keeps_everything_else</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>Use the controls of a chart on the Metrics tab
+</code></pre>
+
+<pre><code>The tab still switches what it shows; the same holds in the existing scatterplot and Feature Size chart tests
+</code></pre>
+
+<pre><code>The Metrics tab keeps its controls
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/WorkItemAgingChart.test.tsx</p>
+
+<p>toggles service level expectation visibility when chip is clicked</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

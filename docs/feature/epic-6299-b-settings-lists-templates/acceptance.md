@@ -2,7 +2,616 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P2
+
+```text
+Create a metrics report with a title and settings per chart, one chart twice, one title blank
+```
+
+```text
+Each section reads back and is stored with its own title and settings; a blank title is no title
+```
+
+```text
+The report keeps what each section was set to show and is called
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/MetricsReportSettingsTests\.cs
+
+A\_report\_keeps\_each\_sections\_own\_title\_and\_settings\_also\_for\_the\_same\_chart\_twice
+
+```text
+The page draws defaults over the stored settings (browser rows are still owed)
+```
+
+###### Obligations
+
 None.
+
+##### Covers
+
+P1
+
+P4
+
+```text
+Ask for one value of every setting on every chart
+```
+
+```text
+Only the settings a chart has are accepted; the others are refused as not on this chart
+```
+
+```text
+Nobody can set a chart to something it does not have
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/MetricsReportSettingsTests\.cs
+
+Each\_chart\_accepts\_exactly\_the\_settings\_it\_has
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Create a report with one fine section and one holding a value outside the closed list, an empty choice or a title too long
+```
+
+```text
+Refused with its reason and nothing stored; the refusal of a setting a chart does not have is observed in the edit row
+```
+
+```text
+A wrong choice is told and never silently put right
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/MetricsReportSettingsTests\.cs
+
+A\_value\_that\_cannot\_be\_drawn\_is\_refused\_and\_nothing\_is\_stored
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+P13
+
+```text
+Read a report a later version stored, then save it without titles or settings
+```
+
+```text
+Unreadable values are left out when read; the row is unchanged by reading and its sections by the save
+```
+
+```text
+Nothing is lost by opening or saving a report
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/MetricsReportSettingsTests\.cs
+
+What\_this\_version\_cannot\_read\_is\_left\_out\_of\_the\_answer\_and\_kept\_by\_an\_edit\_that\_names\_no\_settings
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+```text
+Edit a stored report sending new settings, an empty title and a new title
+```
+
+```text
+Sent settings replace readable ones, an empty title removes it, unknown members stay, and reading back shows what was sent
+```
+
+```text
+A change takes effect and keeps what a later version added
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/MetricsReportSettingsTests\.cs
+
+Sent\_settings\_replace\_the\_readable\_ones\_and\_keep\_what\_this\_version\_cannot\_read
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Edit a report with one valid and one wrong setting
+```
+
+```text
+Refused and the row unchanged
+```
+
+```text
+A refused save changes nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/MetricsReportSettingsTests\.cs
+
+An\_edit\_with\_one\_wrong\_setting\_changes\_nothing
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Ask which settings each chart offers, for a lowest and an upper unit
+```
+
+```text
+The same settings per chart as the sample the browser is tested with
+```
+
+```text
+The wizard offers for a chart only what it has
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/MetricsReportSettingsOverGraphQlTest\.cs
+
+The\_settings\_offered\_for\_each\_chart\_are\_those\_the\_browser\_knows
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Name the sections of generated reports with copies and titles
+```
+
+```text
+A title wins; untitled names never repeat; a chart there once keeps its plain name
+```
+
+```text
+A reader can always tell two charts apart
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/sectionName\.test\.ts
+
+is the title where there is one\, never the same as another untitled one
+
+```text
+Copies differ only by a suffix in words the user cannot connect to the settings
+```
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P2
+
+```text
+Open a report with a titled chart, its untitled copy and an ageing chart without settings in a browser that remembers bands
+```
+
+```text
+Each draws its own lines under its own name; no remembered bands; nothing to switch
+```
+
+```text
+Every reader sees the report as its author set it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.settings\.test\.tsx
+
+draw what each section is set to under its own name\, with nothing to switch
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+Open a report with a set background, measure and states
+```
+
+```text
+Drawn as set with no switch, selector or clickable legend; the remembered choice is not written
+```
+
+```text
+Nothing on a report can be switched
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.settings\.test\.tsx
+
+draw the set background and measure\, and only the set states\, with nothing to switch
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+P2
+
+```text
+Export the report to paper
+```
+
+```text
+Same names, lines and outlier line, no controls
+```
+
+```text
+The PDF looks like the report
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.settings\.test\.tsx
+
+carry the names\, settings and outlier line of the page\, with nothing to switch
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Draw a scatterplot with three, one or no hidden outliers, or with outliers shown
+```
+
+```text
+One line counting the outliers not drawn, none otherwise
+```
+
+```text
+A reader is told what is left out
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.settings\.test\.tsx
+
+say of the outliers
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Open a report set to a deleted or broken Cycle Time, or to estimates no longer set up
+```
+
+```text
+That section says so in its sentence and the others draw
+```
+
+```text
+A lost choice is told, never replaced by another chart
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.settings\.test\.tsx
+
+say so in the section of
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Open the report while the unit has not answered
+```
+
+```text
+Loading, then the sentence
+```
+
+```text
+No false alarm while loading
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.settings\.test\.tsx
+
+say nothing of a lost Cycle Time while the unit is still on its way
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Export a report with a deleted Cycle Time
+```
+
+```text
+The paper carries the sentence and is ready to print
+```
+
+```text
+The export still works
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.settings\.test\.tsx
+
+count a section that says its Cycle Time is gone as ready to print
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Open the settings of one section, then another
+```
+
+```text
+One panel open; a chart without settings offers only the title
+```
+
+```text
+Each chart offers only what it has
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.settings\.test\.tsx
+
+open one section at a time\, a chart without settings offering its title only
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+```text
+Set a title, the expectation line and percentiles and save
+```
+
+```text
+What is saved is what was set; the chart name stays visible; the other section is sent as before
+```
+
+```text
+The editor gets what they set
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.settings\.test\.tsx
+
+save what was set\, the chart still named beside its title
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P13
+
+```text
+Open and save an existing report without changing it
+```
+
+```text
+Its sections are stored as before
+```
+
+```text
+Saving without a change changes nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/MetricsReportSettingsTests\.cs
+
+What\_this\_version\_cannot\_read\_is\_left\_out\_of\_the\_answer\_and\_kept\_by\_an\_edit\_that\_names\_no\_settings
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P13
+
+```text
+Change a stored report that has no settings, naming only part of it
+```
+
+```text
+What the change does not name stays as stored
+```
+
+```text
+An existing report is not rewritten
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/ChangingAMetricsReportOverGraphQlTest\.cs
+
+A\_change\_stores\_what\_was\_asked\_and\_keeps\_everything\_else
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+P3
+
+```text
+Use the controls of a chart on the Metrics tab
+```
+
+```text
+The tab still switches what it shows; the same holds in the existing scatterplot and Feature Size chart tests
+```
+
+```text
+The Metrics tab keeps its controls
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Charts\/WorkItemAgingChart\.test\.tsx
+
+toggles service level expectation visibility when chip is clicked
+
+None.
+
+###### Obligations
+
 
 ## Expectations
 
