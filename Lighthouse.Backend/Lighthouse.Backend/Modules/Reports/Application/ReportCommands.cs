@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             writer.Add(report);
             await writer.Save();
 
-            LogCreated(report, request, timeProvider.GetElapsedTime(started).TotalMilliseconds);
+            LogCreated(report, request.ThenAndNow, layout.Metrics, timeProvider.GetElapsedTime(started).TotalMilliseconds);
             return ReportOutcome<ReportRead>.Done(template.Read(report, calendar));
         }
 
@@ -132,11 +132,17 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             return name.Trim().Length > Report.LongestName ? ReportRefusalCodes.NameTooLong : null;
         }
 
-        private void LogCreated(Report report, NewReport request, double elapsedMs)
+        private void LogCreated(Report report, NewThenAndNow? windows, AskedMetricsReport? metrics, double elapsedMs)
         {
+            if (metrics is not null)
+            {
+                LogCreatedWithCharts(report, metrics, elapsedMs);
+                return;
+            }
+
             var owner = report.OwnedBy();
-            var thenLengthDays = request.ThenAndNow?.ThenLengthDays;
-            var nowLengthDays = request.ThenAndNow?.NowLengthDays ?? thenLengthDays;
+            var thenLengthDays = windows?.ThenLengthDays;
+            var nowLengthDays = windows?.NowLengthDays ?? thenLengthDays;
 
             if (elapsedMs > SlowCreationMilliseconds)
             {
@@ -147,6 +153,21 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
             logger.LogInformation("Report {ReportId} of level {OwnerLevel} unit {OwnerId} with template {TemplateKey}, Then {ThenLengthDays} days and Now {NowLengthDays} days, was created in {ElapsedMs} ms",
                 report.Id, owner.Level, owner.Id, report.TemplateKey, thenLengthDays, nowLengthDays, elapsedMs);
+        }
+
+        private void LogCreatedWithCharts(Report report, AskedMetricsReport metrics, double elapsedMs)
+        {
+            var owner = report.OwnedBy();
+
+            if (elapsedMs > SlowCreationMilliseconds)
+            {
+                logger.LogWarning("report-creation-slow: report {ReportId} of level {OwnerLevel} unit {OwnerId} with template {TemplateKey}, {DaysBack} days back, {Charts} charts, took {ElapsedMs} ms to create",
+                    report.Id, owner.Level, owner.Id, report.TemplateKey, metrics.DaysBack, metrics.Sections.Count, elapsedMs);
+                return;
+            }
+
+            logger.LogInformation("Report {ReportId} of level {OwnerLevel} unit {OwnerId} with template {TemplateKey}, {DaysBack} days back, {Charts} charts, was created in {ElapsedMs} ms",
+                report.Id, owner.Level, owner.Id, report.TemplateKey, metrics.DaysBack, metrics.Sections.Count, elapsedMs);
         }
     }
 }
