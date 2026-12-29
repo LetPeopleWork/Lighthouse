@@ -10,6 +10,8 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 {
     public class FeatureRepository : RepositoryBase<Feature>, IFeatureRepository
     {
+        private const int MostReadsOfAList = 3;
+
         private readonly IFeatureOrdering featureOrdering;
 
         public FeatureRepository(LighthouseAppContext context, IFeatureOrdering featureOrdering, ILogger<FeatureRepository> logger) : base(context, (context) => context.Features, logger)
@@ -144,7 +146,21 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             => UntrackedListRead(GetFeatures().Where(feature => feature.FeatureWork.Any(work => work.TeamId == leafUnitId)));
 
         private List<Feature> UntrackedListRead(IQueryable<Feature> features)
-            => [.. featureOrdering.Order(features.AsNoTrackingWithIdentityResolution().ToList())];
+            => [.. featureOrdering.Order(ReadAgainWhenChangedMeanwhile(features.AsNoTrackingWithIdentityResolution()))];
+
+        // A Feature and its work come from separate statements. On Postgres a refresh can store new Features between
+        // them, and the read then fails although nothing is wrong. Nothing is tracked here, so reading again is safe.
+        private static List<Feature> ReadAgainWhenChangedMeanwhile(IQueryable<Feature> features, int readsLeft = MostReadsOfAList)
+        {
+            try
+            {
+                return [.. features];
+            }
+            catch (DbQueryConcurrencyException) when (readsLeft > 1)
+            {
+                return ReadAgainWhenChangedMeanwhile(features, readsLeft - 1);
+            }
+        }
 
         public IReadOnlyList<FeatureParent> ParentsOf(IReadOnlyCollection<string> referenceIds)
         {
