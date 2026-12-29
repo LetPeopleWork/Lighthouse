@@ -2,13 +2,10 @@ import { parseLocalDate } from "../../../../utils/date/localDate";
 import type { IReportTemplates, ReportTemplateKey } from "../../models/Report";
 import type { IReportCreationOptions } from "../../models/ReportsAcrossOwners";
 import type { ReportTypeDefinition } from "./reportTypeDefinition";
-import { everyShownMetricHasANumber } from "./thenAndNow/metricNumbers";
-import { shownMetricsOf } from "./thenAndNow/sectionsDraft";
-import ThenAndNowSectionsStep from "./thenAndNow/ThenAndNowSectionsStep";
+import { sectionsStepOf } from "./sections/sectionsStepOf";
 import ThenStep from "./thenAndNow/ThenStep";
 import {
 	lengthOf,
-	nameOf,
 	newReportOf,
 	newThenAndNowDraft,
 	reportChangeOf,
@@ -17,6 +14,7 @@ import {
 	thenEndOf,
 	thenRefusalOf,
 } from "./thenAndNow/thenAndNowDraft";
+import { thenAndNowSections } from "./thenAndNow/thenAndNowSections";
 
 interface DraftByType {
 	"then-and-now": ThenAndNowDraft;
@@ -39,14 +37,7 @@ export const reportTypes: {
 					lengthOf(draft.thenLength) !== null &&
 					thenRefusalOf(draft, templates) === null,
 			},
-			{
-				label: "Sections",
-				component: ThenAndNowSectionsStep,
-				isComplete: (draft, templates) =>
-					nameOf(draft, templates).trim() !== "" &&
-					shownMetricsOf(draft, templates).length > 0 &&
-					everyShownMetricHasANumber(draft, templates),
-			},
+			sectionsStepOf(thenAndNowSections),
 		],
 		toNewReport: newReportOf,
 		draftOf: thenAndNowDraftOf,

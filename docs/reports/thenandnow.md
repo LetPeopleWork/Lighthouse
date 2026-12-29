@@ -30,7 +30,7 @@ On the Reports tab, click **Create Report**. The wizard has three steps:
 
 1. **Type**: choose *Then & Now*. It is selected already.
 2. **Then**: choose Then's length and the day it ends on. A Team offers 30 or 90 days, a Portfolio 90 or 180 days, or you can type any number of days. By default Then ends the day before Now starts, so the two windows sit back to back. Below, the wizard shows both windows by date, for example "Then 17 Sep – 16 Oct 2026 (30 days)" and "Now 17 Oct – 15 Nov 2026 (30 days, ends today)". There is no separate question for Now: it is always as long as Then.
-3. **Sections**: choose what the report shows. Each metric is a section: Cycle Time, Throughput, WIP, Total Work Item Age and Arrivals. All are selected by default. Beside each selected metric, choose [which of its numbers](#choosing-the-numbers) it shows. Move a section up or down with its arrow buttons to set the order of the report and its PDF. Below the sections, choose whether [the notes are printed](#printing-the-notes). The report's name follows the window, for example "Then & Now — 90 days to 15 Oct 2026", until you type your own.
+3. **Sections**: choose what the report shows. Each metric is a section: Cycle Time, Throughput, WIP, Total Work Item Age and Arrivals. A new report starts with all of them. Take a section out with the **✕** at the end of its row. To put one back, click **Add sections**: a list opens that you can search, **Add** puts a section at the end of the report, and **Done** closes the list. A section that is there already reads "in report". Beside each metric, choose [which of its numbers](#choosing-the-numbers) it shows. Move a section up or down with its arrow buttons to set the order of the report and its PDF. While the report has no section, the step says "No sections yet" and the report cannot be created or saved. Below the sections, choose whether [the notes are printed](#printing-the-notes). The report's name follows the window, for example "Then & Now — 90 days to 15 Oct 2026", until you type your own.
 
 If you move Then's end into Now, the Then step says so: "Now overlaps Then until 31 Oct 2026" names the last day both windows share, and a Then ending today reads "Now and Then are the same days today. Now moves forward from tomorrow; the comparison becomes meaningful as days pass."
 
@@ -50,12 +50,12 @@ A new report starts with two numbers per metric:
 | **Work Item Age** | Average, Median, Min, Max | Median and Max |
 | **Arrivals** | Total, Per day | Total and Per day |
 
-Every selected metric shows at least one number. While one has none, the wizard says "Choose at least one number" and the report cannot be created or saved.
+Every metric in the report shows at least one number. While one has none, the wizard says "Choose at least one number" and the report cannot be created or saved.
 
 A report made before you could choose shows every number, until you change it.
 
 {: .note}
-Every metric's Then values are frozen, even for metrics and numbers you do not show. If you show one later, its Then values are already there.
+Every metric's Then values are frozen, even for metrics and numbers you do not show. If you show one later, its Then values are already there. A metric you remove also keeps the numbers you chose for it, until you add it again.
 
 ## Printing the Notes
 
@@ -72,7 +72,7 @@ With Premium you can create the same Then & Now report for many Teams and Portfo
 
 - **The windows are the same for every owner.** You choose the day Then ends on and its length (30, 90 or 180 days, or any number of days from 14); Now is as long as Then. Each owner's Then is frozen from its own history, as for a single report.
 - **Every owner must hold both windows.** Each Team and Portfolio keeps finished Work Items for as long as its own **Closed Items Cutoff** says. An owner whose kept history starts after the first day of Then or Now cannot be picked, and the Owners step shows when its history starts. To include it, shorten the windows, or keep more history under Closed Items Cutoff in that owner's settings first.
-- **The report's name, metrics, numbers, order and choice for the notes are the ones you chose.** Every owner gets a report with these settings.
+- **The report's name, sections, numbers, order and choice for the notes are the ones you chose.** Every owner gets a report with these settings.
 
 On Community, a Team or Portfolio holds one Then & Now report. An owner that already has its one report is not created, and the result says so.
 
@@ -131,7 +131,7 @@ The PDF is laid out for A4 portrait, and it is always light, even if you use Lig
 
 # Editing a Then & Now Report
 
-In edit mode, the wizard opens on **Sections**, with **Type** and **Then** locked: Then is frozen and cannot be changed, and Now follows it. You can change which metrics and numbers are shown, their order, whether the notes are printed, and the name. A metric that was not captured when the report was created cannot be selected.
+In edit mode, the wizard opens on **Sections**, with **Type** and **Then** locked: Then is frozen and cannot be changed, and Now follows it. You can add and remove sections, change their numbers and their order, whether the notes are printed, and the name. A metric that was not captured when the report was created cannot be added: under **Add sections** it reads "Not captured for this report".
 
 A report created before Now always matched Then may have stored a different Now length. It now reads a Now as long as its Then, ending today, without a notice; its frozen Then and any PDF you exported earlier stay as they are.
 

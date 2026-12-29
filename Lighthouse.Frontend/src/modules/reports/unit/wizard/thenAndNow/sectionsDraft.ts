@@ -56,21 +56,6 @@ export const shownMetricsOf = (
 	templates: IReportTemplates,
 ): ReportMetricKey[] => draft.shownMetricKeys ?? offeredMetricsOf(templates);
 
-export const withMetricTicked = <TDraft extends SectionsDraft>(
-	draft: TDraft,
-	templates: IReportTemplates,
-	key: ReportMetricKey,
-	ticked: boolean,
-): TDraft => {
-	const shown = shownMetricsOf(draft, templates);
-	return {
-		...draft,
-		shownMetricKeys: ticked
-			? [...shown, key]
-			: shown.filter((shownKey) => shownKey !== key),
-	};
-};
-
 /** The sections as they stand: changed by the user, read with the report, or those the server starts a new one with. */
 export const sectionsOf = (
 	draft: SectionsDraft,
@@ -89,34 +74,3 @@ export const changedSectionsOf = ({
 	sections,
 }: SectionsDraft): { sections?: IReportSection[] } =>
 	sections === null ? {} : { sections };
-
-/** The sections the step lists, in the report's order: every one this version has a panel for, shown or not. */
-export const listedMetricsOf = (
-	draft: SectionsDraft,
-	templates: IReportTemplates,
-): ReportMetricKey[] =>
-	sectionsOf(draft, templates)
-		.map(({ id }) => id as ReportMetricKey)
-		.filter((key) => panelFor(key) !== undefined);
-
-/** The draft with a section one listed place higher or lower; from then on every section is sent, in that order. */
-export const moveSection = <TDraft extends SectionsDraft>(
-	draft: TDraft,
-	templates: IReportTemplates,
-	key: ReportMetricKey,
-	direction: "up" | "down",
-): TDraft => {
-	const listed = listedMetricsOf(draft, templates);
-	const from = listed.indexOf(key);
-	const neighbour = listed[from + (direction === "up" ? -1 : 1)];
-	if (from < 0 || neighbour === undefined) return draft;
-
-	const sections = [...sectionsOf(draft, templates)];
-	const movedAt = sections.findIndex(({ id }) => id === key);
-	const passedAt = sections.findIndex(({ id }) => id === neighbour);
-	[sections[movedAt], sections[passedAt]] = [
-		sections[passedAt],
-		sections[movedAt],
-	];
-	return { ...draft, sections };
-};

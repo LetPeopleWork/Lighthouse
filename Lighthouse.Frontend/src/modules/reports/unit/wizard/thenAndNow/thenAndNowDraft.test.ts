@@ -7,7 +7,6 @@ import {
 import { formatLocalDate } from "../../../../../utils/date/localDate";
 import type { IReportSection, IReportTemplates } from "../../../models/Report";
 import { withNumberTicked } from "./metricNumbers";
-import { withMetricTicked } from "./sectionsDraft";
 import {
 	defaultNameOf,
 	lengthOf,
@@ -24,6 +23,7 @@ import {
 	windowsRelationLineOf,
 	windowsRelationOf,
 } from "./thenAndNowDraft";
+import { thenAndNowSections } from "./thenAndNowSections";
 
 const templates: IReportTemplates = {
 	today: "2026-10-02",
@@ -387,15 +387,19 @@ describe("the sections the server is asked for", () => {
 			}),
 		);
 
-	it("are not sent while no number was changed, also when a metric was ticked or the report renamed", () => {
+	const without = (draft: ThenAndNowDraft, key: string) =>
+		thenAndNowSections.remove(
+			draft,
+			{ templates: offered, getTerm: (term) => term },
+			key,
+		);
+
+	it("are not sent while no number was changed, also when a metric was removed or the report renamed", () => {
 		const renamed = { ...editing(), name: "Renamed" };
 		const changes = [
 			newReportOf(newThenAndNowDraft(), offered),
-			newReportOf(
-				withMetricTicked(newThenAndNowDraft(), offered, "wip", false),
-				offered,
-			),
-			reportChangeOf(withMetricTicked(renamed, offered, "wip", true), offered),
+			newReportOf(without(newThenAndNowDraft(), "wip"), offered),
+			reportChangeOf(without(renamed, "throughput"), offered),
 		];
 
 		for (const change of changes) {
@@ -405,7 +409,7 @@ describe("the sections the server is asked for", () => {
 
 	it("are all sent for a new report once a number is unticked, the others as the server starts them", () => {
 		const draft = withNumberTicked(
-			withMetricTicked(newThenAndNowDraft(), offered, "wip", false),
+			without(newThenAndNowDraft(), "wip"),
 			offered,
 			"throughput",
 			"perDay",

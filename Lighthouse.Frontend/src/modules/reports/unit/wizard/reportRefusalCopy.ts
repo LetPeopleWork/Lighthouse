@@ -36,7 +36,7 @@ export const useRefusalWords = (
 };
 
 /** Said by the wizard while the choice is missing, and for the server's refusal of the same. */
-export const NO_SECTION_SHOWN = "Choose at least one section";
+const NO_SECTION_SHOWN = "Choose at least one section";
 export const NO_NUMBER_SHOWN = "Choose at least one number";
 
 const COULD_NOT_CREATE = "The report couldn't be created. Try again.";

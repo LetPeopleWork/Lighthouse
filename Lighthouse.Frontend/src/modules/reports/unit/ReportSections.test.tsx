@@ -15,7 +15,6 @@ import {
 	theSectionsSentBy,
 	theSectionsTerminology,
 	theWarning,
-	tick,
 	tickNumber,
 } from "../../../tests/ReportSectionsTestKit";
 import type {
@@ -236,7 +235,6 @@ describe("the wizard's step for the sections of a report", () => {
 				"Arrivals: [x] Total [x] Per day",
 			]);
 			expect(sectionsStep.label).toBe("Sections");
-			expect(screen.getByRole("checkbox", { name: "Arrivals" })).toBeChecked();
 		},
 	);
 
@@ -257,10 +255,6 @@ describe("the wizard's step for the sections of a report", () => {
 		expect(theChoiceOf("WIP")).toBe("[ ] Average [x] Median [ ] Min [x] Max");
 
 		tickNumber("WIP", "Median");
-		tick("WIP");
-		expect(theChoiceOf("WIP")).toBe("no choice");
-		tick("WIP");
-		expect(theChoiceOf("WIP")).toBe("[ ] Average [ ] Median [ ] Min [x] Max");
 		expect(theNumbersOf("WIP")).not.toHaveAccessibleDescription();
 
 		tickNumber("WIP", "Max");
@@ -268,9 +262,6 @@ describe("the wizard's step for the sections of a report", () => {
 			"Choose at least one number",
 		);
 		expect(sectionsStep.isComplete(theDraft(), FOR_ONE_UNIT)).toBe(false);
-		tick("WIP");
-		expect(sectionsStep.isComplete(theDraft(), FOR_ONE_UNIT)).toBe(true);
-		tick("WIP");
 
 		tickNumber("WIP", "Average");
 		expect(theNumbersOf("WIP")).not.toHaveAccessibleDescription();
@@ -315,13 +306,5 @@ describe("the wizard's step for the sections of a report", () => {
 			"work-item-age: average median min max",
 			"arrivals: total perDay",
 		]);
-	});
-
-	it("asks for a section while none is ticked", () => {
-		renderTheStep({ ...thenAndNow.newDraft(), shownMetricKeys: [] });
-
-		expect(
-			screen.getByText(/^Choose at least one/, { selector: "p" }),
-		).toHaveTextContent(/^Choose at least one section$/);
 	});
 });

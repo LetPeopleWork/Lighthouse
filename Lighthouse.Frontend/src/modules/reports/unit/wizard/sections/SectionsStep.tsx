@@ -1,90 +1,85 @@
+import AddIcon from "@mui/icons-material/Add";
 import {
 	Box,
+	Button,
 	Divider,
-	FormGroup,
-	FormHelperText,
 	Stack,
 	TextField,
+	Typography,
 } from "@mui/material";
-import type React from "react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import MoveButtons from "../../../../../components/Common/MoveButtons/MoveButtons";
-import type { ReportNotesInPdf } from "../../../models/Report";
-import { visuallyHidden } from "../../panels/visuallyHidden";
+import { useTerminology } from "../../../../../services/TerminologyContext";
 import NotesInPdfChoice from "../NotesInPdfChoice";
-import { NO_SECTION_SHOWN } from "../reportRefusalCopy";
+import type { ReportTypeStepProps } from "../reportTypeStepProps";
+import type { ReportTypeSections } from "./reportTypeSections";
+import SectionPicker from "./SectionPicker";
 import SectionRow from "./SectionRow";
+import { useSpokenLine } from "./useSpokenLine";
 
 const NAME_MAX_LENGTH = 200;
 
-/** A section as the step lists it, in the report or not. */
-export interface ListedSection {
-	id: string;
-	name: string;
-	ticked: boolean;
-	/** Why the section cannot be ticked, for one that cannot; it can still be unticked. */
-	notAddableBecause?: string;
-	/** What can be set inside the section. */
-	settings?: React.ReactNode;
-}
-
-interface SectionsStepProps<TDraft> {
-	draft: TDraft;
-	onChange: (draft: TDraft) => void;
-	disabled: boolean;
-	/** Every section the step lists, in the report's order. */
-	sections: readonly ListedSection[];
-	/** Whether the report shows no section, which it may not be saved with. */
-	isEmpty: boolean;
-	withTicked: (draft: TDraft, id: string, ticked: boolean) => TDraft;
-	withMoved: (draft: TDraft, id: string, direction: "up" | "down") => TDraft;
-	nameOf: (draft: TDraft) => string;
-	withName: (draft: TDraft, name: string) => TDraft;
-	notesInPdf: ReportNotesInPdf;
-	onNotesInPdfChange: (choice: ReportNotesInPdf) => void;
+interface SectionsStepProps<TDraft> extends ReportTypeStepProps<TDraft> {
+	/** What the type of the report says about its sections. */
+	type: ReportTypeSections<TDraft>;
 }
 
 /** The step every type of report has: its sections and their order, the notes in the PDF, and its name. */
 const SectionsStep = <TDraft,>({
+	type,
+	templates,
 	draft,
 	onChange,
-	disabled,
-	sections,
-	isEmpty,
-	withTicked,
-	withMoved,
-	nameOf,
-	withName,
 	notesInPdf,
 	onNotesInPdfChange,
+	disabled,
 }: Readonly<SectionsStepProps<TDraft>>) => {
-	const [moveAnnouncement, setMoveAnnouncement] = useState("");
+	const { getTerm } = useTerminology();
+	const { say, spokenLine } = useSpokenLine();
+	const [isPicking, setIsPicking] = useState(false);
+	const addButton = useRef<HTMLButtonElement>(null);
+	const removeButtons = useRef(new Map<string, HTMLButtonElement | null>());
+
+	const context = { templates, getTerm };
+	const sections = type.inReport(draft, context);
 	const lastPosition = sections.length - 1;
+	const { Settings } = type;
 
 	const move = (position: number, direction: "up" | "down") => {
 		const { id, name } = sections[position];
 		const place = position + (direction === "up" ? 0 : 2);
-		setMoveAnnouncement(`${name} is now ${place} of ${sections.length}`);
-		onChange(withMoved(draft, id, direction));
+		say(`${name} is now ${place} of ${sections.length}`);
+		onChange(type.move(draft, context, id, direction));
+	};
+
+	const remove = (position: number) => {
+		const { id, name } = sections[position];
+		say(`${name} removed`);
+		onChange(type.remove(draft, context, id));
+		// The pressed button is about to go, and the keyboard would be lost with it.
+		const neighbour = sections[position + 1] ?? sections[position - 1];
+		const itsButton = neighbour && removeButtons.current.get(neighbour.id);
+		(itsButton ?? addButton.current)?.focus();
 	};
 
 	return (
 		<Stack spacing={2}>
-			<FormGroup>
+			{sections.length === 0 ? (
+				<Typography color="text.secondary">No sections yet</Typography>
+			) : (
 				<Stack divider={<Divider />}>
-					{sections.map((section, position) => (
+					{sections.map(({ id, name }, position) => (
 						<SectionRow
-							key={section.id}
-							name={section.name}
-							ticked={section.ticked}
-							notAddableBecause={section.notAddableBecause}
+							key={id}
+							name={name}
 							disabled={disabled}
-							onTick={(ticked) =>
-								onChange(withTicked(draft, section.id, ticked))
-							}
+							onRemove={() => remove(position)}
+							removeButtonRef={(button) => {
+								removeButtons.current.set(id, button);
+							}}
 							moveButtons={
 								<MoveButtons
-									name={section.name}
+									name={name}
 									position={position}
 									canMoveUp={!disabled && position > 0}
 									canMoveDown={!disabled && position < lastPosition}
@@ -93,15 +88,39 @@ const SectionsStep = <TDraft,>({
 								/>
 							}
 						>
-							{section.settings}
+							{Settings && (
+								<Settings
+									sectionId={id}
+									draft={draft}
+									onChange={onChange}
+									context={context}
+									disabled={disabled}
+								/>
+							)}
 						</SectionRow>
 					))}
 				</Stack>
-				{isEmpty && <FormHelperText error>{NO_SECTION_SHOWN}</FormHelperText>}
-			</FormGroup>
-			<Box role="status" sx={visuallyHidden}>
-				{moveAnnouncement}
+			)}
+			<Box>
+				<Button
+					ref={addButton}
+					startIcon={<AddIcon />}
+					disabled={disabled}
+					onClick={() => setIsPicking(true)}
+				>
+					Add sections
+				</Button>
 			</Box>
+			{spokenLine}
+			{isPicking && (
+				<SectionPicker
+					offered={type.offered(draft, context)}
+					keysInReport={sections.map(({ key }) => key)}
+					mayRepeat={type.mayRepeat}
+					onAdd={(key) => onChange(type.add(draft, context, key))}
+					onClose={() => setIsPicking(false)}
+				/>
+			)}
 			<NotesInPdfChoice
 				choice={notesInPdf}
 				disabled={disabled}
@@ -109,10 +128,10 @@ const SectionsStep = <TDraft,>({
 			/>
 			<TextField
 				label="Name"
-				value={nameOf(draft)}
+				value={type.nameOf(draft, context)}
 				disabled={disabled}
 				slotProps={{ htmlInput: { maxLength: NAME_MAX_LENGTH } }}
-				onChange={(event) => onChange(withName(draft, event.target.value))}
+				onChange={(event) => onChange(type.withName(draft, event.target.value))}
 			/>
 		</Stack>
 	);
