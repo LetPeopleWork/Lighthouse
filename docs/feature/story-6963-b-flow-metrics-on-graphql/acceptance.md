@@ -2985,7 +2985,7 @@ unmet
 #### Observations
 
 ```text
-probe frontend-tests MetricsTab,OutsideTheTab alone on candidate bad1a9275: 149 of 149 tests passed, 0 failed (names read individually). Failure rows, named: outside tab, 'says that it could not be loaded' for throughput, cycle times, WIP chart, blocked tile and blocked over time, time per state chart, size chart, size percentiles tile, estimate against cycle time, work distribution charts, SLE risk tile, features tile, aging chart, WIP tile (LeafUnitMetricsOutsideTheTab), process behaviour, backtest throughput; Metrics tab names 'says that the Throughput chart could not be loaded while the Arrivals chart still shows' and similar. Stale-answer rows named, e.g. 'never shows an answer of an earlier range under the current one', 'never shows an earlier choice of Cycle Time as ready while the chosen one is on its way', 'never shows an answer that arrives for a unit the reader has left'. Outside-tab named 'shows the four of a leaf unit from a unit and a range alone, asking each answer once' (size, time-and-blocked), 'draws the closed items, the percentiles, the Service Level Expectation and the blackout days from a unit and a range alone' (cycle times), 'shows the items of an upper unit without a risk' (leaf unit). No test name states that a chart's words or look equal those before the change; names describe drawing and loading states only.
+probe graphql-flow-metrics-show page-requests on commit 9771268cc, exit 0: Alex opens one unit per level in a browser (levels 1, 2, 3), every tab, every Metrics category, a backtest where offered. Requests to the API in all: 281; to /api/graphql: 129; to an address with /metrics in it: 0. Control: the command sends one REST metrics request itself and counts it: 1. Metrics tab, all categories (Flow Overview, Flow Metrics, Predictability, Features, Objectives) load GraphQL questions only (e.g. TimePerState, FlowEfficiency, FeatureSizes, SleRisk, FeaturesInProgress, WithinSle, ProcessBehaviourPoints); forecasts tab asks ForecastInputCandidates over GraphQL; backtest Throughput over GraphQL. Charts and tiles in sight and ready: Metrics tab 14/14 (level 1), 12/12 (level 3); Flow Overview 14/14; Flow Metrics 10/10; Predictability 9/9 and 10/10; Features 2/2. Ready counts show loaded, not the words or look; no before/after look comparison exists in this command.
 ```
 
 observation_gap
@@ -3096,19 +3096,17 @@ probe metrics-answers-compare 132de0040 (rerun after host restored DB; first att
 
 ### E17
 
-unmet
+met
 
 #### Observations
 
 ```text
-probe frontend-tests unitAddress.enforcement on candidate bad1a9275: 3 of 3 passed. Names: 'is asked over GraphQL only, so no source builds a REST address of the metrics' (a source-level check, not a page request trace); 'is built by one owner'; 'catches a hand-built old address'. Metrics-tab page names that state nothing over REST: 10 names (e.g. 'shows a leaf unit its items at risk and its Features from a unit and a range alone, asking once and nothing over REST'). Outside-tab names that state nothing over REST: 1 (leaf unit). Forecast view and backtest names say 'asked over GraphQL' (positive), not 'nothing over REST'.
+probe graphql-flow-metrics-show page-requests on commit 9771268cc, exit 0: Alex opens one unit per level in a browser (levels 1, 2, 3), every tab, every Metrics category, a backtest where offered. Requests to the API in all: 281; to /api/graphql: 129; to an address with /metrics in it: 0. Control: the command sends one REST metrics request itself and counts it: 1. Metrics tab, all categories (Flow Overview, Flow Metrics, Predictability, Features, Objectives) load GraphQL questions only (e.g. TimePerState, FlowEfficiency, FeatureSizes, SleRisk, FeaturesInProgress, WithinSle, ProcessBehaviourPoints); forecasts tab asks ForecastInputCandidates over GraphQL; backtest Throughput over GraphQL. Charts and tiles in sight and ready: Metrics tab 14/14 (level 1), 12/12 (level 3); Flow Overview 14/14; Flow Metrics 10/10; Predictability 9/9 and 10/10; Features 2/2. Ready counts show loaded, not the words or look; no before/after look comparison exists in this command.
 ```
 
-observation_gap
-
-#### Waiver
-
-None.
+```text
+Read: probe page-requests reports 0 REST requests to any /metrics address across all tabs and categories of three levels, and the control request is counted, so the counter can see a REST metrics request. Forecast and backtest pages ask over GraphQL only. Not seen: outside-the-Metrics-tab placements were not separately named by this command; its tab walk is the observed set.
+```
 
 ### E18
 
