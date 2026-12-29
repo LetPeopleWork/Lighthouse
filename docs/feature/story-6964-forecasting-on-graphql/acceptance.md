@@ -1200,6 +1200,704 @@ a level that sometimes, always or never held were mapped to one another, because
 
 None.
 
+### S3
+
+##### Covers
+
+P8
+
+```text
+Ask for a new forecast of an upper unit, of a unit two levels up, and of leaf units that work for two, one and no units
+```
+
+```text
+The answer gives the number of forecasts asked for, and exactly those units are queued once each
+```
+
+```text
+The reader learns how many forecasts were asked for
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/AskingForForecastsOverGraphQlTest\.cs
+
+Asking\_forgets\_what\_the\_last\_forecast\_was\_made\_from\_and\_then\_queues\_the\_forecast
+
+None.
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P9
+
+```text
+Ask twice, with the inputs remembered again in between
+```
+
+```text
+The units are forgotten and then queued both times
+```
+
+```text
+Asking again always leads to a new forecast
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/AskingForForecastsOverGraphQlTest\.cs
+
+Asking\_again\_with\_nothing\_changed\_leads\_to\_a\_new\_forecast
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P12
+
+```text
+Ask without the right to change the unit, as a reader or a stranger, for a stored and a missing unit
+```
+
+```text
+Not allowed, the same for both, nothing queued and nothing forgotten; the write right is enough
+```
+
+```text
+Only somebody who may change a unit can ask for its forecast
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/AskingForForecastsOverGraphQlTest\.cs
+
+Without\_the\_right\_to\_change\_the\_unit\_nothing\_is\_asked\_for\_and\_nothing\_is\_forgotten
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P12
+
+```text
+Ask with the right for a unit that is not on the named level
+```
+
+```text
+Not found, nothing queued and nothing forgotten
+```
+
+```text
+A wrong number is reported and changes nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/AskingForForecastsOverGraphQlTest\.cs
+
+A\_unit\_that\_does\_not\_exist\_on\_its\_level\_is\_not\_found\_and\_nothing\_is\_forgotten
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+P9
+
+```text
+Ask over the two old addresses
+```
+
+```text
+404, 202 and 202 with the number as before; units forgotten and then queued
+```
+
+```text
+Scripts that use the old addresses keep working
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/AskingForForecastsOverGraphQlTest\.cs
+
+The\_old\_addresses\_answer\_and\_ask\_as\_before
+
+```text
+the old address repeats the steps in its own code instead of asking the shared class, with the same answers
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+Read the API description
+```
+
+```text
+The six forecast addresses are marked deprecated
+```
+
+```text
+A client learns that the addresses will go
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/ForecastRoutesAreDeprecatedTest\.cs
+
+All\_six\_forecast\_addresses\_are\_marked\_deprecated
+
+```text
+another address gains the mark; the existing count in MetricsRoutesAreDeprecatedTest catches that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+P12
+
+```text
+The web app asks for a new forecast of a leaf unit and of an upper unit, and is refused
+```
+
+```text
+One change is sent that names the unit, and the refusal reaches the page
+```
+
+```text
+Asking from the page works and a failure shows as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/changes\/askForForecasts\.test\.ts
+
+Asking for a new forecast
+
+```text
+a page still asks over the old address or drops the call; only the browser probe sees that
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Ask a manual forecast
+```
+
+```text
+The figures REST gave
+```
+
+```text
+The same forecast as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/ManualAndNewItemForecastsOverGraphQlTest\.cs
+
+A\_manual\_forecast\_gives\_the\_figures\_REST\_gave
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P7
+
+```text
+Ask a forecast from too little data
+```
+
+```text
+The forecast says so
+```
+
+```text
+Too little data is named
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/ManualAndNewItemForecastsOverGraphQlTest\.cs
+
+A\_manual\_forecast\_from\_too\_little\_data\_says\_so
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask a forecast of new items over several times of day
+```
+
+```text
+As many days and the same figures as REST
+```
+
+```text
+The same forecast as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/ManualAndNewItemForecastsOverGraphQlTest\.cs
+
+A\_new\_item\_forecast\_counts\_the\_days\_and\_gives\_the\_figures\_REST\_gave
+
+None.
+
+###### Obligations
+
+
+
+
+
+
+
+##### Covers
+
+P1
+
+```text
+Run a backtest of an allowed period
+```
+
+```text
+The same figures as before
+```
+
+```text
+The same backtest as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/BacktestAndRealityCheckOverGraphQlTest\.cs
+
+A\_backtest\_gives\_the\_same\_figures\_as\_before
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Run a reality check with each filter choice
+```
+
+```text
+The same figures as before
+```
+
+```text
+The same check as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/BacktestAndRealityCheckOverGraphQlTest\.cs
+
+A\_reality\_check\_gives\_the\_same\_figures\_as\_before
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Ask a backtest with dates on and past each border
+```
+
+```text
+The first broken rule is named
+```
+
+```text
+The reader learns why the dates do not fit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/BacktestAndRealityCheckOverGraphQlTest\.cs
+
+A\_backtest\_names\_the\_first\_date\_rule\_that\_is\_broken
+
+None.
+
+###### Obligations
+
+
+
+
+
+
+
+##### Covers
+
+P5
+
+```text
+An older answer comes last
+```
+
+```text
+Only the newest shows
+```
+
+```text
+No stale result
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/manual\/useManualForecast\.test\.ts
+
+only the answer to the newest number when an older one comes last
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+The input is cleared while a run is out
+```
+
+```text
+Nothing shows
+```
+
+```text
+No result under an empty field
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/manual\/useManualForecast\.test\.ts
+
+nothing when the answer comes after the number was cleared
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P6
+
+```text
+The newer run fails
+```
+
+```text
+The last result stays
+```
+
+```text
+A failure keeps what was shown
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/manual\/useManualForecast\.test\.ts
+
+and leaves the last result under its own number and day
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+The unit changes while a run is out
+```
+
+```text
+Nothing of the left unit shows
+```
+
+```text
+No result of another unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/manual\/useManualForecast\.test\.ts
+
+nothing of the unit the reader has left
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+Check which types reach the access rule
+```
+
+```text
+Only the listed ones
+```
+
+```text
+Every new operation is guarded
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessModuleBoundariesArchUnitTest\.cs
+
+AnAccessListedRule\_MatchesWhatTheCompiledCodeReaches\_InBothDirections
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Check who reaches the module
+```
+
+```text
+Only the listed callers, through contracts
+```
+
+```text
+The module stays separate
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ForecastingModuleBoundariesArchUnitTest\.cs
+
+TheForecastingApplication\_IsReachedFromOutsideOnlyByTheApiTheCompositionRootRefinementAndTheListedTypes
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P10
+
+```text
+Check what the reality check reaches
+```
+
+```text
+No repository
+```
+
+```text
+A check changes nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/RealityCheckReadOnlyArchUnitTest\.cs
+
+Nothing\_in\_the\_reality\_check\_can\_reach\_a\_repository
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Check which tests start a web host
+```
+
+```text
+Only the named ones
+```
+
+```text
+The test run stays fast
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TestHostUseGuardTest\.cs
+
+TestHostUseGuardTest
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Build the schema
+```
+
+```text
+It equals the committed file
+```
+
+```text
+The web app is built from the true schema
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/CommittedGraphQlSchemaTest\.cs
+
+The\_committed\_schema\_is\_the\_schema\_the\_code\_builds
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Call the old reality check and backtest addresses
+```
+
+```text
+They answer as before
+```
+
+```text
+Scripts keep working
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/Forecasting\/RealityCheckWireContractTest\.cs
+
+The\_single\_back\_test\_beside\_the\_check\_still\_answers\_as\_it\_did
+
+None.
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

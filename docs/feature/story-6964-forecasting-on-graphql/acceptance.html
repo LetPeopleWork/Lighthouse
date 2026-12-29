@@ -1227,6 +1227,632 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Ask for a new forecast of an upper unit, of a unit two levels up, and of leaf units that work for two, one and no units
+</code></pre>
+
+<pre><code>The answer gives the number of forecasts asked for, and exactly those units are queued once each
+</code></pre>
+
+<pre><code>The reader learns how many forecasts were asked for
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/AskingForForecastsOverGraphQlTest.cs</p>
+
+<p>Asking_forgets_what_the_last_forecast_was_made_from_and_then_queues_the_forecast</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Ask twice, with the inputs remembered again in between
+</code></pre>
+
+<pre><code>The units are forgotten and then queued both times
+</code></pre>
+
+<pre><code>Asking again always leads to a new forecast
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/AskingForForecastsOverGraphQlTest.cs</p>
+
+<p>Asking_again_with_nothing_changed_leads_to_a_new_forecast</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P12</p>
+
+<pre><code>Ask without the right to change the unit, as a reader or a stranger, for a stored and a missing unit
+</code></pre>
+
+<pre><code>Not allowed, the same for both, nothing queued and nothing forgotten; the write right is enough
+</code></pre>
+
+<pre><code>Only somebody who may change a unit can ask for its forecast
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/AskingForForecastsOverGraphQlTest.cs</p>
+
+<p>Without_the_right_to_change_the_unit_nothing_is_asked_for_and_nothing_is_forgotten</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P12</p>
+
+<pre><code>Ask with the right for a unit that is not on the named level
+</code></pre>
+
+<pre><code>Not found, nothing queued and nothing forgotten
+</code></pre>
+
+<pre><code>A wrong number is reported and changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/AskingForForecastsOverGraphQlTest.cs</p>
+
+<p>A_unit_that_does_not_exist_on_its_level_is_not_found_and_nothing_is_forgotten</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<p>P9</p>
+
+<pre><code>Ask over the two old addresses
+</code></pre>
+
+<pre><code>404, 202 and 202 with the number as before; units forgotten and then queued
+</code></pre>
+
+<pre><code>Scripts that use the old addresses keep working
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/AskingForForecastsOverGraphQlTest.cs</p>
+
+<p>The_old_addresses_answer_and_ask_as_before</p>
+
+<pre><code>the old address repeats the steps in its own code instead of asking the shared class, with the same answers
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>Read the API description
+</code></pre>
+
+<pre><code>The six forecast addresses are marked deprecated
+</code></pre>
+
+<pre><code>A client learns that the addresses will go
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/ForecastRoutesAreDeprecatedTest.cs</p>
+
+<p>All_six_forecast_addresses_are_marked_deprecated</p>
+
+<pre><code>another address gains the mark; the existing count in MetricsRoutesAreDeprecatedTest catches that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<p>P12</p>
+
+<pre><code>The web app asks for a new forecast of a leaf unit and of an upper unit, and is refused
+</code></pre>
+
+<pre><code>One change is sent that names the unit, and the refusal reaches the page
+</code></pre>
+
+<pre><code>Asking from the page works and a failure shows as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/changes/askForForecasts.test.ts</p>
+
+<p>Asking for a new forecast</p>
+
+<pre><code>a page still asks over the old address or drops the call; only the browser probe sees that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask a manual forecast
+</code></pre>
+
+<pre><code>The figures REST gave
+</code></pre>
+
+<pre><code>The same forecast as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs</p>
+
+<p>A_manual_forecast_gives_the_figures_REST_gave</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Ask a forecast from too little data
+</code></pre>
+
+<pre><code>The forecast says so
+</code></pre>
+
+<pre><code>Too little data is named
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs</p>
+
+<p>A_manual_forecast_from_too_little_data_says_so</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask a forecast of new items over several times of day
+</code></pre>
+
+<pre><code>As many days and the same figures as REST
+</code></pre>
+
+<pre><code>The same forecast as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs</p>
+
+<p>A_new_item_forecast_counts_the_days_and_gives_the_figures_REST_gave</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Run a backtest of an allowed period
+</code></pre>
+
+<pre><code>The same figures as before
+</code></pre>
+
+<pre><code>The same backtest as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs</p>
+
+<p>A_backtest_gives_the_same_figures_as_before</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Run a reality check with each filter choice
+</code></pre>
+
+<pre><code>The same figures as before
+</code></pre>
+
+<pre><code>The same check as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs</p>
+
+<p>A_reality_check_gives_the_same_figures_as_before</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Ask a backtest with dates on and past each border
+</code></pre>
+
+<pre><code>The first broken rule is named
+</code></pre>
+
+<pre><code>The reader learns why the dates do not fit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs</p>
+
+<p>A_backtest_names_the_first_date_rule_that_is_broken</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>An older answer comes last
+</code></pre>
+
+<pre><code>Only the newest shows
+</code></pre>
+
+<pre><code>No stale result
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>only the answer to the newest number when an older one comes last</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The input is cleared while a run is out
+</code></pre>
+
+<pre><code>Nothing shows
+</code></pre>
+
+<pre><code>No result under an empty field
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>nothing when the answer comes after the number was cleared</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The newer run fails
+</code></pre>
+
+<pre><code>The last result stays
+</code></pre>
+
+<pre><code>A failure keeps what was shown
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>and leaves the last result under its own number and day</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The unit changes while a run is out
+</code></pre>
+
+<pre><code>Nothing of the left unit shows
+</code></pre>
+
+<pre><code>No result of another unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>nothing of the unit the reader has left</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Check which types reach the access rule
+</code></pre>
+
+<pre><code>Only the listed ones
+</code></pre>
+
+<pre><code>Every new operation is guarded
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>AnAccessListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>Check who reaches the module
+</code></pre>
+
+<pre><code>Only the listed callers, through contracts
+</code></pre>
+
+<pre><code>The module stays separate
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs</p>
+
+<p>TheForecastingApplication_IsReachedFromOutsideOnlyByTheApiTheCompositionRootRefinementAndTheListedTypes</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Check what the reality check reaches
+</code></pre>
+
+<pre><code>No repository
+</code></pre>
+
+<pre><code>A check changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RealityCheckReadOnlyArchUnitTest.cs</p>
+
+<p>Nothing_in_the_reality_check_can_reach_a_repository</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>Check which tests start a web host
+</code></pre>
+
+<pre><code>Only the named ones
+</code></pre>
+
+<pre><code>The test run stays fast
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.cs</p>
+
+<p>TestHostUseGuardTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Build the schema
+</code></pre>
+
+<pre><code>It equals the committed file
+</code></pre>
+
+<pre><code>The web app is built from the true schema
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<p>The_committed_schema_is_the_schema_the_code_builds</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>Call the old reality check and backtest addresses
+</code></pre>
+
+<pre><code>They answer as before
+</code></pre>
+
+<pre><code>Scripts keep working
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/RealityCheckWireContractTest.cs</p>
+
+<p>The_single_back_test_beside_the_check_still_answers_as_it_did</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

@@ -561,6 +561,388 @@
 "stimulus": "F598",
 "user_result": "F600"
 }
+],
+"S3": [
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F137",
+"L5/F138",
+"L5/F139"
+],
+"test": "Asking_forgets_what_the_last_forecast_was_made_from_and_then_queues_the_forecast",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/AskingForForecastsOverGraphQlTest.cs"
+},
+"expected": "F603",
+"stimulus": "F602",
+"user_result": "F604"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F141"
+],
+"test": "Asking_again_with_nothing_changed_leads_to_a_new_forecast",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/AskingForForecastsOverGraphQlTest.cs"
+},
+"expected": "F606",
+"stimulus": "F605",
+"user_result": "F607"
+},
+{
+"covers": [
+"P12"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Without_the_right_to_change_the_unit_nothing_is_asked_for_and_nothing_is_forgotten",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/AskingForForecastsOverGraphQlTest.cs"
+},
+"expected": "F609",
+"stimulus": "F608",
+"user_result": "F610"
+},
+{
+"covers": [
+"P12"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F140"
+],
+"test": "A_unit_that_does_not_exist_on_its_level_is_not_found_and_nothing_is_forgotten",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/AskingForForecastsOverGraphQlTest.cs"
+},
+"expected": "F612",
+"stimulus": "F611",
+"user_result": "F613"
+},
+{
+"covers": [
+"P11",
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F617",
+"test": "The_old_addresses_answer_and_ask_as_before",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/AskingForForecastsOverGraphQlTest.cs"
+},
+"expected": "F615",
+"stimulus": "F614",
+"user_result": "F616"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"still_passes_if": "F621",
+"test": "All_six_forecast_addresses_are_marked_deprecated",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/ForecastRoutesAreDeprecatedTest.cs"
+},
+"expected": "F619",
+"stimulus": "F618",
+"user_result": "F620"
+},
+{
+"covers": [
+"P8",
+"P12"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F625",
+"test": "Asking for a new forecast",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/changes/askForForecasts.test.ts"
+},
+"expected": "F623",
+"stimulus": "F622",
+"user_result": "F624"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F111"
+],
+"test": "A_manual_forecast_gives_the_figures_REST_gave",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs"
+},
+"expected": "F627",
+"stimulus": "F626",
+"user_result": "F628"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F115"
+],
+"test": "A_manual_forecast_from_too_little_data_says_so",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs"
+},
+"expected": "F630",
+"stimulus": "F629",
+"user_result": "F631"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F112",
+"L2",
+"L2/F118",
+"L2/F119",
+"L2/F120",
+"L2/F121"
+],
+"test": "A_new_item_forecast_counts_the_days_and_gives_the_figures_REST_gave",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs"
+},
+"expected": "F633",
+"stimulus": "F632",
+"user_result": "F628"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F113"
+],
+"test": "A_backtest_gives_the_same_figures_as_before",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs"
+},
+"expected": "F635",
+"stimulus": "F634",
+"user_result": "F636"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F114"
+],
+"test": "A_reality_check_gives_the_same_figures_as_before",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs"
+},
+"expected": "F635",
+"stimulus": "F637",
+"user_result": "F638"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L3/F124",
+"L3/F125",
+"L3/F126",
+"L3/F127",
+"L3/F128"
+],
+"test": "A_backtest_names_the_first_date_rule_that_is_broken",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs"
+},
+"expected": "F640",
+"stimulus": "F639",
+"user_result": "F641"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F131"
+],
+"test": "only the answer to the newest number when an older one comes last",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts"
+},
+"expected": "F643",
+"stimulus": "F642",
+"user_result": "F644"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F132"
+],
+"test": "nothing when the answer comes after the number was cleared",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts"
+},
+"expected": "F646",
+"stimulus": "F645",
+"user_result": "F647"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F133"
+],
+"test": "and leaves the last result under its own number and day",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts"
+},
+"expected": "F649",
+"stimulus": "F648",
+"user_result": "F650"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F134"
+],
+"test": "nothing of the unit the reader has left",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts"
+},
+"expected": "F652",
+"stimulus": "F651",
+"user_result": "F653"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "AnAccessListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F655",
+"stimulus": "F654",
+"user_result": "F656"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "TheForecastingApplication_IsReachedFromOutsideOnlyByTheApiTheCompositionRootRefinementAndTheListedTypes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F658",
+"stimulus": "F657",
+"user_result": "F659"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "Nothing_in_the_reality_check_can_reach_a_repository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RealityCheckReadOnlyArchUnitTest.cs"
+},
+"expected": "F661",
+"stimulus": "F660",
+"user_result": "F662"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"test": "TestHostUseGuardTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.cs"
+},
+"expected": "F664",
+"stimulus": "F663",
+"user_result": "F665"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"test": "The_committed_schema_is_the_schema_the_code_builds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs"
+},
+"expected": "F667",
+"stimulus": "F666",
+"user_result": "F668"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"test": "The_single_back_test_beside_the_check_still_answers_as_it_did",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/RealityCheckWireContractTest.cs"
+},
+"expected": "F670",
+"stimulus": "F669",
+"user_result": "F671"
+}
 ]
 },
 "counters": {
@@ -568,7 +950,7 @@
 "C": 2,
 "D": 10,
 "E": 18,
-"F": 601,
+"F": 671,
 "K": 10,
 "L": 5,
 "P": 12,
@@ -6067,12 +6449,82 @@
 "F60": "The API description of the running server marks the REST addresses of the forecasts as deprecated.",
 "F600": "The reality check behaves and reads as before",
 "F601": "a level that sometimes, always or never held were mapped to one another, because the screen shows them alike",
+"F602": "Ask for a new forecast of an upper unit, of a unit two levels up, and of leaf units that work for two, one and no units",
+"F603": "The answer gives the number of forecasts asked for, and exactly those units are queued once each",
+"F604": "The reader learns how many forecasts were asked for",
+"F605": "Ask twice, with the inputs remembered again in between",
+"F606": "The units are forgotten and then queued both times",
+"F607": "Asking again always leads to a new forecast",
+"F608": "Ask without the right to change the unit, as a reader or a stranger, for a stored and a missing unit",
+"F609": "Not allowed, the same for both, nothing queued and nothing forgotten; the write right is enough",
 "F61": "The test does not show that the published description marks every forecast address, and none that is not a forecast address, as a person who reads it would see.",
+"F610": "Only somebody who may change a unit can ask for its forecast",
+"F611": "Ask with the right for a unit that is not on the named level",
+"F612": "Not found, nothing queued and nothing forgotten",
+"F613": "A wrong number is reported and changes nothing",
+"F614": "Ask over the two old addresses",
+"F615": "404, 202 and 202 with the number as before; units forgotten and then queued",
+"F616": "Scripts that use the old addresses keep working",
+"F617": "the old address repeats the steps in its own code instead of asking the shared class, with the same answers",
+"F618": "Read the API description",
+"F619": "The six forecast addresses are marked deprecated",
 "F62": "Someone without write access who asks for a new forecast of an existing unit gets the answer 'not allowed', no forecast is asked for, and the stored forecasts stay as they were.",
+"F620": "A client learns that the addresses will go",
+"F621": "another address gains the mark; the existing count in MetricsRoutesAreDeprecatedTest catches that",
+"F622": "The web app asks for a new forecast of a leaf unit and of an upper unit, and is refused",
+"F623": "One change is sent that names the unit, and the refusal reaches the page",
+"F624": "Asking from the page works and a failure shows as before",
+"F625": "a page still asks over the old address or drops the call; only the browser probe sees that",
+"F626": "Ask a manual forecast",
+"F627": "The figures REST gave",
+"F628": "The same forecast as before",
+"F629": "Ask a forecast from too little data",
 "F63": "The test watches its own stand-ins, so it does not show that the forecasts a reader sees on the running server are unchanged after the refused request.",
+"F630": "The forecast says so",
+"F631": "Too little data is named",
+"F632": "Ask a forecast of new items over several times of day",
+"F633": "As many days and the same figures as REST",
+"F634": "Run a backtest of an allowed period",
+"F635": "The same figures as before",
+"F636": "The same backtest as before",
+"F637": "Run a reality check with each filter choice",
+"F638": "The same check as before",
+"F639": "Ask a backtest with dates on and past each border",
 "F64": "Asking for a new forecast of a unit number that does not exist, by someone who would otherwise be allowed to, is answered 'not found', no forecast is asked for, and nothing stored is forgotten.",
+"F640": "The first broken rule is named",
+"F641": "The reader learns why the dates do not fit",
+"F642": "An older answer comes last",
+"F643": "Only the newest shows",
+"F644": "No stale result",
+"F645": "The input is cleared while a run is out",
+"F646": "Nothing shows",
+"F647": "No result under an empty field",
+"F648": "The newer run fails",
+"F649": "The last result stays",
 "F65": "The test checks one missing number, so it does not show that the forecasts of other units on the running server are unchanged afterwards.",
+"F650": "A failure keeps what was shown",
+"F651": "The unit changes while a run is out",
+"F652": "Nothing of the left unit shows",
+"F653": "No result of another unit",
+"F654": "Check which types reach the access rule",
+"F655": "Only the listed ones",
+"F656": "Every new operation is guarded",
+"F657": "Check who reaches the module",
+"F658": "Only the listed callers, through contracts",
+"F659": "The module stays separate",
 "F66": "Record E1 to E10 as accepted, against the merged code; no accepted decision failed there. GraphQL fields and one mutation by type extension in Modules/Forecasting/Adapters/GraphQl, one calculation class each in Modules/Forecasting/Application, REST and GraphQL both on it. In the web app src/modules/forecasting (reads, manual, new-items, backtest, reality-check, one public entry index.ts); pages/Teams/Detail/TeamForecastView.tsx stays where it is and only composes the parts of that entry. Searches: code-fact: not used (memory); typesafe: jev unauthorized.",
+"F660": "Check what the reality check reaches",
+"F661": "No repository",
+"F662": "A check changes nothing",
+"F663": "Check which tests start a web host",
+"F664": "Only the named ones",
+"F665": "The test run stays fast",
+"F666": "Build the schema",
+"F667": "It equals the committed file",
+"F668": "The web app is built from the true schema",
+"F669": "Call the old reality check and backtest addresses",
+"F670": "They answer as before",
+"F671": "Scripts keep working",
 "F68": "Point 2, REST takes points in time, Application takes days. The controller converts, and Application never sees a time of day. Target of a manual forecast: no input changes the answer, because CountWorkingDays and the blackout days already read only the day; a target today or in the past gives no item counts, with and without a time. Target of new items: (target - today).Days cuts the time off, so today and later days give the same count; in the past it is 0 or less either way and both simulate no day. REST echoes targetDate as it was sent and remainingItems as 0 when none was sent.",
 "F69": "Point 2, history range of new items: the only input where a plain conversion changes a REST answer. REST counts (end - start).Days + 1, so 1 Jan 23:00 to 30 Jan 01:00 is 29 days and plain days are 30; an end less than 24 hours before the start on the day before counts 1 day, plain days 0. REST keeps its answer: the controller passes from = day of start and to = from + (end - start).Days. That gives today's number of days and today's first day for every input, an inverted range included. The browser sends days over GraphQL, so there both ends count. The backtest already takes days in REST and changes nothing.",
 "F7": "A late answer to an earlier input never replaces the newer one",
