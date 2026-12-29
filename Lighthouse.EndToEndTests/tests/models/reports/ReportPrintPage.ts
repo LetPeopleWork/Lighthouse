@@ -176,6 +176,10 @@ export class ReportPrintPage {
 				// Text for screen readers alone stands in a box of one pixel.
 				const isDrawn = (box: HTMLElement) =>
 					box.clientHeight > 1 && box.clientWidth > 1;
+				// Over each chart lies an empty layer for screen readers that hides what it holds on purpose.
+				const holdsSomethingToSee = (box: HTMLElement) =>
+					box.innerText.trim() !== "" ||
+					box.querySelector("svg, img, canvas") !== null;
 				const mustShowAll = (box: HTMLElement) => {
 					const { overflowX, overflowY, breakInside, display } =
 						getComputedStyle(box);
@@ -193,6 +197,7 @@ export class ReportPrintPage {
 						(box) =>
 							box instanceof HTMLElement &&
 							isDrawn(box) &&
+							holdsSomethingToSee(box) &&
 							mustShowAll(box) &&
 							holdsMoreThanItShows(box),
 					)
