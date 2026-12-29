@@ -402,6 +402,7 @@ Wins over what stands above.
 | V3 | The sketches below are approved | 2026-12-29 |
 | V4 | AFK mode. Each slice ends with refactor, review and its own mutation run, is pushed on its own, and CI is watched beside the next slice | 2026-12-29 |
 | V5 | **Templates are not a matter of the metrics report.** Any report type can offer them. No other type does yet; adding them later must need nothing but the type's own list | 2026-12-29 |
+| V6 | **The PDF is portrait**, one page per section, the same page format as Then & Now. Replaces landscape in E13, the sketches and risk 1. A trial on 2026-12-29 showed that WebKit (Linux app) ignores the direction of a single page and shrinks the whole document to its widest section; Firefox and Chromium follow it. Portrait is the same everywhere and leaves room for a list under its chart; charts are about 19 cm wide instead of 27. The page still sets no paper size and no direction, so the reader can switch to landscape in the print dialog; a chart is then neither cut off nor split. We may come back to landscape later | 2026-12-29 |
 
 What V5 means: a report type hands in its templates (a name, and the draft it starts with) in its definition, as it hands in its sections. "Start from" is one
 shared control that knows no type. The wizard puts it on top of the first step after Type, whichever that is, and leaves it out for a
@@ -454,7 +455,7 @@ Report page, sections at full width, one below the other
  │ Could not load.  [Retry]                                       │
  └────────────────────────────────────────────────────────────────┘
 
-PDF: one landscape page per section with title, unit, range and day. A long list goes on with its header row repeated.
+PDF: one portrait page per section with title, unit, range and day. A long list goes on with its header row repeated.
 ```
 
 ### Two nwdes features (host's choice)

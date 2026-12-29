@@ -156,13 +156,5796 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>The report type is the only place that knows a type. The wizard, step Sections, list, page and export ask the type&#x27;s definition (browser) or IReportTemplate (server); none of them names a type.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>No formal model. No model for the order and hiding of sections, the stored form, the days covered or the ready rule: each is a pure function over one draft or one row, with no shared state, protocol or crash window. Two savers of one report are held apart by the existing ConcurrencyToken, which this feature does not change. The laws run as fast-check properties in the browser and as finite cases on the server, which has no property library.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>REST and openapi/v1.json stay as they are: everything new travels in GraphQL only. The records sent over REST (ReportReadModels.cs) get no member.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>A template, a chosen start for a report of any type, is built later. Nothing here stands in its way: a draft is made by newDraft of the type, and a later template is another producer of the same draft.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>No new type, member, route, field or test is named after Team or Portfolio; say unit and level.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>Words a user can rename come from the terminology; chart and metric names use them.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>No migration, no new permission, no new REST route. Constructors keep at most 7 parameters.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>New backend scenarios run in process at the service port or through the schema; no web host, no container, no new E2E.
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>A slice does not edit an oracle or support of an earlier slice. Existing tests named as targets are the crafter&#x27;s to change.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V5 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)
+</code></pre>
+
+<h4>K7</h4>
+
+<pre><code>Templates to start from are a matter of any report type, not of the metrics report. They come in the second half; nothing built here may stand in their way (maintainer, 2026-12-29)
+</code></pre>
+
+<h4>K8</h4>
+
+<pre><code>A report stores what to show, never a number; the browser asks the flow metrics for the numbers as the Metrics tab does (ADR-305, maintainer, 2026-12-26)
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>contract_tests</p>
+
+<pre><code>Browser and server ship together in one deployable; the committed schema file and its test hold the wire between them
+</code></pre>
+
+<h3>Boundaries</h3>
+
+<pre><code>The report wizard, report page and PDF export in the browser; the GraphQL schema over IReportCommands and IReportQueries on the server
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IReportReader and IReportWriter (one row per report)
+</code></pre>
+
+<pre><code>The metric reads of flow-metrics (GraphQL)
+</code></pre>
+
+<pre><code>PrintEffectPort (the browser&#x27;s print dialog)
+</code></pre>
+
+<pre><code>reports imports the public entry of flow-metrics, never the reverse; on the server adapters point at Application, Application at Domain
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<pre><code>What a user reads and can operate in the wizard, on the report page and on the printed pages
+</code></pre>
+
+<p>rendered text, roles and order</p>
+
+<pre><code>How a draft is kept, which component draws a row, or when an answer was cached
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>O1</p>
+
+<pre><code>Two reports are equal when they show the same sections in the same order with the same settings for the same days
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>None.</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<p>None.</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
 
 <p>None.</p>
 
 <h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/reportTypeSections.ts</p>
+
+<p>Create</p>
+
+<pre><code>What a type says about its sections; no owner exists, today the step imports Then &amp; Now&#x27;s functions directly
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionsStepOf.ts</p>
+
+<p>Create</p>
+
+<pre><code>Makes the step from a type&#x27;s sections; new because the step was written for one type
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionPicking.ts</p>
+
+<p>Create</p>
+
+<pre><code>Groups and search as pure functions; nothing in the reports module picks from groups
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionOrder.ts</p>
+
+<p>Create</p>
+
+<pre><code>One rule for moving a section, taken out of moveSection of sectionsDraft.ts
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionPicker.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The dialog; the existing pickers choose one value and close
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStep.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The shared step, moved here from thenAndNow; reuses MoveButtons and visuallyHidden
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionRow.tsx</p>
+
+<p>Create</p>
+
+<pre><code>One row without a checkbox, moved here from thenAndNow
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowSections.ts</p>
+
+<p>Create</p>
+
+<pre><code>Then &amp; Now&#x27;s sections in the shared shape
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/metricNumbers.ts</p>
+
+<p>Create</p>
+
+<pre><code>The numbers of a metric, split out of sectionsDraft.ts
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeStepProps.ts</p>
+
+<p>Create</p>
+
+<pre><code>Split out of reportTypes.ts
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeStep.ts</p>
+
+<p>Create</p>
+
+<pre><code>Split out of reportTypes.ts
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeDefinition.ts</p>
+
+<p>Create</p>
+
+<pre><code>Split out of reportTypes.ts
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Then &amp; Now&#x27;s step comes from sectionsStepOf; types split out
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Imports
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportRefusalCopy.ts</p>
+
+<p>Extend</p>
+
+<pre><code>NO_SECTION_SHOWN stays for the refusal only
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/sectionsDraft.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Loses listing, ticking and moving; keeps what is captured, shown and sent
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/sectionsDraft.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Ticking and moving become adding, removing and the shared order; takes over rules from the slow tests
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to sections/ and deleted here
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionRow.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to sections/ and deleted here
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Asserts checkboxes; its rules go to functions, the wiring to the new oracle
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/MetricNumbersChoice.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Becomes the settings control of a section, always beside the name
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Asserts metric checkboxes
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>A move passed hidden rows; it now passes only shown ones
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportArrivalsNumbers.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Opens numbers by a metric checkbox
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.createWizard.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: its section rules move to functions, the wiring stays
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: its section rules move to functions
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.editWizard.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: Not captured and hiding move to functions, one edit stays
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Same step in the wizard for several units
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.upperUnits.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Same step in the wizard for several units
+</code></pre>
+
+<p>Lighthouse.Frontend/src/tests/ReportSectionsTestKit.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>tick() of a metric becomes add and remove
+</code></pre>
+
+<p>Lighthouse.EndToEndTests/tests/models/reports/ReportsListPage.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The page object of the wizard reads rows, not checkboxes
+</code></pre>
+
+<p>Lighthouse.EndToEndTests/tests/models/reports/AllReportsPage.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Same for the wizard for several units
+</code></pre>
+
+<p>docs/reports/thenandnow.md</p>
+
+<p>Extend</p>
+
+<pre><code>Creating step 3, Editing and the paragraph on several units describe adding and removing
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx</p>
+
+<h4>Verification</h4>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/sections/sectionPickingLaws.test.ts
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionPickingLaws.test.ts</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenAndNowSectionsWithoutCheckboxes.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/tests/SectionsOfAMadeUpType.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>In the step Sections of a made-up type with sections in two categories, one that may repeat and one that may not be added, and of Then &amp; Now: press Add sections, search, Add, Done, move, remove, then save
+</code></pre>
+
+<pre><code>The step lists only what is in the report, numbered by its order; the picker stays open until Done, groups as promised, says No section matches, and names why a section cannot be added. Then &amp; Now starts with its five, sends the removed one still in sections but not in shownMetricKeys, brings its numbers back when it is added, and sends no sections when none was touched
+</code></pre>
+
+<pre><code>A step that still draws checkboxes, lists a hidden metric, appends an added metric at its old place, groups a single category, or forgets the numbers of a removed metric
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Behaviour-free commits before the change. reportTypes.ts: split-now, ReportTypeStepProps to wizard/reportTypeStepProps.ts, ReportTypeStep to wizard/reportTypeStep.ts, ReportTypeDefinition to wizard/reportTypeDefinition.ts; the record of types stays. thenAndNow/sectionsDraft.ts: split-now, OfferedNumber with offeredNumbersOf, withNumberTicked and lacksANumber to thenAndNow/metricNumbers.ts. thenAndNow/SectionsStep.tsx and SectionRow.tsx: moved to wizard/sections/ still drawing checkboxes, with the Then &amp; Now parts handed in. Makes the shared step a change of one place.
+</code></pre>
+
+<pre><code>The wizard offers, orders, checks and sends what it does today; no test changes but its import path
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.test.ts</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportSections.test.tsx
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>ReportTypeDefinition gets NO member. Its steps stay the one list of steps, and sectionsStepOf(sections), in wizard/sections/sectionsStepOf.ts, answers the step Sections for a type from its ReportTypeSections&lt;TDraft&gt;. ReportWizard, BulkReportWizard and the test kit keep reading type.steps, so both wizards get the step at once and a made-up type is tested without being registered.
+</code></pre>
+
+<pre><code>ReportTypeSections&lt;TDraft&gt;: offered(draft, context): OfferedSection[]; inReport(draft, context): SectionInReport[]; add(draft, context, key); remove(draft, context, id); move(draft, context, id, &#x27;up&#x27; | &#x27;down&#x27;); mayRepeat: boolean; nameOf(draft, context) and withName(draft, name); isComplete?(draft, context) for what the type asks beyond a name and one section; Settings? (component, props sectionId, draft, onChange, context, disabled); BelowSections? (component). context is { templates, getTerm }.
+</code></pre>
+
+<pre><code>OfferedSection is { key, name, category?, notAddableBecause? }. SectionInReport is { id, key, name }: id tells two sections of one chart apart, and is the metric key in Then &amp; Now.
+</code></pre>
+
+<pre><code>sectionPicking.ts holds the pure rules: groupsOf(offered, search) answers { heading?, count, sections }[]; a heading exists only when two different categories are offered, counting sections without one as Other, last; count is of all offered in it, not of the matches; a group without a match is left out. Search ignores case and outer blanks and looks at the name only.
+</code></pre>
+
+<pre><code>sectionOrder.ts holds moved(ids, id, direction), used by every type. Then &amp; Now applies it to what is shown and leaves each hidden section where it is in the stored list.
+</code></pre>
+
+<pre><code>Then &amp; Now&#x27;s own stays in thenAndNow/: thenAndNowSections.ts (its ReportTypeSections), sectionsDraft.ts (SectionsDraft, shown and captured metrics, changedSectionsOf), metricNumbers.ts, MetricNumbersChoice as Settings, NotesInPdfChoice as BelowSections. remove only takes the key out of shownMetricKeys; add puts it back and moves its entry behind the last one, so sections are then sent. withMetricTicked and listedMetricsOf go.
+</code></pre>
+
+<pre><code>Then &amp; Now offers no category and mayRepeat is false. A metric in the report reads &#x27;in report&#x27; in the picker in place of Add. When editing, one that was not captured reads &#x27;Not captured for this report&#x27;. One that is shown but not captured can be removed, and then not added again.
+</code></pre>
+
+<pre><code>Buttons are named &#x27;Add &lt;name&gt;&#x27;, &#x27;Remove &lt;name&gt;&#x27; and as today for the moves. Removing puts the focus on the next row&#x27;s remove button, else the previous one&#x27;s, else &#x27;Add sections&#x27;; adding a section that cannot be added again puts it on the next Add, else Done. The role=status line says &#x27;&lt;name&gt; is now n of m&#x27;, &#x27;&lt;name&gt; added&#x27;, &#x27;&lt;name&gt; removed&#x27;.
+</code></pre>
+
+<pre><code>An empty list shows &#x27;No sections yet&#x27; in place of &#x27;Choose at least one section&#x27;; the server&#x27;s refusal copy stays for a refusal.
+</code></pre>
+
+<pre><code>The acceptance designer may add these targets as empty shapes so the RED compiles: reportTypeSections.ts (types only), sectionPicking.ts and sectionOrder.ts (functions answering an empty list or the list unchanged), sectionsStepOf.ts (a step that draws nothing). ReportSectionsTestKit.tsx is the crafter&#x27;s; the oracles use their own kit.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>reportTypeSections</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/reportTypeSections.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>What a type says about its sections; no owner exists, today the step imports Then &amp; Now&#x27;s functions directly
+</code></pre>
+
+<p>sectionsStepOf</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionsStepOf.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Makes the step from a type&#x27;s sections; new because the step was written for one type
+</code></pre>
+
+<p>sectionPicking</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionPicking.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Groups and search as pure functions; nothing in the reports module picks from groups
+</code></pre>
+
+<p>sectionOrder</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionOrder.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>One rule for moving a section, taken out of moveSection of sectionsDraft.ts
+</code></pre>
+
+<p>SectionPicker</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionPicker.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The dialog; the existing pickers choose one value and close
+</code></pre>
+
+<p>SectionsStep</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStep.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The shared step, moved here from thenAndNow; reuses MoveButtons and visuallyHidden
+</code></pre>
+
+<p>SectionRow</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionRow.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>One row without a checkbox, moved here from thenAndNow
+</code></pre>
+
+<p>thenAndNowSections</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowSections.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Then &amp; Now&#x27;s sections in the shared shape
+</code></pre>
+
+<p>metricNumbers</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/metricNumbers.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>The numbers of a metric, split out of sectionsDraft.ts
+</code></pre>
+
+<p>reportTypeStepProps</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeStepProps.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Split out of reportTypes.ts
+</code></pre>
+
+<p>reportTypeStep</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeStep.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Split out of reportTypes.ts
+</code></pre>
+
+<p>reportTypeDefinition</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeDefinition.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Split out of reportTypes.ts
+</code></pre>
+
+<p>reportTypes</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts:76</p>
+
+<p>Extend</p>
+
+<pre><code>Then &amp; Now&#x27;s step comes from sectionsStepOf; types split out
+</code></pre>
+
+<p>templates</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.test.ts:14</p>
+
+<p>Extend</p>
+
+<pre><code>Imports
+</code></pre>
+
+<p>ReportRefusalCode</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportRefusalCopy.ts:16</p>
+
+<p>Extend</p>
+
+<pre><code>NO_SECTION_SHOWN stays for the refusal only
+</code></pre>
+
+<p>SectionsDraft</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/sectionsDraft.ts:11</p>
+
+<p>Extend</p>
+
+<pre><code>Loses listing, ticking and moving; keeps what is captured, shown and sent
+</code></pre>
+
+<p>templates</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/sectionsDraft.test.ts:21</p>
+
+<p>Extend</p>
+
+<pre><code>Ticking and moving become adding, removing and the shared order; takes over rules from the slow tests
+</code></pre>
+
+<p>SectionsStep</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.tsx:40</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to sections/ and deleted here
+</code></pre>
+
+<p>SectionRow</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionRow.tsx:21</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to sections/ and deleted here
+</code></pre>
+
+<p>NO_SECTION</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.test.tsx:20</p>
+
+<p>Extend</p>
+
+<pre><code>Asserts checkboxes; its rules go to functions, the wiring to the new oracle
+</code></pre>
+
+<p>MetricNumbersChoice</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/MetricNumbersChoice.tsx:22</p>
+
+<p>Extend</p>
+
+<pre><code>Becomes the settings control of a section, always beside the name
+</code></pre>
+
+<p>aReportShowing</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx:41</p>
+
+<p>Extend</p>
+
+<pre><code>Asserts metric checkboxes
+</code></pre>
+
+<p>theReportInTheOrder</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx:29</p>
+
+<p>Extend</p>
+
+<pre><code>A move passed hidden rows; it now passes only shown ones
+</code></pre>
+
+<p>aReportWithArrivalsShowing</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportArrivalsNumbers.test.tsx:31</p>
+
+<p>Extend</p>
+
+<pre><code>Opens numbers by a metric checkbox
+</code></pre>
+
+<p>THEN_AND_NOW_CARD</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.createWizard.test.tsx:78</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: its section rules move to functions, the wiring stays
+</code></pre>
+
+<p>EMPTY</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.test.tsx:67</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: its section rules move to functions
+</code></pre>
+
+<p>SINCE_AUGUST</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.editWizard.test.tsx:61</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: Not captured and hiding move to functions, one edit stays
+</code></pre>
+
+<p>THE_TYPE_STEP</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.test.tsx:68</p>
+
+<p>Extend</p>
+
+<pre><code>Same step in the wizard for several units
+</code></pre>
+
+<p>teamsAndUpperUnits</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.upperUnits.test.tsx:32</p>
+
+<p>Extend</p>
+
+<pre><code>Same step in the wizard for several units
+</code></pre>
+
+<p>theSectionsTerminology</p>
+
+<p>Lighthouse.Frontend/src/tests/ReportSectionsTestKit.tsx:30</p>
+
+<p>Extend</p>
+
+<pre><code>tick() of a metric becomes add and remove
+</code></pre>
+
+<p>ReportsListPage</p>
+
+<p>Lighthouse.EndToEndTests/tests/models/reports/ReportsListPage.ts:18</p>
+
+<p>Extend</p>
+
+<pre><code>The page object of the wizard reads rows, not checkboxes
+</code></pre>
+
+<p>AllReportsPage</p>
+
+<p>Lighthouse.EndToEndTests/tests/models/reports/AllReportsPage.ts:21</p>
+
+<p>Extend</p>
+
+<pre><code>Same for the wizard for several units
+</code></pre>
+
+<p>Then</p>
+
+<p>docs/reports/thenandnow.md:17</p>
+
+<p>Extend</p>
+
+<pre><code>Creating step 3, Editing and the paragraph on several units describe adding and removing
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/reportTypeSections.ts</p>
+
+<p>Changed</p>
+
+<pre><code>What a type says about its sections; no owner exists, today the step imports Then &amp; Now&#x27;s functions directly
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionsStepOf.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Makes the step from a type&#x27;s sections; new because the step was written for one type
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionPicking.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Groups and search as pure functions; nothing in the reports module picks from groups
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/sectionOrder.ts</p>
+
+<p>Changed</p>
+
+<pre><code>One rule for moving a section, taken out of moveSection of sectionsDraft.ts
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionPicker.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The dialog; the existing pickers choose one value and close
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStep.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The shared step, moved here from thenAndNow; reuses MoveButtons and visuallyHidden
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionRow.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>One row without a checkbox, moved here from thenAndNow
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowSections.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Then &amp; Now&#x27;s sections in the shared shape
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/metricNumbers.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The numbers of a metric, split out of sectionsDraft.ts
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeStepProps.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Split out of reportTypes.ts
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeStep.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Split out of reportTypes.ts
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeDefinition.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Split out of reportTypes.ts
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Then &amp; Now&#x27;s step comes from sectionsStepOf; types split out
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Imports
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportRefusalCopy.ts</p>
+
+<p>Changed</p>
+
+<pre><code>NO_SECTION_SHOWN stays for the refusal only
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/sectionsDraft.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Loses listing, ticking and moving; keeps what is captured, shown and sent
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/sectionsDraft.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Ticking and moving become adding, removing and the shared order; takes over rules from the slow tests
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Moved to sections/ and deleted here
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionRow.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Moved to sections/ and deleted here
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Asserts checkboxes; its rules go to functions, the wiring to the new oracle
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/MetricNumbersChoice.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Becomes the settings control of a section, always beside the name
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Asserts metric checkboxes
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportSectionOrder.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>A move passed hidden rows; it now passes only shown ones
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportArrivalsNumbers.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Opens numbers by a metric checkbox
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.createWizard.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: its section rules move to functions, the wiring stays
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: its section rules move to functions
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.editWizard.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: Not captured and hiding move to functions, one edit stays
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Same step in the wizard for several units
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.upperUnits.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Same step in the wizard for several units
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/tests/ReportSectionsTestKit.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>tick() of a metric becomes add and remove
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.EndToEndTests/tests/models/reports/ReportsListPage.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The page object of the wizard reads rows, not checkboxes
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.EndToEndTests/tests/models/reports/AllReportsPage.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Same for the wizard for several units
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/reports/thenandnow.md</p>
+
+<p>Changed</p>
+
+<pre><code>Creating step 3, Editing and the paragraph on several units describe adding and removing
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>agreement</p>
+
+<pre><code>Browser only: what the wizard sends for Then &amp; Now, its fields and their meaning, does not change
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<pre><code>Step Sections in the report wizard of one and of several units
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<p>None.</p>
+
+<pre><code>As shared: reports imports the public entry of flow-metrics, never the reverse
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B1</p>
+
+<pre><code>The search matches nothing
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>O1
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>The sections a creation or an edit sends
+</code></pre>
+
+<p>shownMetricKeys and sections of the request</p>
+
+<pre><code>Whether an unchanged order was touched and put back
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>sectionsStepOf</p>
+
+<p>&lt;TDraft&gt;(sections: ReportTypeSections&lt;TDraft&gt;) =&gt; ReportTypeStep&lt;TDraft&gt;</p>
+
+<p>groupsOf</p>
+
+<p>(offered: readonly OfferedSection[], search: string) =&gt; readonly SectionGroup[]</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>Every offered section that matches is in exactly one group, in the order offered, and every heading&#x27;s count is that of its category without a search
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>sectionPicking.ts groupsOf</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Offered sections with an optional category out of four, and a search taken from a name or made up
+</code></pre>
+
+<p>0 to 30 sections</p>
+
+<p>fast-check prints seed and path</p>
+
+<h6>Must include</h6>
+
+<pre><code>one category only
+</code></pre>
+
+<pre><code>no category
+</code></pre>
+
+<pre><code>some with and some without a category
+</code></pre>
+
+<pre><code>a search without a match
+</code></pre>
+
+<p>flat lists</p>
+
+<pre><code>fast-check&#x27;s own
+</code></pre>
+
+<pre><code>A plain filter over the offered list in the test
+</code></pre>
+
+<pre><code>Counting the matches, or dropping sections without a category
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L2</h6>
+
+<pre><code>Any run of moves, removals and additions in Then &amp; Now keeps every section with its numbers in the stored list; a move changes the place of one shown section by one shown place and of no hidden one
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>thenAndNowSections.ts</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>A start draft and a list of commands add, remove, up, down, number
+</code></pre>
+
+<p>0 to 20 commands over 5 metrics</p>
+
+<p>fast-check prints seed and path</p>
+
+<h6>Must include</h6>
+
+<pre><code>a hidden section between two shown ones
+</code></pre>
+
+<pre><code>remove then add
+</code></pre>
+
+<p>flat lists</p>
+
+<pre><code>fast-check&#x27;s own
+</code></pre>
+
+<pre><code>A list model in the test: shown order and a map of numbers
+</code></pre>
+
+<pre><code>Swapping with a hidden neighbour, or dropping the entry on remove
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<pre><code>Removing a section can be the same operation for every type
+</code></pre>
+
+<pre><code>Then &amp; Now holds frozen values that cannot be made again
+</code></pre>
+
+<pre><code>Remove Cycle Time from an old report and add it: a dropped entry would lose its numbers and its Then
+</code></pre>
+
+<h5>Claims</h5>
+
+<h6>C1</h6>
+
+<pre><code>A section that cannot be added offers no Add button
+</code></pre>
+
+<pre><code>A save the server refuses
+</code></pre>
+
+<p>SectionPicker.tsx</p>
+
+<pre><code>OfferedSection with notAddableBecause
+</code></pre>
+
+<p>ReportTypeSections.offered</p>
+
+<p>SectionPicker</p>
+
+<pre><code>The reason stands where Add would
+</code></pre>
+
+<pre><code>A request written by hand; the server refuses it with METRIC_NOT_CAPTURED as today
+</code></pre>
+
+<h5>States</h5>
+
+<p>Admitted</p>
+
+<pre><code>A draft without a section, shown as No sections yet; the wizard does not go on
+</code></pre>
+
+<p>None.</p>
+
+<p>Excluded</p>
+
+<pre><code>A Then &amp; Now draft with one metric twice
+</code></pre>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>A section offered is added and read in the list
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>offered -&gt; SectionPicker -&gt; add -&gt; inReport -&gt; SectionsStep, through type.steps of both wizards
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>No draft state is unrepresented
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>The two laws of this slice, run as properties
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y1</h6>
+
+<p>Bypass</p>
+
+<pre><code>A stored section this version has no panel for
+</code></pre>
+
+<pre><code>It is kept and sent back in its place
+</code></pre>
+
+<pre><code>It is not listed
+</code></pre>
+
+<pre><code>It is dropped by a move or an addition
+</code></pre>
+
+<pre><code>Its place relative to moved sections can shift
+</code></pre>
+
+<p>thenAndNowSections.ts</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>Nothing under wizard/sections/ names a report type or imports from a type&#x27;s folder
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx</p>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs</p>
+
+<p>Create</p>
+
+<pre><code>The closed list of charts and their levels; UsageDataReportSection and the metric catalog answer other questions
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs</p>
+
+<p>Create</p>
+
+<pre><code>Rules of the ordered list; ReportSections is keyed by metric and forbids one twice
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSection.cs</p>
+
+<p>Create</p>
+
+<pre><code>One section with its id and chart, or the raw bytes of one not known
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportRange.cs</p>
+
+<p>Create</p>
+
+<pre><code>Days back and the days they cover; ReportWindowPolicy judges a frozen window
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsReport.cs</p>
+
+<p>Create</p>
+
+<pre><code>What a request asks
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsSection.cs</p>
+
+<p>Create</p>
+
+<pre><code>One asked section
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportContent.cs</p>
+
+<p>Create</p>
+
+<pre><code>What a read answers
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/StoredReportContent.cs</p>
+
+<p>Create</p>
+
+<pre><code>EditedReport under a name that fits creation too
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/EditedReport.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Renamed, so deleted here
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportLayout.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Metrics as init property
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportLayoutChoice.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Metrics as init property
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportCreation.cs</p>
+
+<p>Extend</p>
+
+<pre><code>BlockedTemplateKeys
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/MetricsReportTemplate.cs</p>
+
+<p>Create</p>
+
+<pre><code>The new type behind IReportTemplate
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/MetricsReportPayload.cs</p>
+
+<p>Create</p>
+
+<pre><code>The stored form
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportTemplate.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Freeze answers the shown ids; ChartKeysFor, IsForOneUnitOnly
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ThenAndNowTemplate.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The same members; no chart, for several units
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportQueries.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The charts a type has on a level
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportQueries.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The same, blocked types, options without types for one unit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportCommands.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Shown ids from Freeze
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportBulkCommands.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Refuses a type for one unit only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportDetails.cs</p>
+
+<p>Create</p>
+
+<pre><code>Output type
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs</p>
+
+<p>Create</p>
+
+<pre><code>Output type
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportInput.cs</p>
+
+<p>Create</p>
+
+<pre><code>Input type
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionInput.cs</p>
+
+<p>Create</p>
+
+<pre><code>Input type
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs</p>
+
+<p>Create</p>
+
+<pre><code>Output type
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportDetails.cs</p>
+
+<p>Extend</p>
+
+<pre><code>metrics, from the layout already read lazily
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/NewReportInput.cs</p>
+
+<p>Extend</p>
+
+<pre><code>metrics, the seventh parameter
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportEditInput.cs</p>
+
+<p>Extend</p>
+
+<pre><code>metrics, the seventh parameter
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportChangeFields.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Passes metrics on and refuses a mix
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/BulkReportChangeFields.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Same mapping
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateDetails.cs</p>
+
+<p>Extend</p>
+
+<pre><code>charts
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplatesDetails.cs</p>
+
+<p>Extend</p>
+
+<pre><code>charts
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportTemplatesField.cs</p>
+
+<p>Extend</p>
+
+<pre><code>charts
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportCreationType.cs</p>
+
+<p>Extend</p>
+
+<pre><code>blockedTemplateKeys
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Four reasons
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Four reasons
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the type and its inputs
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Four codes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UsageData/UsageDataReportTemplate.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Metrics
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Places the new types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Places the new types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs</p>
+
+<p>Extend</p>
+
+<pre><code>One line off when the usage test needs no host
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Domain/MetricsReportSectionsTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Unit cases of the ordered list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Domain/MetricsReportRangeTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Unit cases of the days
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportCommandsTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Freeze answers the shown ids
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportQueriesTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Blocked types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportBulkCommandsTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>A type for one unit only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ThenAndNowTemplateTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Freeze
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ThenAndNowTemplateEditTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The renamed record
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/ReportUsageEventsTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: moves to the service port and proves the new type there
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<pre><code>Written with LIGHTHOUSE_WRITE_GRAPHQL_SCHEMA=1
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/largeCharts.ts</p>
+
+<p>Create</p>
+
+<pre><code>The charts a report can hold, from the tab&#x27;s own placement
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/chartTitles.ts</p>
+
+<p>Create</p>
+
+<pre><code>Names outside the chart bodies; none can be asked for today
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/chartTitles.test.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Name and heading agree
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx</p>
+
+<p>Create</p>
+
+<pre><code>ChartWidget is the tab&#x27;s, with trend and view data; StandAlone takes a hook, not a key
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useChartInfo.ts</p>
+
+<p>Create</p>
+
+<pre><code>Taken out of BaseMetricsView
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/useAskAgain.ts</p>
+
+<p>Create</p>
+
+<pre><code>A failed read is never asked again today
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/index.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Exports
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Uses useChartInfo
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/useNearViewport.ts</p>
+
+<p>Create</p>
+
+<pre><code>No such hook exists
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/useNearViewport.test.ts</p>
+
+<p>Create</p>
+
+<pre><code>Its rule
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The new type
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/Report.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Unions by type
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/thenAndNowReport.ts</p>
+
+<p>Create</p>
+
+<pre><code>Split out of Report.ts
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts</p>
+
+<p>Create</p>
+
+<pre><code>The new type&#x27;s shapes
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportAnswers.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Reads both types
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportAnswers.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Both types
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts</p>
+
+<p>Extend</p>
+
+<pre><code>metrics
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportChangeDocuments.ts</p>
+
+<p>Extend</p>
+
+<pre><code>charts and metrics
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>One full type no longer blocks the button
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Same
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Reads both types
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts</p>
+
+<p>Extend</p>
+
+<pre><code>blockedTemplateKeys
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The second entry
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeDefinition.ts</p>
+
+<p>Extend</p>
+
+<pre><code>exportable; forOwners optional
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/reportTypeSections.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The context gains the word for the level&#x27;s items
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Both types
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/TypeStep.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>A choice, and full types
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>The type is chosen
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportRefusalCopy.ts</p>
+
+<p>Extend</p>
+
+<pre><code>New reasons; the cap sentence names the type
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportRefusalCopy.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/StartStep.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Days back
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts</p>
+
+<p>Create</p>
+
+<pre><code>The draft and what is sent
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts</p>
+
+<p>Create</p>
+
+<pre><code>Its sections in the shared shape
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.test.ts</p>
+
+<p>Create</p>
+
+<pre><code>Its rules
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/reportContents.ts</p>
+
+<p>Create</p>
+
+<pre><code>What a type draws on its page
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ThenAndNowReport.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Taken out of ReportView
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Header and sections
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReportHeader.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Days and last update
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportCharts.ts</p>
+
+<p>Create</p>
+
+<pre><code>Stored names to charts
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Asks reportContents
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportList.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Export only where exportable
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>The button counts all types
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Types with forOwners
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/bulkWizardSteps.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Types with forOwners
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/pickLimit.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Names a picked report that cannot be exported
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/pickLimit.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useSelectionActions.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>docs/reports/metrics.md</p>
+
+<p>Create</p>
+
+<pre><code>The new type&#x27;s page
+</code></pre>
+
+<p>docs/reports/reports.md</p>
+
+<p>Extend</p>
+
+<pre><code>Two types
+</code></pre>
+
+<p>docs/settings/usagedata.md</p>
+
+<p>Extend</p>
+
+<pre><code>The new type
+</code></pre>
+
+<p>docs/licensing/licensing.md</p>
+
+<p>Extend</p>
+
+<pre><code>One report of each type per unit
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportList.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Export only where exportable
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/unit-reports-answer.json</p>
+
+<p>Extend</p>
+
+<pre><code>blockedTemplateKeys
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;FullyQualifiedName~MetricsReportsOverGraphQlTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;FullyQualifiedName~CommittedGraphQlSchemaTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/tests/MetricsReportKit.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/metrics-report-answers.json</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Through the schema: create, read on a later day, edit and delete a report of the type metrics on a leaf and an upper unit, with a chart twice, a chart of another level, 0 and 3651 days, no section, an outdated token, a stored section of an unknown kind. In the browser: walk the wizard Type, Start, Sections, and open such a report with one chart failing
+</code></pre>
+
+<pre><code>The report answers the days up to today, both included, and its sections in order with ids of their own; each wrong request is refused with its reason and stores nothing; the unknown section is skipped when read and still stored after an edit. The page shows every chart under its title, the failing one says Could not load with Retry while the others show, and a full type says so on the type step
+</code></pre>
+
+<pre><code>Storing the days instead of their number, dropping the unknown section on edit, refusing the same chart twice, offering a chart the level lacks, blocking the type step only when every type is full, or offering the type in the wizard for several units
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<p>P8</p>
+
+<p>P9</p>
+
+<p>P10</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Behaviour-free commits before the change. Domain/EditedReport.cs: not several types, renamed to StoredReportContent and answered by Freeze too, so ReportCommands takes the shown ids from the type in both cases. BaseMetricsView.tsx: the owner words for a chart&#x27;s info text move to flow-metrics/dashboard/useChartInfo.ts. ReportView.tsx: what is drawn for Then &amp; Now moves to unit/ThenAndNowReport.tsx. models/Report.ts: split-now, the wire types of one report move to models/thenAndNowReport.ts. reportAnswers.ts, categoryMetadata.ts, chartWidgets.ts: not-applicable, functions and records over one subject. IReportTemplate.cs: not-applicable, ReportCalendar is its parameter and both are listed as one port file.
+</code></pre>
+
+<pre><code>Then &amp; Now is created, edited, shown and printed as before; the Metrics tab shows the same info texts
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportCommandsTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;FullyQualifiedName~ReportCommandsTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;FullyQualifiedName~ReportSectionsOverGraphQlTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportView.test.tsx src/pages/Common/MetricsView/BaseMetricsView.test.tsx
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Stored in the row&#x27;s payload, with TemplateKey &quot;metrics&quot;: {&quot;range&quot;:{&quot;daysBack&quot;:90},&quot;sections&quot;:[{&quot;id&quot;:&quot;s1&quot;,&quot;kind&quot;:&quot;chart&quot;,&quot;settings&quot;:{&quot;chart&quot;:&quot;work-item-aging&quot;}}]}. ShownMetricKeysJson holds the section ids in order. No number and no day is stored.
+</code></pre>
+
+<pre><code>A new section gets the id s&lt;n&gt;, n one above the highest number any stored section of the report has, the skipped ones included. The browser sends no id for a new section. An id the report does not hold is refused UNKNOWN_SECTION, one named twice DUPLICATE_SECTION.
+</code></pre>
+
+<pre><code>Reading skips a section whose kind or chart is unknown or whose chart the unit&#x27;s level lacks. An edit keeps those behind the named ones with their bytes unchanged; a known section that is not named is gone. An unreadable range makes the whole report &#x27;made by a newer version&#x27;, as an unreadable Then &amp; Now payload is today.
+</code></pre>
+
+<pre><code>The days: To is the server&#x27;s today, From is the day daysBack - 1 days before it, so 90 days back is 90 days with both ends. Bounds 1 to 3650.
+</code></pre>
+
+<pre><code>IReportTemplate.Freeze answers ReportOutcome&lt;StoredReportContent&gt;, the payload and the shown ids, as Edit does. EditedReport is renamed to it. ReportCommands stays at 7 constructor parameters.
+</code></pre>
+
+<pre><code>Domain gets ReportChartCatalog (closed list of 23 keys, each with the LevelRoles that have it: feature-size-process-behaviour upper units only, all others both), MetricsReportSections (the ordered list: new, edited, read) and MetricsReportRange (days back, From, To). Refusals of this slice: NO_SECTION, UNKNOWN_CHART, CHART_NOT_ON_THIS_LEVEL, RANGE_OUT_OF_BOUNDS. The class knows no settings, lists or showChart.
+</code></pre>
+
+<pre><code>What is asked travels as an init property Metrics on ReportLayoutChoice, and what is read as an init property Metrics on ReportLayout, because NewReport and ReportRead are sent over REST too. Over REST such a report can be listed and deleted, not created (NO_SECTION), and reads without content.
+</code></pre>
+
+<pre><code>GraphQL. Report.metrics: MetricsReport { daysBack from to sections { id chart } }, null for Then &amp; Now. NewReport and ReportEdit get metrics: MetricsReportInput { daysBack sections [{ id chart }] }, id nullable. ReportTemplate.charts: [ReportTemplateChart { key }], empty for Then &amp; Now. ReportCreation.blockedTemplateKeys. No cost attribute: all come from the row or a list in memory, as Report.sections does.
+</code></pre>
+
+<pre><code>metrics together with thenAndNow, sections, notesInPdf or a non-empty shownMetricKeys, or missing for its type, is an invalid-request error, not a refusal: only a hand-written request can do it.
+</code></pre>
+
+<pre><code>IReportTemplate gets ChartKeysFor(LevelRole) and IsForOneUnitOnly. CreationOptions leaves out a type that is for one unit only and createReports refuses it with TEMPLATE_NOT_SUPPORTED per unit. The name is chosen so that false, what a bare stand-in answers, means as today.
+</code></pre>
+
+<pre><code>blockedByLimit becomes true only when every type is full; it is asked per type, so the button stays usable while one type is free.
+</code></pre>
+
+<pre><code>The browser&#x27;s chart registry is flow-metrics&#x27; own: dashboard/largeCharts.ts lists the 23 from categoryMetadata&#x27;s placement with title, category and info text, and dashboard/chartWidgets.ts stays the one record of component and reads. categoryMetadata.ts and widgetInfoMetadata.ts stay in pages/: modules may import pages, flow-metrics does so already, and moving them would touch 20 files for nothing a user gets.
+</code></pre>
+
+<pre><code>charts/chartTitles.ts holds the name of each large chart from the words in use. A chart&#x27;s body keeps drawing its own heading. A test draws every chart and compares its heading with that name, so picker and chart cannot drift; Within SLE Over Time is the one exception, its heading names the unit&#x27;s own target.
+</code></pre>
+
+<pre><code>flow-metrics exports in addition: largeChartsOf, LargeChartKey, ChartInAFrame, useChartUnit, UnitKey, DayRange. ChartInAFrame draws a chart by its key for a unit and range, the frame title only while the body is not drawn (loading, failed), the (i), and Retry; it has no trend, rating or View Data button.
+</code></pre>
+
+<pre><code>The stored kebab names map to flow-metrics&#x27; keys in reports/unit/metricsReport/reportCharts.ts, a record over every LargeChartKey, so a chart added to the tab breaks the build until it is named here and in the catalog.
+</code></pre>
+
+<pre><code>What the tab gives a chart and a report gives instead: hasBlockedConfig comes from the unit read by useChartUnit; the choice of a Cycle Time, a percentile or a horizon starts at the tab&#x27;s default, can be changed on the page and is not kept; blackout periods are read by the chart itself; KeptReads is not used; isCommitPending is false; useIsEstimationChartPlaced is not asked, a unit without estimates reads &#x27;No estimates to show&#x27; in that section.
+</code></pre>
+
+<pre><code>A section asks for its data when it comes within one screen height of the viewport (hooks/useNearViewport.ts, IntersectionObserver, once near it stays; a browser without the observer counts as near). Before that it holds its height with its title and a spinner.
+</code></pre>
+
+<pre><code>Retry asks again every failed flow-metrics answer of this unit that is on the page, because sections share answers; what has answered is not asked again. A failed unit read makes every section fail and is asked again the same way.
+</code></pre>
+
+<pre><code>The page takes From and To from the server&#x27;s answer, never from the browser&#x27;s clock, and the time of the last update from the unit useChartUnit reads.
+</code></pre>
+
+<pre><code>Browser types: ReportTemplateKey gains metrics; IReport, INewReport and ReportChange become unions told apart by templateKey. ReportTypeDefinition.forOwners becomes optional and exportable: boolean is added; metrics has neither yet. The icon, the page&#x27;s button and the selection&#x27;s Export PDF are left out or held back by exportable; the wizard for several units lists the types with forOwners. What a report draws on its page is kept apart in unit/reportContents.ts, so the print pages do not reach it through the wizard&#x27;s record.
+</code></pre>
+
+<pre><code>The wizard&#x27;s chosen type becomes state; changing it starts a new draft. TypeStep holds a full type disabled with the cap sentence naming that type, and starts on the first free one.
+</code></pre>
+
+<pre><code>The type&#x27;s texts: title &#x27;Metrics&#x27;, purpose &#x27;The charts you pick, always up to date.&#x27;, first name &#x27;Metrics, last 90 days&#x27; following the days until the user types one. Its sections may repeat, so a chart in the report keeps its Add button and says &#x27;in report&#x27; beside it. It has no choice about notes in the PDF. A report whose sections are all unknown to this version says &#x27;This version can show none of the sections of this report.&#x27;
+</code></pre>
+
+<pre><code>Usage data: UsageDataReportTemplate.Metrics is the next number, and the browser leaves reportSections out unless the type reports them. An empty list would make the gate refuse the whole event.
+</code></pre>
+
+<pre><code>The acceptance designer may add these targets as empty shapes: ReportTemplateKey with metrics and its entry in reportTypes with empty steps, and unit/metricsReport/MetricsReport.tsx drawing nothing. The server oracle asks by text and needs none.
+</code></pre>
+
+<pre><code>If one review cannot hold this slice, cut between creating, opening and changing a report with any charts (server, wizard, page), and what surrounds it: full types on the type step, near-viewport loading with Retry, usage data. The first part is of use alone.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<pre><code>The oracles of this slice do not assert that a metrics report cannot be exported, because the next slice makes it so; that rule is held by the crafter&#x27;s own tests in ReportList.test.tsx and pickLimit.test.ts, which the next slice may change.
+</code></pre>
+
+<h5>Reuse</h5>
+
+<p>ReportChartCatalog</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The closed list of charts and their levels; UsageDataReportSection and the metric catalog answer other questions
+</code></pre>
+
+<p>MetricsReportSections</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Rules of the ordered list; ReportSections is keyed by metric and forbids one twice
+</code></pre>
+
+<p>MetricsReportSection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSection.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>One section with its id and chart, or the raw bytes of one not known
+</code></pre>
+
+<p>MetricsReportRange</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportRange.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Days back and the days they cover; ReportWindowPolicy judges a frozen window
+</code></pre>
+
+<p>AskedMetricsReport</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsReport.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>What a request asks
+</code></pre>
+
+<p>AskedMetricsSection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsSection.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>One asked section
+</code></pre>
+
+<p>MetricsReportContent</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportContent.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>What a read answers
+</code></pre>
+
+<p>StoredReportContent</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/StoredReportContent.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>EditedReport under a name that fits creation too
+</code></pre>
+
+<p>EditedReport</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/EditedReport.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>Renamed, so deleted here
+</code></pre>
+
+<p>ReportLayout</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportLayout.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>Metrics as init property
+</code></pre>
+
+<p>ReportLayoutChoice</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportLayoutChoice.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>Metrics as init property
+</code></pre>
+
+<p>ReportCreation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportCreation.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>BlockedTemplateKeys
+</code></pre>
+
+<p>MetricsReportTemplate</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/MetricsReportTemplate.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The new type behind IReportTemplate
+</code></pre>
+
+<p>MetricsReportPayload</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/MetricsReportPayload.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The stored form
+</code></pre>
+
+<p>IReportTemplate</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportTemplate.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Freeze answers the shown ids; ChartKeysFor, IsForOneUnitOnly
+</code></pre>
+
+<p>ThenAndNowTemplate</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ThenAndNowTemplate.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>The same members; no chart, for several units
+</code></pre>
+
+<p>IReportQueries</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportQueries.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>The charts a type has on a level
+</code></pre>
+
+<p>ReportQueries</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportQueries.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>The same, blocked types, options without types for one unit
+</code></pre>
+
+<p>ReportCommands</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportCommands.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Shown ids from Freeze
+</code></pre>
+
+<p>ReportBulkCommands</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportBulkCommands.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Refuses a type for one unit only
+</code></pre>
+
+<p>MetricsReportDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportDetails.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Output type
+</code></pre>
+
+<p>MetricsReportSectionDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Output type
+</code></pre>
+
+<p>MetricsReportInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportInput.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Input type
+</code></pre>
+
+<p>MetricsReportSectionInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionInput.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Input type
+</code></pre>
+
+<p>ReportTemplateChartDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Output type
+</code></pre>
+
+<p>ReportDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportDetails.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>metrics, from the layout already read lazily
+</code></pre>
+
+<p>NewReportInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/NewReportInput.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>metrics, the seventh parameter
+</code></pre>
+
+<p>ReportEditInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportEditInput.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>metrics, the seventh parameter
+</code></pre>
+
+<p>ReportChangeFields</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportChangeFields.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Passes metrics on and refuses a mix
+</code></pre>
+
+<p>BulkReportChangeFields</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/BulkReportChangeFields.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Same mapping
+</code></pre>
+
+<p>ReportTemplateDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateDetails.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>charts
+</code></pre>
+
+<p>ReportTemplatesDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplatesDetails.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>charts
+</code></pre>
+
+<p>UnitReportTemplatesField</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportTemplatesField.cs:12</p>
+
+<p>Extend</p>
+
+<pre><code>charts
+</code></pre>
+
+<p>ReportCreationType</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportCreationType.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>blockedTemplateKeys
+</code></pre>
+
+<p>ReportRefusalReason</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>Four reasons
+</code></pre>
+
+<p>ReportRefusalReasons</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>Four reasons
+</code></pre>
+
+<p>ReportsModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the type and its inputs
+</code></pre>
+
+<p>ReportRefusalCodes</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>Four codes
+</code></pre>
+
+<p>UsageDataReportTemplate</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UsageData/UsageDataReportTemplate.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Metrics
+</code></pre>
+
+<p>ReportsMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67</p>
+
+<p>Extend</p>
+
+<pre><code>Places the new types
+</code></pre>
+
+<p>ReportsModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:41</p>
+
+<p>Extend</p>
+
+<pre><code>Places the new types
+</code></pre>
+
+<p>TestHostUseGuardTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>One line off when the usage test needs no host
+</code></pre>
+
+<p>MetricsReportSectionsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Domain/MetricsReportSectionsTest.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Unit cases of the ordered list
+</code></pre>
+
+<p>MetricsReportRangeTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Domain/MetricsReportRangeTest.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Unit cases of the days
+</code></pre>
+
+<p>ReportCommandsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportCommandsTest.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>Freeze answers the shown ids
+</code></pre>
+
+<p>ReportQueriesTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportQueriesTest.cs:18</p>
+
+<p>Extend</p>
+
+<pre><code>Blocked types
+</code></pre>
+
+<p>ReportBulkCommandsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportBulkCommandsTest.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>A type for one unit only
+</code></pre>
+
+<p>ThenAndNowTemplateTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ThenAndNowTemplateTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>Freeze
+</code></pre>
+
+<p>ThenAndNowTemplateEditTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ThenAndNowTemplateEditTest.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>The renamed record
+</code></pre>
+
+<p>ReportUsageEventsTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/ReportUsageEventsTests.cs:20</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: moves to the service port and proves the new type there
+</code></pre>
+
+<p>Query</p>
+
+<p>Lighthouse.Frontend/schema.graphql:6</p>
+
+<p>Extend</p>
+
+<pre><code>Written with LIGHTHOUSE_WRITE_GRAPHQL_SCHEMA=1
+</code></pre>
+
+<p>largeCharts</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/largeCharts.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>The charts a report can hold, from the tab&#x27;s own placement
+</code></pre>
+
+<p>chartTitles</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/chartTitles.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Names outside the chart bodies; none can be asked for today
+</code></pre>
+
+<p>chartTitles</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/chartTitles.test.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>Name and heading agree
+</code></pre>
+
+<p>ChartInAFrame</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>ChartWidget is the tab&#x27;s, with trend and view data; StandAlone takes a hook, not a key
+</code></pre>
+
+<p>useChartInfo</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useChartInfo.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Taken out of BaseMetricsView
+</code></pre>
+
+<p>useAskAgain</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/useAskAgain.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>A failed read is never asked again today
+</code></pre>
+
+<p>ChartWidget</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/index.ts:35</p>
+
+<p>Extend</p>
+
+<pre><code>Exports what a report needs
+</code></pre>
+
+<p>BaseMetricsView</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx:54</p>
+
+<p>Extend</p>
+
+<pre><code>Uses useChartInfo
+</code></pre>
+
+<p>useNearViewport</p>
+
+<p>Lighthouse.Frontend/src/hooks/useNearViewport.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>No such hook exists
+</code></pre>
+
+<p>useNearViewport</p>
+
+<p>Lighthouse.Frontend/src/hooks/useNearViewport.test.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Its rule
+</code></pre>
+
+<p>UsageDataCapabilityUse</p>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts:28</p>
+
+<p>Extend</p>
+
+<pre><code>The new type
+</code></pre>
+
+<p>ReportOwnerRole</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/Report.ts:2</p>
+
+<p>Extend</p>
+
+<pre><code>Unions by type
+</code></pre>
+
+<p>thenAndNowReport</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/thenAndNowReport.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Split out of Report.ts
+</code></pre>
+
+<p>metricsReport</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>The new type&#x27;s shapes
+</code></pre>
+
+<p>unexpectedAnswer</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportAnswers.ts:29</p>
+
+<p>Extend</p>
+
+<pre><code>Reads both types
+</code></pre>
+
+<p>describe</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportAnswers.test.ts:4</p>
+
+<p>Extend</p>
+
+<pre><code>Both types
+</code></pre>
+
+<p>shownMetricKeys</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts:11</p>
+
+<p>Extend</p>
+
+<pre><code>metrics beside thenAndNow
+</code></pre>
+
+<p>reportTemplatesQuery</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportChangeDocuments.ts:3</p>
+
+<p>Extend</p>
+
+<pre><code>charts and metrics
+</code></pre>
+
+<p>UnitReportsOverGraphQlTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>One full type no longer blocks the button
+</code></pre>
+
+<p>ReportReadOverGraphQlTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs:18</p>
+
+<p>Extend</p>
+
+<pre><code>Same
+</code></pre>
+
+<p>ReportsApi</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts:118</p>
+
+<p>Extend</p>
+
+<pre><code>Reads both types
+</code></pre>
+
+<p>unitReportsQuery</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts:3</p>
+
+<p>Extend</p>
+
+<pre><code>blockedTemplateKeys
+</code></pre>
+
+<p>reportTypes</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts:76</p>
+
+<p>Extend</p>
+
+<pre><code>The second entry
+</code></pre>
+
+<p>reportTypeDefinition</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeDefinition.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Created by an earlier slice of this feature; here: exportable; forOwners optional
+</code></pre>
+
+<p>reportTypeSections</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/reportTypeSections.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Created by an earlier slice of this feature; here: The context gains the word for the level&#x27;s items
+</code></pre>
+
+<p>templates</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.test.ts:14</p>
+
+<p>Extend</p>
+
+<pre><code>Both types
+</code></pre>
+
+<p>TypeStep</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/TypeStep.tsx:30</p>
+
+<p>Extend</p>
+
+<pre><code>A choice, and full types
+</code></pre>
+
+<p>ReportWizard</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx:53</p>
+
+<p>Extend</p>
+
+<pre><code>The type is chosen
+</code></pre>
+
+<p>ReportRefusalCode</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportRefusalCopy.ts:16</p>
+
+<p>Extend</p>
+
+<pre><code>New reasons; the cap sentence names the type
+</code></pre>
+
+<p>words</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportRefusalCopy.test.ts:12</p>
+
+<p>Extend</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>StartStep</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/StartStep.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>Days back
+</code></pre>
+
+<p>metricsReportDraft</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>The draft and what is sent
+</code></pre>
+
+<p>metricsReportSections</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Its sections in the shared shape
+</code></pre>
+
+<p>metricsReportDraft</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.test.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Its rules
+</code></pre>
+
+<p>reportContents</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/reportContents.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>What a type draws on its page
+</code></pre>
+
+<p>ThenAndNowReport</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ThenAndNowReport.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>Taken out of ReportView
+</code></pre>
+
+<p>MetricsReport</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>Header and sections
+</code></pre>
+
+<p>MetricsReportHeader</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReportHeader.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>Days and last update
+</code></pre>
+
+<p>reportCharts</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportCharts.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Stored names to charts
+</code></pre>
+
+<p>ReportView</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.tsx:35</p>
+
+<p>Extend</p>
+
+<pre><code>Asks reportContents
+</code></pre>
+
+<p>ReportList</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportList.tsx:244</p>
+
+<p>Extend</p>
+
+<pre><code>Export only where exportable
+</code></pre>
+
+<p>ReportsTab</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.tsx:43</p>
+
+<p>Extend</p>
+
+<pre><code>The button counts all types
+</code></pre>
+
+<p>BulkReportWizard</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.tsx:332</p>
+
+<p>Extend</p>
+
+<pre><code>Types with forOwners
+</code></pre>
+
+<p>TYPE_STEP</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/bulkWizardSteps.ts:15</p>
+
+<p>Extend</p>
+
+<pre><code>Types with forOwners
+</code></pre>
+
+<p>TOO_MANY_PICKED</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/pickLimit.ts:4</p>
+
+<p>Extend</p>
+
+<pre><code>Names a picked report that cannot be exported
+</code></pre>
+
+<p>termOf</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/pickLimit.test.ts:8</p>
+
+<p>Extend</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>useSelectionRemoval</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useSelectionActions.tsx:22</p>
+
+<p>Extend</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>metrics</p>
+
+<p>docs/reports/metrics.md</p>
+
+<p>CreateNew</p>
+
+<pre><code>The new type&#x27;s page
+</code></pre>
+
+<p>The</p>
+
+<p>docs/reports/reports.md:21</p>
+
+<p>Extend</p>
+
+<pre><code>Two types
+</code></pre>
+
+<p>Usage</p>
+
+<p>docs/settings/usagedata.md:9</p>
+
+<p>Extend</p>
+
+<pre><code>The new type
+</code></pre>
+
+<p>Two</p>
+
+<p>docs/licensing/licensing.md:8</p>
+
+<p>Extend</p>
+
+<pre><code>One report of each type per unit
+</code></pre>
+
+<p>aReport</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportList.test.tsx:22</p>
+
+<p>Extend</p>
+
+<pre><code>Export only where exportable
+</code></pre>
+
+<p>blockedByLimit</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/unit-reports-answer.json:1</p>
+
+<p>Extend</p>
+
+<pre><code>blockedTemplateKeys
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The closed list of charts and their levels; UsageDataReportSection and the metric catalog answer other questions
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Rules of the ordered list; ReportSections is keyed by metric and forbids one twice
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSection.cs</p>
+
+<p>Changed</p>
+
+<pre><code>One section with its id and chart, or the raw bytes of one not known
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportRange.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Days back and the days they cover; ReportWindowPolicy judges a frozen window
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsReport.cs</p>
+
+<p>Changed</p>
+
+<pre><code>What a request asks
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsSection.cs</p>
+
+<p>Changed</p>
+
+<pre><code>One asked section
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportContent.cs</p>
+
+<p>Changed</p>
+
+<pre><code>What a read answers
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/StoredReportContent.cs</p>
+
+<p>Changed</p>
+
+<pre><code>EditedReport under a name that fits creation too
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/EditedReport.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Renamed, so deleted here
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportLayout.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Metrics as init property
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportLayoutChoice.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Metrics as init property
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportCreation.cs</p>
+
+<p>Changed</p>
+
+<pre><code>BlockedTemplateKeys
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/MetricsReportTemplate.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new type behind IReportTemplate
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/MetricsReportPayload.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The stored form
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportTemplate.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Freeze answers the shown ids; ChartKeysFor, IsForOneUnitOnly
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ThenAndNowTemplate.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The same members; no chart, for several units
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/IReportQueries.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The charts a type has on a level
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportQueries.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The same, blocked types, options without types for one unit
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportCommands.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Shown ids from Freeze
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportBulkCommands.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Refuses a type for one unit only
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportDetails.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Output type
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Output type
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportInput.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Input type
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionInput.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Input type
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Output type
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportDetails.cs</p>
+
+<p>Changed</p>
+
+<pre><code>metrics, from the layout already read lazily
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/NewReportInput.cs</p>
+
+<p>Changed</p>
+
+<pre><code>metrics, the seventh parameter
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportEditInput.cs</p>
+
+<p>Changed</p>
+
+<pre><code>metrics, the seventh parameter
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportChangeFields.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Passes metrics on and refuses a mix
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/BulkReportChangeFields.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Same mapping
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateDetails.cs</p>
+
+<p>Changed</p>
+
+<pre><code>charts
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplatesDetails.cs</p>
+
+<p>Changed</p>
+
+<pre><code>charts
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/UnitReportTemplatesField.cs</p>
+
+<p>Changed</p>
+
+<pre><code>charts
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportCreationType.cs</p>
+
+<p>Changed</p>
+
+<pre><code>blockedTemplateKeys
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Four reasons
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Four reasons
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/ReportsModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers the type and its inputs
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Four codes
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UsageData/UsageDataReportTemplate.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Metrics
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Places the new types
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Places the new types
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs</p>
+
+<p>Changed</p>
+
+<pre><code>One line off when the usage test needs no host
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Domain/MetricsReportSectionsTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Unit cases of the ordered list
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Domain/MetricsReportRangeTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Unit cases of the days
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportCommandsTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Freeze answers the shown ids
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportQueriesTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Blocked types
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportBulkCommandsTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>A type for one unit only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ThenAndNowTemplateTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Freeze
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ThenAndNowTemplateEditTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The renamed record
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/ReportUsageEventsTests.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: moves to the service port and proves the new type there
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Changed</p>
+
+<pre><code>Written with LIGHTHOUSE_WRITE_GRAPHQL_SCHEMA=1
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/largeCharts.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The charts a report can hold, from the tab&#x27;s own placement
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/chartTitles.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Names outside the chart bodies; none can be asked for today
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/chartTitles.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Name and heading agree
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>ChartWidget is the tab&#x27;s, with trend and view data; StandAlone takes a hook, not a key
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/useChartInfo.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Taken out of BaseMetricsView
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/useAskAgain.ts</p>
+
+<p>Changed</p>
+
+<pre><code>A failed read is never asked again today
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/index.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Exports
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Uses useChartInfo
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/hooks/useNearViewport.ts</p>
+
+<p>Changed</p>
+
+<pre><code>No such hook exists
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/hooks/useNearViewport.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Its rule
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The new type
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/Report.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Unions by type
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/thenAndNowReport.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Split out of Report.ts
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The new type&#x27;s shapes
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportAnswers.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Reads both types
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportAnswers.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Both types
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts</p>
+
+<p>Changed</p>
+
+<pre><code>metrics
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportChangeDocuments.ts</p>
+
+<p>Changed</p>
+
+<pre><code>charts and metrics
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/UnitReportsOverGraphQlTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>One full type no longer blocks the button
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportReadOverGraphQlTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Same
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/ReportsApi.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Reads both types
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unitReportsQuery.ts</p>
+
+<p>Changed</p>
+
+<pre><code>blockedTemplateKeys
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The second entry
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeDefinition.ts</p>
+
+<p>Changed</p>
+
+<pre><code>exportable; forOwners optional
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/reportTypeSections.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The context gains the word for the level&#x27;s items
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Both types
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/TypeStep.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>A choice, and full types
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The type is chosen
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportRefusalCopy.ts</p>
+
+<p>Changed</p>
+
+<pre><code>New reasons; the cap sentence names the type
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportRefusalCopy.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/StartStep.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Days back
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The draft and what is sent
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Its sections in the shared shape
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Its rules
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/reportContents.ts</p>
+
+<p>Changed</p>
+
+<pre><code>What a type draws on its page
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ThenAndNowReport.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Taken out of ReportView
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Header and sections
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReportHeader.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Days and last update
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportCharts.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Stored names to charts
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Asks reportContents
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportList.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Export only where exportable
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The button counts all types
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Types with forOwners
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/bulkWizardSteps.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Types with forOwners
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/pickLimit.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Names a picked report that cannot be exported
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/pickLimit.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useSelectionActions.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/reports/metrics.md</p>
+
+<p>Changed</p>
+
+<pre><code>The new type&#x27;s page
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/reports/reports.md</p>
+
+<p>Changed</p>
+
+<pre><code>Two types
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/settings/usagedata.md</p>
+
+<p>Changed</p>
+
+<pre><code>The new type
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/licensing/licensing.md</p>
+
+<p>Changed</p>
+
+<pre><code>One report of each type per unit
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportList.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Export only where exportable
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/unit-reports-answer.json</p>
+
+<p>Changed</p>
+
+<pre><code>blockedTemplateKeys
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>GraphQL schema of reports</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Written from the server; only additions
+</code></pre>
+
+<p>GraphQL schema of reports</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks metrics beside thenAndNow
+</code></pre>
+
+<p>GraphQL schema of reports</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportChangeDocuments.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Asks the charts a level has and sends metrics
+</code></pre>
+
+<p>REST reports</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportReadModels.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>No member is added; openapi/v1.json stays
+</code></pre>
+
+<p>Stored report payload</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/MetricsReportTemplate.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>A new template key; an older version lists such a report as not supported
+</code></pre>
+
+<p>Usage data report type</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/UsageData/UsageDataReportTemplate.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Appended
+</code></pre>
+
+<p>Usage data report type</p>
+
+<p>Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Names the new type
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>The GraphQL schema of reports; the report wizard and the report page
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<p>None.</p>
+
+<pre><code>As shared: reports imports the public entry of flow-metrics, never the reverse
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B2</p>
+
+<pre><code>A chart&#x27;s read fails
+</code></pre>
+
+<p>Retry</p>
+
+<pre><code>O1
+</code></pre>
+
+<p>####### B3</p>
+
+<pre><code>Wrong section, chart or range
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>O1
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>The answer of a mutation or a query through the schema, and the row as it is stored
+</code></pre>
+
+<p>JSON answer, TemplatePayloadJson, ShownMetricKeysJson</p>
+
+<pre><code>Which class refused
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>MetricsReportSections.Of</p>
+
+<p>(IReadOnlyList&lt;AskedMetricsSection&gt; asked, MetricsReportSections stored, LevelRole role) -&gt; ReportOutcome&lt;MetricsReportSections&gt;</p>
+
+<p>MetricsReportRange.Of</p>
+
+<p>(int daysBack) -&gt; ReportOutcome&lt;MetricsReportRange&gt;</p>
+
+<h5>Laws</h5>
+
+<h6>L3</h6>
+
+<pre><code>Reading back what was stored gives the sections asked, in order, each with an id no other section of the report has
+</code></pre>
+
+<p>RoundTrip</p>
+
+<p>Domain</p>
+
+<p>MetricsReportSections</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>one section
+</code></pre>
+
+<pre><code>the same chart twice
+</code></pre>
+
+<pre><code>add after removing the last one
+</code></pre>
+
+<pre><code>edit with an unknown section stored
+</code></pre>
+
+<pre><code>unknown section holds the highest number
+</code></pre>
+
+<pre><code>A closed set of cases; the server has no property library
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L4</h6>
+
+<pre><code>The days covered are daysBack days that end today, whatever day the report was made
+</code></pre>
+
+<p>Algebraic</p>
+
+<p>Domain</p>
+
+<p>MetricsReportRange</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>1 day
+</code></pre>
+
+<pre><code>90 days read on the next day
+</code></pre>
+
+<pre><code>3650 days
+</code></pre>
+
+<pre><code>over a leap day
+</code></pre>
+
+<pre><code>0 and 3651 refused
+</code></pre>
+
+<pre><code>A closed set of cases; the server has no property library
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L5</h6>
+
+<pre><code>A chart is offered for a level exactly when it is accepted for that level and drawn on its Metrics tab
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>ReportChartCatalog</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>all 23 keys on a leaf unit
+</code></pre>
+
+<pre><code>all 23 keys on an upper unit
+</code></pre>
+
+<pre><code>A closed set of cases; the server has no property library
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<pre><code>A section can be named by its chart
+</code></pre>
+
+<pre><code>One chart may be in a report twice
+</code></pre>
+
+<pre><code>Two sections with throughput: removing one by its chart removes both
+</code></pre>
+
+<h5>Claims</h5>
+
+<h6>C2</h6>
+
+<pre><code>A chart the unit&#x27;s level lacks is never stored
+</code></pre>
+
+<pre><code>A section nobody can load
+</code></pre>
+
+<p>MetricsReportSections</p>
+
+<pre><code>AskedMetricsSection and LevelRole
+</code></pre>
+
+<p>MetricsReportSections.Of</p>
+
+<p>MetricsReportTemplate</p>
+
+<pre><code>CHART_NOT_ON_THIS_LEVEL and no row
+</code></pre>
+
+<pre><code>A row written by hand; reading skips the section
+</code></pre>
+
+<h5>States</h5>
+
+<p>Admitted</p>
+
+<pre><code>A stored section this version cannot draw, kept and not shown
+</code></pre>
+
+<p>None.</p>
+
+<p>Excluded</p>
+
+<pre><code>A stored report without a section, or with two sections of one id
+</code></pre>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>A chart picked is drawn on the page
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>ReportTemplate.charts -&gt; picker -&gt; NewReport.metrics -&gt; MetricsReportSections.Of -&gt; payload -&gt; Report.metrics -&gt; reportCharts -&gt; ChartInAFrame
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>Two saves of one report
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>Observed</p>
+
+<pre><code>The existing ConcurrencyToken; unchanged by this slice
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y2</h6>
+
+<p>Stressor</p>
+
+<pre><code>23 sections on one page ask at once
+</code></pre>
+
+<pre><code>The first screen loads first
+</code></pre>
+
+<pre><code>A section below shows its spinner when reached
+</code></pre>
+
+<pre><code>An answer of other days shown as current
+</code></pre>
+
+<pre><code>Fast scrolling asks for many
+</code></pre>
+
+<p>useNearViewport</p>
+
+<h6>Y3</h6>
+
+<p>Bypass</p>
+
+<pre><code>A chart is added to the Metrics tab only
+</code></pre>
+
+<pre><code>The build and the catalog test name it
+</code></pre>
+
+<pre><code>Nothing
+</code></pre>
+
+<pre><code>A chart that is offered and then refused
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<p>reportCharts.ts</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T2</h6>
+
+<pre><code>reports reaches flow-metrics through its public entry only and flow-metrics never reaches reports; each new server type is placed in its layer
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &#x27;FullyQualifiedName~ReportsModuleBoundariesArchUnitTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&#x27;
+</code></pre>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintedPages.tsx</p>
+
+<p>Create</p>
+
+<pre><code>What every printed report shares; taken out of ReportPrintDocument
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The pages of a metrics report
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printedReports.ts</p>
+
+<p>Create</p>
+
+<pre><code>What each type prints
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printPageInputs.ts</p>
+
+<p>Create</p>
+
+<pre><code>Split out
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printLoadState.ts</p>
+
+<p>Create</p>
+
+<pre><code>Split out
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/timeAFrameIsGiven.ts</p>
+
+<p>Create</p>
+
+<pre><code>Split out
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintDocument.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Then &amp; Now inside PrintedPages
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintContent.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Asks printedReports and gathers section states
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintBundle.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Tells how many sections its reports have
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintFrameHost.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>The deadline moves with the sections
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintSheet.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Charts without animation
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printPageState.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Sections
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printPageState.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Takes readiness rules of the slow tests
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printFailureLook.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Names the failed sections
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printFailureLook.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Takes failure rules of the slow tests
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintFrameHost.budget.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Sections add time
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/reportPrint.enforcement.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The usage reporter rule
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintPage.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: readiness moves to functions
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.exportPdf.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: readiness moves to functions, the wiring stays
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.exportPdf.failures.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: failures move to functions
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.exportPdf.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: one wiring case stays
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/ReportsPage.combinedPdf.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: naming moves to functions
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts</p>
+
+<p>Extend</p>
+
+<pre><code>metrics is exportable
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/PrintedCharts.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Says that what is below is for paper; read.print exists and nothing uses it
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/useMetricRead.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Asks the print question for paper
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/useChosenRecord.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/useChartUnit.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/PrintedChart.tsx</p>
+
+<p>Create</p>
+
+<pre><code>A chart without its frame that tells how far it is
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/index.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Exports PrintedCharts and PrintedChart
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/ReportPdfExportUsageEventTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: moves to the service port and names the new type
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs</p>
+
+<p>Extend</p>
+
+<pre><code>One line off
+</code></pre>
+
+<p>docs/reports/metrics.md</p>
+
+<p>Extend</p>
+
+<pre><code>Its PDF
+</code></pre>
+
+<p>docs/reports/reports.md</p>
+
+<p>Extend</p>
+
+<pre><code>Export for both types
+</code></pre>
+
+<p>docs/settings/usagedata.md</p>
+
+<p>Extend</p>
+
+<pre><code>The export names the type
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx</p>
+
+<h4>Verification</h4>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/print/printedSectionsRule.test.ts
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printedSectionsRule.test.ts</p>
+
+<p>Lighthouse.Frontend/src/tests/PrintedMetricsReportKit.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Export a metrics report as PDF, alone and in a selection with a Then &amp; Now report, with the screen still holding older answers of the same charts; then again with one chart failing, and with one that never answers
+</code></pre>
+
+<pre><code>Every chart asks the server anew and the dialog opens once, after the last answer; the document has one page per section in the report&#x27;s order with its title, the unit, the days covered and the time of printing, in the light theme and without animation, and the Then &amp; Now pages as before. A failing chart opens no dialog and is named with Retry, which asks again; no usage event but the export&#x27;s own is sent
+</code></pre>
+
+<pre><code>Printing an answer the screen kept, opening the dialog while a section is on its way, saying only that part of the page could not be loaded, or two sections on one page
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<p>P10</p>
+
+<p>P11</p>
+
+<p>P12</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Behaviour-free commits before the change. ReportPrintDocument.tsx: the repeated line, the table and the room for the credit move to PrintedPages.tsx, what is Then &amp; Now&#x27;s stays. printPageState.ts: split-now, PrintPageInputs and PrintNotesRead to printPageInputs.ts, PrintLoadState to printLoadState.ts; PrintPageState stays with its rule. PrintFrameHost.tsx: timeAFrameIsGivenMs moves to timeAFrameIsGiven.ts. metricRead.ts: not-applicable, its types build one read and nothing here changes them.
+</code></pre>
+
+<pre><code>Then &amp; Now prints the same pages and fails with the same words
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printPageState.test.ts</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/print
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>The PDF is portrait, one page per section, the page format of Then &amp; Now, in every browser (maintainer, 2026-12-29). PrintSheet keeps setting the margin only, no paper size and no direction, so the reader can still choose landscape in the dialog. No named page, no second frame width, no check for an engine.
+</code></pre>
+
+<pre><code>A section is drawn in a box of 186 by 120 mm, the text width of A4 with 12 mm margins, which also fits Letter, and never breaks inside. With the line, the title and the credit it takes about 174 mm, so it fits the 186 mm of A4 turned to landscape and the chart is neither cut nor split there. In landscape the chart stays at its portrait width: filling 273 mm at the same shape would need 176 mm of height, more than the page has left, so a scaling style would gain little and is not built.
+</code></pre>
+
+<pre><code>Each sheet carries the repeated line of the report: unit, report name, &#x27;Last 90 days, 1 Oct to 29 Dec 2026&#x27;, &#x27;Produced &lt;day, time&gt;&#x27;. The first page also has the report&#x27;s name as its title, as Then &amp; Now has. A metrics report prints no notes, because it has no choice about them.
+</code></pre>
+
+<pre><code>What a print may read: the report, notes, unit name and terms through PrintReadPort as today, and each chart its own reads inside flow-metrics. No module under print/ names ApiServiceContext.
+</code></pre>
+
+<pre><code>flow-metrics gets PrintedCharts, a provider that holds the time it was mounted. Below it useMetricRead, useChosenRecord and useChartUnit use the read&#x27;s print question (own key, refetchOnMount always) and count an answer only when it arrived after that time; an answer from before is as good as none, and no last answer stands in. Above it, on screen, nothing changes.
+</code></pre>
+
+<pre><code>PrintedChart draws a chart&#x27;s body by its key without frame, (i) or Retry, and tells its WidgetStatus. All sections of a printed report are drawn at once; nothing waits for the viewport.
+</code></pre>
+
+<pre><code>Ready is a pure function. printPageStateOf gets sections: { title, state: PrintLoadState }[], one for each section the report names, pending until it has told otherwise; Then &amp; Now gives an empty list. Ready needs all loaded. One failed gives failedPart once none is pending or time ran out, so all failed ones are named together. At the end of time a pending section counts as failed.
+</code></pre>
+
+<pre><code>The failure says &#x27;&lt;titles&gt; could not be loaded, so no PDF was made.&#x27; with Retry. Retry makes a new attempt as today, and the print page opened by its address asks the failed answers again through useAskAgain.
+</code></pre>
+
+<pre><code>Time: 30 s, 2 s for each further report as today, and 1 s for each section of a metrics report, counted from the mount of the frame. The sections are known once a report is read, so the deadline moves then; the clock does not start over.
+</code></pre>
+
+<pre><code>No animation: the print theme sets skipAnimation as default prop of MuiChartsDataProvider, which every MUI X chart draws through, in PrintSheet&#x27;s light theme only. The print test checks a bar at its full height at once. A chart that sets the prop itself is not affected.
+</code></pre>
+
+<pre><code>What each type prints is kept in print/printedReports.ts, a record by templateKey. metrics becomes exportable: true, which shows the icon, the button and the selection&#x27;s export; the reason for a report that cannot be exported stays for types this version does not know.
+</code></pre>
+
+<pre><code>reportPrint.enforcement.test.ts refuses that a print page reaches usageDataReporter.ts by import. Three chart files report a click on a list and will be reached: CycleTimeScatterPlotChart.tsx, WithinSleOverTimeWidget.tsx, useWithinSleTile.tsx. The rule changes to: reached through these three only; the oracle proves that a print sends nothing.
+</code></pre>
+
+<pre><code>Host check once built, no automated test can see paper: export a PDF with one Then &amp; Now and one metrics report from the running app in Chromium (its hidden frame has not been tried), Firefox and a WebKit browser; one page per section, Then &amp; Now pages the size they have today; then once more with landscape chosen in the dialog, no chart cut or split.
+</code></pre>
+
+<pre><code>The acceptance designer may add as empty shapes the sections member of the inputs (not read yet) and an entry for metrics in printedReports.ts drawing nothing.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>PrintedPages</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintedPages.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>What every printed report shares; taken out of ReportPrintDocument
+</code></pre>
+
+<p>PrintedMetricsReport</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The pages of a metrics report
+</code></pre>
+
+<p>printedReports</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printedReports.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>What each type prints
+</code></pre>
+
+<p>printPageInputs</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printPageInputs.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Split out
+</code></pre>
+
+<p>printLoadState</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printLoadState.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Split out
+</code></pre>
+
+<p>timeAFrameIsGiven</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/timeAFrameIsGiven.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Split out
+</code></pre>
+
+<p>ReportPrintDocument</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintDocument.tsx:110</p>
+
+<p>Extend</p>
+
+<pre><code>Then &amp; Now inside PrintedPages
+</code></pre>
+
+<p>ReportPrintContent</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintContent.tsx:115</p>
+
+<p>Extend</p>
+
+<pre><code>Asks printedReports and gathers section states
+</code></pre>
+
+<p>ReportPrintBundle</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintBundle.tsx:95</p>
+
+<p>Extend</p>
+
+<pre><code>Tells how many sections its reports have
+</code></pre>
+
+<p>PrintFrameHost</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintFrameHost.tsx:219</p>
+
+<p>Extend</p>
+
+<pre><code>The deadline moves with the sections
+</code></pre>
+
+<p>PrintSheet</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintSheet.tsx:54</p>
+
+<p>Extend</p>
+
+<pre><code>Charts without animation
+</code></pre>
+
+<p>PrintPageState</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printPageState.ts:8</p>
+
+<p>Extend</p>
+
+<pre><code>Sections
+</code></pre>
+
+<p>OPENED</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printPageState.test.ts:22</p>
+
+<p>Extend</p>
+
+<pre><code>Takes readiness rules of the slow tests
+</code></pre>
+
+<p>FailureLook</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printFailureLook.ts:8</p>
+
+<p>Extend</p>
+
+<pre><code>Names the failed sections
+</code></pre>
+
+<p>NO_ERRORS</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printFailureLook.test.ts:10</p>
+
+<p>Extend</p>
+
+<pre><code>Takes failure rules of the slow tests
+</code></pre>
+
+<p>describe</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintFrameHost.budget.test.ts:4</p>
+
+<p>Extend</p>
+
+<pre><code>Sections add time
+</code></pre>
+
+<p>here</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/reportPrint.enforcement.test.ts:6</p>
+
+<p>Extend</p>
+
+<pre><code>The usage reporter rule
+</code></pre>
+
+<p>atTheReport</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintPage.test.tsx:78</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: readiness moves to functions
+</code></pre>
+
+<p>OUTLINED</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.exportPdf.test.tsx:68</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: readiness moves to functions, the wiring stays
+</code></pre>
+
+<p>THIRTY_SECONDS</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.exportPdf.failures.test.tsx:72</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: failures move to functions
+</code></pre>
+
+<p>atTheList</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.exportPdf.test.tsx:63</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: one wiring case stays
+</code></pre>
+
+<p>zenithsQuarter</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/ReportsPage.combinedPdf.test.tsx:43</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: naming moves to functions
+</code></pre>
+
+<p>reportTypes</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts:76</p>
+
+<p>Extend</p>
+
+<pre><code>metrics is exportable
+</code></pre>
+
+<p>PrintedCharts</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/PrintedCharts.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>Says that what is below is for paper; read.print exists and nothing uses it
+</code></pre>
+
+<p>useMetricRead</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/useMetricRead.ts:24</p>
+
+<p>Extend</p>
+
+<pre><code>Asks the print question for paper
+</code></pre>
+
+<p>useChosenRecord</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/useChosenRecord.ts:10</p>
+
+<p>Extend</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>useChartUnit</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/useChartUnit.ts:57</p>
+
+<p>Extend</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>PrintedChart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/PrintedChart.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>A chart without its frame that tells how far it is
+</code></pre>
+
+<p>ChartWidget</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/index.ts:35</p>
+
+<p>Extend</p>
+
+<pre><code>Exports PrintedCharts and PrintedChart
+</code></pre>
+
+<p>ReportPdfExportUsageEventTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/ReportPdfExportUsageEventTests.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: moves to the service port and names the new type
+</code></pre>
+
+<p>TestHostUseGuardTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>One line off
+</code></pre>
+
+<p>metrics</p>
+
+<p>docs/reports/metrics.md</p>
+
+<p>CreateNew</p>
+
+<pre><code>Created by an earlier slice of this feature; here: Its PDF
+</code></pre>
+
+<p>The</p>
+
+<p>docs/reports/reports.md:21</p>
+
+<p>Extend</p>
+
+<pre><code>Export for both types
+</code></pre>
+
+<p>Usage</p>
+
+<p>docs/settings/usagedata.md:9</p>
+
+<p>Extend</p>
+
+<pre><code>The export names the type
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintedPages.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>What every printed report shares; taken out of ReportPrintDocument
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The pages of a metrics report
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printedReports.ts</p>
+
+<p>Changed</p>
+
+<pre><code>What each type prints
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printPageInputs.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Split out
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printLoadState.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Split out
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/timeAFrameIsGiven.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Split out
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintDocument.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Then &amp; Now inside PrintedPages
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintContent.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Asks printedReports and gathers section states
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintBundle.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Tells how many sections its reports have
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintFrameHost.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The deadline moves with the sections
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintSheet.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Charts without animation
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printPageState.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Sections
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printPageState.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Takes readiness rules of the slow tests
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printFailureLook.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Names the failed sections
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printFailureLook.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Takes failure rules of the slow tests
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintFrameHost.budget.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Sections add time
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/reportPrint.enforcement.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The usage reporter rule
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintPage.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: readiness moves to functions
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.exportPdf.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: readiness moves to functions, the wiring stays
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportView.exportPdf.failures.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: failures move to functions
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.exportPdf.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: one wiring case stays
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/ReportsPage.combinedPdf.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: naming moves to functions
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts</p>
+
+<p>Changed</p>
+
+<pre><code>metrics is exportable
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/PrintedCharts.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Says that what is below is for paper; read.print exists and nothing uses it
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/useMetricRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Asks the print question for paper
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/useChosenRecord.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/useChartUnit.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/PrintedChart.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>A chart without its frame that tells how far it is
+</code></pre>
+
+<p>implementation</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/index.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Exports PrintedCharts and PrintedChart
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/ReportPdfExportUsageEventTests.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: moves to the service port and names the new type
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs</p>
+
+<p>Changed</p>
+
+<pre><code>One line off
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/reports/metrics.md</p>
+
+<p>Changed</p>
+
+<pre><code>Its PDF
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/reports/reports.md</p>
+
+<p>Changed</p>
+
+<pre><code>Export for both types
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/settings/usagedata.md</p>
+
+<p>Changed</p>
+
+<pre><code>The export names the type
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>PrintPageInputs</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintContent.tsx</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Hands over the sections&#x27; states
+</code></pre>
+
+<p>PrintPageInputs</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printPageState.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Decides from them; an empty list decides as today
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>Export PDF on the report page, the list and a selection; the print page
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<p>None.</p>
+
+<pre><code>As shared: reports imports the public entry of flow-metrics, never the reverse
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B4</p>
+
+<pre><code>A section fails or does not answer in time
+</code></pre>
+
+<p>Retry</p>
+
+<pre><code>O1
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>The document handed to the print dialog, how often and when the dialog is asked for, and what a failed export says
+</code></pre>
+
+<p>rendered document and calls of PrintEffectPort</p>
+
+<pre><code>Where a browser breaks a page on paper; the host looks at that
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>printPageStateOf</p>
+
+<p>(inputs: PrintPageInputs) =&gt; PrintPageState</p>
+
+<p>timeAFrameIsGivenMs</p>
+
+<p>(reportCount: number, sectionCount: number) =&gt; number</p>
+
+<h5>Laws</h5>
+
+<h6>L6</h6>
+
+<pre><code>The dialog opens only when every section of every report holds an answer from after the export began
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>printPageStateOf</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Lists of sections with a state each, with and without time run out
+</code></pre>
+
+<p>0 to 30 sections</p>
+
+<p>fast-check prints seed and path</p>
+
+<h6>Must include</h6>
+
+<pre><code>no section
+</code></pre>
+
+<pre><code>one failed among pending ones
+</code></pre>
+
+<pre><code>all loaded and time run out
+</code></pre>
+
+<p>flat list</p>
+
+<pre><code>fast-check&#x27;s own
+</code></pre>
+
+<pre><code>Counts of loaded, failed and pending in the test
+</code></pre>
+
+<pre><code>Answering ready with one pending section, or failing before the others have answered
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<pre><code>A cached answer of the same range is good enough for paper
+</code></pre>
+
+<pre><code>The unit may have been updated since the page was opened
+</code></pre>
+
+<pre><code>Open the page, update the unit, export: the PDF would show the numbers from before under the time of printing
+</code></pre>
+
+<h5>Claims</h5>
+
+<h6>C3</h6>
+
+<pre><code>An answer from before the export is never printed
+</code></pre>
+
+<pre><code>Old numbers under a new date
+</code></pre>
+
+<p>PrintedCharts</p>
+
+<pre><code>Any cached answer
+</code></pre>
+
+<p>PrintedCharts provider</p>
+
+<p>useMetricRead</p>
+
+<pre><code>A request per read, and the new number on the page
+</code></pre>
+
+<pre><code>A chart that queries without useMetricRead; the oracle counts requests for all 23
+</code></pre>
+
+<h5>States</h5>
+
+<p>Excluded</p>
+
+<pre><code>A dialog opened with a section that is loading or failed
+</code></pre>
+
+<p>None.</p>
+
+<p>Unknown</p>
+
+<pre><code>How Chromium breaks pages of the hidden frame
+</code></pre>
+
+<p>Host check once built</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>A metrics report reaches the print dialog
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Export PDF -&gt; PrintFrameHost -&gt; ReportPrintContent -&gt; printedReports -&gt; PrintedChart -&gt; printPageStateOf -&gt; usePrintOnce
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>An export ends
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>The deadline from the mount turns every pending section into a failed one
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y4</h6>
+
+<p>Stressor</p>
+
+<pre><code>A slow connection and 23 sections
+</code></pre>
+
+<pre><code>The export ends in time with a PDF or a named failure
+</code></pre>
+
+<pre><code>A longer wait, 53 s at most for one report
+</code></pre>
+
+<pre><code>A PDF with an empty chart
+</code></pre>
+
+<pre><code>A very slow server fails and is retried
+</code></pre>
+
+<p>timeAFrameIsGivenMs</p>
+
+<h6>Y5</h6>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>One failing chart stops the whole PDF
+</code></pre>
+
+<pre><code>No incomplete PDF
+</code></pre>
+
+<pre><code>The reader removes the section or retries
+</code></pre>
+
+<pre><code>A page missing without a word
+</code></pre>
+
+<pre><code>Same rule as a failed part today
+</code></pre>
+
+<p>printPageStateOf</p>
+
+<h5>Architectural tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>Print pages reach the usage reporter only through the three chart files that report a click, and read no app service by themselves
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/reportPrint.enforcement.test.ts</p>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/print/reportPrint.enforcement.test.ts
+</code></pre>
+
+<h5>Contract tests</h5>
 
 <p>None.</p>
 
