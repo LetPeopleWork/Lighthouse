@@ -24,6 +24,7 @@ type Change<T> = (form: T) => void;
 const TYPING_STOPS = 300;
 const unit = { level: 1, number: 7 };
 const someDay = dayjs(new Date(2026, 9, 16));
+const firstDay = dayjs(new Date(2026, 8, 1));
 
 let settle: {
 	answer: (value: unknown) => void;
@@ -98,7 +99,11 @@ const newItems = (empty: Change<NewItems>) => () => {
 	const { change, ...form } = openNewItems();
 	return {
 		...form,
-		fill: () => change(chosen(["Bug"])),
+		fill: () =>
+			change((form) => {
+				form.onStartDateChange(firstDay);
+				form.onWorkItemTypesChange(["Bug"]);
+			}),
 		empty: () => change(empty),
 	};
 };
@@ -157,5 +162,19 @@ describe.each([
 		expect(shown()).toBeNull();
 		await pass(10 * TYPING_STOPS);
 		expect(settle).toHaveLength(1);
+		expect(server.showError).not.toHaveBeenCalled();
+	});
+
+	it("does not take the old answer for the one to the question asked after it", async () => {
+		const { fill, empty, answer, shown } = open();
+		fill();
+		await pass(TYPING_STOPS);
+		empty();
+		fill();
+		await pass(TYPING_STOPS);
+		expect(settle).toHaveLength(2);
+		await soon(() => settle[0].answer(answer));
+
+		expect(shown()).toBeNull();
 	});
 });

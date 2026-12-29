@@ -5,21 +5,33 @@ import NewItemForecaster from "./NewItemForecaster";
 
 vi.mock("../../../components/Common/ItemListManager/ItemListManager", () => ({
 	default: ({
+		items,
 		onAddItem,
+		onRemoveItem,
 		suggestions,
 	}: {
+		items: string[];
 		onAddItem: (item: string) => void;
+		onRemoveItem: (item: string) => void;
 		suggestions: string[];
-	}) =>
-		suggestions.map((suggestion) => (
-			<button
-				key={suggestion}
-				type="button"
-				onClick={() => onAddItem(suggestion)}
-			>
-				Add {suggestion}
-			</button>
-		)),
+	}) => (
+		<>
+			{suggestions.map((suggestion) => (
+				<button
+					key={suggestion}
+					type="button"
+					onClick={() => onAddItem(suggestion)}
+				>
+					Add {suggestion}
+				</button>
+			))}
+			{items.map((item) => (
+				<button key={item} type="button" onClick={() => onRemoveItem(item)}>
+					Remove {item}
+				</button>
+			))}
+		</>
+	),
 }));
 
 vi.mock("../localeDateFormat", () => ({
@@ -31,15 +43,22 @@ describe("NewItemForecaster", () => {
 	const today = dayjs();
 	const showTheForm = ({
 		startDate = today.subtract(30, "day"),
+		endDate = today,
 		targetDate = today.add(30, "day"),
+		chosenTypes = ["User Story"],
+	}: {
+		startDate?: dayjs.Dayjs;
+		endDate?: dayjs.Dayjs | null;
+		targetDate?: dayjs.Dayjs;
+		chosenTypes?: string[];
 	} = {}) =>
 		render(
 			<NewItemForecaster
 				newItemForecastResult={null}
 				startDate={startDate}
-				endDate={today}
+				endDate={endDate}
 				targetDate={targetDate}
-				selectedWorkItemTypes={["User Story"]}
+				selectedWorkItemTypes={chosenTypes}
 				onStartDateChange={vi.fn()}
 				onEndDateChange={vi.fn()}
 				onTargetDateChange={vi.fn()}
@@ -72,6 +91,16 @@ describe("NewItemForecaster", () => {
 			{ targetDate: today.subtract(1, "day") },
 			["To", "Target Date"],
 		],
+		[
+			"with a target after today but before a later end",
+			{ endDate: today.add(10, "day"), targetDate: today.add(5, "day") },
+			["To", "Target Date"],
+		],
+		[
+			"with a target before today and no end",
+			{ endDate: null, targetDate: today.subtract(1, "day") },
+			["Target Date"],
+		],
 	])("marks the days that do not fit together, %s", (_days, days, marked) => {
 		showTheForm(days);
 
@@ -100,5 +129,15 @@ describe("NewItemForecaster", () => {
 
 		fireEvent.click(screen.getByRole("button", { name: "Add Bug" }));
 		expect(onWorkItemTypesChange.mock.calls).toEqual([[["User Story", "Bug"]]]);
+	});
+
+	it("removes one work item type and keeps the others", () => {
+		showTheForm({ chosenTypes: ["User Story", "Bug", "Task"] });
+
+		fireEvent.click(screen.getByRole("button", { name: "Remove Bug" }));
+
+		expect(onWorkItemTypesChange.mock.calls).toEqual([
+			[["User Story", "Task"]],
+		]);
 	});
 });

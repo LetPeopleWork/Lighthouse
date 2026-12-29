@@ -11,7 +11,11 @@ import { WhenForecast } from "../../../models/Forecasts/WhenForecast";
 import type { ManualForecast } from "../ManualForecast";
 import ManualForecaster from "./ManualForecaster";
 
-const mockCanUsePremiumFeatures = vi.fn(() => true);
+/** Null while the license has not been read. */
+const mockCanUsePremiumFeatures = vi.fn<() => boolean | null>(() => true);
+
+const licenseThatAllows = (canUsePremiumFeatures: boolean | null) =>
+	canUsePremiumFeatures === null ? null : { canUsePremiumFeatures };
 
 vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({
@@ -19,7 +23,7 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 		canUpdateTeamData: true,
 		canCreatePortfolio: true,
 		canUpdatePortfolioData: true,
-		licenseStatus: { canUsePremiumFeatures: mockCanUsePremiumFeatures() },
+		licenseStatus: licenseThatAllows(mockCanUsePremiumFeatures()),
 		maxTeamsWithoutPremium: 3,
 		maxPortfoliosWithoutPremium: 1,
 	}),
@@ -464,6 +468,13 @@ describe("ManualForecaster component", () => {
 			render(<ManualForecaster {...defaultProps} mode="manual" />);
 			fireEvent.click(screen.getByRole("button", { name: "Features" }));
 			expect(mockOnModeChange).toHaveBeenCalledWith("features");
+			expect(mockOnRemainingItemsChange).not.toHaveBeenCalled();
+		});
+
+		it("stays in the mode whose button is clicked again", () => {
+			render(<ManualForecaster {...defaultProps} mode="manual" />);
+			fireEvent.click(screen.getByRole("button", { name: "Manual" }));
+			expect(mockOnModeChange).not.toHaveBeenCalled();
 		});
 
 		it("should call onModeChange with 'manual' when Manual toggle clicked in Features mode", () => {
@@ -669,6 +680,9 @@ describe("ManualForecaster component", () => {
 				/>,
 			);
 			expect(screen.getByText(/13 work items/i)).toBeInTheDocument();
+			expect(
+				screen.queryByText(/Forecasting requires at least 1/i),
+			).not.toBeInTheDocument();
 		});
 
 		it("should show zero-hint when no features are selected in Features mode", () => {
@@ -687,17 +701,18 @@ describe("ManualForecaster component", () => {
 			).toBeInTheDocument();
 		});
 
-		it("should show empty-state message when no features are available", () => {
-			const candidatesNoFeatures: IForecastInputCandidates = {
-				currentWipCount: 3,
-				backlogCount: 12,
-				features: [],
-			};
+		it.each([
+			[
+				"there are none",
+				{ currentWipCount: 3, backlogCount: 12, features: [] },
+			],
+			["nothing is known about them", null],
+		])("should offer no features when %s", (_why, candidates) => {
 			render(
 				<ManualForecaster
 					{...defaultProps}
 					mode="features"
-					forecastInputCandidates={candidatesNoFeatures}
+					forecastInputCandidates={candidates}
 				/>,
 			);
 			expect(screen.getByText(/no features available/i)).toBeInTheDocument();
@@ -753,8 +768,11 @@ describe("ManualForecaster component", () => {
 			expect(screen.getByLabelText(TOGGLE_LABEL)).toBeInTheDocument();
 		});
 
-		it("hides the toggle on non-premium tenants", () => {
-			mockCanUsePremiumFeatures.mockReturnValue(false);
+		it.each([
+			["the license is not premium", false],
+			["the license is not read yet", null],
+		])("hides the toggle while %s", (_license, premium) => {
+			mockCanUsePremiumFeatures.mockReturnValue(premium);
 			render(<ManualForecaster {...defaultProps} hasForecastFilter={true} />);
 			expect(screen.queryByLabelText(TOGGLE_LABEL)).not.toBeInTheDocument();
 		});
