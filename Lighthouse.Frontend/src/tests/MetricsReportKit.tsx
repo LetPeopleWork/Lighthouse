@@ -3,17 +3,22 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type RenderResult, render } from "@testing-library/react";
 import type { InternalAxiosRequestConfig } from "axios";
 import { buildSchema, graphql } from "graphql";
-import { MemoryRouter } from "react-router";
+import type { ReactNode } from "react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { type Mock, vi } from "vitest";
 import schemaText from "../../schema.graphql?raw";
 import SnackbarErrorHandler from "../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
+import { UsageDataConsentProvider } from "../hooks/useUsageDataConsent";
 import cycleTimes from "../modules/flow-metrics/samples/cycle-times-answers.json";
 import leafMetrics from "../modules/flow-metrics/samples/leaf-unit-metrics-answers.json";
 import sizes from "../modules/flow-metrics/samples/size-and-estimates-answers.json";
 import throughput from "../modules/flow-metrics/samples/throughput-and-arrivals-answers.json";
 import workInProgress from "../modules/flow-metrics/samples/work-in-progress-answers.json";
+import ReportsPage from "../modules/reports/all/ReportsPage";
 import type { IReportOwner } from "../modules/reports/models/Report";
 import answers from "../modules/reports/samples/metrics-report-answers.json";
+import chartsOffered from "../modules/reports/samples/report-charts.json";
+import ReportsTab from "../modules/reports/unit/ReportsTab";
 import ReportView from "../modules/reports/unit/ReportView";
 import {
 	ApiServiceContext,
@@ -24,8 +29,8 @@ import { lightTheme } from "../utils/theme/appThemes";
 import { actAndSettle } from "./actAndSettle";
 
 /**
- * What the tests of a metrics report share: a server that answers as the schema says it does, the page of a report, and a
- * reader's look at its sections. The services are the real ones and only the network is stood in for.
+ * What the tests of a metrics report share: a server that answers as the schema says it does, the page of a report, the
+ * places a report is created from, and a reader's look at its sections. The services are the real ones and only the network is stood in for.
  */
 
 export const CHECKOUT: IReportOwner = { level: 1, id: 7 };
@@ -83,7 +88,10 @@ const LEVELS = [
 ];
 
 export type ServerOfAReport = {
-	readonly report: AnsweredReport;
+	/** The report that can be opened; none where a test only creates one. */
+	readonly report?: AnsweredReport;
+	/** The types the unit has its one free report of; an instance with any has no licence. */
+	readonly full?: readonly ("then-and-now" | "metrics")[];
 	/** Words the organisation has renamed, by the key of the term. */
 	readonly renamed?: Readonly<Record<string, string>>;
 	/**
@@ -95,13 +103,74 @@ export type ServerOfAReport = {
 
 const schema = buildSchema(schemaText);
 
-const theDataOf = ({ report }: ServerOfAReport) => ({
+const offeredToALeafUnit = answers.templates.data.unit.reportTemplates;
+
+const reportTemplatesOn = (role: "leaf" | "upper") => ({
+	...offeredToALeafUnit,
+	templates: offeredToALeafUnit.templates.map((template) => ({
+		...template,
+		charts:
+			template.templateKey === "metrics"
+				? chartsOffered[role].map((key) => ({ key }))
+				: [],
+	})),
+});
+
+/** What can be created for several units at once: every type but the metrics report, which is for one unit. */
+const optionsForSeveralUnits = () => {
+	const { today, earliestStart, minimumLengthDays, templates } =
+		offeredToALeafUnit;
+	return {
+		today,
+		minimumLengthDays,
+		templates: templates
+			.filter(({ templateKey }) => templateKey !== "metrics")
+			.map(({ templateKey, metrics }) => {
+				const keys = metrics.map(({ key }) => key);
+				return {
+					templateKey,
+					metricKeys: { leaf: keys, upper: keys },
+					metrics,
+				};
+			}),
+		units: [{ level: 1, number: 7, name: "Checkout", earliestStart }],
+	};
+};
+
+/** The number the server gives the report a test creates. */
+const NEW_REPORT_ID = 21;
+
+const theDataOf = ({ report, full = [] }: ServerOfAReport) => ({
 	unit: ({ level, number }: { level: number; number: number }) => ({
 		level,
 		number,
 		...flowMetricsOf(level === 1 ? "leafUnit" : "upperUnit"),
-		report: { report: { ...report, notes: [] }, refusal: null },
+		report:
+			report === undefined
+				? {
+						report: null,
+						refusal: { reason: "NOT_FOUND", earliestStart: null },
+					}
+				: { report: { ...report, notes: [] }, refusal: null },
+		reports: {
+			reports: full.map((templateKey, index) => ({
+				id: index + 1,
+				name: `The one ${templateKey} report`,
+				templateKey,
+				createdOn: "2026-09-01",
+				thenRebuildable: templateKey === "then-and-now" ? true : null,
+			})),
+		},
+		reportCreation: {
+			blockedByLimit: full.length === offeredToALeafUnit.templates.length,
+			freeLimit: 1,
+			blockedTemplateKeys: full,
+		},
+		reportTemplates: reportTemplatesOn(level === 1 ? "leaf" : "upper"),
 	}),
+	reports: [],
+	reportCreationOptions: optionsForSeveralUnits,
+	createReport: { report: { id: NEW_REPORT_ID }, refusal: null },
 });
 
 const unitAt = (url: string) => {
@@ -142,7 +211,21 @@ const restAnswerTo = async (url: string, server: ServerOfAReport) => {
 		return { isRbacEnabled: false, isSystemAdmin: true };
 	}
 	if (url.includes("/license")) {
-		return { hasLicense: true, isValid: true, canUsePremiumFeatures: true };
+		const isPremium = (server.full ?? []).length === 0;
+		return {
+			hasLicense: isPremium,
+			isValid: isPremium,
+			canUsePremiumFeatures: isPremium,
+		};
+	}
+	if (url.includes("/usagedata/state")) {
+		return {
+			sending: true,
+			administratorDisabled: false,
+			mayAsk: false,
+			reAskAfterDays: 30,
+			decision: "Granted",
+		};
 	}
 	return [];
 };
@@ -173,6 +256,22 @@ export const theServerAnswers = (network: Mock, server: ServerOfAReport) =>
 		};
 	});
 
+const theGraphQlRequests = (network: Mock) =>
+	network.mock.calls
+		.filter(([config]) => String(config.url).endsWith("/graphql"))
+		.map(([config]) => JSON.parse(config.data));
+
+/** The reports the server was asked to create, each with its unit; a member sent as null says nothing, so it is left out. */
+export const theReportsAskedFor = (network: Mock) =>
+	theGraphQlRequests(network)
+		.filter(({ operationName }) => operationName === "CreateReport")
+		.map(({ variables: { unit, report } }) => ({
+			unit,
+			report: Object.fromEntries(
+				Object.entries(report).filter(([, value]) => value !== null),
+			),
+		}));
+
 type FlowQuestion = {
 	readonly name: string;
 	readonly variables: Readonly<Record<string, unknown>>;
@@ -180,31 +279,56 @@ type FlowQuestion = {
 
 /** Every question about the unit's flow so far, in the order they were asked. */
 export const theFlowQuestions = (network: Mock): FlowQuestion[] =>
-	network.mock.calls
-		.filter(([config]) => String(config.url).endsWith("/graphql"))
-		.map(([config]) => JSON.parse(config.data))
+	theGraphQlRequests(network)
 		.filter(({ query }) => /flowMetrics|sleRisk/.test(query))
 		.map(({ operationName, variables }) => ({
 			name: operationName,
 			variables,
 		}));
 
-export const openTheReport = (owner: IReportOwner = CHECKOUT): RenderResult =>
+const openInTheApp = (page: ReactNode): RenderResult =>
 	render(
 		<QueryClientProvider client={new QueryClient()}>
 			<ThemeProvider theme={lightTheme}>
 				<MemoryRouter>
 					<ApiServiceContext.Provider value={getApiServices()}>
 						<TerminologyProvider>
-							<SnackbarErrorHandler>
-								<ReportView owner={owner} reportId={5} />
-							</SnackbarErrorHandler>
+							<SnackbarErrorHandler>{page}</SnackbarErrorHandler>
 						</TerminologyProvider>
 					</ApiServiceContext.Provider>
 				</MemoryRouter>
 			</ThemeProvider>
 		</QueryClientProvider>,
 	);
+
+export const openTheReport = (owner: IReportOwner = CHECKOUT): RenderResult =>
+	openInTheApp(<ReportView owner={owner} reportId={5} />);
+
+const ThePageOpened = () => <p>{`Opened ${useLocation().pathname}`}</p>;
+
+/** What the reader reads once the report they created is open. */
+export const theNewReportIsOpenOn = ({ level, id }: IReportOwner): string =>
+	`Opened /levels/${level}/units/${id}/reports/${NEW_REPORT_ID}`;
+
+/** The Reports tab of a unit, for a reader who agreed to usage data. */
+export const openTheReportsTab = (
+	owner: IReportOwner = CHECKOUT,
+): RenderResult =>
+	openInTheApp(
+		<UsageDataConsentProvider>
+			<Routes>
+				<Route
+					index
+					element={<ReportsTab owner={owner} ownerName="Checkout" />}
+				/>
+				<Route path="*" element={<ThePageOpened />} />
+			</Routes>
+		</UsageDataConsentProvider>,
+	);
+
+/** The page that lists the reports of every unit. */
+export const openTheReportsPage = (): RenderResult =>
+	openInTheApp(<ReportsPage />);
 
 const isOutOfSight = (element: Element | null): boolean =>
 	element !== null &&
