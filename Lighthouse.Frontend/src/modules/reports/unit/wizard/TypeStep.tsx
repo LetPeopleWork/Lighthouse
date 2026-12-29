@@ -11,21 +11,20 @@ import {
 } from "@mui/material";
 import type React from "react";
 import type { WidgetStatus } from "../../../../pages/Common/MetricsView/widgetStatus";
-import type { ReportTemplateKey } from "../../models/Report";
 import { FROZEN_NOTE } from "./frozenNote";
-import { reportTypes } from "./reportTypes";
+import { type ReportTypeOfWizard, reportTypes } from "./reportTypes";
 
 const TYPES_COULD_NOT_LOAD = "Report types couldn't be loaded.";
 
 interface TypeStepProps {
 	status: WidgetStatus;
-	chosen: ReportTemplateKey;
+	chosen: ReportTypeOfWizard;
 	onRetry: () => void;
 	/** A report being edited keeps the Type it was created with. */
 	frozen?: boolean;
 }
 
-const typeKeys = Object.keys(reportTypes) as ReportTemplateKey[];
+const typeKeys = Object.keys(reportTypes) as ReportTypeOfWizard[];
 
 const TypeStep: React.FC<Readonly<TypeStepProps>> = ({
 	status,

@@ -4,7 +4,13 @@ import { LIGHTHOUSE_MARK } from "../../../../components/App/LetPeopleWork/Lighth
 import type { LevelWords } from "../../../../models/Levels/LevelWords";
 import { WidgetBody } from "../../../../pages/Common/MetricsView/WidgetShell";
 import type { WidgetStatus } from "../../../../pages/Common/MetricsView/widgetStatus";
-import type { IReport, IReportOwner } from "../../models/Report";
+import { ApiError } from "../../../../services/Api/ApiError";
+import {
+	type IReport,
+	type IReportOwner,
+	type OpenedReport,
+	thenAndNowReportIn,
+} from "../../models/Report";
 import type { IReportNote } from "../../models/ReportNote";
 import { useReportRead } from "../useReportRead";
 import {
@@ -92,6 +98,15 @@ const printableOf = (
 	return { report, notes, ownerLine: ownerLineOf(owner, ownerName, wordsOf) };
 };
 
+/** Only a Then & Now report has a printed form so far. */
+const printableReport = (report: OpenedReport): IReport => {
+	const printable = thenAndNowReportIn(report);
+	if (printable === undefined) {
+		throw new ApiError("INVALID_RESPONSE", "The report cannot be printed.");
+	}
+	return printable;
+};
+
 /** Names the printed document while the report is drawn, and gives the old name back when it goes. */
 const useTitle = (
 	title: string | undefined,
@@ -126,7 +141,7 @@ const ReportPrintContent: React.FC<ReportPrintContentProps> = ({
 	const report = useReportRead(
 		owner,
 		reportId,
-		() => reads.getReport(owner, reportId),
+		async () => printableReport(await reads.getReport(owner, reportId)),
 		{ refetchOnMount: "always" },
 	);
 	const ownerName = useOwnerName(owner, reads);

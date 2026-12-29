@@ -1,5 +1,5 @@
 import { parseLocalDate } from "../../../../utils/date/localDate";
-import type { IReportTemplates, ReportTemplateKey } from "../../models/Report";
+import type { IReportTemplates } from "../../models/Report";
 import type { IReportCreationOptions } from "../../models/ReportsAcrossOwners";
 import type { ReportTypeDefinition } from "./reportTypeDefinition";
 import { sectionsStepOf } from "./sections/sectionsStepOf";
@@ -20,8 +20,11 @@ interface DraftByType {
 	"then-and-now": ThenAndNowDraft;
 }
 
+/** The types the wizard has steps for. */
+export type ReportTypeOfWizard = keyof DraftByType;
+
 export const reportTypes: {
-	[K in ReportTemplateKey]: ReportTypeDefinition<DraftByType[K]>;
+	[K in ReportTypeOfWizard]: ReportTypeDefinition<DraftByType[K]>;
 } = {
 	"then-and-now": {
 		title: "Then & Now",
@@ -74,7 +77,7 @@ export const templatesForOwnersOf = (
 /** The title of a Type as the server names it, or undefined for one this version does not know. */
 export const reportTypeTitleOf = (templateKey: string): string | undefined =>
 	Object.keys(reportTypes).includes(templateKey)
-		? reportTypes[templateKey as ReportTemplateKey].title
+		? reportTypes[templateKey as ReportTypeOfWizard].title
 		: undefined;
 
 /** Whether this version can show a report of the Type, and so edit or print it. */

@@ -1,3 +1,4 @@
+import { Typography } from "@mui/material";
 import EstimationVsCycleTimeChart from "../../../../components/Common/Charts/EstimationVsCycleTimeChart";
 import { computeEstimationVsCycleTimeRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
@@ -34,13 +35,20 @@ export function useEstimationChart(
 	return {
 		status: queriesStateOf([progress], true).status,
 		hasContentToDim: answer !== null,
-		body: keepsEstimates(answer) && (
-			<EstimationVsCycleTimeChart
-				data={answer}
-				workItemLookup={itemsById}
-				ownerKind={ownerKindOf(unit)}
-			/>
-		),
+		body:
+			answer &&
+			(keepsEstimates(answer) ? (
+				<EstimationVsCycleTimeChart
+					data={answer}
+					workItemLookup={itemsById}
+					ownerKind={ownerKindOf(unit)}
+				/>
+			) : (
+				<Typography variant="body2" color="text.secondary">
+					No estimates to show
+				</Typography>
+			)),
+		isUntitled: points.length === 0,
 		header: computeEstimationVsCycleTimeRag(
 			answer?.status ?? "NotConfigured",
 			points.map((point) => ({

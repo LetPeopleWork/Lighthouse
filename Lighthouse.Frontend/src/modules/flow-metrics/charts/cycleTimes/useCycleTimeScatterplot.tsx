@@ -117,6 +117,7 @@ export function useCycleTimeScatterplot(
 				outliersPending={outlierStatus === "loading"}
 			/>
 		),
+		isUntitled: closed.answer?.length === 0,
 		header: computeCycleTimeScatterplotRag(
 			unit.sle ?? null,
 			(closed.answer ?? []).map(({ cycleTime }) => cycleTime),

@@ -7,6 +7,7 @@ import type {
 	IReportList,
 	IReportOwner,
 	IReportTemplates,
+	OpenedReport,
 } from "./models/Report";
 import type { IReportNote } from "./models/ReportNote";
 import type {
@@ -21,6 +22,7 @@ import {
 	creationOutcomeOf,
 	listItemAcrossOf,
 	listItemOf,
+	openedReportOf,
 	removalOutcomeOf,
 	reportOf,
 	unexpectedAnswer,
@@ -49,7 +51,7 @@ import { unitReportsQuery } from "./unitReportsQuery";
 
 export interface IReportsApi {
 	getReports(owner: IReportOwner): Promise<IReportList>;
-	getReport(owner: IReportOwner, reportId: number): Promise<IReport>;
+	getReport(owner: IReportOwner, reportId: number): Promise<OpenedReport>;
 	getTemplates(owner: IReportOwner): Promise<IReportTemplates>;
 	/** Answers the new report's id. */
 	createReport(owner: IReportOwner, report: INewReport): Promise<number>;
@@ -128,13 +130,16 @@ export class ReportsApi implements IReportsApi {
 		};
 	}
 
-	async getReport(owner: IReportOwner, reportId: number): Promise<IReport> {
+	async getReport(
+		owner: IReportOwner,
+		reportId: number,
+	): Promise<OpenedReport> {
 		const { unit } = await askGraphQl(reportQuery, {
 			...unitKeyOf(owner),
 			id: reportId,
 		});
 		if (unit === null) throw noSuchUnit();
-		return reportOf(reportIn(unit.report), owner);
+		return openedReportOf(reportIn(unit.report), owner);
 	}
 
 	async getTemplates(owner: IReportOwner): Promise<IReportTemplates> {

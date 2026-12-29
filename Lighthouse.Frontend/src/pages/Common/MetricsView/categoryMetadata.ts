@@ -109,6 +109,12 @@ const categoryWidgets = {
 export type WidgetKey =
 	(typeof categoryWidgets)[CategoryKey][number]["widgetKey"];
 
+/** The widgets that are charts of their own rather than tiles. */
+export type LargeWidgetKey = Extract<
+	(typeof categoryWidgets)[CategoryKey][number],
+	{ readonly size: "large" }
+>["widgetKey"];
+
 export type WidgetPlacement = Placement & { readonly widgetKey: WidgetKey };
 
 const trendPolicies: Record<string, TrendPolicy> = {

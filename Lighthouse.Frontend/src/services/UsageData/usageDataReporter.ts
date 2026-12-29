@@ -71,6 +71,7 @@ const reportTemplateWeDisclose: Record<
 	UsageDataReportTemplate
 > = {
 	"then-and-now": "ThenAndNow",
+	metrics: "Metrics",
 };
 
 export const usageDataReportTemplateFor = (

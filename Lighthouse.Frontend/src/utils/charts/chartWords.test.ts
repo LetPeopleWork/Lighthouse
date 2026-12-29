@@ -11,7 +11,7 @@ const renamed: Record<string, string> = {
 	[TERMINOLOGY_KEYS.WORK_ITEM_AGE]: "Ticket Age",
 };
 
-describe("The headings of the charts where the organisation has renamed its terms", () => {
+describe("The names of the charts where the organisation has renamed its terms", () => {
 	const words = chartWordsOf({
 		getTerm: (key) => renamed[key] ?? key,
 		itemsWord: "Tickets",
@@ -29,7 +29,14 @@ describe("The headings of the charts where the organisation has renamed its term
 		["totalWorkItemAgePbc", "Total Ticket Age Process Behaviour Chart"],
 		["cycleTimePbc", "Lead Time Process Behaviour Chart"],
 		["featureSizePbc", "Themes Size Process Behaviour Chart"],
-	] as const)("heads %s with %s", (chart, heading) => {
-		expect(words[chart]).toBe(heading);
+	] as const)("calls %s %s everywhere", (chart, name) => {
+		expect(words[chart]).toEqual({ name });
+	});
+
+	it("titles the Cycle Times on the Metrics tab with less than their name", () => {
+		expect(words.cycleScatter).toEqual({
+			name: "Lead Time Scatterplot",
+			heading: "Lead Time",
+		});
 	});
 });

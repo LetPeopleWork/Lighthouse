@@ -1,3 +1,4 @@
+import type { IMetricsReportContent } from "./metricsReport";
 import type { IThenAndNow } from "./thenAndNowReport";
 
 /** A leaf unit sits on the Teams level; an upper unit on any level above it. */
@@ -10,7 +11,7 @@ export interface IReportOwner {
 }
 
 /** The type of a report, as the server names it. Users read it as the report's Type. */
-export type ReportTemplateKey = "then-and-now";
+export type ReportTemplateKey = "then-and-now" | "metrics";
 
 export type ReportMetricKey =
 	"cycle-time" | "throughput" | "wip" | "work-item-age" | "arrivals";
@@ -70,20 +71,40 @@ export interface IReportList {
 	communityCap: number;
 }
 
-export interface IReport {
+/** What a report has whatever its type. */
+interface IReportOfSomeType {
 	id: number;
 	name: string;
-	templateKey: string;
 	ownerLevel: number;
 	ownerId: number;
 	createdOn: string;
 	concurrencyToken: string;
+	notesInPdf: ReportNotesInPdf;
+}
+
+/** A Then & Now report. */
+export interface IReport extends IReportOfSomeType {
+	/** As the server names it: a later version may know a type this one does not. */
+	templateKey: string;
 	shownMetricKeys: ReportMetricKey[];
 	/** Every section, hidden ones too, in the report's order. */
 	sections: IReportSection[];
-	notesInPdf: ReportNotesInPdf;
 	thenAndNow: IThenAndNow;
 }
+
+export interface IMetricsReport extends IReportOfSomeType {
+	templateKey: "metrics";
+	metrics: IMetricsReportContent;
+}
+
+/** A report as it is opened, told apart by what it holds. */
+export type OpenedReport = IReport | IMetricsReport;
+
+/** The report where it is a Then & Now report, the only one that can be edited and printed so far. */
+export const thenAndNowReportIn = (
+	report: OpenedReport | undefined,
+): IReport | undefined =>
+	report !== undefined && "thenAndNow" in report ? report : undefined;
 
 export interface INewReport {
 	templateKey: ReportTemplateKey;

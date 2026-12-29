@@ -12,6 +12,7 @@ import type {
 	IReportListItem,
 	IReportOwner,
 	IReportTemplateMetric,
+	OpenedReport,
 	ReportMetricKey,
 	ReportOwnerRole,
 } from "./models/Report";
@@ -159,7 +160,7 @@ const thenAndNowOf = ({
 });
 
 export const reportOf = (
-	{ thenAndNow, shownMetricKeys, ...report }: AnsweredReport,
+	{ thenAndNow, metrics: _metrics, shownMetricKeys, ...report }: AnsweredReport,
 	owner: IReportOwner,
 ): IReport => {
 	if (thenAndNow === null) {
@@ -173,5 +174,25 @@ export const reportOf = (
 		// A later version may show a metric this one has no name for; the view says that it cannot show it.
 		shownMetricKeys: shownMetricKeys as ReportMetricKey[],
 		thenAndNow: thenAndNowOf(thenAndNow),
+	};
+};
+
+/** A report of any type this version can open, told apart by what it holds. */
+export const openedReportOf = (
+	answer: AnsweredReport,
+	owner: IReportOwner,
+): OpenedReport => {
+	const { id, name, createdOn, concurrencyToken, notesInPdf, metrics } = answer;
+	if (!metrics) return reportOf(answer, owner);
+	return {
+		templateKey: "metrics",
+		id,
+		name,
+		ownerLevel: owner.level,
+		ownerId: owner.id,
+		createdOn,
+		concurrencyToken,
+		notesInPdf,
+		metrics,
 	};
 };

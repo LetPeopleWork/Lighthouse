@@ -7,7 +7,7 @@ import {
 	usageDataReportTemplateOf,
 	useUsageDataReporter,
 } from "../../../services/UsageData/usageDataReporter";
-import type { IReport } from "../models/Report";
+import type { OpenedReport } from "../models/Report";
 
 /**
  * The history entries whose opening was already counted. Kept with the app's query cache, which lives as long as the
@@ -30,7 +30,9 @@ const openingsCountedIn = (app: QueryClient): Set<string> => {
  * opening, and counts only if it had not counted before. A report that never loaded was not read, so it reports
  * nothing.
  */
-export const useReportOpenedReporter = (report: IReport | undefined): void => {
+export const useReportOpenedReporter = (
+	report: OpenedReport | undefined,
+): void => {
 	const reportUsage = useUsageDataReporter();
 	const opening = useLocation().key;
 	const counted = openingsCountedIn(useQueryClient());
