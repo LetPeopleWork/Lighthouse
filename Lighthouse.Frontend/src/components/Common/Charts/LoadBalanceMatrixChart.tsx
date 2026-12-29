@@ -1,5 +1,6 @@
 import { Box, Card, CardContent, Typography, useTheme } from "@mui/material";
 import type React from "react";
+import { useChartHeading } from "../../../hooks/useChartHeading";
 import { appColors } from "../../../utils/theme/colors";
 
 type LoadBalanceMatrixPoint = {
@@ -110,6 +111,7 @@ const LoadBalanceMatrixChart: React.FC<LoadBalanceMatrixChartProps> = ({
 	data,
 }) => {
 	const theme = useTheme();
+	const heading = useChartHeading("loadBalanceMatrix");
 
 	const points = data.points;
 	const wipValues = points.map((p) => p.wip);
@@ -195,7 +197,7 @@ const LoadBalanceMatrixChart: React.FC<LoadBalanceMatrixChartProps> = ({
 				}}
 			>
 				<Typography variant="h6" sx={{ mb: 1 }}>
-					Load Balance Matrix
+					{heading}
 				</Typography>
 				<Box sx={{ width: "100%", flex: 1, minHeight: 0 }}>
 					<svg

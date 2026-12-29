@@ -5,6 +5,7 @@ import type {
 	IReport,
 	IReportOwner,
 	IReportTemplates,
+	ReportNotesInPdf,
 } from "../modules/reports/models/Report";
 import { creationOptionsOf, reportOf } from "../modules/reports/reportAnswers";
 import answers from "../modules/reports/samples/report-sections-answers.json";
@@ -14,6 +15,7 @@ import {
 	templatesForOwnersOf,
 } from "../modules/reports/unit/wizard/reportTypes";
 import type { ThenAndNowDraft } from "../modules/reports/unit/wizard/thenAndNow/thenAndNowDraft";
+import { useNotesInPdf } from "../modules/reports/unit/wizard/useNotesInPdf";
 
 /** What the tests of a report's sections share: the words, the server's answers, and the wizard's step. */
 
@@ -84,28 +86,35 @@ export const renderThePdfOf = (report: IReport): void => {
 	);
 };
 
-/** The step as the wizard holds it; answers with the draft as it stands. */
+/** The step as the wizard holds it; answers with the draft as it stands, and with the choice for the notes once touched. */
 export const renderTheStep = (
 	start: ThenAndNowDraft = thenAndNow.newDraft(),
 	templates: IReportTemplates = FOR_ONE_UNIT,
+	notesOfTheReport?: ReportNotesInPdf,
 ) => {
 	let latest = start;
+	let touchedNotes: ReportNotesInPdf | null = null;
 	const Step = sectionsStep.component;
 	const Wizard = () => {
 		const [draft, setDraft] = useState(start);
+		const { notesInPdf, touched, onNotesInPdfChange } =
+			useNotesInPdf(notesOfTheReport);
 		latest = draft;
+		touchedNotes = touched;
 		return (
 			<Step
 				owner={CHECKOUT}
 				templates={templates}
 				draft={draft}
 				onChange={setDraft}
+				notesInPdf={notesInPdf}
+				onNotesInPdfChange={onNotesInPdfChange}
 				disabled={false}
 			/>
 		);
 	};
 	render(<Wizard />);
-	return () => latest;
+	return Object.assign(() => latest, { touchedNotes: () => touchedNotes });
 };
 
 export const tick = (box: string) =>

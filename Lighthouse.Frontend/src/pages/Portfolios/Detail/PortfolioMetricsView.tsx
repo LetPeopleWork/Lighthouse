@@ -1,12 +1,12 @@
 import type React from "react";
 import { useCallback, useContext, useMemo } from "react";
+import { ItemSizeWord } from "../../../hooks/ItemSizeWord";
 import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyOverride } from "../../../services/TerminologyContext";
 import { BaseMetricsView } from "../../Common/MetricsView/BaseMetricsView";
-import { ItemSizeWord } from "../../Common/MetricsView/ItemSizeWord";
 import { useOwnerMetricsSettings } from "../../Common/MetricsView/useOwnerMetricsSettings";
 
 interface PortfolioMetricsViewProps {

@@ -5,19 +5,14 @@ import {
 	theEngagementStartReport,
 } from "../../../../../tests/ReportsTestKit";
 import { formatLocalDate } from "../../../../../utils/date/localDate";
-import type {
-	IReportSection,
-	IReportTemplates,
-	ReportNotesInPdf,
-} from "../../../models/Report";
-import { withMetricTicked, withNumberTicked } from "./sectionsDraft";
+import type { IReportSection, IReportTemplates } from "../../../models/Report";
+import { withNumberTicked } from "./metricNumbers";
 import {
 	defaultNameOf,
 	lengthOf,
 	nameOf,
 	newReportOf,
 	newThenAndNowDraft,
-	notesInPdfOf,
 	reportChangeOf,
 	type ThenAndNowDraft,
 	thenAndNowDraftOf,
@@ -27,9 +22,8 @@ import {
 	windowsOf,
 	windowsRelationLineOf,
 	windowsRelationOf,
-	withAuthorNames,
-	withNotesIncluded,
 } from "./thenAndNowDraft";
+import { thenAndNowSections } from "./thenAndNowSections";
 
 const templates: IReportTemplates = {
 	today: "2026-10-02",
@@ -360,41 +354,6 @@ describe("reportChangeOf", () => {
 	});
 });
 
-describe("the choice for the notes in the PDF", () => {
-	const editing = () =>
-		thenAndNowDraftOf(
-			theEngagementStartReport({ notesInPdf: "WITHOUT_NAMES" }),
-		);
-
-	it("is none for a new report and the one it has for a report being edited, and neither is sent", () => {
-		expect(notesInPdfOf(newThenAndNowDraft())).toBe("NONE");
-		expect(notesInPdfOf(editing())).toBe("WITHOUT_NAMES");
-		expect(newReportOf(newThenAndNowDraft(), templates)).not.toHaveProperty(
-			"notesInPdf",
-		);
-		expect(reportChangeOf(editing(), templates)).not.toHaveProperty(
-			"notesInPdf",
-		);
-	});
-
-	it.each<
-		[string, (draft: ThenAndNowDraft) => ThenAndNowDraft, ReportNotesInPdf]
-	>([
-		["included", (draft) => withNotesIncluded(draft, true), "WITH_NAMES"],
-		["left out", (draft) => withNotesIncluded(draft, false), "NONE"],
-		["named", (draft) => withAuthorNames(draft, true), "WITH_NAMES"],
-		["unnamed", (draft) => withAuthorNames(draft, false), "WITHOUT_NAMES"],
-	])("stands and is sent once the notes are %s", (_, change, expected) => {
-		expect(notesInPdfOf(change(editing()))).toBe(expected);
-		expect(reportChangeOf(change(editing()), templates).notesInPdf).toBe(
-			expected,
-		);
-		expect(
-			newReportOf(change(newThenAndNowDraft()), templates).notesInPdf,
-		).toBe(expected);
-	});
-});
-
 /** "wip: median max" for each section sent, or that none are. */
 const readingOf = (request: { sections?: IReportSection[] }) =>
 	request.sections?.map(
@@ -428,15 +387,19 @@ describe("the sections the server is asked for", () => {
 			}),
 		);
 
-	it("are not sent while no number was changed, also when a metric was ticked or the report renamed", () => {
+	const without = (draft: ThenAndNowDraft, key: string) =>
+		thenAndNowSections.remove(
+			draft,
+			{ templates: offered, getTerm: (term) => term },
+			key,
+		);
+
+	it("are not sent while no number was changed, also when a metric was removed or the report renamed", () => {
 		const renamed = { ...editing(), name: "Renamed" };
 		const changes = [
 			newReportOf(newThenAndNowDraft(), offered),
-			newReportOf(
-				withMetricTicked(newThenAndNowDraft(), offered, "wip", false),
-				offered,
-			),
-			reportChangeOf(withMetricTicked(renamed, offered, "wip", true), offered),
+			newReportOf(without(newThenAndNowDraft(), "wip"), offered),
+			reportChangeOf(without(renamed, "throughput"), offered),
 		];
 
 		for (const change of changes) {
@@ -446,7 +409,7 @@ describe("the sections the server is asked for", () => {
 
 	it("are all sent for a new report once a number is unticked, the others as the server starts them", () => {
 		const draft = withNumberTicked(
-			withMetricTicked(newThenAndNowDraft(), offered, "wip", false),
+			without(newThenAndNowDraft(), "wip"),
 			offered,
 			"throughput",
 			"perDay",

@@ -13,14 +13,16 @@ import WizardStepperFrame from "../../../components/Common/CreateWizards/WizardS
 import { useLevels } from "../../../hooks/useLevels";
 import type { ILevel } from "../../../models/Levels/Level";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
-import type { IReportTemplates } from "../models/Report";
+import type { IReportTemplates, ReportNotesInPdf } from "../models/Report";
 import type {
 	IReportCreationOptions,
 	IReportCreationOwner,
 } from "../models/ReportsAcrossOwners";
 import { ownerOfReport, roleOfOwner } from "../unit/reportOwner";
+import { requestWithNotes } from "../unit/wizard/notesInPdf";
 import { templatesForOwnersOf } from "../unit/wizard/reportTypes";
 import TypeStep from "../unit/wizard/TypeStep";
+import { useNotesInPdf } from "../unit/wizard/useNotesInPdf";
 import BulkResult from "./BulkResult";
 import {
 	chosen,
@@ -72,6 +74,8 @@ interface StepContentProps {
 	templates: IReportTemplates;
 	draft: Draft;
 	onChange: (draft: Draft) => void;
+	notesInPdf: ReportNotesInPdf;
+	onNotesInPdfChange: (choice: ReportNotesInPdf) => void;
 	ownersStatus: OwnersStatus;
 	onRetryOwners: () => void;
 	groups: readonly OwnersOnLevel[];
@@ -89,6 +93,8 @@ const StepContent: React.FC<Readonly<StepContentProps>> = ({
 	templates,
 	draft,
 	onChange,
+	notesInPdf,
+	onNotesInPdfChange,
 	ownersStatus,
 	onRetryOwners,
 	groups,
@@ -126,6 +132,8 @@ const StepContent: React.FC<Readonly<StepContentProps>> = ({
 			templates={templates}
 			draft={draft}
 			onChange={onChange}
+			notesInPdf={notesInPdf}
+			onNotesInPdfChange={onNotesInPdfChange}
 			disabled={false}
 			windowPresets={type.forOwners.windowPresets}
 			forSeveralOwners
@@ -173,6 +181,7 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 	const creation = useBulkReportCreation();
 	const [activeStep, setActiveStep] = useState(TYPE_STEP);
 	const [draft, setDraft] = useState(type.forOwners.newDraft);
+	const { notesInPdf, touched, onNotesInPdfChange } = useNotesInPdf();
 	const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
 
 	const toggle = (owner: IReportCreationOwner) =>
@@ -214,7 +223,10 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 
 	const create = () =>
 		creation.mutate({
-			...type.forOwners.toNewReport(draft, templates),
+			...requestWithNotes(
+				type.forOwners.toNewReport(draft, templates),
+				touched,
+			),
 			owners: pickedOwners.map(({ ownerLevel, ownerId }) => ({
 				ownerLevel,
 				ownerId,
@@ -258,6 +270,8 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 						templates={templates}
 						draft={draft}
 						onChange={changeDraft}
+						notesInPdf={notesInPdf}
+						onNotesInPdfChange={onNotesInPdfChange}
 						ownersStatus={listStatus}
 						onRetryOwners={retryList}
 						groups={groups}

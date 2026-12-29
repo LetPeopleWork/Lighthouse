@@ -1,0 +1,61 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6997-A1.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 4,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": false,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/modules/reports/unit/wizard/sections/sectionPicking.ts",
+		"src/modules/reports/unit/wizard/sections/sectionOrder.ts",
+		"src/modules/reports/unit/wizard/sections/sectionsStepOf.ts",
+		"src/modules/reports/unit/wizard/sections/newSectionId.ts",
+		"src/modules/reports/unit/wizard/sections/useSpokenLine.tsx",
+		"src/modules/reports/unit/wizard/sections/SectionPicker.tsx",
+		"src/modules/reports/unit/wizard/sections/SectionRow.tsx",
+		"src/modules/reports/unit/wizard/sections/SectionsStep.tsx",
+		"src/modules/reports/unit/wizard/thenAndNow/thenAndNowSections.ts",
+		"src/modules/reports/unit/wizard/thenAndNow/MetricNumbersChoice.tsx",
+		"src/modules/reports/unit/wizard/notesInPdf.ts",
+		"src/modules/reports/unit/wizard/useNotesInPdf.ts",
+		"src/modules/reports/unit/wizard/reportTypes.ts:40-40",
+		"src/modules/reports/unit/wizard/reportRefusalCopy.ts:39-39",
+		"src/modules/reports/unit/wizard/ReportWizard.tsx:73-75",
+		"src/modules/reports/unit/wizard/ReportWizard.tsx:112-112",
+		"src/modules/reports/unit/wizard/ReportWizard.tsx:143-143",
+		"src/modules/reports/unit/wizard/ReportWizard.tsx:224-225",
+		"src/modules/reports/all/BulkReportWizard.tsx:135-136",
+		"src/modules/reports/all/BulkReportWizard.tsx:184-184",
+		"src/modules/reports/all/BulkReportWizard.tsx:226-229",
+		"src/modules/reports/all/BulkReportWizard.tsx:273-274"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6997-A1-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6997-A1"
+}

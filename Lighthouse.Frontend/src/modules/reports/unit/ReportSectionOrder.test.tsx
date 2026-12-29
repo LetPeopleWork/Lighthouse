@@ -2,17 +2,12 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
-	FOR_ONE_UNIT,
-	FOR_SEVERAL_UNITS,
 	readingOf,
 	renderThePdfOf,
 	renderTheStep,
 	theChange,
-	thenAndNow,
 	theReport,
-	theSectionsSentBy,
 	theSectionsTerminology,
-	tick,
 } from "../../../tests/ReportSectionsTestKit";
 import type { IReport } from "../models/Report";
 
@@ -36,21 +31,6 @@ const theReportInTheOrder = (...ids: string[]): IReport => {
 	};
 };
 
-const SECTION_NAMES = [
-	"Lead Time",
-	"Throughput",
-	"WIP",
-	"Work Item Age",
-	"Arrivals",
-];
-
-/** The sections as the step lists them, from top to bottom. */
-const theRows = (): string[] =>
-	screen
-		.getAllByRole<HTMLInputElement>("checkbox")
-		.map((box) => readingOf(box.labels?.[0] ?? null))
-		.filter((label) => SECTION_NAMES.includes(label));
-
 const theButton = (name: string) => screen.getByRole("button", { name });
 
 const press = (name: string) => fireEvent.click(theButton(name));
@@ -64,50 +44,17 @@ const theDeadEnds = (): (string | null)[] =>
 		.filter((button) => button.disabled)
 		.map((button) => button.getAttribute("aria-label"));
 
-const A_NEW_REPORT_WITH_WIP_MOVED_UP = [
-	"cycle-time: p85 p50",
-	"wip: median max",
-	"throughput: total perDay",
-	"work-item-age: median max",
-	"arrivals: total perDay",
-];
-
 describe("the order of the sections in the wizard", () => {
-	it("moves a section past its neighbour, a hidden one included, and says its new place", () => {
-		const theDraft = renderTheStep();
-		expect(theRows()).toEqual(SECTION_NAMES);
-		tick("Throughput");
+	it("cannot be moved past the first or the last one in the report", () => {
+		renderTheStep();
 		expect(theSpokenPlace()).toBe("");
 		expect(theDeadEnds()).toEqual(["Move Lead Time up", "Move Arrivals down"]);
 
+		press("Remove Arrivals");
+		press("Move WIP up");
 		press("Move WIP up");
 
-		expect({ rows: theRows(), said: theSpokenPlace() }).toEqual({
-			rows: ["Lead Time", "WIP", "Throughput", "Work Item Age", "Arrivals"],
-			said: "WIP is now 2 of 5",
-		});
-
-		press("Move WIP up");
-
-		expect(theSpokenPlace()).toBe("WIP is now 1 of 5");
-		expect(
-			theSectionsSentBy(thenAndNow.toNewReport(theDraft(), FOR_ONE_UNIT)),
-		).toEqual([
-			"wip: median max",
-			"cycle-time: p85 p50",
-			"throughput: total perDay",
-			"work-item-age: median max",
-			"arrivals: total perDay",
-		]);
-		tick("Throughput");
-		expect(theRows()).toEqual([
-			"WIP",
-			"Lead Time",
-			"Throughput",
-			"Work Item Age",
-			"Arrivals",
-		]);
-		expect(theDeadEnds()).toEqual(["Move WIP up", "Move Arrivals down"]);
+		expect(theDeadEnds()).toEqual(["Move WIP up", "Move Work Item Age down"]);
 	});
 
 	it("keeps the keyboard on the pressed button, or hands it to the other one at either end", async () => {
@@ -127,57 +74,6 @@ describe("the order of the sections in the wizard", () => {
 		await user.keyboard("{Enter}");
 		expect(theButton("Move WIP up")).toHaveFocus();
 		expect(theSpokenPlace()).toBe("WIP is now 5 of 5");
-	});
-
-	it.each([
-		["a new report", FOR_ONE_UNIT],
-		["several units", FOR_SEVERAL_UNITS],
-	])("sends every section in the new order for %s", (_, templates) => {
-		const theDraft = renderTheStep(thenAndNow.newDraft(), templates);
-
-		press("Move WIP up");
-
-		expect(
-			theSectionsSentBy(thenAndNow.toNewReport(theDraft(), templates)),
-		).toEqual(A_NEW_REPORT_WITH_WIP_MOVED_UP);
-	});
-
-	it("sends every section of an edited report in the new order, with the numbers it had", () => {
-		const theDraft = renderTheStep(thenAndNow.draftOf(theReport()));
-
-		press("Move WIP up");
-
-		expect(
-			theSectionsSentBy(thenAndNow.toChange(theDraft(), FOR_ONE_UNIT)),
-		).toEqual([
-			"cycle-time: p85 p50",
-			"wip: median max",
-			"throughput: total",
-			"work-item-age: median max",
-			"arrivals: total perDay",
-		]);
-	});
-
-	it("lists the sections of an edited report in the order it was saved with", () => {
-		renderTheStep(
-			thenAndNow.draftOf(
-				theReportInTheOrder(
-					"arrivals",
-					"wip",
-					"work-item-age",
-					"throughput",
-					"cycle-time",
-				),
-			),
-		);
-
-		expect(theRows()).toEqual([
-			"Arrivals",
-			"WIP",
-			"Work Item Age",
-			"Throughput",
-			"Lead Time",
-		]);
 	});
 });
 

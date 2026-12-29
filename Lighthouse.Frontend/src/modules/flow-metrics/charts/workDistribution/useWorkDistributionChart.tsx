@@ -1,4 +1,5 @@
 import WorkDistributionChart from "../../../../components/Common/Charts/WorkDistributionChart";
+import { useChartHeading } from "../../../../hooks/useChartHeading";
 import { computeWorkDistributionRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
@@ -17,6 +18,7 @@ export function useWorkDistributionChart(
 	range: DayRange,
 ): ChartView {
 	const terms = useRagTerms();
+	const heading = useChartHeading("workDistribution");
 	const closed = useMetricRead(closedItemsRead(), unit, range);
 	const inProgress = useMetricRead(itemsInProgressRead, unit, range);
 	const { status, hasData } = queriesStateOf(
@@ -32,7 +34,7 @@ export function useWorkDistributionChart(
 		body: hasData && (
 			<WorkDistributionChart
 				workItems={items}
-				title="Work Distribution"
+				title={heading}
 				ownerKind={ownerKindOf(unit)}
 			/>
 		),

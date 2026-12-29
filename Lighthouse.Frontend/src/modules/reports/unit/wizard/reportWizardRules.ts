@@ -1,12 +1,12 @@
 import { ApiError } from "../../../../services/Api/ApiError";
 import type { IReportTemplates } from "../../models/Report";
+import type { RefusalWords } from "./refusalWords";
 import {
 	COULD_NOT_SAVE,
 	NO_LONGER_EXISTS,
-	type RefusalWords,
 	refusalCopyFor,
 } from "./reportRefusalCopy";
-import type { ReportTypeStep } from "./reportTypes";
+import type { ReportTypeStep } from "./reportTypeStep";
 
 export const STALE_SAVE =
 	"This report was changed by someone else. Reload to see their changes.";

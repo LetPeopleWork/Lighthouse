@@ -10,8 +10,8 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { ForecastLevel } from "../../../components/Common/Forecasts/ForecastLevel";
+import { useSizeWords } from "../../../hooks/ItemSizeWord";
 import type { IFeatureSizePercentilesInfo } from "../../../models/Metrics/InfoWidgetData";
-import { useSizeWords } from "./ItemSizeWord";
 import type { TrendPayload } from "./trendTypes";
 
 interface FeatureSizePercentilesWidgetProps {

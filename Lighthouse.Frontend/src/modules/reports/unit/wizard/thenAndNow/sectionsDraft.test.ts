@@ -3,20 +3,11 @@ import {
 	A_LATER_METRIC,
 	anOfferedMetric,
 } from "../../../../../tests/ReportsTestKit";
-import type {
-	IReportSection,
-	IReportTemplates,
-	ReportMetricKey,
-} from "../../../models/Report";
-import {
-	everyShownMetricHasANumber,
-	listedMetricsOf,
-	moveSection,
-	offeredMetricsOf,
-	offeredNumbersOf,
-	type SectionsDraft,
-	withMetricTicked,
-} from "./sectionsDraft";
+import type { IReportTemplates, ReportMetricKey } from "../../../models/Report";
+import { everyShownMetricHasANumber, offeredNumbersOf } from "./metricNumbers";
+import { offeredMetricsOf, type SectionsDraft } from "./sectionsDraft";
+import { newThenAndNowDraft, type ThenAndNowDraft } from "./thenAndNowDraft";
+import { thenAndNowSections } from "./thenAndNowSections";
 
 const templates: IReportTemplates = {
 	today: "2026-10-02",
@@ -125,69 +116,22 @@ describe("everyShownMetricHasANumber", () => {
 	});
 });
 
-describe("withMetricTicked", () => {
-	it.each<[string, ReportMetricKey, boolean, ReportMetricKey[]]>([
-		[
-			"drops an unticked one and keeps the others",
-			"wip",
-			false,
-			["throughput"],
-		],
-		["adds a ticked one", "arrivals", true, ["throughput", "wip", "arrivals"]],
-	])("%s", (_, key, ticked, expected) => {
-		const draft: SectionsDraft = {
-			shownMetricKeys: ["throughput", "wip"],
-			sections: null,
-		};
-
-		expect(
-			withMetricTicked(draft, templates, key, ticked).shownMetricKeys,
-		).toEqual(expected);
-	});
-});
-
-describe("moveSection", () => {
-	const inOrder = (...ids: string[]): IReportSection[] =>
-		ids.map((id) => ({ id, metricSettings: null }));
-	const draft: SectionsDraft = {
+describe("a move that is not possible", () => {
+	const draft: ThenAndNowDraft = {
+		...newThenAndNowDraft(),
 		shownMetricKeys: ["cycle-time", "wip"],
-		sections: null,
-		readSections: inOrder("cycle-time", A_LATER_METRIC, "throughput", "wip"),
+		readSections: ["throughput", "cycle-time", "wip", "arrivals"].map((id) => ({
+			id,
+			metricSettings: null,
+		})),
 	};
-	const idsOf = (moved: SectionsDraft) => moved.sections?.map(({ id }) => id);
+	const context = { templates, getTerm: (key: string) => key };
 
-	it("lists every section with a panel, shown or not, in the report's order", () => {
-		expect(listedMetricsOf(draft, templates)).toEqual([
-			"cycle-time",
-			"throughput",
-			"wip",
-		]);
-	});
-
-	it.each<[string, ReportMetricKey, "up" | "down", string[]]>([
-		[
-			"up past a hidden one",
-			"wip",
-			"up",
-			["cycle-time", A_LATER_METRIC, "wip", "throughput"],
-		],
-		[
-			"down past one without a panel, which keeps its place",
-			"cycle-time",
-			"down",
-			["throughput", A_LATER_METRIC, "cycle-time", "wip"],
-		],
-	])("moves a section %s", (_, key, direction, expected) => {
-		expect(idsOf(moveSection(draft, templates, key, direction))).toEqual(
-			expected,
-		);
-	});
-
-	it.each<[ReportMetricKey, "up" | "down"]>([
-		["cycle-time", "up"],
-		["wip", "down"],
-		["arrivals", "down"],
-	])("leaves the draft as it is for %s moved %s", (key, direction) => {
-		expect(moveSection(draft, templates, key, direction)).toBe(draft);
+	it.each<[string, ReportMetricKey, "up" | "down"]>([
+		["the first shown section up", "cycle-time", "up"],
+		["the last shown section down", "wip", "down"],
+		["a hidden section down", "arrivals", "down"],
+	])("leaves the draft untouched: %s", (_, key, direction) => {
+		expect(thenAndNowSections.move(draft, context, key, direction)).toBe(draft);
 	});
 });

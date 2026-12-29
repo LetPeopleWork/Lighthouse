@@ -1,5 +1,6 @@
 import LineRunChart from "../../../../components/Common/Charts/LineRunChart";
 import { dayOf } from "../../../../hooks/metricsQuery";
+import { useChartHeading } from "../../../../hooks/useChartHeading";
 import { computeWipOverTimeRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
 import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
@@ -17,6 +18,7 @@ export function useWorkInProgressChart(
 	range: DayRange,
 ): ChartView {
 	const terms = useRagTerms();
+	const heading = useChartHeading("wipOverTime", unit.itemsWord);
 	const { answer, progress } = useMetricRead(workInProgressRead, unit, range);
 
 	return {
@@ -24,7 +26,7 @@ export function useWorkInProgressChart(
 		hasContentToDim: answer !== null,
 		body: answer && (
 			<LineRunChart
-				title={`${unit.itemsWord} In Progress Over Time`}
+				title={heading}
 				startDate={dayOf(range.from)}
 				chartData={answer}
 				displayTotal={false}

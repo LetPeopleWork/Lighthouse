@@ -2,7 +2,8 @@ import type { WizardFrameAction } from "../../../components/Common/CreateWizards
 import type { ILevel } from "../../../models/Levels/Level";
 import type { IReportTemplates } from "../models/Report";
 import type { IReportCreationOwner } from "../models/ReportsAcrossOwners";
-import { type ReportTypeStep, reportTypes } from "../unit/wizard/reportTypes";
+import type { ReportTypeStep } from "../unit/wizard/reportTypeStep";
+import { reportTypes } from "../unit/wizard/reportTypes";
 import { type BulkRun, reportsWord } from "./BulkResult";
 import {
 	isOverTheCeiling,

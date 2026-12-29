@@ -22,6 +22,7 @@ import {
 } from "@mui/x-charts";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useChartHeading } from "../../../hooks/useChartHeading";
 import { useChartVisibility } from "../../../hooks/useChartVisibility";
 import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
 import type { ICycleTimeOutliers } from "../../../models/Metrics/CycleTimeOutliers";
@@ -241,6 +242,7 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 }) => {
 	const theme = useTheme();
 	const { getTerm } = useTerminology();
+	const heading = useChartHeading("cycleScatter");
 
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 	const serviceLevelExpectationTerm = getTerm(
@@ -521,7 +523,7 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 							mb: 1,
 						}}
 					>
-						<Typography variant="h6">{cycleTimeTerm}</Typography>
+						<Typography variant="h6">{heading}</Typography>
 						{cycleTimeSelector}
 						{outlierSwitch}
 					</Stack>

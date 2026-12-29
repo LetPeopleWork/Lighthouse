@@ -390,3 +390,101 @@ The charts' own selectors (M18) and the shared Sections step (M19 to M21) were a
 
 The maintainer accepted the design, ADR-305 and the rigor per slice on 2026-12-26. DELIVER starts when #6707 and #6963 are done and the
 maintainer says so. First: check the names in this file against the merged code, measure the slow tests again, and go through the sketches.
+
+## Wave: DELIVER / Decisions (2026-12-29)
+
+Wins over what stands above.
+
+| # | Decision of the maintainer | When |
+|---|---|---|
+| V1 | The wizard of a metrics report has the steps Type, **Start**, Sections. Start holds the time range, and from S5 the choice "Start from" | 2026-12-29 |
+| V2 | The settings of a section open under its row, one section at a time, not in a dialog | 2026-12-29 |
+| V3 | The sketches below are approved | 2026-12-29 |
+| V4 | AFK mode. Each slice ends with refactor, review and its own mutation run, is pushed on its own, and CI is watched beside the next slice | 2026-12-29 |
+| V5 | **Templates are not a matter of the metrics report.** Any report type can offer them. No other type does yet; adding them later must need nothing but the type's own list | 2026-12-29 |
+| V6 | **The PDF is portrait**, one page per section, the same page format as Then & Now. Replaces landscape in E13, the sketches and risk 1. A trial on 2026-12-29 showed that WebKit (Linux app) ignores the direction of a single page and shrinks the whole document to its widest section; Firefox and Chromium follow it. Portrait is the same everywhere and leaves room for a list under its chart; charts are about 19 cm wide instead of 27. The page still sets no paper size and no direction, so the reader can switch to landscape in the print dialog; a chart is then neither cut off nor split. We may come back to landscape later | 2026-12-29 |
+| V7 | **Notes in the PDF are a setting of every report**, whatever its type: the metrics report offers "Include notes in the PDF" and "With author names" as Then & Now does, off at first. The shared step draws the choice above the name; no type hands it in | 2026-12-29 |
+| V8 | No review window between the slices | 2026-12-29 |
+
+What V5 means: a report type hands in its templates (a name, and the draft it starts with) in its definition, as it hands in its sections. "Start from" is one
+shared control that knows no type. The wizard puts it on top of the first step after Type, whichever that is, and leaves it out for a
+type without templates. A test runs it with a made-up type. In code a template needs a name of its own, because `templateKey` and `IReportTemplate`
+already mean the report *type*.
+
+### Approved sketches
+
+```
+(v) Type ───────── (2) Start ───────── (3) Sections
+ Start from   ( ) Daily   (•) Are we predictable?   ( ) How are we doing?   ( ) Empty        from S5
+ Time range   [ 90 ] days back, ending today
+
+(v) Type ───────── (v) Start ───────── (3) Sections
+ Cycle Time Scatterplot                                   [settings] ↑ ↓ ✕
+ ─────────────────────────────────────────────────────────────────────────
+ Work Item Aging                                          [settings] ↑ ↓ ✕
+   ┌ settings, opened under the row (S3, S4) ─────────────────────────┐
+   │ [x] Show chart   [x] SLE line   Percentiles [x]50 [x]85 [+ add]  │
+   │ [x] Show list    Columns [Name, State, Age, SLE risk        v]   │
+   │                  Order by [SLE risk v] (•) Desc ( ) Asc          │
+   │                  Show ( ) All (•) First [ 5 ]                    │
+   └──────────────────────────────────────────────────────────────────┘
+ [+ Add sections]          Empty: "No sections yet"
+ Name [ Are we predictable?                                         ]
+
+Then & Now, same step: no checkbox in front, a remove button at the end. The numbers stay beside the name.
+ Cycle Time    [ ]95th [x]85th [ ]70th [x]50th                      ↑ ↓ ✕
+ Throughput    [x]Total [x]Per day                                  ↑ ↓ ✕
+ [+ Add sections]
+
+Picker, a dialog that stays open until Done                Then & Now: a plain list, no groups
+ [ Search sections...            ]
+ Flow Metrics (10)
+   Cycle Time Scatterplot      in report    [Add]
+   Work Item Aging                          [Add]
+ Predictability (10)  ...   Features (3)  ...
+ No match: "No section matches"                          [Done]
+
+Report page, sections at full width, one below the other
+ Reports / Are we predictable?             [Export PDF] [Edit report] [Delete]
+ Notes (0)                                                                  v
+ Last 90 days, 1 Oct to 29 Dec 2026.  Data updated 29 Dec 2026, 09:14
+ ┌ Work Item Aging ───────────────────────────────────────── (i) ┐
+ │ chart     (loading: title and spinner)                         │
+ │ 5 of 23 Work Items, highest SLE risk first                     │
+ │ Name                  State         Age       SLE risk         │
+ └────────────────────────────────────────────────────────────────┘
+ ┌ Cycle Time Scatterplot ────────────────────────────────────────┐
+ │ Could not load.  [Retry]                                       │
+ └────────────────────────────────────────────────────────────────┘
+
+PDF: one portrait page per section with title, unit, range and day. A long list goes on with its header row repeated.
+```
+
+### Two nwdes features (host's choice)
+
+S1 is really two things a reviewer judges apart, and nwdes takes at most five slices.
+
+| nwdes feature | Slice there | Delivers | Story | Rigor |
+|---|---|---|---|---|
+| `epic-6299-a-charts-in-a-report` | S1 (**A1**) | The shared Sections step with its picker, Then & Now moved onto it | #6997 | `thorough` |
+| | S2 (**A2**) | The metrics report with all 23 charts: create and open | #6997 | `thorough` |
+| | S4 (**A2b**) | Change a metrics report. Comes before S3 | #6997 | `thorough` |
+| | S3 (**A3**) | Its PDF | #6998 | `thorough` |
+| `epic-6299-b-settings-lists-templates` | S1 (**B1**) | Chart settings | #6999 | `standard` |
+| | S2 (**B2**) | Lists | #7000 | `standard` |
+| | S3 (**B3**) | Templates, several units at once | #7001 | `standard` |
+
+Each slice is pushed on its own; #6997 is Resolved with A2b. A2 was cut in two after the design review: its more than 100 files were too many for one
+review. Until A2b a metrics report has no Edit button.
+
+### Slow tests of the area (CI run of 2026-12-29, 52415447692)
+
+| Tests | Cost | Plan |
+|---|---|---|
+| `ReportsWireContractTest` (19), `ReportNotesWireContractTest` (14) | 14.5 s, 11.1 s | Stay: they are the REST wire contract, which this Epic does not touch |
+| `ReportUsageEventsTests`, `BulkReportsUsageEventTests`, `ReportPdfExportUsageEventTests` (start a host) | on `HostUsersStillToMove` | A2 changes the type a usage event names: `ReportUsageEventsTests` moves to the service port there. A3 does the same for the PDF export, B3 for several units |
+| `BulkReportOwnerDeletedMidRunOnPostgresTests` | container | Stays: concurrency on Postgres. B3 checks whether a row can go |
+| `ReportSectionsOverGraphQlTest` (22), other `...OverGraphQlTest` | 17.2 s and less, no host | New rows of this Epic go to the service port or a unit test; the schema is asked only for what only GraphQL can get wrong |
+| `ReportsTab.test.tsx` 6.0 s, `ReportsTab.createWizard` 4.0 s, `ReportView.editWizard` 2.8 s | component | A1 moved the rules of the Sections step to functions: `editWizard` 3.0 to 1.9 s, `ReportSectionOrder` 1.1 to 0.6 s, `ReportSections` 1.1 to 0.7 s. `ReportsTab` and `createWizard` hold no rule of that step, so nothing moved out of them |
+| `ReportView.exportPdf` 5.0 s, `.failures` 4.3 s, `ReportsTab.exportPdf` 4.7 s, `ReportPrintPage` 3.7 s, `ReportsPage.combinedPdf` 2.9 s | component | A3 moves the rules of readiness and failure to functions |
+| `BulkReportWizard` 4.7 s, `.ownerLimits` 3.9 s, `.upperUnits` 3.8 s, `ReportsPage.usageData` 4.0 s, `.removal` 4.2 s | component | B3 moves what it touches of the first three. The last two are touched by no slice |

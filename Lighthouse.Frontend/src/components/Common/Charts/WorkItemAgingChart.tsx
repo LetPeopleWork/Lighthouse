@@ -24,6 +24,7 @@ import {
 	type AgingBackground,
 	useAgingBackground,
 } from "../../../hooks/useAgingBackground";
+import { useChartHeading } from "../../../hooks/useChartHeading";
 import { useChartVisibility } from "../../../hooks/useChartVisibility";
 import type { ISleRisk } from "../../../models/Metrics/SleRisk";
 import type { IPercentileValue } from "../../../models/PercentileValue";
@@ -365,6 +366,7 @@ const WorkItemAgingChart: React.FC<WorkItemAgingChartProps> = ({
 	const { background, chooseBackground } = useAgingBackground();
 	const theme = useTheme();
 	const { getTerm } = useTerminology();
+	const heading = useChartHeading("aging");
 
 	const types = useMemo(() => {
 		const typeSet = new Set<string>();
@@ -508,7 +510,7 @@ const WorkItemAgingChart: React.FC<WorkItemAgingChartProps> = ({
 							justifyContent: "space-between",
 						}}
 					>
-						<Typography variant="h6">{workItemTerm} Aging</Typography>
+						<Typography variant="h6">{heading}</Typography>
 						{backgroundModes.length > 1 && (
 							<ToggleButtonGroup
 								value={background}

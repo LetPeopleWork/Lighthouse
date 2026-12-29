@@ -1,16 +1,18 @@
 import BarRunChart from "../../../../components/Common/Charts/BarRunChart";
 import { dayOf } from "../../../../hooks/metricsQuery";
+import { useChartHeading } from "../../../../hooks/useChartHeading";
 import { computeArrivalsRunChartRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import type { DayRange } from "../../reads/metricRead";
 import { type ChartUnit, ownerKindOf } from "../chartUnit";
-import { startedItemsOf, startedTitle } from "../itemLists";
+import { startedItemsOf } from "../itemLists";
 import type { ChartView } from "../standAloneChart";
 import { useStartedAndClosed } from "../useStartedAndClosed";
 
 export { startedAndClosedReads as arrivalsChartReads } from "../useStartedAndClosed";
 
 export function useArrivalsChart(unit: ChartUnit, range: DayRange): ChartView {
+	const heading = useChartHeading("arrivals", unit.itemsWord);
 	const { started, totals, terms, progress } = useStartedAndClosed(unit, range);
 	const { status, hasData } = queriesStateOf(progress, true);
 
@@ -19,7 +21,7 @@ export function useArrivalsChart(unit: ChartUnit, range: DayRange): ChartView {
 		hasContentToDim: hasData,
 		body: hasData && started && (
 			<BarRunChart
-				title={startedTitle(unit)}
+				title={heading}
 				startDate={dayOf(range.from)}
 				chartData={started}
 				displayTotal={true}

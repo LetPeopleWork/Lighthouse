@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { ItemSizeWord } from "../../../hooks/ItemSizeWord";
 import type { IFeatureSizePercentilesInfo } from "../../../models/Metrics/InfoWidgetData";
 import FeatureSizePercentilesWidget from "./FeatureSizePercentilesWidget";
-import { ItemSizeWord } from "./ItemSizeWord";
 
 vi.mock("../../../services/TerminologyContext", () => ({
 	useTerminology: () => ({

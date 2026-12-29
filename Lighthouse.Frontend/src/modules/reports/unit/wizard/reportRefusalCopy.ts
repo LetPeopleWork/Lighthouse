@@ -7,42 +7,13 @@ import { parseLocalDate } from "../../../../utils/date/localDate";
 import type { IReportOwner } from "../../models/Report";
 import { isAReadNotAllowed } from "../reportReadFailures";
 import { LONG_DAY } from "./longDay";
+import type { NotCreatedWords } from "./notCreatedWords";
+import type { RefusalWords } from "./refusalWords";
+import type { ReportRefusalCode } from "./reportRefusalCode";
 import type {
 	ReportWindowBounds,
 	ReportWindowRefusal,
 } from "./reportWindowCheck";
-
-/** Every reason the server gives for refusing a report it was asked to create or change. */
-export type ReportRefusalCode =
-	| ReportWindowRefusal
-	| "now-length-differs-from-then"
-	| "name-missing"
-	| "name-too-long"
-	| "no-metric-shown"
-	| "duplicate-metric"
-	| "unknown-metric"
-	| "metric-not-captured"
-	| "no-number-shown"
-	| "unknown-number"
-	| "unknown-section"
-	| "duplicate-section"
-	| "template-not-supported"
-	| "report-cap-reached"
-	| "owner-not-found"
-	| "not-admin"
-	| "not-saved";
-
-/** What a refusal's sentence may name: the server's bounds, the instance's own words, the owner and the window entered. */
-export interface RefusalWords {
-	minimumLengthDays: number;
-	earliestStart: string | null;
-	ownerTerm: string;
-	workItemsTerm: string;
-	/** The Team's or Portfolio's name, when the wizard was opened on one. */
-	ownerName?: string;
-	/** The length Then was entered with, when it is a whole number of days. */
-	thenLengthDays?: number;
-}
 
 /** The words a refusal names, from the bounds the server answered, the instance's own terms and the window entered. */
 export const useRefusalWords = (
@@ -65,7 +36,7 @@ export const useRefusalWords = (
 };
 
 /** Said by the wizard while the choice is missing, and for the server's refusal of the same. */
-export const NO_SECTION_SHOWN = "Choose at least one section";
+const NO_SECTION_SHOWN = "Choose at least one section";
 export const NO_NUMBER_SHOWN = "Choose at least one number";
 
 const COULD_NOT_CREATE = "The report couldn't be created. Try again.";
@@ -140,11 +111,6 @@ const REFUSAL_COPY: Record<ReportRefusalCode, (words: RefusalWords) => string> =
 			`You are no longer Admin of this ${words.ownerTerm}.`,
 		"not-saved": () => COULD_NOT_SAVE,
 	};
-
-/** What one owner's line of a bulk run names: the refusal's words, and that owner. */
-export interface NotCreatedWords extends RefusalWords {
-	ownerName: string;
-}
 
 const noLongerAdminOf = (ownerName: string): string =>
 	`you are no longer Admin of ${ownerName}.`;

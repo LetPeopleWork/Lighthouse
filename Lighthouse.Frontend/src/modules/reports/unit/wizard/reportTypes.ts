@@ -1,23 +1,11 @@
-import type React from "react";
 import { parseLocalDate } from "../../../../utils/date/localDate";
-import type {
-	INewReport,
-	IReport,
-	IReportOwner,
-	IReportTemplates,
-	ReportChange,
-	ReportTemplateKey,
-} from "../../models/Report";
+import type { IReportTemplates, ReportTemplateKey } from "../../models/Report";
 import type { IReportCreationOptions } from "../../models/ReportsAcrossOwners";
-import SectionsStep from "./thenAndNow/SectionsStep";
-import {
-	everyShownMetricHasANumber,
-	shownMetricsOf,
-} from "./thenAndNow/sectionsDraft";
+import type { ReportTypeDefinition } from "./reportTypeDefinition";
+import { sectionsStepOf } from "./sections/sectionsStepOf";
 import ThenStep from "./thenAndNow/ThenStep";
 import {
 	lengthOf,
-	nameOf,
 	newReportOf,
 	newThenAndNowDraft,
 	reportChangeOf,
@@ -26,48 +14,7 @@ import {
 	thenEndOf,
 	thenRefusalOf,
 } from "./thenAndNow/thenAndNowDraft";
-
-export interface ReportTypeStepProps<TDraft> {
-	owner: IReportOwner;
-	templates: IReportTemplates;
-	draft: TDraft;
-	onChange: (draft: TDraft) => void;
-	disabled: boolean;
-	/** Shown as the report was created and never changed, because the report is being edited. */
-	frozen?: boolean;
-	/** The window lengths offered with one click, when they are not the owner's own. */
-	windowPresets?: readonly number[];
-	/** One window chosen for several owners: Then offers Custom. */
-	forSeveralOwners?: boolean;
-	/** The name of the Team or Portfolio the report is for, when the wizard was opened on one. */
-	ownerName?: string;
-}
-
-export interface ReportTypeStep<TDraft> {
-	label: string;
-	component: React.FC<Readonly<ReportTypeStepProps<TDraft>>>;
-	isComplete: (draft: TDraft, templates: IReportTemplates) => boolean;
-	frozenOnEdit?: boolean;
-}
-
-/** A type of report: how the first step offers it, and the steps it adds after that one. */
-export interface ReportTypeDefinition<TDraft> {
-	title: string;
-	purpose: string;
-	newDraft: () => TDraft;
-	steps: readonly ReportTypeStep<TDraft>[];
-	toNewReport: (draft: TDraft, templates: IReportTemplates) => INewReport;
-	draftOf: (report: IReport) => TDraft;
-	toChange: (draft: TDraft, templates: IReportTemplates) => ReportChange;
-	/** The length a refusal of the window names, or null while none is entered. */
-	windowLengthOf: (draft: TDraft) => number | null;
-	/** What the type configures before any owner is picked, when one report is created for several owners. */
-	forOwners: {
-		newDraft: () => TDraft;
-		windowPresets: readonly number[];
-		toNewReport: (draft: TDraft, templates: IReportTemplates) => INewReport;
-	};
-}
+import { thenAndNowSections } from "./thenAndNow/thenAndNowSections";
 
 interface DraftByType {
 	"then-and-now": ThenAndNowDraft;
@@ -90,14 +37,7 @@ export const reportTypes: {
 					lengthOf(draft.thenLength) !== null &&
 					thenRefusalOf(draft, templates) === null,
 			},
-			{
-				label: "Sections",
-				component: SectionsStep,
-				isComplete: (draft, templates) =>
-					nameOf(draft, templates).trim() !== "" &&
-					shownMetricsOf(draft, templates).length > 0 &&
-					everyShownMetricHasANumber(draft, templates),
-			},
+			sectionsStepOf(thenAndNowSections),
 		],
 		toNewReport: newReportOf,
 		draftOf: thenAndNowDraftOf,

@@ -7,33 +7,42 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { useId } from "react";
+import type { ReportMetricKey } from "../../../models/Report";
+import { metricNameOf } from "../../panels/reportPanelRegistry";
 import { NO_NUMBER_SHOWN } from "../reportRefusalCopy";
-import { lacksANumber, type OfferedNumber } from "./sectionsDraft";
-
-interface MetricNumbersChoiceProps {
-	/** The metric the numbers belong to, which names their group. */
-	name: string;
-	offered: readonly OfferedNumber[];
-	disabled: boolean;
-	onTick: (number: string, ticked: boolean) => void;
-}
+import type { SectionSettingsProps } from "../sections/reportTypeSections";
+import {
+	lacksANumber,
+	offeredNumbersOf,
+	withNumberTicked,
+} from "./metricNumbers";
+import type { ThenAndNowDraft } from "./thenAndNowDraft";
 
 /** Which of a metric's numbers its section shows; at least one has to stay ticked. */
-const MetricNumbersChoice: React.FC<Readonly<MetricNumbersChoiceProps>> = ({
-	name,
-	offered,
+const MetricNumbersChoice: React.FC<
+	Readonly<SectionSettingsProps<ThenAndNowDraft>>
+> = ({
+	sectionId,
+	draft,
+	onChange,
+	context: { templates, getTerm },
 	disabled,
-	onTick,
 }) => {
 	const missingId = useId();
+	const key = sectionId as ReportMetricKey;
+	const offered = offeredNumbersOf(draft, templates, key);
+	if (offered.length === 0) return null;
+
 	const isMissing = lacksANumber(offered);
+	const tick = (number: string, ticked: boolean) =>
+		onChange(withNumberTicked(draft, templates, key, number, ticked));
 
 	return (
 		<Box>
 			<FormGroup
 				row
 				role="group"
-				aria-label={name}
+				aria-label={metricNameOf(key, getTerm)}
 				aria-describedby={isMissing ? missingId : undefined}
 			>
 				{offered.map(({ number, label, ticked }) => (
@@ -45,7 +54,7 @@ const MetricNumbersChoice: React.FC<Readonly<MetricNumbersChoiceProps>> = ({
 								size="small"
 								checked={ticked}
 								disabled={disabled}
-								onChange={(event) => onTick(number, event.target.checked)}
+								onChange={(event) => tick(number, event.target.checked)}
 							/>
 						}
 					/>

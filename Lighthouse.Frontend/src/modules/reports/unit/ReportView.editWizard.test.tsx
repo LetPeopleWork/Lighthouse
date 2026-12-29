@@ -14,7 +14,6 @@ import {
 	renderWithReports,
 	STALE_SAVE,
 	theEngagementStartReport,
-	theMetricBox,
 	theNameField,
 	thePanelTitles,
 	theThenEndField,
@@ -30,8 +29,8 @@ import { useOwnerReports } from "./useOwnerReports";
 /**
  * Edit report reopens the create wizard on the report as it is. The Type and Then are shown but locked -
  * Then stays exactly as it was frozen - while which metrics are shown and the name can be changed. Now is
- * always as long as Then, so there is nothing to ask about it. A metric the report never captured cannot be ticked. An edit saved over somebody else's is
- * refused in words, never silently lost or silently winning.
+ * always as long as Then, so there is nothing to ask about it. An edit saved over somebody else's is refused in
+ * words, never silently lost or silently winning.
  */
 
 const { reportUsage, terms } = vi.hoisted(() => ({
@@ -170,7 +169,9 @@ describe("Editing a report", () => {
 		await userEvent.click(
 			await screen.findByRole("button", { name: "Edit report" }),
 		);
-		await userEvent.click(await theMetricBox("Work Item Age"));
+		await userEvent.click(
+			await screen.findByRole("button", { name: "Remove Work Item Age" }),
+		);
 		await enterName(SINCE_AUGUST);
 
 		await userEvent.click(await theSaveButton());
@@ -192,23 +193,6 @@ describe("Editing a report", () => {
 			expect(reportsApi.getAllReports).toHaveBeenCalledTimes(2);
 		});
 		expect(queryClient.getQueryState(anotherReport)?.isInvalidated).toBe(false);
-	});
-
-	// The steps before this one are locked and always complete; this one is not.
-	it("cannot save a report showing no metric", async () => {
-		await openTheEditWizard(
-			aReportsApi({
-				getReport: vi
-					.fn()
-					.mockResolvedValue(
-						theEngagementStartReport({ shownMetricKeys: ["cycle-time"] }),
-					),
-			}),
-		);
-
-		await userEvent.click(await theMetricBox("Cycle Time"));
-
-		expect(await theSaveButton()).toBeDisabled();
 	});
 
 	// Another Team Admin saved a change after this wizard was opened.

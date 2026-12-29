@@ -2,7 +2,7 @@ import { Stack, TextField, Typography } from "@mui/material";
 import type React from "react";
 import { FROZEN_NOTE } from "../frozenNote";
 import { useRefusalWords, windowRefusalCopyFor } from "../reportRefusalCopy";
-import type { ReportTypeStepProps } from "../reportTypes";
+import type { ReportTypeStepProps } from "../reportTypeStepProps";
 import {
 	lengthOf,
 	type ReportWindow,

@@ -16,6 +16,7 @@ import {
 } from "@mui/x-charts";
 import type React from "react";
 import { useMemo, useState } from "react";
+import { useChartHeading } from "../../../hooks/useChartHeading";
 import type {
 	IEstimationVsCycleTimeDataPoint,
 	IEstimationVsCycleTimeResponse,
@@ -98,6 +99,7 @@ const EstimationVsCycleTimeChart: React.FC<EstimationVsCycleTimeChartProps> = ({
 }) => {
 	const theme = useTheme();
 	const { getTerm } = useTerminology();
+	const heading = useChartHeading("estimationVsCycleTime");
 	const cycleTimeTerm = getTerm(TERMINOLOGY_KEYS.CYCLE_TIME);
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 
@@ -176,7 +178,7 @@ const EstimationVsCycleTimeChart: React.FC<EstimationVsCycleTimeChartProps> = ({
 							mb: 1,
 						}}
 					>
-						<Typography variant="h6">Estimation vs. {cycleTimeTerm}</Typography>
+						<Typography variant="h6">{heading}</Typography>
 					</Stack>
 
 					{hasDiagnosticIssues && (

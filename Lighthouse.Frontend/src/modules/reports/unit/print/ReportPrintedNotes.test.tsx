@@ -39,6 +39,7 @@ import type { IReportNote } from "../../models/ReportNote";
 import { reportOf } from "../../reportAnswers";
 import answers from "../../samples/report-notes-in-pdf-answers.json";
 import { reportNotesQueryKeyOf } from "../reportOwner";
+import { requestWithNotes } from "../wizard/notesInPdf";
 import type { PrintedReport } from "./bundleState";
 import PrintSheet from "./PrintSheet";
 import type { PrintReadPort } from "./printReadPort";
@@ -458,7 +459,12 @@ describe("the wizard's choice for the notes of a report", () => {
 		(_, creation, templates) => {
 			const theDraft = renderTheStep(creation.newDraft(), templates);
 			const sent = () =>
-				theChoiceSentBy(creation.toNewReport(theDraft(), templates));
+				theChoiceSentBy(
+					requestWithNotes(
+						creation.toNewReport(theDraft(), templates),
+						theDraft.touchedNotes(),
+					),
+				);
 			expect(theNotesChoice()).toEqual([`[ ] ${NOTES}`]);
 			expect(sent()).toBe("nothing about notes");
 
@@ -480,13 +486,14 @@ describe("the wizard's choice for the notes of a report", () => {
 	])(
 		"opens an edit of a report that prints them %s as it is, and a new name alone sends nothing about notes",
 		(_, answer, boxes) => {
-			const draft = thenAndNow.draftOf(theReport(answer));
-			renderTheStep(draft);
+			const report = theReport(answer);
+			const draft = thenAndNow.draftOf(report);
+			const theDraft = renderTheStep(draft, FOR_ONE_UNIT, report.notesInPdf);
 
 			expect(theNotesChoice()).toEqual(boxes);
-			const change = thenAndNow.toChange(
-				{ ...draft, name: "Renamed" },
-				FOR_ONE_UNIT,
+			const change = requestWithNotes(
+				thenAndNow.toChange({ ...draft, name: "Renamed" }, FOR_ONE_UNIT),
+				theDraft.touchedNotes(),
 			);
 			expect(change.name).toBe("Renamed");
 			expect(theChoiceSentBy(change)).toBe("nothing about notes");
@@ -494,11 +501,19 @@ describe("the wizard's choice for the notes of a report", () => {
 	);
 
 	it("sends that an edited report no longer prints its notes, and brings the names back with the notes", () => {
+		const report = theReport("withoutNames");
 		const theDraft = renderTheStep(
-			thenAndNow.draftOf(theReport("withoutNames")),
+			thenAndNow.draftOf(report),
+			FOR_ONE_UNIT,
+			report.notesInPdf,
 		);
 		const sent = () =>
-			theChoiceSentBy(thenAndNow.toChange(theDraft(), FOR_ONE_UNIT));
+			theChoiceSentBy(
+				requestWithNotes(
+					thenAndNow.toChange(theDraft(), FOR_ONE_UNIT),
+					theDraft.touchedNotes(),
+				),
+			);
 
 		tick(NOTES);
 		expect(theNotesChoice()).toEqual([`[ ] ${NOTES}`]);

@@ -1,5 +1,6 @@
 import ThroughputChartFilterToggle from "../../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
 import { dayOf } from "../../../../hooks/metricsQuery";
+import { useChartHeading } from "../../../../hooks/useChartHeading";
 import { useLicenseRestrictions } from "../../../../hooks/useLicenseRestrictions";
 import { computeThroughputRag } from "../../../../pages/Common/MetricsView/ragRulesVolumeAndFlow";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
@@ -11,7 +12,7 @@ import {
 } from "../../reads/throughputRead";
 import { useMetricRead } from "../../reads/useMetricRead";
 import { type ChartUnit, ownerKindOf } from "../chartUnit";
-import { closedItemsOf, closedTitle } from "../itemLists";
+import { closedItemsOf } from "../itemLists";
 import type { ChartView } from "../standAloneChart";
 import ThroughputBody from "./ThroughputBody";
 
@@ -30,6 +31,7 @@ export function useThroughputChart(
 ): ChartView {
 	const { licenseStatus } = useLicenseRestrictions();
 	const terms = useRagTerms();
+	const heading = useChartHeading("throughput", unit.itemsWord);
 	const everything = useMetricRead(throughputRead, unit, range);
 	const passingTheFilter = useMetricRead(
 		filteredThroughputRead,
@@ -56,7 +58,7 @@ export function useThroughputChart(
 		hasContentToDim: closed !== null,
 		body: shown && (
 			<ThroughputBody
-				title={closedTitle(unit)}
+				title={heading}
 				startDate={dayOf(range.from)}
 				data={shown}
 				ownerKind={ownerKindOf(unit)}

@@ -12,6 +12,8 @@ import {
 } from "@mui/material";
 import { LineChart } from "@mui/x-charts";
 import type React from "react";
+import { useSizeWords } from "../../../hooks/ItemSizeWord";
+import { useChartHeading } from "../../../hooks/useChartHeading";
 import type {
 	ProcessBehaviorMetricType,
 	ProcessBehaviorSnapshot,
@@ -19,7 +21,6 @@ import type {
 import { processBehaviorMetricTypesFor } from "../../../models/Metrics/ProcessBehaviorSnapshot";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
-import { useSizeWords } from "./ItemSizeWord";
 import { OVER_TIME_EMPTY_COPY } from "./overTimeEmptyState";
 
 interface PbcOverTimeWidgetProps {
@@ -29,7 +30,6 @@ interface PbcOverTimeWidgetProps {
 	onMetricTypeChange: (metricType: ProcessBehaviorMetricType) => void;
 	/** Which families the toggle offers — only an upper level has feature sizes. */
 	ownerType: "team" | "portfolio";
-	title?: string;
 }
 
 /** Re-exported so tests assert the shipped string rather than a duplicated copy of the prose. */
@@ -134,10 +134,10 @@ const PbcOverTimeWidget: React.FC<PbcOverTimeWidgetProps> = ({
 	metricType,
 	onMetricTypeChange,
 	ownerType,
-	title = "PBC Over Time",
 }) => {
 	const theme = useTheme();
 	const { getTerm } = useTerminology();
+	const heading = useChartHeading("pbcOverTime");
 	const sizeTitle = useSizeWords().title;
 
 	const tabs = processBehaviorMetricTypesFor(ownerType).map((type) =>
@@ -176,7 +176,7 @@ const PbcOverTimeWidget: React.FC<PbcOverTimeWidgetProps> = ({
 						flexWrap: "wrap",
 					}}
 				>
-					<Typography variant="h6">{title}</Typography>
+					<Typography variant="h6">{heading}</Typography>
 					<ToggleButtonGroup
 						size="small"
 						exclusive

@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../../services/Api/ApiError";
 import type { IReportTemplates } from "../../models/Report";
-import {
-	COULD_NOT_SAVE,
-	NO_LONGER_EXISTS,
-	type RefusalWords,
-} from "./reportRefusalCopy";
+import type { RefusalWords } from "./refusalWords";
+import { COULD_NOT_SAVE, NO_LONGER_EXISTS } from "./reportRefusalCopy";
 import { reportTypes } from "./reportTypes";
 import {
 	canMoveOn,

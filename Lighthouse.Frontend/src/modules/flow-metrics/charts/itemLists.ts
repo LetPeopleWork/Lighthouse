@@ -4,6 +4,7 @@ import type { IWorkItem } from "../../../models/WorkItem";
 import type { RagTerms } from "../../../pages/Common/MetricsView/ragTypes";
 import type { ViewDataPayload } from "../../../pages/Common/MetricsView/WidgetShell";
 import { extractWorkItems } from "../../../pages/Common/MetricsView/workItemLookup";
+import { itemChartWordsOf } from "../../../utils/charts/chartWords";
 import {
 	buildSleRiskColumnDescriptor,
 	sleRiskColumnDescription,
@@ -11,8 +12,10 @@ import {
 } from "../../../utils/charts/sleRisk";
 import { type ChartUnit, ownerKindOf } from "./chartUnit";
 
-export const closedTitle = (unit: ChartUnit) => `${unit.itemsWord} Completed`;
-export const startedTitle = (unit: ChartUnit) => `${unit.itemsWord} Started`;
+export const closedTitle = (unit: ChartUnit) =>
+	itemChartWordsOf(unit.itemsWord).throughput;
+export const startedTitle = (unit: ChartUnit) =>
+	itemChartWordsOf(unit.itemsWord).arrivals;
 
 /** The list behind every chart about closed items. */
 export const closedItemsOf = (

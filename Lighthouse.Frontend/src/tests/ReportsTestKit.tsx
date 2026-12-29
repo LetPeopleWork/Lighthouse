@@ -431,9 +431,6 @@ export const enterNumber = async (field: HTMLElement, days: number) => {
 	await userEvent.type(field, String(days));
 };
 
-export const theMetricBox = async (name: string) =>
-	within(await theWizard()).findByRole("checkbox", { name });
-
 /** The notes area of a report, opened: it starts closed, so a test that reads or writes notes opens it first. */
 export const openTheNotesArea = async (): Promise<HTMLElement> => {
 	const area = await screen.findByTestId("report-notes");

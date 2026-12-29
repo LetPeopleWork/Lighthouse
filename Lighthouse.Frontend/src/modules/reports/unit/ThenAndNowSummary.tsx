@@ -6,9 +6,10 @@ import { useTerminology } from "../../../services/TerminologyContext";
 import type { IReport, IReportMetric } from "../models/Report";
 import { ChangeMarkIcon, type ChangeMarkKind } from "./panels/ChangeMarkIcon";
 import type { ChangeKind } from "./panels/changeSummary";
-import { verdictColours, visuallyHidden } from "./panels/ThenNowLineParts";
+import { verdictColours } from "./panels/ThenNowLineParts";
 import { ThenNowColumn, ThenNowColumns } from "./panels/ThenNowPanelFrame";
 import { DASH } from "./panels/thenNowComparison";
+import { visuallyHidden } from "./panels/visuallyHidden";
 import {
 	changeGroupLinesOf,
 	closedLineOf,
