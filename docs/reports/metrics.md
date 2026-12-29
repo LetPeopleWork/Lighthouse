@@ -42,7 +42,7 @@ Every row of **Sections** has a settings button. It opens the section's settings
 | Within SLE Over Time | **Horizon** (30, 60 or 90 days) | 30 days |
 | PBC Over Time | **Measure** | Throughput |
 
-**Filtered Throughput** is offered only with a Premium license and a forecast filter on the Team or Portfolio. If the license or the filter is gone later, the section says so in place of the chart.
+**Filtered Throughput** is offered only with a Premium license and when a forecast filter is set up. If the license or the filter is gone later, the section says so in place of the chart.
 
 When the same chart is in the report more than once and has no title, its name says what tells the copies apart, for example "Cycle Time Scatterplot (Lead Time)". Copies that do not differ are numbered.
 
