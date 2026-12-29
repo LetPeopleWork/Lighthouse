@@ -276,6 +276,10 @@ carries a `// biome-ignore lint/plugin: <reason>`.
   flake. Fix: `await` it, in a genuinely `async Task` method. Not automated because: S3168 and CS4014 catch
   `async void` and an un-awaited call inside an async method, but nothing flags a `Save()` dropped inside a
   plain `void` method.
+- **What a server records about a request comes after its answer**: request metrics and completion logs are
+  written once the client already holds the response, so a test that reads them right away is red once in many
+  runs. Fix: read again until it is there, up to a deadline. Not automated because: no tool knows which value is
+  written after the response.
 - **A queue that dedups by key must coalesce, not drop**: a trigger raised while the same key is in
   flight carries intent the running job has not read. A status handover must never pass through a
   terminal status. Fix: park the trigger and run once more on completion, and decide the follow-up

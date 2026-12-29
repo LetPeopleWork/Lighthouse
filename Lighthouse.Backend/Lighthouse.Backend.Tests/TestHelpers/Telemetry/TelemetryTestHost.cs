@@ -52,7 +52,21 @@ namespace Lighthouse.Backend.Tests.TestHelpers.Telemetry
             .OfType<RouteEndpoint>()
             .Any(endpoint => endpoint.RoutePattern.RawText is "/metrics" or "metrics");
 
-        public async Task<TelemetryResponse> GetMetricsAsync()
+        // A client has its answer a moment before the server records how long the request took, so a scrape right after it can come too early.
+        public async Task<TelemetryResponse> GetMetricsOnceTheyContainAsync(string metric)
+        {
+            var deadline = DateTime.UtcNow.AddSeconds(10);
+            var metrics = await GetMetricsAsync();
+            while (!metrics.Body.Contains(metric, StringComparison.Ordinal) && DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(50, CancellationToken.None);
+                metrics = await GetMetricsAsync();
+            }
+
+            return metrics;
+        }
+
+        private async Task<TelemetryResponse> GetMetricsAsync()
         {
             using var response = await client.GetAsync(MetricsPath);
             var body = await response.Content.ReadAsStringAsync();
