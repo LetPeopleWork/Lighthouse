@@ -162,12 +162,12 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             if (elapsedMs > SlowCreationMilliseconds)
             {
                 logger.LogWarning("report-creation-slow: report {ReportId} of level {OwnerLevel} unit {OwnerId} with template {TemplateKey}, {DaysBack} days back, {Charts} charts, took {ElapsedMs} ms to create",
-                    report.Id, owner.Level, owner.Id, report.TemplateKey, metrics.DaysBack, metrics.Sections.Count, elapsedMs);
+                    report.Id, owner.Level, owner.Id, report.TemplateKey, metrics.DaysBack, metrics.Sections?.Count, elapsedMs);
                 return;
             }
 
             logger.LogInformation("Report {ReportId} of level {OwnerLevel} unit {OwnerId} with template {TemplateKey}, {DaysBack} days back, {Charts} charts, was created in {ElapsedMs} ms",
-                report.Id, owner.Level, owner.Id, report.TemplateKey, metrics.DaysBack, metrics.Sections.Count, elapsedMs);
+                report.Id, owner.Level, owner.Id, report.TemplateKey, metrics.DaysBack, metrics.Sections?.Count, elapsedMs);
         }
     }
 }

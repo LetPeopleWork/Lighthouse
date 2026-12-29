@@ -26,14 +26,28 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
         }
 
         [Test]
-        public void A_metrics_report_cannot_be_changed_yet()
+        public void A_report_whose_sections_are_no_list_cannot_even_be_renamed()
+        {
+            var edited = Renamed("""{"range":{"daysBack":90},"sections":{"left":[]}}""");
+
+            Assert.That((edited.Status, edited.Code), Is.EqualTo((ReportOutcomeStatus.Unsupported, ReportRefusalCodes.TemplateNotSupported)));
+        }
+
+        [Test]
+        public void A_report_of_which_this_version_shows_no_section_can_still_be_renamed()
+        {
+            const string stored = """{"range":{"daysBack":90},"sections":[{"id":"intro","kind":"text"}]}""";
+
+            var edited = Renamed(stored);
+
+            Assert.That((edited.Value?.PayloadJson, string.Join(",", edited.Value?.ShownIds ?? [])), Is.EqualTo((stored, "intro")));
+        }
+
+        private static ReportOutcome<StoredReportContent> Renamed(string stored)
         {
             var report = Report.For(Checkout, MetricsReportTemplate.TemplateKey, "Flow", Now.UtcDateTime);
-            report.TemplatePayloadJson = """{"range":{"daysBack":90},"sections":[]}""";
-
-            var edited = Subject().Edit(report, new ReportEdit("Renamed", [], report.ConcurrencyToken, null), Calendar);
-
-            Assert.That((edited.Code, edited.Value), Is.EqualTo((ReportRefusalCodes.TemplateNotSupported, (StoredReportContent?)null)));
+            report.TemplatePayloadJson = stored;
+            return Subject().Edit(report, new ReportEdit("Renamed", [], report.ConcurrencyToken, null), Calendar);
         }
 
         private static MetricsReportTemplate Subject() => new(new FakeLighthouseClock(Now));

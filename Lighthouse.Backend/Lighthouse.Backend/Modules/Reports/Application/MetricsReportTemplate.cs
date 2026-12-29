@@ -27,25 +27,32 @@ namespace Lighthouse.Backend.Modules.Reports.Application
         public ReportOutcome<StoredReportContent> Freeze(ReportOwner owner, NewReport request, ReportLayoutChoice layout, ReportCalendar calendar)
         {
             // REST has no way to name charts, so a report asked for there has none.
-            if (layout.Metrics is not AskedMetricsReport asked)
+            if (layout.Metrics is not { DaysBack: int daysBack, Sections: { } sectionsAsked })
             {
                 return ReportOutcome<StoredReportContent>.Refused(ReportRefusalCodes.NoSection);
             }
 
-            var range = MetricsReportRange.Of(asked.DaysBack);
-            var sections = MetricsReportSections.New(asked.Sections, owner.Role);
-            if (range.Value is not MetricsReportRange days || sections.Value is not MetricsReportSections charts)
-            {
-                return new ReportOutcome<StoredReportContent>(ReportOutcomeStatus.Refused, null, range.Code ?? sections.Code);
-            }
-
-            return ReportOutcome<StoredReportContent>.Done(new StoredReportContent(
-                new MetricsReportPayload(days.Stored(), charts.Stored()).ToJson(),
-                [.. charts.Sections.Select(section => section.Id)]));
+            return ContentOf(
+                MetricsReportRange.Of(daysBack),
+                MetricsReportSections.New(sectionsAsked, owner.Role),
+                (days, charts) => new MetricsReportPayload(days.Stored(), charts.Stored()).ToJson());
         }
 
         public ReportOutcome<StoredReportContent> Edit(Report report, ReportEdit edit, ReportCalendar calendar)
-            => ReportOutcome<StoredReportContent>.Unsupported(ReportRefusalCodes.TemplateNotSupported);
+        {
+            if (MetricsReportPayload.ReadToChange(report.TemplatePayloadJson) is not MetricsReportPayload stored || MetricsReportRange.Read(stored.Range) is not MetricsReportRange storedDays)
+            {
+                return ReportOutcome<StoredReportContent>.Unsupported(ReportRefusalCodes.TemplateNotSupported);
+            }
+
+            var storedCharts = MetricsReportSections.Read(stored.Sections, report.OwnedBy().Role);
+            var asked = edit.Layout.Metrics;
+
+            return ContentOf(
+                asked?.DaysBack is int daysBack ? MetricsReportRange.Of(daysBack) : ReportOutcome<MetricsReportRange>.Done(storedDays),
+                asked?.Sections is { } sections ? storedCharts.Edited(sections) : ReportOutcome<MetricsReportSections>.Done(storedCharts),
+                (days, charts) => new MetricsReportPayload(days.WrittenInto(stored.Range), charts.Stored()).WrittenInto(report.TemplatePayloadJson));
+        }
 
         public ReportRead Read(Report report, ReportCalendar calendar)
         {
@@ -76,6 +83,12 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             var owner = report.OwnedBy();
             return new ReportSummary(report.Id, report.Name, report.TemplateKey, StoredUnitKind.ReportOwnerKindOf(owner.Unit), owner.Level, owner.Id, clock.ToInstanceDay(report.CreatedAt));
         }
+
+        private static ReportOutcome<StoredReportContent> ContentOf(
+            ReportOutcome<MetricsReportRange> range, ReportOutcome<MetricsReportSections> sections, Func<MetricsReportRange, MetricsReportSections, string> payloadWith)
+            => range.Value is MetricsReportRange days && sections.Value is MetricsReportSections charts
+                ? ReportOutcome<StoredReportContent>.Done(new StoredReportContent(payloadWith(days, charts), charts.StoredIds()))
+                : new ReportOutcome<StoredReportContent>(ReportOutcomeStatus.Refused, null, range.Code ?? sections.Code);
 
         private static MetricsReportPayload PayloadOf(Report report)
             => MetricsReportPayload.FromJson(report.TemplatePayloadJson) ?? throw new JsonException($"Report {report.Id} holds no metrics report payload");

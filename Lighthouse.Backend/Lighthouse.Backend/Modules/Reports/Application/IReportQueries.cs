@@ -18,6 +18,9 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         ReportOutcome<ReportRead> Get(ReportOwner owner, int reportId);
 
+        /// <summary>The type of a stored report, also one this version does not know; null when the owner holds no such report.</summary>
+        string? TemplateKeyOf(ReportOwner owner, int reportId);
+
         /// <summary>How the report is put together, read from its row alone and without working out a number.</summary>
         ReportOutcome<ReportLayout> Layout(ReportOwner owner, int reportId);
 
