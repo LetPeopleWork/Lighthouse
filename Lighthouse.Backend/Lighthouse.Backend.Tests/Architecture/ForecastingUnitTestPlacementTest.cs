@@ -38,7 +38,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("AddressableDrawStreamTest", "Domain"),
             ("ForecastRunThatCannotEndTest", "Domain"),
             ("RealityCheckVerdictPolicyTest", "Domain"),
-            ("BacktestPeriodsTest", "Application"),
             ("BacktestsTest", "Application"),
             ("ForecastBeyondTheHorizonTest", "Application"),
             ("ForecastDrawCoordinatesTest", "Application"),
