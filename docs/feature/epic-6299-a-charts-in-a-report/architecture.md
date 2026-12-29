@@ -35,7 +35,7 @@ A template, a chosen start for a report of any type, is built later. Nothing her
 #### D5
 
 ```text
-Notes in the PDF, no migration. On the server one shared piece of code, Application/StoredNotesChoice.cs, reads and writes the root member notesInPdf of the stored content for every type, called by ReportCommands after Freeze and after Edit and by ReportQueries.Layout. It is the member old Then & Now rows hold already, so they keep their choice, and every other member stays. A column was weighed: it needs a copy of old rows and two places to read during a rollback, for nothing a user gets. REST and openapi/v1.json stay; NewReport, ReportEdit and Report have the field in the schema already. In the browser the shared step draws the choice for every type.
+Notes in the PDF, no migration. On the server one shared piece of code, Application/StoredNotesChoice.cs, reads and writes the root member notesInPdf of the stored content for every type, called by ReportCommands after Freeze and after Edit and by ReportQueries.Layout. It is the member old Then & Now rows hold already, so they keep their choice, and every other member stays. A column was weighed: it needs a copy of old rows and two places to read during a rollback, for nothing a user gets. REST and openapi/v1.json stay; NewReport, ReportEdit and Report have the field in the schema already. In the browser the wizard holds the choice beside the type's draft and adds it to the request; the first slice does this for every type.
 ```
 
 #### D6
@@ -53,7 +53,7 @@ Second look at the risks, a walkthrough on paper with stressors not used to make
 #### D8
 
 ```text
-Self-falsification. Tried to break: 'an edit loses nothing' with an unknown member at every level of the stored tree (range, named section, its settings, root): broke the first design, holds now. 'Both lists of charts agree' with a chart added on one side only: was untested, now two tests read one file. 'The PDF waits for everything' with a slow parent name: broke the first design, holds now. 'No title twice' with the scatterplot and Within SLE: broke the first design, the body now draws the one title. 'The step knows no type' with the notes choice: broke the first design, the shared step draws it now. Left open: how paper breaks in Chromium's hidden frame and in WebKit.
+Self-falsification. Tried to break: 'an edit loses nothing' with an unknown member at every level of the stored tree (range, named section, its settings, root): broke the first design, holds now. 'Both lists of charts agree' with a chart added on one side only: was untested, now two tests read one file. 'The PDF waits for everything' with a slow parent name: broke the first design, holds now. 'No title twice' with the scatterplot and Within SLE: broke the first design, the body now draws the one title. 'The step knows no type' with the notes choice: broke the first design, the wizard holds and sends it now, no type sees it. Left open: how paper breaks in Chromium's hidden frame and in WebKit.
 ```
 
 ### Constraints
@@ -109,13 +109,19 @@ A report stores what to show, never a number; the browser asks the flow metrics 
 #### K9
 
 ```text
-'Include notes in the PDF' is a generic setting of any report (maintainer, 2026-12-29, V7). It belongs to the report whatever its type, and no type can leave it out.
+'Include notes in the PDF' is a generic setting of any report (maintainer, 2026-12-29, V7). It belongs to the report whatever its type; a type neither holds, sends, forgets nor changes it.
 ```
 
 #### K10
 
 ```text
 The sketches under 'Approved sketches' are binding for layout and wording: steps Type, Start, Sections; remove button instead of checkboxes; picker dialog; full-width sections; one portrait page per section in the PDF (maintainer, 2026-12-29, V3 and V6)
+```
+
+#### K11
+
+```text
+Notes in the PDF are a setting of any report, not of a type (maintainer, 2026-12-29, V7)
 ```
 
 ### Reuse
@@ -305,7 +311,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypeStepProps\.
 Create
 
 ```text
-Split out of reportTypes.ts
+Split out of reportTypes.ts; gives every step the choice about notes
 ```
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypeStep\.ts
@@ -321,7 +327,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypeDefinition\
 Create
 
 ```text
-Split out of reportTypes.ts
+Split out of reportTypes.ts; what a type answers cannot hold the choice about notes
 ```
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypes\.ts
@@ -362,22 +368,6 @@ Extend
 
 ```text
 Ticking and moving become adding, removing and the shared order; takes over rules from the slow tests
-```
-
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/SectionsStep\.tsx
-
-Extend
-
-```text
-Moved to sections/ and deleted here
-```
-
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/SectionRow\.tsx
-
-Extend
-
-```text
-Moved to sections/ and deleted here
 ```
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/SectionsStep\.test\.tsx
@@ -521,7 +511,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/notesInPdf\.ts
 Create
 
 ```text
-The rules of the choice, taken out of thenAndNowDraft.ts; no type owns them
+The rules of the choice and the one function that adds it to a request; taken out of thenAndNowDraft.ts
 ```
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/NotesInPdfChoice\.tsx
@@ -561,7 +551,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/thenAndNo
 Extend
 
 ```text
-The rules about notes move out
+Loses the choice about notes and its rules; what it answers no longer carries it
 ```
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/thenAndNowDraft\.test\.ts
@@ -569,15 +559,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/thenAndNo
 Extend
 
 ```text
-Import
-```
-
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/NotesInPdfChoice\.tsx
-
-Extend
-
-```text
-Moved to wizard/ and deleted here
+Its cases about notes move to notesInPdf.test.ts
 ```
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/ThenStep\.tsx
@@ -652,6 +634,38 @@ Extend
 Import
 ```
 
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/useNotesInPdf\.ts
+
+Create
+
+```text
+Holds the choice for both wizards; today it stands in the draft of Then & Now, which another type cannot use
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/notesInPdf\.test\.ts
+
+Create
+
+```text
+Its rules, moved from thenAndNowDraft.test.ts, and what is sent touched and untouched
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/ReportWizard\.tsx
+
+Extend
+
+```text
+Holds the choice, hands it to the steps, adds it to the request
+```
+
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/BulkReportWizard\.tsx
+
+Extend
+
+```text
+The same for several units
+```
+
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/sections\/SectionsStepOfAnyType\.test\.tsx
 
 #### Verification
@@ -681,11 +695,11 @@ In the step Sections of a made-up type with sections in two categories, one that
 ```
 
 ```text
-The step lists only what is in the report, numbered by its order; the picker stays open until Done, groups as promised, says No section matches, and names why a section cannot be added. The choice about notes stands above the name for both types and changes the draft of both. Then & Now starts with its five, sends the removed one still in sections but not in shownMetricKeys, brings its numbers back when it is added, and sends no sections when none was touched. The metric without a panel is not listed and stays as stored; with no listed section the step says No sections yet and does not go on
+The step lists only what is in the report, numbered by its order; the picker stays open until Done, groups as promised, says No section matches, and names why a section cannot be added. The choice about notes stands above the name for both types; when touched it is in what is sent for both, though neither type mentions it, and when not touched it is not sent. An edit starts with the report's own choice. Then & Now starts with its five, sends the removed one still in sections but not in shownMetricKeys, brings its numbers back when it is added, and sends no sections when none was touched. The metric without a panel is not listed and stays as stored; with no listed section the step says No sections yet and does not go on
 ```
 
 ```text
-A step that still draws checkboxes, lists a hidden metric, appends an added metric at its old place, groups a single category, forgets the numbers of a removed metric, shows the notes choice only for Then & Now, or saves with nothing listed because an unknown metric counts
+A step that still draws checkboxes, lists a hidden metric, appends an added metric at its old place, groups a single category, forgets the numbers of a removed metric, shows or sends the notes choice only for a type that knows of it, sends it untouched, or saves with nothing listed because an unknown metric counts
 ```
 
 ##### Promises
@@ -698,14 +712,16 @@ P3
 
 P4
 
+P13
+
 #### Prefactoring
 
 ```text
-Behaviour-free commits before the change, one decision per file. reportTypes.ts: split-now, ReportTypeStepProps to wizard/reportTypeStepProps.ts, ReportTypeStep to wizard/reportTypeStep.ts, ReportTypeDefinition to wizard/reportTypeDefinition.ts; the record of types stays. thenAndNow/sectionsDraft.ts: split-now, OfferedNumber with offeredNumbersOf, withNumberTicked, lacksANumber and everyShownMetricHasANumber to thenAndNow/metricNumbers.ts. reportRefusalCopy.ts: split-now, ReportRefusalCode to wizard/reportRefusalCode.ts, RefusalWords to wizard/refusalWords.ts, NotCreatedWords to wizard/notCreatedWords.ts. thenAndNow/thenAndNowDraft.ts: not-applicable, ReportWindow and WindowsRelation belong to the step Then, which this slice does not change; only its rules about notes move to wizard/notesInPdf.ts. panels/ThenNowLineParts.tsx: visuallyHidden moves to panels/visuallyHidden.ts. BulkReportWizard.tsx: not touched by this slice. thenAndNow/SectionsStep.tsx and SectionRow.tsx (one props type each): moved to wizard/sections/ still drawing checkboxes, with the Then & Now parts handed in by thenAndNow/ThenAndNowSectionsStep.tsx until the behaviour commit replaces that file by thenAndNowSections.ts. sections/SectionsStep.tsx then holds ListedSection beside its props: ListedSection goes with that commit. NotesInPdfChoice.tsx: moved to wizard/. Makes the shared step a change of one place.
+Behaviour-free commits before the change, one decision per file. reportTypes.ts: split-now, ReportTypeStepProps to wizard/reportTypeStepProps.ts, ReportTypeStep to wizard/reportTypeStep.ts, ReportTypeDefinition to wizard/reportTypeDefinition.ts; the record of types stays. thenAndNow/sectionsDraft.ts: split-now, OfferedNumber with offeredNumbersOf, withNumberTicked, lacksANumber and everyShownMetricHasANumber to thenAndNow/metricNumbers.ts. reportRefusalCopy.ts: split-now, ReportRefusalCode to wizard/reportRefusalCode.ts, RefusalWords to wizard/refusalWords.ts, NotCreatedWords to wizard/notCreatedWords.ts. thenAndNow/thenAndNowDraft.ts: not-applicable, ReportWindow and WindowsRelation belong to the step Then, which this slice does not change; its rules about notes and its two members for the choice move out. panels/ThenNowLineParts.tsx: visuallyHidden moves to panels/visuallyHidden.ts. ReportWizard.tsx and BulkReportWizard.tsx: not-applicable, their types are private to the components they describe; both get the choice about notes from wizard/useNotesInPdf.ts in place of the type's draft, and the requests stay as they are. That move is a commit of its own, and so is the split of reportRefusalCopy.ts; both come before the oracle. thenAndNow/SectionsStep.tsx and SectionRow.tsx (one props type each): moved to wizard/sections/ still drawing checkboxes, with the Then & Now parts handed in by thenAndNow/ThenAndNowSectionsStep.tsx until the behaviour commit replaces that file by thenAndNowSections.ts. sections/SectionsStep.tsx then holds ListedSection beside its props: ListedSection goes with that commit. NotesInPdfChoice.tsx: moved to wizard/. Makes the shared step a change of one place.
 ```
 
 ```text
-The wizard offers, orders, checks and sends what it does today; no test changes but its import path
+The wizard offers, orders, checks and sends what it does today, the choice about notes only when somebody touched it; the cases about notes move from thenAndNowDraft.test.ts to notesInPdf.test.ts, no other test changes but its import path
 ```
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypes\.test\.ts
@@ -715,6 +731,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypes\.test\.ts
 ```text
 pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard
 pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportSections.test.tsx
+pnpm --dir Lighthouse.Frontend test src/modules/reports/all/BulkReportWizard.test.tsx src/modules/reports/unit/ReportView.editWizard.test.tsx
 ```
 
 #### Records
@@ -722,11 +739,11 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportSections.test
 ##### Decisions
 
 ```text
-ReportTypeDefinition gets NO member. Its steps stay the one list of steps, and sectionsStepOf(sections), in wizard/sections/sectionsStepOf.ts, answers the step Sections for a type from its ReportTypeSections<TDraft>. ReportWizard, BulkReportWizard and the test kit keep reading type.steps, so both wizards get the step at once and a made-up type is tested without being registered.
+ReportTypeDefinition gets NO member; only what toNewReport and toChange answer gets narrower, see the notes in the PDF. Its steps stay the one list of steps, and sectionsStepOf(sections), in wizard/sections/sectionsStepOf.ts, answers the step Sections for a type from its ReportTypeSections<TDraft>. ReportWizard, BulkReportWizard and the test kit keep reading type.steps, so both wizards get the step at once and a made-up type is tested without being registered.
 ```
 
 ```text
-ReportTypeSections<TDraft>: offered(draft, context): OfferedSection[]; inReport(draft, context): SectionInReport[]; add(draft, context, key); remove(draft, context, id); move(draft, context, id, 'up' | 'down'); mayRepeat: boolean; nameOf(draft, context) and withName(draft, name); notesInPdfOf(draft) and withNotesInPdf(draft, choice); isComplete?(draft, context) for what the type asks beyond a name and one section; Settings? (component, props sectionId, draft, onChange, context, disabled). context is { templates, getTerm }. There is no slot for parts of a type below the list.
+ReportTypeSections<TDraft>: offered(draft, context): OfferedSection[]; inReport(draft, context): SectionInReport[]; add(draft, context, key); remove(draft, context, id); move(draft, context, id, 'up' | 'down'); mayRepeat: boolean; nameOf(draft, context) and withName(draft, name); isComplete?(draft, context) for what the type asks beyond a name and one section; Settings? (component, props sectionId, draft, onChange, context, disabled). context is { templates, getTerm }. There is no slot for parts of a type below the list.
 ```
 
 ```text
@@ -762,7 +779,7 @@ The acceptance designer may add these targets as empty shapes so the RED compile
 ```
 
 ```text
-Notes in the PDF: the shared step draws wizard/NotesInPdfChoice.tsx above the name, once, for every type; the rules (including brings the names) are in wizard/notesInPdf.ts. A type says only where its draft keeps the choice, with notesInPdfOf and withNotesInPdf, as it does for the name. Both are required members, so a type without them does not compile. What the type sends carries the choice when somebody changed it; the oracle of the slice that brings a type proves that for it.
+Notes in the PDF belong to the draft of the report, not to that of its type. wizard/useNotesInPdf.ts holds the choice beside the type's draft in both wizards, null while nobody touched it, and answers the choice as it stands: touched, else the edited report's own, else none. The wizards hand it to every step as the required props notesInPdf and onNotesInPdfChange of ReportTypeStepProps; the shared step draws wizard/NotesInPdfChoice.tsx from them above the name. One pure function, requestWithNotes(content, touched) in wizard/notesInPdf.ts, makes the request of a new report, of several new ones and of a change from what the type answered: it adds notesInPdf when touched and nothing otherwise, as today. toNewReport and toChange answer their request with notesInPdf?: never, so a type that sends the choice does not compile. ThenAndNowDraft loses notesInPdf and readNotesInPdf; notesInPdfOf and withNotesInPdf go.
 ```
 
 ```text
@@ -947,26 +964,6 @@ Extend
 
 ```text
 Ticking and moving become adding, removing and the shared order; takes over rules from the slow tests
-```
-
-SectionsStep
-
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/SectionsStep\.tsx\:40
-
-Extend
-
-```text
-Moved to sections/ and deleted here
-```
-
-SectionRow
-
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/SectionRow\.tsx\:21
-
-Extend
-
-```text
-Moved to sections/ and deleted here
 ```
 
 NO\_SECTION
@@ -1209,16 +1206,6 @@ Extend
 Import
 ```
 
-NotesInPdfChoice
-
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/NotesInPdfChoice\.tsx\:13
-
-Extend
-
-```text
-Moved to wizard/ and deleted here
-```
-
 ThenStep
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/ThenStep\.tsx\:21
@@ -1307,6 +1294,46 @@ Extend
 
 ```text
 Import
+```
+
+useNotesInPdf
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/useNotesInPdf\.ts
+
+CreateNew
+
+```text
+Holds the choice for both wizards; today it stands in the draft of Then & Now, which another type cannot use
+```
+
+notesInPdf
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/notesInPdf\.test\.ts
+
+CreateNew
+
+```text
+Its rules, moved from thenAndNowDraft.test.ts, and what is sent touched and untouched
+```
+
+ReportWizard
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/ReportWizard\.tsx\:53
+
+Extend
+
+```text
+Holds the choice, hands it to the steps, adds it to the request
+```
+
+BulkReportWizard
+
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/BulkReportWizard\.tsx\:332
+
+Extend
+
+```text
+The same for several units
 ```
 
 ##### Impact
@@ -1408,7 +1435,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypeStepProps\.
 Changed
 
 ```text
-Split out of reportTypes.ts
+Split out of reportTypes.ts; gives every step the choice about notes
 ```
 
 implementation
@@ -1428,7 +1455,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/reportTypeDefinition\
 Changed
 
 ```text
-Split out of reportTypes.ts
+Split out of reportTypes.ts; what a type answers cannot hold the choice about notes
 ```
 
 implementation
@@ -1479,26 +1506,6 @@ Changed
 
 ```text
 Ticking and moving become adding, removing and the shared order; takes over rules from the slow tests
-```
-
-implementation
-
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/SectionsStep\.tsx
-
-Changed
-
-```text
-Moved to sections/ and deleted here
-```
-
-implementation
-
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/SectionRow\.tsx
-
-Changed
-
-```text
-Moved to sections/ and deleted here
 ```
 
 test
@@ -1678,7 +1685,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/notesInPdf\.ts
 Changed
 
 ```text
-The rules of the choice, taken out of thenAndNowDraft.ts; no type owns them
+The rules of the choice and the one function that adds it to a request; taken out of thenAndNowDraft.ts
 ```
 
 implementation
@@ -1728,7 +1735,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/thenAndNo
 Changed
 
 ```text
-The rules about notes move out
+Loses the choice about notes and its rules; what it answers no longer carries it
 ```
 
 test
@@ -1738,17 +1745,7 @@ Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/thenAndNo
 Changed
 
 ```text
-Import
-```
-
-implementation
-
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/NotesInPdfChoice\.tsx
-
-Changed
-
-```text
-Moved to wizard/ and deleted here
+Its cases about notes move to notesInPdf.test.ts
 ```
 
 implementation
@@ -1841,6 +1838,46 @@ Changed
 Import
 ```
 
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/useNotesInPdf\.ts
+
+Changed
+
+```text
+Holds the choice for both wizards; today it stands in the draft of Then & Now, which another type cannot use
+```
+
+test
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/notesInPdf\.test\.ts
+
+Changed
+
+```text
+Its rules, moved from thenAndNowDraft.test.ts, and what is sent touched and untouched
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/ReportWizard\.tsx
+
+Changed
+
+```text
+Holds the choice, hands it to the steps, adds it to the request
+```
+
+implementation
+
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/BulkReportWizard\.tsx
+
+Changed
+
+```text
+The same for several units
+```
+
 ##### Agreement
 
 None.
@@ -1910,6 +1947,10 @@ groupsOf
 newSectionId
 
 \(ids\: readonly string\[\]\) \=\> string
+
+requestWithNotes
+
+\<T extends \{ notesInPdf\?\: never \}\>\(content\: T\, touched\: ReportNotesInPdf \| null\) \=\> Omit\<T\, \'notesInPdf\'\> \& \{ notesInPdf\?\: ReportNotesInPdf \}
 
 ##### Laws
 
@@ -3306,15 +3347,15 @@ None.
 #### Public oracle
 
 ```text
-Through the schema: create a report of the type metrics on a leaf and an upper unit and read it, also on a later day, with a chart twice, a chart of another level, 0 and 3651 days, no section, notes with names, a stored section of an unknown kind, a full type. In the browser: walk the wizard Type, Start, Sections, include the notes, and open such a report with one chart failing
+Through the schema: create a report of the type metrics on a leaf and an upper unit and read it, also on a later day, with a chart twice, a chart of another level, 0 and 3651 days, no section, notes with names, a stored section of an unknown kind, a full type. In the browser: walk the wizard Type, Start, Sections, and open such a report with one chart failing
 ```
 
 ```text
-The report answers the days up to today, both included, its sections in order with ids of their own, and the choice about notes; each wrong request is refused with its reason and stores nothing; the unknown section is skipped when read. The wizard sends days, charts and the choice. The page shows every chart under one title, the failing one says Could not load with Retry while the others show, and a full type says so on the type step
+The report answers the days up to today, both included, its sections in order with ids of their own, and the choice about notes; each wrong request is refused with its reason and stores nothing; the unknown section is skipped when read. The wizard sends days and charts. The page shows every chart under one title, the failing one says Could not load with Retry while the others show, and a full type says so on the type step
 ```
 
 ```text
-Storing the days instead of their number, refusing the same chart twice, offering a chart the level lacks, dropping the choice about notes for the new type, a title drawn twice, blocking the type step only when every type is full, or offering the type in the wizard for several units
+Storing the days instead of their number, refusing the same chart twice, offering a chart the level lacks, the server dropping the choice about notes for the new type, a title drawn twice, blocking the type step only when every type is full, or offering the type in the wizard for several units
 ```
 
 ##### Promises
@@ -3335,10 +3376,12 @@ P9
 
 P10
 
+P13
+
 #### Prefactoring
 
 ```text
-Behaviour-free commits before the change, one decision per file. Domain/EditedReport.cs: one type, renamed to StoredReportContent and answered by Freeze too, so ReportCommands takes the shown ids from the type in both cases. ThenAndNowTemplate.cs: one type; the notes choice moves out into StoredNotesChoice.cs. IReportTemplate.cs: not-applicable, ReportCalendar is its parameter and both are listed as one port file. BaseMetricsView.tsx: one type; the unit's words for a chart's info text move to flow-metrics/dashboard/useChartInfo.ts. The headings of the 23 charts are read from utils/charts/chartWords.ts, the tab reads the same. ReportView.tsx: one type; what is drawn for Then & Now moves to unit/ThenAndNowReport.tsx. models/Report.ts: split-now, the wire types of one Then & Now report move to models/thenAndNowReport.ts. ReportList.tsx: split-now, ReportListActions and ReportListEditorActions to unit/reportListActions.ts; its props stay with it. ReportsApi.ts: not-applicable, the interface and its one implementation; moving it would touch seven more files that only import it, with nothing here made easier. BulkReportWizard.tsx: not-applicable, five types private to the components in it. reportAnswers.ts: not-applicable, private shapes of one answer. CycleTimeScatterPlotChart.tsx, WorkItemAgingChart.tsx, LoadBalanceMatrixChart.tsx, CumulativeStateTimeChart.tsx, FeatureSizeScatterPlotChart.tsx, EstimationVsCycleTimeChart.tsx, ProcessBehaviourChart.tsx, PercentilesOverTimeWidget.tsx, PbcOverTimeWidget.tsx, WithinSleOverTimeWidget.tsx, useProcessBehaviourChart.tsx: not-applicable, only the line of the heading changes; their further types are private shapes of the drawing.
+First, a behaviour-free commit of its own before the oracle: the headings of the 23 charts move from the chart bodies and their hooks to utils/charts/chartWords.ts and are read through hooks/useChartHeading.ts; the Metrics tab shows the same texts. Name in a report and context/ChartNaming.tsx come with the change. Then further behaviour-free commits, one decision per file. Domain/EditedReport.cs: one type, renamed to StoredReportContent and answered by Freeze too, so ReportCommands takes the shown ids from the type in both cases. ThenAndNowTemplate.cs: one type; the notes choice moves out into StoredNotesChoice.cs. IReportTemplate.cs: not-applicable, ReportCalendar is its parameter and both are listed as one port file. BaseMetricsView.tsx: one type; the unit's words for a chart's info text move to flow-metrics/dashboard/useChartInfo.ts. ReportView.tsx: one type; what is drawn for Then & Now moves to unit/ThenAndNowReport.tsx. models/Report.ts: split-now, the wire types of one Then & Now report move to models/thenAndNowReport.ts. ReportList.tsx: split-now, ReportListActions and ReportListEditorActions to unit/reportListActions.ts; its props stay with it. ReportsApi.ts: not-applicable, the interface and its one implementation; moving it would touch seven more files that only import it, with nothing here made easier. BulkReportWizard.tsx: not-applicable, five types private to the components in it. reportAnswers.ts: not-applicable, private shapes of one answer. CycleTimeScatterPlotChart.tsx, WorkItemAgingChart.tsx, LoadBalanceMatrixChart.tsx, CumulativeStateTimeChart.tsx, FeatureSizeScatterPlotChart.tsx, EstimationVsCycleTimeChart.tsx, ProcessBehaviourChart.tsx, PercentilesOverTimeWidget.tsx, PbcOverTimeWidget.tsx, WithinSleOverTimeWidget.tsx, useProcessBehaviourChart.tsx: not-applicable, only the line of the heading changes; their further types are private shapes of the drawing.
 ```
 
 ```text
@@ -3354,6 +3397,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualified
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~ReportSectionsOverGraphQlTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~ReportNotesInPdfAreKeptTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'
 pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportView.test.tsx src/pages/Common/MetricsView/BaseMetricsView.test.tsx
+pnpm --dir Lighthouse.Frontend test src/components/Common/Charts src/modules/flow-metrics
 ```
 
 #### Records
@@ -3465,11 +3509,11 @@ Browser types: ReportTemplateKey gains metrics; IReport and INewReport become un
 ```
 
 ```text
-The wizard's chosen type becomes state; changing it starts a new draft. TypeStep holds a full type disabled with the cap sentence naming that type, and starts on the first free one.
+The wizard's chosen type becomes state; changing it starts a new draft of the type and keeps the choice about notes, which is the report's. TypeStep holds a full type disabled with the cap sentence naming that type, and starts on the first free one.
 ```
 
 ```text
-The type's texts: title 'Metrics', purpose 'The charts you pick, always up to date.', first name 'Metrics, last 90 days' following the days until the user types one. Its sections may repeat, so a chart in the report keeps its Add button and says 'in report' beside it; add gives the new row its id with newSectionId. Its draft keeps the choice about notes and toNewReport sends it. A report whose sections are all unknown to this version says 'This version can show none of the sections of this report.'
+The type's texts: title 'Metrics', purpose 'The charts you pick, always up to date.', first name 'Metrics, last 90 days' following the days until the user types one. Its sections may repeat, so a chart in the report keeps its Add button and says 'in report' beside it; add gives the new row its id with newSectionId. A report whose sections are all unknown to this version says 'This version can show none of the sections of this report.'
 ```
 
 ```text
@@ -6690,32 +6734,6 @@ None
 
 reportCharts\.ts
 
-###### Y8
-
-Bypass
-
-```text
-A type's toNewReport leaves the choice about notes out
-```
-
-```text
-The step shows the choice for every type
-```
-
-```text
-Nothing
-```
-
-```text
-A choice made and not stored
-```
-
-```text
-A later type must have it in its own oracle, as this one has
-```
-
-metricsReportDraft\.ts
-
 ###### Y9
 
 Stressor
@@ -7306,6 +7324,8 @@ P10
 P11
 
 P12
+
+P13
 
 #### Prefactoring
 
@@ -9168,6 +9188,8 @@ P4
 
 P8
 
+P13
+
 #### Prefactoring
 
 None.
@@ -9209,7 +9231,7 @@ The name of a report being edited is what is stored and no longer follows the da
 ```
 
 ```text
-The choice about notes is read into the draft and sent when somebody changed it; StoredNotesChoice stores it as for every type, nothing is added on the server.
+The choice about notes needs nothing here: the wizard sends it since the first slice and StoredNotesChoice stores it since the second. The server oracle has one row for it on this type.
 ```
 
 ```text

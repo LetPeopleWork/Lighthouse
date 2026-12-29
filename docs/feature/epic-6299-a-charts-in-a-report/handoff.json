@@ -4,8 +4,8 @@
 "C": 6,
 "D": 8,
 "E": 17,
-"F": 693,
-"K": 10,
+"F": 719,
+"K": 11,
 "L": 12,
 "P": 13,
 "S": 4,
@@ -59,11 +59,15 @@
 },
 {
 "id": "K9",
-"text": "F441"
+"text": "F696"
 },
 {
 "id": "K10",
 "text": "F398"
+},
+{
+"id": "K11",
+"text": "F693"
 }
 ],
 "decisions": [
@@ -85,7 +89,7 @@
 },
 {
 "id": "D5",
-"text": "F436"
+"text": "F694"
 },
 {
 "id": "D6",
@@ -97,7 +101,7 @@
 },
 {
 "id": "D8",
-"text": "F439"
+"text": "F695"
 }
 ],
 "equality": [
@@ -119,21 +123,23 @@
 "oracle": "Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStepOfAnyType.test.tsx",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.test.ts",
-"move": "F456",
-"preserved": "F79",
+"move": "F715",
+"preserved": "F716",
 "verification": [
 "pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard",
-"pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportSections.test.tsx"
+"pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportSections.test.tsx",
+"pnpm --dir Lighthouse.Frontend test src/modules/reports/all/BulkReportWizard.test.tsx src/modules/reports/unit/ReportView.editWizard.test.tsx"
 ]
 },
 "public_oracle": {
-"expected": "F454",
-"falsifier": "F455",
+"expected": "F713",
+"falsifier": "F714",
 "promises": [
 "P1",
 "P2",
 "P3",
-"P4"
+"P4",
+"P13"
 ],
 "stimulus": "F453"
 },
@@ -199,11 +205,15 @@
 {
 "name": "newSectionId",
 "signature": "(ids: readonly string[]) => string"
+},
+{
+"name": "requestWithNotes",
+"signature": "<T extends { notesInPdf?: never }>(content: T, touched: ReportNotesInPdf | null) => Omit<T, 'notesInPdf'> & { notesInPdf?: ReportNotesInPdf }"
 }
 ],
 "decisions": [
-"F80",
-"F457",
+"F717",
+"F718",
 "F82",
 "F83",
 "F84",
@@ -212,7 +222,7 @@
 "F87",
 "F88",
 "F89",
-"F459",
+"F719",
 "F460",
 "F461"
 ],
@@ -275,7 +285,7 @@
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeStepProps.ts",
-"reason": "F55"
+"reason": "F704"
 },
 {
 "decision": "Changed",
@@ -287,7 +297,7 @@
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeDefinition.ts",
-"reason": "F55"
+"reason": "F705"
 },
 {
 "decision": "Changed",
@@ -318,18 +328,6 @@
 "kind": "test",
 "locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/sectionsDraft.test.ts",
 "reason": "F60"
-},
-{
-"decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.tsx",
-"reason": "F61"
-},
-{
-"decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionRow.tsx",
-"reason": "F61"
 },
 {
 "decision": "Changed",
@@ -437,7 +435,7 @@
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/notesInPdf.ts",
-"reason": "F443"
+"reason": "F706"
 },
 {
 "decision": "Changed",
@@ -467,19 +465,13 @@
 "decision": "Changed",
 "kind": "implementation",
 "locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.ts",
-"reason": "F447"
+"reason": "F707"
 },
 {
 "decision": "Changed",
 "kind": "test",
 "locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.test.ts",
-"reason": "F448"
-},
-{
-"decision": "Changed",
-"kind": "implementation",
-"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/NotesInPdfChoice.tsx",
-"reason": "F449"
+"reason": "F708"
 },
 {
 "decision": "Changed",
@@ -534,6 +526,30 @@
 "kind": "implementation",
 "locator": "Lighthouse.Frontend/src/modules/reports/unit/ThenAndNowSummary.tsx",
 "reason": "F448"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/useNotesInPdf.ts",
+"reason": "F709"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/notesInPdf.test.ts",
+"reason": "F710"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx",
+"reason": "F711"
+},
+{
+"decision": "Changed",
+"kind": "implementation",
+"locator": "Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.tsx",
+"reason": "F712"
 }
 ],
 "laws": [
@@ -711,18 +727,6 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.tsx:40",
-"reason": "F61",
-"symbol": "SectionsStep"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionRow.tsx:21",
-"reason": "F61",
-"symbol": "SectionRow"
-},
-{
-"decision": "Extend",
 "locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.test.tsx:20",
 "reason": "F62",
 "symbol": "NO_SECTION"
@@ -867,12 +871,6 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/NotesInPdfChoice.tsx:13",
-"reason": "F449",
-"symbol": "NotesInPdfChoice"
-},
-{
-"decision": "Extend",
 "locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/ThenStep.tsx:21",
 "reason": "F450",
 "symbol": "ThenStep"
@@ -924,6 +922,30 @@
 "locator": "Lighthouse.Frontend/src/modules/reports/unit/ThenAndNowSummary.tsx:82",
 "reason": "F448",
 "symbol": "ThenAndNowSummary"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/useNotesInPdf.ts",
+"reason": "F709",
+"symbol": "useNotesInPdf"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/notesInPdf.test.ts",
+"reason": "F710",
+"symbol": "notesInPdf"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx:53",
+"reason": "F711",
+"symbol": "ReportWizard"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.tsx:332",
+"reason": "F712",
+"symbol": "BulkReportWizard"
 }
 ],
 "risks": [
@@ -1013,7 +1035,7 @@
 {
 "change": "Create",
 "path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeStepProps.ts",
-"reason": "F55"
+"reason": "F704"
 },
 {
 "change": "Create",
@@ -1023,7 +1045,7 @@
 {
 "change": "Create",
 "path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeDefinition.ts",
-"reason": "F55"
+"reason": "F705"
 },
 {
 "change": "Extend",
@@ -1049,16 +1071,6 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/sectionsDraft.test.ts",
 "reason": "F60"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.tsx",
-"reason": "F61"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionRow.tsx",
-"reason": "F61"
 },
 {
 "change": "Extend",
@@ -1148,7 +1160,7 @@
 {
 "change": "Create",
 "path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/notesInPdf.ts",
-"reason": "F443"
+"reason": "F706"
 },
 {
 "change": "Create",
@@ -1173,17 +1185,12 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.ts",
-"reason": "F447"
+"reason": "F707"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.test.ts",
-"reason": "F448"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/NotesInPdfChoice.tsx",
-"reason": "F449"
+"reason": "F708"
 },
 {
 "change": "Extend",
@@ -1229,6 +1236,26 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/modules/reports/unit/ThenAndNowSummary.tsx",
 "reason": "F448"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/useNotesInPdf.ts",
+"reason": "F709"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/notesInPdf.test.ts",
+"reason": "F710"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx",
+"reason": "F711"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.tsx",
+"reason": "F712"
 }
 ],
 "verification": [
@@ -1241,18 +1268,19 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Reports/Application/ReportCommandsTest.cs",
-"move": "F494",
+"move": "F700",
 "preserved": "F495",
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~ReportCommandsTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~ReportSectionsOverGraphQlTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~ReportNotesInPdfAreKeptTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
-"pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportView.test.tsx src/pages/Common/MetricsView/BaseMetricsView.test.tsx"
+"pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/ReportView.test.tsx src/pages/Common/MetricsView/BaseMetricsView.test.tsx",
+"pnpm --dir Lighthouse.Frontend test src/components/Common/Charts src/modules/flow-metrics"
 ]
 },
 "public_oracle": {
-"expected": "F492",
-"falsifier": "F493",
+"expected": "F698",
+"falsifier": "F699",
 "promises": [
 "P1",
 "P2",
@@ -1261,9 +1289,10 @@
 "P6",
 "P7",
 "P9",
-"P10"
+"P10",
+"P13"
 ],
-"stimulus": "F491"
+"stimulus": "F697"
 },
 "records": {
 "agreement": [
@@ -1459,8 +1488,8 @@
 "F240",
 "F241",
 "F513",
-"F243",
-"F514",
+"F701",
+"F702",
 "F245",
 "F515",
 "F516"
@@ -3176,16 +3205,6 @@
 "source": "F300"
 },
 {
-"allowed": "F302",
-"forbidden": "F542",
-"id": "Y8",
-"kind": "Bypass",
-"owner": "metricsReportDraft.ts",
-"preserved": "F541",
-"residue": "F543",
-"source": "F540"
-},
-{
 "allowed": "F546",
 "forbidden": "F547",
 "id": "Y9",
@@ -3917,7 +3936,8 @@
 "P4",
 "P10",
 "P11",
-"P12"
+"P12",
+"P13"
 ],
 "stimulus": "F665"
 },
@@ -5071,7 +5091,8 @@
 "promises": [
 "P1",
 "P4",
-"P8"
+"P8",
+"P13"
 ],
 "stimulus": "F576"
 },
@@ -5164,7 +5185,7 @@
 "F584",
 "F585",
 "F586",
-"F587",
+"F703",
 "F588",
 "F589"
 ],
@@ -6077,7 +6098,6 @@
 "F24": "A report stores what to show, never a number; the browser asks the flow metrics for the numbers as the Metrics tab does (ADR-305, maintainer, 2026-12-26)",
 "F240": "Retry asks again every failed flow-metrics answer of this unit that is on the page, because sections share answers; what has answered is not asked again. A failed unit read makes every section fail and is asked again the same way.",
 "F241": "The page takes From and To from the server's answer, never from the browser's clock, and the time of the last update from the unit useChartUnit reads.",
-"F243": "The wizard's chosen type becomes state; changing it starts a new draft. TypeStep holds a full type disabled with the cap sentence naming that type, and starts on the first free one.",
 "F245": "Usage data: UsageDataReportTemplate.Metrics is the next number, and the browser leaves reportSections out unless the type reports them. An empty list would make the gate refuse the whole event.",
 "F25": "Story 6997, first part: the sections of a Then & Now report are added from a picker with a search, moved and removed, in a step any report type can use",
 "F252": "Created by an earlier slice of this feature; here: The context gains the word for the level's items",
@@ -6266,13 +6286,10 @@
 "F433": "Fails chosen sections in one browser engine. That every single answer arrived after the export started is seen only through failures and changed data; the timing rule itself rests on tests.",
 "F434": "Story 6997, second part: a user creates a report from the charts they pick and a number of days back, and opens it",
 "F435": "Story 6997, third part: a user changes a metrics report: its name, its days back and its sections",
-"F436": "Notes in the PDF, no migration. On the server one shared piece of code, Application/StoredNotesChoice.cs, reads and writes the root member notesInPdf of the stored content for every type, called by ReportCommands after Freeze and after Edit and by ReportQueries.Layout. It is the member old Then & Now rows hold already, so they keep their choice, and every other member stays. A column was weighed: it needs a copy of old rows and two places to read during a rollback, for nothing a user gets. REST and openapi/v1.json stay; NewReport, ReportEdit and Report have the field in the schema already. In the browser the shared step draws the choice for every type.",
 "F437": "The order of delivery is S1, S2, S4, S3. S2 creates and opens a metrics report, S4 changes one, S3 exports it. No oracle file, kit or sample is shared by two slices.",
 "F438": "Second look at the risks, a walkthrough on paper with stressors not used to make the design, nothing executed. (1) A later version stored settings, this one is rolled back to and renames the report: the first design lost them; now kept, S4. (2) A page is open over midnight: days and numbers both come from the answers read before, so they agree; the next opening moves on. (3) The unit moves to another level or is deleted while the page is open: sections say Could not load; the next read skips charts the new level lacks and keeps them stored. (4) A chart is taken out of the product: skipped, kept. (5) The licence lapses with two metrics reports: both open, change and delete; only a new one is refused. (6) Two exports at once: each counts only what arrived after its own start. (7) A 100 character name on paper: the title takes a second line, about 182 of the 186 mm in landscape A4; a third would push the credit to the next page, never cut a chart. (8) The same chart twice and failing: both say so, one Retry brings both back. (9) A read a chart makes beside the counted ones: found the names of parents, the SLE risk and blackout periods; counted now, S3.",
-"F439": "Self-falsification. Tried to break: 'an edit loses nothing' with an unknown member at every level of the stored tree (range, named section, its settings, root): broke the first design, holds now. 'Both lists of charts agree' with a chart added on one side only: was untested, now two tests read one file. 'The PDF waits for everything' with a slow parent name: broke the first design, holds now. 'No title twice' with the scatterplot and Within SLE: broke the first design, the body now draws the one title. 'The step knows no type' with the notes choice: broke the first design, the shared step draws it now. Left open: how paper breaks in Chromium's hidden frame and in WebKit.",
 "F44": "How a draft is kept, which component draws a row, or when an answer was cached",
 "F440": "No migration, no new permission, no new REST route. A schema change only adds. Constructors keep at most 7 parameters.",
-"F441": "'Include notes in the PDF' is a generic setting of any report (maintainer, 2026-12-29, V7). It belongs to the report whatever its type, and no type can leave it out.",
 "F442": "Split out of reportRefusalCopy.ts",
 "F443": "The rules of the choice, taken out of thenAndNowDraft.ts; no type owns them",
 "F444": "The control, moved here from thenAndNow",
@@ -6280,18 +6297,12 @@
 "F446": "Hands Then & Now's parts in between the moves and the change; gone at the end of the slice",
 "F447": "The rules about notes move out",
 "F448": "Import",
-"F449": "Moved to wizard/ and deleted here",
 "F45": "Two reports are equal when they show the same sections in the same order with the same settings for the same days",
 "F450": "Import of the split types",
 "F451": "Split out of ThenNowLineParts.tsx; the shared step may not reach into Then & Now's panels for it",
 "F452": "Loses visuallyHidden",
 "F453": "In the step Sections of a made-up type with sections in two categories, one that may repeat and one that may not be added, and of Then & Now: press Add sections, search, Add, Done, move, remove, tick 'Include notes in the PDF', then save; open a Then & Now report that shows a metric this version has no panel for",
-"F454": "The step lists only what is in the report, numbered by its order; the picker stays open until Done, groups as promised, says No section matches, and names why a section cannot be added. The choice about notes stands above the name for both types and changes the draft of both. Then & Now starts with its five, sends the removed one still in sections but not in shownMetricKeys, brings its numbers back when it is added, and sends no sections when none was touched. The metric without a panel is not listed and stays as stored; with no listed section the step says No sections yet and does not go on",
-"F455": "A step that still draws checkboxes, lists a hidden metric, appends an added metric at its old place, groups a single category, forgets the numbers of a removed metric, shows the notes choice only for Then & Now, or saves with nothing listed because an unknown metric counts",
-"F456": "Behaviour-free commits before the change, one decision per file. reportTypes.ts: split-now, ReportTypeStepProps to wizard/reportTypeStepProps.ts, ReportTypeStep to wizard/reportTypeStep.ts, ReportTypeDefinition to wizard/reportTypeDefinition.ts; the record of types stays. thenAndNow/sectionsDraft.ts: split-now, OfferedNumber with offeredNumbersOf, withNumberTicked, lacksANumber and everyShownMetricHasANumber to thenAndNow/metricNumbers.ts. reportRefusalCopy.ts: split-now, ReportRefusalCode to wizard/reportRefusalCode.ts, RefusalWords to wizard/refusalWords.ts, NotCreatedWords to wizard/notCreatedWords.ts. thenAndNow/thenAndNowDraft.ts: not-applicable, ReportWindow and WindowsRelation belong to the step Then, which this slice does not change; only its rules about notes move to wizard/notesInPdf.ts. panels/ThenNowLineParts.tsx: visuallyHidden moves to panels/visuallyHidden.ts. BulkReportWizard.tsx: not touched by this slice. thenAndNow/SectionsStep.tsx and SectionRow.tsx (one props type each): moved to wizard/sections/ still drawing checkboxes, with the Then & Now parts handed in by thenAndNow/ThenAndNowSectionsStep.tsx until the behaviour commit replaces that file by thenAndNowSections.ts. sections/SectionsStep.tsx then holds ListedSection beside its props: ListedSection goes with that commit. NotesInPdfChoice.tsx: moved to wizard/. Makes the shared step a change of one place.",
-"F457": "ReportTypeSections<TDraft>: offered(draft, context): OfferedSection[]; inReport(draft, context): SectionInReport[]; add(draft, context, key); remove(draft, context, id); move(draft, context, id, 'up' | 'down'); mayRepeat: boolean; nameOf(draft, context) and withName(draft, name); notesInPdfOf(draft) and withNotesInPdf(draft, choice); isComplete?(draft, context) for what the type asks beyond a name and one section; Settings? (component, props sectionId, draft, onChange, context, disabled). context is { templates, getTerm }. There is no slot for parts of a type below the list.",
 "F458": "Then & Now's own stays in thenAndNow/: thenAndNowSections.ts (its ReportTypeSections, in place of ThenAndNowSectionsStep.tsx), sectionsDraft.ts (SectionsDraft, shown and captured metrics, changedSectionsOf), metricNumbers.ts, MetricNumbersChoice as Settings. remove only takes the key out of shownMetricKeys; add puts it back and moves its entry behind the last one, so sections are then sent. withMetricTicked and listedMetricsOf go.",
-"F459": "Notes in the PDF: the shared step draws wizard/NotesInPdfChoice.tsx above the name, once, for every type; the rules (including brings the names) are in wizard/notesInPdf.ts. A type says only where its draft keeps the choice, with notesInPdfOf and withNotesInPdf, as it does for the name. Both are required members, so a type without them does not compile. What the type sends carries the choice when somebody changed it; the oracle of the slice that brings a type proves that for it.",
 "F46": "What a type says about its sections; no owner exists, today the step imports Then & Now's functions directly",
 "F460": "What the step LISTS decides. A shown metric this version has no panel for is not listed and not offered, and it stays as stored, in sections and in shownMetricKeys, whatever is moved, added or removed. With nothing listed the step says 'No sections yet' and the wizard does not save, even when such a metric is there: the user would otherwise save a report that looks empty.",
 "F461": "An unsaved section gets its id from newSectionId(ids) in wizard/sections/newSectionId.ts: 'new-<n>', n one above the highest such number in the draft. The id lives in the wizard only and is never sent; a section read from the server keeps its stored id. Then & Now needs none, its id is the metric key. A type whose sections repeat calls it in add; the made-up type of the oracle does.",
@@ -6327,10 +6338,6 @@
 "F489": "Split out of ReportList.tsx",
 "F49": "One rule for moving a section, taken out of moveSection of sectionsDraft.ts",
 "F490": "Offers Edit where the type can be changed",
-"F491": "Through the schema: create a report of the type metrics on a leaf and an upper unit and read it, also on a later day, with a chart twice, a chart of another level, 0 and 3651 days, no section, notes with names, a stored section of an unknown kind, a full type. In the browser: walk the wizard Type, Start, Sections, include the notes, and open such a report with one chart failing",
-"F492": "The report answers the days up to today, both included, its sections in order with ids of their own, and the choice about notes; each wrong request is refused with its reason and stores nothing; the unknown section is skipped when read. The wizard sends days, charts and the choice. The page shows every chart under one title, the failing one says Could not load with Retry while the others show, and a full type says so on the type step",
-"F493": "Storing the days instead of their number, refusing the same chart twice, offering a chart the level lacks, dropping the choice about notes for the new type, a title drawn twice, blocking the type step only when every type is full, or offering the type in the wizard for several units",
-"F494": "Behaviour-free commits before the change, one decision per file. Domain/EditedReport.cs: one type, renamed to StoredReportContent and answered by Freeze too, so ReportCommands takes the shown ids from the type in both cases. ThenAndNowTemplate.cs: one type; the notes choice moves out into StoredNotesChoice.cs. IReportTemplate.cs: not-applicable, ReportCalendar is its parameter and both are listed as one port file. BaseMetricsView.tsx: one type; the unit's words for a chart's info text move to flow-metrics/dashboard/useChartInfo.ts. The headings of the 23 charts are read from utils/charts/chartWords.ts, the tab reads the same. ReportView.tsx: one type; what is drawn for Then & Now moves to unit/ThenAndNowReport.tsx. models/Report.ts: split-now, the wire types of one Then & Now report move to models/thenAndNowReport.ts. ReportList.tsx: split-now, ReportListActions and ReportListEditorActions to unit/reportListActions.ts; its props stay with it. ReportsApi.ts: not-applicable, the interface and its one implementation; moving it would touch seven more files that only import it, with nothing here made easier. BulkReportWizard.tsx: not-applicable, five types private to the components in it. reportAnswers.ts: not-applicable, private shapes of one answer. CycleTimeScatterPlotChart.tsx, WorkItemAgingChart.tsx, LoadBalanceMatrixChart.tsx, CumulativeStateTimeChart.tsx, FeatureSizeScatterPlotChart.tsx, EstimationVsCycleTimeChart.tsx, ProcessBehaviourChart.tsx, PercentilesOverTimeWidget.tsx, PbcOverTimeWidget.tsx, WithinSleOverTimeWidget.tsx, useProcessBehaviourChart.tsx: not-applicable, only the line of the heading changes; their further types are private shapes of the drawing.",
 "F495": "Then & Now is created, edited, shown and printed as before; the Metrics tab shows the same headings and info texts",
 "F496": "Stored in the row's payload, with TemplateKey \"metrics\": {\"range\":{\"daysBack\":90},\"sections\":[{\"id\":\"s1\",\"kind\":\"chart\",\"settings\":{\"chart\":\"work-item-aging\"}}],\"notesInPdf\":\"with-names\"}, the last member only when asked. ShownMetricKeysJson holds the section ids in order. No number and no day is stored.",
 "F497": "The sections of a new report get the ids s1, s2 and so on in their order. A creation cannot name an id, its input has no field for one.",
@@ -6353,7 +6360,6 @@
 "F511": "What the tab gives a chart and a report gives instead: hasBlockedConfig comes from the unit read by useChartUnit; the choice of a Cycle Time, a percentile or a horizon starts at the tab's default, can be changed on the page and is not kept; blackout periods are read by the chart itself; the level's words are given with TerminologyOverride and ItemSizeWord as the tab of an upper unit does; KeptReads is not used; isCommitPending is false; useIsEstimationChartPlaced is not asked, a unit without estimates reads 'No estimates to show' in that section.",
 "F512": "On screen the parents' names in Work Distribution behave as on the tab: the ids stand until the names arrive. The numbers are right without them, so this slice leaves it; the PDF needs that read counted and the slice of the PDF does it, for the page too.",
 "F513": "Browser types: ReportTemplateKey gains metrics; IReport and INewReport become unions told apart by templateKey, with notesInPdf in what all have in common. ReportTypeDefinition.forOwners becomes optional and exportable: boolean is added; metrics has neither yet. The icon, the page's button and the selection's Export PDF are left out or held back by exportable; the wizard for several units lists the types with forOwners. What a report draws on its page is kept apart in unit/reportContents.ts, so the print pages do not reach it through the wizard's record.",
-"F514": "The type's texts: title 'Metrics', purpose 'The charts you pick, always up to date.', first name 'Metrics, last 90 days' following the days until the user types one. Its sections may repeat, so a chart in the report keeps its Add button and says 'in report' beside it; add gives the new row its id with newSectionId. Its draft keeps the choice about notes and toNewReport sends it. A report whose sections are all unknown to this version says 'This version can show none of the sections of this report.'",
 "F515": "Cost of the widest request, the list of reports with what may be created: unit 10, reports 10 and reportCreation 10 by the schema's own @cost, plus about 5 for objects, so about 35 of 1000, the limit per request the author believes to be HotChocolate's default; the app sets no other. Worked out by hand from schema.graphql, neither the sum nor the limit was measured; the new fields add 1 or 2. The schema oracle asks the full documents and would be refused over the limit. Each chart is a request of its own, as on the tab.",
 "F516": "The acceptance designer may add these targets as empty shapes: ReportTemplateKey with metrics and its entry in reportTypes with empty steps, unit/metricsReport/MetricsReport.tsx drawing nothing, and unit/metricsReport/reportCharts.ts with chartNamesOn(level role) answering an empty list. The server oracle asks by text and needs none.",
 "F517": "The oracles of this slice assert neither that a metrics report has no Edit button nor that it cannot be exported, because later slices make both so. Those rules are held by the crafter's own tests in ReportList.test.tsx and pickLimit.test.ts, which later slices may change.",
@@ -6382,10 +6388,6 @@
 "F538": "90 days and one chart of the level: the wizard's own start plus one Add",
 "F539": "The build and the test of the two lists name it",
 "F54": "The numbers of a metric, split out of sectionsDraft.ts",
-"F540": "A type's toNewReport leaves the choice about notes out",
-"F541": "The step shows the choice for every type",
-"F542": "A choice made and not stored",
-"F543": "A later type must have it in its own oracle, as this one has",
 "F544": "A page stays open over midnight, or its unit moves to another level",
 "F545": "Days in the header and numbers belong to the same answer",
 "F546": "Yesterday's days until the page is read again; a chart the new level lacks is skipped",
@@ -6433,7 +6435,6 @@
 "F584": "GraphQL: ReportEdit.metrics: MetricsReportEditInput { daysBack sections [{ id chart }] }, both members optional, id null for a new section. A member not named is not changed, so a rename alone sends neither. metrics on a Then & Now report, or sections or a non-empty shownMetricKeys on a metrics report, is an invalid-request error. An input of its own, because a creation has no ids to name.",
 "F585": "The type metrics gets its member edit: { draftOf, toChange }. With it the page and the list offer Edit; no change in ReportView, ReportList or useReportEditing. draftOf enters every field as read; the ids of the read sections become the ids of the rows. toChange sends the id of a section only when it was read from the server, and leaves metrics out when nothing of days and sections was changed.",
 "F586": "The name of a report being edited is what is stored and no longer follows the days.",
-"F587": "The choice about notes is read into the draft and sent when somebody changed it; StoredNotesChoice stores it as for every type, nothing is added on the server.",
 "F588": "Two savers of one report: the ConcurrencyToken as today. Permissions, note and delete: as today, by code that knows no type; the oracle proves them for this one.",
 "F589": "The acceptance designer may add as an empty shape the member edit of the type metrics, with a draft of 90 days without a section and an empty change. The server oracle asks by text and needs none.",
 "F59": "Loses listing, ticking and moving; keeps what is captured, shown and sent",
@@ -6459,7 +6460,6 @@
 "F607": "Sends it",
 "F608": "The form of the slice before; members of later versions stay",
 "F609": "One decision per file. Every server file of this slice holds one type. models/metricsReport.ts: not-applicable, the shapes of one report's wire form. models/Report.ts: not-applicable here, split in the slice before. reportTypes.ts and reportRefusalCopy.ts: not-applicable, split in the first slice. metricsReportDraft.ts: not-applicable, one draft type. No structure has to move before the change: the member edit of a report type is there and empty.",
-"F61": "Moved to sections/ and deleted here",
 "F610": "No new boundary: the new types stand under rules that hold every type of the module already, and ReportsMembership names them",
 "F611": "Browser and server ship together; the committed schema file and its test hold this input",
 "F612": "editReport of the GraphQL schema; Edit on the report page and in the list, with the wizard on a stored report",
@@ -6552,14 +6552,38 @@
 "F691": "The approved sketch names the chart 'Cycle Time Scatterplot' in the picker and above the section, where the Metrics tab shows only 'Cycle Time'",
 "F692": "Whether a report's notes are printed in its PDF is a setting of every report, whatever its type: the step Sections offers 'Include notes in the PDF' and 'With author names' above the name, off at first. The notes then follow the last section. A Then & Now report keeps the choice it has",
 "F693": "Notes in the PDF are a setting of any report, not of a type (maintainer, 2026-12-29, V7)",
+"F694": "Notes in the PDF, no migration. On the server one shared piece of code, Application/StoredNotesChoice.cs, reads and writes the root member notesInPdf of the stored content for every type, called by ReportCommands after Freeze and after Edit and by ReportQueries.Layout. It is the member old Then & Now rows hold already, so they keep their choice, and every other member stays. A column was weighed: it needs a copy of old rows and two places to read during a rollback, for nothing a user gets. REST and openapi/v1.json stay; NewReport, ReportEdit and Report have the field in the schema already. In the browser the wizard holds the choice beside the type's draft and adds it to the request; the first slice does this for every type.",
+"F695": "Self-falsification. Tried to break: 'an edit loses nothing' with an unknown member at every level of the stored tree (range, named section, its settings, root): broke the first design, holds now. 'Both lists of charts agree' with a chart added on one side only: was untested, now two tests read one file. 'The PDF waits for everything' with a slow parent name: broke the first design, holds now. 'No title twice' with the scatterplot and Within SLE: broke the first design, the body now draws the one title. 'The step knows no type' with the notes choice: broke the first design, the wizard holds and sends it now, no type sees it. Left open: how paper breaks in Chromium's hidden frame and in WebKit.",
+"F696": "'Include notes in the PDF' is a generic setting of any report (maintainer, 2026-12-29, V7). It belongs to the report whatever its type; a type neither holds, sends, forgets nor changes it.",
+"F697": "Through the schema: create a report of the type metrics on a leaf and an upper unit and read it, also on a later day, with a chart twice, a chart of another level, 0 and 3651 days, no section, notes with names, a stored section of an unknown kind, a full type. In the browser: walk the wizard Type, Start, Sections, and open such a report with one chart failing",
+"F698": "The report answers the days up to today, both included, its sections in order with ids of their own, and the choice about notes; each wrong request is refused with its reason and stores nothing; the unknown section is skipped when read. The wizard sends days and charts. The page shows every chart under one title, the failing one says Could not load with Retry while the others show, and a full type says so on the type step",
+"F699": "Storing the days instead of their number, refusing the same chart twice, offering a chart the level lacks, the server dropping the choice about notes for the new type, a title drawn twice, blocking the type step only when every type is full, or offering the type in the wizard for several units",
 "F7": "A user who may edit a unit creates a report of the new type for it: a number of days back (1 to 3650, 90 at first) and any of the large charts of the Metrics tab that the unit's level has, in groups named as on the Metrics tab. The same chart can be in it more than once. A chart the level does not have is not offered and is refused when asked for",
 "F70": "Same step in the wizard for several units",
+"F700": "First, a behaviour-free commit of its own before the oracle: the headings of the 23 charts move from the chart bodies and their hooks to utils/charts/chartWords.ts and are read through hooks/useChartHeading.ts; the Metrics tab shows the same texts. Name in a report and context/ChartNaming.tsx come with the change. Then further behaviour-free commits, one decision per file. Domain/EditedReport.cs: one type, renamed to StoredReportContent and answered by Freeze too, so ReportCommands takes the shown ids from the type in both cases. ThenAndNowTemplate.cs: one type; the notes choice moves out into StoredNotesChoice.cs. IReportTemplate.cs: not-applicable, ReportCalendar is its parameter and both are listed as one port file. BaseMetricsView.tsx: one type; the unit's words for a chart's info text move to flow-metrics/dashboard/useChartInfo.ts. ReportView.tsx: one type; what is drawn for Then & Now moves to unit/ThenAndNowReport.tsx. models/Report.ts: split-now, the wire types of one Then & Now report move to models/thenAndNowReport.ts. ReportList.tsx: split-now, ReportListActions and ReportListEditorActions to unit/reportListActions.ts; its props stay with it. ReportsApi.ts: not-applicable, the interface and its one implementation; moving it would touch seven more files that only import it, with nothing here made easier. BulkReportWizard.tsx: not-applicable, five types private to the components in it. reportAnswers.ts: not-applicable, private shapes of one answer. CycleTimeScatterPlotChart.tsx, WorkItemAgingChart.tsx, LoadBalanceMatrixChart.tsx, CumulativeStateTimeChart.tsx, FeatureSizeScatterPlotChart.tsx, EstimationVsCycleTimeChart.tsx, ProcessBehaviourChart.tsx, PercentilesOverTimeWidget.tsx, PbcOverTimeWidget.tsx, WithinSleOverTimeWidget.tsx, useProcessBehaviourChart.tsx: not-applicable, only the line of the heading changes; their further types are private shapes of the drawing.",
+"F701": "The wizard's chosen type becomes state; changing it starts a new draft of the type and keeps the choice about notes, which is the report's. TypeStep holds a full type disabled with the cap sentence naming that type, and starts on the first free one.",
+"F702": "The type's texts: title 'Metrics', purpose 'The charts you pick, always up to date.', first name 'Metrics, last 90 days' following the days until the user types one. Its sections may repeat, so a chart in the report keeps its Add button and says 'in report' beside it; add gives the new row its id with newSectionId. A report whose sections are all unknown to this version says 'This version can show none of the sections of this report.'",
+"F703": "The choice about notes needs nothing here: the wizard sends it since the first slice and StoredNotesChoice stores it since the second. The server oracle has one row for it on this type.",
+"F704": "Split out of reportTypes.ts; gives every step the choice about notes",
+"F705": "Split out of reportTypes.ts; what a type answers cannot hold the choice about notes",
+"F706": "The rules of the choice and the one function that adds it to a request; taken out of thenAndNowDraft.ts",
+"F707": "Loses the choice about notes and its rules; what it answers no longer carries it",
+"F708": "Its cases about notes move to notesInPdf.test.ts",
+"F709": "Holds the choice for both wizards; today it stands in the draft of Then & Now, which another type cannot use",
 "F71": "tick() of a metric becomes add and remove",
+"F710": "Its rules, moved from thenAndNowDraft.test.ts, and what is sent touched and untouched",
+"F711": "Holds the choice, hands it to the steps, adds it to the request",
+"F712": "The same for several units",
+"F713": "The step lists only what is in the report, numbered by its order; the picker stays open until Done, groups as promised, says No section matches, and names why a section cannot be added. The choice about notes stands above the name for both types; when touched it is in what is sent for both, though neither type mentions it, and when not touched it is not sent. An edit starts with the report's own choice. Then & Now starts with its five, sends the removed one still in sections but not in shownMetricKeys, brings its numbers back when it is added, and sends no sections when none was touched. The metric without a panel is not listed and stays as stored; with no listed section the step says No sections yet and does not go on",
+"F714": "A step that still draws checkboxes, lists a hidden metric, appends an added metric at its old place, groups a single category, forgets the numbers of a removed metric, shows or sends the notes choice only for a type that knows of it, sends it untouched, or saves with nothing listed because an unknown metric counts",
+"F715": "Behaviour-free commits before the change, one decision per file. reportTypes.ts: split-now, ReportTypeStepProps to wizard/reportTypeStepProps.ts, ReportTypeStep to wizard/reportTypeStep.ts, ReportTypeDefinition to wizard/reportTypeDefinition.ts; the record of types stays. thenAndNow/sectionsDraft.ts: split-now, OfferedNumber with offeredNumbersOf, withNumberTicked, lacksANumber and everyShownMetricHasANumber to thenAndNow/metricNumbers.ts. reportRefusalCopy.ts: split-now, ReportRefusalCode to wizard/reportRefusalCode.ts, RefusalWords to wizard/refusalWords.ts, NotCreatedWords to wizard/notCreatedWords.ts. thenAndNow/thenAndNowDraft.ts: not-applicable, ReportWindow and WindowsRelation belong to the step Then, which this slice does not change; its rules about notes and its two members for the choice move out. panels/ThenNowLineParts.tsx: visuallyHidden moves to panels/visuallyHidden.ts. ReportWizard.tsx and BulkReportWizard.tsx: not-applicable, their types are private to the components they describe; both get the choice about notes from wizard/useNotesInPdf.ts in place of the type's draft, and the requests stay as they are. That move is a commit of its own, and so is the split of reportRefusalCopy.ts; both come before the oracle. thenAndNow/SectionsStep.tsx and SectionRow.tsx (one props type each): moved to wizard/sections/ still drawing checkboxes, with the Then & Now parts handed in by thenAndNow/ThenAndNowSectionsStep.tsx until the behaviour commit replaces that file by thenAndNowSections.ts. sections/SectionsStep.tsx then holds ListedSection beside its props: ListedSection goes with that commit. NotesInPdfChoice.tsx: moved to wizard/. Makes the shared step a change of one place.",
+"F716": "The wizard offers, orders, checks and sends what it does today, the choice about notes only when somebody touched it; the cases about notes move from thenAndNowDraft.test.ts to notesInPdf.test.ts, no other test changes but its import path",
+"F717": "ReportTypeDefinition gets NO member; only what toNewReport and toChange answer gets narrower, see the notes in the PDF. Its steps stay the one list of steps, and sectionsStepOf(sections), in wizard/sections/sectionsStepOf.ts, answers the step Sections for a type from its ReportTypeSections<TDraft>. ReportWizard, BulkReportWizard and the test kit keep reading type.steps, so both wizards get the step at once and a made-up type is tested without being registered.",
+"F718": "ReportTypeSections<TDraft>: offered(draft, context): OfferedSection[]; inReport(draft, context): SectionInReport[]; add(draft, context, key); remove(draft, context, id); move(draft, context, id, 'up' | 'down'); mayRepeat: boolean; nameOf(draft, context) and withName(draft, name); isComplete?(draft, context) for what the type asks beyond a name and one section; Settings? (component, props sectionId, draft, onChange, context, disabled). context is { templates, getTerm }. There is no slot for parts of a type below the list.",
+"F719": "Notes in the PDF belong to the draft of the report, not to that of its type. wizard/useNotesInPdf.ts holds the choice beside the type's draft in both wizards, null while nobody touched it, and answers the choice as it stands: touched, else the edited report's own, else none. The wizards hand it to every step as the required props notesInPdf and onNotesInPdfChange of ReportTypeStepProps; the shared step draws wizard/NotesInPdfChoice.tsx from them above the name. One pure function, requestWithNotes(content, touched) in wizard/notesInPdf.ts, makes the request of a new report, of several new ones and of a change from what the type answered: it adds notesInPdf when touched and nothing otherwise, as today. toNewReport and toChange answer their request with notesInPdf?: never, so a type that sends the choice does not compile. ThenAndNowDraft loses notesInPdf and readNotesInPdf; notesInPdfOf and withNotesInPdf go.",
 "F72": "The page object of the wizard reads rows, not checkboxes",
 "F73": "Same for the wizard for several units",
 "F74": "Creating step 3, Editing and the paragraph on several units describe adding and removing",
-"F79": "The wizard offers, orders, checks and sends what it does today; no test changes but its import path",
-"F80": "ReportTypeDefinition gets NO member. Its steps stay the one list of steps, and sectionsStepOf(sections), in wizard/sections/sectionsStepOf.ts, answers the step Sections for a type from its ReportTypeSections<TDraft>. ReportWizard, BulkReportWizard and the test kit keep reading type.steps, so both wizards get the step at once and a made-up type is tested without being registered.",
 "F82": "OfferedSection is { key, name, category?, notAddableBecause? }. SectionInReport is { id, key, name }: id tells two sections of one chart apart, and is the metric key in Then & Now.",
 "F83": "sectionPicking.ts holds the pure rules: groupsOf(offered, search) answers { heading?, count, sections }[]; a heading exists only when two different categories are offered, counting sections without one as Other, last; count is of all offered in it, not of the matches; a group without a match is left out. Search ignores case and outer blanks and looks at the name only.",
 "F84": "sectionOrder.ts holds moved(ids, id, direction), used by every type. Then & Now applies it to what is shown and leaves each hidden section where it is in the stored list.",
