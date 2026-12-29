@@ -18,7 +18,8 @@
 		"./biome-plugins/use-find-last.grit",
 		"./biome-plugins/use-optional-chain-for-null-check.grit",
 		"./biome-plugins/render-prefix-for-markup-props.grit",
-		"./biome-plugins/no-array-copy-in-for-of.grit"
+		"./biome-plugins/no-array-copy-in-for-of.grit",
+		"./biome-plugins/no-import-of-nothing.grit"
 	],
 	"files": {
 		"includes": ["**", "!src/generated", "!src/modules/*/samples"]

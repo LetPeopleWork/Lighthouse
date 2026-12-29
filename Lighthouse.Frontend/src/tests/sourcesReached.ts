@@ -11,9 +11,7 @@ export const sourceRoot = resolve(
 const relativeImportsOf = (file: string): string[] => {
 	const source = readFileSync(file, "utf8");
 	return [
-		...source.matchAll(
-			/^\s*(?:import|export)[^;]*?from\s+"(\.{1,2}\/[^"]+)";/gms,
-		),
+		...source.matchAll(/\bfrom "(\.{1,2}\/[^"]+)";/g),
 		...source.matchAll(/\bimport\(\s*"(\.{1,2}\/[^"]+)"\s*\)/g),
 	].map(([, specifier]) => specifier);
 };

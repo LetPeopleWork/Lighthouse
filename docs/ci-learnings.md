@@ -87,8 +87,9 @@ typescript:S5843 ::: ts,tsx ::: /(?:[^/|]*[^/|\s]\|(?=[^|\s])){15,} ::: S5843 â€
   (`.map(Number)`, enforced by the `iterator-callbacks` plugin) and wrap our own reducers (enforced by
   `wrap-own-reducer`). Wrap an own single-argument callback too when Sonar asks. Not automated because:
   about 160 existing `.map(ownFn)` calls pass the gate, so a plugin for them would flag code Sonar accepts.
-- **S8786 (super-linear regex)**: a presence-check regex that opens with an unanchored `\d+` ahead of
-  optional parts or an alternation. Fix: start at the first literal word, or anchor with `^`. Use
+- **S8786 (super-linear regex)**: a regex that opens with a repeated part, an unanchored `\d+` ahead of
+  optional parts or an alternation, or `^\s*` with the `m` flag, which also runs over line ends. Fix: start at the
+  first literal word, or anchor with `^`, and keep two repeats that match the same characters apart. Use
   `(?:â€¦)` when nothing reads the capture. Not automated because: Biome does not analyse regex
   complexity.
 - **Promise handling that Biome cannot see (S9383, S6544)**: Biome does not recognise react-router's
@@ -275,6 +276,10 @@ carries a `// biome-ignore lint/plugin: <reason>`.
   flake. Fix: `await` it, in a genuinely `async Task` method. Not automated because: S3168 and CS4014 catch
   `async void` and an un-awaited call inside an async method, but nothing flags a `Save()` dropped inside a
   plain `void` method.
+- **What a server records about a request comes after its answer**: request metrics and completion logs are
+  written once the client already holds the response, so a test that reads them right away is red once in many
+  runs. Fix: read again until it is there, up to a deadline. Not automated because: no tool knows which value is
+  written after the response.
 - **A queue that dedups by key must coalesce, not drop**: a trigger raised while the same key is in
   flight carries intent the running job has not read. A status handover must never pass through a
   terminal status. Fix: park the trigger and run once more on completion, and decide the follow-up
