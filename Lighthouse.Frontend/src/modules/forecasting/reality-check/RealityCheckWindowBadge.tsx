@@ -8,16 +8,7 @@ import {
 	heldUpMeans,
 	unevaluatedSentence,
 } from "./realityCheckCopy";
-import { type WindowBadgeState, windowBadgeOf } from "./realityCheckGrading";
-
-const TONE: Record<WindowBadgeState, "success" | "warning" | "default"> = {
-	Fine: "success",
-	DidNotHoldUp: "warning",
-	NoWindowHeldUp: "warning",
-	CouldNotBeChecked: "default",
-	FixedDates: "default",
-	NotAPositiveLength: "default",
-};
+import { WINDOW_BADGE_TONE, windowBadgeOf } from "./realityCheckGrading";
 
 interface RealityCheckWindowBadgeProps {
 	soundWindow: RealityCheckSoundWindow;
@@ -46,7 +37,7 @@ const RealityCheckWindowBadge: React.FC<
 			<Chip
 				size="small"
 				{...target}
-				color={TONE[state]}
+				color={WINDOW_BADGE_TONE[state]}
 				label={words}
 				sx={{ alignSelf: "flex-start" }}
 			/>

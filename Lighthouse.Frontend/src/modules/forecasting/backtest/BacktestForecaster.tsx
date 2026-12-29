@@ -5,9 +5,6 @@ import {
 	Switch,
 	Tab,
 	Tabs,
-	TextField,
-	ToggleButton,
-	ToggleButtonGroup,
 } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -26,8 +23,14 @@ import { unitAskedOf, useThroughputOfBacktest } from "../../flow-metrics";
 import { localeDateFormat } from "../localeDateFormat";
 import type { BacktestResult } from "./BacktestResult";
 import BacktestResultDisplay from "./BacktestResultDisplay";
+import {
+	dateLimitsOf,
+	type HistoricalMode,
+	isFormComplete,
+} from "./backtestFormRules";
+import HistoricalWindowPicker from "./HistoricalWindowPicker";
 
-export type HistoricalMode = "rolling" | "dateRange";
+export type { HistoricalMode };
 
 interface BacktestForecasterProps {
 	team: ITeam;
@@ -109,14 +112,16 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 		nextFixedStartDate: dayjs.Dayjs | null,
 		nextFixedEndDate: dayjs.Dayjs | null,
 	) => {
-		const datesComplete = nextStartDate !== null && nextEndDate !== null;
-		const historicalComplete =
-			nextMode === "dateRange"
-				? nextFixedStartDate !== null && nextFixedEndDate !== null
-				: typeof nextWindowDays === "number" &&
-					Number.isFinite(nextWindowDays) &&
-					nextWindowDays > 0;
-		onInputChange(datesComplete && historicalComplete);
+		onInputChange(
+			isFormComplete({
+				startDate: nextStartDate,
+				endDate: nextEndDate,
+				historicalMode: nextMode,
+				historicalWindowDays: nextWindowDays,
+				historicalFixedStartDate: nextFixedStartDate,
+				historicalFixedEndDate: nextFixedEndDate,
+			}),
+		);
 	};
 
 	const handleStartDateChange = (value: dayjs.Dayjs | null) => {
@@ -191,9 +196,12 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 		);
 	};
 
-	const minStartDate = dayjs().subtract(365, "day");
-	const maxStartDate = dayjs().subtract(14, "day");
-	const maxEndDate = dayjs();
+	const limits = dateLimitsOf(dayjs(), {
+		startDate,
+		endDate,
+		historicalFixedStartDate,
+		historicalFixedEndDate,
+	});
 
 	return (
 		<Grid container spacing={3}>
@@ -207,8 +215,8 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 								onChange={(value) =>
 									handleStartDateChange(value as dayjs.Dayjs | null)
 								}
-								minDate={minStartDate}
-								maxDate={endDate?.subtract(14, "day") ?? maxStartDate}
+								minDate={limits.startAtLeast}
+								maxDate={limits.startAtMost}
 								format={localeDateFormat()}
 								sx={{ width: "100%" }}
 							/>
@@ -222,109 +230,26 @@ const BacktestForecaster: React.FC<BacktestForecasterProps> = ({
 								onChange={(value) =>
 									handleEndDateChange(value as dayjs.Dayjs | null)
 								}
-								minDate={startDate?.add(14, "day") ?? minStartDate}
-								maxDate={maxEndDate}
+								minDate={limits.endAtLeast}
+								maxDate={limits.endAtMost}
 								format={localeDateFormat()}
 								sx={{ width: "100%" }}
 							/>
 						</LocalizationProvider>
 					</Grid>
-					<Grid size={{ xs: 3 }}>
-						<Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-							<ToggleButtonGroup
-								value={historicalMode}
-								exclusive
-								onChange={(_event, newMode: HistoricalMode | null) => {
-									if (newMode !== null) {
-										handleHistoricalModeChange(newMode);
-									}
-								}}
-								size="small"
-								aria-label="Historical window mode"
-								sx={{ width: "100%" }}
-							>
-								<ToggleButton
-									value="rolling"
-									aria-label="Rolling Period"
-									data-testid="toggle-rolling"
-									sx={{ flex: 1 }}
-								>
-									Rolling Period
-								</ToggleButton>
-								<ToggleButton
-									value="dateRange"
-									aria-label="Date Range"
-									data-testid="toggle-date-range"
-									sx={{ flex: 1 }}
-								>
-									Date Range
-								</ToggleButton>
-							</ToggleButtonGroup>
-							{historicalMode === "rolling" ? (
-								<TextField
-									label="Historical Window (Days)"
-									type="number"
-									fullWidth
-									value={historicalWindowDays}
-									onChange={(e) => {
-										const raw = e.target.value;
-										handleHistoricalWindowDaysChange(
-											raw === "" ? "" : Number(raw),
-										);
-									}}
-									onBlur={() => {
-										if (
-											typeof historicalWindowDays !== "number" ||
-											!Number.isFinite(historicalWindowDays)
-										) {
-											return;
-										}
-										handleHistoricalWindowDaysChange(
-											Math.max(1, Math.min(365, historicalWindowDays)),
-										);
-									}}
-									slotProps={{
-										htmlInput: { min: 1, max: 365 },
-									}}
-								/>
-							) : (
-								<LocalizationProvider dateAdapter={AdapterDayjs}>
-									<Box sx={{ display: "flex", flexDirection: "row", gap: 1 }}>
-										<DatePicker
-											label="Historical Start Date"
-											value={historicalFixedStartDate}
-											onChange={(value) =>
-												handleHistoricalFixedStartDateChange(
-													value as dayjs.Dayjs | null,
-												)
-											}
-											maxDate={
-												historicalFixedEndDate?.subtract(1, "day") ??
-												minStartDate
-											}
-											format={localeDateFormat()}
-											sx={{ width: "100%" }}
-										/>
-										<DatePicker
-											label="Historical End Date"
-											value={historicalFixedEndDate}
-											onChange={(value) =>
-												handleHistoricalFixedEndDateChange(
-													value as dayjs.Dayjs | null,
-												)
-											}
-											minDate={
-												historicalFixedStartDate?.add(1, "day") ?? minStartDate
-											}
-											maxDate={startDate?.subtract(1, "day") ?? maxStartDate}
-											format={localeDateFormat()}
-											sx={{ width: "100%" }}
-										/>
-									</Box>
-								</LocalizationProvider>
-							)}
-						</Box>
-					</Grid>
+					<HistoricalWindowPicker
+						startDate={startDate}
+						historicalMode={historicalMode}
+						historicalWindowDays={historicalWindowDays}
+						historicalFixedStartDate={historicalFixedStartDate}
+						historicalFixedEndDate={historicalFixedEndDate}
+						onHistoricalModeChange={handleHistoricalModeChange}
+						onHistoricalWindowDaysChange={handleHistoricalWindowDaysChange}
+						onHistoricalFixedStartDateChange={
+							handleHistoricalFixedStartDateChange
+						}
+						onHistoricalFixedEndDateChange={handleHistoricalFixedEndDateChange}
+					/>
 					{showFilterToggle && (
 						<Grid size={{ xs: 12 }}>
 							<FormControlLabel

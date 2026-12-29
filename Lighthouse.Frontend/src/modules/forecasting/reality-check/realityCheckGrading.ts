@@ -199,3 +199,15 @@ export const windowBadgeOf = ({
 	}
 	return currentSettingStanding === "Inside" ? "Fine" : "DidNotHoldUp";
 };
+
+export type WindowBadgeTone = "success" | "warning" | "default";
+
+/** Only a window that did not hold up warns; one that could not be judged never does. */
+export const WINDOW_BADGE_TONE: Record<WindowBadgeState, WindowBadgeTone> = {
+	Fine: "success",
+	DidNotHoldUp: "warning",
+	NoWindowHeldUp: "warning",
+	CouldNotBeChecked: "default",
+	FixedDates: "default",
+	NotAPositiveLength: "default",
+};

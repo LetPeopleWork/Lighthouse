@@ -90,6 +90,7 @@ interface HarnessProps {
 	team?: Team;
 	initialMode?: HistoricalMode;
 	initialWindowDays?: number | "";
+	realityCheck?: React.ReactNode;
 }
 
 const ControlledHarness = ({
@@ -102,6 +103,7 @@ const ControlledHarness = ({
 	team = buildTeam(),
 	initialMode = "rolling",
 	initialWindowDays = 30,
+	realityCheck,
 }: HarnessProps) => {
 	const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
 		dayjs().subtract(60, "day"),
@@ -124,7 +126,7 @@ const ControlledHarness = ({
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BacktestForecaster
 					team={team}
-					realityCheck={undefined}
+					realityCheck={realityCheck}
 					backtestResult={backtestResult}
 					onClearBacktestResult={onClearBacktestResult}
 					hasForecastFilter={hasForecastFilter}
@@ -177,6 +179,29 @@ describe("BacktestForecaster component", () => {
 		(
 			mockTeamMetricsService.getThroughput as ReturnType<typeof vi.fn>
 		).mockResolvedValue(new RunChartData({}, 30, 15));
+	});
+
+	it("puts the reality check after the inputs and the filter switch, and above the result", () => {
+		render(
+			<ControlledHarness
+				hasForecastFilter
+				backtestResult={buildResult()}
+				realityCheck={<div data-testid="reality-check" />}
+			/>,
+		);
+		const check = screen.getByTestId("reality-check");
+		const follows = (earlier: Element, later: Element) =>
+			(earlier.compareDocumentPosition(later) &
+				Node.DOCUMENT_POSITION_FOLLOWING) !==
+			0;
+
+		expect(follows(screen.getByRole("switch"), check)).toBe(true);
+		expect(
+			follows(
+				check,
+				screen.getByRole("tablist", { name: "Backtest result tabs" }),
+			),
+		).toBe(true);
 	});
 
 	it("renders the input fields without a Run Backtest button", () => {
