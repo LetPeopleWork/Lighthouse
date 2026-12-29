@@ -6,6 +6,7 @@ import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
 import { useTerminology } from "../../../services/TerminologyContext";
+import { labelledNowAndThen } from "../../../utils/charts/chartAxisUtils";
 import { dayOfRun } from "../../../utils/date/dayOfRun";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
@@ -122,8 +123,7 @@ const TotalWorkItemAgeRunChart: React.FC<TotalWorkItemAgeRunChartProps> = ({
 								{
 									data: xLabels,
 									scaleType: "point",
-									tickLabelInterval: (_, index) =>
-										index % Math.max(1, Math.ceil(xLabels.length / 10)) === 0,
+									valueFormatter: labelledNowAndThen(xLabels),
 								},
 							]}
 							series={[

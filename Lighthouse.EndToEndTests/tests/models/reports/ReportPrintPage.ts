@@ -7,6 +7,14 @@ interface PrintsSeen {
 	page: number;
 	frame: number;
 }
+
+/** A label under a chart, with where it begins and ends across the page. */
+interface LabelOnPaper {
+	readonly text: string;
+	readonly left: number;
+	readonly right: number;
+}
+
 const TYPEFACE_AT_READY = "__lighthouseTypefaceAtReady";
 
 /** A4's width less the page's 12 mm margin on each side, in the browser's pixels of 96 to the inch: 186 mm. */
@@ -146,6 +154,72 @@ export class ReportPrintPage {
 	 * A4 leaves room for: on the test's wide window, a page far too wide for paper still fits.
 	 */
 	async reachesPastThePageEdgeInPrint(): Promise<boolean> {
+		return this.laidOutForPaper(() =>
+			this.page.evaluate(
+				() =>
+					document.documentElement.scrollWidth >
+					document.documentElement.clientWidth,
+			),
+		);
+	}
+
+	/**
+	 * What a reader of the paper misses: the start of the text of every box that hides or would scroll part of what it
+	 * holds, and of every part kept whole on a page that holds more than fits it.
+	 */
+	async cutOffInPrint(): Promise<string[]> {
+		return this.laidOutForPaper(() =>
+			this.page.evaluate(() => {
+				const holdsMoreThanItShows = (box: HTMLElement) =>
+					box.scrollHeight > box.clientHeight + 1 ||
+					box.scrollWidth > box.clientWidth + 1;
+				// Text for screen readers alone stands in a box of one pixel.
+				const isDrawn = (box: HTMLElement) =>
+					box.clientHeight > 1 && box.clientWidth > 1;
+				const mustShowAll = (box: HTMLElement) => {
+					const { overflowX, overflowY, breakInside, display } =
+						getComputedStyle(box);
+					const isKeptWhole =
+						breakInside === "avoid" && !display.startsWith("table");
+					return (
+						isKeptWhole || overflowX !== "visible" || overflowY !== "visible"
+					);
+				};
+				const boxes = document.querySelectorAll<HTMLElement>(
+					'[data-render-ready="true"] *',
+				);
+				return Array.from(boxes)
+					.filter(
+						(box) =>
+							box instanceof HTMLElement &&
+							isDrawn(box) &&
+							mustShowAll(box) &&
+							holdsMoreThanItShows(box),
+					)
+					.map((box) => box.innerText.slice(0, 40));
+			}),
+		);
+	}
+
+	/** The labels under the charts, one list for each chart that has any, each with where it begins and ends. */
+	async labelsUnderTheChartsInPrint(): Promise<LabelOnPaper[][]> {
+		return this.laidOutForPaper(() =>
+			this.page.evaluate(() =>
+				Array.from(document.querySelectorAll(".MuiChartsAxis-directionX"))
+					.map((axis) =>
+						Array.from(axis.querySelectorAll(".MuiChartsAxis-tickLabel"))
+							.map((label) => {
+								const { left, right } = label.getBoundingClientRect();
+								return { text: label.textContent ?? "", left, right };
+							})
+							.filter(({ left, right }) => right > left),
+					)
+					.filter((labels) => labels.length > 0),
+			),
+		);
+	}
+
+	private async laidOutForPaper<T>(measure: () => Promise<T>): Promise<T> {
 		const theTestsWindow = this.page.viewportSize();
 		await this.page.setViewportSize({
 			width: A4_PRINTABLE_WIDTH,
@@ -153,11 +227,7 @@ export class ReportPrintPage {
 		});
 		await this.page.emulateMedia({ media: "print" });
 		try {
-			return await this.page.evaluate(
-				() =>
-					document.documentElement.scrollWidth >
-					document.documentElement.clientWidth,
-			);
+			return await measure();
 		} finally {
 			await this.page.emulateMedia({ media: null });
 			if (theTestsWindow !== null) {

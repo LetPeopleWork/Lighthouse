@@ -1,6 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import type React from "react";
-import { memo, useCallback } from "react";
+import { memo, useCallback, useState } from "react";
 import type { WidgetStatus } from "../../../../pages/Common/MetricsView/widgetStatus";
 import {
 	type LargeChartKey,
@@ -15,12 +15,25 @@ import PrintedPages from "./PrintedPages";
 import type { PrintedDocumentProps, TellSection } from "./printedReportType";
 import type { PrintLoadState } from "./printLoadState";
 
+/** Low enough for a sheet turned on its side, where the chart then stays whole at the same size. */
+const WHOLE_CHART = { height: "120mm", breakInside: "avoid" };
+
 /**
- * The text width of A4 within the margins, which fits Letter too, and low enough for a sheet turned on its side, where the
- * chart then stays whole at the same size.
+ * The text width of A4 within the margins, which fits Letter too. The room for a list takes half of it, and none while the chart
+ * has no list. Only the chart has a height, so a long list goes on to the next page and never runs into the next section.
  */
-const WHOLE_CHART = { width: "186mm", height: "120mm", breakInside: "avoid" };
-const ON_A_PAGE_OF_ITS_OWN = { ...WHOLE_CHART, breakBefore: "page" };
+const SECTION = {
+	width: "186mm",
+	display: "grid",
+	gridAutoFlow: "column",
+	gridAutoColumns: "minmax(0, 1fr)",
+	alignItems: "start",
+};
+const ON_A_PAGE_OF_ITS_OWN = { ...SECTION, breakBefore: "page" };
+const ROOM_FOR_THE_LIST = {
+	"&:empty": { display: "none" },
+	"& tr": { breakInside: "avoid" },
+};
 
 const loadStates: Record<WidgetStatus, PrintLoadState> = {
 	loading: "pending",
@@ -34,14 +47,28 @@ interface SectionProps {
 	readonly unit: UnitKey;
 	readonly range: { readonly from: string; readonly to: string };
 	readonly tellSection: TellSection;
+	readonly isFirst: boolean;
 }
 
-const Section: React.FC<SectionProps> = ({ id, tellSection, ...chart }) => {
+const Section: React.FC<SectionProps> = ({
+	id,
+	tellSection,
+	isFirst,
+	...chart
+}) => {
+	const [room, setRoom] = useState<HTMLElement | null>(null);
 	const tell = useCallback(
 		(status: WidgetStatus) => tellSection(id, loadStates[status]),
 		[id, tellSection],
 	);
-	return <PrintedChart {...chart} tell={tell} />;
+	return (
+		<Box sx={isFirst ? SECTION : ON_A_PAGE_OF_ITS_OWN}>
+			<Box sx={WHOLE_CHART}>
+				<PrintedChart {...chart} tell={tell} roomForTheList={room} />
+			</Box>
+			<Box ref={setRoom} sx={ROOM_FOR_THE_LIST} />
+		</Box>
+	);
 };
 
 /** A metrics report as it goes on paper: its days in the line, and each chart on a page of its own. */
@@ -65,15 +92,15 @@ const PrintedMetricsReport: React.FC<PrintedDocumentProps<IMetricsReport>> = ({
 					<Typography color="text.secondary">{NOTHING_KNOWN}</Typography>
 				)}
 				{drawn.map(({ id, chart }, index) => (
-					<Box key={id} sx={index === 0 ? WHOLE_CHART : ON_A_PAGE_OF_ITS_OWN}>
-						<Section
-							id={id}
-							chart={chart}
-							unit={{ level: report.ownerLevel, number: report.ownerId }}
-							range={{ from, to }}
-							tellSection={tellSection}
-						/>
-					</Box>
+					<Section
+						key={id}
+						id={id}
+						chart={chart}
+						unit={{ level: report.ownerLevel, number: report.ownerId }}
+						range={{ from, to }}
+						tellSection={tellSection}
+						isFirst={index === 0}
+					/>
 				))}
 			</PrintedCharts>
 		</PrintedPages>
