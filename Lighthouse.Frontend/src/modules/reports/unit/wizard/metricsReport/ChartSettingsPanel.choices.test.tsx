@@ -14,6 +14,10 @@ const LICENSED = () =>
 	Promise.resolve({ canUsePremiumFeatures: true } as ILicenseStatus);
 const NEVER = () => new Promise<never>(() => {});
 
+const A_FILTER = JSON.stringify({
+	conditions: [{ fieldKey: "workitem.type", operator: "equals", value: "Bug" }],
+});
+
 const aPanel = ({
 	chart = "cycle-time-scatterplot",
 	offered = ["namedCycleTime"],
@@ -23,6 +27,7 @@ const aPanel = ({
 	definitions = [{ id: 4, name: "Lead Time" }],
 	license = LICENSED as () => Promise<ILicenseStatus>,
 	disabled = false,
+	throughputFilter = false,
 } = {}) => {
 	const all = createMockApiServiceContext({});
 	const onChange = vi.fn<(draft: MetricsReportDraft) => void>();
@@ -48,6 +53,7 @@ const aPanel = ({
 					getUnitSettings: vi.fn().mockResolvedValue({
 						cycleTimeDefinitions: definitions,
 						estimationAdditionalFieldDefinitionId: estimationField,
+						forecastFilterRuleSetJson: throughputFilter ? A_FILTER : null,
 					}),
 				},
 				licensingService: {
@@ -282,4 +288,106 @@ describe("The settings a chart has by itself", () => {
 			expect(box).toBeDisabled();
 		}
 	});
+});
+
+describe("The lines a chart over time draws", () => {
+	it.each([
+		["wipLimitLine", "wip limit line"],
+		["trendLine", "Trend line"],
+	])("%s is drawn until it is unticked", async (key, label) => {
+		const sent = aPanel({ offered: [key] });
+		const box = screen.getByRole("checkbox", { name: label });
+		expect(box).toBeChecked();
+
+		await userEvent.click(box);
+
+		expect(sent()).toEqual({ [key]: false });
+	});
+
+	it.each([
+		["wipLimitLine", "wip limit line"],
+		["trendLine", "Trend line"],
+	])("%s stays unticked where it is stored so", (key, label) => {
+		aPanel({ offered: [key], settings: { [key]: false } });
+
+		expect(screen.getByRole("checkbox", { name: label })).not.toBeChecked();
+	});
+});
+
+const measuresOfOneUnit = [
+	"throughput",
+	"workItemAge",
+	"wip",
+	"cycleTime",
+	"Arrivals",
+];
+
+describe("What a chart over time is about", () => {
+	it.each([
+		[
+			"percentilesOf",
+			1,
+			"cycleTime 30 days",
+			[
+				"workItemAge",
+				"cycleTime 30 days",
+				"cycleTime 60 days",
+				"cycleTime 90 days",
+			],
+			"workItemAge",
+			"work-item-age",
+		],
+		[
+			"horizonDays",
+			1,
+			"30 days",
+			["30 days", "60 days", "90 days"],
+			"90 days",
+			90,
+		],
+		["metric", 1, "throughput", measuresOfOneUnit, "Arrivals", "arrivals"],
+		[
+			"metric",
+			2,
+			"throughput",
+			[...measuresOfOneUnit, "feature Size"],
+			"feature Size",
+			"feature-size",
+		],
+	])(
+		"%s on level %i starts at %s and stores the pick",
+		async (key, level, atFirst, offered, picked, stored) => {
+			const sent = aPanel({ offered: [key], level });
+			expect(screen.getByRole("combobox")).toHaveTextContent(atFirst);
+
+			expect(await opened()).toEqual(offered);
+			await pick(picked);
+
+			expect(sent()).toEqual({ [key]: stored });
+		},
+	);
+});
+
+describe("Whether a chart counts the filtered items only", () => {
+	it.each([
+		[{}, false, { filtered: true }],
+		[{ filtered: true }, true, { filtered: false }],
+	])(
+		"from %j a click stores the other answer",
+		async (settings, atFirst, stored) => {
+			const sent = aPanel({
+				offered: ["filtered"],
+				settings,
+				throughputFilter: true,
+			});
+			const box = await screen.findByRole<HTMLInputElement>("checkbox", {
+				name: "Filtered throughput",
+			});
+			expect(box.checked).toBe(atFirst);
+
+			await userEvent.click(box);
+
+			expect(sent()).toEqual(stored);
+		},
+	);
 });
