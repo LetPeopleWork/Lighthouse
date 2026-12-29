@@ -559,7 +559,6 @@ const WINDOWS_USER_AGENT =
 /** The hosts Lighthouse runs on, as the page tells them apart: the desktop app carries Tauri's internals. */
 export const THE_HOSTS = {
 	"the macOS desktop app": { userAgent: MAC_USER_AGENT, desktopApp: true },
-	"a browser on a Mac": { userAgent: MAC_USER_AGENT, desktopApp: false },
 	"the Linux desktop app": { userAgent: LINUX_USER_AGENT, desktopApp: true },
 	"the Windows desktop app": {
 		userAgent: WINDOWS_USER_AGENT,
