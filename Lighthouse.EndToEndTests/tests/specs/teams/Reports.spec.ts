@@ -24,6 +24,23 @@ testWithDemo(
 );
 
 testWithDemo(
+	"a coach creates a report of picked charts and it opens with each of them drawn",
+	async ({ testData, overviewPage }) => {
+		expect(testData.teams.map((team) => team.name)).toContain(LIGHTSPEED);
+
+		const lightspeed = await overviewPage.goToTeam(LIGHTSPEED);
+		const reports = await lightspeed.goToReports();
+		const charts = ["Cycle Time Scatterplot", "Work Items Completed"];
+		const report = await reports.createMetricsReport(charts);
+
+		await expect(report.title).toHaveText("Metrics, last 90 days");
+		for (const chart of charts) {
+			await expect(report.drawingOf(chart)).toBeVisible();
+		}
+	},
+);
+
+testWithDemo(
 	"a report a coach created shows beside its Team on the Overview and opens from there",
 	async ({ testData, overviewPage }) => {
 		expect(testData.teams.map((team) => team.name)).toContain(LIGHTSPEED);
