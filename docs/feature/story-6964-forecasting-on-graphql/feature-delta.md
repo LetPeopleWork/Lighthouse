@@ -232,3 +232,14 @@ review read the code; nothing was built or run.
 1. Done: the maintainer accepted the design and the rigor per slice on 2026-12-27.
 2. #6963 is merged as a whole, because its slice B3 works in the same files, and the names in this file are checked against the merged code.
 3. The maintainer says so. The Story stays in `Next` until then.
+
+## Wave: DELIVER / Start (2026-12-29)
+
+The maintainer said to start. #6963 is closed and merged (`03ffa25e8`). One nwdes feature, `story-6964-forecasting-on-graphql`, in the worktree without
+a lane; its S1 to S3 are the slices above, with the rigor accepted there.
+
+**Check against the merged code.** Every type and helper of the reuse table is there under its name. No sketch is due, because no look changes.
+Two points for the design record, both inside the accepted decisions:
+
+- `ForecastDate.expectedDate` of the schema (#6963) is a point in time. E4 says days travel as days, everywhere.
+- REST takes points in time and must answer as before (P11), while the calculations in `Application` take days (E2, E4).
