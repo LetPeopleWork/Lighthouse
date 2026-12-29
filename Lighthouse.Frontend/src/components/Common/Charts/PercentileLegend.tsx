@@ -7,7 +7,8 @@ import { ForecastLevel } from "../Forecasts/ForecastLevel";
 interface PercentileLegendProps {
 	percentiles: IPercentileValue[];
 	visiblePercentiles: Record<number, boolean>;
-	onTogglePercentile: (percentile: number) => void;
+	/** Without it the legend only says which lines are drawn. */
+	onTogglePercentile?: (percentile: number) => void;
 	serviceLevelExpectation?: IPercentileValue | null;
 	serviceLevelExpectationLabel?: string;
 	sleVisible?: boolean;
@@ -30,6 +31,25 @@ const PercentileLegend: React.FC<PercentileLegendProps> = ({
 			{percentiles.map((p) => {
 				const forecastLevel = new ForecastLevel(p.percentile);
 				const isVisible = visiblePercentiles[p.percentile];
+
+				if (!onTogglePercentile) {
+					return isVisible ? (
+						<Chip
+							key={`legend-${p.percentile}`}
+							label={`${p.percentile}%`}
+							sx={{
+								borderColor: forecastLevel.color,
+								borderWidth: 2,
+								borderStyle: "dashed",
+								backgroundColor: hexToRgba(
+									forecastLevel.color,
+									theme.opacity.high,
+								),
+							}}
+							variant="filled"
+						/>
+					) : null;
+				}
 
 				return (
 					<Chip
@@ -82,6 +102,25 @@ const PercentileLegend: React.FC<PercentileLegendProps> = ({
 					onClick={onToggleSle}
 				/>
 			)}
+			{serviceLevelExpectation &&
+				!onToggleSle &&
+				!onTogglePercentile &&
+				sleVisible && (
+					<Chip
+						key="legend-sle"
+						label={serviceLevelExpectationLabel}
+						sx={{
+							borderColor: theme.palette.primary.main,
+							borderWidth: 2,
+							borderStyle: "dashed",
+							backgroundColor: hexToRgba(
+								theme.palette.primary.main,
+								theme.opacity.medium,
+							),
+						}}
+						variant="filled"
+					/>
+				)}
 		</Stack>
 	);
 };
