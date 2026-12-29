@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
 
         private static readonly ReportOwner Lightspeed = new ReportOwner(UnitId.ForTeam(42));
 
-        private static readonly ReportOutcome<string> DoneWithoutAPayload = new(ReportOutcomeStatus.Done, null, null);
+        private static readonly ReportOutcome<StoredReportContent> DoneWithoutAPayload = new(ReportOutcomeStatus.Done, null, null);
 
         private Mock<IReportWriter> writer = null!;
         private Mock<IReportTemplate> template = null!;
@@ -57,7 +57,7 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var report = Report.For(Lightspeed, TemplateKey, StoredName, new DateTime(2026, 10, 2, 7, 0, 0, DateTimeKind.Utc));
             report.TemplatePayloadJson = StoredPayload;
             writer.Setup(w => w.FindForEdit(Lightspeed, 17)).Returns(report);
-            template.Setup(t => t.Edit(report, It.IsAny<ReportEdit>(), It.IsAny<ReportCalendar>())).Returns(new ReportOutcome<EditedReport>(ReportOutcomeStatus.Done, null, null));
+            template.Setup(t => t.Edit(report, It.IsAny<ReportEdit>(), It.IsAny<ReportCalendar>())).Returns(new ReportOutcome<StoredReportContent>(ReportOutcomeStatus.Done, null, null));
 
             var outcome = await Subject().Edit(Lightspeed, 17, new ReportEdit("Renamed", ["cycle-time"], report.ConcurrencyToken, 30));
 
@@ -77,11 +77,44 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             var longest = new string('x', Report.LongestName);
             var report = Report.For(Lightspeed, TemplateKey, StoredName, new DateTime(2026, 10, 2, 7, 0, 0, DateTimeKind.Utc));
             writer.Setup(w => w.FindForEdit(Lightspeed, 17)).Returns(report);
-            template.Setup(t => t.Edit(report, It.IsAny<ReportEdit>(), It.IsAny<ReportCalendar>())).Returns(ReportOutcome<EditedReport>.Done(new EditedReport(StoredPayload, ["cycle-time"])));
+            template.Setup(t => t.Edit(report, It.IsAny<ReportEdit>(), It.IsAny<ReportCalendar>())).Returns(ReportOutcome<StoredReportContent>.Done(new StoredReportContent(StoredPayload, ["cycle-time"])));
 
             var outcome = await Subject().Edit(Lightspeed, 17, new ReportEdit($" {longest} ", ["cycle-time"], report.ConcurrencyToken, 30));
 
             Assert.That((outcome.Code, report.Name), Is.EqualTo(((string?)null, longest)));
+        }
+
+        [Test]
+        public async Task A_new_report_stores_what_its_type_shows_not_what_was_asked()
+        {
+            Report? added = null;
+            writer.Setup(w => w.Add(It.IsAny<Report>())).Callback((Report report) => added = report);
+            template.Setup(t => t.Freeze(Lightspeed, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>(), It.IsAny<ReportCalendar>()))
+                .Returns(ReportOutcome<StoredReportContent>.Done(new StoredReportContent(StoredPayload, ["s1", "s2"])));
+
+            await Subject().Create(Lightspeed, new NewReport(TemplateKey, StoredName, [], null), ReportLayoutChoice.NotNamed);
+
+            Assert.That((added?.ShownMetricKeysJson, added?.TemplatePayloadJson), Is.EqualTo(("""["s1","s2"]""", StoredPayload)));
+        }
+
+        // The template here is made up and answers the same payload whatever is asked, so it knows nothing of notes.
+        [Test]
+        public async Task The_choice_about_notes_is_stored_for_a_type_of_report_that_knows_nothing_of_it()
+        {
+            Report? added = null;
+            writer.Setup(w => w.Add(It.IsAny<Report>())).Callback((Report report) => added = report);
+            writer.Setup(w => w.FindForEdit(Lightspeed, 17)).Returns(() => added);
+            var content = ReportOutcome<StoredReportContent>.Done(new StoredReportContent(StoredPayload, ["s1"]));
+            template.Setup(t => t.Freeze(Lightspeed, It.IsAny<NewReport>(), It.IsAny<ReportLayoutChoice>(), It.IsAny<ReportCalendar>())).Returns(content);
+            template.Setup(t => t.Edit(It.IsAny<Report>(), It.IsAny<ReportEdit>(), It.IsAny<ReportCalendar>())).Returns(content);
+
+            await Subject().Create(Lightspeed, new NewReport(TemplateKey, StoredName, [], null), new ReportLayoutChoice(Sections: null, ReportNotesChoice.WithNames));
+            var created = added?.TemplatePayloadJson;
+            await Subject().Edit(Lightspeed, 17, new ReportEdit(StoredName, [], Guid.NewGuid(), null) { Layout = new ReportLayoutChoice(Sections: null, ReportNotesChoice.WithoutNames) });
+
+            Assert.That((created, added?.TemplatePayloadJson), Is.EqualTo((
+                """{"stored":true,"notesInPdf":"with-names"}""",
+                """{"stored":true,"notesInPdf":"without-names"}""")));
         }
 
         private ReportCommands Subject()

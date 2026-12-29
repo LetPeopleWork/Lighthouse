@@ -40,14 +40,14 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
             var calendar = new ReportCalendar(clock.Today, facts.DoneItemsCutoffDays);
             var frozen = template.Freeze(owner, request, layout, calendar);
-            if (frozen.Status != ReportOutcomeStatus.Done || frozen.Value is null)
+            if (frozen.Status != ReportOutcomeStatus.Done || frozen.Value is not StoredReportContent content)
             {
                 return Refuse(owner, template.Key, frozen.Code ?? ReportRefusalCodes.TemplateNotSupported);
             }
 
             var report = Report.For(owner, template.Key, request.Name.Trim(), clock.Now.UtcDateTime);
-            report.ShownMetricKeysJson = JsonSerializer.Serialize(request.ShownMetricKeys, ThenAndNowPayload.JsonOptions);
-            report.TemplatePayloadJson = frozen.Value;
+            report.ShownMetricKeysJson = JsonSerializer.Serialize(content.ShownIds, ThenAndNowPayload.JsonOptions);
+            report.TemplatePayloadJson = StoredNotesChoice.Written(content.PayloadJson, layout.NotesInPdf);
 
             writer.Add(report);
             await writer.Save();
@@ -75,15 +75,15 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
             var calendar = new ReportCalendar(clock.Today, facts.DoneItemsCutoffDays);
             var edited = template.Edit(report, edit, calendar);
-            if (edited.Status != ReportOutcomeStatus.Done || edited.Value is not EditedReport changed)
+            if (edited.Status != ReportOutcomeStatus.Done || edited.Value is not StoredReportContent changed)
             {
                 return RefuseEdit(report, edited.Code ?? ReportRefusalCodes.TemplateNotSupported);
             }
 
             writer.ExpectUnchangedSince(report, edit.ConcurrencyToken);
             report.Name = edit.Name.Trim();
-            report.ShownMetricKeysJson = JsonSerializer.Serialize(changed.ShownMetricKeys, ThenAndNowPayload.JsonOptions);
-            report.TemplatePayloadJson = changed.PayloadJson;
+            report.ShownMetricKeysJson = JsonSerializer.Serialize(changed.ShownIds, ThenAndNowPayload.JsonOptions);
+            report.TemplatePayloadJson = StoredNotesChoice.Written(changed.PayloadJson, edit.Layout.NotesInPdf);
             await writer.Save();
 
             logger.LogDebug("Report {ReportId} of level {OwnerLevel} unit {OwnerId} was edited", report.Id, owner.Level, owner.Id);
