@@ -20,16 +20,22 @@ Usage: graphql-forecasts-show <topic>
   page-failures     each forecast failing after it succeeded: lost connection, server error, refusal
   page-readers      the Forecast tab of a unit with no history, of a level without forecasts, of a missing unit and for
                     somebody who may not read the unit
-  page-update       saving the quick settings of a unit: the requests, then whether the forecasts became newer
+  page-late-check   a reality check held back until after a newer one that was run with another choice of the filter
+  page-update       saving the quick settings of a unit: the requests, whether the forecasts became newer, and the pages
+                    of the units above before and after
+  page-before       the pages from before the forecasts moved to GraphQL beside the current ones, on the same server: each
+                    kind of failure, backtest dates that do not fit, and a unit with no history. Takes a few minutes
 
 It builds the checked-out version, runs it the way a release runs, on its own port with its own database, and removes
 everything at the end. It prints what was sent and what came back, and judges nothing.
 """
 import datetime
 import json
+import subprocess
 import sys
 import time
 
+import throwaway_lighthouse as tl
 from throwaway_lighthouse import MISSING, Prepared, ask, configure, in_a_browser, run_topic, say, show, show_differences
 
 REPO = sys.argv[1]
@@ -38,6 +44,9 @@ configure(REPO, 5298, "graphql-forecasts-show")
 
 TODAY = datetime.date.today()
 NO_HISTORY = 990
+# The commit before the first one of the change that moved the forecasts to GraphQL.
+BEFORE = "03ffa25e8"
+A_FILTER = {"version": 1, "mode": "and", "conditions": [{"fieldKey": "workitem.type", "operator": "equals", "value": "Bug"}]}
 
 
 def day(offset):
@@ -306,7 +315,11 @@ def asked(key, what, send, *answered_by):
     before = {entry["id"] for entry in when_quiet(key)}
     say(f"\n== {what}")
     show_stored(key, "before")
-    for who, answer in [(who, send()) for who in answered_by]:
+    answers = []
+    for who in answered_by:
+        sent = datetime.datetime.now(datetime.timezone.utc)
+        answers.append((f"{who} (asked at {sent:%H:%M:%S.%f})", send()))
+    for who, answer in answers:
         show(who, answer)
     new = [entry for entry in when_quiet(key) if entry["id"] not in before]
     say(f"    new forecast entries in the refresh history: {len(new)}")
@@ -325,8 +338,12 @@ def topic_new_forecast(app):
               lambda: graphql(alex, update_of(level, number)), "answer")
     asked(alex, "the same again at once, twice in a row, nothing changed (level 1)",
           lambda: graphql(alex, update_of(*units[0])), "first answer", "second answer")
+    asked(alex, "the same again after the last one had ended, nothing changed (level 1)",
+          lambda: graphql(alex, update_of(*units[0])), "answer")
     asked(alex, f"REST, level 1: POST forecast/update-portfolios-for-team/{units[0][1]}",
           lambda: ask(alex, f"/api/latest/forecast/update-portfolios-for-team/{units[0][1]}", "POST"), "answer")
+    asked(alex, "the same over REST at once, twice in a row, nothing changed (level 1)",
+          lambda: ask(alex, f"/api/latest/forecast/update-portfolios-for-team/{units[0][1]}", "POST"), "first answer", "second answer")
     asked(alex, f"REST, level above: POST forecast/update/{units[1][1]}",
           lambda: ask(alex, f"/api/latest/forecast/update/{units[1][1]}", "POST"), "answer")
     for level, number in units[:2]:
@@ -423,14 +440,60 @@ def topic_page_readers(app):
 def topic_page_update(app):
     at = prepared(app)
     alex = at.keys["Alex"]
+    above = sorted(set(at.units[2]) - set(at.units[1]))
     for level, number in ((1, leaf_unit(at)), (2, unshared(at, 2))):
         before = {entry["id"] for entry in when_quiet(alex)}
         say(f"\n== Level {level}, number {number} ({at.units[level][number]})")
         show_stored(alex, "before")
+        say("    the pages of the units on level 2 before:")
+        screen(at, "features", units=above)
         screen(at, "update", level=level, unit=number)
         new = [entry for entry in when_quiet(alex) if entry["id"] not in before]
         say(f"    new forecast entries in the refresh history: {[entry.get('entityName') for entry in new]}")
         show_stored(alex, "after")
+        say("    the pages of the units on level 2 after:")
+        screen(at, "features", units=above)
+
+
+def topic_page_late_check(app):
+    def give_every_leaf_unit_a_filter(stopped):
+        for table in ("Units", "LeafCapacities"):
+            where = ' WHERE "LevelId"=1' if table == "Units" else ""
+            stopped.sql(f'UPDATE "{table}" SET "ForecastFilterRuleSetJson"=?{where}', (json.dumps(A_FILTER),))
+
+    at = prepared(app, also=give_every_leaf_unit_a_filter)
+    say("\nEvery unit on level 1 has a forecast filter that leaves out items of the type Bug.")
+    screen(at, "late-check", unit=leaf_unit(at))
+
+
+def outcomes_of(at):
+    seen = subprocess.run(["node", f"{REPO}/Scripts/examine/forecast-page-requests.mjs", REPO, tl.URL, "outcomes"], text=True,
+                          capture_output=True, env=dict(tl.os.environ, EXAMINE_KEY=at.keys["Alex"], EXAMINE_DETAILS=json.dumps(
+                              {"unit": leaf_unit(at), "noHistory": NO_HISTORY})))
+    if seen.returncode:
+        raise SystemExit(f"the browser stopped: {seen.stdout[-600:]} {seen.stderr[-1500:]}")
+    found = [json.loads(line.removeprefix("OUTCOME ")) for line in seen.stdout.splitlines() if line.startswith("OUTCOME ")]
+    return {entry["name"]: entry["text"] for entry in found}
+
+
+def topic_page_before(app):
+    at = with_a_unit_without_history(app)
+    say(f"\n(building the pages of commit {BEFORE}, from before the forecasts moved to GraphQL)")
+    earlier = tl.pages_of(BEFORE, app.folder)
+    now = outcomes_of(at)
+    app.stop()
+    app.use_pages(earlier)
+    app.start(sign_in=True)
+    before = outcomes_of(at)
+    say(f"{len(before)} outcomes on the earlier pages, {len(now)} on the current ones, same server, same data. "
+        "The refusal is what the server says to each: 404 over REST, not-allowed over GraphQL.")
+    for name in dict.fromkeys([*before, *now]):
+        old, new = before.get(name, "(not seen)"), now.get(name, "(not seen)")
+        say(f"\n== {name}: {'THE SAME' if old == new else 'DIFFERENT'}")
+        if old == new:
+            say(f"    both: {old}")
+        else:
+            say(f"    earlier pages: {old}\n    current pages: {new}")
 
 
 run_topic({"same-results": topic_same_results, "picked-day": topic_picked_day, "refusals": topic_refusals,
@@ -439,4 +502,4 @@ run_topic({"same-results": topic_same_results, "picked-day": topic_picked_day, "
            "check-in-the-log": topic_check_in_the_log, "deprecated": topic_deprecated,
            "many-at-once": topic_many_at_once, "page-requests": page_topic("requests"), "page-late": page_topic("late"),
            "page-failures": page_topic("failures"), "page-readers": topic_page_readers,
-           "page-update": topic_page_update}, TOPIC, __doc__)
+           "page-late-check": topic_page_late_check, "page-before": topic_page_before, "page-update": topic_page_update}, TOPIC, __doc__)
