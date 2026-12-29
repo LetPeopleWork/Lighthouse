@@ -55,7 +55,7 @@ import { getColorMapForKeys } from "../../../utils/theme/colors";
 import { ForecastLevel } from "../Forecasts/ForecastLevel";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
-import { useChartChoice, useOwnToggle } from "./chartSettings";
+import { AT_FIRST, useChartChoice, useOwnToggle } from "./chartSettings";
 import type { CycleTimeMeasure, PlottedWorkItem } from "./cycleTimeMeasure";
 import LegendChip from "./LegendChip";
 import OffScaleLineMarkers, { MARKER_ROW_HEIGHT } from "./OffScaleLineMarkers";
@@ -355,7 +355,7 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 		percentiles: effectivePercentiles,
 		types,
 		canHideEveryType: true,
-		sleInitiallyVisible: true,
+		sleInitiallyVisible: AT_FIRST.sleLineOnScatterplot,
 	});
 	const typeToggleOf = useOwnToggle(toggleTypeVisibility);
 	const [visiblePercentiles, togglePercentileVisibility] = useChartChoice(

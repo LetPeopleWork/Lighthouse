@@ -45,7 +45,7 @@ import { ForecastLevel } from "../Forecasts/ForecastLevel";
 import HiddenItemsLine from "../WorkItemsDialog/HiddenItemsLine";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
-import { type ChartMode, useChartChoice } from "./chartSettings";
+import { AT_FIRST, type ChartMode, useChartChoice } from "./chartSettings";
 import LegendChip from "./LegendChip";
 import PercentileLegend from "./PercentileLegend";
 
@@ -469,7 +469,7 @@ const FeatureSizeScatterPlotChart: React.FC<
 		percentiles,
 		types: stateCategories,
 		initialTypeVisibility: Object.fromEntries(
-			stateCategories.map((state) => [state, state === "Done"]),
+			stateCategories.map((state) => [state, AT_FIRST.states[state]]),
 		) as Record<StateCategory, boolean>,
 	});
 	const [visiblePercentiles, togglePercentileVisibility] = useChartChoice(

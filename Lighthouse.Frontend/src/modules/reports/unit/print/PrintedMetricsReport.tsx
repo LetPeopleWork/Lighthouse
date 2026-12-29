@@ -12,7 +12,7 @@ import type { IMetricsReport } from "../../models/Report";
 import { rangeLineOf } from "../metricsReport/metricsReportLines";
 import { drawnSectionsOf, NOTHING_KNOWN } from "../metricsReport/reportCharts";
 import type { NamedSection } from "../metricsReport/sectionName";
-import { useShownSections } from "../metricsReport/useSectionHeadings";
+import { useShownSections } from "../metricsReport/useShownSections";
 import PrintedPages from "./PrintedPages";
 import type { PrintedDocumentProps, TellSection } from "./printedReportType";
 import type { PrintLoadState } from "./printLoadState";

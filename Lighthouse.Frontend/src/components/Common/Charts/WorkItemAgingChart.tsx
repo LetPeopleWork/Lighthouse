@@ -61,6 +61,7 @@ import { ForecastLevel } from "../Forecasts/ForecastLevel";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
 import {
+	AT_FIRST,
 	type PercentileSource,
 	useChartChoice,
 	useOwnToggle,
@@ -399,6 +400,7 @@ const WorkItemAgingChart: React.FC<WorkItemAgingChartProps> = ({
 	} = useChartVisibility({
 		percentiles: percentileValues,
 		types,
+		sleInitiallyVisible: AT_FIRST.sleLineOnAging,
 	});
 	const typeToggleOf = useOwnToggle(toggleTypeVisibility);
 	const [visiblePercentiles, togglePercentileVisibility] = useChartChoice(

@@ -1,6 +1,9 @@
 import { Typography } from "@mui/material";
 import { useState } from "react";
-import { useChartChoice } from "../../../../components/Common/Charts/chartSettings";
+import {
+	AT_FIRST,
+	useChartChoice,
+} from "../../../../components/Common/Charts/chartSettings";
 import { useLicenseRestrictions } from "../../../../hooks/useLicenseRestrictions";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import { useTerminology } from "../../../../services/TerminologyContext";
@@ -8,6 +11,7 @@ import type { DayRange } from "../../reads/metricRead";
 import type { ChartUnit } from "../chartUnit";
 import { StandAlone } from "../StandAlone";
 import type { ChartView, StandAloneChartProps } from "../standAloneChart";
+import { lostCycleTimeNotice } from "./lostCycleTimeNotice";
 import { useCycleTimeScatterplot } from "./useCycleTimeScatterplot";
 
 /** The chart with its own choice of Cycle Time and of what happens to outliers, which are hidden again every time it opens. */
@@ -21,10 +25,10 @@ export function useCycleTimeScatterplotWithChoices(
 	);
 	const [hideOutliers, setHideOutliers] = useChartChoice(
 		"hideOutliers",
-		useState(true),
+		useState(AT_FIRST.hideOutliers),
 	);
 	const { getTerm } = useTerminology();
-	const isLicenseOnItsWay = useLicenseRestrictions().status === "loading";
+	const license = useLicenseRestrictions();
 	const chosen =
 		definitionId === null
 			? null
@@ -43,7 +47,7 @@ export function useCycleTimeScatterplotWithChoices(
 	if (!isLost) return view;
 
 	const cycleTime = getTerm(TERMINOLOGY_KEYS.CYCLE_TIME);
-	if (isLicenseOnItsWay) {
+	if (license.status === "loading") {
 		return { ...view, status: "loading", hasContentToDim: false, body: null };
 	}
 	return {
@@ -52,9 +56,7 @@ export function useCycleTimeScatterplotWithChoices(
 		isIncomplete: false,
 		body: (
 			<Typography variant="body2" color="text.secondary">
-				{chosen
-					? `The ${cycleTime} "${chosen.name}" cannot be worked out until its states are fixed.`
-					: `The ${cycleTime} chosen for this section no longer exists.`}
+				{lostCycleTimeNotice(cycleTime, chosen, license.licenseStatus)}
 			</Typography>
 		),
 	};

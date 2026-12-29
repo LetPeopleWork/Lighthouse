@@ -18,6 +18,19 @@ export interface ChartSettings {
 	readonly states?: Readonly<Record<StateCategory, boolean>>;
 }
 
+/** What a chart shows before anyone chooses, on the Metrics tab and in a report that says nothing about it. */
+export const AT_FIRST: Readonly<{
+	sleLineOnScatterplot: boolean;
+	sleLineOnAging: boolean;
+	hideOutliers: boolean;
+	states: Readonly<Record<StateCategory, boolean>>;
+}> = {
+	sleLineOnScatterplot: true,
+	sleLineOnAging: false,
+	hideOutliers: true,
+	states: { ToDo: false, Doing: false, Done: true, Unknown: false },
+};
+
 export const ChartSettingsContext = createContext<ChartSettings | null>(null);
 
 // The one choice a chart may start with that is not its own: the reader's browser remembers a background.

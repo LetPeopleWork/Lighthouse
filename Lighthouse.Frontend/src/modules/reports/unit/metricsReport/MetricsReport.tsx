@@ -4,7 +4,7 @@ import { ChartInAFrame } from "../../../flow-metrics";
 import type { IMetricsReport } from "../../models/Report";
 import MetricsReportHeader from "./MetricsReportHeader";
 import { drawnSectionsOf, NOTHING_KNOWN } from "./reportCharts";
-import { useShownSections } from "./useSectionHeadings";
+import { useShownSections } from "./useShownSections";
 
 /** An open metrics report: its charts one below the other, each asking for its own data. */
 const MetricsReport: React.FC<{ readonly report: IMetricsReport }> = ({
