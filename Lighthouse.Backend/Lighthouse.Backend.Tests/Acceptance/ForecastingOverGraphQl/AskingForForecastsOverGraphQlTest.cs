@@ -63,6 +63,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
             await WhenAsked(Alex, Asking(level, number));
             await GivenAForecastRunRememberedItsInputsAgain();
             queued.Clear();
+            queue.Invocations.Clear();
 
             var answer = await WhenAsked(Alex, Asking(level, number));
 
