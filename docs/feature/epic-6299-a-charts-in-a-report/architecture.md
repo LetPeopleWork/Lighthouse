@@ -47,7 +47,7 @@ The order of delivery is S1, S2, S4, S3. S2 creates and opens a metrics report, 
 #### D7
 
 ```text
-Second look at the risks, a walkthrough on paper with stressors not used to make the design, nothing executed. (1) A later version stored settings, this one is rolled back to and renames the report: the first design lost them; now kept, S4. (2) A page is open over midnight: days and numbers both come from the answers read before, so they agree; the next opening moves on. (3) The unit moves to another level or is deleted while the page is open: sections say Could not load; the next read skips charts the new level lacks and keeps them stored. (4) A chart is taken out of the product: skipped, kept. (5) The licence lapses with two metrics reports: both open, change and delete; only a new one is refused. (6) Two exports at once: each counts only what arrived after its own start. (7) A 100 character name on paper: the title takes a second line, about 182 of the 186 mm in landscape A4; a third would push the credit to the next page, never cut a chart. (8) The same chart twice and failing: both say so, one Retry brings both back. (9) A read a chart makes beside the counted ones: found the names of parents, the SLE risk and blackout periods; counted now, S3.
+Second look at the risks, a walkthrough on paper with stressors not used to make the design, nothing executed. (1) A later version stored settings, this one is rolled back to and renames the report: the first design lost them; now kept, S4. (2) A page is open over midnight: days and numbers both come from the answers read before, so they agree; the next opening moves on. (3) The unit moves to another level or is deleted while the page is open: sections say Could not load; the next read skips charts the new level lacks and keeps them stored. (4) A chart is taken out of the product: skipped, kept. (5) The licence lapses with two metrics reports: both open, change and delete; only a new one is refused. (6) Two exports at once: each counts only what arrived after its own start. (7) A 100 character name on paper: the title takes a second line, and two charts still fit, about 205 of the 206 mm Letter leaves; a third line would move the second chart to the next page, never cut it. (8) The same chart twice and failing: both say so, one Retry brings both back. (9) A read a chart makes beside the counted ones: found the names of parents, the SLE risk and blackout periods; counted now, S3.
 ```
 
 #### D8
@@ -91,7 +91,7 @@ A slice does not edit an oracle or support of an earlier slice. Existing tests n
 #### K6
 
 ```text
-All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V6 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)
+All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V6, V17 and V18 of its last section winning, a later one over an earlier one (maintainer, 2026-12-26 to 2026-12-29)
 ```
 
 #### K7
@@ -115,13 +115,19 @@ A report stores what to show, never a number; the browser asks the flow metrics 
 #### K10
 
 ```text
-The sketches under 'Approved sketches' are binding for layout and wording: steps Type, Start, Sections; remove button instead of checkboxes; picker dialog; full-width sections; one portrait page per section in the PDF (maintainer, 2026-12-29, V3 and V6)
+The sketches under 'Approved sketches' are binding for layout and wording: steps Type, Start, Sections; remove button instead of checkboxes; picker dialog; full-width sections. In the PDF two charts stand on a portrait page, not one (maintainer, 2026-12-29, V3, V6 and V17)
 ```
 
 #### K11
 
 ```text
 Notes in the PDF are a setting of any report, not of a type (maintainer, 2026-12-29, V7)
+```
+
+#### K12
+
+```text
+Two charts per page in the PDF, the notes right after the last chart (maintainer, 2026-12-29, V17)
 ```
 
 ### Reuse
@@ -966,9 +972,9 @@ Extend
 Ticking and moving become adding, removing and the shared order; takes over rules from the slow tests
 ```
 
-NO\_SECTION
+sectionsStep
 
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/SectionsStep\.test\.tsx\:20
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/thenAndNow\/SectionsStep\.test\.tsx\:19
 
 Extend
 
@@ -2314,14 +2320,6 @@ Create
 EditedReport under a name that fits creation too
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/EditedReport\.cs
-
-Extend
-
-```text
-Renamed, so deleted here
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/ReportLayout\.cs
 
 Extend
@@ -3614,16 +3612,6 @@ CreateNew
 
 ```text
 EditedReport under a name that fits creation too
-```
-
-EditedReport
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/Reports\/Domain\/EditedReport\.cs\:4
-
-Extend
-
-```text
-Renamed, so deleted here
 ```
 
 ReportLayout
@@ -7350,11 +7338,11 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/print
 ##### Decisions
 
 ```text
-The PDF is portrait, one page per section, the page format of Then & Now, in every browser (maintainer, 2026-12-29). PrintSheet keeps setting the margin only, no paper size and no direction, so the reader can still choose landscape in the dialog. No named page, no second frame width, no check for an engine.
+The PDF is portrait with two charts per page, the page format of Then & Now, in every browser (maintainer, 2026-12-29, V17). Sections follow each other in the report's order and move to the next page only when they do not fit whole; there is no choice on export. PrintSheet keeps setting the margin only, no paper size and no direction, so the reader can still choose landscape in the dialog, where one chart stands on a page. No named page, no second frame width, no check for an engine.
 ```
 
 ```text
-A section is drawn in a box of 186 by 120 mm, the text width of A4 with 12 mm margins, which also fits Letter, and never breaks inside. With the line, the title and the credit it takes about 174 mm, so it fits the 186 mm of A4 turned to landscape and the chart is neither cut nor split there. In landscape the chart stays at its portrait width: filling 273 mm at the same shape would need 176 mm of height, more than the page has left, so a scaling style would gain little and is not built.
+A chart is drawn in a box 95 mm high, its name included, in a section 186 mm wide, the text width of A4 with 12 mm margins, which also fits Letter. The box never breaks inside. Letter, the lower paper, leaves about 206 mm under the report's name: two charts take 190 mm, the gap between them 4 mm, and a report name on two lines another 11 mm. Turned to landscape a page holds one chart at the same size, neither cut nor split; a scaling style is not built. Only the chart has a height, so a list takes what its rows need and may go on to the next page. The explanation below the Predictability Score is not printed; its room goes to the chart (maintainer, 2026-12-29, V18).
 ```
 
 ```text
@@ -7398,7 +7386,7 @@ reportPrint.enforcement.test.ts refuses that a print page reaches usageDataRepor
 ```
 
 ```text
-Host check once built, no automated test can see paper: export a PDF with one Then & Now and one metrics report from the running app in Chromium (its hidden frame has not been tried), Firefox and a WebKit browser; one page per section, Then & Now pages the size they have today; then once more with landscape chosen in the dialog, no chart cut or split.
+Host check once built, no automated test can see paper: export a PDF with one Then & Now and one metrics report from the running app in Chromium (its hidden frame has not been tried), Firefox and a WebKit browser; two charts per page, Then & Now pages the size they have today; then once more with landscape chosen in the dialog, one chart per page, none cut or split.
 ```
 
 ```text
@@ -7406,7 +7394,7 @@ The acceptance designer may add as empty shapes the sections member of the input
 ```
 
 ```text
-Notes print for a metrics report as for Then & Now: the same useNotesToPrint and ReportPrintNotes, asked by the report's own notesInPdf, on pages of their own after the last section. PrintedPages draws them, so no type hands them in.
+Notes print for a metrics report as for Then & Now: the same useNotesToPrint and ReportPrintNotes, asked by the report's own notesInPdf, right after the last chart and on no page of their own. PrintedPages draws them, so no type hands them in.
 ```
 
 ```text
@@ -7489,7 +7477,7 @@ Split out
 
 ReportPrintDocument
 
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintDocument\.tsx\:110
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintDocument\.tsx\:22
 
 Extend
 
@@ -7597,9 +7585,9 @@ Extend
 The usage reporter rule
 ```
 
-atTheReport
+atTheList
 
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintPage\.test\.tsx\:78
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/ReportPrintPage\.test\.tsx\:69
 
 Extend
 
@@ -8864,7 +8852,7 @@ PrintedCharts
 Stressor
 
 ```text
-A long report name and chart name in landscape
+A long report name and chart name
 ```
 
 ```text
@@ -8872,7 +8860,7 @@ The chart is whole
 ```
 
 ```text
-The credit moves to the next page
+The second chart moves to the next page
 ```
 
 ```text

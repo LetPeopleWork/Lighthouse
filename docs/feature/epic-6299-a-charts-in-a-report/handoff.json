@@ -1464,8 +1464,8 @@
 "C": 6,
 "D": 8,
 "E": 20,
-"F": 1072,
-"K": 11,
+"F": 1081,
+"K": 12,
 "L": 12,
 "P": 13,
 "S": 4,
@@ -1507,7 +1507,7 @@
 },
 {
 "id": "K6",
-"text": "F397"
+"text": "F1081"
 },
 {
 "id": "K7",
@@ -1523,11 +1523,15 @@
 },
 {
 "id": "K10",
-"text": "F398"
+"text": "F1074"
 },
 {
 "id": "K11",
 "text": "F693"
+},
+{
+"id": "K12",
+"text": "F1060"
 }
 ],
 "decisions": [
@@ -1557,7 +1561,7 @@
 },
 {
 "id": "D7",
-"text": "F438"
+"text": "F1073"
 },
 {
 "id": "D8",
@@ -2187,9 +2191,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.test.tsx:20",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/wizard/thenAndNow/SectionsStep.test.tsx:19",
 "reason": "F62",
-"symbol": "NO_SECTION"
+"symbol": "sectionsStep"
 },
 {
 "decision": "Extend",
@@ -3894,12 +3898,6 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/EditedReport.cs:4",
-"reason": "F140",
-"symbol": "EditedReport"
-},
-{
-"decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportLayout.cs:4",
 "reason": "F469",
 "symbol": "ReportLayout"
@@ -4747,11 +4745,6 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/EditedReport.cs",
-"reason": "F140"
-},
-{
-"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportLayout.cs",
 "reason": "F469"
 },
@@ -5491,8 +5484,8 @@
 }
 ],
 "decisions": [
-"F341",
-"F342",
+"F1075",
+"F1076",
 "F669",
 "F344",
 "F670",
@@ -5503,9 +5496,9 @@
 "F350",
 "F351",
 "F352",
-"F353",
+"F1077",
 "F354",
-"F671",
+"F1078",
 "F672",
 "F673",
 "F674"
@@ -5921,7 +5914,7 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintDocument.tsx:110",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintDocument.tsx:22",
 "reason": "F310",
 "symbol": "ReportPrintDocument"
 },
@@ -5987,9 +5980,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintPage.test.tsx:78",
+"locator": "Lighthouse.Frontend/src/modules/reports/unit/print/ReportPrintPage.test.tsx:69",
 "reason": "F321",
-"symbol": "atTheReport"
+"symbol": "atTheList"
 },
 {
 "decision": "Extend",
@@ -6240,14 +6233,14 @@
 "source": "F679"
 },
 {
-"allowed": "F685",
+"allowed": "F1080",
 "forbidden": "F686",
 "id": "Y14",
 "kind": "Stressor",
 "owner": "PrintedPages.tsx",
 "preserved": "F684",
 "residue": "F687",
-"source": "F683"
+"source": "F1079"
 }
 ],
 "states": [
@@ -7527,7 +7520,16 @@
 "F1070": "No dialog opens and all three charts are named as not loaded. Retry prints all three charts with the parent's name and no bare id",
 "F1071": "One dialog. The metrics report has each chart that is known, one after the other with no page break asked for between them, under its own line and with its bars at full height at the moment of printing; the sheets of the Then & Now report have the same text and line as when it was exported alone",
 "F1072": "The page names that chart and is not ready. Retry asks for that chart once more and not for the other, and the page becomes ready with both charts",
+"F1073": "Second look at the risks, a walkthrough on paper with stressors not used to make the design, nothing executed. (1) A later version stored settings, this one is rolled back to and renames the report: the first design lost them; now kept, S4. (2) A page is open over midnight: days and numbers both come from the answers read before, so they agree; the next opening moves on. (3) The unit moves to another level or is deleted while the page is open: sections say Could not load; the next read skips charts the new level lacks and keeps them stored. (4) A chart is taken out of the product: skipped, kept. (5) The licence lapses with two metrics reports: both open, change and delete; only a new one is refused. (6) Two exports at once: each counts only what arrived after its own start. (7) A 100 character name on paper: the title takes a second line, and two charts still fit, about 205 of the 206 mm Letter leaves; a third line would move the second chart to the next page, never cut it. (8) The same chart twice and failing: both say so, one Retry brings both back. (9) A read a chart makes beside the counted ones: found the names of parents, the SLE risk and blackout periods; counted now, S3.",
+"F1074": "The sketches under 'Approved sketches' are binding for layout and wording: steps Type, Start, Sections; remove button instead of checkboxes; picker dialog; full-width sections. In the PDF two charts stand on a portrait page, not one (maintainer, 2026-12-29, V3, V6 and V17)",
+"F1075": "The PDF is portrait with two charts per page, the page format of Then & Now, in every browser (maintainer, 2026-12-29, V17). Sections follow each other in the report's order and move to the next page only when they do not fit whole; there is no choice on export. PrintSheet keeps setting the margin only, no paper size and no direction, so the reader can still choose landscape in the dialog, where one chart stands on a page. No named page, no second frame width, no check for an engine.",
+"F1076": "A chart is drawn in a box 95 mm high, its name included, in a section 186 mm wide, the text width of A4 with 12 mm margins, which also fits Letter. The box never breaks inside. Letter, the lower paper, leaves about 206 mm under the report's name: two charts take 190 mm, the gap between them 4 mm, and a report name on two lines another 11 mm. Turned to landscape a page holds one chart at the same size, neither cut nor split; a scaling style is not built. Only the chart has a height, so a list takes what its rows need and may go on to the next page. The explanation below the Predictability Score is not printed; its room goes to the chart (maintainer, 2026-12-29, V18).",
+"F1077": "Host check once built, no automated test can see paper: export a PDF with one Then & Now and one metrics report from the running app in Chromium (its hidden frame has not been tried), Firefox and a WebKit browser; two charts per page, Then & Now pages the size they have today; then once more with landscape chosen in the dialog, one chart per page, none cut or split.",
+"F1078": "Notes print for a metrics report as for Then & Now: the same useNotesToPrint and ReportPrintNotes, asked by the report's own notesInPdf, right after the last chart and on no page of their own. PrintedPages draws them, so no type hands them in.",
+"F1079": "A long report name and chart name",
 "F108": "a hidden section between two shown ones",
+"F1080": "The second chart moves to the next page",
+"F1081": "All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V6, V17 and V18 of its last section winning, a later one over an earlier one (maintainer, 2026-12-26 to 2026-12-29)",
 "F109": "remove then add",
 "F11": "The free version allows one metrics report per unit, beside its one Then & Now report. The type step says so for a type whose one report exists already, before the wizard is filled in",
 "F110": "A list model in the test: shown order and a map of numbers",
@@ -7735,8 +7737,6 @@
 "F334": "Export for both types",
 "F335": "The export names the type",
 "F340": "Then & Now prints the same pages and fails with the same words",
-"F341": "The PDF is portrait, one page per section, the page format of Then & Now, in every browser (maintainer, 2026-12-29). PrintSheet keeps setting the margin only, no paper size and no direction, so the reader can still choose landscape in the dialog. No named page, no second frame width, no check for an engine.",
-"F342": "A section is drawn in a box of 186 by 120 mm, the text width of A4 with 12 mm margins, which also fits Letter, and never breaks inside. With the line, the title and the credit it takes about 174 mm, so it fits the 186 mm of A4 turned to landscape and the chart is neither cut nor split there. In landscape the chart stays at its portrait width: filling 273 mm at the same shape would need 176 mm of height, more than the page has left, so a scaling style would gain little and is not built.",
 "F344": "What a print may read: the report, notes, unit name and terms through PrintReadPort as today, and each chart its own reads inside flow-metrics. No module under print/ names ApiServiceContext.",
 "F346": "PrintedChart draws a chart's body by its key without frame, (i) or Retry, and tells its WidgetStatus. All sections of a printed report are drawn at once; nothing waits for the viewport.",
 "F347": "Ready is a pure function. printPageStateOf gets sections: { title, state: PrintLoadState }[], one for each section the report names, pending until it has told otherwise; Then & Now gives an empty list. Ready needs all loaded. One failed gives failedPart once none is pending or time ran out, so all failed ones are named together. At the end of time a pending section counts as failed.",
@@ -7746,7 +7746,6 @@
 "F350": "No animation: the print theme sets skipAnimation as default prop of MuiChartsDataProvider, which every MUI X chart draws through, in PrintSheet's light theme only. The print test checks a bar at its full height at once. A chart that sets the prop itself is not affected.",
 "F351": "What each type prints is kept in print/printedReports.ts, a record by templateKey. metrics becomes exportable: true, which shows the icon, the button and the selection's export; the reason for a report that cannot be exported stays for types this version does not know.",
 "F352": "reportPrint.enforcement.test.ts refuses that a print page reaches usageDataReporter.ts by import. Three chart files report a click on a list and will be reached: CycleTimeScatterPlotChart.tsx, WithinSleOverTimeWidget.tsx, useWithinSleTile.tsx. The rule changes to: reached through these three only; the oracle proves that a print sends nothing.",
-"F353": "Host check once built, no automated test can see paper: export a PDF with one Then & Now and one metrics report from the running app in Chromium (its hidden frame has not been tried), Firefox and a WebKit browser; one page per section, Then & Now pages the size they have today; then once more with landscape chosen in the dialog, no chart cut or split.",
 "F354": "The acceptance designer may add as empty shapes the sections member of the inputs (not read yet) and an entry for metrics in printedReports.ts drawing nothing.",
 "F355": "Created by an earlier slice of this feature; here: Its PDF",
 "F356": "Hands over the sections' states",
@@ -7789,8 +7788,6 @@
 "F391": "A page missing without a word",
 "F392": "Same rule as a failed part today",
 "F393": "Print pages reach the usage reporter only through the three chart files that report a click, and read no app service by themselves",
-"F397": "All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V6 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)",
-"F398": "The sketches under 'Approved sketches' are binding for layout and wording: steps Type, Start, Sections; remove button instead of checkboxes; picker dialog; full-width sections; one portrait page per section in the PDF (maintainer, 2026-12-29, V3 and V6)",
 "F4": "The picker finds a section by its name in the organisation's own words, in every group; without a match it says 'No section matches'. It groups the sections by category when at least two different categories are offered, with the number of sections of each, and is a plain list otherwise. Headings do not depend on what the search finds, except that a category without a match is hidden",
 "F40": "The metric reads of flow-metrics (GraphQL)",
 "F400": "In a real browser the step Sections of the report wizard lists only what is in the report, in its order. 'Add sections' opens a picker that stays open until Done, and each section added goes to the end. Sections move up and down by mouse and by keyboard alone and can be removed. An emptied list says 'No sections yet' and the report cannot be saved; the saved report shows the order that was chosen.",
@@ -7833,7 +7830,6 @@
 "F434": "Story 6997, second part: a user creates a report from the charts they pick and a number of days back, and opens it",
 "F435": "Story 6997, third part: a user changes a metrics report: its name, its days back and its sections",
 "F437": "The order of delivery is S1, S2, S4, S3. S2 creates and opens a metrics report, S4 changes one, S3 exports it. No oracle file, kit or sample is shared by two slices.",
-"F438": "Second look at the risks, a walkthrough on paper with stressors not used to make the design, nothing executed. (1) A later version stored settings, this one is rolled back to and renames the report: the first design lost them; now kept, S4. (2) A page is open over midnight: days and numbers both come from the answers read before, so they agree; the next opening moves on. (3) The unit moves to another level or is deleted while the page is open: sections say Could not load; the next read skips charts the new level lacks and keeps them stored. (4) A chart is taken out of the product: skipped, kept. (5) The licence lapses with two metrics reports: both open, change and delete; only a new one is refused. (6) Two exports at once: each counts only what arrived after its own start. (7) A 100 character name on paper: the title takes a second line, about 182 of the 186 mm in landscape A4; a third would push the credit to the next page, never cut a chart. (8) The same chart twice and failing: both say so, one Retry brings both back. (9) A read a chart makes beside the counted ones: found the names of parents, the SLE risk and blackout periods; counted now, S3.",
 "F44": "How a draft is kept, which component draws a row, or when an answer was cached",
 "F440": "No migration, no new permission, no new REST route. A schema change only adds. Constructors keep at most 7 parameters.",
 "F442": "Split out of reportRefusalCopy.ts",
@@ -8071,7 +8067,6 @@
 "F669": "Each sheet carries the repeated line of the report: unit, report name, 'Last 90 days, 1 Oct to 29 Dec 2026', 'Produced <day, time>'. The first page also has the report's name as its title, as Then & Now has. A section's title stands once, drawn by the chart's body from chartWords as on the report page.",
 "F67": "Slow test: its section rules move to functions, the wiring stays",
 "F670": "flow-metrics gets PrintedCharts, a provider that holds the time it was mounted. Below it useQuestionOnScreen, which useMetricRead and the SLE risk stand on, useChosenRecord and useChartUnit use the read's print question (own key, refetchOnMount always) and count an answer only when it arrived after that time; an answer from before is as good as none, and no last answer stands in. Above it, on screen, nothing changes.",
-"F671": "Notes print for a metrics report as for Then & Now: the same useNotesToPrint and ReportPrintNotes, asked by the report's own notesInPdf, on pages of their own after the last section. PrintedPages draws them, so no type hands them in.",
 "F672": "Every read a chart makes, looked for in all 23 (components/Common/Charts, pages/Common/MetricsView, flow-metrics; by reading and text search on 2026-12-29). Outside the counted hooks stood three: the names of the parents (WorkDistributionChart.tsx, an effect that calls featureService), the SLE risk of the items in Work Item Aging (sleRiskOfUnit.ts, its loading counts, its failure is silent), and the blackout periods in the scatterplot (blackoutPeriodsRead.ts, counted, a failure becomes an empty list). The other effects in the charts keep what is shown and hidden, days and axes and ask nothing. Lists open on a click only and are not printed.",
 "F673": "The names of the parents become a read as the others, reads/parentNamesRead.ts, made for the parents of the items shown as blackoutPeriodsRead is made for its service. useWorkDistributionChart asks it once the items are in and hands the names to the chart, which loses its effect. Loading counts in the chart's status, so the tab and the report page wait for the names instead of showing ids first; a failure there still shows the chart with the ids.",
 "F674": "ChartView gets the optional member isIncomplete: a read the screen forgives has failed (names of parents, SLE risk, blackout periods). blackoutPeriodsRead and useSleRiskOfItems tell their failure for it. On screen nothing reads it and nothing changes. PrintedChart counts an incomplete chart as failed, so paper never shows ids, a missing risk or a missing blackout period without a word, and Retry asks those reads again too.",
@@ -8084,9 +8079,7 @@
 "F680": "Each prints only what arrived after its own start",
 "F681": "Both use one request that is under way",
 "F682": "One export printing an answer that came before it began",
-"F683": "A long report name and chart name in landscape",
 "F684": "The chart is whole",
-"F685": "The credit moves to the next page",
 "F686": "A chart cut or split",
 "F687": "Seen on paper only, by the host",
 "F688": "No file a large chart draws with asks a service by itself: what the 23 charts import under components/Common/Charts and pages/Common/MetricsView does not read ApiServiceContext, except a list opened by a click",
@@ -8426,13 +8419,13 @@
 "status": {
 "kind": "Confirmed"
 },
-"text": "F397"
+"text": "F1081"
 },
 {
 "status": {
 "kind": "Confirmed"
 },
-"text": "F398"
+"text": "F1074"
 },
 {
 "status": {
