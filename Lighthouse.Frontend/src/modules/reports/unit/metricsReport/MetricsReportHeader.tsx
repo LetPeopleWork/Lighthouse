@@ -20,7 +20,7 @@ const MetricsReportHeader: React.FC<{
 	readonly report: IMetricsReport;
 	readonly unit: UnitKey;
 }> = ({ report, unit }) => (
-	<Box>
+	<Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2 }}>
 		<Typography color="text.secondary">
 			{rangeLineOf(report.metrics)}
 		</Typography>
