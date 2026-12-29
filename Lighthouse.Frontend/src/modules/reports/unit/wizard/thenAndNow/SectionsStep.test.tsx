@@ -5,6 +5,7 @@ import {
 	FOR_ONE_UNIT,
 	renderTheStep,
 	sectionsStep,
+	theNumbersOf,
 	thenAndNow,
 	theSectionsTerminology,
 } from "../../../../../tests/ReportSectionsTestKit";
@@ -49,5 +50,20 @@ describe("the Sections step", () => {
 			"maxlength",
 			"200",
 		);
+	});
+
+	it("shows no empty group of numbers beside a metric that offers none", () => {
+		renderTheStep(undefined, {
+			...FOR_ONE_UNIT,
+			templates: [
+				{
+					templateKey: "then-and-now",
+					metrics: [{ key: "wip", numbers: [], startingNumbers: [] }],
+				},
+			],
+		});
+
+		expect(screen.getByRole("button", { name: "Remove WIP" })).toBeVisible();
+		expect(theNumbersOf("WIP")).toBeNull();
 	});
 });
