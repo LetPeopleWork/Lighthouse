@@ -145,12 +145,18 @@ None.
 Outcome
 
 ```text
-A metrics report can be exported as PDF, alone or together with other reports: one landscape page per section with its title, the unit, the days covered and the day of printing, in the light theme with the chart fully drawn. Then & Now pages in the same PDF look as before
+A metrics report can be exported as PDF, alone or together with other reports: one portrait page per section with its title, the unit, the days covered and the day of printing, in the light theme with the chart fully drawn. The page sets no paper size and no direction, so the reader can still choose landscape in the print dialog; a chart is then neither cut off nor split. Then & Now pages in the same PDF look as before
 ```
 
 #### Amendment
 
-None.
+```text
+the maintainer, 2026-12-29
+```
+
+```text
+The maintainer chose portrait after a trial showed that WebKit ignores the direction of a single page and shrinks the whole document, and added: the print dialog lets people switch
+```
 
 ### P12
 
@@ -193,7 +199,7 @@ The REST addresses of reports: what is new is offered over GraphQL only
 ## Decisions
 
 ```text
-All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V5 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)
+All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V6 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)
 ```
 
 #### Status
@@ -202,7 +208,7 @@ Confirmed
 
 
 ```text
-The sketches under 'Approved sketches' are binding for layout and wording: steps Type, Start, Sections; remove button instead of checkboxes; picker dialog; full-width sections; one landscape page per section (maintainer, 2026-12-29)
+The sketches under 'Approved sketches' are binding for layout and wording: steps Type, Start, Sections; remove button instead of checkboxes; picker dialog; full-width sections; one portrait page per section in the PDF (maintainer, 2026-12-29, V3 and V6)
 ```
 
 #### Status
@@ -295,7 +301,7 @@ None.
 ### S3
 
 ```text
-Story 6998: a metrics report is exported as PDF, one landscape page per section
+Story 6998: a metrics report is exported as PDF, one portrait page per section
 ```
 
 #### Promises

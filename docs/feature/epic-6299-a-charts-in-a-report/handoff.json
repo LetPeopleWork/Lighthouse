@@ -3,7 +3,7 @@
 "B": 4,
 "C": 3,
 "D": 4,
-"F": 393,
+"F": 399,
 "K": 8,
 "L": 6,
 "P": 12,
@@ -3740,7 +3740,6 @@
 "F127": "It is kept and sent back in its place",
 "F128": "It is not listed",
 "F129": "It is dropped by a move or an addition",
-"F13": "A metrics report can be exported as PDF, alone or together with other reports: one landscape page per section with its title, the unit, the days covered and the day of printing, in the light theme with the chart fully drawn. Then & Now pages in the same PDF look as before",
 "F130": "Its place relative to moved sections can shift",
 "F131": "Nothing under wizard/sections/ names a report type or imports from a type's folder",
 "F132": "The closed list of charts and their levels; UsageDataReportSection and the metric catalog answer other questions",
@@ -3840,7 +3839,6 @@
 "F217": "One report of each type per unit",
 "F218": "Through the schema: create, read on a later day, edit and delete a report of the type metrics on a leaf and an upper unit, with a chart twice, a chart of another level, 0 and 3651 days, no section, an outdated token, a stored section of an unknown kind. In the browser: walk the wizard Type, Start, Sections, and open such a report with one chart failing",
 "F219": "The report answers the days up to today, both included, and its sections in order with ids of their own; each wrong request is refused with its reason and stores nothing; the unknown section is skipped when read and still stored after an edit. The page shows every chart under its title, the failing one says Could not load with Retry while the others show, and a full type says so on the type step",
-"F22": "The sketches under 'Approved sketches' are binding for layout and wording: steps Type, Start, Sections; remove button instead of checkboxes; picker dialog; full-width sections; one landscape page per section (maintainer, 2026-12-29)",
 "F220": "Storing the days instead of their number, dropping the unknown section on edit, refusing the same chart twice, offering a chart the level lacks, blocking the type step only when every type is full, or offering the type in the wizard for several units",
 "F221": "Behaviour-free commits before the change. Domain/EditedReport.cs: not several types, renamed to StoredReportContent and answered by Freeze too, so ReportCommands takes the shown ids from the type in both cases. BaseMetricsView.tsx: the owner words for a chart's info text move to flow-metrics/dashboard/useChartInfo.ts. ReportView.tsx: what is drawn for Then & Now moves to unit/ThenAndNowReport.tsx. models/Report.ts: split-now, the wire types of one report move to models/thenAndNowReport.ts. reportAnswers.ts, categoryMetadata.ts, chartWidgets.ts: not-applicable, functions and records over one subject. IReportTemplate.cs: not-applicable, ReportCalendar is its parameter and both are listed as one port file.",
 "F222": "Then & Now is created, edited, shown and printed as before; the Metrics tab shows the same info texts",
@@ -3895,7 +3893,6 @@
 "F267": "the same chart twice",
 "F268": "add after removing the last one",
 "F269": "edit with an unknown section stored",
-"F27": "Story 6998: a metrics report is exported as PDF, one landscape page per section",
 "F270": "unknown section holds the highest number",
 "F271": "A closed set of cases; the server has no property library",
 "F272": "The days covered are daysBack days that end today, whatever day the report was made",
@@ -4033,6 +4030,12 @@
 "F391": "A page missing without a word",
 "F392": "Same rule as a failed part today",
 "F393": "Print pages reach the usage reporter only through the three chart files that report a click, and read no app service by themselves",
+"F394": "A metrics report can be exported as PDF, alone or together with other reports: one portrait page per section with its title, the unit, the days covered and the day of printing, in the light theme with the chart fully drawn. The page sets no paper size and no direction, so the reader can still choose landscape in the print dialog; a chart is then neither cut off nor split. Then & Now pages in the same PDF look as before",
+"F395": "the maintainer, 2026-12-29",
+"F396": "The maintainer chose portrait after a trial showed that WebKit ignores the direction of a single page and shrinks the whole document, and added: the print dialog lets people switch",
+"F397": "All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V6 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)",
+"F398": "The sketches under 'Approved sketches' are binding for layout and wording: steps Type, Start, Sections; remove button instead of checkboxes; picker dialog; full-width sections; one portrait page per section in the PDF (maintainer, 2026-12-29, V3 and V6)",
+"F399": "Story 6998: a metrics report is exported as PDF, one portrait page per section",
 "F4": "The picker finds a section by its name in the organisation's own words, in every group; without a match it says 'No section matches'. It groups the sections by category when at least two different categories are offered, with the number of sections of each, and is a plain list otherwise. Headings do not depend on what the search finds, except that a category without a match is hidden",
 "F40": "The metric reads of flow-metrics (GraphQL)",
 "F41": "PrintEffectPort (the browser's print dialog)",
@@ -4106,13 +4109,13 @@
 "status": {
 "kind": "Confirmed"
 },
-"text": "F21"
+"text": "F397"
 },
 {
 "status": {
 "kind": "Confirmed"
 },
-"text": "F22"
+"text": "F398"
 },
 {
 "status": {
@@ -4179,9 +4182,13 @@
 "text": "F12"
 },
 {
+"amendment": {
+"authority": "F395",
+"reason": "F396"
+},
 "id": "P11",
 "kind": "Outcome",
-"text": "F13"
+"text": "F394"
 },
 {
 "id": "P12",
@@ -4233,7 +4240,7 @@
 "S2"
 ],
 "id": "S3",
-"observation": "F27",
+"observation": "F399",
 "promises": [
 "P10",
 "P11",
