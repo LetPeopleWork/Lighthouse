@@ -284,3 +284,6 @@ Two points for the design record, both inside the accepted decisions:
 **Design review, round 1 (2026-12-29): rejected** with three gaps in the lists of files, none in the approach. X2, X4 and the order of refusals held when
 the reviewer tried to refute them. One note is taken as a rule for the tests: REST and GraphQL ask the same class, so comparing the two cannot
 see a calculation that broke on the way. The oracles therefore hold written-out figures, taken from REST before the move.
+
+**Design review, round 2 (2026-12-29): accepted**, no open finding. Expectation E8 still carries the wording of P6 from before V4: the dispatch of the
+last examination names the narrowed promise.
