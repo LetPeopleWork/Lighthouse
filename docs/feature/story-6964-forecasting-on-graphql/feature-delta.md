@@ -328,3 +328,5 @@ A rule that reads them from the namespace would need no new entry per class. The
 
 The reviewer's example for the hand list, a class of `Application` that uses a GraphQL adapter, is already forbidden for the whole module by namespace in
 `ForecastingModuleBoundariesArchUnitTest`.
+
+**Afterwards:** the reviewer read that rule, dropped the finding and accepted S2's tests at `d95b2ffb0`, with nothing open.
