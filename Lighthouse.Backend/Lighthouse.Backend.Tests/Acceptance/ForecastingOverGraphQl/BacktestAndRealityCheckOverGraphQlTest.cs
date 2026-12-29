@@ -81,6 +81,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
 
         private const string TheBacktestWithoutTheFilter = "counts [50: 31, 70: 28, 85: 25, 95: 22] finished 23 filter false ()";
 
+        private const string WorkDoneInTwoWeeks = "counts [50: 14, 70: 12, 85: 10, 95: 8]";
+
+        private const string NewStoriesToCome = "counts [95: 3, 85: 2, 70: 1, 50: 1]";
+
         private static readonly JsonSerializerOptions AsTheSchemaSpells = new()
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -95,7 +99,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
         [TestCase("AS_CONFIGURED", null, TheBacktestWithTheFilter)]
         [TestCase("ON", true, TheBacktestWithTheFilter)]
         [TestCase("OFF", false, TheBacktestWithoutTheFilter)]
-        public async Task A_backtest_gives_the_figures_REST_gave(string? filter, bool? applyFilter, string figures)
+        public async Task A_backtest_gives_the_same_figures_as_before(string? filter, bool? applyFilter, string figures)
         {
             await GivenForecastsCanBeAsked();
             var unit = await GivenALeafUnit(UnevenWork);
@@ -107,7 +111,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
         }
 
         [Test]
-        public async Task A_backtest_from_too_little_data_gives_the_figures_REST_gave()
+        public async Task A_backtest_from_too_little_data_gives_the_same_figures_as_before()
         {
             await GivenForecastsCanBeAsked();
             var unit = await GivenALeafUnit(WorkFinishedOnTwoDaysOnly);
@@ -151,7 +155,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
         [TestCase("AS_CONFIGURED", null, TheCheckWithTheFilter)]
         [TestCase("ON", true, TheCheckWithTheFilter)]
         [TestCase("OFF", false, TheCheckWithoutTheFilter)]
-        public async Task A_reality_check_gives_the_figures_REST_gave(string? filter, bool? applyFilter, string figures)
+        public async Task A_reality_check_gives_the_same_figures_as_before(string? filter, bool? applyFilter, string figures)
         {
             await GivenForecastsCanBeAsked();
             var unit = await GivenALeafUnit(UnevenWork);
@@ -177,7 +181,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
         [TestCase("fixed dates", "SOME_WINDOWS_SOUND NOT_TESTED USES_FIXED_DATES sound [14] of 16/16 [50 NEVER_HELD 0, 70 SOMETIMES_HELD 5, 85 SOMETIMES_HELD 6, 95 SOMETIMES_HELD 8] SUFFICIENT; over,within")]
         [TestCase("no window of its own", "SOME_WINDOWS_SOUND NOT_TESTED NOT_A_POSITIVE_LENGTH sound [14] of 16/16 [50 NEVER_HELD 0, 70 SOMETIMES_HELD 5, 85 SOMETIMES_HELD 6, 95 SOMETIMES_HELD 8] SUFFICIENT; over,within")]
         [TestCase("no forecast to read", "NOT_ENOUGH_EVIDENCE NOT_DETERMINED tested sound [] of 0/20 [50 NOT_EVALUATED 0, 70 NOT_EVALUATED 0, 85 NOT_EVALUATED 0, 95 NOT_EVALUATED 0] DEGENERATE_FORECAST; none")]
-        public async Task A_reality_check_gives_every_reading_REST_gave(string history, string reading)
+        public async Task A_reality_check_gives_the_same_readings_as_before(string history, string reading)
         {
             await GivenForecastsCanBeAsked(history == "no forecast to read" ? services => services.AddScoped<IHowManySimulation, NothingToReadOff>() : null);
             var unit = await GivenTheLeafUnitWhoseHistoryIs(history);
@@ -215,7 +219,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
         [TestCase(null, "none")]
         [TestCase(true, "on")]
         [TestCase(false, "off")]
-        public async Task A_reality_check_asked_over_REST_is_in_the_log_once(bool? applyFilter, string filterNamed)
+        public async Task A_reality_check_asked_over_the_old_address_is_in_the_log_once(bool? applyFilter, string filterNamed)
         {
             await GivenForecastsCanBeAsked();
             var unit = await GivenALeafUnit(UnevenWork);
@@ -254,6 +258,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
             var (runsWhileRefused, linesWhileRefused) = (draws.Runs, lines.Written.Count);
             await GivenInesMayRead(unit);
             var withTheRight = await WhenAsked(Ines, Question(unit, asked));
+            var alwaysCould = await WhenAsked(Alex, Question(unit, asked));
+            var known = asked switch
+            {
+                Backtest => TheBacktestWithTheFilter,
+                BacktestOfTooShortAPeriod => "refused PERIOD_TOO_SHORT",
+                _ => TheCheckWithTheFilter,
+            };
 
             using (Assert.EnterMultipleScope())
             {
@@ -262,7 +273,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
                 Assert.That(runsWhileRefused, Is.Zero, "WHAT: a refused question ran a simulation. WHY: somebody without the right could keep the server busy. HOW: check the right before the calculation starts.");
                 Assert.That(linesWhileRefused, Is.Zero, "WHAT: a refused check is in the log. WHY: no check ran. HOW: write the line only for a check that runs.");
                 Assert.That(CodesIn(withTheRight), Is.Empty, $"WHAT: with the read right Ines was answered {Short(withTheRight)}. WHY: reading is enough to ask. HOW: ask for no more than the read right.");
-                Assert.That(Field(withTheRight, field), Is.Not.Null, "WHAT: a reader is answered nothing. WHY: reading is enough to ask. HOW: answer the field.");
+                Assert.That(Content(Field(withTheRight, field)), Is.EqualTo(known), "WHAT: a reader is not told what the unit has to say. WHY: reading is enough to ask, and an empty answer is no answer. HOW: answer the figures, or the reason for refusing the dates.");
+                Assert.That(withTheRight, Is.EqualTo(alwaysCould), "WHAT: a reader who was just given the right is answered otherwise than one who always had it. WHY: the right to read is all that counts. HOW: let nothing else about the reader change the answer.");
             }
         }
 
@@ -301,7 +313,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(CodesIn(answered), Is.Empty, $"WHAT: the four calculations of the tab in one request were answered {Short(answered)}. WHY: a page may ask for all it shows at once. HOW: give each calculation a cost of which four fit into one request.");
-                Assert.That(JsonNode.Parse(answered)?["data"]?["unit"]?.AsObject().Count(calculation => calculation.Value is not null), Is.EqualTo(4), "WHAT: not all four are answered. WHY: each was asked for. HOW: answer each on its own.");
+                string[] contents = [Content(Field(answered, "manualForecast")), Content(Field(answered, "newItemForecast")), Content(Field(answered, "backtest")), Content(Field(answered, "realityCheck"))];
+                string[] known = [WorkDoneInTwoWeeks, NewStoriesToCome, TheBacktestWithTheFilter, TheCheckWithTheFilter];
+                Assert.That(contents, Is.EqualTo(known), "WHAT: not all four hold their figures. WHY: each was asked for, and an empty answer is no answer. HOW: answer each on its own, as when it is asked alone.");
                 Assert.That(CodesIn(refused), Is.Not.Empty, "WHAT: five calculations in one request were answered. WHY: each runs simulations, so one request could keep the server busy. HOW: give each a cost of which five do not fit.");
                 Assert.That((draws.Runs, lines.Written.Count), Is.EqualTo((runsOfFour, linesOfFour)), "WHAT: the refused request ran a simulation or a check. WHY: the refusal is there to spare the server that work. HOW: refuse by the cost, before anything runs.");
             }
@@ -478,6 +492,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
         }
 
         private static JsonNode? Field(string answer, string field) => JsonNode.Parse(answer)?["data"]?["unit"]?[field];
+
+        /// <summary>What one calculation of an answer says, so that an empty object never passes for an answer.</summary>
+        private static string Content(JsonNode? calculation) => calculation switch
+        {
+            null => "nothing",
+            _ when calculation["itemCounts"] is JsonArray counts => $"counts [{string.Join(", ", counts.Select(entry => $"{entry!["percentile"]}: {entry["count"]}"))}]",
+            _ when calculation["refusal"]?["reason"] is { } reason => $"refused {reason}",
+            _ when calculation["backtest"] is { } backtest => BacktestFigures(backtest),
+            _ when calculation["cells"] is not null => Figures(calculation),
+            _ => "empty",
+        };
 
         private static string BacktestFigures(JsonNode? backtest)
         {

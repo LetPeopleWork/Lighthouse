@@ -316,3 +316,6 @@ last examination names the narrowed promise.
 | X14 | `useBacktest(unit, hasForecastFilter)` and `backtestRefusalSentence(reason)` are the names the tests bind; the answer is `backtest { backtest refusal { reason } }` | The design named the hook and the enum, not their form |
 
 A half typed backtest date is not described anywhere. S2 keeps what happens today.
+
+**An idea for the improvement backlog, not part of this Story:** `ForecastingApplicationLayoutArchUnitTest` (Story 6380) names the types of the module by hand.
+A rule that reads them from the namespace would need no new entry per class. The review of S2's tests raised it; the maintainer decides.

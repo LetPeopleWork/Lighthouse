@@ -260,14 +260,14 @@ describe("The reality check shows", () => {
 
 	it.each([
 		[
-			"TOO_FEW_ACTIVE_DAYS" as const,
 			"Not enough history in this window to check: 1 day with completed Work Items, 5 needed.",
+			"TOO_FEW_ACTIVE_DAYS" as const,
 		],
 		[
-			"DEGENERATE_FORECAST" as const,
 			"No forecast could be worked out from the history in this window.",
+			"DEGENERATE_FORECAST" as const,
 		],
-	])("why a check could not run: %s", async (couldNotRun, words) => {
+	])("why a check could not run: %s", async (words, couldNotRun) => {
 		open();
 		await press("Run reality check");
 		await answer(0, {

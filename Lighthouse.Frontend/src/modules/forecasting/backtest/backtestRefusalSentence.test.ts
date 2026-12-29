@@ -10,17 +10,17 @@ const sentenceFor = sentences?.backtestRefusalSentence as (
 
 describe("A backtest that is refused says", () => {
 	it.each([
-		["START_TOO_RECENT", "StartDate must be at least 14 days in the past."],
-		["PERIOD_TOO_SHORT", "EndDate must be at least 14 days after StartDate."],
+		["StartDate must be at least 14 days in the past.", "START_TOO_RECENT"],
+		["EndDate must be at least 14 days after StartDate.", "PERIOD_TOO_SHORT"],
 		[
-			"HISTORY_ENDS_AFTER_START",
 			"HistoricalEndDate must not be after StartDate.",
+			"HISTORY_ENDS_AFTER_START",
 		],
 		[
-			"HISTORY_START_NOT_BEFORE_ITS_END",
 			"HistoricalStartDate must be before HistoricalEndDate.",
+			"HISTORY_START_NOT_BEFORE_ITS_END",
 		],
-	])("for %s: %s", (reason, sentence) => {
+	])("%s", (sentence, reason) => {
 		expect(
 			sentenceFor,
 			"WHAT: the module has no sentences for a refused backtest. WHY: the reader is told what to change in the words of before. HOW: export backtestRefusalSentence from backtest/backtestRefusalSentence.ts.",

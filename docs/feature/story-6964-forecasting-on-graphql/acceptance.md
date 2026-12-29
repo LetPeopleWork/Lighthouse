@@ -954,7 +954,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/BacktestAndRealityCheckOverGraphQlTest\.cs
 
-A\_backtest\_gives\_the\_figures\_REST\_gave
+A\_backtest\_gives\_the\_same\_figures\_as\_before
 
 ```text
 the filter left out and the filter switched on were swapped, because both give the same answer for these settings
@@ -1020,7 +1020,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/BacktestAndRealityCheckOverGraphQlTest\.cs
 
-A\_reality\_check\_gives\_every\_reading\_REST\_gave
+A\_reality\_check\_gives\_the\_same\_readings\_as\_before
 
 ```text
 a reading that only the stand-in simulation produces were mapped wrongly for real draws
