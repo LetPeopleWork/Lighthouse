@@ -1,0 +1,201 @@
+{
+"counters": {
+"F": 28,
+"P": 13,
+"S": 3
+},
+"facts": {
+"F1": "Epic 6299 Custom Metric Reports, second half. The user changes what a chart in a report shows, adds the list of the items behind it, starts from a ready-made template, and creates a metrics report for several units at once. Stories 6999, 7000 and 7001.",
+"F10": "The PDF prints the list with its rows and columns, up to the count set, below its chart; a list that does not fit on the page goes on with its header row repeated",
+"F11": "Blocked over time gets a list of the items blocked today, and on the Metrics tab View Data with the same items",
+"F12": "The step Start offers 'Start from' Daily, Are we predictable?, How are we doing? or Empty. A choice fills in the time range, the sections and the name, and the user changes them freely; a later change of a template changes no report. A chart the unit's level does not have is left out of it",
+"F13": "Templates belong to no report type: any type can hand in its own, the wizard then offers 'Start from' on its first step after Type, and leaves it out for a type without templates, such as Then & Now",
+"F14": "A metrics report is created for several units at once. The wizard offers only the charts every picked unit has, and no named Cycle Time. A unit that already has its one free report is refused with the reason while the others are created",
+"F15": "Existing reports, Then & Now and metrics reports without settings, show the same data as before on screen and in their PDF, metrics reports without the controls on the charts, and saving one without a change changes nothing of it",
+"F16": "The report wizard for one unit, for several units and for editing; the open report; the print page and the PDF",
+"F17": "View Data of Blocked over time on the Metrics tab",
+"F18": "The docs pages under docs/reports and docs/metrics, as far as each slice makes them wrong",
+"F19": "Limits by value and filter rules on a list, picking single items in time per state, percentiles of the user's own, item types and special causes as a setting, the small tiles, forecasts, a fixed past period, templates users make themselves, landscape set by the app",
+"F2": "People shape each section of their report: what the chart shows, which items stand behind it, and a ready-made start",
+"F20": "The REST addresses of reports: what is new is offered over GraphQL only",
+"F21": "All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V15 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)",
+"F22": "The table 'Which chart has which setting' there, as changed by V10 to V15, is the closed list of settings (maintainer, 2026-12-26 and 2026-12-29)",
+"F23": "The sketches under 'Approved sketches' are binding for layout and wording, without the button that adds a percentile (maintainer, 2026-12-29)",
+"F24": "Templates to start from are a matter of any report type, not of the metrics report (maintainer, 2026-12-29)",
+"F25": "Notes in the PDF are a setting of every report, whatever its type (maintainer, 2026-12-29)",
+"F26": "Story 6999: a user changes what a chart in their report shows: SLE line, percentile lines, outliers, filtered throughput and what the chart's own controls offer, which then leave the report page",
+"F27": "Story 7000: a section shows the list of the items behind its chart, with the columns, order and number of rows the user picks",
+"F28": "Story 7001: a user starts from a ready-made template, and creates a metrics report for several units at once",
+"F3": "A section's settings open under its row in the step Sections, one section at a time. A section without settings offers none. Each chart offers only what the table 'Which chart has which setting' with V10 to V15 gives it, and only the regular percentiles. Filtered throughput is offered as on the Metrics tab: with Premium and a forecast filter on the unit. A section added newly starts as the chart looks on the Metrics tab",
+"F4": "The open report and its PDF show each chart as it was set, also after a reload and for every other reader. The same chart can be in the report several times, each with its own settings, and its name in the step, on the page and in the PDF says what tells the copies apart. A section can have a title of the user's own, which then stands on the page and in the PDF instead; left empty it is the chart's name, and the step always shows which chart it is. The Metrics tab does not change",
+"F5": "On the open report and in its PDF a chart has no switch, selector or clickable legend: what it shows comes from the report's settings alone, and the legend says what is drawn. Values on hover and the items behind a point can still be looked at on the page",
+"F6": "A chart set to a named Cycle Time that was deleted since says so in its section; so does a chart set to filtered throughput whose unit has no filter any more; the report still opens and the other sections still show. A setting that this version does not know is kept when the report is edited. A setting a chart does not have is refused when asked for, and nothing is stored",
+"F7": "A section shows its chart, the list of the items behind it, or both, never neither. The list shows exactly the items the chart stands on, the ones View Data shows for it on the Metrics tab. A chart without items behind it offers no list",
+"F8": "The user picks the list's columns from the fields Lighthouse knows of an item, additional fields included, orders by any picked column, ascending or descending, and shows all items or the first N. It starts with a sensible set, and shows nothing about a person unless the user picks a field that holds one",
+"F9": "Items without a value in the column a list is ordered by come last in both directions. A list shortened to N says how many items there are in all. An empty list says so and is not hidden. A list that leaves out items the reader may not open says how many. A field deleted since is left out"
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F21"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F22"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F23"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F24"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F25"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F9"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F10"
+},
+{
+"id": "P9",
+"kind": "Outcome",
+"text": "F11"
+},
+{
+"id": "P10",
+"kind": "Outcome",
+"text": "F12"
+},
+{
+"id": "P11",
+"kind": "Outcome",
+"text": "F13"
+},
+{
+"id": "P12",
+"kind": "Outcome",
+"text": "F14"
+},
+{
+"id": "P13",
+"kind": "Outcome",
+"text": "F15"
+}
+],
+"scope_in": [
+"F16",
+"F17",
+"F18"
+],
+"scope_out": [
+"F19",
+"F20"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F26",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P13"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F27",
+"promises": [
+"P2",
+"P4",
+"P5",
+"P6",
+"P7",
+"P8",
+"P9",
+"P13"
+]
+},
+{
+"depends_on": [
+"S2"
+],
+"id": "S3",
+"observation": "F28",
+"promises": [
+"P10",
+"P11",
+"P12",
+"P13"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "epic-6299-b-settings-lists-templates",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}
