@@ -4,9 +4,9 @@ import type { INewReport, IReportEdit, IReportOwner } from "./models/Report";
 import { ReportsApi } from "./ReportsApi";
 import notAllowed from "./samples/not-allowed-answer.json";
 import answers from "./samples/report-changes-answers.json";
+import type { RefusalWords } from "./unit/wizard/refusalWords";
 import {
 	COULD_NOT_SAVE,
-	type RefusalWords,
 	refusalCopyFor,
 } from "./unit/wizard/reportRefusalCopy";
 import {

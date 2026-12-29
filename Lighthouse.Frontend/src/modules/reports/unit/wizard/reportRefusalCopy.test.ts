@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../../services/Api/ApiError";
+import type { RefusalWords } from "./refusalWords";
+import type { ReportRefusalCode } from "./reportRefusalCode";
 import {
 	finalFailureOf,
 	notCreatedLineFor,
 	notRemovedLineFor,
-	type RefusalWords,
-	type ReportRefusalCode,
 	refusalCopyFor,
 } from "./reportRefusalCopy";
 

@@ -1,9 +1,9 @@
 import { ApiError } from "../../../../services/Api/ApiError";
 import type { IReportTemplates } from "../../models/Report";
+import type { RefusalWords } from "./refusalWords";
 import {
 	COULD_NOT_SAVE,
 	NO_LONGER_EXISTS,
-	type RefusalWords,
 	refusalCopyFor,
 } from "./reportRefusalCopy";
 import type { ReportTypeStep } from "./reportTypeStep";
