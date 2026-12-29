@@ -186,6 +186,16 @@ describe("TeamForecastView component", () => {
 		},
 	);
 
+	it("gives the new item forecast no types to choose for a unit that names none", async () => {
+		await actAndSettle(() => {
+			renderWithProviders(
+				<TeamForecastView team={{ id: 1, name: "Test Team" } as Team} />,
+			);
+		});
+
+		expect(screen.queryByRole("button", { name: /^Add / })).toBeNull();
+	});
+
 	describe("Forecast backtesting", () => {
 		it("asks for the backtest of this unit once the reader has typed a window", async () => {
 			vi.useFakeTimers();
