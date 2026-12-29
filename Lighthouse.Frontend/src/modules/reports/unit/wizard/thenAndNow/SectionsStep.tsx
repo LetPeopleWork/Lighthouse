@@ -14,7 +14,7 @@ import type { ReportMetricKey } from "../../../models/Report";
 import { metricNameOf } from "../../panels/reportPanelRegistry";
 import { visuallyHidden } from "../../panels/ThenNowLineParts";
 import { NO_SECTION_SHOWN } from "../reportRefusalCopy";
-import type { ReportTypeStepProps } from "../reportTypes";
+import type { ReportTypeStepProps } from "../reportTypeStepProps";
 import MetricNumbersChoice from "./MetricNumbersChoice";
 import NotesInPdfChoice from "./NotesInPdfChoice";
 import SectionRow from "./SectionRow";

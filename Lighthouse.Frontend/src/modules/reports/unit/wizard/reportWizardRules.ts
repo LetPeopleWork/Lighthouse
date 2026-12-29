@@ -6,7 +6,7 @@ import {
 	type RefusalWords,
 	refusalCopyFor,
 } from "./reportRefusalCopy";
-import type { ReportTypeStep } from "./reportTypes";
+import type { ReportTypeStep } from "./reportTypeStep";
 
 export const STALE_SAVE =
 	"This report was changed by someone else. Reload to see their changes.";
