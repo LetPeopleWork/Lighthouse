@@ -7,12 +7,21 @@ import {
 	AgeLinesFromChoice,
 	BackgroundChoice,
 	HideOutliersChoice,
+	HorizonDaysChoice,
 	PercentileLinesChoice,
+	PercentilesOfChoice,
 	SleLineChoice,
 	StatesChoice,
+	TrendLineChoice,
+	WipLimitLineChoice,
 } from "./ownChoices";
 import type { SettingChoice } from "./settingChoice";
-import { NamedCycleTimeChoice, SizeAgainstChoice } from "./unitChoices";
+import {
+	FilteredChoice,
+	MeasureChoice,
+	NamedCycleTimeChoice,
+	SizeAgainstChoice,
+} from "./unitChoices";
 
 const TITLE_MAX_LENGTH = 200;
 
@@ -26,6 +35,12 @@ const choiceOf: Readonly<Record<keyof StoredChartSettings, SettingChoice>> = {
 	states: StatesChoice,
 	namedCycleTime: NamedCycleTimeChoice,
 	sizeAgainst: SizeAgainstChoice,
+	filtered: FilteredChoice,
+	wipLimitLine: WipLimitLineChoice,
+	trendLine: TrendLineChoice,
+	percentilesOf: PercentilesOfChoice,
+	horizonDays: HorizonDaysChoice,
+	metric: MeasureChoice,
 };
 
 /** The title of one section of a metrics report, and what its chart shows. */

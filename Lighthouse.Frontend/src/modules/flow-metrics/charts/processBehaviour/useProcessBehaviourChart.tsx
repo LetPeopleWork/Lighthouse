@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useChartChoice } from "../../../../components/Common/Charts/chartSettings";
 import ProcessBehaviourChartBody, {
 	ProcessBehaviourChartType,
 } from "../../../../components/Common/Charts/ProcessBehaviourChart";
@@ -27,12 +28,13 @@ import { useMetricRead } from "../../reads/useMetricRead";
 import { type ChartUnit, hasSizedItems, ownerKindOf } from "../chartUnit";
 import { closedTitle, startedTitle } from "../itemLists";
 import type { ChartView } from "../standAloneChart";
+import { useForecastFilterStillThere } from "../useLostSource";
 
 export type ProcessBehaviourSettings = {
 	readonly metric: ProcessBehaviourMetric;
 	/** Counts for the Throughput chart alone. */
 	readonly filtered: boolean;
-	readonly onFilteredChange: (filtered: boolean) => void;
+	readonly onFilteredChange?: (filtered: boolean) => void;
 };
 
 type MetricWords = {
@@ -202,28 +204,32 @@ export function useProcessBehaviourChart(
 		/>
 	);
 
-	if (!isOnThisLevel) {
-		return {
-			status: "ready",
-			hasContentToDim: false,
-			body: chartOf(NOTHING_TO_CHART),
-		};
-	}
+	const view: ChartView = isOnThisLevel
+		? {
+				status: queriesStateOf(
+					[
+						everything.progress,
+						itemsOfEverything.progress,
+						...(isFiltered ? [passing.progress, itemsPassing.progress] : []),
+					],
+					true,
+				).status,
+				hasContentToDim: data !== null,
+				body: data && chartOf(data),
+				header: data ? computePbcRag(data) : undefined,
+				viewData,
+			}
+		: {
+				status: "ready",
+				hasContentToDim: false,
+				body: chartOf(NOTHING_TO_CHART),
+			};
 
-	return {
-		status: queriesStateOf(
-			[
-				everything.progress,
-				itemsOfEverything.progress,
-				...(isFiltered ? [passing.progress, itemsPassing.progress] : []),
-			],
-			true,
-		).status,
-		hasContentToDim: data !== null,
-		body: data && chartOf(data),
-		header: data ? computePbcRag(data) : undefined,
-		viewData,
-	};
+	return useForecastFilterStillThere(
+		view,
+		isFiltered && onFilteredChange === undefined,
+		unit,
+	);
 }
 
 /** The chart of one metric with its own choice of what the forecast filter lets through. */
@@ -233,7 +239,7 @@ const widgetOf = (metric: ProcessBehaviourMetric) => ({
 		unit: ChartUnit,
 		range: DayRange,
 	): ChartView {
-		const [filtered, setFiltered] = useState(false);
+		const [filtered, setFiltered] = useChartChoice("filtered", useState(false));
 		return useProcessBehaviourChart(unit, range, {
 			metric,
 			filtered,

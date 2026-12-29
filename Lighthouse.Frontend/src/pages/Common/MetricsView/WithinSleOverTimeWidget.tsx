@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import { LineChart } from "@mui/x-charts";
 import type React from "react";
+import ShownChoice from "../../../components/Common/Charts/ShownChoice";
 import { useChartHeading } from "../../../hooks/useChartHeading";
 import { minimumClosedOf } from "../../../models/Metrics/WithinSleMinimumClosed";
 import type {
@@ -27,7 +28,8 @@ interface WithinSleOverTimeWidgetProps {
 	/** null while the selected horizon is on its way. */
 	answer: IWithinSleOverTime | null;
 	horizon: WithinSleHorizon;
-	onHorizonChange: (horizon: WithinSleHorizon) => void;
+	/** Without it there is no selector to draw. */
+	onHorizonChange?: (horizon: WithinSleHorizon) => void;
 }
 
 const HORIZONS: readonly WithinSleHorizon[] = [30, 60, 90];
@@ -46,7 +48,7 @@ const WithinSleOverTimeWidget: React.FC<WithinSleOverTimeWidgetProps> = ({
 
 	const switchTo = (next: WithinSleHorizon) => {
 		if (next === horizon) return;
-		onHorizonChange(next);
+		onHorizonChange?.(next);
 		reportUsage({ name: UsageDataEventName.WithinSleHorizonSwitched });
 	};
 
@@ -129,24 +131,28 @@ const WithinSleOverTimeWidget: React.FC<WithinSleOverTimeWidgetProps> = ({
 					}}
 				>
 					<Typography variant="h6">{heading}</Typography>
-					<ToggleButtonGroup
-						size="small"
-						exclusive
-						value={horizon}
-						aria-label={`Within ${sle} horizon`}
-					>
-						{HORIZONS.map((horizonDays) => (
-							<ToggleButton
-								key={horizonDays}
-								size="small"
-								value={horizonDays}
-								selected={horizon === horizonDays}
-								onClick={() => switchTo(horizonDays)}
-							>
-								{`${horizonDays} days`}
-							</ToggleButton>
-						))}
-					</ToggleButtonGroup>
+					{onHorizonChange ? (
+						<ToggleButtonGroup
+							size="small"
+							exclusive
+							value={horizon}
+							aria-label={`Within ${sle} horizon`}
+						>
+							{HORIZONS.map((horizonDays) => (
+								<ToggleButton
+									key={horizonDays}
+									size="small"
+									value={horizonDays}
+									selected={horizon === horizonDays}
+									onClick={() => switchTo(horizonDays)}
+								>
+									{`${horizonDays} days`}
+								</ToggleButton>
+							))}
+						</ToggleButtonGroup>
+					) : (
+						<ShownChoice>{`${horizon} days`}</ShownChoice>
+					)}
 				</Box>
 				{body()}
 			</CardContent>

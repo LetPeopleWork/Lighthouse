@@ -3,9 +3,14 @@ import { AT_FIRST } from "../../../../../components/Common/Charts/chartSettings"
 import { TERMINOLOGY_KEYS } from "../../../../../models/TerminologyKeys";
 import {
 	PERCENTILES_OFFERED,
+	percentileSubjects,
 	statesByName,
 } from "../../metricsReport/reportChartSettings";
-import { ageSourceWords, STATE_WORDS } from "../../metricsReport/sectionName";
+import {
+	ageSourceWords,
+	percentilesOfWords,
+	STATE_WORDS,
+} from "../../metricsReport/sectionName";
 import type { SettingChoice } from "./settingChoice";
 import Ticked from "./Ticked";
 
@@ -135,3 +140,67 @@ export const StatesChoice: SettingChoice = ({ settings, set, disabled }) => {
 		</FormGroup>
 	);
 };
+
+export const WipLimitLineChoice: SettingChoice = ({
+	settings,
+	set,
+	disabled,
+	getTerm,
+}) => (
+	<Ticked
+		label={`${getTerm(TERMINOLOGY_KEYS.WIP)} limit line`}
+		checked={settings.wipLimitLine ?? true}
+		disabled={disabled}
+		onChange={(wipLimitLine) => set({ wipLimitLine })}
+	/>
+);
+
+export const TrendLineChoice: SettingChoice = ({ settings, set, disabled }) => (
+	<Ticked
+		label="Trend line"
+		checked={settings.trendLine ?? true}
+		disabled={disabled}
+		onChange={(trendLine) => set({ trendLine })}
+	/>
+);
+
+export const PercentilesOfChoice: SettingChoice = ({
+	settings,
+	set,
+	disabled,
+	getTerm,
+}) => (
+	<TextField
+		select
+		label="Percentiles of"
+		value={settings.percentilesOf ?? "cycle-time-30"}
+		disabled={disabled}
+		onChange={(event) => set({ percentilesOf: event.target.value })}
+	>
+		{Object.keys(percentileSubjects).map((subject) => (
+			<MenuItem key={subject} value={subject}>
+				{percentilesOfWords(subject, getTerm)}
+			</MenuItem>
+		))}
+	</TextField>
+);
+
+export const HorizonDaysChoice: SettingChoice = ({
+	settings,
+	set,
+	disabled,
+}) => (
+	<TextField
+		select
+		label="Horizon"
+		value={settings.horizonDays ?? 30}
+		disabled={disabled}
+		onChange={(event) => set({ horizonDays: Number(event.target.value) })}
+	>
+		{[30, 60, 90].map((days) => (
+			<MenuItem key={days} value={days}>
+				{days} days
+			</MenuItem>
+		))}
+	</TextField>
+);

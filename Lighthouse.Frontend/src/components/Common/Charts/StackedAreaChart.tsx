@@ -12,6 +12,7 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import type { RunChartData } from "../../../models/Metrics/RunChartData";
 import { hexToRgba } from "../../../utils/theme/colors";
+import { useChartChoice } from "./chartSettings";
 
 export interface AreaChartItem {
 	index: number;
@@ -34,7 +35,10 @@ const StackedAreaChart: React.FC<StackedAreaChartProps> = ({
 }) => {
 	const theme = useTheme();
 	const [chartData, setChartData] = useState<Date[]>([]);
-	const [showTrend, setShowTrend] = useState<boolean>(true);
+	const [showTrend, setShowTrend] = useChartChoice(
+		"trendLine",
+		useState<boolean>(true),
+	);
 
 	const sortedAreas = [...areas].sort((a, b) => a.index - b.index);
 
@@ -126,16 +130,18 @@ const StackedAreaChart: React.FC<StackedAreaChartProps> = ({
 				sx={{ height: "100%", display: "flex", flexDirection: "column" }}
 			>
 				<Typography variant="h6">{title}</Typography>
-				<FormControlLabel
-					control={
-						<Switch
-							checked={showTrend}
-							onChange={(e) => setShowTrend(e.target.checked)}
-							color="primary"
-						/>
-					}
-					label="Show Trend"
-				/>
+				{setShowTrend && (
+					<FormControlLabel
+						control={
+							<Switch
+								checked={showTrend}
+								onChange={(e) => setShowTrend(e.target.checked)}
+								color="primary"
+							/>
+						}
+						label="Show Trend"
+					/>
+				)}
 				<LineChart
 					xAxis={[
 						{

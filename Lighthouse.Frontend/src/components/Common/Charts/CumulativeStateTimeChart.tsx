@@ -29,6 +29,7 @@ import {
 	displayedWaitStateMatcher,
 	flowEfficiency,
 } from "../../../utils/flowEfficiency";
+import { useOwnToggle } from "./chartSettings";
 
 const HATCH_PATTERN_ID = "cumulative-state-time-ongoing-hatch";
 const WAIT_HATCH_PATTERN_ID = "cumulative-state-time-wait-ongoing-hatch";
@@ -311,6 +312,7 @@ const CumulativeStateTimeChart: React.FC<CumulativeStateTimeChartProps> = ({
 	);
 	const { visibleTypes, toggleTypeVisibility } =
 		useTypesVisibility(completionClasses);
+	const completionToggleOf = useOwnToggle(toggleTypeVisibility);
 
 	const orderedStates = useMemo(
 		() => orderByWorkflow(data.states),
@@ -488,13 +490,13 @@ const CumulativeStateTimeChart: React.FC<CumulativeStateTimeChartProps> = ({
 								label={COMPLETED_CLASS}
 								color={theme.palette.primary.main}
 								visible={visibleTypes[COMPLETED_CLASS] !== false}
-								onToggle={() => toggleTypeVisibility(COMPLETED_CLASS)}
+								onToggle={completionToggleOf(COMPLETED_CLASS)}
 							/>
 							<CompletionLegendButton
 								label={ONGOING_CLASS}
 								color={theme.palette.primary.light}
 								visible={visibleTypes[ONGOING_CLASS] !== false}
-								onToggle={() => toggleTypeVisibility(ONGOING_CLASS)}
+								onToggle={completionToggleOf(ONGOING_CLASS)}
 							/>
 						</>
 					)}

@@ -1,5 +1,8 @@
 import { createContext, useContext } from "react";
 import type { AgingBackground } from "../../../hooks/useAgingBackground";
+import type { PercentilesSelection } from "../../../models/Metrics/PercentilesOverTimeSnapshot";
+import type { ProcessBehaviorMetricType } from "../../../models/Metrics/ProcessBehaviorSnapshot";
+import type { WithinSleHorizon } from "../../../models/Metrics/WithinSleOverTime";
 import type { StateCategory } from "../../../models/WorkItem";
 
 export type PercentileSource = "cycleTime" | "workItemAge";
@@ -16,6 +19,12 @@ export interface ChartSettings {
 	readonly background?: AgingBackground;
 	readonly sizeAgainst?: ChartMode;
 	readonly states?: Readonly<Record<StateCategory, boolean>>;
+	readonly filtered?: boolean;
+	readonly wipLimitLine?: boolean;
+	readonly trendLine?: boolean;
+	readonly percentilesOf?: PercentilesSelection;
+	readonly horizonDays?: WithinSleHorizon;
+	readonly metric?: ProcessBehaviorMetricType;
 }
 
 /** What a chart shows before anyone chooses, on the Metrics tab and in a report that says nothing about it. */

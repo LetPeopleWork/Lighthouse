@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import { LineChart } from "@mui/x-charts";
 import type React from "react";
+import ShownChoice from "../../../components/Common/Charts/ShownChoice";
 import { useSizeWords } from "../../../hooks/ItemSizeWord";
 import { useChartHeading } from "../../../hooks/useChartHeading";
 import type {
@@ -27,7 +28,8 @@ interface PbcOverTimeWidgetProps {
 	/** null while the selected family is on its way; [] once it has nothing to show. */
 	series: readonly ProcessBehaviorSnapshot[] | null;
 	metricType: ProcessBehaviorMetricType;
-	onMetricTypeChange: (metricType: ProcessBehaviorMetricType) => void;
+	/** Without it there is no selector to draw. */
+	onMetricTypeChange?: (metricType: ProcessBehaviorMetricType) => void;
 	/** Which families the toggle offers — only an upper level has feature sizes. */
 	ownerType: "team" | "portfolio";
 }
@@ -177,30 +179,36 @@ const PbcOverTimeWidget: React.FC<PbcOverTimeWidgetProps> = ({
 					}}
 				>
 					<Typography variant="h6">{heading}</Typography>
-					<ToggleButtonGroup
-						size="small"
-						exclusive
-						value={metricType}
-						aria-label="Process behaviour metric type"
-					>
-						{tabs.map((tab) => (
-							// Tooltip wraps the button, so it — not the ToggleButton — is the
-							// group's direct child and the group's selected/onChange injection
-							// no longer reaches the button. We set selected + onClick
-							// explicitly per button so pressed styling and aria-pressed hold.
-							<Tooltip key={tab.testId} title={tab.tooltip} arrow>
-								<ToggleButton
-									size="small"
-									value={tab.metricType}
-									selected={metricType === tab.metricType}
-									onClick={() => onMetricTypeChange(tab.metricType)}
-									data-testid={tab.testId}
-								>
-									{tab.label}
-								</ToggleButton>
-							</Tooltip>
-						))}
-					</ToggleButtonGroup>
+					{onMetricTypeChange ? (
+						<ToggleButtonGroup
+							size="small"
+							exclusive
+							value={metricType}
+							aria-label="Process behaviour metric type"
+						>
+							{tabs.map((tab) => (
+								// Tooltip wraps the button, so it — not the ToggleButton — is the
+								// group's direct child and the group's selected/onChange injection
+								// no longer reaches the button. We set selected + onClick
+								// explicitly per button so pressed styling and aria-pressed hold.
+								<Tooltip key={tab.testId} title={tab.tooltip} arrow>
+									<ToggleButton
+										size="small"
+										value={tab.metricType}
+										selected={metricType === tab.metricType}
+										onClick={() => onMetricTypeChange(tab.metricType)}
+										data-testid={tab.testId}
+									>
+										{tab.label}
+									</ToggleButton>
+								</Tooltip>
+							))}
+						</ToggleButtonGroup>
+					) : (
+						<ShownChoice>
+							{tabs.find((tab) => tab.metricType === metricType)?.label}
+						</ShownChoice>
+					)}
 				</Box>
 
 				{hasData ? (

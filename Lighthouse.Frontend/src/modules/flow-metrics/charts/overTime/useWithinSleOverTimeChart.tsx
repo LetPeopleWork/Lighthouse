@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useChartChoice } from "../../../../components/Common/Charts/chartSettings";
 import type { WithinSleHorizon } from "../../../../models/Metrics/WithinSleOverTime";
 import WithinSleOverTimeWidget from "../../../../pages/Common/MetricsView/WithinSleOverTimeWidget";
 import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
@@ -10,7 +11,7 @@ import { useChosenRecord } from "./useChosenRecord";
 
 export type WithinSleOverTimeSettings = {
 	readonly horizon: WithinSleHorizon;
-	readonly onHorizonChange: (horizon: WithinSleHorizon) => void;
+	readonly onHorizonChange?: (horizon: WithinSleHorizon) => void;
 };
 
 export const withinSleOverTimeChartReads = [
@@ -45,7 +46,10 @@ export function useWithinSleOverTimeWithHorizon(
 	unit: ChartUnit,
 	range: DayRange,
 ): ChartView {
-	const [horizon, setHorizon] = useState<WithinSleHorizon>(30);
+	const [horizon, setHorizon] = useChartChoice(
+		"horizonDays",
+		useState<WithinSleHorizon>(30),
+	);
 	return useWithinSleOverTimeChart(unit, range, {
 		horizon,
 		onHorizonChange: setHorizon,

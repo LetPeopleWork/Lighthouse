@@ -67,6 +67,7 @@ import {
 	reservedMarkerRows,
 } from "./outlierPlot";
 import PercentileLegend from "./PercentileLegend";
+import ShownChoice from "./ShownChoice";
 import { type NamedPopulationState, shownPopulation } from "./shownPopulation";
 import TimeBlackoutOverlay from "./TimeBlackoutOverlay";
 import { useFrameIsReady, useHeaderSlotContent } from "./widgetHeaderSlot";
@@ -278,6 +279,15 @@ function OutlierSwitch({
 		/>
 	);
 }
+
+/** Where nobody can choose, the name of the chosen Cycle Time stands for the selector. */
+const cycleTimeInWords = (
+	definitions: INamedCycleTimeDefinition[],
+	selectedId: number | null | undefined,
+) => {
+	const chosen = definitions.find(({ id }) => id === selectedId);
+	return chosen && <ShownChoice>{chosen.name}</ShownChoice>;
+};
 
 const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 	percentileValues,
@@ -547,7 +557,9 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 					))}
 				</Select>
 			</FormControl>
-		) : null;
+		) : (
+			cycleTimeInWords(namedCycleTimeDefinitions, selectedDefinitionId)
+		);
 
 	if (cycleTimeDataPoints.length === 0) {
 		return (

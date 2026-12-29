@@ -33,6 +33,12 @@ graphql(`
 					background
 					sizeAgainst
 					states
+					filtered
+					wipLimitLine
+					trendLine
+					percentilesOf
+					horizonDays
+					metric
 				}
 			}
 		}

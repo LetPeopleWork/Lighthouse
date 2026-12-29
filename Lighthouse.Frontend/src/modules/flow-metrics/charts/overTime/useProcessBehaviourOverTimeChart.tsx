@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useChartChoice } from "../../../../components/Common/Charts/chartSettings";
 import {
 	DEFAULT_PROCESS_BEHAVIOR_METRIC_TYPE,
 	type ProcessBehaviorMetricType,
@@ -13,7 +14,7 @@ import { useChosenRecord } from "./useChosenRecord";
 
 export type ProcessBehaviourOverTimeSettings = {
 	readonly metricType: ProcessBehaviorMetricType;
-	readonly onMetricTypeChange: (metricType: ProcessBehaviorMetricType) => void;
+	readonly onMetricTypeChange?: (metricType: ProcessBehaviorMetricType) => void;
 };
 
 export const processBehaviourOverTimeChartReads = [
@@ -51,8 +52,9 @@ export function useProcessBehaviourOverTimeWithMetric(
 	unit: ChartUnit,
 	range: DayRange,
 ): ChartView {
-	const [metricType, setMetricType] = useState<ProcessBehaviorMetricType>(
-		DEFAULT_PROCESS_BEHAVIOR_METRIC_TYPE,
+	const [metricType, setMetricType] = useChartChoice(
+		"metric",
+		useState<ProcessBehaviorMetricType>(DEFAULT_PROCESS_BEHAVIOR_METRIC_TYPE),
 	);
 	return useProcessBehaviourOverTimeChart(unit, range, {
 		metricType,

@@ -27,13 +27,22 @@ You can add the same chart more than once. A chart that is there already reads "
 Every row of **Sections** has a settings button. It opens the section's settings under the row, one section at a time.
 
 - **Title**: a title of your own, at most 200 characters. It stands on the report page and in the PDF instead of the chart's name. Leave it empty to use the chart's name.
-- **Settings**: three charts can be told what to show. All other charts have a title only.
+- **Settings**: the charts below can be told what to show. All other charts have a title only.
 
 | Chart | Settings | A new section starts with |
 |---|---|---|
 | Cycle Time Scatterplot | **SLE line**, **Percentiles** (50%, 70%, 85%, 95%), **Hide outliers**, **Cycle Time** (the default or one of your own) | SLE line on, the percentiles of the Metrics tab, outliers hidden, the default Cycle Time |
 | Work Item Aging | **SLE line**, **Percentiles**, **Percentile lines from** (Cycle Time or Work Item Age), **Pace percentiles** | SLE line off, percentile lines from Cycle Time, no pace percentiles |
 | Features Size | **Percentiles**, **Size against** (Estimate, Cycle Time or Closed Date), **States** (To Do, In Progress, Done) | Estimate where estimates are set up, otherwise Cycle Time; Done only |
+| Work Items Completed, Predictability Score, Process Behaviour Chart for Throughput | **Filtered Throughput** | All Work Items |
+| Work Items In Progress Over Time | **WIP limit line** | On |
+| Simplified Cumulative Flow Diagram | **Trend line** | On |
+| Cumulative Time per State | **Cycle Time** (the default or one of your own) | The default Cycle Time |
+| Percentiles Over Time | **Percentiles of** (Work Item Age, or Cycle Time over 30, 60 or 90 days) | Cycle Time over 30 days |
+| Within SLE Over Time | **Horizon** (30, 60 or 90 days) | 30 days |
+| PBC Over Time | **Measure** | Throughput |
+
+**Filtered Throughput** is offered only with a Premium license and a forecast filter on the Team or Portfolio. If the license or the filter is gone later, the section says so in place of the chart.
 
 When the same chart is in the report more than once and has no title, its name says what tells the copies apart, for example "Cycle Time Scatterplot (Lead Time)". Copies that do not differ are numbered.
 
@@ -57,7 +66,7 @@ The Process Behaviour Chart for Features Size is not offered for a Team. What ea
 
 Under the report's name, one line says which days the report covers and when Lighthouse last updated the data, for example "Last 90 days, 5 Jul to 2 Oct 2026" and "Data updated 2 Oct 2026, 09:14". The charts follow at full width, in the order you gave them.
 
-Cycle Time Scatterplot, Work Item Aging and Features Size have no switches, selectors or clickable legends in a report: they show what the section is set to, and their legends only say what is drawn. Where the Cycle Time Scatterplot hides outliers, a line says how many, for example "3 outliers are not drawn on the chart." If a section cannot show what it is set to, for example because its Cycle Time was deleted, it says so in place of the chart.
+No chart has switches, selectors or clickable legends in a report: each shows what its section is set to and names it where the Metrics tab has its selector, for example "90 days" or "Filtered Throughput". Legends only say what is drawn. Where the Cycle Time Scatterplot hides outliers, a line says how many, for example "3 outliers are not drawn on the chart." If a section cannot show what it is set to, for example because its Cycle Time was deleted, it says so in place of the chart.
 
 Each chart loads on its own when you scroll near it. If one cannot be loaded, only that section says so and offers a retry; the others still show.
 
@@ -81,7 +90,7 @@ Click [**Export PDF**](./reports.html#export-pdf) on the report, or the PDF icon
 - **The notes** right after the last chart, when the report is set to print them.
 - **The line at the top of every page** names the days, for example "Last 90 days, 5 Jul to 2 Oct 2026".
 
-Lighthouse asks for every chart again when you export, so the PDF shows the numbers of that moment, also when the report has been open for a while. Every chart is printed as it looks when you open the report: what you hid or switched in a chart on screen does not change the PDF. Cycle Time Scatterplot, Work Item Aging and Features Size are printed with the titles and settings of their sections.
+Lighthouse asks for every chart again when you export, so the PDF shows the numbers of that moment, also when the report has been open for a while. Every chart is printed as it looks when you open the report: what you hid or switched in a chart on screen does not change the PDF. Every chart is printed with the title and settings of its section.
 
 If a chart cannot be loaded, or lacks something it is drawn with, such as the blackout periods, no PDF is made, rather than one with a gap. The message names the charts, for example "Work Distribution and Work Item Aging could not be loaded, so no PDF was made.", and **Retry** asks for them again.
 

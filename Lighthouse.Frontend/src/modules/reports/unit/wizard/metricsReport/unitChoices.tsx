@@ -7,12 +7,17 @@ import {
 	Typography,
 } from "@mui/material";
 import type React from "react";
-import { useLicenseRestrictions } from "../../../../../hooks/useLicenseRestrictions";
+import {
+	LICENSE_UNREADABLE_MESSAGE,
+	useLicenseRestrictions,
+} from "../../../../../hooks/useLicenseRestrictions";
 import { TERMINOLOGY_KEYS } from "../../../../../models/TerminologyKeys";
 import { useAskAgain, useChartUnit } from "../../../../flow-metrics";
 import type { IReportOwner } from "../../../models/Report";
-import { sizeAxisWords } from "../../metricsReport/sectionName";
+import { measures } from "../../metricsReport/reportChartSettings";
+import { measureWords, sizeAxisWords } from "../../metricsReport/sectionName";
 import type { SettingChoice } from "./settingChoice";
+import Ticked from "./Ticked";
 
 /* The choices that depend on what the unit has set up. */
 
@@ -147,3 +152,69 @@ export const SizeAgainstChoice: SettingChoice = ({
 		</OnceTheUnitIsRead>
 	);
 };
+
+export const FilteredChoice: SettingChoice = ({
+	unit,
+	settings,
+	set,
+	disabled,
+	getTerm,
+}) => {
+	const license = useLicenseRestrictions();
+	if (unit === undefined) return null;
+	const isStored = settings.filtered === true;
+
+	return (
+		<OnceTheUnitIsRead unit={unit}>
+			{({ hasThroughputFilter }) => {
+				const { licenseStatus } = license;
+				if (licenseStatus === null && license.status === "loading") {
+					return <CircularProgress size={20} aria-label="Loading" />;
+				}
+				// A filtered section keeps its box, so that it can be switched off.
+				const isOffered =
+					isStored ||
+					(licenseStatus?.canUsePremiumFeatures && hasThroughputFilter);
+				if (!isOffered) {
+					return licenseStatus === null ? (
+						<Typography color="text.secondary">
+							{LICENSE_UNREADABLE_MESSAGE}
+						</Typography>
+					) : null;
+				}
+				return (
+					<Ticked
+						label={`Filtered ${getTerm(TERMINOLOGY_KEYS.THROUGHPUT)}`}
+						checked={isStored}
+						disabled={disabled}
+						onChange={(filtered) => set({ filtered })}
+					/>
+				);
+			}}
+		</OnceTheUnitIsRead>
+	);
+};
+
+export const MeasureChoice: SettingChoice = ({
+	unit,
+	settings,
+	set,
+	disabled,
+	getTerm,
+}) => (
+	<TextField
+		select
+		label="Measure"
+		value={settings.metric ?? "throughput"}
+		disabled={disabled}
+		onChange={(event) => set({ metric: event.target.value })}
+	>
+		{Object.keys(measures)
+			.filter((measure) => measure !== "feature-size" || (unit?.level ?? 1) > 1)
+			.map((measure) => (
+				<MenuItem key={measure} value={measure}>
+					{measureWords(measure, getTerm)}
+				</MenuItem>
+			))}
+	</TextField>
+);

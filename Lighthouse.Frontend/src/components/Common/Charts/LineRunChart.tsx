@@ -17,6 +17,7 @@ import type {
 } from "../WorkItemsDialog/workItemsDialogContexts";
 import BaseRunChart from "./BaseRunChart";
 import BlackoutOverlay from "./BlackoutOverlay";
+import { useChartChoice } from "./chartSettings";
 
 interface LineRunChartProps {
 	chartData: RunChartData;
@@ -43,8 +44,9 @@ const LineRunChart: React.FC<LineRunChartProps> = ({
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [dialogTitle, setDialogTitle] = useState<string>("");
 	const [clickedDay, setClickedDay] = useState<Date | undefined>(undefined);
-	const [wipLimitVisible, setWipLimitVisible] = useState<boolean>(
-		!!wipLimit && wipLimit >= 1,
+	const [wipLimitVisible, setWipLimitVisible] = useChartChoice(
+		"wipLimitLine",
+		useState<boolean>(!!wipLimit && wipLimit >= 1),
 	);
 
 	const { getTerm } = useTerminology();
@@ -67,9 +69,8 @@ const LineRunChart: React.FC<LineRunChartProps> = ({
 		setDialogOpen(false);
 	};
 
-	const toggleWipLimitVisibility = () => {
-		setWipLimitVisible((prev) => !prev);
-	};
+	const toggleWipLimitVisibility =
+		setWipLimitVisible && (() => setWipLimitVisible((prev) => !prev));
 
 	return (
 		<>
@@ -96,38 +97,46 @@ const LineRunChart: React.FC<LineRunChartProps> = ({
 							}}
 						>
 							{/* Legend below title, above chart, right-aligned */}
-							{wipLimit !== undefined && wipLimit >= 1 && (
-								<Box
-									sx={{ display: "flex", justifyContent: "flex-start", mb: 2 }}
-								>
-									<Chip
-										label={`System ${wipTerm} Limit`}
-										onClick={toggleWipLimitVisibility}
+							{wipLimit !== undefined &&
+								wipLimit >= 1 &&
+								(toggleWipLimitVisibility || wipLimitVisible) && (
+									<Box
 										sx={{
-											borderColor: theme.palette.secondary.main,
-											borderWidth: wipLimitVisible ? 2 : 1,
-											borderStyle: "dashed",
-											opacity: wipLimitVisible ? 1 : 0.7,
-											backgroundColor: wipLimitVisible
-												? hexToRgba(
-														theme.palette.secondary.main,
-														theme.opacity.medium,
-													)
-												: "transparent",
-											"&:hover": {
-												borderColor: theme.palette.secondary.main,
-												borderWidth: 2,
-												backgroundColor: hexToRgba(
-													theme.palette.secondary.main,
-													theme.opacity.high,
-												),
-											},
-											cursor: "pointer",
+											display: "flex",
+											justifyContent: "flex-start",
+											mb: 2,
 										}}
-										variant={wipLimitVisible ? "filled" : "outlined"}
-									/>
-								</Box>
-							)}
+									>
+										<Chip
+											label={`System ${wipTerm} Limit`}
+											onClick={toggleWipLimitVisibility}
+											sx={{
+												borderColor: theme.palette.secondary.main,
+												borderWidth: wipLimitVisible ? 2 : 1,
+												borderStyle: "dashed",
+												opacity: wipLimitVisible ? 1 : 0.7,
+												backgroundColor: wipLimitVisible
+													? hexToRgba(
+															theme.palette.secondary.main,
+															theme.opacity.medium,
+														)
+													: "transparent",
+												"&:hover": {
+													borderColor: theme.palette.secondary.main,
+													borderWidth: 2,
+													backgroundColor: hexToRgba(
+														theme.palette.secondary.main,
+														theme.opacity.high,
+													),
+												},
+												cursor: toggleWipLimitVisibility
+													? "pointer"
+													: "default",
+											}}
+											variant={wipLimitVisible ? "filled" : "outlined"}
+										/>
+									</Box>
+								)}
 							<Box sx={{ position: "relative", flex: 1, minHeight: 0 }}>
 								<LineChart
 									onAxisClick={(_event, params) =>

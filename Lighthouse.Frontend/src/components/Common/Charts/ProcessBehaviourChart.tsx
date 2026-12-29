@@ -40,6 +40,7 @@ import type {
 	WorkItemsDialogContextId,
 	WorkItemsDialogOwnerKind,
 } from "../WorkItemsDialog/workItemsDialogContexts";
+import { useOwnToggle } from "./chartSettings";
 import PbcBlackoutOverlay from "./PbcBlackoutOverlay";
 
 const specialCauseColors: Record<SpecialCauseType, string> = {
@@ -245,6 +246,12 @@ const ProcessBehaviourChart: React.FC<ProcessBehaviourChartProps> = ({
 		[availableSpecialCauses],
 	);
 
+	const causeToggleOf = useOwnToggle(handleChipClick);
+	// Where nobody can choose a cause, the legend only names the one that is highlighted.
+	const causesInLegend = specialCausePriority.filter(
+		(cause) => causeToggleOf(cause) || cause === selectedSpecialCause,
+	);
+
 	const neutralColor = theme.palette.text.secondary;
 	const defaultColor = theme.palette.primary.main;
 
@@ -370,7 +377,7 @@ const ProcessBehaviourChart: React.FC<ProcessBehaviourChartProps> = ({
 						</Stack>
 						{hasAnySpecialCause && (
 							<Stack direction="row" spacing={0.5}>
-								{specialCausePriority.map((cause) => {
+								{causesInLegend.map((cause) => {
 									const isAvailable = availableSpecialCauses.has(cause);
 									const isSelected = selectedSpecialCause === cause;
 									const chipColor = specialCauseColors[cause];
@@ -381,8 +388,10 @@ const ProcessBehaviourChart: React.FC<ProcessBehaviourChartProps> = ({
 											label={specialCauseLabels[cause]}
 											size="small"
 											disabled={!isAvailable}
-											onClick={() => handleChipClick(cause)}
-											aria-pressed={isSelected}
+											onClick={causeToggleOf(cause)}
+											aria-pressed={
+												causeToggleOf(cause) ? isSelected : undefined
+											}
 											aria-disabled={!isAvailable}
 											sx={{
 												backgroundColor: isSelected ? chipColor : "transparent",

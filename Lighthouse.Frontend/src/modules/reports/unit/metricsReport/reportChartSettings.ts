@@ -11,6 +11,12 @@ export type StoredChartSettings = Readonly<{
 	background?: string | null;
 	sizeAgainst?: string | null;
 	states?: string[] | null;
+	filtered?: boolean | null;
+	wipLimitLine?: boolean | null;
+	trendLine?: boolean | null;
+	percentilesOf?: string | null;
+	horizonDays?: number | null;
+	metric?: string | null;
 }>;
 
 /** The settings each chart has in a report; a chart without an entry has a title only. */
@@ -30,6 +36,15 @@ export const settingsOfEachChart: Readonly<
 		"background",
 	],
 	"feature-size": ["percentileLines", "sizeAgainst", "states"],
+	throughput: ["filtered"],
+	"predictability-score": ["filtered"],
+	"throughput-process-behaviour": ["filtered"],
+	"work-in-progress-over-time": ["wipLimitLine"],
+	"cumulative-flow": ["trendLine"],
+	"time-per-state": ["namedCycleTime"],
+	"percentiles-over-time": ["percentilesOf"],
+	"within-sle-over-time": ["horizonDays"],
+	"process-behaviour-over-time": ["metric"],
 };
 
 export const PERCENTILES_OFFERED = [50, 70, 85, 95] as const;
@@ -55,6 +70,22 @@ export const statesByName: Record<string, StateCategory> = {
 	done: "Done",
 };
 
+export const percentileSubjects: Record<string, Held["percentilesOf"]> = {
+	"work-item-age": "age",
+	"cycle-time-30": 30,
+	"cycle-time-60": 60,
+	"cycle-time-90": 90,
+};
+
+export const measures: Record<string, Held["metric"]> = {
+	throughput: "Throughput",
+	"work-item-age": "WorkItemAge",
+	"work-in-progress": "Wip",
+	"cycle-time": "CycleTime",
+	arrivals: "Arrivals",
+	"feature-size": "FeatureSize",
+};
+
 const storedNameIn = <Value>(table: Record<string, Value>, held: Value) =>
 	Object.keys(table).find((name) => table[name] === held);
 
@@ -77,6 +108,12 @@ export const chartSettingsOf = (
 		background,
 		sizeAgainst,
 		states,
+		filtered,
+		wipLimitLine,
+		trendLine,
+		percentilesOf,
+		horizonDays,
+		metric,
 	} = stored ?? {};
 	return onlySet({
 		sleLine,
@@ -85,6 +122,12 @@ export const chartSettingsOf = (
 			Object.fromEntries(percentileLines.map((line) => [line, true])),
 		hideOutliers,
 		namedCycleTime,
+		filtered,
+		wipLimitLine,
+		trendLine,
+		percentilesOf: percentileSubjects[percentilesOf ?? ""],
+		horizonDays: horizonDays as Held["horizonDays"] | null | undefined,
+		metric: measures[metric ?? ""],
 		ageLinesFrom: ageSources[ageLinesFrom ?? ""],
 		background: backgrounds[background ?? ""],
 		sizeAgainst: sizeAxes[sizeAgainst ?? ""],
@@ -106,6 +149,8 @@ export const storedSettingsOf = ({
 	background,
 	sizeAgainst,
 	states,
+	percentilesOf,
+	metric,
 	...asTheyAre
 }: ChartSettings): StoredChartSettings =>
 	onlySet({
@@ -116,6 +161,9 @@ export const storedSettingsOf = ({
 		ageLinesFrom: ageLinesFrom && storedNameIn(ageSources, ageLinesFrom),
 		background: background && storedNameIn(backgrounds, background),
 		sizeAgainst: sizeAgainst && storedNameIn(sizeAxes, sizeAgainst),
+		percentilesOf:
+			percentilesOf && storedNameIn(percentileSubjects, percentilesOf),
+		metric: metric && storedNameIn(measures, metric),
 		states:
 			states &&
 			Object.keys(statesByName).filter((name) => states[statesByName[name]]),

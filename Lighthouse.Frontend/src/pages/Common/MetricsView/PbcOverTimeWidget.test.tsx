@@ -6,7 +6,9 @@ import type { ProcessBehaviorSnapshot } from "../../../models/Metrics/ProcessBeh
 import { OptionalFeatureService } from "../../../services/Api/OptionalFeatureService";
 import { inSequence } from "../../../tests/inSequence";
 import { PbcOverTimeOnService as PbcOverTimeWidget } from "../../../tests/overTimeWidgetsOnService";
-import { PBC_OVER_TIME_EMPTY_COPY } from "./PbcOverTimeWidget";
+import PbcOverTimeChart, {
+	PBC_OVER_TIME_EMPTY_COPY,
+} from "./PbcOverTimeWidget";
 
 // Mock MUI-X LineChart (same pattern as PercentilesOverTimeWidget.test.tsx).
 // Exposes the series identity/colour and the x-axis dates so the specs can
@@ -510,6 +512,18 @@ describe("PbcOverTimeWidget", () => {
 		const empty = await screen.findByTestId("pbc-over-time-empty");
 		expect(empty.textContent).toBe(HONEST_EMPTY_COPY);
 		expect(screen.queryByTestId("mock-line-chart")).not.toBeInTheDocument();
+	});
+});
+
+describe("PbcOverTimeWidget without a way to choose the measure", () => {
+	it("names the measure it shows, and nothing around the name", () => {
+		render(
+			<PbcOverTimeChart series={[]} metricType="Arrivals" ownerType="team" />,
+		);
+
+		expect(
+			screen.getByText("Arrivals", { normalizer: (text) => text }),
+		).toBeInTheDocument();
 	});
 });
 

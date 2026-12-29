@@ -39,6 +39,27 @@ export const ageSourceWords = (
 			: TERMINOLOGY_KEYS.CYCLE_TIME,
 	);
 
+export const percentilesOfWords = (
+	value: string,
+	getTerm: SectionNameWords["getTerm"],
+): string =>
+	value === "work-item-age"
+		? getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE)
+		: `${getTerm(TERMINOLOGY_KEYS.CYCLE_TIME)} ${value.replace("cycle-time-", "")} days`;
+
+export const measureWords = (
+	value: string,
+	getTerm: SectionNameWords["getTerm"],
+): string =>
+	({
+		throughput: getTerm(TERMINOLOGY_KEYS.THROUGHPUT),
+		"work-item-age": getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE),
+		"work-in-progress": getTerm(TERMINOLOGY_KEYS.WIP),
+		"cycle-time": getTerm(TERMINOLOGY_KEYS.CYCLE_TIME),
+		arrivals: "Arrivals",
+		"feature-size": `${getTerm(TERMINOLOGY_KEYS.FEATURE)} Size`,
+	})[value] ?? value;
+
 export const STATE_WORDS: Record<string, string> = {
 	"to-do": "To Do",
 	doing: "In Progress",
@@ -74,6 +95,14 @@ const inWords: Words = {
 			.filter((state) => states.includes(state))
 			.map((state) => STATE_WORDS[state])
 			.join(", "),
+	filtered: (isFiltered, { getTerm }) =>
+		`${isFiltered ? "filtered" : "all"} ${getTerm(TERMINOLOGY_KEYS.THROUGHPUT)}`,
+	wipLimitLine: (shown, { getTerm }) =>
+		`${shown ? "" : "no "}${getTerm(TERMINOLOGY_KEYS.WIP)} limit line`,
+	trendLine: (shown) => `${shown ? "" : "no "}trend line`,
+	percentilesOf: (value, { getTerm }) => percentilesOfWords(value, getTerm),
+	horizonDays: (days) => `${days} days`,
+	metric: (value, { getTerm }) => measureWords(value, getTerm),
 };
 
 const settingOf = (
