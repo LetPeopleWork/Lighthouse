@@ -20,10 +20,12 @@ import type {
 	IReportSection,
 	IReportTemplateMetric,
 	IReportTemplates,
-	IReportValue,
-	ReportAbsentReason,
 	ReportMetricKey,
 } from "../modules/reports/models/Report";
+import type {
+	IReportValue,
+	ReportAbsentReason,
+} from "../modules/reports/models/thenAndNowReport";
 import type { IReportsApi } from "../modules/reports/ReportsApi";
 import { roleOfOwner } from "../modules/reports/unit/reportOwner";
 import { ApiError } from "../services/Api/ApiError";

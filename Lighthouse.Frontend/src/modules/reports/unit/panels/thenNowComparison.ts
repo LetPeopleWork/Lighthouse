@@ -3,7 +3,7 @@ import type {
 	IReportValue,
 	ReportAbsentReason,
 	ReportMetricSide,
-} from "../../models/Report";
+} from "../../models/thenAndNowReport";
 
 export type DirectionOfGood = "lower" | "higher";
 

@@ -1,7 +1,10 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { readingOf } from "../../../../tests/ReportsTestKit";
-import type { IReportMetric, IReportValue } from "../../models/Report";
+import type {
+	IReportMetric,
+	IReportValue,
+} from "../../models/thenAndNowReport";
 import { SPREAD_LINES } from "./DailySpreadPanel";
 import ThroughputPanel, { CHANGE_LINES } from "./ThroughputPanel";
 import { DASH } from "./thenNowComparison";

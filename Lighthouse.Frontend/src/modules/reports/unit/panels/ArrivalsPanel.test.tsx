@@ -18,11 +18,8 @@ import {
 	shown,
 	theEngagementStartReport,
 } from "../../../../tests/ReportsTestKit";
-import type {
-	IReport,
-	IReportMetric,
-	ReportMetricKey,
-} from "../../models/Report";
+import type { IReport, ReportMetricKey } from "../../models/Report";
+import type { IReportMetric } from "../../models/thenAndNowReport";
 import { gapSentenceOf } from "./ArrivalsPanel";
 import { lineComparisonsOf, roundForDisplay } from "./thenNowComparison";
 

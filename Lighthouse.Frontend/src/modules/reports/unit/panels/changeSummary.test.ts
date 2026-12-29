@@ -1,10 +1,10 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import type { ReportMetricKey } from "../../models/Report";
 import type {
 	IReportMetric,
 	IReportValue,
-	ReportMetricKey,
-} from "../../models/Report";
+} from "../../models/thenAndNowReport";
 import {
 	type ChangeGroup,
 	linesThatGotWorse,

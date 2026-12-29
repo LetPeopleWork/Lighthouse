@@ -7,16 +7,13 @@ import type {
 	UnitReportsQuery,
 } from "../../generated/graphql";
 import { ApiError } from "../../services/Api/ApiError";
-import {
-	absentReasonOf,
-	type IReport,
-	type IReportListItem,
-	type IReportOwner,
-	type IReportTemplateMetric,
-	type IThenAndNow,
-	type ReportMetricKey,
-	type ReportMetricSide,
-	type ReportOwnerRole,
+import type {
+	IReport,
+	IReportListItem,
+	IReportOwner,
+	IReportTemplateMetric,
+	ReportMetricKey,
+	ReportOwnerRole,
 } from "./models/Report";
 import type {
 	IReportAcrossOwners,
@@ -24,6 +21,11 @@ import type {
 	IReportCreationOutcome,
 	IReportRemovalOutcome,
 } from "./models/ReportsAcrossOwners";
+import {
+	absentReasonOf,
+	type IThenAndNow,
+	type ReportMetricSide,
+} from "./models/thenAndNowReport";
 import { failureOf } from "./reportRefusalFailure";
 
 export const unexpectedAnswer = () =>

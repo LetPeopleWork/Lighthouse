@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { aDash, shown } from "../../../../tests/ReportsTestKit";
-import type { IReportMetric } from "../../models/Report";
+import type { IReportMetric } from "../../models/thenAndNowReport";
 import ArrivalsPanel, { ARRIVALS_CHANGE_LINES } from "./ArrivalsPanel";
 
 const segment = (name: "then" | "now" | "change") =>

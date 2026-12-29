@@ -7,11 +7,10 @@ import { queryStatusOf } from "../../../pages/Common/MetricsView/widgetStatus";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { reportFailedNavigation } from "../../../utils/navigation";
 import type { IReport, IReportOwner } from "../models/Report";
-import ReportPanels from "./panels/ReportPanels";
 import ReportNotes from "./ReportNotes";
 import { reportsPathOf } from "./reportOwner";
 import ThenAndNowHeader from "./ThenAndNowHeader";
-import ThenAndNowSummary from "./ThenAndNowSummary";
+import ThenAndNowReport from "./ThenAndNowReport";
 import { useMayEditReports } from "./useMayEditReports";
 import { useReportDeletion } from "./useReportDeletion";
 import { useReportOpenedReporter } from "./useReportOpenedReporter";
@@ -103,12 +102,7 @@ const ReportView: React.FC<Readonly<ReportViewProps>> = ({
 					failureMessage={finalFailure ?? COULD_NOT_LOAD_REPORT}
 					onRetry={finalFailure === undefined ? () => refetch() : undefined}
 				>
-					{report !== undefined && (
-						<Stack spacing={2}>
-							<ThenAndNowSummary report={report} />
-							<ReportPanels report={report} />
-						</Stack>
-					)}
+					{report !== undefined && <ThenAndNowReport report={report} />}
 				</WidgetBody>
 			</Box>
 			{status === "error" && finalFailure !== undefined && (

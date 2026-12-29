@@ -1,7 +1,10 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { readingOf } from "../../../../tests/ReportsTestKit";
-import type { IReportMetric, ReportMetricSide } from "../../models/Report";
+import type {
+	IReportMetric,
+	ReportMetricSide,
+} from "../../models/thenAndNowReport";
 import { SPREAD_LINES } from "./DailySpreadPanel";
 import WipPanel from "./WipPanel";
 import WorkItemAgePanel from "./WorkItemAgePanel";

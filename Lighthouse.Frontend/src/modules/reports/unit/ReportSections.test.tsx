@@ -17,11 +17,8 @@ import {
 	theWarning,
 	tickNumber,
 } from "../../../tests/ReportSectionsTestKit";
-import type {
-	IReport,
-	ReportMetricKey,
-	ReportMetricSide,
-} from "../models/Report";
+import type { IReport, ReportMetricKey } from "../models/Report";
+import type { ReportMetricSide } from "../models/thenAndNowReport";
 import ThenAndNowSummary from "./ThenAndNowSummary";
 
 /**
