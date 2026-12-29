@@ -12,7 +12,6 @@ import {
 import type { PrintedReport } from "./bundleState";
 import PrintSheet from "./PrintSheet";
 import type { PrintPageLook } from "./printPageLook";
-import type { PrintTerms } from "./printTerms";
 import ReportPrintBundle from "./ReportPrintBundle";
 import { usePrintPagePorts } from "./reportPrintRoutes";
 import { timeAFrameIsGivenMs } from "./timeAFrameIsGiven";
@@ -22,6 +21,7 @@ import {
 	type PrintOutcome,
 	usePrintOnce,
 } from "./usePrintOnce";
+import { useTermsAskedForAgain } from "./useTermsAskedForAgain";
 
 interface PrintFrameHostProps {
 	/** The reports to print as one PDF, in the order they print. */
@@ -92,27 +92,6 @@ const useOpenedFrame = (
 	}, [timedOut, opened]);
 
 	return opened;
-};
-
-/**
- * The app reads its terms once and never again on its own, so an export that finds them failed asks once more, and
- * says it is still asking until an answer to that ask has begun, so the report is not drawn against the old failure.
- * Terms that never change are given up on with everything else when time runs out.
- */
-const useTermsAskedForAgain = (
-	terms: PrintTerms,
-	timedOut: boolean,
-): boolean => {
-	const termsAtMount = useRef(terms);
-
-	useEffect(() => {
-		const { error, refetch } = termsAtMount.current;
-		// biome-ignore lint/plugin/no-floating-refetch: this refetch is typed to return nothing, so there is no promise to handle
-		if (error !== null) refetch();
-	}, []);
-
-	const failedAtMount = termsAtMount.current.error !== null;
-	return failedAtMount && terms === termsAtMount.current && !timedOut;
 };
 
 interface Budgeted {

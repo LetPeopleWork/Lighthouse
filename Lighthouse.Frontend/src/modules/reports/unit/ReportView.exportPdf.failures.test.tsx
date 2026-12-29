@@ -1,12 +1,10 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { type ComponentProps, createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { deferred } from "../../../tests/HeldMetricsService";
 import {
 	aPrintDialog,
 	aPrintFrameBrowser,
 	aTerminologyServiceThatCannotReadTheTerms,
-	aUnitServiceThatCannotReadTheName,
 	EXPORT_PDF,
 	everyPrintFrameIsGone,
 	forgetTheBrowser,
@@ -14,7 +12,6 @@ import {
 	PDF_EXPORT_STARTED,
 	renderTheExportScene,
 	reportPathFor,
-	THE_REPORT_COULD_NOT_BE_LOADED,
 	theErrorSnackbar,
 	theErrorSnackbarIsShown,
 	theExportButtonOnceItCanBePressed,
@@ -24,21 +21,19 @@ import {
 	theSnackbarsRetry,
 } from "../../../tests/ReportPrintTestKit";
 import {
-	aRefusal,
 	aReportsApi,
 	ENGAGEMENT_START,
 	ENGAGEMENT_START_ID,
 	LIGHTSPEED,
-	NO_LONGER_EXISTS,
-	theEngagementStartReport,
 } from "../../../tests/ReportsTestKit";
 
 /**
  * When Export PDF cannot make the PDF. Nothing is printed and the frame goes; the app's error snackbar says so
  * where the reader clicked. A failure that asking again may mend says which part could not be loaded and offers
- * Retry, which prints from a fresh frame without counting a second export; a report that no longer exists, or was
- * made by a newer version, gets the report view's own sentence and no Retry. A PDF still not ready after
- * 30 seconds is a failure too, so the spinner never turns forever.
+ * Retry, which prints from a fresh frame without counting a second export. A PDF still not ready after 30 seconds is
+ * a failure too, so the spinner never turns forever. What each failure says, whether it offers Retry and when its
+ * message goes is shown on the functions that decide it: printPageStateOf, failureLookOf, usePrintOnce and
+ * useReportPdfExport, each in its own test.
  */
 
 const { reportUsage, theDocument } = vi.hoisted(() => ({
@@ -102,15 +97,6 @@ const exportingFromTheReport = async (scene: Partial<Scene> = {}) => {
 	return rendered;
 };
 
-/** The report view's read succeeds; the PDF's fresh read gets what follows. */
-const theFreshReadGets = (...answers: (() => Promise<unknown>)[]) => {
-	const getReport = vi.fn().mockResolvedValueOnce(theEngagementStartReport());
-	for (const answer of answers) {
-		getReport.mockImplementationOnce(answer);
-	}
-	return getReport;
-};
-
 const exportsReported = () =>
 	reportUsage.mock.calls.filter(([use]) => use.name === PDF_EXPORT_STARTED);
 
@@ -141,23 +127,6 @@ describe("When Export PDF cannot make the PDF", () => {
 		forgetTheBrowser();
 	});
 
-	// A report that is gone stays gone, so the snackbar offers nothing to try again.
-	it(`says in the snackbar that the report no longer exists, offers no Retry, and prints nothing`, async () => {
-		await exportingFromTheReport({
-			reportsApi: aReportsApi({
-				getReport: theFreshReadGets(() =>
-					Promise.reject(aRefusal(404, "not-found")),
-				),
-			}),
-		});
-
-		const snackbar = await theErrorSnackbar();
-		expect(snackbar).toHaveTextContent(NO_LONGER_EXISTS);
-		expect(theSnackbarsRetry(snackbar)).toBeNull();
-		await everyPrintFrameIsGone();
-		expect(frames.timesAFramePrinted()).toBe(0);
-	});
-
 	it(`says part of the page couldn't be loaded, with Retry, when one of the app's style sheets cannot be loaded, prints nothing and gives Export PDF back`, async () => {
 		forgetTheBrowser();
 		theFontsHaveLoaded();
@@ -171,43 +140,6 @@ describe("When Export PDF cannot make the PDF", () => {
 		await everyPrintFrameIsGone();
 		expect(frames.timesAFramePrinted()).toBe(0);
 		await exportPdfIsIdle();
-	});
-
-	// The reader asked for a PDF once; Retry finishes that export, from a fresh frame, and counts nothing more.
-	it(`prints once from a fresh frame when Retry reads the report the export could not read, counting no second export`, async () => {
-		const { user } = await exportingFromTheReport({
-			reportsApi: aReportsApi({
-				getReport: theFreshReadGets(
-					() => Promise.reject(new Error("the network dropped")),
-					() => Promise.resolve(theEngagementStartReport()),
-				),
-			}),
-		});
-		const snackbar = await theErrorSnackbar();
-		await everyPrintFrameIsGone();
-
-		await user.click(theSnackbarsRetry(snackbar) as HTMLElement);
-
-		await theFramesHavePrinted(frames);
-		expect(thePrintFrames()).toEqual(frames.framesThatPrinted());
-		expect(exportsReported()).toHaveLength(1);
-		await waitFor(() => expect(theErrorSnackbarIsShown()).toBe(false));
-	});
-
-	it(`takes the last failure's message away when the reader chooses Export PDF again`, async () => {
-		const { user } = await exportingFromTheReport({
-			terminologyService: aTerminologyServiceThatCannotReadTheTerms({
-				untilTheRead: 3,
-			}),
-		});
-		await theErrorSnackbar();
-		await everyPrintFrameIsGone();
-		await exportPdfIsIdle();
-
-		await user.click(screen.getByRole("button", { name: EXPORT_PDF }));
-
-		await theFramesHavePrinted(frames);
-		await waitFor(() => expect(theErrorSnackbarIsShown()).toBe(false));
 	});
 
 	// The app reads its terms once and never again on its own, so only the export can ask for them a second time.
@@ -229,52 +161,31 @@ describe("When Export PDF cannot make the PDF", () => {
 		expect(exportsReported()).toHaveLength(1);
 	});
 
-	// The frame cannot be seen, so a read, a font or a picture that never arrives would otherwise leave the spinner
-	// turning with no word; the sentence follows what was still missing.
-	it.each<[string, () => Partial<Scene>, string]>([
-		[
-			"the report never arrives",
-			() => ({
-				reportsApi: aReportsApi({
-					getReport: theFreshReadGets(() => deferred<never>().promise),
-				}),
-			}),
-			THE_REPORT_COULD_NOT_BE_LOADED,
-		],
-		[
-			"one of the app's style sheets never loads into the frame",
-			() => {
-				forgetTheBrowser();
-				theFontsHaveLoaded();
-				frames = aPrintFrameBrowser({ styleSheets: "never settle" });
-				theAppCarriesAStyleSheet();
-				return {};
-			},
-			PART_OF_THE_PAGE_COULD_NOT_BE_LOADED,
-		],
-	])(
-		`gives up after 30 seconds when %s, says so with Retry, prints nothing and gives Export PDF back`,
-		async (_what, holding, sentence) => {
-			vi.useFakeTimers({ shouldAdvanceTime: true });
-			await exportingFromTheReport({ ...holding(), onFakeTimers: true });
-			await waitFor(() => expect(thePrintFrames()).toHaveLength(1));
+	// The frame cannot be seen, so a style sheet that never arrives would otherwise leave the spinner turning with no word.
+	it(`gives up after 30 seconds when one of the app's style sheets never loads into the frame, says so with Retry, prints nothing and gives Export PDF back`, async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		forgetTheBrowser();
+		theFontsHaveLoaded();
+		frames = aPrintFrameBrowser({ styleSheets: "never settle" });
+		theAppCarriesAStyleSheet();
+		await exportingFromTheReport({ onFakeTimers: true });
+		await waitFor(() => expect(thePrintFrames()).toHaveLength(1));
 
-			await act(async () => {
-				await vi.advanceTimersByTimeAsync(THIRTY_SECONDS - 1_000);
-			});
-			expect(theErrorSnackbarIsShown()).toBe(false);
-			await act(async () => {
-				await vi.advanceTimersByTimeAsync(1_000);
-			});
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(THIRTY_SECONDS - 1_000);
+		});
+		expect(theErrorSnackbarIsShown()).toBe(false);
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(1_000);
+		});
 
-			const snackbar = await theErrorSnackbar();
-			expect(snackbar).toHaveTextContent(sentence);
-			expect(theSnackbarsRetry(snackbar)).not.toBeNull();
-			await everyPrintFrameIsGone();
-			expect(frames.timesAFramePrinted()).toBe(0);
-			await exportPdfIsIdle();
-		},
-	);
+		const snackbar = await theErrorSnackbar();
+		expect(snackbar).toHaveTextContent(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED);
+		expect(theSnackbarsRetry(snackbar)).not.toBeNull();
+		await everyPrintFrameIsGone();
+		expect(frames.timesAFramePrinted()).toBe(0);
+		await exportPdfIsIdle();
+	});
 
 	// A failure inside the printed copy is the export's alone; the report the reader is looking at stays as it was.
 	it(`says part of the page couldn't be loaded, with Retry, when the report breaks while it is drawn for paper, and leaves the report view as it was`, async () => {
@@ -290,30 +201,5 @@ describe("When Export PDF cannot make the PDF", () => {
 			screen.queryByText(/this section could not be displayed/i),
 		).toBeNull();
 		expect(screen.getByText(ENGAGEMENT_START)).toBeVisible();
-	});
-
-	it(`says part of the page couldn't be loaded, with Retry, when the frame has no print dialog, and gives Export PDF back`, async () => {
-		forgetTheBrowser();
-		theFontsHaveLoaded();
-		frames = aPrintFrameBrowser({ dialog: "is missing" });
-		await exportingFromTheReport();
-
-		const snackbar = await theErrorSnackbar();
-		expect(snackbar).toHaveTextContent(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED);
-		expect(theSnackbarsRetry(snackbar)).not.toBeNull();
-		await everyPrintFrameIsGone();
-		await exportPdfIsIdle();
-	});
-
-	// Retry restarts the export on the report the reader left; the message goes with the page it belongs to.
-	it(`takes its message away when the reader leaves the report it offered Retry on`, async () => {
-		const { user } = await exportingFromTheReport({
-			unitService: aUnitServiceThatCannotReadTheName(),
-		});
-		await theErrorSnackbar();
-
-		await user.click(screen.getByRole("link", { name: "Reports" }));
-
-		await waitFor(() => expect(theErrorSnackbarIsShown()).toBe(false));
 	});
 });
