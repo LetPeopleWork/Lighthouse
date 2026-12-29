@@ -77,3 +77,17 @@ current one.
 | `RealityCheckLevelRow:64` | The server says that a level was not evaluated exactly when no run was, and then the share is already empty |
 | `BacktestThroughputChart:30`, `RealityCheckWindowBadge:33` | They draw an empty box |
 | `TeamForecastView:41`, `:63` | The page always has a unit |
+
+## S3: asking for a new forecast (2026-12-29)
+
+### Backend: 97.67 %
+
+43 mutants in 5 files: 42 killed, 1 survived. 23 more did not compile and were never tested. Run time 7 m.
+
+`BacktestPeriods` is measured again, because its own test class was deleted: the tests over GraphQL kill the same mutants. The survivor is the one
+accepted in S2 (`BacktestPeriods.cs:44`, the value it assigns is the default).
+
+### Frontend: 100 %
+
+10 mutants in 3 files, all killed. The first run scored 84.62 % (11 of 13). Its two survivors are gone: one was an option that no caller used, now
+removed, and the other is caught by a new check that saving the System WIP asks for no forecast.
