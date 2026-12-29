@@ -1021,9 +1021,9 @@
 "disposition": {
 "kind": "NotTested",
 "owner": "host",
-"reason": "F1020"
+"reason": "F1065"
 },
-"expected": "F1018",
+"expected": "F1064",
 "stimulus": "F1017",
 "user_result": "F1019"
 },
@@ -1039,13 +1039,13 @@
 "obligations": [
 "L6"
 ],
-"still_passes_if": "F1024",
-"test": "has a sheet for each chart in the report's order and the notes last, all as the server answers now and not as the page still shows them",
+"still_passes_if": "F1068",
+"test": "has its charts one after the other in the report's order and then the notes, none on a sheet of its own, all as the server answers now and not as the page still shows them",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx"
 },
-"expected": "F1022",
+"expected": "F1066",
 "stimulus": "F1021",
-"user_result": "F1023"
+"user_result": "F1067"
 },
 {
 "covers": [
@@ -1062,7 +1062,7 @@
 "test": "is not made when one chart fails and another never answers: both are named once the time for three charts is up, and Retry asks again",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx"
 },
-"expected": "F1026",
+"expected": "F1069",
 "stimulus": "F1025",
 "user_result": "F1027"
 },
@@ -1079,7 +1079,7 @@
 "test": "is not made of charts that lack what the screen can do without: their risk, their blackout days or the names of their parents",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx"
 },
-"expected": "F1030",
+"expected": "F1070",
 "stimulus": "F1029",
 "user_result": "F1031"
 },
@@ -1095,7 +1095,7 @@
 "test": "goes with a Then & Now report into one PDF, fully drawn at once and without a chart only a later version knows, and leaves the sheets of the other as they are alone",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx"
 },
-"expected": "F1034",
+"expected": "F1071",
 "stimulus": "F1033",
 "user_result": "F1035"
 },
@@ -1112,7 +1112,7 @@
 "test": "opened by its address names the chart that failed, and Retry asks only for that one again",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx"
 },
-"expected": "F1038",
+"expected": "F1072",
 "stimulus": "F1037",
 "user_result": "F1039"
 },
@@ -1143,7 +1143,7 @@
 "T3"
 ],
 "still_passes_if": "F1048",
-"test": "has a sheet for each chart in the report's order and the notes last, all as the server answers now and not as the page still shows them",
+"test": "has its charts one after the other in the report's order and then the notes, none on a sheet of its own, all as the server answers now and not as the page still shows them",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx"
 },
 "expected": "F1046",
@@ -1464,7 +1464,7 @@
 "C": 6,
 "D": 8,
 "E": 20,
-"F": 1063,
+"F": 1072,
 "K": 11,
 "L": 12,
 "P": 13,
@@ -7475,29 +7475,20 @@
 "F1015": "One to ten failed sections with one to ten on their way and up to ten loaded, in any order",
 "F1016": "The message names only the first failed chart; the export with two failing charts catches that",
 "F1017": "The PDF is made on real paper sizes, portrait and landscape, with long names, in Chromium, Firefox and a WebKit browser",
-"F1018": "One page per section, no chart cut or split, Then & Now pages of the size they have today",
 "F1019": "The printed pages look right in the reader's browser",
 "F102": "a search without a match",
-"F1020": "The test browser lays nothing out, so where a browser breaks a page cannot be seen there. The design assigns this to a look at real paper once the slice is built",
 "F1021": "A reader has a metrics report with Work Distribution and Work Items Completed open, in the dark theme; its data is updated, and Export PDF is pressed while the unit's settings and then the names of the parents are on their way",
-"F1022": "The print dialog stays shut while either is on its way and opens once after the last. One sheet per chart in the report's order, then the notes with their authors on a sheet of their own. Every sheet names the unit, the report, the last 10 days with their dates and the time of printing. The figures and parent names are the new ones, each title stands once, in dark ink, in a 120 mm box that is never broken, and the paper is asked for a margin only. One usage event is noted, the export of a metrics report",
-"F1023": "The PDF shows the report as it is now, a chart to a page, with its notes",
-"F1024": "A browser breaks a sheet that runs over, the box is of the wrong width, or a chart kind other than these two keeps an answer of the screen",
 "F1025": "A report of three charts is exported from the list; one chart fails at once and one never answers. After the failure Retry is pressed with the server answering again",
-"F1026": "Nothing is said before 33 seconds. Then one message names both charts, not the one that loaded, and says that no PDF was made; no dialog opens. Retry asks the server again and prints three sheets with the new figures, and only the export that printed is noted as usage",
 "F1027": "The reader knows which charts to remove or to try again, and never waits for ever",
 "F1028": "The further two seconds for each further report are not given, or the clock is off by less than about two seconds",
 "F1029": "A report of Work Item Aging, Cycle Time Scatterplot and Work Distribution is exported while the risk, the blackout periods and the parents' names cannot be read; then Retry with the server answering again",
 "F103": "fast-check's own",
-"F1030": "No dialog opens and all three charts are named as not loaded. Retry prints three sheets with the parent's name and no bare id",
 "F1031": "A printed chart never lacks something without a word",
 "F1032": "Retry prints the aging chart without its risk colours or the scatterplot without its blackout days although both could be read",
 "F1033": "A reader whose system wants motion exports a Then & Now report alone, then together with a metrics report that also names a chart this version does not know",
-"F1034": "One dialog. The metrics report has one sheet for each chart that is known, with its own line and with its bars at full height at the moment of printing; the sheets of the Then & Now report have the same text and line as when it was exported alone",
 "F1035": "Reports of both kinds go into one PDF, and Then & Now prints as before",
 "F1036": "The look of the Then & Now pages changes without its text or its sheets changing, or a chart kind that is not a bar chart is still moving",
 "F1037": "The print page of a metrics report is opened by its address while one of its two charts cannot be read; then Retry with the server answering again",
-"F1038": "The page names that chart and is not ready. Retry asks for that chart once more and not for the other, and the page becomes ready with two sheets",
 "F1039": "The print page says what is missing and mends itself on Retry",
 "F104": "A plain filter over the offered list in the test",
 "F1040": "Retry on this page does not ask again for a chart that lacks only its risk, blackout days or parents' names",
@@ -7526,7 +7517,16 @@
 "F1061": "Story 6998: a metrics report is exported as PDF, two charts on an upright page",
 "F1062": "Every chart asks the server anew and the dialog opens once, after the last answer; the document has the sections one below the other in the report's order, each whole with its title and none forcing a new page, low enough for two on A4 or Letter; every page has the unit, the days covered and the time of printing, in the light theme and without animation, the notes right after the last section when the report says so, and the Then & Now pages as before. No parent stands as a bare id. A failing chart opens no dialog and is named with Retry, which asks again; no usage event but the export's own is sent",
 "F1063": "Printing an answer the screen kept, opening the dialog while a section is on its way, saying only that part of the page could not be loaded, printing ids because the names were late, leaving out the notes of a metrics report, a section split between two pages, or a page with one chart where two fit",
+"F1064": "Two charts to a portrait page of A4 or Letter where both fit, one when the sheet is turned; no chart cut or split, one that does not fit whole stands on the next page; the notes follow the last chart; Then & Now pages of the size they have today",
+"F1065": "The test browser lays nothing out, so where a browser breaks a page, and that two charts really fit on one, cannot be seen there. That is measured in real PDFs, by the host",
+"F1066": "The print dialog stays shut while either is on its way and opens once after the last. The charts follow each other in the report's order and the notes with their authors follow the last one, with no page break asked for between them. The line on top names the unit, the report, the last 10 days with their dates and the time of printing. The figures and parent names are the new ones, each title stands once, in dark ink, in a box 95 mm high that is never split, and the paper is asked for a margin only. One usage event is noted, the export of a metrics report",
+"F1067": "The PDF shows the report as it is now, its charts one below the other, with its notes",
+"F1068": "Two charts do not fit on one page of paper, which only a real PDF shows, the box is of the wrong width, or a chart kind other than these two keeps an answer of the screen",
+"F1069": "Nothing is said before 33 seconds. Then one message names both charts, not the one that loaded, and says that no PDF was made; no dialog opens. Retry asks the server again and prints all three charts with the new figures, and only the export that printed is noted as usage",
 "F107": "A start draft and a list of commands add, remove, up, down, number",
+"F1070": "No dialog opens and all three charts are named as not loaded. Retry prints all three charts with the parent's name and no bare id",
+"F1071": "One dialog. The metrics report has each chart that is known, one after the other with no page break asked for between them, under its own line and with its bars at full height at the moment of printing; the sheets of the Then & Now report have the same text and line as when it was exported alone",
+"F1072": "The page names that chart and is not ready. Retry asks for that chart once more and not for the other, and the page becomes ready with both charts",
 "F108": "a hidden section between two shown ones",
 "F109": "remove then add",
 "F11": "The free version allows one metrics report per unit, beside its one Then & Now report. The type step says so for a type whose one report exists already, before the wizard is filled in",
