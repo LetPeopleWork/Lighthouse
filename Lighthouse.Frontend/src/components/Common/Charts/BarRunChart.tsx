@@ -21,6 +21,8 @@ interface BarRunChartProps {
 	chartData: RunChartData;
 	startDate: Date;
 	displayTotal?: boolean;
+	/** What the total calls the items it counts; Work Items in the organisation's word when left out. */
+	totalItemsWord?: string;
 	title?: string;
 	filterToggle?: ReactNode;
 	/** Which list a bar opens; the same chart shows closed items in one place and started ones in another. */
@@ -32,6 +34,7 @@ const BarRunChart: React.FC<BarRunChartProps> = ({
 	chartData,
 	startDate,
 	displayTotal = false,
+	totalItemsWord,
 	title = "Bar Chart",
 	filterToggle,
 	dialogContext,
@@ -65,6 +68,7 @@ const BarRunChart: React.FC<BarRunChartProps> = ({
 				startDate={startDate}
 				title={title}
 				displayTotal={displayTotal}
+				totalItemsWord={totalItemsWord}
 			>
 				{(data) => (
 					<Box

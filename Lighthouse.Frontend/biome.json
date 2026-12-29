@@ -239,9 +239,7 @@
 				"src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx",
 				"src/pages/Settings/DatabaseManagement/DatabaseManagementSettings.tsx",
 				"src/pages/Settings/SystemInfo/RefreshHistorySection.tsx",
-				"src/pages/Teams/Detail/BacktestForecaster.tsx",
-				"src/pages/Teams/Detail/LeafUnitDetail.tsx",
-				"src/pages/Teams/Detail/TeamForecastView.tsx"
+				"src/pages/Teams/Detail/LeafUnitDetail.tsx"
 			],
 			"linter": {
 				"rules": {

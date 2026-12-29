@@ -32,6 +32,26 @@ type AdditionalFieldAnswer {
   value: String
 }
 
+type Backtest {
+  startDate: LocalDate!
+  endDate: LocalDate!
+  historicalStartDate: LocalDate!
+  historicalEndDate: LocalDate!
+  percentiles: [ItemCountForecast!]!
+  actualThroughput: Int!
+  filterApplied: Boolean!
+  excludedSummary: String
+}
+
+type BacktestPayload {
+  backtest: Backtest
+  refusal: BacktestRefusal
+}
+
+type BacktestRefusal {
+  reason: BacktestRefusalReason!
+}
+
 type BlockedCount {
   recordedAt: LocalDate!
   blockedCount: Int!
@@ -393,6 +413,84 @@ type ProcessBehaviourPoint {
   isBlackout: Boolean!
 }
 
+type RealityCheck {
+  anchorDate: LocalDate!
+  standardWindowDays: [Int!]!
+  sampledWindowDays: [Int!]!
+  sampledHorizonDays: [Int!]!
+  confidenceLevels: [Int!]!
+  minimumActiveDays: Int!
+  filterApplied: Boolean!
+  excludedSummary: String
+  denominator: RealityCheckDenominator!
+  soundWindow: RealityCheckSoundWindow!
+  levelCoverage: [RealityCheckLevelCoverage!]!
+  scoredPeriods: [RealityCheckScoredPeriod!]!
+  cells: [RealityCheckCell!]!
+}
+
+type RealityCheckCell {
+  horizonDays: Int!
+  samplingWindowDays: Int!
+  scoredPeriodStart: LocalDate!
+  scoredPeriodEnd: LocalDate!
+  historyWindowStart: LocalDate!
+  historyWindowEnd: LocalDate!
+  sufficiency: RealityCheckSufficiency!
+  forecast: [RealityCheckForecast!]
+  actualCompleted: Int
+  outcome: CellOutcome
+  levelOutcomes: [RealityCheckLevelOutcome!]
+}
+
+type RealityCheckDenominator {
+  runsAttempted: Int!
+  runsEvaluated: Int!
+  levelsPerRun: Int!
+  scoresEvaluated: Int!
+}
+
+type RealityCheckForecast {
+  probability: Int!
+  value: Int!
+}
+
+type RealityCheckLevelCoverage {
+  confidenceLevel: Int!
+  heldCount: Int!
+  expectedHeldCount: Float!
+  reading: LevelReading!
+}
+
+type RealityCheckLevelOutcome {
+  confidenceLevel: Int!
+  forecastValue: Int!
+  held: Boolean!
+}
+
+type RealityCheckScoredPeriod {
+  horizonDays: Int!
+  scoredPeriodStart: LocalDate!
+  scoredPeriodEnd: LocalDate!
+  actualCompleted: Int!
+}
+
+type RealityCheckSoundWindow {
+  soundWindowDays: [Int!]!
+  unevaluatedWindowDays: [Int!]!
+  determination: Determination!
+  currentSettingDays: Int!
+  currentSettingWasTested: Boolean!
+  currentSettingStanding: CurrentSettingStanding!
+  currentSettingNotTestedReason: NotTestedReason
+}
+
+type RealityCheckSufficiency {
+  isSufficient: Boolean!
+  reason: SufficiencyReason!
+  daysWithCompletedWork: Int!
+}
+
 type Report {
   sections: [ReportSection!]!
   metrics: MetricsReport
@@ -630,6 +728,9 @@ type Unit {
     targetDate: LocalDate!
     itemTypes: [String!]!
   ): NewItemForecast @cost(weight: "200")
+  backtest(input: BacktestInput!): BacktestPayload @cost(weight: "200")
+  realityCheck(filter: ForecastFilterChoice! = AS_CONFIGURED): RealityCheck
+    @cost(weight: "200")
   reports: UnitReports! @cost(weight: "10")
   report(id: Int!): ReportPayload! @cost(weight: "10")
   reportCreation: ReportCreation! @cost(weight: "10")
@@ -670,6 +771,14 @@ type WithinSleShare {
   "How many finished items it takes to measure a share."
   minimumClosed: Int!
   comparison: MetricComparison!
+}
+
+input BacktestInput {
+  startDate: LocalDate!
+  endDate: LocalDate!
+  historicalStartDate: LocalDate!
+  historicalEndDate: LocalDate!
+  filter: ForecastFilterChoice! = AS_CONFIGURED
 }
 
 input MetricsReportChartSettingsInput {
@@ -750,11 +859,38 @@ input UnitKey {
   number: Int!
 }
 
+enum BacktestRefusalReason {
+  START_TOO_RECENT
+  PERIOD_TOO_SHORT
+  HISTORY_ENDS_AFTER_START
+  HISTORY_START_NOT_BEFORE_ITS_END
+}
+
 enum BaselineStatus {
   BASELINE_MISSING
   BASELINE_INVALID
   INSUFFICIENT_DATA
   READY
+}
+
+enum CellOutcome {
+  OVER_FORECAST
+  WITHIN_BAND
+  UNDER_FORECAST
+}
+
+enum CurrentSettingStanding {
+  INSIDE
+  OUTSIDE
+  NOT_DETERMINED
+  NOT_TESTED
+}
+
+enum Determination {
+  ALL_WINDOWS_ALIKE
+  SOME_WINDOWS_SOUND
+  NO_WINDOW_SOUND
+  NOT_ENOUGH_EVIDENCE
 }
 
 enum EstimationStatus {
@@ -767,6 +903,18 @@ enum ForecastFilterChoice {
   AS_CONFIGURED
   ON
   OFF
+}
+
+enum LevelReading {
+  SOMETIMES_HELD
+  NEVER_HELD
+  ALWAYS_HELD
+  NOT_EVALUATED
+}
+
+enum NotTestedReason {
+  USES_FIXED_DATES
+  NOT_A_POSITIVE_LENGTH
 }
 
 enum OutlookReasonKind {
@@ -858,6 +1006,12 @@ enum StateCategory {
   TODO
   DOING
   DONE
+}
+
+enum SufficiencyReason {
+  SUFFICIENT
+  TOO_FEW_ACTIVE_DAYS
+  DEGENERATE_FORECAST
 }
 
 enum ThroughputView {

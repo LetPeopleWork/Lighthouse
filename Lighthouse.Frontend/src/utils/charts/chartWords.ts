@@ -4,9 +4,11 @@ import { TERMINOLOGY_KEYS } from "../../models/TerminologyKeys";
 export const itemChartWordsOf = (itemsWord: string) => ({
 	throughput: `${itemsWord} Completed`,
 	wipOverTime: `${itemsWord} In Progress Over Time`,
-	totalWorkItemAgeOverTime: `${itemsWord} Total Work Item Age Over Time`,
 	arrivals: `${itemsWord} Started`,
 });
+
+/** What the age of all items together is called wherever a chart is about it. */
+export const totalAgeTitleOf = (ageTerm: string): string => `Total ${ageTerm}`;
 
 /** What the size of the items is called wherever a chart or a tile is about it. */
 export const sizeTitleOf = (itemsTerm: string): string => `${itemsTerm} Size`;
@@ -37,12 +39,13 @@ const largeChartWordsOf = ({
 }: WordsOfTheReader) => {
 	const items = itemChartWordsOf(itemsWord);
 	const cycleTime = getTerm(TERMINOLOGY_KEYS.CYCLE_TIME);
+	const totalAge = totalAgeTitleOf(getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE));
 	return {
 		cycleScatter: { name: `${cycleTime} Scatterplot`, heading: cycleTime },
 		aging: { name: `${getTerm(TERMINOLOGY_KEYS.WORK_ITEM)} Aging` },
 		throughput: { name: items.throughput },
 		wipOverTime: { name: items.wipOverTime },
-		totalWorkItemAgeOverTime: { name: items.totalWorkItemAgeOverTime },
+		totalWorkItemAgeOverTime: { name: `${itemsWord} ${totalAge} Over Time` },
 		arrivals: { name: items.arrivals },
 		stacked: { name: "Simplified Cumulative Flow Diagram" },
 		loadBalanceMatrix: { name: "Load Balance Matrix" },
@@ -59,9 +62,7 @@ const largeChartWordsOf = ({
 		throughputPbc: processBehaviourOf(getTerm(TERMINOLOGY_KEYS.THROUGHPUT)),
 		arrivalsPbc: processBehaviourOf("Arrivals"),
 		wipPbc: processBehaviourOf(getTerm(TERMINOLOGY_KEYS.WORK_IN_PROGRESS)),
-		totalWorkItemAgePbc: processBehaviourOf(
-			`Total ${getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE)}`,
-		),
+		totalWorkItemAgePbc: processBehaviourOf(totalAge),
 		cycleTimePbc: processBehaviourOf(cycleTime),
 		featureSizePbc: processBehaviourOf(sizeTitle),
 		workDistribution: { name: "Work Distribution" },
@@ -71,7 +72,9 @@ const largeChartWordsOf = ({
 };
 
 export type LargeChart = keyof ReturnType<typeof largeChartWordsOf>;
-export type ItemChart = keyof ReturnType<typeof itemChartWordsOf>;
+/** The charts whose names say what the unit calls its items. */
+export type ItemChart =
+	keyof ReturnType<typeof itemChartWordsOf> | "totalWorkItemAgeOverTime";
 
 /** What every large chart is called, in the words of the organisation. */
 export const chartWordsOf: (

@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
             Assert.That(team, Is.Not.Null, $"no Team {teamId} is stored to run the check for");
 
             var result = scope.ServiceProvider.GetRequiredService<IForecastRealityCheckService>()
-                .Run(team!, UnitSettingsForms.CapacityOf(team!), ThroughputFilterMode.RespectTeamSetting);
+                .Run(team!, ThroughputFilterMode.RespectTeamSetting);
 
             return RealityCheckPortAnswer.ReadFrom(result, Forecasts);
         }
@@ -149,6 +149,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.ForecastRealityCheck
             services.AddScoped<IForecastThroughput, ForecastThroughput>();
             services.AddMetricsServices();
 
+            services.AddLeafCapacity();
+            services.AddLogging();
             services.AddScoped<IForecastRealityCheckService, ForecastRealityCheckService>();
 
             if (!AScenarioMayRunTheShippedEngine)

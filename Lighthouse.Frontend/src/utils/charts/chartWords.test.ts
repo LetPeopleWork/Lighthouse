@@ -20,6 +20,7 @@ describe("The names of the charts where the organisation has renamed its terms",
 
 	it.each([
 		["aging", "Ticket Aging"],
+		["totalWorkItemAgeOverTime", "Tickets Total Ticket Age Over Time"],
 		["stacked", "Simplified Cumulative Flow Diagram"],
 		["blockedCountHistory", "Stuck Over Time"],
 		["estimationVsCycleTime", "Estimation vs. Lead Time"],

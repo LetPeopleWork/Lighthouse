@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import type { BacktestResult } from "../../../../models/Forecasts/BacktestResult";
 import type { IForecastInputCandidates } from "../../../../models/Forecasts/ForecastInputCandidates";
 import type { RunChartData } from "../../../../models/Metrics/RunChartData";
 import { formatLocalDate } from "../../../../utils/date/localDate";
@@ -44,10 +43,18 @@ const periodOf = (from: Date, to: Date): DayRange => ({
 	to: formatLocalDate(to),
 });
 
+/** The first and the last day of a backtest's period and of the history it learned from. */
+type BacktestPeriods = {
+	readonly startDate: Date;
+	readonly endDate: Date;
+	readonly historicalStartDate: Date;
+	readonly historicalEndDate: Date;
+};
+
 /** The Throughput of both periods of a backtest. They are shown together, so one failure is the failure of both. */
 export function useThroughputOfBacktest(
 	unit: UnitAsked,
-	backtest: BacktestResult | null,
+	backtest: BacktestPeriods | null,
 	isFiltered: boolean,
 ) {
 	const historical = useThroughputOfPeriod(

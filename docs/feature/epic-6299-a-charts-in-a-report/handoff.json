@@ -608,12 +608,12 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F869",
-"test": "names the charts of a unit on an upper level after that level's own items",
+"test": "names the charts of a unit on an upper level after that level's own items, and counts them by that word",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/MetricsReportOnTheReportPage.test.tsx"
 },
-"expected": "F867",
-"stimulus": "F866",
-"user_result": "F868"
+"expected": "F1125",
+"stimulus": "F1124",
+"user_result": "F1126"
 },
 {
 "covers": [
@@ -926,6 +926,89 @@
 "expected": "F941",
 "stimulus": "F940",
 "user_result": "F942"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F1130",
+"test": "names its age axis in the organisation's own word",
+"test_path": "Lighthouse.Frontend/src/components/Common/Charts/LoadBalanceMatrixChart.test.tsx"
+},
+"expected": "F1128",
+"stimulus": "F1127",
+"user_result": "F1129"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F1134",
+"test": "shows nothing of the days before while the answer for other days is on its way, nor when that fails, until Retry brings it",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.test.tsx"
+},
+"expected": "F1132",
+"stimulus": "F1131",
+"user_result": "F1133"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "counts the outliers beside its title only while the chart itself is there",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.test.tsx"
+},
+"expected": "F1136",
+"stimulus": "F1135",
+"user_result": "F1137"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "draws a bar per day for %s, counts its items by their own word and opens those behind a bar",
+"test_path": "Lighthouse.Frontend/src/modules/flow-metrics/ThroughputOutsideTheTab.test.tsx"
+},
+"expected": "F1139",
+"stimulus": "F1138",
+"user_result": "F1140"
+},
+{
+"covers": [
+"P2",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F1148",
+"test": "calls %s %s everywhere",
+"test_path": "Lighthouse.Frontend/src/utils/charts/chartWords.test.ts"
+},
+"expected": "F1146",
+"stimulus": "F1145",
+"user_result": "F1147"
+},
+{
+"covers": [
+"P2",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "finds every chart about the age of the Work Items by the word the organisation has for it",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx"
+},
+"expected": "F1150",
+"stimulus": "F1149",
+"user_result": "F1151"
 }
 ],
 "S3": [
@@ -1456,6 +1539,20 @@
 "expected": "F1001",
 "stimulus": "F1000",
 "user_result": "F1002"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F1144",
+"test": "leads to the list without it, and neither asks for it again nor says that it no longer exists",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx"
+},
+"expected": "F1142",
+"stimulus": "F1141",
+"user_result": "F1143"
 }
 ]
 },
@@ -1463,8 +1560,8 @@
 "B": 6,
 "C": 6,
 "D": 8,
-"E": 20,
-"F": 1081,
+"E": 24,
+"F": 1176,
 "K": 12,
 "L": 12,
 "P": 13,
@@ -7264,6 +7361,137 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F1160"
+],
+"verdict": "met"
+},
+"E10": {
+"observations": [
+"F1164"
+],
+"verdict": "met"
+},
+"E11": {
+"observations": [
+"F1162"
+],
+"verdict": "met"
+},
+"E12": {
+"observations": [
+"F1162"
+],
+"verdict": "met"
+},
+"E13": {
+"observations": [
+"F1165"
+],
+"verdict": "met"
+},
+"E14": {
+"observations": [
+"F1165"
+],
+"verdict": "met"
+},
+"E16": {
+"observations": [
+"F1097"
+],
+"verdict": "met"
+},
+"E17": {
+"observations": [
+"F1098"
+],
+"verdict": "met"
+},
+"E18": {
+"observations": [
+"F1163"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F1160"
+],
+"verdict": "met"
+},
+"E20": {
+"observations": [
+"F1161",
+"F1166"
+],
+"verdict": "met"
+},
+"E21": {
+"observations": [
+"F1163"
+],
+"verdict": "met"
+},
+"E22": {
+"observations": [
+"F1166"
+],
+"verdict": "met"
+},
+"E23": {
+"observations": [
+"F1160",
+"F1166"
+],
+"verdict": "met"
+},
+"E24": {
+"observations": [
+"F1176"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F1092"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F1093"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F1161"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F1160",
+"F1162"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F1163"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F1163"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -7331,15 +7559,6 @@
 },
 {
 "blocking": "yes",
-"id": "E8",
-"lacuna": "F415",
-"promises": [
-"P6"
-],
-"text": "F414"
-},
-{
-"blocking": "yes",
 "id": "E9",
 "lacuna": "F417",
 "promises": [
@@ -7394,15 +7613,6 @@
 },
 {
 "blocking": "yes",
-"id": "E15",
-"lacuna": "F429",
-"promises": [
-"P11"
-],
-"text": "F428"
-},
-{
-"blocking": "yes",
 "id": "E16",
 "lacuna": "F431",
 "promises": [
@@ -7428,20 +7638,44 @@
 "text": "F720"
 },
 {
-"id": "E19",
-"lacuna": "F723",
-"promises": [
-"P13"
-],
-"text": "F722"
-},
-{
 "id": "E20",
 "lacuna": "F725",
 "promises": [
 "P13"
 ],
 "text": "F724"
+},
+{
+"id": "E21",
+"lacuna": "F1153",
+"promises": [
+"P6"
+],
+"text": "F1152"
+},
+{
+"id": "E22",
+"lacuna": "F1155",
+"promises": [
+"P11"
+],
+"text": "F1154"
+},
+{
+"id": "E23",
+"lacuna": "F1157",
+"promises": [
+"P13"
+],
+"text": "F1156"
+},
+{
+"id": "E24",
+"lacuna": "F1159",
+"promises": [
+"P8"
+],
+"text": "F1158"
 }
 ]
 },
@@ -7531,15 +7765,63 @@
 "F1080": "The second chart moves to the next page",
 "F1081": "All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V6, V17 and V18 of its last section winning, a later one over an earlier one (maintainer, 2026-12-26 to 2026-12-29)",
 "F109": "remove then add",
+"F1092": "wizard probe section 10: Then & Now step and picker are the same component: five metrics with numbers, plain list without heading, 'in report' ones have no Add button; Load removed after ticking Average, report saved, edit re-adds Load at end with Average still ticked and its captured values shown; stored captures kept.",
+"F1093": "before probe, report with WIP captures removed from its row: picker shows 'WIP <Not captured for this report>' with no Add button, also when searched; other metrics stay addable.",
+"F1097": "pdf probe 2,8 (scratch/pdf.log): dark app gives white A4 portrait pages; 3 charts on 2 pages, 23 charts on 12 pages (two per page), each with unit, days, 'Produced' time; landscape option gives 3 and 23 pages, one chart per page, none split; page states only @page margin 12mm; axis titles not found by text extraction are the rotated ones; 'Average = n' labels of some Process Behaviour Charts also not found.",
+"F1098": "pdf probe 6-7: failing chart that had loaded gives 0 print calls and 'Work Items Completed could not be loaded, so no PDF was made. / Retry'; Retry after recovery prints once; after data change the PDF made from the open page shows Total 70 (page had 63).",
 "F11": "The free version allows one metrics report per unit, beside its one Then & Now report. The type step says so for a type whose one report exists already, before the wizard is filled in",
 "F110": "A list model in the test: shown order and a map of numbers",
 "F111": "Swapping with a hidden neighbour, or dropping the entry on remove",
 "F112": "Removing a section can be the same operation for every type",
+"F1124": "Open a report of an upper unit with its finished items, its started items and their size, first while its data loads and then loaded.",
+"F1125": "Both times the charts are named after the level's own items, and the totals above the finished and the started ones count them by the same word.",
+"F1126": "The user reads the words of their level, in the title and in the total.",
+"F1127": "The organisation calls Work Item Age 'Waiting Age'; draw the Load Balance Matrix.",
+"F1128": "Its age axis reads 'Total Waiting Age'.",
+"F1129": "The user reads their own word on the axis.",
 "F113": "Then & Now holds frozen values that cannot be made again",
+"F1130": "The other axis and the labels of the averages keep a fixed abbreviation.",
+"F1131": "Change the days of a section that shows its chart, hold the new answer back, let it fail, then press Retry.",
+"F1132": "While it loads only the title and a spinner stand there, without the total or drawing of the days before; the failure shows 'Could not load' and Retry, also without the old total; then the new answer appears.",
+"F1133": "The user never takes a number of earlier days for a current one.",
+"F1134": "Reading the same days again hides the chart meanwhile.",
+"F1135": "Change the days of a Cycle Time Scatterplot that counts an outlier, while one of its two answers is held back and then fails.",
+"F1136": "The count of outliers is gone from beside the title while it loads and after it failed.",
+"F1137": "The user sees no count of earlier days and no control without a chart.",
+"F1138": "Open the chart of finished items of a unit on the lowest level and of one above it, outside of any report.",
+"F1139": "The total counts Work Items on the lowest level and Features above it, as the title does.",
 "F114": "Remove Cycle Time from an old report and add it: a dropped entry would lose its numbers and its Then",
+"F1140": "The user reads one word for the items in title and total, on the Metrics tab too.",
+"F1141": "Open a metrics report at its own address, press Delete and confirm.",
+"F1142": "The list of the unit's reports opens without it; the deleted report is not asked for again, and the page never says that it no longer exists.",
+"F1143": "The user lands on the list and sees no message about a report they just deleted.",
+"F1144": "The loading look of the report shows for a moment before the list opens, without a question to the server.",
+"F1145": "The organisation calls Work Item Age 'Ticket Age' and its items Tickets.",
+"F1146": "The chart of the total age over time is called 'Tickets Total Ticket Age Over Time'.",
+"F1147": "The user reads their own word for the age wherever the chart is named.",
+"F1148": "A place takes the name of the chart from somewhere other than the one list of names.",
+"F1149": "The organisation calls Work Item Age 'Waiting Age'; search the picker of a new metrics report for 'waiting age'.",
 "F115": "A section that cannot be added offers no Add button",
+"F1150": "Both charts about it are found: the total over time and its process behaviour chart.",
+"F1151": "The user finds every chart about the age by their own word.",
+"F1152": "An open metrics report shows its sections in the chosen order at full width, each chart under the name the picker offers it by, with the look and numbers the Metrics tab of the same unit shows for the same days. Its header names the days covered, ending today and as many as chosen, and when the unit's data was last updated.",
+"F1153": "Compared on the charts, texts, values and drawings reached with demo data; a wider report may draw more axis ticks and lines, and hover details and data shapes the demo set does not have are not compared.",
+"F1154": "A metrics report exported as PDF has upright pages with the sections one below the other in the report's order, two charts on an A4 or Letter page, each with its title, and on every page the unit, the days covered and the day of printing, in the light theme also when the app is dark, with the charts fully drawn and none cut off or split; a section that does not fit whole moves to the next page. Exported together with Then & Now reports, those pages look as before.",
+"F1155": "The PDF is produced by Chromium only; WebKit, Firefox and the print dialog are not observed. Then & Now pages are compared by text and page count, not pixel by pixel.",
+"F1156": "The step Sections of a metrics report's wizard offers 'Include notes in the PDF' above the report name, off at first; ticking it brings 'With author names', already ticked. A report made without touching it exports a PDF with no note. With notes included, the PDF prints the report's notes after the last section, with author names when that is ticked and without them when it is not. The saved choice is still set after reload and when the report is edited.",
+"F1157": "Read from the PDF text of one browser engine with a few short notes; long notes that span pages, and report types that do not exist yet, are not observed.",
+"F1158": "After Delete on a metrics report's own page and confirming, the reader is on the list of reports, the report is gone from it, and nothing tells the reader that the report no longer exists.",
+"F1159": "Seen for the deleting reader only, in one browser engine; a message that shows and vanishes very quickly may be missed, and others who have the deleted report open are not covered.",
 "F116": "A save the server refuses",
+"F1160": "metrics-reports-show wizard: sections numbered in order; Add sections picker stays open after each Add until Done; new ones at end; moved by click and keyboard only and removed; emptied list says 'No sections yet' and Create greyed; saved report and reload show chosen order including a chart twice. Picker: categories with counts, search keeps headings, hides empty category, 'No section matches'; renamed terms (Lead Time, Output, Load, Waiting Age, Tickets) shown and found; Then&Now picker plain list. Days start 90; 0 and 3651 refused in UI and GraphQL RANGE_OUT_OF_BOUNDS, 1 and 3650 accepted; reports on levels 1,2,3. Notes box off at first, ticking gives With author names ticked; stored and kept in edit.",
+"F1161": "metrics-reports-show before: five Then & Now reports made by the previous version (notes with names, without, none, nothing chosen, own order): page text, PDF text and page count, REST answer and stored row unchanged under this version; edit wizard shows each notes choice; Save without change keeps page, PDF with its notes, stored content (only concurrencyToken changes).",
+"F1162": "metrics-reports-show change: rename, days and sections edit, note add (there after reload) stored; reader Sam sees only Export, GraphQL create/edit/delete and REST delete refused; second save on outdated report refused 'This report was changed by someone else. Reload to see their changes.' for metrics and Then&Now, nothing lost. Stored row with unknown kind s90 and unknown chart s91 opens and keeps both after rename, move and add.",
+"F1163": "metrics-reports-show charts: per level, picker offers the tab's large charts under the same group names; on levels 2 and 3 it also offers Estimation vs. Cycle Time, which that unit's tab does not show (public docs: the tab hides it when no estimation field is configured; report section says 'No estimates to show'). Charts titled as in picker incl. 'Cycle Time Scatterplot' (tab 'Cycle Time'), also after reload; values and drawings match tab apart from axis ticks and a tab hover label. After 7 new items the unsaved report showed 38 instead of 31, as the tab did; stored row holds only days and sections. Wrong-level and unknown charts refused on create and edit (CHART_NOT_ON_THIS_LEVEL, UNKNOWN_CHART), stored row unchanged.",
+"F1164": "metrics-reports-show slow: failing section 'Could not load.' with Retry, held section a spinner, others drawn; Retry brings it back; after days 90 to 30 and 30 to 60 with held or failing answers no old number was shown.",
+"F1165": "metrics-reports-show free: without Premium the type step says 'Community includes 1 Metrics report per Team. Delete it, or use Premium for unlimited reports.' and greys that type before anything is filled, Then&Now still creatable, a second of each refused over GraphQL REPORT_CAP_REACHED. Wizard for several units offers only Then & Now and created 3.",
+"F1166": "metrics-reports-show pdf: dark app gives white upright A4 pages, two charts per page in report order, each titled, unit/days/produced line on every page, drawings not cut; 23 charts on 12 pages, landscape one per page none split; no notes when untouched, notes after last chart with names when ticked, without when names unticked; combined PDF with two Then&Now keeps their text and each its own notes choice; failing chart: no print, 'Work Items Completed could not be loaded, so no PDF was made. / Retry', Retry prints.",
 "F117": "OfferedSection with notAddableBecause",
+"F1176": "metrics-reports-show change step 8: after confirming Delete on the metrics report's page, the address is /levels/1/units/1/reports and the page shows the list 'Create Report / Name / Type / Created / Actions / Saved by Sam / Then & Now / Renamed here / Metrics' without the deleted report and no message. 'This report no longer exists.' appears only when the command then opens /levels/1/units/1/reports/1 again on purpose; opening the list again shows it as before; nothing stored for report 1.",
 "F118": "The reason stands where Add would",
 "F119": "A request written by hand; the server refuses it with METRIC_NOT_CAPTURED as today",
 "F12": "Until a type can be created for several units, or exported, the app does not offer that for it: the wizard for several units offers Then & Now only",
@@ -7805,8 +8087,6 @@
 "F411": "Only the boundary values and one unit per level are tried; other inputs rest on tests.",
 "F412": "The picker offers exactly the large charts that the Metrics tab of the same unit's level has, under the same group names. Asking the public API to create or edit a report with a chart that level does not have, or with an unknown chart, is refused and nothing is changed.",
 "F413": "Compares names offered with the tab for the three levels of the demo set-up; an organisation with other levels is not tried.",
-"F414": "An open metrics report shows its sections in the chosen order at full width, each with the title, look and numbers that the Metrics tab of the same unit shows for the same days. Its header names the days covered, ending today and as many as chosen, and when the unit's data was last updated.",
-"F415": "'Same look and numbers' is judged on the titles, texts, values and drawn chart of the charts compared, with demo data; hover details and data shapes the demo set does not have are not compared.",
 "F416": "A saved metrics report holds the days back and the chosen sections and no number: after the unit's data changes, the report shows the new numbers without being saved again, as the Metrics tab does.",
 "F417": "Opening on a later day cannot be observed without moving the server's clock. That the days end on the day of opening is left to tests; only today's range and the absence of stored dates and numbers are seen.",
 "F418": "While one section's answer is held back it shows its title and a spinner, and when it fails it shows 'Could not load' with Retry, while the other sections show their charts; Retry brings the section back. After the days back are changed, no number of the earlier range is shown as if it belonged to the new one.",
@@ -7820,8 +8100,6 @@
 "F425": "Seen on one unit; a licence that changes while the wizard is open is not tried.",
 "F426": "The wizard for several units offers Then & Now only and creates it as before; no metrics report can be picked there.",
 "F427": "The export half of this promise no longer shows once the PDF of this feature exists. Whether the API refuses a metrics report for several units is not part of the promise as worded and rests on the tests.",
-"F428": "A metrics report exported as PDF has one portrait page per section, in the chosen order, each with its title, the unit, the days covered and the day of printing, light even when the app is dark, with the chart fully drawn, none cut off or split. Exported together with Then & Now reports, those pages have the same text and page count as before.",
-"F429": "The PDF is produced by Chromium only. That WebKit (Linux and Mac app, Safari) and Firefox also give portrait pages without shrinking cannot be observed by the declared commands; it rests on the maintainer's trial and a hand check.",
 "F43": "What a user reads and can operate in the wizard, on the report page and on the printed pages",
 "F430": "The printed page sets no paper size and no direction: printing the same document as landscape still gives one page per section with no chart cut off or split.",
 "F431": "Landscape is produced by a Chromium print option in place of a reader choosing it in the print dialog; the dialog itself and other browsers are not observed.",
@@ -8121,8 +8399,6 @@
 "F72": "The page object of the wizard reads rows, not checkboxes",
 "F720": "In an open metrics report every chart stands under the name the picker offers it by, for example 'Cycle Time Scatterplot' where the Metrics tab shows only 'Cycle Time', also after reload. This title is the one intended difference from the Metrics tab; look and numbers for the same days are the same.",
 "F721": "Compares the names of the charts the units of the demo set-up offer and that are added; names of sections after terms are renamed are sampled, not tried for every chart.",
-"F722": "The step Sections of a metrics report's wizard shows 'Include notes in the PDF' and 'With author names' above the report name, both off at first. A report made without touching them exports a PDF with no note. With the choice on, the exported PDF prints the report's notes after the last section, with author names when that is chosen and without them when it is not. The saved choice is still set after reload and when the report is edited.",
-"F723": "Read from the PDF text of one browser engine with a few short notes; long notes that span pages, and the choice on report types that do not exist yet, are not observed.",
 "F724": "A Then & Now report keeps the choice it has: one made by the version before with notes included, with or without author names, or without notes, shows that same choice in its edit wizard, and after a save that does not touch it its PDF prints notes and names as before. In one PDF of several reports, each report's notes follow its own choice.",
 "F725": "Covers the stored choices the command creates on the old version, not every stored shape in the field; the combined PDF is tried for one mix of reports.",
 "F726": "In an empty report of a made-up type press Add sections, add one section, another, and the first again, press Done, save, remove one of the two equal ones, then clear the name",
@@ -8264,9 +8540,6 @@
 "F863": "The charts show in the chosen order under their picker names, once each, for the days the server names; the header names the days and the last update.",
 "F864": "The user reads the report as it was put together, and knows what it covers.",
 "F865": "The order is reversed, because this report reads the same both ways; the rows about upper units, loading, failures and scrolling catch that.",
-"F866": "Open a report of an upper unit, first while its data loads and then loaded.",
-"F867": "Both times the charts are named after the level's own items.",
-"F868": "The user reads the words of their level.",
 "F869": "The word for the size is wrong inside the body of the chart.",
 "F87": "Buttons are named 'Add <name>', 'Remove <name>' and as today for the moves. Removing puts the focus on the next row's remove button, else the previous one's, else 'Add sections'; adding a section that cannot be added again puts it on the next Add, else Done. The role=status line says '<name> is now n of m', '<name> added', '<name> removed'.",
 "F870": "Open the explanation of a chart in a report.",

@@ -20,6 +20,7 @@ import {
 	NO_SECTIONS_YET,
 	openThePicker,
 	press,
+	searchFor,
 	theAddableSections,
 	thePicker,
 	theSectionsInTheReport,
@@ -260,7 +261,7 @@ describe("Creating a metrics report", () => {
 				"- Work Item Aging",
 				"- Work Items Completed",
 				"- Work Items In Progress Over Time",
-				"- Work Items Total Work Item Age Over Time",
+				"- Work Items Total Days Open Over Time",
 				"- Work Items Started",
 				"- Simplified Cumulative Flow Diagram",
 				"- Load Balance Matrix",
@@ -323,6 +324,22 @@ describe("Creating a metrics report", () => {
 			await waitFor(() => expect(theGroupsOfThePicker()).toEqual(offered));
 		},
 	);
+
+	it("finds every chart about the age of the Work Items by the word the organisation has for it", async () => {
+		const user = await openTheSectionsStep({
+			renamed: { [TERMINOLOGY_KEYS.WORK_ITEM_AGE]: "Waiting Age" },
+		});
+		await openThePicker(user);
+
+		await searchFor(user, "waiting age");
+
+		await waitFor(() =>
+			expect(theAddableSections()).toEqual([
+				"Work Items Total Waiting Age Over Time",
+				"Total Waiting Age Process Behaviour Chart",
+			]),
+		);
+	});
 
 	it("starts anew when the type changes, and keeps only the choice about notes, which it sends", async () => {
 		const user = await openTheSectionsStep();

@@ -59,6 +59,7 @@ export function useThroughputChart(
 		body: shown && (
 			<ThroughputBody
 				title={heading}
+				itemsWord={unit.itemsWord}
 				startDate={dayOf(range.from)}
 				data={shown}
 				ownerKind={ownerKindOf(unit)}

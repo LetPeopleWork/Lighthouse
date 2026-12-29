@@ -1,0 +1,60 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6299-A-final.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 2,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": false,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/components/Common/Charts/BarRunChart.tsx:71-71",
+		"src/components/Common/Charts/BaseRunChart.tsx:33-33",
+		"src/components/Common/Charts/BaseRunChart.tsx:54-54",
+		"src/components/Common/Charts/LoadBalanceMatrixChart.tsx:118-121",
+		"src/components/Common/Charts/LoadBalanceMatrixChart.tsx:382-382",
+		"src/components/Common/Charts/PredictabilityScore.tsx:202-214",
+		"src/components/Common/Charts/TotalWorkItemAgeRunChart.tsx:39-41",
+		"src/components/Common/Charts/TotalWorkItemAgeRunChart.tsx:97-97",
+		"src/components/Common/Charts/TotalWorkItemAgeRunChart.tsx:119-119",
+		"src/modules/flow-metrics/charts/arrivals/useArrivalsChart.tsx:28-28",
+		"src/modules/flow-metrics/charts/throughput/ThroughputBody.tsx:31-31",
+		"src/modules/flow-metrics/charts/throughput/useThroughputChart.tsx:62-62",
+		"src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:136-136",
+		"src/modules/reports/unit/forgetOnceUnwatched.ts:11-26",
+		"src/modules/reports/unit/print/PrintedMetricsReport.tsx:23-23",
+		"src/modules/reports/unit/print/PrintedMetricsReport.tsx:90-100",
+		"src/modules/reports/unit/useReportDeletion.tsx:101-101",
+		"src/utils/charts/chartWords.ts:11-11",
+		"src/utils/charts/chartWords.ts:42-42",
+		"src/utils/charts/chartWords.ts:48-48",
+		"src/utils/charts/chartWords.ts:65-65"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6299-A-final-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6299-A-final"
+}
