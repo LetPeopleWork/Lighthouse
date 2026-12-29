@@ -160,6 +160,334 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Settings of a section open under its own row in the step Sections, one section at a time, with no dialog; a section without settings shows no settings control at all.
+</code></pre>
+
+<pre><code>Shows only the opening of one or two sections in a probe; does not prove that every one of the 23 charts behaves so, nor the no-dialog layout beyond what a capture shows.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Each chart offers in its settings exactly the controls the table of which chart has which setting gives (V10 to V15): regular percentiles 50, 70, 85, 95 only; filtered throughput only with Premium and a forecast filter on the unit; a section added newly starts as the chart looks on the Metrics tab.
+</code></pre>
+
+<pre><code>Per-chart control sets are only seen for the charts a probe opens; the Premium and forecast-filter gate needs a licence and unit fixture; the equality with the Metrics tab needs a second capture of that tab.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>The open report and its PDF show each chart as it was set, also after a reload of the page and for another reader of the same report.
+</code></pre>
+
+<pre><code>A reload in one browser and a second reader need two sessions in the probe; a single session shows the saved state only, not what another reader&#x27;s browser draws.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>The same chart can be in a report several times, each copy with its own settings; the copies&#x27; names in the step, on the page and in the PDF tell them apart; a section title of the user&#x27;s own stands on the page and in the PDF instead of the chart name, empty means the chart&#x27;s name, and the step always shows the chart&#x27;s name.
+</code></pre>
+
+<pre><code>Shows that the names are present and differ in a sample, not that they are clear to a stranger; a renamed term is followed only if the probe changes the terminology; the title rule is checked on the cases a probe enters.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>The Metrics tab looks and works as before: the same charts, the same controls, and creating or editing a metrics report changes nothing on it.
+</code></pre>
+
+<pre><code>Sameness needs a baseline capture of the Metrics tab from before the change; the probe compares only what it captured then and now.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>On the open report and in its PDF no chart has a switch, selector or clickable legend; what it shows comes from the report&#x27;s settings alone, the legend says what is drawn, and values on hover and the items behind a point can still be looked at on the page.
+</code></pre>
+
+<pre><code>A PDF read as text cannot show a clickable legend or a switch; a hover check needs a pointer in a rendered page, so a probe that reads only the markup proves absence in markup, not in the view.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>A section set to a named Cycle Time that was deleted since says so in its section; a section set to filtered throughput whose unit has no filter any more says so too; the report still opens and the other sections still show.
+</code></pre>
+
+<pre><code>The probe must delete the named Cycle Time and the unit filter through the public surface first; the outcome of a deletion made elsewhere is not seen, and the wording is judged by the reader only once it is on screen.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>A setting this version does not know is kept when the report is edited and saved; a setting that a chart does not have is refused when asked for, and nothing is stored.
+</code></pre>
+
+<pre><code>A setting unknown to this version cannot be created from the public surface, so keeping it needs a seeded stored value; the refusal is seen only through a direct request, not through any screen.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>Each section shows its chart, the list of the items behind it, or both, never neither; the list shows exactly the items the chart stands on, the ones View Data shows for it on the Metrics tab; a chart without items behind it offers no list.
+</code></pre>
+
+<pre><code>Equality with View Data needs the same unit and range captured on both tabs; a chart with no items must be known in advance to be looked for, so a probe may miss a chart that has none.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>The user picks a section&#x27;s list columns from the fields Lighthouse knows of an item, additional fields included, orders by any picked column ascending or descending, and shows all items or the first N; a sensible set of columns is there at the start.
+</code></pre>
+
+<pre><code>The set of known fields is seen only as far as the picker offers it; the order of rows for each direction is checked on the captured values, not on every field&#x27;s type.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E11</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>A list shows nothing about a person unless the user picks a field that holds one.
+</code></pre>
+
+<pre><code>Which fields hold a person is known to the product, not to the probe; the probe sees a person only in a field it knows to be one, so an unlabelled person field could pass unseen.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E12</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>Items without a value in the column a list is ordered by come last in both directions; a list shortened to N says how many items there are in all; an empty list says so and is shown; a list that leaves out items the reader may not open says how many; a field deleted since is left out.
+</code></pre>
+
+<pre><code>Each case needs its own data set (no value, a hidden item, a deleted field, an empty list); a probe over one report covers only the cases it creates, and the hidden-items case needs a second reader without access.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E13</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>The PDF prints a section&#x27;s list with its rows and columns, up to the count set, below its chart; a list that does not fit on the page goes on to the next page with its header row repeated.
+</code></pre>
+
+<pre><code>Page breaks depend on the PDF engine and the browser; the probe reads the exported file, so a break that only a rendered view shows (a chart cut at a page edge) is not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E14</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<pre><code>Blocked over time gets a list of the items blocked today, and on the Metrics tab View Data shows the same items.
+</code></pre>
+
+<pre><code>Shows the list and the View Data for one unit and day; whether &#x27;blocked today&#x27; matches the product&#x27;s own blocked rule needs a known blocked fixture the probe may not have.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E15</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>The step Start offers &#x27;Start from&#x27; with Daily, Are we predictable?, How are we doing? or Empty; a choice fills in the time range, the sections and the name, the user changes them freely, and a later change of a template changes no report already made; a chart the unit&#x27;s level does not have is left out.
+</code></pre>
+
+<pre><code>The later-change-of-template rule needs a changed template, which a probe cannot change from outside; the level-based omission needs units at two levels; the probe sees what the wizard fills, not what a template change would do to an existing report.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E16</h4>
+
+<h5>Promises</h5>
+
+<p>P11</p>
+
+<pre><code>Any report type can offer its own templates; the wizard then offers &#x27;Start from&#x27; on its first step after Type, and leaves it out for a type without templates, such as Then &amp; Now.
+</code></pre>
+
+<pre><code>Only the types the product ships are visible from outside; a type with its own templates cannot be made from a probe, so the made-up-type case is proven by the tests alone.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E17</h4>
+
+<h5>Promises</h5>
+
+<p>P12</p>
+
+<pre><code>A metrics report is created for several units at once; the wizard offers only the charts every picked unit has, and no named Cycle Time; a unit that already has its one free report is refused with the reason while the others are created.
+</code></pre>
+
+<pre><code>Needs at least two units with different charts and one unit at its report limit; a probe with one unit cannot show the intersection or the partial creation.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E18</h4>
+
+<h5>Promises</h5>
+
+<p>P13</p>
+
+<pre><code>Existing reports, Then &amp; Now and metrics reports without settings show the same data as before on screen and in their PDF; metrics reports show no chart controls; saving one without a change changes nothing of it.
+</code></pre>
+
+<pre><code>&#x27;The same data as before&#x27; needs a baseline captured before the change; a probe compares only the reports it has captured then and now, and the byte-level no-change of a save is seen only as far as the saved form is exported.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>
