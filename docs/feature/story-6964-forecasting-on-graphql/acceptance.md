@@ -133,11 +133,11 @@ Somebody without the right to read asks for a stored unit and for one that does 
 ```
 
 ```text
-The same not-allowed for both without a figure, and a forecast once the right is there
+The same not-allowed for both without a figure and without a calculation, and a forecast once the right is there
 ```
 
 ```text
-Nobody learns figures or existence of a unit they may not read
+Nobody learns figures or existence of a unit they may not read, or keeps the server busy with it
 ```
 
 ##### Disposition
@@ -159,15 +159,15 @@ None.
 P2
 
 ```text
-Somebody with every right asks for a unit that does not exist
+Somebody with every right asks, on the first, second and third level, for a number that is not stored, and on the second level for the number of a leaf unit
 ```
 
 ```text
-Refused as not-found
+Refused as not-found each time, never null
 ```
 
 ```text
-A reader is told that the unit is not there
+A reader is told that the unit is not there, on every level
 ```
 
 ##### Disposition
@@ -176,7 +176,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/ManualAndNewItemForecastsOverGraphQlTest\.cs
 
-A\_unit\_that\_does\_not\_exist\_is\_not\_found
+A\_unit\_that\_does\_not\_exist\_on\_its\_level\_is\_not\_found
 
 None.
 
@@ -711,6 +711,216 @@ Tested
 Lighthouse\.Frontend\/src\/modules\/forecasting\/pickedDays\.westOfUtc\.test\.ts
 
 a forecast of new items asks for the three picked days and names the target unchanged
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A manual forecast is answered with two chances, each with its own day and count
+```
+
+```text
+Each day and each count is told with the chance it was answered with
+```
+
+```text
+A reader knows how sure each day and each count is
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/manual\/useManualForecast\.test\.ts
+
+each day and each count with the chance it was answered with
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A forecast of new items is answered with two chances, each with its own count
+```
+
+```text
+Each count is told with the chance it was answered with
+```
+
+```text
+A reader knows how sure each count is
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/new\-items\/useNewItemForecast\.test\.ts
+
+each count with the chance it was answered with
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+A reader switches between a number and Features while a result is shown
+```
+
+```text
+The result is gone at once, both ways
+```
+
+```text
+No figure stands beside an input it does not belong to
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/manual\/useManualForecast\.test\.ts
+
+nothing more as soon as the reader switches between a number and Features
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+A reader picks a day and a Feature without work left
+```
+
+```text
+No question
+```
+
+```text
+A reader gets no forecast for nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/manual\/useManualForecast\.test\.ts
+
+nothing for Features that have no work left
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+The last type is removed while a result is shown, then another type is chosen
+```
+
+```text
+The result is gone, nothing is asked for the empty list, and the old result does not come back
+```
+
+```text
+A reader never sees the count of a type that was removed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/new\-items\/useNewItemForecast\.test\.ts
+
+nothing more once the last type is removed\, also when a type is chosen again
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+An older manual forecast fails after a newer one was asked for
+```
+
+```text
+No message
+```
+
+```text
+A reader is not told of a failure that no longer matters
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/manual\/useManualForecast\.test\.ts
+
+says nothing when a newer number has been asked for since
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+An older forecast of new items fails after a newer one was asked for
+```
+
+```text
+No message
+```
+
+```text
+A reader is not told of a failure that no longer matters
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/forecasting\/new\-items\/useNewItemForecast\.test\.ts
+
+says nothing when a newer choice has been asked for since
 
 None.
 

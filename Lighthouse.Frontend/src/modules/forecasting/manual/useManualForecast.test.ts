@@ -68,9 +68,11 @@ const Form = parts["./ManualForecaster.tsx"]?.default as ComponentType<
 >;
 
 const TYPING_STOPS = 300;
+const POINTING = 1000;
 const features = [
 	{ id: 1, name: "Checkout", remainingWork: 5 },
 	{ id: 2, name: "Invoices", remainingWork: 8 },
+	{ id: 3, name: "Archive", remainingWork: 0 },
 ];
 
 const Page = ({
@@ -136,6 +138,12 @@ const type = (items: string) =>
 	});
 const pick = (day: dayjs.Dayjs | null) =>
 	act(() => (page.calendars.get("Target Date") as PickDay)(day));
+const switchTo = (mode: "Manual" | "Features") =>
+	fireEvent.click(screen.getByRole("button", { name: mode }));
+const chooseFeature = (name: string) => {
+	fireEvent.mouseDown(screen.getByRole("combobox"));
+	fireEvent.click(screen.getByRole("option", { name }));
+};
 const typeAndWait = async (items: string) => {
 	type(items);
 	await pass(TYPING_STOPS);
@@ -183,6 +191,17 @@ const answer = (question: number, value: unknown = forecast()) =>
 	settle(() => asked[question].answer(value));
 const fail = (question: number, reason: unknown) =>
 	settle(() => asked[question].fail(reason));
+
+/** The chance a reader is told when pointing at a figure. */
+const chanceOf = async (figure: string) => {
+	const shown = screen.getByText(figure);
+	fireEvent.mouseOver(shown);
+	await pass(POINTING);
+	const told = screen.getByRole("tooltip").textContent;
+	fireEvent.mouseLeave(shown);
+	await pass(POINTING);
+	return told;
+};
 
 const headings = () => screen.queryAllByText(/^When will/);
 const halfPastMidnight = (month: number, day: number) =>
@@ -276,14 +295,22 @@ describe("The manual forecast asks", () => {
 
 	it("for the work left in all the chosen Features together", async () => {
 		open();
-		fireEvent.click(screen.getByRole("button", { name: "Features" }));
-		for (const { name } of features) {
-			fireEvent.mouseDown(screen.getByRole("combobox"));
-			fireEvent.click(screen.getByRole("option", { name }));
-		}
+		switchTo("Features");
+		chooseFeature("Checkout");
+		chooseFeature("Invoices");
 		await pass(TYPING_STOPS);
 
 		expect(asked.map(({ choices }) => choices.remainingItems)).toEqual([13]);
+	});
+
+	it("nothing for Features that have no work left", async () => {
+		open();
+		pick(halfPastMidnight(10, 16));
+		switchTo("Features");
+		chooseFeature("Archive");
+		await pass(TYPING_STOPS);
+
+		expect(asked).toHaveLength(0);
 	});
 
 	it("with the unit's filter until the reader switches it off, and again without it", async () => {
@@ -320,6 +347,31 @@ describe("The manual forecast shows", () => {
 			screen.getByText("Likelihood to close 12 Items by 10/16/2026:"),
 		).toBeInTheDocument();
 		expect(screen.getByText("18.10%")).toBeInTheDocument();
+	});
+
+	it("each day and each count with the chance it was answered with", async () => {
+		const [likely] = forecast().unit.manualForecast.dates;
+		open();
+		type("12");
+		await pickAndWait(halfPastMidnight(10, 16));
+		await answer(
+			0,
+			withTarget({
+				dates: [
+					{ ...likely, percentile: 50, expectedDate: "2026-10-20" },
+					likely,
+				],
+				itemCounts: [
+					{ percentile: 50, count: 7 },
+					{ percentile: 85, count: 4 },
+				],
+			}),
+		);
+
+		expect(await chanceOf("10/20/2026")).toBe("Risky (50% Chance)");
+		expect(await chanceOf("10/24/2026")).toBe("Confident (85% Chance)");
+		expect(await chanceOf("7 Work Items")).toBe("Risky (50% Chance)");
+		expect(await chanceOf("4 Work Items")).toBe("Confident (85% Chance)");
 	});
 
 	it("no likelihood when there is too little data to trust one", async () => {
@@ -370,6 +422,22 @@ describe("The manual forecast shows", () => {
 		await typeAndWait(items);
 		expect(headings()).toHaveLength(0);
 		expect(asked).toHaveLength(1);
+	});
+
+	it("nothing more as soon as the reader switches between a number and Features", async () => {
+		open();
+		await typeAndWait("12");
+		await answer(0);
+		switchTo("Features");
+		expect(headings()).toHaveLength(0);
+
+		chooseFeature("Checkout");
+		await pass(TYPING_STOPS);
+		await answer(1);
+		expect(headings()).toHaveLength(1);
+
+		switchTo("Manual");
+		expect(headings()).toHaveLength(0);
 	});
 
 	it("nothing when the answer comes after the number was cleared", async () => {

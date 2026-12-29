@@ -73,9 +73,9 @@
 "test": "Somebody_without_the_right_learns_neither_a_figure_nor_whether_the_unit_exists",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs"
 },
-"expected": "F495",
+"expected": "F546",
 "stimulus": "F494",
-"user_result": "F496"
+"user_result": "F547"
 },
 {
 "covers": [
@@ -83,12 +83,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "A_unit_that_does_not_exist_is_not_found",
+"test": "A_unit_that_does_not_exist_on_its_level_is_not_found",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs"
 },
-"expected": "F498",
-"stimulus": "F497",
-"user_result": "F499"
+"expected": "F549",
+"stimulus": "F548",
+"user_result": "F550"
 },
 {
 "covers": [
@@ -348,6 +348,97 @@
 "expected": "F545",
 "stimulus": "F544",
 "user_result": "F543"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "each day and each count with the chance it was answered with",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts"
+},
+"expected": "F552",
+"stimulus": "F551",
+"user_result": "F553"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "each count with the chance it was answered with",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts"
+},
+"expected": "F555",
+"stimulus": "F554",
+"user_result": "F556"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "nothing more as soon as the reader switches between a number and Features",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts"
+},
+"expected": "F558",
+"stimulus": "F557",
+"user_result": "F559"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "nothing for Features that have no work left",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts"
+},
+"expected": "F561",
+"stimulus": "F560",
+"user_result": "F562"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "nothing more once the last type is removed, also when a type is chosen again",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts"
+},
+"expected": "F564",
+"stimulus": "F563",
+"user_result": "F565"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says nothing when a newer number has been asked for since",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts"
+},
+"expected": "F567",
+"stimulus": "F566",
+"user_result": "F568"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says nothing when a newer choice has been asked for since",
+"test_path": "Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts"
+},
+"expected": "F567",
+"stimulus": "F569",
+"user_result": "F568"
 }
 ]
 },
@@ -356,7 +447,7 @@
 "C": 2,
 "D": 10,
 "E": 18,
-"F": 545,
+"F": 569,
 "K": 10,
 "L": 5,
 "P": 12,
@@ -5740,11 +5831,6 @@
 "F492": "Null for each, without an error",
 "F493": "An upper unit shows no invented forecast",
 "F494": "Somebody without the right to read asks for a stored unit and for one that does not exist, and asks again with the right",
-"F495": "The same not-allowed for both without a figure, and a forecast once the right is there",
-"F496": "Nobody learns figures or existence of a unit they may not read",
-"F497": "Somebody with every right asks for a unit that does not exist",
-"F498": "Refused as not-found",
-"F499": "A reader is told that the unit is not there",
 "F5": "On a level without its own throughput these four forecasts are answered as 'not available' (null)",
 "F50": "Someone with write access to a unit can ask for a new forecast, and the answer says how many forecasts were asked for.",
 "F500": "New items asked for a history that ends before it starts",
@@ -5797,8 +5883,32 @@
 "F543": "A reader west of Greenwich sees the right days",
 "F544": "Three days picked late in the evening in New York",
 "F545": "Exactly those three days are asked for and the heading names the target",
+"F546": "The same not-allowed for both without a figure and without a calculation, and a forecast once the right is there",
+"F547": "Nobody learns figures or existence of a unit they may not read, or keeps the server busy with it",
+"F548": "Somebody with every right asks, on the first, second and third level, for a number that is not stored, and on the second level for the number of a leaf unit",
+"F549": "Refused as not-found each time, never null",
 "F55": "The test observes that the request is passed on, so it does not show that the running server does not skip a repeated or closely following request before a new forecast is stored.",
+"F550": "A reader is told that the unit is not there, on every level",
+"F551": "A manual forecast is answered with two chances, each with its own day and count",
+"F552": "Each day and each count is told with the chance it was answered with",
+"F553": "A reader knows how sure each day and each count is",
+"F554": "A forecast of new items is answered with two chances, each with its own count",
+"F555": "Each count is told with the chance it was answered with",
+"F556": "A reader knows how sure each count is",
+"F557": "A reader switches between a number and Features while a result is shown",
+"F558": "The result is gone at once, both ways",
+"F559": "No figure stands beside an input it does not belong to",
 "F56": "Each reality check that is run can be found by an operator in the server log, with the same information as before.",
+"F560": "A reader picks a day and a Feature without work left",
+"F561": "No question",
+"F562": "A reader gets no forecast for nothing",
+"F563": "The last type is removed while a result is shown, then another type is chosen",
+"F564": "The result is gone, nothing is asked for the empty list, and the old result does not come back",
+"F565": "A reader never sees the count of a type that was removed",
+"F566": "An older manual forecast fails after a newer one was asked for",
+"F567": "No message",
+"F568": "A reader is not told of a failure that no longer matters",
+"F569": "An older forecast of new items fails after a newer one was asked for",
 "F57": "The test reads a captured logger, so it does not show that the entry appears in the log output of a running server at its normal log level.",
 "F58": "The REST addresses of the forecasts still answer as before: the same requests give the same status codes and the same answer contents.",
 "F59": "The test calls chosen requests, so it does not show other inputs that an existing client sends, such as other date formats, times of day or invalid values.",

@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import dayjs from "dayjs";
 import { parse, valueFromASTUntyped, visit } from "graphql";
 import { type ComponentType, createElement } from "react";
@@ -27,7 +27,7 @@ const page = vi.hoisted(() => ({
 	ask: vi.fn<(document: unknown, variables: object) => Promise<unknown>>(),
 	showError: vi.fn(),
 	calendars: new Map<string, unknown>(),
-	types: { add: undefined as unknown },
+	types: { add: undefined as unknown, remove: undefined as unknown },
 }));
 
 vi.mock("../../../services/Api/askGraphQl", () => ({ askGraphQl: page.ask }));
@@ -43,8 +43,15 @@ vi.mock("@mui/x-date-pickers/DatePicker", () => ({
 	},
 }));
 vi.mock("../../../components/Common/ItemListManager/ItemListManager", () => ({
-	default: ({ onAddItem }: { onAddItem: unknown }) => {
+	default: ({
+		onAddItem,
+		onRemoveItem,
+	}: {
+		onAddItem: unknown;
+		onRemoveItem: unknown;
+	}) => {
 		page.types.add = onAddItem;
+		page.types.remove = onRemoveItem;
 		return null;
 	},
 }));
@@ -65,6 +72,7 @@ const Form = parts["./NewItemForecaster.tsx"]?.default as ComponentType<
 >;
 
 const CHOOSING_STOPS = 300;
+const POINTING = 1000;
 
 const Page = ({ number }: { readonly number: number }) =>
 	createElement(Form, {
@@ -114,6 +122,8 @@ const pass = (milliseconds: number) =>
 	});
 const choose = (type: string) =>
 	act(() => (page.types.add as ChooseType)(type));
+const remove = (type: string) =>
+	act(() => (page.types.remove as ChooseType)(type));
 const pick = (calendar: string, day: dayjs.Dayjs | null) =>
 	act(() => (page.calendars.get(calendar) as PickDay)(day));
 const chooseAndWait = async (type: string) => {
@@ -130,16 +140,25 @@ const settle = (step: () => void) =>
 		step();
 		await vi.advanceTimersByTimeAsync(0);
 	});
-const answer = (question: number, count = 21) =>
+const answerWith = (question: number, itemCounts: object[]) =>
 	settle(() =>
-		asked[question].answer({
-			unit: {
-				newItemForecast: { itemCounts: [{ percentile: 85, count }] },
-			},
-		}),
+		asked[question].answer({ unit: { newItemForecast: { itemCounts } } }),
 	);
+const answer = (question: number, count = 21) =>
+	answerWith(question, [{ percentile: 85, count }]);
 const fail = (question: number, reason: unknown) =>
 	settle(() => asked[question].fail(reason));
+
+/** The chance a reader is told when pointing at a figure. */
+const chanceOf = async (figure: string) => {
+	const shown = screen.getByText(figure);
+	fireEvent.mouseOver(shown);
+	await pass(POINTING);
+	const told = screen.getByRole("tooltip").textContent;
+	fireEvent.mouseLeave(shown);
+	await pass(POINTING);
+	return told;
+};
 
 const headings = () =>
 	screen.queryAllByText(/^How many/).map(({ textContent }) => textContent);
@@ -239,6 +258,18 @@ describe("The forecast of new items shows", () => {
 		expect(screen.getByText("21 Work Items")).toBeInTheDocument();
 	});
 
+	it("each count with the chance it was answered with", async () => {
+		open();
+		await chooseAndWait("Bug");
+		await answerWith(0, [
+			{ percentile: 85, count: 27 },
+			{ percentile: 50, count: 19 },
+		]);
+
+		expect(await chanceOf("27 Work Items")).toBe("Confident (85% Chance)");
+		expect(await chanceOf("19 Work Items")).toBe("Risky (50% Chance)");
+	});
+
 	it("only the answer to the newest choice when an older one comes last", async () => {
 		open();
 		await chooseAndWait("Bug");
@@ -261,6 +292,19 @@ describe("The forecast of new items shows", () => {
 		await pickAndWait("From", null);
 		expect(headings()).toHaveLength(0);
 		expect(asked).toHaveLength(1);
+	});
+
+	it("nothing more once the last type is removed, also when a type is chosen again", async () => {
+		open();
+		await chooseAndWait("Bug");
+		await answer(0);
+		remove("Bug");
+		await pass(CHOOSING_STOPS);
+		expect(headings()).toHaveLength(0);
+		expect(asked).toHaveLength(1);
+
+		choose("User Story");
+		expect(headings()).toHaveLength(0);
 	});
 
 	it("nothing when the answer comes after a day was cleared", async () => {
@@ -310,6 +354,7 @@ describe("A forecast of new items that fails", () => {
 			expect(headings()).toEqual([
 				"How many Bug Work Items will you add until 2026-11-01?",
 			]);
+			expect(screen.getByText("21 Work Items")).toBeInTheDocument();
 		},
 	);
 
@@ -324,5 +369,15 @@ describe("A forecast of new items that fails", () => {
 		expect(headings()).toEqual([
 			"How many Bug Work Items will you add until 2026-11-01?",
 		]);
+		expect(screen.getByText("21 Work Items")).toBeInTheDocument();
+	});
+
+	it("says nothing when a newer choice has been asked for since", async () => {
+		open();
+		await chooseAndWait("Bug");
+		await chooseAndWait("User Story");
+		await fail(0, new Error("Too late."));
+
+		expect(page.showError).not.toHaveBeenCalled();
 	});
 });

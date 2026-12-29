@@ -272,10 +272,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Somebody without the right to read asks for a stored unit and for one that does not exist, and asks again with the right
 </code></pre>
 
-<pre><code>The same not-allowed for both without a figure, and a forecast once the right is there
+<pre><code>The same not-allowed for both without a figure and without a calculation, and a forecast once the right is there
 </code></pre>
 
-<pre><code>Nobody learns figures or existence of a unit they may not read
+<pre><code>Nobody learns figures or existence of a unit they may not read, or keeps the server busy with it
 </code></pre>
 
 <h5>Disposition</h5>
@@ -296,13 +296,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>Somebody with every right asks for a unit that does not exist
+<pre><code>Somebody with every right asks, on the first, second and third level, for a number that is not stored, and on the second level for the number of a leaf unit
 </code></pre>
 
-<pre><code>Refused as not-found
+<pre><code>Refused as not-found each time, never null
 </code></pre>
 
-<pre><code>A reader is told that the unit is not there
+<pre><code>A reader is told that the unit is not there, on every level
 </code></pre>
 
 <h5>Disposition</h5>
@@ -311,7 +311,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs</p>
 
-<p>A_unit_that_does_not_exist_is_not_found</p>
+<p>A_unit_that_does_not_exist_on_its_level_is_not_found</p>
 
 <p>None.</p>
 
@@ -791,6 +791,195 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Lighthouse.Frontend/src/modules/forecasting/pickedDays.westOfUtc.test.ts</p>
 
 <p>a forecast of new items asks for the three picked days and names the target unchanged</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A manual forecast is answered with two chances, each with its own day and count
+</code></pre>
+
+<pre><code>Each day and each count is told with the chance it was answered with
+</code></pre>
+
+<pre><code>A reader knows how sure each day and each count is
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>each day and each count with the chance it was answered with</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A forecast of new items is answered with two chances, each with its own count
+</code></pre>
+
+<pre><code>Each count is told with the chance it was answered with
+</code></pre>
+
+<pre><code>A reader knows how sure each count is
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts</p>
+
+<p>each count with the chance it was answered with</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A reader switches between a number and Features while a result is shown
+</code></pre>
+
+<pre><code>The result is gone at once, both ways
+</code></pre>
+
+<pre><code>No figure stands beside an input it does not belong to
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>nothing more as soon as the reader switches between a number and Features</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A reader picks a day and a Feature without work left
+</code></pre>
+
+<pre><code>No question
+</code></pre>
+
+<pre><code>A reader gets no forecast for nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>nothing for Features that have no work left</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The last type is removed while a result is shown, then another type is chosen
+</code></pre>
+
+<pre><code>The result is gone, nothing is asked for the empty list, and the old result does not come back
+</code></pre>
+
+<pre><code>A reader never sees the count of a type that was removed
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts</p>
+
+<p>nothing more once the last type is removed, also when a type is chosen again</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>An older manual forecast fails after a newer one was asked for
+</code></pre>
+
+<pre><code>No message
+</code></pre>
+
+<pre><code>A reader is not told of a failure that no longer matters
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>says nothing when a newer number has been asked for since</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>An older forecast of new items fails after a newer one was asked for
+</code></pre>
+
+<pre><code>No message
+</code></pre>
+
+<pre><code>A reader is not told of a failure that no longer matters
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts</p>
+
+<p>says nothing when a newer choice has been asked for since</p>
 
 <p>None.</p>
 

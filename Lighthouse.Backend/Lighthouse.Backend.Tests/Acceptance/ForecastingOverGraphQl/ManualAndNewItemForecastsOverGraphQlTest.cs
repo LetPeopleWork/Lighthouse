@@ -30,6 +30,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
 
         private const int UpperUnitNumber = 12;
 
+        private const int HighestUnitNumber = 15;
+
         private const int NotStored = 999;
 
         private const string ManualFields =
@@ -119,6 +121,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
 
             var stored = await WhenAsked(Ines, Question(unit, asked));
             var missing = await WhenAsked(Ines, Question(UnitId.ForTeam(NotStored), asked));
+            var runsWhileRefused = draws.Runs;
             await GivenInesMayRead(unit);
             var withTheRight = await WhenAsked(Ines, Question(unit, asked));
 
@@ -126,21 +129,30 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
             {
                 Assert.That(CodesIn(stored), Is.EqualTo("not-allowed"), $"WHAT: Ines asked a unit she may not read and was answered {Short(stored)}. WHY: its forecasts are for its readers only. HOW: guard {field} with the read right.");
                 Assert.That(stored, Does.Not.Contain("percentile"), "WHAT: the refusal carries figures. WHY: they are what is refused. HOW: calculate nothing for her.");
+                Assert.That(runsWhileRefused, Is.Zero, "WHAT: a refused question ran a simulation. WHY: somebody without the right could keep the server busy. HOW: check the right before the calculation starts.");
                 Assert.That(missing, Is.EqualTo(stored), "WHAT: the refusal changes with whether the unit exists. WHY: a stranger could find out which units exist. HOW: check the right before the unit is looked for.");
                 Assert.That(Field(withTheRight, field)?["itemCounts"]?.AsArray().Count, Is.EqualTo(4), $"WHAT: with the read right Ines was answered {Short(withTheRight)}. WHY: reading is enough to forecast. HOW: ask for no more than the read right.");
             }
         }
 
-        [TestCase(DoneInTwoWeeks)]
-        [TestCase(NewStories)]
-        public async Task A_unit_that_does_not_exist_is_not_found(string asked)
+        [TestCase(1, NotStored, DoneInTwoWeeks)]
+        [TestCase(1, NotStored, NewStories)]
+        [TestCase(2, NotStored, DoneInTwoWeeks)]
+        [TestCase(2, NotStored, NewStories)]
+        [TestCase(3, NotStored, DoneInTwoWeeks)]
+        [TestCase(3, NotStored, NewStories)]
+        [TestCase(2, LeafUnitNumber, DoneInTwoWeeks)]
+        [TestCase(2, LeafUnitNumber, NewStories)]
+        public async Task A_unit_that_does_not_exist_on_its_level_is_not_found(int level, int number, string asked)
         {
             await GivenForecastsCanBeAsked();
             await GivenALeafUnitWithAnUnevenHistory();
+            await GivenAUnit(2, UpperUnitNumber);
+            await GivenAUnit(3, HighestUnitNumber);
 
-            var answer = await WhenAsked(Alex, Question(UnitId.ForTeam(NotStored), asked));
+            var answer = await WhenAsked(Alex, Question(level, number, asked));
 
-            Assert.That(CodesIn(answer), Is.EqualTo("not-found"), $"WHAT: an unknown unit was answered {Short(answer)}. WHY: null would read as a level without the forecast. HOW: answer not-found.");
+            Assert.That(CodesIn(answer), Is.EqualTo("not-found"), $"WHAT: unit {number} of level {level}, which that level does not have, was answered {Short(answer)}. WHY: null would read as a level without the forecast. HOW: look the unit up on its level before asking whether the level has a forecast.");
         }
 
         [Test]
@@ -264,7 +276,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
 
         // --- When ---
 
-        private static string Question(UnitId unit, string asked) => $"{{ unit(level: {unit.Level.ToNumber()}, number: {unit.Number}) {{ {asked} }} }}";
+        private static string Question(UnitId unit, string asked) => Question(unit.Level.ToNumber(), unit.Number, asked);
+
+        private static string Question(int level, int number, string asked) => $"{{ unit(level: {level}, number: {number}) {{ {asked} }} }}";
 
         private async Task<JsonObject> WhatRestSays(UnitId unit, int? remainingItems, DateTime? targetDate, bool? applyFilter)
         {
