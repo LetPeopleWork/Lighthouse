@@ -7308,22 +7308,22 @@ Export a metrics report as PDF, alone and in a selection with a Then & Now repor
 ```
 
 ```text
-Every chart asks the server anew and the dialog opens once, after the last answer; the document has one page per section in the report's order with its title, the unit, the days covered and the time of printing, in the light theme and without animation, the notes after the last section when the report says so, and the Then & Now pages as before. No parent stands as a bare id. A failing chart opens no dialog and is named with Retry, which asks again; no usage event but the export's own is sent
+Every chart asks the server anew and the dialog opens once, after the last answer; the document has the sections one below the other in the report's order, each whole with its title and none forcing a new page, low enough for two on A4 or Letter; every page has the unit, the days covered and the time of printing, in the light theme and without animation, the notes right after the last section when the report says so, and the Then & Now pages as before. No parent stands as a bare id. A failing chart opens no dialog and is named with Retry, which asks again; no usage event but the export's own is sent
 ```
 
 ```text
-Printing an answer the screen kept, opening the dialog while a section is on its way, saying only that part of the page could not be loaded, printing ids because the names were late, leaving out the notes of a metrics report, or two sections on one page
+Printing an answer the screen kept, opening the dialog while a section is on its way, saying only that part of the page could not be loaded, printing ids because the names were late, leaving out the notes of a metrics report, a section split between two pages, or a page with one chart where two fit
 ```
 
 ##### Promises
 
-P4
-
-P10
-
 P11
 
 P12
+
+P4
+
+P10
 
 P13
 

@@ -6622,21 +6622,21 @@ pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/print/printedSectio
 <pre><code>Export a metrics report as PDF, alone and in a selection with a Then &amp; Now report, with the screen still holding older answers of the same charts; with notes to print; then again with one chart failing, with one that never answers, and with the names of the parents in Work Distribution once late and once failing
 </code></pre>
 
-<pre><code>Every chart asks the server anew and the dialog opens once, after the last answer; the document has one page per section in the report&#x27;s order with its title, the unit, the days covered and the time of printing, in the light theme and without animation, the notes after the last section when the report says so, and the Then &amp; Now pages as before. No parent stands as a bare id. A failing chart opens no dialog and is named with Retry, which asks again; no usage event but the export&#x27;s own is sent
+<pre><code>Every chart asks the server anew and the dialog opens once, after the last answer; the document has the sections one below the other in the report&#x27;s order, each whole with its title and none forcing a new page, low enough for two on A4 or Letter; every page has the unit, the days covered and the time of printing, in the light theme and without animation, the notes right after the last section when the report says so, and the Then &amp; Now pages as before. No parent stands as a bare id. A failing chart opens no dialog and is named with Retry, which asks again; no usage event but the export&#x27;s own is sent
 </code></pre>
 
-<pre><code>Printing an answer the screen kept, opening the dialog while a section is on its way, saying only that part of the page could not be loaded, printing ids because the names were late, leaving out the notes of a metrics report, or two sections on one page
+<pre><code>Printing an answer the screen kept, opening the dialog while a section is on its way, saying only that part of the page could not be loaded, printing ids because the names were late, leaving out the notes of a metrics report, a section split between two pages, or a page with one chart where two fit
 </code></pre>
 
 <h5>Promises</h5>
 
-<p>P4</p>
-
-<p>P10</p>
-
 <p>P11</p>
 
 <p>P12</p>
+
+<p>P4</p>
+
+<p>P10</p>
 
 <p>P13</p>
 

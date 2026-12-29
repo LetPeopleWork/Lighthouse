@@ -276,13 +276,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Outcome</p>
 
-<p>A metrics report can be exported as PDF, alone or together with other reports: one portrait page per section with its title, the unit, the days covered and the day of printing, in the light theme with the chart fully drawn. The page sets no paper size and no direction, so the reader can still choose landscape in the print dialog; a chart is then neither cut off nor split. Then &amp; Now pages in the same PDF look as before</p>
+<p>A metrics report can be exported as PDF, alone or together with other reports: upright pages with the sections one below the other in the report&#x27;s order, two charts on an A4 or Letter page, each with its title, and on every page the unit, the days covered and the day of printing, in the light theme with the charts fully drawn. A section that does not fit whole moves to the next page. The page sets no paper size and no direction, so the reader can still choose landscape in the print dialog; a chart is then neither cut off nor split. Then &amp; Now pages in the same PDF look as before</p>
 
 <h4>Amendment</h4>
 
-<p>the maintainer, 2026-12-29</p>
+<p>the maintainer, 2026-12-29, after trying the PDF</p>
 
-<p>The maintainer chose portrait after a trial showed that WebKit ignores the direction of a single page and shrinks the whole document, and added: the print dialog lets people switch</p>
+<p>One chart left half of an upright page empty: optimize for portrait and put two per page as a default</p>
 
 <h3>P12</h3>
 
@@ -355,6 +355,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Confirmed</p>
 
 
+<p>Two charts per page in the PDF, the notes right after the last chart (maintainer, 2026-12-29, V17)</p>
+
+<h4>Status</h4>
+
+<p>Confirmed</p>
+
+
 <h2>Journey</h2>
 
 <p>None.</p>
@@ -419,17 +426,17 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>S3</h3>
 
-<p>Story 6998: a metrics report is exported as PDF, one portrait page per section</p>
+<p>Story 6998: a metrics report is exported as PDF, two charts on an upright page</p>
 
 <h4>Promises</h4>
-
-<p>P10</p>
 
 <p>P11</p>
 
 <p>P12</p>
 
 <p>P4</p>
+
+<p>P10</p>
 
 <p>P13</p>
 
