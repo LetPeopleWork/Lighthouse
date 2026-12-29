@@ -1,7 +1,5 @@
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using System.Text.Json;
-using Lighthouse.Backend.Modules.WorkItems.Contracts;
-using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -9,11 +7,7 @@ using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Forecasting.Application;
-using Lighthouse.Backend.Services.Interfaces.Repositories;
-using Lighthouse.Backend.Services.Interfaces.Update;
-using Microsoft.AspNetCore.Mvc;
 using Moq;
 using NUnit.Framework;
 using System.Runtime.CompilerServices;
@@ -28,11 +22,9 @@ namespace Lighthouse.Backend.Tests.API.Integration
         private Mock<IHowManySimulation> howManySimulationMock;
         private Mock<IUnitThroughput> unitThroughputMock;
         private Mock<IForecastThroughput> forecastThroughputMock;
-        private Mock<IUnitReader> unitReaderMock;
         private Mock<IBlackoutPeriodService> blackoutPeriodServiceMock;
-        private Mock<IForecastUpdater> forecastUpdaterMock;
         private Team team;
-        private ForecastController subject;
+        private Backtests subject;
 
         [SetUp]
         public void Setup()
@@ -40,14 +32,11 @@ namespace Lighthouse.Backend.Tests.API.Integration
             howManySimulationMock = new Mock<IHowManySimulation>();
             unitThroughputMock = new Mock<IUnitThroughput>();
             forecastThroughputMock = new Mock<IForecastThroughput>();
-            unitReaderMock = new Mock<IUnitReader>();
             blackoutPeriodServiceMock = new Mock<IBlackoutPeriodService>();
             blackoutPeriodServiceMock.Setup(s => s.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                 .Returns([]);
-            forecastUpdaterMock = new Mock<IForecastUpdater>();
 
             team = new Team { Id = TeamId, Name = "Premium-Backtest-Team" };
-            unitReaderMock.Setup(r => r.FindTeam(TeamId)).Returns(team);
 
             howManySimulationMock
                 .Setup(s => s.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
@@ -61,18 +50,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 .Setup(s => s.Of(It.IsAny<Team>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<ThroughputFilterMode>()))
                 .Returns(new Throughput([]));
 
-            subject = new ForecastController(
-                forecastUpdaterMock.Object,
-                new ManualForecasts(Mock.Of<IForecastService>(), howManySimulationMock.Object, forecastThroughputMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock),
-                new NewItemForecasts(howManySimulationMock.Object, TestToday.Clock),
-                howManySimulationMock.Object,
-                unitReaderMock.Object,
-                Mock.Of<IFeatureWorkReader>(),
-                unitThroughputMock.Object,
-                blackoutPeriodServiceMock.Object,
-                TestToday.Clock,
-                Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(),
-                forecastThroughputMock.Object);
+            subject = new Backtests(unitThroughputMock.Object, howManySimulationMock.Object, blackoutPeriodServiceMock.Object, forecastThroughputMock.Object);
         }
 
         [Test]
@@ -238,28 +216,21 @@ namespace Lighthouse.Backend.Tests.API.Integration
             forecastThroughputMock.Setup(s => s.StatusOf(team, mode)).Returns(status);
         }
 
-        private BacktestResultDto RunBacktest(bool? applyFilterOverride)
+        private Backtest RunBacktest(bool? applyFilterOverride)
         {
             var today = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight);
             return RunBacktest(applyFilterOverride, today.AddDays(-60), today.AddDays(-30));
         }
 
-        private BacktestResultDto RunBacktest(bool? applyFilterOverride, DateOnly windowStart, DateOnly windowEnd)
+        private Backtest RunBacktest(bool? applyFilterOverride, DateOnly windowStart, DateOnly windowEnd)
         {
-            var input = new BacktestInputDto
-            {
-                StartDate = windowStart,
-                EndDate = windowEnd,
-                HistoricalStartDate = windowStart.AddDays(-60),
-                HistoricalEndDate = windowStart,
-                ApplyFilterOverride = applyFilterOverride,
-            };
+            var today = DateOnly.FromDateTime(TestToday.AmbientAsUtcMidnight);
+            Assert.That(
+                BacktestPeriods.TryCreate(today, windowStart, windowEnd, windowStart.AddDays(-60), windowStart, out var periods, out var refusal),
+                Is.True,
+                $"the days of this scenario do not fit: {refusal}");
 
-            var response = subject.RunBacktest(TeamId, input);
-
-            Assert.That(response.Result, Is.InstanceOf<OkObjectResult>(), "Controller did not return Ok");
-            var okResult = (OkObjectResult)response.Result!;
-            return (BacktestResultDto)okResult.Value!;
+            return subject.Of(team, periods!, ThroughputFilterOverride.ToFilterMode(applyFilterOverride));
         }
     }
 }

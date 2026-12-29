@@ -9,6 +9,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Tests.API;
 using Lighthouse.Backend.Tests.TestDoubles;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
 using Lighthouse.Backend.Platform.Host;
@@ -61,9 +62,12 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
         private Team team = null!;
 
+        private RecordingLogger<ForecastRealityCheckService> logger = null!;
+
         [SetUp]
         public void SetUp()
         {
+            logger = new RecordingLogger<ForecastRealityCheckService>();
             howManySimulation = new Mock<IHowManySimulation>();
             howManySimulation
                 .Setup(service => service.HowMany(It.IsAny<Throughput>(), It.IsAny<int>()))
@@ -419,18 +423,36 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             Assert.That(reads, Is.EquivalentTo(new[] { (nameof(IUnitThroughput.Of), asked), (nameof(IUnitThroughput.WithoutBlackoutDays), asked) }));
         }
 
+        [TestCase(ThroughputFilterMode.RespectTeamSetting, "none")]
+        [TestCase(ThroughputFilterMode.ApplyFilter, "on")]
+        [TestCase(ThroughputFilterMode.SkipFilter, "off")]
+        public void Run_SaysWhatTheFilterDidAndWritesOneLineNamingTheChoice(ThroughputFilterMode asked, string named)
+        {
+            var result = Run(new FakeLighthouseClock(new DateTimeOffset(Today.ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero)), asked);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((result.FilterApplied, result.ExcludedSummary), Is.EqualTo((true, "Excluded 2 bugs")));
+                Assert.That(logger.Written(LogLevel.Information), Is.EqualTo(new[] { $"Reality check run for Team 7 (filter override: {named})" }));
+            }
+        }
+
         private RealityCheckResultDto Run()
             => Run(new FakeLighthouseClock(new DateTimeOffset(Today.ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero)));
 
         private RealityCheckResultDto Run(ILighthouseClock clock, ThroughputFilterMode mode = Mode)
         {
+            var filtered = new ForecastThroughputStatus(new Throughput([]), true, "Excluded 2 bugs");
             var subject = new ForecastRealityCheckService(
                 howManySimulation.Object,
                 unitThroughput.Object,
                 blackoutPeriodService.Object,
-                clock);
+                clock,
+                Mock.Of<ILeafCapacityStore>(store => store.ForTeam(UnitId.ForTeam(team.Id)) == UnitSettingsForms.CapacityOf(team)),
+                Mock.Of<IForecastThroughput>(forecastThroughput => forecastThroughput.StatusOf(team, mode) == filtered),
+                logger);
 
-            return subject.Run(team, UnitSettingsForms.CapacityOf(team), mode);
+            return subject.Run(team, mode);
         }
 
         private static DateTime AsDateTime(DateOnly day) => day.ToDateTime(TimeOnly.MinValue);
