@@ -76,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
 
         private static readonly string[] CycleTimeAndArrivals = ["CycleTime", "Arrivals"];
 
-        // Which event may carry which part is proven on the declaration itself; this is the one that carries the most, over the address.
+        // Which event may carry which part is proven on the declaration itself; this is the one that carries the most.
         [Test]
         public async Task A_report_created_travels_with_its_type_and_its_sections_and_nothing_else()
         {

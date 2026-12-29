@@ -73,6 +73,19 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             }
         }
 
+        [Test]
+        public void An_edit_that_names_only_the_choice_about_notes_changes_nothing_else_that_is_stored()
+        {
+            var report = AReportWithALaterVersionsMember();
+            var expected = JsonNode.Parse(report.TemplatePayloadJson)!.AsObject();
+            expected["notesInPdf"] = "without-names";
+
+            var edited = ThePayloadAfter(report, new ReportLayoutChoice(Sections: null, ReportNotesChoice.WithoutNames));
+            var stored = StoredNotesChoice.Written(edited.ToJsonString(), ReportNotesChoice.WithoutNames);
+
+            Assert.That(JsonNode.DeepEquals(JsonNode.Parse(stored), expected), Is.True, $"stored was {stored}");
+        }
+
         [TestCase(45)]
         [TestCase(30)]
         [TestCase(13)]
