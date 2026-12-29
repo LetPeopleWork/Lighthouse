@@ -38,5 +38,10 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         ChangedMeanwhile,
         NeedsPremium,
         TooMany,
+        SettingNotOnThisChart,
+        UnknownSelection,
+        PercentileOutOfBounds,
+        NothingSelected,
+        TitleTooLong,
     }
 }

@@ -49,6 +49,16 @@ namespace Lighthouse.Backend.Models.Reports
 
         public const string RangeOutOfBounds = "range-out-of-bounds";
 
+        public const string SettingNotOnThisChart = "setting-not-on-this-chart";
+
+        public const string UnknownSelection = "unknown-selection";
+
+        public const string PercentileOutOfBounds = "percentile-out-of-bounds";
+
+        public const string NothingSelected = "nothing-selected";
+
+        public const string TitleTooLong = "title-too-long";
+
         public const string ReportCapReached = "report-cap-reached";
 
         public const string NotAdmin = "not-admin";
