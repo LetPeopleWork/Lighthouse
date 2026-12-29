@@ -552,7 +552,15 @@ A control on a report chart, a default drawn over a setting, a lost unknown memb
 
 ##### Promises
 
-None.
+P1
+
+P2
+
+P3
+
+P4
+
+P13
 
 #### Prefactoring
 
@@ -2489,7 +2497,15 @@ A control on any report chart, a default over a setting, or unfiltered numbers i
 
 ##### Promises
 
-None.
+P1
+
+P2
+
+P3
+
+P4
+
+P13
 
 #### Prefactoring
 
@@ -3749,7 +3765,21 @@ A row the chart does not stand on, a missing value first, a silent cut, or a sto
 
 ##### Promises
 
-None.
+P2
+
+P4
+
+P5
+
+P6
+
+P7
+
+P8
+
+P9
+
+P13
 
 #### Prefactoring
 
@@ -5360,7 +5390,13 @@ A chart the level lacks, a start shown for a type without any, or one refusal st
 
 ##### Promises
 
-None.
+P10
+
+P11
+
+P12
+
+P13
 
 #### Prefactoring
 
