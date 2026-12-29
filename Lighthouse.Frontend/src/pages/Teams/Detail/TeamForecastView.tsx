@@ -1,6 +1,7 @@
 import { Grid } from "@mui/material";
 import type React from "react";
 import { useContext, useEffect, useState } from "react";
+import { parseForecastFilterConditions } from "../../../components/Common/Charts/ThroughputChart/forecastFilterConditions";
 import InputGroup from "../../../components/Common/InputGroup/InputGroup";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { Team } from "../../../models/Team/Team";
@@ -46,19 +47,10 @@ const TeamForecastView: React.FC<TeamForecastViewProps> = ({ team }) => {
 			.getUnitSettings(TEAM_LEVEL, team.id)
 			.then((settings) => {
 				if (cancelled) return;
-				const json = settings.forecastFilterRuleSetJson;
-				if (!json || json.trim() === "") {
-					setHasForecastFilter(false);
-					return;
-				}
-				try {
-					const parsed = JSON.parse(json) as {
-						conditions?: unknown[];
-					};
-					setHasForecastFilter((parsed.conditions ?? []).length > 0);
-				} catch {
-					setHasForecastFilter(false);
-				}
+				setHasForecastFilter(
+					parseForecastFilterConditions(settings.forecastFilterRuleSetJson)
+						.length > 0,
+				);
 			})
 			.catch(() => {
 				setHasForecastFilter(false);
