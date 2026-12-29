@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Lighthouse.Backend.Models.Reports;
 
 namespace Lighthouse.Backend.Modules.Reports.Domain
@@ -33,9 +34,18 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
                     ? Of(daysBack).Value
                     : null;
 
-        public JsonElement Stored() => JsonSerializer.SerializeToElement(new Dictionary<string, int> { [DaysBackMember] = DaysBack });
+        public JsonElement Stored() => WrittenInto([]);
+
+        /// <summary>A range that was read before, with these days in it. What a later version keeps beside them stays.</summary>
+        public JsonElement WrittenInto(JsonElement stored) => WrittenInto(JsonObject.Create(stored)!);
 
         /// <summary>The first day covered when the last one is <paramref name="today"/>. Both count.</summary>
         public DateOnly FirstDayUpTo(DateOnly today) => today.AddDays(1 - DaysBack);
+
+        private JsonElement WrittenInto(JsonObject range)
+        {
+            range[DaysBackMember] = DaysBack;
+            return JsonSerializer.SerializeToElement(range);
+        }
     }
 }

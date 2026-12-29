@@ -1,9 +1,15 @@
 import { parseLocalDate } from "../../../../utils/date/localDate";
-import type { IReportTemplates } from "../../models/Report";
+import type {
+	IMetricsReport,
+	IReport,
+	IReportTemplates,
+} from "../../models/Report";
 import type { IReportCreationOptions } from "../../models/ReportsAcrossOwners";
 import { daysBackOf } from "./metricsReport/daysBack";
 import {
 	type MetricsReportDraft,
+	reportChangeOf as metricsReportChangeOf,
+	metricsReportDraftOf,
 	newMetricsReportDraft,
 	newReportOf as newMetricsReportOf,
 } from "./metricsReport/metricsReportDraft";
@@ -29,11 +35,20 @@ interface DraftByType {
 	metrics: MetricsReportDraft;
 }
 
+/** What a report of each type is once it is opened. */
+export interface ReportByType {
+	"then-and-now": IReport;
+	metrics: IMetricsReport;
+}
+
 /** The types the wizard has steps for. */
 export type ReportTypeOfWizard = keyof DraftByType;
 
 type DefinitionByType = {
-	[K in ReportTypeOfWizard]: ReportTypeDefinition<DraftByType[K]>;
+	[K in ReportTypeOfWizard]: ReportTypeDefinition<
+		DraftByType[K],
+		ReportByType[K]
+	>;
 };
 
 export const reportTypes = {
@@ -76,6 +91,7 @@ export const reportTypes = {
 			sectionsStepOf(metricsReportSections),
 		],
 		toNewReport: newMetricsReportOf,
+		edit: { draftOf: metricsReportDraftOf, toChange: metricsReportChangeOf },
 		exportable: false,
 	},
 } satisfies DefinitionByType;
@@ -85,7 +101,7 @@ const definitions: DefinitionByType = reportTypes;
 /** A type together with what its draft is, for a caller that handles any type. */
 export const definitionOf = <K extends ReportTypeOfWizard>(
 	type: K,
-): ReportTypeDefinition<DraftByType[K]> => definitions[type];
+): ReportTypeDefinition<DraftByType[K], ReportByType[K]> => definitions[type];
 
 /** Every type, in the order the wizard offers them. */
 export const allTypes = Object.keys(reportTypes) as ReportTypeOfWizard[];
@@ -136,4 +152,4 @@ export const isExportable = (templateKey: string): boolean =>
 
 /** Whether a report of the Type can be changed; never for one this version does not know. */
 export const isEditable = (templateKey: string): boolean =>
-	knownDefinitionOf(templateKey)?.edit !== undefined;
+	knownDefinitionOf(templateKey) !== undefined;

@@ -4,11 +4,7 @@ import type React from "react";
 import { useContext, useState } from "react";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import {
-	type IReport,
-	type IReportOwner,
-	thenAndNowReportIn,
-} from "../models/Report";
+import type { IReportOwner, OpenedReport } from "../models/Report";
 import {
 	ALL_REPORTS_QUERY_KEY,
 	reportQueryKeyOf,
@@ -46,7 +42,7 @@ export const useReportEditing = (
 	const queryClient = useQueryClient();
 	const [readingId, setReadingId] = useState<number | undefined>();
 	const [editing, setEditing] = useState<{
-		report: IReport;
+		report: OpenedReport;
 		owner: IReportOwner;
 	} | null>(null);
 	const [failure, setFailure] = useState<string | undefined>();
@@ -54,15 +50,10 @@ export const useReportEditing = (
 	const read = async (reportOwner: IReportOwner, reportId: number) => {
 		const queryKey = reportQueryKeyOf(reportOwner, reportId);
 		try {
-			const answer = await queryClient.query({
+			const report = await queryClient.query({
 				queryKey,
 				queryFn: () => reportsApi.getReport(reportOwner, reportId),
 			});
-			const report = thenAndNowReportIn(answer);
-			if (report === undefined) {
-				setFailure(COULD_NOT_LOAD_REPORT);
-				return;
-			}
 			setEditing({ report, owner: reportOwner });
 		} catch (error) {
 			if (isAReadNotAllowed(error)) {

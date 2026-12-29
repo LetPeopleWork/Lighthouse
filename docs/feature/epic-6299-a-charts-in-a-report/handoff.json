@@ -938,13 +938,13 @@
 "obligations": [
 "L6/F364"
 ],
-"still_passes_if": "F946",
+"still_passes_if": "F1007",
 "test": "is ready without any section, as a report of another type is",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/printedSectionsRule.test.ts"
 },
-"expected": "F944",
-"stimulus": "F943",
-"user_result": "F945"
+"expected": "F1005",
+"stimulus": "F1004",
+"user_result": "F1006"
 },
 {
 "covers": [
@@ -955,13 +955,13 @@
 "obligations": [
 "L6/F366"
 ],
-"still_passes_if": "F946",
+"still_passes_if": "F1007",
 "test": "is ready when every section is loaded, even if time ran out meanwhile",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/printedSectionsRule.test.ts"
 },
-"expected": "F944",
-"stimulus": "F947",
-"user_result": "F945"
+"expected": "F1005",
+"stimulus": "F1008",
+"user_result": "F1006"
 },
 {
 "covers": [
@@ -972,13 +972,13 @@
 "obligations": [
 "L6"
 ],
-"still_passes_if": "F950",
+"still_passes_if": "F1011",
 "test": "waits for the sections on their way, and has failed when they are not in in time",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/printedSectionsRule.test.ts"
 },
-"expected": "F949",
-"stimulus": "F948",
-"user_result": "F945"
+"expected": "F1010",
+"stimulus": "F1009",
+"user_result": "F1006"
 },
 {
 "covers": [
@@ -989,13 +989,13 @@
 "obligations": [
 "L6"
 ],
-"still_passes_if": "F953",
+"still_passes_if": "F1014",
 "test": "has failed once a section failed and no other is on its way",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/printedSectionsRule.test.ts"
 },
-"expected": "F952",
-"stimulus": "F951",
-"user_result": "F945"
+"expected": "F1013",
+"stimulus": "F1012",
+"user_result": "F1006"
 },
 {
 "covers": [
@@ -1006,13 +1006,13 @@
 "obligations": [
 "L6/F365"
 ],
-"still_passes_if": "F955",
+"still_passes_if": "F1016",
 "test": "does not tell a failed section while another is on its way, until time runs out",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/printedSectionsRule.test.ts"
 },
-"expected": "F949",
-"stimulus": "F954",
-"user_result": "F945"
+"expected": "F1010",
+"stimulus": "F1015",
+"user_result": "F1006"
 },
 {
 "covers": [
@@ -1021,11 +1021,11 @@
 "disposition": {
 "kind": "NotTested",
 "owner": "host",
-"reason": "F959"
+"reason": "F1020"
 },
-"expected": "F957",
-"stimulus": "F956",
-"user_result": "F958"
+"expected": "F1018",
+"stimulus": "F1017",
+"user_result": "F1019"
 },
 {
 "covers": [
@@ -1039,13 +1039,13 @@
 "obligations": [
 "L6"
 ],
-"still_passes_if": "F963",
+"still_passes_if": "F1024",
 "test": "has a sheet for each chart in the report's order and the notes last, all as the server answers now and not as the page still shows them",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx"
 },
-"expected": "F961",
-"stimulus": "F960",
-"user_result": "F962"
+"expected": "F1022",
+"stimulus": "F1021",
+"user_result": "F1023"
 },
 {
 "covers": [
@@ -1058,13 +1058,13 @@
 "L6",
 "L6/F365"
 ],
-"still_passes_if": "F967",
+"still_passes_if": "F1028",
 "test": "is not made when one chart fails and another never answers: both are named once the time for three charts is up, and Retry asks again",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx"
 },
-"expected": "F965",
-"stimulus": "F964",
-"user_result": "F966"
+"expected": "F1026",
+"stimulus": "F1025",
+"user_result": "F1027"
 },
 {
 "covers": [
@@ -1075,13 +1075,13 @@
 "obligations": [
 "L6"
 ],
-"still_passes_if": "F971",
+"still_passes_if": "F1032",
 "test": "is not made of charts that lack what the screen can do without: their risk, their blackout days or the names of their parents",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx"
 },
-"expected": "F969",
-"stimulus": "F968",
-"user_result": "F970"
+"expected": "F1030",
+"stimulus": "F1029",
+"user_result": "F1031"
 },
 {
 "covers": [
@@ -1091,13 +1091,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F975",
+"still_passes_if": "F1036",
 "test": "goes with a Then & Now report into one PDF, fully drawn at once and without a chart only a later version knows, and leaves the sheets of the other as they are alone",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx"
 },
-"expected": "F973",
-"stimulus": "F972",
-"user_result": "F974"
+"expected": "F1034",
+"stimulus": "F1033",
+"user_result": "F1035"
 },
 {
 "covers": [
@@ -1108,13 +1108,13 @@
 "obligations": [
 "L6"
 ],
-"still_passes_if": "F979",
+"still_passes_if": "F1040",
 "test": "opened by its address names the chart that failed, and Retry asks only for that one again",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx"
 },
-"expected": "F977",
-"stimulus": "F976",
-"user_result": "F978"
+"expected": "F1038",
+"stimulus": "F1037",
+"user_result": "F1039"
 },
 {
 "covers": [
@@ -1125,13 +1125,13 @@
 "obligations": [
 "T3"
 ],
-"still_passes_if": "F983",
+"still_passes_if": "F1044",
 "test": "is the read port it is handed, never the app's services",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/reportPrint.enforcement.test.ts"
 },
-"expected": "F981",
-"stimulus": "F980",
-"user_result": "F982"
+"expected": "F1042",
+"stimulus": "F1041",
+"user_result": "F1043"
 },
 {
 "covers": [
@@ -1142,13 +1142,13 @@
 "obligations": [
 "T3"
 ],
-"still_passes_if": "F987",
+"still_passes_if": "F1048",
 "test": "has a sheet for each chart in the report's order and the notes last, all as the server answers now and not as the page still shows them",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx"
 },
-"expected": "F985",
-"stimulus": "F984",
-"user_result": "F986"
+"expected": "F1046",
+"stimulus": "F1045",
+"user_result": "F1047"
 },
 {
 "covers": [
@@ -1159,13 +1159,13 @@
 "obligations": [
 "T6"
 ],
-"still_passes_if": "F991",
+"still_passes_if": "F1052",
 "test": "is not made of charts that lack what the screen can do without: their risk, their blackout days or the names of their parents",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx"
 },
-"expected": "F989",
-"stimulus": "F988",
-"user_result": "F990"
+"expected": "F1050",
+"stimulus": "F1049",
+"user_result": "F1051"
 },
 {
 "covers": [
@@ -1177,13 +1177,285 @@
 "obligations": [
 "L6"
 ],
-"still_passes_if": "F995",
+"still_passes_if": "F1056",
 "test": "is not made of a selection when one chart fails: the dialog names that chart, and Retry asks again and prints once",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/print/MetricsReportAsPdf.test.tsx"
 },
-"expected": "F993",
-"stimulus": "F992",
-"user_result": "F994"
+"expected": "F1054",
+"stimulus": "F1053",
+"user_result": "F1055"
+}
+],
+"S4": [
+{
+"covers": [
+"P1",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10/F618",
+"L10/F619",
+"L10/F620",
+"L10/F621",
+"L10/F622",
+"L10/F623",
+"L11/F625",
+"L11/F626"
+],
+"test": "A_change_stores_what_was_asked_and_keeps_everything_else",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F944",
+"stimulus": "F943",
+"user_result": "F945"
+},
+{
+"covers": [
+"P1",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11/F268"
+],
+"test": "A_changed_report_holds_the_charts_its_unit_has_each_with_an_id_of_its_own",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F947",
+"stimulus": "F946",
+"user_result": "F948"
+},
+{
+"covers": [
+"P8",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Another_choice_about_notes_is_stored_and_changes_nothing_else",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F950",
+"stimulus": "F949",
+"user_result": "F951"
+},
+{
+"covers": [
+"P1",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11/F627",
+"L11/F628"
+],
+"still_passes_if": "F955",
+"test": "A_change_that_cannot_be_made_is_refused_with_its_reason_and_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F953",
+"stimulus": "F952",
+"user_result": "F954"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F959",
+"test": "Sections_chosen_on_an_outdated_report_are_refused_and_the_other_persons_choice_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F957",
+"stimulus": "F956",
+"user_result": "F958"
+},
+{
+"covers": [
+"P4",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F963",
+"test": "A_change_meant_for_another_type_of_report_is_an_invalid_request_and_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F961",
+"stimulus": "F960",
+"user_result": "F962"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Charts_for_a_report_of_another_unit_are_answered_as_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F965",
+"stimulus": "F964",
+"user_result": "F966"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_report_this_version_cannot_read_safely_is_refused_as_made_by_a_later_one_and_not_overwritten",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F968",
+"stimulus": "F967",
+"user_result": "F969"
+},
+{
+"covers": [
+"P8",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_answers_the_frontend_is_tested_with_are_the_answers_the_server_gives",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/ChangingAMetricsReportOverGraphQlTest.cs"
+},
+"expected": "F971",
+"stimulus": "F970",
+"user_result": "F972"
+},
+{
+"covers": [
+"P8",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F976",
+"test": "opens on the stored charts, notes choice, days and name, keeps that name when the days change, and locks the type",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx"
+},
+"expected": "F974",
+"stimulus": "F973",
+"user_result": "F975"
+},
+{
+"covers": [
+"P1",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12/F267",
+"L12/F631"
+],
+"still_passes_if": "F980",
+"test": "sends the new days and the charts as they are listed, by their ids where they were stored, and shows the report as saved",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx"
+},
+"expected": "F978",
+"stimulus": "F977",
+"user_result": "F979"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12/F632"
+],
+"still_passes_if": "F984",
+"test": "renames the report from the list, and says nothing about its days and charts",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx"
+},
+"expected": "F982",
+"stimulus": "F981",
+"user_result": "F983"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F988",
+"test": "says why a save was refused and keeps what was entered, also when somebody else changed the report meanwhile",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx"
+},
+"expected": "F986",
+"stimulus": "F985",
+"user_result": "F987"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F992",
+"test": "Without_the_right_to_change_nothing_is_stored_or_removed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportChangesOverGraphQlTest.cs"
+},
+"expected": "F990",
+"stimulus": "F989",
+"user_result": "F991"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F996",
+"test": "Someone_who_may_change_a_unit_writes_changes_and_removes_notes_on_any_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportNotesOverGraphQlTest.cs"
+},
+"expected": "F994",
+"stimulus": "F993",
+"user_result": "F995"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_stored_metrics_report_is_listed_opens_without_content_and_can_be_deleted",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsWithoutGraphQlTest.cs"
+},
+"expected": "F998",
+"stimulus": "F997",
+"user_result": "F999"
+},
+{
+"covers": [
+"P8",
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12",
+"L12/F267",
+"L12/F631",
+"L12/F632"
+],
+"still_passes_if": "F1003",
+"test": "is the listed charts in the listed order, with an id for exactly those that were stored, and nothing about days and charts while they are as they were",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportChangeLaws.test.ts"
+},
+"expected": "F1001",
+"stimulus": "F1000",
+"user_result": "F1002"
 }
 ]
 },
@@ -1192,7 +1464,7 @@
 "C": 6,
 "D": 8,
 "E": 20,
-"F": 995,
+"F": 1056,
 "K": 11,
 "L": 12,
 "P": 13,
@@ -6277,9 +6549,9 @@
 "expected": "F577",
 "falsifier": "F578",
 "promises": [
+"P8",
 "P1",
 "P4",
-"P8",
 "P13"
 ],
 "stimulus": "F576"
@@ -6843,6 +7115,7 @@
 },
 "supports": [
 "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx",
+"Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportChangeLaws.test.ts",
 "Lighthouse.Frontend/src/tests/ChangedMetricsReportKit.tsx",
 "Lighthouse.Frontend/src/modules/reports/samples/metrics-report-change-answers.json"
 ],
@@ -6991,6 +7264,7 @@
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~ChangingAMetricsReportOverGraphQlTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'",
 "pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx",
+"pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/metricsReport/metricsReportChangeLaws.test.ts",
 "pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.test.ts",
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~CommittedGraphQlSchemaTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'"
 ]
@@ -7182,11 +7456,68 @@
 "F1": "Epic 6299 Custom Metric Reports, first half: a new report type on the Reports foundation. The user picks a time range and chooses from all the charts Lighthouse already offers (the large widgets of the Metrics tab), building their own report. Sections are picked from groups with a search, in one step that every report type shares. The report can be exported as PDF. Stories 6997 and 6998.",
 "F10": "A metrics report can be renamed, edited, noted on and deleted like a Then & Now report, under the same permissions, and a save on an outdated report is refused as today. A section of a kind or chart this version does not know is skipped when shown and kept when edited",
 "F100": "no category",
+"F1000": "Any run of up to 20 adds, removals and moves on 1 to 8 stored charts, some of them unknown to this version, with the days changed or not",
+"F1001": "The listed charts are sent in the listed order, with an id for exactly those that were stored and none twice. A stored chart this version cannot name is sent once with its id. Days and charts are left out when both are as they were, also after a move that was moved back",
+"F1002": "However the user rearranges the charts, the report holds what the wizard lists and loses nothing the wizard cannot show",
+"F1003": "a chart this version cannot name is sent at another place among the others",
+"F1004": "A report without any section, in time and after time ran out",
+"F1005": "Ready both times",
+"F1006": "The dialog opens only on a complete report, and a failure names every chart at once",
+"F1007": "Sections are ignored altogether; the rows for sections on their way and failed catch that",
+"F1008": "Any number of loaded sections up to ten, in time and after time ran out",
+"F1009": "One to ten sections on their way among up to ten loaded ones, in any order",
 "F101": "some with and some without a category",
+"F1010": "Preparing in time, a failed part once time ran out",
+"F1011": "A section tells that it is loaded while it holds an answer from before the export; the export from the open report catches that",
+"F1012": "One to ten failed sections among up to ten loaded ones, in any order",
+"F1013": "A failed part, in time and after",
+"F1014": "The message names the wrong chart; the exports from the list catch that",
+"F1015": "One to ten failed sections with one to ten on their way and up to ten loaded, in any order",
+"F1016": "The message names only the first failed chart; the export with two failing charts catches that",
+"F1017": "The PDF is made on real paper sizes, portrait and landscape, with long names, in Chromium, Firefox and a WebKit browser",
+"F1018": "One page per section, no chart cut or split, Then & Now pages of the size they have today",
+"F1019": "The printed pages look right in the reader's browser",
 "F102": "a search without a match",
+"F1020": "The test browser lays nothing out, so where a browser breaks a page cannot be seen there. The design assigns this to a look at real paper once the slice is built",
+"F1021": "A reader has a metrics report with Work Distribution and Work Items Completed open, in the dark theme; its data is updated, and Export PDF is pressed while the unit's settings and then the names of the parents are on their way",
+"F1022": "The print dialog stays shut while either is on its way and opens once after the last. One sheet per chart in the report's order, then the notes with their authors on a sheet of their own. Every sheet names the unit, the report, the last 10 days with their dates and the time of printing. The figures and parent names are the new ones, each title stands once, in dark ink, in a 120 mm box that is never broken, and the paper is asked for a margin only. One usage event is noted, the export of a metrics report",
+"F1023": "The PDF shows the report as it is now, a chart to a page, with its notes",
+"F1024": "A browser breaks a sheet that runs over, the box is of the wrong width, or a chart kind other than these two keeps an answer of the screen",
+"F1025": "A report of three charts is exported from the list; one chart fails at once and one never answers. After the failure Retry is pressed with the server answering again",
+"F1026": "Nothing is said before 33 seconds. Then one message names both charts, not the one that loaded, and says that no PDF was made; no dialog opens. Retry asks the server again and prints three sheets with the new figures, and only the export that printed is noted as usage",
+"F1027": "The reader knows which charts to remove or to try again, and never waits for ever",
+"F1028": "The further two seconds for each further report are not given, or the clock is off by less than about two seconds",
+"F1029": "A report of Work Item Aging, Cycle Time Scatterplot and Work Distribution is exported while the risk, the blackout periods and the parents' names cannot be read; then Retry with the server answering again",
 "F103": "fast-check's own",
+"F1030": "No dialog opens and all three charts are named as not loaded. Retry prints three sheets with the parent's name and no bare id",
+"F1031": "A printed chart never lacks something without a word",
+"F1032": "Retry prints the aging chart without its risk colours or the scatterplot without its blackout days although both could be read",
+"F1033": "A reader whose system wants motion exports a Then & Now report alone, then together with a metrics report that also names a chart this version does not know",
+"F1034": "One dialog. The metrics report has one sheet for each chart that is known, with its own line and with its bars at full height at the moment of printing; the sheets of the Then & Now report have the same text and line as when it was exported alone",
+"F1035": "Reports of both kinds go into one PDF, and Then & Now prints as before",
+"F1036": "The look of the Then & Now pages changes without its text or its sheets changing, or a chart kind that is not a bar chart is still moving",
+"F1037": "The print page of a metrics report is opened by its address while one of its two charts cannot be read; then Retry with the server answering again",
+"F1038": "The page names that chart and is not ready. Retry asks for that chart once more and not for the other, and the page becomes ready with two sheets",
+"F1039": "The print page says what is missing and mends itself on Retry",
 "F104": "A plain filter over the offered list in the test",
+"F1040": "Retry on this page does not ask again for a chart that lacks only its risk, blackout days or parents' names",
+"F1041": "Everything the print pages are made of",
+"F1042": "None of it reaches for the services of the app; it reads through what it is handed",
+"F1043": "A print reads only what a print may read",
+"F1044": "The print pages reach the usage reporter through more than the three charts that report a click; the rule about that is changed while the slice is built, and until then its present form forbids all of them",
+"F1045": "A metrics report is exported by a reader who agreed to usage data",
+"F1046": "The export itself is the only usage noted",
+"F1047": "Printing counts as one export and as nothing else",
+"F1048": "A chart kind other than Work Distribution and Work Items Completed notes something when it is printed",
+"F1049": "A report of three charts is exported while what each asks beside its figures cannot be read: the risk, the blackout days, the parents' names",
 "F105": "Counting the matches, or dropping sections without a category",
+"F1050": "The export hears of each of these failures and names all three charts",
+"F1051": "No chart asks for something the export knows nothing of",
+"F1052": "One of the other twenty charts asks a service by itself; the general check over all 23 charts is a file the design has the crafter create",
+"F1053": "A Then & Now report and a metrics report are picked and exported as one PDF while one chart of the metrics report cannot be read; then Retry with the server answering again",
+"F1054": "No print dialog opens. The dialog 'No PDF was made' names the chart by the name it is picked by, says that it could not be loaded, does not name the chart that loaded, and offers Cancel and Retry only. Retry asks again and the print dialog opens once, with the sheets of both reports",
+"F1055": "The reader of a selection also learns which chart failed",
+"F1056": "Two metrics reports of one selection each have a failing chart and only those of the first are named",
 "F106": "Any run of moves, removals and additions in Then & Now keeps every section with its numbers in the stored list; a move changes the place of one shown section by one shown place and of no hidden one",
 "F107": "A start draft and a list of commands add, remove, up, down, number",
 "F108": "a hidden section between two shown ones",
@@ -8025,64 +8356,68 @@
 "F940": "Compare what the compiled reports module reaches, and who reaches it, with the lists of what is allowed.",
 "F941": "Reports reaches flow metrics through its public entry only, and flow metrics never reaches reports.",
 "F942": "Nothing visible; later changes to flow metrics do not break reports.",
-"F943": "A report without any section, in time and after time ran out",
-"F944": "Ready both times",
-"F945": "The dialog opens only on a complete report, and a failure names every chart at once",
-"F946": "Sections are ignored altogether; the rows for sections on their way and failed catch that",
-"F947": "Any number of loaded sections up to ten, in time and after time ran out",
-"F948": "One to ten sections on their way among up to ten loaded ones, in any order",
-"F949": "Preparing in time, a failed part once time ran out",
+"F943": "A report a later version stored, with settings, a list and unknown members and sections, is only renamed; gets other days; has sections moved, added and removed; has two sections of the same chart change places; has a chart removed and added again over the longest range",
+"F944": "The row differs only in what was asked, member by member. Asked sections stand in the asked order with all they held, a new one gets a number above every stored one, sections this version does not show stand behind, and the list of section ids follows. The answer names the days and the shown sections as saved",
+"F945": "After a change the report shows what the user chose, and nothing a newer version stored is lost",
+"F946": "In one change the last section is removed and another added; in the report of an upper unit a chart only upper units have is kept and added",
+"F947": "The added section gets an id the report never had, the kept ones keep theirs, and the upper unit holds its own chart twice",
+"F948": "An added chart is a new section and does not take over what a removed one held",
+"F949": "A metrics report is saved with another choice about notes in the PDF, and nothing said about days and sections",
 "F95": "The sections a creation or an edit sends",
-"F950": "A section tells that it is loaded while it holds an answer from before the export; the export from the open report catches that",
-"F951": "One to ten failed sections among up to ten loaded ones, in any order",
-"F952": "A failed part, in time and after",
-"F953": "The message names the wrong chart; the exports from the list catch that",
-"F954": "One to ten failed sections with one to ten on their way and up to ten loaded, in any order",
-"F955": "The message names only the first failed chart; the export with two failing charts catches that",
-"F956": "The PDF is made on real paper sizes, portrait and landscape, with long names, in Chromium, Firefox and a WebKit browser",
-"F957": "One page per section, no chart cut or split, Then & Now pages of the size they have today",
-"F958": "The printed pages look right in the reader's browser",
-"F959": "The test browser lays nothing out, so where a browser breaks a page cannot be seen there. The design assigns this to a look at real paper once the slice is built",
+"F950": "The new choice is answered and stored, and the rest of the row stays as it was apart from the name",
+"F951": "The choice whether notes are printed can be changed on a metrics report too",
+"F952": "A section the report does not hold, one of an unknown kind, one whose chart the level lacks, one given another chart, one named twice, no section left, an unknown chart, a chart the level lacks, 0 days and 3651 days",
+"F953": "Each is refused with its own reason, and the row stays as it was, its name included",
+"F954": "The user is told why the change was not saved, and the report stays as it was",
+"F955": "the reason named first differs when one request is wrong in two ways",
+"F956": "Other days and sections are saved on a report somebody else changed meanwhile",
+"F957": "The save is refused as outdated, with the answer the wizard is tested with, and the row stays",
+"F958": "Nobody overwrites another person's change without knowing",
+"F959": "two saves arriving at the same moment both succeed",
 "F96": "Whether an unchanged order was touched and put back",
-"F960": "A reader has a metrics report with Work Distribution and Work Items Completed open, in the dark theme; its data is updated, and Export PDF is pressed while the unit's settings and then the names of the parents are on their way",
-"F961": "The print dialog stays shut while either is on its way and opens once after the last. One sheet per chart in the report's order, then the notes with their authors on a sheet of their own. Every sheet names the unit, the report, the last 10 days with their dates and the time of printing. The figures and parent names are the new ones, each title stands once, in dark ink, in a 120 mm box that is never broken, and the paper is asked for a margin only. One usage event is noted, the export of a metrics report",
-"F962": "The PDF shows the report as it is now, a chart to a page, with its notes",
-"F963": "A browser breaks a sheet that runs over, the box is of the wrong width, or a chart kind other than these two keeps an answer of the screen",
-"F964": "A report of three charts is exported from the list; one chart fails at once and one never answers. After the failure Retry is pressed with the server answering again",
-"F965": "Nothing is said before 33 seconds. Then one message names both charts, not the one that loaded, and says that no PDF was made; no dialog opens. Retry asks the server again and prints three sheets with the new figures, and only the export that printed is noted as usage",
-"F966": "The reader knows which charts to remove or to try again, and never waits for ever",
-"F967": "The further two seconds for each further report are not given, or the clock is off by less than about two seconds",
-"F968": "A report of Work Item Aging, Cycle Time Scatterplot and Work Distribution is exported while the risk, the blackout periods and the parents' names cannot be read; then Retry with the server answering again",
-"F969": "No dialog opens and all three charts are named as not loaded. Retry prints three sheets with the parent's name and no bare id",
+"F960": "Charts sent for a Then & Now report, numbers of a metric sent for a metrics report, shown metrics sent for a metrics report",
+"F961": "Each is an invalid request and leaves the row as it was",
+"F962": "A Then & Now report is not touched by the settings of another type, nor the other way round",
+"F963": "the Then & Now part sent for a metrics report is accepted",
+"F964": "Days back are sent for a report that belongs to another unit",
+"F965": "The change is refused as not found",
+"F966": "A report can be changed only on its own unit",
+"F967": "A change of a report over a fixed period, of one whose row names its days twice, and of one whose row names a setting twice",
+"F968": "Each is refused as made by a newer version, and the row stays as it was",
+"F969": "A report this version cannot read safely is left alone",
 "F97": "Every offered section that matches is in exactly one group, in the order offered, and every heading's count is that of its category without a search",
-"F970": "A printed chart never lacks something without a word",
-"F971": "Retry prints the aging chart without its risk colours or the scatterplot without its blackout days although both could be read",
-"F972": "A reader whose system wants motion exports a Then & Now report alone, then together with a metrics report that also names a chart this version does not know",
-"F973": "One dialog. The metrics report has one sheet for each chart that is known, with its own line and with its bars at full height at the moment of printing; the sheets of the Then & Now report have the same text and line as when it was exported alone",
-"F974": "Reports of both kinds go into one PDF, and Then & Now prints as before",
-"F975": "The look of the Then & Now pages changes without its text or its sheets changing, or a chart kind that is not a bar chart is still moving",
-"F976": "The print page of a metrics report is opened by its address while one of its two charts cannot be read; then Retry with the server answering again",
-"F977": "The page names that chart and is not ready. Retry asks for that chart once more and not for the other, and the page becomes ready with two sheets",
-"F978": "The print page says what is missing and mends itself on Retry",
-"F979": "Retry on this page does not ask again for a chart that lacks only its risk, blackout days or parents' names",
+"F970": "The report types, the list, the report and a save of new days, order, charts and name are asked of the server",
+"F971": "The answers equal the sample the browser tests read, apart from the token a save makes anew",
+"F972": "What the wizard and the page are tested with is what users get",
+"F973": "Edit is pressed on the page of a report over 45 days; the days are changed and the steps walked back to the type",
+"F974": "The wizard shows the stored charts in order, the notes choice, 45 days and the stored name. The name stays when the days change, and the type cannot be changed",
+"F975": "The user changes the report as it is and does not start again",
+"F976": "the step for the type leaves out the other types",
+"F977": "A chart is moved up, one of two equal charts is removed and the same chart added again, the name and the days are changed, and the report is saved",
+"F978": "The new name, the days and the charts in the listed order are sent with the token as read, with an id only for stored sections. The page then shows the new name, days, charts and order",
+"F979": "The page shows the report as the user changed it",
 "F98": "Offered sections with an optional category out of four, and a search taken from a name or made up",
-"F980": "Everything the print pages are made of",
-"F981": "None of it reaches for the services of the app; it reads through what it is handed",
-"F982": "A print reads only what a print may read",
-"F983": "The print pages reach the usage reporter through more than the three charts that report a click; the rule about that is changed while the slice is built, and until then its present form forbids all of them",
-"F984": "A metrics report is exported by a reader who agreed to usage data",
-"F985": "The export itself is the only usage noted",
-"F986": "Printing counts as one export and as nothing else",
-"F987": "A chart kind other than Work Distribution and Work Items Completed notes something when it is printed",
-"F988": "A report of three charts is exported while what each asks beside its figures cannot be read: the risk, the blackout days, the parents' names",
-"F989": "The export hears of each of these failures and names all three charts",
+"F980": "the page shows something wrong for a moment before the report is read again",
+"F981": "Edit is pressed in the list of reports, only the name is changed, and the report is saved",
+"F982": "The wizard starts with what is stored. Only the name and the token are sent, no days and no sections, and the list shows the new name",
+"F983": "A report can be renamed from the list without touching its content",
+"F984": "days and sections are sent after a move that was moved back",
+"F985": "A save is refused for an unknown section, for a section named twice, and because somebody else changed the report",
+"F986": "The wizard stays open with the entered name and charts and names the reason; an outdated save reads as it does for Then & Now",
+"F987": "The user learns why nothing was saved and loses no work",
+"F988": "the words name a section but do not help the user",
+"F989": "Somebody without the right to change the unit creates, changes or deletes a report",
 "F99": "one category only",
-"F990": "No chart asks for something the export knows nothing of",
-"F991": "One of the other twenty charts asks a service by itself; the general check over all 23 charts is a file the design has the crafter create",
-"F992": "A Then & Now report and a metrics report are picked and exported as one PDF while one chart of the metrics report cannot be read; then Retry with the server answering again",
-"F993": "No print dialog opens. The dialog 'No PDF was made' names the chart by the name it is picked by, says that it could not be loaded, does not name the chart that loaded, and offers Cancel and Retry only. Retry asks again and the print dialog opens once, with the sheets of both reports",
-"F994": "The reader of a selection also learns which chart failed",
-"F995": "Two metrics reports of one selection each have a failing chart and only those of the first are named"
+"F990": "It is refused and nothing is stored or removed. The right is judged before the report is looked up, so its type makes no difference",
+"F991": "Only those who may change a unit change its reports",
+"F992": "the right is judged by the type of the report, since the example is a Then & Now report",
+"F993": "Somebody who may change a unit writes, changes and removes notes on a report",
+"F994": "The notes are stored, changed and removed by code that knows no type",
+"F995": "Notes work on a metrics report as on any other",
+"F996": "notes are refused for one type of report, since the example names no metrics report",
+"F997": "A stored metrics report is deleted",
+"F998": "It is gone from the unit",
+"F999": "A metrics report can be deleted"
 },
 "product": {
 "decisions": [

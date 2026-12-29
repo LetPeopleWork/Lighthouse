@@ -9150,6 +9150,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSections\/Cha
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~ChangingAMetricsReportOverGraphQlTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'
 pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/metricsReport/ChangingAMetricsReport.test.tsx
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/metricsReport/metricsReportChangeLaws.test.ts
 pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.test.ts
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualifiedName~CommittedGraphQlSchemaTest&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration'
 ```
@@ -9157,6 +9158,8 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter 'FullyQualified
 #### Supports
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/ChangingAMetricsReport\.test\.tsx
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/metricsReportChangeLaws\.test\.ts
 
 Lighthouse\.Frontend\/src\/tests\/ChangedMetricsReportKit\.tsx
 
@@ -9182,11 +9185,11 @@ Writing the known members anew and so losing settings, list, or an unknown membe
 
 ##### Promises
 
+P8
+
 P1
 
 P4
-
-P8
 
 P13
 

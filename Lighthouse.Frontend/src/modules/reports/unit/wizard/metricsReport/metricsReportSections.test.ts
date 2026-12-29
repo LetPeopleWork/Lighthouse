@@ -1,26 +1,77 @@
-import { expect, it } from "vitest";
-import { newMetricsReportDraft } from "./metricsReportDraft";
+import { describe, expect, it } from "vitest";
+import type { IReportTemplates } from "../../../models/Report";
+import { sectionsStepOf } from "../sections/sectionsStepOf";
+import {
+	type MetricsReportDraft,
+	metricsReportDraftOf,
+	newMetricsReportDraft,
+} from "./metricsReportDraft";
 import { metricsReportSections } from "./metricsReportSections";
 
-it("A chart only a later version can draw is not offered for a metrics report", () => {
-	const offered = metricsReportSections.offered(newMetricsReportDraft(), {
-		getTerm: (key) => key,
-		templates: {
-			today: "2026-10-02",
-			earliestStart: null,
-			minimumLengthDays: 14,
-			templates: [
-				{
-					templateKey: "metrics",
-					metrics: [],
-					charts: [
-						{ key: "a-chart-of-a-later-version" },
-						{ key: "load-balance-matrix" },
-					],
-				},
-			],
+const OF_A_LATER_VERSION = "a-chart-of-a-later-version";
+
+const templates: IReportTemplates = {
+	today: "2026-10-02",
+	earliestStart: null,
+	minimumLengthDays: 14,
+	templates: [
+		{
+			templateKey: "metrics",
+			metrics: [],
+			charts: [{ key: OF_A_LATER_VERSION }, { key: "load-balance-matrix" }],
+		},
+	],
+};
+const context = { templates, getTerm: (key: string) => key };
+
+const aStoredReportOf = (...charts: string[]): MetricsReportDraft =>
+	metricsReportDraftOf({
+		templateKey: "metrics",
+		id: 5,
+		name: "Flow review",
+		ownerLevel: 1,
+		ownerId: 7,
+		createdOn: "2026-09-01",
+		concurrencyToken: "token-1",
+		notesInPdf: "NONE",
+		metrics: {
+			daysBack: 45,
+			from: "2026-08-19",
+			to: "2026-10-02",
+			sections: charts.map((chart, place) => ({ id: `s${place + 1}`, chart })),
 		},
 	});
 
-	expect(offered.map(({ name }) => name)).toEqual(["Load Balance Matrix"]);
+describe("a chart only a later version can draw", () => {
+	it("is not offered for a metrics report", () => {
+		const offered = metricsReportSections.offered(
+			newMetricsReportDraft(),
+			context,
+		);
+
+		expect(offered.map(({ name }) => name)).toEqual(["Load Balance Matrix"]);
+	});
+
+	it("is not listed for a report that holds it", () => {
+		const listed = metricsReportSections.inReport(
+			aStoredReportOf(OF_A_LATER_VERSION, "load-balance-matrix"),
+			context,
+		);
+
+		expect(listed).toEqual([
+			{ id: "s2", key: "load-balance-matrix", name: "Load Balance Matrix" },
+		]);
+	});
+});
+
+describe("a metrics report of which no chart can be listed", () => {
+	const step = sectionsStepOf(metricsReportSections);
+	const nothingListed = aStoredReportOf(OF_A_LATER_VERSION);
+
+	it.each<[string, boolean, MetricsReportDraft]>([
+		["renamed", true, { ...nothingListed, name: "Renamed" }],
+		["given other days", false, { ...nothingListed, daysBack: "30" }],
+	])("can be saved when it was %s: %j", (_, expected, draft) => {
+		expect(step.isComplete(draft, templates)).toBe(expected);
+	});
 });

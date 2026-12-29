@@ -6,8 +6,9 @@ import {
 import type {
 	INewReport,
 	IReport,
+	IReportEdit,
 	IReportTemplates,
-	ReportChange,
+	WithoutToken,
 } from "../../../models/Report";
 import { LONG_DAY } from "../longDay";
 import type { WithoutNotesInPdf } from "../notesInPdf";
@@ -229,7 +230,7 @@ export const newReportOf = (
 export const reportChangeOf = (
 	draft: ThenAndNowDraft,
 	templates: IReportTemplates,
-): WithoutNotesInPdf<ReportChange> => ({
+): WithoutNotesInPdf<WithoutToken<IReportEdit>> => ({
 	name: nameOf(draft, templates),
 	shownMetricKeys: shownMetricsOf(draft, templates),
 	...changedSectionsOf(draft),

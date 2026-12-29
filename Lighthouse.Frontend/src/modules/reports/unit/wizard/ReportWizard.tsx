@@ -10,9 +10,9 @@ import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { useUsageDataReporter } from "../../../../services/UsageData/usageDataReporter";
 import { reportFailedNavigation } from "../../../../utils/navigation";
 import type {
-	IReport,
 	IReportOwner,
 	IReportTemplates,
+	OpenedReport,
 	ReportChange,
 } from "../../models/Report";
 import { createdReportEventOf } from "../createdReportEvent";
@@ -49,7 +49,7 @@ interface ReportWizardProps {
 	ownerName?: string;
 	onClose: () => void;
 	/** The report as it was read, when the wizard changes it instead of creating one. */
-	editing?: IReport;
+	editing?: OpenedReport;
 	/** The types the unit already has its one free report of, as the server names them. */
 	fullTypes?: readonly string[];
 }
@@ -143,12 +143,12 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 	};
 
 	const save = async (
-		{ id, concurrencyToken }: IReport,
+		{ id, concurrencyToken }: OpenedReport,
 		change: WithoutNotesInPdf<ReportChange>,
 		bounds: IReportTemplates,
 	) => {
 		startSubmitting();
-		let saved: IReport;
+		let saved: OpenedReport;
 		try {
 			saved = await reportsApi.editReport(owner, id, {
 				...requestWithNotes(change, touched),
@@ -174,11 +174,10 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 		onClose();
 	};
 
-	const submit = (bounds: IReportTemplates) => {
-		if (editing === undefined) return create(bounds);
-		const change = report.toChange?.(bounds);
-		return change && save(editing, change, bounds);
-	};
+	const submit = (bounds: IReportTemplates) =>
+		editing === undefined
+			? create(bounds)
+			: save(editing, report.toChange(bounds), bounds);
 
 	return (
 		<Dialog

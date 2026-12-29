@@ -6,12 +6,7 @@ import { WidgetBody } from "../../../pages/Common/MetricsView/WidgetShell";
 import { queryStatusOf } from "../../../pages/Common/MetricsView/widgetStatus";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { reportFailedNavigation } from "../../../utils/navigation";
-import {
-	type IReport,
-	type IReportOwner,
-	type OpenedReport,
-	thenAndNowReportIn,
-} from "../models/Report";
+import type { IReportOwner, OpenedReport } from "../models/Report";
 import ReportContent from "./ReportContent";
 import ReportNotes from "./ReportNotes";
 import { reportsPathOf } from "./reportOwner";
@@ -62,11 +57,10 @@ const ReportView: React.FC<Readonly<ReportViewProps>> = ({
 	const deletion = useReportDeletion(owner, () =>
 		reportFailedNavigation(navigate(reportsPath)),
 	);
-	const [editing, setEditing] = useState<IReport | null>(null);
+	const [editing, setEditing] = useState<OpenedReport | null>(null);
 	const status = queryStatusOf(isFetching, isError);
 	const finalFailure = finalFailureOf(error);
 	const changeable = isEditor ? report : undefined;
-	const editable = thenAndNowReportIn(changeable);
 	const pdfExport = useReportPdfExport(owner);
 	const exportWaiting = report === undefined && status === "loading";
 	const mayExport = exportWaiting || (!isError && isPrintable(report));
@@ -85,7 +79,7 @@ const ReportView: React.FC<Readonly<ReportViewProps>> = ({
 				onExport={mayExport ? exportThisReport : undefined}
 				exportWaiting={exportWaiting}
 				exportPreparing={pdfExport.preparingId !== undefined}
-				onEdit={editable && (() => setEditing(editable))}
+				onEdit={changeable && (() => setEditing(changeable))}
 				onDelete={changeable && (() => deletion.ask(changeable))}
 			/>
 			{report !== undefined && (

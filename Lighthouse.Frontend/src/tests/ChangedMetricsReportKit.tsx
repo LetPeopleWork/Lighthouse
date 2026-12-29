@@ -1,0 +1,217 @@
+import { ThemeProvider } from "@mui/material/styles";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+	fireEvent,
+	type RenderResult,
+	render,
+	screen,
+	within,
+} from "@testing-library/react";
+import type { InternalAxiosRequestConfig } from "axios";
+import { buildSchema, graphql } from "graphql";
+import type { ReactNode } from "react";
+import { MemoryRouter } from "react-router";
+import { expect, type Mock } from "vitest";
+import schemaText from "../../schema.graphql?raw";
+import SnackbarErrorHandler from "../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
+import type { IReportOwner } from "../modules/reports/models/Report";
+import answers from "../modules/reports/samples/metrics-report-change-answers.json";
+import ReportsTab from "../modules/reports/unit/ReportsTab";
+import ReportView from "../modules/reports/unit/ReportView";
+import {
+	ApiServiceContext,
+	getApiServices,
+} from "../services/Api/ApiServiceContext";
+import { TerminologyProvider } from "../services/TerminologyContext";
+import { lightTheme } from "../utils/theme/appThemes";
+import { readingOf } from "./ReportsTestKit";
+
+/**
+ * What the tests of changing a metrics report share: a server that holds one such report and answers as the schema says, the
+ * two places the report is changed from, and the wizard as a person uses it. Only the network is stood in for.
+ */
+
+const CHECKOUT: IReportOwner = { level: 1, id: 7 };
+
+type StoredReport = typeof answers.report.data.unit.report.report;
+
+/** Over 90 days: Cycle Time (s1), Work Item Aging (s2) and Cycle Time again (s3). */
+export const theStoredReport: StoredReport =
+	answers.report.data.unit.report.report;
+
+/** The same report over 60 days: Work Item Aging (s2), Cycle Time (s1) and a Cycle Time that was not there before (s5). */
+export const theChangedReport: StoredReport =
+	answers.edited.data.editReport.report;
+
+const refusedAs = (reason: string) => ({
+	report: null,
+	refusal: { ...answers.outdated.data.editReport.refusal, reason },
+});
+
+interface ServerWithAReport {
+	readonly report: StoredReport;
+	/** What a save is answered with, one after the other: the report as it is stored from then on, or the reason of a refusal. */
+	readonly saves?: readonly (StoredReport | string)[];
+}
+
+const schema = buildSchema(schemaText);
+
+const theDataOf = (stored: StoredReport, save: () => object) => {
+	const { reports, reportCreation } = answers.list.data.unit;
+	return {
+		unit: {
+			...answers.templates.data.unit,
+			report: { report: { ...stored, notes: [] }, refusal: null },
+			reports: {
+				reports: reports.reports.map((listed) => ({
+					...listed,
+					name: stored.name,
+				})),
+			},
+			reportCreation,
+		},
+		editReport: save,
+	};
+};
+
+const neverAnswered = () => new Promise<never>(() => {});
+
+const restAnswerTo = (url: string): unknown => {
+	// The unit and its charts stay on their way: a section shows its title from the start, and no number is looked at here.
+	if (url.includes("/units/")) return neverAnswered();
+	if (url.includes("/authorization/")) {
+		return { isRbacEnabled: false, isSystemAdmin: true };
+	}
+	if (url.endsWith("/levels")) {
+		return [
+			{
+				level: 1,
+				ordinal: 1,
+				unitSingular: "Team",
+				unitPlural: "Teams",
+				itemSingular: "Work Item",
+				itemPlural: "Work Items",
+				unitCount: 1,
+			},
+		];
+	}
+	return [];
+};
+
+/** Makes the stand-in of the network answer as a server that holds the report, and refuses what the schema does not allow. */
+export const theServerHolds = (
+	network: Mock,
+	{ report, saves = [] }: ServerWithAReport,
+) => {
+	let stored = report;
+	const answersToSaves = [...saves];
+	const save = () => {
+		const answer = answersToSaves.shift();
+		if (answer === undefined) throw new Error("no answer to this save is set");
+		if (typeof answer === "string") return refusedAs(answer);
+		stored = answer;
+		return { report: stored, refusal: null };
+	};
+	const graphQlAnswerTo = async (request: string) => {
+		const { query, variables } = JSON.parse(request);
+		if (/flowMetrics|sleRisk/.test(query)) return neverAnswered();
+		return structuredClone(
+			await graphql({
+				schema,
+				source: query,
+				variableValues: variables,
+				rootValue: theDataOf(stored, save),
+			}),
+		);
+	};
+	network.mockImplementation(async (config: InternalAxiosRequestConfig) => {
+		const url = config.url ?? "";
+		return {
+			data: url.endsWith("/graphql")
+				? await graphQlAnswerTo(config.data)
+				: await restAnswerTo(url),
+			status: 200,
+			statusText: "",
+			headers: {},
+			config,
+		};
+	});
+};
+
+/** A member sent as null says nothing, so it reads as one left out. */
+const withoutNulls = (_: string, value: unknown) =>
+	value !== null && typeof value === "object" && !Array.isArray(value)
+		? Object.fromEntries(
+				Object.entries(value).filter(([, member]) => member !== null),
+			)
+		: value;
+
+/** Every save that left the browser, in the order sent. */
+export const theSavesSent = (network: Mock) =>
+	network.mock.calls
+		.filter(([{ url }]) => String(url).endsWith("/graphql"))
+		.map(([{ data }]) => JSON.parse(data, withoutNulls))
+		.filter(({ operationName }) => operationName === "EditReport")
+		.map(({ variables }) => variables);
+
+const openInTheApp = (page: ReactNode): RenderResult =>
+	render(
+		<QueryClientProvider client={new QueryClient()}>
+			<ThemeProvider theme={lightTheme}>
+				<MemoryRouter>
+					<ApiServiceContext.Provider value={getApiServices()}>
+						<TerminologyProvider>
+							<SnackbarErrorHandler>{page}</SnackbarErrorHandler>
+						</TerminologyProvider>
+					</ApiServiceContext.Provider>
+				</MemoryRouter>
+			</ThemeProvider>
+		</QueryClientProvider>,
+	);
+
+export const openTheReport = (): RenderResult =>
+	openInTheApp(<ReportView owner={CHECKOUT} reportId={theStoredReport.id} />);
+
+export const openTheReportsTab = (): RenderResult =>
+	openInTheApp(<ReportsTab owner={CHECKOUT} ownerName="Checkout" />);
+
+// --- The wizard ---
+
+export const theWizard = () => screen.getByRole("dialog");
+
+export const theDaysBack = () => within(theWizard()).getByRole("spinbutton");
+
+export const enterDaysBack = (days: string) =>
+	fireEvent.change(theDaysBack(), { target: { value: days } });
+
+export const theName = () =>
+	within(theWizard()).getByRole("textbox", { name: "Name" });
+
+export const enterName = (name: string) =>
+	fireEvent.change(theName(), { target: { value: name } });
+
+/** The rows of the step Sections, from top to bottom: from each remove button outwards to the first text beside it. */
+const theRows = (): HTMLElement[] =>
+	within(theWizard())
+		.queryAllByRole("button", { name: /^Remove / })
+		.map((button) => {
+			let row = button;
+			while (readingOf(row) === "" && row.parentElement !== null) {
+				row = row.parentElement;
+			}
+			return row;
+		});
+
+export const theListedCharts = () => theRows().map(readingOf);
+
+/** The button of the row at this place, counted from 1; two rows of the same chart may name their buttons alike. */
+const theButtonAt = (place: number, name: RegExp) => {
+	const button = within(theRows()[place - 1]).getByRole("button", { name });
+	expect(button).toBeEnabled();
+	return button;
+};
+
+export const theRemoveButtonAt = (place: number) =>
+	theButtonAt(place, /^Remove /);
+export const theMoveUpButtonAt = (place: number) =>
+	theButtonAt(place, /^Move .* up\b/);

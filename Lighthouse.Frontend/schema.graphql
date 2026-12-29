@@ -658,9 +658,19 @@ type WithinSleShare {
   comparison: MetricComparison!
 }
 
+input MetricsReportEditInput {
+  daysBack: Int
+  sections: [MetricsReportSectionEditInput!]
+}
+
 input MetricsReportInput {
   daysBack: Int!
   sections: [MetricsReportSectionInput!]!
+}
+
+input MetricsReportSectionEditInput {
+  id: String
+  chart: String!
 }
 
 input MetricsReportSectionInput {
@@ -690,6 +700,7 @@ input ReportEdit {
   thenAndNow: ReportEditThenAndNow
   sections: [ReportSectionInput!]
   notesInPdf: ReportNotesInPdf
+  metrics: MetricsReportEditInput
 }
 
 input ReportEditThenAndNow {

@@ -51,9 +51,12 @@ describe("refusalCopyFor", () => {
 		],
 		[
 			"unknown-section",
-			"One of the sections isn't known to this version of Lighthouse.",
+			"One of the sections is no longer available, perhaps because someone else removed it. Reload the page and choose the sections again.",
 		],
-		["duplicate-section", "A section is listed twice."],
+		[
+			"duplicate-section",
+			"One of the sections was sent twice. Reload the page and choose the sections again.",
+		],
 		["duplicate-metric", "A metric is listed twice."],
 		[
 			"unknown-metric",

@@ -116,6 +116,8 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             return outcome;
         }
 
+        public string? TemplateKeyOf(ReportOwner owner, int reportId) => reader.GetForOwner(owner, reportId)?.TemplateKey;
+
         public ReportOutcome<ReportLayout> Layout(ReportOwner owner, int reportId)
             => reader.GetForOwner(owner, reportId) is Report report
                 ? ReadWithItsTemplate(report, template => template.Layout(report) with { NotesInPdf = StoredNotesChoice.Read(report.TemplatePayloadJson) })

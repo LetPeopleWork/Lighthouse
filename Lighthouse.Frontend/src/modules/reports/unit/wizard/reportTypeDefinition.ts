@@ -1,6 +1,5 @@
 import type {
 	INewReport,
-	IReport,
 	IReportTemplates,
 	NewReport,
 	ReportChange,
@@ -9,7 +8,7 @@ import type { WithoutNotesInPdf } from "./notesInPdf";
 import type { ReportTypeStep } from "./reportTypeStep";
 
 /** A type of report: how the first step offers it, and the steps it adds after that one. */
-export interface ReportTypeDefinition<TDraft> {
+export interface ReportTypeDefinition<TDraft, TReport> {
 	title: string;
 	purpose: string;
 	newDraft: () => TDraft;
@@ -18,9 +17,9 @@ export interface ReportTypeDefinition<TDraft> {
 		draft: TDraft,
 		templates: IReportTemplates,
 	) => WithoutNotesInPdf<NewReport>;
-	/** How a report of the type is changed; missing for a type that cannot be. */
-	edit?: {
-		draftOf: (report: IReport) => TDraft;
+	/** How a report of the type is changed. */
+	edit: {
+		draftOf: (report: TReport) => TDraft;
 		toChange: (
 			draft: TDraft,
 			templates: IReportTemplates,

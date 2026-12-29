@@ -45,6 +45,17 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Domain
             Assert.That(Read($$$"""[{{{Arrivals}}},{"id":"s2","kind":"chart","settings":{"chart":"throughput"}}]"""), Is.EqualTo(OnlyArrivals));
         }
 
+        [Test]
+        public void An_edit_keeps_entries_without_an_id_and_the_second_of_two_with_one_id()
+        {
+            const string secondWithThatId = """{"id":"s2","kind":"chart","settings":{"chart":"throughput"}}""";
+            var stored = MetricsReportSections.Read(JsonElement.Parse($"[7,{Arrivals},null,{secondWithThatId}]"), LevelRole.Leaf);
+
+            var edited = stored.Edited([new AskedMetricsSection("arrivals", "s2")]).Value!;
+
+            Assert.That(edited.Stored().GetRawText(), Is.EqualTo($"[{Arrivals},7,null,{secondWithThatId}]"));
+        }
+
         private static IReadOnlyList<MetricsReportSection> Read(string stored) => MetricsReportSections.Read(JsonElement.Parse(stored), LevelRole.Leaf).Sections;
     }
 }

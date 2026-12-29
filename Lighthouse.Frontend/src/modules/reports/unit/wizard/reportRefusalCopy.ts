@@ -107,8 +107,9 @@ const REFUSAL_COPY: Record<ReportRefusalCode, (words: RefusalWords) => string> =
 		"unknown-number": () =>
 			"One of the chosen numbers isn't known to this version of Lighthouse.",
 		"unknown-section": () =>
-			"One of the sections isn't known to this version of Lighthouse.",
-		"duplicate-section": () => "A section is listed twice.",
+			"One of the sections is no longer available, perhaps because someone else removed it. Reload the page and choose the sections again.",
+		"duplicate-section": () =>
+			"One of the sections was sent twice. Reload the page and choose the sections again.",
 		"no-section": () => NO_SECTION_SHOWN,
 		"unknown-chart": () =>
 			"One of the charts isn't known to the server. Reload the page and choose the charts again.",

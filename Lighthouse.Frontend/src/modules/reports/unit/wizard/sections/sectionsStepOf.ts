@@ -16,7 +16,8 @@ export const sectionsStepOf = <TDraft>(
 		const context = { templates, getTerm: (key: string) => key };
 		return (
 			sections.nameOf(draft, context).trim() !== "" &&
-			sections.inReport(draft, context).length > 0 &&
+			(sections.inReport(draft, context).length > 0 ||
+				sections.mayListNone?.(draft) === true) &&
 			(sections.isComplete?.(draft, context) ?? true)
 		);
 	},
