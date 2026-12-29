@@ -7,6 +7,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import type { IReportOwner } from "../models/Report";
+import { forgetOnceUnwatched } from "./forgetOnceUnwatched";
 import {
 	ALL_REPORTS_QUERY_KEY,
 	reportQueryKeyOf,
@@ -38,8 +39,9 @@ const ignore = () => undefined;
 /**
  * Deleting one of an owner's reports after asking. A delete the server agreed to is reported; a report
  * somebody else deleted first is gone just the same, but nobody here deleted it, so nothing is reported.
- * Either way the report is forgotten and the owner's list re-read. A failed delete keeps the dialog open
- * and says so, and while a delete is on its way the dialog can be neither confirmed again nor dismissed.
+ * Either way the report is forgotten, once its own page is left, and the owner's list re-read. A failed delete
+ * keeps the dialog open and says so, and while a delete is on its way the dialog can be neither confirmed again
+ * nor dismissed.
  */
 export const useReportDeletion = (
 	owner: IReportOwner | undefined,
@@ -96,10 +98,7 @@ export const useReportDeletion = (
 		if (outcome === "deleted") {
 			reportUsage({ name: UsageDataEventName.ReportDeleted });
 		}
-		queryClient.removeQueries({
-			queryKey: reportQueryKeyOf(reportOwner, report.id),
-			exact: true,
-		});
+		forgetOnceUnwatched(queryClient, reportQueryKeyOf(reportOwner, report.id));
 		close();
 		onDeleted();
 		await Promise.all([

@@ -25,6 +25,7 @@ export function useArrivalsChart(unit: ChartUnit, range: DayRange): ChartView {
 				startDate={dayOf(range.from)}
 				chartData={started}
 				displayTotal={true}
+				totalItemsWord={unit.itemsWord}
 				dialogContext="arrivals"
 				ownerKind={ownerKindOf(unit)}
 			/>

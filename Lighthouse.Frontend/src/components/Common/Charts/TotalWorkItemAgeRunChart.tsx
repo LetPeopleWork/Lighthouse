@@ -7,6 +7,7 @@ import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../models/WorkItem";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { labelledNowAndThen } from "../../../utils/charts/chartAxisUtils";
+import { totalAgeTitleOf } from "../../../utils/charts/chartWords";
 import { dayOfRun } from "../../../utils/date/dayOfRun";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
@@ -24,7 +25,7 @@ interface TotalWorkItemAgeRunChartProps {
 const TotalWorkItemAgeRunChart: React.FC<TotalWorkItemAgeRunChartProps> = ({
 	wipOverTimeData,
 	startDate,
-	title = "Total Work Item Age Over Time",
+	title,
 	ownerKind,
 }) => {
 	const theme = useTheme();
@@ -35,7 +36,9 @@ const TotalWorkItemAgeRunChart: React.FC<TotalWorkItemAgeRunChartProps> = ({
 
 	const { getTerm } = useTerminology();
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
-	const workItemAgeTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE);
+	const totalAgeTitle = totalAgeTitleOf(
+		getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE),
+	);
 
 	// Calculate total age for each day
 	const chartData = useMemo(() => {
@@ -91,7 +94,7 @@ const TotalWorkItemAgeRunChart: React.FC<TotalWorkItemAgeRunChartProps> = ({
 			<BaseRunChart
 				chartData={wipOverTimeData}
 				startDate={startDate}
-				title={title}
+				title={title ?? `${totalAgeTitle} Over Time`}
 				displayTotal={false}
 			>
 				{() => {
@@ -113,7 +116,7 @@ const TotalWorkItemAgeRunChart: React.FC<TotalWorkItemAgeRunChartProps> = ({
 							yAxis={[
 								{
 									min: 0,
-									label: `Total ${workItemAgeTerm} (days)`,
+									label: `${totalAgeTitle} (days)`,
 									valueFormatter: (value: number) => {
 										return Number.isInteger(value) ? value.toString() : "";
 									},

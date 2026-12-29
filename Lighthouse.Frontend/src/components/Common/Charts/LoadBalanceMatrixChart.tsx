@@ -1,6 +1,9 @@
 import { Box, Card, CardContent, Typography, useTheme } from "@mui/material";
 import type React from "react";
 import { useChartHeading } from "../../../hooks/useChartHeading";
+import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { useTerminology } from "../../../services/TerminologyContext";
+import { totalAgeTitleOf } from "../../../utils/charts/chartWords";
 import { appColors } from "../../../utils/theme/colors";
 
 type LoadBalanceMatrixPoint = {
@@ -112,6 +115,10 @@ const LoadBalanceMatrixChart: React.FC<LoadBalanceMatrixChartProps> = ({
 }) => {
 	const theme = useTheme();
 	const heading = useChartHeading("loadBalanceMatrix");
+	const { getTerm } = useTerminology();
+	const totalAgeTitle = totalAgeTitleOf(
+		getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE),
+	);
 
 	const points = data.points;
 	const wipValues = points.map((p) => p.wip);
@@ -372,7 +379,7 @@ const LoadBalanceMatrixChart: React.FC<LoadBalanceMatrixChartProps> = ({
 							textAnchor="middle"
 							fill={theme.palette.text.secondary}
 						>
-							Total Work Item Age
+							{totalAgeTitle}
 						</text>
 						<text
 							x={16}
