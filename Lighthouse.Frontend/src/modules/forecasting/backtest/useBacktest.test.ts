@@ -176,7 +176,12 @@ const backtest = (question: number, finished: number) => {
 					endDate,
 					historicalStartDate,
 					historicalEndDate,
-					percentiles: [{ percentile: 85, count: 24 }],
+					percentiles: [
+						{ percentile: 95, count: 20 },
+						{ percentile: 50, count: 29 },
+						{ percentile: 85, count: 24 },
+						{ percentile: 70, count: 26 },
+					],
 					actualThroughput: finished,
 					filterApplied: false,
 					excludedSummary: null,
@@ -305,7 +310,14 @@ describe("The backtest shows", () => {
 		expect(periodsShown()).toEqual([
 			"Period: 9/1/2026 to 10/1/2026 (historical data: 8/20/2026 to 8/31/2026)",
 		]);
-		expect(screen.getByText("85%: 24 Work Items")).toBeInTheDocument();
+		expect(
+			screen.getAllByText(/^\d+%: /).map(({ textContent }) => textContent),
+		).toEqual([
+			"50%: 29 Work Items",
+			"70%: 26 Work Items",
+			"85%: 24 Work Items",
+			"95%: 20 Work Items",
+		]);
 		expect(finishedShown(21)).toBeInTheDocument();
 	});
 

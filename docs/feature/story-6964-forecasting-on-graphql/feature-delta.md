@@ -312,7 +312,7 @@ last examination names the narrowed promise.
 | # | Choice | Why |
 |---|---|---|
 | X12 | `ForecastRealityCheck` takes the unit's name from the page (`unitName`), so it changes by more than its imports | The label of its table names the unit, and the answer no longer carries that name. Nothing changes on the screen |
-| X13 | The crafter adds `backtest/backtestDays.westOfUtc.test.ts`: the days asked for and the days answered, west of UTC | The oracle runs in Zurich only. There a day read as UTC still shows as that day, so the mistake would pass |
+| X13 | `backtest/backtestDays.westOfUtc.test.ts` belongs to the tests written before the code: the days asked for and the days answered, west of UTC. It is frozen like the others, but the nwdes record does not name it, so the host checks that it stays unchanged | The other tests run in Zurich only, where a day read as UTC still shows as that day. The first review asked for it. The record cannot be closed again: 15 entries of S1 name files that S1 moved or deleted, and S1 is delivered |
 | X14 | `useBacktest(unit, hasForecastFilter)` and `backtestRefusalSentence(reason)` are the names the tests bind; the answer is `backtest { backtest refusal { reason } }` | The design named the hook and the enum, not their form |
 
 A half typed backtest date is not described anywhere. S2 keeps what happens today.
