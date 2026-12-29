@@ -156,15 +156,7054 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Paradigm</h2>
 
-<p>None.</p>
+<p>object_oriented</p>
 
 <h2>Shared records</h2>
 
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Record E1 to E10 as accepted, against the merged code; no accepted decision failed there. GraphQL fields and one mutation by type extension in Modules/Forecasting/Adapters/GraphQl, one calculation class each in Modules/Forecasting/Application, REST and GraphQL both on it. In the web app src/modules/forecasting (reads, manual, new-items, backtest, reality-check, one public entry index.ts); pages/Teams/Detail/TeamForecastView.tsx stays where it is and only composes the parts of that entry. Searches: code-fact: not used (memory); typesafe: jev unauthorized.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>Point 1, ForecastDate.expectedDate: S1 changes it from DateTime to LocalDate. Readers found by search: one schema type (ItemForecastDate, GraphQL name ForecastDate) and one production reader (modules/flow-metrics/reads/flowItemFields.ts), plus its samples and tests. The value is midnight UTC of a day of the instance, so DateOnly.FromDateTime loses nothing. The reader parses it with parseLocalDate; new Date of the day shows the day before west of UTC. Application record ForecastDate and the REST answers keep their DateTime. Effect: Feature lists fed by GraphQL now show the right day west of UTC. An already open old browser tab still reads the new spelling.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>Point 2, REST takes points in time, Application takes days. The controller converts, and Application never sees a time of day. Target of a manual forecast: no input changes the answer, because CountWorkingDays and the blackout days already read only the day; a target today or in the past gives no item counts, with and without a time. Target of new items: (target - today).Days cuts the time off, so today and later days give the same count; in the past it is 0 or less either way and both simulate no day. REST echoes targetDate as it was sent and remainingItems as 0 when none was sent.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>Point 2, history range of new items: the only input where a plain conversion changes a REST answer. REST counts (end - start).Days + 1, so 1 Jan 23:00 to 30 Jan 01:00 is 29 days and plain days are 30; an end less than 24 hours before the start on the day before counts 1 day, plain days 0. REST keeps its answer: the controller passes from = day of start and to = from + (end - start).Days. That gives today&#x27;s number of days and today&#x27;s first day for every input, an inverted range included. The browser sends days over GraphQL, so there both ends count. The backtest already takes days in REST and changes nothing.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>Who refuses, in this order, over GraphQL. 1 access: UnitAccessCheck by [UnitRead] or [UnitWrite], before any look-up, so a missing and a stored unit answer alike to somebody without the right (not-allowed). 2 existence: Query.unit answers not-found; a field looks its unit up again through IUnitReader in LeafUnitAsked and answers not-found if it went away meanwhile. 3 level: LeafUnitAsked gives no leaf unit for an upper unit and the field answers null. 4 dates: BacktestPeriods.Of gives the reason in the payload; an inverted history of new items is the error invalid-request. REST keeps its own order: RbacGuard, the dates of a backtest (400), existence (404).
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>Cost: [Cost(200)] on each of the four calculations. The library allows 1000 of field cost for a request and counts 10 for a resolver (HotChocolate 16.8.3; CostOptions printed MaxFieldCost=1000 and DefaultResolverCost=10; Platform/Host/GraphQlApi.cs sets EnforceCostLimits and no other limit). Unit 10 + four calculations 800 passes, a fifth makes 1010 and is refused before anything runs. The nested fields are plain properties and cost nothing. updateForecasts keeps the default cost of a resolver: it only puts requests in the queue.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>Checkers: no formal model. The answers are read-only, the mutation keeps today&#x27;s queue and order, and the late-answer rule stays one counter. C# records and enums, the committed schema and the generated TypeScript types carry the shapes. Date rules and conversions have few borders, so example rows at each border test them; no property test and no nine-run timing, as the test-writing skill of the project says.
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>Tests: backend oracles run the schema in process on ServicePortHarness with the real access rules, no web host. The simulation draws from a fixed stream through IDrawStreamFactory, the throughput is uneven and a blackout day lies in the range. New fixtures live below Tests/Acceptance/ForecastingOverGraphQl; none below Tests/Contracts. An existing test that a slice edits, moves or deletes is a target. Tests a slice changes move down: the rows of the slow tests go to the Application class they are about.
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>Behaviour-free moves open each slice, in commits of their own. S1: manual and new item calculation out of ForecastController into ManualForecasts and NewItemForecasts; ManualForecaster and NewItemForecaster into the frontend module. S2: backtest into Backtests and its four date checks into BacktestPeriods; capacity, filter status and log line of the reality check into ForecastRealityCheckService; the backtest and reality check components, copy and grading into the frontend module. S3: the two update requests into ForecastRequests.
+</code></pre>
+
+<h4>D10</h4>
+
+<pre><code>Types go one per file. Exception, as the module does today in ItemForecastAnswer.cs: the records of the reality check answer stand together in RealityCheckAnswer.cs and its six enums in RealityCheckReadings.cs. The schema has types and enums of its own; the records in Models/Forecast are the REST answer until Story 6978. No name in the schema says Team or Portfolio. The mappings between enums are total switches, so a new member breaks the build.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>No change for the user except E4: a forecast counts to exactly the day picked. No permission, migration, setting, usage event, external call or edge between contexts is added.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>REST answers, status codes and their order stay as they are until Story 6969; openapi/v1.json changes only in S3 and only by the deprecation marks.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>Bounds as today: remaining items of zero or less give no dates; no upper bound on remaining items or on the target date exists and none is added. A backtest starts at least 14 days ago, covers at least 14 days, and its history starts before it ends and ends no later than the backtest starts.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>The three slices, their promises and rigor, and V1 to V3 in feature-delta.md bind. New names say unit, level, leaf unit, upper unit, never Team or Portfolio; existing names stay as they are. No constructor passes seven parameters.
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>The day in every heading and every picked day is a day of the calendar, never a point in time. Any day the browser sends has the form yyyy-MM-dd with a year of four digits.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>Nothing changes for the user, except that a forecast counts to exactly the day picked (maintainer, 2026-12-27)
+</code></pre>
+
+<h4>K7</h4>
+
+<pre><code>The forecasts of Deliveries move with Story 6961 and the forecasts shown on items with Story 6962 (maintainer, 2026-12-27)
+</code></pre>
+
+<h4>K8</h4>
+
+<pre><code>The list of fields for the forecast filter is a setting and moves with Story 6966 (maintainer, 2026-12-27)
+</code></pre>
+
+<h4>K9</h4>
+
+<pre><code>One nwdes feature with three slices (maintainer, 2026-12-27)
+</code></pre>
+
+<h4>K10</h4>
+
+<pre><code>The rules of the design, E1 to E10 in feature-delta.md of the Story, are accepted (maintainer, 2026-12-27)
+</code></pre>
+
+<h3>Reuse</h3>
+
 <p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>schema.graphql</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Adds four fields and one mutation; changes ForecastDate.expectedDate to a day in S1.
+</code></pre>
+
+<p>schema.graphql</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>The only production reader of expectedDate; reads a calendar day from S1 on.
+</code></pre>
+
+<p>forecast REST</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same answers from the shared Application classes; marked deprecated in S3.
+</code></pre>
+
+<p>forecast REST</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastRealityCheckController.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same answer; marked deprecated in S3.
+</code></pre>
+
+<p>forecast REST</p>
+
+<p>Lighthouse.EndToEndTests/perf/helpers/rounds.ts</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Keeps starting a forecast over REST until Story 6969.
+</code></pre>
+
+<p>forecast REST</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ForecastService.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>The web app moves off it slice by slice; S3 deletes it.
+</code></pre>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<pre><code>GraphQL Query.unit(unit) with four forecast fields, and Mutation.updateForecasts(unit); REST stays beside it
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>IUnitReader and IBlackoutPeriodService (Organisation set-up Contracts)
+</code></pre>
+
+<pre><code>IUnitThroughput (Flow metrics Contracts)
+</code></pre>
+
+<pre><code>IFeatureWorkReader (Work Items Contracts)
+</code></pre>
+
+<pre><code>IForecastUpdater and IForecastInputFingerprintStore (update queue and stored fingerprints, as today)
+</code></pre>
+
+<pre><code>Adapters.GraphQl and API -&gt; Forecasting.Application -&gt; Domain and the Contracts of other contexts; pages use only the entry of modules/forecasting
+</code></pre>
+
+<h4>Failures</h4>
+
+<h5>B1</h5>
+
+<pre><code>The caller may not read or change the unit, stored or not
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>error code not-allowed, no data, nothing queued, no fingerprint forgotten, no log line
+</code></pre>
+
+<h5>B2</h5>
+
+<pre><code>The caller may, and the unit does not exist
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>error code not-found, nothing queued, no log line
+</code></pre>
+
+<h5>B3</h5>
+
+<pre><code>The dates of a backtest break a rule
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>backtest is null and refusal.reason is START_TOO_RECENT, PERIOD_TOO_SHORT, HISTORY_ENDS_AFTER_START or HISTORY_START_NOT_BEFORE_ITS_END; the browser shows today&#x27;s sentence
+</code></pre>
+
+<h5>B4</h5>
+
+<pre><code>The history of a new item forecast ends before it starts
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>error code invalid-request; REST answers 500 as today
+</code></pre>
+
+<h5>B5</h5>
+
+<pre><code>One request asks for five calculations
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>refused by the cost before any calculation runs
+</code></pre>
+
+<h3>Observations</h3>
+
+<pre><code>The answer of a forecast field or of updateForecasts: values, null, a refusal reason or an error code
+</code></pre>
+
+<p>GraphQL response</p>
+
+<pre><code>which class calculated it, or how long it took
+</code></pre>
+
+<pre><code>What the Forecast tab shows, and which requests it sends and when
+</code></pre>
+
+<p>rendered DOM and captured requests</p>
+
+<pre><code>two runs of the same random forecast that give the same figures
+</code></pre>
+
+<pre><code>What a request for a new forecast leaves behind: queued forecasts, stored fingerprints, and the log lines of a check
+</code></pre>
+
+<p>queue, store and log entries</p>
+
+<pre><code>a request that was refused from one that was never sent
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>GraphQL answer against REST answer</p>
+
+<pre><code>With the same draws and the same days: the same percentiles, dates, counts, likelihood, filter notice and too-little-data mark. Names, enum spelling and the day form of a date may differ.
+</code></pre>
+
+<h3>Constructors</h3>
+
+<p>BacktestPeriods.Of</p>
+
+<p>(DateOnly start, DateOnly end, DateOnly historyStart, DateOnly historyEnd, DateOnly today) -&gt; BacktestPeriods or BacktestRefusalReason</p>
+
+<p>LeafUnitAsked</p>
+
+<p>(IUnitReader, UnitKey) -&gt; leaf unit, nothing for an upper unit, or the not-found error</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>With fixed draws, a GraphQL calculation equals the REST calculation for the same days.
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Adapter</p>
+
+<p>Modules.Forecasting.Adapters.GraphQl</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>manual forecast with items, with a target, with both
+</code></pre>
+
+<pre><code>new items over a range with a blackout day
+</code></pre>
+
+<pre><code>backtest at an allowed period
+</code></pre>
+
+<pre><code>reality check with each filter choice
+</code></pre>
+
+<pre><code>a unit with too little data
+</code></pre>
+
+<pre><code>The calculations are unchanged and shared; a row per field and choice shows a swapped percentile or a lost inversion.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L2</h4>
+
+<pre><code>The day range REST hands over has as many days and the same first day as REST counts today.
+</code></pre>
+
+<p>RoundTrip</p>
+
+<p>Adapter</p>
+
+<p>ForecastController</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>start later in the day than the end
+</code></pre>
+
+<pre><code>start earlier in the day than the end
+</code></pre>
+
+<pre><code>both at midnight
+</code></pre>
+
+<pre><code>end before start by less than 24 hours
+</code></pre>
+
+<pre><code>Only the order of the two times of day matters, so these cases cover it.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L3</h4>
+
+<pre><code>BacktestPeriods.Of names the first rule that is broken, in the order of today, and accepts dates exactly on each border.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>BacktestPeriods</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>start 14 days ago, and 13
+</code></pre>
+
+<pre><code>end 14 days after the start, and 13
+</code></pre>
+
+<pre><code>history end on the start, and a day later
+</code></pre>
+
+<pre><code>history start on its end, and a day earlier
+</code></pre>
+
+<pre><code>all four broken at once
+</code></pre>
+
+<pre><code>Four comparisons of days; each border and the order are listed.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L4</h4>
+
+<pre><code>Of several runs only the newest input shows its result; clearing the input counts as newer; a failed run changes nothing but the message.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>useForecastRun</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>the older answer comes last
+</code></pre>
+
+<pre><code>the input is cleared while a run is out
+</code></pre>
+
+<pre><code>the newer run fails
+</code></pre>
+
+<pre><code>the unit changes while a run is out
+</code></pre>
+
+<pre><code>One counter orders the runs.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L5</h4>
+
+<pre><code>updateForecasts forgets the fingerprints first, then asks once per upper unit, and answers with that number.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>ForecastRequests</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>an upper unit
+</code></pre>
+
+<pre><code>a leaf unit working for two
+</code></pre>
+
+<pre><code>a leaf unit working for none
+</code></pre>
+
+<pre><code>a missing unit
+</code></pre>
+
+<pre><code>asked again with nothing changed
+</code></pre>
+
+<pre><code>The number of units is the only variable.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<pre><code>REST can hand the day of start and the day of end to the calculation.
+</code></pre>
+
+<pre><code>REST cuts the difference of two points in time to whole days, a day range does not know the time.
+</code></pre>
+
+<pre><code>1 Jan 23:00 to 30 Jan 01:00 answers 29 days today and would answer 30.
+</code></pre>
+
+<pre><code>Reading the new expectedDate with new Date shows the same day as before.
+</code></pre>
+
+<pre><code>A day without a time is read as midnight UTC.
+</code></pre>
+
+<pre><code>2027-01-10 shows as 9 January in New York.
+</code></pre>
+
+<pre><code>The late-answer counter needs to move only when a run starts.
+</code></pre>
+
+<pre><code>Clearing the input starts no run, so an answer still out counts as the newest.
+</code></pre>
+
+<pre><code>Type 12, clear the field, and the forecast for 12 appears under an empty input.
+</code></pre>
+
+<pre><code>A cost of 250 lets one request ask for all four calculations.
+</code></pre>
+
+<pre><code>The unit field costs 10 itself.
+</code></pre>
+
+<pre><code>10 + 4 x 250 = 1010 is above 1000 and is refused.
+</code></pre>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>A backtest runs only on periods that keep the four date rules
+</code></pre>
+
+<pre><code>A forecast is compared with days it already used, or with the future
+</code></pre>
+
+<p>BacktestPeriods</p>
+
+<pre><code>four days and today
+</code></pre>
+
+<p>BacktestPeriods.Of</p>
+
+<p>Backtests</p>
+
+<pre><code>backtest answers a reason and no backtest
+</code></pre>
+
+<pre><code>A second way to build BacktestPeriods; its constructor is private and Backtests takes nothing else
+</code></pre>
+
+<h4>C2</h4>
+
+<pre><code>No calculation field gives a number to somebody who may not read the unit
+</code></pre>
+
+<pre><code>Forecasts of a unit leak
+</code></pre>
+
+<p>UnitAccessCheck</p>
+
+<pre><code>a caller, a level and a number
+</code></pre>
+
+<p>[UnitRead] on each Unit field</p>
+
+<p>the four field classes</p>
+
+<pre><code>error not-allowed and null, alike for a stored and a missing unit
+</code></pre>
+
+<pre><code>A new Unit field without [UnitRead]; AccessModuleBoundariesArchUnitTest lists the guarded fields and the read-right test fails on it
+</code></pre>
+
+<h3>States</h3>
+
+<p>Excluded</p>
+
+<pre><code>A backtest payload with both a backtest and a refusal, or with neither
+</code></pre>
+
+<p>BacktestPayload</p>
+
+<p>Excluded</p>
+
+<pre><code>A result shown under the input of another run
+</code></pre>
+
+<p>useForecastRun</p>
+
+<p>Admitted</p>
+
+<pre><code>The last result still on screen while a new run is out or after it failed, as today
+</code></pre>
+
+<p>useForecastRun</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>the four calculations
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>[UnitRead] refuses before the look-up; BacktestPeriods refuses wrong dates; the cost refuses a fifth calculation.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>the four calculations
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>A readable leaf unit reaches the same calculation that REST answers from today.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>the four calculations and the update request
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Query.unit or Mutation.updateForecasts -&gt; read or change in modules/forecasting -&gt; hook -&gt; Forecast tab or quick settings.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>asking for a new forecast
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>Indeterminate</p>
+
+<pre><code>Not applicable: the mutation puts a request into the queue of today and waits for nothing.
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>GraphQL ends a request after a time limit of the library (30 s by its documentation, not measured here); REST has none
+</code></pre>
+
+<pre><code>The figures of a forecast that finishes
+</code></pre>
+
+<pre><code>A very slow forecast shows the could-not message and keeps the last result
+</code></pre>
+
+<pre><code>A wrong or half figure
+</code></pre>
+
+<pre><code>A target very far away makes a long simulation; no bound exists today. Probe the slowest usual question in S1
+</code></pre>
+
+<p>crafter</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>The server is updated while an old browser tab is open
+</code></pre>
+
+<pre><code>The tab keeps working over REST and still reads expectedDate
+</code></pre>
+
+<pre><code>The tab shows days as before until it is loaded again
+</code></pre>
+
+<pre><code>A tab that cannot read a forecast
+</code></pre>
+
+<pre><code>REST stays until Story 6969
+</code></pre>
+
+<p>crafter</p>
+
+<h4>Y3</h4>
+
+<p>Bypass</p>
+
+<pre><code>A new Unit field without [UnitRead] or [SafeToCompress]
+</code></pre>
+
+<pre><code>No number for a unit one may not read
+</code></pre>
+
+<pre><code>An unmarked answer is sent uncompressed
+</code></pre>
+
+<pre><code>An unguarded Unit field
+</code></pre>
+
+<pre><code>AccessModuleBoundariesArchUnitTest and AFieldWithTheReadRightNamesItsUnitTest
+</code></pre>
+
+<p>crafter</p>
+
+<h4>Y4</h4>
+
+<p>Stressor</p>
+
+<pre><code>The computer of the reader stands west of UTC, or it is late in the evening
+</code></pre>
+
+<pre><code>The picked day is the day sent, and the shown day is the day answered
+</code></pre>
+
+<pre><code>None
+</code></pre>
+
+<pre><code>A day more or less
+</code></pre>
+
+<pre><code>Tests in the project that runs west of UTC
+</code></pre>
+
+<p>acceptance designer</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>Every new forecast field and the mutation are listed among the types that carry the access rule, and no other type of the module reaches Access
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~AccessModuleBoundariesArchUnitTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>T2</h4>
+
+<pre><code>The Application and Domain of Forecasting reach other contexts only through their Contracts, and only the listed callers reach them
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ForecastingModuleBoundariesArchUnitTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>T3</h4>
+
+<pre><code>Nothing of the reality check, its GraphQL field included, reaches a repository
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/RealityCheckReadOnlyArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~RealityCheckReadOnlyArchUnitTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>T4</h4>
+
+<pre><code>No test type starts a web host that the list does not name, and a class that stopped doing so leaves the list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~TestHostUseGuardTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h3>Contract tests</h3>
+
+<h4>T5</h4>
+
+<pre><code>The committed schema, from which the browser&#x27;s types are generated, is the schema the code builds
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/index.ts</p>
+
+<pre><code>The built schema equals the committed file
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~CommittedGraphQlSchemaTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>T6</h4>
+
+<pre><code>The REST address of the reality check and of the single backtest answer as before
+</code></pre>
+
+<p>POST forecast/reality-check and forecast/backtest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastRealityCheckController.cs</p>
+
+<p>API clients until Story 6969</p>
+
+<pre><code>Names, enum words, dates and status codes of the REST answers stay
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/RealityCheckWireContractTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~RealityCheckWireContractTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ManualForecasts.cs</p>
+
+<p>Create</p>
+
+<pre><code>The manual forecast of a leaf unit; nothing answers it outside HTTP
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ManualForecast.cs</p>
+
+<p>Create</p>
+
+<pre><code>Its answer: dates, item counts, likelihood, filter notice, enough data or not
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ItemCountForecast.cs</p>
+
+<p>Create</p>
+
+<pre><code>A percentile of a how-many forecast read as a count; beside ForecastDate, shared by manual, new item, backtest
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/NewItemForecasts.cs</p>
+
+<p>Create</p>
+
+<pre><code>The new item forecast of a leaf unit, with the or-less reading
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/LeafUnitAsked.cs</p>
+
+<p>Create</p>
+
+<pre><code>Looks the unit up, answers not-found, and tells a leaf from an upper unit; the helpers of Flow metrics belong to that module
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ForecastFilterChoice.cs</p>
+
+<p>Create</p>
+
+<pre><code>The filter choice as an enum of the schema and its mapping
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UnitManualForecastField.cs</p>
+
+<p>Create</p>
+
+<pre><code>manualForecast on Unit; follows UnitSleRiskField
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UnitNewItemForecastField.cs</p>
+
+<p>Create</p>
+
+<pre><code>newItemForecast on Unit; follows UnitSleRiskField
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ManualForecastAnswer.cs</p>
+
+<p>Create</p>
+
+<pre><code>Schema type ManualForecast
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/NewItemForecastAnswer.cs</p>
+
+<p>Create</p>
+
+<pre><code>Schema type NewItemForecast
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ItemCountForecastAnswer.cs</p>
+
+<p>Create</p>
+
+<pre><code>Schema type ItemCountForecast
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/index.ts</p>
+
+<p>Create</p>
+
+<pre><code>The one public entry of the module; follows modules/flow-metrics/index.ts
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/useForecastRun.ts</p>
+
+<p>Create</p>
+
+<pre><code>Waiting, late answers, kept input and result; the rule three forecasts share
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reads/manualForecastRead.ts</p>
+
+<p>Create</p>
+
+<pre><code>Document of manualForecast and its mapping to the view models
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reads/newItemForecastRead.ts</p>
+
+<p>Create</p>
+
+<pre><code>Document of newItemForecast and its mapping
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.ts</p>
+
+<p>Create</p>
+
+<pre><code>State of the manual forecast
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/ManualForecaster.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The form, moved from pages/Teams/Detail
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/ManualForecaster.test.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Its tests, moved; rows about rules go to the hook test
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/ManualForecaster.beyondTheHorizon.test.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Its tests, moved
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.ts</p>
+
+<p>Create</p>
+
+<pre><code>State of the new item forecast
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/NewItemForecaster.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The form, moved; its heading reads the kept input
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/NewItemForecaster.test.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Its tests, moved
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ManualForecastsTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Rows from the slow tests and from ForecastControllerTest, at the class they are about
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/NewItemForecastsTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Rows from the slow tests and from ForecastControllerTest, at the class they are about
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/PinnedTimeZoneTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>The row that proves the pinned time zone, without a host
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Manual and new item actions become thin; the day range of REST is built here
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the two classes and the two fields
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ItemForecastAnswer.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ForecastDate.expectedDate becomes a day
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<pre><code>Two fields, their types, and the day of ForecastDate
+</code></pre>
+
+<p>Lighthouse.Frontend/biome.json</p>
+
+<p>Extend</p>
+
+<pre><code>The entry of ManualForecaster.tsx goes; a hook takes its complexity, so no new entry
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Reads expectedDate as a calendar day
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Same, with a day
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/samples/leaf-unit-metrics-answers.json</p>
+
+<p>Extend</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/samples/size-and-estimates-answers.json</p>
+
+<p>Extend</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/samples/work-in-progress-answers.json</p>
+
+<p>Extend</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Expects the day
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Expects the day; stands in for the forms at their new place
+</code></pre>
+
+<p>Lighthouse.Frontend/src/utils/date/localDate.ts</p>
+
+<p>Extend</p>
+
+<pre><code>A year of four digits in formatLocalDate
+</code></pre>
+
+<p>Lighthouse.Frontend/src/utils/date/localDate.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Row for a year below 1000
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Composes the two parts from the module; keeps the backtest until S2
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Answers GraphQL for the two forecasts; rules go to the hook tests
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.autorun.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Its rules go to the hook tests; what is left proves the wiring
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.unitSettings.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Answers GraphQL for the two forecasts
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/ManualForecaster.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/manual
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/NewItemForecaster.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/new-items
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/ManualForecaster.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/manual
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/ManualForecaster.beyondTheHorizon.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/manual
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/NewItemForecaster.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/new-items
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor; rows about the calculation go to the two class tests, the rows for the REST history range stay here
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor of the controller
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor of the controller
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor of the controller
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/LeafUnitMetricsOverGraphQlTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesIntervalRuleIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: to the service port, on ManualForecasts
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesByDateForecastIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: to the service port, on ManualForecasts
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesDownstreamParityIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: to the service port, on ManualForecasts
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWeekendsForeverIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: to the service port, on ManualForecasts
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesLifecycleIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Takes a save-and-list row that nothing else proves
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftItemPredictionIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: rows to ManualForecastsTest
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftTeamForecastIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: rows to ManualForecastsTest
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftTestBase.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Goes with its last user
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesTestBase.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Loses what only the moved classes used
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/InstanceDayForecastWindowIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted; its row is one of ManualForecastsTest with a fixed clock
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerCalendarDayAnchorTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted; its rows go to the two class tests and PinnedTimeZoneTest
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/lighthouse.runsettings</p>
+
+<p>Extend</p>
+
+<pre><code>Its comment names the class that proves the pin
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Lines of the moved classes go
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SharedHostsDrainTheUpdateQueueGuardTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Entries of the two deleted classes go
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The two new Unit fields join the list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingApplicationLayoutArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The new Application types join the list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingUnitTestPlacementTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The two new test classes join the list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ManualAndNewItemForecastsOverGraphQlTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test src/modules/forecasting
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.test.ts</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.test.ts</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/pickedDays.westOfUtc.test.ts</p>
+
 <p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Ask Query.unit for manualForecast and newItemForecast with days, on a leaf and an upper unit, as readers and strangers, both in one request and five in one. In the browser hooks pick days, type on, clear, and let a run fail or answer late; one run west of UTC and one late in the evening.
+</code></pre>
+
+<pre><code>Same figures as REST for the same days and draws; null on an upper unit; not-allowed alike for stored and missing units, not-found for a missing one; five calculations refused. The picked day is the day sent; only the newest input shows; a failed run keeps the last result with its own heading and says today&#x27;s message.
+</code></pre>
+
+<pre><code>A swapped percentile, a lost inversion of new items, a day more or less, an empty answer instead of null, a leaked number, a late answer that replaces a newer one or returns after clearing, or a heading that reads the input of a failed run.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Move the manual and the new item calculation out of ForecastController into ManualForecasts and NewItemForecasts, and the two forms into modules/forecasting. Makes the two GraphQL fields possible without a second calculation.
+</code></pre>
+
+<pre><code>The REST answers of manual and itemprediction, the anchor day and the look of both forms
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerCalendarDayAnchorTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ForecastControllerCalendarDayAnchorTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~BlackoutForecastShiftItemPredictionIntegrationTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ForecastControllerTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>ManualForecasts.Of(leaf unit, remainingItems, target day, filter mode) and NewItemForecasts.Of(leaf unit, from, to, target day, item types) hold what the controller does today: working days from the instance&#x27;s today, blackout days, percentiles 50/70/85/95, for new items 50/30/15/5 turned into 100 - p and sorted high to low. The status fields come from the how-many run when there is a target, otherwise from the date run, as today. ManualForecast (record) carries dates as ForecastDate and counts as ItemCountForecast (percentile, count). The REST controller maps them to ManualForecastDto and keeps the echo of its input.
+</code></pre>
+
+<pre><code>IHowManySimulation.PredictWorkItemCreation keeps its DateTime parameters; NewItemForecasts passes midnights. Its stored created-items answer has only days as its key. Today a REST answer with one day less can be handed to a later question for the full range; with whole days in the calculation this no longer happens.
+</code></pre>
+
+<pre><code>Fields: UnitManualForecastField and UnitNewItemForecastField, each [ExtendObjectType(&quot;Unit&quot;)] with [UnitRead], [Cost(200)] and [SafeToCompress]. ForecastFilterChoice (AS_CONFIGURED, ON, OFF) maps to ThroughputFilterMode by a total switch. A history that ends before it starts is invalid-request, as flowMetrics answers a wrong range; there is no such answer today, REST fails with 500.
+</code></pre>
+
+<pre><code>Web: useForecastRun is the one rule for all three waiting forecasts. It builds on useDebouncedRevisionRun (300 ms), counts runs, drops every answer but the newest, keeps { input, result } together, keeps them when a run fails, and counts clearing the input or a change of the unit as newer. Nothing is asked before the reader touched an input. Every run asks the server again; no query cache. useManualForecast and useNewItemForecast hold the input and build the variables.
+</code></pre>
+
+<pre><code>Days: formatLocalDate gets a year of four digits, because typing a year passes through 0002 and 2-01-05 is no LocalDate. A half-typed target of a manual forecast counts as no target, as today; a half-typed day of a new item forecast fails with a message and keeps the last result. Headings read items, types and day from the kept input. TeamManualForecastRun is still reported once per answer that arrives, with a test.
+</code></pre>
+
+<pre><code>Failure text: the message of the error, else today&#x27;s sentence (Failed to run manual forecast. Please try again. / Failed to run new item forecast. Please try again.). askGraphQl supplies the message, so an unexpected failure of the server reads differently from the REST words Request failed with status code 500. Named for the maintainer.
+</code></pre>
+
+<pre><code>Prefactoring per file. Split now: ForecastController.cs, two calculations to ManualForecasts.cs and NewItemForecasts.cs. Moved with only their imports changed: ManualForecaster.tsx, NewItemForecaster.tsx and their tests. Not applicable, one responsibility each: ForecastingModule.cs, FlowItemForecastLoader.cs, flowItemFields.ts, localDate.ts. ItemForecastAnswer.cs keeps its four small types: one answer, and a split helps nothing here.
+</code></pre>
+
+<pre><code>Slow tests: the four RecurringBlackoutRules classes and the two BlackoutForecastShift classes ask ManualForecasts at the service port or below; the rows that only save and list a rule are deleted where RecurringBlackoutRulesLifecycleIntegrationTest proves them, otherwise they go there. InstanceDayForecastWindow and ForecastControllerCalendarDayAnchor become rows of ManualForecastsTest and NewItemForecastsTest with a fixed clock; the row about the pinned time zone of the test host is kept in a small class without a host. Their lines leave HostUsersStillToMove.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>ManualForecasts</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ManualForecasts.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The manual forecast of a leaf unit; nothing answers it outside HTTP
+</code></pre>
+
+<p>ManualForecast</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ManualForecast.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Its answer: dates, item counts, likelihood, filter notice, enough data or not
+</code></pre>
+
+<p>ItemCountForecast</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ItemCountForecast.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>A percentile of a how-many forecast read as a count; beside ForecastDate, shared by manual, new item, backtest
+</code></pre>
+
+<p>NewItemForecasts</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/NewItemForecasts.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The new item forecast of a leaf unit, with the or-less reading
+</code></pre>
+
+<p>LeafUnitAsked</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/LeafUnitAsked.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Looks the unit up, answers not-found, and tells a leaf from an upper unit; the helpers of Flow metrics belong to that module
+</code></pre>
+
+<p>ForecastFilterChoice</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ForecastFilterChoice.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The filter choice as an enum of the schema and its mapping
+</code></pre>
+
+<p>UnitManualForecastField</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UnitManualForecastField.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>manualForecast on Unit; follows UnitSleRiskField
+</code></pre>
+
+<p>UnitNewItemForecastField</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UnitNewItemForecastField.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>newItemForecast on Unit; follows UnitSleRiskField
+</code></pre>
+
+<p>ManualForecastAnswer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ManualForecastAnswer.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Schema type ManualForecast
+</code></pre>
+
+<p>NewItemForecastAnswer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/NewItemForecastAnswer.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Schema type NewItemForecast
+</code></pre>
+
+<p>ItemCountForecastAnswer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ItemCountForecastAnswer.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Schema type ItemCountForecast
+</code></pre>
+
+<p>index</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/index.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>The one public entry of the module; follows modules/flow-metrics/index.ts
+</code></pre>
+
+<p>useForecastRun</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/useForecastRun.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Waiting, late answers, kept input and result; the rule three forecasts share
+</code></pre>
+
+<p>manualForecastRead</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reads/manualForecastRead.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Document of manualForecast and its mapping to the view models
+</code></pre>
+
+<p>newItemForecastRead</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reads/newItemForecastRead.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Document of newItemForecast and its mapping
+</code></pre>
+
+<p>useManualForecast</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>State of the manual forecast
+</code></pre>
+
+<p>ManualForecaster</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/ManualForecaster.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The form, moved from pages/Teams/Detail
+</code></pre>
+
+<p>ManualForecaster.test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/ManualForecaster.test.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>Its tests, moved; rows about rules go to the hook test
+</code></pre>
+
+<p>ManualForecaster.beyondTheHorizon.test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/ManualForecaster.beyondTheHorizon.test.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>Its tests, moved
+</code></pre>
+
+<p>useNewItemForecast</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>State of the new item forecast
+</code></pre>
+
+<p>NewItemForecaster</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/NewItemForecaster.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The form, moved; its heading reads the kept input
+</code></pre>
+
+<p>NewItemForecaster.test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/NewItemForecaster.test.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>Its tests, moved
+</code></pre>
+
+<p>ManualForecastsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ManualForecastsTest.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Rows from the slow tests and from ForecastControllerTest, at the class they are about
+</code></pre>
+
+<p>NewItemForecastsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/NewItemForecastsTest.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Rows from the slow tests and from ForecastControllerTest, at the class they are about
+</code></pre>
+
+<p>PinnedTimeZoneTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/PinnedTimeZoneTest.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The row that proves the pinned time zone, without a host
+</code></pre>
+
+<p>ForecastController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>Manual and new item actions become thin; the day range of REST is built here
+</code></pre>
+
+<p>ForecastingModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the two classes and the two fields
+</code></pre>
+
+<p>ItemForecastAnswer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ItemForecastAnswer.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>ForecastDate.expectedDate becomes a day
+</code></pre>
+
+<p>ForecastDate</p>
+
+<p>Lighthouse.Frontend/schema.graphql:224</p>
+
+<p>Extend</p>
+
+<pre><code>Two fields, their types, and the day of ForecastDate
+</code></pre>
+
+<p>noExcessiveCognitiveComplexity</p>
+
+<p>Lighthouse.Frontend/biome.json:67</p>
+
+<p>Extend</p>
+
+<pre><code>The entry of ManualForecaster.tsx goes; a hook takes its complexity, so no new entry
+</code></pre>
+
+<p>expectedDate</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts:82</p>
+
+<p>Extend</p>
+
+<pre><code>Reads expectedDate as a calendar day
+</code></pre>
+
+<p>expectedDate</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.test.ts:46</p>
+
+<p>Extend</p>
+
+<pre><code>Same, with a day
+</code></pre>
+
+<p>expectedDate</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/samples/leaf-unit-metrics-answers.json:52</p>
+
+<p>Extend</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>expectedDate</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/samples/size-and-estimates-answers.json:32</p>
+
+<p>Extend</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>expectedDate</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/samples/work-in-progress-answers.json:1080</p>
+
+<p>Extend</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>server</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx:30</p>
+
+<p>Extend</p>
+
+<pre><code>Expects the day
+</code></pre>
+
+<p>server</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx:37</p>
+
+<p>Extend</p>
+
+<pre><code>Expects the day; stands in for the forms at their new place
+</code></pre>
+
+<p>formatLocalDate</p>
+
+<p>Lighthouse.Frontend/src/utils/date/localDate.ts:15</p>
+
+<p>Extend</p>
+
+<pre><code>A year of four digits in formatLocalDate
+</code></pre>
+
+<p>formatLocalDate</p>
+
+<p>Lighthouse.Frontend/src/utils/date/localDate.test.ts:110</p>
+
+<p>Extend</p>
+
+<pre><code>Row for a year below 1000
+</code></pre>
+
+<p>TeamForecastView</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx:40</p>
+
+<p>Extend</p>
+
+<pre><code>Composes the two parts from the module; keeps the backtest until S2
+</code></pre>
+
+<p>TeamForecastView</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.test.tsx:16</p>
+
+<p>Extend</p>
+
+<pre><code>Answers GraphQL for the two forecasts; rules go to the hook tests
+</code></pre>
+
+<p>TeamForecastView</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.autorun.test.tsx:8</p>
+
+<p>Extend</p>
+
+<pre><code>Its rules go to the hook tests; what is left proves the wiring
+</code></pre>
+
+<p>TeamForecastView</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.unitSettings.test.tsx:11</p>
+
+<p>Extend</p>
+
+<pre><code>Answers GraphQL for the two forecasts
+</code></pre>
+
+<p>ManualForecaster</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/ManualForecaster.tsx:87</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/manual
+</code></pre>
+
+<p>NewItemForecaster</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/NewItemForecaster.tsx:28</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/new-items
+</code></pre>
+
+<p>ManualForecaster</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/ManualForecaster.test.tsx:13</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/manual
+</code></pre>
+
+<p>ManualForecaster</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/ManualForecaster.beyondTheHorizon.test.tsx:7</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/manual
+</code></pre>
+
+<p>NewItemForecaster</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/NewItemForecaster.test.tsx:10</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/new-items
+</code></pre>
+
+<p>ForecastControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor; rows about the calculation go to the two class tests, the rows for the REST history range stay here
+</code></pre>
+
+<p>ReportsAtThePortTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs:44</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor of the controller
+</code></pre>
+
+<p>ForecastFilterTeamForecastIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor of the controller
+</code></pre>
+
+<p>ForecastFilterBacktestIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs:24</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor of the controller
+</code></pre>
+
+<p>LeafUnitMetricsOverGraphQlTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/LeafUnitMetricsOverGraphQlTest.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>SizeAndEstimatesOverGraphQlTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>WorkInProgressAndPredictabilityOverGraphQlTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs:29</p>
+
+<p>Extend</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>RecurringBlackoutRulesIntervalRuleIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesIntervalRuleIntegrationTest.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: to the service port, on ManualForecasts
+</code></pre>
+
+<p>RecurringBlackoutRulesByDateForecastIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesByDateForecastIntegrationTest.cs:19</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: to the service port, on ManualForecasts
+</code></pre>
+
+<p>RecurringBlackoutRulesDownstreamParityIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesDownstreamParityIntegrationTest.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: to the service port, on ManualForecasts
+</code></pre>
+
+<p>RecurringBlackoutRulesWeekendsForeverIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWeekendsForeverIntegrationTest.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: to the service port, on ManualForecasts
+</code></pre>
+
+<p>RecurringBlackoutRulesLifecycleIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesLifecycleIntegrationTest.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>Takes a save-and-list row that nothing else proves
+</code></pre>
+
+<p>BlackoutForecastShiftItemPredictionIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftItemPredictionIntegrationTest.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: rows to ManualForecastsTest
+</code></pre>
+
+<p>BlackoutForecastShiftTeamForecastIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftTeamForecastIntegrationTest.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: rows to ManualForecastsTest
+</code></pre>
+
+<p>BlackoutForecastShiftTestBase</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftTestBase.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>Goes with its last user
+</code></pre>
+
+<p>RecurringBlackoutRulesTestBase</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesTestBase.cs:23</p>
+
+<p>Extend</p>
+
+<pre><code>Loses what only the moved classes used
+</code></pre>
+
+<p>InstanceDayForecastWindowIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/InstanceDayForecastWindowIntegrationTest.cs:27</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted; its row is one of ManualForecastsTest with a fixed clock
+</code></pre>
+
+<p>ForecastControllerCalendarDayAnchorTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerCalendarDayAnchorTest.cs:27</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted; its rows go to the two class tests and PinnedTimeZoneTest
+</code></pre>
+
+<p>ForecastControllerCalendarDayAnchorTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/lighthouse.runsettings:12</p>
+
+<p>Extend</p>
+
+<pre><code>Its comment names the class that proves the pin
+</code></pre>
+
+<p>TestHostUseGuardTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>Lines of the moved classes go
+</code></pre>
+
+<p>SharedHostsDrainTheUpdateQueueGuardTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SharedHostsDrainTheUpdateQueueGuardTest.cs:20</p>
+
+<p>Extend</p>
+
+<pre><code>Entries of the two deleted classes go
+</code></pre>
+
+<p>AccessModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:36</p>
+
+<p>Extend</p>
+
+<pre><code>The two new Unit fields join the list
+</code></pre>
+
+<p>ForecastingApplicationLayoutArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingApplicationLayoutArchUnitTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>The new Application types join the list
+</code></pre>
+
+<p>ForecastingUnitTestPlacementTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingUnitTestPlacementTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>The two new test classes join the list
+</code></pre>
+
+<p>ForecastDate</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastDate.cs:7</p>
+
+<p>Reuse</p>
+
+<pre><code>Percentile to date stays in one place; its DateTime stays for REST
+</code></pre>
+
+<p>useDebouncedRevisionRun</p>
+
+<p>Lighthouse.Frontend/src/hooks/useDebouncedRevisionRun.ts:10</p>
+
+<p>Reuse</p>
+
+<pre><code>The 300 ms wait, used by useForecastRun and useDateRange; not changed
+</code></pre>
+
+<p>askGraphQl</p>
+
+<p>Lighthouse.Frontend/src/services/Api/askGraphQl.ts:68</p>
+
+<p>Reuse</p>
+
+<pre><code>Refusals and failures as today for every module
+</code></pre>
+
+<p>UnitAccessCheck</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Access/Adapters/GraphQl/UnitAccessCheck.cs:19</p>
+
+<p>Reuse</p>
+
+<pre><code>The rule behind [UnitRead] and [UnitWrite]
+</code></pre>
+
+<p>WhenForecast</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/WhenForecast.ts:20</p>
+
+<p>Reuse</p>
+
+<pre><code>View models Deliveries and items show too; stay until Story 6961
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ManualForecasts.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The manual forecast of a leaf unit; nothing answers it outside HTTP
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ManualForecast.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Its answer: dates, item counts, likelihood, filter notice, enough data or not
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ItemCountForecast.cs</p>
+
+<p>Changed</p>
+
+<pre><code>A percentile of a how-many forecast read as a count; beside ForecastDate, shared by manual, new item, backtest
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/NewItemForecasts.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new item forecast of a leaf unit, with the or-less reading
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/LeafUnitAsked.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Looks the unit up, answers not-found, and tells a leaf from an upper unit; the helpers of Flow metrics belong to that module
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ForecastFilterChoice.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The filter choice as an enum of the schema and its mapping
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UnitManualForecastField.cs</p>
+
+<p>Changed</p>
+
+<pre><code>manualForecast on Unit; follows UnitSleRiskField
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UnitNewItemForecastField.cs</p>
+
+<p>Changed</p>
+
+<pre><code>newItemForecast on Unit; follows UnitSleRiskField
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ManualForecastAnswer.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Schema type ManualForecast
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/NewItemForecastAnswer.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Schema type NewItemForecast
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ItemCountForecastAnswer.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Schema type ItemCountForecast
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/index.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The one public entry of the module; follows modules/flow-metrics/index.ts
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/useForecastRun.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Waiting, late answers, kept input and result; the rule three forecasts share
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reads/manualForecastRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Document of manualForecast and its mapping to the view models
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reads/newItemForecastRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Document of newItemForecast and its mapping
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/useManualForecast.ts</p>
+
+<p>Changed</p>
+
+<pre><code>State of the manual forecast
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/ManualForecaster.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The form, moved from pages/Teams/Detail
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/ManualForecaster.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Its tests, moved; rows about rules go to the hook test
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/manual/ManualForecaster.beyondTheHorizon.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Its tests, moved
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/useNewItemForecast.ts</p>
+
+<p>Changed</p>
+
+<pre><code>State of the new item forecast
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/NewItemForecaster.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The form, moved; its heading reads the kept input
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/new-items/NewItemForecaster.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Its tests, moved
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ManualForecastsTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Rows from the slow tests and from ForecastControllerTest, at the class they are about
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/NewItemForecastsTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Rows from the slow tests and from ForecastControllerTest, at the class they are about
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/PinnedTimeZoneTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The row that proves the pinned time zone, without a host
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Manual and new item actions become thin; the day range of REST is built here
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers the two classes and the two fields
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ItemForecastAnswer.cs</p>
+
+<p>Changed</p>
+
+<pre><code>ForecastDate.expectedDate becomes a day
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Changed</p>
+
+<pre><code>Two fields, their types, and the day of ForecastDate
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/biome.json</p>
+
+<p>Changed</p>
+
+<pre><code>The entry of ManualForecaster.tsx goes; a hook takes its complexity, so no new entry
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Reads expectedDate as a calendar day
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Same, with a day
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/samples/leaf-unit-metrics-answers.json</p>
+
+<p>Changed</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/samples/size-and-estimates-answers.json</p>
+
+<p>Changed</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/samples/work-in-progress-answers.json</p>
+
+<p>Changed</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/SizeAndEstimatesOutsideTheTab.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Expects the day
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Expects the day; stands in for the forms at their new place
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/utils/date/localDate.ts</p>
+
+<p>Changed</p>
+
+<pre><code>A year of four digits in formatLocalDate
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/utils/date/localDate.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Row for a year below 1000
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Composes the two parts from the module; keeps the backtest until S2
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Answers GraphQL for the two forecasts; rules go to the hook tests
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.autorun.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Its rules go to the hook tests; what is left proves the wiring
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.unitSettings.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Answers GraphQL for the two forecasts
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/ManualForecaster.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/manual
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/NewItemForecaster.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/new-items
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/ManualForecaster.test.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/manual
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/ManualForecaster.beyondTheHorizon.test.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/manual
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/NewItemForecaster.test.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/new-items
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New constructor; rows about the calculation go to the two class tests, the rows for the REST history range stay here
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New constructor of the controller
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New constructor of the controller
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New constructor of the controller
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/LeafUnitMetricsOverGraphQlTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/SizeAndEstimatesOverGraphQlTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/WorkInProgressAndPredictabilityOverGraphQlTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>expectedDate as a day
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesIntervalRuleIntegrationTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: to the service port, on ManualForecasts
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesByDateForecastIntegrationTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: to the service port, on ManualForecasts
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesDownstreamParityIntegrationTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: to the service port, on ManualForecasts
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesWeekendsForeverIntegrationTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: to the service port, on ManualForecasts
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesLifecycleIntegrationTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Takes a save-and-list row that nothing else proves
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftItemPredictionIntegrationTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: rows to ManualForecastsTest
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftTeamForecastIntegrationTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: rows to ManualForecastsTest
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlackoutForecastShiftTestBase.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Goes with its last user
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/RecurringBlackoutRulesTestBase.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Loses what only the moved classes used
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/InstanceDayForecastWindowIntegrationTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted; its row is one of ManualForecastsTest with a fixed clock
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerCalendarDayAnchorTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted; its rows go to the two class tests and PinnedTimeZoneTest
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/lighthouse.runsettings</p>
+
+<p>Changed</p>
+
+<pre><code>Its comment names the class that proves the pin
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Lines of the moved classes go
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SharedHostsDrainTheUpdateQueueGuardTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Entries of the two deleted classes go
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The two new Unit fields join the list
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingApplicationLayoutArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new Application types join the list
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingUnitTestPlacementTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The two new test classes join the list
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ForecastService.ts</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Two calls lose their last user; the file goes as a whole in S3
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/FlowItemForecastLoader.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Hands the Application record over as before
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.EndToEndTests/tests/models/teams/TeamDetailPage.ts</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Same screen; run the Forecast specs once, because an API and its form change
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>ForecastDate.expectedDate</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/ItemForecastAnswer.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>From a point in time to a day.
+</code></pre>
+
+<p>ForecastDate.expectedDate</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Same release; reads a calendar day.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>Query.unit(...) { manualForecast newItemForecast }; the manual and new item part of the Forecast tab
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IForecastService, IHowManySimulation, IForecastThroughput
+</code></pre>
+
+<pre><code>IUnitReader, IBlackoutPeriodService, ILighthouseClock
+</code></pre>
+
+<pre><code>fields and ForecastController -&gt; ManualForecasts, NewItemForecasts -&gt; Contracts
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y5</h6>
+
+<p>Stressor</p>
+
+<pre><code>A run fails after the reader changed the input
+</code></pre>
+
+<pre><code>The last result and the input it belongs to
+</code></pre>
+
+<pre><code>The message at the edge of the screen
+</code></pre>
+
+<pre><code>Figures under the wrong heading
+</code></pre>
+
+<pre><code>Hook tests of useManualForecast and useNewItemForecast
+</code></pre>
+
+<p>acceptance designer</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/BacktestPeriods.cs</p>
+
+<p>Create</p>
+
+<pre><code>The four date rules and their order; today they are a private method of the controller
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/BacktestRefusalReason.cs</p>
+
+<p>Create</p>
+
+<pre><code>Why the periods do not fit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Backtests.cs</p>
+
+<p>Create</p>
+
+<pre><code>The backtest of a leaf unit; nothing answers it outside HTTP
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Backtest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Its answer: periods, percentiles, what was finished, filter notice
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UnitBacktestField.cs</p>
+
+<p>Create</p>
+
+<pre><code>backtest on Unit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/BacktestInput.cs</p>
+
+<p>Create</p>
+
+<pre><code>Schema input BacktestInput
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/BacktestPayload.cs</p>
+
+<p>Create</p>
+
+<pre><code>A backtest or a refusal; follows ReportPayload
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/BacktestAnswer.cs</p>
+
+<p>Create</p>
+
+<pre><code>Schema type Backtest
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/BacktestRefusal.cs</p>
+
+<p>Create</p>
+
+<pre><code>Schema type with the reason as an enum
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UnitRealityCheckField.cs</p>
+
+<p>Create</p>
+
+<pre><code>realityCheck on Unit
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/RealityCheckAnswer.cs</p>
+
+<p>Create</p>
+
+<pre><code>Schema types of the reality check
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/RealityCheckReadings.cs</p>
+
+<p>Create</p>
+
+<pre><code>The six enums of the reality check and their mappings
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reads/backtestRead.ts</p>
+
+<p>Create</p>
+
+<pre><code>Document of backtest and its mapping
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reads/realityCheckRead.ts</p>
+
+<p>Create</p>
+
+<pre><code>Document of realityCheck and its mapping
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/useBacktest.ts</p>
+
+<p>Create</p>
+
+<pre><code>State of the backtest
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/backtestRefusalSentence.ts</p>
+
+<p>Create</p>
+
+<pre><code>The four sentences
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestForecaster.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The form, moved
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestResultDisplay.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The result, moved
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestForecaster.test.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Its tests, moved
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestResultDisplay.test.tsx</p>
+
+<p>Create</p>
+
+<pre><code>Its tests, moved
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/useRealityCheck.ts</p>
+
+<p>Create</p>
+
+<pre><code>Runs the check once at a time and reports its use
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckWiring.test.tsx</p>
+
+<p>Create</p>
+
+<pre><code>What is left of the six slow files: button, dialog, message
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/ForecastGrade.ts</p>
+
+<p>Create</p>
+
+<pre><code>The grade that colors.ts and the module share
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/BacktestPeriodsTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Both sides of each border and the order
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/BacktestsTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Rows of ForecastControllerTest about the calculation
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/ForecastRealityCheck.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/ForecastRealityCheck.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckDialog.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckDialog.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckGradedCell.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckGradedCell.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckHeadline.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckHeadline.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckLegend.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckLegend.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckLevelLabel.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckLevelLabel.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckLevelRow.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckLevelRow.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckPeriodGroup.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckPeriodGroup.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckSummary.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckSummary.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckTable.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckTable.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckWindowBadge.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckWindowBadge.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/realityCheckCopy.ts</p>
+
+<p>Create</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/realityCheckCopy.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/realityCheckGrading.ts</p>
+
+<p>Create</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/realityCheckGrading.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/realityCheckCopy.test.ts</p>
+
+<p>Create</p>
+
+<pre><code>Its tests, moved; takes the rows of the slow component tests
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/realityCheckCopy.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/realityCheckGrading.test.ts</p>
+
+<p>Create</p>
+
+<pre><code>Its tests, moved; takes the rows of the slow component tests
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/realityCheckGrading.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The backtest action becomes thin; keeps dates before existence
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastRealityCheckController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Loses capacity, filter status and log line
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastRealityCheckService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Reads the capacity, adds the filter status, writes the log line
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/IForecastRealityCheckService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Run without the capacity
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers Backtests and the two fields
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<pre><code>Two fields with their types and enums
+</code></pre>
+
+<p>Lighthouse.Frontend/biome.json</p>
+
+<p>Extend</p>
+
+<pre><code>Entries of BacktestForecaster.tsx and TeamForecastView.tsx go when their state is in hooks
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/index.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Exports the backtest and the reality check
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/forecast/useForecastReads.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Takes day ranges instead of BacktestResult
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/forecast/useForecastReads.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Same
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>The backtest at its new place
+</code></pre>
+
+<p>Lighthouse.Frontend/src/utils/theme/colors.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Imports ForecastGrade from its own file
+</code></pre>
+
+<p>Lighthouse.Frontend/src/utils/theme/colors.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Same
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/RealityCheckResult.ts</p>
+
+<p>Extend</p>
+
+<pre><code>ForecastGrade leaves; the rest goes in S3
+</code></pre>
+
+<p>Lighthouse.Frontend/src/tests/RealityCheckFixture.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Answers GraphQL; loses what only the deleted files used
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Only composes the module; no forecast state left
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Answers GraphQL for the backtest
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/BacktestForecaster.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/backtest
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/BacktestResultDisplay.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/backtest
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/BacktestForecaster.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/backtest
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/BacktestResultDisplay.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Moved to modules/forecasting/backtest
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.compact.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.dialog.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.grading.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.summary.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.trigger.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.usageData.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor; rows about the backtest calculation leave, status and sentences stay
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor of the controller
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor of the controller
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks Backtests
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/Slice01OneSentenceAboutYourSamplingWindowScenarios.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: rules to unit level, few rows stay
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/Slice01OneSentenceAboutYourSamplingWindowSpecifications.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Loses the steps of the moved rows
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/Slice06AnOperatorSeesEveryRealityCheckScenarios.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: to the service port
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/Slice06AnOperatorSeesEveryRealityCheckSpecifications.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Starts no host
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckAtThePortTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Calls the new Run and registers what it needs
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckQueryCountTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Calls the new Run
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckOnAWebHost.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Loses what only Slice06 used
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/RealityCheckWireContractTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Keeps the wire rows; rows about rules move
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRealityCheckServiceTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New Run, filter status, log line, rows about windows
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/RealityCheckVerdictPolicyTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Takes the rows about grading
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers what the check now asks for
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The line of Slice06 goes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The two new Unit fields join the list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingApplicationLayoutArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The new Application types join the list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingDomainLayoutArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The new Domain types join the list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingUnitTestPlacementTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The two new test classes join the list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~BacktestAndRealityCheckOverGraphQlTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test src/modules/forecasting
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/useBacktest.test.ts</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/backtestRefusalSentence.test.ts</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/useRealityCheck.test.ts</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Ask Query.unit for backtest and realityCheck on a leaf and an upper unit, as readers and strangers, at both sides of each date rule and with each filter choice, and for all four calculations in one request. In the browser hooks pick wrong dates, let answers come late or fail, and run the check twice.
+</code></pre>
+
+<pre><code>Same figures as REST for the same days and draws; one reason per broken date rule, shown in today&#x27;s sentence; null on an upper unit, even with wrong dates; not-allowed and not-found as in S1; four calculations in one request are answered. Each check that runs writes today&#x27;s log line once, a refused one writes none.
+</code></pre>
+
+<pre><code>A wrong or missing reason at a border, a reason on an upper unit, a figure or reading other than REST, a request for four refused, a log line missing, doubled or written for a refused request, or a second check started while one runs.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<p>P10</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Move the backtest and its date rules out of ForecastController, and capacity, filter status and log line of the reality check into its service; move their components, copy and grading into modules/forecasting. Makes the two GraphQL fields possible on the same classes.
+</code></pre>
+
+<pre><code>The REST answers of backtest and reality-check, the order of refusals, the words of the log line, and the look of both parts
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/RealityCheckWireContractTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~RealityCheckWireContractTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~Slice06AnOperatorSeesEveryRealityCheckTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ForecastControllerTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>BacktestPeriods (Domain) owns the four date rules and their order: START_TOO_RECENT, PERIOD_TOO_SHORT, HISTORY_ENDS_AFTER_START, HISTORY_START_NOT_BEFORE_ITS_END. Backtests.Of(leaf unit, periods, filter mode) takes only checked periods. BacktestPayload holds a backtest or a refusal, never both, as ReportPayload does. REST maps a reason to today&#x27;s English sentence with status 400; the browser holds the same four sentences in backtestRefusalSentence.ts.
+</code></pre>
+
+<pre><code>The backtest field finds the level first and answers null on an upper unit; only then it reads the dates. REST checks the dates before the unit exists, as today. The payload is an answer, so a refusal is no GraphQL error; useBacktest turns it into the failure of a run: the message, and the last result stays.
+</code></pre>
+
+<pre><code>IForecastRealityCheckService.Run(leaf unit, filter mode) loses its capacity parameter. The service reads the capacity, adds the filter status and writes the log line before the run, with the same words and the same values on, off, none. It gets seven dependencies, the limit; one more means a split. Only the category of the line changes, from the controller to the service. ForecastFilterChoice AS_CONFIGURED is none in the line.
+</code></pre>
+
+<pre><code>realityCheck answers types of its own: RealityCheck with periods, checks per window and horizon, counts, levels and the sound window; enums Determination, CellOutcome, LevelReading, SufficiencyReason, CurrentSettingStanding, NotTestedReason. It leaves out the id and name of the leaf unit, because the question names the unit. Days are LocalDate.
+</code></pre>
+
+<pre><code>Web: useBacktest uses useForecastRun with the four days and the filter; useRealityCheck has no wait and no late answer, its button is blocked while it runs. useThroughputOfBacktest of Flow metrics takes the two day ranges of the kept input instead of BacktestResult. ForecastGrade gets a file of its own in models/Forecasts, because utils/theme/colors.ts reads it and must not reach into a module. The usage event of the check is sent only when its dialog is still open, as today, with a test.
+</code></pre>
+
+<pre><code>Failure text as in S1, with today&#x27;s fallbacks Failed to run backtest. Please try again. and The reality check could not be run. Please try again.
+</code></pre>
+
+<pre><code>Prefactoring per file. Split now: ForecastController.cs, backtest to Backtests.cs, Backtest.cs, BacktestPeriods.cs, BacktestRefusalReason.cs; RealityCheckResult.ts, ForecastGrade to ForecastGrade.ts. Moved with only their imports changed: BacktestForecaster.tsx, BacktestResultDisplay.tsx, ForecastRealityCheck.tsx, the ten RealityCheck components, realityCheckCopy.ts, realityCheckGrading.ts. Not applicable, one responsibility each: ForecastRealityCheckService.cs, its interface, ForecastingModule.cs, useForecastReads.ts, colors.ts.
+</code></pre>
+
+<pre><code>Slow tests. Read Slice01OneSentenceAboutYourSamplingWindow first: a row about grading, coverage or the sound window goes to RealityCheckVerdictPolicyTest, a row about windows and periods to ForecastRealityCheckServiceTest, a repeat is deleted; a few rows stay at the port. Slice06 goes to the service port without a host: one row per filter choice for the line, one for a missing unit. RealityCheckWireContractTest keeps names, enum words, null members, dates, status codes and the single backtest; rows about rules move or go. The six frontend files shrink to one wiring test; their copy and grading rows go to realityCheckCopy.test.ts and realityCheckGrading.test.ts.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>BacktestPeriods</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/BacktestPeriods.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The four date rules and their order; today they are a private method of the controller
+</code></pre>
+
+<p>BacktestRefusalReason</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/BacktestRefusalReason.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Why the periods do not fit
+</code></pre>
+
+<p>Backtests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Backtests.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The backtest of a leaf unit; nothing answers it outside HTTP
+</code></pre>
+
+<p>Backtest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Backtest.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Its answer: periods, percentiles, what was finished, filter notice
+</code></pre>
+
+<p>UnitBacktestField</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UnitBacktestField.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>backtest on Unit
+</code></pre>
+
+<p>BacktestInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/BacktestInput.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Schema input BacktestInput
+</code></pre>
+
+<p>BacktestPayload</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/BacktestPayload.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>A backtest or a refusal; follows ReportPayload
+</code></pre>
+
+<p>BacktestAnswer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/BacktestAnswer.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Schema type Backtest
+</code></pre>
+
+<p>BacktestRefusal</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/BacktestRefusal.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Schema type with the reason as an enum
+</code></pre>
+
+<p>UnitRealityCheckField</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UnitRealityCheckField.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>realityCheck on Unit
+</code></pre>
+
+<p>RealityCheckAnswer</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/RealityCheckAnswer.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Schema types of the reality check
+</code></pre>
+
+<p>RealityCheckReadings</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/RealityCheckReadings.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>The six enums of the reality check and their mappings
+</code></pre>
+
+<p>backtestRead</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reads/backtestRead.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Document of backtest and its mapping
+</code></pre>
+
+<p>realityCheckRead</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reads/realityCheckRead.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Document of realityCheck and its mapping
+</code></pre>
+
+<p>useBacktest</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/useBacktest.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>State of the backtest
+</code></pre>
+
+<p>backtestRefusalSentence</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/backtestRefusalSentence.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>The four sentences
+</code></pre>
+
+<p>BacktestForecaster</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestForecaster.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The form, moved
+</code></pre>
+
+<p>BacktestResultDisplay</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestResultDisplay.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The result, moved
+</code></pre>
+
+<p>BacktestForecaster.test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestForecaster.test.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>Its tests, moved
+</code></pre>
+
+<p>BacktestResultDisplay.test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestResultDisplay.test.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>Its tests, moved
+</code></pre>
+
+<p>useRealityCheck</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/useRealityCheck.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Runs the check once at a time and reports its use
+</code></pre>
+
+<p>RealityCheckWiring.test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckWiring.test.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>What is left of the six slow files: button, dialog, message
+</code></pre>
+
+<p>ForecastGrade</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/ForecastGrade.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>The grade that colors.ts and the module share
+</code></pre>
+
+<p>BacktestPeriodsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/BacktestPeriodsTest.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Both sides of each border and the order
+</code></pre>
+
+<p>BacktestsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/BacktestsTest.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Rows of ForecastControllerTest about the calculation
+</code></pre>
+
+<p>ForecastRealityCheck</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/ForecastRealityCheck.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>ForecastRealityCheck</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/ForecastRealityCheck.tsx:28</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>RealityCheckDialog</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckDialog.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>RealityCheckDialog</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckDialog.tsx:57</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>RealityCheckGradedCell</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckGradedCell.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>RealityCheckGradedCell</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckGradedCell.tsx:47</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>RealityCheckHeadline</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckHeadline.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>RealityCheckHeadline</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckHeadline.tsx:28</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>RealityCheckLegend</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckLegend.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>RealityCheckLegend</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckLegend.tsx:69</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>RealityCheckLevelLabel</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckLevelLabel.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>RealityCheckLevelLabel</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckLevelLabel.tsx:12</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>RealityCheckLevelRow</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckLevelRow.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>RealityCheckLevelRow</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckLevelRow.tsx:51</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>RealityCheckPeriodGroup</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckPeriodGroup.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>RealityCheckPeriodGroup</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckPeriodGroup.tsx:106</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>RealityCheckSummary</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckSummary.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>RealityCheckSummary</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckSummary.tsx:13</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>RealityCheckTable</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckTable.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>RealityCheckTable</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckTable.tsx:22</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>RealityCheckWindowBadge</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckWindowBadge.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>RealityCheckWindowBadge</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckWindowBadge.tsx:26</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>realityCheckCopy</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/realityCheckCopy.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>countOf</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/realityCheckCopy.ts:15</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>realityCheckGrading</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/realityCheckGrading.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>gradedCheckAt</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/realityCheckGrading.ts:29</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>realityCheckCopy.test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/realityCheckCopy.test.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Its tests, moved; takes the rows of the slow component tests
+</code></pre>
+
+<p>realityCheckCopy</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/realityCheckCopy.test.ts:39</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>realityCheckGrading.test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/realityCheckGrading.test.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>Its tests, moved; takes the rows of the slow component tests
+</code></pre>
+
+<p>realityCheckGrading</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/realityCheckGrading.test.ts:21</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>ForecastController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>The backtest action becomes thin; keeps dates before existence
+</code></pre>
+
+<p>ForecastRealityCheckController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastRealityCheckController.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>Loses capacity, filter status and log line
+</code></pre>
+
+<p>ForecastRealityCheckService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastRealityCheckService.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Reads the capacity, adds the filter status, writes the log line
+</code></pre>
+
+<p>IForecastRealityCheckService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/IForecastRealityCheckService.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>Run without the capacity
+</code></pre>
+
+<p>ForecastingModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Registers Backtests and the two fields
+</code></pre>
+
+<p>ForecastDate</p>
+
+<p>Lighthouse.Frontend/schema.graphql:224</p>
+
+<p>Extend</p>
+
+<pre><code>Two fields with their types and enums
+</code></pre>
+
+<p>noExcessiveCognitiveComplexity</p>
+
+<p>Lighthouse.Frontend/biome.json:67</p>
+
+<p>Extend</p>
+
+<pre><code>Entries of BacktestForecaster.tsx and TeamForecastView.tsx go when their state is in hooks
+</code></pre>
+
+<p>useThroughputOfBacktest</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/forecast/useForecastReads.ts:48</p>
+
+<p>Extend</p>
+
+<pre><code>Takes day ranges instead of BacktestResult
+</code></pre>
+
+<p>useThroughputOfBacktest</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/forecast/useForecastReads.test.ts:7</p>
+
+<p>Extend</p>
+
+<pre><code>Same
+</code></pre>
+
+<p>server</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx:37</p>
+
+<p>Extend</p>
+
+<pre><code>The backtest at its new place
+</code></pre>
+
+<p>ForecastGrade</p>
+
+<p>Lighthouse.Frontend/src/utils/theme/colors.ts:15</p>
+
+<p>Extend</p>
+
+<pre><code>Imports ForecastGrade from its own file
+</code></pre>
+
+<p>ForecastGrade</p>
+
+<p>Lighthouse.Frontend/src/utils/theme/colors.test.ts:4</p>
+
+<p>Extend</p>
+
+<pre><code>Same
+</code></pre>
+
+<p>RealityCheckResult</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/RealityCheckResult.ts:133</p>
+
+<p>Extend</p>
+
+<pre><code>ForecastGrade leaves; the rest goes in S3
+</code></pre>
+
+<p>aRealityCheckAnswer</p>
+
+<p>Lighthouse.Frontend/src/tests/RealityCheckFixture.tsx:276</p>
+
+<p>Extend</p>
+
+<pre><code>Answers GraphQL; loses what only the deleted files used
+</code></pre>
+
+<p>TeamForecastView</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx:40</p>
+
+<p>Extend</p>
+
+<pre><code>Only composes the module; no forecast state left
+</code></pre>
+
+<p>TeamForecastView</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.test.tsx:16</p>
+
+<p>Extend</p>
+
+<pre><code>Answers GraphQL for the backtest
+</code></pre>
+
+<p>BacktestForecaster</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/BacktestForecaster.tsx:84</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/backtest
+</code></pre>
+
+<p>BacktestResultDisplay</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/BacktestResultDisplay.tsx:70</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/backtest
+</code></pre>
+
+<p>BacktestForecaster</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/BacktestForecaster.test.tsx:19</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/backtest
+</code></pre>
+
+<p>BacktestResultDisplay</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/BacktestResultDisplay.test.tsx:7</p>
+
+<p>Replace</p>
+
+<pre><code>Moved to modules/forecasting/backtest
+</code></pre>
+
+<p>LOADING</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.compact.test.tsx:46</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>MINUS</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.dialog.test.tsx:99</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>runRealityCheck</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.grading.test.tsx:82</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>EXPLANATION_ICON</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.summary.test.tsx:35</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>TeamForecastView</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.trigger.test.tsx:25</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>whenever</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.usageData.test.tsx:27</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>ForecastControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor; rows about the backtest calculation leave, status and sentences stay
+</code></pre>
+
+<p>ReportsAtThePortTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs:44</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor of the controller
+</code></pre>
+
+<p>ForecastFilterTeamForecastIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor of the controller
+</code></pre>
+
+<p>ForecastFilterBacktestIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs:24</p>
+
+<p>Extend</p>
+
+<pre><code>Asks Backtests
+</code></pre>
+
+<p>Slice01OneSentenceAboutYourSamplingWindowTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/Slice01OneSentenceAboutYourSamplingWindowScenarios.cs:17</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: rules to unit level, few rows stay
+</code></pre>
+
+<p>Slice01OneSentenceAboutYourSamplingWindowTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/Slice01OneSentenceAboutYourSamplingWindowSpecifications.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>Loses the steps of the moved rows
+</code></pre>
+
+<p>Slice06AnOperatorSeesEveryRealityCheckTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/Slice06AnOperatorSeesEveryRealityCheckScenarios.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Slow test: to the service port
+</code></pre>
+
+<p>Slice06AnOperatorSeesEveryRealityCheckTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/Slice06AnOperatorSeesEveryRealityCheckSpecifications.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Starts no host
+</code></pre>
+
+<p>RealityCheckAtThePortTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckAtThePortTest.cs:40</p>
+
+<p>Extend</p>
+
+<pre><code>Calls the new Run and registers what it needs
+</code></pre>
+
+<p>RealityCheckQueryCountTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckQueryCountTest.cs:43</p>
+
+<p>Extend</p>
+
+<pre><code>Calls the new Run
+</code></pre>
+
+<p>RealityCheckOnAWebHost</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckOnAWebHost.cs:20</p>
+
+<p>Extend</p>
+
+<pre><code>Loses what only Slice06 used
+</code></pre>
+
+<p>RealityCheckWireContractTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/RealityCheckWireContractTest.cs:32</p>
+
+<p>Extend</p>
+
+<pre><code>Keeps the wire rows; rows about rules move
+</code></pre>
+
+<p>ForecastRealityCheckServiceTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRealityCheckServiceTest.cs:19</p>
+
+<p>Extend</p>
+
+<pre><code>New Run, filter status, log line, rows about windows
+</code></pre>
+
+<p>RealityCheckVerdictPolicyTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/RealityCheckVerdictPolicyTest.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Takes the rows about grading
+</code></pre>
+
+<p>SettingsAreReadFromTheirOwnerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs:40</p>
+
+<p>Extend</p>
+
+<pre><code>Registers what the check now asks for
+</code></pre>
+
+<p>TestHostUseGuardTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>The line of Slice06 goes
+</code></pre>
+
+<p>AccessModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:36</p>
+
+<p>Extend</p>
+
+<pre><code>The two new Unit fields join the list
+</code></pre>
+
+<p>ForecastingApplicationLayoutArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingApplicationLayoutArchUnitTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>The new Application types join the list
+</code></pre>
+
+<p>ForecastingDomainLayoutArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingDomainLayoutArchUnitTest.cs:20</p>
+
+<p>Extend</p>
+
+<pre><code>The new Domain types join the list
+</code></pre>
+
+<p>ForecastingUnitTestPlacementTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingUnitTestPlacementTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>The two new test classes join the list
+</code></pre>
+
+<p>useFocusTooltip</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/useFocusTooltip.ts:10</p>
+
+<p>Reuse</p>
+
+<pre><code>Also used by Refinement; stays and is imported
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/BacktestPeriods.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The four date rules and their order; today they are a private method of the controller
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Domain/BacktestRefusalReason.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Why the periods do not fit
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Backtests.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The backtest of a leaf unit; nothing answers it outside HTTP
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/Backtest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Its answer: periods, percentiles, what was finished, filter notice
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UnitBacktestField.cs</p>
+
+<p>Changed</p>
+
+<pre><code>backtest on Unit
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/BacktestInput.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Schema input BacktestInput
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/BacktestPayload.cs</p>
+
+<p>Changed</p>
+
+<pre><code>A backtest or a refusal; follows ReportPayload
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/BacktestAnswer.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Schema type Backtest
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/BacktestRefusal.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Schema type with the reason as an enum
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UnitRealityCheckField.cs</p>
+
+<p>Changed</p>
+
+<pre><code>realityCheck on Unit
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/RealityCheckAnswer.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Schema types of the reality check
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/RealityCheckReadings.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The six enums of the reality check and their mappings
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reads/backtestRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Document of backtest and its mapping
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reads/realityCheckRead.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Document of realityCheck and its mapping
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/useBacktest.ts</p>
+
+<p>Changed</p>
+
+<pre><code>State of the backtest
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/backtestRefusalSentence.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The four sentences
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestForecaster.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The form, moved
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestResultDisplay.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The result, moved
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestForecaster.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Its tests, moved
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestResultDisplay.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Its tests, moved
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/useRealityCheck.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Runs the check once at a time and reports its use
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckWiring.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>What is left of the six slow files: button, dialog, message
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/ForecastGrade.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The grade that colors.ts and the module share
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/BacktestPeriodsTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Both sides of each border and the order
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/BacktestsTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Rows of ForecastControllerTest about the calculation
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/ForecastRealityCheck.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/ForecastRealityCheck.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckDialog.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckDialog.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckGradedCell.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckGradedCell.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckHeadline.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckHeadline.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckLegend.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckLegend.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckLevelLabel.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckLevelLabel.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckLevelRow.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckLevelRow.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckPeriodGroup.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckPeriodGroup.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckSummary.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckSummary.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckTable.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckTable.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/RealityCheckWindowBadge.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/RealityCheckWindowBadge.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/realityCheckCopy.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/realityCheckCopy.ts</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/realityCheckGrading.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The reality check, moved from pages/Teams/Detail
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/realityCheckGrading.ts</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/realityCheckCopy.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Its tests, moved; takes the rows of the slow component tests
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/realityCheckCopy.test.ts</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/reality-check/realityCheckGrading.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Its tests, moved; takes the rows of the slow component tests
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/realityCheckGrading.test.ts</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/reality-check
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The backtest action becomes thin; keeps dates before existence
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastRealityCheckController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Loses capacity, filter status and log line
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastRealityCheckService.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Reads the capacity, adds the filter status, writes the log line
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/IForecastRealityCheckService.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Run without the capacity
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers Backtests and the two fields
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Changed</p>
+
+<pre><code>Two fields with their types and enums
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/biome.json</p>
+
+<p>Changed</p>
+
+<pre><code>Entries of BacktestForecaster.tsx and TeamForecastView.tsx go when their state is in hooks
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/index.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Exports the backtest and the reality check
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/forecast/useForecastReads.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Takes day ranges instead of BacktestResult
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/forecast/useForecastReads.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Same
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The backtest at its new place
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/utils/theme/colors.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Imports ForecastGrade from its own file
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/utils/theme/colors.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Same
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/RealityCheckResult.ts</p>
+
+<p>Changed</p>
+
+<pre><code>ForecastGrade leaves; the rest goes in S3
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/tests/RealityCheckFixture.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Answers GraphQL; loses what only the deleted files used
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Only composes the module; no forecast state left
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Answers GraphQL for the backtest
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/BacktestForecaster.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/backtest
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/BacktestResultDisplay.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/backtest
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/BacktestForecaster.test.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/backtest
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/BacktestResultDisplay.test.tsx</p>
+
+<p>Migrated</p>
+
+<pre><code>Moved to modules/forecasting/backtest
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.compact.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.dialog.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.grading.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.summary.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.trigger.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/TeamForecastView.realityCheck.usageData.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted; rows go to the copy, grading, hook and wiring tests
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New constructor; rows about the backtest calculation leave, status and sentences stay
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New constructor of the controller
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New constructor of the controller
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Asks Backtests
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/Slice01OneSentenceAboutYourSamplingWindowScenarios.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: rules to unit level, few rows stay
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/Slice01OneSentenceAboutYourSamplingWindowSpecifications.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Loses the steps of the moved rows
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/Slice06AnOperatorSeesEveryRealityCheckScenarios.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Slow test: to the service port
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/Slice06AnOperatorSeesEveryRealityCheckSpecifications.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Starts no host
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckAtThePortTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Calls the new Run and registers what it needs
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckQueryCountTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Calls the new Run
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastRealityCheck/RealityCheckOnAWebHost.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Loses what only Slice06 used
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Forecasting/RealityCheckWireContractTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Keeps the wire rows; rows about rules move
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRealityCheckServiceTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New Run, filter status, log line, rows about windows
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Domain/RealityCheckVerdictPolicyTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Takes the rows about grading
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/SettingsAreReadFromTheirOwnerTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers what the check now asks for
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The line of Slice06 goes
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The two new Unit fields join the list
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingApplicationLayoutArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new Application types join the list
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingDomainLayoutArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new Domain types join the list
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingUnitTestPlacementTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The two new test classes join the list
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/TeamForecastRealityCheckRunEventTests.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The name and the way of the usage event stay
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Forecast/RealityCheckResultDto.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>REST answer; moves with Story 6978
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>useThroughputOfBacktest</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/forecast/useForecastReads.ts</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Takes day ranges.
+</code></pre>
+
+<p>useThroughputOfBacktest</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/backtest/BacktestForecaster.tsx</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Hands over the ranges of the kept input.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>Query.unit(...) { backtest realityCheck }; the backtest and reality check part of the Forecast tab
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IUnitThroughput, IHowManySimulation, IForecastThroughput
+</code></pre>
+
+<pre><code>ILeafCapacityStore, IBlackoutPeriodService, ILighthouseClock, ILogger
+</code></pre>
+
+<pre><code>fields and the two controllers -&gt; Backtests, ForecastRealityCheckService -&gt; Domain and Contracts
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y6</h6>
+
+<p>Stressor</p>
+
+<pre><code>REST and GraphQL both ask the reality check for its log line
+</code></pre>
+
+<pre><code>One line for each check that runs
+</code></pre>
+
+<pre><code>The category of the line changes
+</code></pre>
+
+<pre><code>Two lines, or one for a refused request
+</code></pre>
+
+<pre><code>Rows on the line in the S2 oracle
+</code></pre>
+
+<p>acceptance designer</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastRequests.cs</p>
+
+<p>Create</p>
+
+<pre><code>Forgets the fingerprints and asks for the forecasts of a unit; nothing does it outside HTTP
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UpdateForecastsField.cs</p>
+
+<p>Create</p>
+
+<pre><code>updateForecasts on Mutation; follows BulkReportChangeFields
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UpdateForecastsPayload.cs</p>
+
+<p>Create</p>
+
+<pre><code>Schema type with requested
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/changes/askForForecasts.ts</p>
+
+<p>Create</p>
+
+<pre><code>The mutation document and its call
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRequestsTest.cs</p>
+
+<p>Create</p>
+
+<pre><code>Order and number for each kind of unit; rows of ForecastControllerTest
+</code></pre>
+
+<p>Scripts/examine/graphql-forecasts-show.py</p>
+
+<p>Create</p>
+
+<pre><code>Shows the promises over the real HTTP port; follows graphql-flow-metrics-show.py
+</code></pre>
+
+<p>Scripts/examine/forecast-page-requests.mjs</p>
+
+<p>Create</p>
+
+<pre><code>Opens the Forecast tab in a browser and lists its requests; follows flow-metrics-page-requests.mjs
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The two update actions become thin; five actions are marked replaced
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastRealityCheckController.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Marked replaced
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers ForecastRequests and the mutation
+</code></pre>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Extend</p>
+
+<pre><code>Six deprecation marks
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<pre><code>The mutation and its payload
+</code></pre>
+
+<p>.nwave/examine.json</p>
+
+<p>Extend</p>
+
+<pre><code>Declares graphql-forecasts-show
+</code></pre>
+
+<p>Scripts/examine/build-examine-commands</p>
+
+<p>Extend</p>
+
+<pre><code>Builds graphql-forecasts-show
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/index.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Exports askForForecasts
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Asks through the module
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Asks through the module
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/PortfolioService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Loses refreshForecastsForPortfolio
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/PortfolioService.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Loses its row
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/TeamService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Loses updateForecastsForTeamPortfolios
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ForecastService.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted; the module replaced it
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ForecastService.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted with the service
+</code></pre>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Loses forecastService
+</code></pre>
+
+<p>Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Loses the forecast service and the two calls
+</code></pre>
+
+<p>Lighthouse.Frontend/src/tests/RealityCheckFixture.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Loses the last mention of the service
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/TerminologyConfiguration.test.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Mock without the service
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/useLicenseRestrictions.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Mock without the service
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/forecastSchemas.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Loses the schemas only the REST service read; keeps what models/Feature.ts reads
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/ManualForecast.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted; replaced by the module&#x27;s type
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/ManualForecast.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted with the model
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/BacktestResult.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted; replaced by the module&#x27;s type
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/RealityCheckResult.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted; replaced by the module&#x27;s type
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/WhenForecast.beyondTheHorizon.test.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Reads the model without the REST service
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor; rows about order and number leave, status codes stay
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks ForecastRequests
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor of the controller, or asks ManualForecasts
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/RoundsThatMaySkipTheForecast.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Asks ForecastRequests instead of the controller
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastControllerAuthorizationTests.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Deleted; covered by the oracle and ForecastControllerTest
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/MetricsRoutesAreDeprecatedTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The number of deprecated addresses outside the metrics rises
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The line of the deleted class goes
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The mutation joins the list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingApplicationLayoutArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ForecastRequests joins the list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingUnitTestPlacementTest.cs</p>
+
+<p>Extend</p>
+
+<pre><code>ForecastRequestsTest joins the list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/AskingForForecastsOverGraphQlTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~AskingForForecastsOverGraphQlTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ForecastRoutesAreDeprecatedTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test src/modules/forecasting
+bash .claude/scripts/heavy-run.sh pnpm --dir Lighthouse.Frontend build
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/ForecastRoutesAreDeprecatedTest.cs</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/changes/askForForecasts.test.ts</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Call Mutation.updateForecasts for an upper unit, for leaf units that work for two units and for none, twice in a row, without write access, and for a missing unit. Read the API description. In the browser ask from the quick settings of both kinds of unit.
+</code></pre>
+
+<pre><code>requested is 1, 2, 0; the fingerprints are forgotten before the forecasts are asked for, and asking again asks again; not-allowed and not-found leave the queue and the fingerprints as they were. The six forecast addresses are marked deprecated and nothing else gains the mark; the browser sends no forecast request over REST.
+</code></pre>
+
+<pre><code>A forecast asked for or a fingerprint forgotten on a refused request, a second request that is skipped, a wrong number, a missing or additional deprecation mark, or a request to /forecast/ from the browser.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<p>P9</p>
+
+<p>P11</p>
+
+<p>P12</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Move the two update requests out of ForecastController into ForecastRequests. Makes one mutation for every level possible on the same class.
+</code></pre>
+
+<pre><code>The status codes and numbers of both REST addresses, and that a request always leads to a new forecast
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/UnchangedRoundsSkipAtThePortTest.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~UnchangedRoundsSkipAtThePortTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ForecastControllerTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>ForecastRequests.Ask(UnitId) answers how many forecasts it asked for, or nothing for a missing unit. An upper unit asks for its own, a leaf unit for each unit GetPortfolioIdsForTeam names. It forgets the fingerprints first and asks then; the other way round a quick run could skip. REST keeps 202 without a body for an upper unit, 202 with the number for a leaf unit, 404 for a missing one. REST knows only the number, so it finds the upper unit first and hands its UnitId over.
+</code></pre>
+
+<pre><code>UpdateForecastsField: [ExtendObjectType(&quot;Mutation&quot;)], [UnitWrite], argument unit: UnitKey, no [SafeToCompress], default cost. UpdateForecastsPayload has only requested. Order: write access, existence, then the request; there is no level refusal, because every level can ask.
+</code></pre>
+
+<pre><code>Web: askForForecasts(unit) in the module, exported by index.ts, replaces refreshForecastsForPortfolio and updateForecastsForTeamPortfolios in UpperUnitOnItsLevel.tsx and LeafUnitDetail.tsx. The words, the update signs and the way a failure shows stay. The file ForecastService.ts, its test, its place in ApiServiceContext and in the mocks, the models and schemas only it used go; forecastSchemas.ts keeps what models/Feature.ts reads.
+</code></pre>
+
+<pre><code>[ReplacedByGraphQl] on the six actions; openapi/v1.json is written anew once. MetricsRoutesAreDeprecatedTest counts the deprecated addresses outside the metrics and says to raise the number on purpose; it rises by the forecast addresses. ForecastRoutesAreDeprecatedTest names the six.
+</code></pre>
+
+<pre><code>Probe for the last examination: Scripts/examine/graphql-forecasts-show.py, declared as graphql-forecasts-show with 600 s in .nwave/examine.json and wrapped by build-examine-commands, on a port of its own and a throwaway instance with demo data. Topics over the real HTTP port: same-results (REST beside GraphQL, two runs each, so the spread of the draws shows), picked-day (a REST time of day beside the GraphQL day), refusals, other-levels, backtest-reasons, too-little-data, new-forecast (number, asked twice, refused leaves the refresh history as it was), check-in-the-log, deprecated, many-at-once (four pass, five refused), page-requests (forecast-page-requests.mjs opens the tab in a browser, also west of UTC, fails and delays answers, and lists requests, messages and headings). The usage line of each topic says what it shows.
+</code></pre>
+
+<pre><code>Slow tests: Slice01UserPressScenarios is already at the port since Story 6380, as two rows of UnchangedRoundsSkipAtThePortTest; RoundsThatMaySkipTheForecast now asks ForecastRequests instead of the controller. ForecastControllerAuthorizationTests is deleted: the guard rows of the oracle and the not-found row of ForecastControllerTest cover it. Its line leaves HostUsersStillToMove.
+</code></pre>
+
+<pre><code>Prefactoring per file. Split now: ForecastController.cs, the two update requests to ForecastRequests.cs. Not applicable, one responsibility or only lines deleted: ForecastRealityCheckController.cs, ForecastingModule.cs, ApiServiceContext.ts, MockApiServiceProvider.ts, PortfolioService.ts, TeamService.ts, LeafUnitDetail.tsx, UpperUnitOnItsLevel.tsx.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>ForecastRequests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastRequests.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Forgets the fingerprints and asks for the forecasts of a unit; nothing does it outside HTTP
+</code></pre>
+
+<p>UpdateForecastsField</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UpdateForecastsField.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>updateForecasts on Mutation; follows BulkReportChangeFields
+</code></pre>
+
+<p>UpdateForecastsPayload</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UpdateForecastsPayload.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Schema type with requested
+</code></pre>
+
+<p>askForForecasts</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/changes/askForForecasts.ts</p>
+
+<p>CreateNew</p>
+
+<pre><code>The mutation document and its call
+</code></pre>
+
+<p>ForecastRequestsTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRequestsTest.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Order and number for each kind of unit; rows of ForecastControllerTest
+</code></pre>
+
+<p>graphql-forecasts-show</p>
+
+<p>Scripts/examine/graphql-forecasts-show.py</p>
+
+<p>CreateNew</p>
+
+<pre><code>Shows the promises over the real HTTP port; follows graphql-flow-metrics-show.py
+</code></pre>
+
+<p>forecast-page-requests</p>
+
+<p>Scripts/examine/forecast-page-requests.mjs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Opens the Forecast tab in a browser and lists its requests; follows flow-metrics-page-requests.mjs
+</code></pre>
+
+<p>ForecastController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs:25</p>
+
+<p>Extend</p>
+
+<pre><code>The two update actions become thin; five actions are marked replaced
+</code></pre>
+
+<p>ForecastRealityCheckController</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastRealityCheckController.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>Marked replaced
+</code></pre>
+
+<p>ForecastingModule</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs:14</p>
+
+<p>Extend</p>
+
+<pre><code>Registers ForecastRequests and the mutation
+</code></pre>
+
+<p>deprecated</p>
+
+<p>Lighthouse.Backend/openapi/v1.json:1768</p>
+
+<p>Extend</p>
+
+<pre><code>Six deprecation marks
+</code></pre>
+
+<p>ForecastDate</p>
+
+<p>Lighthouse.Frontend/schema.graphql:224</p>
+
+<p>Extend</p>
+
+<pre><code>The mutation and its payload
+</code></pre>
+
+<p>graphql-flow-metrics-show</p>
+
+<p>.nwave/examine.json:152</p>
+
+<p>Extend</p>
+
+<pre><code>Declares graphql-forecasts-show
+</code></pre>
+
+<p>graphql-flow-metrics-show</p>
+
+<p>Scripts/examine/build-examine-commands:2393</p>
+
+<p>Extend</p>
+
+<pre><code>Builds graphql-forecasts-show
+</code></pre>
+
+<p>UpperUnitOnItsLevel</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx:73</p>
+
+<p>Extend</p>
+
+<pre><code>Asks through the module
+</code></pre>
+
+<p>LeafUnitDetail</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx:88</p>
+
+<p>Extend</p>
+
+<pre><code>Asks through the module
+</code></pre>
+
+<p>PortfolioService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/PortfolioService.ts:17</p>
+
+<p>Extend</p>
+
+<pre><code>Loses refreshForecastsForPortfolio
+</code></pre>
+
+<p>PortfolioService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/PortfolioService.test.ts:6</p>
+
+<p>Extend</p>
+
+<pre><code>Loses its row
+</code></pre>
+
+<p>TeamService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/TeamService.ts:18</p>
+
+<p>Extend</p>
+
+<pre><code>Loses updateForecastsForTeamPortfolios
+</code></pre>
+
+<p>ForecastService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ForecastService.ts:45</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted; the module replaced it
+</code></pre>
+
+<p>ForecastService</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ForecastService.test.ts:14</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted with the service
+</code></pre>
+
+<p>ApiServiceContext</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts:158</p>
+
+<p>Extend</p>
+
+<pre><code>Loses forecastService
+</code></pre>
+
+<p>unanswered</p>
+
+<p>Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts:42</p>
+
+<p>Extend</p>
+
+<pre><code>Loses the forecast service and the two calls
+</code></pre>
+
+<p>aRealityCheckAnswer</p>
+
+<p>Lighthouse.Frontend/src/tests/RealityCheckFixture.tsx:276</p>
+
+<p>Extend</p>
+
+<pre><code>Loses the last mention of the service
+</code></pre>
+
+<p>TerminologyConfiguration</p>
+
+<p>Lighthouse.Frontend/src/components/TerminologyConfiguration.test.tsx:9</p>
+
+<p>Extend</p>
+
+<pre><code>Mock without the service
+</code></pre>
+
+<p>useLicenseRestrictions</p>
+
+<p>Lighthouse.Frontend/src/hooks/useLicenseRestrictions.test.ts:97</p>
+
+<p>Extend</p>
+
+<pre><code>Mock without the service
+</code></pre>
+
+<p>ManualForecastSchema</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/forecastSchemas.ts:32</p>
+
+<p>Extend</p>
+
+<pre><code>Loses the schemas only the REST service read; keeps what models/Feature.ts reads
+</code></pre>
+
+<p>ManualForecast</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/ManualForecast.ts:16</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted; replaced by the module&#x27;s type
+</code></pre>
+
+<p>ManualForecast</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/ManualForecast.test.ts:21</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted with the model
+</code></pre>
+
+<p>BacktestResult</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/BacktestResult.ts:25</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted; replaced by the module&#x27;s type
+</code></pre>
+
+<p>RealityCheckResult</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/RealityCheckResult.ts:133</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted; replaced by the module&#x27;s type
+</code></pre>
+
+<p>WhenForecast</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/WhenForecast.beyondTheHorizon.test.ts:5</p>
+
+<p>Extend</p>
+
+<pre><code>Reads the model without the REST service
+</code></pre>
+
+<p>ForecastControllerTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs:22</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor; rows about order and number leave, status codes stay
+</code></pre>
+
+<p>ReportsAtThePortTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs:44</p>
+
+<p>Extend</p>
+
+<pre><code>Asks ForecastRequests
+</code></pre>
+
+<p>ForecastFilterTeamForecastIntegrationTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs:21</p>
+
+<p>Extend</p>
+
+<pre><code>New constructor of the controller, or asks ManualForecasts
+</code></pre>
+
+<p>RoundsThatMaySkipTheForecast</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/RoundsThatMaySkipTheForecast.cs:52</p>
+
+<p>Extend</p>
+
+<pre><code>Asks ForecastRequests instead of the controller
+</code></pre>
+
+<p>ForecastControllerAuthorizationTests</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastControllerAuthorizationTests.cs:6</p>
+
+<p>Replace</p>
+
+<pre><code>Deleted; covered by the oracle and ForecastControllerTest
+</code></pre>
+
+<p>MetricsRoutesAreDeprecatedTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/MetricsRoutesAreDeprecatedTest.cs:11</p>
+
+<p>Extend</p>
+
+<pre><code>The number of deprecated addresses outside the metrics rises
+</code></pre>
+
+<p>TestHostUseGuardTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>The line of the deleted class goes
+</code></pre>
+
+<p>AccessModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs:36</p>
+
+<p>Extend</p>
+
+<pre><code>The mutation joins the list
+</code></pre>
+
+<p>ForecastingApplicationLayoutArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingApplicationLayoutArchUnitTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>ForecastRequests joins the list
+</code></pre>
+
+<p>ForecastingUnitTestPlacementTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingUnitTestPlacementTest.cs:16</p>
+
+<p>Extend</p>
+
+<pre><code>ForecastRequestsTest joins the list
+</code></pre>
+
+<p>IForecastUpdater</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/IForecastUpdater.cs:5</p>
+
+<p>Reuse</p>
+
+<pre><code>The queue of forecasts, as today
+</code></pre>
+
+<p>ReplacedByGraphQlAttribute</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/Swagger/ReplacedByGraphQlAttribute.cs:8</p>
+
+<p>Reuse</p>
+
+<pre><code>The deprecation mark, as for the metrics
+</code></pre>
+
+<p>Lighthouse</p>
+
+<p>Scripts/examine/throwaway_lighthouse.py:49</p>
+
+<p>Reuse</p>
+
+<pre><code>Instance, keys, people and browser of the probe
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastRequests.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Forgets the fingerprints and asks for the forecasts of a unit; nothing does it outside HTTP
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UpdateForecastsField.cs</p>
+
+<p>Changed</p>
+
+<pre><code>updateForecasts on Mutation; follows BulkReportChangeFields
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Adapters/GraphQl/UpdateForecastsPayload.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Schema type with requested
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/changes/askForForecasts.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The mutation document and its call
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastRequestsTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Order and number for each kind of unit; rows of ForecastControllerTest
+</code></pre>
+
+<p>source</p>
+
+<p>Scripts/examine/graphql-forecasts-show.py</p>
+
+<p>Changed</p>
+
+<pre><code>Shows the promises over the real HTTP port; follows graphql-flow-metrics-show.py
+</code></pre>
+
+<p>source</p>
+
+<p>Scripts/examine/forecast-page-requests.mjs</p>
+
+<p>Changed</p>
+
+<pre><code>Opens the Forecast tab in a browser and lists its requests; follows flow-metrics-page-requests.mjs
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The two update actions become thin; five actions are marked replaced
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastRealityCheckController.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Marked replaced
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/ForecastingModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers ForecastRequests and the mutation
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Changed</p>
+
+<pre><code>Six deprecation marks
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Changed</p>
+
+<pre><code>The mutation and its payload
+</code></pre>
+
+<p>source</p>
+
+<p>.nwave/examine.json</p>
+
+<p>Changed</p>
+
+<pre><code>Declares graphql-forecasts-show
+</code></pre>
+
+<p>source</p>
+
+<p>Scripts/examine/build-examine-commands</p>
+
+<p>Changed</p>
+
+<pre><code>Builds graphql-forecasts-show
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/forecasting/index.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Exports askForForecasts
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Asks through the module
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Asks through the module
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/services/Api/PortfolioService.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Loses refreshForecastsForPortfolio
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/services/Api/PortfolioService.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Loses its row
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/services/Api/TeamService.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Loses updateForecastsForTeamPortfolios
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ForecastService.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted; the module replaced it
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ForecastService.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted with the service
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/services/Api/ApiServiceContext.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Loses forecastService
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Loses the forecast service and the two calls
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/tests/RealityCheckFixture.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Loses the last mention of the service
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/TerminologyConfiguration.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Mock without the service
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/hooks/useLicenseRestrictions.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Mock without the service
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/forecastSchemas.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Loses the schemas only the REST service read; keeps what models/Feature.ts reads
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/ManualForecast.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted; replaced by the module&#x27;s type
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/ManualForecast.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted with the model
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/BacktestResult.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted; replaced by the module&#x27;s type
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/RealityCheckResult.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted; replaced by the module&#x27;s type
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/models/Forecasts/WhenForecast.beyondTheHorizon.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Reads the model without the REST service
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ForecastControllerTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New constructor; rows about order and number leave, status codes stay
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Reports/ReportsAtThePortTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Asks ForecastRequests
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>New constructor of the controller, or asks ManualForecasts
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Forecasting/RoundsThatMaySkipTheForecast.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Asks ForecastRequests instead of the controller
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastControllerAuthorizationTests.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Deleted; covered by the oracle and ForecastControllerTest
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/MetricsRoutesAreDeprecatedTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The number of deprecated addresses outside the metrics rises
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.HostUsersStillToMove.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The line of the deleted class goes
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The mutation joins the list
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingApplicationLayoutArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>ForecastRequests joins the list
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ForecastingUnitTestPlacementTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>ForecastRequestsTest joins the list
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.EndToEndTests/perf/helpers/rounds.ts</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Starts a forecast over REST until Story 6969
+</code></pre>
+
+<p>source</p>
+
+<p>Scripts/examine/additional-fields-edit-show.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Uses the REST address, which stays
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>openapi/v1.json</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Only marks; no address, input or answer changes.
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>Mutation.updateForecasts(unit); the quick settings of a unit; the OpenAPI document
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<pre><code>IForecastUpdater
+</code></pre>
+
+<pre><code>IForecastInputFingerprintStore, IFeatureWorkReader, IUnitReader
+</code></pre>
+
+<pre><code>mutation and ForecastController -&gt; ForecastRequests -&gt; Contracts and the updater port
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y7</h6>
+
+<p>SinglePointOfFailure</p>
+
+<pre><code>The process stops between forgetting the fingerprints and asking for the forecasts
+</code></pre>
+
+<pre><code>The next round forecasts in full, because nothing says it may skip
+</code></pre>
+
+<pre><code>The forecast comes with the next round instead of at once
+</code></pre>
+
+<pre><code>A forecast that is skipped although somebody asked for it
+</code></pre>
+
+<pre><code>Forget first, ask second; a row in ForecastRequestsTest
+</code></pre>
+
+<p>crafter</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<h6>T7</h6>
+
+<pre><code>The committed API description equals the code and breaks no client
+</code></pre>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/ForecastController.cs</p>
+
+<p>API clients until Story 6969</p>
+
+<pre><code>The built description equals the committed file
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/OpenApiExactDocumentTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~OpenApiExactDocumentTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
 
 <h2>ADRs</h2>
 

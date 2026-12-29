@@ -243,3 +243,31 @@ Two points for the design record, both inside the accepted decisions:
 
 - `ForecastDate.expectedDate` of the schema (#6963) is a point in time. E4 says days travel as days, everywhere.
 - REST takes points in time and must answer as before (P11), while the calculations in `Application` take days (E2, E4).
+
+**Decisions for the run (maintainer, 2026-12-29).** They bind every later step.
+
+| # | Decision |
+|---|---|
+| V1 | AFK mode. Each slice ends with refactor, review and its own mutation run, and is pushed on its own with CI watched |
+| V2 | When `origin/main` moved before a push: merge it if possible, rebase if not. Both stacks are built again before the push. A conflict that is not trivial is a stop |
+| V3 | The heavy runs of Epic #6299, which runs in the main checkout, go first |
+
+### Design record (2026-12-29)
+
+`architecture.md` of this folder. No accepted decision failed in the code.
+
+| # | Choice (engineering, open to revision) | Why |
+|---|---|---|
+| X1 | `ForecastDate.expectedDate` of the schema becomes a `LocalDate` in S1. REST and the record in `Application` keep their type | E4. One production reader, `flowItemFields.ts`; the value was always midnight UTC of a day |
+| X2 | The new item forecast over REST passes `from` = day of the start and `to` = `from` + whole days between start and end | The only input where a plain conversion to days changes a REST answer: a range with times of day. The manual forecast already reads only the day, the backtest takes days |
+| X3 | Order of refusals over GraphQL: access, existence, level (null), dates. REST keeps its order | ADR-301 rule 6 and the schema section above |
+| X4 | Each calculation costs 200 of the 1000 a request may cost: all four together pass, a fifth is refused | E9 |
+| X5 | A history of new items whose start is after its end is an invalid request over GraphQL. REST answers 500 today and still does | A wrong question, not a crash |
+| X6 | Clearing an input counts as the newer input. Until now a late answer could appear under an empty field | P5 |
+| X7 | `TeamForecastView.tsx` stays in `pages` and only puts the pieces of the module together | Six test files stand in for it |
+| X8 | No limit on how far away a target date may be. GraphQL ends a request after 30 seconds (documentation, not measured), REST had no limit | As today for any date a reader would pick; recorded as a risk |
+
+**Correction:** `Slice01UserPressScenarios` is gone; Story #6380 moved it to `UnchangedRoundsSkipAtThePortTest`. S3 only makes its helper ask
+`ForecastRequests`.
+
+**For the release notes, at /release:** a forecast counts to the day picked, and Feature lists that read over GraphQL show the right day west of UTC.
