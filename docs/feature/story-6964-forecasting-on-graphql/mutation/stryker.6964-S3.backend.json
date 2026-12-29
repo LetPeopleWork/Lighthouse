@@ -1,0 +1,33 @@
+{
+	"allowed-slow-classes": [
+		"Tests.Acceptance.ForecastingOverGraphQl"
+	],
+	"stryker-config": {
+		"project": "Lighthouse.Backend.csproj",
+		"solution": "../Lighthouse.sln",
+		"test-projects": [
+			"Lighthouse.Backend.Tests.csproj"
+		],
+		"mutate": [
+			"**/API/ForecastController.cs",
+			"**/Modules/Forecasting/Adapters/GraphQl/UpdateForecastsField.cs",
+			"**/Modules/Forecasting/Adapters/GraphQl/UpdateForecastsPayload.cs",
+			"**/Modules/Forecasting/Application/ForecastRequests.cs"
+		],
+		"thresholds": {
+			"high": 80,
+			"low": 70,
+			"break": 0
+		},
+		"coverage-analysis": "perTest",
+		"test-case-filter": "(FullyQualifiedName~.BacktestsTest|FullyQualifiedName~.BacktestPeriodsTest|FullyQualifiedName~.ForecastRequestsTest|FullyQualifiedName~.ManualForecastsTest|FullyQualifiedName~.NewItemForecastsTest|FullyQualifiedName~.ForecastControllerTest|FullyQualifiedName~Tests.Acceptance.ForecastingOverGraphQl|FullyQualifiedName~.CommittedGraphQlSchemaTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+		"reporters": [
+			"progress",
+			"json",
+			"cleartext"
+		],
+		"concurrency": 2,
+		"additional-timeout": 30000,
+		"verbosity": "info"
+	}
+}

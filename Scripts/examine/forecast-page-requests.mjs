@@ -106,7 +106,7 @@ const manual = async (page, items) => {
 };
 
 const newItems = async (page, type) => {
-	const field = page.getByLabel("New Work Item Type");
+	const field = page.getByRole("combobox", { name: "New Work Item Type" });
 	await field.fill(type);
 	await field.press("Enter");
 };
@@ -238,8 +238,8 @@ const scenarios = {
 					json: {
 						errors: [
 							{
-								message: "Not allowed.",
-								extensions: { code: "AUTH_NOT_AUTHORIZED" },
+								message: "You are not allowed to read this unit.",
+								extensions: { code: "not-allowed" },
 							},
 						],
 					},
