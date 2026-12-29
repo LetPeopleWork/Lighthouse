@@ -33,6 +33,7 @@ const SectionsStep = <TDraft,>({
 	notesInPdf,
 	onNotesInPdfChange,
 	disabled,
+	itemWords,
 }: Readonly<SectionsStepProps<TDraft>>) => {
 	const { getTerm } = useTerminology();
 	const { say, spokenLine } = useSpokenLine();
@@ -40,7 +41,7 @@ const SectionsStep = <TDraft,>({
 	const addButton = useRef<HTMLButtonElement>(null);
 	const removeButtons = useRef(new Map<string, HTMLButtonElement | null>());
 
-	const context = { templates, getTerm };
+	const context = { templates, getTerm, itemWords };
 	const sections = type.inReport(draft, context);
 	const lastPosition = sections.length - 1;
 	const { Settings } = type;

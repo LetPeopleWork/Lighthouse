@@ -1,12 +1,12 @@
 import { ApiError } from "../../services/Api/ApiError";
 import { askGraphQl } from "../../services/Api/askGraphQl";
 import type {
-	INewReport,
 	IReport,
 	IReportEdit,
 	IReportList,
 	IReportOwner,
 	IReportTemplates,
+	NewReport,
 	OpenedReport,
 } from "./models/Report";
 import type { IReportNote } from "./models/ReportNote";
@@ -54,7 +54,7 @@ export interface IReportsApi {
 	getReport(owner: IReportOwner, reportId: number): Promise<OpenedReport>;
 	getTemplates(owner: IReportOwner): Promise<IReportTemplates>;
 	/** Answers the new report's id. */
-	createReport(owner: IReportOwner, report: INewReport): Promise<number>;
+	createReport(owner: IReportOwner, report: NewReport): Promise<number>;
 	editReport(
 		owner: IReportOwner,
 		reportId: number,
@@ -121,10 +121,12 @@ export class ReportsApi implements IReportsApi {
 	async getReports(owner: IReportOwner): Promise<IReportList> {
 		const { unit } = await askGraphQl(unitReportsQuery, unitKeyOf(owner));
 		if (unit === null) throw noSuchUnit();
-		const { blockedByLimit, freeLimit } = unit.reportCreation;
+		const { blockedByLimit, blockedTemplateKeys, freeLimit } =
+			unit.reportCreation;
 
 		return {
 			creationBlockedByCap: blockedByLimit,
+			fullTypes: blockedTemplateKeys,
 			communityCap: freeLimit,
 			reports: unit.reports.reports.map((report) => listItemOf(report, owner)),
 		};
@@ -149,7 +151,7 @@ export class ReportsApi implements IReportsApi {
 		return unit.reportTemplates as IReportTemplates;
 	}
 
-	async createReport(owner: IReportOwner, report: INewReport): Promise<number> {
+	async createReport(owner: IReportOwner, report: NewReport): Promise<number> {
 		const { createReport } = await askGraphQl(createReportMutation, {
 			unit: unitKeyOf(owner),
 			report,

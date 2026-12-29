@@ -2,6 +2,7 @@ import { format } from "date-fns";
 import { parseLocalDate } from "../../../../utils/date/localDate";
 import type { IMetricsReportContent } from "../../models/metricsReport";
 import { LONG_DAY, LONG_MOMENT } from "../wizard/longDay";
+import { daysInWords } from "../wizard/metricsReport/daysBack";
 
 const dayIn = (day: string, pattern: string): string => {
 	const date = parseLocalDate(day);
@@ -19,10 +20,8 @@ export const rangeLineOf = ({
 	daysBack,
 	from,
 	to,
-}: Pick<IMetricsReportContent, "daysBack" | "from" | "to">): string => {
-	const days = daysBack === 1 ? "day" : `${daysBack} days`;
-	return `Last ${days}, ${daysOf(from, to)}`;
-};
+}: Pick<IMetricsReportContent, "daysBack" | "from" | "to">): string =>
+	`Last ${daysInWords(daysBack)}, ${daysOf(from, to)}`;
 
 /** When the data of the unit last changed; a unit that was never updated has no such moment. */
 export const updatedLineOf = (updatedAt: number): string =>

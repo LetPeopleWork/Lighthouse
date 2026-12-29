@@ -103,6 +103,7 @@ const ReportsTab: React.FC<Readonly<ReportsTabProps>> = ({
 				<ReportWizard
 					owner={owner}
 					ownerName={ownerName}
+					fullTypes={data?.fullTypes}
 					onClose={() => setIsCreating(false)}
 				/>
 			)}

@@ -8,6 +8,9 @@ export const itemChartWordsOf = (itemsWord: string) => ({
 	arrivals: `${itemsWord} Started`,
 });
 
+/** What the size of the items is called wherever a chart or a tile is about it. */
+export const sizeTitleOf = (itemsTerm: string): string => `${itemsTerm} Size`;
+
 type WordsOfTheReader = {
 	readonly getTerm: (key: string) => string;
 	/** What the level of the unit calls its items. */

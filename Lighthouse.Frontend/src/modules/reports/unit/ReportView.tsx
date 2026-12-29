@@ -26,13 +26,13 @@ import {
 	COULD_NOT_LOAD_REPORT,
 	finalFailureOf,
 } from "./wizard/reportRefusalCopy";
-import { isShownByThisVersion } from "./wizard/reportTypes";
+import { isExportable } from "./wizard/reportTypes";
 
 const LOADING = "Loading report…";
 const BODY_MIN_HEIGHT = 120;
 
 const isPrintable = (report: OpenedReport | undefined): boolean =>
-	report !== undefined && isShownByThisVersion(report.templateKey);
+	report !== undefined && isExportable(report.templateKey);
 
 interface ReportViewProps {
 	owner: IReportOwner;

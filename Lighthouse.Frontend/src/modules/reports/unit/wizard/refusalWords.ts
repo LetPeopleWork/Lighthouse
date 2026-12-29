@@ -8,4 +8,6 @@ export interface RefusalWords {
 	ownerName?: string;
 	/** The length Then was entered with, when it is a whole number of days. */
 	thenLengthDays?: number;
+	/** The type of the report, by the title the wizard shows. */
+	typeTitle?: string;
 }

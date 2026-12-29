@@ -7,6 +7,7 @@ import { parseLocalDate } from "../../../../utils/date/localDate";
 import type { IReportOwner } from "../../models/Report";
 import { isAReadNotAllowed } from "../reportReadFailures";
 import { LONG_DAY } from "./longDay";
+import { WRONG_DAYS_BACK } from "./metricsReport/daysBack";
 import type { NotCreatedWords } from "./notCreatedWords";
 import type { RefusalWords } from "./refusalWords";
 import type { ReportRefusalCode } from "./reportRefusalCode";
@@ -61,9 +62,14 @@ export const finalFailureOf = (error: unknown): string | undefined => {
 	return undefined;
 };
 
-/** Why a Community instance creates no further report for this Team or Portfolio. */
-export const capSentenceFor = (ownerTerm: string): string =>
-	`Community includes 1 Then & Now report per ${ownerTerm}. Delete it, or use Premium for unlimited reports.`;
+/** Why a Community instance creates no further report of a type for this unit, or of any type when none is named. */
+export const capSentenceFor = (
+	ownerTerm: string,
+	typeTitle?: string,
+): string =>
+	typeTitle === undefined
+		? `Community includes 1 report of each type per ${ownerTerm}. Delete one, or use Premium for unlimited reports.`
+		: `Community includes 1 ${typeTitle} report per ${ownerTerm}. Delete it, or use Premium for unlimited reports.`;
 
 const oldestKeptDay = (earliestStart: string | null): string => {
 	const day = earliestStart === null ? null : parseLocalDate(earliestStart);
@@ -103,9 +109,16 @@ const REFUSAL_COPY: Record<ReportRefusalCode, (words: RefusalWords) => string> =
 		"unknown-section": () =>
 			"One of the sections isn't known to this version of Lighthouse.",
 		"duplicate-section": () => "A section is listed twice.",
+		"no-section": () => NO_SECTION_SHOWN,
+		"unknown-chart": () =>
+			"One of the charts isn't known to the server. Reload the page and choose the charts again.",
+		"chart-not-on-this-level": (words) =>
+			`One of the charts isn't available for this ${words.ownerTerm}. Reload the page and choose the charts again.`,
+		"range-out-of-bounds": () => WRONG_DAYS_BACK,
 		"template-not-supported": () =>
 			"This Type of report can't be created by this version of Lighthouse.",
-		"report-cap-reached": (words) => capSentenceFor(words.ownerTerm),
+		"report-cap-reached": (words) =>
+			capSentenceFor(words.ownerTerm, words.typeTitle),
 		"owner-not-found": (words) => `This ${words.ownerTerm} no longer exists.`,
 		"not-admin": (words) =>
 			`You are no longer Admin of this ${words.ownerTerm}.`,

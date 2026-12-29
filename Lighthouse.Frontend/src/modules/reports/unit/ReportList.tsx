@@ -35,7 +35,11 @@ import {
 	roleOfOwner,
 } from "./reportOwner";
 import { CANNOT_BE_REBUILT } from "./thenRebuildCopy";
-import { isShownByThisVersion, reportTypeTitleOf } from "./wizard/reportTypes";
+import {
+	isEditable,
+	isExportable,
+	reportTypeTitleOf,
+} from "./wizard/reportTypes";
 
 interface ReportListProps {
 	/** The owner whose Reports tab this is; absent on the page that lists every owner's reports. */
@@ -134,11 +138,12 @@ const RowActions: React.FC<{
 }> = ({ report, actions }) => {
 	const editor =
 		actions.mayEditRow?.(report) === false ? undefined : actions.editor;
-	const isShown = isShownByThisVersion(report.templateKey);
 	return (
 		<>
-			{isShown && <ExportPdfButton report={report} actions={actions} />}
-			{isShown && editor !== undefined && (
+			{isExportable(report.templateKey) && (
+				<ExportPdfButton report={report} actions={actions} />
+			)}
+			{isEditable(report.templateKey) && editor !== undefined && (
 				<EditButton report={report} actions={editor} />
 			)}
 			{editor !== undefined && (

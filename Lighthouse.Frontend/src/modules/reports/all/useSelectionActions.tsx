@@ -79,7 +79,7 @@ export const useSelectionExport = (
 	const label = `Export PDF (${picked.length})`;
 	const blockedBecause = pdfExport.preparing
 		? ""
-		: exportBlockedBecause(picked.length);
+		: exportBlockedBecause(picked);
 	const button = isTauriOnMac() ? (
 		<Tooltip describeChild title={PDF_EXPORT_UNAVAILABLE_ON_MAC}>
 			<Button

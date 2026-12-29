@@ -4,31 +4,30 @@ import type React from "react";
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router";
 import WizardStepperFrame from "../../../../components/Common/CreateWizards/WizardStepperFrame";
+import { useLevelWords } from "../../../../hooks/useLevelWords";
 import { queryStatusOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
-import {
-	usageDataReportSectionsFor,
-	usageDataReportTemplateFor,
-	useUsageDataReporter,
-} from "../../../../services/UsageData/usageDataReporter";
+import { useUsageDataReporter } from "../../../../services/UsageData/usageDataReporter";
 import { reportFailedNavigation } from "../../../../utils/navigation";
 import type {
 	IReport,
 	IReportOwner,
 	IReportTemplates,
-	ReportTemplateKey,
+	ReportChange,
 } from "../../models/Report";
+import { createdReportEventOf } from "../createdReportEvent";
 import {
 	ALL_REPORTS_QUERY_KEY,
 	reportPathOf,
 	reportQueryKeyOf,
 	reportsQueryKeyOf,
 } from "../reportOwner";
-import { requestWithNotes } from "./notesInPdf";
+import { useItemWordsOfUnit } from "./itemWordsOfUnit";
+import { requestWithNotes, type WithoutNotesInPdf } from "./notesInPdf";
+import { newReportInTheMaking, reportBeingChanged } from "./reportInTheMaking";
 import { refusalCopyFor, useRefusalWords } from "./reportRefusalCopy";
-import { reportTypes } from "./reportTypes";
+import { startingTypeOf } from "./reportTypes";
 import {
-	canMoveOn,
 	firstStepOf,
 	isThenBeforeCutoff,
 	saveFailureCopyFor,
@@ -36,6 +35,8 @@ import {
 } from "./reportWizardRules";
 import TypeStep from "./TypeStep";
 import { useNotesInPdf } from "./useNotesInPdf";
+
+const NONE_FULL: readonly string[] = [];
 
 const TITLE_ID = "report-wizard-title";
 
@@ -49,6 +50,8 @@ interface ReportWizardProps {
 	onClose: () => void;
 	/** The report as it was read, when the wizard changes it instead of creating one. */
 	editing?: IReport;
+	/** The types the unit already has its one free report of, as the server names them. */
+	fullTypes?: readonly string[];
 }
 
 /** Creates a report, or edits one: the Type first, then the steps that Type adds. */
@@ -57,18 +60,20 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 	ownerName,
 	onClose,
 	editing,
+	fullTypes = NONE_FULL,
 }) => {
 	const { reportsApi } = useContext(ApiServiceContext);
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	const reportUsage = useUsageDataReporter();
-	const chosen: ReportTemplateKey = "then-and-now";
-	const type = reportTypes[chosen];
+	const itemWords = useItemWordsOfUnit(owner);
 	const isEditing = editing !== undefined;
 	const [activeStep, setActiveStep] = useState(firstStepOf(isEditing));
 	const words = isEditing ? EDITING : CREATING;
-	const [draft, setDraft] = useState(() =>
-		editing === undefined ? type.newDraft() : type.draftOf(editing),
+	const [report, setReport] = useState(() =>
+		editing === undefined
+			? newReportInTheMaking(startingTypeOf(fullTypes))
+			: reportBeingChanged(editing),
 	);
 	const { notesInPdf, touched, onNotesInPdfChange } = useNotesInPdf(
 		editing?.notesInPdf,
@@ -87,15 +92,21 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 
 	const status = queryStatusOf(isFetching, isError);
 	const templates = status === "ready" ? data : undefined;
-	const typeStep = activeStep - 1;
-	const current = typeStep >= 0 ? type.steps[typeStep] : undefined;
+	const current = report.stepAt(activeStep - 1);
 	const isFrozen = isEditing && current?.frozenOnEdit === true;
-	const isLastStep = activeStep === type.steps.length;
-	const isComplete = canMoveOn(current, isFrozen, draft, templates);
+	const isLastStep = activeStep === report.stepLabels.length;
+	const mayHaveTheType = isEditing || !fullTypes.includes(report.type);
+	const isComplete =
+		current === undefined
+			? templates !== undefined && mayHaveTheType
+			: current.canMoveOn(isFrozen, templates);
 
+	const ownerTerm = useLevelWords()(owner.level).unitSingular;
 	const wordsFor = useRefusalWords(owner, ownerName);
-	const refusalWordsFor = (bounds: IReportTemplates) =>
-		wordsFor(bounds, type.windowLengthOf(draft));
+	const refusalWordsFor = (bounds: IReportTemplates) => ({
+		...wordsFor(bounds, report.windowLengthDays),
+		typeTitle: report.title,
+	});
 
 	const startSubmitting = () => {
 		setIsSubmitting(true);
@@ -109,7 +120,7 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 
 	const create = async (bounds: IReportTemplates) => {
 		startSubmitting();
-		const request = requestWithNotes(type.toNewReport(draft, bounds), touched);
+		const request = requestWithNotes(report.toNewReport(bounds), touched);
 		let reportId: number;
 		try {
 			reportId = await reportsApi.createReport(owner, request);
@@ -122,11 +133,7 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 			return;
 		}
 
-		reportUsage({
-			name: "ReportCreated",
-			reportTemplate: usageDataReportTemplateFor(chosen),
-			reportSections: usageDataReportSectionsFor(request.shownMetricKeys),
-		});
+		reportUsage(createdReportEventOf(request));
 		await Promise.all([
 			queryClient.invalidateQueries({ queryKey: reportsQueryKeyOf(owner) }),
 			queryClient.invalidateQueries({ queryKey: ALL_REPORTS_QUERY_KEY }),
@@ -135,13 +142,17 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 		reportFailedNavigation(navigate(reportPathOf(owner, reportId)));
 	};
 
-	const save = async (report: IReport, bounds: IReportTemplates) => {
+	const save = async (
+		{ id, concurrencyToken }: IReport,
+		change: WithoutNotesInPdf<ReportChange>,
+		bounds: IReportTemplates,
+	) => {
 		startSubmitting();
 		let saved: IReport;
 		try {
-			saved = await reportsApi.editReport(owner, report.id, {
-				...requestWithNotes(type.toChange(draft, bounds), touched),
-				concurrencyToken: report.concurrencyToken,
+			saved = await reportsApi.editReport(owner, id, {
+				...requestWithNotes(change, touched),
+				concurrencyToken,
 			});
 		} catch (error) {
 			refuse(saveFailureCopyFor(error, refusalWordsFor(bounds)));
@@ -149,10 +160,10 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 		}
 
 		// The saved report carries the new token, so the next edit is not refused as somebody else's change.
-		queryClient.setQueryData(reportQueryKeyOf(owner, report.id), saved);
+		queryClient.setQueryData(reportQueryKeyOf(owner, id), saved);
 		// Not awaited: the page shows the saved report, dimmed, while it is read again.
 		queryClient
-			.invalidateQueries({ queryKey: reportQueryKeyOf(owner, report.id) })
+			.invalidateQueries({ queryKey: reportQueryKeyOf(owner, id) })
 			.catch(() => undefined);
 		queryClient
 			.invalidateQueries({ queryKey: reportsQueryKeyOf(owner) })
@@ -163,10 +174,11 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 		onClose();
 	};
 
-	const submit = (bounds: IReportTemplates) =>
-		editing === undefined ? create(bounds) : save(editing, bounds);
-
-	const StepContent = current?.component;
+	const submit = (bounds: IReportTemplates) => {
+		if (editing === undefined) return create(bounds);
+		const change = report.toChange?.(bounds);
+		return change && save(editing, change, bounds);
+	};
 
 	return (
 		<Dialog
@@ -178,7 +190,7 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 		>
 			<DialogTitle id={TITLE_ID}>{words.title}</DialogTitle>
 			<WizardStepperFrame
-				steps={["Type", ...type.steps.map((step) => step.label)]}
+				steps={["Type", ...report.stepLabels]}
 				activeStep={activeStep}
 				busy={false}
 				navigationDisabled={isSubmitting}
@@ -208,25 +220,28 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 				}
 				error={refusal === null ? null : { message: refusal }}
 			>
-				{StepContent === undefined || templates === undefined ? (
+				{current === undefined || templates === undefined ? (
 					<TypeStep
 						status={status}
-						chosen={chosen}
+						chosen={report.type}
+						onChoose={(type) => setReport(newReportInTheMaking(type))}
+						full={fullTypes}
+						ownerTerm={ownerTerm}
 						onRetry={() => refetch()}
 						frozen={isEditing}
 					/>
 				) : (
-					<StepContent
-						owner={owner}
-						templates={templates}
-						draft={draft}
-						onChange={setDraft}
-						notesInPdf={notesInPdf}
-						onNotesInPdfChange={onNotesInPdfChange}
-						disabled={isSubmitting}
-						frozen={isFrozen}
-						ownerName={ownerName}
-					/>
+					current.contentWith({
+						owner,
+						templates,
+						onChange: setReport,
+						notesInPdf,
+						onNotesInPdfChange,
+						disabled: isSubmitting,
+						frozen: isFrozen,
+						ownerName,
+						itemWords,
+					})
 				)}
 			</WizardStepperFrame>
 		</Dialog>

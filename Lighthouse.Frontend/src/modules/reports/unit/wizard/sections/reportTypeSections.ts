@@ -1,10 +1,13 @@
 import type React from "react";
 import type { IReportTemplates } from "../../../models/Report";
+import type { ItemWordsOfUnit } from "../itemWordsOfUnit";
 
 /** What the server offers for a report, and the words of the instance. */
 export interface SectionsContext {
 	templates: IReportTemplates;
 	getTerm: (key: string) => string;
+	/** What the unit's level calls its items; missing where the report is not for one unit. */
+	itemWords?: ItemWordsOfUnit;
 }
 
 /** A section the type can put into a report. */

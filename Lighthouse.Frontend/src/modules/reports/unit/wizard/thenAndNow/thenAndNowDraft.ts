@@ -16,6 +16,7 @@ import {
 	type ReportWindowRefusal,
 	reportWindowCheck,
 } from "../reportWindowCheck";
+import { wholeDaysOf } from "../wholeDays";
 import {
 	changedSectionsOf,
 	type SectionsDraft,
@@ -65,11 +66,6 @@ export const thenEndOf = (
 	draft: ThenAndNowDraft,
 	templates: IReportTemplates,
 ): string => draft.thenEnd ?? dayBeforeNowStarts(draft, templates);
-
-const wholeDaysOf = (text: string): number | null => {
-	const days = Number(text);
-	return text.trim() !== "" && Number.isInteger(days) ? days : null;
-};
 
 export const lengthOf = (text: string): number | null => {
 	const days = wholeDaysOf(text);

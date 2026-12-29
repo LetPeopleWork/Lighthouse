@@ -37,6 +37,8 @@ export type ReportNotesInPdf = "NONE" | "WITH_NAMES" | "WITHOUT_NAMES";
 export interface IReportTemplate {
 	templateKey: ReportTemplateKey;
 	metrics: IReportTemplateMetric[];
+	/** The charts a report of the type can hold on the unit, by name; missing when they are not asked for one unit. */
+	charts?: { key: string }[];
 }
 
 /**
@@ -67,7 +69,10 @@ export interface IReportListItem {
 
 export interface IReportList {
 	reports: IReportListItem[];
+	/** Whether the unit has its one free report of every type. */
 	creationBlockedByCap: boolean;
+	/** The types the unit has its one free report of, as the server names them. */
+	fullTypes: string[];
 	communityCap: number;
 }
 
@@ -106,8 +111,9 @@ export const thenAndNowReportIn = (
 ): IReport | undefined =>
 	report !== undefined && "thenAndNow" in report ? report : undefined;
 
+/** A new Then & Now report. */
 export interface INewReport {
-	templateKey: ReportTemplateKey;
+	templateKey: "then-and-now";
 	name: string;
 	shownMetricKeys: ReportMetricKey[];
 	/** Left out while nobody changed them; the server then starts with its own. */
@@ -119,6 +125,21 @@ export interface INewReport {
 		thenLengthDays: number;
 	};
 }
+
+export interface INewMetricsReport {
+	templateKey: "metrics";
+	name: string;
+	/** Always empty: its sections are charts, and say which themselves. */
+	shownMetricKeys: [];
+	/** Only a Then & Now report has these; the charts are named under metrics. */
+	sections?: never;
+	/** Left out while nobody chose; the server then prints none. */
+	notesInPdf?: ReportNotesInPdf;
+	metrics: { daysBack: number; sections: { chart: string }[] };
+}
+
+/** A report of any type to be created. */
+export type NewReport = INewReport | INewMetricsReport;
 
 /** Then is never part of an edit: it stays as it was frozen. */
 export interface IReportEdit {

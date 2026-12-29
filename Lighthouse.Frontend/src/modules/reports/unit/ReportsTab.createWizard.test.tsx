@@ -128,7 +128,7 @@ const theNextButton = async () =>
 
 /** The one report the wizard asked the server to create. */
 const theCreatedReport = (reportsApi: ReportsApiMock): INewReport =>
-	vi.mocked(reportsApi.createReport).mock.calls[0][1];
+	vi.mocked(reportsApi.createReport).mock.calls[0][1] as INewReport;
 
 const theCreateButton = async () =>
 	within(await theWizard()).findByRole("button", { name: CREATE });
@@ -146,7 +146,7 @@ describe("Step one: the Type of report", () => {
 		terms.current = { ...defaultTerms };
 	});
 
-	it("offers Then & Now as the one Type, already chosen, saying what it is for", async () => {
+	it("starts with Then & Now chosen, saying what it is for", async () => {
 		await openTheWizard();
 
 		const card = within(await theWizard()).getByRole("radio", {

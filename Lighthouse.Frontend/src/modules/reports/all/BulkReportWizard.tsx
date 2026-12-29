@@ -20,7 +20,10 @@ import type {
 } from "../models/ReportsAcrossOwners";
 import { ownerOfReport, roleOfOwner } from "../unit/reportOwner";
 import { requestWithNotes } from "../unit/wizard/notesInPdf";
-import { templatesForOwnersOf } from "../unit/wizard/reportTypes";
+import {
+	templatesForOwnersOf,
+	typesForSeveralUnits,
+} from "../unit/wizard/reportTypes";
 import TypeStep from "../unit/wizard/TypeStep";
 import { useNotesInPdf } from "../unit/wizard/useNotesInPdf";
 import BulkResult from "./BulkResult";
@@ -122,7 +125,12 @@ const StepContent: React.FC<Readonly<StepContentProps>> = ({
 	const step = typeStepAt(activeStep);
 	if (step === undefined) {
 		return (
-			<TypeStep status="ready" chosen={chosen} onRetry={() => undefined} />
+			<TypeStep
+				status="ready"
+				chosen={chosen}
+				offered={typesForSeveralUnits}
+				onRetry={() => undefined}
+			/>
 		);
 	}
 	const Component = step.component;

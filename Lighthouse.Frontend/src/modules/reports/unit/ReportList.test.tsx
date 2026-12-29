@@ -113,3 +113,34 @@ describe("A report list given no actions", () => {
 		).toBeNull();
 	});
 });
+
+describe("A metrics report in a list somebody may change", () => {
+	it("can be deleted, but not yet edited or exported", () => {
+		renderTheList({
+			owner: { level: 1, id: 1 },
+			reports: [
+				{
+					...aReport,
+					name: "Flow review",
+					templateKey: "metrics",
+					thenAndNow: undefined,
+				},
+			],
+			actions: {
+				onExportPdf: vi.fn(),
+				preparingId: undefined,
+				editor: {
+					onEdit: vi.fn(),
+					onDelete: vi.fn(),
+					readingId: undefined,
+				},
+			},
+		});
+
+		expect(
+			screen
+				.getAllByRole("button", { name: /Flow review/ })
+				.map((button) => button.getAttribute("aria-label")),
+		).toEqual(["Delete Flow review"]);
+	});
+});

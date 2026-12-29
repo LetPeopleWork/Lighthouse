@@ -37,6 +37,10 @@ export { default as WorkInProgressChart } from "./charts/workInProgress/WorkInPr
 export { ChartInAFrame } from "./dashboard/ChartInAFrame";
 export { ChartWidget } from "./dashboard/ChartWidget";
 export { KeptReads } from "./dashboard/KeptReads";
-export { type LargeChartKey, largeChartsOf } from "./dashboard/largeCharts";
+export {
+	type LargeChartKey,
+	largeChartLabelOf,
+	largeChartsOf,
+} from "./dashboard/largeCharts";
 export { useChartInfo } from "./dashboard/useChartInfo";
 export { WordsOfUnit } from "./dashboard/WordsOfUnit";

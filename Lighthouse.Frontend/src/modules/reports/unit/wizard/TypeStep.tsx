@@ -12,7 +12,8 @@ import {
 import type React from "react";
 import type { WidgetStatus } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { FROZEN_NOTE } from "./frozenNote";
-import { type ReportTypeOfWizard, reportTypes } from "./reportTypes";
+import { capSentenceFor } from "./reportRefusalCopy";
+import { allTypes, type ReportTypeOfWizard, reportTypes } from "./reportTypes";
 
 const TYPES_COULD_NOT_LOAD = "Report types couldn't be loaded.";
 
@@ -20,16 +21,27 @@ interface TypeStepProps {
 	status: WidgetStatus;
 	chosen: ReportTypeOfWizard;
 	onRetry: () => void;
+	onChoose?: (type: ReportTypeOfWizard) => void;
+	/** The types to choose from, when not every type can be. */
+	offered?: readonly ReportTypeOfWizard[];
+	/** The types the unit already has its one free report of, as the server names them. */
+	full?: readonly string[];
+	/** What the organization calls the unit the report is for. */
+	ownerTerm?: string;
 	/** A report being edited keeps the Type it was created with. */
 	frozen?: boolean;
 }
 
-const typeKeys = Object.keys(reportTypes) as ReportTypeOfWizard[];
+const NONE_FULL: readonly string[] = [];
 
 const TypeStep: React.FC<Readonly<TypeStepProps>> = ({
 	status,
 	chosen,
 	onRetry,
+	onChoose,
+	offered = allTypes,
+	full = NONE_FULL,
+	ownerTerm = "",
 	frozen = false,
 }) => {
 	if (status === "loading") {
@@ -57,12 +69,17 @@ const TypeStep: React.FC<Readonly<TypeStepProps>> = ({
 
 	return (
 		<Stack spacing={1}>
-			<RadioGroup value={chosen} aria-label="Type">
-				{typeKeys.map((key) => (
+			<RadioGroup value={chosen} aria-label="Type" sx={{ gap: 1 }}>
+				{offered.map((key) => (
 					<FormControlLabel
 						key={key}
 						value={key}
-						control={<Radio disabled={frozen} />}
+						control={
+							<Radio
+								disabled={frozen || full.includes(key)}
+								onChange={() => onChoose?.(key)}
+							/>
+						}
 						label={
 							<Box>
 								<Typography variant="subtitle1">
@@ -71,11 +88,16 @@ const TypeStep: React.FC<Readonly<TypeStepProps>> = ({
 								<Typography variant="body2" color="text.secondary">
 									{reportTypes[key].purpose}
 								</Typography>
+								{full.includes(key) && (
+									<Typography variant="body2" color="text.secondary">
+										{capSentenceFor(ownerTerm, reportTypes[key].title)}
+									</Typography>
+								)}
 							</Box>
 						}
 						sx={{
 							border: 1,
-							borderColor: "primary.main",
+							borderColor: key === chosen ? "primary.main" : "divider",
 							borderRadius: 1,
 							m: 0,
 							p: 1,

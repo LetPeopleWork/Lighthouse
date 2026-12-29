@@ -10,8 +10,9 @@ Metrics show how a Team or Portfolio is doing right now. A **report** keeps a vi
 Every Team and every Portfolio, and every unit on any other level, has a **Reports** tab, between *Metrics* and *Settings*. Each report has a **Type**, which decides what it shows and how it is created. The available types are:
 
 - [Then & Now](./thenandnow.html): compares a frozen window from the past with the most recent days, metric by metric. It answers "did our flow change since…?"
+- [Metrics](./metrics.html): holds the charts you pick from the Metrics tab, over the most recent days, always up to date.
 
-More types will be added over time. Everything on this page applies to all of them.
+More types will be added over time. This page describes what the types have in common, and says where one differs.
 
 To see every report in one place, or to create or remove reports for many Teams and Portfolios at once, use the [Reports page](#the-reports-page).
 
@@ -28,7 +29,7 @@ When there are no reports yet, the tab says so. If you can edit the Team or Port
 
 # Creating a Report
 
-Click **Create Report** above the list. A wizard opens, and its first step is **Type**: choose the kind of report you want. The steps after that belong to the Type you chose. For a Then & Now report, see [Creating a Then & Now Report](./thenandnow.html#creating-a-then--now-report).
+Click **Create Report** above the list. A wizard opens, and its first step is **Type**: choose the kind of report you want. The steps after that belong to the Type you chose. For a Then & Now report, see [Creating a Then & Now Report](./thenandnow.html#creating-a-then--now-report), and for a Metrics report [Creating a Metrics Report](./metrics.html#creating-a-metrics-report).
 
 ![Create Report wizard](../assets/features/report_wizard.png)
 
@@ -37,6 +38,8 @@ When you click *Create* on the last step, the new report opens. If it could not 
 # Editing a Report
 
 Open the report and click **Edit report** next to its name, or click the ✏️ icon in its row on the Reports tab. The same wizard opens, in edit mode. Some choices cannot be changed once a report exists, for example the Type. They are shown, but locked. Click *Save* on the last step.
+
+A Metrics report cannot be edited, so neither the report nor its row offers it.
 
 If someone else changed the report while you were editing it, Lighthouse does not overwrite their change. It tells you to reload so you can see what they changed.
 
@@ -76,7 +79,7 @@ The notes are printed in the [PDF](#what-the-pdf-holds) only when the report is 
 
 # Export PDF
 
-A report often has to reach people who never open Lighthouse: a sponsor, a steering meeting, a slide deck. **Export PDF** turns the report into a dated, branded file you can send to them.
+A report often has to reach people who never open Lighthouse: a sponsor, a steering meeting, a slide deck. **Export PDF** turns the report into a dated, branded file you can send to them. A Metrics report cannot be exported, so neither the report nor its row offers it.
 
 There are two ways to start it:
 
@@ -135,7 +138,7 @@ The table has the columns **Name**, **Type**, **Owner**, **Created** and *Action
 
 Long names are cut with an ellipsis and show in full on hover or keyboard focus. The *Actions* column is pinned as the last column, and a soft shadow on an edge shows that more columns are out of sight; on a narrow window the table scrolls inside itself.
 
-The row icons are the same as on a Reports tab: export as PDF, edit and delete. Edit and delete show only on rows of Teams and Portfolios you may change.
+The row icons are the same as on a Reports tab: export as PDF, edit and delete. A Metrics report has only delete. Edit and delete show only on rows of Teams and Portfolios you may change.
 
 ## Finding Reports
 
@@ -148,6 +151,7 @@ Tick the checkbox at the start of a row to select a report, or the checkbox in t
 - **Remove (n)** and **Export PDF (n)** show how many reports are selected.
 - A button that cannot be used right now says why when you hover over it.
 - One run acts on at most **50** reports. With more selected, **Remove** and **Export PDF** are held back, and their hint reads "Pick at most 50 reports."
+- **Export PDF** is also held back while a Metrics report is selected. The hint names the report, or counts them if there are several: "2 of the 5 selected reports can't be exported as a PDF. Unselect them."
 
 While the list is loading, it is dimmed under a small spinner. If it cannot be loaded, the page says "The reports couldn't be loaded." and offers a retry. If there are no reports yet, it tells you that they are created on a Team's or Portfolio's Reports tab, or here with **Create reports**.
 
@@ -158,7 +162,7 @@ Creating reports for several Teams and Portfolios at once is a [Premium](../lice
 
 When several Teams or Portfolios need the same report, for example a Then & Now before and after a change you rolled out everywhere, you do not have to create it once per Team or Portfolio. On the Reports page, click **Create reports**. The wizard asks for the report's settings once and creates one report on every Team and Portfolio you pick.
 
-The steps are the ones of [creating a single report](#creating-a-report): **Type**, then the steps of the Type you chose, then a last step, **Owners**. For a Then & Now report, see [Creating Then & Now Reports for Many Owners](./thenandnow.html#creating-reports-for-many-teams-and-portfolios).
+The steps are the ones of [creating a single report](#creating-a-report): **Type**, then the steps of the Type you chose, then a last step, **Owners**. A Metrics report can only be created for one Team or Portfolio at a time, so *Type* does not offer it here. For a Then & Now report, see [Creating Then & Now Reports for Many Owners](./thenandnow.html#creating-reports-for-many-teams-and-portfolios).
 
 ![Choosing the Teams and Portfolios](../assets/features/report_bulk_owners.png)
 
@@ -210,7 +214,7 @@ Select two or more reports and click **Export PDF (n)** above the table. Lightho
 - **There is one footer** with the Lighthouse mark and "Made with Lighthouse by LetPeopleWork · letpeople.work". It closes the whole document.
 - Your browser suggests the file name "Lighthouse reports", rather than the name of one report.
 
-Everyone who can read the reports can export them. You can select up to **50** reports. With none selected the button's hint reads "Select at least one report.", and with more than 50 it reads "Pick at most 50 reports." With exactly one report selected, **Export PDF (1)** gives the report's own PDF, as its row's icon does.
+Everyone who can read the reports can export them. Metrics reports cannot be exported; unselect them first. You can select up to **50** reports. With none selected the button's hint reads "Select at least one report.", and with more than 50 it reads "Pick at most 50 reports." With exactly one report selected, **Export PDF (1)** gives the report's own PDF, as its row's icon does.
 
 While the PDF is prepared, the button shows a small spinner, and the PDF icons in the rows wait. Lighthouse reads every report again, so the PDF shows the values as they are at that moment. Nothing is stored.
 
@@ -252,13 +256,13 @@ While the reports are loading, the cell shows a small spinner. If they cannot be
 
 # Community and Premium
 
-Community includes **one report of each Type per Team and per Portfolio**: one Then & Now report for each Team and each Portfolio. With [Premium](../licensing/licensing.html#licensed-features), there is no limit.
+Community includes **one report of each Type per Team and per Portfolio**: one Then & Now report and one Metrics report for each Team and each Portfolio. With [Premium](../licensing/licensing.html#licensed-features), there is no limit.
 
-Once a Team or Portfolio has its report of a Type, *Create Report* is disabled, and the message under it says what to do: "Community includes 1 Then & Now report per Team. Delete it, or use Premium for unlimited reports."
+Once a Team or Portfolio has its report of a Type, that Type cannot be chosen in the wizard, and the message under it says what to do: "Community includes 1 Then & Now report per Team. Delete it, or use Premium for unlimited reports." Once it has a report of every Type, *Create Report* is disabled, and the message under it reads "Community includes 1 report of each type per Team. Delete one, or use Premium for unlimited reports."
 
-[Export PDF](#export-pdf), the [Reports page](#the-reports-page), [removing several reports](#removing-several-reports) and [a PDF of several reports](#a-pdf-of-several-reports) are part of Community and need no licence. Exporting does not count against the limit: you can export any report as often as you like.
+[Export PDF](#export-pdf), the [Reports page](#the-reports-page), [removing several reports](#removing-several-reports) and [a PDF of several reports](#a-pdf-of-several-reports) are part of Community and need no licence. Exporting does not count against the limit: you can export a report as often as you like.
 
-[Creating reports for many Teams and Portfolios](#creating-reports-for-many-teams-and-portfolios) at once is part of Premium. Without Premium, **Create reports** on the Reports page is disabled. You can still create each Team's or Portfolio's one report from its own Reports tab. In a bulk run on Premium there is no limit per Team or Portfolio, but one run takes at most 50 Teams and Portfolios.
+[Creating reports for many Teams and Portfolios](#creating-reports-for-many-teams-and-portfolios) at once is part of Premium. Without Premium, **Create reports** on the Reports page is disabled. You can still create each Team's or Portfolio's one report of each Type from its own Reports tab. In a bulk run on Premium there is no limit per Team or Portfolio, but one run takes at most 50 Teams and Portfolios.
 
 {: .note}
 If your licence expires, nothing is deleted. Every report stays readable, and you can still edit and delete it. You can create new reports again once a Team or Portfolio is below the limit.

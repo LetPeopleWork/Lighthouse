@@ -32,7 +32,18 @@ describe("Reading the reports of a unit", () => {
 	});
 
 	it("reads the server's list as the screens know it, with the unit each report is on", async () => {
-		theServerAnswers(unitReports);
+		const { unit } = unitReports.data;
+		theServerAnswers({
+			data: {
+				unit: {
+					...unit,
+					reportCreation: {
+						...unit.reportCreation,
+						blockedTemplateKeys: ["metrics"],
+					},
+				},
+			},
+		});
 
 		const list = await new ReportsApi()
 			.getReports(CHECKOUT)
@@ -42,6 +53,7 @@ describe("Reading the reports of a unit", () => {
 		expect(list).toStrictEqual({
 			creationBlockedByCap: false,
 			communityCap: 1,
+			fullTypes: ["metrics"],
 			reports: [
 				{
 					id: 4,

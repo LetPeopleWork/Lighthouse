@@ -2,6 +2,7 @@ import { createContext, useContext } from "react";
 import type { CountedItems } from "../models/Levels/CountedItems";
 import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
 import { useTerminology } from "../services/TerminologyContext";
+import { sizeTitleOf } from "../utils/charts/chartWords";
 
 /**
  * The items one level below the unit's items, which their size counts, or null where the size is the number of Work
@@ -24,7 +25,7 @@ export const useSizeWords = (): {
 	return {
 		sizeOf: (count) =>
 			`${count} ${count === 1 ? countedItems.singular : countedItems.plural}`,
-		title: `${itemsTerm} Size`,
+		title: sizeTitleOf(itemsTerm),
 		noneSized: `No closed ${itemsTerm} with a non-zero size were found in the selected date range.`,
 	};
 };

@@ -116,7 +116,7 @@ Please check https://letpeople.work for the complete and up to date terms and co
 There are two kind of "Premium Features" that you unlock with a license. Some features are constraints that are meant to be permanent, as they are mainly useful when the tool adoption is scaling within an organization. These are the constraints that are in place if you are a free user:
 - Maximum of three teams per Lighthouse instance (compared to unlimited teams with a license)
 - Maximum of one portfolio per Lighthouse instance (compared to unlimited portfolios with a license)
-- One [report](../reports/reports.html#community-and-premium) of each type per team and per portfolio, for example one Then & Now report (compared to unlimited reports with a license)
+- One [report](../reports/reports.html#community-and-premium) of each type per team and per portfolio, for example one Then & Now report and one Metrics report (compared to unlimited reports with a license)
 - Levels above the second level are frozen when a Premium license ends: you can open and delete their units, but they are not refreshed and cannot be changed. The place of a level in the structure decides this, not its name. See [Add a level](../settings/terminology.html#add-a-level)
 - Two levels, Teams and the level above. A third level and higher cannot be [added](../settings/terminology.html#add-a-level)
 - Levels keep their names: [renaming a level](../settings/terminology.html#rename-a-level) needs a license

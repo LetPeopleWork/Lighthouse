@@ -192,6 +192,14 @@ export function getTrendPolicy(widgetKey: string): TrendPolicy {
 	return trendPolicies[widgetKey] ?? "none";
 }
 
+/** The name of a category; the one about the unit's items is named after them. */
+export function categoryNameOf(
+	category: CategoryDefinition,
+	items: string,
+): string {
+	return category.key === "portfolio" ? items : category.displayName;
+}
+
 /** The hover of a category, naming the unit's items in its own words where it speaks of them. */
 export function categoryHoverText(
 	category: CategoryDefinition,
