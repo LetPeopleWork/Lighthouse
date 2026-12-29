@@ -182,14 +182,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
 
             var clock = scope.ServiceProvider.GetRequiredService<ILighthouseClock>();
             var controller = new ForecastController(
-                updater.Object,
+                new ForecastRequests(scope.ServiceProvider.GetRequiredService<IUnitReader>(), Mock.Of<IFeatureWorkReader>(), fingerprints.Object, updater.Object),
                 new ManualForecasts(Mock.Of<IForecastService>(), Mock.Of<IHowManySimulation>(), Mock.Of<IForecastThroughput>(), Mock.Of<IBlackoutPeriodService>(), clock),
                 new NewItemForecasts(Mock.Of<IHowManySimulation>(), clock),
                 new Backtests(Mock.Of<IUnitThroughput>(), Mock.Of<IHowManySimulation>(), Mock.Of<IBlackoutPeriodService>(), Mock.Of<IForecastThroughput>()),
                 scope.ServiceProvider.GetRequiredService<IUnitReader>(),
-                Mock.Of<IFeatureWorkReader>(),
-                clock,
-                fingerprints.Object);
+                clock);
 
             var answer = await controller.UpdateForecastForProject(number, CancellationToken.None);
             return new ForecastRefresh(answer, invalidated, started);

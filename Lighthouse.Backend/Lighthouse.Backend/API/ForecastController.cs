@@ -1,5 +1,4 @@
-﻿using Lighthouse.Backend.Modules.WorkItems.Contracts;
-using Lighthouse.Backend.API.DTO;
+﻿using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
@@ -7,7 +6,6 @@ using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Application;
-using Lighthouse.Backend.Services.Interfaces.Update;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json.Serialization;
 using Lighthouse.Backend.Platform.Host;
@@ -18,14 +16,12 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/[controller]")]
     [ApiController]
     public class ForecastController(
-        IForecastUpdater forecastUpdater,
+        ForecastRequests forecastRequests,
         ManualForecasts manualForecasts,
         NewItemForecasts newItemForecasts,
         Backtests backtests,
         IUnitReader unitReader,
-        IFeatureWorkReader featureWork,
-        ILighthouseClock clock,
-        IForecastInputFingerprintStore fingerprintStore)
+        ILighthouseClock clock)
         : ControllerBase
     {
         /// <summary>
@@ -43,8 +39,7 @@ namespace Lighthouse.Backend.API
                 return NotFound();
             }
 
-            await fingerprintStore.Invalidate([UnitId.Of(upperUnit)], cancellationToken);
-            forecastUpdater.TriggerImmediateUpdate(id);
+            await forecastRequests.Ask(UnitId.Of(upperUnit), cancellationToken);
 
             return Accepted();
         }
@@ -58,20 +53,9 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.TeamWrite, ScopeIdRouteKey = "teamId")]
         public async Task<ActionResult<int>> UpdateForecastsForUpperUnitsOfLeafUnit(int teamId, CancellationToken cancellationToken)
         {
-            if (!unitReader.Exists(UnitId.ForTeam(teamId)))
-            {
-                return NotFound();
-            }
-
-            var upperUnitIds = featureWork.GetPortfolioIdsForTeam(teamId);
-            await fingerprintStore.Invalidate([.. upperUnitIds.Select(unitReader.FindUpperUnit).OfType<Portfolio>().Select(UnitId.Of)], cancellationToken);
-
-            foreach (var upperUnitId in upperUnitIds)
-            {
-                forecastUpdater.TriggerImmediateUpdate(upperUnitId);
-            }
-
-            return Accepted(upperUnitIds.Count);
+            return await forecastRequests.Ask(UnitId.ForTeam(teamId), cancellationToken) is { } requested
+                ? Accepted(requested)
+                : NotFound();
         }
 
         [HttpPost("itemprediction/{id:int}")]

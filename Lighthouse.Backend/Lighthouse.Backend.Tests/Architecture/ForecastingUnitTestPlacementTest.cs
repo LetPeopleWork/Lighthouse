@@ -47,6 +47,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("ForecastInputFingerprintTest", "Application"),
             ("ForecastLaneTest", "Application"),
             ("ForecastRealityCheckServiceTest", "Application"),
+            ("ForecastRequestsTest", "Application"),
             ("ForecastServiceCrossTeamDependencyTest", "Application"),
             ("ForecastServiceDependencyTest", "Application"),
             ("ForecastServiceSchedulerTest", "Application"),

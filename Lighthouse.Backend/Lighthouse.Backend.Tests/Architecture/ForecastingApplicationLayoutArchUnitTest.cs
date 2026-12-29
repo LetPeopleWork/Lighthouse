@@ -46,6 +46,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Backtest",
             "BacktestPeriods",
             "BacktestRefusalReason",
+            "ForecastRequests",
         ];
 
         private static readonly string[] PublishedTypes =
@@ -82,6 +83,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Backtest.cs",
             "BacktestPeriods.cs",
             "BacktestRefusalReason.cs",
+            "ForecastRequests.cs",
         ];
 
         private static readonly Lazy<ModuleDefinition> ProductionModule = new(() => IlDependencies.ReadModule(typeof(Feature).Assembly));

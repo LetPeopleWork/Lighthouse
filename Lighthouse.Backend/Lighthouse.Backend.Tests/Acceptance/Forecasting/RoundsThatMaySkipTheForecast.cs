@@ -7,6 +7,7 @@ using Lighthouse.Backend.Models.Dependencies;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.Forecasting;
+using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Application.Policies;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
@@ -35,7 +36,6 @@ using Lighthouse.Backend.Tests.Acceptance.OneStructure;
 using Lighthouse.Backend.Tests.API;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -323,13 +323,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.Forecasting
             Refresh(leafUnit);
         }
 
-        /// <summary>The action behind the button, called without its route: it decides itself what is forgotten and what is asked for.</summary>
+        /// <summary>What the button asks for: it decides itself what is forgotten and what is queued.</summary>
         private async Task AskForANewForecast()
         {
             using var scope = harness.NewScope();
-            var answer = await ActivatorUtilities.CreateInstance<ForecastController>(scope.ServiceProvider).UpdateForecastForProject(upperUnit.Number, CancellationToken.None);
+            var requested = await scope.ServiceProvider.GetRequiredService<ForecastRequests>().Ask(upperUnit, CancellationToken.None);
 
-            Assert.That(answer, Is.InstanceOf<AcceptedResult>(), "The request for a new forecast was not accepted.");
+            Assert.That(requested, Is.EqualTo(1), "The request for a new forecast was not accepted.");
         }
 
         private List<RefreshLog> ForecastsRecordedAfter(int recordedBefore) => [.. ForecastsRecorded().Skip(recordedBefore)];

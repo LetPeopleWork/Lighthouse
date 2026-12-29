@@ -101,15 +101,10 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task UpdateForecast_PortfolioExists_ForgetsWhatWasConfirmedThenForecastsNowAndPromisesOnlyThatItWasAccepted()
+        public async Task UpdateForecast_PortfolioExists_AsksForItAndPromisesOnlyThatItWasAccepted()
         {
             unitReaderMock.Setup(x => x.FindUpperUnit(12)).Returns(new Portfolio { Id = 12 });
-            var calls = new List<string>();
-            fingerprintStoreMock
-                .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
-                .Callback<IReadOnlyCollection<UnitId>, CancellationToken>((units, _) => calls.Add($"forget {string.Join(",", units.Select(unit => unit.Number).Order())}"))
-                .Returns(Task.CompletedTask);
-            forecastUpdaterMock.Setup(x => x.TriggerImmediateUpdate(It.IsAny<int>())).Callback<int>(id => calls.Add($"trigger {id}"));
+            unitReaderMock.Setup(x => x.Exists(UnitId.ForPortfolio(12))).Returns(true);
 
             var subject = CreateSubject();
 
@@ -121,9 +116,9 @@ namespace Lighthouse.Backend.Tests.API
 
                 var acceptedResult = response as AcceptedResult;
                 Assert.That(acceptedResult.StatusCode, Is.EqualTo(202));
+                Assert.That(acceptedResult.Value, Is.Null);
 
-                Assert.That(calls, Is.EqualTo(new List<string> { "forget 12", "trigger 12" }));
-                forecastUpdaterMock.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Never);
+                forecastUpdaterMock.Verify(x => x.TriggerImmediateUpdate(12), Times.Once);
             }
         }
 
@@ -147,17 +142,10 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task UpdateForecastsForUpperUnitsOfLeafUnit_TeamWorksFeaturesOfPortfolios_ForgetsWhatWasConfirmedThenForecastsEachNowAndSaysHowMany()
+        public async Task UpdateForecastsForUpperUnitsOfLeafUnit_TeamExists_SaysHowManyForecastsWereAccepted()
         {
             unitReaderMock.Setup(x => x.Exists(UnitId.ForTeam(12))).Returns(true);
             featureWorkMock.Setup(x => x.GetPortfolioIdsForTeam(12)).Returns([1, 2, 3]);
-            unitReaderMock.Setup(x => x.FindUpperUnit(It.IsIn(1, 2, 3))).Returns<int>(id => new Portfolio { Id = id });
-            var calls = new List<string>();
-            fingerprintStoreMock
-                .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
-                .Callback<IReadOnlyCollection<UnitId>, CancellationToken>((units, _) => calls.Add($"forget {string.Join(",", units.Select(unit => unit.Number).Order())}"))
-                .Returns(Task.CompletedTask);
-            forecastUpdaterMock.Setup(x => x.TriggerImmediateUpdate(It.IsAny<int>())).Callback<int>(id => calls.Add($"trigger {id}"));
 
             var subject = CreateSubject();
 
@@ -170,53 +158,6 @@ namespace Lighthouse.Backend.Tests.API
                 var acceptedResult = response.Result as AcceptedResult;
                 Assert.That(acceptedResult.StatusCode, Is.EqualTo(202));
                 Assert.That(acceptedResult.Value, Is.EqualTo(3));
-
-                Assert.That(calls, Is.EqualTo(new List<string> { "forget 1,2,3", "trigger 1", "trigger 2", "trigger 3" }));
-                forecastUpdaterMock.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Never);
-            }
-        }
-
-        [Test]
-        public async Task UpdateForecastsForUpperUnitsOfLeafUnit_UpperUnitSitsOnAHigherLevel_ForgetsWhatWasConfirmedForThatUnitOnItsOwnLevel()
-        {
-            var upperUnit = new Portfolio { Id = 5 };
-            upperUnit.PlaceOnUpperLevel(LevelId.FromNumber(3));
-            unitReaderMock.Setup(x => x.Exists(UnitId.ForTeam(12))).Returns(true);
-            unitReaderMock.Setup(x => x.FindUpperUnit(5)).Returns(upperUnit);
-            unitReaderMock.Setup(x => x.FindUpperUnit(6)).Returns((Portfolio?)null);
-            featureWorkMock.Setup(x => x.GetPortfolioIdsForTeam(12)).Returns([5, 6]);
-            IReadOnlyCollection<UnitId> forgotten = [];
-            fingerprintStoreMock
-                .Setup(x => x.Invalidate(It.IsAny<IReadOnlyCollection<UnitId>>(), It.IsAny<CancellationToken>()))
-                .Callback<IReadOnlyCollection<UnitId>, CancellationToken>((units, _) => forgotten = units)
-                .Returns(Task.CompletedTask);
-
-            var subject = CreateSubject();
-
-            await subject.UpdateForecastsForUpperUnitsOfLeafUnit(12, CancellationToken.None);
-
-            Assert.That(forgotten, Is.EqualTo(new[] { new UnitId(LevelId.FromNumber(3), 5) }));
-        }
-
-        [Test]
-        public async Task UpdateForecastsForUpperUnitsOfLeafUnit_TeamWorksNoFeatureOfAnyPortfolio_SaysNoForecastWasQueued()
-        {
-            unitReaderMock.Setup(x => x.Exists(UnitId.ForTeam(12))).Returns(true);
-            featureWorkMock.Setup(x => x.GetPortfolioIdsForTeam(12)).Returns([]);
-
-            var subject = CreateSubject();
-
-            var response = await subject.UpdateForecastsForUpperUnitsOfLeafUnit(12, CancellationToken.None);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(response.Result, Is.InstanceOf<AcceptedResult>());
-
-                var acceptedResult = response.Result as AcceptedResult;
-                Assert.That(acceptedResult.Value, Is.Zero);
-
-                forecastUpdaterMock.Verify(x => x.TriggerImmediateUpdate(It.IsAny<int>()), Times.Never);
-                forecastUpdaterMock.Verify(x => x.TriggerUpdate(It.IsAny<int>()), Times.Never);
             }
         }
 
@@ -429,14 +370,12 @@ namespace Lighthouse.Backend.Tests.API
         private ForecastController CreateSubject()
         {
             return new ForecastController(
-                forecastUpdaterMock.Object,
+                new ForecastRequests(unitReaderMock.Object, featureWorkMock.Object, fingerprintStoreMock.Object, forecastUpdaterMock.Object),
                 new ManualForecasts(forecastServiceMock.Object, howManySimulationMock.Object, forecastThroughputMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock),
                 new NewItemForecasts(howManySimulationMock.Object, TestToday.Clock),
                 new Backtests(unitThroughputMock.Object, howManySimulationMock.Object, blackoutPeriodServiceMock.Object, forecastThroughputMock.Object),
                 unitReaderMock.Object,
-                featureWorkMock.Object,
-                TestToday.Clock,
-                fingerprintStoreMock.Object);
+                TestToday.Clock);
         }
     }
 }

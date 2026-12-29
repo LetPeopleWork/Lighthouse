@@ -65,14 +65,12 @@ namespace Lighthouse.Backend.Tests.API.Integration
                 });
 
             subject = new ForecastController(
-                forecastUpdaterMock.Object,
+                new ForecastRequests(unitReaderMock.Object, Mock.Of<IFeatureWorkReader>(), Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>(), forecastUpdaterMock.Object),
                 new ManualForecasts(forecastServiceMock.Object, howManySimulationMock.Object, forecastThroughputMock.Object, blackoutPeriodServiceMock.Object, TestToday.Clock),
                 new NewItemForecasts(howManySimulationMock.Object, TestToday.Clock),
                 new Backtests(Mock.Of<IUnitThroughput>(), howManySimulationMock.Object, blackoutPeriodServiceMock.Object, forecastThroughputMock.Object),
                 unitReaderMock.Object,
-                Mock.Of<IFeatureWorkReader>(),
-                TestToday.Clock,
-                Mock.Of<Lighthouse.Backend.Modules.Forecasting.Contracts.IForecastInputFingerprintStore>());
+                TestToday.Clock);
         }
 
         [Test]
