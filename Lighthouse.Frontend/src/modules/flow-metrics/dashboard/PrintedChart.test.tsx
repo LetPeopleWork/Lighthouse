@@ -214,6 +214,18 @@ describe("A large chart on paper", () => {
 		},
 	);
 
+	it("leaves to its plot the room its card keeps free on the screen", async () => {
+		const { container } = await print("aging");
+
+		const card = [
+			...container.querySelectorAll(".MuiCard-root, .MuiCardContent-root"),
+		];
+		expect(card.map((part) => getComputedStyle(part).padding)).toEqual([
+			"0px",
+			"0px",
+		]);
+	});
+
 	it("puts its list into the room beside it, where the list may be longer than the chart is high", async () => {
 		const { container, roomForTheList } = await print("workDistribution");
 

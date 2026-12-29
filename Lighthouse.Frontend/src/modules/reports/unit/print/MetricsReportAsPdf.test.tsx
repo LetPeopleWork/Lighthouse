@@ -24,6 +24,7 @@ import {
 	theBoxOf,
 	thePaperAskedFor,
 	theReaderLikesThingsToMove,
+	theSectionsOf,
 	theSheetsOf,
 	theUsageNoted,
 } from "../../../../tests/PrintedMetricsReportKit";
@@ -67,6 +68,9 @@ const NOW = new Date(2026, 9, 2, 9, 15);
 const THE_REPORTS_LINE =
 	"Team Checkout Are we predictable? Last 10 days, 21 Sep to 30 Sep 2026 Produced 2 Oct 2026, 09:15";
 
+const THE_NOTES =
+	"Notes The backlog is empty. 2026-10-01 · Ada Lovelace Two people were away. 2026-10-01 · Ada Lovelace";
+
 const AN_EXPORT_OF_A_METRICS_REPORT = {
 	name: "ReportPdfExportStarted",
 	reportTemplate: "Metrics",
@@ -101,7 +105,7 @@ describe("A metrics report as PDF", () => {
 		forgetTheBrowser();
 	});
 
-	it("has a sheet for each chart in the report's order and the notes last, all as the server answers now and not as the page still shows them", async () => {
+	it("has its charts one after the other in the report's order and then the notes, none on a sheet of its own, all as the server answers now and not as the page still shows them", async () => {
 		const server = aServerWith(network, {
 			charts: ["work-distribution", "throughput"],
 			notesInPdf: "WITH_NAMES",
@@ -141,25 +145,25 @@ describe("A metrics report as PDF", () => {
 
 		const paper = theFramesPage();
 		const sheets = theSheetsOf(paper);
-		expect(sheets.map(({ line }) => line)).toEqual([
-			THE_REPORTS_LINE,
-			THE_REPORTS_LINE,
-			THE_REPORTS_LINE,
+		const sections = theSectionsOf(paper);
+		expect(sections).toHaveLength(2);
+		expect(sheets).toEqual([
+			{
+				line: THE_REPORTS_LINE,
+				text: [THE_METRICS_REPORT, ...sections, THE_NOTES].join(" "),
+			},
 		]);
-		const [first, second, last] = sheets.map(({ text }) => text);
-		expect(first).toMatch(/^Are we predictable\? Work Distribution /);
+		const [first, second] = sections;
+		expect(first).toMatch(/^Work Distribution /);
 		expect(first).toContain("Card payments 87.5% 7");
 		expect(first).not.toMatch(A_BARE_ID);
 		expect(first).not.toContain(COMPLETED);
 		expect(second).toMatch(/^Work Items Completed Total: 3 Work Items /);
 		expect(second).not.toContain(DISTRIBUTION);
-		expect(last).toBe(
-			"Notes The backlog is empty. 2026-10-01 · Ada Lovelace Two people were away. 2026-10-01 · Ada Lovelace",
-		);
 		for (const title of [DISTRIBUTION, COMPLETED]) {
 			expect(theBoxOf(paper, title)).toEqual({
-				staysWhole: true,
-				height: "120mm",
+				holdsTheChart: true,
+				height: "95mm",
 			});
 			expect(isInDarkInk(paper, title)).toBe(true);
 		}
@@ -197,11 +201,11 @@ describe("A metrics report as PDF", () => {
 		await reader.click(theSnackbarsRetry(message) as HTMLElement);
 
 		await theFramesHavePrinted(frames);
-		const sheets = theSheetsOf(theFramesPage());
-		expect(sheets).toHaveLength(3);
-		expect(sheets[0].text).toContain("Total: 3 Work Items");
-		expect(sheets[1].text).toContain("Card payments 87.5% 7");
-		expect(sheets[2].text).toMatch(/^Work Items In Progress Over Time /);
+		const sections = theSectionsOf(theFramesPage());
+		expect(sections).toHaveLength(3);
+		expect(sections[0]).toContain("Total: 3 Work Items");
+		expect(sections[1]).toContain("Card payments 87.5% 7");
+		expect(sections[2]).toMatch(/^Work Items In Progress Over Time /);
 		expect(theUsageNoted()).toEqual([AN_EXPORT_OF_A_METRICS_REPORT]);
 	});
 
@@ -233,10 +237,10 @@ describe("A metrics report as PDF", () => {
 		await reader.click(theSnackbarsRetry(message) as HTMLElement);
 
 		await theFramesHavePrinted(frames);
-		const sheets = theSheetsOf(theFramesPage());
-		expect(sheets).toHaveLength(3);
-		expect(sheets[2].text).toContain("Payments");
-		expect(sheets[2].text).not.toMatch(A_BARE_ID);
+		const sections = theSectionsOf(theFramesPage());
+		expect(sections).toHaveLength(3);
+		expect(sections[2]).toContain("Payments");
+		expect(sections[2]).not.toMatch(A_BARE_ID);
 	});
 
 	it("goes with a Then & Now report into one PDF, fully drawn at once and without a chart only a later version knows, and leaves the sheets of the other as they are alone", async () => {
@@ -258,14 +262,19 @@ describe("A metrics report as PDF", () => {
 
 		await theFramesHavePrinted(frames, 2);
 		expect(theBarsDrawn(theFramesPage())).toEqual([1, 1]);
-		const together = theSheetsOf(theFramesPage());
-		expect(together.slice(2)).toEqual(alone);
-		const itsCharts = together.slice(0, 2);
-		expect(itsCharts[0].text).toMatch(/^Are we predictable\? Work Items /);
-		expect(itsCharts[1].text).toMatch(/^Work Items Completed Total: /);
-		for (const { line } of itsCharts) {
-			expect(line).toMatch(/^Team Checkout Are we predictable\? Last 10 days,/);
+		const [metricsReport, ...theOther] = theSheetsOf(theFramesPage());
+		expect(theOther).toEqual(alone);
+		const itsCharts = theSectionsOf(theFramesPage());
+		expect(itsCharts).toHaveLength(2);
+		for (const chart of itsCharts) {
+			expect(chart).toMatch(/^Work Items Completed Total: /);
 		}
+		expect(metricsReport.text).toBe(
+			[THE_METRICS_REPORT, ...itsCharts].join(" "),
+		);
+		expect(metricsReport.line).toMatch(
+			/^Team Checkout Are we predictable\? Last 10 days,/,
+		);
 	});
 
 	it("is not made of a selection when one chart fails: the dialog names that chart, and Retry asks again and prints once", async () => {
@@ -298,7 +307,8 @@ describe("A metrics report as PDF", () => {
 		await reader.click(within(dialog).getByRole("button", { name: "Retry" }));
 
 		await theFramesHavePrinted(frames);
-		expect(theSheetsOf(theFramesPage())).toHaveLength(3);
+		expect(theSheetsOf(theFramesPage())).toHaveLength(2);
+		expect(theSectionsOf(theFramesPage())).toHaveLength(2);
 		await everythingElseHasArrived();
 		expect(frames.timesAFramePrinted()).toBe(1);
 	});
@@ -322,6 +332,6 @@ describe("A metrics report as PDF", () => {
 		await thePrintPageIsReady();
 		expect(server.timesAsked("the items completed")).toBe(2);
 		expect(server.timesAsked("the closed items")).toBe(1);
-		expect(theSheetsOf(thePrintPage())).toHaveLength(2);
+		expect(theSectionsOf(thePrintPage())).toHaveLength(2);
 	});
 });

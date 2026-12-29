@@ -60,8 +60,8 @@ The report shows the new days and charts as soon as you save. Everyone who opens
 
 Click [**Export PDF**](./reports.html#export-pdf) on the report, or the PDF icon in its row. The PDF holds what the report shows, laid out for paper:
 
-- **One page per chart**, in the order of the report. The report's name stands above the first chart.
-- **The notes** after the charts, on a page of their own, when the report is set to print them.
+- **Two charts per page** on upright A4 or Letter paper, in the order of the report. A chart is never split: if it does not fit whole, it moves to the next page. The report's name stands above the first chart.
+- **The notes** right after the last chart, when the report is set to print them.
 - **The line at the top of every page** names the days, for example "Last 90 days, 5 Jul to 2 Oct 2026".
 
 Lighthouse asks for every chart again when you export, so the PDF shows the numbers of that moment, also when the report has been open for a while. Every chart is printed as it looks when you open the report: what you hid or switched in a chart on screen does not change the PDF. The one exception is the background of Work Item Aging. Your browser remembers it, so it is printed as you last chose it.

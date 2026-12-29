@@ -151,17 +151,17 @@ None.
 Outcome
 
 ```text
-A metrics report can be exported as PDF, alone or together with other reports: one portrait page per section with its title, the unit, the days covered and the day of printing, in the light theme with the chart fully drawn. The page sets no paper size and no direction, so the reader can still choose landscape in the print dialog; a chart is then neither cut off nor split. Then & Now pages in the same PDF look as before
+A metrics report can be exported as PDF, alone or together with other reports: upright pages with the sections one below the other in the report's order, two charts on an A4 or Letter page, each with its title, and on every page the unit, the days covered and the day of printing, in the light theme with the charts fully drawn. A section that does not fit whole moves to the next page. The page sets no paper size and no direction, so the reader can still choose landscape in the print dialog; a chart is then neither cut off nor split. Then & Now pages in the same PDF look as before
 ```
 
 #### Amendment
 
 ```text
-the maintainer, 2026-12-29
+the maintainer, 2026-12-29, after trying the PDF
 ```
 
 ```text
-The maintainer chose portrait after a trial showed that WebKit ignores the direction of a single page and shrinks the whole document, and added: the print dialog lets people switch
+One chart left half of an upright page empty: optimize for portrait and put two per page as a default
 ```
 
 ### P12
@@ -217,7 +217,7 @@ The REST addresses of reports: what is new is offered over GraphQL only
 ## Decisions
 
 ```text
-All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V6 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)
+All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V6, V17 and V18 of its last section winning, a later one over an earlier one (maintainer, 2026-12-26 to 2026-12-29)
 ```
 
 #### Status
@@ -226,7 +226,7 @@ Confirmed
 
 
 ```text
-The sketches under 'Approved sketches' are binding for layout and wording: steps Type, Start, Sections; remove button instead of checkboxes; picker dialog; full-width sections; one portrait page per section in the PDF (maintainer, 2026-12-29, V3 and V6)
+The sketches under 'Approved sketches' are binding for layout and wording: steps Type, Start, Sections; remove button instead of checkboxes; picker dialog; full-width sections. In the PDF two charts stand on a portrait page, not one (maintainer, 2026-12-29, V3, V6 and V17)
 ```
 
 #### Status
@@ -254,6 +254,15 @@ Confirmed
 
 ```text
 Notes in the PDF are a setting of any report, not of a type (maintainer, 2026-12-29, V7)
+```
+
+#### Status
+
+Confirmed
+
+
+```text
+Two charts per page in the PDF, the notes right after the last chart (maintainer, 2026-12-29, V17)
 ```
 
 #### Status
@@ -330,18 +339,18 @@ None.
 ### S3
 
 ```text
-Story 6998: a metrics report is exported as PDF, one portrait page per section
+Story 6998: a metrics report is exported as PDF, two charts on an upright page
 ```
 
 #### Promises
-
-P10
 
 P11
 
 P12
 
 P4
+
+P10
 
 P13
 

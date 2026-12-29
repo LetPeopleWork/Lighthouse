@@ -555,22 +555,33 @@ const theTitle = (body: HTMLElement, title: string): HTMLElement => {
 	return found[0];
 };
 
-/** Whether a section stays whole on its sheet, in a box low enough for a sheet on its side too. */
-export const theBoxOf = (body: HTMLElement, title: string) => {
+/** The boxes that are never split and have a height of their own on paper, in the order they stand in. */
+const theWholeBoxesOf = (body: HTMLElement) => {
 	const page = body.ownerDocument;
 	const inside = askedOnPaper(page, "break-inside");
 	const heights = askedOnPaper(page, "height");
-	const around: Element[] = [];
-	let place: Element | null = theTitle(body, title);
-	while (place !== null) {
-		around.push(place);
-		place = place.parentElement;
-	}
+	return [...body.querySelectorAll("*")]
+		.map((box) => ({ box, height: heights.get(box) ?? "" }))
+		.filter(
+			({ box, height }) => inside.get(box) === "avoid" && height.endsWith("mm"),
+		);
+};
+
+/** What each section of a metrics report says, in the order they follow each other: its whole box and the list that belongs to it. */
+export const theSectionsOf = (body: HTMLElement): string[] =>
+	theWholeBoxesOf(body).map(({ box }) =>
+		theSheetsOf(box.parentElement as HTMLElement)
+			.map(({ text }) => text)
+			.join(" "),
+	);
+
+/** The box a section is never split in: how high it is, and whether the chart stands in it together with its title. */
+export const theBoxOf = (body: HTMLElement, title: string) => {
+	const heading = theTitle(body, title);
+	const whole = theWholeBoxesOf(body).find(({ box }) => box.contains(heading));
 	return {
-		staysWhole: around.some((element) => inside.get(element) === "avoid"),
-		height: around
-			.map((element) => heights.get(element) ?? "")
-			.find((height) => height.endsWith("mm")),
+		holdsTheChart: whole?.box.querySelector("svg") != null,
+		height: whole?.height,
 	};
 };
 
