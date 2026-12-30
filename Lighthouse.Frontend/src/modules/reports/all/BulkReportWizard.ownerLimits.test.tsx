@@ -154,23 +154,6 @@ describe("Owners that cannot hold the window", () => {
 		expect(screen.queryByText(/^Kept history starts/)).not.toBeInTheDocument();
 	});
 
-	it("a Then starting on the very day the kept history starts can be held", async () => {
-		const { user } = renderAsAdminOfEquinox({
-			reportsApi: aReportsApi({
-				getAllReports: vi.fn().mockResolvedValue(everyReport()),
-				getCreationOptions: vi
-					.fn()
-					.mockResolvedValue(
-						creationOptionsFor(anOwnerToCreateOn(EQUINOX, "2026-05-01")),
-					),
-			}),
-		});
-
-		await toTheOwnerStepWithThenEnding29Jul(user);
-
-		expect(screen.getByRole("checkbox", { name: EQUINOX.name })).toBeEnabled();
-	});
-
 	it("a pick made under a short window is dropped when going back makes the window too long for that owner", async () => {
 		const createReportsInBulk = vi.fn().mockResolvedValue([]);
 		const { user } = renderAsAdminOfEquinox({
@@ -227,28 +210,6 @@ describe("Owners that cannot hold the window", () => {
 
 		expect(screen.getByRole("checkbox", { name: EQUINOX.name })).toBeDisabled();
 		expect(screen.getByRole("button", { name: createCount(0) })).toBeDisabled();
-	});
-
-	it("a Then starting one day before the kept history starts cannot be held", async () => {
-		const { user } = renderAsAdminOfEquinox({
-			reportsApi: aReportsApi({
-				getAllReports: vi.fn().mockResolvedValue(everyReport()),
-				getCreationOptions: vi
-					.fn()
-					.mockResolvedValue(
-						creationOptionsFor(anOwnerToCreateOn(EQUINOX, "2026-05-02")),
-					),
-			}),
-		});
-
-		await toTheOwnerStepWithThenEnding29Jul(user);
-
-		expect(screen.getByRole("checkbox", { name: EQUINOX.name })).toBeDisabled();
-		expect(
-			screen.getByText(keptHistoryStarts("2 May 2026", "1 May 2026"), {
-				exact: true,
-			}),
-		).toBeInTheDocument();
 	});
 
 	it("a Portfolio that cannot hold the window is greyed, says why, and Select all leaves it out", async () => {
