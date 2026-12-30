@@ -2,7 +2,475 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+A System Admin asks for the list of connections, with one connection of each kind: signed in, sign-in broken, never signed in, an unreadable secret, a key, a file.
+```
+
+```text
+The six written-out connections in order, with sign-in, options, use and version, the same over both APIs.
+```
+
+```text
+The admin sees the same connections as before, which sign-in to repair and which secret cannot be read.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/ConnectionListAndDeletionOverGraphQlTest\.cs
+
+A\_System\_Admin\_sees\_every\_connection\_with\_its\_sign\_in\_its\_options\_and\_who\_uses\_it\_as\_over\_REST
+
+```text
+The page shows none of it, or the list reads the database once per connection.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+A System Admin asks for one connection by its number.
+```
+
+```text
+The same written-out connection as in the list.
+```
+
+```text
+The page of one connection shows what the list shows.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/ConnectionListAndDeletionOverGraphQlTest\.cs
+
+A\_System\_Admin\_reads\_one\_connection\_by\_its\_number\_as\_the\_list\_shows\_it
+
+```text
+The list itself is wrong.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+A System Admin asks for the list with 3 and with 30 connections, each used by a unit.
+```
+
+```text
+Both answers are complete, with who uses each, and take the same number of database commands.
+```
+
+```text
+The list stays quick when an organisation has many connections.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/ConnectionListAndDeletionOverGraphQlTest\.cs
+
+The\_list\_costs\_the\_same\_number\_of\_database\_commands\_for\_30\_connections\_as\_for\_3
+
+```text
+Each command is slow, or the fixed number of commands is higher than needed.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A reader of a unit, then an admin of a unit, asks for the list, for a stored and a missing connection, and deletes a stored and a missing one.
+```
+
+```text
+Each of the five is refused with not-allowed and nothing is deleted.
+```
+
+```text
+Nobody without the right learns which connections exist or changes one.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/ConnectionListAndDeletionOverGraphQlTest\.cs
+
+Without\_the\_right\_of\_a\_System\_Admin\_every\_question\_is\_refused\_alike
+
+```text
+A right that belongs to a unit is accepted on another field.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+A System Admin reads and deletes a connection number that does not exist.
+```
+
+```text
+Both are answered with not-found.
+```
+
+```text
+The admin learns that the connection is gone and does not take it for a failure.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/ConnectionListAndDeletionOverGraphQlTest\.cs
+
+A\_System\_Admin\_is\_told\_that\_a\_connection\_does\_not\_exist
+
+```text
+The missing connection is also reported as missing to someone without the right.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+The list, one connection and a refused delete are asked for connections that hold secrets.
+```
+
+```text
+No stored secret text is in an answer, in a refusal or in the log; the list is complete.
+```
+
+```text
+A secret given to Lighthouse never comes back out.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/ConnectionListAndDeletionOverGraphQlTest\.cs
+
+No\_stored\_secret\_is\_in\_an\_answer\_a\_refusal\_or\_the\_log
+
+```text
+A secret leaks from an edit or a check of a connection, which later slices bring.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A System Admin deletes a connection that a leaf unit uses, and one that an upper unit uses.
+```
+
+```text
+The answer carries the reason IN_USE and the sentence for the reader; the connection and the link of the unit stay.
+```
+
+```text
+No unit loses its connection and the admin learns why.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/ConnectionListAndDeletionOverGraphQlTest\.cs
+
+A\_connection\_in\_use\_stays\_and\_the\_answer\_says\_why
+
+```text
+The dialog hides the sentence.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A System Admin deletes a connection that no unit uses.
+```
+
+```text
+The answer carries no refusal, this connection is gone and the used one stays.
+```
+
+```text
+The admin can clear away what nobody uses.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/ConnectionListAndDeletionOverGraphQlTest\.cs
+
+A\_connection\_no\_unit\_uses\_is\_deleted\_and\_the\_others\_stay
+
+```text
+The page keeps showing the deleted connection.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The schema is built with a field that asks for a right on a unit without saying which, once per such right.
+```
+
+```text
+The schema is refused and the message names the field.
+```
+
+```text
+A field that could never check its right does not reach a release.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ARightThatNeedsAUnitStopsTheSchemaTest\.cs
+
+A\_field\_that\_asks\_for\_a\_right\_on\_a\_unit\_without\_naming\_one\_stops\_the\_schema\_and\_is\_named
+
+```text
+The check refuses every right, also those that belong to no unit.
+```
+
+###### Obligations
+
 None.
+
+##### Covers
+
+P2
+
+```text
+The schema is built with one field for each right that belongs to no unit.
+```
+
+```text
+The schema is built.
+```
+
+```text
+Settings can ask for the right of a System Admin.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ARightThatNeedsAUnitStopsTheSchemaTest\.cs
+
+Fields\_that\_ask\_for\_a\_right\_on\_no\_unit\_are\_built
+
+```text
+The right is accepted at the build and then not checked.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+The admin confirms the delete of a connection that is in use; the server takes a moment to answer.
+```
+
+```text
+Delete cannot be pressed again until the answer, then the dialog stays open with the sentence of the server and the connection is still listed.
+```
+
+```text
+The admin reads why the connection stays and does not take the refusal for a success.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Connections\/ConnectionsSettings\.inUse\.test\.tsx
+
+Deleting a connection in Settings\, up to the server \> keeps Delete busy until the server answers\, then shows its sentence and keeps the connection
+
+```text
+The server refuses without checking who uses the connection.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+The admin confirms the delete of an unused connection.
+```
+
+```text
+The dialog closes, the list is read again and no longer shows the connection.
+```
+
+```text
+The admin sees that the connection is gone.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Connections\/ConnectionsSettings\.inUse\.test\.tsx
+
+Deleting a connection in Settings\, up to the server \> closes the dialog and reads the list again when the server deleted the connection
+
+```text
+The server answers a success without deleting.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The list cannot be loaded; the admin presses Retry and the server answers.
+```
+
+```text
+First the message that the connections could not be loaded, with Retry; then the connections.
+```
+
+```text
+A short failure is repaired without loading the whole page again.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Connections\/ConnectionsSettings\.inUse\.test\.tsx
+
+The connections in Settings could not be loaded \> says so and reads them again on Retry
+
+```text
+A refusal is shown as a failure.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+The server answers one connection for each of the five trackers, one with a broken sign-in and one that needs consent.
+```
+
+```text
+Each has its name, its tracker as the pages know it, its sign-in method and what needs attention, in the order of the server.
+```
+
+```text
+The page shows the right tracker and the right warning for each connection.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/connectionList\.test\.ts
+
+The list of connections \> names each tracker as the pages know it and says which sign\-in needs attention\, in the server\'s order
+
+```text
+The banner does not show the warning.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P2
+
+```text
+The server refuses the list with not-allowed.
+```
+
+```text
+The list says refused, not failed.
+```
+
+```text
+Someone without the right is not told to try again.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/connectionList\.test\.ts
+
+The list of connections \> tells a refusal from a failure\, because only a failure is worth a Retry
+
+```text
+The server gives the list to someone without the right.
+```
+
+###### Obligations
+
 
 ## Expectations
 

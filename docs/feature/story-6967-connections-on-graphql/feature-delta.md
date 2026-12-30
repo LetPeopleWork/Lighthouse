@@ -122,7 +122,7 @@ type Query {
 }
 type Connection {
   id: Int!  name: String!  tracker: Tracker!  version: UUID!
-  highestPlace: Int  signIn: ConnectionSignIn!    # method, state, granted rights, needs reconnect
+  highestPlace: Int  signIn: ConnectionSignIn!    # method, granted rights, needs reconnect, needs consent
   options: [ConnectionOption!]!                   # a secret has no value, only its state
   boards: BoardsPayload!  board(id: String!): BoardPayload!
   usedBy: ConnectionUsage!                        # this and the rest added by Organisation set-up
@@ -344,6 +344,18 @@ Found while the design was recorded in nwdes. No decision changed.
 - **Health addresses:** they have no v1 route and are not in `openapi/v1.json`, so their deprecation is marked in the code only.
 - **Words:** new messages say "Retry", as in the accepted sketches. Messages that exist keep their words, and the delete dialog keeps its title (K1).
 - **`Slice05AnyBrokenCredentialSaysSoTest` starts a web host.** It moves to the service port in S5.
+- **Followers of a default stay out of `usedBy` here.** Only the level defaults show them, so they come with #6966. S1 answers how many leaf units and upper units use a connection.
+- **The sign-in has no field `state`.** REST has no such value; "needs reconnect" and "needs consent" say all that a page shows.
+- **Two more frontend files belong to S1:** `ApiServiceContext.tsx` and `MockApiServiceProvider`, because the new port is handed to the pages there, as `ReportsApi` is.
+
+### Real trackers (maintainer, 2026-12-30)
+
+- **The existing Playwright specs that use a live tracker are the proof for real trackers**, not the OAuth one: `ado`, `jira`, `linear`, `servicenow`, and `csv` with them. The page objects
+  change first where words change.
+- **When:** before the push of S2 (create and check) and of S4 (choose a board), and on the finished candidate before EXAMINE. Not more often: CI uses the same Linear key.
+- **What they do not show:** editing a connection, a refused address, an unknown additional field, a slow tracker. Tests with a stand-in tracker cover those. The sign-in at a real tracker is a
+  gap that EXAMINE names.
+- **A rule about Playwright in EXAMINE is coming to `CLAUDE.md` from another session.** Read it on `origin/main` before each push and before EXAMINE; it wins over this block.
 
 ## Before DELIVER
 
