@@ -331,6 +331,20 @@ What it finds after this Story:
 Independent review by `nw-solution-architect-reviewer` (sonnet), read-only. Round 1: rejected together with #6966, for the time limit, the input of the check and the
 missing list of who reads which connections. Round 2: **approved**.
 
+## Wave: DELIVER / What the code said (2026-12-30)
+
+Found while the design was recorded in nwdes. No decision changed.
+
+- **Order:** the slices run one after the other, S1 to S5. S3 and S4 need the tracker mark of S2, and S4 the type of an additional field from S3.
+- **Time limit (D10):** the library has one limit for the whole schema and no setting per request. Tried in a scratch project with the version we use: a request step of our own, placed
+  first in `GraphQlApi.cs`, ends an unmarked request and lets a marked one answer. It also ends when the caller leaves.
+- **New edges:** Tracker integration reaches Access and Licensing for the first time, their `Contracts` only: `[NeedsRight]` in S1, Premium in S5. The context map allows it. The architecture
+  test, ADR-270 and `ARCHITECTURE.md` get a line. The sentence "no new edge" above is wrong in that point.
+- **Mapping tab:** it reads fields and mappings from the shared list of connections, so it stays on REST until S3. Until then a change drops both caches.
+- **Health addresses:** they have no v1 route and are not in `openapi/v1.json`, so their deprecation is marked in the code only.
+- **Words:** new messages say "Retry", as in the accepted sketches. Messages that exist keep their words, and the delete dialog keeps its title (K1).
+- **`Slice05AnyBrokenCredentialSaysSoTest` starts a web host.** It moves to the service port in S5.
+
 ## Before DELIVER
 
 Accepted by the maintainer on 2026-12-30: the design, the sketches A to C and the rigor per slice. DELIVER starts in AFK mode.
