@@ -11,6 +11,12 @@ const { askAgain, askedForParents } = vi.hoisted(() => ({
 
 vi.mock("../../../flow-metrics", () => ({ useAskAgain: () => askAgain }));
 
+vi.mock("../../../../hooks/useLevelItemWords", () => ({
+	useLevelItemWords: () => (level: number) => ({
+		itemPlural: ["Work Items", "Features", "Initiatives"][level - 1],
+	}),
+}));
+
 vi.mock(
 	"../../../../components/Common/WorkItemsDialog/workItemColumns",
 	async (original) => ({
@@ -43,10 +49,11 @@ const theList = ({
 	isPending = false,
 	hasNoSle = false,
 	orderBy = "name",
+	level = 1,
 } = {}) =>
 	render(
 		<ItemListTable
-			unit={{ level: 1, number: 7 }}
+			unit={{ level, number: 7 }}
 			list={{ columns, orderBy, descending: orderBy !== "name" }}
 			behind={
 				{
@@ -88,12 +95,19 @@ describe("The items behind a chart as a table", () => {
 		).toBeInTheDocument();
 	});
 
-	it("are a line and no empty table where nothing matches", () => {
-		theList({ items: [] });
+	it.each([
+		[1, "No Work Items match"],
+		[2, "No Features match"],
+		[3, "No Initiatives match"],
+	])(
+		"are a line and no empty table where nothing matches, on level %i",
+		(level, line) => {
+			theList({ items: [], level });
 
-		expect(screen.getByText("No Work Items match")).toBeInTheDocument();
-		expect(screen.queryByRole("table")).toBeNull();
-	});
+			expect(screen.getByText(line)).toBeInTheDocument();
+			expect(screen.queryByRole("table")).toBeNull();
+		},
+	);
 });
 
 describe("A list that is not there yet", () => {

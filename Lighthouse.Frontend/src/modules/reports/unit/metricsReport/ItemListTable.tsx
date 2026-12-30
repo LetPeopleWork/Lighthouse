@@ -20,6 +20,8 @@ import {
 	isFeatureRow,
 	ParentNameCell,
 } from "../../../../components/Common/WorkItemsDialog/workItemColumns";
+import { useLevelItemWords } from "../../../../hooks/useLevelItemWords";
+import { TEAM_LEVEL } from "../../../../models/Mapping/UnitLevel";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import {
@@ -145,6 +147,7 @@ const ItemListTable: React.FC<ItemListTableProps> = ({
 	fields,
 }) => {
 	const { getTerm } = useTerminology();
+	const wordsOfLevel = useLevelItemWords();
 	const askAgain = useAskAgain(unit);
 	const { viewData, isIncomplete, hasNoSle } = behind;
 	const drawn = listAsDrawn(list, hasNoSle);
@@ -177,11 +180,12 @@ const ItemListTable: React.FC<ItemListTableProps> = ({
 		sleRisk: viewData.sleRiskColumn,
 	});
 	const shown = itemListOf(viewData, drawn, order ? [order] : []);
-	const itemsWord = getTerm(
-		viewData.items.some(isFeatureRow)
-			? TERMINOLOGY_KEYS.FEATURES
-			: TERMINOLOGY_KEYS.WORK_ITEMS,
-	);
+	// Only on the lowest level do charts show items of another level too: the sizes of Features.
+	const showsFeatures =
+		unit.level === TEAM_LEVEL && viewData.items.some(isFeatureRow);
+	const itemsWord = showsFeatures
+		? getTerm(TERMINOLOGY_KEYS.FEATURES)
+		: wordsOfLevel(unit.level).itemPlural;
 
 	return (
 		<Box>
