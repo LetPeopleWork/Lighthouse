@@ -124,6 +124,10 @@
 {
 "change": "Extend",
 "path": "Scripts/examine/metrics-reports-show.py"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/build-examine-commands"
 }
 ],
 "verification": [

@@ -86,6 +86,12 @@ Extend
 
 None.
 
+Scripts\/examine\/build\-examine\-commands
+
+Extend
+
+None.
+
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/reportItemWords\.test\.tsx
 
 #### Verification

@@ -21,6 +21,7 @@
 - While the levels are being read, the stand-in of `useLevelItemWords` shows, as everywhere else.
 - A PDF is kept, so it never prints the stand-in: `usePrintPagePorts` counts the levels as part of the words it waits for,
   and a failed read of the levels is a failed read of the words, with the existing Retry asking for both again.
+- The size measure is not offered on the lowest level, so it has no wording to decide there.
 
 ## Checklist answers
 
