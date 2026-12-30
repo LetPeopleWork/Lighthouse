@@ -1,0 +1,224 @@
+{
+"counters": {
+"F": 28,
+"P": 14,
+"S": 5
+},
+"facts": {
+"F1": "Tracker connections move to GraphQL. Connections to the work tracking systems. Sign-in and OAuth callbacks stay plain HTTP. Also: connection health, the board wizards, additional fields and write-back mappings. The module's frontend code lives in its own folder and uses the generated types; its hand-written API models and REST service go away. Its queries and mutations, with its own schema types and real enums, live in the backend module. Its non-HTTP logic leaves the controllers and DTOs first. Its REST endpoints are marked deprecated.",
+"F10": "Additional fields and write-back mappings keep their rules: Premium, a field in use cannot be removed, a field the tracker does not know is named",
+"F11": "The board picker offers the same boards and fills in the same settings. A tracker's refusal keeps its reason",
+"F12": "The admin of a unit sees the connections to choose from, without options, sign-in or usage",
+"F13": "Signing in at a tracker, signing out, and the health of the connections work as before",
+"F14": "Both connection forms say when they could not load, and Retry asks again. A connection that does not exist is named as such",
+"F15": "A check, a board list or a health test may take as long as the time limit of the connection allows, as today",
+"F16": "The REST addresses answer as before and are marked deprecated",
+"F17": "Item types per level and level defaults, unit settings and creating units (#6966); the git connector and a hidden tracker (#6980); more methods to sign in; removing REST (#7007)",
+"F18": "K1: Nothing changes for the user, except K2 and K3 (Confirmed (G5 of the Epic))",
+"F19": "K2: The refusal to delete a connection in use is shown, in the first slice. No separate bug fix on REST (Confirmed (maintainer, 2026-12-30))",
+"F2": "Tracker connections are read and changed over GraphQL by the app, and a refused deletion or a failed load is shown instead of hidden",
+"F20": "K3: Screens that move show a could-not-load message with Retry where they hide a failed load today (Confirmed (maintainer, 2026-12-30))",
+"F21": "K4: The mapping of item types to levels and the level defaults belong to #6966. Additional fields and write-back mappings belong here (Confirmed (maintainer, 2026-12-30, with the joint plan))",
+"F22": "K5: Starting and ending the sign-in at a tracker move to GraphQL. The callback stays plain HTTP, because the provider's redirect goes there (Confirmed (maintainer, 2026-12-30). The Story says \"Sign-in and OAuth callbacks stay plain HTTP\"; it is read as signing in to Lighthouse, and the callbacks)",
+"F23": "K6: One nwdes feature with five slices. Each can be released (Confirmed (maintainer, 2026-12-30))",
+"F24": "A System Admin sees the connections in Settings over GraphQL, and deleting one that is in use is refused with the reason in the dialog",
+"F25": "A System Admin creates, checks and edits a connection over GraphQL, and both forms say when they could not load",
+"F26": "A System Admin edits additional fields and write-back mappings of a connection over GraphQL",
+"F27": "The board picker, and the places where a unit chooses its connection, read over GraphQL",
+"F28": "Signing in at a tracker, signing out and connection health work over GraphQL, and the REST addresses are marked deprecated",
+"F3": "A System Admin sees the same connections as before, with who uses them, their sign-in state and unreadable secrets",
+"F4": "Someone without the right gets \"not allowed\", whether or not the connection exists. A System Admin gets \"not found\" for a number that does not exist",
+"F5": "A secret is never in an answer. An answer about a connection says only that one is stored, or that it cannot be read",
+"F6": "Deleting a connection that a unit uses is refused, the dialog says why, and the connection stays",
+"F7": "A connection can be created, checked and edited for every tracker, with the tracker's own words when the check fails",
+"F8": "A new address asks for the secrets again and signs out, as today",
+"F9": "An edit made on an outdated connection is refused and nothing of the other person's is lost. This holds for the connection, its additional fields and its write-back mappings"
+},
+"product": {
+"decisions": [
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F18"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F19"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F20"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F21"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F22"
+},
+{
+"status": {
+"kind": "Confirmed"
+},
+"text": "F23"
+}
+],
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F9"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F10"
+},
+{
+"id": "P9",
+"kind": "Outcome",
+"text": "F11"
+},
+{
+"id": "P10",
+"kind": "Outcome",
+"text": "F12"
+},
+{
+"id": "P11",
+"kind": "Outcome",
+"text": "F13"
+},
+{
+"id": "P12",
+"kind": "Outcome",
+"text": "F14"
+},
+{
+"id": "P13",
+"kind": "Outcome",
+"text": "F15"
+},
+{
+"id": "P14",
+"kind": "Outcome",
+"text": "F16"
+}
+],
+"scope_out": [
+"F17"
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F24",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F25",
+"promises": [
+"P5",
+"P6",
+"P7",
+"P12",
+"P13"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S3",
+"observation": "F26",
+"promises": [
+"P7",
+"P8"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S4",
+"observation": "F27",
+"promises": [
+"P9",
+"P10"
+]
+},
+{
+"depends_on": [
+"S2",
+"S3",
+"S4"
+],
+"id": "S5",
+"observation": "F28",
+"promises": [
+"P11",
+"P14"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6967-connections-on-graphql",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}
