@@ -1,0 +1,31 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Reports/Domain/MetricsReportList.cs",
+      "**/Modules/Reports/Domain/MetricsReportSections.cs",
+      "**/Modules/Reports/Domain/ReportChartCatalog.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportChangeFields.cs",
+      "**/Modules/FlowMetrics/Adapters/GraphQl/UnitItemFieldsField.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.MetricsReportListsTests|FullyQualifiedName~.ItemListsOverGraphQlTest|FullyQualifiedName~.ReportChartCatalogTest|FullyQualifiedName~.ReportChangeFieldsTest|FullyQualifiedName~.OtherChartSettingsRulesTest|FullyQualifiedName~.OtherChartSettingsTests|FullyQualifiedName~.MetricsReportChartSettingsRulesTest|FullyQualifiedName~.MetricsReportSettingsTests|FullyQualifiedName~.MetricsReportSettingsOverGraphQlTest|FullyQualifiedName~.MetricsReportSectionsTest|FullyQualifiedName~.MetricsReportTemplateTest|FullyQualifiedName~.MetricsReportsOverGraphQlTest|FullyQualifiedName~.ChangingAMetricsReportOverGraphQlTest|FullyQualifiedName~.MetricsReportsWithoutGraphQlTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
