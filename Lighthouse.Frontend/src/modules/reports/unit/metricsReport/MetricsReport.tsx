@@ -10,7 +10,7 @@ import { useShownSections } from "./useShownSections";
 
 type ListedChartProps = Omit<
 	React.ComponentProps<typeof ChartInAFrame>,
-	"below"
+	"renderBelow"
 > & { readonly list: ListSettings | null | undefined };
 
 const ListedChart: React.FC<ListedChartProps> = ({ list, ...chart }) => {
@@ -18,7 +18,7 @@ const ListedChart: React.FC<ListedChartProps> = ({ list, ...chart }) => {
 	return (
 		<ChartInAFrame
 			{...chart}
-			below={
+			renderBelow={
 				list
 					? (behind) => (
 							<ItemListTable

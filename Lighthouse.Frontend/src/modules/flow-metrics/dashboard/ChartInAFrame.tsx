@@ -51,7 +51,7 @@ type ChartInAFrameProps = {
 	/** Set where a report says what the chart shows; the reader then has nothing to change. */
 	readonly settings?: ChartSettings;
 	/** What a report puts under the chart, out of the items the chart hands over. */
-	readonly below?: (behind: BehindTheChart) => ReactNode;
+	readonly renderBelow?: (behind: BehindTheChart) => ReactNode;
 	/** Set where only what stands below is shown; the chart is still asked for. */
 	readonly isChartHidden?: boolean;
 };
@@ -167,7 +167,7 @@ type ChartOfUnitProps = {
 	readonly unitStatus: WidgetStatus;
 	readonly range: DayRange;
 	readonly headingOf: ChartInAFrameProps["headingOf"];
-	readonly below: ChartInAFrameProps["below"];
+	readonly renderBelow: ChartInAFrameProps["renderBelow"];
 	readonly isChartHidden: boolean;
 };
 
@@ -177,7 +177,7 @@ const ChartOfUnit = ({
 	unitStatus,
 	range,
 	headingOf,
-	below,
+	renderBelow,
 	isChartHidden,
 }: ChartOfUnitProps) => {
 	const useChart: ChartWidgetDefinition["useChart"] =
@@ -197,7 +197,7 @@ const ChartOfUnit = ({
 			status={combineWidgetStatuses([unitStatus, status])}
 			hasContentToDim={hasContentToDim}
 			body={body}
-			underneath={below?.({ viewData, isIncomplete })}
+			underneath={renderBelow?.({ viewData, isIncomplete })}
 			isChartHidden={isChartHidden}
 		/>
 	);
@@ -213,7 +213,7 @@ export const ChartInAFrame = ({
 	range,
 	headingOf,
 	settings,
-	below,
+	renderBelow,
 	isChartHidden = false,
 }: ChartInAFrameProps) => {
 	const { ref, isNear } = useNearViewport<HTMLDivElement>();
@@ -225,7 +225,7 @@ export const ChartInAFrame = ({
 				ref={ref}
 				variant="outlined"
 				sx={{
-					height: below ? "auto" : FRAME_HEIGHT,
+					height: renderBelow ? "auto" : FRAME_HEIGHT,
 					minHeight: isChartHidden ? undefined : FRAME_HEIGHT,
 					overflow: "auto",
 					display: "flex",
@@ -243,7 +243,7 @@ export const ChartInAFrame = ({
 							unitStatus={status}
 							range={range}
 							headingOf={headingOf}
-							below={below}
+							renderBelow={renderBelow}
 							isChartHidden={isChartHidden}
 						/>
 					</ChartSettingsContext>
