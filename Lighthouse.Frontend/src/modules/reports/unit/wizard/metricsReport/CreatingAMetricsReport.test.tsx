@@ -5,7 +5,6 @@ import { TERMINOLOGY_KEYS } from "../../../../../models/TerminologyKeys";
 import { takeWhatWasNoticed } from "../../../../../services/UsageData/usageDataBuffer";
 import {
 	CHECKOUT,
-	openTheReportsPage,
 	openTheReportsTab,
 	PAYMENTS,
 	type ServerOfAReport,
@@ -439,21 +438,4 @@ describe("Two types of report side by side", () => {
 			expect(step).not.toContain(`Community includes 1 ${free} report`);
 		},
 	);
-
-	it("offers Then & Now alone when a report is created for several units", async () => {
-		const user = userEvent.setup();
-		theServerAnswers(network, {});
-		openTheReportsPage();
-		const createSeveral = await screen.findByRole("button", {
-			name: "Create reports",
-		});
-		await waitFor(() => expect(createSeveral).toBeEnabled());
-
-		await user.click(createSeveral);
-		await screen.findByRole("dialog", { name: "Create reports" });
-
-		expect(within(theWizard()).getAllByRole("radio")).toEqual([
-			theType(THEN_AND_NOW),
-		]);
-	});
 });

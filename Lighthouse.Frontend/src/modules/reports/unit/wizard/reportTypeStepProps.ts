@@ -6,7 +6,8 @@ import type {
 import type { ItemWordsOfUnit } from "./itemWordsOfUnit";
 
 export interface ReportTypeStepProps<TDraft> {
-	owner: IReportOwner;
+	/** Missing while the units are not picked yet. */
+	owner?: IReportOwner;
 	templates: IReportTemplates;
 	draft: TDraft;
 	onChange: (draft: TDraft) => void;

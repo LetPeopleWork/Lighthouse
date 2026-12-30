@@ -48,6 +48,10 @@
 								"work-item-age",
 								"arrivals"
 							]
+						},
+						"charts": {
+							"leaf": [],
+							"upper": []
 						}
 					},
 					{
@@ -55,6 +59,704 @@
 						"metricKeys": {
 							"leaf": [],
 							"upper": []
+						},
+						"charts": {
+							"leaf": [
+								{
+									"key": "cycle-time-scatterplot",
+									"settings": [
+										"sleLine",
+										"percentileLines",
+										"hideOutliers",
+										"namedCycleTime"
+									],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime"
+									]
+								},
+								{
+									"key": "work-item-aging",
+									"settings": [
+										"sleLine",
+										"percentileLines",
+										"ageLinesFrom",
+										"background"
+									],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"workItemAge",
+										"sleRisk",
+										"blockedSince"
+									]
+								},
+								{
+									"key": "throughput",
+									"settings": [
+										"filtered"
+									],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime"
+									]
+								},
+								{
+									"key": "work-in-progress-over-time",
+									"settings": [
+										"wipLimitLine"
+									],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge"
+									]
+								},
+								{
+									"key": "total-work-item-age-over-time",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge"
+									]
+								},
+								{
+									"key": "arrivals",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge"
+									]
+								},
+								{
+									"key": "cumulative-flow",
+									"settings": [
+										"trendLine"
+									],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge"
+									]
+								},
+								{
+									"key": "load-balance-matrix",
+									"settings": [],
+									"columns": []
+								},
+								{
+									"key": "time-per-state",
+									"settings": [
+										"namedCycleTime"
+									],
+									"columns": []
+								},
+								{
+									"key": "blocked-over-time",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"workItemAge",
+										"blockedSince"
+									]
+								},
+								{
+									"key": "predictability-score",
+									"settings": [
+										"filtered"
+									],
+									"columns": []
+								},
+								{
+									"key": "percentiles-over-time",
+									"settings": [
+										"percentilesOf"
+									],
+									"columns": []
+								},
+								{
+									"key": "within-sle-over-time",
+									"settings": [
+										"horizonDays"
+									],
+									"columns": []
+								},
+								{
+									"key": "process-behaviour-over-time",
+									"settings": [
+										"metric"
+									],
+									"columns": []
+								},
+								{
+									"key": "throughput-process-behaviour",
+									"settings": [
+										"filtered"
+									],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime"
+									]
+								},
+								{
+									"key": "arrivals-process-behaviour",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge"
+									]
+								},
+								{
+									"key": "work-in-progress-process-behaviour",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge"
+									]
+								},
+								{
+									"key": "total-work-item-age-process-behaviour",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge"
+									]
+								},
+								{
+									"key": "cycle-time-process-behaviour",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime"
+									]
+								},
+								{
+									"key": "work-distribution",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge"
+									]
+								},
+								{
+									"key": "feature-size",
+									"settings": [
+										"percentileLines",
+										"sizeAgainst",
+										"states"
+									],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge",
+										"size",
+										"forecasts"
+									]
+								},
+								{
+									"key": "estimation-vs-cycle-time",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime"
+									]
+								}
+							],
+							"upper": [
+								{
+									"key": "cycle-time-scatterplot",
+									"settings": [
+										"sleLine",
+										"percentileLines",
+										"hideOutliers",
+										"namedCycleTime"
+									],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"size"
+									]
+								},
+								{
+									"key": "work-item-aging",
+									"settings": [
+										"sleLine",
+										"percentileLines",
+										"ageLinesFrom",
+										"background"
+									],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"workItemAge",
+										"size",
+										"forecasts"
+									]
+								},
+								{
+									"key": "throughput",
+									"settings": [
+										"filtered"
+									],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"size"
+									]
+								},
+								{
+									"key": "work-in-progress-over-time",
+									"settings": [
+										"wipLimitLine"
+									],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge",
+										"size"
+									]
+								},
+								{
+									"key": "total-work-item-age-over-time",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge",
+										"size"
+									]
+								},
+								{
+									"key": "arrivals",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge",
+										"size"
+									]
+								},
+								{
+									"key": "cumulative-flow",
+									"settings": [
+										"trendLine"
+									],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge",
+										"size"
+									]
+								},
+								{
+									"key": "load-balance-matrix",
+									"settings": [],
+									"columns": []
+								},
+								{
+									"key": "time-per-state",
+									"settings": [
+										"namedCycleTime"
+									],
+									"columns": []
+								},
+								{
+									"key": "blocked-over-time",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"workItemAge",
+										"size"
+									]
+								},
+								{
+									"key": "predictability-score",
+									"settings": [
+										"filtered"
+									],
+									"columns": []
+								},
+								{
+									"key": "percentiles-over-time",
+									"settings": [
+										"percentilesOf"
+									],
+									"columns": []
+								},
+								{
+									"key": "within-sle-over-time",
+									"settings": [
+										"horizonDays"
+									],
+									"columns": []
+								},
+								{
+									"key": "process-behaviour-over-time",
+									"settings": [
+										"metric"
+									],
+									"columns": []
+								},
+								{
+									"key": "throughput-process-behaviour",
+									"settings": [
+										"filtered"
+									],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"size"
+									]
+								},
+								{
+									"key": "arrivals-process-behaviour",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge",
+										"size"
+									]
+								},
+								{
+									"key": "work-in-progress-process-behaviour",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge",
+										"size"
+									]
+								},
+								{
+									"key": "total-work-item-age-process-behaviour",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge",
+										"size"
+									]
+								},
+								{
+									"key": "cycle-time-process-behaviour",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"size"
+									]
+								},
+								{
+									"key": "feature-size-process-behaviour",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge",
+										"size",
+										"forecasts"
+									]
+								},
+								{
+									"key": "work-distribution",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge",
+										"size"
+									]
+								},
+								{
+									"key": "feature-size",
+									"settings": [
+										"percentileLines",
+										"sizeAgainst",
+										"states"
+									],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"workItemAge",
+										"size",
+										"forecasts"
+									]
+								},
+								{
+									"key": "estimation-vs-cycle-time",
+									"settings": [],
+									"columns": [
+										"id",
+										"name",
+										"type",
+										"state",
+										"tags",
+										"parent",
+										"estimate",
+										"startedDate",
+										"closedDate",
+										"cycleTime",
+										"size"
+									]
+								}
+							]
 						}
 					}
 				],
@@ -84,7 +786,10 @@
 						"number": 12,
 						"unitName": null,
 						"reportId": null,
-						"refusal": { "reason": "NOT_ADMIN", "earliestStart": null }
+						"refusal": {
+							"reason": "NOT_ADMIN",
+							"earliestStart": null
+						}
 					},
 					{
 						"level": 1,
@@ -121,7 +826,10 @@
 		"data": {
 			"createReports": {
 				"outcomes": [],
-				"refusal": { "reason": "TOO_MANY", "earliestStart": null }
+				"refusal": {
+					"reason": "TOO_MANY",
+					"earliestStart": null
+				}
 			}
 		}
 	},
@@ -129,9 +837,21 @@
 		"data": {
 			"deleteReports": {
 				"outcomes": [
-					{ "reportId": 5, "removed": false, "reason": "NOT_ADMIN" },
-					{ "reportId": 4, "removed": true, "reason": null },
-					{ "reportId": 999, "removed": true, "reason": "ALREADY_GONE" }
+					{
+						"reportId": 5,
+						"removed": false,
+						"reason": "NOT_ADMIN"
+					},
+					{
+						"reportId": 4,
+						"removed": true,
+						"reason": null
+					},
+					{
+						"reportId": 999,
+						"removed": true,
+						"reason": "ALREADY_GONE"
+					}
 				],
 				"refusal": null
 			}
@@ -141,7 +861,10 @@
 		"data": {
 			"deleteReports": {
 				"outcomes": [],
-				"refusal": { "reason": "TOO_MANY", "earliestStart": null }
+				"refusal": {
+					"reason": "TOO_MANY",
+					"earliestStart": null
+				}
 			}
 		}
 	}

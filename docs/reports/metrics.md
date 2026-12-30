@@ -17,10 +17,28 @@ A **Metrics** report holds exactly the charts you pick, one below the other. It 
 On the Reports tab, click **Create Report**. The wizard has three steps:
 
 1. **Type**: choose *Metrics*.
-2. **Start**: say how many days back the report reaches. It starts with 90 days and always ends today. You can enter 1 to 3650 days.
+2. **Start**: say how many days back the report reaches. It starts with 90 days and always ends today. You can enter 1 to 3650 days. You can also [start from a template](#starting-from-a-template).
 3. **Sections**: pick the charts. A new report starts without any, and the step says "No sections yet". Click **Add sections** to open the list. It has the same groups as the Metrics tab, and you can search it. **Add** puts a chart at the end of the report, and **Done** closes the list.
 
 You can add the same chart more than once. A chart that is there already reads "in report". Move a chart up or down with its arrow buttons, and take it out with the **✕** at the end of its row. The report cannot be created while it has no section.
+
+## Starting from a Template
+
+On **Start**, *Start from* offers three templates and **Empty**. A template fills in the number of days, the sections and the report's name. Choosing another one replaces all three without asking. You can change everything afterwards, and the report does not remember which template it started from. There is no *Start from* when you edit a report.
+
+| Template | Days | Sections |
+|---|---|---|
+| **Daily** | 30 | Work Item Aging with the SLE line and a list of the 5 Work Items with the highest SLE Risk; Blocked Over Time as a list only, longest blocked first; Work Items In Progress Over Time with the WIP limit line; Work Items Completed |
+| **Are we predictable?** | 90 | Cycle Time Scatterplot with the SLE line; Within SLE Over Time (30 days); the Process Behaviour Charts for Throughput and Cycle Time; Predictability Score |
+| **How are we doing?** | 90 | Work Items Completed; Work Items Started; Cycle Time Scatterplot; Cumulative Time per State; Work Items Total Work Item Age Over Time; Work Distribution; above the first level also the Process Behaviour Chart for Features Size |
+
+Percentile lines are 50% and 85%. Above the first level there is no SLE Risk, so the list of Work Item Aging holds the 5 oldest items, and Blocked Over Time lists the names only. A chart the level does not have is left out.
+
+## Creating a Metrics Report for Several Units
+
+With **Create reports** on the [Reports page](./reports.html#creating-reports-for-many-teams-and-portfolios) (Premium), you set up one Metrics report and create it on every unit you pick. Each gets the same days, sections, titles, settings, lists and notes choice.
+
+You pick the units last, so the wizard offers only what every level you may create on has. These need one particular unit and are not offered there: your own Cycle Times, additional fields as list columns, **Size against** and **Filtered Throughput**. You can change these later by editing each report. A unit that is refused is named with the reason, and the others are still created.
 
 ## A Title and Settings for Each Section
 
@@ -125,6 +143,6 @@ If a chart cannot be loaded, or lacks something it is drawn with, such as the bl
 
 # What Is Different from Other Reports
 
-- It is created for **one Team or Portfolio at a time**. *Create reports* on the Reports page does not offer it.
+- It freezes nothing: it always shows today's data.
 
 You can add [notes](./reports.html#notes) to it, and [delete](./reports.html#deleting-a-report) it, like any other report.

@@ -15,6 +15,7 @@ import {
 	newReportOf as newMetricsReportOf,
 } from "./metricsReport/metricsReportDraft";
 import { metricsReportSections } from "./metricsReport/metricsReportSections";
+import { metricsReportStarts } from "./metricsReport/metricsReportStarts";
 import StartStep from "./metricsReport/StartStep";
 import type { ReportTypeDefinition } from "./reportTypeDefinition";
 import { sectionsStepOf } from "./sections/sectionsStepOf";
@@ -93,7 +94,12 @@ export const reportTypes = {
 		],
 		toNewReport: newMetricsReportOf,
 		edit: { draftOf: metricsReportDraftOf, toChange: metricsReportChangeOf },
+		starts: metricsReportStarts,
 		exportable: true,
+		forOwners: {
+			newDraft: newMetricsReportDraft,
+			toNewReport: newMetricsReportOf,
+		},
 	},
 } satisfies DefinitionByType;
 
@@ -118,24 +124,67 @@ export const startingTypeOf = (
 ): ReportTypeOfWizard =>
 	allTypes.find((type) => !fullTypes.includes(type)) ?? allTypes[0];
 
+type ChartsByRole = NonNullable<
+	IReportCreationOptions["templates"][number]["chartsByRole"]
+>;
+type Charts = ChartsByRole[ReportOwnerRole];
+
+/** The charts both have, each with only the settings and columns both offer. */
+const chartsOnBoth = (charts: Charts, others: Charts): Charts =>
+	charts.flatMap(({ key, settings, columns }) => {
+		const other = others.find((chart) => chart.key === key);
+		return other === undefined
+			? []
+			: [
+					{
+						key,
+						settings: settings.filter((setting) =>
+							other.settings.includes(setting),
+						),
+						...(columns && {
+							columns: columns.filter((column) =>
+								other.columns?.includes(column),
+							),
+						}),
+					},
+				];
+	});
+
+const chartsOnEvery = (
+	chartsByRole: ChartsByRole,
+	roles: readonly ReportOwnerRole[] = [],
+): Charts => {
+	const [first = [], ...rest] = [...new Set(roles)].map(
+		(role) => chartsByRole[role],
+	);
+	return rest.reduce((both, others) => chartsOnBoth(both, others), first);
+};
+
 /**
- * What a report needs, read for several owners at once, in the shape the steps read for one owner. No owner's
- * kept history is known yet, so none bounds the windows here; every metric any kind of owner offers is offered.
+ * What a report needs, read for several units at once, in the shape the steps read for one unit. No unit's
+ * kept history is known yet, so none bounds the windows here; every metric any level offers is offered, and
+ * the charts every level has.
  */
 export const templatesForOwnersOf = (
 	options: IReportCreationOptions,
 	/** The levels on which the user may create a report. */
-	_roles?: readonly ReportOwnerRole[],
+	roles: readonly ReportOwnerRole[] = [],
 ): IReportTemplates => ({
 	today: options.today,
 	earliestStart: null,
 	minimumLengthDays: options.minimumLengthDays,
 	templates: options.templates.map(
-		({ templateKey, metricKeysByRole: { leaf, upper }, metrics }) => ({
+		({
+			templateKey,
+			metricKeysByRole: { leaf, upper },
+			metrics,
+			chartsByRole,
+		}) => ({
 			templateKey,
 			metrics: metrics.filter(
 				({ key }) => leaf.includes(key) || upper.includes(key),
 			),
+			...(chartsByRole && { charts: chartsOnEvery(chartsByRole, roles) }),
 		}),
 	),
 });

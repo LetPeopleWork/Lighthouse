@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import type { IReportTemplates } from "../models/Report";
+import { newReportForUnitsInTheMaking } from "../unit/wizard/reportInTheMaking";
 import { newThenAndNowDraft } from "../unit/wizard/thenAndNow/thenAndNowDraft";
 import {
 	createActionOf,
 	createLabelOf,
 	nextActionOf,
-	OWNER_STEP,
+	ownerStepOf,
 	runOf,
-	STEP_LABELS,
-	typeStepAt,
+	stepLabelsOf,
 	unitsToCreateOn,
 	withToggled,
 } from "./bulkWizardSteps";
@@ -24,25 +24,49 @@ const templates: IReportTemplates = {
 
 const THEN_STEP = 1;
 
+const thenAndNow = newReportForUnitsInTheMaking("then-and-now");
+const OWNER_STEP = ownerStepOf(thenAndNow);
+
+/** A Then & Now report with these entries, taken in the way its Then step takes them. */
+const entered = (entries: object) => {
+	let report = thenAndNow;
+	const content = thenAndNow.stepAt(0)?.contentWith({
+		templates,
+		notesInPdf: "NONE",
+		onNotesInPdfChange: () => undefined,
+		disabled: false,
+		onChange: (next) => {
+			report = next;
+		},
+	});
+	const props = content?.props as
+		| { onChange: (draft: object) => void }
+		| undefined;
+	props?.onChange({
+		...newThenAndNowDraft(),
+		...entries,
+	});
+	return report;
+};
+
 describe("the steps of the bulk wizard, in order", () => {
 	it("lists Type, then the type's own steps, then Owners", () => {
-		expect(STEP_LABELS).toEqual(["Type", "Then", "Sections", "Owners"]);
+		expect(stepLabelsOf(thenAndNow)).toEqual([
+			"Type",
+			"Then",
+			"Sections",
+			"Owners",
+		]);
+		expect(stepLabelsOf(newReportForUnitsInTheMaking("metrics"))).toEqual([
+			"Type",
+			"Start",
+			"Sections",
+			"Owners",
+		]);
 	});
 
 	it("puts the owner step last", () => {
-		expect(OWNER_STEP).toBe(STEP_LABELS.length - 1);
-	});
-
-	it("has no step of the type's own at the Type step or at the owner step", () => {
-		expect(typeStepAt(0)).toBeUndefined();
-		expect(typeStepAt(OWNER_STEP)).toBeUndefined();
-	});
-
-	it("answers each step in between with the type's step of that label", () => {
-		expect([1, 2].map((at) => typeStepAt(at)?.label)).toEqual([
-			"Then",
-			"Sections",
-		]);
+		expect(OWNER_STEP).toBe(3);
 	});
 });
 
@@ -50,7 +74,7 @@ describe("what Next does on each step", () => {
 	const onNext = vi.fn();
 
 	it("is offered on the Type step, enabled", () => {
-		expect(nextActionOf(0, newThenAndNowDraft(), templates, onNext)).toEqual({
+		expect(nextActionOf(0, thenAndNow, templates, onNext)).toEqual({
 			label: "Next",
 			onClick: onNext,
 			disabled: false,
@@ -59,7 +83,7 @@ describe("what Next does on each step", () => {
 
 	it("is not offered on the owner step", () => {
 		expect(
-			nextActionOf(OWNER_STEP, newThenAndNowDraft(), templates, onNext),
+			nextActionOf(OWNER_STEP, thenAndNow, templates, onNext),
 		).toBeUndefined();
 	});
 
@@ -72,16 +96,15 @@ describe("what Next does on each step", () => {
 			THEN_STEP,
 			{ thenEnd: "2026-10-03", thenLength: "30" },
 		],
-	])("is held while %s", (_why, step, entered) => {
-		const draft = { ...newThenAndNowDraft(), ...entered };
-
-		expect(nextActionOf(step, draft, templates, onNext)?.disabled).toBe(true);
+	])("is held while %s", (_why, step, entries) => {
+		expect(
+			nextActionOf(step, entered(entries), templates, onNext)?.disabled,
+		).toBe(true);
 	});
 
 	it("is enabled on the Then step for the draft a new wizard starts with", () => {
 		expect(
-			nextActionOf(THEN_STEP, newThenAndNowDraft(), templates, onNext)
-				?.disabled,
+			nextActionOf(THEN_STEP, thenAndNow, templates, onNext)?.disabled,
 		).toBe(false);
 	});
 });
@@ -90,8 +113,8 @@ describe("what Create does on the owner step", () => {
 	const onCreate = vi.fn();
 
 	it("is not offered before the owner step", () => {
-		expect(createActionOf(0, 3, "ready", onCreate)).toBeUndefined();
-		expect(createActionOf(THEN_STEP, 3, "ready", onCreate)).toBeUndefined();
+		expect(createActionOf(false, 3, "ready", onCreate)).toBeUndefined();
+		expect(createActionOf(false, 3, "ready", onCreate)).toBeUndefined();
 	});
 
 	it("counts the picked owners in its label, in the singular for one", () => {
@@ -101,23 +124,19 @@ describe("what Create does on the owner step", () => {
 	});
 
 	it("is held while nothing is picked", () => {
-		expect(createActionOf(OWNER_STEP, 0, "ready", onCreate)?.disabled).toBe(
-			true,
-		);
+		expect(createActionOf(true, 0, "ready", onCreate)?.disabled).toBe(true);
 	});
 
 	it.each(["loading", "failed"] as const)(
 		"is held while the owners' roles are %s",
 		(status) => {
-			expect(createActionOf(OWNER_STEP, 3, status, onCreate)?.disabled).toBe(
-				true,
-			);
+			expect(createActionOf(true, 3, status, onCreate)?.disabled).toBe(true);
 		},
 	);
 
 	it("is enabled for one pick and for exactly 50, with nothing to describe it", () => {
 		for (const count of [1, 50]) {
-			const action = createActionOf(OWNER_STEP, count, "ready", onCreate);
+			const action = createActionOf(true, count, "ready", onCreate);
 
 			expect(action?.disabled).toBe(false);
 			expect(action?.describedBy).toBeUndefined();
@@ -126,7 +145,7 @@ describe("what Create does on the owner step", () => {
 	});
 
 	it("is held at 51 and points at the sentence that says at most 50", () => {
-		const action = createActionOf(OWNER_STEP, 51, "ready", onCreate);
+		const action = createActionOf(true, 51, "ready", onCreate);
 
 		expect(action?.disabled).toBe(true);
 		expect(action?.describedBy).toBe(OVER_THE_CEILING_ID);
@@ -135,7 +154,7 @@ describe("what Create does on the owner step", () => {
 	it("calls what it was given when pressed", async () => {
 		const onThisCreate = vi.fn();
 
-		await createActionOf(OWNER_STEP, 2, "ready", onThisCreate)?.onClick();
+		await createActionOf(true, 2, "ready", onThisCreate)?.onClick();
 
 		expect(onThisCreate).toHaveBeenCalledTimes(1);
 	});

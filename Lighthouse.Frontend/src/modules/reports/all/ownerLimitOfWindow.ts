@@ -4,8 +4,11 @@ import type { IReportTemplates } from "../models/Report";
 import type { IReportCreationOwner } from "../models/ReportsAcrossOwners";
 import { LONG_DAY } from "../unit/wizard/longDay";
 import { ownerCannotHold } from "../unit/wizard/reportWindowCheck";
-import { lengthOf, thenEndOf } from "../unit/wizard/thenAndNow/thenAndNowDraft";
-import type { Draft } from "./bulkWizardSteps";
+import {
+	lengthOf,
+	type ThenAndNowDraft,
+	thenEndOf,
+} from "../unit/wizard/thenAndNow/thenAndNowDraft";
 import { type OwnerLimitOf, ownerKeyOf } from "./OwnerStep";
 
 /**
@@ -13,7 +16,7 @@ import { type OwnerLimitOf, ownerKeyOf } from "./OwnerStep";
  * be too long: Now is as long as Then and ends today, so it starts no earlier than a Then that ends by today.
  */
 export const limitOfFor =
-	(draft: Draft, templates: IReportTemplates): OwnerLimitOf =>
+	(draft: ThenAndNowDraft, templates: IReportTemplates): OwnerLimitOf =>
 	(owner) => {
 		const thenLength = lengthOf(draft.thenLength);
 		const thenEndDay = thenEndOf(draft, templates);

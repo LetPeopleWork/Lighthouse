@@ -36,7 +36,8 @@ interface ListChoicesProps {
 	readonly chart: string;
 	/** The columns the chart offers, additional fields aside. */
 	readonly offered: readonly string[];
-	readonly unit: UnitKey;
+	/** Missing while the units are not picked yet, so no additional field can be asked for. */
+	readonly unit?: UnitKey;
 	readonly showChart: boolean;
 	readonly list: ListSettings | null;
 	readonly set: (change: {
@@ -76,14 +77,28 @@ const RowCount: React.FC<{
 	);
 };
 
+type ListDetailsProps = Pick<
+	ListChoicesProps,
+	"offered" | "disabled" | "getTerm"
+> & {
+	readonly list: ListSettings;
+	readonly set: (list: ListSettings) => void;
+};
+
 const ListDetails: React.FC<
-	Pick<ListChoicesProps, "offered" | "unit" | "disabled" | "getTerm"> & {
-		readonly list: ListSettings;
-		readonly set: (list: ListSettings) => void;
-	}
-> = ({ offered, unit, list, set, disabled, getTerm }) => {
+	ListDetailsProps &
+		Pick<ReturnType<typeof useItemFields>, "fields" | "isPending" | "isFailed">
+> = ({
+	offered,
+	fields,
+	isPending,
+	isFailed,
+	list,
+	set,
+	disabled,
+	getTerm,
+}) => {
 	const id = useId();
-	const { fields, isPending, isFailed } = useItemFields(unit, NO_DAYS, true);
 	const columns = listColumnsOf(
 		[...offered, ...fields.map((field) => fieldColumnIdOf(field.id))],
 		{ getTerm, fields },
@@ -204,6 +219,12 @@ const ListDetails: React.FC<
 	);
 };
 
+const ListDetailsOfUnit: React.FC<
+	ListDetailsProps & { readonly unit: UnitKey }
+> = ({ unit, ...details }) => (
+	<ListDetails {...details} {...useItemFields(unit, NO_DAYS, true)} />
+);
+
 /** Whether a section shows its chart, a list of the items behind it, or both, and what that list holds. */
 const ListChoices: React.FC<ListChoicesProps> = ({
 	chart,
@@ -241,16 +262,26 @@ const ListChoices: React.FC<ListChoicesProps> = ({
 				}
 			/>
 		</Stack>
-		{list && (
-			<ListDetails
-				offered={offered}
-				unit={unit}
-				list={list}
-				set={(changed) => set({ list: changed })}
-				disabled={disabled}
-				getTerm={getTerm}
-			/>
-		)}
+		{list &&
+			(() => {
+				const details = {
+					offered,
+					list,
+					set: (changed: ListSettings) => set({ list: changed }),
+					disabled,
+					getTerm,
+				};
+				return unit ? (
+					<ListDetailsOfUnit unit={unit} {...details} />
+				) : (
+					<ListDetails
+						fields={[]}
+						isPending={false}
+						isFailed={false}
+						{...details}
+					/>
+				);
+			})()}
 	</>
 );
 

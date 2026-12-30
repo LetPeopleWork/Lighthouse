@@ -2,8 +2,7 @@ import type { WizardFrameAction } from "../../../components/Common/CreateWizards
 import type { ILevel } from "../../../models/Levels/Level";
 import type { IReportTemplates } from "../models/Report";
 import type { IReportCreationOwner } from "../models/ReportsAcrossOwners";
-import type { ReportTypeStep } from "../unit/wizard/reportTypeStep";
-import { reportTypes } from "../unit/wizard/reportTypes";
+import type { ReportInTheMaking } from "../unit/wizard/reportInTheMaking";
 import { type BulkRun, reportsWord } from "./BulkResult";
 import {
 	isOverTheCeiling,
@@ -14,50 +13,41 @@ import {
 import type { useBulkReportCreation } from "./useBulkReportCreation";
 
 export const TYPE_STEP = 0;
-export const chosen = "then-and-now";
-export const type = reportTypes[chosen];
-export type Draft = ReturnType<typeof type.forOwners.newDraft>;
 
 /** Type, then the type's own steps, then who gets the report. */
-export const STEP_LABELS = [
+export const stepLabelsOf = (report: ReportInTheMaking): string[] => [
 	"Type",
-	...type.steps.map((step) => step.label),
+	...report.stepLabels,
 	"Owners",
 ];
-export const OWNER_STEP = STEP_LABELS.length - 1;
+export const ownerStepOf = (report: ReportInTheMaking): number =>
+	stepLabelsOf(report).length - 1;
 
 export const createLabelOf = (count: number): string =>
 	`Create ${count} ${reportsWord(count)}`;
 
-export const typeStepAt = (
-	activeStep: number,
-): ReportTypeStep<Draft> | undefined =>
-	activeStep > TYPE_STEP && activeStep < OWNER_STEP
-		? type.steps[activeStep - 1]
-		: undefined;
-
 export const nextActionOf = (
 	activeStep: number,
-	draft: Draft,
+	report: ReportInTheMaking,
 	templates: IReportTemplates,
 	onNext: () => void,
 ): WizardFrameAction | undefined => {
-	if (activeStep === OWNER_STEP) return undefined;
-	const step = typeStepAt(activeStep);
+	if (activeStep === ownerStepOf(report)) return undefined;
+	const step = report.stepAt(activeStep - 1);
 	return {
 		label: "Next",
 		onClick: onNext,
-		disabled: step !== undefined && !step.isComplete(draft, templates),
+		disabled: step !== undefined && !step.canMoveOn(false, templates),
 	};
 };
 
 export const createActionOf = (
-	activeStep: number,
+	isOwnerStep: boolean,
 	pickedCount: number,
 	ownersStatus: OwnersStatus,
 	onCreate: () => void,
 ): WizardFrameAction | undefined =>
-	activeStep === OWNER_STEP
+	isOwnerStep
 		? {
 				label: createLabelOf(pickedCount),
 				onClick: onCreate,

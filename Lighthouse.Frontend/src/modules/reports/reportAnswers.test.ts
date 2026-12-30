@@ -72,6 +72,7 @@ describe("what a new report may be made of", () => {
 					templateKey: "signal",
 					metricKeys: { leaf: [], upper: [] },
 					metrics: [],
+					charts: { leaf: [], upper: [] },
 				},
 			],
 			units: [],

@@ -14,6 +14,14 @@ export const TYPE_STEP = 0;
 /** An edit opens on Sections, the step with the name and most of what can be changed; the others are a step back. */
 const FIRST_EDITABLE_STEP = 2;
 
+/** Ready-made drafts stand on the first step after Type, for a new report only. */
+export const startsOfferedAt = <TStart>(
+	starts: readonly TStart[],
+	activeStep: number,
+	isEditing: boolean,
+): readonly TStart[] =>
+	!isEditing && activeStep === TYPE_STEP + 1 ? starts : [];
+
 export const firstStepOf = (isEditing: boolean): number =>
 	isEditing ? FIRST_EDITABLE_STEP : TYPE_STEP;
 

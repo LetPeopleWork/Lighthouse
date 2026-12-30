@@ -12,7 +12,7 @@ import { useCallback, useMemo, useState } from "react";
 import WizardStepperFrame from "../../../components/Common/CreateWizards/WizardStepperFrame";
 import { useLevels } from "../../../hooks/useLevels";
 import type { ILevel } from "../../../models/Levels/Level";
-import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
+import { useTerminology } from "../../../services/TerminologyContext";
 import type { IReportTemplates, ReportNotesInPdf } from "../models/Report";
 import type {
 	IReportCreationOptions,
@@ -21,23 +21,28 @@ import type {
 import { ownerOfReport, roleOfOwner } from "../unit/reportOwner";
 import { requestWithNotes } from "../unit/wizard/notesInPdf";
 import {
+	newReportForUnitsInTheMaking,
+	type ReportInTheMaking,
+} from "../unit/wizard/reportInTheMaking";
+import {
+	definitionOf,
+	startingTypeOf,
 	templatesForOwnersOf,
 	typesForSeveralUnits,
 } from "../unit/wizard/reportTypes";
+import { startsOfferedAt } from "../unit/wizard/reportWizardRules";
+import StartFrom from "../unit/wizard/StartFrom";
 import TypeStep from "../unit/wizard/TypeStep";
+import type { ThenAndNowDraft } from "../unit/wizard/thenAndNow/thenAndNowDraft";
 import { useNotesInPdf } from "../unit/wizard/useNotesInPdf";
 import BulkResult from "./BulkResult";
 import {
-	chosen,
 	createActionOf,
-	type Draft,
 	nextActionOf,
-	OWNER_STEP,
+	ownerStepOf,
 	runOf,
-	STEP_LABELS,
+	stepLabelsOf,
 	TYPE_STEP,
-	type,
-	typeStepAt,
 	unitsToCreateOn,
 	withToggled,
 } from "./bulkWizardSteps";
@@ -75,8 +80,8 @@ const ownersStatusWith = (
 interface StepContentProps {
 	activeStep: number;
 	templates: IReportTemplates;
-	draft: Draft;
-	onChange: (draft: Draft) => void;
+	report: ReportInTheMaking;
+	onChange: (report: ReportInTheMaking) => void;
 	notesInPdf: ReportNotesInPdf;
 	onNotesInPdfChange: (choice: ReportNotesInPdf) => void;
 	ownersStatus: OwnersStatus;
@@ -88,13 +93,10 @@ interface StepContentProps {
 	onSelectAll: (owners: readonly IReportCreationOwner[]) => void;
 }
 
-/** No owner is known while the report is configured; the window steps ask for none of an owner's own. */
-const NO_OWNER_YET = { level: TEAM_LEVEL, id: 0 } as const;
-
 const StepContent: React.FC<Readonly<StepContentProps>> = ({
 	activeStep,
 	templates,
-	draft,
+	report,
 	onChange,
 	notesInPdf,
 	onNotesInPdfChange,
@@ -106,7 +108,8 @@ const StepContent: React.FC<Readonly<StepContentProps>> = ({
 	onToggle,
 	onSelectAll,
 }) => {
-	if (activeStep === OWNER_STEP) {
+	const { getTerm } = useTerminology();
+	if (activeStep === ownerStepOf(report)) {
 		return (
 			<OwnerStep
 				ownersStatus={ownersStatus}
@@ -117,37 +120,54 @@ const StepContent: React.FC<Readonly<StepContentProps>> = ({
 				onToggle={onToggle}
 				onSelectAll={onSelectAll}
 				stepNumber={activeStep + 1}
-				stepCount={STEP_LABELS.length}
+				stepCount={stepLabelsOf(report).length}
 				disabled={false}
 			/>
 		);
 	}
-	const step = typeStepAt(activeStep);
+	const step = report.stepAt(activeStep - 1);
 	if (step === undefined) {
 		return (
 			<TypeStep
 				status="ready"
-				chosen={chosen}
+				chosen={report.type}
 				offered={typesForSeveralUnits}
+				onChoose={(type) => onChange(newReportForUnitsInTheMaking(type))}
 				onRetry={() => undefined}
 			/>
 		);
 	}
-	const Component = step.component;
 	return (
-		<Component
-			owner={NO_OWNER_YET}
-			templates={templates}
-			draft={draft}
-			onChange={onChange}
-			notesInPdf={notesInPdf}
-			onNotesInPdfChange={onNotesInPdfChange}
-			disabled={false}
-			windowPresets={type.forOwners.windowPresets}
-			forSeveralOwners
-		/>
+		<>
+			<StartFrom
+				starts={startsOfferedAt(report.starts, activeStep, false)}
+				chosen={report.startedFrom}
+				onChoose={(key) =>
+					onChange(report.startFrom(key, { templates, getTerm }))
+				}
+				disabled={false}
+			/>
+			{step.contentWith({
+				templates,
+				onChange,
+				notesInPdf,
+				onNotesInPdfChange,
+				disabled: false,
+				windowPresets: definitionOf(report.type).forOwners?.windowPresets,
+				forSeveralOwners: true,
+			})}
+		</>
 	);
 };
+
+/** Only a frozen window can reach back past what a unit keeps. */
+const limitOfReport = (
+	report: ReportInTheMaking,
+	templates: IReportTemplates,
+): OwnerLimitOf =>
+	report.type === "then-and-now"
+		? limitOfFor(report.draft as ThenAndNowDraft, templates)
+		: () => null;
 
 interface ReadyWizardProps {
 	options: IReportCreationOptions;
@@ -167,7 +187,15 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 	onRetryOwners,
 	onClose,
 }) => {
-	const templates = useMemo(() => templatesForOwnersOf(options), [options]);
+	// The server lists the units the user may create on, so their levels are what every start must fit.
+	const templates = useMemo(
+		() =>
+			templatesForOwnersOf(
+				options,
+				options.owners.map((unit) => roleOfOwner(ownerOfReport(unit))),
+			),
+		[options],
+	);
 	const levels = useLevels();
 	const isAdminOf = useCallback(
 		(owner: IReportCreationOwner) =>
@@ -188,21 +216,24 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 	};
 	const creation = useBulkReportCreation();
 	const [activeStep, setActiveStep] = useState(TYPE_STEP);
-	const [draft, setDraft] = useState(type.forOwners.newDraft);
+	const [report, setReport] = useState(() =>
+		newReportForUnitsInTheMaking(startingTypeOf([])),
+	);
 	const { notesInPdf, touched, onNotesInPdfChange } = useNotesInPdf();
 	const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
 
 	const toggle = (owner: IReportCreationOwner) =>
 		setPicked(withToggled(picked, ownerKeyOf(owner)));
 
-	const limitOf = limitOfFor(draft, templates);
+	const limitOf = limitOfReport(report, templates);
+	const isOwnerStep = activeStep === ownerStepOf(report);
 	const allOwners = groups.flatMap(({ owners }) => owners);
 
 	// A pick the new window cannot hold is dropped for good, not merely hidden until the window shortens again.
-	const changeDraft = (next: Draft) => {
-		setDraft(next);
+	const changeReport = (next: ReportInTheMaking) => {
+		setReport(next);
 		setPicked(
-			picksThatCanStillHold(allOwners, picked, limitOfFor(next, templates)),
+			picksThatCanStillHold(allOwners, picked, limitOfReport(next, templates)),
 		);
 	};
 
@@ -231,10 +262,7 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 
 	const create = () =>
 		creation.mutate({
-			...requestWithNotes(
-				type.forOwners.toNewReport(draft, templates),
-				touched,
-			),
+			...requestWithNotes(report.toNewReport(templates), touched),
 			owners: pickedOwners.map(({ ownerLevel, ownerId }) => ({
 				ownerLevel,
 				ownerId,
@@ -254,7 +282,7 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 			<DialogTitle id={TITLE_ID}>Create reports</DialogTitle>
 			{run === null ? (
 				<WizardStepperFrame
-					steps={STEP_LABELS}
+					steps={stepLabelsOf(report)}
 					activeStep={activeStep}
 					busy={false}
 					onCancel={onClose}
@@ -263,11 +291,11 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 							? () => setActiveStep(activeStep - 1)
 							: undefined
 					}
-					next={nextActionOf(activeStep, draft, templates, () =>
+					next={nextActionOf(activeStep, report, templates, () =>
 						setActiveStep(activeStep + 1),
 					)}
 					primaryAction={createActionOf(
-						activeStep,
+						isOwnerStep,
 						pickedOwners.length,
 						listStatus,
 						create,
@@ -276,8 +304,8 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 					<StepContent
 						activeStep={activeStep}
 						templates={templates}
-						draft={draft}
-						onChange={changeDraft}
+						report={report}
+						onChange={changeReport}
 						notesInPdf={notesInPdf}
 						onNotesInPdfChange={onNotesInPdfChange}
 						ownersStatus={listStatus}

@@ -87,12 +87,17 @@ const ChartSettingsPanel: React.FC<
 						getTerm={context.getTerm}
 					/>
 				))}
-			{columns.length > 0 && context.unit && (
+			{columns.length > 0 && (
 				<ListChoices
 					key={section.id}
 					chart={section.chart}
 					offered={columns}
-					unit={{ level: context.unit.level, number: context.unit.id }}
+					unit={
+						context.unit && {
+							level: context.unit.level,
+							number: context.unit.id,
+						}
+					}
 					showChart={section.showChart ?? true}
 					list={section.list ?? null}
 					set={(change) => onChange(withSection(draft, sectionId, change))}

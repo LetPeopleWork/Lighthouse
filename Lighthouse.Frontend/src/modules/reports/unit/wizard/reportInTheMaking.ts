@@ -15,6 +15,7 @@ import {
 	type ReportTypeOfWizard,
 } from "./reportTypes";
 import { canMoveOn } from "./reportWizardRules";
+import type { SectionsContext } from "./sections/reportTypeSections";
 
 type StepContentProps = Omit<
 	ReportTypeStepProps<unknown>,
@@ -37,6 +38,16 @@ export interface ReportInTheMaking {
 	readonly title: string;
 	readonly stepLabels: readonly string[];
 	readonly windowLengthDays: number | null;
+	/** What was entered, for the one caller that judges units by a window of its type. */
+	readonly draft: unknown;
+	/** The ready-made drafts of the type, and the one last chosen. */
+	readonly starts: readonly { readonly key: string; readonly name: string }[];
+	readonly startedFrom: string | null;
+	/** Replaces what was entered with the start's draft, or with an empty one. */
+	readonly startFrom: (
+		key: string | null,
+		context: SectionsContext,
+	) => ReportInTheMaking;
 	readonly stepAt: (position: number) => StepInTheMaking | undefined;
 	readonly toNewReport: (
 		templates: IReportTemplates,
@@ -50,8 +61,21 @@ const withDraft = <TDraft, TReport>(
 	type: ReportTypeOfWizard,
 	definition: ReportTypeDefinition<TDraft, TReport>,
 	draft: TDraft,
+	startedFrom: string | null = null,
 ): ReportInTheMaking => ({
 	type,
+	draft,
+	starts: definition.starts ?? [],
+	startedFrom,
+	startFrom: (key, context) => {
+		const start = definition.starts?.find((offered) => offered.key === key);
+		return withDraft(
+			type,
+			definition,
+			start?.draft(context) ?? definition.newDraft(),
+			start?.key ?? null,
+		);
+	},
 	title: definition.title,
 	stepLabels: definition.steps.map(({ label }) => label),
 	windowLengthDays: definition.windowLengthOf?.(draft) ?? null,
@@ -69,7 +93,7 @@ const withDraft = <TDraft, TReport>(
 						...props,
 						draft,
 						onChange: (next: TDraft) =>
-							onChange(withDraft(type, definition, next)),
+							onChange(withDraft(type, definition, next, startedFrom)),
 					}),
 			}
 		);
@@ -82,6 +106,15 @@ export const newReportInTheMaking = <K extends ReportTypeOfWizard>(
 ): ReportInTheMaking => {
 	const definition = definitionOf(type);
 	return withDraft(type, definition, definition.newDraft());
+};
+
+/** A report to be created for several units, which are picked after it is filled in. */
+export const newReportForUnitsInTheMaking = <K extends ReportTypeOfWizard>(
+	type: K,
+): ReportInTheMaking => {
+	const definition = definitionOf(type);
+	const { newDraft, toNewReport } = definition.forOwners ?? definition;
+	return withDraft(type, { ...definition, newDraft, toNewReport }, newDraft());
 };
 
 const reportOfTypeBeingChanged = <K extends ReportTypeOfWizard>(

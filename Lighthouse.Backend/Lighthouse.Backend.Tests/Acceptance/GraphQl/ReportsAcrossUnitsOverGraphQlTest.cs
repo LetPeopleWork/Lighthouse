@@ -20,7 +20,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.GraphQl
             "query AllReports { reports { id name templateKey createdOn thenRebuildable level number unitName } }";
 
         private const string Options =
-            "query ReportCreationOptions { reportCreationOptions { today minimumLengthDays templates { templateKey metricKeys { leaf upper } } units { level number name earliestStart } } }";
+            "query ReportCreationOptions { reportCreationOptions { today minimumLengthDays templates { templateKey metricKeys { leaf upper } charts { leaf { key settings columns } upper { key settings columns } } } units { level number name earliestStart } } }";
 
         private const string CreateSeveral =
             "mutation CreateReports($units: [UnitKey!]!, $report: NewReport!) { createReports(units: $units, report: $report) { outcomes { level number unitName reportId refusal { reason earliestStart } } refusal { reason earliestStart } } }";

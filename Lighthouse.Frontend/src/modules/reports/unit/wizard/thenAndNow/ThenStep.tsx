@@ -1,5 +1,6 @@
 import { Stack, TextField, Typography } from "@mui/material";
 import type React from "react";
+import { TEAM_LEVEL } from "../../../../../models/Mapping/UnitLevel";
 import { FROZEN_NOTE } from "../frozenNote";
 import { useRefusalWords, windowRefusalCopyFor } from "../reportRefusalCopy";
 import type { ReportTypeStepProps } from "../reportTypeStepProps";
@@ -18,8 +19,11 @@ import WindowLengthControl from "./WindowLengthControl";
 const daysOf = (window: ReportWindow): string | null =>
 	windowDaysOf(window.start, window.end);
 
+/** Several units are picked last, and the windows ask for nothing of a unit's own. */
+const NO_UNIT_YET = { level: TEAM_LEVEL, id: 0 } as const;
+
 const ThenStep: React.FC<Readonly<ReportTypeStepProps<ThenAndNowDraft>>> = ({
-	owner,
+	owner = NO_UNIT_YET,
 	ownerName,
 	templates,
 	draft,

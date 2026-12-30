@@ -7,6 +7,7 @@ import WizardStepperFrame from "../../../../components/Common/CreateWizards/Wiza
 import { useLevelWords } from "../../../../hooks/useLevelWords";
 import { queryStatusOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
+import { useTerminology } from "../../../../services/TerminologyContext";
 import { useUsageDataReporter } from "../../../../services/UsageData/usageDataReporter";
 import { reportFailedNavigation } from "../../../../utils/navigation";
 import type {
@@ -31,8 +32,10 @@ import {
 	firstStepOf,
 	isThenBeforeCutoff,
 	saveFailureCopyFor,
+	startsOfferedAt,
 	TYPE_STEP,
 } from "./reportWizardRules";
+import StartFrom from "./StartFrom";
 import TypeStep from "./TypeStep";
 import { useNotesInPdf } from "./useNotesInPdf";
 
@@ -67,6 +70,7 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 	const navigate = useNavigate();
 	const reportUsage = useUsageDataReporter();
 	const itemWords = useItemWordsOfUnit(owner);
+	const { getTerm } = useTerminology();
 	const isEditing = editing !== undefined;
 	const [activeStep, setActiveStep] = useState(firstStepOf(isEditing));
 	const words = isEditing ? EDITING : CREATING;
@@ -230,17 +234,27 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 						frozen={isEditing}
 					/>
 				) : (
-					current.contentWith({
-						owner,
-						templates,
-						onChange: setReport,
-						notesInPdf,
-						onNotesInPdfChange,
-						disabled: isSubmitting,
-						frozen: isFrozen,
-						ownerName,
-						itemWords,
-					})
+					<>
+						<StartFrom
+							starts={startsOfferedAt(report.starts, activeStep, isEditing)}
+							chosen={report.startedFrom}
+							onChoose={(key) =>
+								setReport(report.startFrom(key, { templates, getTerm }))
+							}
+							disabled={isSubmitting}
+						/>
+						{current.contentWith({
+							owner,
+							templates,
+							onChange: setReport,
+							notesInPdf,
+							onNotesInPdfChange,
+							disabled: isSubmitting,
+							frozen: isFrozen,
+							ownerName,
+							itemWords,
+						})}
+					</>
 				)}
 			</WizardStepperFrame>
 		</Dialog>

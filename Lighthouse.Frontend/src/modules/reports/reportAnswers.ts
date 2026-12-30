@@ -73,9 +73,9 @@ export const creationOptionsOf = ({
 	...bounds
 }: ReportCreationOptionsQuery["reportCreationOptions"]): IReportCreationOptions => ({
 	...bounds,
-	templates: templates.map(({ templateKey, metricKeys, metrics }) => {
-		// The wizard has steps for this type only; a later one cannot be offered.
-		if (templateKey !== "then-and-now") {
+	templates: templates.map(({ templateKey, metricKeys, metrics, charts }) => {
+		// The wizard has steps for these types only; a later one cannot be offered.
+		if (templateKey !== "then-and-now" && templateKey !== "metrics") {
 			throw unexpectedAnswer();
 		}
 		return {
@@ -85,6 +85,7 @@ export const creationOptionsOf = ({
 				ReportMetricKey[]
 			>,
 			metrics: metrics as IReportTemplateMetric[],
+			chartsByRole: charts,
 		};
 	}),
 	owners: units.map(({ level, number, name, earliestStart }) => ({

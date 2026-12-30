@@ -128,10 +128,14 @@ describe("The reports of every unit", () => {
 				{
 					templateKey: "then-and-now",
 					metricKeysByRole: { leaf: ALL_METRICS, upper: ALL_METRICS },
+					chartsByRole:
+						answers.options.data.reportCreationOptions.templates[0].charts,
 				},
 				{
 					templateKey: "metrics",
 					metricKeysByRole: { leaf: [], upper: [] },
+					chartsByRole:
+						answers.options.data.reportCreationOptions.templates[1].charts,
 				},
 			],
 			owners: [

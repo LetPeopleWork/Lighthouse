@@ -31,6 +31,18 @@ export const reportCreationOptionsQuery = graphql(`
 					numbers
 					startingNumbers
 				}
+				charts {
+					leaf {
+						key
+						settings
+						columns
+					}
+					upper {
+						key
+						settings
+						columns
+					}
+				}
 			}
 			units {
 				level

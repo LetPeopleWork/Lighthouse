@@ -162,7 +162,7 @@ Creating reports for several Teams and Portfolios at once is a [Premium](../lice
 
 When several Teams or Portfolios need the same report, for example a Then & Now before and after a change you rolled out everywhere, you do not have to create it once per Team or Portfolio. On the Reports page, click **Create reports**. The wizard asks for the report's settings once and creates one report on every Team and Portfolio you pick.
 
-The steps are the ones of [creating a single report](#creating-a-report): **Type**, then the steps of the Type you chose, then a last step, **Owners**. A Metrics report can only be created for one Team or Portfolio at a time, so *Type* does not offer it here. For a Then & Now report, see [Creating Then & Now Reports for Many Owners](./thenandnow.html#creating-reports-for-many-teams-and-portfolios).
+The steps are the ones of [creating a single report](#creating-a-report): **Type**, then the steps of the Type you chose, then a last step, **Owners**. A Metrics report can be [started from a template and created for several units](./metrics.html#creating-a-metrics-report-for-several-units) here too. For a Then & Now report, see [Creating Then & Now Reports for Many Owners](./thenandnow.html#creating-reports-for-many-teams-and-portfolios).
 
 ![Choosing the Teams and Portfolios](../assets/features/report_bulk_owners.png)
 

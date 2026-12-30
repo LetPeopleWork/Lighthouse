@@ -1,5 +1,4 @@
 import type {
-	INewReport,
 	IReportTemplates,
 	NewReport,
 	ReportChange,
@@ -45,10 +44,11 @@ export interface ReportTypeDefinition<TDraft, TReport> {
 	 */
 	forOwners?: {
 		newDraft: () => TDraft;
-		windowPresets: readonly number[];
+		/** Missing for a type whose window steps offer none. */
+		windowPresets?: readonly number[];
 		toNewReport: (
 			draft: TDraft,
 			templates: IReportTemplates,
-		) => WithoutNotesInPdf<INewReport>;
+		) => WithoutNotesInPdf<NewReport>;
 	};
 }

@@ -1,7 +1,7 @@
 import type {
-	INewReport,
 	IReportListItem,
 	IReportTemplateMetric,
+	NewReport,
 	ReportMetricKey,
 	ReportOwnerRole,
 	ReportTemplateKey,
@@ -32,7 +32,7 @@ export interface IReportCreationOptions {
 		templateKey: ReportTemplateKey;
 		metricKeysByRole: Record<ReportOwnerRole, ReportMetricKey[]>;
 		metrics: IReportTemplateMetric[];
-		/** The charts a unit of each level can have; missing until the server is asked for them. */
+		/** The charts a unit of each level can have; missing for a type without charts. */
 		chartsByRole?: Record<
 			ReportOwnerRole,
 			{ key: string; settings: string[]; columns?: string[] }[]
@@ -44,9 +44,9 @@ export interface IReportCreationOptions {
 /** The most owners one creation run takes, and the most reports one selection acts on; the server refuses more. */
 export const MOST_PER_BULK_RUN = 50;
 
-export interface INewReportsForOwners extends INewReport {
+export type INewReportsForOwners = NewReport & {
 	owners: { ownerLevel: number; ownerId: number }[];
-}
+};
 
 export interface IReportCreationOutcome {
 	ownerLevel: number;
