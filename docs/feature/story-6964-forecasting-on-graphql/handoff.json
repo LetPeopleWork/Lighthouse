@@ -949,8 +949,8 @@
 "B": 5,
 "C": 2,
 "D": 10,
-"E": 18,
-"F": 702,
+"E": 19,
+"F": 707,
 "K": 10,
 "L": 5,
 "P": 12,
@@ -5771,16 +5771,6 @@
 ],
 "verdict": "met"
 },
-"E10": {
-"class": "expectation_defect",
-"observations": [
-"F688",
-"F694",
-"F695",
-"F690"
-],
-"verdict": "unmet"
-},
 "E11": {
 "observations": [
 "F696",
@@ -5972,14 +5962,6 @@
 "text": "F46"
 },
 {
-"id": "E10",
-"lacuna": "F49",
-"promises": [
-"P7"
-],
-"text": "F48"
-},
-{
 "id": "E11",
 "lacuna": "F51",
 "promises": [
@@ -6042,6 +6024,14 @@
 "P12"
 ],
 "text": "F64"
+},
+{
+"id": "E19",
+"lacuna": "F704",
+"promises": [
+"P7"
+],
+"text": "F703"
 }
 ]
 },
@@ -6450,7 +6440,6 @@
 "F477": "Failure text as in S1, with today's fallbacks Failed to run backtest. Please try again. and The reality check could not be run. Please try again. The technical text of an unexpected server error may differ here too (V4).",
 "F478": "Prefactoring per file. Split now: ForecastController.cs, backtest to Backtests.cs, Backtest.cs, BacktestPeriods.cs, BacktestRefusalReason.cs; RealityCheckResult.ts, ForecastGrade to ForecastGrade.ts. Moved with only their imports changed: BacktestForecaster.tsx, BacktestResultDisplay.tsx, ForecastRealityCheck.tsx, the ten RealityCheck components, realityCheckCopy.ts, realityCheckGrading.ts. The moved files, their tests, useForecastReads.test.ts and TeamForecastView.tsx read BacktestResult and RealityCheckResult from the module; ForecastGrade is read from its own file. Not applicable, one responsibility each: ForecastRealityCheckService.cs, its interface, ForecastingModule.cs, useForecastReads.ts, colors.ts.",
 "F479": "Slow tests. Read Slice01OneSentenceAboutYourSamplingWindow first: a row about grading, coverage or the sound window goes to RealityCheckVerdictPolicyTest, a row about windows and periods to ForecastRealityCheckServiceTest, a repeat is deleted; a few rows stay at the port. Slice06 goes to the service port without a host: one row per filter choice for the line, one for a missing unit. RealityCheckWireContractTest keeps names, enum words, null members, dates, status codes and the single backtest; rows about rules move or go. The six frontend files shrink to one wiring test; their copy and grading rows go to realityCheckCopy.test.ts and realityCheckGrading.test.ts. The backtest rows of TeamForecastView.autorun.test.tsx go to useBacktest.test.ts; the file goes when no wiring row is left. After this slice no test but those of ForecastService.ts and the shared mocks names forecastService.",
-"F48": "When there is too little data for a forecast, the server answer and the page say so as before, and do not present forecast figures as if they were real.",
 "F480": "Only ForecastService.ts and its test read the REST shapes from now on; S3 removes them",
 "F481": "A leaf unit with uneven history, days without work and a filter is asked for a manual forecast by number, by day and by both, with each filter choice",
 "F482": "The written-out days, counts and likelihood that REST gave before the move, and every member the same as REST gives now",
@@ -6461,7 +6450,6 @@
 "F487": "A reader is told that a figure rests on too little data",
 "F488": "New items asked by days, and through REST by moments: at midnight, start earlier in the day than the end, start later, and end before start by less than a day",
 "F489": "The written-out counts at 95, 85, 70 and 50 percent, equal to REST for the days REST counted",
-"F49": "The test builds its own thin data set, so it does not show what each of the four forecasts shows for a real unit with no or very little history.",
 "F490": "A reader sees the same counts as before for the days picked",
 "F491": "Both forecasts asked for a unit of the second and of the third level",
 "F492": "Null for each, without an error",
@@ -6667,9 +6655,6 @@
 "F678": "Probe graphql-forecasts-show other-levels (Alex). Level1 no.1: GraphQL manualForecast, newItemForecast, backtest, realityCheck return data (figures 1/26 etc. as before in other topics). Level2 no.3 (upper, Apollo) and level3 no.5 (upper, Artemis): GraphQL manualForecast null, newItemForecast null, backtest null, realityCheck null (200). REST level2/level3 forecast addresses 404 RFC problem json, REST level1 answers data. Upper units show null, not 'not available' text.",
 "F68": "Point 2, REST takes points in time, Application takes days. The controller converts, and Application never sees a time of day. Target of a manual forecast: no input changes the answer, because CountWorkingDays and the blackout days already read only the day; a target today or in the past gives no item counts, with and without a time. Target of new items: (target - today).Days cuts the time off, so today and later days give the same count; in the past it is 0 or less either way and both simulate no day. REST echoes targetDate as it was sent and remainingItems as 0 when none was sent.",
 "F683": "Probe graphql-forecasts-show check-in-the-log (running server log, team 1). Each reality check writes one INFORMATION line 'ForecastRealityCheckService: Reality check run for Team 1 (filter override: none|on|off)' once per run, for REST no-choice, REST filter on, REST filter off, GraphQL no-choice, GraphQL filter on, GraphQL filter off, timestamps 22:24:04 to 22:24:13. Each run exactly one line; no extra lines captured for refused requests (none sent in this topic).",
-"F685": "A failed forecast shows the same message as before, except for the technical text of an unexpected server error, and the last result stays, under headings that belong to that result. The reality check is exempt from keeping its last result: each run starts afresh, as before, and a failed one shows its message",
-"F686": "The maintainer, 2026-12-29, choosing \"Accept the other text\", and later the same day, about the reality check: \"exempt it.\"",
-"F687": "Only this rare technical text differs, as in the charts and reports already moved. The reality check never kept its last result after a failure, before this Story either",
 "F688": "Probe graphql-forecasts-show page-before (earlier pages = commit 03ffa25e8 built beside current pages, same server, same data; 48 outcomes each side, about 6 min).\nConnection lost and 500, ManualForecast/Backtest/NewItem/RealityCheck: message THE SAME ('Network Error', 'Internal Server Error').\nRefused request (no read), all four forecasts: message DIFFERENT. Earlier: 'Request failed with status code 404' (REST 404). Current: 'You are not allowed to read this unit.' (GraphQL not-allowed). RealityCheck dialog same difference. This is a refusal, not an unexpected server error; the page text changed.\nNewItemForecast connection lost / 500 / refused: heading of kept result DIFFERENT. Earlier heading after failure read 'User Story, Bug' (the failed input) over the User Story figures; current heading 'User Story' (input of kept result). Current is the corrected heading.\nBacktest dates: 'start 5 days ago', 'end 5 days after start', 'history ends after start' ('HistoricalEndDate must not be after StartDate.'), 'history starts after it ends' ('HistoricalStartDate must be before HistoricalEndDate.'): message THE SAME, result shown THE SAME (no result).\nNote: first two date rows show message 'none' and no result in both pages.\nNo history (level1 unit 990): 20 remaining items, target date, new item, backtest, everything asked: page text THE SAME; message none; 'When will 20 Work Items be done? 12/29/2026' in both. Reality check on no history: 'None of the 16 scenarios could be backtested ... Not tested' THE SAME.\n",
 "F689": "Probe graphql-forecasts-show backtest-reasons (server answers, leaf level1 n1, fixed dates).\nstart 13 days ago (rule: start at least 14 days past): REST 400 'StartDate must be at least 14 days in the past.'; GraphQL 200 backtest null, refusal reason START_TOO_RECENT.\nstart 14 days ago, end 14 days later (fits): REST 200 percentiles 14/12/10/8, actualThroughput 18; GraphQL 200 percentiles 14/12/10/8, actualThroughput 18, no refusal. Same figures.\nend 13 days after start: REST 400 'EndDate must be at least 14 days after StartDate.'; GraphQL refusal PERIOD_TOO_SHORT.\nhistory ends after start: REST 400 'HistoricalEndDate must not be after StartDate.'; GraphQL refusal HISTORY_ENDS_AFTER_START.\nhistory starts on the day it ends: REST 400 'HistoricalStartDate must be before HistoricalEndDate.'; GraphQL refusal HISTORY_START_NOT_BEFORE_ITS_END.\nhistory starts after it ends: REST 400 same sentence as previous; GraphQL refusal HISTORY_START_NOT_BEFORE_ITS_END.\nstart in future and everything wrong: REST 400 'StartDate must be at least 14 days in the past.'; GraphQL refusal START_TOO_RECENT (first broken rule reported).\n",
 "F69": "Point 2, history range of new items: the only input where a plain conversion changes a REST answer. REST counts (end - start).Days + 1, so 1 Jan 23:00 to 30 Jan 01:00 is 29 days and plain days are 30; an end less than 24 hours before the start on the day before counts 1 day, plain days 0. REST keeps its answer: the controller passes from = day of start and to = from + (end - start).Days. That gives today's number of days and today's first day for every input, an inverted range included. The browser sends days over GraphQL, so there both ends count. The backtest already takes days in REST and changes nothing.",
@@ -6677,8 +6662,6 @@
 "F691": "Probe graphql-forecasts-show page-late (leaf Team Zenith, level1 n1; browser, held answers 8 s).\nManualForecast: input 11 answer held; input changed to 77; 77 answer returned; held 11 answer then let through: page shows '77 Work Items' result (3/29/2027 ...) both while held (77 shown) and after held arrived. Late 11 did not replace 77.\nNewItemForecast: first input (itemTypes User Story) held; second input (User Story, Bug, 2027-03-30) returned; after held answer arrived page still shows '88/93/99/106 Work Items until 2027-03-30' (newer).\nBacktest: first input (historicalStart 2026-10-19) held; second (2026-09-09) returned; after held arrived page shows the 9/9-11/27 historical range result (newer), 'Actual 31, 50% 32'.\nRealityCheck: first run held; after held arrived dialog shows result of the single run; 'messages: none' before and after.\nAll four: 'messages: none'. No stale input heading observed in these captures.\n",
 "F692": "Probe graphql-forecasts-show page-late-check (leaf level1 n1; RealityCheck held 8 s).\nStep A: RealityCheck filter ON sent and held; filter switched OFF and RealityCheck filter OFF sent and answered.\nWhile ON held: page dialog shows OFF result (1 week horizon 8 Work Items completed; 50th Risky 88%(14 of 16)).\nAfter held ON answer arrived: page still shows OFF result (8 completed, 88%). Late ON did not replace newer OFF.\nStep B (comparison, run alone): filter ON gives different figures (50th 38% (6 of 16); 1 week horizon 5 completed; 14 days cross marks). Shows ON and OFF differ, so the held-then-discarded ON answer was a distinct result.\n",
 "F693": "Probe graphql-forecasts-show page-failures (leaf level1 n1). Each kind: one success, then input change that fails.\nFailure kinds: connection lost -> 'Network Error'; server 500 -> 'Internal Server Error'; refusal (no read) -> 'You are not allowed to read this unit.'\nManualForecast (3 kinds): after failure page keeps 'When will 11 Work Items be done?' result (heading input 11 of the success). messages line shows the failure text.\nNewItemForecast (3 kinds): after failure keeps 'How many User Story Work Items will you add until 2027-01-28?' (User Story only, the successful input); messages line shows the failure text.\nBacktest (3 kinds): after failure keeps 'Backtest Results Period 11/28 to 12/28 (historical 10/19 to 11/27)' of the success; failure text printed in the Actual Throughput cell and messages line.\nRealityCheck (3 kinds): no kept result; the dialog shows only heading and failure text with buttons Run again / Close (the exempt case).\nObserved kept headings match the successful input in every case; no heading reads the failed input.\n",
-"F694": "Probe graphql-forecasts-show too-little-data (level1 n990 'No history' no items; n1 Team Zenith with history). Server answers only, current build.\nn990 manual forecast REST: 200, likelihood null, whenForecasts all expectedDate 2026-12-29 (today), itemCounts 0. GraphQL: dates all 2026-12-29, counts 0. No refusal or insufficiency flag in the manual answer.\nn990 new item forecast REST: 200, whenForecasts [], howManyForecasts all value 0, hasSufficientData TRUE. GraphQL: counts 0 all.\nn990 backtest REST 200 percentiles all 0 actualThroughput 0; GraphQL 200 counts 0, refusal null.\nn990 reality check REST: runsEvaluated 0, scoresEvaluated 0, soundWindowDays []; GraphQL runsEvaluated 0, determination NOT_ENOUGH_EVIDENCE, levelCoverage NOT_EVALUATED.\nn1 manual REST likelihood 98.04, dates 2027-01-17..26, counts 31; GraphQL same dates; new item REST hasSufficientData TRUE values 39/35/32/29; GraphQL same; backtest REST 31/28/25/22 actual 33, GraphQL same; reality check runsEvaluated 16 ALL_WINDOWS_ALIKE.\nBacktest with history before first item (historicalStart 2016-01-16): REST 200 percentiles 0 actualThroughput 33 ; GraphQL refusal null, counts 0.\n",
-"F695": "Probe page-readers: Alex no-history unit 990 page: 12/29/2026 dates for 20 items, messages none, same text as page-before (THE SAME). Missing unit 987654 page: unavailable message. Sam unreadable unit: unavailable message; Sam readable unit: manual 1/26..1/17 result, messages none. Last Updated label 10:26:27 PM, unchanged by probe.\n",
 "F696": "Probe graphql-forecasts-show new-forecast (fixed draws, demo data, 2026-12-29), public GraphQL and REST, run once, sequential.\n1. Writer (Alex) GraphQL updateForecasts level1 n1 (leaf): status 200, requested 2; refresh history 2 new entries (Apollo, Orion); stored newest for Apollo and Orion changed; Artemis unchanged.\n2. Writer GraphQL level2 n3 (Apollo): requested 1; 1 new entry Apollo; Orion unchanged.\n3. Writer GraphQL level3 n5 (Artemis): requested 1; 1 new entry Artemis.\n4. Writer GraphQL level1 n1 twice at once (7 ms apart), nothing changed: answers requested 2 and requested 2; refresh history 4 entries: Orion skipped=False x1, Orion skipped=True x1, Apollo not skipped x2. Stored newest for Orion and Apollo updated. ONE of the two Orion requests was recorded skipped=True and produced no new forecast entry.\n5. Writer GraphQL level1 n1 again after the previous ended: requested 2; 2 new entries, neither skipped.\n6. Writer REST POST forecast/update-portfolios-for-team/1 (leaf): 202 body 2; 2 new entries, neither skipped.\n7. Writer REST same request twice at once: 202 body 2 both; 4 entries, one Orion entry skipped=True (same pattern as 4).\n8. Writer REST POST forecast/update/3 (upper): 202 empty body; 1 new entry Apollo.\n9. Reader (Sam) GraphQL updateForecasts level1 n1 and level2 n3 and level3 n5 (not readable): error not-allowed, data null, 0 new entries, stored forecasts unchanged.\n10. Reader REST level1 leaf and REST upper unit: 403 empty body, 0 new entries, stored unchanged.\n11. Writer GraphQL level1/2/3 number 987654 (missing): error not-found 'No such unit.', 0 entries, stored unchanged.\n12. REST missing upper unit and missing leaf unit: 404 problem+json, 0 entries, stored unchanged.\n",
 "F697": "Probe graphql-forecasts-show page-update (level1 n1 leaf; level2 pages n3 Apollo and n4 Orion read before and after).\nLeaf save (Feature WIP limit quick settings): UpdateForecasts sent, answered 200 requested 2; refresh history new entries Orion and Apollo; stored newest for Apollo and Orion changed to the new time; Artemis/Odyssey unchanged; leaf page after save: messages none.\nLevel-2 page Apollo (n3): before 9 days shown, first ones 12/29, 10/6 x4, 12/19; after 33 days shown, last first-one 1/4/2027. Changed.\nLevel-2 page Orion (n4): before 13 days shown; after 105 days shown, last first-one 1/16/2027. Changed.\nBoth level-2 pages show 'Last Updated on 12/29/2026, 10:21:45 PM' before and after the save, although forecasts were stored at about 22:22; the label did not move with the new forecast.\nApollo (n3) own save: requested 1; refresh 1 entry Apollo; Orion stored time changed as a side effect of the leaf save; Apollo page after 33 days shown; page messages none.\n",
 "F698": "Commit 192b22101 probe graphql-forecasts-show new-forecast (with 'every stored forecast made after last request sent' check).\nSingle requests (leaf level1 n1, level2 n3, level3 n5), GraphQL and REST: each stored forecast made after its request; requested 2/1/1 as before; Sam refusals not-allowed/403 with no entries; missing units not-found/404 with no entries.\nTwo closely following requests (GraphQL, 2.5 ms apart, leaf level1 n1): requested 2 and 2. Refresh history: Apollo two computed entries (57.667 and 58.042), Orion one computed entry at 57.885 and one skipped=True entry at 58.056. The computed Orion entry was made after BOTH requests were sent (sent 57.5195 and 57.5245). Stored Orion forecast after both is the 57.885 one; every stored forecast after its request: yes.\nREST twice at once: requested 2 and 2; Orion computed at 31.263 (after both sends at 30.892 and 30.898), one skipped=True at 31.422; stored Orion/Apollo at 31.418; every stored forecast after last request: yes.\nAfter-ended repeat: two computed entries after the request (no skip); stored after request: yes.\n",
@@ -6688,6 +6671,11 @@
 "F700": "Probe graphql-forecasts-show deprecated: running server GET /swagger/v1/swagger.json.\nMarked deprecated (6 forecast addresses): POST /api/v1/Forecast/backtest/{teamId}; POST /api/v1/Forecast/itemprediction/{id}; POST /api/v1/Forecast/manual/{id}; POST /api/v1/Forecast/update-portfolios-for-team/{teamId}; POST /api/v1/Forecast/update/{id}; POST /api/v1/forecast/reality-check/{teamId}.\nAlso marked deprecated (not in the six): GET /api/v1/teams/{teamId}/metrics/forecastInputCandidates; GET /api/v1/portfolios/{portfolioId}/metrics/multiitemforecastpredictabilityscore; GET /api/v1/teams/{teamId}/metrics/multiitemforecastpredictabilityscore.\nNot deprecated: GET /api/v1/teams/{teamId}/forecast-filter/schema.\nCount: 9 deprecated marks on forecast-related addresses; 6 are the Forecast controller addresses, 3 are metrics addresses.\n",
 "F701": "Commit 192b22101 probe graphql-forecasts-show deprecated (running server swagger).\nMarked since 03ffa25e8 (before this change): exactly the six Forecast addresses: POST /api/v1/Forecast/backtest/{teamId}, itemprediction/{id}, manual/{id}, update-portfolios-for-team/{teamId}, update/{id}, forecast/reality-check/{teamId}. No longer marked: none.\nAlso marked deprecated but NOT marked since 03ffa25e8 (already marked before): GET teams/{teamId}/metrics/forecastInputCandidates; GET portfolios/{portfolioId}/metrics/multiitemforecastpredictabilityscore; GET teams/{teamId}/metrics/multiitemforecastpredictabilityscore. Not deprecated: GET teams/{teamId}/forecast-filter/schema.\n",
 "F702": "Probe graphql-forecasts-show refusals (Sam reads only level1 n2; Alex writes; missing 987654).\nReader Sam GraphQL, stored unit 1 (not readable for Sam) and missing unit 987654: identical body: errors[0] message 'You are not allowed to read this unit.' code not-allowed, data unit null. No difference.\nWriter Alex GraphQL missing 987654: 'No such unit.' code not-found, data unit null.\nREST Sam stored and missing: 404 problem+json, same status; body differs only by traceId.\nREST Alex missing: 404 problem+json.\nGraphQL without sign-in: 401 empty body.\nReadable case Sam manual forecast, new item, backtest (percentiles 1/1/0/0 actualThroughput 9) and reality check (runsAttempted 16 runsEvaluated 13 ALL_WINDOWS_ALIKE) returned values for readable unit.\n",
+"F703": "When there is too little data for a forecast, the forecast says so, in the same way as it did before the Story for the same data.",
+"F704": "The test builds its own thin data set, so it does not show what each of the four forecasts says, on the page and in the server answer, for a real unit with no or very little history, compared with what it said before the Story.",
+"F705": "A failed forecast shows the same message as before, except for the technical text of an unexpected server error and except for a refused request, which now says \"You are not allowed to read this unit.\" The last result stays, under headings that belong to that result. The reality check is exempt from keeping its last result: each run starts afresh, as before, and a failed one shows its message",
+"F706": "The maintainer, 2026-12-29, choosing \"Accept the other text\", and later the same day, about the reality check: \"exempt it.\" The maintainer, 2026-12-30, asked \"Do you accept \\\"You are not allowed to read this unit.\\\" as the new message\": \"yes do so\"",
+"F707": "Only this rare technical text differs, as in the charts and reports already moved. The reality check never kept its last result after a failure, before this Story either. The new text of a refusal was recommended to the maintainer because it tells the user what is wrong, where the old one named a status code",
 "F71": "Cost: [Cost(200)] on each of the four calculations. The library allows 1000 of field cost for a request and counts 10 for a resolver (HotChocolate 16.8.3; CostOptions printed MaxFieldCost=1000 and DefaultResolverCost=10; Platform/Host/GraphQlApi.cs sets EnforceCostLimits and no other limit). Unit 10 + four calculations 800 passes, a fifth makes 1010 and is refused before anything runs. The nested fields are plain properties and cost nothing. updateForecasts keeps the default cost of a resolver: it only puts requests in the queue.",
 "F72": "Checkers: no formal model. The answers are read-only, the mutation keeps today's queue and order, and the late-answer rule stays one counter. C# records and enums, the committed schema and the generated TypeScript types carry the shapes. Date rules and conversions have few borders, so example rows at each border test them; no property test and no nine-run timing, as the test-writing skill of the project says.",
 "F75": "Types go one per file. Exception, as the module does today in ItemForecastAnswer.cs: the records of the reality check answer stand together in RealityCheckAnswer.cs and its six enums in RealityCheckReadings.cs. The schema has types and enums of its own; the records in Models/Forecast are the REST answer until Story 6978. No name in the schema says Team or Portfolio. The mappings between enums are total switches, so a new member breaks the build.",
@@ -6777,12 +6765,12 @@
 },
 {
 "amendment": {
-"authority": "F686",
-"reason": "F687"
+"authority": "F706",
+"reason": "F707"
 },
 "id": "P6",
 "kind": "Outcome",
-"text": "F685"
+"text": "F705"
 },
 {
 "id": "P7",

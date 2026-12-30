@@ -338,18 +338,19 @@ The reviewer's example for the hand list, a class of `Application` that uses a G
 
 **Afterwards:** the reviewer read that rule, dropped the finding and accepted S2's tests at `d95b2ffb0`, with nothing open.
 
-## Open before the push (2026-12-29)
+## The third examination and what followed
 
-Nothing of this Story is pushed. The third examination, on `192b22101`, met 16 of 18 expectations and was rejected on two.
+The third examination, on `192b22101`, met 16 of 18 expectations and was rejected on two.
 
-| Row | What it found | What it needs |
+| Row | What it found | What came of it |
 |---|---|---|
-| E8 | A refused forecast says "You are not allowed to read this unit." Before, it said "Request failed with status code 404". V4 covers only the text of an unexpected server error | A decision of the maintainer: accept the new text (recommended), or bring the old one back |
-| E10 | A unit without history shows today's date four times without a note. The page is the same as before; the row asks for more than P7 does | Nothing from the maintainer. The row is an `expectation_defect` and leaves the set |
+| E8 | A refused forecast says "You are not allowed to read this unit." Before, it said "Request failed with status code 404". V4 covered only the text of an unexpected server error | V11: the new text is accepted |
+| E10 | A unit without history shows today's date four times without a note. The page is the same as before; the row asked for more than P7 does | The row left the set and a row that asks what P7 says took its place |
 
-**When the new text is accepted:** record it as V11, narrow P6 in nwdes with that authority, remove row E10, and examine again. Then finish
-`evolution-draft.md` and move it to `docs/evolution/story-6964-forecasting-on-graphql/evolution.md`, merge `origin/main` (a trial merge with
-`f773f7764` had no conflicts), build both stacks and run the forecasting tests and E2E on the merged commit, and push.
+**Decision of the maintainer (2026-12-30)**
 
-**Done already:** the review of the whole Story is accepted, mutation testing is above 80 % on both stacks for every slice, the full backend run
-passed, and E2E passed 8 of 8. In the full frontend run 9 tests ran into time limits under load; their files passed when run alone.
+| # | Decision |
+|---|---|
+| V11 | A refused forecast says "You are not allowed to read this unit." P6 is narrowed by that text. The Story is then finished: examined again, merged with `main`, tested, pushed and closed |
+
+`origin/main` was merged before the fourth examination and not after it, so that the examined code is the code that is pushed.

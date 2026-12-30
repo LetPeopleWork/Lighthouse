@@ -85,17 +85,17 @@ None.
 Outcome
 
 ```text
-A failed forecast shows the same message as before, except for the technical text of an unexpected server error, and the last result stays, under headings that belong to that result. The reality check is exempt from keeping its last result: each run starts afresh, as before, and a failed one shows its message
+A failed forecast shows the same message as before, except for the technical text of an unexpected server error and except for a refused request, which now says "You are not allowed to read this unit." The last result stays, under headings that belong to that result. The reality check is exempt from keeping its last result: each run starts afresh, as before, and a failed one shows its message
 ```
 
 #### Amendment
 
 ```text
-The maintainer, 2026-12-29, choosing "Accept the other text", and later the same day, about the reality check: "exempt it."
+The maintainer, 2026-12-29, choosing "Accept the other text", and later the same day, about the reality check: "exempt it." The maintainer, 2026-12-30, asked "Do you accept \"You are not allowed to read this unit.\" as the new message": "yes do so"
 ```
 
 ```text
-Only this rare technical text differs, as in the charts and reports already moved. The reality check never kept its last result after a failure, before this Story either
+Only this rare technical text differs, as in the charts and reports already moved. The reality check never kept its last result after a failure, before this Story either. The new text of a refusal was recommended to the maintainer because it tells the user what is wrong, where the old one named a status code
 ```
 
 ### P7

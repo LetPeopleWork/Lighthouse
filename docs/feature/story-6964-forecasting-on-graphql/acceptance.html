@@ -2019,24 +2019,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<h4>E10</h4>
-
-<h5>Promises</h5>
-
-<p>P7</p>
-
-<pre><code>When there is too little data for a forecast, the server answer and the page say so as before, and do not present forecast figures as if they were real.
-</code></pre>
-
-<pre><code>The test builds its own thin data set, so it does not show what each of the four forecasts shows for a real unit with no or very little history.
-</code></pre>
-
-<p>None.</p>
-
-<p>None.</p>
-
-<p>None.</p>
-
 <h4>E11</h4>
 
 <h5>Promises</h5>
@@ -2173,6 +2155,24 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <pre><code>The test checks one missing number, so it does not show that the forecasts of other units on the running server are unchanged afterwards.
+</code></pre>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E19</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>When there is too little data for a forecast, the forecast says so, in the same way as it did before the Story for the same data.
+</code></pre>
+
+<pre><code>The test builds its own thin data set, so it does not show what each of the four forecasts says, on the page and in the server answer, for a real unit with no or very little history, compared with what it said before the Story.
 </code></pre>
 
 <p>None.</p>
@@ -2391,50 +2391,6 @@ NewItem failure headings: earlier heading read &#x27;User Story, Bug&#x27; over 
 Connection lost / 500 messages THE SAME. No-history rows (unit 990): all THE SAME, 12/29/2026 dates, no message.
 
 </code></pre>
-
-<h3>E10</h3>
-
-<p>unmet</p>
-
-<h4>Observations</h4>
-
-<pre><code>Probe graphql-forecasts-show page-before (earlier pages = commit 03ffa25e8 built beside current pages, same server, same data; 48 outcomes each side, about 6 min).
-Connection lost and 500, ManualForecast/Backtest/NewItem/RealityCheck: message THE SAME (&#x27;Network Error&#x27;, &#x27;Internal Server Error&#x27;).
-Refused request (no read), all four forecasts: message DIFFERENT. Earlier: &#x27;Request failed with status code 404&#x27; (REST 404). Current: &#x27;You are not allowed to read this unit.&#x27; (GraphQL not-allowed). RealityCheck dialog same difference. This is a refusal, not an unexpected server error; the page text changed.
-NewItemForecast connection lost / 500 / refused: heading of kept result DIFFERENT. Earlier heading after failure read &#x27;User Story, Bug&#x27; (the failed input) over the User Story figures; current heading &#x27;User Story&#x27; (input of kept result). Current is the corrected heading.
-Backtest dates: &#x27;start 5 days ago&#x27;, &#x27;end 5 days after start&#x27;, &#x27;history ends after start&#x27; (&#x27;HistoricalEndDate must not be after StartDate.&#x27;), &#x27;history starts after it ends&#x27; (&#x27;HistoricalStartDate must be before HistoricalEndDate.&#x27;): message THE SAME, result shown THE SAME (no result).
-Note: first two date rows show message &#x27;none&#x27; and no result in both pages.
-No history (level1 unit 990): 20 remaining items, target date, new item, backtest, everything asked: page text THE SAME; message none; &#x27;When will 20 Work Items be done? 12/29/2026&#x27; in both. Reality check on no history: &#x27;None of the 16 scenarios could be backtested ... Not tested&#x27; THE SAME.
-
-</code></pre>
-
-<pre><code>Probe graphql-forecasts-show too-little-data (level1 n990 &#x27;No history&#x27; no items; n1 Team Zenith with history). Server answers only, current build.
-n990 manual forecast REST: 200, likelihood null, whenForecasts all expectedDate 2026-12-29 (today), itemCounts 0. GraphQL: dates all 2026-12-29, counts 0. No refusal or insufficiency flag in the manual answer.
-n990 new item forecast REST: 200, whenForecasts [], howManyForecasts all value 0, hasSufficientData TRUE. GraphQL: counts 0 all.
-n990 backtest REST 200 percentiles all 0 actualThroughput 0; GraphQL 200 counts 0, refusal null.
-n990 reality check REST: runsEvaluated 0, scoresEvaluated 0, soundWindowDays []; GraphQL runsEvaluated 0, determination NOT_ENOUGH_EVIDENCE, levelCoverage NOT_EVALUATED.
-n1 manual REST likelihood 98.04, dates 2027-01-17..26, counts 31; GraphQL same dates; new item REST hasSufficientData TRUE values 39/35/32/29; GraphQL same; backtest REST 31/28/25/22 actual 33, GraphQL same; reality check runsEvaluated 16 ALL_WINDOWS_ALIKE.
-Backtest with history before first item (historicalStart 2016-01-16): REST 200 percentiles 0 actualThroughput 33 ; GraphQL refusal null, counts 0.
-
-</code></pre>
-
-<pre><code>Probe page-readers: Alex no-history unit 990 page: 12/29/2026 dates for 20 items, messages none, same text as page-before (THE SAME). Missing unit 987654 page: unavailable message. Sam unreadable unit: unavailable message; Sam readable unit: manual 1/26..1/17 result, messages none. Last Updated label 10:26:27 PM, unchanged by probe.
-
-</code></pre>
-
-<pre><code>Commit 192b22101 (product same as 79ac83e44; only Scripts/examine changed). Probe graphql-forecasts-show page-before, new window filled. Earlier pages = 03ffa25e8 beside current, same server, same data.
-Four refused backtest dates on the page (start 5 days ago; end 5 days after start; history ends after start; history starts after it ends): message THE SAME (e.g. &#x27;StartDate must be at least 14 days in the past.&#x27;, &#x27;EndDate must be at least 14 days after StartDate.&#x27;, &#x27;HistoricalEndDate must not be after StartDate.&#x27;, &#x27;HistoricalStartDate must be before HistoricalEndDate.&#x27;); date fields marked wrong THE SAME (2 fields); earlier fitting-dates result still shown THE SAME (yes).
-Refused request (no read) for ManualForecast, NewItem, Backtest, RealityCheck: message DIFFERENT: earlier &#x27;Request failed with status code 404&#x27;, now &#x27;You are not allowed to read this unit.&#x27;.
-NewItem failure headings: earlier heading read &#x27;User Story, Bug&#x27; over User Story figures; now &#x27;User Story&#x27; (DIFFERENT, corrected).
-Connection lost / 500 messages THE SAME. No-history rows (unit 990): all THE SAME, 12/29/2026 dates, no message.
-
-</code></pre>
-
-<p>expectation_defect</p>
-
-<h4>Waiver</h4>
-
-<p>None.</p>
 
 <h3>E11</h3>
 

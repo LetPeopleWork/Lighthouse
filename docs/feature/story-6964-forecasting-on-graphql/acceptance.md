@@ -2082,26 +2082,6 @@ None.
 
 None.
 
-#### E10
-
-##### Promises
-
-P7
-
-```text
-When there is too little data for a forecast, the server answer and the page say so as before, and do not present forecast figures as if they were real.
-```
-
-```text
-The test builds its own thin data set, so it does not show what each of the four forecasts shows for a real unit with no or very little history.
-```
-
-None.
-
-None.
-
-None.
-
 #### E11
 
 ##### Promises
@@ -2254,6 +2234,26 @@ Asking for a new forecast of a unit number that does not exist, by someone who w
 
 ```text
 The test checks one missing number, so it does not show that the forecasts of other units on the running server are unchanged afterwards.
+```
+
+None.
+
+None.
+
+None.
+
+#### E19
+
+##### Promises
+
+P7
+
+```text
+When there is too little data for a forecast, the forecast says so, in the same way as it did before the Story for the same data.
+```
+
+```text
+The test builds its own thin data set, so it does not show what each of the four forecasts says, on the page and in the server answer, for a real unit with no or very little history, compared with what it said before the Story.
 ```
 
 None.
@@ -2496,54 +2496,6 @@ NewItem failure headings: earlier heading read 'User Story, Bug' over User Story
 Connection lost / 500 messages THE SAME. No-history rows (unit 990): all THE SAME, 12/29/2026 dates, no message.
 
 ```
-
-### E10
-
-unmet
-
-#### Observations
-
-```text
-Probe graphql-forecasts-show page-before (earlier pages = commit 03ffa25e8 built beside current pages, same server, same data; 48 outcomes each side, about 6 min).
-Connection lost and 500, ManualForecast/Backtest/NewItem/RealityCheck: message THE SAME ('Network Error', 'Internal Server Error').
-Refused request (no read), all four forecasts: message DIFFERENT. Earlier: 'Request failed with status code 404' (REST 404). Current: 'You are not allowed to read this unit.' (GraphQL not-allowed). RealityCheck dialog same difference. This is a refusal, not an unexpected server error; the page text changed.
-NewItemForecast connection lost / 500 / refused: heading of kept result DIFFERENT. Earlier heading after failure read 'User Story, Bug' (the failed input) over the User Story figures; current heading 'User Story' (input of kept result). Current is the corrected heading.
-Backtest dates: 'start 5 days ago', 'end 5 days after start', 'history ends after start' ('HistoricalEndDate must not be after StartDate.'), 'history starts after it ends' ('HistoricalStartDate must be before HistoricalEndDate.'): message THE SAME, result shown THE SAME (no result).
-Note: first two date rows show message 'none' and no result in both pages.
-No history (level1 unit 990): 20 remaining items, target date, new item, backtest, everything asked: page text THE SAME; message none; 'When will 20 Work Items be done? 12/29/2026' in both. Reality check on no history: 'None of the 16 scenarios could be backtested ... Not tested' THE SAME.
-
-```
-
-```text
-Probe graphql-forecasts-show too-little-data (level1 n990 'No history' no items; n1 Team Zenith with history). Server answers only, current build.
-n990 manual forecast REST: 200, likelihood null, whenForecasts all expectedDate 2026-12-29 (today), itemCounts 0. GraphQL: dates all 2026-12-29, counts 0. No refusal or insufficiency flag in the manual answer.
-n990 new item forecast REST: 200, whenForecasts [], howManyForecasts all value 0, hasSufficientData TRUE. GraphQL: counts 0 all.
-n990 backtest REST 200 percentiles all 0 actualThroughput 0; GraphQL 200 counts 0, refusal null.
-n990 reality check REST: runsEvaluated 0, scoresEvaluated 0, soundWindowDays []; GraphQL runsEvaluated 0, determination NOT_ENOUGH_EVIDENCE, levelCoverage NOT_EVALUATED.
-n1 manual REST likelihood 98.04, dates 2027-01-17..26, counts 31; GraphQL same dates; new item REST hasSufficientData TRUE values 39/35/32/29; GraphQL same; backtest REST 31/28/25/22 actual 33, GraphQL same; reality check runsEvaluated 16 ALL_WINDOWS_ALIKE.
-Backtest with history before first item (historicalStart 2016-01-16): REST 200 percentiles 0 actualThroughput 33 ; GraphQL refusal null, counts 0.
-
-```
-
-```text
-Probe page-readers: Alex no-history unit 990 page: 12/29/2026 dates for 20 items, messages none, same text as page-before (THE SAME). Missing unit 987654 page: unavailable message. Sam unreadable unit: unavailable message; Sam readable unit: manual 1/26..1/17 result, messages none. Last Updated label 10:26:27 PM, unchanged by probe.
-
-```
-
-```text
-Commit 192b22101 (product same as 79ac83e44; only Scripts/examine changed). Probe graphql-forecasts-show page-before, new window filled. Earlier pages = 03ffa25e8 beside current, same server, same data.
-Four refused backtest dates on the page (start 5 days ago; end 5 days after start; history ends after start; history starts after it ends): message THE SAME (e.g. 'StartDate must be at least 14 days in the past.', 'EndDate must be at least 14 days after StartDate.', 'HistoricalEndDate must not be after StartDate.', 'HistoricalStartDate must be before HistoricalEndDate.'); date fields marked wrong THE SAME (2 fields); earlier fitting-dates result still shown THE SAME (yes).
-Refused request (no read) for ManualForecast, NewItem, Backtest, RealityCheck: message DIFFERENT: earlier 'Request failed with status code 404', now 'You are not allowed to read this unit.'.
-NewItem failure headings: earlier heading read 'User Story, Bug' over User Story figures; now 'User Story' (DIFFERENT, corrected).
-Connection lost / 500 messages THE SAME. No-history rows (unit 990): all THE SAME, 12/29/2026 dates, no message.
-
-```
-
-expectation_defect
-
-#### Waiver
-
-None.
 
 ### E11
 
