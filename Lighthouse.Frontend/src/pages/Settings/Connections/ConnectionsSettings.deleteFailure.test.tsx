@@ -3,33 +3,28 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
+	createMockConnectionsApi,
 	createMockTerminologyService,
-	createMockWorkTrackingSystemService,
 } from "../../../tests/MockApiServiceProvider";
 import ConnectionsSettings from "./ConnectionsSettings";
 
 describe("deleting a connection fails for a reason the server does not give", () => {
 	it("says so in this instance's own word for a Work Tracking System and keeps the dialog open", async () => {
-		const workTrackingSystemService = createMockWorkTrackingSystemService();
-		vi.mocked(
-			workTrackingSystemService.getConfiguredWorkTrackingSystems,
-		).mockResolvedValue([
-			new WorkTrackingSystemConnection({
+		const connectionsApi = createMockConnectionsApi([
+			{
 				id: 2,
 				name: "Northwind ADO",
 				workTrackingSystem: "AzureDevOps",
-				options: [],
 				authenticationMethodKey: "ado.pat",
-			}),
+			},
 		]);
-		vi.mocked(
-			workTrackingSystemService.deleteWorkTrackingSystemConnection,
-		).mockRejectedValue(new Error("network down"));
+		connectionsApi.deleteConnection.mockRejectedValue(
+			new Error("network down"),
+		);
 		const terminologyService = createMockTerminologyService();
 		vi.mocked(terminologyService.getAllTerminology).mockResolvedValue([
 			{
@@ -44,7 +39,7 @@ describe("deleting a connection fails for a reason the server does not give", ()
 			<QueryClientProvider client={new QueryClient()}>
 				<ApiServiceContext.Provider
 					value={createMockApiServiceContext({
-						workTrackingSystemService,
+						connectionsApi,
 						terminologyService,
 					})}
 				>

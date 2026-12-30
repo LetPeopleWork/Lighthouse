@@ -308,7 +308,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             var signIns = Mock.Of<IOAuthCredentialReader>(credentials => credentials.AllByConnection() == stored);
             var listed = new ConnectionList(reader, signIns, CryptoWith("key-in-use", 1)).All().Single();
 
-            return JsonNode.Parse(JsonSerializer.Serialize(new WorkTrackingSystemConnectionDto(listed), AsTheWireSendsIt))!;
+            return JsonNode.Parse(JsonSerializer.Serialize(new WorkTrackingSystemConnectionDto(connection, listed), AsTheWireSendsIt))!;
         }
     }
 }

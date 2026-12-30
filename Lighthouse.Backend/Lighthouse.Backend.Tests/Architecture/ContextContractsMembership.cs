@@ -126,6 +126,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             InPlace("LevelPosition", "OrganisationSetup", ContractAdmission.Seed),
             InPlace("LevelReach", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IConnectionCheck", "TrackerIntegration", ContractAdmission.Seed),
+            InPlace("IConnectionKey", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IConnectionCredentials", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("CredentialReentry", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IUnitStore", "OrganisationSetup", ContractAdmission.Seed),
@@ -161,6 +162,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             string.Join('.', TheModulesRoot, "Access.Application.CurrentUserProfileService"),
             string.Join('.', TheModulesRoot, "Access.Contracts.ChecksAccessItselfAttribute"),
+            string.Join('.', TheModulesRoot, "Access.Contracts.NeedsRightAttribute"),
             string.Join('.', TheModulesRoot, "Access.Contracts.RequestCaller"),
             string.Join('.', TheModulesRoot, "Access.Contracts.UnitReadAttribute"),
             string.Join('.', TheModulesRoot, "Access.Contracts.UnitWriteAttribute"),

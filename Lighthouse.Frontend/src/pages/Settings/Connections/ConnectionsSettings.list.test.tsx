@@ -8,14 +8,14 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { ListedConnection } from "../../../modules/connections";
+import type { IConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IWorkTrackingSystemService } from "../../../services/Api/WorkTrackingSystemService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
-	createMockWorkTrackingSystemService,
+	createMockConnectionsApi,
 } from "../../../tests/MockApiServiceProvider";
 import {
 	givenANarrowWindow,
@@ -37,16 +37,16 @@ vi.mock("@mui/x-data-grid", async () =>
 	(await import("../../../tests/SharedGridFitKit")).dataGridWithItsBoxStated(),
 );
 
-const northwind = () =>
-	new WorkTrackingSystemConnection({
-		id: 2,
-		name: "Northwind ADO",
-		workTrackingSystem: "AzureDevOps",
-		options: [],
-		authenticationMethodKey: "ado.pat",
-	});
+const connectionNamed = (name: string): ListedConnection => ({
+	id: 2,
+	name,
+	workTrackingSystem: "AzureDevOps",
+	authenticationMethodKey: "ado.pat",
+});
 
-const renderSettings = (service: IWorkTrackingSystemService) =>
+const northwind = connectionNamed("Northwind ADO");
+
+const renderSettings = (connectionsApi: IConnectionsApi) =>
 	render(
 		<QueryClientProvider
 			client={
@@ -54,9 +54,7 @@ const renderSettings = (service: IWorkTrackingSystemService) =>
 			}
 		>
 			<ApiServiceContext.Provider
-				value={createMockApiServiceContext({
-					workTrackingSystemService: service,
-				})}
+				value={createMockApiServiceContext({ connectionsApi })}
 			>
 				<TerminologyProvider>
 					<MemoryRouter>
@@ -67,14 +65,6 @@ const renderSettings = (service: IWorkTrackingSystemService) =>
 		</QueryClientProvider>,
 	);
 
-const serviceListing = (connections: WorkTrackingSystemConnection[]) => {
-	const service = createMockWorkTrackingSystemService();
-	vi.mocked(service.getConfiguredWorkTrackingSystems).mockResolvedValue(
-		connections,
-	);
-	return service;
-};
-
 const openDeleteDialog = async () => {
 	fireEvent.click(await screen.findByTestId("delete-connection-button"));
 	return screen.findByRole("dialog");
@@ -82,7 +72,7 @@ const openDeleteDialog = async () => {
 
 describe("ConnectionsSettings", () => {
 	it("says how to start when there is no connection, and shows no list", async () => {
-		renderSettings(serviceListing([]));
+		renderSettings(createMockConnectionsApi([]));
 
 		expect(await screen.findByTestId("no-connections-alert")).toHaveTextContent(
 			"No Work Tracking System found. Load Demo Data or Check the documentation for more information.",
@@ -93,11 +83,9 @@ describe("ConnectionsSettings", () => {
 	});
 
 	it("names what it is loading while the list is on its way", () => {
-		const service = createMockWorkTrackingSystemService();
-		vi.mocked(service.getConfiguredWorkTrackingSystems).mockReturnValue(
-			new Promise(() => {}),
-		);
-		renderSettings(service);
+		const connectionsApi = createMockConnectionsApi();
+		connectionsApi.getConnections.mockReturnValue(new Promise(() => {}));
+		renderSettings(connectionsApi);
 
 		expect(
 			screen.getByRole("progressbar", {
@@ -106,25 +94,9 @@ describe("ConnectionsSettings", () => {
 		).toBeInTheDocument();
 	});
 
-	it("closes the dialog and reads the list again after a delete", async () => {
-		const service = serviceListing([northwind()]);
-		vi.mocked(service.deleteWorkTrackingSystemConnection).mockResolvedValue();
-		renderSettings(service);
-
-		const dialog = await openDeleteDialog();
-		fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
-
-		await waitFor(() =>
-			expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
-		);
-		await waitFor(() =>
-			expect(service.getConfiguredWorkTrackingSystems).toHaveBeenCalledTimes(2),
-		);
-	});
-
 	it("closes the dialog on Cancel without deleting", async () => {
-		const service = serviceListing([northwind()]);
-		renderSettings(service);
+		const connectionsApi = createMockConnectionsApi([northwind]);
+		renderSettings(connectionsApi);
 
 		const dialog = await openDeleteDialog();
 		fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
@@ -132,15 +104,15 @@ describe("ConnectionsSettings", () => {
 		await waitFor(() =>
 			expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
 		);
-		expect(service.deleteWorkTrackingSystemConnection).not.toHaveBeenCalled();
+		expect(connectionsApi.deleteConnection).not.toHaveBeenCalled();
 	});
 
 	it("gives the general failure message when the server fails for another reason than a conflict", async () => {
-		const service = serviceListing([northwind()]);
-		vi.mocked(service.deleteWorkTrackingSystemConnection).mockRejectedValue(
+		const connectionsApi = createMockConnectionsApi([northwind]);
+		connectionsApi.deleteConnection.mockRejectedValue(
 			new ApiError(500, "Internal details nobody should read"),
 		);
-		renderSettings(service);
+		renderSettings(connectionsApi);
 
 		const dialog = await openDeleteDialog();
 		fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
@@ -171,14 +143,9 @@ describe("the Connections table fits its columns, pins its actions and says when
 	});
 
 	const whenTheConnectionsShow = async () => {
-		const longNamed = new WorkTrackingSystemConnection({
-			id: 3,
-			name: LONG_NAME,
-			workTrackingSystem: "AzureDevOps",
-			options: [],
-			authenticationMethodKey: "ado.pat",
-		});
-		const view = renderSettings(serviceListing([longNamed]));
+		const view = renderSettings(
+			createMockConnectionsApi([connectionNamed(LONG_NAME)]),
+		);
 		await screen.findByText(LONG_NAME);
 		return view;
 	};

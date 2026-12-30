@@ -80,6 +80,17 @@ describe("DeleteConfirmationDialog", () => {
 		).toBeInTheDocument();
 	});
 
+	it("keeps Delete busy while the deletion is on its way", () => {
+		const { rerender } = render(<DeleteConfirmationDialog {...defaultProps} />);
+		expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+
+		rerender(<DeleteConfirmationDialog {...defaultProps} isDeleting />);
+
+		expect(screen.getByRole("progressbar")).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: /Delete/ })).toBeDisabled();
+		expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled();
+	});
+
 	it("shows a warning only when there is something to warn about", () => {
 		const { rerender } = render(<DeleteConfirmationDialog {...defaultProps} />);
 

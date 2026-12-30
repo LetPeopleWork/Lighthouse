@@ -65,6 +65,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "IAuthModeResolver",
             "IRbacAdministrationService",
             "IUnitsOpenToReaderQuery",
+            "NeedsRightAttribute",
             "RequestCaller",
             "RightOnLevel",
             "UnitKey",

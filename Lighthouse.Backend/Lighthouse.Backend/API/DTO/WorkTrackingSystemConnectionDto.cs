@@ -29,8 +29,8 @@ namespace Lighthouse.Backend.API.DTO
         }
 
         /// <summary>A connection of the list, whose sign-in was looked up. The other answers did not look and say nothing about it.</summary>
-        public WorkTrackingSystemConnectionDto(ListedConnection listed)
-            : this(listed.Stored, listed.Options, listed.Stored.AdditionalFieldDefinitions)
+        public WorkTrackingSystemConnectionDto(WorkTrackingSystemConnection stored, ListedConnection listed)
+            : this(stored, listed.Options, stored.AdditionalFieldDefinitions)
         {
             RequiresReconnect = listed.SignIn.NeedsReconnect;
             GrantedRights = listed.SignIn.GrantedRights;
@@ -123,7 +123,7 @@ namespace Lighthouse.Backend.API.DTO
         public int? HighestFillablePlace { get; private set; }
 
         public static int? HighestFillablePlaceOf(WorkTrackingSystems tracker)
-            => LevelReach.For(tracker) is LevelReach.UpTo upTo ? upTo.Highest.Place : null;
+            => LevelReach.For(tracker).HighestPlace;
 
         public static string NameOf(ConnectionDefaultSetting setting) => JsonNamingPolicy.CamelCase.ConvertName(setting.ToString());
 

@@ -9,7 +9,11 @@ import {
 	createMockApiServiceContext,
 	createMockWorkTrackingSystemService,
 } from "../tests/MockApiServiceProvider";
-import { useConfiguredConnections } from "./useConfiguredConnections";
+import {
+	useConfiguredConnections,
+	useForgetConfiguredConnections,
+	useRefreshConfiguredConnections,
+} from "./useConfiguredConnections";
 
 const stateWhenTheListAnswers = (answer: () => Promise<unknown>) => {
 	const workTrackingSystemService = createMockWorkTrackingSystemService();
@@ -66,5 +70,47 @@ describe("useConfiguredConnections", () => {
 		);
 
 		await waitFor(() => expect(result.current).toEqual({ status: "failed" }));
+	});
+});
+
+describe("a change to the connections", () => {
+	const REMEMBERED_LISTS = [["configuredConnections"], ["connections"]];
+
+	const afterTheChange = (useChange: () => () => void) => {
+		const queryClient = new QueryClient();
+		for (const queryKey of REMEMBERED_LISTS) {
+			queryClient.setQueryData(queryKey, ["a connection from before"]);
+		}
+		const { result } = renderHook(useChange, {
+			wrapper: ({ children }: { children: React.ReactNode }) => (
+				<QueryClientProvider client={queryClient}>
+					{children}
+				</QueryClientProvider>
+			),
+		});
+		result.current();
+		return REMEMBERED_LISTS.map((queryKey) =>
+			queryClient.getQueryState(queryKey),
+		);
+	};
+
+	it("is followed by no list from before, whichever address the list came from", () => {
+		expect(
+			afterTheChange(useForgetConfiguredConnections).map((list) => list?.data),
+			"WHAT: a remembered list outlived the change. WHY: Settings and the other pages remember the connections apart, and the one left out shows the old list as current. HOW: drop both lists.",
+		).toEqual([undefined, undefined]);
+	});
+
+	it("that leaves the lists' shape marks both as old and keeps them on screen", () => {
+		expect(
+			afterTheChange(useRefreshConfiguredConnections).map((list) => [
+				list?.data,
+				list?.isInvalidated,
+			]),
+			"WHAT: a remembered list still counts as current. WHY: Settings and the other pages remember the connections apart. HOW: mark both lists as old.",
+		).toEqual([
+			[["a connection from before"], true],
+			[["a connection from before"], true],
+		]);
 	});
 });

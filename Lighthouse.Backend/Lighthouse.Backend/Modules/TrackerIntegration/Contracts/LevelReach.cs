@@ -13,6 +13,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
         {
         }
 
+        /// <summary>The highest place the tracker fills; null when it fills every place.</summary>
+        public abstract int? HighestPlace { get; }
+
         public abstract bool Fills(LevelPosition position);
 
         public static LevelReach For(WorkTrackingSystems tracker) => tracker switch
@@ -35,12 +38,16 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
         /// <summary>Fills every place, however many levels the organisation holds.</summary>
         public sealed record Every : LevelReach
         {
+            public override int? HighestPlace => null;
+
             public override bool Fills(LevelPosition position) => true;
         }
 
         /// <summary>Fills the places up to and including the highest one, and none above it.</summary>
         public sealed record UpTo(LevelPosition Highest) : LevelReach
         {
+            public override int? HighestPlace => Highest.Place;
+
             public override bool Fills(LevelPosition position) => !position.IsAbove(Highest);
         }
     }

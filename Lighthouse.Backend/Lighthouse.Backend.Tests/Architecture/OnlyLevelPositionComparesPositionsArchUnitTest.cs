@@ -3,6 +3,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 
@@ -31,7 +32,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             typeof(LevelRecord).FullName!,
             typeof(PlannedLevel).FullName!,
             typeof(LevelDto).FullName!,
-            typeof(WorkTrackingSystemConnectionDto).FullName!,
+            typeof(LevelReach.UpTo).FullName!,
             typeof(OrganisationStructureStore).FullName!,
             typeof(OrganisationStructureQuery).FullName!,
             typeof(OrganisationStructureMigrationPlan).FullName!,

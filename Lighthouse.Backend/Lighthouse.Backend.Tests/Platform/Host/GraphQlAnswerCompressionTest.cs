@@ -50,6 +50,17 @@ namespace Lighthouse.Backend.Tests.Platform.Host
             }
         }
 
+        [TestCase("{ connections { id name tracker version highestPlace signIn { method needsReconnect grantedRights needsConsent } usedBy { leafUnits upperUnits } } }", true)]
+        [TestCase("{ connections { id options { key } } }", false)]
+        public async Task The_list_of_connections_is_vouched_for_as_long_as_it_asks_for_no_options(string question, bool isVouchedFor)
+        {
+            var schema = await TheSchemaLighthouseBuilds.With();
+
+            var answer = GraphQlAnswerCompression.VouchFor(question, schema);
+
+            Assert.That(answer is not null, Is.EqualTo(isVouchedFor), "WHAT: the list of connections was judged wrongly. WHY: the list is long on a slow connection, and its options stand next to what is known about the secrets. HOW: mark each field of a connection as safe to compress, except options.");
+        }
+
         private static void AddTheRow(IRequestExecutorBuilder schema)
             => schema.AddTypeExtension<QueryWithAMarkedField>().AddType<RowType>().AddTypeExtension<PropertyOfAnotherClass>();
 

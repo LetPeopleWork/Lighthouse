@@ -4,12 +4,15 @@ schema {
 }
 
 type Query {
+  connections: [Connection!]! @cost(weight: "10")
+  connection(id: Int!): Connection @cost(weight: "10")
   unit(level: Int!, number: Int!): Unit @cost(weight: "10")
   reports: [ReportSummary!]! @cost(weight: "10")
   reportCreationOptions: ReportCreationOptions! @cost(weight: "10")
 }
 
 type Mutation {
+  deleteConnection(id: Int!): DeleteConnectionPayload! @cost(weight: "10")
   updateForecasts(unit: UnitKey!): UpdateForecastsPayload! @cost(weight: "10")
   createReports(units: [UnitKey!]!, report: NewReport!): BulkCreationPayload!
     @cost(weight: "10")
@@ -74,6 +77,37 @@ type ComparisonDetail {
   previousValue: String!
 }
 
+type Connection {
+  id: Int!
+  name: String!
+  tracker: Tracker!
+  version: UUID!
+  "The highest place, counted from the leaf units, that the tracker can fill. Null when it fills every place."
+  highestPlace: Int
+  signIn: ConnectionSignIn! @cost(weight: "0")
+  options: [ConnectionOption!]! @cost(weight: "0")
+  usedBy: ConnectionUsage! @cost(weight: "10")
+}
+
+type ConnectionOption {
+  key: String!
+  value: String
+  isOptional: Boolean!
+  secretState: ConnectionSecretState
+}
+
+type ConnectionSignIn {
+  method: String!
+  needsReconnect: Boolean!
+  grantedRights: GrantedRights
+  needsConsent: Boolean!
+}
+
+type ConnectionUsage {
+  leafUnits: Int!
+  upperUnits: Int!
+}
+
 type CycleTimeOutliers {
   "In days. Null when the baseline gives no limit, and then no item is an outlier."
   limit: Float
@@ -90,6 +124,15 @@ type CycleTimes {
 
 type DayOfItems {
   itemIds: [Int!]!
+}
+
+type DeleteConnectionPayload {
+  refusal: DeleteConnectionRefusal
+}
+
+type DeleteConnectionRefusal {
+  reason: DeleteConnectionRefusalReason!
+  message: String!
 }
 
 type DeleteReportPayload {
@@ -929,11 +972,20 @@ enum CellOutcome {
   UNDER_FORECAST
 }
 
+enum ConnectionSecretState {
+  STORED
+  UNREADABLE
+}
+
 enum CurrentSettingStanding {
   INSIDE
   OUTSIDE
   NOT_DETERMINED
   NOT_TESTED
+}
+
+enum DeleteConnectionRefusalReason {
+  IN_USE
 }
 
 enum Determination {
@@ -953,6 +1005,11 @@ enum ForecastFilterChoice {
   AS_CONFIGURED
   ON
   OFF
+}
+
+enum GrantedRights {
+  READ
+  READ_AND_WRITE
 }
 
 enum LevelReading {
@@ -1072,6 +1129,14 @@ enum SufficiencyReason {
 enum ThroughputView {
   UNFILTERED
   FILTERED
+}
+
+enum Tracker {
+  AZURE_DEV_OPS
+  JIRA
+  LINEAR
+  CSV
+  SERVICE_NOW
 }
 
 enum TrendDirection {

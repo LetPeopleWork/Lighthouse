@@ -19,12 +19,12 @@ import { Link, useNavigate } from "react-router";
 import ActionButton from "../../../components/Common/ActionButton/ActionButton";
 import ReconnectBanner from "../../../components/Common/Connections/ReconnectBanner";
 import WriteConsentAlert from "../../../components/Common/Connections/WriteConsentAlert";
+import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
 import DataGridBase from "../../../components/Common/DataGrid/DataGridBase";
 import type { DataGridColumn } from "../../../components/Common/DataGrid/types";
 import DeleteConfirmationDialog from "../../../components/Common/DeleteConfirmationDialog/DeleteConfirmationDialog";
 import {
 	CONNECTIONS_REFUSED_MESSAGE,
-	useConfiguredConnections,
 	useForgetConfiguredConnections,
 } from "../../../hooks/useConfiguredConnections";
 import {
@@ -33,13 +33,16 @@ import {
 	settingsTabPath,
 } from "../../../models/Settings/settingsAreas";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import {
+	type ListedConnection,
+	useConnections,
+} from "../../../modules/connections";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { reportFailedNavigation } from "../../../utils/navigation";
 
-type ConnectionRow = IWorkTrackingSystemConnection & GridValidRowModel;
+type ConnectionRow = ListedConnection & GridValidRowModel;
 
 const linkStyle = (color: string) => ({
 	color,
@@ -51,25 +54,23 @@ const underlineOnHover = { "&:hover": { textDecoration: "underline" } };
 
 /** The configured connections, once the list is known: their reconnect banners and the list with Edit and Delete. */
 const ConnectionsList: React.FC<{
-	readonly connections: IWorkTrackingSystemConnection[];
+	readonly connections: ListedConnection[];
 	readonly onChanged: () => void;
 }> = ({ connections, onChanged }) => {
 	const theme = useTheme();
 	const { getTerm } = useTerminology();
 	const connectionTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
-	const { workTrackingSystemService } = useContext(ApiServiceContext);
+	const { connectionsApi } = useContext(ApiServiceContext);
 
 	const [selectedConnection, setSelectedConnection] =
-		useState<IWorkTrackingSystemConnection | null>(null);
+		useState<ListedConnection | null>(null);
 	const [deleteError, setDeleteError] = useState<string | null>(null);
+	const [isDeleting, setIsDeleting] = useState(false);
 
-	const askToDelete = useCallback(
-		(connection: IWorkTrackingSystemConnection) => {
-			setSelectedConnection(connection);
-			setDeleteError(null);
-		},
-		[],
-	);
+	const askToDelete = useCallback((connection: ListedConnection) => {
+		setSelectedConnection(connection);
+		setDeleteError(null);
+	}, []);
 
 	const closeDeleteDialog = useCallback(() => {
 		setSelectedConnection(null);
@@ -77,12 +78,11 @@ const ConnectionsList: React.FC<{
 	}, []);
 
 	const confirmDelete = async () => {
-		if (!selectedConnection?.id) return;
+		if (!selectedConnection) return;
 
+		setIsDeleting(true);
 		try {
-			await workTrackingSystemService.deleteWorkTrackingSystemConnection(
-				selectedConnection.id,
-			);
+			await connectionsApi.deleteConnection(selectedConnection.id);
 			onChanged();
 			closeDeleteDialog();
 		} catch (error) {
@@ -91,6 +91,8 @@ const ConnectionsList: React.FC<{
 			} else {
 				setDeleteError(`Failed to delete ${connectionTerm}. Please try again.`);
 			}
+		} finally {
+			setIsDeleting(false);
 		}
 	};
 
@@ -243,6 +245,7 @@ const ConnectionsList: React.FC<{
 					onConfirm={confirmDelete}
 					onCancel={closeDeleteDialog}
 					errorMessage={deleteError ?? undefined}
+					isDeleting={isDeleting}
 				/>
 			)}
 		</>
@@ -256,7 +259,7 @@ const ConnectionsSettings: React.FC = () => {
 	const { getTerm } = useTerminology();
 	const connectionTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
 	const connectionsTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEMS);
-	const list = useConfiguredConnections();
+	const list = useConnections();
 	const forgetConnections = useForgetConfiguredConnections();
 
 	if (list.status === "loading") {
@@ -275,9 +278,11 @@ const ConnectionsSettings: React.FC = () => {
 	}
 	if (list.status === "failed") {
 		return (
-			<Alert severity="error" data-testid="connections-failed-alert">
-				Could not load the {connectionsTerm}.
-			</Alert>
+			<CouldNotLoad
+				message={`Could not load the ${connectionsTerm}.`}
+				buttonText="Retry"
+				onTryAgain={forgetConnections}
+			/>
 		);
 	}
 

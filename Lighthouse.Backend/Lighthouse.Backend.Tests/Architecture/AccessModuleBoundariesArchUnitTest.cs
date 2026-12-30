@@ -138,6 +138,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.Reports.Adapters.GraphQl.UnitReportTemplatesField",
             "Lighthouse.Backend.Modules.Reports.Adapters.GraphQl.UnitReportsField",
             "Lighthouse.Backend.Modules.Reports.Adapters.GraphQl.ReportsAcrossUnitsFields",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Adapters.GraphQl.ConnectionFields",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Adapters.GraphQl.DeleteConnectionField",
             "Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.FeatureDependencyRendering",
             "Lighthouse.Backend.Services.Implementation.FeatureListActiveWork",
             "Lighthouse.Backend.Services.Implementation.FeatureListService",

@@ -28,6 +28,7 @@ import type { IConnectionHealth } from "../../../services/Api/ConnectionHealthSe
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
+	createMockConnectionsApi,
 	createMockOAuthService,
 	createMockPortfolioService,
 	createMockRbacService,
@@ -495,7 +496,17 @@ describe("the entry points on the other pages", () => {
 	describe("System, Connections", () => {
 		const theConnectionsTabListing = () =>
 			inTheApp(
-				anInstanceWhere({ workTrackingSystemService: theServer({}) }),
+				anInstanceWhere({
+					workTrackingSystemService: theServer({}),
+					connectionsApi: createMockConnectionsApi([
+						{
+							id: 4,
+							name: NorthwindJira,
+							workTrackingSystem: "Jira",
+							authenticationMethodKey: "jira.cloud",
+						},
+					]),
+				}),
 				aQueryClient(),
 				<Routes>
 					<Route path="/" element={<ConnectionsSettings />} />

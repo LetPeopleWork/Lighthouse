@@ -367,8 +367,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.JiraOAuthWriteConsent
             private WorkTrackingSystemConnectionDto TheConnectionAsListed()
             {
                 using var scope = harness.NewScope();
-                var listed = ActivatorUtilities.CreateInstance<ConnectionList>(scope.ServiceProvider).All();
-                return new WorkTrackingSystemConnectionDto(listed.Single(each => each.Stored.Id == connectionId));
+                var stored = scope.ServiceProvider.GetRequiredService<IConnectionReader>().Find(connectionId)!;
+                var listed = ActivatorUtilities.CreateInstance<ConnectionList>(scope.ServiceProvider).Of([stored]);
+                return new WorkTrackingSystemConnectionDto(stored, listed.Single());
             }
 
             private void AConnection(string authenticationMethodKey, bool withWriteBack)

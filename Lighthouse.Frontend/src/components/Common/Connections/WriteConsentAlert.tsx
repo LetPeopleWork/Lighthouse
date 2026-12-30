@@ -3,16 +3,25 @@ import {
 	useOAuthSignIn,
 } from "../../../hooks/useOAuthSignIn";
 import { nameOfTracker } from "../../../models/WorkTracking/nameOfTracker";
-import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type {
+	IWorkTrackingSystemConnection,
+	WorkTrackingSystemType,
+} from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import SignInAlert from "./SignInAlert";
 
 interface WriteConsentAlertProps {
-	connection: IWorkTrackingSystemConnection;
-	onSignedIn?: () => void;
+	readonly connection: Pick<
+		IWorkTrackingSystemConnection,
+		| "id"
+		| "workTrackingSystem"
+		| "authenticationMethodKey"
+		| "needsWriteConsent"
+	>;
+	readonly onSignedIn?: () => void;
 }
 
-const writeConsentCopy = (connection: IWorkTrackingSystemConnection) =>
-	`Write-back needs more rights. Lighthouse can only read from ${nameOfTracker(connection.workTrackingSystem)} with this sign-in. Sign in again to allow Lighthouse to write the mapped fields.`;
+const writeConsentCopy = (tracker: WorkTrackingSystemType) =>
+	`Write-back needs more rights. Lighthouse can only read from ${nameOfTracker(tracker)} with this sign-in. Sign in again to allow Lighthouse to write the mapped fields.`;
 
 const SIGN_IN_AGAIN_COPY: OAuthSignInCopy = {
 	popupBlocked:
@@ -45,7 +54,7 @@ const WriteConsentAlert = ({
 
 	return (
 		<SignInAlert
-			message={writeConsentCopy(connection)}
+			message={writeConsentCopy(connection.workTrackingSystem)}
 			actionLabel="Sign in again"
 			onAction={() => signIn(target)}
 			isSigningIn={isSigningIn}

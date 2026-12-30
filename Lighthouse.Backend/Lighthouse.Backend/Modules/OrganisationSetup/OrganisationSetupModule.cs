@@ -52,7 +52,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
         }
 
         public static IRequestExecutorBuilder AddOrganisationSetupToSchema(this IRequestExecutorBuilder schema)
-            => schema.AddTypeExtension<UnitQuery>().AddType<UnitType>();
+            => schema
+                .AddTypeExtension<UnitQuery>()
+                .AddType<UnitType>()
+                .AddDataLoader<ConnectionUsageLoader>()
+                .AddTypeExtension<ConnectionUsageField>();
 
         // Seeders run in the order they are registered, so the composition root calls each of these at its turn.
         public static IServiceCollection AddAppSettingSeeding(this IServiceCollection services)

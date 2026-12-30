@@ -1,4 +1,5 @@
 import { type Mocked, vi } from "vitest";
+import type { IConnectionsApi } from "../modules/connections/ConnectionsApi";
 import type { IApiKeyService } from "../services/Api/ApiKeyService";
 import type { IApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IBlackoutPeriodService } from "../services/Api/BlackoutPeriodService";
@@ -129,6 +130,7 @@ export const createMockApiServiceContext = (
 			null as unknown as IApiServiceContext["refinementService"],
 		sizingLogService: null as unknown as IApiServiceContext["sizingLogService"],
 		reportsApi: null as unknown as IApiServiceContext["reportsApi"],
+		connectionsApi: null as unknown as IApiServiceContext["connectionsApi"],
 		...overrides,
 		// A test that answers only the levels read still gets an upgrade notes read with no notes, so the notes box
 		// stays hidden instead of failing beside the levels it is not about.
@@ -375,6 +377,13 @@ export const createMockFeatureService = (): IFeatureService => {
 		getFeatureList: vi.fn(),
 	};
 };
+
+export const createMockConnectionsApi = (
+	connections: Awaited<ReturnType<IConnectionsApi["getConnections"]>> = [],
+): Mocked<IConnectionsApi> => ({
+	getConnections: vi.fn().mockResolvedValue(connections),
+	deleteConnection: vi.fn().mockResolvedValue(undefined),
+});
 
 export const createMockWorkTrackingSystemService =
 	(): IWorkTrackingSystemService => {

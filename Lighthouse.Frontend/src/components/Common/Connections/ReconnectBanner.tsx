@@ -8,8 +8,11 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import SignInAlert from "./SignInAlert";
 
 interface ReconnectBannerProps {
-	connection: IWorkTrackingSystemConnection;
-	onReconnected?: () => void;
+	readonly connection: Pick<
+		IWorkTrackingSystemConnection,
+		"id" | "authenticationMethodKey" | "requiresReconnect"
+	>;
+	readonly onReconnected?: () => void;
 }
 
 const RECONNECT_COPY =

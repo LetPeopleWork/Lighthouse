@@ -1,3 +1,5 @@
+using HotChocolate.Execution.Configuration;
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.GraphQl;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Startup;
 using Lighthouse.Backend.Platform.Seeding;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence;
@@ -85,6 +87,13 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
 
             return serviceCollection;
         }
+
+        public static IRequestExecutorBuilder AddTrackerIntegrationToSchema(this IRequestExecutorBuilder schema)
+            => schema
+                .AddDataLoader<ConnectionLoader>()
+                .AddType<ConnectionType>()
+                .AddTypeExtension<ConnectionFields>()
+                .AddTypeExtension<DeleteConnectionField>();
 
         private const string UseStubOAuthProviderConfigKey = "Lighthouse:OAuth:UseStubProvider";
 

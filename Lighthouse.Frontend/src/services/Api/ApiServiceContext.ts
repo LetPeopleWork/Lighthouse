@@ -1,5 +1,9 @@
 import { createContext } from "react";
 import type { IDemoDataService } from "../../models/DemoData/IDemoData";
+import {
+	ConnectionsApi,
+	type IConnectionsApi,
+} from "../../modules/connections/ConnectionsApi";
 import { type IReportsApi, ReportsApi } from "../../modules/reports/ReportsApi";
 import {
 	type IUpdateSubscriptionService,
@@ -110,6 +114,7 @@ export interface IApiServiceContext {
 	refinementService: IRefinementService;
 	sizingLogService: ISizingLogService;
 	reportsApi: IReportsApi;
+	connectionsApi: IConnectionsApi;
 }
 
 const defaultServices: IApiServiceContext = {
@@ -146,6 +151,7 @@ const defaultServices: IApiServiceContext = {
 	refinementService: new RefinementService(),
 	sizingLogService: new SizingLogService(),
 	reportsApi: new ReportsApi(),
+	connectionsApi: new ConnectionsApi(),
 };
 
 export function getApiServices(): IApiServiceContext {

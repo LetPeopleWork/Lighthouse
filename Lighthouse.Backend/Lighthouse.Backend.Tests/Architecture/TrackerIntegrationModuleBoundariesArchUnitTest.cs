@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private const string TrackerIntegrationAdapters = @"^Lighthouse\.Backend\.Modules\.TrackerIntegration\.Adapters(\.|$)";
 
-        // Tracker integration publishes these ports so that other contexts read, write and check connections through it, register the fields a tracker contributes by itself, and the
+        // Tracker integration publishes these ports so that other contexts read, write and check connections through it, add fields of their own to a connection, register the fields a tracker contributes by itself, and the
         // levels each tracker can fill, so that other contexts offer only those; an edge into any of them is the intended use of
         // the module, not a crossing. Matched by full name, as the leading negative look-ahead tells the
         // rule, so any other type of Contracts or Application stays counted.
@@ -51,6 +51,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.CredentialReentry",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionCheck",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionCredentials",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionKey",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionReader",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionStore",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IPredefinedAdditionalFields",
@@ -87,6 +88,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             + @"|^Lighthouse\.Backend\.Platform\.(UsageData|UpdateQueue)(\.|$)";
 
         private const string RefinementReportsAccessAndLicensing = @"^Lighthouse\.Backend\.Services\.(Implementation|Interfaces)\.(Auth|Authorization|Licensing)(\.|$)|^Lighthouse\.Backend\.Modules\.Refinement(\.|$)|^Lighthouse\.Backend\.Modules\.Reports(\.|$)" + "|" + ModuleRules.AccessModule + "|" + ModuleRules.LicensingModule;
+
+        // A schema field says who may use it, and only Access publishes the words for that, so this one edge is no crossing.
+        private const string ASchemaFieldNamingWhatAccessPublishes = @"^Lighthouse\.Backend\.Modules\.TrackerIntegration\.Adapters\.GraphQl\.\w+ -> Lighthouse\.Backend\.Modules\.Access\.Contracts\.\w+$";
 
         private const string RetiredLeafPattern = "WorkTrackingIntegrationPattern";
 
@@ -563,7 +567,8 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         private static OutboundVerdict OtherContextsRule(ModuleDefinition module, string trackerIntegration, IReadOnlyCollection<string> listed)
-            => ModuleRules.OutboundEdges(
+        {
+            var verdict = ModuleRules.OutboundEdges(
                 module,
                 trackerIntegration,
                 OtherContexts,
@@ -573,6 +578,9 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "and write, and Work Items, Forecasting, Flow metrics, Promises, Refinement, Reports, Access and Licensing call it, never the " +
                 "other way round. Every new edge makes reading a tracker wait on another context's decision. Hand the connector the values it " +
                 "needs from its caller.");
+
+            return verdict with { Edges = [.. verdict.Edges.Where(edge => !Regex.IsMatch(edge, ASchemaFieldNamingWhatAccessPublishes, RegexOptions.None, PatternTimeout))] };
+        }
 
         private static OutboundVerdict RepositoriesRule(ModuleDefinition module, string trackerIntegration, IReadOnlyCollection<string> listed)
             => ModuleRules.OutboundEdges(

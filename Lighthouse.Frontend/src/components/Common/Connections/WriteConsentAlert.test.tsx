@@ -8,11 +8,11 @@ import {
 	WriteBackTargetValueType,
 	WriteBackValueSource,
 } from "../../../models/WorkTracking/WriteBackMappingDefinition";
+import type { IConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import ConnectionsSettings from "../../../pages/Settings/Connections/ConnectionsSettings";
 import type { IOAuthService } from "../../../services/Api/OAuthService";
-import type { IWorkTrackingSystemService } from "../../../services/Api/WorkTrackingSystemService";
 import { renderWithTerms } from "../../../tests/FieldTipsTestKit";
-import { createMockWorkTrackingSystemService } from "../../../tests/MockApiServiceProvider";
+import { createMockConnectionsApi } from "../../../tests/MockApiServiceProvider";
 import ModifyConnectionSettings from "../Connection/ModifyConnectionSettings";
 
 /**
@@ -100,11 +100,12 @@ const fabrikamWithWriteBack = (signIn: SignIn, id = 7, name = FABRIKAM) =>
 			defaults: {},
 			supportedDefaults: [],
 		}),
-		signIn,
+		{ ...signIn, id },
 	);
 
-const needingReconnect = (connection: WorkTrackingSystemConnection) =>
-	Object.assign(connection, { requiresReconnect: true });
+const needingReconnect = <TConnection extends WorkTrackingSystemConnection>(
+	connection: TConnection,
+) => Object.assign(connection, { requiresReconnect: true });
 
 const anOAuthServiceThatSignsIn = (): IOAuthService => ({
 	initiateConnect: vi
@@ -112,16 +113,6 @@ const anOAuthServiceThatSignsIn = (): IOAuthService => ({
 		.mockResolvedValue({ authorizationUrl: AUTHORIZATION_URL }),
 	disconnect: vi.fn(),
 });
-
-const aListOf = (
-	...connections: WorkTrackingSystemConnection[]
-): IWorkTrackingSystemService => {
-	const service = createMockWorkTrackingSystemService();
-	vi.mocked(service.getConfiguredWorkTrackingSystems).mockResolvedValue(
-		connections,
-	);
-	return service;
-};
 
 const givenPriyaOpensTheConnection = async (
 	load: () => Promise<WorkTrackingSystemConnection | null>,
@@ -153,7 +144,7 @@ const givenPriyaOpensTheLoadedConnection = async (signIn: SignIn) => {
 };
 
 const givenPriyaOpensTheConnectionsList = async (
-	service: IWorkTrackingSystemService,
+	connectionsApi: IConnectionsApi,
 	oauthService: IOAuthService = anOAuthServiceThatSignsIn(),
 ) => {
 	await renderWithTerms(
@@ -161,9 +152,9 @@ const givenPriyaOpensTheConnectionsList = async (
 			<ConnectionsSettings />
 		</MemoryRouter>,
 		{},
-		{ workTrackingSystemService: service, oauthService },
+		{ connectionsApi, oauthService },
 	);
-	return { service, oauthService };
+	return { connectionsApi, oauthService };
 };
 
 const theWriteConsentWarnings = () =>
@@ -291,17 +282,18 @@ describe("A connection whose sign-in may only read asks for write consent once w
 	});
 
 	it("the connections list shows the warning only beside the connection that needs write consent, and signing in again reloads the list", async () => {
-		const { service, oauthService } = await givenPriyaOpensTheConnectionsList(
-			aListOf(
-				needingReconnect(
-					fabrikamWithWriteBack(MAY_READ_AND_WRITE, 8, "Contoso ADO"),
-				),
-				fabrikamWithWriteBack(MAY_ONLY_READ),
-				needingReconnect(
-					fabrikamWithWriteBack(MAY_READ_AND_WRITE, 9, "Northwind ADO"),
-				),
-			),
-		);
+		const { connectionsApi, oauthService } =
+			await givenPriyaOpensTheConnectionsList(
+				createMockConnectionsApi([
+					needingReconnect(
+						fabrikamWithWriteBack(MAY_READ_AND_WRITE, 8, "Contoso ADO"),
+					),
+					fabrikamWithWriteBack(MAY_ONLY_READ),
+					needingReconnect(
+						fabrikamWithWriteBack(MAY_READ_AND_WRITE, 9, "Northwind ADO"),
+					),
+				]),
+			);
 		await screen.findByText(FABRIKAM);
 
 		const warning = theWriteConsentWarning();
@@ -323,7 +315,7 @@ describe("A connection whose sign-in may only read asks for write consent once w
 		await thenTheSignInStartedWithoutDisconnecting(oauthService);
 		await waitFor(() =>
 			expect(
-				service.getConfiguredWorkTrackingSystems,
+				connectionsApi.getConnections,
 				"WHAT: after a successful sign-in the connections list was not loaded again. HOW: reload the list on success, as Reconnect does.",
 			).toHaveBeenCalledTimes(2),
 		);
@@ -331,15 +323,15 @@ describe("A connection whose sign-in may only read asks for write consent once w
 
 	it("when the connections list cannot be loaded again after signing in, the earlier warning is not shown as current", async () => {
 		let failTheReload: (reason: Error) => void = () => {};
-		const service = aListOf(fabrikamWithWriteBack(MAY_ONLY_READ));
-		vi.mocked(service.getConfiguredWorkTrackingSystems)
+		const connectionsApi = createMockConnectionsApi();
+		connectionsApi.getConnections
 			.mockResolvedValueOnce([fabrikamWithWriteBack(MAY_ONLY_READ)])
 			.mockReturnValueOnce(
 				new Promise((_, reject) => {
 					failTheReload = reject;
 				}),
 			);
-		await givenPriyaOpensTheConnectionsList(service);
+		await givenPriyaOpensTheConnectionsList(connectionsApi);
 		await screen.findByText(FABRIKAM);
 
 		await whenPriyaSignsInAgain(theWriteConsentWarning());

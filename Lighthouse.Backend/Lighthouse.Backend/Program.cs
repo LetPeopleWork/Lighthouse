@@ -1272,6 +1272,7 @@ namespace Lighthouse.Backend
             => services.AddReportCallerRights<API.ReportCallerRights, API.ReportNoteCallerSource>()
                 .AddGraphQlApi()
                 .AddAccessToSchema()
+                .AddTrackerIntegrationToSchema()
                 .AddOrganisationSetupToSchema()
                 .AddFlowMetricsToSchema()
                 .AddForecastingToSchema()

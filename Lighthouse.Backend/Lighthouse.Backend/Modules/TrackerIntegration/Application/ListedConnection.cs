@@ -2,12 +2,13 @@ using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
 {
-    /// <summary>
-    /// One connection of the list. An answer takes its options from <see cref="Options"/>, which hold no secret, and never
-    /// from <see cref="Stored"/>, which does.
-    /// </summary>
+    /// <summary>One connection of the list. It holds no secret and leads to none, so an answer can be made from any part of it.</summary>
     public sealed record ListedConnection(
-        WorkTrackingSystemConnection Stored,
+        int Id,
+        string Name,
+        WorkTrackingSystems Tracker,
+        string SignInMethod,
+        Guid Version,
         ConnectionSignInState SignIn,
         IReadOnlyList<ListedConnectionOption> Options);
 }

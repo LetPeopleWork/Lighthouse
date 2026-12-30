@@ -62,14 +62,14 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public ActionResult<IEnumerable<WorkTrackingSystemConnectionDto>> GetWorkTrackingSystemConnections()
         {
-            var listedConnections = connectionList.All();
+            var stored = connections.All();
             var usageByConnectionId = connectionUsage.ByConnection();
             var followerGroupsByConnectionId = connectionUsage.FollowerGroupsByConnection();
 
-            var connectionDtos = listedConnections.Select(listed => new WorkTrackingSystemConnectionDto(listed)
+            var connectionDtos = stored.Zip(connectionList.Of(stored), (connection, listed) => new WorkTrackingSystemConnectionDto(connection, listed)
                 .WithUsage(
-                    usageByConnectionId.GetValueOrDefault(listed.Stored.Id, ConnectionUsage.Unused),
-                    followerGroupsByConnectionId.GetValueOrDefault(listed.Stored.Id) ?? []));
+                    usageByConnectionId.GetValueOrDefault(listed.Id, ConnectionUsage.Unused),
+                    followerGroupsByConnectionId.GetValueOrDefault(listed.Id) ?? []));
             return Ok(connectionDtos);
         }
 

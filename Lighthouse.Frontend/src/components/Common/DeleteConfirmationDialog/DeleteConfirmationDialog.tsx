@@ -20,6 +20,8 @@ interface DeleteConfirmationDialogProps {
 	warning?: string;
 	/** Holds Delete back while the question itself is still being worked out. */
 	confirmDisabled?: boolean;
+	/** The deletion is on its way: Delete shows a spinner and cannot be pressed again. */
+	isDeleting?: boolean;
 }
 
 const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({
@@ -30,6 +32,7 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({
 	errorMessage,
 	warning,
 	confirmDisabled = false,
+	isDeleting = false,
 }) => {
 	const alertDialogTitleId = useId();
 	const alertDialogDescriptionId = useId();
@@ -70,6 +73,7 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({
 					color="error"
 					autoFocus
 					disabled={confirmDisabled}
+					loading={isDeleting}
 				>
 					Delete
 				</Button>

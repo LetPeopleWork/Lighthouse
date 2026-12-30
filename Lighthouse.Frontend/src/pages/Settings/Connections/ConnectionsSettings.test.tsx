@@ -27,6 +27,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
+	createMockConnectionsApi,
 	createMockPortfolioService,
 	createMockRbacService,
 	createMockSystemInfoService,
@@ -80,23 +81,25 @@ const READER: Access = { isSystemAdmin: false, isRbacEnabled: true };
 const THEIR_WORD = "Tracker";
 const THEIR_WORD_PLURAL = "Trackers";
 
+type StoredConnection = WorkTrackingSystemConnection & { id: number };
+
 const aConnection = (
 	id: number,
 	name: string,
 	workTrackingSystem: "Jira" | "AzureDevOps",
 	requiresReconnect = false,
-): WorkTrackingSystemConnection => {
-	const connection = new WorkTrackingSystemConnection({
-		id,
-		name,
-		workTrackingSystem,
-		options: [],
-		authenticationMethodKey:
-			workTrackingSystem === "Jira" ? "jira.oauth" : "ado.pat",
-	});
-	connection.requiresReconnect = requiresReconnect;
-	return connection;
-};
+): StoredConnection =>
+	Object.assign(
+		new WorkTrackingSystemConnection({
+			id,
+			name,
+			workTrackingSystem,
+			options: [],
+			authenticationMethodKey:
+				workTrackingSystem === "Jira" ? "jira.oauth" : "ado.pat",
+		}),
+		{ id, requiresReconnect },
+	);
 
 const NORTHWIND_JIRA_NEEDING_RECONNECT = aConnection(
 	1,
@@ -158,10 +161,7 @@ const SAVED_COLUMN_STATE_KEY =
 const THE_APPS_STALE_TIME = 5 * 60 * 1000;
 
 type ConnectionList =
-	| WorkTrackingSystemConnection[]
-	| Promise<WorkTrackingSystemConnection[]>
-	| "refused"
-	| "fails";
+	StoredConnection[] | Promise<StoredConnection[]> | "refused" | "fails";
 
 const theListAnswer = (list: ConnectionList) => {
 	if (list === "refused") return Promise.reject(new ApiError(403, "Forbidden"));
@@ -171,8 +171,8 @@ const theListAnswer = (list: ConnectionList) => {
 };
 
 const aSlowList = () => {
-	let answer: (list: WorkTrackingSystemConnection[]) => void = () => {};
-	const promise = new Promise<WorkTrackingSystemConnection[]>((resolve) => {
+	let answer: (list: StoredConnection[]) => void = () => {};
+	const promise = new Promise<StoredConnection[]>((resolve) => {
 		answer = resolve;
 	});
 	return { promise, answer };
@@ -261,9 +261,8 @@ const renderTheApp = ({
 	vi.mocked(workTrackingSystemService.getWorkTrackingSystems).mockResolvedValue(
 		[AZURE_DEVOPS_AS_OFFERED],
 	);
-	vi.mocked(
-		workTrackingSystemService.deleteWorkTrackingSystemConnection,
-	).mockResolvedValue(undefined);
+	const connectionsApi = createMockConnectionsApi();
+	connectionsApi.getConnections.mockImplementation(() => theListAnswer(list));
 	vi.mocked(
 		workTrackingSystemService.validateWorkTrackingSystemConnection,
 	).mockResolvedValue({ isValid: true });
@@ -289,6 +288,7 @@ const renderTheApp = ({
 					rbacService,
 					terminologyService,
 					workTrackingSystemService,
+					connectionsApi,
 					portfolioService,
 					teamService,
 					systemInfoService,
@@ -320,7 +320,7 @@ const renderTheApp = ({
 			</ApiServiceContext.Provider>
 		</QueryClientProvider>,
 	);
-	return { workTrackingSystemService };
+	return { workTrackingSystemService, connectionsApi };
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -428,15 +428,15 @@ describe("the connections live in System, Connections", () => {
 	});
 
 	it("deleting a connection asks the same question and takes it off the list", async () => {
-		const { workTrackingSystemService } = renderTheApp({
+		const { connectionsApi } = renderTheApp({
 			address: "/settings/system/connections",
 			list: NORTHWINDS_CONNECTIONS,
 		});
 		const panel = await theConnectionsTab();
 		await expectTheListShows(panel, ["Northwind ADO"]);
-		vi.mocked(
-			workTrackingSystemService.getConfiguredWorkTrackingSystems,
-		).mockResolvedValue([NORTHWIND_JIRA_NEEDING_RECONNECT]);
+		connectionsApi.getConnections.mockResolvedValue([
+			NORTHWIND_JIRA_NEEDING_RECONNECT,
+		]);
 
 		fireEvent.click(panel.getAllByTestId("delete-connection-button")[1]);
 		const dialog = await screen.findByRole("dialog");
@@ -445,9 +445,7 @@ describe("the connections live in System, Connections", () => {
 		fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
 
 		await waitFor(() =>
-			expect(
-				workTrackingSystemService.deleteWorkTrackingSystemConnection,
-			).toHaveBeenCalledWith(2),
+			expect(connectionsApi.deleteConnection).toHaveBeenCalledWith(2),
 		);
 		await waitFor(() =>
 			expect(
@@ -523,7 +521,7 @@ describe("the connections live in System, Connections", () => {
 	});
 
 	it("a reader sees no Connections tab, and its address leads to a tab they may open", async () => {
-		const { workTrackingSystemService } = renderTheApp({
+		const { connectionsApi } = renderTheApp({
 			address: "/settings/system/connections",
 			access: READER,
 			list: NORTHWINDS_CONNECTIONS,
@@ -538,14 +536,12 @@ describe("the connections live in System, Connections", () => {
 			"Connections is for System Admins only, as the Overview's section was",
 		).not.toContain("Connections");
 		expect(screen.queryByText("Northwind Jira")).not.toBeInTheDocument();
-		expect(
-			workTrackingSystemService.getConfiguredWorkTrackingSystems,
-		).not.toHaveBeenCalled();
+		expect(connectionsApi.getConnections).not.toHaveBeenCalled();
 	});
 
 	it("a connection created in the wizard is listed on return to the tab, not the list from before", async () => {
 		const user = userEvent.setup();
-		const { workTrackingSystemService } = renderTheApp({
+		const { workTrackingSystemService, connectionsApi } = renderTheApp({
 			address: "/settings/system/connections",
 			list: [NORTHWIND_JIRA_NEEDING_RECONNECT],
 		});
@@ -554,9 +550,10 @@ describe("the connections live in System, Connections", () => {
 		vi.mocked(
 			workTrackingSystemService.addNewWorkTrackingSystemConnection,
 		).mockResolvedValue(created);
-		vi.mocked(
-			workTrackingSystemService.getConfiguredWorkTrackingSystems,
-		).mockResolvedValue([NORTHWIND_JIRA_NEEDING_RECONNECT, created]);
+		connectionsApi.getConnections.mockResolvedValue([
+			NORTHWIND_JIRA_NEEDING_RECONNECT,
+			created,
+		]);
 
 		fireEvent.click(
 			screen.getByRole("button", { name: "go to a new connection" }),
