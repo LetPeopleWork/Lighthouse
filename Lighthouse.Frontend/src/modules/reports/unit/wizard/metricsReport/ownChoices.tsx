@@ -88,6 +88,8 @@ export const AgeLinesFromChoice: SettingChoice = ({
 	<TextField
 		select
 		label="Percentile lines from"
+		// Wide enough for the label, which is longer than what is chosen.
+		sx={{ minWidth: 200 }}
 		value={settings.ageLinesFrom ?? "cycle-time"}
 		disabled={disabled}
 		onChange={(event) => set({ ageLinesFrom: event.target.value })}
