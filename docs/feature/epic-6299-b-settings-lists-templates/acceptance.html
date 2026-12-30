@@ -1823,10 +1823,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P8</p>
 
-<pre><code>Print while the SLE risk read is held
+<pre><code>Print a report whose section shows only its list while the SLE risk is not yet answered, beside a drawn chart
 </code></pre>
 
-<pre><code>Not ready until it arrives, then the list is there
+<pre><code>Not ready until the risk arrives, then the list is printed
 </code></pre>
 
 <pre><code>A printed list is never half filled
@@ -1838,9 +1838,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx</p>
 
-<p>holds the print back until the SLE risk it shows has arrived</p>
+<p>holds the print back until the SLE risk of a list without a chart has arrived</p>
 
-<pre><code>The page is unready only because the aging chart waits for the same read
+<pre><code>The age band read is not waited for
 </code></pre>
 
 <h6>Obligations</h6>
@@ -1851,13 +1851,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P9</p>
 
-<pre><code>Ask the Blocked over time chart for its items
+<pre><code>Open View Data of Blocked over time on the Metrics tab
 </code></pre>
 
-<pre><code>It hands over the items blocked today
+<pre><code>The dialog shows the items blocked today
 </code></pre>
 
-<pre><code>Blocked over time gets View Data and a list with the same items
+<pre><code>Blocked over time has View Data
 </code></pre>
 
 <h5>Disposition</h5>
@@ -1866,9 +1866,121 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx</p>
 
-<p>hands over the items blocked today, for View Data and for its list</p>
+<p>opens View Data with the items blocked today</p>
 
-<pre><code>The Metrics tab does not draw View Data from what the hook hands over
+<pre><code>The dialog shows more items than the blocked ones
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Open a list-only section while the SLE risk is on its way
+</code></pre>
+
+<pre><code>A spinner in that section and no table, then the list
+</code></pre>
+
+<pre><code>A half list is never taken for the whole
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx</p>
+
+<p>shows that it is loading, and no table, while the SLE risk is on its way</p>
+
+<pre><code>The spinner stands outside the section of the list
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Open a list-only section whose SLE risk read fails, then Retry
+</code></pre>
+
+<pre><code>Could not load with Retry and no table; Retry draws the list
+</code></pre>
+
+<pre><code>A failed read is said and can be asked again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx</p>
+
+<p>says Could not load when the SLE risk fails, and draws the list after Retry</p>
+
+<pre><code>Retry is offered for the whole page instead of the section
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Open a list whose Features are all closed to the reader
+</code></pre>
+
+<pre><code>No match is said and 4 not shown
+</code></pre>
+
+<pre><code>Hidden items are never silently left out
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx</p>
+
+<p>says that nothing matches, and how many the reader may not open</p>
+
+<pre><code>The count is dropped when some rows are shown
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Pick a further column, turn the direction and set First N on a list holding a deleted field
+</code></pre>
+
+<pre><code>The changed list is handed on, the deleted field kept
+</code></pre>
+
+<pre><code>The settings change the list and lose nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx</p>
+
+<p>hand on a further column, the other direction and the count, and keep a column that is not offered</p>
+
+<pre><code>All cannot be chosen again
 </code></pre>
 
 <h6>Obligations</h6>

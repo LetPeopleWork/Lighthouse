@@ -54,7 +54,7 @@ describe("The rows of a list", () => {
 			[4, 1, 2, 3],
 		],
 		[
-			"days, whatever their offset",
+			"dates by their moment, whatever their offset",
 			["2026-03-01T23:00:00Z", null, "2026-03-02T00:30:00+02:00"],
 			[3, 1, 2],
 			[1, 3, 2],
@@ -201,8 +201,11 @@ describe("A new list", () => {
 		]);
 
 		expect(start.columns).toEqual(["name", "state", "workItemAge", "sleRisk"]);
-		expect(["workItemAge", "sleRisk"]).toContain(start.orderBy);
-		expect(start).toMatchObject({ descending: true, first: 10 });
+		expect(start).toMatchObject({
+			orderBy: "workItemAge",
+			descending: true,
+			first: 10,
+		});
 	});
 });
 

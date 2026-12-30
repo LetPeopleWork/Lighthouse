@@ -90,6 +90,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportLists
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(accepted, Is.EquivalentTo(ChartsWithAList), "WHAT: other charts accept a list. WHY: a list shows the items a chart stands on, and a chart without items has none. HOW: judge the list against its chart.");
+                Assert.That(await HowManyAreStored(), Is.EqualTo(accepted.Count), "WHAT: a report with a refused list was stored. WHY: a refusal changes nothing. HOW: judge every section before writing.");
                 Assert.That(otherwise, Is.EquivalentTo(OnlyNoList), "WHAT: a list on a chart without one is answered otherwise. WHY: the wizard words the refusal by its reason. HOW: refuse it as chart-has-no-list.");
             }
         }

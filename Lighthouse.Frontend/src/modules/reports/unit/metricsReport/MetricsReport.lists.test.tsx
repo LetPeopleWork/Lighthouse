@@ -1,9 +1,11 @@
+import { ThemeProvider } from "@mui/material/styles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { InternalAxiosRequestConfig } from "axios";
 import { buildSchema, graphql } from "graphql";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
+import { MemoryRouter } from "react-router";
 import {
 	afterEach,
 	beforeAll,
@@ -14,6 +16,8 @@ import {
 	vi,
 } from "vitest";
 import schemaText from "../../../../../schema.graphql?raw";
+import { Team } from "../../../../models/Team/Team";
+import { BaseMetricsView } from "../../../../pages/Common/MetricsView/BaseMetricsView";
 import {
 	ApiServiceContext,
 	getApiServices,
@@ -28,6 +32,7 @@ import {
 } from "../../../../tests/MetricsReportKit";
 import { openTheAppAt } from "../../../../tests/PrintedMetricsReportKit";
 import {
+	aMomentLater,
 	forgetTheBrowser,
 	renderReadiness,
 	theCodeOfThePrintPagesIsLoaded,
@@ -35,8 +40,9 @@ import {
 	thePrintPageIsReady,
 } from "../../../../tests/ReportPrintTestKit";
 import { renderWithQueryClient } from "../../../../tests/renderWithQueryClient";
-import { useBlockedOverTimeChart } from "../../../flow-metrics/charts/blocked/useBlockedCharts";
+import { lightTheme } from "../../../../utils/theme/appThemes";
 import cycleTimes from "../../../flow-metrics/samples/cycle-times-answers.json";
+import sizes from "../../../flow-metrics/samples/size-and-estimates-answers.json";
 import timeAndBlocked from "../../../flow-metrics/samples/time-and-blocked-answers.json";
 import workInProgress from "../../../flow-metrics/samples/work-in-progress-answers.json";
 import ChartSettingsPanel from "../wizard/metricsReport/ChartSettingsPanel";
@@ -50,8 +56,15 @@ const network = await vi.hoisted(async () => {
 	return answer;
 });
 
+// The tab lays its widgets out only where there is room, and there is none here.
+vi.mock("../../../../pages/Common/MetricsView/Dashboard", () => ({
+	default: ({ items }: { items: { id: string; node: ReactNode }[] }) =>
+		items.map((item) => <div key={item.id}>{item.node}</div>),
+}));
+
 const schema = buildSchema(schemaText);
 const SCATTERPLOT = "cycle-time-scatterplot";
+const BLOCKED_CATEGORY = "flow-metrics";
 
 const [sample] = cycleTimes.leafUnit.flowMetrics.cycleTimes.items;
 
@@ -89,16 +102,13 @@ const blockedItems = timeAndBlocked.leafUnit.flowMetricsOn.blockedItems.map(
 interface Server {
 	/** Questions never answered, by what their document names. */
 	readonly held?: RegExp;
-	readonly failed?: RegExp;
+	failed?: RegExp;
 }
 
 let release = () => {};
 
 /** The kit's server, with the report's lists, three finished items, the blocked items and the unit's field names. */
-const theServerHolds = (
-	sections: readonly object[],
-	{ held, failed }: Server = {},
-) => {
+const theServerHolds = (sections: readonly object[], server: Server = {}) => {
 	const report = { ...aReportOf(), notes: [] };
 	theServerAnswers(network, { report: aReportOf() });
 	const kit = network.getMockImplementation() as (
@@ -115,6 +125,12 @@ const theServerHolds = (
 			...cycleTimes.leafUnit.flowMetrics,
 			...workInProgress.leafUnit.flowMetrics,
 			...timeAndBlocked.leafUnit.flowMetrics,
+			// Every Feature the chart counts is one the reader may not open.
+			featureSizes: {
+				...sizes.leafUnit.flowMetrics.featureSizes,
+				items: [],
+				hiddenCount: 4,
+			},
 			cycleTimes: {
 				...cycleTimes.leafUnit.flowMetrics.cycleTimes,
 				items: FINISHED,
@@ -130,8 +146,8 @@ const theServerHolds = (
 		const answered = await kit(config);
 		if (!String(config.url).endsWith("/graphql")) return answered;
 		const { query, variables } = JSON.parse(config.data);
-		if (failed?.test(query)) throw new Error("no answer");
-		if (held?.test(query)) await gate;
+		if (server.failed?.test(query)) throw new Error("no answer");
+		if (server.held?.test(query)) await gate;
 		if (!/report\(id|flowMetrics|itemFields|sleRisk/.test(query))
 			return answered;
 		const data = await graphql({
@@ -175,6 +191,13 @@ const listed = (
 });
 
 const PLOT = ".MuiChartsSurface-root";
+
+const RISK_LIST_ALONE = listed(
+	"s1",
+	"work-item-aging",
+	["name", "state", "sleRisk"],
+	{ showChart: false },
+);
 
 /** The lists' tables, in the order of the page: those headed by the name of an item and its state. */
 const theLists = (place: HTMLElement) =>
@@ -315,52 +338,111 @@ describe("A list in a report", () => {
 		expect(theRowsOf(table)).toHaveLength(3);
 	});
 
-	it("holds the print back until the SLE risk it shows has arrived", async () => {
-		theServerHolds(
-			[listed("s1", "work-item-aging", ["name", "state", "sleRisk"])],
-			{ held: /sleRisk/ },
-		);
+	it("holds the print back until the SLE risk of a list without a chart has arrived", async () => {
+		theServerHolds([RISK_LIST_ALONE, { id: "s2", chart: SCATTERPLOT }], {
+			held: /sleRisk/,
+		});
 		await openTheAppAt("/print/levels/1/units/7/reports/5");
 		await waitFor(() =>
 			expect(thePrintPage().querySelector(PLOT)).not.toBeNull(),
 		);
+		await aMomentLater();
 
 		expect(renderReadiness()).not.toBe("true");
 		release();
 		await thePrintPageIsReady();
 		expect(theLists(thePrintPage())).toHaveLength(1);
 	});
+
+	it("shows that it is loading, and no table, while the SLE risk is on its way", async () => {
+		theServerHolds([RISK_LIST_ALONE, { id: "s2", chart: SCATTERPLOT }], {
+			held: /sleRisk/,
+		});
+		openTheReport(CHECKOUT);
+		await waitFor(() => expect(document.querySelector(PLOT)).not.toBeNull());
+		await aMomentLater();
+
+		expect(screen.getAllByRole("progressbar")).toHaveLength(1);
+		expect(theLists(document.body)).toHaveLength(0);
+		release();
+		await theListsOnceDrawn(1);
+	});
+
+	it("says Could not load when the SLE risk fails, and draws the list after Retry", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const server: Server = { failed: /sleRisk/ };
+		theServerHolds([RISK_LIST_ALONE], server);
+		openTheReport(CHECKOUT);
+
+		expect(await screen.findByText("Could not load.")).toBeInTheDocument();
+		expect(theLists(document.body)).toHaveLength(0);
+		server.failed = undefined;
+		await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+		await theListsOnceDrawn(1);
+		expect(document.querySelector(PLOT)).toBeNull();
+	});
+
+	it("says that nothing matches, and how many the reader may not open", async () => {
+		theServerHolds([
+			listed("s1", "feature-size", ["name", "state", "size"], {
+				showChart: false,
+			}),
+		]);
+		openTheReport(CHECKOUT);
+
+		expect(
+			await screen.findByText(/No (Work Items|Features) match.*4 not shown/),
+		).toBeInTheDocument();
+	});
 });
 
-describe("Blocked over time", () => {
-	it("hands over the items blocked today, for View Data and for its list", async () => {
+describe("Blocked over time on the Metrics tab", () => {
+	it("opens View Data with the items blocked today", async () => {
 		theServerHolds([]);
-		const client = new QueryClient();
-		const wrapper = ({ children }: { children: ReactNode }) => (
-			<QueryClientProvider client={client}>
-				<ApiServiceContext.Provider value={getApiServices()}>
-					<TerminologyProvider>{children}</TerminologyProvider>
-				</ApiServiceContext.Provider>
-			</QueryClientProvider>
+		localStorage.setItem(
+			"lighthouse:metrics:team:7:category",
+			BLOCKED_CATEGORY,
 		);
-
-		const { result } = renderHook(
-			() =>
-				useBlockedOverTimeChart(
-					{ level: 1, number: 7 } as Parameters<
-						typeof useBlockedOverTimeChart
-					>[0],
-					{ from: "2026-09-21", to: "2026-09-30" },
-				),
-			{ wrapper },
+		render(
+			<ThemeProvider theme={lightTheme}>
+				<MemoryRouter>
+					<QueryClientProvider client={new QueryClient()}>
+						<ApiServiceContext.Provider value={getApiServices()}>
+							<TerminologyProvider>
+								<BaseMetricsView
+									entity={Object.assign(new Team(), {
+										id: 7,
+										name: "Checkout",
+									})}
+									level={1}
+									title="Work Items"
+									defaultDateRange={30}
+									doingStates={["In Progress", "Review"]}
+									hasBlockedConfig={true}
+								/>
+							</TerminologyProvider>
+						</ApiServiceContext.Provider>
+					</QueryClientProvider>
+				</MemoryRouter>
+			</ThemeProvider>,
 		);
-
 		await waitFor(() =>
-			expect(result.current.viewData?.items.map(({ name }) => name)).toEqual(
-				blockedItems.map(({ name }) => name),
-			),
+			expect(
+				screen.getByTestId("widget-shell-blockedCountHistory").dataset
+					.widgetStatus,
+			).toBe("ready"),
 		);
+
+		await userEvent.click(
+			screen.getByTestId("widget-view-data-blockedCountHistory"),
+		);
+
+		const dialog = screen.getByRole("dialog");
 		expect(blockedItems.length).toBeGreaterThan(0);
+		for (const { name } of blockedItems) {
+			expect(dialog).toHaveTextContent(name);
+		}
 	});
 });
 
@@ -379,21 +461,38 @@ describe("The settings of a section's list", () => {
 		},
 	} as unknown as SectionsContext;
 
+	const Panel = ({
+		section,
+		onChange,
+	}: {
+		section: object;
+		onChange: (draft: MetricsReportDraft) => void;
+	}) => {
+		const [draft, setDraft] = useState(
+			() =>
+				({
+					sections: [{ id: "s1", chart: "throughput", ...section }],
+				}) as unknown as MetricsReportDraft,
+		);
+		return (
+			<ChartSettingsPanel
+				sectionId="s1"
+				draft={draft}
+				onChange={(changed) => {
+					setDraft(changed);
+					onChange(changed);
+				}}
+				context={context}
+				disabled={false}
+			/>
+		);
+	};
+
 	const aPanel = (section: object) => {
 		const onChange = vi.fn();
 		renderWithQueryClient(
 			<ApiServiceContext.Provider value={getApiServices()}>
-				<ChartSettingsPanel
-					sectionId="s1"
-					draft={
-						{
-							sections: [{ id: "s1", chart: "throughput", ...section }],
-						} as unknown as MetricsReportDraft
-					}
-					onChange={onChange}
-					context={context}
-					disabled={false}
-				/>
+				<Panel section={section} onChange={onChange} />
 			</ApiServiceContext.Provider>,
 		);
 		return onChange;
@@ -425,5 +524,35 @@ describe("The settings of a section's list", () => {
 		expect(
 			screen.getAllByRole("option").map((option) => option.textContent),
 		).toEqual(["Name", "State"]);
+	});
+
+	it("hand on a further column, the other direction and the count, and keep a column that is not offered", async () => {
+		theServerHolds([]);
+		const onChange = aPanel({
+			list: {
+				columns: ["name", "state", "field:13"],
+				orderBy: "name",
+				descending: true,
+				first: 5,
+			},
+		});
+
+		await userEvent.click(screen.getByRole("combobox", { name: "Columns" }));
+		await userEvent.click(screen.getByRole("option", { name: /cycle ?time/i }));
+		await userEvent.keyboard("{Escape}");
+		await userEvent.click(screen.getByRole("radio", { name: /^Asc/ }));
+		const count = screen.getByDisplayValue("5");
+		await userEvent.tripleClick(count);
+		await userEvent.keyboard("7");
+
+		const { list } = onChange.mock.lastCall?.[0].sections[0] ?? {};
+		expect(list).toMatchObject({
+			orderBy: "name",
+			descending: false,
+			first: 7,
+		});
+		expect(
+			[...list.columns].sort((one, other) => one.localeCompare(other)),
+		).toEqual(["cycleTime", "field:13", "name", "state"]);
 	});
 });

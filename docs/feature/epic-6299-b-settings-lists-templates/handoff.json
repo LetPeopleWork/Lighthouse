@@ -877,12 +877,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F641",
-"test": "holds the print back until the SLE risk it shows has arrived",
+"still_passes_if": "F648",
+"test": "holds the print back until the SLE risk of a list without a chart has arrived",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx"
 },
-"expected": "F639",
-"stimulus": "F638",
+"expected": "F647",
+"stimulus": "F646",
 "user_result": "F640"
 },
 {
@@ -891,13 +891,69 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F645",
-"test": "hands over the items blocked today, for View Data and for its list",
+"still_passes_if": "F652",
+"test": "opens View Data with the items blocked today",
 "test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx"
 },
-"expected": "F643",
-"stimulus": "F642",
-"user_result": "F644"
+"expected": "F650",
+"stimulus": "F649",
+"user_result": "F651"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F656",
+"test": "shows that it is loading, and no table, while the SLE risk is on its way",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx"
+},
+"expected": "F654",
+"stimulus": "F653",
+"user_result": "F655"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F660",
+"test": "says Could not load when the SLE risk fails, and draws the list after Retry",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx"
+},
+"expected": "F658",
+"stimulus": "F657",
+"user_result": "F659"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F664",
+"test": "says that nothing matches, and how many the reader may not open",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx"
+},
+"expected": "F662",
+"stimulus": "F661",
+"user_result": "F663"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F668",
+"test": "hand on a further column, the other direction and the count, and keep a column that is not offered",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx"
+},
+"expected": "F666",
+"stimulus": "F665",
+"user_result": "F667"
 }
 ]
 },
@@ -906,7 +962,7 @@
 "C": 11,
 "D": 4,
 "E": 18,
-"F": 645,
+"F": 668,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -5127,17 +5183,33 @@
 "F635": "The table has its header row in thead and rows that do not split, and the page is not ready until the SLE risk is in",
 "F636": "The PDF prints the complete list",
 "F637": "The browser print engine splits or does not repeat the header despite the styles; the age band read is not waited for; the table sits inside the chart's fixed height",
-"F638": "Print while the SLE risk read is held",
-"F639": "Not ready until it arrives, then the list is there",
 "F64": "Behaviour-free commits first: (1) LegendChip, PercentileLegend and CompletionLegendButton accept no toggle; (2) every state named in the first part of the settings table is read through useChartChoice with no provider. Supports the acceptance designer may add so tests compile: chartSettings.ts (context type, provider, hook returning own state), sectionName.ts (returns chartName), records MetricsReportChartSettingsInput and Details, optional Settings and Title on AskedMetricsSection, MetricsReportSection and the section inputs.",
 "F640": "A printed list is never half filled",
-"F641": "The page is unready only because the aging chart waits for the same read",
-"F642": "Ask the Blocked over time chart for its items",
-"F643": "It hands over the items blocked today",
-"F644": "Blocked over time gets View Data and a list with the same items",
-"F645": "The Metrics tab does not draw View Data from what the hook hands over",
+"F646": "Print a report whose section shows only its list while the SLE risk is not yet answered, beside a drawn chart",
+"F647": "Not ready until the risk arrives, then the list is printed",
+"F648": "The age band read is not waited for",
+"F649": "Open View Data of Blocked over time on the Metrics tab",
 "F65": "owns the closed list of charts; gains the settings each takes",
+"F650": "The dialog shows the items blocked today",
+"F651": "Blocked over time has View Data",
+"F652": "The dialog shows more items than the blocked ones",
+"F653": "Open a list-only section while the SLE risk is on its way",
+"F654": "A spinner in that section and no table, then the list",
+"F655": "A half list is never taken for the whole",
+"F656": "The spinner stands outside the section of the list",
+"F657": "Open a list-only section whose SLE risk read fails, then Retry",
+"F658": "Could not load with Retry and no table; Retry draws the list",
+"F659": "A failed read is said and can be asked again",
 "F66": "no owner of a chart's settings values and refusals exists",
+"F660": "Retry is offered for the whole page instead of the section",
+"F661": "Open a list whose Features are all closed to the reader",
+"F662": "No match is said and 4 not shown",
+"F663": "Hidden items are never silently left out",
+"F664": "The count is dropped when some rows are shown",
+"F665": "Pick a further column, turn the direction and set First N on a list holding a deleted field",
+"F666": "The changed list is handed on, the deleted field kept",
+"F667": "The settings change the list and lose nothing",
+"F668": "All cannot be chosen again",
 "F67": "owns stored form and edits; keeps unknown members",
 "F68": "carries title and settings",
 "F69": "carries asked title and settings",

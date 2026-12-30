@@ -1865,11 +1865,11 @@ None.
 P8
 
 ```text
-Print while the SLE risk read is held
+Print a report whose section shows only its list while the SLE risk is not yet answered, beside a drawn chart
 ```
 
 ```text
-Not ready until it arrives, then the list is there
+Not ready until the risk arrives, then the list is printed
 ```
 
 ```text
@@ -1882,10 +1882,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.lists\.test\.tsx
 
-holds the print back until the SLE risk it shows has arrived
+holds the print back until the SLE risk of a list without a chart has arrived
 
 ```text
-The page is unready only because the aging chart waits for the same read
+The age band read is not waited for
 ```
 
 ###### Obligations
@@ -1897,15 +1897,15 @@ None.
 P9
 
 ```text
-Ask the Blocked over time chart for its items
+Open View Data of Blocked over time on the Metrics tab
 ```
 
 ```text
-It hands over the items blocked today
+The dialog shows the items blocked today
 ```
 
 ```text
-Blocked over time gets View Data and a list with the same items
+Blocked over time has View Data
 ```
 
 ##### Disposition
@@ -1914,10 +1914,138 @@ Tested
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.lists\.test\.tsx
 
-hands over the items blocked today\, for View Data and for its list
+opens View Data with the items blocked today
 
 ```text
-The Metrics tab does not draw View Data from what the hook hands over
+The dialog shows more items than the blocked ones
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Open a list-only section while the SLE risk is on its way
+```
+
+```text
+A spinner in that section and no table, then the list
+```
+
+```text
+A half list is never taken for the whole
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.lists\.test\.tsx
+
+shows that it is loading\, and no table\, while the SLE risk is on its way
+
+```text
+The spinner stands outside the section of the list
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Open a list-only section whose SLE risk read fails, then Retry
+```
+
+```text
+Could not load with Retry and no table; Retry draws the list
+```
+
+```text
+A failed read is said and can be asked again
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.lists\.test\.tsx
+
+says Could not load when the SLE risk fails\, and draws the list after Retry
+
+```text
+Retry is offered for the whole page instead of the section
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Open a list whose Features are all closed to the reader
+```
+
+```text
+No match is said and 4 not shown
+```
+
+```text
+Hidden items are never silently left out
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.lists\.test\.tsx
+
+says that nothing matches\, and how many the reader may not open
+
+```text
+The count is dropped when some rows are shown
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+Pick a further column, turn the direction and set First N on a list holding a deleted field
+```
+
+```text
+The changed list is handed on, the deleted field kept
+```
+
+```text
+The settings change the list and lose nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.lists\.test\.tsx
+
+hand on a further column\, the other direction and the count\, and keep a column that is not offered
+
+```text
+All cannot be chosen again
 ```
 
 ###### Obligations
