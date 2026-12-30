@@ -225,6 +225,14 @@ describe("A report the print page cannot read", () => {
 			await screen.findByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED),
 		).toBeVisible();
 		expect(renderReadiness()).toBe("false");
+		// The message is there from the first failure on, and Retry asks again only for what has failed by then.
+		await waitFor(() =>
+			expect(
+				[unitService.getUnit, terminologyService.getAllTerminology].map(
+					(read) => vi.mocked(read).mock.settledResults.at(0)?.type,
+				),
+			).toEqual(["rejected", "rejected"]),
+		);
 
 		vi.mocked(unitService.getUnit).mockResolvedValue(lightspeed());
 		await user.click(screen.getByRole("button", { name: "Retry" }));
