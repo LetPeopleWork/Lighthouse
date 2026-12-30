@@ -20,6 +20,12 @@ Extend
 
 None.
 
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/ArrivalsPanel\.tsx
+
+Extend
+
+None.
+
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ThenAndNowSummary\.tsx
 
 Extend
@@ -63,6 +69,12 @@ Extend
 None.
 
 Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/unitChoices\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/reportPrintRoutes\.tsx
 
 Extend
 

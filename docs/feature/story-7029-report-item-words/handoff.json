@@ -1,7 +1,63 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "names its items with the words of the unit's level",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/reportItemWords.test.tsx"
+},
+"expected": "F17",
+"stimulus": "F16",
+"user_result": "F18"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The PDF of a report",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/reportItemWords.test.tsx"
+},
+"expected": "F21",
+"stimulus": "F20",
+"user_result": "F22"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The size measure of a metrics report",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/reportItemWords.test.tsx"
+},
+"expected": "F24",
+"stimulus": "F23",
+"user_result": "F25"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "names its items with the words of the unit's level, on the page of the lowest level",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/reportItemWords.test.tsx"
+},
+"expected": "F27",
+"stimulus": "F26",
+"user_result": "F28"
+}
+]
+},
 "counters": {
 "E": 3,
-"F": 15,
+"F": 28,
 "P": 3,
 "S": 1
 },
@@ -24,6 +80,10 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/modules/reports/unit/panels/ReportPanels.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/panels/ArrivalsPanel.tsx"
 },
 {
 "change": "Extend",
@@ -56,6 +116,10 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/unitChoices.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/print/reportPrintRoutes.tsx"
 },
 {
 "change": "Extend",
@@ -110,7 +174,19 @@
 "F13": "Sees the size measure label only; does not see tooltips, legends or secondary measures, and does not compare against a level with a custom word.",
 "F14": "A report of a unit on the lowest level names its items with that level's word, not with a word of a higher level.",
 "F15": "Sees one lowest-level unit; does not see a lowest level whose word is customised, nor a unit that sits on an intermediate level.",
+"F16": "Open a Then & Now report of a unit on a level whose items are called Initiatives, on the page and as the PDF document",
+"F17": "The closed line, the Throughput totals, the Arrivals totals and the note about no finished items name Initiative for one and Initiatives for several, never Work Item or Feature",
+"F18": "The reader sees the report speak of the unit's own items",
 "F2": "Every report names the items of its unit with the word its own level uses",
+"F20": "Export a report as PDF while the levels are still being read, and again when they cannot be read",
+"F21": "The PDF waits for the levels; a failed read counts as a failed read of the words, and Retry asks for the levels again",
+"F22": "A kept PDF never carries a stand-in word",
+"F23": "In a metrics report of a unit on the Initiatives level, have two copies of a chart told apart by the size measure: list the sections, show the report, open the section settings",
+"F24": "The section name, the section heading and the chosen measure read Initiatives Size",
+"F25": "The size measure is named like the size chart",
+"F26": "Open a Then & Now report of a unit on the lowest level, whose items are called Tickets",
+"F27": "The closed line, totals and note say Ticket or Tickets",
+"F28": "A unit of the lowest level keeps its own level's words",
 "F3": "A Then & Now report names the items of its unit with the word of the unit's own level, singular and plural, on the page and in the PDF",
 "F4": "The size measure of a metrics report is named with the item word of the unit's own level, as the size chart already is",
 "F5": "A report of a unit on the lowest level names its items with that level's word",

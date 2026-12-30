@@ -19,6 +19,8 @@
 - Metric names a user sets under Terminology (Cycle Time, Work Item Age, WIP, Throughput) stay instance-wide terms.
 - On the lowest level the words are that level's own item words, for example Tickets where level 1 was renamed to that.
 - While the levels are being read, the stand-in of `useLevelItemWords` shows, as everywhere else.
+- A PDF is kept, so it never prints the stand-in: `usePrintPagePorts` counts the levels as part of the words it waits for,
+  and a failed read of the levels is a failed read of the words, with the existing Retry asking for both again.
 
 ## Checklist answers
 

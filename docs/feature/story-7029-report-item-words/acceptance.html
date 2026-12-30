@@ -156,6 +156,114 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open a Then &amp; Now report of a unit on a level whose items are called Initiatives, on the page and as the PDF document
+</code></pre>
+
+<pre><code>The closed line, the Throughput totals, the Arrivals totals and the note about no finished items name Initiative for one and Initiatives for several, never Work Item or Feature
+</code></pre>
+
+<pre><code>The reader sees the report speak of the unit&#x27;s own items
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/reportItemWords.test.tsx</p>
+
+<p>names its items with the words of the unit&#x27;s level</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Export a report as PDF while the levels are still being read, and again when they cannot be read
+</code></pre>
+
+<pre><code>The PDF waits for the levels; a failed read counts as a failed read of the words, and Retry asks for the levels again
+</code></pre>
+
+<pre><code>A kept PDF never carries a stand-in word
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/reportItemWords.test.tsx</p>
+
+<p>The PDF of a report</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>In a metrics report of a unit on the Initiatives level, have two copies of a chart told apart by the size measure: list the sections, show the report, open the section settings
+</code></pre>
+
+<pre><code>The section name, the section heading and the chosen measure read Initiatives Size
+</code></pre>
+
+<pre><code>The size measure is named like the size chart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/reportItemWords.test.tsx</p>
+
+<p>The size measure of a metrics report</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Open a Then &amp; Now report of a unit on the lowest level, whose items are called Tickets
+</code></pre>
+
+<pre><code>The closed line, totals and note say Ticket or Tickets
+</code></pre>
+
+<pre><code>A unit of the lowest level keeps its own level&#x27;s words
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/reportItemWords.test.tsx</p>
+
+<p>names its items with the words of the unit&#x27;s level, on the page of the lowest level</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>

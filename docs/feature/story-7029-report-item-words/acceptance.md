@@ -2,6 +2,126 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+Open a Then & Now report of a unit on a level whose items are called Initiatives, on the page and as the PDF document
+```
+
+```text
+The closed line, the Throughput totals, the Arrivals totals and the note about no finished items name Initiative for one and Initiatives for several, never Work Item or Feature
+```
+
+```text
+The reader sees the report speak of the unit's own items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/reportItemWords\.test\.tsx
+
+names its items with the words of the unit\'s level
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Export a report as PDF while the levels are still being read, and again when they cannot be read
+```
+
+```text
+The PDF waits for the levels; a failed read counts as a failed read of the words, and Retry asks for the levels again
+```
+
+```text
+A kept PDF never carries a stand-in word
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/reportItemWords\.test\.tsx
+
+The PDF of a report
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+In a metrics report of a unit on the Initiatives level, have two copies of a chart told apart by the size measure: list the sections, show the report, open the section settings
+```
+
+```text
+The section name, the section heading and the chosen measure read Initiatives Size
+```
+
+```text
+The size measure is named like the size chart
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/reportItemWords\.test\.tsx
+
+The size measure of a metrics report
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Open a Then & Now report of a unit on the lowest level, whose items are called Tickets
+```
+
+```text
+The closed line, totals and note say Ticket or Tickets
+```
+
+```text
+A unit of the lowest level keeps its own level's words
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/reportItemWords\.test\.tsx
+
+names its items with the words of the unit\'s level\, on the page of the lowest level
+
+None.
+
+###### Obligations
+
 None.
 
 ## Expectations
