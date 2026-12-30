@@ -127,7 +127,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         private WorkTrackingSystemConnectionsController CreateSubject()
         {
             return new WorkTrackingSystemConnectionsController(
-                workTrackingSystemsFactoryMock.Object, readerMock.Object, storeMock.Object, workTrackingConnectorFactoryMock.Object, cryptoServiceMock.Object, licenseServiceMock.Object, oAuthCredentialRepositoryMock.Object, NobodyUsesAnyConnection(), Mock.Of<IConnectionValidationService>());
+                workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object, NobodyUsesAnyConnection(), Mock.Of<IConnectionValidationService>());
         }
 
         private static IWorkTrackingSystemConnectionUsage NobodyUsesAnyConnection()

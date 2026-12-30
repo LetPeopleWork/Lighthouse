@@ -2,6 +2,7 @@ using System.Reflection;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -97,16 +98,21 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public void Hold_the_policy_and_not_the_unit_reader_in_the_delete_controller()
+        public void Hold_the_policy_in_the_removal_and_the_unit_reader_in_neither_the_removal_nor_the_controller()
         {
-            var parameterTypes = typeof(WorkTrackingSystemConnectionController).GetConstructors().Single().GetParameters().Select(p => p.ParameterType).ToList();
+            var controllerTakes = ParameterTypesOf(typeof(WorkTrackingSystemConnectionController));
+            var removalTakes = ParameterTypesOf(typeof(ConnectionRemoval));
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(parameterTypes.Select(t => t.FullName), Does.Contain(PolicyTypeName), "The delete controller must take the connection-in-use policy; the delete rule has one owner.");
-                Assert.That(parameterTypes, Does.Not.Contain(typeof(IUnitReader)), "The delete controller must not read units itself; ask the policy instead.");
+                Assert.That(controllerTakes, Does.Contain(typeof(ConnectionRemoval)), "The delete controller must leave the delete to the removal, so that every way to delete a connection refuses alike.");
+                Assert.That(removalTakes.Select(t => t.FullName), Does.Contain(PolicyTypeName), "The removal must take the connection-in-use policy; the delete rule has one owner.");
+                Assert.That(controllerTakes.Concat(removalTakes), Does.Not.Contain(typeof(IUnitReader)), "Neither the delete controller nor the removal may read units itself; ask the policy instead.");
             }
         }
+
+        private static List<Type> ParameterTypesOf(Type type)
+            => [.. type.GetConstructors().Single().GetParameters().Select(parameter => parameter.ParameterType)];
 
         private WorkTrackingSystemConnectionController DeleteController()
             => ActivatorUtilities.CreateInstance<WorkTrackingSystemConnectionController>(Provider());
@@ -124,6 +130,7 @@ namespace Lighthouse.Backend.Tests.API
             if (policyType != null)
             {
                 chosen[policyType] = Activator.CreateInstance(policyType, units.Object)!;
+                chosen[typeof(ConnectionRemoval)] = ActivatorUtilities.CreateInstance<ConnectionRemoval>(new ServicesOverMocks(chosen));
             }
 
             return new ServicesOverMocks(chosen);

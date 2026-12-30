@@ -3,6 +3,8 @@ import Typography from "@mui/material/Typography";
 import type React from "react";
 import { useContext, useState } from "react";
 import AddItemTypeDialog from "../../../components/Common/ConnectionMapping/AddItemTypeDialog";
+import { COULD_NOT_LOAD_THE_MAPPING } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
+import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
 import { useConnectionAdditionalFields } from "../../../hooks/useConnectionAdditionalFields";
 import { useConnectionMapping } from "../../../hooks/useConnectionMapping";
 import { useReadWriteBackAgain } from "../../../hooks/useConnectionWriteBackMappings";
@@ -14,7 +16,6 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import ConnectionMappingLevels from "./ConnectionMappingLevels";
 import ConnectionWriteBack from "./ConnectionWriteBack";
 import CopyMappingDialog from "./CopyMappingDialog";
-import CouldNotLoad from "./CouldNotLoad";
 import LoneSpinner from "./LoneSpinner";
 import RemoveItemTypeDialog from "./RemoveItemTypeDialog";
 
@@ -38,7 +39,12 @@ const ConnectionMappingPanel: React.FC<{
 	const [editing, setEditing] = useState<Editing | undefined>(undefined);
 
 	if (mapping.isFailed) {
-		return <CouldNotLoad onTryAgain={mapping.askAgain} />;
+		return (
+			<CouldNotLoad
+				message={COULD_NOT_LOAD_THE_MAPPING}
+				onTryAgain={mapping.askAgain}
+			/>
+		);
 	}
 	const read = mapping.answer;
 	if (read === undefined) {

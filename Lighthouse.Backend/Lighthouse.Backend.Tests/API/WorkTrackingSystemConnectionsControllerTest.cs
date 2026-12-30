@@ -706,7 +706,7 @@ namespace Lighthouse.Backend.Tests.API
         private WorkTrackingSystemConnectionsController CreateSubject()
         {
             return new WorkTrackingSystemConnectionsController(
-                workTrackingSystemsFactoryMock.Object, readerMock.Object, storeMock.Object, workTrackingConnectorFactoryMock.Object, cryptoServiceMock.Object, licenseServiceMock.Object, oAuthCredentialRepositoryMock.Object, NobodyUsesAnyConnection(), new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object)));
+                workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object, NobodyUsesAnyConnection(), new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object)));
         }
 
         private static IWorkTrackingSystemConnectionUsage NobodyUsesAnyConnection()
@@ -754,7 +754,7 @@ namespace Lighthouse.Backend.Tests.API
                 [17] = [new FollowerGroup([ConnectionDefaultSetting.DependencyFieldForPortfolios, ConnectionDefaultSetting.EstimationForPortfolios], 1)],
             });
             var subject = new WorkTrackingSystemConnectionsController(
-                workTrackingSystemsFactoryMock.Object, readerMock.Object, storeMock.Object, workTrackingConnectorFactoryMock.Object, cryptoServiceMock.Object, licenseServiceMock.Object, oAuthCredentialRepositoryMock.Object, usage.Object, new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object)));
+                workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object, usage.Object, new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object)));
 
             var result = subject.GetWorkTrackingSystemConnections();
 

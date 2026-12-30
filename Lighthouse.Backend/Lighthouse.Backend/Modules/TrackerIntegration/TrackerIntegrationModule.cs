@@ -64,6 +64,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
             serviceCollection.AddScoped<IConnectionValidationService, ConnectionValidationService>();
             serviceCollection.AddScoped<ConnectionHealthCadence>();
             serviceCollection.AddScoped<ConnectionInUsePolicy>();
+            serviceCollection.AddScoped<ConnectionList>();
+            serviceCollection.AddScoped<ConnectionRemoval>();
             serviceCollection.AddScoped<IConnectionHealthQuery, ConnectionHealthQuery>();
             serviceCollection.AddScoped<IConnectionHealthCheck, ConnectionHealthCheck>();
             serviceCollection.AddScoped<IStaleConnectionHealthPass, StaleConnectionHealthPass>();

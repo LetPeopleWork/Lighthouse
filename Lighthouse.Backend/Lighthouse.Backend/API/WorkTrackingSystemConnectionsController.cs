@@ -4,9 +4,7 @@ using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Factories;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
-using Lighthouse.Backend.Models.OAuth;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
-using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Licensing.Application;
@@ -25,25 +23,23 @@ namespace Lighthouse.Backend.API
     {
         private readonly IWorkTrackingSystemFactory workTrackingSystemFactory;
         private readonly IConnectionReader connections;
+        private readonly ConnectionList connectionList;
         private readonly IConnectionStore store;
         private readonly IWorkTrackingConnectorFactory workTrackingConnectorFactory;
-        private readonly ICryptoService cryptoService;
         private readonly ILicenseService licenseService;
-        private readonly IOAuthCredentialReader oAuthCredentialReader;
         private readonly IWorkTrackingSystemConnectionUsage connectionUsage;
         private readonly IConnectionValidationService connectionValidationService;
 
         public WorkTrackingSystemConnectionsController(
-            IWorkTrackingSystemFactory workTrackingSystemFactory, IConnectionReader connections, IConnectionStore store, IWorkTrackingConnectorFactory workTrackingConnectorFactory, ICryptoService cryptoService, ILicenseService licenseService, IOAuthCredentialReader oAuthCredentialReader, IWorkTrackingSystemConnectionUsage connectionUsage,
+            IWorkTrackingSystemFactory workTrackingSystemFactory, IConnectionReader connections, ConnectionList connectionList, IConnectionStore store, IWorkTrackingConnectorFactory workTrackingConnectorFactory, ILicenseService licenseService, IWorkTrackingSystemConnectionUsage connectionUsage,
             IConnectionValidationService connectionValidationService)
         {
             this.workTrackingSystemFactory = workTrackingSystemFactory;
             this.connections = connections;
+            this.connectionList = connectionList;
             this.store = store;
             this.workTrackingConnectorFactory = workTrackingConnectorFactory;
-            this.cryptoService = cryptoService;
             this.licenseService = licenseService;
-            this.oAuthCredentialReader = oAuthCredentialReader;
             this.connectionUsage = connectionUsage;
             this.connectionValidationService = connectionValidationService;
         }
@@ -66,19 +62,14 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public ActionResult<IEnumerable<WorkTrackingSystemConnectionDto>> GetWorkTrackingSystemConnections()
         {
-            var existingConnections = connections.All();
-            var credentialsByConnectionId = oAuthCredentialReader.AllByConnection();
+            var listedConnections = connectionList.All();
             var usageByConnectionId = connectionUsage.ByConnection();
             var followerGroupsByConnectionId = connectionUsage.FollowerGroupsByConnection();
 
-            var connectionDtos = existingConnections.Select(c =>
-            {
-                credentialsByConnectionId.TryGetValue(c.Id, out var credential);
-                return new WorkTrackingSystemConnectionDto(c, credential, cryptoService)
-                    .WithUsage(
-                        usageByConnectionId.GetValueOrDefault(c.Id, ConnectionUsage.Unused),
-                        followerGroupsByConnectionId.GetValueOrDefault(c.Id) ?? []);
-            });
+            var connectionDtos = listedConnections.Select(listed => new WorkTrackingSystemConnectionDto(listed)
+                .WithUsage(
+                    usageByConnectionId.GetValueOrDefault(listed.Stored.Id, ConnectionUsage.Unused),
+                    followerGroupsByConnectionId.GetValueOrDefault(listed.Stored.Id) ?? []));
             return Ok(connectionDtos);
         }
 

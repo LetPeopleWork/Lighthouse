@@ -9,6 +9,7 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
+using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc;
@@ -45,6 +46,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
                 services.AddScoped<IPredefinedAdditionalFields, PredefinedAdditionalFields>();
                 services.AddScoped<IWorkTrackingSystemFactory, WorkTrackingSystemFactory>();
                 services.AddScoped<ConnectionInUsePolicy>();
+                services.AddScoped<ConnectionList>();
+                services.AddScoped<ConnectionRemoval>();
+                services.AddScoped(_ => Mock.Of<ICryptoService>());
                 services.AddScoped(_ => Mock.Of<IWorkTrackingConnectorFactory>(trackers => trackers.GetWorkTrackingConnector(WorkTrackingSystems.Jira) == tracker));
                 services.AddScoped(_ => Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
                 services.AddScoped(_ => Mock.Of<IConnectionValidationService>());

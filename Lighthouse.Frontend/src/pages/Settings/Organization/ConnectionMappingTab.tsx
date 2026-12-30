@@ -4,13 +4,14 @@ import Tabs from "@mui/material/Tabs";
 import type React from "react";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
+import { COULD_NOT_LOAD_THE_MAPPING } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
+import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
 import {
 	useConfiguredConnections,
 	useForgetConfiguredConnections,
 } from "../../../hooks/useConfiguredConnections";
 import ConnectionAdditionalFields from "./ConnectionAdditionalFields";
 import ConnectionMappingPanel from "./ConnectionMappingPanel";
-import CouldNotLoad from "./CouldNotLoad";
 import LoneSpinner from "./LoneSpinner";
 import MappingSection from "./MappingSection";
 
@@ -28,7 +29,10 @@ const ConnectionMappingTab: React.FC = () => {
 	if (connections.status === "failed" || connections.status === "refused") {
 		return (
 			<MappingSection>
-				<CouldNotLoad onTryAgain={forgetConnections} />
+				<CouldNotLoad
+					message={COULD_NOT_LOAD_THE_MAPPING}
+					onTryAgain={forgetConnections}
+				/>
 			</MappingSection>
 		);
 	}

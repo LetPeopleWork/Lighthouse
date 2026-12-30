@@ -1,7 +1,5 @@
 ﻿using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.OAuth;
-using Lighthouse.Backend.Platform.Encryption;
-using Lighthouse.Backend.Services.Interfaces;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
@@ -22,46 +20,26 @@ namespace Lighthouse.Backend.API.DTO
         {
         }
 
-        public WorkTrackingSystemConnectionDto(
-            WorkTrackingSystemConnection workTrackingSystemConnection,
-            OAuthCredential? oAuthCredential)
-            : this(workTrackingSystemConnection, oAuthCredential, secretReader: null)
-        {
-        }
-
         /// <summary>A connection shown with the additional fields a reader is meant to see, instead of the stored ones.</summary>
         public WorkTrackingSystemConnectionDto(
             WorkTrackingSystemConnection workTrackingSystemConnection,
             IEnumerable<AdditionalFieldDefinition> additionalFieldsAsServed)
-            : this(workTrackingSystemConnection, secretReader: null, additionalFieldsAsServed)
+            : this(workTrackingSystemConnection, workTrackingSystemConnection.Options.Select(option => ListedConnectionOption.Of(option)), additionalFieldsAsServed)
         {
         }
 
-        /// <summary>A connection whose sign-in was looked up; null says that none is stored. The other answers did not look and say nothing about it.</summary>
-        public WorkTrackingSystemConnectionDto(
-            WorkTrackingSystemConnection workTrackingSystemConnection,
-            OAuthCredential? oAuthCredential,
-            ICryptoService? secretReader)
-            : this(workTrackingSystemConnection, secretReader, workTrackingSystemConnection.AdditionalFieldDefinitions)
+        /// <summary>A connection of the list, whose sign-in was looked up. The other answers did not look and say nothing about it.</summary>
+        public WorkTrackingSystemConnectionDto(ListedConnection listed)
+            : this(listed.Stored, listed.Options, listed.Stored.AdditionalFieldDefinitions)
         {
-            var signsIn = AuthenticationMethodSchema.SignsInAtTheTracker(workTrackingSystemConnection);
-            if (oAuthCredential is null)
-            {
-                RequiresReconnect = signsIn;
-                return;
-            }
-
-            RequiresReconnect = oAuthCredential.Status is OAuthCredentialStatus.RefreshFailed or OAuthCredentialStatus.Disconnected;
-            if (signsIn)
-            {
-                GrantedRights = oAuthCredential.ConsentedRightsOn(workTrackingSystemConnection);
-                NeedsWriteConsent = oAuthCredential.LacksRightsFor(workTrackingSystemConnection);
-            }
+            RequiresReconnect = listed.SignIn.NeedsReconnect;
+            GrantedRights = listed.SignIn.GrantedRights;
+            NeedsWriteConsent = listed.SignIn.NeedsConsent;
         }
 
         private WorkTrackingSystemConnectionDto(
             WorkTrackingSystemConnection workTrackingSystemConnection,
-            ICryptoService? secretReader,
+            IEnumerable<ListedConnectionOption> options,
             IEnumerable<AdditionalFieldDefinition> additionalFields)
         {
             Id = workTrackingSystemConnection.Id;
@@ -75,7 +53,7 @@ namespace Lighthouse.Backend.API.DTO
                 .GetMethodsForSystem(workTrackingSystemConnection.WorkTrackingSystem)
                 .Select(AuthenticationMethodDto.FromSchema)
                 .ToList();
-            Options.AddRange(workTrackingSystemConnection.Options.Select(o => new WorkTrackingSystemConnectionOptionDto(o, secretReader)));
+            Options.AddRange(options.Select(option => new WorkTrackingSystemConnectionOptionDto(option)));
             AdditionalFieldDefinitions = [.. additionalFields.Select(f => new AdditionalFieldDefinitionDto(f))];
             WriteBackMappingDefinitions = [.. workTrackingSystemConnection.WriteBackMappingDefinitions.Select(m => new WriteBackMappingDefinitionDto(m))];
 

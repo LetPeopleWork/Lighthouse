@@ -162,6 +162,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth.ConnectionHealthCheck -> Lighthouse.Backend.Services.Implementation.Repositories.RepositoryBase`1",
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth.ConnectionHealthQuery -> Lighthouse.Backend.Services.Implementation.Repositories.ConnectionHealthVerdictRepository",
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth.ConnectionHealthQuery -> Lighthouse.Backend.Services.Implementation.Repositories.RepositoryBase`1",
+            // The API said which stored secret can still be read before the list left it.
+            "Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionList -> Lighthouse.Backend.Platform.Encryption.ICryptoService",
             // Existed before the move: ICryptoService was a loose platform interface the rule did not see.
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth.FreshOAuthToken -> Lighthouse.Backend.Platform.Encryption.ICryptoService",
             "Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth.FreshOAuthToken -> Lighthouse.Backend.Platform.Encryption.UnreadableSecretException",

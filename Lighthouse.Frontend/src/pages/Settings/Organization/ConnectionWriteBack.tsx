@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import type React from "react";
 import { useState } from "react";
 import WriteConsentAlert from "../../../components/Common/Connections/WriteConsentAlert";
+import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
 import { useRefreshConfiguredConnections } from "../../../hooks/useConfiguredConnections";
 import type { useConnectionAdditionalFields } from "../../../hooks/useConnectionAdditionalFields";
 import { useConnectionWriteBackMappings } from "../../../hooks/useConnectionWriteBackMappings";
@@ -12,7 +13,6 @@ import {
 	type WriteBackAppliesTo,
 } from "../../../models/WorkTracking/WriteBackMappingDefinition";
 import WriteBackMappingsEditor from "../Connections/WriteBackMappingsEditor";
-import CouldNotLoad from "./CouldNotLoad";
 import LevelSectionLabel from "./LevelSectionLabel";
 import LoneSpinner from "./LoneSpinner";
 import { isStale, refusalOfASave } from "./savedOnItsOwn";

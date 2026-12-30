@@ -11,6 +11,7 @@ using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
@@ -26,8 +27,7 @@ namespace Lighthouse.Backend.API
 #pragma warning disable S6960
     public class WorkTrackingSystemConnectionController(
         IConnectionReader connectionReader,
-        IConnectionStore connectionStore,
-        ConnectionInUsePolicy connectionInUsePolicy,
+        ConnectionRemoval connectionRemoval,
         ILicenseService licenseService,
         IWorkTrackingConnectorFactory workTrackingConnectorFactory,
         IConnectionSaveService connectionSaveService)
@@ -152,21 +152,14 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<ActionResult> DeleteWorkTrackingSystemConnectionAsync(int workTrackingSystemConnectionId)
         {
-            if (!connectionReader.Exists(workTrackingSystemConnectionId))
+            var outcome = await connectionRemoval.Remove(workTrackingSystemConnectionId);
+            return outcome switch
             {
-                return NotFound();
-            }
-
-            var refusal = connectionInUsePolicy.RefusalToDelete(workTrackingSystemConnectionId);
-            if (refusal != null)
-            {
-                return Conflict(refusal);
-            }
-
-            connectionStore.Remove(workTrackingSystemConnectionId);
-            await connectionStore.SaveChanges();
-
-            return Ok();
+                ConnectionRemovalOutcome.NotFound => NotFound(),
+                ConnectionRemovalOutcome.InUse inUse => Conflict(inUse.Reason),
+                ConnectionRemovalOutcome.Removed => Ok(),
+                _ => throw new UnreachableException($"No answer is written for {outcome}."),
+            };
         }
 
         private static List<WorkTrackingSystemConnectionOption> OptionsWithACleanAddress(

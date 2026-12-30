@@ -9,6 +9,7 @@ import {
 	fieldsChangedSince,
 	whyUpdate,
 } from "../../../components/Common/Connection/whatASaveAsks";
+import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
 import { useRefreshConfiguredConnections } from "../../../hooks/useConfiguredConnections";
 import { useConnectionAdditionalFields } from "../../../hooks/useConnectionAdditionalFields";
 import { useReadWriteBackAgain } from "../../../hooks/useConnectionWriteBackMappings";
@@ -19,7 +20,6 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import AdditionalFieldsEditor from "../Connections/AdditionalFieldsEditor";
-import CouldNotLoad from "./CouldNotLoad";
 import LoneSpinner from "./LoneSpinner";
 import { isStale, refusalOfASave } from "./savedOnItsOwn";
 

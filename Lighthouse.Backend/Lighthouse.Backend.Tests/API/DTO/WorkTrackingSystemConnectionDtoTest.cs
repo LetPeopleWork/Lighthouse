@@ -7,8 +7,10 @@ using Lighthouse.Backend.Models.Encryption;
 using Lighthouse.Backend.Models.OAuth;
 using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.Encryption;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 
 namespace Lighthouse.Backend.Tests.API.DTO
 {
@@ -223,7 +225,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "Api Token", Value = CryptoWith("key-in-use", 1).Encrypt("still-reads"), IsSecret = true });
             connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = "Personal Access Token", Value = CryptoWith("key-that-is-gone", 2).Encrypt("lost"), IsSecret = true });
 
-            var wire = JsonNode.Parse(JsonSerializer.Serialize(new WorkTrackingSystemConnectionDto(connection, oAuthCredential: null, CryptoWith("key-in-use", 1)), AsTheWireSendsIt))!;
+            var wire = WhatTheListSends(connection, credential: null);
 
             var options = wire["options"]!.AsArray().Select(option => $"{option!["key"]}: '{option["value"]}' {(option.AsObject().TryGetPropertyValue("secretState", out var state) ? state?.GetValue<string>() ?? "null" : "left out")}");
             Assert.That(options, Is.EqualTo(TheOptionsOfAConnectionWithALostSecret),
@@ -295,6 +297,18 @@ namespace Lighthouse.Backend.Tests.API.DTO
         }
 
         private static JsonNode WhatTheListSends(WorkTrackingSystemConnection connection, OAuthCredential? credential)
-            => JsonNode.Parse(JsonSerializer.Serialize(new WorkTrackingSystemConnectionDto(connection, credential), AsTheWireSendsIt))!;
+        {
+            var reader = Mock.Of<IConnectionReader>(connections => connections.All() == new[] { connection });
+            var stored = new Dictionary<int, OAuthCredential>();
+            if (credential is not null)
+            {
+                stored[connection.Id] = credential;
+            }
+
+            var signIns = Mock.Of<IOAuthCredentialReader>(credentials => credentials.AllByConnection() == stored);
+            var listed = new ConnectionList(reader, signIns, CryptoWith("key-in-use", 1)).All().Single();
+
+            return JsonNode.Parse(JsonSerializer.Serialize(new WorkTrackingSystemConnectionDto(listed), AsTheWireSendsIt))!;
+        }
     }
 }
