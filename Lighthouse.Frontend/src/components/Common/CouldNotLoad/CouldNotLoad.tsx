@@ -7,7 +7,8 @@ import type React from "react";
 interface CouldNotLoadProps {
 	message: string;
 	buttonText?: string;
-	onTryAgain: () => void;
+	/** Left out when reading again cannot help. */
+	onTryAgain?: () => void;
 }
 
 const CouldNotLoad: React.FC<CouldNotLoadProps> = ({
@@ -20,9 +21,11 @@ const CouldNotLoad: React.FC<CouldNotLoadProps> = ({
 		<Typography variant="body2" color="text.secondary">
 			{message}
 		</Typography>
-		<Button size="small" onClick={onTryAgain}>
-			{buttonText}
-		</Button>
+		{onTryAgain && (
+			<Button size="small" onClick={onTryAgain}>
+				{buttonText}
+			</Button>
+		)}
 	</Box>
 );
 

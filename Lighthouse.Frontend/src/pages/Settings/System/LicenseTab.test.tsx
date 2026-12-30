@@ -499,9 +499,7 @@ describe("the ways into the License tab", () => {
 			licensingService: aLicensingService(NO_LICENSE),
 			elsewhere: (
 				<CreateConnectionWizard
-					getSupportedSystems={vi
-						.fn()
-						.mockResolvedValue([wizardOfASystemWithOAuth])}
+					trackers={{ status: "ready", trackers: [wizardOfASystemWithOAuth] }}
 					validateConnection={vi.fn().mockResolvedValue({ isValid: true })}
 					saveConnection={vi.fn()}
 					onCancel={vi.fn()}

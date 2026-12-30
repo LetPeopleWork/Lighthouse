@@ -63,7 +63,7 @@ it("hides a password while it is typed in the create wizard, and no other field"
 	await renderWithTerms(
 		<MemoryRouter>
 			<CreateConnectionWizard
-				getSupportedSystems={() => Promise.resolve([system])}
+				trackers={{ status: "ready", trackers: [system] }}
 				validateConnection={vi.fn()}
 				saveConnection={vi.fn()}
 				onCancel={vi.fn()}

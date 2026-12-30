@@ -12,7 +12,7 @@ export interface TrackersFillingEveryLevel {
 
 /** The supported trackers whose connection fills every level, as the server describes them. */
 export function useTrackersFillingEveryLevel(): TrackersFillingEveryLevel {
-	const { workTrackingSystemService } = useContext(ApiServiceContext);
+	const { connectionsApi } = useContext(ApiServiceContext);
 	const [read, setRead] = useState<TrackersFillingEveryLevel>({
 		settled: false,
 		trackers: undefined,
@@ -24,7 +24,7 @@ export function useTrackersFillingEveryLevel(): TrackersFillingEveryLevel {
 			if (current) setRead({ settled: true, trackers });
 		};
 		Promise.resolve()
-			.then(() => workTrackingSystemService.getWorkTrackingSystems())
+			.then(() => connectionsApi.getTrackers())
 			.then((supported) => settle(trackersFillingEveryLevel(supported)))
 			.catch((error) => {
 				console.error("Error reading the supported trackers", error);
@@ -33,7 +33,7 @@ export function useTrackersFillingEveryLevel(): TrackersFillingEveryLevel {
 		return () => {
 			current = false;
 		};
-	}, [workTrackingSystemService]);
+	}, [connectionsApi]);
 
 	return read;
 }

@@ -1,11 +1,8 @@
 import { useState } from "react";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
 import type { IConnectionValidationResult } from "../../../models/WorkTracking/ConnectionValidationResult";
-import type {
-	IAuthenticationMethod,
-	IWorkTrackingSystemConnection,
-} from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { EnteredConnection } from "../../../models/WorkTracking/EnteredConnection";
+import type { IAuthenticationMethod } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/WorkTrackingSystemOption";
 import { ApiError } from "../../../services/Api/ApiError";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -16,6 +13,7 @@ import {
 	savingSignsOut,
 	unexplainedRefusalCopy,
 } from "./connectionFormRules";
+import { useAnswersInTime } from "./useAnswersInTime";
 
 const REFUSED_STATUS = 400;
 const CONFLICT_STATUS = 409;
@@ -45,18 +43,20 @@ function resolveValidationErrorMessage(
 
 interface ConnectionSaveInputs {
 	name: string;
-	selectedWorkTrackingSystem: IWorkTrackingSystemConnection | null;
+	selectedWorkTrackingSystem: Pick<
+		EnteredConnection,
+		"id" | "workTrackingSystem"
+	> | null;
 	selectedAuthMethod: IAuthenticationMethod | null;
 	allOptions: IWorkTrackingSystemOption[];
-	additionalFields: IAdditionalFieldDefinition[];
 	/** What the form was first filled from; absent while a connection is being created. */
 	loaded?: LoadedSignIn;
 	validateConnectionSettings: (
-		connection: IWorkTrackingSystemConnection,
+		connection: EnteredConnection,
 	) => Promise<IConnectionValidationResult>;
-	saveConnectionSettings: (
-		connection: IWorkTrackingSystemConnection,
-	) => Promise<unknown>;
+	saveConnectionSettings: (connection: EnteredConnection) => Promise<unknown>;
+	/** Called once the save is stored, unless the form was left meanwhile. */
+	onSaved?: () => void;
 }
 
 export const useConnectionSave = ({
@@ -64,10 +64,10 @@ export const useConnectionSave = ({
 	selectedWorkTrackingSystem,
 	selectedAuthMethod,
 	allOptions,
-	additionalFields,
 	loaded,
 	validateConnectionSettings,
 	saveConnectionSettings,
+	onSaved,
 }: ConnectionSaveInputs) => {
 	const { getTerm } = useTerminology();
 	const workTrackingSystemTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
@@ -85,7 +85,10 @@ export const useConnectionSave = ({
 		loaded,
 	};
 
+	const { beforeAsking, disregardEarlierAnswers } = useAnswersInTime();
+
 	const clearValidationFeedback = () => {
+		disregardEarlierAnswers();
 		setValidationErrorMessage(null);
 		setValidationTechnicalDetails(null);
 	};
@@ -108,10 +111,14 @@ export const useConnectionSave = ({
 	};
 
 	const passesTheCheck = async (
-		connection: IWorkTrackingSystemConnection,
+		connection: EnteredConnection,
 	): Promise<boolean> => {
+		const isInTime = beforeAsking();
 		try {
 			const verdict = await validateConnectionSettings(connection);
+			if (!isInTime()) {
+				return false;
+			}
 			if (!verdict.isValid) {
 				// The connector knows which field it could not find, which credential was refused,
 				// what the work tracking system answered. Saying our own sentence over the top of
@@ -124,6 +131,9 @@ export const useConnectionSave = ({
 			}
 			return verdict.isValid;
 		} catch (error) {
+			if (!isInTime()) {
+				return false;
+			}
 			const { message, details } = resolveValidationErrorMessage(
 				error,
 				workTrackingSystemTerm,
@@ -137,7 +147,8 @@ export const useConnectionSave = ({
 		}
 	};
 
-	const save = async (connection: IWorkTrackingSystemConnection) => {
+	const save = async (connection: EnteredConnection) => {
+		const isInTime = beforeAsking();
 		try {
 			await saveConnectionSettings(connection);
 		} catch (error) {
@@ -151,6 +162,9 @@ export const useConnectionSave = ({
 			}
 			throw error;
 		}
+		if (isInTime()) {
+			onSaved?.();
+		}
 	};
 
 	const handleSave = async () => {
@@ -160,15 +174,12 @@ export const useConnectionSave = ({
 
 		clearValidationFeedback();
 
-		const connection: IWorkTrackingSystemConnection = {
+		const connection: EnteredConnection = {
 			id: selectedWorkTrackingSystem.id,
 			name,
 			workTrackingSystem: selectedWorkTrackingSystem.workTrackingSystem,
 			options: allOptions,
 			authenticationMethodKey: selectedAuthMethod.key,
-			workTrackingSystemGetDataRetrievalDisplayName:
-				selectedWorkTrackingSystem.workTrackingSystemGetDataRetrievalDisplayName,
-			additionalFieldDefinitions: additionalFields,
 			concurrencyToken: loaded?.concurrencyToken,
 		};
 

@@ -18,8 +18,9 @@ import { useBaseUrl } from "../../../hooks/useBaseUrl";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { connectionMappingPathFor } from "../../../models/Settings/settingsAreas";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
 import type { IConnectionValidationResult } from "../../../models/WorkTracking/ConnectionValidationResult";
+import type { EnteredConnection } from "../../../models/WorkTracking/EnteredConnection";
+import type { TrackerTemplate } from "../../../models/WorkTracking/TrackerTemplate";
 import type {
 	IAuthenticationMethod,
 	IWorkTrackingSystemConnection,
@@ -29,11 +30,13 @@ import { useTerminology } from "../../../services/TerminologyContext";
 import AuthMethodDropdown from "../Connections/AuthMethodDropdown";
 import OAuthAuthForm from "../Connections/OAuthAuthForm";
 import ReconnectBanner from "../Connections/ReconnectBanner";
+import CouldNotLoad from "../CouldNotLoad/CouldNotLoad";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import ValidationActions from "../ValidationActions/ValidationActions";
 import ConnectionAuthSection from "./ConnectionAuthSection";
 import {
 	addressOf,
+	CONNECTION_COPY,
 	emptyOptionsOf,
 	fieldsOfNewConnection,
 	fieldsOfStoredConnection,
@@ -49,15 +52,24 @@ import SecretHandlingNotice, {
 } from "./SecretHandlingNotice";
 import { useConnectionSave } from "./useConnectionSave";
 
+/** A stored connection together with the ways its tracker offers to sign in. */
+export type ConnectionWithSignIns = EnteredConnection &
+	Pick<
+		IWorkTrackingSystemConnection,
+		| "availableAuthenticationMethods"
+		| "requiresReconnect"
+		| "grantedRights"
+		| "needsWriteConsent"
+	>;
+
 interface ModifyConnectionSettingsProps {
 	title: string;
-	getSupportedSystems: () => Promise<IWorkTrackingSystemConnection[]>;
-	getConnectionSettings: () => Promise<IWorkTrackingSystemConnection | null>;
-	saveConnectionSettings: (
-		connection: IWorkTrackingSystemConnection,
-	) => Promise<unknown>;
+	getSupportedSystems: () => Promise<TrackerTemplate[]>;
+	getConnectionSettings: () => Promise<ConnectionWithSignIns | null>;
+	saveConnectionSettings: (connection: EnteredConnection) => Promise<unknown>;
+	onSaved?: () => void;
 	validateConnectionSettings: (
-		connection: IWorkTrackingSystemConnection,
+		connection: EnteredConnection,
 	) => Promise<IConnectionValidationResult>;
 	disableSave?: boolean;
 	saveTooltip?: string;
@@ -68,14 +80,16 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 	getSupportedSystems,
 	getConnectionSettings,
 	saveConnectionSettings,
+	onSaved,
 	validateConnectionSettings,
 	disableSave = false,
 	saveTooltip = "",
 }) => {
 	const [loading, setLoading] = useState(true);
+	const [loadFailed, setLoadFailed] = useState(false);
 	const [name, setName] = useState("");
 	const [selectedWorkTrackingSystem, setSelectedWorkTrackingSystem] =
-		useState<IWorkTrackingSystemConnection | null>(null);
+		useState<ConnectionWithSignIns | null>(null);
 	const [selectedAuthMethod, setSelectedAuthMethod] =
 		useState<IAuthenticationMethod | null>(null);
 	const [loaded, setLoaded] = useState<LoadedSignIn>();
@@ -85,12 +99,9 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 	const [otherOptions, setOtherOptions] = useState<IWorkTrackingSystemOption[]>(
 		[],
 	);
-	const [additionalFields, setAdditionalFields] = useState<
-		IAdditionalFieldDefinition[]
-	>([]);
-	const [supportedSystems, setSupportedSystems] = useState<
-		IWorkTrackingSystemConnection[]
-	>([]);
+	const [supportedSystems, setSupportedSystems] = useState<TrackerTemplate[]>(
+		[],
+	);
 	const isEditMode = loaded !== undefined;
 	const { getTerm } = useTerminology();
 	const workTrackingSystemTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
@@ -98,18 +109,18 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 	const canUsePremiumFeatures = licenseStatus?.canUsePremiumFeatures ?? true;
 	const baseUrl = useBaseUrl();
 
-	const showFieldsOfNewConnection = useCallback(
-		(system: IWorkTrackingSystemConnection) => {
-			const fields = fieldsOfNewConnection(system);
-			setSelectedWorkTrackingSystem(system);
-			setName(system.name);
-			setSelectedAuthMethod(fields.method);
-			setAuthOptions(fields.authOptions);
-			setOtherOptions(fields.otherOptions);
-			setAdditionalFields(system.additionalFieldDefinitions ?? []);
-		},
-		[],
-	);
+	const showFieldsOfNewConnection = useCallback((system: TrackerTemplate) => {
+		const fields = fieldsOfNewConnection(system);
+		setSelectedWorkTrackingSystem({
+			...system,
+			id: null,
+			authenticationMethodKey: fields.method?.key ?? "",
+		});
+		setName(system.name);
+		setSelectedAuthMethod(fields.method);
+		setAuthOptions(fields.authOptions);
+		setOtherOptions(fields.otherOptions);
+	}, []);
 
 	const showAuthSection = useMemo(() => {
 		const methods =
@@ -119,15 +130,19 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		return true;
 	}, [selectedWorkTrackingSystem]);
 
-	useEffect(() => {
-		const fetchData = async () => {
+	const fetchData = useCallback(
+		async (isStillWanted: () => boolean) => {
 			setLoading(true);
+			setLoadFailed(false);
 			try {
 				const [systems, existingConnection] = await Promise.all([
 					getSupportedSystems(),
 					getConnectionSettings(),
 				]);
 
+				if (!isStillWanted()) {
+					return;
+				}
 				setSupportedSystems(systems);
 
 				if (existingConnection) {
@@ -145,9 +160,6 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 
 					setAuthOptions(fields.authOptions);
 					setOtherOptions(fields.otherOptions);
-					setAdditionalFields(
-						existingConnection.additionalFieldDefinitions ?? [],
-					);
 				} else if (systems.length > 0) {
 					// Create mode — select the first system as default
 					setLoaded(undefined);
@@ -155,15 +167,23 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 				}
 			} catch (error) {
 				console.error("Error fetching connection data:", error);
+				setLoadFailed(true);
 			} finally {
 				setLoading(false);
 			}
-		};
+		},
+		[getSupportedSystems, getConnectionSettings, showFieldsOfNewConnection],
+	);
 
-		fetchData().catch((error) => {
+	useEffect(() => {
+		let isOpen = true;
+		fetchData(() => isOpen).catch((error) => {
 			console.error("Error fetching connection data:", error);
 		});
-	}, [getSupportedSystems, getConnectionSettings, showFieldsOfNewConnection]);
+		return () => {
+			isOpen = false;
+		};
+	}, [fetchData]);
 
 	const allOptions = useMemo(
 		() => [...authOptions, ...otherOptions],
@@ -215,10 +235,10 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		selectedWorkTrackingSystem,
 		selectedAuthMethod,
 		allOptions,
-		additionalFields,
 		loaded,
 		validateConnectionSettings,
 		saveConnectionSettings,
+		onSaved,
 	});
 
 	const handleSystemChange = (event: SelectChangeEvent<string>) => {
@@ -286,6 +306,23 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		isEditMode && selectedWorkTrackingSystem?.id != null
 			? connectionMappingPathFor(selectedWorkTrackingSystem.id)
 			: undefined;
+
+	if (loadFailed) {
+		return (
+			<Container maxWidth={false}>
+				<Typography variant="h4" sx={{ mb: 2 }}>
+					{title}
+				</Typography>
+				<CouldNotLoad
+					message={CONNECTION_COPY.formNotLoaded}
+					buttonText="Retry"
+					onTryAgain={() => {
+						fetchData(() => true).catch(() => undefined);
+					}}
+				/>
+			</Container>
+		);
+	}
 
 	return (
 		<LoadingAnimation isLoading={loading} hasError={false}>

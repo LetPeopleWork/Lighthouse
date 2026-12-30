@@ -903,13 +903,7 @@ describe("Write-back and the connection page", () => {
 	});
 
 	it("shows no write-back on the connection page and saves the connection without a mapping list", async () => {
-		const put = vi.fn((_url: string, _body: object) =>
-			Promise.resolve({ data: aConnectionThatWritesBack() }),
-		);
-		vi.spyOn(axios, "create").mockReturnValue({
-			put,
-		} as unknown as AxiosInstance);
-		const service = new WorkTrackingSystemService();
+		const save = vi.fn(async (_connection: object) => {});
 		await renderWithTerms(
 			<MemoryRouter>
 				<ModifyConnectionSettings
@@ -918,9 +912,7 @@ describe("Write-back and the connection page", () => {
 					getConnectionSettings={vi
 						.fn()
 						.mockResolvedValue(aConnectionThatWritesBack())}
-					saveConnectionSettings={(connection) =>
-						service.updateWorkTrackingSystemConnection(connection)
-					}
+					saveConnectionSettings={save}
 					validateConnectionSettings={vi
 						.fn()
 						.mockResolvedValue({ isValid: true })}
@@ -935,8 +927,8 @@ describe("Write-back and the connection page", () => {
 		expect(screen.queryByText(NeedsMoreRights)).not.toBeInTheDocument();
 		await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
-		await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
-		expect(put.mock.calls[0]?.[1]).not.toHaveProperty(
+		await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+		expect(save.mock.calls[0]?.[0]).not.toHaveProperty(
 			"writeBackMappingDefinitions",
 		);
 	});

@@ -258,14 +258,10 @@ const renderTheApp = ({
 	vi.mocked(
 		workTrackingSystemService.getConfiguredWorkTrackingSystems,
 	).mockImplementation(() => theListAnswer(list));
-	vi.mocked(workTrackingSystemService.getWorkTrackingSystems).mockResolvedValue(
-		[AZURE_DEVOPS_AS_OFFERED],
-	);
 	const connectionsApi = createMockConnectionsApi();
 	connectionsApi.getConnections.mockImplementation(() => theListAnswer(list));
-	vi.mocked(
-		workTrackingSystemService.validateWorkTrackingSystemConnection,
-	).mockResolvedValue({ isValid: true });
+	connectionsApi.getTrackers.mockResolvedValue([AZURE_DEVOPS_AS_OFFERED]);
+	connectionsApi.checkConnection.mockResolvedValue({ isValid: true });
 	const portfolioService = createMockPortfolioService();
 	portfolioService.getPortfolios = vi
 		.fn()
@@ -541,15 +537,13 @@ describe("the connections live in System, Connections", () => {
 
 	it("a connection created in the wizard is listed on return to the tab, not the list from before", async () => {
 		const user = userEvent.setup();
-		const { workTrackingSystemService, connectionsApi } = renderTheApp({
+		const { connectionsApi } = renderTheApp({
 			address: "/settings/system/connections",
 			list: [NORTHWIND_JIRA_NEEDING_RECONNECT],
 		});
 		await expectTheListShows(await theConnectionsTab(), ["Northwind Jira"]);
 		const created = aConnection(3, "Northwind Azure", "AzureDevOps");
-		vi.mocked(
-			workTrackingSystemService.addNewWorkTrackingSystemConnection,
-		).mockResolvedValue(created);
+		connectionsApi.saveConnection.mockResolvedValue(created);
 		connectionsApi.getConnections.mockResolvedValue([
 			NORTHWIND_JIRA_NEEDING_RECONNECT,
 			created,

@@ -94,7 +94,10 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
                 .AddDataLoader<ConnectionLoader>()
                 .AddType<ConnectionType>()
                 .AddTypeExtension<ConnectionFields>()
-                .AddTypeExtension<DeleteConnectionField>();
+                .AddTypeExtension<DeleteConnectionField>()
+                .AddTypeExtension<TrackerFields>()
+                .AddTypeExtension<CheckConnectionField>()
+                .AddInputObjectType<ConnectionToCheckInput>(input => input.Name("ConnectionToCheck"));
 
         private const string UseStubOAuthProviderConfigKey = "Lighthouse:OAuth:UseStubProvider";
 

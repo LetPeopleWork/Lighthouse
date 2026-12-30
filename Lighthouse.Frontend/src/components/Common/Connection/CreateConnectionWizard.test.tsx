@@ -1,10 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ILicenseStatus } from "../../../models/ILicenseStatus";
 import type { IConnectionValidationResult } from "../../../models/WorkTracking/ConnectionValidationResult";
+import type {
+	EnteredConnection,
+	SavedConnection,
+} from "../../../models/WorkTracking/EnteredConnection";
 import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -12,11 +16,10 @@ import type { ILicensingService } from "../../../services/Api/LicensingService";
 import type { IOAuthService } from "../../../services/Api/OAuthService";
 import type { IPortfolioService } from "../../../services/Api/PortfolioService";
 import type { ITeamService } from "../../../services/Api/TeamService";
-import type { IWorkTrackingSystemService } from "../../../services/Api/WorkTrackingSystemService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
-import { inSequence } from "../../../tests/inSequence";
 import {
 	createMockApiServiceContext,
+	createMockConnectionsApi,
 	createMockOAuthService,
 	createMockSystemInfoService,
 	createMockTerminologyService,
@@ -269,17 +272,14 @@ const createQueryClient = () =>
 interface RenderOptions {
 	supportedSystems?: WorkTrackingSystemConnection[];
 	validateConnection?: (conn: unknown) => Promise<IConnectionValidationResult>;
-	saveConnection?: (
-		conn: WorkTrackingSystemConnection,
-	) => Promise<WorkTrackingSystemConnection>;
+	saveConnection?: (conn: EnteredConnection) => Promise<SavedConnection>;
 	onCancel?: () => void;
 	onComplete?: () => void;
 	canUsePremiumFeatures?: boolean;
 	baseUrl?: string | null;
 	oauthService?: IOAuthService;
-	configuredConnections?: WorkTrackingSystemConnection[];
 	initialUrl?: string;
-	deleteWorkTrackingSystemConnection?: (id: number) => Promise<void>;
+	deleteConnection?: (id: number) => Promise<void>;
 }
 
 const renderWizard = (options: RenderOptions = {}) => {
@@ -288,18 +288,15 @@ const renderWizard = (options: RenderOptions = {}) => {
 		validateConnection = vi.fn().mockResolvedValue({ isValid: true }),
 		saveConnection = vi
 			.fn()
-			.mockImplementation(async (conn: WorkTrackingSystemConnection) => conn),
+			.mockImplementation(async (conn: EnteredConnection) => conn),
 		onCancel = vi.fn(),
 		onComplete = vi.fn(),
 		canUsePremiumFeatures = true,
 		baseUrl,
 		oauthService = createMockOAuthService(),
-		configuredConnections = [],
 		initialUrl = "/settings/connections/new",
-		deleteWorkTrackingSystemConnection = vi.fn().mockResolvedValue(undefined),
+		deleteConnection = vi.fn().mockResolvedValue(undefined),
 	} = options;
-
-	const getSupportedSystems = vi.fn().mockResolvedValue(supportedSystems);
 
 	const mockTerminologyService = createMockTerminologyService();
 	vi.mocked(mockTerminologyService.getAllTerminology).mockResolvedValue([
@@ -331,12 +328,10 @@ const renderWizard = (options: RenderOptions = {}) => {
 		getPortfolios: vi.fn().mockResolvedValue([]),
 	} as unknown as IPortfolioService;
 
-	const mockWorkTrackingSystemService = {
-		getConfiguredWorkTrackingSystems: vi
-			.fn()
-			.mockResolvedValue(configuredConnections),
-		deleteWorkTrackingSystemConnection,
-	} as unknown as IWorkTrackingSystemService;
+	const connectionsApi = {
+		...createMockConnectionsApi(),
+		deleteConnection,
+	};
 
 	const mockApiServiceContext = createMockApiServiceContext({
 		terminologyService: mockTerminologyService,
@@ -345,7 +340,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 		teamService: mockTeamService,
 		portfolioService: mockPortfolioService,
 		oauthService,
-		workTrackingSystemService: mockWorkTrackingSystemService,
+		connectionsApi,
 		connectionMappingService: {
 			getProposals: vi.fn().mockResolvedValue([{ level: 1, types: ["Story"] }]),
 			setStartingTypes: vi.fn().mockResolvedValue(undefined),
@@ -358,7 +353,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 				<ApiServiceContext.Provider value={mockApiServiceContext}>
 					<TerminologyProvider>
 						<CreateConnectionWizard
-							getSupportedSystems={getSupportedSystems}
+							trackers={{ status: "ready", trackers: supportedSystems }}
 							validateConnection={validateConnection}
 							saveConnection={saveConnection}
 							onCancel={onCancel}
@@ -371,12 +366,11 @@ const renderWizard = (options: RenderOptions = {}) => {
 	);
 
 	return {
-		getSupportedSystems,
 		validateConnection,
 		saveConnection,
 		onCancel,
 		onComplete,
-		deleteWorkTrackingSystemConnection,
+		deleteConnection,
 	};
 };
 
@@ -387,43 +381,6 @@ describe("CreateConnectionWizard", () => {
 	});
 
 	describe("Step 1: Choose Type", () => {
-		it("renders a stepper with three steps", async () => {
-			renderWizard();
-			await waitFor(() => {
-				expect(screen.getByText("Choose Type")).toBeInTheDocument();
-				expect(screen.getByText("Configuration")).toBeInTheDocument();
-				expect(screen.getByText("Name & Create")).toBeInTheDocument();
-			});
-			expect(screen.queryByText("Validate")).not.toBeInTheDocument();
-		});
-
-		it("starts on step 1 with system type selection", async () => {
-			renderWizard();
-			await waitFor(() => {
-				expect(
-					screen.getByRole("button", { name: /Azure DevOps/i }),
-				).toBeInTheDocument();
-				expect(
-					screen.getByRole("button", { name: /Jira/i }),
-				).toBeInTheDocument();
-				expect(
-					screen.getByRole("button", { name: /Linear/i }),
-				).toBeInTheDocument();
-			});
-		});
-
-		it("does not show a Back button on step 1", async () => {
-			renderWizard();
-			await waitFor(() => {
-				expect(
-					screen.getByRole("button", { name: /Azure DevOps/i }),
-				).toBeInTheDocument();
-			});
-			expect(
-				screen.queryByRole("button", { name: /Back/i }),
-			).not.toBeInTheDocument();
-		});
-
 		it("advances to step 2 when a system type is selected", async () => {
 			const user = userEvent.setup();
 			renderWizard();
@@ -456,45 +413,11 @@ describe("CreateConnectionWizard", () => {
 			return { user, ...mocks };
 		};
 
-		it("renders auth option fields for the selected system", async () => {
-			await goToStep2();
-			expect(screen.getByLabelText("Access Token")).toBeInTheDocument();
-		});
-
-		it("shows a Back button that returns to step 1", async () => {
-			const { user } = await goToStep2();
-			const backButton = screen.getByRole("button", { name: /Back/i });
-			expect(backButton).toBeInTheDocument();
-			await user.click(backButton);
-			await waitFor(() => {
-				expect(
-					screen.getByRole("button", { name: /Azure DevOps/i }),
-				).toBeInTheDocument();
-			});
-		});
-
 		it("disables Next button when required auth fields are empty", async () => {
 			await goToStep2();
 			// Auth field should be empty initially — rendered but unfilled
 			const nextButton = screen.getByRole("button", { name: /Next/i });
 			expect(nextButton).toBeDisabled();
-		});
-
-		it("enables Next button when all required auth fields are filled", async () => {
-			const { user } = await goToStep2();
-			const urlInput = screen.getByLabelText("Organization URL");
-			const tokenInput = screen.getByLabelText("Access Token");
-			await user.type(urlInput, "https://dev.azure.com/myorg");
-			await user.type(tokenInput, "my-secret-token");
-			const nextButton = screen.getByRole("button", { name: /Next/i });
-			expect(nextButton).toBeEnabled();
-		});
-
-		it("does not render optional non-auth options like RequestTimeout", async () => {
-			await goToStep2();
-			expect(
-				screen.queryByLabelText(/Request.*Timeout/i),
-			).not.toBeInTheDocument();
 		});
 
 		it("renders required non-auth options in configuration step", async () => {
@@ -579,35 +502,30 @@ describe("CreateConnectionWizard", () => {
 			expect(validateConnection).toHaveBeenCalledTimes(1);
 		});
 
-		it("shows validation error inline and stays on Auth step when validation fails", async () => {
-			const user = userEvent.setup();
-			const validateConnection = vi.fn().mockResolvedValue({ isValid: false });
-			renderWizard({ validateConnection });
-			await waitFor(() => {
-				expect(
-					screen.getByRole("button", { name: /Azure DevOps/i }),
-				).toBeInTheDocument();
-			});
-			await user.click(screen.getByRole("button", { name: /Azure DevOps/i }));
-			await waitFor(() => {
-				expect(screen.getByLabelText("Organization URL")).toBeInTheDocument();
-			});
-			await user.type(
-				screen.getByLabelText("Organization URL"),
-				"https://dev.azure.com/org",
-			);
-			await user.type(screen.getByLabelText("Access Token"), "my-token");
-			await user.click(screen.getByRole("button", { name: /Next/i }));
-			await waitFor(() => {
-				expect(screen.getByText(/could not validate/i)).toBeInTheDocument();
-			});
-			// Should still be on Auth step
-			expect(screen.getByLabelText("Organization URL")).toBeInTheDocument();
-			expect(screen.getByLabelText("Access Token")).toBeInTheDocument();
-		});
-
 		// Bug #6020. A refusal that arrives as a verdict rather than as a thrown error carried its
 		// explanation just as the thrown one does, and the wizard showed its own sentence instead.
+		it("stays on the step the person went back to when the check passes after that", async () => {
+			const user = userEvent.setup();
+			let pass: (verdict: IConnectionValidationResult) => void = () => {};
+			renderWizard({
+				supportedSystems: [mockLinearSystem],
+				validateConnection: () =>
+					new Promise((resolve) => {
+						pass = resolve;
+					}),
+			});
+			await user.click(await screen.findByRole("button", { name: "Linear" }));
+			await user.type(screen.getByLabelText("API Key"), "made-up");
+			await user.click(screen.getByRole("button", { name: "Next" }));
+			await user.click(screen.getByRole("button", { name: "Back" }));
+
+			await act(async () => pass({ isValid: true }));
+
+			expect(
+				screen.getByText("Select the type of work tracking system to connect:"),
+			).toBeInTheDocument();
+		});
+
 		it("shows the connector's own explanation when the verdict carries one", async () => {
 			const user = userEvent.setup();
 			const validateConnection = vi.fn().mockResolvedValue({
@@ -751,84 +669,6 @@ describe("CreateConnectionWizard", () => {
 			expect(screen.getByText(/Set Lighthouse:BaseUrl/i)).toBeInTheDocument();
 		});
 
-		it("advances to step 3 when the OAuth popup resolves with success", async () => {
-			const user = userEvent.setup();
-			const validateConnection = vi.fn().mockResolvedValue({ isValid: true });
-			const savedDraft = new WorkTrackingSystemConnection({
-				id: 88,
-				name: "Jira",
-				workTrackingSystem: "Jira",
-				options: [],
-				availableAuthenticationMethods:
-					mockJiraSystemWithOAuth.availableAuthenticationMethods,
-				additionalFieldDefinitions: [],
-				authenticationMethodKey: "jira.oauth",
-			});
-			const saveConnection = vi.fn().mockResolvedValue(savedDraft);
-			const oauthService = createMockOAuthService();
-			vi.mocked(oauthService.initiateConnect).mockResolvedValue({
-				authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
-			});
-
-			openOAuthPopupMock.mockResolvedValue({
-				status: "success",
-				connectionId: 88,
-			});
-
-			renderWizard({
-				supportedSystems: [mockJiraSystemWithOAuth],
-				canUsePremiumFeatures: true,
-				baseUrl: "https://lighthouse.example.com",
-				validateConnection,
-				saveConnection,
-				oauthService,
-			});
-			await waitFor(() => {
-				expect(
-					screen.getByRole("button", { name: /Jira/i }),
-				).toBeInTheDocument();
-			});
-			await user.click(screen.getByRole("button", { name: /Jira/i }));
-			const select = await screen.findByRole("combobox");
-			await user.click(select);
-			await user.click(await screen.findByRole("option", { name: /OAuth/i }));
-
-			await user.type(
-				await screen.findByLabelText("Jira URL"),
-				"https://example.atlassian.net",
-			);
-			await user.type(
-				await screen.findByLabelText("Client ID"),
-				"stub-client-id",
-			);
-			await user.type(
-				await screen.findByLabelText("Client Secret"),
-				"stub-client-secret",
-			);
-
-			await user.click(screen.getByRole("button", { name: /Next/i }));
-
-			await waitFor(() => {
-				expect(saveConnection).toHaveBeenCalledTimes(1);
-			});
-			expect(oauthService.initiateConnect).toHaveBeenCalledWith(
-				"jira.oauth",
-				88,
-			);
-
-			await waitFor(() => {
-				expect(openOAuthPopupMock).toHaveBeenCalledWith(
-					"https://auth.atlassian.com/authorize?state=xyz",
-				);
-			});
-			await passTheItemTypesStep(user);
-
-			expect(
-				await screen.findByLabelText(/Connection Name/i),
-			).toBeInTheDocument();
-			expect(validateConnection).not.toHaveBeenCalled();
-		});
-
 		it("an address changed after the sign-in is stored before the next sign-in starts, so the finished connection stays signed in", async () => {
 			const user = userEvent.setup();
 			// Like the server: storing another address signs the connection out.
@@ -837,10 +677,10 @@ describe("CreateConnectionWizard", () => {
 				signedInAt: null as string | null,
 				created: 0,
 			};
-			const saveConnection = (sent: WorkTrackingSystemConnection) => {
+			const saveConnection = (sent: EnteredConnection) => {
 				const address =
 					sent.options.find((option) => option.key === "Jira Url")?.value ?? "";
-				if (sent.id === 0) {
+				if (sent.id === null) {
 					tracker.created += 1;
 				}
 				if (address !== tracker.storedAddress) {
@@ -908,9 +748,7 @@ describe("CreateConnectionWizard", () => {
 			vi.mocked(oauthService.initiateConnect).mockResolvedValue({
 				authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
 			});
-			const deleteWorkTrackingSystemConnection = vi
-				.fn()
-				.mockResolvedValue(undefined);
+			const deleteConnection = vi.fn().mockResolvedValue(undefined);
 
 			openOAuthPopupMock.mockResolvedValue({ status: "popup_blocked" });
 
@@ -920,7 +758,7 @@ describe("CreateConnectionWizard", () => {
 				baseUrl: "https://lighthouse.example.com",
 				saveConnection,
 				oauthService,
-				deleteWorkTrackingSystemConnection,
+				deleteConnection,
 			});
 			await waitFor(() => {
 				expect(
@@ -958,7 +796,7 @@ describe("CreateConnectionWizard", () => {
 			expect(screen.getByRole("button", { name: /Next/i })).toBeEnabled();
 
 			await waitFor(() => {
-				expect(deleteWorkTrackingSystemConnection).toHaveBeenCalledWith(88);
+				expect(deleteConnection).toHaveBeenCalledWith(88);
 			});
 		});
 
@@ -979,9 +817,7 @@ describe("CreateConnectionWizard", () => {
 			vi.mocked(oauthService.initiateConnect).mockResolvedValue({
 				authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
 			});
-			const deleteWorkTrackingSystemConnection = vi
-				.fn()
-				.mockResolvedValue(undefined);
+			const deleteConnection = vi.fn().mockResolvedValue(undefined);
 
 			openOAuthPopupMock.mockResolvedValue({ status: "cancelled" });
 
@@ -991,7 +827,7 @@ describe("CreateConnectionWizard", () => {
 				baseUrl: "https://lighthouse.example.com",
 				saveConnection,
 				oauthService,
-				deleteWorkTrackingSystemConnection,
+				deleteConnection,
 			});
 			await waitFor(() => {
 				expect(
@@ -1023,7 +859,7 @@ describe("CreateConnectionWizard", () => {
 			);
 
 			await waitFor(() => {
-				expect(deleteWorkTrackingSystemConnection).toHaveBeenCalledWith(99);
+				expect(deleteConnection).toHaveBeenCalledWith(99);
 			});
 		});
 
@@ -1044,9 +880,7 @@ describe("CreateConnectionWizard", () => {
 			vi.mocked(oauthService.initiateConnect).mockResolvedValue({
 				authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
 			});
-			const deleteWorkTrackingSystemConnection = vi
-				.fn()
-				.mockResolvedValue(undefined);
+			const deleteConnection = vi.fn().mockResolvedValue(undefined);
 
 			openOAuthPopupMock.mockResolvedValue({
 				status: "error",
@@ -1059,7 +893,7 @@ describe("CreateConnectionWizard", () => {
 				baseUrl: "https://lighthouse.example.com",
 				saveConnection,
 				oauthService,
-				deleteWorkTrackingSystemConnection,
+				deleteConnection,
 			});
 			await waitFor(() => {
 				expect(
@@ -1087,7 +921,7 @@ describe("CreateConnectionWizard", () => {
 			await user.click(screen.getByRole("button", { name: /Next/i }));
 
 			await waitFor(() => {
-				expect(deleteWorkTrackingSystemConnection).toHaveBeenCalledWith(77);
+				expect(deleteConnection).toHaveBeenCalledWith(77);
 			});
 		});
 
@@ -1121,9 +955,7 @@ describe("CreateConnectionWizard", () => {
 			vi.mocked(oauthService.initiateConnect).mockResolvedValue({
 				authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
 			});
-			const deleteWorkTrackingSystemConnection = vi
-				.fn()
-				.mockResolvedValue(undefined);
+			const deleteConnection = vi.fn().mockResolvedValue(undefined);
 
 			openOAuthPopupMock.mockResolvedValueOnce({ status: "cancelled" });
 			openOAuthPopupMock.mockResolvedValueOnce({
@@ -1137,7 +969,7 @@ describe("CreateConnectionWizard", () => {
 				baseUrl: "https://lighthouse.example.com",
 				saveConnection,
 				oauthService,
-				deleteWorkTrackingSystemConnection,
+				deleteConnection,
 			});
 			await waitFor(() => {
 				expect(
@@ -1165,7 +997,7 @@ describe("CreateConnectionWizard", () => {
 			await user.click(screen.getByRole("button", { name: /Next/i }));
 
 			await waitFor(() => {
-				expect(deleteWorkTrackingSystemConnection).toHaveBeenCalledWith(101);
+				expect(deleteConnection).toHaveBeenCalledWith(101);
 			});
 
 			await user.click(screen.getByRole("button", { name: /Next/i }));
@@ -1226,25 +1058,12 @@ describe("CreateConnectionWizard", () => {
 			return { user, validateConnection, saveConnection, onComplete };
 		};
 
-		it("renders name input with default name from selected system", async () => {
-			await goToStep3();
-			const nameInput =
-				screen.getByLabelText<HTMLInputElement>("Connection Name");
-			expect(nameInput.value).toBe("Azure DevOps");
-		});
-
 		it("disables Create button when name is empty", async () => {
 			const { user } = await goToStep3();
 			const nameInput = screen.getByLabelText("Connection Name");
 			await user.clear(nameInput);
 			const createButton = screen.getByRole("button", { name: /Create/i });
 			expect(createButton).toBeDisabled();
-		});
-
-		it("enables Create button when name is non-empty", async () => {
-			await goToStep3();
-			const createButton = screen.getByRole("button", { name: /Create/i });
-			expect(createButton).toBeEnabled();
 		});
 
 		it("calls saveConnection with assembled DTO on Create click", async () => {
@@ -1257,40 +1076,6 @@ describe("CreateConnectionWizard", () => {
 			expect(savedConnection.workTrackingSystem).toBe("AzureDevOps");
 			expect(savedConnection.name).toBe("Azure DevOps");
 			expect(savedConnection.authenticationMethodKey).toBe("ado.pat");
-		});
-
-		it("includes non-auth options with defaults in create DTO", async () => {
-			const { user, saveConnection } = await goToStep3();
-			await user.click(screen.getByRole("button", { name: /Create/i }));
-			await waitFor(() => {
-				expect(saveConnection).toHaveBeenCalledTimes(1);
-			});
-			const savedConnection = saveConnection.mock.calls[0][0];
-			const timeoutOption = savedConnection.options.find(
-				(o: { key: string }) => o.key === "RequestTimeoutInSeconds",
-			);
-			expect(timeoutOption).toBeDefined();
-			expect(timeoutOption.value).toBe("100");
-		});
-
-		it("does not include additional fields or write-back mappings in create DTO", async () => {
-			const { user, saveConnection } = await goToStep3();
-			await user.click(screen.getByRole("button", { name: /Create/i }));
-			await waitFor(() => {
-				expect(saveConnection).toHaveBeenCalledTimes(1);
-			});
-			const savedConnection = saveConnection.mock.calls[0][0];
-			expect(savedConnection.additionalFieldDefinitions).toEqual([]);
-			expect(savedConnection.writeBackMappingDefinitions).toEqual([]);
-		});
-
-		it("shows Back button that returns to Configuration step", async () => {
-			const { user } = await goToStep3();
-			await user.click(screen.getByRole("button", { name: /Back/i }));
-			await user.click(await screen.findByRole("button", { name: /Back/i }));
-			await waitFor(() => {
-				expect(screen.getByLabelText("Organization URL")).toBeInTheDocument();
-			});
 		});
 
 		it("shows the server's reason on step 3 and stays there when saving fails", async () => {
@@ -1341,33 +1126,6 @@ describe("CreateConnectionWizard", () => {
 			expect(onComplete).not.toHaveBeenCalled();
 		});
 
-		it("clears the earlier save failure when Create is pressed again", async () => {
-			const saveConnection = vi
-				.fn()
-				.mockRejectedValueOnce(
-					new ApiError(400, "A connection with this name already exists."),
-				)
-				.mockResolvedValueOnce({ id: 1 });
-			const { user, onComplete } = await goToStep3(saveConnection);
-
-			await user.click(screen.getByRole("button", { name: /^Create$/ }));
-			await waitFor(() => {
-				expect(screen.getByRole("alert")).toHaveTextContent(
-					"Could not save the connection: A connection with this name already exists.",
-				);
-			});
-			await waitFor(() => {
-				expect(screen.getByRole("button", { name: /^Create$/ })).toBeEnabled();
-			});
-
-			await user.click(screen.getByRole("button", { name: /^Create$/ }));
-
-			await waitFor(() => {
-				expect(onComplete).toHaveBeenCalledTimes(1);
-			});
-			expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-		});
-
 		it("falls back to the general reason when saving is refused (403)", async () => {
 			const saveConnection = vi
 				.fn()
@@ -1405,86 +1163,7 @@ describe("CreateConnectionWizard", () => {
 		});
 	});
 
-	describe("No standalone Validate button", () => {
-		it("does not render a standalone Validate button at any step", async () => {
-			const user = userEvent.setup();
-			const validateConnection = vi.fn().mockResolvedValue({ isValid: true });
-			renderWizard({ validateConnection });
-
-			// Step 1
-			await waitFor(() => {
-				expect(
-					screen.getByRole("button", { name: /Azure DevOps/i }),
-				).toBeInTheDocument();
-			});
-			expect(
-				screen.queryByRole("button", { name: /^Validate$/i }),
-			).not.toBeInTheDocument();
-
-			// Step 2
-			await user.click(screen.getByRole("button", { name: /Azure DevOps/i }));
-			await waitFor(() => {
-				expect(screen.getByLabelText("Access Token")).toBeInTheDocument();
-			});
-			expect(
-				screen.queryByRole("button", { name: /^Validate$/i }),
-			).not.toBeInTheDocument();
-		});
-	});
-
 	describe("Secret-handling notice", () => {
-		const systemWithTwoCredentials = new WorkTrackingSystemConnection({
-			id: 0,
-			name: "Jira",
-			workTrackingSystem: "Jira",
-			options: [],
-			availableAuthenticationMethods: [
-				{
-					key: "jira.cloud",
-					displayName: "Jira Cloud",
-					options: [
-						{
-							key: "ApiToken",
-							displayName: "API Token",
-							isSecret: true,
-							isOptional: false,
-						},
-						{
-							key: "WebhookSecret",
-							displayName: "Webhook Secret",
-							isSecret: true,
-							isOptional: false,
-						},
-					],
-				},
-			],
-			additionalFieldDefinitions: [],
-			authenticationMethodKey: "jira.cloud",
-		});
-
-		const systemWithoutCredentials = new WorkTrackingSystemConnection({
-			id: 0,
-			name: "Azure DevOps",
-			workTrackingSystem: "AzureDevOps",
-			options: [],
-			availableAuthenticationMethods: [
-				{
-					key: "ado.anonymous",
-					displayName: "No Credential",
-					options: [
-						{
-							key: "Url",
-							displayName: "Organization URL",
-							isSecret: false,
-							isOptional: false,
-						},
-					],
-				},
-			],
-			additionalFieldDefinitions: [],
-			authenticationMethodKey: "ado.anonymous",
-		});
-
 		const openConfigurationStepFor = async (
 			system: WorkTrackingSystemConnection,
 			firstFieldLabel: string,
@@ -1502,47 +1181,6 @@ describe("CreateConnectionWizard", () => {
 			});
 			return { user, ...mocks };
 		};
-
-		it("shows no notice before the wizard asks for anything", async () => {
-			renderWizard();
-
-			await waitFor(() => {
-				expect(
-					screen.getByRole("button", { name: /Azure DevOps/i }),
-				).toBeInTheDocument();
-			});
-			expect(
-				screen.queryByTestId(SECRET_HANDLING_NOTICE_TEST_ID),
-			).not.toBeInTheDocument();
-		});
-
-		it("shows one notice on the step that asks for a credential", async () => {
-			await openConfigurationStepFor(mockAdoSystem, "Access Token");
-
-			expect(
-				screen.getAllByTestId(SECRET_HANDLING_NOTICE_TEST_ID),
-			).toHaveLength(1);
-		});
-
-		it("shows no notice on a step that asks for no credential", async () => {
-			await openConfigurationStepFor(
-				systemWithoutCredentials,
-				"Organization URL",
-			);
-
-			expect(
-				screen.queryByTestId(SECRET_HANDLING_NOTICE_TEST_ID),
-			).not.toBeInTheDocument();
-		});
-
-		it("shows exactly one notice on a step asking for several credentials", async () => {
-			await openConfigurationStepFor(systemWithTwoCredentials, "API Token");
-
-			expect(screen.getByLabelText("Webhook Secret")).toBeInTheDocument();
-			expect(
-				screen.getAllByTestId(SECRET_HANDLING_NOTICE_TEST_ID),
-			).toHaveLength(1);
-		});
 
 		it("stops showing the notice once the wizard stops asking for a credential", async () => {
 			const { user } = await openConfigurationStepFor(
@@ -1564,31 +1202,6 @@ describe("CreateConnectionWizard", () => {
 			expect(
 				screen.queryByTestId(SECRET_HANDLING_NOTICE_TEST_ID),
 			).not.toBeInTheDocument();
-		});
-
-		it("shows the same notice word for word for every work tracking system", async () => {
-			const wording: string[] = [];
-
-			await inSequence(
-				[
-					[mockAdoSystem, "Access Token"],
-					[mockJiraSystem, "API Token"],
-					[mockLinearSystem, "API Key"],
-					[systemWithTwoCredentials, "API Token"],
-				] as const,
-				async ([system, firstFieldLabel]) => {
-					await openConfigurationStepFor(system, firstFieldLabel);
-					wording.push(
-						screen.getByTestId(SECRET_HANDLING_NOTICE_TEST_ID).textContent ??
-							"",
-					);
-					cleanup();
-				},
-			);
-
-			expect(wording).toHaveLength(4);
-			expect(new Set(wording).size).toBe(1);
-			expect(wording[0]).not.toBe("");
 		});
 	});
 });

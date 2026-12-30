@@ -10,6 +10,10 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ILicenseStatus } from "../../../models/ILicenseStatus";
+import type {
+	EnteredConnection,
+	SavedConnection,
+} from "../../../models/WorkTracking/EnteredConnection";
 import {
 	WorkTrackingSystemConnection,
 	type WorkTrackingSystemType,
@@ -17,7 +21,6 @@ import {
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IConnectionMappingService } from "../../../services/Api/ConnectionMappingService";
-import type { IWorkTrackingSystemService } from "../../../services/Api/WorkTrackingSystemService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
@@ -107,8 +110,8 @@ const renderWizard = (
 	options: {
 		levelService?: ReturnType<typeof createMockLevelService>;
 		saveConnection?: (
-			connection: WorkTrackingSystemConnection,
-		) => Promise<WorkTrackingSystemConnection>;
+			connection: EnteredConnection,
+		) => Promise<SavedConnection>;
 		onComplete?: () => void;
 	} = {},
 ) => {
@@ -158,10 +161,6 @@ const renderWizard = (
 			importLicense: vi.fn(),
 			clearLicense: vi.fn(),
 		},
-		workTrackingSystemService: {
-			getConfiguredWorkTrackingSystems: vi.fn().mockResolvedValue([]),
-			deleteWorkTrackingSystemConnection: vi.fn().mockResolvedValue(undefined),
-		} as unknown as IWorkTrackingSystemService,
 	});
 
 	render(
@@ -179,7 +178,7 @@ const renderWizard = (
 				<ApiServiceContext.Provider value={context}>
 					<TerminologyProvider>
 						<CreateConnectionWizard
-							getSupportedSystems={vi.fn().mockResolvedValue([system])}
+							trackers={{ status: "ready", trackers: [system] }}
 							validateConnection={vi.fn().mockResolvedValue({ isValid: true })}
 							saveConnection={saveConnection}
 							onCancel={vi.fn()}

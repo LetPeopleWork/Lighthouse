@@ -53,11 +53,14 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionAddress",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionCheck",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionCredentials",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.ConnectionKey",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionKey",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionReader",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionStore",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IPredefinedAdditionalFields",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.LevelReach",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.Tracker",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.TrackerNames",
         ];
 
         // A property apart from the declared patterns it is built from, as the front-door pattern it wraps stays the declared one.

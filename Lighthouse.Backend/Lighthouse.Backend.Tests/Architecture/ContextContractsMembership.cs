@@ -126,6 +126,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             InPlace("LevelPosition", "OrganisationSetup", ContractAdmission.Seed),
             InPlace("LevelReach", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("ConnectionOptionInput", "TrackerIntegration", ContractAdmission.Seed),
+            InPlace("Tracker", "TrackerIntegration", ContractAdmission.Seed),
+            InPlace("ConnectionKey", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IConnectionAddress", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IConnectionCheck", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IConnectionKey", "TrackerIntegration", ContractAdmission.Seed),
@@ -162,6 +164,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         /// <summary>Types another context reaches that hold behaviour, so they are not published; each such edge is listed by the contracts rule with its owner.</summary>
         public static IReadOnlyList<string> ReachedButNotPublished { get; } =
         [
+            "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.TrackerNames",
             string.Join('.', TheModulesRoot, "Access.Application.CurrentUserProfileService"),
             string.Join('.', TheModulesRoot, "Access.Contracts.ChecksAccessItselfAttribute"),
             string.Join('.', TheModulesRoot, "Access.Contracts.NeedsRightAttribute"),

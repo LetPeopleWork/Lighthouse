@@ -382,6 +382,10 @@ export const createMockConnectionsApi = (
 	connections: Awaited<ReturnType<IConnectionsApi["getConnections"]>> = [],
 ): Mocked<IConnectionsApi> => ({
 	getConnections: vi.fn().mockResolvedValue(connections),
+	getTrackers: vi.fn().mockResolvedValue([]),
+	getConnection: vi.fn().mockResolvedValue(null),
+	checkConnection: vi.fn().mockResolvedValue({ isValid: false }),
+	saveConnection: vi.fn(),
 	deleteConnection: vi.fn().mockResolvedValue(undefined),
 });
 

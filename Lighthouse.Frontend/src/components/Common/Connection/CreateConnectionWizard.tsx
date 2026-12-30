@@ -10,7 +10,7 @@ import {
 	Typography,
 } from "@mui/material";
 import type React from "react";
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router";
 import { useBaseUrl } from "../../../hooks/useBaseUrl";
 import { useForgetConfiguredConnections } from "../../../hooks/useConfiguredConnections";
@@ -20,16 +20,23 @@ import type { IProposedLevel } from "../../../models/Mapping/ProposedLevel";
 import { settingsTabPath } from "../../../models/Settings/settingsAreas";
 import type { IConnectionValidationResult } from "../../../models/WorkTracking/ConnectionValidationResult";
 import type {
-	IAuthenticationMethod,
-	IWorkTrackingSystemConnection,
-} from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+	EnteredConnection,
+	SavedConnection,
+} from "../../../models/WorkTracking/EnteredConnection";
+import type {
+	TrackersState,
+	TrackerTemplate,
+} from "../../../models/WorkTracking/TrackerTemplate";
+import type { IAuthenticationMethod } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/WorkTrackingSystemOption";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import ActionButton from "../ActionButton/ActionButton";
 import AuthMethodDropdown from "../Connections/AuthMethodDropdown";
+import CouldNotLoad from "../CouldNotLoad/CouldNotLoad";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
 import {
+	CONNECTION_COPY,
 	type ConnectionStage,
 	emptyOptionsOf,
 	fieldsOfNewConnection,
@@ -45,6 +52,7 @@ import ItemTypesPerLevelStep from "./ItemTypesPerLevelStep";
 import SecretHandlingNotice, {
 	containsSecretField,
 } from "./SecretHandlingNotice";
+import { useAnswersInTime } from "./useAnswersInTime";
 
 const POPUP_BLOCKED_COPY =
 	"Your browser blocked the OAuth popup. Allow popups for this site and click Connect/Reconnect again.";
@@ -71,31 +79,26 @@ const STAGE_LABELS: Record<ConnectionStage, string> = {
 };
 
 interface CreateConnectionWizardProps {
-	getSupportedSystems: () => Promise<IWorkTrackingSystemConnection[]>;
+	trackers: TrackersState;
 	validateConnection: (
-		connection: IWorkTrackingSystemConnection,
+		connection: EnteredConnection,
 	) => Promise<IConnectionValidationResult>;
-	saveConnection: (
-		connection: IWorkTrackingSystemConnection,
-	) => Promise<IWorkTrackingSystemConnection>;
+	saveConnection: (connection: EnteredConnection) => Promise<SavedConnection>;
 	onCancel: () => void;
 	onComplete?: () => void;
 }
 
 const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
-	getSupportedSystems,
+	trackers,
 	validateConnection,
 	saveConnection,
 	onCancel,
 	onComplete,
 }) => {
 	const [activeStep, setActiveStep] = useState(0);
-	const [loading, setLoading] = useState(true);
-	const [supportedSystems, setSupportedSystems] = useState<
-		IWorkTrackingSystemConnection[]
-	>([]);
-	const [selectedSystem, setSelectedSystem] =
-		useState<IWorkTrackingSystemConnection | null>(null);
+	const [selectedSystem, setSelectedSystem] = useState<TrackerTemplate | null>(
+		null,
+	);
 	const [selectedAuthMethod, setSelectedAuthMethod] =
 		useState<IAuthenticationMethod | null>(null);
 	const [authOptions, setAuthOptions] = useState<IWorkTrackingSystemOption[]>(
@@ -114,16 +117,16 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		string | null
 	>(null);
 	const [saving, setSaving] = useState(false);
-	const [draftConnectionId, setDraftConnectionId] = useState<number | null>(
-		null,
-	);
+	/** The connection as it was last stored, so that the next save changes that one from its newest version. */
+	const [draft, setDraft] = useState<SavedConnection | null>(null);
+	const { beforeAsking, disregardEarlierAnswers } = useAnswersInTime();
 	const forgetConfiguredConnections = useForgetConfiguredConnections();
 	const [inlineMessage, setInlineMessage] = useState<InlineMessage | null>(
 		null,
 	);
 	const [chosenTypes, setChosenTypes] = useState<IProposedLevel[] | null>(null);
 	const [itemTypesReady, setItemTypesReady] = useState(false);
-	const { oauthService, workTrackingSystemService, connectionMappingService } =
+	const { oauthService, connectionsApi, connectionMappingService } =
 		useContext(ApiServiceContext);
 	const { openOAuthPopup } = useOAuthPopup();
 
@@ -140,28 +143,13 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	const stage = stages[activeStep];
 	const goToNextStep = () => setActiveStep((previous) => previous + 1);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: supported systems are fetched once on mount; refetching on dep changes would re-run while the user is mid-flow.
-	useEffect(() => {
-		const fetchSystems = async () => {
-			setLoading(true);
-			try {
-				const systems = await getSupportedSystems();
-				setSupportedSystems(systems);
-			} finally {
-				setLoading(false);
-			}
-		};
-		fetchSystems().catch((error) => {
-			console.error("Error fetching supported systems:", error);
-		});
-	}, []);
-
 	const clearValidationFeedback = () => {
 		setValidationError(null);
 		setValidationTechnicalDetails(null);
 	};
 
-	const selectSystem = async (system: IWorkTrackingSystemConnection) => {
+	const selectSystem = async (system: TrackerTemplate) => {
+		disregardEarlierAnswers();
 		setSelectedSystem(system);
 		setChosenTypes(null);
 		setItemTypesReady(false);
@@ -178,14 +166,15 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 
 		// A stored connection cannot become one of another tracker, so the next sign-in needs a new draft.
 		if (
-			draftConnectionId !== null &&
+			draft !== null &&
 			system.workTrackingSystem !== selectedSystem?.workTrackingSystem
 		) {
-			await discardDraftConnection(draftConnectionId);
+			await discardDraft(draft);
 		}
 	};
 
 	const handleAuthMethodChange = (key: string) => {
+		disregardEarlierAnswers();
 		const availableMethods =
 			selectedSystem?.availableAuthenticationMethods ?? [];
 		const method = availableMethods.find((m) => m.key === key);
@@ -196,10 +185,12 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	};
 
 	const handleAuthOptionChange = (key: string, value: string) => {
+		disregardEarlierAnswers();
 		setAuthOptions((prev) => withValue(prev, key, value));
 	};
 
 	const handleRequiredOtherOptionChange = (key: string, value: string) => {
+		disregardEarlierAnswers();
 		setRequiredOtherOptions((prev) => withValue(prev, key, value));
 	};
 
@@ -213,61 +204,45 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		...requiredOtherOptions,
 	]);
 
-	const buildConnectionDto =
-		useCallback((): IWorkTrackingSystemConnection | null => {
-			if (!selectedSystem || !selectedAuthMethod) return null;
-			return {
-				id: draftConnectionId ?? 0,
-				name: connectionName,
-				workTrackingSystem: selectedSystem.workTrackingSystem,
-				options: allOptions,
-				authenticationMethodKey: selectedAuthMethod.key,
-				workTrackingSystemGetDataRetrievalDisplayName:
-					selectedSystem.workTrackingSystemGetDataRetrievalDisplayName,
-				additionalFieldDefinitions: [],
-				writeBackMappingDefinitions: [],
-			};
-		}, [
-			selectedSystem,
-			selectedAuthMethod,
-			connectionName,
-			allOptions,
-			draftConnectionId,
-		]);
+	const whatWasEntered = (): EnteredConnection | null =>
+		selectedSystem &&
+		selectedAuthMethod && {
+			id: draft?.id ?? null,
+			concurrencyToken: draft?.concurrencyToken,
+			name: connectionName,
+			workTrackingSystem: selectedSystem.workTrackingSystem,
+			authenticationMethodKey: selectedAuthMethod.key,
+			options: allOptions,
+		};
 
-	const runValidation =
-		useCallback((): Promise<IConnectionValidationResult> => {
-			const dto = buildConnectionDto();
-			if (!dto) return Promise.resolve({ isValid: false });
-
-			return validateConnection(dto);
-		}, [buildConnectionDto, validateConnection]);
+	const saveAndKeepVersion = async (
+		entered: EnteredConnection,
+	): Promise<SavedConnection> => {
+		const saved = await saveConnection(entered);
+		setDraft(saved);
+		return saved;
+	};
 
 	// The connection exists by now; a refusal leaves it with its create defaults, to be edited on Connection mapping.
 	const storeChosenTypes = async (connectionId: number | null) => {
 		if (!hasItemTypesStep || chosenTypes === null || connectionId === null) {
 			return;
 		}
-		try {
-			await connectionMappingService.setStartingTypes(
-				connectionId,
-				chosenTypes,
-			);
-		} catch (error) {
-			setDraftConnectionId(connectionId);
-			throw error;
-		}
+		await connectionMappingService.setStartingTypes(connectionId, chosenTypes);
 	};
 
 	const handleCreate = async () => {
-		const dto = buildConnectionDto();
-		if (!dto) return;
+		const entered = whatWasEntered();
+		if (!entered) return;
+		const isInTime = beforeAsking();
 		setSaving(true);
 		clearValidationFeedback();
 		try {
-			const saved = await saveConnection(dto);
+			const saved = await saveAndKeepVersion(entered);
 			await storeChosenTypes(saved.id);
-			onComplete?.();
+			if (isInTime()) {
+				onComplete?.();
+			}
 		} catch (error) {
 			if (error instanceof ApiError && error.code !== 403) {
 				setValidationError(`Could not save the connection: ${error.message}`);
@@ -280,79 +255,77 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		}
 	};
 
-	const ensureDraftConnectionId = async (): Promise<number | null> => {
-		const dto = buildConnectionDto();
-		if (!dto) {
-			return null;
-		}
-		// Also a draft that is stored already: another address stored after the sign-in would drop it.
-		const saved = await saveConnection(dto);
-		if (saved.id === null) {
-			return null;
-		}
-		setDraftConnectionId(saved.id);
-		return saved.id;
-	};
-
-	const discardDraftConnection = async (
-		connectionId: number,
-	): Promise<void> => {
-		// Forgotten first, so that a slow deletion cannot hand the draft to the next sign-in.
-		setDraftConnectionId(null);
-		try {
-			await workTrackingSystemService.deleteWorkTrackingSystemConnection(
-				connectionId,
-			);
-		} catch {
-			// If deletion fails the draft is left behind; the user can retry.
+	const deleteDraft = async ({ id }: SavedConnection): Promise<void> => {
+		if (id !== null) {
+			// A draft that cannot be deleted is left behind and can be deleted from the list.
+			await connectionsApi.deleteConnection(id).catch(() => undefined);
 		}
 		forgetConfiguredConnections();
+	};
+
+	const discardDraft = async (discarded: SavedConnection): Promise<void> => {
+		// Forgotten first, so that a slow deletion cannot hand the draft to the next sign-in.
+		setDraft(null);
+		await deleteDraft(discarded);
 	};
 
 	const startOAuthHandshake = async () => {
 		clearValidationFeedback();
 		setInlineMessage(null);
 		setValidating(true);
+		const isInTime = beforeAsking();
 		try {
-			if (!selectedAuthMethod) {
+			const entered = whatWasEntered();
+			if (entered === null) {
 				setValidationError(
 					"Cannot start OAuth connect: missing system or auth method.",
 				);
 				return;
 			}
-			const connectionId = await ensureDraftConnectionId();
-			if (connectionId === null) {
+			// Also a draft that is stored already: another address stored after the sign-in would drop it.
+			const saved = await saveAndKeepVersion(entered);
+			if (saved.id === null) {
 				setValidationError(
 					"Could not save the connection before starting OAuth connect.",
 				);
 				return;
 			}
+			if (!isInTime()) {
+				await discardDraft(saved);
+				return;
+			}
 			const { authorizationUrl } = await oauthService.initiateConnect(
-				selectedAuthMethod.key,
-				connectionId,
+				entered.authenticationMethodKey,
+				saved.id,
 			);
 			const result = await openOAuthPopup(authorizationUrl);
+			if (!isInTime()) {
+				return;
+			}
 			switch (result.status) {
 				case "success":
 					goToNextStep();
 					return;
 				case "popup_blocked":
 					setInlineMessage({ severity: "error", text: POPUP_BLOCKED_COPY });
-					await discardDraftConnection(connectionId);
+					await discardDraft(saved);
 					return;
 				case "cancelled":
 					setInlineMessage({ severity: "info", text: CANCELLED_COPY });
-					await discardDraftConnection(connectionId);
+					await discardDraft(saved);
 					return;
 				case "error":
 					setInlineMessage({
 						severity: "error",
 						text: result.reason ?? "OAuth failed.",
 					});
-					await discardDraftConnection(connectionId);
+					await discardDraft(saved);
 					return;
 			}
 		} catch (error) {
+			if (!isInTime()) {
+				return;
+			}
 			const message =
 				error instanceof ApiError
 					? error.message
@@ -381,10 +354,16 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 			return;
 		}
 
+		const entered = whatWasEntered();
+		if (!entered) return;
 		setValidating(true);
 		clearValidationFeedback();
+		const isInTime = beforeAsking();
 		try {
-			const validation = await runValidation();
+			const validation = await validateConnection(entered);
+			if (!isInTime()) {
+				return;
+			}
 			if (validation.isValid) {
 				goToNextStep();
 			} else {
@@ -394,6 +373,9 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 				setValidationTechnicalDetails(validation.technicalDetails ?? null);
 			}
 		} catch (error) {
+			if (!isInTime()) {
+				return;
+			}
 			if (error instanceof ApiError && error.code !== 403) {
 				setValidationError(error.message);
 				setValidationTechnicalDetails(error.technicalDetails ?? null);
@@ -406,20 +388,15 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	};
 
 	const handleCancel = async () => {
-		if (draftConnectionId !== null) {
-			try {
-				await workTrackingSystemService.deleteWorkTrackingSystemConnection(
-					draftConnectionId,
-				);
-			} catch {
-				// The draft will be left behind if the delete fails; safe to ignore.
-			}
-			forgetConfiguredConnections();
+		disregardEarlierAnswers();
+		if (draft !== null) {
+			await deleteDraft(draft);
 		}
 		onCancel();
 	};
 
 	const handleBack = () => {
+		disregardEarlierAnswers();
 		clearValidationFeedback();
 		setActiveStep((prev) => prev - 1);
 	};
@@ -444,16 +421,17 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 			<Typography variant="body1">
 				Select the type of work tracking system to connect:
 			</Typography>
-			{supportedSystems.map((system) => (
-				<Button
-					key={system.workTrackingSystem}
-					variant="outlined"
-					onClick={() => selectSystem(system)}
-					sx={{ justifyContent: "flex-start", textTransform: "none" }}
-				>
-					{system.name}
-				</Button>
-			))}
+			{trackers.status === "ready" &&
+				trackers.trackers.map((system) => (
+					<Button
+						key={system.workTrackingSystem}
+						variant="outlined"
+						onClick={() => selectSystem(system)}
+						sx={{ justifyContent: "flex-start", textTransform: "none" }}
+					>
+						{system.name}
+					</Button>
+				))}
 		</Box>
 	);
 
@@ -600,8 +578,21 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		return false;
 	};
 
+	if (trackers.status === "failed") {
+		return (
+			<CouldNotLoad
+				message={CONNECTION_COPY.formNotLoaded}
+				buttonText="Retry"
+				onTryAgain={trackers.askAgain}
+			/>
+		);
+	}
+
 	return (
-		<LoadingAnimation isLoading={loading} hasError={false}>
+		<LoadingAnimation
+			isLoading={trackers.status === "loading"}
+			hasError={false}
+		>
 			<Box sx={{ width: "100%", p: 3 }}>
 				<Stepper activeStep={activeStep} alternativeLabel>
 					{stages.map((each) => (

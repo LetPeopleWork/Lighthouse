@@ -1,10 +1,11 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import axios, { type AxiosInstance } from "axios";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { WorkTrackingSystemService } from "../../../services/Api/WorkTrackingSystemService";
-import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
+import {
+	createMockApiServiceContext,
+	createMockConnectionsApi,
+} from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import EditConnectionPage from "./EditConnection";
 
@@ -35,11 +36,9 @@ vi.mock("../../../services/UsageData/usageDataReporter", async (original) => ({
 	useUsageDataReporter: () => reportUsage,
 }));
 
-const theConnection = {
-	id: 7,
-	name: "Jira prod",
-	workTrackingSystem: "Jira",
-	authenticationMethodKey: "jira.cloud",
+const theTracker = {
+	name: "New Jira Connection",
+	workTrackingSystem: "Jira" as const,
 	availableAuthenticationMethods: [
 		{
 			key: "jira.cloud",
@@ -54,12 +53,19 @@ const theConnection = {
 			],
 		},
 	],
+	options: [],
+};
+
+const theConnection = {
+	id: 7,
+	name: "Jira prod",
+	workTrackingSystem: "Jira" as const,
+	authenticationMethodKey: "jira.cloud",
+	concurrencyToken: "v1",
 	options: [{ key: "ApiToken", value: "", isSecret: true, isOptional: false }],
 	additionalFieldDefinitions: [
 		{ id: 11, displayName: "Story Points", reference: "customfield_10016" },
 	],
-	writeBackMappingDefinitions: [],
-	usedBy: { teams: 4, portfolios: 2 },
 };
 
 describe("The connection page, now that Additional Fields are edited on Connection mapping", () => {
@@ -68,22 +74,17 @@ describe("The connection page, now that Additional Fields are edited on Connecti
 	});
 
 	it("shows no Additional Fields and saves the connection without sending the list, so a save changes none", async () => {
-		const put = vi.fn((_url: string, body: unknown) =>
-			Promise.resolve({ data: body }),
-		);
-		const post = vi.fn((_url: string, _body: unknown) =>
-			Promise.resolve({ data: { isValid: true } }),
-		);
-		vi.spyOn(axios, "create").mockReturnValue({
-			get: vi.fn(() => Promise.resolve({ data: [theConnection] })),
-			put,
-			post,
-		} as unknown as AxiosInstance);
+		const connectionsApi = createMockConnectionsApi();
+		connectionsApi.getTrackers.mockResolvedValue([theTracker]);
+		connectionsApi.getConnection.mockResolvedValue(theConnection);
+		connectionsApi.checkConnection.mockResolvedValue({ isValid: true });
+		connectionsApi.saveConnection.mockResolvedValue({
+			id: 7,
+			concurrencyToken: "v2",
+		});
 		renderWithQueryClient(
 			<ApiServiceContext.Provider
-				value={createMockApiServiceContext({
-					workTrackingSystemService: new WorkTrackingSystemService(),
-				})}
+				value={createMockApiServiceContext({ connectionsApi })}
 			>
 				<MemoryRouter>
 					<EditConnectionPage />
@@ -104,13 +105,9 @@ describe("The connection page, now that Additional Fields are edited on Connecti
 		);
 
 		expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-		expect(put).toHaveBeenCalledTimes(1);
-		expect(put.mock.calls[0][1]).not.toHaveProperty(
+		expect(connectionsApi.saveConnection).toHaveBeenCalledTimes(1);
+		expect(connectionsApi.saveConnection.mock.calls[0][0]).not.toHaveProperty(
 			"additionalFieldDefinitions",
-		);
-		expect(post.mock.calls[0][1]).toHaveProperty(
-			"additionalFieldDefinitions",
-			theConnection.additionalFieldDefinitions,
 		);
 		expect(reportUsage).not.toHaveBeenCalled();
 	});

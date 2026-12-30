@@ -27,7 +27,10 @@ export const fillsLevel = (
 
 /** The trackers, among the supported ones, whose connection fills every level. */
 export const trackersFillingEveryLevel = (
-	supported: readonly IWorkTrackingSystemConnection[],
+	supported: readonly Pick<
+		IWorkTrackingSystemConnection,
+		"workTrackingSystem" | "highestFillablePlace"
+	>[],
 ): WorkTrackingSystemType[] =>
 	supported
 		.filter((template) => template.highestFillablePlace == null)

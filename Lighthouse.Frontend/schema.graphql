@@ -6,6 +6,7 @@ schema {
 type Query {
   connections: [Connection!]! @cost(weight: "10")
   connection(id: Int!): Connection @cost(weight: "10")
+  trackers: [TrackerTemplate!]!
   unit(level: Int!, number: Int!): Unit @cost(weight: "10")
   reports: [ReportSummary!]! @cost(weight: "10")
   reportCreationOptions: ReportCreationOptions! @cost(weight: "10")
@@ -13,6 +14,12 @@ type Query {
 
 type Mutation {
   deleteConnection(id: Int!): DeleteConnectionPayload! @cost(weight: "10")
+  checkConnection(connection: ConnectionToCheck!): ConnectionVerdict!
+    @cost(weight: "10")
+  createConnection(connection: NewConnection!): ConnectionPayload!
+    @cost(weight: "10")
+  editConnection(id: Int!, edit: ConnectionEdit!): ConnectionPayload!
+    @cost(weight: "10")
   updateForecasts(unit: UnitKey!): UpdateForecastsPayload! @cost(weight: "10")
   createReports(units: [UnitKey!]!, report: NewReport!): BulkCreationPayload!
     @cost(weight: "10")
@@ -96,6 +103,16 @@ type ConnectionOption {
   secretState: ConnectionSecretState
 }
 
+type ConnectionPayload {
+  connection: Connection
+  refusal: ConnectionRefusal
+}
+
+type ConnectionRefusal {
+  reason: ConnectionRefusalReason!
+  message: String!
+}
+
 type ConnectionSignIn {
   method: String!
   needsReconnect: Boolean!
@@ -106,6 +123,13 @@ type ConnectionSignIn {
 type ConnectionUsage {
   leafUnits: Int!
   upperUnits: Int!
+}
+
+type ConnectionVerdict {
+  code: String!
+  message: String!
+  technicalDetails: String
+  field: String
 }
 
 type CycleTimeOutliers {
@@ -708,6 +732,21 @@ type ReportWindow {
   lengthDays: Int!
 }
 
+type SignInMethod {
+  key: String!
+  displayName: String!
+  isPremium: Boolean!
+  options: [SignInMethodOption!]!
+}
+
+type SignInMethodOption {
+  key: String!
+  displayName: String!
+  isSecret: Boolean!
+  isOptional: Boolean!
+  isAddress: Boolean!
+}
+
 type SizeAgainstEstimate {
   status: EstimationStatus!
   estimationUnit: String
@@ -778,6 +817,21 @@ type TimePerStateCandidate {
   referenceId: String!
   title: String!
   workItemType: String!
+}
+
+type TrackerOption {
+  key: String!
+  value: String!
+  isSecret: Boolean!
+  isOptional: Boolean!
+}
+
+type TrackerTemplate {
+  tracker: Tracker!
+  name: String!
+  highestPlace: Int
+  signInMethods: [SignInMethod!]!
+  options: [TrackerOption!]!
 }
 
 type Unit {
@@ -857,6 +911,27 @@ input BacktestInput {
   filter: ForecastFilterChoice! = AS_CONFIGURED
 }
 
+input ConnectionEdit {
+  name: String!
+  signInMethod: String!
+  options: [ConnectionOptionInput!]!
+  version: UUID!
+}
+
+input ConnectionOptionInput {
+  key: String!
+  value: String!
+  isSecret: Boolean!
+  isOptional: Boolean!
+}
+
+input ConnectionToCheck {
+  id: Int
+  tracker: Tracker!
+  signInMethod: String!
+  options: [ConnectionOptionInput!]!
+}
+
 input MetricsReportChartSettingsInput {
   sleLine: Boolean
   percentileLines: [Int!]
@@ -906,6 +981,13 @@ input MetricsReportSectionInput {
   settings: MetricsReportChartSettingsInput
   showChart: Boolean
   list: MetricsReportListInput
+}
+
+input NewConnection {
+  name: String!
+  tracker: Tracker!
+  signInMethod: String!
+  options: [ConnectionOptionInput!]!
 }
 
 input NewReport {
@@ -970,6 +1052,12 @@ enum CellOutcome {
   OVER_FORECAST
   WITHIN_BAND
   UNDER_FORECAST
+}
+
+enum ConnectionRefusalReason {
+  CHANGED_MEANWHILE
+  SECRET_NEEDED
+  NOT_ACCEPTED
 }
 
 enum ConnectionSecretState {

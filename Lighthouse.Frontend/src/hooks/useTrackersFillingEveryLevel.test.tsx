@@ -5,7 +5,7 @@ import type { IWorkTrackingSystemConnection } from "../models/WorkTracking/WorkT
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import {
 	createMockApiServiceContext,
-	createMockWorkTrackingSystemService,
+	createMockConnectionsApi,
 } from "../tests/MockApiServiceProvider";
 import { useTrackersFillingEveryLevel } from "./useTrackersFillingEveryLevel";
 
@@ -19,19 +19,19 @@ const supported = (
 	}) as IWorkTrackingSystemConnection;
 
 const rendered = (read: () => Promise<IWorkTrackingSystemConnection[]>) => {
-	const service = createMockWorkTrackingSystemService();
-	service.getWorkTrackingSystems = vi.fn(read);
+	const connectionsApi = createMockConnectionsApi();
+	connectionsApi.getTrackers.mockImplementation(read);
 	const wrapper = ({ children }: { children: React.ReactNode }) => (
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				workTrackingSystemService: service,
+				connectionsApi,
 			})}
 		>
 			{children}
 		</ApiServiceContext.Provider>
 	);
 	return {
-		service,
+		connectionsApi,
 		...renderHook(() => useTrackersFillingEveryLevel(), { wrapper }),
 	};
 };
@@ -67,11 +67,11 @@ describe("useTrackersFillingEveryLevel", () => {
 
 	it("does not answer after it was unmounted", async () => {
 		let release: (value: IWorkTrackingSystemConnection[]) => void = () => {};
-		const { result, unmount, service } = rendered(
+		const { result, unmount, connectionsApi } = rendered(
 			() => new Promise((resolve) => (release = resolve)),
 		);
 		await waitFor(() =>
-			expect(service.getWorkTrackingSystems).toHaveBeenCalledTimes(1),
+			expect(connectionsApi.getTrackers).toHaveBeenCalledTimes(1),
 		);
 
 		unmount();

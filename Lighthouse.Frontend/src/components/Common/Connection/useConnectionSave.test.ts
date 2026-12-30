@@ -23,7 +23,7 @@ const loadedWithDefaults = {
 };
 
 describe("a save on the connection page, where the defaults are no longer edited", () => {
-	it("sends a renamed connection without its defaults so defaults saved on Connection mapping meanwhile are kept", async () => {
+	it("sends a renamed connection without its defaults and Additional Fields so those saved on Connection mapping meanwhile are kept", async () => {
 		const saveConnectionSettings = vi.fn(async (_connection: unknown) => {});
 		const { result } = renderHook(() =>
 			useConnectionSave({
@@ -35,7 +35,6 @@ describe("a save on the connection page, where the defaults are no longer edited
 					options: [],
 				},
 				allOptions: [],
-				additionalFields: loadedWithDefaults.additionalFieldDefinitions,
 				validateConnectionSettings: async () => ({ isValid: true }),
 				saveConnectionSettings,
 			}),
@@ -47,6 +46,7 @@ describe("a save on the connection page, where the defaults are no longer edited
 		const sent = saveConnectionSettings.mock.calls[0][0];
 		expect(sent).toMatchObject({ name: "Jira DC – Treasury" });
 		expect(sent).not.toHaveProperty("defaults");
+		expect(sent).not.toHaveProperty("additionalFieldDefinitions");
 	});
 
 	const saving = (
@@ -68,7 +68,6 @@ describe("a save on the connection page, where the defaults are no longer edited
 				selectedWorkTrackingSystem: loadedWithDefaults,
 				selectedAuthMethod: authMethod,
 				allOptions: [],
-				additionalFields: [],
 				validateConnectionSettings: validate,
 				saveConnectionSettings: save,
 			}),

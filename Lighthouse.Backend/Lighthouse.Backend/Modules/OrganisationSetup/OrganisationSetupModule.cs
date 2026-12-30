@@ -58,7 +58,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
                 .AddTypeExtension<UnitQuery>()
                 .AddType<UnitType>()
                 .AddDataLoader<ConnectionUsageLoader>()
-                .AddTypeExtension<ConnectionUsageField>();
+                .AddTypeExtension<ConnectionUsageField>()
+                .AddTypeExtension<ConnectionChangeFields>()
+                .AddInputObjectType<NewConnectionInput>(input => input.Name("NewConnection"))
+                .AddInputObjectType<ConnectionEditInput>(input => input.Name("ConnectionEdit"));
 
         // Seeders run in the order they are registered, so the composition root calls each of these at its turn.
         public static IServiceCollection AddAppSettingSeeding(this IServiceCollection services)

@@ -11,6 +11,7 @@ import {
 const OAUTH_KEY_SUFFIX = ".oauth";
 
 export const CONNECTION_COPY = {
+	formNotLoaded: "The connection form couldn't be loaded.",
 	concurrencyConflict:
 		"This connection was changed by someone else since you opened it. Reload to get the latest values, then re-apply your change.",
 	oauthLocked: "Locked after the OAuth connect handshake. Reconnect to rotate.",
@@ -185,6 +186,23 @@ export const fieldsOfStoredConnection = (
 		otherOptions: optionsOfNoMethod(connection).map(withoutItsSecret),
 	};
 };
+
+/** The connection with the ways its tracker offers to sign in, which the server tells per tracker. */
+export const withItsSignIns = <
+	TConnection extends Pick<IWorkTrackingSystemConnection, "workTrackingSystem">,
+>(
+	connection: TConnection,
+	trackers: readonly Pick<
+		IWorkTrackingSystemConnection,
+		"workTrackingSystem" | "availableAuthenticationMethods"
+	>[],
+) => ({
+	...connection,
+	availableAuthenticationMethods: trackers.find(
+		({ workTrackingSystem }) =>
+			workTrackingSystem === connection.workTrackingSystem,
+	)?.availableAuthenticationMethods,
+});
 
 export const withValue = (
 	options: IWorkTrackingSystemOption[],

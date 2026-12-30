@@ -707,7 +707,7 @@ namespace Lighthouse.Backend.Tests.API
         private WorkTrackingSystemConnectionsController CreateSubject()
         {
             return new WorkTrackingSystemConnectionsController(
-                workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), ConnectionChangesOver.ThisStore(storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object), new ConnectionAddress(), licenseServiceMock.Object, NobodyUsesAnyConnection(), new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object)));
+                workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), ConnectionChangesOver.ThisStore(storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object), new ConnectionAddress(), licenseServiceMock.Object, NobodyUsesAnyConnection(), new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object), new ConnectionAddress()));
         }
 
         private static IWorkTrackingSystemConnectionUsage NobodyUsesAnyConnection()
@@ -755,7 +755,7 @@ namespace Lighthouse.Backend.Tests.API
                 [17] = [new FollowerGroup([ConnectionDefaultSetting.DependencyFieldForPortfolios, ConnectionDefaultSetting.EstimationForPortfolios], 1)],
             });
             var subject = new WorkTrackingSystemConnectionsController(
-                workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), ConnectionChangesOver.ThisStore(storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object), new ConnectionAddress(), licenseServiceMock.Object, usage.Object, new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object)));
+                workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), ConnectionChangesOver.ThisStore(storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object), new ConnectionAddress(), licenseServiceMock.Object, usage.Object, new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object), new ConnectionAddress()));
 
             var result = subject.GetWorkTrackingSystemConnections();
 

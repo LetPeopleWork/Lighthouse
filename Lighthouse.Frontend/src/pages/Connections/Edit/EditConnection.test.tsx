@@ -3,12 +3,13 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { IConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
+	createMockConnectionsApi,
 	createMockTerminologyService,
-	createMockWorkTrackingSystemService,
 } from "../../../tests/MockApiServiceProvider";
 import EditConnectionPage from "./EditConnection";
 
@@ -82,25 +83,14 @@ const createQueryClient = () =>
 	});
 
 const renderWithContext = (
-	workTrackingSystemServiceOverrides: Partial<
-		ReturnType<typeof createMockWorkTrackingSystemService>
-	> = {},
+	connectionsApiOverrides: Partial<IConnectionsApi> = {},
 ) => {
-	const mockWorkTrackingSystemService = createMockWorkTrackingSystemService();
-	vi.mocked(
-		mockWorkTrackingSystemService.getWorkTrackingSystems,
-	).mockResolvedValue([mockSystem]);
-	vi.mocked(
-		mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems,
-	).mockResolvedValue([mockConnection]);
-	vi.mocked(
-		mockWorkTrackingSystemService.addNewWorkTrackingSystemConnection,
-	).mockResolvedValue(mockConnection);
-
-	Object.assign(
-		mockWorkTrackingSystemService,
-		workTrackingSystemServiceOverrides,
-	);
+	const connectionsApi = {
+		...createMockConnectionsApi(),
+		getTrackers: vi.fn().mockResolvedValue([mockSystem]),
+		getConnection: vi.fn().mockResolvedValue(mockConnection),
+		...connectionsApiOverrides,
+	};
 
 	const mockTerminologyService = createMockTerminologyService();
 	vi.mocked(mockTerminologyService.getAllTerminology).mockResolvedValue([
@@ -114,24 +104,21 @@ const renderWithContext = (
 	]);
 
 	const mockApiServiceContext = createMockApiServiceContext({
-		workTrackingSystemService: mockWorkTrackingSystemService,
+		connectionsApi,
 		terminologyService: mockTerminologyService,
 	});
 
-	return {
-		mockWorkTrackingSystemService,
-		...render(
-			<QueryClientProvider client={createQueryClient()}>
-				<MemoryRouter>
-					<ApiServiceContext.Provider value={mockApiServiceContext}>
-						<TerminologyProvider>
-							<EditConnectionPage />
-						</TerminologyProvider>
-					</ApiServiceContext.Provider>
-				</MemoryRouter>
-			</QueryClientProvider>,
-		),
-	};
+	return render(
+		<QueryClientProvider client={createQueryClient()}>
+			<MemoryRouter>
+				<ApiServiceContext.Provider value={mockApiServiceContext}>
+					<TerminologyProvider>
+						<EditConnectionPage />
+					</TerminologyProvider>
+				</ApiServiceContext.Provider>
+			</MemoryRouter>
+		</QueryClientProvider>,
+	);
 };
 
 describe("EditConnectionPage", () => {
@@ -149,28 +136,6 @@ describe("EditConnectionPage", () => {
 			).toBeInTheDocument();
 		});
 
-		it("calls getWorkTrackingSystems to populate system options", async () => {
-			const { mockWorkTrackingSystemService } = renderWithContext();
-			await waitFor(() => {
-				expect(
-					mockWorkTrackingSystemService.getWorkTrackingSystems,
-				).toHaveBeenCalled();
-			});
-		});
-
-		it("does not call getConfiguredWorkTrackingSystems in create mode", async () => {
-			const { mockWorkTrackingSystemService } = renderWithContext();
-			await waitFor(() => {
-				// Wait for loading to complete by checking the title appears
-				expect(
-					mockWorkTrackingSystemService.getWorkTrackingSystems,
-				).toHaveBeenCalled();
-			});
-			expect(
-				mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems,
-			).not.toHaveBeenCalled();
-		});
-
 		it("shows Create title when no id param", async () => {
 			renderWithContext();
 			await waitFor(() => {
@@ -179,29 +144,11 @@ describe("EditConnectionPage", () => {
 				).toBeInTheDocument();
 			});
 		});
-
-		it("calls addNewWorkTrackingSystemConnection when saving a new connection", async () => {
-			const { mockWorkTrackingSystemService } = renderWithContext();
-			await waitFor(() => {
-				expect(
-					mockWorkTrackingSystemService.addNewWorkTrackingSystemConnection,
-				).not.toHaveBeenCalled();
-			});
-		});
 	});
 
 	describe("Edit mode (id param present)", () => {
 		beforeEach(() => {
 			mockParamsId = "42";
-		});
-
-		it("calls getConfiguredWorkTrackingSystems when editing an existing connection", async () => {
-			const { mockWorkTrackingSystemService } = renderWithContext();
-			await waitFor(() => {
-				expect(
-					mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems,
-				).toHaveBeenCalled();
-			});
 		});
 
 		it("shows Update title when id param is provided", async () => {
@@ -223,26 +170,10 @@ describe("EditConnectionPage", () => {
 			});
 		});
 
-		it("navigates to / after saving in edit mode", async () => {
-			const saveConnectionFn = vi.fn().mockResolvedValue(undefined);
-			const { mockWorkTrackingSystemService } = renderWithContext();
-			vi.mocked(
-				mockWorkTrackingSystemService.updateWorkTrackingSystemConnection,
-			).mockImplementation(saveConnectionFn);
-			// Just verify the service is set up correctly; actual save tested via button click
-			await waitFor(() => {
-				expect(
-					mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems,
-				).toHaveBeenCalled();
-			});
-		});
-
 		it("leads back to the Connections tab even when the connection could not be loaded", async () => {
 			mockParamsId = "42";
 			renderWithContext({
-				getConfiguredWorkTrackingSystems: vi
-					.fn()
-					.mockRejectedValue(new Error("down")),
+				getConnection: vi.fn().mockRejectedValue(new Error("down")),
 			});
 
 			expect(
@@ -282,9 +213,7 @@ describe("EditConnectionPage", () => {
 			staleConnection.requiresReconnect = true;
 
 			renderWithContext({
-				getConfiguredWorkTrackingSystems: vi
-					.fn()
-					.mockResolvedValue([staleConnection]),
+				getConnection: vi.fn().mockResolvedValue(staleConnection),
 			});
 
 			await waitFor(() => {

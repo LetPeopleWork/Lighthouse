@@ -196,23 +196,30 @@ const theServer = ({
 	configured = [jiraWithAnApiToken(4, NorthwindJira)],
 }: Instance) => {
 	const server = createMockWorkTrackingSystemService();
-	vi.mocked(server.getWorkTrackingSystems).mockResolvedValue(supportedSystems);
 	vi.mocked(server.getConfiguredWorkTrackingSystems).mockResolvedValue(
 		configured,
 	);
-	vi.mocked(server.validateWorkTrackingSystemConnection).mockResolvedValue({
-		isValid: true,
+	const connectionsApi = createMockConnectionsApi([
+		{
+			id: 4,
+			name: NorthwindJira,
+			workTrackingSystem: "Jira",
+			authenticationMethodKey: "jira.cloud",
+		},
+	]);
+	connectionsApi.getTrackers.mockResolvedValue(supportedSystems);
+	connectionsApi.getConnection.mockImplementation((id) => {
+		const stored = configured.find((connection) => connection.id === id);
+		return Promise.resolve(
+			stored ? { ...stored, id, concurrencyToken: "v1" } : null,
+		);
 	});
-	vi.mocked(server.addNewWorkTrackingSystemConnection).mockImplementation(
-		async (connection) => connection,
-	);
-	vi.mocked(server.updateWorkTrackingSystemConnection).mockImplementation(
-		async (connection) => connection,
-	);
-	vi.mocked(server.deleteWorkTrackingSystemConnection).mockResolvedValue(
-		undefined,
-	);
-	return server;
+	connectionsApi.checkConnection.mockResolvedValue({ isValid: true });
+	connectionsApi.saveConnection.mockResolvedValue({
+		id: 88,
+		concurrencyToken: "v2",
+	});
+	return { workTrackingSystemService: server, connectionsApi };
 };
 
 const anInstanceWhere = (
@@ -268,20 +275,17 @@ const inTheApp = (
 // --- What Priya and Tomasz do ---
 
 const whenTheyOpen = (address: string, instance: Instance = {}) => {
-	const server = theServer(instance);
+	const services = theServer(instance);
 	const queryClient = aQueryClient();
 	// The list on System, Connections was read before they set off, so it is the list that can go stale.
 	queryClient.setQueryData(["configuredConnections"], []);
 	inTheApp(
-		anInstanceWhere(
-			{ workTrackingSystemService: server },
-			instance.isSystemAdmin,
-		),
+		anInstanceWhere(services, instance.isSystemAdmin),
 		queryClient,
 		<Routes>{settingsRoutes()}</Routes>,
 		address,
 	);
-	return { server, queryClient };
+	return { ...services, queryClient };
 };
 
 const whenTheyFollowAnOldLink = whenTheyOpen;
@@ -415,29 +419,30 @@ describe("every way to a connection leads to System, Connections", () => {
 
 	describe("leaving a connection page", () => {
 		it("cancelling the wizard returns to System, Connections and creates nothing", async () => {
-			const { server } = whenTheyOpen(TheNewConnectionPage);
+			const { connectionsApi } = whenTheyOpen(TheNewConnectionPage);
 
 			await whenTheyCancelTheWizard();
 
 			await theyAreOnTheConnectionsTab();
-			expect(server.addNewWorkTrackingSystemConnection).not.toHaveBeenCalled();
+			expect(connectionsApi.saveConnection).not.toHaveBeenCalled();
 		});
 
 		it("completing the wizard returns to System, Connections and the list asks again", async () => {
-			const { server, queryClient } = whenTheyOpen(TheNewConnectionPage);
+			const { connectionsApi, queryClient } =
+				whenTheyOpen(TheNewConnectionPage);
 
 			await whenTheyPickJiraAndFillItIn();
 			await whenTheyNameItAndCreateIt();
 
 			await theyAreOnTheConnectionsTab();
 			await theListOfConnectionsMustBeAskedForAgain(queryClient);
-			expect(server.addNewWorkTrackingSystemConnection).toHaveBeenCalledTimes(
-				1,
-			);
+			expect(connectionsApi.saveConnection).toHaveBeenCalledTimes(1);
 		});
 
 		it("saving an existing connection returns to System, Connections and the list asks again", async () => {
-			const { server, queryClient } = whenTheyOpen(TheEditPageOfNorthwindJira);
+			const { connectionsApi, queryClient } = whenTheyOpen(
+				TheEditPageOfNorthwindJira,
+			);
 			await screen.findByDisplayValue(NorthwindJira);
 			theListOfConnectionsIsStillRemembered(queryClient);
 
@@ -445,19 +450,15 @@ describe("every way to a connection leads to System, Connections", () => {
 
 			await theyAreOnTheConnectionsTab();
 			await theListOfConnectionsMustBeAskedForAgain(queryClient);
-			expect(server.updateWorkTrackingSystemConnection).toHaveBeenCalledTimes(
-				1,
-			);
+			expect(connectionsApi.saveConnection).toHaveBeenCalledTimes(1);
 		});
 
 		it("cancelling after the wizard saved a draft deletes it, returns to System, Connections and the list asks again", async () => {
-			const draft = jiraWithOAuth();
-			draft.id = 88;
-			const { server, queryClient } = whenTheyOpen(TheNewConnectionPage, {
-				supportedSystems: [jiraWithOAuth()],
-			});
-			vi.mocked(server.addNewWorkTrackingSystemConnection).mockResolvedValue(
-				draft,
+			const { connectionsApi, queryClient } = whenTheyOpen(
+				TheNewConnectionPage,
+				{
+					supportedSystems: [jiraWithOAuth()],
+				},
 			);
 			openOAuthPopup.mockResolvedValue({ status: "success", connectionId: 88 });
 
@@ -480,9 +481,7 @@ describe("every way to a connection leads to System, Connections", () => {
 
 			await theyAreOnTheConnectionsTab();
 			await theListOfConnectionsMustBeAskedForAgain(queryClient);
-			expect(server.deleteWorkTrackingSystemConnection).toHaveBeenCalledWith(
-				88,
-			);
+			expect(connectionsApi.deleteConnection).toHaveBeenCalledWith(88);
 		});
 	});
 });
@@ -496,17 +495,7 @@ describe("the entry points on the other pages", () => {
 	describe("System, Connections", () => {
 		const theConnectionsTabListing = () =>
 			inTheApp(
-				anInstanceWhere({
-					workTrackingSystemService: theServer({}),
-					connectionsApi: createMockConnectionsApi([
-						{
-							id: 4,
-							name: NorthwindJira,
-							workTrackingSystem: "Jira",
-							authenticationMethodKey: "jira.cloud",
-						},
-					]),
-				}),
+				anInstanceWhere(theServer({})),
 				aQueryClient(),
 				<Routes>
 					<Route path="/" element={<ConnectionsSettings />} />
@@ -540,7 +529,7 @@ describe("the entry points on the other pages", () => {
 
 	it("the onboarding stepper offers to connect a Data Source and opens the new connection page under System", async () => {
 		inTheApp(
-			anInstanceWhere({}),
+			anInstanceWhere(theServer({})),
 			aQueryClient(),
 			<Routes>
 				<Route
@@ -580,7 +569,7 @@ describe("the entry points on the other pages", () => {
 			connections: IWorkTrackingSystemConnection[],
 			isSystemAdmin = true,
 		) => {
-			const server = theServer({ configured: connections });
+			const services = theServer({ configured: connections });
 			const portfolioService = createMockPortfolioService();
 			vi.mocked(portfolioService.getPortfolios).mockResolvedValue([]);
 			const teamService = createMockTeamService();
@@ -593,7 +582,7 @@ describe("the entry points on the other pages", () => {
 			inTheApp(
 				anInstanceWhere(
 					{
-						workTrackingSystemService: server,
+						...services,
 						portfolioService,
 						teamService,
 						updateSubscriptionService: updates,

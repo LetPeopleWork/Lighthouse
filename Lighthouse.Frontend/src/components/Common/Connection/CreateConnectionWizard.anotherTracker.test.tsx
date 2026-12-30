@@ -2,13 +2,14 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { expect, it, vi } from "vitest";
+import type { EnteredConnection } from "../../../models/WorkTracking/EnteredConnection";
 import {
 	WorkTrackingSystemConnection,
 	type WorkTrackingSystemType,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiError } from "../../../services/Api/ApiError";
 import { renderWithTerms } from "../../../tests/FieldTipsTestKit";
-import { createMockWorkTrackingSystemService } from "../../../tests/MockApiServiceProvider";
+import { createMockConnectionsApi } from "../../../tests/MockApiServiceProvider";
 import CreateConnectionWizard from "./CreateConnectionWizard";
 
 vi.mock("../../../hooks/useOAuthPopup", () => ({
@@ -53,7 +54,7 @@ const openTheWizard = async () => {
 	const stored = new Map<number, string>();
 	let created = 0;
 	/** Like the server: a stored connection never becomes one of another tracker. */
-	const saveConnection = (sent: WorkTrackingSystemConnection) => {
+	const saveConnection = (sent: EnteredConnection) => {
 		const id = sent.id || ++created;
 		if (
 			(stored.get(id) ?? sent.workTrackingSystem) !== sent.workTrackingSystem
@@ -63,10 +64,10 @@ const openTheWizard = async () => {
 			);
 		}
 		stored.set(id, sent.workTrackingSystem);
-		return Promise.resolve(new WorkTrackingSystemConnection({ ...sent, id }));
+		return Promise.resolve({ id, concurrencyToken: `v${created}` });
 	};
 	/** The answer never arrives, as on a slow connection. */
-	const deleteWorkTrackingSystemConnection = (id: number) => {
+	const deleteConnection = (id: number) => {
 		stored.delete(id);
 		return new Promise<void>(() => {});
 	};
@@ -78,7 +79,7 @@ const openTheWizard = async () => {
 	await renderWithTerms(
 		<MemoryRouter>
 			<CreateConnectionWizard
-				getSupportedSystems={() => Promise.resolve(systems)}
+				trackers={{ status: "ready", trackers: systems }}
 				validateConnection={() => Promise.resolve({ isValid: true })}
 				saveConnection={saveConnection}
 				onCancel={vi.fn()}
@@ -91,9 +92,9 @@ const openTheWizard = async () => {
 					Promise.resolve({ authorizationUrl: "https://login.example.test" }),
 				disconnect: () => Promise.resolve(),
 			},
-			workTrackingSystemService: {
-				...createMockWorkTrackingSystemService(),
-				deleteWorkTrackingSystemConnection,
+			connectionsApi: {
+				...createMockConnectionsApi(),
+				deleteConnection,
 			},
 		},
 	);

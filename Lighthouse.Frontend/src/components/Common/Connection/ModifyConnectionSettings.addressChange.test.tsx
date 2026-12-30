@@ -3,9 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { IConnectionValidationResult } from "../../../models/WorkTracking/ConnectionValidationResult";
+import type { EnteredConnection } from "../../../models/WorkTracking/EnteredConnection";
 import {
 	type IAuthenticationMethod,
-	type IWorkTrackingSystemConnection,
 	WorkTrackingSystemConnection,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import {
@@ -119,11 +119,11 @@ const openThePage = async (
 ) => {
 	const server = {
 		stored,
-		saved: [] as IWorkTrackingSystemConnection[],
+		saved: [] as EnteredConnection[],
 		refusal: null as ApiError | null,
 	};
 	const read = async () => readOf(server.stored);
-	const save = (sent: IWorkTrackingSystemConnection) => {
+	const save = (sent: EnteredConnection) => {
 		if (server.refusal) {
 			return Promise.reject(server.refusal);
 		}

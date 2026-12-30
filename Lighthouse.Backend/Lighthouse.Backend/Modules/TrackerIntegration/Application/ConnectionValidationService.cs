@@ -7,9 +7,29 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
     public class ConnectionValidationService(
         IConnectionReader connectionReader,
         IConnectionCredentials connectionCredentials,
-        IConnectionCheck connectionCheck)
+        IConnectionCheck connectionCheck,
+        IConnectionAddress connectionAddress)
         : IConnectionValidationService
     {
+        public async Task<ConnectionValidationResult?> Validate(ConnectionToCheck entered)
+        {
+            var proposed = new WorkTrackingSystemConnection { WorkTrackingSystem = entered.Tracker, AuthenticationMethodKey = entered.SignInMethod };
+            proposed.Options.AddRange(connectionAddress.CleanedIn(entered.Tracker, entered.Options));
+
+            if (entered.ConnectionId is { } id)
+            {
+                if (connectionReader.Find(id) is not { } stored)
+                {
+                    return null;
+                }
+
+                proposed.Id = stored.Id;
+                proposed.AdditionalFieldDefinitions.AddRange(stored.AdditionalFieldDefinitions);
+            }
+
+            return await Validate(proposed);
+        }
+
         public async Task<ConnectionValidationResult> Validate(WorkTrackingSystemConnection proposed)
         {
             if (proposed.Id != 0 && connectionReader.Find(proposed.Id) is { } stored)

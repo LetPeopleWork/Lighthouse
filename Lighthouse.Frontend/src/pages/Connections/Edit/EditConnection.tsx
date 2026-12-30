@@ -4,14 +4,17 @@ import type React from "react";
 import { useCallback, useContext } from "react";
 import { Link as RouterLink, useNavigate, useParams } from "react-router";
 import CreateConnectionWizard from "../../../components/Common/Connection/CreateConnectionWizard";
+import { withItsSignIns } from "../../../components/Common/Connection/connectionFormRules";
 import ModifyConnectionSettings from "../../../components/Common/Connection/ModifyConnectionSettings";
+import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
 import LoadingAnimation from "../../../components/Common/LoadingAnimation/LoadingAnimation";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import { useForgetConfiguredConnections } from "../../../hooks/useConfiguredConnections";
 import { useRbacGate } from "../../../hooks/useRbacGate";
 import { connectionsTabPath } from "../../../models/Settings/settingsAreas";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { EnteredConnection } from "../../../models/WorkTracking/EnteredConnection";
+import { useTrackers } from "../../../modules/connections";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -21,6 +24,11 @@ import {
 } from "../../../services/UsageData/usageDataReporter";
 import { reportFailedNavigation } from "../../../utils/navigation";
 import UnderBackToConnections from "./UnderBackToConnections";
+
+/** Asks for the trackers only once the form for a new connection is shown. */
+const NewConnection: React.FC<
+	Omit<React.ComponentProps<typeof CreateConnectionWizard>, "trackers">
+> = (props) => <CreateConnectionWizard {...props} trackers={useTrackers()} />;
 
 const EditConnectionPage: React.FC = () => {
 	const { id } = useParams<{ id?: string }>();
@@ -36,59 +44,49 @@ const EditConnectionPage: React.FC = () => {
 		? `Create ${connectionTerm} Connection`
 		: `Update ${connectionTerm} Connection`;
 
-	const { workTrackingSystemService } = useContext(ApiServiceContext);
+	const { connectionsApi } = useContext(ApiServiceContext);
 	const reportUsage = useUsageDataReporter();
 	const forgetConfiguredConnections = useForgetConfiguredConnections();
-
-	const getSupportedSystems = useCallback(
-		() => workTrackingSystemService.getWorkTrackingSystems(),
-		[workTrackingSystemService],
-	);
 
 	const connectionId = isNewConnection ? undefined : Number.parseInt(id, 10);
 
 	// Keyed by the connection, so an answer for a connection somebody has already left never lands
 	// on the one they opened since.
 	const connectionQuery = useQuery({
-		queryKey: ["workTrackingSystemConnection", connectionId],
-		queryFn: async (): Promise<IWorkTrackingSystemConnection | null> => {
-			const allConnections =
-				await workTrackingSystemService.getConfiguredWorkTrackingSystems();
-			return allConnections.find((c) => c.id === connectionId) ?? null;
-		},
+		queryKey: ["connection", connectionId],
+		queryFn: () => connectionsApi.getConnection(connectionId ?? 0),
 		enabled: !isNewConnection,
 		refetchOnWindowFocus: false,
 	});
 	const { refetch } = connectionQuery;
 
+	const getTrackers = useCallback(
+		() => connectionsApi.getTrackers(),
+		[connectionsApi],
+	);
+
 	const getConnectionSettings = useCallback(async () => {
-		const { data, error } = await refetch();
+		const [{ data, error }, trackers] = await Promise.all([
+			refetch(),
+			getTrackers(),
+		]);
 		if (error) {
 			throw error;
 		}
-		return data ?? null;
-	}, [refetch]);
+		return data ? withItsSignIns(data, trackers) : null;
+	}, [refetch, getTrackers]);
 
-	const saveConnectionSettings = async (
-		connection: IWorkTrackingSystemConnection,
-	) => {
-		const isBeingSetUp = isNewConnection && connection.id === 0;
-
-		const saved = isBeingSetUp
-			? await workTrackingSystemService.addNewWorkTrackingSystemConnection(
-					connection,
-				)
-			: await workTrackingSystemService.updateWorkTrackingSystemConnection(
-					connection,
-				);
+	const saveConnection = async (connection: EnteredConnection) => {
+		const saved = await connectionsApi.saveConnection(connection);
+		forgetConfiguredConnections();
 
 		// Only a connection being set up, never one being edited. Somebody changing a password on a
 		// connection they have had for a year has not adopted anything.
-		if (isBeingSetUp) {
+		if (connection.id === null) {
 			reportUsage({
 				name: UsageDataEventName.WorkTrackingSystemConnected,
 				workTrackingSystem: usageDataWorkTrackingSystemFor(
-					saved.workTrackingSystem,
+					connection.workTrackingSystem,
 				),
 			});
 		}
@@ -96,25 +94,11 @@ const EditConnectionPage: React.FC = () => {
 		return saved;
 	};
 
-	const saveAndNavigate = async (connection: IWorkTrackingSystemConnection) => {
-		await saveConnectionSettings(connection);
-		forgetConfiguredConnections();
+	const goToConnections = () =>
 		reportFailedNavigation(navigate(connectionsTabPath()));
-	};
 
-	// Cancelling also drops the list: the wizard deletes a draft it had already saved.
-	const returnToConnections = () => {
-		forgetConfiguredConnections();
-		reportFailedNavigation(navigate(connectionsTabPath()));
-	};
-
-	const validateConnectionSettings = async (
-		connection: IWorkTrackingSystemConnection,
-	) => {
-		return await workTrackingSystemService.validateWorkTrackingSystemConnection(
-			connection,
-		);
-	};
+	const checkConnection = (connection: EnteredConnection) =>
+		connectionsApi.checkConnection(connection);
 
 	if (gate.isLoading) {
 		return null;
@@ -145,12 +129,11 @@ const EditConnectionPage: React.FC = () => {
 						<Typography variant="h4" sx={{ mb: 2 }}>
 							{pageTitle}
 						</Typography>
-						<CreateConnectionWizard
-							getSupportedSystems={getSupportedSystems}
-							validateConnection={validateConnectionSettings}
-							saveConnection={saveConnectionSettings}
-							onCancel={returnToConnections}
-							onComplete={returnToConnections}
+						<NewConnection
+							validateConnection={checkConnection}
+							saveConnection={saveConnection}
+							onCancel={goToConnections}
+							onComplete={goToConnections}
 						/>
 					</Container>
 				</UnderBackToConnections>
@@ -191,16 +174,27 @@ const EditConnectionPage: React.FC = () => {
 		);
 	}
 
+	if (connectionQuery.data === null) {
+		return (
+			<UnderBackToConnections connectionsTerm={connectionsTerm}>
+				<Container maxWidth={false}>
+					<CouldNotLoad message="This connection no longer exists." />
+				</Container>
+			</UnderBackToConnections>
+		);
+	}
+
 	return (
 		<SnackbarErrorHandler>
 			<UnderBackToConnections connectionsTerm={connectionsTerm}>
 				<ModifyConnectionSettings
 					key={connectionId}
 					title={pageTitle}
-					getSupportedSystems={getSupportedSystems}
+					getSupportedSystems={getTrackers}
 					getConnectionSettings={getConnectionSettings}
-					saveConnectionSettings={saveAndNavigate}
-					validateConnectionSettings={validateConnectionSettings}
+					saveConnectionSettings={saveConnection}
+					onSaved={goToConnections}
+					validateConnectionSettings={checkConnection}
 				/>
 			</UnderBackToConnections>
 		</SnackbarErrorHandler>

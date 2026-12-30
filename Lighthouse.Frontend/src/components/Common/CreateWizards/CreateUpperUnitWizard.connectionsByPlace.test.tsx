@@ -13,7 +13,10 @@ import {
 	type IApiServiceContext,
 } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
-import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
+import {
+	createMockApiServiceContext,
+	createMockConnectionsApi,
+} from "../../../tests/MockApiServiceProvider";
 import CreateUpperUnitWizard from "./CreateUpperUnitWizard";
 
 vi.mock("../../../hooks/useLicenseRestrictions", () => ({
@@ -92,8 +95,11 @@ const openTheWizardOn = (
 						levelService: { getLevels: vi.fn().mockReturnValue(levelsAnswer) },
 						workTrackingSystemService: {
 							getConfiguredWorkTrackingSystems: vi.fn(),
-							getWorkTrackingSystems: vi.fn().mockImplementation(templates),
 						} as unknown as IApiServiceContext["workTrackingSystemService"],
+						connectionsApi: {
+							...createMockConnectionsApi(),
+							getTrackers: templates,
+						},
 					})}
 				>
 					<TerminologyProvider>
