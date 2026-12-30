@@ -425,6 +425,7 @@ Decided by the host for the lists (B3, 2026-12-30), where the design was silent:
 - A list without columns is refused with `order-by-column-not-shown`: it is ordered by a column it does not show.
 - A stored column that this version does not know stays stored when a changed list is saved. It goes only with the list.
 - A new list of items in progress is ordered by age, highest first. SLE risk follows from the age, so the order is the same apart from ties.
+- Columns with dates are ordered by the moment they name, not by their calendar day, so two items of one day keep the order in which they happened.
 
 What V5 means: a report type hands in its templates (a name, and the draft it starts with) in its definition, as it hands in its sections. "Start from" is one
 shared control that knows no type. The wizard puts it on top of the first step after Type, whichever that is, and leaves it out for a
