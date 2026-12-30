@@ -56,6 +56,29 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Domain
             Assert.That(edited.Stored().GetRawText(), Is.EqualTo($"[{Arrivals},7,null,{secondWithThatId}]"));
         }
 
+        [TestCase(""" "name" """, "none", TestName = "A list that is a word")]
+        [TestCase("""{"columns":"name"}""", "none", TestName = "A list whose columns are a word")]
+        [TestCase("""{"columns":["name","state"],"orderBy":"state","descending":true,"first":500}""", "name,state by state True 500", TestName = "A list this version can read")]
+        [TestCase("""{"columns":["name","state"],"orderBy":3,"first":"5"}""", "name,state by name False ", TestName = "A list whose order is a number and whose count is a word")]
+        [TestCase("""{"columns":["name","state"],"orderBy":"type","first":0}""", "name,state by name False ", TestName = "A list ordered by a column it does not have, with no rows")]
+        [TestCase("""{"columns":["name","state"],"first":501}""", "name,state by name False ", TestName = "A list without an order, with too many rows")]
+        public void Of_a_stored_list_what_can_be_read_is_shown(string stored, string shown)
+        {
+            var list = Read($$$"""[{"id":"s1","kind":"chart","settings":{"chart":"throughput","list":{{{stored}}}}}]""").Single().List;
+
+            Assert.That(list is null ? "none" : $"{string.Join(",", list.Columns)} by {list.OrderBy} {list.Descending} {list.First}", Is.EqualTo(shown));
+        }
+
+        [Test]
+        public void A_list_sent_without_a_count_shows_every_item_again()
+        {
+            var stored = MetricsReportSections.Read(JsonElement.Parse("""[{"id":"s1","kind":"chart","settings":{"chart":"throughput","list":{"columns":["name"],"orderBy":"name","descending":false,"first":5}}}]"""), LevelRole.Leaf);
+
+            var edited = stored.Edited([new AskedMetricsSection("throughput", "s1", List: JsonElement.Parse("""{"columns":["name"],"orderBy":"name","descending":false}"""))]).Value!;
+
+            Assert.That(edited.Sections.Single().List!.First, Is.Null);
+        }
+
         private static IReadOnlyList<MetricsReportSection> Read(string stored) => MetricsReportSections.Read(JsonElement.Parse(stored), LevelRole.Leaf).Sections;
     }
 }
