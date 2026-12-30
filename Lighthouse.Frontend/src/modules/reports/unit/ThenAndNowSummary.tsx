@@ -2,6 +2,7 @@ import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import { Divider, Paper, Typography } from "@mui/material";
 import type React from "react";
 import { Fragment } from "react";
+import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
 import { useTerminology } from "../../../services/TerminologyContext";
 import type { IReport } from "../models/Report";
 import type { IReportMetric } from "../models/thenAndNowReport";
@@ -84,7 +85,7 @@ const HiddenWorseWarning: React.FC<{ readonly report: IReport }> = ({
 const ThenAndNowSummary: React.FC<{ readonly report: IReport }> = ({
 	report,
 }) => {
-	const { getTerm } = useTerminology();
+	const itemWords = useLevelItemWords()(report.ownerLevel);
 	const { thenAndNow } = report;
 	const throughput: IReportMetric | null | undefined =
 		thenAndNow.metrics.throughput;
@@ -105,13 +106,17 @@ const ThenAndNowSummary: React.FC<{ readonly report: IReport }> = ({
 				<ThenNowColumn data-summary-side="then" heading="Then" first>
 					<SummaryLine text={windowLineOf(thenAndNow.thenWindow)} />
 					<SummaryLine
-						text={closedLineOf(throughput?.atThen, cycleTime?.atThen, getTerm)}
+						text={closedLineOf(
+							throughput?.atThen,
+							cycleTime?.atThen,
+							itemWords,
+						)}
 					/>
 				</ThenNowColumn>
 				<ThenNowColumn data-summary-side="now" heading="Now" first={false}>
 					<SummaryLine text={windowLineOf(thenAndNow.nowWindow)} />
 					<SummaryLine
-						text={closedLineOf(throughput?.atNow, cycleTime?.atNow, getTerm)}
+						text={closedLineOf(throughput?.atNow, cycleTime?.atNow, itemWords)}
 					/>
 				</ThenNowColumn>
 				<ThenNowColumn

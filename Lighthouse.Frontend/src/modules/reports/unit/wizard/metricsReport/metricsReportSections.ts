@@ -1,5 +1,5 @@
 import { useChartUnit } from "../../../../flow-metrics";
-import { chartLabelOf } from "../../metricsReport/chartLabel";
+import { chartLabelOf, sizedItemsWordOf } from "../../metricsReport/chartLabel";
 import { hasRightRowCount } from "../../metricsReport/itemList";
 import { chartNamed } from "../../metricsReport/reportCharts";
 import {
@@ -52,6 +52,7 @@ export const metricsReportSections: ReportTypeSections<MetricsReportDraft> = {
 		}));
 		const words = {
 			getTerm: context.getTerm,
+			sizedItems: sizedItemsWordOf(context),
 			namedCycleTimeName: context.namedCycleTimeName ?? (() => null),
 		};
 		return sections.flatMap(({ id, chart: key, title }, place) => {

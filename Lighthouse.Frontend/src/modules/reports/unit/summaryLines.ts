@@ -1,4 +1,4 @@
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import type { ItemWords } from "../../../models/Levels/ItemWords";
 import type { IReport } from "../models/Report";
 import type {
 	IReportWindow,
@@ -44,17 +44,15 @@ const closedCountOf = (
 		: cycleTimeSampleSizeOf(cycleTimeSide);
 };
 
-/** "38 Work Items closed" in the instance's words, or nothing for a side whose count was never captured. */
+/** "38 Work Items closed" in the words of the unit's level, or nothing for a side whose count was never captured. */
 export const closedLineOf = (
 	throughputSide: ReportMetricSide | undefined,
 	cycleTimeSide: ReportMetricSide | undefined,
-	getTerm: (key: string) => string,
+	{ itemSingular, itemPlural }: Pick<ItemWords, "itemSingular" | "itemPlural">,
 ): string | null => {
 	const count = closedCountOf(throughputSide, cycleTimeSide);
 	if (count === null) return null;
-	const term = getTerm(
-		count === 1 ? TERMINOLOGY_KEYS.WORK_ITEM : TERMINOLOGY_KEYS.WORK_ITEMS,
-	);
+	const term = count === 1 ? itemSingular : itemPlural;
 	return `${count} ${term} closed`;
 };
 

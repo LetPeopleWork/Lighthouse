@@ -14,13 +14,19 @@ None.
 
 #### Targets
 
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/ReportPanels\.tsx
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportArrivalsNumbers\.test\.tsx
 
 Extend
 
 None.
 
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/ArrivalsPanel\.tsx
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportSections\.test\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ThenAndNowSummary\.test\.tsx
 
 Extend
 
@@ -32,13 +38,19 @@ Extend
 
 None.
 
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/summaryLines\.ts
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/chartLabel\.ts
 
 Extend
 
 None.
 
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/summaryLines\.test\.ts
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/itemList\.test\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/sectionName\.test\.ts
 
 Extend
 
@@ -62,13 +74,25 @@ Extend
 
 None.
 
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/metricsReportSections\.ts
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/ArrivalsPanel\.tsx
 
 Extend
 
 None.
 
-Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/unitChoices\.tsx
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/ReportPanels\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/panels\/thenNowComparison\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/print\/PrintedMetricsReport\.lists\.test\.tsx
 
 Extend
 
@@ -80,13 +104,61 @@ Extend
 
 None.
 
-Scripts\/examine\/metrics\-reports\-show\.py
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/summaryLines\.test\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/summaryLines\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/ChartSettingsPanel\.choices\.test\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/ChartSettingsPanel\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/metricsReportSections\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/settingChoice\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/wizard\/metricsReport\/unitChoices\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/tests\/ReportSectionsTestKit\.tsx
 
 Extend
 
 None.
 
 Scripts\/examine\/build\-examine\-commands
+
+Extend
+
+None.
+
+Scripts\/examine\/metrics\-reports\-show\.py
 
 Extend
 

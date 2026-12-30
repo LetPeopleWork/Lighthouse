@@ -1,4 +1,5 @@
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
+import { sizeTitleOf } from "../../../../utils/charts/chartWords";
 import type { ListSettings } from "./itemList";
 import {
 	type StoredChartSettings,
@@ -24,6 +25,8 @@ const listWords = ({ showChart, list }: NamedSection): string | null => {
 /** What a name needs beside the report itself. */
 export interface SectionNameWords {
 	readonly getTerm: (key: string) => string;
+	/** What the unit calls the items whose size is measured. */
+	readonly sizedItems: string;
 	/** The name of a Cycle Time of the unit's own, or null when it no longer exists. */
 	readonly namedCycleTimeName: (id: number) => string | null;
 }
@@ -58,7 +61,7 @@ export const percentilesOfWords = (
 
 export const measureWords = (
 	value: string,
-	getTerm: SectionNameWords["getTerm"],
+	{ getTerm, sizedItems }: Pick<SectionNameWords, "getTerm" | "sizedItems">,
 ): string =>
 	({
 		throughput: getTerm(TERMINOLOGY_KEYS.THROUGHPUT),
@@ -66,7 +69,7 @@ export const measureWords = (
 		"work-in-progress": getTerm(TERMINOLOGY_KEYS.WIP),
 		"cycle-time": getTerm(TERMINOLOGY_KEYS.CYCLE_TIME),
 		arrivals: "Arrivals",
-		"feature-size": `${getTerm(TERMINOLOGY_KEYS.FEATURE)} Size`,
+		"feature-size": sizeTitleOf(sizedItems),
 	})[value] ?? value;
 
 export const STATE_WORDS: Record<string, string> = {
@@ -111,7 +114,7 @@ const inWords: Words = {
 	trendLine: (shown) => `${shown ? "" : "no "}trend line`,
 	percentilesOf: (value, { getTerm }) => percentilesOfWords(value, getTerm),
 	horizonDays: (days) => `${days} days`,
-	metric: (value, { getTerm }) => measureWords(value, getTerm),
+	metric: (value, words) => measureWords(value, words),
 };
 
 const settingOf = (

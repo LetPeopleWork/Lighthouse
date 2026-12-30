@@ -350,8 +350,8 @@ describe("What a chart over time is about", () => {
 			"metric",
 			2,
 			"throughput",
-			[...measuresOfOneUnit, "feature Size"],
-			"feature Size",
+			[...measuresOfOneUnit, "features Size"],
+			"features Size",
 			"feature-size",
 		],
 	])(

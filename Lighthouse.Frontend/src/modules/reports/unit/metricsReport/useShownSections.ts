@@ -1,6 +1,7 @@
 import type { ChartSettings } from "../../../../components/Common/Charts/chartSettings";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import { type UnitKey, useChartUnit } from "../../../flow-metrics";
+import { useItemWordsOfUnit } from "../wizard/itemWordsOfUnit";
 import { chartSettingsOf } from "./reportChartSettings";
 import {
 	type NamedSection,
@@ -20,8 +21,13 @@ export function useShownSections(
 ): (section: NamedSection) => ShownSection {
 	const { getTerm } = useTerminology();
 	const definitions = useChartUnit(unit).unit?.cycleTimeDefinitions;
+	const { sizedItems } = useItemWordsOfUnit({
+		level: unit.level,
+		id: unit.number,
+	});
 	const words = {
 		getTerm,
+		sizedItems,
 		namedCycleTimeName: namedCycleTimeNameIn(definitions),
 	};
 	return (section) => ({

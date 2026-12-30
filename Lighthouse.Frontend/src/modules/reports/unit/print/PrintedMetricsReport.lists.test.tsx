@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithLevelsFollowingTheTerms } from "../../../../tests/ReportSectionsTestKit";
 import PrintedMetricsReport from "./PrintedMetricsReport";
 
 const { useItemFields } = vi.hoisted(() => ({ useItemFields: vi.fn() }));
@@ -52,7 +53,7 @@ const theReportOf = (section: object) => {
 			sections: [{ id: "s1", chart: "throughput", ...section }],
 		},
 	};
-	render(
+	renderWithLevelsFollowingTheTerms(
 		<PrintedMetricsReport
 			{...({ report, tellSection } as unknown as ComponentProps<
 				typeof PrintedMetricsReport

@@ -19,6 +19,7 @@ import {
 	DASH,
 	shownText,
 	shownValue,
+	totalTextOf,
 } from "./thenNowComparison";
 
 export const ARRIVALS_CHOICES = [
@@ -71,12 +72,8 @@ const gapText = (rounded: number): string => {
 const perDayText = (value: number) =>
 	`${value.toFixed(PER_DAY_DECIMALS)} per day`;
 
-const totalText = (total: number | null, workItems: string): string => {
-	if (total === null) return `Total started ${DASH}`;
-	return `Total started ${total} ${workItems}`;
-};
-
 type ArrivalsSideProps = ThenNowSideProps & {
+	readonly workItem: string;
 	readonly chosen: readonly string[];
 };
 
@@ -97,7 +94,7 @@ const absenceNotesOf = ({
 };
 
 const ArrivalsLines: React.FC<Readonly<ArrivalsSideProps>> = (sideProps) => {
-	const { side, workItems, chosen } = sideProps;
+	const { side, workItem, workItems, chosen } = sideProps;
 	const { getTerm } = useTerminology();
 	const gap = shownValue(side.gapPerDay, PER_DAY_DECIMALS);
 	return (
@@ -106,7 +103,12 @@ const ArrivalsLines: React.FC<Readonly<ArrivalsSideProps>> = (sideProps) => {
 				<PanelLine>
 					<NeutralLineIcon Icon={FunctionsIcon} />
 					<Typography component="span">
-						{totalText(shownValue(side.total, TOTAL_DECIMALS), workItems)}
+						{totalTextOf(
+							"Total started",
+							shownValue(side.total, TOTAL_DECIMALS),
+							workItem,
+							workItems,
+						)}
 					</Typography>
 				</PanelLine>
 			)}
@@ -144,6 +146,7 @@ const ArrivalsPanel: React.FC<Readonly<ReportPanelProps>> = ({
 	metric,
 	lines,
 	chosen,
+	workItem,
 	workItems,
 	directionOfGood,
 }) => (
@@ -153,6 +156,7 @@ const ArrivalsPanel: React.FC<Readonly<ReportPanelProps>> = ({
 			<ArrivalsLines
 				side={metric.atThen}
 				sideName="Then"
+				workItem={workItem}
 				workItems={workItems}
 				chosen={chosen}
 			/>
@@ -161,6 +165,7 @@ const ArrivalsPanel: React.FC<Readonly<ReportPanelProps>> = ({
 			<ArrivalsLines
 				side={metric.atNow}
 				sideName="Now"
+				workItem={workItem}
 				workItems={workItems}
 				chosen={chosen}
 			/>

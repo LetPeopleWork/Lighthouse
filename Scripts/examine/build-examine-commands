@@ -2527,6 +2527,8 @@ cat > "$out/metrics-reports-show" <<EOF
 #           several reports at once, while a chart fails, after the unit's data changed, and of every chart a unit has
 #   before  Then & Now reports made by the version before metrics reports, opened, saved and exported by this one, and one
 #           that lacks a metric
+#   words   the items of every level renamed; a Then & Now report and its PDF on each level, and on an upper level a metrics
+#           report with one chart twice, set apart by its measure
 #   settings  the settings under each row of the step Sections, per chart; copies of a chart set differently; titles and
 #           renamed terms; what the report and its PDF draw; a deleted Cycle Time and filter; settings a chart does not have
 #   lists   chart, list, both and neither; which charts offer a list and with which columns; the rows beside View Data on

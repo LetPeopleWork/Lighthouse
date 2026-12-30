@@ -79,11 +79,15 @@
 "targets": [
 {
 "change": "Extend",
-"path": "Lighthouse.Frontend/src/modules/reports/unit/panels/ReportPanels.tsx"
+"path": "Lighthouse.Frontend/src/modules/reports/unit/ReportArrivalsNumbers.test.tsx"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Frontend/src/modules/reports/unit/panels/ArrivalsPanel.tsx"
+"path": "Lighthouse.Frontend/src/modules/reports/unit/ReportSections.test.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/ThenAndNowSummary.test.tsx"
 },
 {
 "change": "Extend",
@@ -91,11 +95,15 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Frontend/src/modules/reports/unit/summaryLines.ts"
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/chartLabel.ts"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Frontend/src/modules/reports/unit/summaryLines.test.ts"
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.test.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.test.ts"
 },
 {
 "change": "Extend",
@@ -111,11 +119,19 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts"
+"path": "Lighthouse.Frontend/src/modules/reports/unit/panels/ArrivalsPanel.tsx"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/unitChoices.tsx"
+"path": "Lighthouse.Frontend/src/modules/reports/unit/panels/ReportPanels.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/panels/thenNowComparison.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.lists.test.tsx"
 },
 {
 "change": "Extend",
@@ -123,11 +139,43 @@
 },
 {
 "change": "Extend",
-"path": "Scripts/examine/metrics-reports-show.py"
+"path": "Lighthouse.Frontend/src/modules/reports/unit/summaryLines.test.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/summaryLines.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.choices.test.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/settingChoice.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/unitChoices.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/tests/ReportSectionsTestKit.tsx"
 },
 {
 "change": "Extend",
 "path": "Scripts/examine/build-examine-commands"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/metrics-reports-show.py"
 }
 ],
 "verification": [

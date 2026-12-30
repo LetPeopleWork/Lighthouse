@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
 	FOR_ONE_UNIT,
@@ -6,6 +6,7 @@ import {
 	readingOf,
 	renderThePdfOf,
 	renderTheStep,
+	renderWithLevelsFollowingTheTerms,
 	type Section,
 	sectionsStep,
 	theChange,
@@ -102,7 +103,7 @@ describe("the header of a report with hidden numbers", () => {
 			"no warning",
 		],
 	])("%s", (_, report, change, warning) => {
-		render(<ThenAndNowSummary report={report()} />);
+		renderWithLevelsFollowingTheTerms(<ThenAndNowSummary report={report()} />);
 
 		expect({ change: theChange(), warning: theWarning() }).toEqual({
 			change,
@@ -111,7 +112,9 @@ describe("the header of a report with hidden numbers", () => {
 	});
 
 	it("carries the warning as a line of its own under the three columns, with a drawn icon a screen reader skips", () => {
-		render(<ThenAndNowSummary report={theReport()} />);
+		renderWithLevelsFollowingTheTerms(
+			<ThenAndNowSummary report={theReport()} />,
+		);
 
 		expect(theWarning()).toBe(
 			"Not shown, but got worse: Throughput (Per day), WIP (Average, Min)",
@@ -127,7 +130,7 @@ describe("the header of a report with hidden numbers", () => {
 	});
 
 	it("still says how many Work Items closed when Throughput is hidden", () => {
-		render(
+		renderWithLevelsFollowingTheTerms(
 			<ThenAndNowSummary
 				report={aReportShowing({ wip: ["median"] }, { throughput: ["perDay"] })}
 			/>,

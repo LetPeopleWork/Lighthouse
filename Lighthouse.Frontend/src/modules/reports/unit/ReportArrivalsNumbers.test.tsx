@@ -1,10 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
 	FOR_ONE_UNIT,
 	readingOf,
 	renderThePdfOf,
 	renderTheStep,
+	renderWithLevelsFollowingTheTerms,
 	sectionsStep,
 	theChange,
 	theNumbersOf,
@@ -64,7 +65,7 @@ const NOW_GAP = "as many started as finished per day";
 
 /** The header and the panels as the report page draws them. */
 const renderTheReportPageOf = (report: IReport): void => {
-	render(
+	renderWithLevelsFollowingTheTerms(
 		<>
 			<ThenAndNowSummary report={report} />
 			<ReportPanels report={report} />

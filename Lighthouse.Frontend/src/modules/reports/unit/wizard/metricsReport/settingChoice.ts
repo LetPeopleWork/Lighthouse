@@ -11,6 +11,8 @@ export interface SettingChoiceProps {
 	readonly set: (change: StoredChartSettings) => void;
 	readonly disabled: boolean;
 	readonly getTerm: (key: string) => string;
+	/** What the unit calls the items whose size is measured. */
+	readonly sizedItems: string;
 }
 
 export type SettingChoice = React.FC<SettingChoiceProps>;

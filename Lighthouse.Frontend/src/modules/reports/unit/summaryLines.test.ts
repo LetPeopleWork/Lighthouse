@@ -19,14 +19,13 @@ import {
 } from "./summaryLines";
 
 const words: Record<string, string> = {
-	[TERMINOLOGY_KEYS.WORK_ITEM]: "Ticket",
-	[TERMINOLOGY_KEYS.WORK_ITEMS]: "Tickets",
 	[TERMINOLOGY_KEYS.CYCLE_TIME]: "Lead Time",
 	[TERMINOLOGY_KEYS.THROUGHPUT]: "Delivery Rate",
 	[TERMINOLOGY_KEYS.WIP]: "Work in Progress",
 	[TERMINOLOGY_KEYS.WORK_ITEM_AGE]: "Ticket Age",
 };
 const getTerm = (key: string) => words[key] ?? key;
+const itemWords = { itemSingular: "Ticket", itemPlural: "Tickets" };
 
 const shown = (value: number, sampleSize: number) => ({
 	value,
@@ -124,7 +123,7 @@ describe("The count of closed Work Items in the report's summary", () => {
 		],
 		["a single Work Item, in the singular", percentiles(1), "1 Ticket closed"],
 	])("comes from Cycle Time without Throughput: %s", (_, cycleTime, line) => {
-		expect(closedLineOf(undefined, cycleTime, getTerm)).toBe(line);
+		expect(closedLineOf(undefined, cycleTime, itemWords)).toBe(line);
 	});
 
 	it.each<[string, number, ReportMetricSide | undefined, string]>([
@@ -135,14 +134,18 @@ describe("The count of closed Work Items in the report's summary", () => {
 		"is Throughput's total where that was captured, %s",
 		(_, total, cycleTime, line) => {
 			expect(
-				closedLineOf({ total: shown(total, 90) }, cycleTime, getTerm),
+				closedLineOf({ total: shown(total, 90) }, cycleTime, itemWords),
 			).toBe(line);
 		},
 	);
 
 	it("comes from Cycle Time where Throughput has no total to show", () => {
 		expect(
-			closedLineOf({ total: nothingFinished(null) }, percentiles(38), getTerm),
+			closedLineOf(
+				{ total: nothingFinished(null) },
+				percentiles(38),
+				itemWords,
+			),
 		).toBe("38 Tickets closed");
 	});
 
@@ -150,7 +153,7 @@ describe("The count of closed Work Items in the report's summary", () => {
 		["neither Throughput nor Cycle Time was captured", undefined],
 		["no percentile was", { p85: null, p70: null, p50: null }],
 	])("is left out when %s", (_, cycleTime) => {
-		expect(closedLineOf({}, cycleTime, getTerm)).toBeNull();
+		expect(closedLineOf({}, cycleTime, itemWords)).toBeNull();
 	});
 });
 

@@ -18,6 +18,8 @@ Usage: metrics-reports-show <topic>
           after the unit's data changed
   before  Then & Now reports made by the version before this feature, opened, saved without a change and exported by this
           one: page, PDF, answer and row on both; and one that lacks a metric
+  words   the items of every level renamed; on each level a Then & Now report, its page and PDF; on an upper level a metrics
+          report with one chart twice, set apart by its measure: the choices, the section names, the headings and the PDF
   settings  the settings under each row of the step Sections, per chart; copies of a chart set differently; titles and renamed
           terms; what the report and its PDF draw, legends and points; a deleted Cycle Time and filter; a setting from a later
           version; settings a chart does not have, asked for over GraphQL
@@ -491,8 +493,45 @@ def topic_before(app):
                    ["read the sections"], ["open the picker"], ["read the picker"], ["search", {"text": "wip"}], ["read the picker"])
 
 
+# ----------------------------------------------------------------------------------------------------------------- words
+
+# What each level's items are renamed to: none of them is a seeded term, so a seeded word on a page stands out.
+ITEM_WORDS = {1: ("Ticket", "Tickets"), 2: ("Initiative", "Initiatives"), 3: ("Theme", "Themes")}
+
+
+def topic_words(app):
+    at = prepared(app)
+    about_the_pdf()
+    units = plain_units(at)
+    alex = at.keys["Alex"]
+    for level in must(ask(alex, "/api/latest/levels"), "reading the levels"):
+        singular, plural = ITEM_WORDS[level["level"]]
+        must(ask(alex, f"/api/latest/levels/{level['level']}/names", "PUT",
+                 {"unitSingular": level["unitSingular"], "unitPlural": level["unitPlural"],
+                  "itemSingular": singular, "itemPlural": plural}), f"renaming the items of level {level['level']}")
+        say(f"    level {level['level']} ({level['unitPlural']}): its items are now {singular} / {plural}")
+
+    for where in units:
+        report = create(at, where, then_and_now("Then and Now", shownMetricKeys=["cycle-time", "throughput", "arrivals"]))
+        in_the_browser(at, heading(f"A Then & Now report on {named(at, *where)}, items {ITEM_WORDS[where[0]][1]}. The page:"),
+                       ["open the report", {"path": path_of(*where, report)}], ["read Then & Now"], text("    its PDF:"),
+                       ["make the PDF", {"path": print_path((*where, report)), "charts": False}])
+
+    upper = units[1]
+    size = f"{ITEM_WORDS[upper[0]][1]} Size"
+    in_the_browser(at, heading(f"A metrics report on {named(at, *upper)} holding one chart twice"), *to_the_sections(upper),
+                   ["open the picker"], ["add", {"names": ["PBC Over Time", "PBC Over Time"]}], ["done"],
+                   ["settings of", {"row": 2}], text("  The choices of Measure:"), ["read open settings", {"choices": True}],
+                   ["choose", {"label": "Measure", "options": [size]}], text("  The sections in the wizard:"),
+                   ["read the sections"], ["read step names"], ["type the name", {"name": "Told apart"}],
+                   ["press", {"button": "Create"}], text("  The report:"), ["read the head"], ["read the charts"])
+    report = app.sql('SELECT max("Id") FROM "Reports"')[0][0]
+    in_the_browser(at, text("  Its PDF:"), ["make the PDF", {"path": print_path((*upper, report))}])
+
+
 TOPICS = {"wizard": topic_wizard, "charts": topic_charts, "slow": topic_slow, "change": topic_change, "free": topic_free,
-          "pdf": topic_pdf, "before": topic_before, **half.TOPICS}
+          "pdf": topic_pdf, "before": topic_before, "words": topic_words,
+          **half.TOPICS}
 
 if __name__ == "__main__":
     if TOPIC in TOPICS:

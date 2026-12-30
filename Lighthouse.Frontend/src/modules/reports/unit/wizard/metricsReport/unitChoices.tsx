@@ -201,6 +201,7 @@ export const MeasureChoice: SettingChoice = ({
 	set,
 	disabled,
 	getTerm,
+	sizedItems,
 }) => (
 	<TextField
 		select
@@ -213,7 +214,7 @@ export const MeasureChoice: SettingChoice = ({
 			.filter((measure) => measure !== "feature-size" || (unit?.level ?? 1) > 1)
 			.map((measure) => (
 				<MenuItem key={measure} value={measure}>
-					{measureWords(measure, getTerm)}
+					{measureWords(measure, { getTerm, sizedItems })}
 				</MenuItem>
 			))}
 	</TextField>

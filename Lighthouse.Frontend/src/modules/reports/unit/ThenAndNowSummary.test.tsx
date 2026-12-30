@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { renderWithLevelsFollowingTheTerms } from "../../../tests/ReportSectionsTestKit";
 import { theEngagementStartReport } from "../../../tests/ReportsTestKit";
 import ThenAndNowSummary from "./ThenAndNowSummary";
 
@@ -9,7 +10,7 @@ vi.mock("../../../services/TerminologyContext", () => ({
 
 it("shows both windows and a dash for a report that captured nothing, without a trace of the warning", () => {
 	const report = theEngagementStartReport();
-	const { container } = render(
+	const { container } = renderWithLevelsFollowingTheTerms(
 		<ThenAndNowSummary
 			report={{ ...report, thenAndNow: { ...report.thenAndNow, metrics: {} } }}
 		/>,

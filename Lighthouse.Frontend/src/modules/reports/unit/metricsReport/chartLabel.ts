@@ -8,6 +8,10 @@ interface WordsForLabels {
 	readonly itemWords?: ItemWordsOfUnit;
 }
 
+/** What the items whose size is measured are called; the instance's Features where the report is not for one unit. */
+export const sizedItemsWordOf = ({ getTerm, itemWords }: WordsForLabels) =>
+	itemWords?.sizedItems ?? getTerm(TERMINOLOGY_KEYS.FEATURES);
+
 /** The name and category a chart is picked by, in the words of the unit. */
 export const chartLabelOf = (
 	chart: LargeChartKey,
@@ -16,5 +20,5 @@ export const chartLabelOf = (
 	largeChartLabelOf(chart, {
 		getTerm,
 		itemsWord: itemWords?.items ?? getTerm(TERMINOLOGY_KEYS.WORK_ITEMS),
-		sizedItemsWord: itemWords?.sizedItems ?? getTerm(TERMINOLOGY_KEYS.FEATURES),
+		sizedItemsWord: sizedItemsWordOf({ getTerm, itemWords }),
 	});

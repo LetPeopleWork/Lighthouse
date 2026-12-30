@@ -223,6 +223,7 @@ describe("Copies of a chart that differ only in their list", () => {
 			copies.map((copy) =>
 				sectionNameOf(null, "Throughput", copy, copies, {
 					getTerm: (key) => key,
+					sizedItems: "Features",
 					namedCycleTimeName: () => null,
 				}),
 			),

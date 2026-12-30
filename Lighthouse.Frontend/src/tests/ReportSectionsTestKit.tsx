@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import type React from "react";
 import { useState } from "react";
 import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
 import type {
@@ -16,6 +17,12 @@ import {
 } from "../modules/reports/unit/wizard/reportTypes";
 import type { ThenAndNowDraft } from "../modules/reports/unit/wizard/thenAndNow/thenAndNowDraft";
 import { useNotesInPdf } from "../modules/reports/unit/wizard/useNotesInPdf";
+import { ApiServiceContext } from "../services/Api/ApiServiceContext";
+import {
+	createMockApiServiceContext,
+	levelsFollowingTheTerms,
+} from "./MockApiServiceProvider";
+import { renderWithQueryClient } from "./renderWithQueryClient";
 
 /** What the tests of a report's sections share: the words, the server's answers, and the wizard's step. */
 
@@ -76,8 +83,20 @@ export const theWarning = (): string =>
 		readingOf(document.querySelector("[data-report-summary]")),
 	)?.[0] ?? "no warning";
 
+/** Renders where no level names items of its own, so a unit's items go by the instance's terms. */
+export const renderWithLevelsFollowingTheTerms = (ui: React.ReactElement) =>
+	renderWithQueryClient(
+		<ApiServiceContext.Provider
+			value={createMockApiServiceContext({
+				levelService: levelsFollowingTheTerms(),
+			})}
+		>
+			{ui}
+		</ApiServiceContext.Provider>,
+	);
+
 export const renderThePdfOf = (report: IReport): void => {
-	render(
+	renderWithLevelsFollowingTheTerms(
 		<ReportPrintDocument
 			report={report}
 			ownerLine="Team Checkout"

@@ -1,5 +1,6 @@
 import { Stack, TextField } from "@mui/material";
 import type React from "react";
+import { sizedItemsWordOf } from "../../metricsReport/chartLabel";
 import type { StoredChartSettings } from "../../metricsReport/reportChartSettings";
 import type { SectionSettingsProps } from "../sections/reportTypeSections";
 import ListChoices from "./listChoices";
@@ -85,6 +86,7 @@ const ChartSettingsPanel: React.FC<
 						set={set}
 						disabled={disabled}
 						getTerm={context.getTerm}
+						sizedItems={sizedItemsWordOf(context)}
 					/>
 				))}
 			{columns.length > 0 && (

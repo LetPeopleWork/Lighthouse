@@ -1,8 +1,9 @@
 import { Box, CircularProgress } from "@mui/material";
 import type React from "react";
-import { lazy, Suspense, useContext, useMemo } from "react";
+import { lazy, Suspense, useCallback, useContext, useMemo } from "react";
 import { Navigate, Route, useParams } from "react-router";
 import { useLevelItemWords } from "../../../../hooks/useLevelItemWords";
+import { useLevels } from "../../../../hooks/useLevels";
 import { useLevelWords } from "../../../../hooks/useLevelWords";
 import {
 	LEVEL_ABOVE_THE_LEAF_UNITS,
@@ -56,6 +57,16 @@ export const usePrintPagePorts = (): PrintPagePorts => {
 	const { getTerm, isLoading, error, refetchTerminology } = useTerminology();
 	const wordsOf = useLevelWords();
 	const itemWordsOf = useLevelItemWords();
+	// A PDF is kept, so the levels are part of the words it waits for and never a stand-in.
+	const {
+		isLoading: levelsLoading,
+		isFailed: levelsFailed,
+		askAgain: askForLevelsAgain,
+	} = useLevels();
+	const refetch = useCallback(() => {
+		if (error !== null) refetchTerminology();
+		if (levelsFailed) askForLevelsAgain();
+	}, [error, refetchTerminology, levelsFailed, askForLevelsAgain]);
 
 	const reads: PrintReadPort = useMemo(
 		() => ({
@@ -70,11 +81,20 @@ export const usePrintPagePorts = (): PrintPagePorts => {
 			getTerm,
 			wordsOf,
 			itemWordsOf,
-			isLoading,
-			error,
-			refetch: refetchTerminology,
+			isLoading: isLoading || levelsLoading,
+			error: error ?? (levelsFailed ? "Failed to load the levels" : null),
+			refetch,
 		}),
-		[getTerm, wordsOf, itemWordsOf, isLoading, error, refetchTerminology],
+		[
+			getTerm,
+			wordsOf,
+			itemWordsOf,
+			isLoading,
+			levelsLoading,
+			error,
+			levelsFailed,
+			refetch,
+		],
 	);
 	return useMemo(() => ({ reads, terms }), [reads, terms]);
 };

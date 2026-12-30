@@ -1,5 +1,5 @@
 import type React from "react";
-import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
+import { useLevelItemWords } from "../../../../hooks/useLevelItemWords";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import type { IReport } from "../../models/Report";
 import type { IReportMetric } from "../../models/thenAndNowReport";
@@ -13,8 +13,7 @@ const NOTHING_CAPTURED: IReportMetric = { atThen: {}, atNow: {} };
 /** The report's shown sections, each in its own panel with the numbers chosen for it, in the report's order. */
 const ReportPanels: React.FC<{ readonly report: IReport }> = ({ report }) => {
 	const { getTerm } = useTerminology();
-	const workItem = getTerm(TERMINOLOGY_KEYS.WORK_ITEM);
-	const workItems = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
+	const { itemSingular, itemPlural } = useLevelItemWords()(report.ownerLevel);
 
 	return shownSectionsOf(report).map((section) => {
 		const { key, panel } = section;
@@ -30,8 +29,8 @@ const ReportPanels: React.FC<{ readonly report: IReport }> = ({ report }) => {
 				metric={report.thenAndNow.metrics[key] ?? NOTHING_CAPTURED}
 				lines={section.shown}
 				chosen={section.chosen}
-				workItem={workItem}
-				workItems={workItems}
+				workItem={itemSingular}
+				workItems={itemPlural}
 				directionOfGood={panel.directionOfGood}
 			/>
 		);

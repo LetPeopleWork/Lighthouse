@@ -17,6 +17,7 @@ const words: SectionNameWords = {
 		({ cycleTime: "Cycle Time", workItemAge: "Work Item Age", sle: "SLE" })[
 			key
 		] ?? key,
+	sizedItems: "Features",
 	namedCycleTimeName: (id) =>
 		({ 4: "Lead Time", 5: "Review Time" })[id] ?? null,
 };

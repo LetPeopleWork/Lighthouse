@@ -10,6 +10,7 @@ const words: SectionNameWords = {
 		({ cycleTime: "Cycle Time", workItemAge: "Work Item Age", sle: "SLE" })[
 			key
 		] ?? key,
+	sizedItems: "Initiatives",
 	namedCycleTimeName: (id) => ({ 4: "Lead Time" })[id] ?? null,
 };
 
@@ -70,7 +71,7 @@ describe("What tells the copies of a chart apart, in words", () => {
 			"arrivals",
 			"feature-size",
 			"Arrivals",
-			"feature Size",
+			"Initiatives Size",
 		],
 		[
 			"process-behaviour-over-time",
