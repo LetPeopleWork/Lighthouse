@@ -55,11 +55,16 @@ export const nameOf = ({ name, daysBack }: MetricsReportDraft): string =>
 export const withChart = (
 	draft: MetricsReportDraft,
 	chart: string,
+	content: SectionContent = {},
 ): MetricsReportDraft => ({
 	...draft,
 	sections: [
 		...draft.sections,
-		{ id: newSectionId(draft.sections.map(({ id }) => id)), chart },
+		{
+			id: newSectionId(draft.sections.map(({ id }) => id)),
+			chart,
+			...content,
+		},
 	],
 });
 

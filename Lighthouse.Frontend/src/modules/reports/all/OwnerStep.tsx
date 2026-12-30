@@ -18,6 +18,7 @@ import { isTauriEnv } from "../../../utils/tauri";
 import {
 	type IReportCreationOwner,
 	MOST_PER_BULK_RUN,
+	type OwnerLimitOf,
 } from "../models/ReportsAcrossOwners";
 import { ownerOfReport, ownerPathOf } from "../unit/reportOwner";
 
@@ -30,15 +31,6 @@ export const OVER_THE_CEILING_ID = "owners-over-the-ceiling";
 
 export const isOverTheCeiling = (pickedCount: number): boolean =>
 	pickedCount > MOST_PER_BULK_RUN;
-
-/** Why an owner cannot hold the window: when its kept history starts and which window would start before that, and when, both as shown. */
-export interface OwnerLimit {
-	keptSince: string;
-	window: "Then" | "Now";
-	windowStarts: string;
-}
-
-export type OwnerLimitOf = (owner: IReportCreationOwner) => OwnerLimit | null;
 
 const settingsPathOf = (owner: IReportCreationOwner): string =>
 	`${ownerPathOf(ownerOfReport(owner))}/settings`;

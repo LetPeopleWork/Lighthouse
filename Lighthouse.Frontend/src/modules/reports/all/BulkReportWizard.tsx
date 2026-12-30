@@ -17,6 +17,7 @@ import type { IReportTemplates, ReportNotesInPdf } from "../models/Report";
 import type {
 	IReportCreationOptions,
 	IReportCreationOwner,
+	OwnerLimitOf,
 } from "../models/ReportsAcrossOwners";
 import { ownerOfReport, roleOfOwner } from "../unit/reportOwner";
 import { requestWithNotes } from "../unit/wizard/notesInPdf";
@@ -33,13 +34,13 @@ import {
 import { startsOfferedAt } from "../unit/wizard/reportWizardRules";
 import StartFrom from "../unit/wizard/StartFrom";
 import TypeStep from "../unit/wizard/TypeStep";
-import type { ThenAndNowDraft } from "../unit/wizard/thenAndNow/thenAndNowDraft";
 import { useNotesInPdf } from "../unit/wizard/useNotesInPdf";
 import BulkResult from "./BulkResult";
 import {
 	createActionOf,
 	nextActionOf,
 	ownerStepOf,
+	rolesToOfferFor,
 	runOf,
 	stepLabelsOf,
 	TYPE_STEP,
@@ -47,14 +48,12 @@ import {
 	withToggled,
 } from "./bulkWizardSteps";
 import OwnerStep, {
-	type OwnerLimitOf,
 	type OwnersOnLevel,
 	type OwnersStatus,
 	ownerKeyOf,
 } from "./OwnerStep";
 import {
 	holdableOwners,
-	limitOfFor,
 	pickedOwnersOf,
 	picksThatCanStillHold,
 } from "./ownerLimitOfWindow";
@@ -160,15 +159,6 @@ const StepContent: React.FC<Readonly<StepContentProps>> = ({
 	);
 };
 
-/** Only a frozen window can reach back past what a unit keeps. */
-const limitOfReport = (
-	report: ReportInTheMaking,
-	templates: IReportTemplates,
-): OwnerLimitOf =>
-	report.type === "then-and-now"
-		? limitOfFor(report.draft as ThenAndNowDraft, templates)
-		: () => null;
-
 interface ReadyWizardProps {
 	options: IReportCreationOptions;
 	isLeafUnitAdmin: IsAdmin;
@@ -187,15 +177,6 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 	onRetryOwners,
 	onClose,
 }) => {
-	// The server lists the units the user may create on, so their levels are what every start must fit.
-	const templates = useMemo(
-		() =>
-			templatesForOwnersOf(
-				options,
-				options.owners.map((unit) => roleOfOwner(ownerOfReport(unit))),
-			),
-		[options],
-	);
 	const levels = useLevels();
 	const isAdminOf = useCallback(
 		(owner: IReportCreationOwner) =>
@@ -210,6 +191,10 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 		[options.owners, levels.answer, isAdminOf],
 	);
 	const listStatus = ownersStatusWith(ownersStatus, levels);
+	const templates = templatesForOwnersOf(
+		options,
+		rolesToOfferFor(options.owners, groups, listStatus),
+	);
 	const retryList = () => {
 		onRetryOwners();
 		levels.askAgain();
@@ -225,7 +210,7 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 	const toggle = (owner: IReportCreationOwner) =>
 		setPicked(withToggled(picked, ownerKeyOf(owner)));
 
-	const limitOf = limitOfReport(report, templates);
+	const limitOf = report.limitOf(templates);
 	const isOwnerStep = activeStep === ownerStepOf(report);
 	const allOwners = groups.flatMap(({ owners }) => owners);
 
@@ -233,7 +218,7 @@ const ReadyWizard: React.FC<Readonly<ReadyWizardProps>> = ({
 	const changeReport = (next: ReportInTheMaking) => {
 		setReport(next);
 		setPicked(
-			picksThatCanStillHold(allOwners, picked, limitOfReport(next, templates)),
+			picksThatCanStillHold(allOwners, picked, next.limitOf(templates)),
 		);
 	};
 

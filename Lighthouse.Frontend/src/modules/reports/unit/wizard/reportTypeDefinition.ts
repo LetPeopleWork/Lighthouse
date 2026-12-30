@@ -3,6 +3,7 @@ import type {
 	NewReport,
 	ReportChange,
 } from "../../models/Report";
+import type { OwnerLimitOf } from "../../models/ReportsAcrossOwners";
 import type { WithoutNotesInPdf } from "./notesInPdf";
 import type { ReportTypeStep } from "./reportTypeStep";
 import type { SectionsContext } from "./sections/reportTypeSections";
@@ -46,6 +47,8 @@ export interface ReportTypeDefinition<TDraft, TReport> {
 		newDraft: () => TDraft;
 		/** Missing for a type whose window steps offer none. */
 		windowPresets?: readonly number[];
+		/** Which units cannot hold what was entered; missing for a type every unit holds. */
+		limitOf?: (draft: TDraft, templates: IReportTemplates) => OwnerLimitOf;
 		toNewReport: (
 			draft: TDraft,
 			templates: IReportTemplates,

@@ -7,6 +7,7 @@ import {
 	createLabelOf,
 	nextActionOf,
 	ownerStepOf,
+	rolesToOfferFor,
 	runOf,
 	stepLabelsOf,
 	unitsToCreateOn,
@@ -113,7 +114,6 @@ describe("what Create does on the owner step", () => {
 	const onCreate = vi.fn();
 
 	it("is not offered before the owner step", () => {
-		expect(createActionOf(false, 3, "ready", onCreate)).toBeUndefined();
 		expect(createActionOf(false, 3, "ready", onCreate)).toBeUndefined();
 	});
 
@@ -246,5 +246,28 @@ describe("ticking a unit", () => {
 
 		expect([...once]).toEqual(["a", "b"]);
 		expect([...withToggled(once, "b")]).toEqual(["a"]);
+	});
+});
+
+describe("which levels' charts are offered for several units", () => {
+	const unit = (ownerLevel: number) => ({
+		ownerLevel,
+		ownerId: ownerLevel,
+		ownerName: `Unit ${ownerLevel}`,
+		earliestStart: null,
+	});
+	const listed = [unit(1), unit(2)];
+	const mine = [{ level: 2, owners: [unit(2)] }];
+
+	it("is every chart of the one level the reader may create on, though they read two", () => {
+		expect(rolesToOfferFor(listed, mine, "ready")).toEqual(["upper"]);
+	});
+
+	it.each([
+		["the roles are on their way", mine, "loading"],
+		["the roles could not be read", mine, "failed"],
+		["there is no unit to create on", [], "ready"],
+	] as const)("goes by every listed unit while %s", (_why, groups, status) => {
+		expect(rolesToOfferFor(listed, groups, status)).toEqual(["leaf", "upper"]);
 	});
 });

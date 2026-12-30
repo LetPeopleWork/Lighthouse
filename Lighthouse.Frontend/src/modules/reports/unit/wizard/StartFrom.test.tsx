@@ -63,7 +63,9 @@ describe("starting a report from a ready-made template", () => {
 		const user = await theFirstStepAfterTheType("Metrics");
 		expect(theStarts()).toBeInTheDocument();
 		for (const name of ["Daily", "How are we doing?", "Empty"]) {
-			expect(within(theWizard()).getByRole("radio", { name })).toBeInTheDocument();
+			expect(
+				within(theWizard()).getByRole("radio", { name }),
+			).toBeInTheDocument();
 		}
 
 		await startFrom(user, "How are we doing?");

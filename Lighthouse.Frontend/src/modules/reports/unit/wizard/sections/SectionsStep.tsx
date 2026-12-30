@@ -10,7 +10,6 @@ import {
 import { useRef, useState } from "react";
 import MoveButtons from "../../../../../components/Common/MoveButtons/MoveButtons";
 import { useTerminology } from "../../../../../services/TerminologyContext";
-import type { IReportOwner } from "../../../models/Report";
 import NotesInPdfChoice from "../NotesInPdfChoice";
 import type { ReportTypeStepProps } from "../reportTypeStepProps";
 import type { ReportTypeSections } from "./reportTypeSections";
@@ -47,14 +46,16 @@ const SectionsStep = <TDraft,>({
 
 	const [openSection, setOpenSection] = useState<string | null>(null);
 	// The type of a step never changes while it is up, so this is the same hook on every draw.
-	const useUnitContext = (owner && type.useUnitContext) || useNoUnitContext;
+	const { useUnitContext: contextOfUnit } = type;
+	const useUnitContext =
+		owner && contextOfUnit ? () => contextOfUnit(owner) : useNoUnitContext;
 
 	const context = {
 		templates,
 		getTerm,
 		itemWords,
 		unit: owner,
-		...useUnitContext(owner as IReportOwner),
+		...useUnitContext(),
 	};
 	const sections = type.inReport(draft, context);
 	const lastPosition = sections.length - 1;

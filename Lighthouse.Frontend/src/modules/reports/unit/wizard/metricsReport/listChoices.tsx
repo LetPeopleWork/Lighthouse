@@ -225,6 +225,16 @@ const ListDetailsOfUnit: React.FC<
 	<ListDetails {...details} {...useItemFields(unit, NO_DAYS, true)} />
 );
 
+/** Additional fields belong to a unit, so without one the list offers the chart's own columns only. */
+const ListDetailsWithFields: React.FC<
+	ListDetailsProps & { readonly unit?: UnitKey }
+> = ({ unit, ...details }) =>
+	unit ? (
+		<ListDetailsOfUnit unit={unit} {...details} />
+	) : (
+		<ListDetails fields={[]} isPending={false} isFailed={false} {...details} />
+	);
+
 /** Whether a section shows its chart, a list of the items behind it, or both, and what that list holds. */
 const ListChoices: React.FC<ListChoicesProps> = ({
 	chart,
@@ -262,26 +272,16 @@ const ListChoices: React.FC<ListChoicesProps> = ({
 				}
 			/>
 		</Stack>
-		{list &&
-			(() => {
-				const details = {
-					offered,
-					list,
-					set: (changed: ListSettings) => set({ list: changed }),
-					disabled,
-					getTerm,
-				};
-				return unit ? (
-					<ListDetailsOfUnit unit={unit} {...details} />
-				) : (
-					<ListDetails
-						fields={[]}
-						isPending={false}
-						isFailed={false}
-						{...details}
-					/>
-				);
-			})()}
+		{list && (
+			<ListDetailsWithFields
+				offered={offered}
+				unit={unit}
+				list={list}
+				set={(changed) => set({ list: changed })}
+				disabled={disabled}
+				getTerm={getTerm}
+			/>
+		)}
 	</>
 );
 

@@ -6,7 +6,6 @@ import {
 	type MetricsReportDraft,
 	newMetricsReportDraft,
 	withChart,
-	withSection,
 } from "./metricsReportDraft";
 
 interface PlannedChart {
@@ -95,11 +94,10 @@ const filledWith = (
 		(draft, { chart, settings = {}, listOnly, list }) => {
 			const onLevel = offered.find(({ key }) => key === chart);
 			if (onLevel === undefined) return draft;
-			const added = withChart(draft, chart);
 			const itsList = onLevel.columns?.length
 				? list?.(onLevel.columns)
 				: undefined;
-			return withSection(added, added.sections.at(-1)?.id ?? "", {
+			return withChart(draft, chart, {
 				settings: Object.fromEntries(
 					Object.entries(settings).filter(([setting]) =>
 						onLevel.settings.includes(setting),

@@ -30,6 +30,7 @@ import {
 	thenEndOf,
 	thenRefusalOf,
 } from "./thenAndNow/thenAndNowDraft";
+import { limitOfFor } from "./thenAndNow/thenAndNowOwnerLimit";
 import { thenAndNowSections } from "./thenAndNow/thenAndNowSections";
 
 interface DraftByType {
@@ -77,6 +78,7 @@ export const reportTypes = {
 		forOwners: {
 			newDraft: newThenAndNowDraft,
 			windowPresets: [30, 90, 180],
+			limitOf: limitOfFor,
 			toNewReport: newReportOf,
 		},
 	},

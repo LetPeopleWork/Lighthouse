@@ -63,3 +63,12 @@ export interface IReportRemovalOutcome {
 	status: "removed" | "notRemoved";
 	code?: string;
 }
+
+/** Why an owner cannot hold the window: when its kept history starts and which window would start before that, and when, both as shown. */
+export interface OwnerLimit {
+	keptSince: string;
+	window: "Then" | "Now";
+	windowStarts: string;
+}
+
+export type OwnerLimitOf = (owner: IReportCreationOwner) => OwnerLimit | null;

@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { IReportTemplates } from "../models/Report";
 import type { IReportCreationOwner } from "../models/ReportsAcrossOwners";
 import { newThenAndNowDraft } from "../unit/wizard/thenAndNow/thenAndNowDraft";
+import { limitOfFor } from "../unit/wizard/thenAndNow/thenAndNowOwnerLimit";
 import { ownerKeyOf } from "./OwnerStep";
 import {
 	holdableOwners,
-	limitOfFor,
 	pickedOwnersOf,
 	picksThatCanStillHold,
 } from "./ownerLimitOfWindow";

@@ -1,7 +1,8 @@
 import type { WizardFrameAction } from "../../../components/Common/CreateWizards/WizardStepperFrame";
 import type { ILevel } from "../../../models/Levels/Level";
-import type { IReportTemplates } from "../models/Report";
+import type { IReportTemplates, ReportOwnerRole } from "../models/Report";
 import type { IReportCreationOwner } from "../models/ReportsAcrossOwners";
+import { ownerOfReport, roleOfOwner } from "../unit/reportOwner";
 import type { ReportInTheMaking } from "../unit/wizard/reportInTheMaking";
 import { type BulkRun, reportsWord } from "./BulkResult";
 import {
@@ -91,6 +92,21 @@ export const unitsToCreateOn = (
 			owners: mine.filter((unit) => unit.ownerLevel === level),
 		}))
 		.filter((group) => group.owners.length > 0);
+};
+
+/**
+ * The levels whose charts the wizard offers: those of the units the reader may create on. While that is not known,
+ * or there is none, those of every listed unit, which offers less and never more, so nothing picked is lost later.
+ */
+export const rolesToOfferFor = (
+	listed: readonly IReportCreationOwner[],
+	groups: readonly OwnersOnLevel[],
+	status: OwnersStatus,
+): ReportOwnerRole[] => {
+	const mayCreateOn = groups.flatMap(({ owners }) => owners);
+	const units =
+		status === "ready" && mayCreateOn.length > 0 ? mayCreateOn : listed;
+	return units.map((unit) => roleOfOwner(ownerOfReport(unit)));
 };
 
 export const withToggled = (

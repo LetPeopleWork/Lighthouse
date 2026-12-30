@@ -5,6 +5,7 @@ import type {
 	OpenedReport,
 	ReportChange,
 } from "../../models/Report";
+import type { OwnerLimitOf } from "../../models/ReportsAcrossOwners";
 import type { WithoutNotesInPdf } from "./notesInPdf";
 import type { ReportTypeDefinition } from "./reportTypeDefinition";
 import type { ReportTypeStep } from "./reportTypeStep";
@@ -38,8 +39,8 @@ export interface ReportInTheMaking {
 	readonly title: string;
 	readonly stepLabels: readonly string[];
 	readonly windowLengthDays: number | null;
-	/** What was entered, for the one caller that judges units by a window of its type. */
-	readonly draft: unknown;
+	/** Which units cannot hold what was entered, when the report is for several. */
+	readonly limitOf: (templates: IReportTemplates) => OwnerLimitOf;
 	/** The ready-made drafts of the type, and the one last chosen. */
 	readonly starts: readonly { readonly key: string; readonly name: string }[];
 	readonly startedFrom: string | null;
@@ -57,6 +58,8 @@ export interface ReportInTheMaking {
 	) => WithoutNotesInPdf<ReportChange>;
 }
 
+const everyUnitHolds: OwnerLimitOf = () => null;
+
 const withDraft = <TDraft, TReport>(
 	type: ReportTypeOfWizard,
 	definition: ReportTypeDefinition<TDraft, TReport>,
@@ -64,7 +67,8 @@ const withDraft = <TDraft, TReport>(
 	startedFrom: string | null = null,
 ): ReportInTheMaking => ({
 	type,
-	draft,
+	limitOf: (templates) =>
+		definition.forOwners?.limitOf?.(draft, templates) ?? everyUnitHolds,
 	starts: definition.starts ?? [],
 	startedFrom,
 	startFrom: (key, context) => {

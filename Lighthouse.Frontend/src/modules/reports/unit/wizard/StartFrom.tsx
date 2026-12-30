@@ -1,4 +1,10 @@
-import { Box, RadioGroup, Stack, Typography } from "@mui/material";
+import {
+	FormControlLabel,
+	Radio,
+	RadioGroup,
+	Stack,
+	Typography,
+} from "@mui/material";
 import type React from "react";
 import { useId } from "react";
 
@@ -25,29 +31,20 @@ const StartFrom: React.FC<StartFromProps> = ({
 	return (
 		<Stack direction="row" spacing={2} sx={{ alignItems: "center", mb: 2 }}>
 			<Typography id={labelId}>Start from</Typography>
-			<RadioGroup row aria-labelledby={labelId} sx={{ columnGap: 3 }}>
+			<RadioGroup
+				row
+				aria-labelledby={labelId}
+				value={chosen ?? EMPTY}
+				onChange={(event) => onChoose(event.target.value || null)}
+			>
 				{[...starts, { key: EMPTY, name: "Empty" }].map(({ key, name }) => (
-					<Box
-						component="label"
+					<FormControlLabel
 						key={key}
-						sx={{ display: "flex", alignItems: "center", gap: 1 }}
-					>
-						<Box
-							component="input"
-							type="radio"
-							name={labelId}
-							checked={(chosen ?? EMPTY) === key}
-							disabled={disabled}
-							onChange={() => onChoose(key || null)}
-							sx={(theme) => ({
-								accentColor: theme.palette.primary.main,
-								width: 18,
-								height: 18,
-								m: 0,
-							})}
-						/>
-						{name}
-					</Box>
+						value={key}
+						label={name}
+						control={<Radio />}
+						disabled={disabled}
+					/>
 				))}
 			</RadioGroup>
 		</Stack>
