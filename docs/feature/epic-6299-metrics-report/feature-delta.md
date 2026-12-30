@@ -420,6 +420,7 @@ Wins over what stands above.
 | V19 | **The names of the chart settings stay as built**: Filtered Throughput, WIP limit line, Trend line, Percentiles of, Horizon, Measure | 2026-12-30 |
 | V20 | **The direction of a list is said in plain words**, not "Desc" and "Asc" (replaces those words in the sketch): numbers "Highest first" or "Lowest first", dates "Latest first" or "Earliest first", text "Z to A" or "A to Z", additional fields "High to low, Z to A" or "Low to high, A to Z". The same words as in the line above the table. The maintainer asked for other names or a tooltip; the wording is the host's | 2026-12-30 |
 | V21 | **States and other words in a list are the user's own and can be of any length.** The table never cuts one in the middle while there is room, and never gets wider than the page | 2026-12-30 |
+| V22 | **The third and last EXAMINE round is not run.** Two rounds found one wrong word in the product, for a long afternoon; the reviews, the tests and the trials of the examine command are taken instead. E15 (a later change of a template leaves reports alone) and E16 (a made-up report type with templates) are taken as covered by the automated tests | 2026-12-30 |
 
 Decided by the host for the lists (B3, 2026-12-30), where the design was silent:
 
