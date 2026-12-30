@@ -1,0 +1,37 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/Reports/Adapters/GraphQl/ReportChartsByRoleDetails.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportCreationOptionsDetails.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportCreationTemplateDetails.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportTemplateDetails.cs",
+      "**/Modules/Reports/Adapters/GraphQl/ReportsAcrossUnitsFields.cs",
+      "**/Modules/Reports/Application/IReportTemplate.cs",
+      "**/Modules/Reports/Application/MetricsReportTemplate.cs",
+      "**/Modules/Reports/Application/ReportBulkCommands.cs",
+      "**/Modules/Reports/Application/ReportQueries.cs",
+      "**/Modules/Reports/Application/ThenAndNowTemplate.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.MetricsReportsForSeveralUnitsOverGraphQlTest|FullyQualifiedName~.MetricsReportsForSeveralUnitsTests|FullyQualifiedName~.ReportsAcrossUnitsOverGraphQlTest|FullyQualifiedName~.MetricsReportsOverGraphQlTest|FullyQualifiedName~.ReportQueriesTest|FullyQualifiedName~.MetricsReportTemplateTest|FullyQualifiedName~.BulkReportsUsageEventTests|FullyQualifiedName~.ReportBulkCommandsTest|FullyQualifiedName~.ReportBulkRemoverTest|FullyQualifiedName~.ReportLoggingTest|FullyQualifiedName~.ThenAndNowTemplateTest|FullyQualifiedName~.ThenAndNowTemplateEditTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 2,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
