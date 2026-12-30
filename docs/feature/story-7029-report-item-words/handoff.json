@@ -1,0 +1,122 @@
+{
+"counters": {
+"F": 9,
+"P": 3,
+"S": 1
+},
+"design": {
+"paradigm": "object_oriented",
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Frontend/src/modules/reports/unit/reportItemWords.test.tsx",
+"public_oracle": {
+"expected": "F8",
+"falsifier": "F9",
+"promises": [
+"P1",
+"P2",
+"P3"
+],
+"stimulus": "F7"
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/panels/ReportPanels.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/ThenAndNowSummary.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/summaryLines.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/summaryLines.test.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.words.test.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/useShownSections.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/unitChoices.tsx"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/metrics-reports-show.py"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/reportItemWords.test.tsx"
+]
+}
+}
+},
+"facts": {
+"F1": "Story 7029: Then and Now should use Level Terminology. Steve reported (and I could verify) that then and now reports are not consistently using the right word, it seems we use level 1 units instead of the approrpiate level. Obvi we should fix this, and make sure the new metrics report will also use the proper wording. 'Note about reports: made some new ones and they dont seem to respect the item naming (Milestones and Initiatives etc are called Stories in the reports)'",
+"F2": "Every report names the items of its unit with the word its own level uses",
+"F3": "A Then & Now report names the items of its unit with the word of the unit's own level, singular and plural, on the page and in the PDF",
+"F4": "The size measure of a metrics report is named with the item word of the unit's own level, as the size chart already is",
+"F5": "A report of a unit on the lowest level names its items with that level's word",
+"F6": "A report of a unit names the unit's items with the words of the unit's own level, on the page and in the PDF",
+"F7": "Open a Then & Now report, and a metrics report with the size measure, of a unit on a level whose items are called Initiatives",
+"F8": "The closed line, the Throughput and Arrivals totals and the notes about missing items say Initiative or Initiatives, and the size measure reads Initiatives Size as the size chart is named; a unit of the lowest level keeps its own level's words",
+"F9": "Any of these places says Work Items, or Feature, for a unit whose level calls its items Initiatives"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F6",
+"promises": [
+"P1",
+"P2",
+"P3"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-7029-report-item-words",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "S",
+"value": "F2"
+}
+}
