@@ -27,7 +27,6 @@ const itemFieldsRead = readOf({
 	failureMessage: "Error fetching the names of the additional fields:",
 });
 
-/** What the unit's additional fields are called, asked only where one of them is shown. */
 /** Without the unit nothing is asked, so its failure is the end of this read too. */
 export const itemFieldsStateOf = (
 	isWanted: boolean,
@@ -39,6 +38,7 @@ export const itemFieldsStateOf = (
 	return { isPending: isWanted && !hasAnswer && !isFailed, isFailed };
 };
 
+/** What the unit's additional fields are called, asked only where one of them is shown. */
 export function useItemFields(
 	unit: UnitKey,
 	range: DayRange,
