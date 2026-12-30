@@ -31,6 +31,12 @@ survivor is acceptable.
    until it says `OK`. A host that dispatches a mutation agent reads that output before the run goes on.
    This is not optional advice: Epic 6455 A2 lost 28 minutes to an initial test run over
    `Tests.Acceptance.OneStructure` while this file already said to leave acceptance suites out.
+   **Every frontend run has its own check**, kill rounds included, with the commit the slice started from:
+   `python3 .claude/scripts/check-stryker-frontend-config.py <stryker.<id>.frontend.json> --base <commit>`. It
+   refuses a Vitest `include` list that misses a test file changed since that commit, or one beside a mutated
+   file. A missing file never runs, and what it proves counts as "no coverage" against the score, which the
+   progress line hides: Story 6999's first run showed 44 % because of it. Name a file that really does not belong
+   with `--leave-out <file>`, and say why in `results.md`.
 1. **Nothing else may touch the build output.** Stryker builds the solution and reruns the suite
    hundreds of times. Running `dotnet test`, `dotnet build` or a second Stryker against the same
    `bin/` **crashes the test host** mid-run (`The active test run was aborted. Reason: Test host
