@@ -22,7 +22,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
                 .Include(feature => feature.UpperUnits)
                 .Where(feature => featureIds.Contains(feature.Id))
                 .OrderBy(feature => feature.Id)
-                .ToListAsync();
+                .ReadWholeAsync();
 #pragma warning restore S8733
         }
 
@@ -53,7 +53,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
                 .Include(feature => feature.UpperUnits)
                 .Where(feature => references.Contains(feature.ParentReferenceId))
                 .OrderBy(feature => feature.Id)
-                .ToListAsync();
+                .ReadWholeAsync();
 #pragma warning restore S8733
 
             foreach (var parent in parents)
