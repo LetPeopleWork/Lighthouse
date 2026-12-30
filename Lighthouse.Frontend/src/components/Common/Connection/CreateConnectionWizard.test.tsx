@@ -510,8 +510,6 @@ describe("CreateConnectionWizard", () => {
 			expect(validateConnection).toHaveBeenCalledTimes(1);
 		});
 
-		// Bug #6020. A refusal that arrives as a verdict rather than as a thrown error carried its
-		// explanation just as the thrown one does, and the wizard showed its own sentence instead.
 		it("stays on the step the person went back to when the check passes after that", async () => {
 			const user = userEvent.setup();
 			let pass: (verdict: IConnectionValidationResult) => void = () => {};
@@ -534,6 +532,9 @@ describe("CreateConnectionWizard", () => {
 			).toBeInTheDocument();
 			expect(
 				screen.queryByRole("button", { name: "Back" }),
+			).not.toBeInTheDocument();
+			expect(
+				screen.queryByTestId(SECRET_HANDLING_NOTICE_TEST_ID),
 			).not.toBeInTheDocument();
 		});
 

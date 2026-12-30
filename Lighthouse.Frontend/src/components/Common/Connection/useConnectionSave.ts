@@ -85,7 +85,8 @@ export const useConnectionSave = ({
 		loaded,
 	};
 
-	const { beforeAsking, disregardEarlierAnswers } = useAnswersInTime();
+	const { beforeAsking, disregardEarlierAnswers, isStillOpen } =
+		useAnswersInTime();
 
 	const clearValidationFeedback = () => {
 		disregardEarlierAnswers();
@@ -148,7 +149,6 @@ export const useConnectionSave = ({
 	};
 
 	const save = async (connection: EnteredConnection) => {
-		const isInTime = beforeAsking();
 		try {
 			await saveConnectionSettings(connection);
 		} catch (error) {
@@ -162,7 +162,8 @@ export const useConnectionSave = ({
 			}
 			throw error;
 		}
-		if (isInTime()) {
+		// What is stored has a new version, so a form that stayed open would be refused at its next save.
+		if (isStillOpen()) {
 			onSaved?.();
 		}
 	};

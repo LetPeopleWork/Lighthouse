@@ -343,6 +343,9 @@ Found while the design was recorded in nwdes. No decision changed.
 - **`NOT_ACCEPTED` (S2):** nobody found a case that reaches it, so it has no test. The crafter leaves it out unless the code shows a case.
 - **Sketch B (S2):** the way back is the "Back to ..." link that the page already has, with the configured word, not a new button.
 - **`[AsksTheTracker]` (S2)** is tested on changes only. The first marked read comes with S4.
+- **While a save is on its way (S2, host decision in AFK mode, for the maintainer to look at):** Back, Next, Cancel, Create and the choice of a tracker are disabled in the wizard. While a
+  check is on its way, Back and Cancel stay usable, because a tracker can take minutes. A change of the form drops the verdict of a check, never the answer of a save.
+- **Left as it is (S2):** in the edit form, Save stays busy after a change until the check that is on its way answers. The cause is the shared `ActionButton`.
 - **New edges:** Tracker integration reaches Access and Licensing for the first time, their `Contracts` only: `[NeedsRight]` in S1, Premium in S5. The context map allows it. The architecture
   test, ADR-270 and `ARCHITECTURE.md` get a line. The sentence "no new edge" above is wrong in that point.
 - **Mapping tab:** it reads fields and mappings from the shared list of connections, so it stays on REST until S3. Until then a change drops both caches.

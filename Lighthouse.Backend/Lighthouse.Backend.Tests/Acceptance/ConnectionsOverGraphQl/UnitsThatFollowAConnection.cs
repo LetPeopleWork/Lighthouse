@@ -149,6 +149,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
 
         public string[] TheUpperDefault() => SourcesIn(WhatAClientReads()["defaults"]!["parentSourcesForPortfolios"]);
 
+        /// <summary>The sources stored for the unit itself, in order; none when it follows the connection.</summary>
+        public string[] TheOwnSourcesOf(string unit)
+        {
+            using var scope = harness.NewScope();
+            var stored = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>().Set<Team>().AsNoTracking().Single(leaf => leaf.Name == unit);
+            return [.. (stored.ParentSources?.Entries ?? []).Select(NameOf)];
+        }
+
         /// <summary>The one field a client that does not know the lists reads, for the leaf units and for the upper units.</summary>
         public (string? LeafUnits, string? UpperUnits) TheSingleFieldAnOldClientReads()
         {

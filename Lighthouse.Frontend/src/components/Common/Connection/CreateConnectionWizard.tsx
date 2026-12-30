@@ -112,11 +112,14 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	>([]);
 	const [connectionName, setConnectionName] = useState("");
 	const [validating, setValidating] = useState(false);
+	/** Lasts until the sign-in window is closed: a second window would take the end of the first one for its own. */
+	const [signingIn, setSigningIn] = useState(false);
 	const [validationError, setValidationError] = useState<string | null>(null);
 	const [validationTechnicalDetails, setValidationTechnicalDetails] = useState<
 		string | null
 	>(null);
-	const [saving, setSaving] = useState(false);
+	/** While a connection is stored or deleted, nothing may be pressed that changes which one the next save is about. */
+	const [storing, setStoring] = useState(false);
 	/** The connection as it was last stored, so that the next save changes that one from its newest version. */
 	const [draft, setDraft] = useState<SavedConnection | null>(null);
 	const { beforeAsking, disregardEarlierAnswers } = useAnswersInTime();
@@ -143,13 +146,18 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	const stage = stages[activeStep];
 	const goToNextStep = () => setActiveStep((previous) => previous + 1);
 
+	const giveUpWaiting = () => {
+		disregardEarlierAnswers();
+		setValidating(false);
+	};
+
 	const clearValidationFeedback = () => {
 		setValidationError(null);
 		setValidationTechnicalDetails(null);
 	};
 
 	const selectSystem = async (system: TrackerTemplate) => {
-		disregardEarlierAnswers();
+		giveUpWaiting();
 		setSelectedSystem(system);
 		setChosenTypes(null);
 		setItemTypesReady(false);
@@ -174,7 +182,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	};
 
 	const handleAuthMethodChange = (key: string) => {
-		disregardEarlierAnswers();
+		giveUpWaiting();
 		const availableMethods =
 			selectedSystem?.availableAuthenticationMethods ?? [];
 		const method = availableMethods.find((m) => m.key === key);
@@ -185,12 +193,12 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	};
 
 	const handleAuthOptionChange = (key: string, value: string) => {
-		disregardEarlierAnswers();
+		giveUpWaiting();
 		setAuthOptions((prev) => withValue(prev, key, value));
 	};
 
 	const handleRequiredOtherOptionChange = (key: string, value: string) => {
-		disregardEarlierAnswers();
+		giveUpWaiting();
 		setRequiredOtherOptions((prev) => withValue(prev, key, value));
 	};
 
@@ -235,7 +243,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		const entered = whatWasEntered();
 		if (!entered) return;
 		const isInTime = beforeAsking();
-		setSaving(true);
+		setStoring(true);
 		clearValidationFeedback();
 		try {
 			const saved = await saveAndKeepVersion(entered);
@@ -251,7 +259,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 				setValidationError(UNEXPLAINED_SAVE_FAILURE_COPY);
 			}
 		} finally {
-			setSaving(false);
+			setStoring(false);
 		}
 	};
 
@@ -272,7 +280,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	const startOAuthHandshake = async () => {
 		clearValidationFeedback();
 		setInlineMessage(null);
-		setValidating(true);
+		setSigningIn(true);
 		const isInTime = beforeAsking();
 		try {
 			const entered = whatWasEntered();
@@ -283,7 +291,10 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 				return;
 			}
 			// Also a draft that is stored already: another address stored after the sign-in would drop it.
-			const saved = await saveAndKeepVersion(entered);
+			setStoring(true);
+			const saved = await saveAndKeepVersion(entered).finally(() =>
+				setStoring(false),
+			);
 			if (saved.id === null) {
 				setValidationError(
 					"Could not save the connection before starting OAuth connect.",
@@ -298,6 +309,9 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 				entered.authenticationMethodKey,
 				saved.id,
 			);
+			if (!isInTime()) {
+				return;
+			}
 			const result = await openOAuthPopup(authorizationUrl);
 			if (!isInTime()) {
 				return;
@@ -335,7 +349,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 				error instanceof ApiError ? (error.technicalDetails ?? null) : null,
 			);
 		} finally {
-			setValidating(false);
+			setSigningIn(false);
 		}
 	};
 
@@ -383,20 +397,23 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 				setValidationError(UNEXPLAINED_REFUSAL_COPY);
 			}
 		} finally {
-			setValidating(false);
+			if (isInTime()) {
+				setValidating(false);
+			}
 		}
 	};
 
 	const handleCancel = async () => {
-		disregardEarlierAnswers();
+		giveUpWaiting();
 		if (draft !== null) {
-			await deleteDraft(draft);
+			setStoring(true);
+			await deleteDraft(draft).finally(() => setStoring(false));
 		}
 		onCancel();
 	};
 
 	const handleBack = () => {
-		disregardEarlierAnswers();
+		giveUpWaiting();
 		clearValidationFeedback();
 		setActiveStep((prev) => prev - 1);
 	};
@@ -427,6 +444,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 						key={system.workTrackingSystem}
 						variant="outlined"
 						onClick={() => selectSystem(system)}
+						disabled={storing}
 						sx={{ justifyContent: "flex-start", textTransform: "none" }}
 					>
 						{system.name}
@@ -572,8 +590,10 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		}
 	};
 
+	const isAsking = validating || signingIn;
 	const isNextDisabled = () => {
-		if (stage === "configuration") return !configInputsValid || validating;
+		if (storing) return true;
+		if (stage === "configuration") return !configInputsValid || isAsking;
 		if (stage === "itemTypes") return !itemTypesReady;
 		return false;
 	};
@@ -612,12 +632,12 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 						mt: 3,
 					}}
 				>
-					<Button variant="outlined" onClick={handleCancel}>
+					<Button variant="outlined" onClick={handleCancel} disabled={storing}>
 						Cancel
 					</Button>
 
 					{activeStep > 0 && (
-						<Button variant="outlined" onClick={handleBack}>
+						<Button variant="outlined" onClick={handleBack} disabled={storing}>
 							Back
 						</Button>
 					)}
@@ -628,9 +648,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 							onClick={handleNext}
 							disabled={isNextDisabled()}
 						>
-							{validating && stage === "configuration"
-								? "Validating..."
-								: "Next"}
+							{isAsking && stage === "configuration" ? "Validating..." : "Next"}
 						</Button>
 					)}
 
@@ -639,7 +657,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 							buttonText="Create"
 							onClickHandler={handleCreate}
 							buttonVariant="contained"
-							disabled={connectionName === "" || saving}
+							disabled={connectionName === "" || storing}
 						/>
 					)}
 				</Box>

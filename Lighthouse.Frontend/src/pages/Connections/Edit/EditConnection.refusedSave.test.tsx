@@ -56,11 +56,16 @@ it.each([
 	[
 		"the secret is needed",
 		new ApiError(400, "Enter the secret again to save this connection."),
+		"Enter the secret again to save this connection.",
 	],
-	["someone else changed it", new ApiError(409, "Changed meanwhile.")],
+	[
+		"someone else changed it",
+		new ApiError(409, "Changed meanwhile."),
+		"This connection was changed by someone else since you opened it. Reload to get the latest values, then re-apply your change.",
+	],
 ])(
 	"keeps what was typed when a save is refused because %s",
-	async (_why, refusal) => {
+	async (_why, refusal, words) => {
 		const connectionsApi = await givenTheConnectionIsOpened(refusal);
 		const name = screen.getByLabelText("Connection Name");
 		await userEvent.clear(name);
@@ -69,7 +74,7 @@ it.each([
 
 		await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
-		await screen.findByRole("alert");
+		expect(await screen.findByRole("alert")).toHaveTextContent(words);
 		await waitFor(() =>
 			expect(screen.getByRole("button", { name: "Save" })).toBeEnabled(),
 		);

@@ -40,6 +40,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
 
         private static readonly string[] OnlyTheParentLink = [ParentLink];
 
+        private static readonly string[] TheListOfLedger = [ParentLink, CausedBy];
+
         private UnitsThatFollowAConnection organisation = null!;
 
         /// <summary>What a client sends about the default of the leaf units, which holds Caused by, Parent Link and the tracker's own parent.</summary>
@@ -58,7 +60,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
             organisation.ALeafUnit(FraudSignals);
             organisation.ALeafUnit(OpsTooling);
             organisation.ALeafUnit(MobileWallet);
-            organisation.ALeafUnit(Ledger, ParentLink, CausedBy);
+            organisation.ALeafUnit(Ledger, TheListOfLedger);
             organisation.AnUpperUnit(CardIssuing);
         }
 
@@ -78,6 +80,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
             Assert.That(organisation.RefreshesSinceTheSave(), Is.EquivalentTo(EachFollowerDownloadsEverything));
             Assert.That(TheThreeFollowers.Select(organisation.WhatTheTrackerWasAskedToReadFor), Is.All.EqualTo("Parent Link, Caused by, own parent"));
             Assert.That(organisation.TheUpperDefault(), Is.EqualTo(OnlyTheParentLink));
+            Assert.That(organisation.TheOwnSourcesOf(Ledger), Is.EqualTo(TheListOfLedger));
         }
 
         [Test]

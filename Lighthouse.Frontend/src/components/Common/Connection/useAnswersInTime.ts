@@ -6,13 +6,23 @@ import { useCallback, useEffect, useRef } from "react";
  */
 export const useAnswersInTime = () => {
 	const round = useRef(0);
+	const isOpen = useRef(true);
 
 	/** Call when what was asked about is no longer what the form shows. */
 	const disregardEarlierAnswers = useCallback(() => {
 		round.current += 1;
 	}, []);
 
-	useEffect(() => disregardEarlierAnswers, [disregardEarlierAnswers]);
+	useEffect(() => {
+		isOpen.current = true;
+		return () => {
+			isOpen.current = false;
+			disregardEarlierAnswers();
+		};
+	}, [disregardEarlierAnswers]);
+
+	/** For an answer that counts whatever was typed meanwhile, such as that of a save. */
+	const isStillOpen = useCallback(() => isOpen.current, []);
 
 	/** Call before asking. The returned function says whether the answer still counts. */
 	const beforeAsking = useCallback(() => {
@@ -20,5 +30,5 @@ export const useAnswersInTime = () => {
 		return () => round.current === asked;
 	}, []);
 
-	return { beforeAsking, disregardEarlierAnswers };
+	return { beforeAsking, disregardEarlierAnswers, isStillOpen };
 };
