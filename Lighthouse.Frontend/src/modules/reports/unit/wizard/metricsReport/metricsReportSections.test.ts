@@ -78,3 +78,19 @@ describe("a metrics report of which no chart can be listed", () => {
 		expect(step.isComplete(draft, templates)).toBe(expected);
 	});
 });
+
+it.each([
+	["every list has a count the server takes", [10, 500], true],
+	["one of them has a count it refuses", [10, 0], false],
+])("whether a report may be saved where %s", (_what, counts, isComplete) => {
+	const draft: MetricsReportDraft = {
+		...newMetricsReportDraft(),
+		sections: counts.map((first, place) => ({
+			id: `s${place}`,
+			chart: "throughput",
+			list: { columns: ["name"], orderBy: "name", descending: false, first },
+		})),
+	};
+
+	expect(metricsReportSections.isComplete?.(draft, context)).toBe(isComplete);
+});

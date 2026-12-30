@@ -123,3 +123,91 @@ describe("What a section shows", () => {
 		expect(set.mock.lastCall?.[0].list.first).toBeNull();
 	});
 });
+
+describe("What is set in a list", () => {
+	beforeEach(() => theFieldsAre({}));
+
+	const ALL = { ...LIST, columns: ["name", "state"], first: null };
+
+	it.each([
+		["the order", "Z to A", LIST, { ...LIST, descending: true }],
+		[
+			"the order back",
+			"A to Z",
+			{ ...LIST, descending: true },
+			{ ...LIST, descending: false },
+		],
+		["the first ten rows", "First", ALL, { ...ALL, first: 10 }],
+	])("is %s, by picking %s", async (_what, choice, list, expected) => {
+		const set = theChoices({ list });
+		const radio = screen.getByRole("radio", { name: choice });
+		expect(radio).not.toBeChecked();
+
+		await userEvent.click(radio);
+
+		expect(set).toHaveBeenLastCalledWith({ list: expected });
+	});
+
+	it.each([
+		["A to Z", "First", LIST],
+		["Z to A", "All", { ...ALL, descending: true }],
+	])("reads %s and %s where it is stored so", (order, rows, list) => {
+		theChoices({ list });
+
+		expect(screen.getByRole("radio", { name: order })).toBeChecked();
+		expect(screen.getByRole("radio", { name: rows })).toBeChecked();
+		expect(screen.getByRole("radiogroup", { name: "Show" })).toBeVisible();
+		expect(
+			screen.queryByRole("spinbutton", { name: "Number of rows" }) !== null,
+		).toBe(rows === "First");
+	});
+
+	it("is the column it is ordered by", async () => {
+		const set = theChoices({ list: ALL });
+
+		await userEvent.click(screen.getByRole("combobox", { name: "Order by" }));
+		await userEvent.click(screen.getByRole("option", { name: "State" }));
+
+		expect(set).toHaveBeenLastCalledWith({
+			list: { ...ALL, orderBy: "state" },
+		});
+	});
+
+	it("is no order to read where the column it was ordered by is gone", () => {
+		theChoices({ list: { ...ALL, orderBy: "field:99" } });
+
+		expect(
+			screen.getByRole("combobox", { name: "Order by" }),
+		).not.toHaveTextContent(/Name|State/);
+		expect(
+			screen.getByRole("radio", { name: "Low to high, A to Z" }),
+		).toBeChecked();
+	});
+
+	it("keeps its last column", async () => {
+		const set = theChoices({ list: { ...LIST, columns: ["name"] } });
+
+		await userEvent.click(screen.getByRole("combobox", { name: "Columns" }));
+		await userEvent.click(screen.getByRole("option", { name: "Name" }));
+
+		expect(set).not.toHaveBeenCalled();
+	});
+
+	it("is the count of rows as it is typed", async () => {
+		const set = theChoices();
+		const count = screen.getByRole("spinbutton", { name: "Number of rows" });
+		expect(count).toHaveValue(5);
+
+		await userEvent.type(count, "0");
+
+		expect(set).toHaveBeenLastCalledWith({ list: { ...LIST, first: 50 } });
+	});
+
+	it("is whether the chart is shown beside it", async () => {
+		const set = theChoices();
+
+		await userEvent.click(screen.getByRole("checkbox", { name: "Show chart" }));
+
+		expect(set).toHaveBeenLastCalledWith({ showChart: false });
+	});
+});
