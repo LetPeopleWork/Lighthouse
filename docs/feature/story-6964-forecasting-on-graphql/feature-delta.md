@@ -354,3 +354,6 @@ The third examination, on `192b22101`, met 16 of 18 expectations and was rejecte
 | V11 | A refused forecast says "You are not allowed to read this unit." P6 is narrowed by that text. The Story is then finished: examined again, merged with `main`, tested, pushed and closed |
 
 `origin/main` was merged before the fourth examination and not after it, so that the examined code is the code that is pushed.
+
+**The fourth examination (2026-12-30), on `e57588b3c`, is accepted: 18 of 18.** The full runs on the same commit passed as well: 20,874 backend tests and
+11,543 web tests. The closing record is `docs/evolution/story-6964-forecasting-on-graphql/evolution.md`.

@@ -1,6 +1,6 @@
 # Story 6964: forecasting moves to GraphQL
 
-ADO Story 6964, parent Epic 6959. Three slices, delivered on 2026-12-29 on the nwdes route.
+ADO Story 6964, parent Epic 6959. Three slices, built on 2026-12-29 on the nwdes route. S1 and S2 were pushed that day, S3 on 2026-12-30.
 
 ## What was delivered
 
@@ -30,10 +30,10 @@ These differences are wanted. They are the input for the release notes.
 | What | Result |
 |---|---|
 | Code | 219 files, 16,342 lines added and 3,481 removed, tests included; deleted files are not counted in the lines |
-| Full backend run | 20,840 of 20,840 passed |
-| Full frontend run | 11,385 tests: 11,376 passed while the examination used the machine as well. The other 9, none on forecasts, ran into time limits; their files passed at once when run alone |
-| E2E on a throwaway instance | 8 of 8 passed, on `9a60f1be5` before the merge with `main` |
-| Examination | Open: 16 of 18 expectations met, rejected on E8 and E10 (see `feature-delta.md`, "Open before the push") |
+| Full backend run | 20,874 of 20,874 passed, on the commit merged with `main` |
+| Full frontend run | 11,543 of 11,543 passed, on the same commit |
+| E2E on a throwaway instance | 8 of 8 passed, on the same commit |
+| Examination | Accepted in the fourth round: 18 of 18 expectations met, on the same commit |
 | Mutation S1 | 87.14 % backend, 87.56 % web |
 | Mutation S2 | 95.65 % backend, 81.09 % web |
 | Mutation S3 | 97.67 % backend, 100 % web |
@@ -52,7 +52,7 @@ These differences are wanted. They are the input for the release notes.
 
 | Item | Answer |
 |---|---|
-| Maintainer decisions | D1 to D6, E1 to E10, X1 to X17 and V1 to V10: followed, checked against the code at the end. D5: `forecast-filter/schema` is still read over REST and moves with #6966. V4: only the text of an unexpected server error differs. V9: pushed as a whole, S3 included. X1 to X17 were taken while the maintainer was away and are open to them. |
+| Maintainer decisions | D1 to D6, E1 to E10, X1 to X17 and V1 to V11: followed, checked against the code at the end. D5: `forecast-filter/schema` is still read over REST and moves with #6966. V4: only the text of an unexpected server error differs. V9: S3 was pushed only with the whole Story wrapped up and CI on `main` repaired. V11: a refused forecast has a new text. X1 to X17 were taken while the maintainer was away and are open to them. |
 | Docs prose | `docs/concepts/api-versioning.md` says that forecasts moved to GraphQL. No other page describes something that changed. |
 | Screenshots | N/A, because no page looks different. |
 | Demo data | N/A, because no data is new. |
@@ -71,4 +71,10 @@ These differences are wanted. They are the input for the release notes.
 - `ForecastingApplicationLayoutArchUnitTest` names the types of the module by hand. A rule that reads them from the namespace would need no entry per
   class. An idea for the improvement backlog.
 - A target date may be any distance away. GraphQL ends a request after 30 seconds, REST had no limit (X8).
+- Two identical requests for a new forecast at the same moment: the second one can be marked as skipped in the refresh history, although the stored
+  forecast is newer than both. REST does the same.
+- The refusals (not allowed, no such unit, too much asked at once) do not say what to do about them.
+- The last examination did not see these on the running server. Tests hold them: a leaf unit that works for no unit, wrong backtest dates on an upper
+  unit, and no log line for a refused reality check. Not checked on the page: a failure right after changing the target date, and the summary of
+  excluded items, which tests follow only as far as the answer the page gets.
 - The REST addresses go with Story 6969.
