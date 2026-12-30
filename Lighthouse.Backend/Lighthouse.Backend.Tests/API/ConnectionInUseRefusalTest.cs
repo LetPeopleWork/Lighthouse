@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.Licensing.Contracts;
+using Lighthouse.Backend.Tests.TestHelpers;
 using System.Reflection;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
@@ -124,6 +126,7 @@ namespace Lighthouse.Backend.Tests.API
                 [typeof(IConnectionStore)] = store.Object,
                 [typeof(IConnectionReader)] = reader.Object,
                 [typeof(IUnitReader)] = units.Object,
+                [typeof(ConnectionChanges)] = ConnectionChangesOver.TheseSaves(Mock.Of<IConnectionSaveService>(), Mock.Of<IWorkTrackingConnectorFactory>(), Mock.Of<ILicenseService>()),
             };
 
             var policyType = PolicyType();

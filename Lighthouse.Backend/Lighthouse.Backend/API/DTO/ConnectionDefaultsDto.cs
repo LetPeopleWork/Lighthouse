@@ -1,18 +1,16 @@
 using Lighthouse.Backend.Models;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 
 namespace Lighthouse.Backend.API.DTO
 {
-    /// <summary>What a save means for a default that holds a list of parent sources; Outcome is null when it clears the default.</summary>
-    public sealed record ParentSourcesChoice(ParentSourcesOutcome? Outcome);
-
     /// <summary>
     /// The settings a connection holds for every Team or Portfolio on it that follows them: an Additional Field id each,
     /// the parent sources as an ordered list, and an Estimation bundle per grain.
     /// </summary>
-    public class ConnectionDefaultsDto
+    public class ConnectionDefaultsDto : ISentConnectionDefaults
     {
         public ConnectionDefaultsDto()
         {

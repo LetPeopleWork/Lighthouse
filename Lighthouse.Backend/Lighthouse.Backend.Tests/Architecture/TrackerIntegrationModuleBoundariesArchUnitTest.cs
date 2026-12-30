@@ -48,7 +48,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         // rule, so any other type of Contracts or Application stays counted.
         private static readonly string[] ThePublishedConnectionPorts =
         [
+            "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.ConnectionOptionInput",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.CredentialReentry",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionAddress",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionCheck",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionCredentials",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionKey",
@@ -148,8 +150,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         // The outside types, besides the composition root, that reach Tracker integration's Adapters. The list only shrinks.
         private static readonly string[] OtherOutsideTypesReachingTheAdapters =
         [
-            "Lighthouse.Backend.API.WorkTrackingSystemConnectionController",
-            "Lighthouse.Backend.API.WorkTrackingSystemConnectionsController",
         ];
 
         // The edges from Tracker integration's Application into EF Core, the data layer, the API, any module's adapters,

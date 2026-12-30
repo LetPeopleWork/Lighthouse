@@ -1,5 +1,4 @@
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.Encryption;
@@ -14,7 +13,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
         IPredefinedAdditionalFields predefinedAdditionalFields,
         IConnectionCheck connectionCheck,
         ICryptoService cryptoService,
-        ILicenseService licenseService)
+        ConnectionLicence licence)
         : IAdditionalFieldsAdministration
     {
         public Task<AdditionalFieldsOutcome> Read(int connectionId, CancellationToken cancellationToken)
@@ -41,7 +40,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
             }
 
             var asItWouldBe = connection.CopyWithAdditionalFields(fields);
-            if (AddsAField(connection, fields) && !LicenceHolds(asItWouldBe))
+            if (AddsAField(connection, fields) && !licence.CoversFields(asItWouldBe.AdditionalFieldDefinitions))
             {
                 return new AdditionalFieldsOutcome.NotLicensed();
             }
@@ -64,10 +63,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
         // can still be corrected and cleaned up one field at a time.
         private static bool AddsAField(WorkTrackingSystemConnection connection, IReadOnlyList<AdditionalFieldDefinition> wanted)
             => wanted.Any(field => !connection.HoldsStoredField(field.Id));
-
-        private bool LicenceHolds(WorkTrackingSystemConnection connection)
-            => licenseService.CanUsePremiumFeatures()
-                || FreeTierAdditionalFields.Allows(connection.AdditionalFieldDefinitions.Count(field => !field.IsPredefined));
 
         private IReadOnlyList<AdditionalFieldDefinition> FieldsOf(WorkTrackingSystemConnection connection)
             => connection.AdditionalFieldsAsServed(predefinedAdditionalFields.For(connection));

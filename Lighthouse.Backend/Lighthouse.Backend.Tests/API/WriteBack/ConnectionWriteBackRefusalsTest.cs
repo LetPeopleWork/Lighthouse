@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Application;
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors;
 using System.Reflection;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
@@ -194,7 +196,8 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
                 [typeof(IConnectionReader)] = reader.Object,
                 [typeof(ILicenseService)] = licence.Object,
                 [typeof(IConnectionSaveService)] = saveService.Object,
-                [typeof(IWorkTrackingConnectorFactory)] = ConnectorFactoryWithoutPredefinedFields(),
+                [typeof(IConnectionAddress)] = new ConnectionAddress(),
+                [typeof(IPredefinedAdditionalFields)] = new PredefinedAdditionalFields(ConnectorFactoryWithoutPredefinedFields()),
             });
 
         private static IWorkTrackingConnectorFactory ConnectorFactoryWithoutPredefinedFields()

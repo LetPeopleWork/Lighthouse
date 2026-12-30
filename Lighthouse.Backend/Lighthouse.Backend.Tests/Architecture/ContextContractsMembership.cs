@@ -125,6 +125,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             InPlace("IFlowItemKey", "FlowMetrics", ContractAdmission.Seed),
             InPlace("LevelPosition", "OrganisationSetup", ContractAdmission.Seed),
             InPlace("LevelReach", "TrackerIntegration", ContractAdmission.Seed),
+            InPlace("ConnectionOptionInput", "TrackerIntegration", ContractAdmission.Seed),
+            InPlace("IConnectionAddress", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IConnectionCheck", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IConnectionKey", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IConnectionCredentials", "TrackerIntegration", ContractAdmission.Seed),

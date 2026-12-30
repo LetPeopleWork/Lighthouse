@@ -285,7 +285,7 @@ namespace Lighthouse.Backend.Tests.API
                 Mock.Of<IDomainEventDispatcher>(), Mock.Of<ILogger<ConnectionSaveService>>());
 
             return new WorkTrackingSystemConnectionController(
-                reader.Object, new ConnectionRemoval(reader.Object, store.Object, new ConnectionInUsePolicy(units)), Mock.Of<ILicenseService>(), connectors.Object, saves)
+                reader.Object, new ConnectionRemoval(reader.Object, store.Object, new ConnectionInUsePolicy(units)), connectors.Object, ConnectionChangesOver.TheseSaves(saves, connectors.Object, Mock.Of<ILicenseService>()))
                 .AnsweringWithProblemDetails();
         }
     }

@@ -38,6 +38,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             serviceCollection.AddScoped<IRecurringBlackoutRuleService, RecurringBlackoutRuleService>();
             serviceCollection.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.DefaultsNamingFields>();
             serviceCollection.AddScoped<AdditionalFieldsInASave>();
+            serviceCollection.AddScoped<ConnectionLicence>();
+            serviceCollection.AddScoped<ConnectionChanges>();
             serviceCollection.AddScoped<IConnectionSaveService, Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionSaveService>();
             serviceCollection.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.IAdditionalFieldsAdministration, Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.AdditionalFieldsAdministrationService>();
             serviceCollection.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.IWriteBackMappingsAdministration, Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.WriteBackMappingsAdministrationService>();

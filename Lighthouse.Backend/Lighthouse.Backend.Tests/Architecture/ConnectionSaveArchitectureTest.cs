@@ -14,11 +14,13 @@ namespace Lighthouse.Backend.Tests.Architecture
     {
         private static readonly Type[] LeftToTheConnectionSave = [typeof(IDomainEventDispatcher), typeof(FetchFingerprint)];
 
-        [Test]
-        public void TheConnectionController_LeavesWhoToUpdateAfterASaveToTheConnectionSave()
+        [TestCase("Lighthouse.Backend.API.WorkTrackingSystemConnectionController")]
+        [TestCase("Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionChanges")]
+        public void WhatEditsAConnection_LeavesWhoToUpdateAfterASaveToTheConnectionSave(string name)
         {
             using var module = ModuleDefinition.ReadModule(typeof(WorkTrackingSystemConnectionController).Assembly.Location);
-            var controller = module.GetType(typeof(WorkTrackingSystemConnectionController).FullName);
+            var controller = module.GetType(name);
+            Assert.That(controller, Is.Not.Null, $"{name} does not exist, so nothing is checked");
             var forbidden = LeftToTheConnectionSave.Select(type => type.FullName!).ToHashSet(StringComparer.Ordinal);
 
             var used = TheTypeAndEveryTypeNestedInIt(controller)
@@ -50,8 +52,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [TestCase("Lighthouse.Backend.API.WorkTrackingSystemConnectionController")]
+        [TestCase("Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionChanges")]
         [TestCase("Lighthouse.Backend.API.ConnectionAdditionalFieldsController")]
-        public void NeitherSavingController_AddsRemovesOrEditsAnAdditionalFieldItself(string name)
+        public void NothingThatSaves_AddsRemovesOrEditsAnAdditionalFieldItself(string name)
         {
             using var module = ModuleDefinition.ReadModule(typeof(WorkTrackingSystemConnectionController).Assembly.Location);
             var controller = module.GetType(name);

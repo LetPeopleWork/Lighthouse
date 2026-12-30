@@ -1,5 +1,6 @@
 import type {
 	IAuthenticationMethod,
+	IWorkTrackingSystemConnection,
 	WorkItemRights,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import {
@@ -76,6 +77,125 @@ export const isAddressField = (
 ): boolean =>
 	method?.options.some((option) => option.isAddress && option.key === key) ??
 	false;
+
+export type ConnectionStage = "choose" | "configuration" | "itemTypes" | "name";
+
+/** These trackers read no item types the admin could choose, so the step is not shown for them. */
+const TRACKERS_WITHOUT_ITEM_TYPES: ReadonlySet<string> = new Set([
+	"Linear",
+	"Csv",
+]);
+
+export const hasItemTypesStage = (tracker: string | undefined): boolean =>
+	tracker !== undefined && !TRACKERS_WITHOUT_ITEM_TYPES.has(tracker);
+
+/** The steps of creating a connection, which depend on the tracker once one is picked. */
+export const stagesFor = (tracker: string | undefined): ConnectionStage[] =>
+	hasItemTypesStage(tracker)
+		? ["choose", "configuration", "itemTypes", "name"]
+		: ["choose", "configuration", "name"];
+
+/** Where the tracker sends the person back to; the page's own origin when the server names no address. */
+export const oauthCallbackUrl = (
+	baseUrl: string | null,
+	origin: string,
+): string => `${baseUrl || origin}/api/oauth/callback`;
+
+/** What the form shows of a connection: the way to sign in with its fields, and the fields that belong to none. */
+export interface ConnectionFields {
+	method: IAuthenticationMethod | null;
+	authOptions: IWorkTrackingSystemOption[];
+	otherOptions: IWorkTrackingSystemOption[];
+}
+
+type ConnectionWithMethods = Pick<
+	IWorkTrackingSystemConnection,
+	"options" | "availableAuthenticationMethods"
+>;
+
+export const emptyOptionsOf = (
+	method: IAuthenticationMethod | null,
+): IWorkTrackingSystemOption[] =>
+	(method?.options ?? []).map(({ key, isSecret, isOptional }) => ({
+		key,
+		value: "",
+		isSecret,
+		isOptional,
+	}));
+
+const optionsOfNoMethod = ({
+	options,
+	availableAuthenticationMethods = [],
+}: ConnectionWithMethods): IWorkTrackingSystemOption[] => {
+	const keysOfAnyMethod = new Set(
+		availableAuthenticationMethods.flatMap((method) =>
+			method.options.map((option) => option.key),
+		),
+	);
+	return options.filter((option) => !keysOfAnyMethod.has(option.key));
+};
+
+/** The form of a connection being created: the tracker's first way to sign in, with nothing entered yet. */
+export const fieldsOfNewConnection = (
+	system: ConnectionWithMethods,
+): ConnectionFields => {
+	const method = system.availableAuthenticationMethods?.[0] ?? null;
+	return {
+		method,
+		authOptions: emptyOptionsOf(method),
+		otherOptions: optionsOfNoMethod(system).map(
+			({ key, value, isSecret, isOptional }) => ({
+				key,
+				value,
+				isSecret,
+				isOptional,
+			}),
+		),
+	};
+};
+
+const withoutItsSecret = ({
+	key,
+	value,
+	isSecret,
+	isOptional,
+	secretState,
+}: IWorkTrackingSystemOption): IWorkTrackingSystemOption => ({
+	key,
+	value: isSecret ? "" : value,
+	isSecret,
+	isOptional,
+	secretState,
+});
+
+/** The form of a stored connection. A field left over from another way to sign in is not shown. */
+export const fieldsOfStoredConnection = (
+	connection: ConnectionWithMethods & { authenticationMethodKey: string },
+): ConnectionFields => {
+	const methods = connection.availableAuthenticationMethods ?? [];
+	const method =
+		methods.find(({ key }) => key === connection.authenticationMethodKey) ??
+		methods[0] ??
+		null;
+	return {
+		method,
+		authOptions: connection.options
+			.filter(({ key }) => method?.options.some((option) => option.key === key))
+			.map(withoutItsSecret),
+		otherOptions: optionsOfNoMethod(connection).map(withoutItsSecret),
+	};
+};
+
+export const withValue = (
+	options: IWorkTrackingSystemOption[],
+	key: string,
+	value: string,
+): IWorkTrackingSystemOption[] =>
+	options.map((option) => (option.key === key ? { ...option, value } : option));
+
+/** Whether nothing the tracker requires is still empty. */
+export const isFilledIn = (options: IWorkTrackingSystemOption[]): boolean =>
+	options.every((option) => option.isOptional || option.value !== "");
 
 const addressFieldOf = (
 	method: IAuthenticationMethod | null,
@@ -165,11 +285,8 @@ export const judgeConnectionForm = ({
 	...signIn
 }: ConnectionForm): ConnectionFormVerdict => {
 	const storedSecretsStay = keepsStoredSecrets(signIn);
-	const optionsValid = signIn.options.every(
-		(option) =>
-			option.isOptional ||
-			option.value !== "" ||
-			(storedSecretsStay && option.isSecret),
+	const optionsValid = isFilledIn(
+		signIn.options.filter((option) => !(storedSecretsStay && option.isSecret)),
 	);
 
 	return {

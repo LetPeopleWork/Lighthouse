@@ -43,9 +43,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["Lighthouse.Backend.Modules.OrganisationSetup.Contracts"] = ["IAppSettingService", "IBlackoutPeriodService", "IFeatureOrdering"],
             ["Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections"] =
             [
-                "ChangedConnectionDefault", "ConnectionFollowers", "ConnectionSaveHandle", "ConnectionSaveOutcome", "ConnectionSaveService",
+                "ChangedConnectionDefault", "ConnectionChangeOutcome", "ConnectionChanges", "ConnectionEdit", "ConnectionFollowers", "ConnectionLicence", "ConnectionSaveHandle", "ConnectionSaveOutcome", "ConnectionSaveService",
                 "IConnectionSaveService", "ConnectionUsage", "FollowerGroup", "IWorkTrackingSystemConnectionUsage", "WorkTrackingSystemConnectionUsage",
-                "NamedField", "OwnersMoved", "OwnerWords", "ParentSourcesMoved", "PendingDefault", "UpdatesQueued",
+                "DefaultsInASave", "ISentConnectionDefaults", "NamedField", "NewConnection", "OwnersMoved", "OwnerWords", "ParentSourcesChoice", "ParentSourcesMoved", "PendingDefault", "UpdatesQueued",
             ],
             ["Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures"] =
             [

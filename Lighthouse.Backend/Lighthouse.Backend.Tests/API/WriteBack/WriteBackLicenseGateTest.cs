@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Factories;
@@ -127,7 +129,7 @@ namespace Lighthouse.Backend.Tests.API.WriteBack
         private WorkTrackingSystemConnectionsController CreateSubject()
         {
             return new WorkTrackingSystemConnectionsController(
-                workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object, NobodyUsesAnyConnection(), Mock.Of<IConnectionValidationService>());
+                workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), ConnectionChangesOver.ThisStore(storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object), new ConnectionAddress(), licenseServiceMock.Object, NobodyUsesAnyConnection(), Mock.Of<IConnectionValidationService>());
         }
 
         private static IWorkTrackingSystemConnectionUsage NobodyUsesAnyConnection()

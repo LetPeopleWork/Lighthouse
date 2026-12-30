@@ -34,10 +34,14 @@ import ValidationActions from "../ValidationActions/ValidationActions";
 import ConnectionAuthSection from "./ConnectionAuthSection";
 import {
 	addressOf,
+	emptyOptionsOf,
+	fieldsOfNewConnection,
+	fieldsOfStoredConnection,
 	isOAuthMethod,
 	judgeConnectionForm,
 	keepsStoredSecrets,
 	type LoadedSignIn,
+	withValue,
 } from "./connectionFormRules";
 import OAuthPremiumNotice from "./OAuthPremiumNotice";
 import SecretHandlingNotice, {
@@ -94,37 +98,15 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 	const canUsePremiumFeatures = licenseStatus?.canUsePremiumFeatures ?? true;
 	const baseUrl = useBaseUrl();
 
-	const getAuthOptionKeys = useCallback(
-		(authMethod: IAuthenticationMethod | null): Set<string> => {
-			if (!authMethod) return new Set();
-			return new Set(authMethod.options.map((opt) => opt.key));
-		},
-		[],
-	);
-
-	const getAllAuthOptionKeys = useCallback(
-		(connection: IWorkTrackingSystemConnection | null): Set<string> => {
-			if (!connection) return new Set();
-			const allKeys = new Set<string>();
-			for (const method of connection.availableAuthenticationMethods ?? []) {
-				for (const option of method.options) {
-					allKeys.add(option.key);
-				}
-			}
-			return allKeys;
-		},
-		[],
-	);
-
-	const getEmptyAuthOptions = useCallback(
-		(authMethod: IAuthenticationMethod | null): IWorkTrackingSystemOption[] => {
-			if (!authMethod) return [];
-			return authMethod.options.map((opt) => ({
-				key: opt.key,
-				value: "",
-				isSecret: opt.isSecret,
-				isOptional: opt.isOptional,
-			}));
+	const showFieldsOfNewConnection = useCallback(
+		(system: IWorkTrackingSystemConnection) => {
+			const fields = fieldsOfNewConnection(system);
+			setSelectedWorkTrackingSystem(system);
+			setName(system.name);
+			setSelectedAuthMethod(fields.method);
+			setAuthOptions(fields.authOptions);
+			setOtherOptions(fields.otherOptions);
+			setAdditionalFields(system.additionalFieldDefinitions ?? []);
 		},
 		[],
 	);
@@ -153,73 +135,23 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 					setName(existingConnection.name);
 					setSelectedWorkTrackingSystem(existingConnection);
 
-					const availableMethods =
-						existingConnection.availableAuthenticationMethods ?? [];
-					const initialMethod =
-						availableMethods.find(
-							(m) => m.key === existingConnection.authenticationMethodKey,
-						) ??
-						availableMethods[0] ??
-						null;
-					setSelectedAuthMethod(initialMethod);
+					const fields = fieldsOfStoredConnection(existingConnection);
+					setSelectedAuthMethod(fields.method);
 					setLoaded({
 						methodKey: existingConnection.authenticationMethodKey,
-						address: addressOf(initialMethod, existingConnection.options),
+						address: addressOf(fields.method, existingConnection.options),
 						concurrencyToken: existingConnection.concurrencyToken,
 					});
 
-					const currentAuthKeys = getAuthOptionKeys(initialMethod);
-					const allAuthKeys = getAllAuthOptionKeys(existingConnection);
-
-					// Partition existing options
-					const existingAuthOptions: IWorkTrackingSystemOption[] = [];
-					const existingOtherOptions: IWorkTrackingSystemOption[] = [];
-
-					for (const option of existingConnection.options) {
-						const mappedOption: IWorkTrackingSystemOption = {
-							key: option.key,
-							value: option.isSecret ? "" : option.value,
-							isSecret: option.isSecret,
-							isOptional: option.isOptional,
-							secretState: option.secretState,
-						};
-						if (currentAuthKeys.has(option.key)) {
-							existingAuthOptions.push(mappedOption);
-						} else if (!allAuthKeys.has(option.key)) {
-							existingOtherOptions.push(mappedOption);
-						}
-					}
-
-					setAuthOptions(existingAuthOptions);
-					setOtherOptions(existingOtherOptions);
+					setAuthOptions(fields.authOptions);
+					setOtherOptions(fields.otherOptions);
 					setAdditionalFields(
 						existingConnection.additionalFieldDefinitions ?? [],
 					);
 				} else if (systems.length > 0) {
 					// Create mode — select the first system as default
 					setLoaded(undefined);
-					const firstSystem = systems[0];
-					setSelectedWorkTrackingSystem(firstSystem);
-					setName(firstSystem.name);
-
-					const availableMethods =
-						firstSystem.availableAuthenticationMethods ?? [];
-					const defaultMethod = availableMethods[0] ?? null;
-					setSelectedAuthMethod(defaultMethod);
-
-					setAuthOptions(getEmptyAuthOptions(defaultMethod));
-
-					const allAuthKeys = getAllAuthOptionKeys(firstSystem);
-					const nonAuthOptions = firstSystem.options
-						.filter((opt) => !allAuthKeys.has(opt.key))
-						.map((opt) => ({
-							key: opt.key,
-							value: opt.value,
-							isSecret: opt.isSecret,
-							isOptional: opt.isOptional,
-						}));
-					setOtherOptions(nonAuthOptions);
-					setAdditionalFields(firstSystem.additionalFieldDefinitions ?? []);
+					showFieldsOfNewConnection(systems[0]);
 				}
 			} catch (error) {
 				console.error("Error fetching connection data:", error);
@@ -231,13 +163,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		fetchData().catch((error) => {
 			console.error("Error fetching connection data:", error);
 		});
-	}, [
-		getSupportedSystems,
-		getConnectionSettings,
-		getAuthOptionKeys,
-		getAllAuthOptionKeys,
-		getEmptyAuthOptions,
-	]);
+	}, [getSupportedSystems, getConnectionSettings, showFieldsOfNewConnection]);
 
 	const allOptions = useMemo(
 		() => [...authOptions, ...otherOptions],
@@ -301,26 +227,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 			(s) => s.workTrackingSystem === event.target.value,
 		);
 		if (system) {
-			setSelectedWorkTrackingSystem(system);
-			setName(system.name);
-
-			const availableMethods = system.availableAuthenticationMethods ?? [];
-			const defaultMethod = availableMethods[0] ?? null;
-			setSelectedAuthMethod(defaultMethod);
-
-			const allAuthKeys = getAllAuthOptionKeys(system);
-			setAuthOptions(getEmptyAuthOptions(defaultMethod));
-
-			const nonAuthOptions = system.options
-				.filter((opt) => !allAuthKeys.has(opt.key))
-				.map((opt) => ({
-					key: opt.key,
-					value: opt.value,
-					isSecret: opt.isSecret,
-					isOptional: opt.isOptional,
-				}));
-			setOtherOptions(nonAuthOptions);
-			setAdditionalFields(system.additionalFieldDefinitions ?? []);
+			showFieldsOfNewConnection(system);
 		}
 	};
 
@@ -331,7 +238,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		const method = availableMethods.find((m) => m.key === key);
 		if (method) {
 			setSelectedAuthMethod(method);
-			setAuthOptions(getEmptyAuthOptions(method));
+			setAuthOptions(emptyOptionsOf(method));
 		}
 	};
 
@@ -340,13 +247,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		newValue: string,
 	) => {
 		clearValidationFeedback();
-		setAuthOptions((prev) =>
-			prev.map((option) =>
-				option.key === changedOption.key
-					? { ...option, value: newValue }
-					: option,
-			),
-		);
+		setAuthOptions((prev) => withValue(prev, changedOption.key, newValue));
 	};
 
 	const handleOtherOptionChange = (
@@ -354,13 +255,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		newValue: string,
 	) => {
 		clearValidationFeedback();
-		setOtherOptions((prev) =>
-			prev.map((option) =>
-				option.key === changedOption.key
-					? { ...option, value: newValue }
-					: option,
-			),
-		);
+		setOtherOptions((prev) => withValue(prev, changedOption.key, newValue));
 	};
 
 	const handleNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {

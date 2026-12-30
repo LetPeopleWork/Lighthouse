@@ -29,7 +29,18 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import ActionButton from "../ActionButton/ActionButton";
 import AuthMethodDropdown from "../Connections/AuthMethodDropdown";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
-import { isOAuthMethod, nameOfField } from "./connectionFormRules";
+import {
+	type ConnectionStage,
+	emptyOptionsOf,
+	fieldsOfNewConnection,
+	hasItemTypesStage,
+	isFilledIn,
+	isOAuthMethod,
+	nameOfField,
+	oauthCallbackUrl,
+	stagesFor,
+	withValue,
+} from "./connectionFormRules";
 import ItemTypesPerLevelStep from "./ItemTypesPerLevelStep";
 import SecretHandlingNotice, {
 	containsSecretField,
@@ -52,23 +63,12 @@ interface InlineMessage {
 	text: string;
 }
 
-const buildOAuthCallbackUrl = (baseUrl: string | null): string => {
-	const root =
-		baseUrl && baseUrl.length > 0 ? baseUrl : globalThis.location.origin;
-	return `${root}/api/oauth/callback`;
-};
-
-type Stage = "choose" | "configuration" | "itemTypes" | "name";
-
-const STAGE_LABELS: Record<Stage, string> = {
+const STAGE_LABELS: Record<ConnectionStage, string> = {
 	choose: "Choose Type",
 	configuration: "Configuration",
 	itemTypes: "Item types per level",
 	name: "Name & Create",
 };
-
-/** These trackers read no item types the admin could choose, so the step is not shown for them. */
-const TRACKERS_WITHOUT_ITEM_TYPES = new Set(["Linear", "Csv"]);
 
 interface CreateConnectionWizardProps {
 	getSupportedSystems: () => Promise<IWorkTrackingSystemConnection[]>;
@@ -130,32 +130,15 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	const { licenseStatus } = useLicenseRestrictions();
 	const canUsePremiumFeatures = licenseStatus?.canUsePremiumFeatures ?? true;
 	const baseUrl = useBaseUrl();
-	const callbackUrl = buildOAuthCallbackUrl(baseUrl);
+	const callbackUrl = oauthCallbackUrl(baseUrl, globalThis.location.origin);
 	const isOAuthSelected = isOAuthMethod(selectedAuthMethod);
 	const hasBaseUrl = Boolean(baseUrl && baseUrl.length > 0);
 
-	const hasItemTypesStep =
-		selectedSystem !== null &&
-		!TRACKERS_WITHOUT_ITEM_TYPES.has(selectedSystem.workTrackingSystem);
-	const stages: Stage[] = hasItemTypesStep
-		? ["choose", "configuration", "itemTypes", "name"]
-		: ["choose", "configuration", "name"];
+	const tracker = selectedSystem?.workTrackingSystem;
+	const hasItemTypesStep = hasItemTypesStage(tracker);
+	const stages = stagesFor(tracker);
 	const stage = stages[activeStep];
 	const goToNextStep = () => setActiveStep((previous) => previous + 1);
-
-	const getAllAuthOptionKeys = useCallback(
-		(connection: IWorkTrackingSystemConnection | null): Set<string> => {
-			if (!connection) return new Set();
-			const allKeys = new Set<string>();
-			for (const method of connection.availableAuthenticationMethods ?? []) {
-				for (const option of method.options) {
-					allKeys.add(option.key);
-				}
-			}
-			return allKeys;
-		},
-		[],
-	);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: supported systems are fetched once on mount; refetching on dep changes would re-run while the user is mid-flow.
 	useEffect(() => {
@@ -185,36 +168,11 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		setConnectionName(system.name);
 		clearValidationFeedback();
 
-		const availableMethods = system.availableAuthenticationMethods ?? [];
-		const defaultMethod = availableMethods[0] ?? null;
-		setSelectedAuthMethod(defaultMethod);
-
-		// Set up auth options (empty values for user input)
-		if (defaultMethod) {
-			setAuthOptions(
-				defaultMethod.options.map((opt) => ({
-					key: opt.key,
-					value: "",
-					isSecret: opt.isSecret,
-					isOptional: opt.isOptional,
-				})),
-			);
-		} else {
-			setAuthOptions([]);
-		}
-
-		// Set up non-auth options, split into required and optional
-		const allAuthKeys = getAllAuthOptionKeys(system);
-		const nonAuthOptions = system.options
-			.filter((opt) => !allAuthKeys.has(opt.key))
-			.map((opt) => ({
-				key: opt.key,
-				value: opt.value,
-				isSecret: opt.isSecret,
-				isOptional: opt.isOptional,
-			}));
-		setRequiredOtherOptions(nonAuthOptions.filter((opt) => !opt.isOptional));
-		setOptionalOtherOptions(nonAuthOptions.filter((opt) => opt.isOptional));
+		const { method, authOptions, otherOptions } = fieldsOfNewConnection(system);
+		setSelectedAuthMethod(method);
+		setAuthOptions(authOptions);
+		setRequiredOtherOptions(otherOptions.filter((opt) => !opt.isOptional));
+		setOptionalOtherOptions(otherOptions.filter((opt) => opt.isOptional));
 
 		setActiveStep(1);
 
@@ -233,27 +191,16 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		const method = availableMethods.find((m) => m.key === key);
 		if (method) {
 			setSelectedAuthMethod(method);
-			setAuthOptions(
-				method.options.map((opt) => ({
-					key: opt.key,
-					value: "",
-					isSecret: opt.isSecret,
-					isOptional: opt.isOptional,
-				})),
-			);
+			setAuthOptions(emptyOptionsOf(method));
 		}
 	};
 
 	const handleAuthOptionChange = (key: string, value: string) => {
-		setAuthOptions((prev) =>
-			prev.map((opt) => (opt.key === key ? { ...opt, value } : opt)),
-		);
+		setAuthOptions((prev) => withValue(prev, key, value));
 	};
 
 	const handleRequiredOtherOptionChange = (key: string, value: string) => {
-		setRequiredOtherOptions((prev) =>
-			prev.map((opt) => (opt.key === key ? { ...opt, value } : opt)),
-		);
+		setRequiredOtherOptions((prev) => withValue(prev, key, value));
 	};
 
 	const allOptions = useMemo(
@@ -261,15 +208,10 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 		[authOptions, requiredOtherOptions, optionalOtherOptions],
 	);
 
-	const configInputsValid = useMemo(() => {
-		const authValid = authOptions.every(
-			(opt) => opt.isOptional || opt.value !== "",
-		);
-		const requiredOtherValid = requiredOtherOptions.every(
-			(opt) => opt.value !== "",
-		);
-		return authValid && requiredOtherValid;
-	}, [authOptions, requiredOtherOptions]);
+	const configInputsValid = isFilledIn([
+		...authOptions,
+		...requiredOtherOptions,
+	]);
 
 	const buildConnectionDto =
 		useCallback((): IWorkTrackingSystemConnection | null => {

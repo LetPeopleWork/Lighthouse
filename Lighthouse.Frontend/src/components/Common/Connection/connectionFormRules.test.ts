@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { IAuthenticationMethod } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
-import { judgeConnectionForm } from "./connectionFormRules";
+import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/WorkTrackingSystemOption";
+import {
+	fieldsOfNewConnection,
+	fieldsOfStoredConnection,
+	isFilledIn,
+	judgeConnectionForm,
+	oauthCallbackUrl,
+	stagesFor,
+	withValue,
+} from "./connectionFormRules";
 
 const LOADED = "https://tracker.example.com";
 const ANOTHER = "https://other.example.com";
@@ -172,4 +181,125 @@ describe("a connection form whose address may have changed", () => {
 			}),
 		).toEqual({ canSave: true });
 	});
+});
+
+describe("the fields of a connection form", () => {
+	const anOption = (
+		key: string,
+		value: string,
+		traits: Partial<IWorkTrackingSystemOption> = {},
+	): IWorkTrackingSystemOption => ({
+		key,
+		value,
+		isSecret: false,
+		isOptional: false,
+		...traits,
+	});
+
+	const storedOptions = [
+		anOption("Jira Url", LOADED),
+		anOption("Api Token", "a value from the server", {
+			isSecret: true,
+			secretState: "Unreadable",
+		}),
+		anOption("oauth.clientSecret", "left over", { isSecret: true }),
+		anOption("Request Timeout In Seconds", "100", { isOptional: true }),
+	];
+
+	it("a new connection starts on the tracker's first way to sign in, empty, with the other settings as the tracker suggests them", () => {
+		expect(
+			fieldsOfNewConnection({
+				options: storedOptions,
+				availableAuthenticationMethods: [jiraCloud, jiraOAuth],
+			}),
+		).toEqual({
+			method: jiraCloud,
+			authOptions: [
+				anOption("Jira Url", ""),
+				anOption("Api Token", "", { isSecret: true }),
+			],
+			otherOptions: [
+				anOption("Request Timeout In Seconds", "100", { isOptional: true }),
+			],
+		});
+	});
+
+	it("a tracker without a way to sign in shows only its settings", () => {
+		expect(
+			fieldsOfNewConnection({ options: [anOption("Delimiter", ",")] }),
+		).toEqual({
+			method: null,
+			authOptions: [],
+			otherOptions: [anOption("Delimiter", ",")],
+		});
+	});
+
+	it("a stored connection shows no secret and leaves out what belongs to another way to sign in", () => {
+		expect(
+			fieldsOfStoredConnection({
+				options: storedOptions,
+				authenticationMethodKey: "jira.cloud",
+				availableAuthenticationMethods: [jiraOAuth, jiraCloud],
+			}),
+		).toEqual({
+			method: jiraCloud,
+			authOptions: [
+				anOption("Jira Url", LOADED),
+				anOption("Api Token", "", {
+					isSecret: true,
+					secretState: "Unreadable",
+				}),
+			],
+			otherOptions: [
+				anOption("Request Timeout In Seconds", "100", { isOptional: true }),
+			],
+		});
+	});
+
+	it("a stored connection whose way to sign in no longer exists shows the first one", () => {
+		expect(
+			fieldsOfStoredConnection({
+				options: storedOptions,
+				authenticationMethodKey: "jira.retired",
+				availableAuthenticationMethods: [jiraOAuth, jiraCloud],
+			}).method,
+		).toBe(jiraOAuth);
+	});
+
+	it("typing changes only the field it is typed in", () => {
+		expect(
+			withValue([anOption("a", "1"), anOption("b", "2")], "b", "typed"),
+		).toEqual([anOption("a", "1"), anOption("b", "typed")]);
+	});
+
+	it("is filled in once only optional fields are empty", () => {
+		const optional = anOption("timeout", "", { isOptional: true });
+
+		expect(isFilledIn([anOption("a", "1"), optional])).toBe(true);
+		expect(isFilledIn([anOption("a", ""), optional])).toBe(false);
+	});
+});
+
+describe("the steps of creating a connection", () => {
+	it.each([
+		[undefined, ["choose", "configuration", "name"]],
+		["Jira", ["choose", "configuration", "itemTypes", "name"]],
+		["Linear", ["choose", "configuration", "name"]],
+		["Csv", ["choose", "configuration", "name"]],
+	])("for %s are %j", (tracker, stages) => {
+		expect(stagesFor(tracker)).toEqual(stages);
+	});
+
+	it.each([
+		["https://lighthouse.example", "https://lighthouse.example"],
+		["", "https://page.example"],
+		[null, "https://page.example"],
+	])(
+		"with the server's address %j the OAuth callback is under %s",
+		(baseUrl, root) => {
+			expect(oauthCallbackUrl(baseUrl, "https://page.example")).toBe(
+				`${root}/api/oauth/callback`,
+			);
+		},
+	);
 });

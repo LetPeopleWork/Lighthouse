@@ -13,6 +13,8 @@ namespace Lighthouse.Backend.API.Helpers
     {
         private readonly Dictionary<int, AdditionalFieldDefinition> fieldsByPlaceholderId = [];
 
+        public IReadOnlyDictionary<int, AdditionalFieldDefinition> ByPlaceholderId => fieldsByPlaceholderId;
+
         public AdditionalFieldDefinition CreateField(AdditionalFieldDefinitionDto fieldDto)
         {
             var placeholderId = fieldDto.Id;

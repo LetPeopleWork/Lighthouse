@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
@@ -137,7 +138,7 @@ namespace Lighthouse.Backend.Tests.API
             WorkTrackingSystemConnection? added = null;
             store.Setup(x => x.Add(It.IsAny<WorkTrackingSystemConnection>())).Callback<WorkTrackingSystemConnection>(connection => added = connection);
             var usage = Mock.Of<IWorkTrackingSystemConnectionUsage>(u => u.ByConnection() == new Dictionary<int, ConnectionUsage>());
-            var subject = new WorkTrackingSystemConnectionsController(Mock.Of<IWorkTrackingSystemFactory>(), reader.Object, new ConnectionList(reader.Object, Mock.Of<IOAuthCredentialReader>(), Mock.Of<ICryptoService>()), store.Object, factory.Object, Mock.Of<ILicenseService>(), usage, Mock.Of<IConnectionValidationService>());
+            var subject = new WorkTrackingSystemConnectionsController(Mock.Of<IWorkTrackingSystemFactory>(), reader.Object, new ConnectionList(reader.Object, Mock.Of<IOAuthCredentialReader>(), Mock.Of<ICryptoService>()), ConnectionChangesOver.ThisStore(store.Object, factory.Object, Mock.Of<ILicenseService>()), new ConnectionAddress(), Mock.Of<ILicenseService>(), usage, Mock.Of<IConnectionValidationService>());
 
             await subject.CreateNewWorkTrackingSystemConnectionAsync(new WorkTrackingSystemConnectionDto { Name = "New", WorkTrackingSystem = system });
 
@@ -159,7 +160,7 @@ namespace Lighthouse.Backend.Tests.API
             var factory = new Mock<IWorkTrackingConnectorFactory>();
             factory.Setup(x => x.GetWorkTrackingConnector(connection.WorkTrackingSystem)).Returns(connector.Object);
             var units = new UnitReader(UnitRepositoryDoubles.Teams().Object, UnitRepositoryDoubles.Portfolios().Object, Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>());
-            var subject = new WorkTrackingSystemConnectionController(reader.Object, new ConnectionRemoval(reader.Object, store.Object, new ConnectionInUsePolicy(units)), Mock.Of<ILicenseService>(), factory.Object, Mock.Of<IConnectionSaveService>());
+            var subject = new WorkTrackingSystemConnectionController(reader.Object, new ConnectionRemoval(reader.Object, store.Object, new ConnectionInUsePolicy(units)), factory.Object, ConnectionChangesOver.TheseSaves(Mock.Of<IConnectionSaveService>(), factory.Object, Mock.Of<ILicenseService>()));
 
             var result = await subject.GetWorkTrackingSystemConnection(ConnectionId);
 
