@@ -43,5 +43,10 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         PercentileOutOfBounds,
         NothingSelected,
         TitleTooLong,
+        SectionShowsNothing,
+        ChartHasNoList,
+        UnknownColumn,
+        OrderByColumnNotShown,
+        CountOutOfBounds,
     }
 }

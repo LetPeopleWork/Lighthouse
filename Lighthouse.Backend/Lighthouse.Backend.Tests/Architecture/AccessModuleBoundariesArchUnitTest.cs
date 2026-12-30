@@ -115,6 +115,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl.UnitFlowMetricsField",
             "Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl.UnitFlowMetricsOnDayField",
             "Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl.UnitForecastInputField",
+            "Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl.UnitItemFieldsField",
             "Lighthouse.Backend.Modules.FlowMetrics.Adapters.GraphQl.UnitSleRiskField",
             "Lighthouse.Backend.Modules.FlowMetrics.Application.FeatureSizeReader",
             "Lighthouse.Backend.Modules.FlowMetrics.Application.FeatureSizes",

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Modules.Reports.Domain
@@ -55,6 +56,87 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
             ["process-behaviour-over-time"] = ["metric"],
             ["throughput-process-behaviour"] = ["filtered"],
         };
+
+        // Which items stand behind a chart that has a list. Charts read the same way share one of these.
+        [Flags]
+        private enum Items
+        {
+            Finished = 1,
+            InProgressToday = 2,
+            InProgressOnAnyDay = 4,
+            Started = 8,
+            StartedOrFinished = 16,
+            Features = 32,
+            BlockedToday = 64,
+            All = Finished | InProgressToday | InProgressOnAnyDay | Started | StartedOrFinished | Features | BlockedToday,
+        }
+
+        private static readonly LevelRole[] LeafLevels = [LevelRole.Leaf];
+
+        private static readonly Dictionary<string, Items> Listed = new(StringComparer.Ordinal)
+        {
+            ["cycle-time-scatterplot"] = Items.Finished,
+            ["throughput"] = Items.Finished,
+            ["throughput-process-behaviour"] = Items.Finished,
+            ["cycle-time-process-behaviour"] = Items.Finished,
+            ["estimation-vs-cycle-time"] = Items.Finished,
+            ["work-item-aging"] = Items.InProgressToday,
+            ["work-in-progress-over-time"] = Items.InProgressOnAnyDay,
+            ["total-work-item-age-over-time"] = Items.InProgressOnAnyDay,
+            ["work-in-progress-process-behaviour"] = Items.InProgressOnAnyDay,
+            ["total-work-item-age-process-behaviour"] = Items.InProgressOnAnyDay,
+            ["arrivals"] = Items.Started,
+            ["arrivals-process-behaviour"] = Items.Started,
+            ["cumulative-flow"] = Items.StartedOrFinished,
+            ["work-distribution"] = Items.StartedOrFinished,
+            ["feature-size"] = Items.Features,
+            ["feature-size-process-behaviour"] = Items.Features,
+            ["blocked-over-time"] = Items.BlockedToday,
+        };
+
+        // A column is offered only where it can hold something. Every item of an upper unit is a Feature.
+        private static readonly (string Column, Items Of, LevelRole[] Levels)[] Columns =
+        [
+            ("id", Items.All, EveryLevel),
+            ("name", Items.All, EveryLevel),
+            ("type", Items.All, EveryLevel),
+            ("state", Items.All, EveryLevel),
+            ("tags", Items.All, EveryLevel),
+            ("parent", Items.All, EveryLevel),
+            ("estimate", Items.All, EveryLevel),
+            ("startedDate", Items.All, EveryLevel),
+            ("closedDate", Items.All & ~(Items.InProgressToday | Items.BlockedToday), EveryLevel),
+            ("cycleTime", Items.All & ~(Items.InProgressToday | Items.BlockedToday), EveryLevel),
+            ("workItemAge", Items.All & ~Items.Finished, EveryLevel),
+            ("sleRisk", Items.InProgressToday, LeafLevels),
+            ("blockedSince", Items.All & ~Items.Features, LeafLevels),
+            ("size", Items.All, UpperLevels),
+            ("size", Items.Features, LeafLevels),
+            ("forecasts", Items.All, UpperLevels),
+            ("forecasts", Items.Features, LeafLevels),
+        ];
+
+        private const string FieldColumnPrefix = "field:";
+
+        /// <summary>The columns a list of this chart can have, additional fields aside; none for a chart without a list.</summary>
+        public static IReadOnlyList<string> ColumnsOf(string chart, LevelRole role)
+            => Listed.TryGetValue(chart, out var items)
+                ? [.. Columns.Where(known => (known.Of & items) != 0 && known.Levels.Contains(role)).Select(known => known.Column)]
+                : [];
+
+        /// <summary>Whether a list of this chart can have the column: one of its own, or an additional field by its id.</summary>
+        public static bool Offers(string chart, LevelRole role, string column)
+        {
+            var offered = ColumnsOf(chart, role);
+            return offered.Contains(column) || (offered.Count > 0 && NamesAnAdditionalField(column));
+        }
+
+        // The id is written one way only, so that one field cannot be named twice.
+        private static bool NamesAnAdditionalField(string column)
+            => column.StartsWith(FieldColumnPrefix, StringComparison.Ordinal)
+                && int.TryParse(column.AsSpan(FieldColumnPrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var id)
+                && id > 0
+                && column == $"{FieldColumnPrefix}{id.ToString(CultureInfo.InvariantCulture)}";
 
         public static IReadOnlyList<string> SettingsOf(string chart) => Settings.GetValueOrDefault(chart, []);
 

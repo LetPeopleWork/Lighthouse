@@ -59,6 +59,16 @@ namespace Lighthouse.Backend.Models.Reports
 
         public const string TitleTooLong = "title-too-long";
 
+        public const string SectionShowsNothing = "section-shows-nothing";
+
+        public const string ChartHasNoList = "chart-has-no-list";
+
+        public const string UnknownColumn = "unknown-column";
+
+        public const string OrderByColumnNotShown = "order-by-column-not-shown";
+
+        public const string CountOutOfBounds = "count-out-of-bounds";
+
         public const string ReportCapReached = "report-cap-reached";
 
         public const string NotAdmin = "not-admin";

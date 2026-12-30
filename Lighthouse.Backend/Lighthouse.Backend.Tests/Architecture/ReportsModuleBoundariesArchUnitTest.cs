@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         // placed here on purpose.
         private static readonly Dictionary<string, string[]> TypesByLayer = new(StringComparer.Ordinal)
         {
-            [ReportsDomainNamespace] = ["AskedMetricsReport", "AskedMetricsSection", "AskedSection", "CallerReadsInTurn", "MetricsReportChartSettings", "MetricsReportContent", "MetricsReportPayload", "MetricsReportRange", "MetricsReportSection", "MetricsReportSections", "NewReportFactory", "OfferedSection", "ReportCapPolicy", "ReportChartCatalog", "ReportCreation", "ReportLayout", "ReportLayoutChoice", "ReportNoteCaller", "ReportNoteCallers", "ReportNoteRead", "ReportNotesChoice", "ReportNotesChoiceWords", "ReportOwnerGoneException", "ReportSection", "ReportSections", "ReportSeriesReading", "ReportWindowPolicy", "StoredNotesChoice", "StoredReportContent"],
+            [ReportsDomainNamespace] = ["AskedMetricsReport", "AskedMetricsSection", "AskedSection", "CallerReadsInTurn", "MetricsReportChartSettings", "MetricsReportContent", "MetricsReportList", "MetricsReportPayload", "MetricsReportRange", "MetricsReportSection", "MetricsReportSections", "NewReportFactory", "OfferedSection", "ReportCapPolicy", "ReportChartCatalog", "ReportCreation", "ReportLayout", "ReportLayoutChoice", "ReportNoteCaller", "ReportNoteCallers", "ReportNoteRead", "ReportNotesChoice", "ReportNotesChoiceWords", "ReportOwnerGoneException", "ReportSection", "ReportSections", "ReportSeriesReading", "ReportWindowPolicy", "StoredNotesChoice", "StoredReportContent"],
             [ReportsApplicationNamespace] =
             [
                 "CycleTimePercentiles",
@@ -171,6 +171,8 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "ReportEditThenAndNowInput",
                 "MetricsReportChartSettingsDetails",
                 "MetricsReportChartSettingsInput",
+                "MetricsReportListDetails",
+                "MetricsReportListInput",
                 "MetricsReportDetails",
                 "MetricsReportEditInput",
                 "MetricsReportInput",

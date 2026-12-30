@@ -117,6 +117,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics
                 .AddTypeExtension<FeaturesInProgressFields>()
                 .AddTypeExtension<FeaturesWorkedOnFields>()
                 .AddTypeExtension<UnitSleRiskField>()
-                .AddTypeExtension<UnitForecastInputField>();
+                .AddTypeExtension<UnitForecastInputField>()
+                .AddTypeExtension<UnitItemFieldsField>();
     }
 }

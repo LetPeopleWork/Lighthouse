@@ -24,6 +24,8 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
 
         private const string TitleMember = "title";
 
+        private const string ShowChartMember = "showChart";
+
         private const string IdPrefix = "s";
 
         private readonly IReadOnlyList<StoredEntry> entries;
@@ -48,7 +50,7 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
 
         /// <summary>The stored sections, with those a unit of this level can show. Of two with one id the first is shown.</summary>
         public static MetricsReportSections Read(JsonElement stored, LevelRole role)
-            => new(stored.ValueKind == JsonValueKind.Array ? EntriesOf(stored, ReportChartCatalog.ChartsOn(role)) : [], role);
+            => new(stored.ValueKind == JsonValueKind.Array ? EntriesOf(stored, role) : [], role);
 
         /// <summary>
         /// The sections after an edit: those asked for in their order, then every stored one this version does not show, which the
@@ -104,6 +106,11 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
                 return ReportRefusalCodes.TitleTooLong;
             }
 
+            return SettingsRefusalOf(section) ?? ListRefusalOf(section) ?? (ShowsNothing(section) ? ReportRefusalCodes.SectionShowsNothing : null);
+        }
+
+        private string? SettingsRefusalOf(AskedMetricsSection section)
+        {
             if (section.Settings is not JsonElement asked)
             {
                 return null;
@@ -113,10 +120,27 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
             return settings.Code ?? settings.Value!.RefusalOn(role);
         }
 
-        // A section whose title and settings are not named keeps its stored entry untouched.
-        private static StoredEntry Changed(StoredEntry entry, AskedMetricsSection asked)
+        private string? ListRefusalOf(AskedMetricsSection section)
+            => section.List is { ValueKind: not JsonValueKind.Null } asked ? MetricsReportList.For(section.Chart, role, asked).Code : null;
+
+        // Judged as the section would be stored: what is not named stays as it is.
+        private bool ShowsNothing(AskedMetricsSection asked)
         {
-            if (asked.Title is null && asked.Settings is null)
+            var stored = asked.Id is string id ? Shown(id)!.Value.Node.GetProperty(SettingsMember) : (JsonElement?)null;
+            var chart = asked.ShowChart ?? (stored is not { } before || ShowsChart(before));
+            var list = asked.List is { } named
+                ? named.ValueKind != JsonValueKind.Null
+                : stored is { } kept && kept.TryGetProperty(MetricsReportList.Member, out var listed) && listed.ValueKind == JsonValueKind.Object;
+            return !chart && !list;
+        }
+
+        private static bool ShowsChart(JsonElement settings)
+            => !settings.TryGetProperty(ShowChartMember, out var shown) || shown.ValueKind != JsonValueKind.False;
+
+        // A section of which only the chart and the id are named keeps its stored entry untouched.
+        private StoredEntry Changed(StoredEntry entry, AskedMetricsSection asked)
+        {
+            if (asked is { Title: null, Settings: null, ShowChart: null, List: null })
             {
                 return entry;
             }
@@ -131,13 +155,31 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
                 node.Remove(TitleMember);
             }
 
+            WriteWhatIsDrawn(asked, node[SettingsMember]!.AsObject());
+            var written = JsonSerializer.SerializeToElement(node);
+            return new StoredEntry(written, ChartSectionIn(written, role));
+        }
+
+        private void WriteWhatIsDrawn(AskedMetricsSection asked, JsonObject stored)
+        {
             if (asked.Settings is JsonElement settings)
             {
-                MetricsReportChartSettings.For(asked.Chart, settings).Value!.WriteInto(asked.Chart, node[SettingsMember]!.AsObject());
+                MetricsReportChartSettings.For(asked.Chart, settings).Value!.WriteInto(asked.Chart, stored);
             }
 
-            var written = JsonSerializer.SerializeToElement(node);
-            return new StoredEntry(written, ChartSectionIn(written));
+            if (asked.ShowChart is bool shown)
+            {
+                stored[ShowChartMember] = shown;
+            }
+
+            if (asked.List is { ValueKind: JsonValueKind.Null })
+            {
+                stored.Remove(MetricsReportList.Member);
+            }
+            else if (asked.List is JsonElement list)
+            {
+                MetricsReportList.For(asked.Chart, role, list).Value!.WriteInto(asked.Chart, role, stored);
+            }
         }
 
         private string? ChartRefusalOf(IReadOnlyList<string> charts)
@@ -171,24 +213,25 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
             }),
             new MetricsReportSection(id, chart));
 
-        private static List<StoredEntry> EntriesOf(JsonElement stored, IReadOnlyList<string> offered)
+        private static List<StoredEntry> EntriesOf(JsonElement stored, LevelRole role)
         {
+            var offered = ReportChartCatalog.ChartsOn(role);
             var shown = new HashSet<string>(StringComparer.Ordinal);
             var entries = new List<StoredEntry>();
             foreach (var node in stored.EnumerateArray())
             {
-                entries.Add(new StoredEntry(node, ChartSectionIn(node) is { } section && offered.Contains(section.Chart) && shown.Add(section.Id) ? section : null));
+                entries.Add(new StoredEntry(node, ChartSectionIn(node, role) is { } section && offered.Contains(section.Chart) && shown.Add(section.Id) ? section : null));
             }
 
             return entries;
         }
 
-        private static MetricsReportSection? ChartSectionIn(JsonElement entry)
+        private static MetricsReportSection? ChartSectionIn(JsonElement entry, LevelRole role)
             => TextOf(entry, KindMember) == ChartKind
                 && TextOf(entry, IdMember) is string id
                 && entry.TryGetProperty(SettingsMember, out var settings)
                 && TextOf(settings, ChartMember) is string chart
-                    ? new MetricsReportSection(id, chart, TitleOf(entry), MetricsReportChartSettings.Read(chart, settings))
+                    ? new MetricsReportSection(id, chart, TitleOf(entry), MetricsReportChartSettings.Read(chart, settings), ShowsChart(settings), MetricsReportList.Read(chart, role, settings))
                     : null;
 
         private static string? TitleOf(JsonElement entry)

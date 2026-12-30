@@ -268,6 +268,11 @@ type ItemEstimate {
   unit: String
 }
 
+type ItemField {
+  id: Int!
+  name: String!
+}
+
 type ItemForecastAnswer {
   dates: [ForecastDate!]!
   unitsWithoutForecast: [String!]!
@@ -335,11 +340,20 @@ type MetricsReportChartSettings {
   metric: String
 }
 
+type MetricsReportList {
+  columns: [String!]!
+  orderBy: String!
+  descending: Boolean!
+  first: Int
+}
+
 type MetricsReportSection {
   id: String!
   chart: String!
   title: String
   settings: MetricsReportChartSettings
+  showChart: Boolean!
+  list: MetricsReportList
 }
 
 type MetricTotal {
@@ -623,6 +637,7 @@ type ReportTemplate {
 type ReportTemplateChart {
   key: String!
   settings: [String!]!
+  columns: [String!]!
 }
 
 type ReportTemplateMetric {
@@ -724,6 +739,7 @@ type Unit {
   flowMetricsOn(day: LocalDate!): FlowMetricsOnDay! @cost(weight: "10")
   sleRisk: [SleRisk!] @cost(weight: "10")
   forecastInputCandidates: ForecastInputCandidates @cost(weight: "10")
+  itemFields: [ItemField!]! @cost(weight: "10")
   manualForecast(
     remainingItems: Int
     targetDate: LocalDate
@@ -819,17 +835,28 @@ input MetricsReportInput {
   sections: [MetricsReportSectionInput!]!
 }
 
+input MetricsReportListInput {
+  columns: [String!]!
+  orderBy: String!
+  descending: Boolean!
+  first: Int
+}
+
 input MetricsReportSectionEditInput {
   id: String
   chart: String!
   title: String
   settings: MetricsReportChartSettingsInput
+  showChart: Boolean
+  list: MetricsReportListInput
 }
 
 input MetricsReportSectionInput {
   chart: String!
   title: String
   settings: MetricsReportChartSettingsInput
+  showChart: Boolean
+  list: MetricsReportListInput
 }
 
 input NewReport {
@@ -1002,6 +1029,11 @@ enum ReportRefusalReason {
   PERCENTILE_OUT_OF_BOUNDS
   NOTHING_SELECTED
   TITLE_TOO_LONG
+  SECTION_SHOWS_NOTHING
+  CHART_HAS_NO_LIST
+  UNKNOWN_COLUMN
+  ORDER_BY_COLUMN_NOT_SHOWN
+  COUNT_OUT_OF_BOUNDS
 }
 
 enum SpecialCauseType {
