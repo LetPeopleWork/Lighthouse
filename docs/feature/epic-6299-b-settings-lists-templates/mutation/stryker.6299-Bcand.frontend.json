@@ -1,0 +1,71 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6299-Bcand.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 2,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": false,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/models/Metrics/WithinSleOverTime.ts:3-4",
+		"src/modules/flow-metrics/charts/processBehaviour/useProcessBehaviourChart.tsx:182-182",
+		"src/modules/flow-metrics/charts/standAloneChart.ts:22-23",
+		"src/modules/flow-metrics/charts/throughput/useThroughputChart.tsx:81-81",
+		"src/modules/flow-metrics/charts/useLostSource.tsx:16-16",
+		"src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:64-65",
+		"src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:193-193",
+		"src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:195-195",
+		"src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:204-210",
+		"src/modules/flow-metrics/dashboard/PrintedChart.tsx:65-65",
+		"src/modules/flow-metrics/dashboard/PrintedChart.tsx:86-86",
+		"src/modules/flow-metrics/dashboard/PrintedChart.tsx:88-88",
+		"src/modules/flow-metrics/dashboard/PrintedChart.tsx:109-109",
+		"src/modules/reports/unit/metricsReport/ItemListTable.tsx:31-31",
+		"src/modules/reports/unit/metricsReport/ItemListTable.tsx:36-36",
+		"src/modules/reports/unit/metricsReport/ItemListTable.tsx:149-150",
+		"src/modules/reports/unit/metricsReport/ItemListTable.tsx:173-173",
+		"src/modules/reports/unit/metricsReport/ItemListTable.tsx:179-179",
+		"src/modules/reports/unit/metricsReport/ItemListTable.tsx:197-197",
+		"src/modules/reports/unit/metricsReport/itemList.ts:1-6",
+		"src/modules/reports/unit/metricsReport/itemList.ts:24-45",
+		"src/modules/reports/unit/metricsReport/sectionName.ts:154-163",
+		"src/modules/reports/unit/metricsReport/useShownSections.ts:5-9",
+		"src/modules/reports/unit/metricsReport/useShownSections.ts:25-25",
+		"src/modules/reports/unit/print/PrintedMetricsReport.tsx:102-102",
+		"src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts:5-8",
+		"src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts:36-36",
+		"src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts:49-51",
+		"src/modules/reports/unit/wizard/metricsReport/ownChoices.tsx:3-3",
+		"src/modules/reports/unit/wizard/metricsReport/ownChoices.tsx:201-201",
+		"src/pages/Common/MetricsView/WithinSleOverTimeWidget.tsx:15-18",
+		"src/pages/Common/MetricsView/WithinSleOverTimeWidget.tsx:140-140"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6299-Bcand-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6299-Bcand"
+}

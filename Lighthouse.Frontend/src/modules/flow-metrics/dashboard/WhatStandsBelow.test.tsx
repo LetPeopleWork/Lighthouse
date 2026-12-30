@@ -8,6 +8,7 @@ import {
 } from "../../../tests/flowMetricsHarness";
 import type { ChartUnit } from "../charts/chartUnit";
 import { ChartInAFrame } from "./ChartInAFrame";
+import { PrintedChart } from "./PrintedChart";
 
 let unit: ChartUnit;
 vi.mock("../charts/useChartUnit", () => ({
@@ -51,10 +52,12 @@ describe("A chart that cannot show what it is set to", () => {
 });
 
 describe("What stands below a chart", () => {
-	it.each([
+	const withAndWithoutAnSle: [string, number | undefined, boolean][] = [
 		["is told that the unit has no SLE", undefined, true],
 		["is told nothing of the kind where it has one", 12, false],
-	])("%s", (_what, sleRangeInDays, hasNoSle) => {
+	];
+
+	it.each(withAndWithoutAnSle)("%s", (_what, sleRangeInDays, hasNoSle) => {
 		unit = { ...leafUnit, sleRangeInDays };
 		const renderBelow = vi.fn(() => null);
 
@@ -72,4 +75,30 @@ describe("What stands below a chart", () => {
 			expect.objectContaining({ hasNoSle }),
 		);
 	});
+
+	it.each(withAndWithoutAnSle)(
+		"%s, on paper too",
+		(_what, sleRangeInDays, hasNoSle) => {
+			unit = { ...leafUnit, sleRangeInDays };
+			const renderPrinted = vi.fn(() => null);
+
+			render(
+				<PrintedChart
+					chart="aging"
+					unit={leafUnit}
+					range={january}
+					roomForTheList={null}
+					tell={() => undefined}
+					renderPrinted={renderPrinted}
+				/>,
+				{ wrapper: surroundings() },
+			);
+
+			expect(renderPrinted).toHaveBeenLastCalledWith(
+				expect.objectContaining({
+					behind: expect.objectContaining({ hasNoSle }),
+				}),
+			);
+		},
+	);
 });
