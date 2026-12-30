@@ -60,22 +60,12 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.GraphQl
                 return null;
             }
 
-            return IsOnAUnit(right)
+            return RightOnLevel.IsOnAUnit(right)
                 ? throw new SchemaException(SchemaErrorBuilder.New()
                     .SetMessage($"The field {type.Name}.{field.Name} asks for the right {right} with NeedsRight, but that right is on a unit and nothing says which unit. Use UnitRead or UnitWrite, or name a right that belongs to no unit.")
                     .Build())
                 : right;
         }
-
-#pragma warning disable CS8524 // Every named right has an arm, so a new one stops the build; an int cast outside the enum is no right.
-        private static bool IsOnAUnit(RbacGuardRequirement right) => right switch
-        {
-            RbacGuardRequirement.TeamRead or RbacGuardRequirement.TeamWrite or RbacGuardRequirement.TeamContribute
-                or RbacGuardRequirement.PortfolioRead or RbacGuardRequirement.PortfolioWrite => true,
-            RbacGuardRequirement.SystemAdmin or RbacGuardRequirement.SystemAdminOrBootstrap or RbacGuardRequirement.AnyScopedAdmin
-                or RbacGuardRequirement.CanCreateTeam or RbacGuardRequirement.CanCreatePortfolio or RbacGuardRequirement.CanDeleteUnit => false,
-        };
-#pragma warning restore CS8524
 
         // A field that asks for both is held to the stronger one.
         private static UnitCheck? CheckAskedFor(ObjectTypeConfiguration type, ObjectFieldConfiguration field)

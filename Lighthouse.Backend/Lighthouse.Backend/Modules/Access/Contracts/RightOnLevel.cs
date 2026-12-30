@@ -39,5 +39,16 @@ namespace Lighthouse.Backend.Modules.Access.Contracts
                 _ => null,
             };
         }
+
+        /// <summary>Whether the right can only be checked once it is said for which unit.</summary>
+#pragma warning disable CS8524 // Every named right has an arm, so a new one stops the build; an int cast outside the enum is no right.
+        public static bool IsOnAUnit(RbacGuardRequirement right) => right switch
+        {
+            RbacGuardRequirement.TeamRead or RbacGuardRequirement.TeamWrite or RbacGuardRequirement.TeamContribute
+                or RbacGuardRequirement.PortfolioRead or RbacGuardRequirement.PortfolioWrite => true,
+            RbacGuardRequirement.SystemAdmin or RbacGuardRequirement.SystemAdminOrBootstrap or RbacGuardRequirement.AnyScopedAdmin
+                or RbacGuardRequirement.CanCreateTeam or RbacGuardRequirement.CanCreatePortfolio or RbacGuardRequirement.CanDeleteUnit => false,
+        };
+#pragma warning restore CS8524
     }
 }

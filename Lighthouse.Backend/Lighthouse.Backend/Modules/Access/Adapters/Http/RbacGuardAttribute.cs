@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
             }
 
             int? scopeId = null;
-            if (RequiresScope(requirement) && !TryResolveRouteNumber(context, ScopeIdRouteKey, out scopeId))
+            if (RightOnLevel.IsOnAUnit(requirement) && !TryResolveRouteNumber(context, ScopeIdRouteKey, out scopeId))
             {
                 context.Result = new StatusCodeResult(StatusCodes.Status500InternalServerError);
                 return;
@@ -89,16 +89,7 @@ namespace Lighthouse.Backend.Modules.Access.Adapters.Http
                 : new ForbidResult();
         }
 
-        public bool RequiresScope() => RequiresScope(Requirement);
-
-        private static bool RequiresScope(RbacGuardRequirement requirement)
-        {
-            return requirement is RbacGuardRequirement.TeamRead
-                or RbacGuardRequirement.TeamContribute
-                or RbacGuardRequirement.TeamWrite
-                or RbacGuardRequirement.PortfolioRead
-                or RbacGuardRequirement.PortfolioWrite;
-        }
+        public bool RequiresScope() => RightOnLevel.IsOnAUnit(Requirement);
 
         private static bool IsReadRequirement(RbacGuardRequirement requirement)
         {

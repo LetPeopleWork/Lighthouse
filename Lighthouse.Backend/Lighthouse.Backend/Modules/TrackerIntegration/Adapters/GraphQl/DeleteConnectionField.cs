@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.GraphQl
                 ConnectionRemovalOutcome.Removed => new DeleteConnectionPayload(null),
                 ConnectionRemovalOutcome.InUse inUse => new DeleteConnectionPayload(new DeleteConnectionRefusal(DeleteConnectionRefusalReason.InUse, inUse.Reason)),
                 ConnectionRemovalOutcome.NotFound => throw ConnectionFields.NoSuchConnection(),
-                _ => throw new UnreachableException(),
+                var outcome => throw new UnreachableException($"No answer is written for {outcome}."),
             };
     }
 }

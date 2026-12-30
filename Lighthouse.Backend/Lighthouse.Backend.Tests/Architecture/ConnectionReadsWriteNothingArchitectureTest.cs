@@ -1,5 +1,7 @@
+using GreenDonut;
 using HotChocolate.Types;
 using Lighthouse.Backend.API;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.GraphQl;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
@@ -11,7 +13,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 {
     // Read straight from the compiled code, async state machines and lambdas included, so a write hidden in a helper
     // method of the controller is found as well as one in the action itself. The list of connections is followed too,
-    // from the controller and from the schema field that both read through it.
+    // from the controller and from the schema fields that all read through it.
     [TestFixture]
     public class ConnectionReadsWriteNothingArchitectureTest
     {
@@ -19,21 +21,31 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] KnownOffenders = [];
 
+        private const string TheListIsNotFollowed =
+            "WHAT: no read was followed into the list of connections. WHY: a write in there would go unseen. HOW: follow the calls into it.";
+
         private static readonly string?[] FollowedFromEveryRead = [typeof(ConnectionList).FullName, typeof(ConnectionLoader).FullName];
 
         [Test]
-        public void NoQueryFieldOfTheSchemaReachesAWriteOfTheConnectionStore()
+        public void NoFieldTheSchemaReadsReachesAWriteOfTheConnectionStore()
         {
             using var module = ModuleDefinition.ReadModule(typeof(ConnectionFields).Assembly.Location);
 
-            var fields = module.Types.Where(AddsToTheQuery).SelectMany(type => type.Methods.Where(method => method is { IsPublic: true, IsConstructor: false })).ToList();
+            var fields = module.Types.Where(AnswersAReadOfTheSchema).SelectMany(type => type.Methods.Where(method => !method.IsConstructor)).ToList();
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(
                     fields.Select(field => $"{field.DeclaringType.Name}.{field.Name}"),
-                    Does.Contain($"{nameof(ConnectionFields)}.{nameof(ConnectionFields.GetConnections)}"),
-                    "WHAT: the field that lists the connections was not looked at. WHY: this test then says nothing about it. HOW: find every class that adds fields to Query.");
+                    Is.SupersetOf(new[]
+                    {
+                        $"{nameof(ConnectionFields)}.{nameof(ConnectionFields.GetConnections)}",
+                        $"{nameof(ConnectionType)}.{nameof(ConnectionType.OptionsOf)}",
+                        $"{nameof(ConnectionUsageField)}.{nameof(ConnectionUsageField.GetUsedBy)}",
+                        $"{nameof(ConnectionLoader)}.LoadBatchAsync",
+                    }),
+                    "WHAT: a method that answers for connections in the schema was not looked at. WHY: this test then says nothing about it. HOW: find every class that adds fields outside Mutation, declares a type or loads for one.");
+                Assert.That(TypesReachedFrom(fields), Does.Contain(typeof(ConnectionList).FullName), TheListIsNotFollowed);
                 Assert.That(
                     fields.SelectMany(field => WritesReachedFrom(field).Select(write => $"{field.DeclaringType.Name}.{field.Name} reaches IConnectionStore.{write}")).Distinct(),
                     Is.Empty,
@@ -56,8 +68,13 @@ namespace Lighthouse.Backend.Tests.Architecture
                 Does.Contain(nameof(WorkTrackingSystemConnectionController)).And.Contain("PortfolioReportsController"),
                 "the rule must scan every API controller, including those that reach ControllerBase through a base class of their own");
 
-            var offenders = controllers
+            var reads = controllers
                 .SelectMany(controller => controller.Methods.Where(IsAGetAction).Select(action => (controller, action)))
+                .ToList();
+
+            Assert.That(TypesReachedFrom(reads.Select(read => read.action)), Does.Contain(typeof(ConnectionList).FullName), TheListIsNotFollowed);
+
+            var offenders = reads
                 .SelectMany(read => WritesReachedFrom(read.action).Select(write => $"{read.controller.Name}.{read.action.Name} reaches IConnectionStore.{write}"))
                 .Distinct()
                 .Except(KnownOffenders)
@@ -70,9 +87,10 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "races with saves; keep the write at create, save or start, and let the read only project");
         }
 
-        private static bool AddsToTheQuery(TypeDefinition type)
-            => type.CustomAttributes.Any(attribute => attribute.AttributeType.FullName == typeof(ExtendObjectTypeAttribute).FullName
-                && attribute.ConstructorArguments.Any(argument => argument.Value is "Query"));
+        private static bool AnswersAReadOfTheSchema(TypeDefinition type)
+            => type.BaseType?.GetElementType().FullName is { } parent && (parent == typeof(ObjectType<>).FullName || parent == typeof(BatchDataLoader<,>).FullName)
+                || type.CustomAttributes.Any(attribute => attribute.AttributeType.FullName == typeof(ExtendObjectTypeAttribute).FullName
+                    && !attribute.ConstructorArguments.Any(argument => argument.Value is "Mutation"));
 
         private static bool DerivesFromControllerBase(TypeDefinition type)
         {
@@ -90,7 +108,19 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static bool IsAGetAction(MethodDefinition method)
             => method.CustomAttributes.Any(attribute => attribute.AttributeType.FullName == typeof(HttpGetAttribute).FullName);
 
+        private static IEnumerable<string> TypesReachedFrom(IEnumerable<MethodDefinition> reads)
+            => reads.SelectMany(MethodsReachedFrom).Select(method => method.DeclaringType.FullName).Distinct();
+
         private static IEnumerable<string> WritesReachedFrom(MethodDefinition action)
+            => MethodsReachedFrom(action)
+                .Where(method => method.HasBody)
+                .SelectMany(method => method.Body.Instructions)
+                .Select(instruction => instruction.Operand)
+                .OfType<MemberReference>()
+                .Where(member => member.DeclaringType?.FullName == typeof(IConnectionStore).FullName && Writes.Contains(member.Name))
+                .Select(member => member.Name);
+
+        private static HashSet<MethodDefinition> MethodsReachedFrom(MethodDefinition action)
         {
             var seen = new HashSet<MethodDefinition>();
             var pending = new Stack<MethodDefinition>([action]);
@@ -114,11 +144,6 @@ namespace Lighthouse.Backend.Tests.Architecture
                         continue;
                     }
 
-                    if (member.DeclaringType.FullName == typeof(IConnectionStore).FullName && Writes.Contains(member.Name))
-                    {
-                        yield return member.Name;
-                    }
-
                     if (instruction.OpCode.OperandType == OperandType.InlineType || member.Resolve() is not MethodDefinition target || !IsFollowed(target.DeclaringType, action))
                     {
                         continue;
@@ -127,6 +152,8 @@ namespace Lighthouse.Backend.Tests.Architecture
                     pending.Push(target);
                 }
             }
+
+            return seen;
         }
 
         private static bool IsFollowed(TypeDefinition type, MethodDefinition action)

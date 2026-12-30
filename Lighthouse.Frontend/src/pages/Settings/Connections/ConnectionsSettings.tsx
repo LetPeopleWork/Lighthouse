@@ -14,7 +14,7 @@ import {
 } from "@mui/material";
 import type { GridValidRowModel } from "@mui/x-data-grid";
 import type React from "react";
-import { useCallback, useContext, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link, useNavigate } from "react-router";
 import ActionButton from "../../../components/Common/ActionButton/ActionButton";
 import ReconnectBanner from "../../../components/Common/Connections/ReconnectBanner";
@@ -37,10 +37,9 @@ import {
 	type ListedConnection,
 	useConnections,
 } from "../../../modules/connections";
-import { ApiError } from "../../../services/Api/ApiError";
-import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { reportFailedNavigation } from "../../../utils/navigation";
+import { useConnectionDeletion } from "./useConnectionDeletion";
 
 type ConnectionRow = ListedConnection & GridValidRowModel;
 
@@ -56,45 +55,11 @@ const underlineOnHover = { "&:hover": { textDecoration: "underline" } };
 const ConnectionsList: React.FC<{
 	readonly connections: ListedConnection[];
 	readonly onChanged: () => void;
-}> = ({ connections, onChanged }) => {
+	readonly onDelete: (connection: ListedConnection) => void;
+}> = ({ connections, onChanged, onDelete }) => {
 	const theme = useTheme();
 	const { getTerm } = useTerminology();
 	const connectionTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
-	const { connectionsApi } = useContext(ApiServiceContext);
-
-	const [selectedConnection, setSelectedConnection] =
-		useState<ListedConnection | null>(null);
-	const [deleteError, setDeleteError] = useState<string | null>(null);
-	const [isDeleting, setIsDeleting] = useState(false);
-
-	const askToDelete = useCallback((connection: ListedConnection) => {
-		setSelectedConnection(connection);
-		setDeleteError(null);
-	}, []);
-
-	const closeDeleteDialog = useCallback(() => {
-		setSelectedConnection(null);
-		setDeleteError(null);
-	}, []);
-
-	const confirmDelete = async () => {
-		if (!selectedConnection) return;
-
-		setIsDeleting(true);
-		try {
-			await connectionsApi.deleteConnection(selectedConnection.id);
-			onChanged();
-			closeDeleteDialog();
-		} catch (error) {
-			if (error instanceof ApiError && error.code === 409) {
-				setDeleteError(error.message);
-			} else {
-				setDeleteError(`Failed to delete ${connectionTerm}. Please try again.`);
-			}
-		} finally {
-			setIsDeleting(false);
-		}
-	};
 
 	const iconButtonStyle = useMemo(
 		() => ({
@@ -161,7 +126,7 @@ const ConnectionsList: React.FC<{
 						</Tooltip>
 						<Tooltip title="Delete">
 							<IconButton
-								onClick={() => askToDelete(row)}
+								onClick={() => onDelete(row)}
 								size="medium"
 								sx={iconButtonStyle}
 								data-testid="delete-connection-button"
@@ -173,7 +138,7 @@ const ConnectionsList: React.FC<{
 				),
 			},
 		],
-		[theme, iconButtonStyle, askToDelete],
+		[theme, iconButtonStyle, onDelete],
 	);
 
 	return (
@@ -237,30 +202,21 @@ const ConnectionsList: React.FC<{
 					/>
 				</Box>
 			)}
-
-			{selectedConnection && (
-				<DeleteConfirmationDialog
-					open={true}
-					itemName={selectedConnection.name}
-					onConfirm={confirmDelete}
-					onCancel={closeDeleteDialog}
-					errorMessage={deleteError ?? undefined}
-					isDeleting={isDeleting}
-				/>
-			)}
 		</>
 	);
 };
 
-/** System, Connections: the one place a System Admin sets up, edits and removes connections. */
-const ConnectionsSettings: React.FC = () => {
+/** The list, or what is known instead of it: that it is on its way, refused or could not be loaded. */
+const ConnectionsSection: React.FC<{
+	readonly onChanged: () => void;
+	readonly onDelete: (connection: ListedConnection) => void;
+}> = ({ onChanged, onDelete }) => {
 	const theme = useTheme();
 	const navigate = useNavigate();
 	const { getTerm } = useTerminology();
 	const connectionTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
 	const connectionsTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEMS);
 	const list = useConnections();
-	const forgetConnections = useForgetConfiguredConnections();
 
 	if (list.status === "loading") {
 		return (
@@ -281,7 +237,7 @@ const ConnectionsSettings: React.FC = () => {
 			<CouldNotLoad
 				message={`Could not load the ${connectionsTerm}.`}
 				buttonText="Retry"
-				onTryAgain={forgetConnections}
+				onTryAgain={onChanged}
 			/>
 		);
 	}
@@ -322,9 +278,35 @@ const ConnectionsSettings: React.FC = () => {
 			</Box>
 			<ConnectionsList
 				connections={list.connections}
-				onChanged={forgetConnections}
+				onChanged={onChanged}
+				onDelete={onDelete}
 			/>
 		</Box>
+	);
+};
+
+/** System, Connections: the one place a System Admin sets up, edits and removes connections. */
+const ConnectionsSettings: React.FC = () => {
+	const forgetConnections = useForgetConfiguredConnections();
+	const { question, isDeleting, ask, cancel, confirm } =
+		useConnectionDeletion(forgetConnections);
+
+	return (
+		<>
+			<ConnectionsSection onChanged={forgetConnections} onDelete={ask} />
+
+			{/* Beside the list, so that it stays open while the list loads again. */}
+			{question && (
+				<DeleteConfirmationDialog
+					open={true}
+					itemName={question.connection.name}
+					onConfirm={confirm}
+					onCancel={cancel}
+					errorMessage={question.failure}
+					isDeleting={isDeleting}
+				/>
+			)}
+		</>
 	);
 };
 
