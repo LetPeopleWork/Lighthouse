@@ -115,9 +115,12 @@ describe("One PDF of several reports", () => {
 
 		await theFramesHavePrinted(frames, 1);
 		expect(theReportTitlesPrinted()).toEqual([MONTH, QUARTER]);
-		expect(
-			screen.getByRole("button", { name: exportButton(1) }),
-		).not.toHaveAttribute("aria-busy");
+		// The dialog opens before the page has drawn that the export is over.
+		await waitFor(() =>
+			expect(
+				screen.getByRole("button", { name: exportButton(1) }),
+			).not.toHaveAttribute("aria-busy"),
+		);
 	});
 
 	it("a report that cannot be loaded stops the PDF and is named, and Leave it out unpicks it and prints the rest", async () => {
