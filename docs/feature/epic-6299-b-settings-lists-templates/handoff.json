@@ -969,6 +969,150 @@
 "stimulus": "F669",
 "user_result": "F671"
 }
+],
+"S4": [
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"test": "starting a report from a ready-made template",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/StartFrom.test.tsx"
+},
+"expected": "F674",
+"stimulus": "F673",
+"user_result": "F675"
+},
+{
+"covers": [
+"P10",
+"P12"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F679",
+"test": "The_content_of_a_start_is_accepted_for_a_unit_of_its_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportStarts/MetricsReportsForSeveralUnitsTests.cs"
+},
+"expected": "F677",
+"stimulus": "F676",
+"user_result": "F678"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "is offered for whichever type hands in starts, and for no type without",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/StartFrom.test.tsx"
+},
+"expected": "F681",
+"stimulus": "F680",
+"user_result": "F682"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "none declared",
+"reason": "F690"
+},
+"expected": "F688",
+"stimulus": "F687",
+"user_result": "F689"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8/F316",
+"L8/F317"
+],
+"still_passes_if": "F698",
+"test": "the ready-made starts of a metrics report",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportStarts.test.ts"
+},
+"expected": "F696",
+"stimulus": "F695",
+"user_result": "F697"
+},
+{
+"covers": [
+"P12"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"test": "MetricsReportsForSeveralUnitsOverGraphQlTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportStarts/MetricsReportsForSeveralUnitsOverGraphQlTest.cs"
+},
+"expected": "F700",
+"stimulus": "F699",
+"user_result": "F701"
+},
+{
+"covers": [
+"P12"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F705",
+"test": "the charts offered for several units",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/templatesForOwners.test.ts"
+},
+"expected": "F703",
+"stimulus": "F702",
+"user_result": "F704"
+},
+{
+"covers": [
+"P12"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the list settings without a unit",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/listChoices.noUnit.test.tsx"
+},
+"expected": "F707",
+"stimulus": "F706",
+"user_result": "F708"
+},
+{
+"covers": [
+"P12",
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"test": "a metrics report for several units",
+"test_path": "Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.metricsReport.test.tsx"
+},
+"expected": "F710",
+"stimulus": "F709",
+"user_result": "F711"
+},
+{
+"covers": [
+"P12"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_choices_say_the_charts_of_a_metrics_report_for_each_level_with_their_settings_and_columns",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportStarts/MetricsReportsForSeveralUnitsOverGraphQlTest.cs"
+},
+"expected": "F713",
+"stimulus": "F712",
+"user_result": "F714"
+}
 ]
 },
 "counters": {
@@ -976,7 +1120,7 @@
 "C": 11,
 "D": 4,
 "E": 18,
-"F": 672,
+"F": 714,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -5229,11 +5373,45 @@
 "F670": "Blocked over time starts with blocked since ascending, so the longest blocked stands first; the others start largest first",
 "F671": "A new list of blocked items shows the longest blocked first",
 "F672": "The table words an ascending date as lowest first instead of longest blocked first",
+"F673": "Choose a template in the wizard, then another, change days and name, create; or choose Empty",
+"F674": "No question asked; old sections gone; days, sections and name editable; the request holds no start; Empty leaves no sections",
+"F675": "The user starts from a template and changes it freely",
+"F676": "Create a report with the written-out content of each template for a unit of each level",
+"F677": "The server refuses none",
+"F678": "A template never leads to a refused report",
+"F679": "The wizard sends other content than the written-out one; the browser rows hold that side",
 "F68": "carries title and settings",
+"F680": "Open the wizard for a type without templates, give it a made-up one, and edit an existing report",
+"F681": "No Start from without templates or when editing; a made-up template of another type is offered and fills the report",
+"F682": "Templates belong to any report type",
+"F687": "Open and save existing reports",
+"F688": "Unchanged",
+"F689": "Existing reports look and save as before",
 "F69": "carries asked title and settings",
+"F690": "Already held by the unchanged tests of the earlier slices; this slice adds no observation",
+"F695": "Ask which starts a metrics report offers, and fill a report from each, for a unit of each level and for several units",
+"F696": "Daily 30 days, the two others 90 days; the charts, lists, settings and name of each as agreed; what the level lacks is dropped",
+"F697": "A ready-made template fills the report",
+"F698": "A start sets a setting the agreed content does not name is caught; a different order of equal blocked items is not",
+"F699": "Ask what can be created for several units, create a metrics report for three units, and create one with a chart that only upper units have",
 "F7": "A section shows its chart, the list of the items behind it, or both, never neither. The list shows exactly the items the chart stands on, the ones View Data shows for it on the Metrics tab. A chart without items behind it offers no list",
 "F70": "new refusal codes",
+"F700": "The metrics type is offered; every unit gets the same title, settings, list and notes choice; units that cannot have the chart are refused with the reason and the others are created",
+"F701": "A metrics report is made for several units at once and one refusal stops no other",
+"F702": "Ask which charts several units are offered, with units on both levels, on one level, and on none",
+"F703": "Only what every level has, including its settings and columns; everything of the one level; nothing breaks without a level",
+"F704": "No picked unit lacks a chart that was offered",
+"F705": "The wizard passes other levels than those the user may create on; only the leaf and upper pair is exercised by the wizard test",
+"F706": "Open the list settings of a section while no unit is known",
+"F707": "Columns, order and count can be chosen; no additional field is asked for or offered",
+"F708": "Lists can be set up for several units",
+"F709": "In the wizard for several units pick a metrics report, a template and a unit, include the notes, create",
 "F71": "wire names of the new codes",
+"F710": "The request holds days, sections with settings and lists, the notes choice and the unit",
+"F711": "The reports of several units are what was configured",
+"F712": "Ask what can be created for several units",
+"F713": "Each type says its charts per level role with settings and columns, as one unit of that level is told; Then & Now says none, as before",
+"F714": "The several-units wizard is told what each level has",
 "F72": "maps the new codes",
 "F73": "flat wire input",
 "F74": "flat wire output",

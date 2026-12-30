@@ -32,6 +32,11 @@ export interface IReportCreationOptions {
 		templateKey: ReportTemplateKey;
 		metricKeysByRole: Record<ReportOwnerRole, ReportMetricKey[]>;
 		metrics: IReportTemplateMetric[];
+		/** The charts a unit of each level can have; missing until the server is asked for them. */
+		chartsByRole?: Record<
+			ReportOwnerRole,
+			{ key: string; settings: string[]; columns?: string[] }[]
+		>;
 	}[];
 	owners: IReportCreationOwner[];
 }

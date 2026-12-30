@@ -437,6 +437,20 @@ shared control that knows no type. The wizard puts it on top of the first step a
 type without templates. A test runs it with a made-up type. In code a template needs a name of its own, because `templateKey` and `IReportTemplate`
 already mean the report *type*.
 
+**Decided by the host for several units (B4, 2026-12-30)**
+
+- The wizard for several units asks for the units last, so while the sections are picked no unit is known. It offers the charts,
+  settings and columns that every level has on which the user may create a report. With units on one level only, that is
+  everything that level has. So no picked unit ever lacks a chart that was offered (M13, E15).
+- What only one unit can answer is not offered there: named Cycle Times, additional fields, the axis Feature Size is drawn
+  against, and Filtered Throughput. The controls that need a unit already leave themselves out without one; the list keeps
+  its other columns.
+- On the wire each type offered for several units says its charts per level role, beside the metric keys it already says so.
+- A unit that holds its one free report cannot be refused in such a run, because creating for several units needs Premium
+  and the limit holds only without it. What is promised is that one refused unit, for whatever reason, does not stop the
+  others and is named with its reason.
+- Blocked over time above the leaf level has no "Blocked since" column. In Daily its list is then the names, by name.
+
 ### Approved sketches
 
 ```

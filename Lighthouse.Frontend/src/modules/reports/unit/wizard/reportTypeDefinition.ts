@@ -6,6 +6,14 @@ import type {
 } from "../../models/Report";
 import type { WithoutNotesInPdf } from "./notesInPdf";
 import type { ReportTypeStep } from "./reportTypeStep";
+import type { SectionsContext } from "./sections/reportTypeSections";
+
+/** A ready-made draft a user can start a new report from. */
+export interface ReportStart<TDraft> {
+	key: string;
+	name: string;
+	draft: (context: SectionsContext) => TDraft;
+}
 
 /** A type of report: how the first step offers it, and the steps it adds after that one. */
 export interface ReportTypeDefinition<TDraft, TReport> {
@@ -25,6 +33,8 @@ export interface ReportTypeDefinition<TDraft, TReport> {
 			templates: IReportTemplates,
 		) => WithoutNotesInPdf<ReportChange>;
 	};
+	/** Missing for a type that offers nothing to start from. */
+	starts?: readonly ReportStart<TDraft>[];
 	/** Whether a report of the type can be made into a PDF. */
 	exportable: boolean;
 	/** The length a refusal of the window names, or null while none is entered; missing for a type without such a window. */

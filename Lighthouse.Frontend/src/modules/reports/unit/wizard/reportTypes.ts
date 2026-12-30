@@ -3,6 +3,7 @@ import type {
 	IMetricsReport,
 	IReport,
 	IReportTemplates,
+	ReportOwnerRole,
 } from "../../models/Report";
 import type { IReportCreationOptions } from "../../models/ReportsAcrossOwners";
 import { daysBackOf } from "./metricsReport/daysBack";
@@ -123,6 +124,8 @@ export const startingTypeOf = (
  */
 export const templatesForOwnersOf = (
 	options: IReportCreationOptions,
+	/** The levels on which the user may create a report. */
+	_roles?: readonly ReportOwnerRole[],
 ): IReportTemplates => ({
 	today: options.today,
 	earliestStart: null,

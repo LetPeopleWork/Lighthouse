@@ -2015,6 +2015,279 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Choose a template in the wizard, then another, change days and name, create; or choose Empty
+</code></pre>
+
+<pre><code>No question asked; old sections gone; days, sections and name editable; the request holds no start; Empty leaves no sections
+</code></pre>
+
+<pre><code>The user starts from a template and changes it freely
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/StartFrom.test.tsx</p>
+
+<p>starting a report from a ready-made template</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<p>P12</p>
+
+<pre><code>Create a report with the written-out content of each template for a unit of each level
+</code></pre>
+
+<pre><code>The server refuses none
+</code></pre>
+
+<pre><code>A template never leads to a refused report
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportStarts/MetricsReportsForSeveralUnitsTests.cs</p>
+
+<p>The_content_of_a_start_is_accepted_for_a_unit_of_its_level</p>
+
+<pre><code>The wizard sends other content than the written-out one; the browser rows hold that side
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P11</p>
+
+<pre><code>Open the wizard for a type without templates, give it a made-up one, and edit an existing report
+</code></pre>
+
+<pre><code>No Start from without templates or when editing; a made-up template of another type is offered and fills the report
+</code></pre>
+
+<pre><code>Templates belong to any report type
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/StartFrom.test.tsx</p>
+
+<p>is offered for whichever type hands in starts, and for no type without</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>Open and save existing reports
+</code></pre>
+
+<pre><code>Unchanged
+</code></pre>
+
+<pre><code>Existing reports look and save as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Already held by the unchanged tests of the earlier slices; this slice adds no observation
+</code></pre>
+
+<p>none declared</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Ask which starts a metrics report offers, and fill a report from each, for a unit of each level and for several units
+</code></pre>
+
+<pre><code>Daily 30 days, the two others 90 days; the charts, lists, settings and name of each as agreed; what the level lacks is dropped
+</code></pre>
+
+<pre><code>A ready-made template fills the report
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportStarts.test.ts</p>
+
+<p>the ready-made starts of a metrics report</p>
+
+<pre><code>A start sets a setting the agreed content does not name is caught; a different order of equal blocked items is not
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P12</p>
+
+<pre><code>Ask what can be created for several units, create a metrics report for three units, and create one with a chart that only upper units have
+</code></pre>
+
+<pre><code>The metrics type is offered; every unit gets the same title, settings, list and notes choice; units that cannot have the chart are refused with the reason and the others are created
+</code></pre>
+
+<pre><code>A metrics report is made for several units at once and one refusal stops no other
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportStarts/MetricsReportsForSeveralUnitsOverGraphQlTest.cs</p>
+
+<p>MetricsReportsForSeveralUnitsOverGraphQlTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P12</p>
+
+<pre><code>Ask which charts several units are offered, with units on both levels, on one level, and on none
+</code></pre>
+
+<pre><code>Only what every level has, including its settings and columns; everything of the one level; nothing breaks without a level
+</code></pre>
+
+<pre><code>No picked unit lacks a chart that was offered
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/templatesForOwners.test.ts</p>
+
+<p>the charts offered for several units</p>
+
+<pre><code>The wizard passes other levels than those the user may create on; only the leaf and upper pair is exercised by the wizard test
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P12</p>
+
+<pre><code>Open the list settings of a section while no unit is known
+</code></pre>
+
+<pre><code>Columns, order and count can be chosen; no additional field is asked for or offered
+</code></pre>
+
+<pre><code>Lists can be set up for several units
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/listChoices.noUnit.test.tsx</p>
+
+<p>the list settings without a unit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P12</p>
+
+<p>P10</p>
+
+<pre><code>In the wizard for several units pick a metrics report, a template and a unit, include the notes, create
+</code></pre>
+
+<pre><code>The request holds days, sections with settings and lists, the notes choice and the unit
+</code></pre>
+
+<pre><code>The reports of several units are what was configured
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.metricsReport.test.tsx</p>
+
+<p>a metrics report for several units</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P12</p>
+
+<pre><code>Ask what can be created for several units
+</code></pre>
+
+<pre><code>Each type says its charts per level role with settings and columns, as one unit of that level is told; Then &amp; Now says none, as before
+</code></pre>
+
+<pre><code>The several-units wizard is told what each level has
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportStarts/MetricsReportsForSeveralUnitsOverGraphQlTest.cs</p>
+
+<p>The_choices_say_the_charts_of_a_metrics_report_for_each_level_with_their_settings_and_columns</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

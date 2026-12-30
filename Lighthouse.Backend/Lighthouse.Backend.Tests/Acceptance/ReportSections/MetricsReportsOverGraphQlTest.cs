@@ -259,22 +259,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportSections
         }
 
         [Test]
-        public async Task A_metrics_report_is_neither_offered_nor_made_for_several_units_at_once()
-        {
-            await GivenTheUnits();
-
-            var options = await WhenAsked(Alex, "{ reportCreationOptions { templates { templateKey } } }");
-            var created = await WhenCreatedForSeveral(AMetricsReport(90, "throughput"));
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(DataOf(options)?["reportCreationOptions"]?.ToJsonString(), Is.EqualTo("""{"templates":[{"templateKey":"then-and-now"}]}"""), $"WHAT: the choices for several units were answered {options}. WHY: the wizard for several units has no steps for this type yet. HOW: leave out a type that is for one unit only.");
-                Assert.That(DataOf(created)?["createReports"]?["outcomes"]?.AsArray().Select(outcome => $"{outcome!["level"]}/{outcome["number"]} {ReasonOf(outcome)}"), Is.EqualTo(TwoUnits.Select(unit => $"{unit.Level}/{unit.Number} TEMPLATE_NOT_SUPPORTED")), $"WHAT: the run was answered {created}. WHY: what is not offered is not made either, and every unit is told. HOW: refuse the type for each unit of a run.");
-                Assert.That(await HowManyAreStored(), Is.Zero, "WHAT: a refused run stored a report. WHY: a refusal changes nothing. HOW: refuse before creating.");
-            }
-        }
-
-        [Test]
         public async Task A_then_and_now_report_holds_no_days_back_and_no_charts()
         {
             await GivenTheUnits();
