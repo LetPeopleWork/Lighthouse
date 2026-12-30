@@ -92,3 +92,22 @@ describe("a metrics report being changed", () => {
 		);
 	});
 });
+
+it("a chart shown again is sent as shown, also where nothing says so", () => {
+	const [first, ...rest] = theStoredReport.metrics.sections;
+	const stored = metricsReportDraftOf({
+		...theStoredReport,
+		metrics: {
+			...theStoredReport.metrics,
+			sections: [{ ...first, showChart: false }, ...rest],
+		},
+	});
+
+	const change = reportChangeOf({ ...stored, sections: [first, ...rest] });
+
+	expect(change.metrics?.sections?.[0]).toEqual({
+		id: "s1",
+		chart: "throughput",
+		showChart: true,
+	});
+});

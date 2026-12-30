@@ -185,3 +185,76 @@ describe("The count of rows of a list", () => {
 		).toBe(isRight);
 	});
 });
+
+describe("The kind of a column", () => {
+	const theFieldHolds = (...values: string[]) =>
+		values.map((value, id) =>
+			item(id, { additionalFieldValues: [{ definitionId: 12, value }] }),
+		);
+
+	it.each([
+		["a blank among numbers", ["3", " "]],
+		["words that end in a date", ["Release 2026-01-01"]],
+		["a date cut short", ["2026-01-1"]],
+	])("is text for %s", (_what, values) => {
+		expect(comparedAs(theFieldHolds(...values), columnOf("field:12"))).toBe(
+			"text",
+		);
+	});
+
+	it("is its own for a column we know, whatever its values look like", () => {
+		const items = [item(1, { name: "10" }), item(2, { name: "9" })];
+
+		expect(comparedAs(items, columnOf("name"))).toBe("text");
+	});
+});
+
+describe("The order of the items", () => {
+	const items = [
+		item(1, { size: null, name: "A" }),
+		item(2, { size: 1, name: "B" }),
+		item(3, { size: null, name: "C" }),
+		item(4, { size: 2, name: "D" }),
+		item(5, { size: null, name: "E" }),
+	];
+	const orderedBy = (orderBy: string, descending: boolean) =>
+		itemListOf({ items }, { columns: ["name", "size"], orderBy, descending }, [
+			columnOf("name"),
+			columnOf("size"),
+		]).rows.map(({ id }) => id);
+
+	it.each([
+		[false, [2, 4, 1, 3, 5]],
+		[true, [4, 2, 1, 3, 5]],
+	])(
+		"follows the column asked for, descending %s, and leaves those without a value last as they stood",
+		(descending, ids) => {
+			expect(orderedBy("size", descending)).toEqual(ids);
+		},
+	);
+
+	it("is the chart's own where the column it was ordered by is gone", () => {
+		expect(orderedBy("field:12", true)).toEqual([1, 2, 3, 4, 5]);
+	});
+});
+
+describe("What a new list starts with", () => {
+	it("is ordered by its first column where the chart does not offer its measure", () => {
+		expect(startListOf("feature-size-percentiles", ["name", "state"])).toEqual({
+			columns: ["name", "state"],
+			orderBy: "name",
+			descending: true,
+			first: 10,
+		});
+		expect(startListOf("throughput", []).orderBy).toBe("");
+	});
+
+	it("has the risk only beside the age", () => {
+		const offered = ["name", "state", "cycleTime", "sleRisk"];
+
+		expect(startListOf("throughput", offered).columns).not.toContain("sleRisk");
+		expect(
+			startListOf("throughput", [...offered, "workItemAge"]).columns,
+		).toContain("sleRisk");
+	});
+});

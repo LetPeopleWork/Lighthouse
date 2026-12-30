@@ -19,6 +19,9 @@ export default defineConfig({
 		},
 		// Only the specs that cover the mutated files run; sweeping the whole suite per mutant runs out of node heap.
 		include: [
+			"src/components/Common/WorkItemsDialog/listColumns.test.ts",
+			"src/modules/reports/unit/metricsReport/ItemListTable.test.tsx",
+			"src/modules/reports/unit/print/PrintedMetricsReport.lists.test.tsx",
 			"src/components/Common/WorkItemsDialog/WorkItemsDialog.contexts.test.tsx",
 			"src/components/Common/WorkItemsDialog/WorkItemsDialog.layout.test.tsx",
 			"src/components/Common/WorkItemsDialog/WorkItemsDialog.loading.test.tsx",
