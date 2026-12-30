@@ -398,13 +398,6 @@ export const createMockWorkTrackingSystemService =
 			saveAdditionalFields: vi.fn(),
 			getWriteBackMappings: vi.fn(() => new Promise<never>(() => {})),
 			saveWriteBackMappings: vi.fn(),
-			getWorkTrackingSystems: vi.fn(),
-			addNewWorkTrackingSystemConnection: vi.fn(),
-			updateWorkTrackingSystemConnection: vi.fn(),
-			deleteWorkTrackingSystemConnection: vi.fn(),
-			validateWorkTrackingSystemConnection: vi
-				.fn()
-				.mockResolvedValue({ isValid: false }),
 		};
 	};
 

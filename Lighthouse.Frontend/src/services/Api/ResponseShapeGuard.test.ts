@@ -31,10 +31,6 @@ describe("list endpoints given a response that is not an array", () => {
 			() => new PortfolioService().getPortfolios(),
 		],
 		[
-			"WorkTrackingSystemService.getWorkTrackingSystems",
-			() => new WorkTrackingSystemService().getWorkTrackingSystems(),
-		],
-		[
 			"WorkTrackingSystemService.getConfiguredWorkTrackingSystems",
 			() => new WorkTrackingSystemService().getConfiguredWorkTrackingSystems(),
 		],

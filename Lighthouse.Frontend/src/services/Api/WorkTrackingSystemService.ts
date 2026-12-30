@@ -1,11 +1,6 @@
 import { z } from "zod";
 import type { IAdditionalFieldDefinition } from "../../models/WorkTracking/AdditionalFieldDefinition";
 import {
-	type IConnectionValidationPayload,
-	type IConnectionValidationResult,
-	readConnectionValidation,
-} from "../../models/WorkTracking/ConnectionValidationResult";
-import {
 	ConnectionDefaultNames,
 	type EstimationDefaultName,
 	type FieldDefaultName,
@@ -95,15 +90,8 @@ export interface IWorkTrackingSystemService {
 		connectionId: number,
 		save: ISaveAdditionalFields,
 	): Promise<IConnectionAdditionalFields>;
-	getWorkTrackingSystems(): Promise<IWorkTrackingSystemConnection[]>;
 	getConfiguredWorkTrackingSystems(): Promise<IWorkTrackingSystemConnection[]>;
 	getConnectionSummaries(): Promise<IWorkTrackingSystemConnection[]>;
-	addNewWorkTrackingSystemConnection(
-		newWorkTrackingSystemConnection: IWorkTrackingSystemConnection,
-	): Promise<IWorkTrackingSystemConnection>;
-	updateWorkTrackingSystemConnection(
-		modifiedConnection: IWorkTrackingSystemConnection,
-	): Promise<IWorkTrackingSystemConnection>;
 	getWriteBackMappings(
 		connectionId: number,
 	): Promise<IConnectionWriteBackMappings>;
@@ -112,10 +100,6 @@ export interface IWorkTrackingSystemService {
 		appliesTo: WriteBackAppliesTo,
 		save: ISaveWriteBackMappings,
 	): Promise<IConnectionWriteBackMappings>;
-	deleteWorkTrackingSystemConnection(connectionId: number): Promise<void>;
-	validateWorkTrackingSystemConnection(
-		workTrackingConnection: IWorkTrackingSystemConnection,
-	): Promise<IConnectionValidationResult>;
 }
 
 const additionalFieldsRoute = (connectionId: number): string =>
@@ -128,36 +112,6 @@ export class WorkTrackingSystemService
 	extends BaseApiService
 	implements IWorkTrackingSystemService
 {
-	async getWorkTrackingSystems(): Promise<IWorkTrackingSystemConnection[]> {
-		return await this.withErrorHandling(async () => {
-			const response = await this.apiService.get<
-				IWorkTrackingSystemConnection[]
-			>("/worktrackingsystemconnections/supported");
-
-			return BaseApiService.asArray(
-				response.data,
-				"/worktrackingsystemconnections/supported",
-			).map((connection) =>
-				this.deserializeWorkTrackingSystemConnection(connection),
-			);
-		});
-	}
-
-	validateWorkTrackingSystemConnection(
-		workTrackingConnection: IWorkTrackingSystemConnection,
-	): Promise<IConnectionValidationResult> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.post<
-				boolean | IConnectionValidationPayload
-			>(
-				"/worktrackingsystemconnections/validate",
-				this.serializeConnectionForApi(workTrackingConnection),
-			);
-
-			return readConnectionValidation(response.data);
-		});
-	}
-
 	async getConfiguredWorkTrackingSystems(): Promise<
 		IWorkTrackingSystemConnection[]
 	> {
@@ -268,53 +222,6 @@ export class WorkTrackingSystemService
 		};
 	}
 
-	async addNewWorkTrackingSystemConnection(
-		newWorkTrackingSystemConnection: IWorkTrackingSystemConnection,
-	): Promise<IWorkTrackingSystemConnection> {
-		return await this.withErrorHandling(async () => {
-			const response =
-				await this.apiService.post<IWorkTrackingSystemConnection>(
-					"/worktrackingsystemconnections",
-					this.serializeConnectionForApi(newWorkTrackingSystemConnection),
-				);
-
-			return this.deserializeWorkTrackingSystemConnection(response.data);
-		});
-	}
-
-	async updateWorkTrackingSystemConnection(
-		modifiedConnection: IWorkTrackingSystemConnection,
-	): Promise<IWorkTrackingSystemConnection> {
-		// Both lists are left out so that this save keeps what is stored: each is saved on its own.
-		const {
-			additionalFieldDefinitions: _,
-			writeBackMappingDefinitions: __,
-			...connection
-		} = this.serializeConnectionForApi({
-			...modifiedConnection,
-			writeBackMappingDefinitions: undefined,
-		});
-		return await this.withErrorHandling(async () => {
-			const response = await this.apiService.put<IWorkTrackingSystemConnection>(
-				`/worktrackingsystemconnections/${modifiedConnection.id}`,
-				connection,
-			);
-
-			return this.deserializeWorkTrackingSystemConnection(response.data);
-		});
-	}
-
-	deleteWorkTrackingSystemConnection(connectionId: number): Promise<void> {
-		this.withErrorHandling(async () => {
-			await this.apiService.delete(
-				`/worktrackingsystemconnections/${connectionId}`,
-			);
-		}).catch((error: unknown) => {
-			console.error("Error deleting the connection:", error);
-		});
-		return Promise.resolve();
-	}
-
 	private deserializeWorkTrackingSystemConnection(
 		workTrackingSystemConnection: IWorkTrackingSystemConnection,
 	) {
@@ -390,20 +297,6 @@ export class WorkTrackingSystemService
 							targetValueType as keyof typeof WriteBackTargetValueType
 						] as unknown as WriteBackTargetValueType)
 					: (targetValueType as WriteBackTargetValueType),
-		};
-	}
-
-	private serializeConnectionForApi(connection: IWorkTrackingSystemConnection) {
-		return {
-			...connection,
-			writeBackMappingDefinitions: connection.writeBackMappingDefinitions?.map(
-				(m) => ({
-					...m,
-					valueSource: this.nameOfValueSource(m.valueSource),
-					appliesTo: WriteBackAppliesTo[m.appliesTo],
-					targetValueType: WriteBackTargetValueType[m.targetValueType],
-				}),
-			),
 		};
 	}
 

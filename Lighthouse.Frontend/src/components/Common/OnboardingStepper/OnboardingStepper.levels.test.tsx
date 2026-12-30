@@ -154,7 +154,6 @@ const openTheSetUp = (setup: Setup) => {
 				options: [],
 			}),
 		]),
-		getWorkTrackingSystems: vi.fn().mockResolvedValue([]),
 	};
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false } },

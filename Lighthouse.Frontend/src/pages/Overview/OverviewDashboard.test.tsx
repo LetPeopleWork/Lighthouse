@@ -289,9 +289,6 @@ const renderWithProviders = (
 	mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems = vi
 		.fn()
 		.mockResolvedValue(connections);
-	mockWorkTrackingSystemService.getWorkTrackingSystems = vi
-		.fn()
-		.mockResolvedValue([]);
 	mockRbacService.getStatus = vi.fn().mockResolvedValue({
 		enabled: false,
 		premiumGateSatisfied: true,

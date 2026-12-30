@@ -69,9 +69,6 @@ const openTheOverview = (levels: Levels) => {
 	workTrackingSystemService.getConfiguredWorkTrackingSystems = vi
 		.fn()
 		.mockResolvedValue([{ id: 1, name: "Connection" }]);
-	workTrackingSystemService.getWorkTrackingSystems = vi
-		.fn()
-		.mockResolvedValue([]);
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false } },
 	});

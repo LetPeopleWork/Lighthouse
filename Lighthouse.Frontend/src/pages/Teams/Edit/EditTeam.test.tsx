@@ -117,7 +117,6 @@ const mockSettingsService = {
 
 const mockWorkTrackingSystemService = {
 	getConfiguredWorkTrackingSystems: vi.fn(),
-	getWorkTrackingSystems: vi.fn(),
 };
 
 const mockSuggestionService = {
@@ -197,7 +196,6 @@ describe("EditTeam", () => {
 		mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockResolvedValue(
 			[],
 		);
-		mockWorkTrackingSystemService.getWorkTrackingSystems.mockResolvedValue([]);
 		mockSuggestionService.getTags.mockResolvedValue([]);
 		mockSuggestionService.getWorkItemTypesForTeams.mockResolvedValue([]);
 		mockSuggestionService.getStatesForTeams.mockResolvedValue([]);

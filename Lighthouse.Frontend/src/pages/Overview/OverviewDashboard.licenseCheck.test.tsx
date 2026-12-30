@@ -107,7 +107,6 @@ const anAdminOpensTheOverview = async ({
 				options: [],
 			}),
 		]),
-		getWorkTrackingSystems: vi.fn().mockResolvedValue([]),
 	};
 	const rbacService = {
 		...createMockRbacService(),

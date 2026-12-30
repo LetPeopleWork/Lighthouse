@@ -230,9 +230,6 @@ describe("GeneralSettingsComponent", () => {
 
 	it("calls onWorkTrackingSystemChange when switching work tracking systems", async () => {
 		const mockWorkTrackingSystemService = createMockWorkTrackingSystemService();
-		mockWorkTrackingSystemService.getWorkTrackingSystems = vi
-			.fn()
-			.mockResolvedValue(mockWorkTrackingSystems);
 
 		const mockTerminologyService = createMockTerminologyService();
 		mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -284,9 +281,6 @@ describe("GeneralSettingsComponent", () => {
 
 	it("preserves dataRetrievalValue when no previous system was selected", async () => {
 		const mockWorkTrackingSystemService = createMockWorkTrackingSystemService();
-		mockWorkTrackingSystemService.getWorkTrackingSystems = vi
-			.fn()
-			.mockResolvedValue(mockWorkTrackingSystems);
 
 		const mockTerminologyService = createMockTerminologyService();
 		mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -444,9 +438,6 @@ describe("GeneralSettingsComponent", () => {
 		it("opens wizard button when CSV system is selected", async () => {
 			const mockWorkTrackingSystemService =
 				createMockWorkTrackingSystemService();
-			mockWorkTrackingSystemService.getWorkTrackingSystems = vi
-				.fn()
-				.mockResolvedValue([]);
 
 			const mockTerminologyService = createMockTerminologyService();
 			mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -506,9 +497,6 @@ describe("GeneralSettingsComponent", () => {
 		it("wizard button is clickable and interactive", async () => {
 			const mockWorkTrackingSystemService =
 				createMockWorkTrackingSystemService();
-			mockWorkTrackingSystemService.getWorkTrackingSystems = vi
-				.fn()
-				.mockResolvedValue([]);
 
 			const mockTerminologyService = createMockTerminologyService();
 			mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -572,9 +560,6 @@ describe("GeneralSettingsComponent", () => {
 		it("does not show wizard buttons when selected system has no wizards", () => {
 			const mockWorkTrackingSystemService =
 				createMockWorkTrackingSystemService();
-			mockWorkTrackingSystemService.getWorkTrackingSystems = vi
-				.fn()
-				.mockResolvedValue([]);
 
 			const mockTerminologyService = createMockTerminologyService();
 			mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -623,9 +608,6 @@ describe("GeneralSettingsComponent", () => {
 		it("does not show wizard buttons when no work tracking system is selected", () => {
 			const mockWorkTrackingSystemService =
 				createMockWorkTrackingSystemService();
-			mockWorkTrackingSystemService.getWorkTrackingSystems = vi
-				.fn()
-				.mockResolvedValue([]);
 
 			const mockTerminologyService = createMockTerminologyService();
 			mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -676,9 +658,6 @@ describe("GeneralSettingsComponent", () => {
 			// This allows wizards to be used even when the selection UI is hidden.
 			const mockWorkTrackingSystemService =
 				createMockWorkTrackingSystemService();
-			mockWorkTrackingSystemService.getWorkTrackingSystems = vi
-				.fn()
-				.mockResolvedValue([]);
 
 			const mockTerminologyService = createMockTerminologyService();
 			mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -740,9 +719,6 @@ describe("GeneralSettingsComponent", () => {
 			// Currently only CSV has one wizard, but this validates the rendering logic
 			const mockWorkTrackingSystemService =
 				createMockWorkTrackingSystemService();
-			mockWorkTrackingSystemService.getWorkTrackingSystems = vi
-				.fn()
-				.mockResolvedValue([]);
 
 			const mockTerminologyService = createMockTerminologyService();
 			mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -806,9 +782,6 @@ describe("GeneralSettingsComponent", () => {
 		it("updates all fields when CSV wizard completes with populated data", async () => {
 			const mockWorkTrackingSystemService =
 				createMockWorkTrackingSystemService();
-			mockWorkTrackingSystemService.getWorkTrackingSystems = vi
-				.fn()
-				.mockResolvedValue([]);
 
 			const mockTerminologyService = createMockTerminologyService();
 			mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
