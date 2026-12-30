@@ -51,12 +51,16 @@ const STATE_OF_SECRET: Record<ConnectionSecretState, SecretState> = {
 	UNREADABLE: SecretStates.Unreadable,
 };
 
-export const trackerNamed = (type: WorkTrackingSystemType): Tracker => {
-	const [tracker] = (Object.keys(TYPE_OF_TRACKER) as Tracker[]).filter(
-		(each) => TYPE_OF_TRACKER[each] === type,
-	);
-	return tracker;
+const TRACKER_OF_TYPE: Record<WorkTrackingSystemType, Tracker> = {
+	AzureDevOps: "AZURE_DEV_OPS",
+	Jira: "JIRA",
+	Linear: "LINEAR",
+	Csv: "CSV",
+	ServiceNow: "SERVICE_NOW",
 };
+
+export const trackerNamed = (type: WorkTrackingSystemType): Tracker =>
+	TRACKER_OF_TYPE[type];
 
 export const connectionFromAnswer = ({
 	id,
