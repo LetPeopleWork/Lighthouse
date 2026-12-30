@@ -84,7 +84,7 @@ The page starts with the report's name, then a summary, then one panel per metri
 
 The summary has three columns:
 
-- **THEN** and **NOW** each name their window, its length, and how many Work Items were closed in it, for example "2 Aug – 31 Aug 2026 · 30 days" and "19 Work Items closed".
+- **THEN** and **NOW** each name their window, its length, and how many Work Items were closed in it, for example "2 Aug – 31 Aug 2026 · 30 days" and "19 Work Items closed". The items go by the name their own level gives them, here and in the panels and the PDF: on a level whose items are called Initiatives, it reads "19 Initiatives closed".
 - **CHANGE** sums up which way each metric moved:
   - **✔ Improved**: at least one of the metric's lines got better, and none got worse.
   - **✘ Got worse**: at least one line got worse, and none got better.

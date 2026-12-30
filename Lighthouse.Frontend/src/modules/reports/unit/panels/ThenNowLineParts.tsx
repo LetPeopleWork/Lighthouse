@@ -21,7 +21,7 @@ import {
 } from "./thenNowComparison";
 import { visuallyHidden } from "./visuallyHidden";
 
-/** One side of a panel: its values, which side it is, and the instance's word for Work Items. */
+/** One side of a panel: its values, which side it is, and the word the unit's level has for its items. */
 export interface ThenNowSideProps {
 	side: ReportMetricSide;
 	sideName: ReportSide;
