@@ -29,6 +29,9 @@ docs/feature/story-6886-graphql/.
  5. Every field that reads or changes something says how it checks access: a guard on a unit, or a marker with the reason.
     This holds for entry fields and for every field a module adds to Unit. A test names a field that says nothing. Which
     right counts on which level is decided in one place, shared with the REST guard.
+    A right that belongs to no unit, such as System Admin or deleting a unit, is asked for the same way, with a marker that
+    names the right. Creating a unit asks for the right of the level it is created on
+    (added 2026-12-30, Stories #6967 and #6966).
  6. Access is checked before existence. Without the right the answer is "not allowed" for any number, so it does not tell
     whether the unit exists. With the right, a missing thing is "not found".
  7. An expected refusal is part of the answer: a payload with the value or a refusal, whose reason is an enum. The errors
@@ -44,6 +47,10 @@ docs/feature/story-6886-graphql/.
 12. A REST endpoint that is rate limited or never compressed keeps that protection when it moves.
 13. An answer is compressed only when every field asked for is marked as safe to compress; a change never is. The mark is needed
     on every field a module adds to a type by extension (added 2026-12-26, ADR-304).
+14. A field that waits for a tracker is marked, and a request with such a field has no time limit of its own, because the user
+    sets how long a tracker may take. Every other request keeps the limit. A request may be as large as over REST, because a
+    CSV file is part of a unit's settings; what it may cost and how long its query text may be stay limited (added
+    2026-12-30, Stories #6967 and #6966).
 ```
 
 ## Alternatives

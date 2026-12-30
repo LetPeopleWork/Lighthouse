@@ -1,0 +1,336 @@
+# Feature Delta: story-6967-connections-on-graphql
+
+**ADO**: Story #6967 *Tracker connections move to GraphQL*, under Epic #6959. Planned together with #6966 (Organisation set-up,
+`docs/feature/story-6966-organisation-set-up-on-graphql/feature-delta.md`), because the two share a border.
+
+**Read first**: ADR-301 (rules for every module) and `docs/feature/epic-6959-graphql-foundation-and-reports/feature-delta.md` (G1 to G10).
+
+**Order**: this Story, then the git connector of Epic #6427 (Story #6980), then #6966.
+
+## Wave: DISCUSS / Request (verbatim)
+
+Maintainer, 2026-12-30:
+
+> The next epic I'd like to tackle is 6427, however, I think it makes sense to start with story 6967 so we are moved to grapqhl and then do the
+> new tracker with this? in our goal to move the stuff stpe by step. thoughts?
+
+> would it make sense to tackle both 6967 and 6966?
+
+> yes, then let's do discuss, design, and devops for both of them now. the git library trial we can do later, so no worries about this yet.
+
+Story #6967:
+
+> Connections to the work tracking systems. Sign-in and OAuth callbacks stay plain HTTP. Also: connection health, the board wizards, additional
+> fields and write-back mappings. The module's frontend code lives in its own folder and uses the generated types; its hand-written API models and
+> REST service go away. Its queries and mutations, with its own schema types and real enums, live in the backend module. Its non-HTTP logic leaves
+> the controllers and DTOs first. Its REST endpoints are marked deprecated.
+
+## Wave: DISCUSS / What the code shows (2026-12-30)
+
+- **19 REST endpoints in seven controllers.** Six of them wait for a tracker or a sign-in provider: check a connection, save additional fields, list
+  boards, read a board, test the health, the OAuth callback.
+- **Two modules own this.** Tracker integration owns connections, credentials, sign-in and health. Organisation set-up owns the connection save,
+  additional fields, write-back mappings, defaults and usage. ADR-270 says so on purpose.
+- **The app sends less than REST accepts.** Creating and editing a connection sends its name, tracker, sign-in method and options. Additional fields,
+  mappings and defaults are saved on their own. So most refusals of the REST save cannot happen in the app.
+- **A right that belongs to no unit has no form in GraphQL yet.** Nearly everything here needs System Admin. The foundation asked the first such
+  module to add it.
+- **Deleting a connection in use fails without a word.** `WorkTrackingSystemService.deleteWorkTrackingSystemConnection` does not wait for the answer
+  and reports success. The dialog has a text for the refusal that can never show.
+- **Both connection forms hide a failed load.** When the list of trackers cannot be read, the error only goes to the console. A connection that is
+  not found opens the edit page as if a new one were created.
+- **Boards of a CSV connection** answer with a server error, because the controller lists the four trackers that have boards.
+
+## Wave: DISCUSS / Decisions
+
+| # | Decision | Status |
+|---|---|---|
+| K1 | Nothing changes for the user, except K2 and K3 | Confirmed (G5 of the Epic) |
+| K2 | **The refusal to delete a connection in use is shown**, in the first slice. No separate bug fix on REST | Confirmed (maintainer, 2026-12-30) |
+| K3 | **Screens that move show a could-not-load message with Retry** where they hide a failed load today | Confirmed (maintainer, 2026-12-30) |
+| K4 | The mapping of item types to levels and the level defaults belong to #6966. Additional fields and write-back mappings belong here | Confirmed (maintainer, 2026-12-30, with the joint plan) |
+| K5 | Starting and ending the sign-in at a tracker move to GraphQL. The callback stays plain HTTP, because the provider's redirect goes there | Confirmed (maintainer, 2026-12-30). The Story says "Sign-in and OAuth callbacks stay plain HTTP"; it is read as signing in to Lighthouse, and the callbacks |
+| K6 | One nwdes feature with five slices. Each can be released | Confirmed (maintainer, 2026-12-30) |
+
+## Wave: DISCUSS / Promises
+
+| # | Promise |
+|---|---|
+| P1 | A System Admin sees the same connections as before, with who uses them, their sign-in state and unreadable secrets |
+| P2 | Someone without the right gets "not allowed", whether or not the connection exists. A System Admin gets "not found" for a number that does not exist |
+| P3 | A secret is never in an answer. An answer about a connection says only that one is stored, or that it cannot be read |
+| P4 | Deleting a connection that a unit uses is refused, the dialog says why, and the connection stays |
+| P5 | A connection can be created, checked and edited for every tracker, with the tracker's own words when the check fails |
+| P6 | A new address asks for the secrets again and signs out, as today |
+| P7 | An edit made on an outdated connection is refused and nothing of the other person's is lost. This holds for the connection, its additional fields and its write-back mappings |
+| P8 | Additional fields and write-back mappings keep their rules: Premium, a field in use cannot be removed, a field the tracker does not know is named |
+| P9 | The board picker offers the same boards and fills in the same settings. A tracker's refusal keeps its reason |
+| P10 | The admin of a unit sees the connections to choose from, without options, sign-in or usage |
+| P11 | Signing in at a tracker, signing out, and the health of the connections work as before |
+| P12 | Both connection forms say when they could not load, and Retry asks again. A connection that does not exist is named as such |
+| P13 | A check, a board list or a health test may take as long as the time limit of the connection allows, as today |
+| P14 | The REST addresses answer as before and are marked deprecated |
+
+**Exploration judgment:** skipped. The new behaviours are P4 and P12, both with one known outcome. Order and races (P7) are settled and tested on REST.
+
+## Wave: DISCUSS / Not in this Story
+
+Item types per level and level defaults (#6966); unit settings and creating units (#6966); the git connector (#6980); a hidden tracker
+(`Preview__KanbanAsCode`, #6980); more methods to sign in; removing REST (#7007).
+
+### DISCUSS checklist
+
+| Item | Answer |
+|---|---|
+| RBAC impact | No new permission. System Admin for everything, any scoped admin for the connections to choose from (P10), as today. New is the way a schema field says so (D1) |
+| Lighthouse-Clients CLI / MCP | N/A, because the clients are being retired and the REST addresses they use stay |
+| Website marketing surface | N/A, because users see no change worth telling |
+| Context map (ADR-270) | Tracker integration and Organisation set-up. No new concept, term, event or edge |
+| UI surface (ADR-271) | N/A, because no screen moves |
+| Improvement backlog | Checked 2026-12-30, from the ADO descriptions. Before: none. #6977 (one architecture rule per module) and #6808 (events instead of direct calls) are open and unrelated |
+
+## Wave: DESIGN / Decisions (accepted by the maintainer, 2026-12-30)
+
+| # | Decision | Why |
+|---|---|---|
+| D1 | **A field can ask for a right that belongs to no unit**: `[NeedsRight(RbacGuardRequirement.SystemAdmin)]` in Access's `Contracts`. The existing check asks `CanSatisfyRequirementAsync`, as the REST guard does. The schema does not build when the attribute names a right that needs a unit | ADR-301 rule 5. One rule for both APIs. #6966 needs it too |
+| D2 | **`Connection` belongs to Tracker integration.** Organisation set-up adds what it owns by name (`usedBy`, `additionalFields`, `writeBackMappings`), through `IConnectionKey` in Tracker integration's `Contracts`. A payload of Organisation set-up that returns a connection holds only its key, a type in those `Contracts`; Tracker integration answers the rest | Same way as Forecasting adds to `FlowItem`. Each module answers what it owns |
+| D3 | **The connections to choose from are a type of their own**, `ConnectionChoice`, without options, sign-in and usage. Tracker integration owns it; Organisation set-up adds the fields, the defaults and which defaults the tracker supports, as it does for `Connection` | A scoped admin cannot ask for a field that does not exist. One type with guards per field could forget one |
+| D4 | **Create and edit take only what the app sends**: name, tracker (create only), sign-in method, options, and the version (edit only, required) | It removes ten refusals. Options are required, so "left out" cannot be asked. The form keeps the newest version it was given, by `createConnection` and by every `editConnection` |
+| D4a | **`ConnectionToCheck` takes** the id of a stored connection (optional), tracker, sign-in method and options. With an id, the server finds the stored connection itself: it fills in the kept secrets, answers `secret_required` or `sign_in_required` after a new address, and checks the **stored** additional fields too | The check of today does the same, but the app sends the additional fields it has loaded. They are the stored ones, because this form cannot edit them |
+| D5 | **The orchestration leaves the controllers first**, behaviour-free: `ConnectionChanges` (create, edit) next to the connection save in Organisation set-up; `ConnectionList`, `ConnectionRemoval` and `ConnectionBoards` in Tracker integration. REST and GraphQL use them | ADR-301. The cleaning of a Jira address exists twice today and goes behind Tracker integration's port |
+| D6 | **A connection has boards when its connector offers them** (`IBoardInformationProvider`), asked through the connector factory instead of a list of four trackers. One without them answers the refusal `NO_BOARDS` | ADR-285. The git connector then needs no entry here |
+| D7 | Refusals the app can run into are reasons in the answer: `IN_USE`, `CHANGED_MEANWHILE`, `SECRET_NEEDED`, `NOT_PREMIUM`, `NOT_ACCEPTED`, `FIELD_IN_USE`, `NO_BOARDS`. Those with a composed sentence carry it as `message` | ADR-301 rule 7. The sentences name fields and units, so the server keeps writing them |
+| D8 | **The verdict of a tracker keeps its code as text**, with message and technical details | An open set of about 60 codes that every connector extends |
+| D9 | Checking a connection and testing its health are mutations | The first sends secrets, the second stores its verdict. A change is never compressed |
+| D10 | **A field that waits for a tracker is marked `[AsksTheTracker]`, and a request with such a field has no time limit of its own**, as over REST. The connection's own limit and the caller leaving still end it. Every other request keeps the library's limit | The time limit of a connection is a setting of the user (P13), so any fixed number could cut what REST completes. The mark is read from the fields asked for, as `[SafeToCompress]` is |
+| D11 | A write-back mapping names the **level** it applies to as a number, not `Team` or `Portfolio` | ADR-301 rule 3. The stored value has two forms, so a level above the second is refused as an invalid request |
+| D12 | A new additional field has no id in the input. The negative numbers of REST are not carried over | They linked a mapping to a field created in the same save. The app saves the two apart |
+| D13 | `connections`, `connectionChoices`, `trackers` and `connectionHealth` are marked safe to compress; options of a connection are **not** | An option holds text an admin typed beside the note that a secret is stored. Leaving it out costs little |
+| D14 | The health list in the task popover stays silent when it fails | A deliberate choice in the code, with its reason. K3 is about screens that hide a failure by mistake |
+| D15 | **The view model `WorkTrackingSystemConnection` stays** until #6966 B, and the new reads map to it | The unit settings use it in about 20 files. Changing them twice gains nothing |
+
+### Schema (shape, not every field)
+
+```graphql
+type Query {
+  connections: [Connection!]!                     # System Admin
+  connection(id: Int!): Connection                # System Admin
+  connectionChoices: [ConnectionChoice!]!         # any scoped admin
+  trackers: [TrackerTemplate!]!                   # any signed-in user: sign-in methods, options, highest level
+  connectionHealth: [ConnectionHealth!]!          # System Admin
+}
+type Connection {
+  id: Int!  name: String!  tracker: Tracker!  version: UUID!
+  highestPlace: Int  signIn: ConnectionSignIn!    # method, state, granted rights, needs reconnect
+  options: [ConnectionOption!]!                   # a secret has no value, only its state
+  boards: BoardsPayload!  board(id: String!): BoardPayload!
+  usedBy: ConnectionUsage!                        # this and the rest added by Organisation set-up
+  additionalFields: [AdditionalField!]!  writeBackMappings: [WriteBackMapping!]!
+  defaults: ConnectionDefaults!  supportedDefaults: [ConnectionDefault!]!
+}
+type ConnectionChoice {
+  id: Int!  name: String!  tracker: Tracker!  highestPlace: Int
+  additionalFields: [AdditionalField!]!  defaults: ConnectionDefaults!  supportedDefaults: [ConnectionDefault!]!   # added by Organisation set-up
+}
+type Mutation {
+  checkConnection(connection: ConnectionToCheck!): ConnectionVerdict!
+  createConnection(connection: NewConnection!): ConnectionPayload!
+  editConnection(id: Int!, edit: ConnectionEdit!): ConnectionPayload!
+  deleteConnection(id: Int!): DeleteConnectionPayload!
+  saveAdditionalFields(connectionId: Int!, edit: AdditionalFieldsEdit!): AdditionalFieldsPayload!
+  saveWriteBackMappings(connectionId: Int!, level: Int!, edit: WriteBackMappingsEdit!): WriteBackMappingsPayload!
+  startTrackerSignIn(connectionId: Int!): TrackerSignInPayload!     # the address to open, or NOT_PREMIUM
+  endTrackerSignIn(connectionId: Int!): EndTrackerSignInPayload!    # or NOT_PREMIUM, as today
+  testConnection(id: Int!): ConnectionHealth!
+}
+```
+
+`AdditionalFieldsEdit` holds the version, the fields and `startUpdates`: whether the units that use the connection are refreshed after the save, as today.
+
+A connection that does not exist is the error `not-found`; a missing right is `not-allowed` and comes first (ADR-301 rule 6).
+
+### Who reads which connections
+
+| Reader | Query | Why |
+|---|---|---|
+| Settings › Connections, and the tab with the mappings | `connections` | System Admin only |
+| Edit a connection | `connection(id)` | It reads the whole list today and searches it |
+| Create a unit, on every level | `connections` | System Admin only; the board picker needs the sign-in method |
+| Overview | `connections` | It shows a missing sign-in. "Not allowed" is its own state there and stays one |
+| Settings tab of a unit | `connectionChoices` | The admin of a unit reads it (P10) |
+
+## Wave: DESIGN / Reuse
+
+| Piece | Choice | Why |
+|---|---|---|
+| `IConnectionReader`, `IConnectionStore`, `IConnectionCredentials`, `IOAuthCredentialReader`, `IConnectionValidationService` | REUSE | They hold the rules |
+| `IConnectionSaveService`, `IAdditionalFieldsAdministration`, `IWriteBackMappingsAdministration`, `IWorkTrackingSystemConnectionUsage` | REUSE | They answer with named outcomes already |
+| `IConnectionHealthQuery`, `IConnectionHealthCheck`, `IOAuthSignIn`, `IStoredOAuthGrant`, `ConnectionInUsePolicy` | REUSE | Ready as they are |
+| Code in the connection and wizard controllers and in their DTOs | EXTEND (move, D5) | Logic in HTTP code |
+| `UnitAccessCheck` | EXTEND (D1) | The same place decides which check a field gets |
+| `[ChecksAccessItself]`, `[SafeToCompress]`, `[ReplacedByGraphQl]`, `askGraphQl`, `ServicePortHarness`, the payload shape | REUSE | From #6960 and later |
+| `ConnectionList`, `ConnectionRemoval`, `ConnectionBoards`, `ConnectionChanges`, `NeedsRight`, `AsksTheTracker`, `IConnectionKey` | CREATE_NEW | Nothing answers these outside HTTP |
+| `WorkTrackingSystemService.ts`, `WizardService.ts`, `OAuthService.ts`, `ConnectionHealthService.ts` | REPLACE | By the module's narrow port and the generated types |
+
+## Wave: DESIGN / Boundaries
+
+```text
+   Settings › Connections · connection forms · board picker · unit settings · task popover
+                                   │
+                     src/modules/connections (reads, changes, one public entry)
+                                   │  /api/graphql                         /api/oauth/callback (stays HTTP)
+              ┌────────────────────┴───────────────────┐                             │
+   TrackerIntegration/Adapters/GraphQl    OrganisationSetup/Adapters/GraphQl         │
+   connections · trackers · boards ·      usedBy · additionalFields ·                │
+   delete · sign-in · health              writeBackMappings · create · edit          │
+              │                                        │                             │
+   TrackerIntegration/Application ◄── Contracts ── OrganisationSetup/Application     │
+   ConnectionList · ConnectionRemoval ·            ConnectionChanges ·               │
+   ConnectionBoards · validation · OAuth ◄─────────── ConnectionSaveService ─────────┘
+              │
+        connectors ──► Jira · Azure DevOps · Linear · ServiceNow · CSV
+```
+
+- **Contexts:** no new edge. Tracker integration reaches Organisation set-up only through its `Contracts` (`IUnitReader`, for "in use"), as today.
+- **External calls:** none new. The same trackers are asked for the same things.
+- **Kernel classes:** `WorkTrackingSystemConnection`, `ConnectionValidationResult` and the health DTO are still held by REST and move with #6978.
+- **ADR:** ADR-301 rule 5 gets the right without a unit (D1), and a rule on time limits (D10). No new ADR.
+
+## Wave: DESIGN / Looks
+
+| View | Data on its way | Could not be loaded |
+|---|---|---|
+| Connections in Settings | As today: spinner | As today, **new: Retry** |
+| **Create a connection** | As today | **New (K3)**, sketch A |
+| **Edit a connection** | As today | A failed read of the connection: as today, "Could not load this connection." with "Try again". **New (K3):** the same for a failed list of trackers, sketch A; not found: sketch B |
+| Delete dialog | **New:** the button is busy until the answer is there | **New (K2)**, sketch C |
+| Additional fields, write-back mappings | As today | As today: message and Retry |
+| **Board picker** | As today | The message as today, **new: Retry** |
+| Task popover, health | As today | As today: silent (D14) |
+
+```text
+ A  Create a connection                       B  The connection does not exist
+┌───────────────────────────────────────┐    ┌───────────────────────────────────────┐
+│ ⚠ The connection form couldn't be     │    │ ⚠ This connection no longer exists.   │
+│   loaded.                             │    │                                       │
+│                             [ Retry ] │    │              [ Back to Connections ]  │
+└───────────────────────────────────────┘    └───────────────────────────────────────┘
+
+ C  Delete a connection that is in use
+┌───────────────────────────────────────────────┐
+│ Delete "Jira Cloud"?                          │
+│ ⚠ <the sentence the server already sends>     │
+│                        [ Cancel ]  [ Delete ] │
+└───────────────────────────────────────────────┘
+```
+
+A and B reuse `CouldNotLoad`, the look of the additional fields. The edit page keeps the look and the words it has. C is the existing dialog with the error text it already has. "Connection" stands for the
+organisation's own word for a work tracking system, as in these screens today.
+
+## Wave: DESIGN / Slices
+
+Every slice starts with behaviour-free commits that move the logic it needs (D5).
+
+| Slice | Delivers | Promises | Rigor (accepted 2026-12-30) |
+|---|---|---|---|
+| **S1** (skeleton) | The list of connections in Settings, and deleting one with its refusal. Brings `NeedsRight` (D1), the type `Connection` and the frontend module | P1, P2, P3, P4 | `thorough` |
+| **S2** | Creating, checking and editing a connection, with both failure looks. Brings the mark for tracker questions (D10) | P5, P6, P7, P12, P13 | `thorough` |
+| **S3** | Additional fields and write-back mappings | P7, P8 | `standard` |
+| **S4** | The board picker, and the connections that unit settings and the overview choose from | P9, P10 | `standard` |
+| **S5** | Signing in at a tracker, and connection health. The old frontend services go; REST is marked deprecated | P11, P14 | `standard` |
+
+Between S2 and S5 the create form asks for the sign-in over REST. The item type step of the form stays on REST until #6966 A.
+
+### Where every REST address goes
+
+`C` is `worktrackingsystemconnections`.
+
+| REST | GraphQL | Slice |
+|---|---|---|
+| `GET C`, `GET C/{id}` | `connections`, `connection` | S1 |
+| `DELETE C/{id}` | `deleteConnection` | S1 |
+| `GET C/supported` | `trackers` | S2 |
+| `POST C/validate` | `checkConnection` | S2 |
+| `POST C` | `createConnection` | S2 |
+| `PUT C/{id}` | `editConnection`; its other parts through the saves of S3 and the level defaults of #6966 A | S2 |
+| `GET`, `PUT C/{id}/additional-fields` | `connection.additionalFields`, `saveAdditionalFields` | S3 |
+| `GET C/{id}/write-back-mappings`, `PUT …/{appliesTo}` | `connection.writeBackMappings`, `saveWriteBackMappings` | S3 |
+| `GET wizards/{id}/boards`, `GET …/{boardId}` | `connection.boards`, `connection.board` | S4 |
+| `GET C/summary` | `connectionChoices` | S4 |
+| `POST oauth/{providerKey}/connect`, `…/disconnect` | `startTrackerSignIn`, `endTrackerSignIn` | S5 |
+| `GET connectionhealth`, `POST connectionhealth/{id}/test` | `connectionHealth`, `testConnection` | S5 |
+| `GET oauth/callback` | none: stays plain HTTP (K5), not deprecated | |
+
+## Wave: DESIGN / Tests
+
+- Oracles drive the schema in process with the real access rules, no web host. One row per promise.
+- **Rights (P2, D1):** every new entry refuses a scoped admin and a reader before it looks for the connection; `connectionChoices` lets a scoped admin
+  in. A test builds a schema with `NeedsRight(TeamRead)` and expects the named failure.
+- **Secrets (P3):** a stored secret is a known text; no answer of S1 to S5, no error and no log line of a failed check holds it.
+- **In use (P4):** at the port and in the frontend. The frontend test goes through the real module port, not a mock of it: a mock is what hid the bug.
+- **Draft in the create form:** the form saves its draft again before a sign-in. It has to keep the version that `createConnection` answered, or D4 refuses the
+  second save. One test for exactly this.
+- **Time limit (P13, D10):** the test sets a very short limit. A marked field that answers later still answers; an unmarked one is ended. A second test names a
+  field that reaches a connector and has no mark.
+- **Check of a stored connection (D4a):** one row each for a kept secret, a new address, and a stored additional field the tracker no longer knows.
+- **Boards (D6):** one row per tracker: it has boards or answers `NO_BOARDS`.
+- **Same answers (P1):** GraphQL compared with REST on the demo data, with written-out figures, because both ask the same class.
+- **No query per row:** the number of database commands is the same for 3 and for 30 connections (`usedBy` and the added fields load for all at once).
+- **Formal model:** not used. No new state or concurrency; the version check is the existing one. The maintainer may ask for one.
+- **E2E:** no page object waits for these addresses. `OAuthConnection.spec.ts` and the set-up helpers call REST directly and keep doing so. S2 and S5 run
+  the connection and OAuth specs, because they change controls of the set-up.
+
+### Slow tests in the area (CI run 52761667074, 2026-12-30)
+
+"Host" means: on the list of tests that still start a web host. Connection tests with a host that are not listed take under 3 s each.
+
+| Slice | Test class or file | Tests | Time | Plan |
+|---|---|---|---|---|
+| S2 | `OrderedParentSources.ConnectionParentSourcesScenarios` (host) | 6 | 13.3 s | Its subject is a default saved with the connection. Service port, on `ConnectionChanges` |
+| S2 | `ConfigureOncePerConnection.Slice06DefaultChangeUpdatesTheFollowersScenarios` (host) | 2 | 7.1 s | Service port, together with the row above |
+| S2 | `ServiceNowConnectionAcceptanceTest` (host) | 6 | under 3 s | Service port, on the check |
+| S3 | `Acceptance.FieldsOnMapping.AdditionalFieldsEditTest`, `Acceptance.WriteBackOnMapping.WriteBackMappingsEditTest` | 43 | 7.5 s | At the service port already. Drop rows the new oracles repeat |
+| S5 | `TaskManager.Slice05AnyBrokenCredentialSaysSoTest` | 17 | 5.6 s | Read first: starts a host or not? Then service port |
+| #6966 | The other `ConfigureOncePerConnection` classes (host) | | about 28 s for the five above 3 s | Their subject is a unit that follows a default: #6966 |
+| stay | The wire contracts of connections, fields and mappings | | | Contracts of REST; they go with it (#7007) |
+| S2 | `CreateConnectionWizard.test.tsx` | 43 | 8.6 s | Rules onto the form's functions; keep one test per step |
+| S3 | `ConnectionWriteBack.test.tsx` | 28 | 5.8 s | Rules onto the mapping functions |
+
+## Wave: DESIGN / For the git connector (#6980)
+
+What it finds after this Story:
+
+- One new value of the enum `Tracker` and one entry in the tracker factory. `trackers` leaves it out while `Preview__KanbanAsCode` is off, and
+  `createConnection` refuses it. #6980 builds both.
+- Its workflow files are boards (D6): it implements `IBoardInformationProvider` and needs no other backend entry for the picker. The noun
+  "Workflow" is a text of the frontend's picker entry.
+- Its design lists the frontend tables that need an entry. S2 and S4 move those files, so #6980 checks the names before its DELIVER.
+
+## Wave: DESIGN / Risks
+
+1. **The library's time limit is read from its documentation, 30 seconds, and not measured** (D10). S2 first shows that it can be lifted for one request. If it cannot,
+   our endpoint sets the limit itself, because it already owns the call and its cancellation.
+2. **One save, two modules.** Create and edit live in Organisation set-up, the type `Connection` in Tracker integration. The architecture tests of both modules run in S1 and S2.
+3. **Unit settings read connections in many files.** S4 changes the read, not the view model (D15). It runs the full frontend tests before its review.
+4. **A script that edits a connection with everything in one call** has no single GraphQL counterpart. That is intended; the migration notes of #7007 name the three saves.
+
+## Wave: DEVOPS (2026-12-30)
+
+- **Platform risk:** none new. Same process, port and database; no migration, no new secret, no new pipeline stage. A request that asks a tracker (D10) can
+  stay open longer than GraphQL allows today, and no longer than over REST.
+- **Secrets in logs:** the server logs the name of an operation, never its variables. S2 pins that, because it is the first Story that sends secrets over GraphQL.
+- **Rollback:** the previous release. REST stays, so an old browser tab keeps working during an update.
+- **OpenAPI contract (ADR-297):** the addresses above become deprecated in `openapi/v1.json`; that is no breaking change.
+- **Proxies:** a customer's reverse proxy may end a request after 60 seconds. That is so for REST today and does not change.
+- **Usage data:** N/A for new events, because users get nothing new to use. `WorkTrackingSystemConnected` comes from the browser after a connection was
+  created; S2 keeps it, with a test.
+
+## Wave: DESIGN / Review (2026-12-30)
+
+Independent review by `nw-solution-architect-reviewer` (sonnet), read-only. Round 1: rejected together with #6966, for the time limit, the input of the check and the
+missing list of who reads which connections. Round 2: **approved**.
+
+## Before DELIVER
+
+Accepted by the maintainer on 2026-12-30: the design, the sketches A to C and the rigor per slice. DELIVER starts in AFK mode.
