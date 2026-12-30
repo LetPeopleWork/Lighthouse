@@ -104,6 +104,10 @@ and EXAMINE carry the TDD discipline, so no reviewer may approve a slice whose R
   runs only what `.nwave/examine.json` declares and builds the commands when needed, so the maintainer allows one
   entry once. A new command is declared there and never needs its own allowlist entry. The examiner itself keeps
   using `nwdes examine probe`.
+- **An examine command that drives the browser uses the E2E page objects** (`Lighthouse.EndToEndTests/tests/models`), so a screen's
+  buttons and fields are described in one place. What a page object lacks is added there, where the E2E tests gain from it too. Say this in the
+  brief of whoever builds the command, and have it built beside the last slice, not after it. An older command moves over when a feature
+  touches it.
 - **The examiner never repeats the full suite.** The host's full run on the same commit is the evidence for it. Every EXAMINE dispatch says:
   no `backend-tests` without a name fragment, nothing that takes the heavy-run lock, no own build or driver where a declared command exists. If
   a run like that shows up anyway, stop it at once.
