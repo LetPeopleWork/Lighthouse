@@ -6,8 +6,8 @@ allowed-tools: Bash, Read, Edit, Write, Glob, Grep
 # /mutation-testing — prove the tests would catch the bug
 
 Mutation testing is the `per-feature` gate in `CLAUDE.md`: after a feature or bug fix is delivered,
-before finalization. **Minimum kill rate: 80 % on each stack you touched.** A stack with no changed
-files does not need a run — say so explicitly rather than skipping silently.
+before finalization. **Minimum kill rate: 80 % on each module you touched**, on both stacks, so that a
+strong module cannot hide a weak one. A stack with no changed files does not need a run — say so explicitly rather than skipping silently.
 
 The point is not the number. The point is the **survivor list**: every survivor is a mutation of
 production code that no test noticed. Triage each one; either write the test, or record why the
@@ -87,11 +87,17 @@ dotnet stryker --config-file ../../docs/feature/<feature>/mutation/stryker.<id>.
   `git diff -U0 <slice base> HEAD -- <file>` adds (`@@ ... +start,count @@`) and report that score beside the
   whole-file one. Epic 6455 E S1: 77.91 % over 17 whole files, 93.33 % on the 45 mutants of the slice's own lines,
   with a start-up migrator (8 changed lines of 191, 38 unkilled mutants in older failure paths) making the difference.
-- **Keep each run Story-sized: split a scope beyond about 15 files or one module into one run per
-  module**, each with its own narrow test filter. `perTestInIsolation` starts a fresh test host per
-  test while capturing coverage, so its cost grows with the number of tests the filter selects: a
-  feature-wide run over 44 files and about 1,400 tests was heading for an hour in coverage capture
-  alone. Prefer mutating per slice (AFK `refactor-review-mutation`) so the scope never gets that big.
+- **One backend run per module the change touched**, with that module's own test classes in the filter. Mutate the changed
+  files only, never the whole module. A module with one or two changed files may join another run; its score is still
+  reported apart. Changed files outside `Modules/` form a run of their own or join the module they serve. This keeps the
+  test set small: under `perTestInIsolation` the cost grows with the number of tests, and a feature-wide run over 44 files
+  and about 1,400 tests was heading for an hour in coverage capture alone. Split a module's run again beyond about 15 files.
+  Prefer mutating per slice (AFK `refactor-review-mutation`) so the scope never gets that big. The frontend is split the
+  same way when a change touches several folders of `src/modules`.
+- **Give survivors a second look with wider tests.** Part of a module is proven by tests outside its own test folder, for
+  example a shared acceptance class. Before you write a test, run the surviving files again with the classes that reach
+  them from outside added to the filter (no host or container class). A mutant only those tests kill is not a gap and
+  counts as killed. List it in `results.md` all the same: it says that the module lacks a test of its own.
 - **`coverage-analysis`: `perTest` by default, `perTestInIsolation` as the fallback.** `perTest` records
   coverage in one test host; `perTestInIsolation` starts a host per test, so its coverage capture grows with
   the test count. Measured on Story 6849 (12 files, about 585 tests, the same class filter): 9 min 15 s with
@@ -234,7 +240,7 @@ five frontend runs of ~32 min each over 905 mutants, where only the survivors ne
   score alone.
 - Use a plain first run (no `--incremental` file yet, or `--force`) for the score you record if you
   changed the config between runs; incremental results from a different config are not comparable.
-- Stop at the gate. Once a stack is ≥ 80 % and the remaining survivors are triaged, record them —
+- Stop at the gate. Once every module is ≥ 80 % and the remaining survivors are triaged, record them —
   further rounds are optional and must be asked for, not assumed.
 
 ---
@@ -264,18 +270,19 @@ Then write `docs/feature/<feature>/mutation/results.md`:
 ```markdown
 # Mutation testing — <id> (<title>)
 
-Run <date> against `main` @ `<sha>`. Gate is 80 % kill rate on both stacks.
+Run <date> against `main` @ `<sha>`. Gate is 80 % kill rate on each module, on both stacks.
 
-| stack | score | tested | killed | survived | timeout | wall clock |
+| module | score | tested | killed | survived | timeout | wall clock |
 | --- | --- | --- | --- | --- | --- | --- |
-| Backend (Stryker.NET 4.16.0) | **88.44 %** | 504 | 454 | 45 | 5 | 8 m 51 s |
-| Frontend (StrykerJS 9.6.1) | **85.71 %** | 14 | 12 | 2 | 0 | 17 s |
+| Backend, Tracker integration (Stryker.NET 4.16.0) | **88.44 %** | 504 | 454 | 45 | 5 | 8 m 51 s |
+| Frontend, connections (StrykerJS 9.6.1) | **85.71 %** | 14 | 12 | 2 | 0 | 17 s |
 
 Configs: `stryker.<id>.backend.json`, `stryker.<id>.frontend.json`, `vitest.stryker.mutation.ts`.
 
 ## Backend
 Per-file table of tested/survived, then:
 ### Closed by this pass   — survivors that produced new tests, with the scenario each now pins
+### Killed only from outside the module — which tests, so that the module's own gap is known
 ### Accepted survivors    — each with the reason it cannot be killed meaningfully
 ### Not mutated           — files excluded from `mutate`, and why (e.g. 27 changed lines in a 1100-line file)
 ```
@@ -287,7 +294,7 @@ evidence the gate was met, and the next feature copies them rather than rediscov
 
 - [ ] Every stack with changed files has a run; stacks without are explicitly declared N/A
 - [ ] "total mutants will be tested" sanity-checked against the changed-file set
-- [ ] Kill rate ≥ 80 % per stack, or a written justification for falling short
+- [ ] Kill rate ≥ 80 % per module, or a written justification for falling short
 - [ ] Every survivor either killed by a new test or listed with a reason
 - [ ] `git status` clean after any frontend run
 - [ ] Configs + `results.md` committed under `docs/feature/<feature>/mutation/`

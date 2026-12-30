@@ -127,7 +127,7 @@ are reviewed is complete.
    3. **Mutation testing** — only when `slice_wrapup` is `"refactor-review-mutation"`. Run it through
       `/mutation-testing` (invoke it, or hand its file to the agent that runs Stryker), never by copying
       an earlier slice's config and calling Stryker by hand. Same rules as
-      the final mutation gate below (≥ 80 % per stack the slice touched, cheap re-runs, one kill round,
+      the final mutation gate below (≥ 80 % per module the slice touched, cheap re-runs, one kill round,
       survivors recorded), scoped to the files the slice changed, on the slice's now-frozen code.
       Record each run under the feature's `mutation/` folder named after the slice.
    4. **Push the slice** — only when `push` is `"per-slice"`:
@@ -188,11 +188,11 @@ are reviewed is complete.
       passes after). Then the source-blind **EXAMINE** (`nw-user-examiner`, reviewer model); a rejected
       examine finding comes back as a new oracle test, RED before the fix. Start the pre-push gates in the
       background as soon as the review has accepted, so they run beside EXAMINE (see CLAUDE.md, fast loop).
-   3. **Mutation testing** (`/mutation-testing`) — ≥ 80 % kill rate on each stack the feature touched.
+   3. **Mutation testing** (`/mutation-testing`) — ≥ 80 % kill rate on each module the feature touched.
       Kill real survivors with tests; justify equivalent ones in writing. It runs **only here, once**, on
       frozen code: any later edit shifts the mutated line ranges and makes earlier scores stale.
       Configure it for cheap re-runs from the first run (`coverageAnalysis: "perTest"` plus incremental
-      mode — see `/mutation-testing`, "Make re-runs cheap"), and stop iterating once each stack is
+      mode — see `/mutation-testing`, "Make re-runs cheap"), and stop iterating once each module is
       ≥ 80 % with the remaining survivors recorded; tell the agent so in its prompt. With per-slice
       mutation, mutate only the files changed since their slice's run (the final refactor and review
       fixes); if none changed, record that and skip the run.
