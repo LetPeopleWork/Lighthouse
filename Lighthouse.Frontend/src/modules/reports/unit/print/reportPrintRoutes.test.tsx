@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import { Suspense } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -6,11 +6,13 @@ import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
+	createMockTerminologyService,
 	createMockUnitService,
 } from "../../../../tests/MockApiServiceProvider";
 import { aReportsApi } from "../../../../tests/ReportsTestKit";
 import { renderWithQueryClient } from "../../../../tests/renderWithQueryClient";
 import type { PrintReadPort } from "./printReadPort";
+import type { PrintTerms } from "./printTerms";
 import { reportPrintRoutes } from "./reportPrintRoutes";
 
 /**
@@ -87,6 +89,53 @@ describe("what the print routes hand the print page", () => {
 			"wordsOf",
 		]);
 	});
+});
+
+describe("Retry after the words of a report could not be read", () => {
+	const theTerms = () => handed.at(-1)?.terms as PrintTerms;
+
+	it.each([
+		{ failed: "terms", kept: "levels" },
+		{ failed: "levels", kept: "terms" },
+	] as const)(
+		"asks again for the $failed that failed and leaves the $kept alone",
+		async ({ failed, kept }) => {
+			const asked = {
+				terms: vi.fn().mockResolvedValue([]),
+				levels: vi.fn().mockResolvedValue([]),
+			};
+			asked[failed].mockRejectedValueOnce(new Error("offline"));
+			renderWithQueryClient(
+				<MemoryRouter initialEntries={["/print/levels/2/units/7/reports/3"]}>
+					<ApiServiceContext.Provider
+						value={createMockApiServiceContext({
+							terminologyService: {
+								...createMockTerminologyService(),
+								getAllTerminology: asked.terms,
+							},
+							levelService: { getLevels: asked.levels },
+						})}
+					>
+						<TerminologyProvider>
+							<Suspense fallback={null}>
+								<Routes>{reportPrintRoutes()}</Routes>
+							</Suspense>
+						</TerminologyProvider>
+					</ApiServiceContext.Provider>
+				</MemoryRouter>,
+			);
+			await screen.findByText("the print page");
+			await waitFor(() => {
+				expect(theTerms().isLoading).toBe(false);
+				expect(theTerms().error).not.toBeNull();
+			});
+
+			act(() => theTerms().refetch());
+
+			await waitFor(() => expect(theTerms().error).toBeNull());
+			expect(asked[kept]).toHaveBeenCalledTimes(1);
+		},
+	);
 });
 
 describe("the print address of a report at its level and number", () => {
