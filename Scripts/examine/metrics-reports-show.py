@@ -18,6 +18,14 @@ Usage: metrics-reports-show <topic>
           after the unit's data changed
   before  Then & Now reports made by the version before this feature, opened, saved without a change and exported by this
           one: page, PDF, answer and row on both; and one that lacks a metric
+  settings  the settings under each row of the step Sections, per chart; copies of a chart set differently; titles and renamed
+          terms; what the report and its PDF draw, legends and points; a deleted Cycle Time and filter; a setting from a later
+          version; settings a chart does not have, asked for over GraphQL
+  lists     chart, list, both and neither; which charts offer a list and with which columns; the rows beside View Data on the
+          Metrics tab; every order; First N, an empty list, a deleted field, a reader who may open less; the PDF
+  starts    "Start from" on units of two levels, what each choice fills in and the report made from it
+  several   metrics reports for several units, of one level and of several, and a unit that is refused
+  before-settings  a metrics report made by the version before sections could be set, opened and saved by this one (page only)
 
 It builds the checked-out version, runs it the way a release runs, on its own port with its own database, and removes
 everything at the end. It prints what was done and what came back, and judges nothing.
@@ -28,9 +36,12 @@ import shutil
 import sys
 import time
 
+import metrics_reports_half as half
 import throwaway_lighthouse as tl
 from report_requests import (api, day, gql, named, path_of, plain_units, reports_of, say, send_gql, send_rest, unit)
-from throwaway_lighthouse import Prepared, ask, must
+from metrics_reports_common import (about_the_pdf, create, heading, in_the_browser, metrics_report, prepared, print_path,
+                                    raw_row, read_report, show_row, text, then_and_now, to_the_sections)
+from throwaway_lighthouse import ask, must
 
 REPO = sys.argv[1]
 TOPIC = sys.argv[2] if len(sys.argv) > 2 else ""
@@ -39,89 +50,7 @@ tl.configure(REPO, 5298, "metrics-reports-show")
 BEFORE = "3aef78f17^"
 
 
-def in_the_browser(at, *steps, people=None):
-    stopped = tl.in_a_browser("metrics-reports-screen.mjs", None, "steps",
-                              env={"EXAMINE_DATABASE": at.app.database, "TMPDIR": at.app.folder},
-                              people=at.keys if people is None else people, steps=steps)
-    if stopped:
-        raise SystemExit("THE TOPIC WAS NOT FINISHED: a step in the browser found nothing or could not be done; see the lines above.")
-
-
-def text(line):
-    return ["say", {"text": line}]
-
-
-def heading(line):
-    return text(f"\n######## {line}")
-
-
-def prepared(app):
-    at = Prepared(app, reports=False)
-    for table in ("WorkItems", "Features"):
-        if not app.sql(f'SELECT count(*) FROM "{table}"')[0][0]:
-            raise SystemExit(f"NOTHING FOUND: the demo data left {table} empty, so no chart could show anything")
-    say("The instance: the product's own demo data for three levels. Sign-in is on and a Premium licence is stored unless the "
-        "text says otherwise. Alex may do everything (system administrator). Sam may do only what is said below. No report "
-        "exists at first.")
-    return at
-
-
-def about_the_pdf():
-    say("How the PDF is read: 'the PDF' is a real PDF file, made by the browser from the print page of the report on A4 and read "
-        "page by page; '|' starts each of its lines. The sizes are those of the PDF's own pages. What is drawn on a page was "
-        "measured on a picture of that page, and the height of a drawing in the page the PDF was made from. The Export PDF "
-        "button hands the same page to the browser's print dialog. That dialog cannot be used here, so it is counted how often "
-        "it was asked for, and the text it was given is compared with the print page.")
-
-
-def print_path(*reports):
-    if len(reports) == 1:
-        level, number, report = reports[0]
-        return f"/print/levels/{level}/units/{number}/reports/{report}"
-    return "/print/reports?reports=" + ",".join("-".join(map(str, one)) for one in reports)
-
-
-def metrics_report(name, charts, days=30, **more):
-    return {"templateKey": "metrics", "name": name, "shownMetricKeys": [],
-            "metrics": {"daysBack": days, "sections": [{"chart": chart} for chart in charts]}, **more}
-
-
-def then_and_now(name, **more):
-    return {"templateKey": "then-and-now", "name": name, "shownMetricKeys": ["cycle-time", "wip"],
-            "thenAndNow": {"thenEndDate": day(tl.now()[:10], -30), "thenLengthDays": 30}, **more}
-
-
-def create(at, where, report):
-    answer = gql(at.keys["Alex"], "CreateReport", unit=unit(*where), report=report)
-    made = (json.loads(answer["body"]).get("data") or {}).get("createReport") or {}
-    if not made.get("report"):
-        raise SystemExit(f"preparing the instance failed, creating a report: {answer['body']}")
-    return made["report"]["id"]
-
-
-def read_report(at, where, report):
-    answer = gql(at.keys["Alex"], "Report", level=where[0], number=where[1], id=report)
-    return json.loads(answer["body"])["data"]["unit"]["report"]["report"]
-
-
-def raw_row(app, report):
-    found = app.sql('SELECT "Name", "TemplateKey", "ShownMetricKeysJson", "TemplatePayloadJson" FROM "Reports" WHERE "Id"=?', (report,))
-    return found[0] if found else None
-
-
-def show_row(app, report, what="stored in the database"):
-    held = raw_row(app, report)
-    if held is None:
-        raise SystemExit(f"NOTHING FOUND: no row is stored for report {report}")
-    say(f"    {what}, report {report}: name {held[0]!r}, type {held[1]!r}, metrics shown {held[2]}, content {held[3]}")
-
-
 # ---------------------------------------------------------------------------------------------------------------- wizard
-
-def to_the_sections(where, days=None):
-    return [["open the wizard", {"path": path_of(*where)}], ["choose the type", {"title": "Metrics"}], ["next"],
-            *([["type the days", {"days": days}]] if days is not None else []), ["next"]]
-
 
 def topic_wizard(app):
     at = prepared(app)
@@ -558,7 +487,7 @@ def topic_before(app):
 
 
 TOPICS = {"wizard": topic_wizard, "charts": topic_charts, "slow": topic_slow, "change": topic_change, "free": topic_free,
-          "pdf": topic_pdf, "before": topic_before}
+          "pdf": topic_pdf, "before": topic_before, **half.TOPICS}
 
 if __name__ == "__main__":
     if TOPIC in TOPICS:

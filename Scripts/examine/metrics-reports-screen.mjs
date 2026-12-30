@@ -13,6 +13,7 @@ import {
 import {
 	focusOf, linesOf, pickReports, pressInTheMessage, readThenAndNow, tabTo, waitForTheExport,
 } from "./report-steps.mjs";
+import { moreVerbs } from "./metrics-reports-half.mjs";
 
 const pages = new Map();
 const answers = new Map();
@@ -673,7 +674,7 @@ const VERBS = {
 		say(`    Alex uses Lighthouse in its dark look; the page's ground is ${await page.evaluate(() => getComputedStyle(document.body).backgroundColor)}`);
 	},
 
-	"make the PDF": async (page, { path, landscape = false, brief = false, charts = true, only }) => {
+	"make the PDF": async (page, { path, landscape = false, brief = false, charts = true, only, ends = false }) => {
 		const printed = await page.context().newPage();
 		// The question that is disturbed is disturbed for the page of the report only; this one is a page of its own.
 		await printed.goto(address + path);
@@ -688,7 +689,8 @@ const VERBS = {
 		say(`      the PDF${landscape ? ", made with the browser's landscape option," : ""} has ${sheets.length} page(s); what the page says about paper: ${[...new Set(rules)].join(" ") || "nothing"}`);
 		sheets.forEach(({ size, lines, picture: { corner, dark, edges }, credit }, at) => {
 			say(`      -- PDF page ${at + 1} of ${sheets.length}: ${size[0]} mm wide and ${size[1]} mm high; ground #${corner}, ${dark}% of it dark; between the line at the top and the credit, which stands at ${credit} mm, something is drawn from ${edges.top} to ${edges.bottom} mm down and from ${edges.left} to ${edges.right} mm across`);
-			const chosen = only ? lines.filter((line) => new RegExp(only).test(line)) : brief ? lines.slice(0, 3) : lines;
+			const whole = only ? lines.filter((line) => new RegExp(only).test(line)) : brief ? lines.slice(0, 3) : lines;
+			const chosen = ends && whole.length > 14 ? [...whole.slice(0, 9), `... ${whole.length - 14} more lines ...`, ...whole.slice(-5)] : whole;
 			for (const line of chosen) say(`      | ${line}`);
 		});
 		if (charts) sayCharts(mustFind(drawn, "the print page has no chart"), sheets);
@@ -756,6 +758,8 @@ const VERBS = {
 		await VERBS["read the row"](page, { report: id });
 	},
 };
+
+Object.assign(VERBS, moreVerbs());
 
 await run({
 	steps: async () => {
