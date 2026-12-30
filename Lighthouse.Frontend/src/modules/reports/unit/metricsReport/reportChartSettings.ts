@@ -119,7 +119,12 @@ export const chartSettingsOf = (
 		sleLine,
 		percentileLines:
 			percentileLines &&
-			Object.fromEntries(percentileLines.map((line) => [line, true])),
+			Object.fromEntries(
+				PERCENTILES_OFFERED.map((line) => [
+					line,
+					percentileLines.includes(line),
+				]),
+			),
 		hideOutliers,
 		namedCycleTime,
 		filtered,
