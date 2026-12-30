@@ -1274,6 +1274,29 @@ testWithOldItems(
 	},
 );
 
+testWithOldItems(
+	"Take @screenshot of a Metrics report",
+	async ({ testData, overviewPage }) => {
+		expect(testData.teams.map((team) => team.name)).toContain(REPORTING_TEAM);
+
+		await overviewPage.lightHousePage.goToOverview();
+		const teamDetail = await overviewPage.goToTeam(REPORTING_TEAM);
+		const reports = await teamDetail.goToReports();
+		const wizard = await reports.openMetricsReportFrom("Daily");
+		await reports.openSettingsOf("Work Item Aging");
+		await takeDialogScreenshot(
+			wizard,
+			"features/report_metrics_sections.png",
+			3,
+		);
+
+		await reports.startFromInstead("Are we predictable?");
+		const report = await reports.createWithTheseSections();
+		await expect(report.drawingOf("Cycle Time Scatterplot")).toBeVisible();
+		await takePageScreenshot(teamDetail.page, "features/report_metrics.png", 3);
+	},
+);
+
 // The dependencies scenario seeds five Teams and a Portfolio, all with history enough for the wizard's default
 // window. Creating for several owners is Premium, which CI covers by uploading a licence before Playwright runs.
 const testWithManyOwners = testWithDemoData(12);

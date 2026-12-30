@@ -9,6 +9,8 @@ The Metrics tab shows every chart Lighthouse has for a Team or Portfolio. For a 
 
 A **Metrics** report holds exactly the charts you pick, one below the other. It is always up to date: every time you open it, it covers the most recent days up to today. Unlike a [Then & Now](./thenandnow.html) report, it freezes nothing.
 
+![A Metrics report](../assets/features/report_metrics.png)
+
 - TOC
 {:toc}
 
@@ -43,6 +45,8 @@ You pick the units last, so the wizard offers only what every level you may crea
 ## A Title and Settings for Each Section
 
 Every row of **Sections** has a settings button. It opens the section's settings under the row, one section at a time.
+
+![The settings of a section](../assets/features/report_metrics_sections.png)
 
 - **Title**: a title of your own, at most 200 characters. It stands on the report page and in the PDF instead of the chart's name. Leave it empty to use the chart's name.
 - **Settings**: the charts below can be told what to show. All other charts have a title only.

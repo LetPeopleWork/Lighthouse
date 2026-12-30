@@ -123,6 +123,33 @@ export class ReportsListPage {
 		}
 		await picker.getByRole("button", { name: "Done" }).click();
 
+		return this.createWithTheseSections();
+	}
+
+	/** Opens the wizard on a metrics report that starts from the given template, at its sections. */
+	async openMetricsReportFrom(start: string): Promise<Locator> {
+		await this.openCreateReport();
+		await this.wizard.getByRole("radio", { name: /^Metrics/ }).check();
+		await this.nextStep();
+		await this.wizard.getByRole("radio", { name: start }).check();
+		return this.goToSectionsStep();
+	}
+
+	/** Back from the sections to choose another template, which replaces them. */
+	async startFromInstead(start: string): Promise<void> {
+		await this.wizard.getByRole("button", { name: "Back" }).click();
+		await this.wizard.getByRole("radio", { name: start }).check();
+		await this.goToSectionsStep();
+	}
+
+	async openSettingsOf(chart: string): Promise<void> {
+		await this.wizard
+			.getByRole("button", { name: `Settings of ${chart}`, exact: true })
+			.click();
+		await this.wizard.getByLabel("Title", { exact: true }).waitFor();
+	}
+
+	async createWithTheseSections(): Promise<ReportPage> {
 		await this.wizard
 			.getByRole("button", { name: "Create", exact: true })
 			.click();
