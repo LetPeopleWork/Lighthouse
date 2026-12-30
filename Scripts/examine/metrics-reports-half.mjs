@@ -207,11 +207,14 @@ const listOf = (body) =>
 		// A chart can draw a table of its own above it, so the list is the last one.
 		const table = [...paper.querySelectorAll("table")].at(-1);
 		const all = [...paper.querySelectorAll("p")].filter((one) => !one.closest("table"));
+		const chart = [...element.querySelectorAll("svg")].some((svg) => !svg.closest(".MuiSvgIcon-root") && svg.getBoundingClientRect().height > 100);
+		// Where nothing is drawn, whatever the section says instead counts, not only what a list says.
+		const isOfAList = (one) => (!chart && !table) || / of \d+ |^No .* match|not shown|Could not load|you can't open/.test(one);
 		return {
 			key: element.dataset.testid.replace("widget-shell-body-", ""),
 			title: paper.querySelector("h6").innerText.trim(),
-			chart: [...element.querySelectorAll("svg")].some((svg) => !svg.closest(".MuiSvgIcon-root") && svg.getBoundingClientRect().height > 100),
-			said: [...new Set(all.map((one) => one.innerText.trim().replace(/\s+/g, " ")).filter((one) => / of \d+ |^No .* match|not shown|Could not load|you can't open/.test(one)))],
+			chart,
+			said: [...new Set(all.map((one) => one.innerText.trim().replace(/\s+/g, " ")).filter((one) => one && isOfAList(one)))],
 			header: table ? [...table.querySelectorAll("thead th")].map((cell) => cell.innerText.trim()) : null,
 			rows: table ? [...table.querySelectorAll("tbody tr")].map((row) => [...row.cells].map((cell) => cell.innerText.trim())) : [],
 			wider: table ? Math.round(table.getBoundingClientRect().width - paper.getBoundingClientRect().width) : 0,
@@ -531,7 +534,7 @@ export const moreVerbs = () => ({
 	},
 
 	/** What the Metrics tab lets the reader change, chart by chart. */
-	"read the controls of the tab": async (page, { path, brief = false }) => {
+	"read the controls of the tab": async (page, { path, brief = false, keep = false, against = false }) => {
 		say(`    opens ${path}`);
 		const seen = [];
 		for (const chip of await openTab(page, path)) {
@@ -542,7 +545,7 @@ export const moreVerbs = () => ({
 				const header = item.locator('[data-testid^="widget-shell-header-"]').first();
 				if (!(await body.count())) continue;
 				const key = (await body.getAttribute("data-testid")).replace("widget-shell-body-", "");
-				const { controls, legend, referenceCount, shapes, texts, marks } = await body.evaluate((element) => {
+				const { controls, legend, referenceCount, references, shapes, texts, marks } = await body.evaluate((element) => {
 					const visible = (one) => one.checkVisibility({ visibilityProperty: true });
 					const names = (selector) => [...element.querySelectorAll(selector)].filter(visible).map((one) => {
 						const state = one.getAttribute("aria-pressed") ?? one.getAttribute("aria-checked") ?? (one.type === "checkbox" ? String(one.checked) : null);
@@ -555,13 +558,14 @@ export const moreVerbs = () => ({
 						controls: names('button, [role="button"], [role="switch"], [role="checkbox"], [role="combobox"], input, .MuiChip-clickable').filter((name) => name && !name.startsWith("View ")).map((name) => (name.length > 40 ? `${name.slice(0, 40)}...` : name)),
 						legend: names(".MuiChartsLegend-root li, .MuiChip-root").map((name) => (name.length > 40 ? `${name.slice(0, 40)}...` : name)),
 						referenceCount: element.querySelectorAll(".MuiChartsReferenceLine-root").length,
+						references: [...element.querySelectorAll(".MuiChartsReferenceLine-root")].filter(visible).map((one) => one.textContent.trim()).filter(Boolean),
 						shapes: element.querySelectorAll("svg path, svg rect, svg circle, svg line").length,
 						texts: element.textContent.length,
 					};
 				});
 				const title = oneLine(await header.innerText().catch(() => ""));
-				seen.push({ key, controls, legend, referenceCount, shapes, texts, title, buttons: await buttons(page, header) });
-				if (controls.length || legend.length) lines.push(`        ${key}: controls ${short(controls) || "none"}; legend ${short(legend) || "none"}; ${referenceCount} reference line(s)${marks ? `; ${marks} marks that open items` : ""}`);
+				seen.push({ key, controls, legend, referenceCount, references, shapes, texts, title, buttons: await buttons(page, header) });
+				if (controls.length || legend.length) lines.push(`        ${key}: controls ${short(controls) || "none"}; legend ${short(legend) || "none"}; ${referenceCount} reference line(s)${references.length ? ` (${short(references)})` : ""}${marks ? `; ${marks} marks that open items` : ""}`);
 			}
 			if (!brief) {
 				say(`      group "${oneLine(await chip.innerText())}":`);
@@ -569,6 +573,13 @@ export const moreVerbs = () => ({
 			}
 		}
 		mustFind(seen, "the Metrics tab shows no chart");
+		const kept = join(tmpdir(), "tab.json");
+		if (keep) writeFileSync(kept, JSON.stringify(seen));
+		if (against) {
+			const before = JSON.parse(readFileSync(kept, "utf8"));
+			const changed = seen.filter((one, at) => JSON.stringify(one) !== JSON.stringify(before[at])).map(({ key }) => key);
+			say(`      ${seen.length} widgets now and ${before.length} at the look kept before; read differently in controls, their state, legend, lines, shapes, texts, title or buttons: ${changed.join(", ") || "none of them"}`);
+		}
 		return seen;
 	},
 });

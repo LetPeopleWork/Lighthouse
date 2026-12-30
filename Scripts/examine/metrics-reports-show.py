@@ -314,6 +314,11 @@ def topic_free(app):
         say(f"    reports of {named(at, *one)}: {[(report['name'], report['templateKey']) for report in held]}")
         for report in held:
             must(ask(at.keys["Alex"], api(*one, report["id"]), "DELETE"), "deleting a report")
+    half.change_unit(at, where, forecastFilterRuleSetJson=json.dumps(
+        {"conditions": [{"fieldKey": "workitem.type", "operator": "equals", "value": "Bug"}]}))
+    in_the_browser(at, text(f"  {named(at, *where)} got a forecast filter. The settings of Work Items Completed with the licence:"),
+                   *to_the_sections(where), ["open the picker"], ["add", {"names": ["Completed"]}], ["done"],
+                   ["settings of", {"row": 1}], ["read open settings"])
     app.stop()
     app.sql('DELETE FROM "LicenseInformation"')
     app.start(sign_in=False)

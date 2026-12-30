@@ -52,6 +52,7 @@ def topic_settings(app):
     if not unit_settings(at, first)["forecastFilterRuleSetJson"]:
         raise SystemExit("NOTHING FOUND: the forecast filter was not stored")
     named_one = definitions[0]["name"]
+    tab = f"/levels/{first[0]}/units/{first[1]}/metrics"
     say(f"Seeded over the public REST API: {named(at, *first)} got a forecast filter (items of type Bug), so that filtered "
         f"Throughput exists there; its own Cycle Times, from the demo data, are {[one['name'] for one in definitions]}. "
         f"{named(at, *upper)} has no filter. A Premium licence is stored throughout.")
@@ -66,7 +67,7 @@ def topic_settings(app):
         heading(f"2. The same on {named(at, *upper)}; only what differs from level 1 is written out"),
         *to_the_sections(upper), *every, ["walk settings", {"level": 2, "against": 1}])
     in_the_browser(at, heading(f"3. What the Metrics tab of {named(at, *first)} lets the reader change, and its legends"),
-                   ["read the controls of the tab", {"path": f"/levels/{first[0]}/units/{first[1]}/metrics"}])
+                   ["wait for the history", {"path": tab}], ["read the controls of the tab", {"path": tab, "keep": True}])
 
     say(f"\n######## 4. A report with copies of charts, each set differently, made in the wizard on {named(at, *first)}")
     process = "PBC Over Time"
@@ -97,8 +98,11 @@ def topic_settings(app):
     in_the_browser(at, heading("6. Alex gives row 3 a title of their own, then empties it. Each look is compared with the one before"),
                    ["open the report", path], ["read drawn", {"keep": True, "against": True}], ["open Edit report"],
                    *in_row(3, ["title", {"words": "What is getting old"}]), ["press", {"button": "Save"}], ["load the page again"],
-                   *look, ["open Edit report"], ["read step names"], *in_row(3, ["title", {"words": ""}]),
-                   ["press", {"button": "Save"}], ["load the page again"], *look)
+                   *look, text("  and in the PDF:"), ["make the PDF", {"path": paper, "brief": True}],
+                   ["open the report", path], ["open Edit report"], ["read step names"], *in_row(3, ["title", {"words": ""}]),
+                   ["press", {"button": "Save"}], ["load the page again"], *look,
+                   text("  the Metrics tab of the unit again, now that a report was created and edited, beside the look of part 3:"),
+                   ["read the controls of the tab", {"path": tab, "brief": True, "against": True}])
     words = must(ask(alex, "/api/latest/terminology/all"), "reading the terms")
     wanted = {"Cycle Time": "Lead Time", "Work Item Age": "Waiting Age", "Throughput": "Output"}
     must(ask(alex, "/api/latest/terminology", "PUT",
