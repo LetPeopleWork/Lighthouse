@@ -12,6 +12,7 @@ import {
 	isThenBeforeCutoff,
 	STALE_SAVE,
 	saveFailureCopyFor,
+	startsOfferedAt,
 } from "./reportWizardRules";
 
 const type = reportTypes["then-and-now"];
@@ -41,6 +42,17 @@ describe("where the wizard opens", () => {
 
 	it("opens an edit on Sections, because Type and Then are locked", () => {
 		expect(firstStepOf(true)).toBe(2);
+	});
+});
+
+describe("where the ready-made starts are offered", () => {
+	it.each([
+		["on the step after Type of a new report", 1, false, ["daily"]],
+		["not on Type", 0, false, []],
+		["not on Sections", 2, false, []],
+		["not while a report is edited", 1, true, []],
+	])("%s", (_where, activeStep, isEditing, offered) => {
+		expect(startsOfferedAt(["daily"], activeStep, isEditing)).toEqual(offered);
 	});
 });
 
