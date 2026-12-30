@@ -1,6 +1,7 @@
 {
 "counters": {
-"F": 9,
+"E": 3,
+"F": 15,
 "P": 3,
 "S": 1
 },
@@ -67,8 +68,48 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"isolated": "no",
+"lacuna": "F11",
+"promises": [
+"P1"
+],
+"text": "F10"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"isolated": "no",
+"lacuna": "F13",
+"promises": [
+"P2"
+],
+"text": "F12"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"isolated": "no",
+"lacuna": "F15",
+"promises": [
+"P3"
+],
+"text": "F14"
+}
+]
+},
 "facts": {
 "F1": "Story 7029: Then and Now should use Level Terminology. Steve reported (and I could verify) that then and now reports are not consistently using the right word, it seems we use level 1 units instead of the approrpiate level. Obvi we should fix this, and make sure the new metrics report will also use the proper wording. 'Note about reports: made some new ones and they dont seem to respect the item naming (Milestones and Initiatives etc are called Stories in the reports)'",
+"F10": "On a Then and Now report of a unit, each item is named with the unit's own level word, singular and plural, both on the report page and in its PDF.",
+"F11": "Sees only the level word the unit shows; does not see a unit whose level word differs from the seeded default, nor PDF pages beyond the first printed section.",
+"F12": "The size measure of a metrics report is named with the unit's own level item word, in the same way the size chart already names it.",
+"F13": "Sees the size measure label only; does not see tooltips, legends or secondary measures, and does not compare against a level with a custom word.",
+"F14": "A report of a unit on the lowest level names its items with that level's word, not with a word of a higher level.",
+"F15": "Sees one lowest-level unit; does not see a lowest level whose word is customised, nor a unit that sits on an intermediate level.",
 "F2": "Every report names the items of its unit with the word its own level uses",
 "F3": "A Then & Now report names the items of its unit with the word of the unit's own level, singular and plural, on the page and in the PDF",
 "F4": "The size measure of a metrics report is named with the item word of the unit's own level, as the size chart already is",
