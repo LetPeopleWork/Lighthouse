@@ -417,6 +417,14 @@ Wins over what stands above.
 | V16 | **The three templates.** Daily (30 days): Work Item Aging with the SLE line and a list of the 5 items with the highest SLE risk, Blocked over time as a list only, longest blocked first, WIP over time, Work Items Completed. Are we predictable? (90 days): Cycle Time Scatterplot with the SLE line, Within SLE over time, the process behaviour charts of Throughput and Cycle Time, Predictability Score. How are we doing? (90 days): Work Items Completed, Arrivals, Cycle Time Scatterplot, **Cumulative Time per State (not Cumulative Flow)**, Total Work Item Age over time, Work Distribution, and above the leaf level the process behaviour chart of Feature Size | 2026-12-29 |
 | V17 | **Two charts per page in the PDF**, instead of one (replaces that part of V6, V9 and E13; the PDF stays portrait). One chart left half of the sheet empty. Sections follow each other in the order of the report and move to the next page only when they do not fit whole, so two charts stand on an A4 or Letter page, and one when the reader turns the sheet. No choice on export. A section with a list takes the height its rows need, the list under its chart: a short one shares the page, a long one is the reader's own choice | 2026-12-29 |
 | V18 | **The explanation below the Predictability Score is not printed in the PDF.** It stays on the screen; on paper its room goes to the chart. Work Item Aging is not flatter on paper than the Cycle Time Scatterplot | 2026-12-29 |
+| V19 | **The names of the chart settings stay as built**: Filtered Throughput, WIP limit line, Trend line, Percentiles of, Horizon, Measure | 2026-12-30 |
+
+Decided by the host for the lists (B3, 2026-12-30), where the design was silent:
+
+- In an edit, a `list` left out stays as it is stored, and `list: null` removes it.
+- A list without columns is refused with `order-by-column-not-shown`: it is ordered by a column it does not show.
+- A stored column that this version does not know stays stored when a changed list is saved. It goes only with the list.
+- A new list of items in progress is ordered by age, highest first. SLE risk follows from the age, so the order is the same apart from ties.
 
 What V5 means: a report type hands in its templates (a name, and the draft it starts with) in its definition, as it hands in its sections. "Start from" is one
 shared control that knows no type. The wizard puts it on top of the first step after Type, whichever that is, and leaves it out for a
