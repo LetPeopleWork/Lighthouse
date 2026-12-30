@@ -1,4 +1,5 @@
 import { graphql } from "../../../generated";
+import type { WidgetStatus } from "../../../pages/Common/MetricsView/widgetStatus";
 import { askGraphQl } from "../../../services/Api/askGraphQl";
 import type { UnitKey } from "../charts/chartUnit";
 import { useChartUnit } from "../charts/useChartUnit";
@@ -27,12 +28,23 @@ const itemFieldsRead = readOf({
 });
 
 /** What the unit's additional fields are called, asked only where one of them is shown. */
+/** Without the unit nothing is asked, so its failure is the end of this read too. */
+export const itemFieldsStateOf = (
+	isWanted: boolean,
+	unitStatus: WidgetStatus,
+	hasAnswer: boolean,
+	isError: boolean,
+) => {
+	const isFailed = isWanted && (isError || unitStatus === "error");
+	return { isPending: isWanted && !hasAnswer && !isFailed, isFailed };
+};
+
 export function useItemFields(
 	unit: UnitKey,
 	range: DayRange,
 	isWanted: boolean,
 ) {
-	const asked = useChartUnit(unit).unit;
+	const { unit: asked, status } = useChartUnit(unit);
 	const { data, isError } = useQuestionOnScreen(
 		itemFieldsRead,
 		asked ?? { ...unit, updatedAt: 0 },
@@ -41,7 +53,6 @@ export function useItemFields(
 	);
 	return {
 		fields: data ?? [],
-		isPending: isWanted && data === undefined && !isError,
-		isFailed: isWanted && isError,
+		...itemFieldsStateOf(isWanted, status, data !== undefined, isError),
 	};
 }

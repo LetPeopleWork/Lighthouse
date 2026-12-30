@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import type React from "react";
 import {
+	isFieldColumn,
 	type ListColumn,
 	type ListItem,
 	listColumnsOf,
@@ -35,15 +36,31 @@ import {
 	listLineOf,
 } from "./itemList";
 
+const CELL_PADDING = 1;
+const SENTENCE_COLUMNS: ReadonlySet<string> = new Set(["name", "parent"]);
 const ON_PAPER_AND_SCREEN = {
 	"& thead": { display: "table-header-group" },
 	"& tr": { breakInside: "avoid" },
-	"& td, & th": { overflowWrap: "anywhere" },
+	"& td, & th": { px: CELL_PADDING },
+};
+
+/**
+ * The words in a column are the user's own, of any length. A column is as wide as its longest word up to
+ * an equal share of the table, and only a longer word is split, so the table never outgrows the page.
+ * The columns that hold sentences are never narrower than their share and take the room the others leave,
+ * wrapping between words.
+ */
+const widthsOf = (columnCount: number) => {
+	const share = `calc(${100 / columnCount}cqw - ${CELL_PADDING * 16}px)`;
+	return {
+		sentences: { minWidth: share, overflowWrap: "anywhere" },
+		other: { maxWidth: share, overflowWrap: "break-word" },
+	};
 };
 
 /** Whether a list shows a field of the unit's own, whose name is then asked for. */
 export const showsAField = (list: ListSettings | null | undefined): boolean =>
-	list?.columns.some((column) => column.startsWith("field:")) ?? false;
+	list?.columns.some(isFieldColumn) ?? false;
 
 const cellOf = (
 	column: ListColumn,
@@ -75,27 +92,36 @@ const Rows: React.FC<{
 	const parentReferences = [
 		...new Set(list.rows.flatMap((item) => item.parentWorkItemReference || [])),
 	].sort((one, other) => one.localeCompare(other));
+	const widths = widthsOf(columns.length);
+	const widthOf = (column: ListColumn) =>
+		SENTENCE_COLUMNS.has(column.id) ? widths.sentences : widths.other;
 	return (
-		<Table size="small" sx={ON_PAPER_AND_SCREEN}>
-			<TableHead>
-				<TableRow>
-					{columns.map((column) => (
-						<TableCell key={column.id}>{column.header}</TableCell>
-					))}
-				</TableRow>
-			</TableHead>
-			<TableBody>
-				{list.rows.map((item) => (
-					<TableRow key={item.id}>
+		<Box sx={{ containerType: "inline-size" }}>
+			<Table size="small" sx={ON_PAPER_AND_SCREEN}>
+				<TableHead>
+					<TableRow>
 						{columns.map((column) => (
 							<TableCell key={column.id}>
-								{cellOf(column, item, parentReferences)}
+								<Box sx={widthOf(column)}>{column.header}</Box>
 							</TableCell>
 						))}
 					</TableRow>
-				))}
-			</TableBody>
-		</Table>
+				</TableHead>
+				<TableBody>
+					{list.rows.map((item) => (
+						<TableRow key={item.id}>
+							{columns.map((column) => (
+								<TableCell key={column.id}>
+									<Box sx={widthOf(column)}>
+										{cellOf(column, item, parentReferences)}
+									</Box>
+								</TableCell>
+							))}
+						</TableRow>
+					))}
+				</TableBody>
+			</Table>
+		</Box>
 	);
 };
 

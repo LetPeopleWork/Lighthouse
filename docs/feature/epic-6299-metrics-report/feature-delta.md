@@ -418,6 +418,8 @@ Wins over what stands above.
 | V17 | **Two charts per page in the PDF**, instead of one (replaces that part of V6, V9 and E13; the PDF stays portrait). One chart left half of the sheet empty. Sections follow each other in the order of the report and move to the next page only when they do not fit whole, so two charts stand on an A4 or Letter page, and one when the reader turns the sheet. No choice on export. A section with a list takes the height its rows need, the list under its chart: a short one shares the page, a long one is the reader's own choice | 2026-12-29 |
 | V18 | **The explanation below the Predictability Score is not printed in the PDF.** It stays on the screen; on paper its room goes to the chart. Work Item Aging is not flatter on paper than the Cycle Time Scatterplot | 2026-12-29 |
 | V19 | **The names of the chart settings stay as built**: Filtered Throughput, WIP limit line, Trend line, Percentiles of, Horizon, Measure | 2026-12-30 |
+| V20 | **The direction of a list is said in plain words**, not "Desc" and "Asc" (replaces those words in the sketch): numbers "Highest first" or "Lowest first", dates "Latest first" or "Earliest first", text "Z to A" or "A to Z", additional fields "High to low, Z to A" or "Low to high, A to Z". The same words as in the line above the table. The maintainer asked for other names or a tooltip; the wording is the host's | 2026-12-30 |
+| V21 | **States and other words in a list are the user's own and can be of any length.** The table never cuts one in the middle while there is room, and never gets wider than the page | 2026-12-30 |
 
 Decided by the host for the lists (B3, 2026-12-30), where the design was silent:
 

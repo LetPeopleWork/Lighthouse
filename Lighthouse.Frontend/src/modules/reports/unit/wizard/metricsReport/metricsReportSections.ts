@@ -1,5 +1,6 @@
 import { useChartUnit } from "../../../../flow-metrics";
 import { chartLabelOf } from "../../metricsReport/chartLabel";
+import { hasRightRowCount } from "../../metricsReport/itemList";
 import { chartNamed } from "../../metricsReport/reportCharts";
 import { sectionNameOf } from "../../metricsReport/sectionName";
 import type {
@@ -83,6 +84,8 @@ export const metricsReportSections: ReportTypeSections<MetricsReportDraft> = {
 	move: (draft, _, id, direction) => withSectionMoved(draft, id, direction),
 	// A report whose every chart is of a later version can still be renamed.
 	mayListNone: isAsStored,
+	isComplete: ({ sections }) =>
+		sections.every(({ list }) => hasRightRowCount(list)),
 	nameOf,
 	withName: (draft, name) => ({ ...draft, name }),
 };

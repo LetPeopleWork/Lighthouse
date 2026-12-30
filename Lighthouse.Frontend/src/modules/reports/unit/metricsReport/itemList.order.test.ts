@@ -5,10 +5,13 @@ import {
 } from "../../../../components/Common/WorkItemsDialog/listColumns";
 import {
 	comparedAs,
+	hasRightRowCount,
 	itemListOf,
 	type ListOrder,
 	listLineOf,
 	listWithColumns,
+	orderChoicesOf,
+	startListOf,
 } from "./itemList";
 
 const item = (id: number, members: object): ListItem =>
@@ -117,5 +120,68 @@ describe("A pick of columns", () => {
 
 	it("changes nothing when no offered column would stay", () => {
 		expect(listWithColumns(list, [], isOffered)).toBeNull();
+	});
+});
+
+describe("The choices of the order", () => {
+	it.each([
+		["cycleTime", "Highest first", "Lowest first"],
+		["workItemAge", "Highest first", "Lowest first"],
+		["sleRisk", "Highest first", "Lowest first"],
+		["size", "Highest first", "Lowest first"],
+		["estimate", "Highest first", "Lowest first"],
+		["startedDate", "Latest first", "Earliest first"],
+		["closedDate", "Latest first", "Earliest first"],
+		["blockedSince", "Latest first", "Earliest first"],
+		["forecasts", "Latest first", "Earliest first"],
+		["id", "Z to A", "A to Z"],
+		["name", "Z to A", "A to Z"],
+		["type", "Z to A", "A to Z"],
+		["state", "Z to A", "A to Z"],
+		["tags", "Z to A", "A to Z"],
+		["parent", "Z to A", "A to Z"],
+		["field:12", "High to low, Z to A", "Low to high, A to Z"],
+	])("say for %s what comes first", (id, descending, ascending) => {
+		expect(orderChoicesOf(columnOf(id).compares)).toEqual({
+			descending,
+			ascending,
+		});
+	});
+});
+
+describe("A new list of a chart whose items are mostly finished", () => {
+	it.each(["cumulative-flow", "work-distribution"])(
+		"of %s starts with the Cycle Time, not the age",
+		(chart) => {
+			const start = startListOf(chart, [
+				"name",
+				"state",
+				"cycleTime",
+				"workItemAge",
+			]);
+
+			expect(start.columns).toEqual(["name", "state", "cycleTime"]);
+			expect(start.orderBy).toBe("cycleTime");
+		},
+	);
+});
+
+describe("The count of rows of a list", () => {
+	it.each([
+		[1, true],
+		[500, true],
+		[null, true],
+		[0, false],
+		[501, false],
+		[2.5, false],
+	])("of %s can be saved: %s", (first, isRight) => {
+		expect(
+			hasRightRowCount({
+				columns: ["name"],
+				orderBy: "name",
+				descending: false,
+				first,
+			}),
+		).toBe(isRight);
 	});
 });

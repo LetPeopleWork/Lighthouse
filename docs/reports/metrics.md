@@ -67,10 +67,14 @@ A section can show a list of the Work Items behind its chart, under the chart or
 The other charts have no list.
 
 - **Columns**: ID, Name, Type, State, Tags, your additional fields, and what the Work Item dialog of that chart shows, such as Cycle Time, Work Item Age, SLE Risk, Blocked since, Size or Forecast. The Forecast column says the date with the highest probability, and that probability. A column of a deleted field is left out.
-- **Order by**: one of the picked columns, **Desc** or **Asc**. Items without a value come last either way.
+- **Order by**: one of the picked columns, and what comes first. Items without a value come last either way.
+  - Numbers, such as Cycle Time, Work Item Age, SLE Risk, Size or Estimate: **Highest first** or **Lowest first**.
+  - Dates, such as Started, Closed, Blocked since or Forecast: **Latest first** or **Earliest first**.
+  - Text, such as ID, Name, Type, State, Tags or Parent: **Z to A** or **A to Z**.
+  - Your additional fields: **High to low, Z to A** or **Low to high, A to Z**.
 - **Show**: **All**, or **First** 1 to 500.
 
-A new list starts with name, state and the chart's own measure, the 10 largest or longest first. For Blocked Over Time that is the Work Item blocked the longest.
+A new list starts with name, state and the chart's own measure, the 10 largest or longest first. The measure of Simplified Cumulative Flow Diagram and Work Distribution is the Cycle Time. For Blocked Over Time that is the Work Item blocked the longest.
 
 The line above the table says how many items are shown and in which order, for example "5 of 23 Work Items, highest SLE Risk first", "5 of 23 Work Items, earliest Blocked since first" or "5 of 23 Work Items, by Name, A to Z". It also says how many items you may not open. If nothing matches, it says "No Work Items match".
 

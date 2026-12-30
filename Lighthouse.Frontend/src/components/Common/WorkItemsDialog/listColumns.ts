@@ -12,6 +12,8 @@ import {
 	cannotBeForecast,
 } from "../../../utils/forecast/cannotForecast";
 
+export type Compared = "numbers" | "dates" | "text";
+
 /** An item with what only a list asks the server for. */
 export type ListItem = IWorkItem & {
 	readonly tags?: readonly string[];
@@ -27,8 +29,8 @@ export interface ListColumn {
 	readonly header: string;
 	readonly valueOf: (item: ListItem) => number | string | null;
 	readonly textOf: (item: ListItem) => string;
-	/** Set where the column is known to hold dates or text; without it the values tell. */
-	readonly compares?: "dates" | "text";
+	/** What the column holds; an additional field has none, and its values tell. */
+	readonly compares?: Compared;
 }
 
 export interface ListColumnWords {
@@ -110,6 +112,7 @@ const numberColumn = (
 	numberFor: (item: ListItem) => number | null,
 ): Column => ({
 	header,
+	compares: "numbers",
 	valueOf: numberFor,
 	textOf: (item) => String(numberFor(item) ?? ""),
 });
@@ -150,6 +153,7 @@ const builtIn: Readonly<Record<string, (words: ListColumnWords) => Column>> = {
 	parent: () => builtInText("Parent", (item) => item.parentWorkItemReference),
 	estimate: () => ({
 		header: "Estimate",
+		compares: "numbers",
 		valueOf: (item) => item.estimate?.value ?? null,
 		textOf: (item) => item.estimate?.displayValue ?? "",
 	}),
@@ -163,6 +167,7 @@ const builtIn: Readonly<Record<string, (words: ListColumnWords) => Column>> = {
 		),
 	sleRisk: ({ getTerm, sleRisk }) => ({
 		header: sleRisk?.headerName ?? `${getTerm(TERMINOLOGY_KEYS.SLE)} Risk`,
+		compares: "numbers",
 		valueOf: (item) => sleRisk?.riskFor(item) ?? null,
 		textOf: (item) => sleRisk?.labelFor(item) ?? "",
 	}),
@@ -175,11 +180,20 @@ const builtIn: Readonly<Record<string, (words: ListColumnWords) => Column>> = {
 	forecasts: forecastColumn,
 };
 
+const FIELD_PREFIX = "field:";
+
+/** The column of an additional field of the unit's own. */
+export const fieldColumnIdOf = (definitionId: number): string =>
+	`${FIELD_PREFIX}${definitionId}`;
+
+export const isFieldColumn = (id: string): boolean =>
+	id.startsWith(FIELD_PREFIX);
+
 const fieldColumn = (
 	id: string,
 	{ fields, fieldsFailed }: ListColumnWords,
 ): Column | undefined => {
-	const definitionId = Number(id.slice("field:".length));
+	const definitionId = Number(id.slice(FIELD_PREFIX.length));
 	const name = fields.find((field) => field.id === definitionId)?.name;
 	const header = name ?? (fieldsFailed ? "Could not load." : undefined);
 	if (header === undefined) return undefined;
@@ -198,7 +212,7 @@ export const listColumnsOf = (
 	words: ListColumnWords,
 ): ListColumn[] =>
 	ids.flatMap((id) => {
-		const column = id.startsWith("field:")
+		const column = isFieldColumn(id)
 			? fieldColumn(id, words)
 			: builtIn[id]?.(words);
 		return column ? [{ id, ...column }] : [];

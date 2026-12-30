@@ -1,4 +1,5 @@
 import type {
+	Compared,
 	ListColumn,
 	ListItem,
 } from "../../../../components/Common/WorkItemsDialog/listColumns";
@@ -32,8 +33,6 @@ const numberOf = (value: Value): number =>
 
 const asText = (one: Value, other: Value): number =>
 	String(one).localeCompare(String(other), undefined, { numeric: true });
-
-export type Compared = "numbers" | "dates" | "text";
 
 const sortValueOf = (item: ListItem, column?: ListColumn): Value | null => {
 	const value = column?.valueOf(item) ?? null;
@@ -93,13 +92,39 @@ export interface ListOrder {
 	readonly compares?: Compared;
 }
 
-const orderInWords = ({ header, descending, compares }: ListOrder): string => {
-	if (compares === "text") {
-		return `by ${header}, ${descending ? "Z to A" : "A to Z"}`;
+/** What comes first, said once for the line above the table and for the settings. */
+const ORDER_WORDS: Record<
+	Compared,
+	{ readonly descending: string; readonly ascending: string }
+> = {
+	numbers: { descending: "highest", ascending: "lowest" },
+	dates: { descending: "latest", ascending: "earliest" },
+	text: { descending: "Z to A", ascending: "A to Z" },
+};
+
+const capitalised = (word: string) =>
+	`${word.charAt(0).toUpperCase()}${word.slice(1)}`;
+
+/** The two choices of the order. Without a kind, as for an additional field, both ways of reading are said. */
+export const orderChoicesOf = (compares: Compared | undefined) => {
+	if (compares === undefined) {
+		return {
+			descending: "High to low, Z to A",
+			ascending: "Low to high, A to Z",
+		};
 	}
-	const [most, least] =
-		compares === "dates" ? ["latest", "earliest"] : ["highest", "lowest"];
-	return `${descending ? most : least} ${header} first`;
+	const { descending, ascending } = ORDER_WORDS[compares];
+	if (compares === "text") return { descending, ascending };
+	return {
+		descending: `${capitalised(descending)} first`,
+		ascending: `${capitalised(ascending)} first`,
+	};
+};
+
+const orderInWords = ({ header, descending, compares }: ListOrder): string => {
+	const kind = compares ?? "numbers";
+	const word = ORDER_WORDS[kind][descending ? "descending" : "ascending"];
+	return kind === "text" ? `by ${header}, ${word}` : `${word} ${header} first`;
 };
 
 /** The line above the table. */
@@ -137,11 +162,23 @@ export const listWithColumns = (
 
 const measureOf = (chart: string, offered: readonly string[]): string => {
 	if (chart.startsWith("feature-size")) return "size";
+	// Nearly all of their items are finished, and a finished item has no age.
+	if (chart === "cumulative-flow" || chart === "work-distribution") {
+		return "cycleTime";
+	}
 	if (chart === "blocked-over-time") return "blockedSince";
 	return offered.includes("workItemAge") ? "workItemAge" : "cycleTime";
 };
 
 const NEW_LIST_LENGTH = 10;
+export const MOST_ROWS = 500;
+
+export const isRowCount = (count: number): boolean =>
+	Number.isInteger(count) && count >= 1 && count <= MOST_ROWS;
+
+/** Whether the count of rows a list was given is one the server takes; no list and every row are. */
+export const hasRightRowCount = (list: ListSettings | null | undefined) =>
+	list?.first === null || list?.first === undefined || isRowCount(list.first);
 
 /** What a new list of a chart starts with, out of the columns the chart offers. */
 export const startListOf = (

@@ -15,15 +15,20 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { useId, useState } from "react";
-import { listColumnsOf } from "../../../../../components/Common/WorkItemsDialog/listColumns";
+import {
+	fieldColumnIdOf,
+	listColumnsOf,
+} from "../../../../../components/Common/WorkItemsDialog/listColumns";
 import { type UnitKey, useItemFields } from "../../../../flow-metrics";
 import {
+	isRowCount,
 	type ListSettings,
 	listWithColumns,
+	MOST_ROWS,
+	orderChoicesOf,
 	startListOf,
 } from "../../metricsReport/itemList";
 
-const MOST_ROWS = 500;
 const ROWS_AT_FIRST = 10;
 const NO_DAYS = { from: "", to: "" };
 
@@ -42,28 +47,30 @@ interface ListChoicesProps {
 	readonly getTerm: (key: string) => string;
 }
 
+/** Hands on whatever is typed; a count the server would refuse is marked here and holds back the save. */
 const RowCount: React.FC<{
 	readonly first: number;
 	readonly onChange: (first: number) => void;
 	readonly disabled: boolean;
 }> = ({ first, onChange, disabled }) => {
 	const [typed, setTyped] = useState(String(first));
+	const isWrong = !isRowCount(first);
 	return (
 		<TextField
 			type="number"
 			size="small"
-			value={typed}
+			// What was typed stays as typed, unless the count was changed from elsewhere.
+			value={Number(typed) === first ? typed : String(first)}
 			disabled={disabled}
+			error={isWrong}
+			helperText={isWrong ? `1 to ${MOST_ROWS}` : undefined}
 			sx={{ width: 100 }}
 			slotProps={{
 				htmlInput: { min: 1, max: MOST_ROWS, "aria-label": "Number of rows" },
 			}}
 			onChange={(event) => {
 				setTyped(event.target.value);
-				const count = Number(event.target.value);
-				if (Number.isInteger(count) && count >= 1 && count <= MOST_ROWS) {
-					onChange(count);
-				}
+				onChange(Number(event.target.value));
 			}}
 		/>
 	);
@@ -78,12 +85,15 @@ const ListDetails: React.FC<
 	const id = useId();
 	const { fields, isPending, isFailed } = useItemFields(unit, NO_DAYS, true);
 	const columns = listColumnsOf(
-		[...offered, ...fields.map((field) => `field:${field.id}`)],
+		[...offered, ...fields.map((field) => fieldColumnIdOf(field.id))],
 		{ getTerm, fields },
 	);
 	const headerOf = (columnId: string) =>
 		columns.find((column) => column.id === columnId)?.header;
 	const known = list.columns.filter((columnId) => headerOf(columnId));
+	const orderWords = orderChoicesOf(
+		columns.find((column) => column.id === list.orderBy)?.compares,
+	);
 
 	const pick = (picked: string[]) => {
 		const next = listWithColumns(list, picked, (columnId) =>
@@ -143,8 +153,8 @@ const ListDetails: React.FC<
 					}
 				>
 					{[
-						["desc", "Desc"],
-						["asc", "Asc"],
+						["desc", orderWords.descending],
+						["asc", orderWords.ascending],
 					].map(([value, label]) => (
 						<FormControlLabel
 							key={value}
@@ -161,7 +171,7 @@ const ListDetails: React.FC<
 				<RadioGroup
 					row
 					aria-labelledby={`${id}-rows`}
-					value={list.first ? "first" : "all"}
+					value={(list.first ?? null) === null ? "all" : "first"}
 					onChange={(event) =>
 						set({
 							...list,
@@ -182,13 +192,13 @@ const ListDetails: React.FC<
 						/>
 					))}
 				</RadioGroup>
-				{list.first ? (
+				{(list.first ?? null) === null ? null : (
 					<RowCount
-						first={list.first}
+						first={list.first as number}
 						disabled={disabled}
 						onChange={(first) => set({ ...list, first })}
 					/>
-				) : null}
+				)}
 			</Stack>
 		</Stack>
 	);
@@ -206,7 +216,7 @@ const ListChoices: React.FC<ListChoicesProps> = ({
 	getTerm,
 }) => (
 	<>
-		<Stack direction="row">
+		<Stack direction="row" spacing={2}>
 			<FormControlLabel
 				label="Show chart"
 				control={
