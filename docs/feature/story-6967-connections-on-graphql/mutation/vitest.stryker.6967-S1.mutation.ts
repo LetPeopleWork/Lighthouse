@@ -31,6 +31,7 @@ export default defineConfig({
 			"src/pages/Settings/Connections/ConnectionsSettings.inUse.test.tsx",
 			"src/pages/Settings/Connections/ConnectionsSettings.list.test.tsx",
 			"src/pages/Settings/Connections/ConnectionsSettings.test.tsx",
+			"src/pages/Settings/Connections/useConnectionDeletion.test.tsx",
 			"src/pages/Settings/Organization/ConnectionAdditionalFields.guards.test.tsx",
 			"src/pages/Settings/Organization/ConnectionAdditionalFields.test.tsx",
 			"src/pages/Settings/Organization/ConnectionMappingTab.states.test.tsx",

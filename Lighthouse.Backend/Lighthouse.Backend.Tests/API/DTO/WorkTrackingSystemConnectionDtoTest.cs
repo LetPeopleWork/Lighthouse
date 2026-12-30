@@ -171,6 +171,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
                 .SetName("A Jira OAuth connection not signed in yet shows no rights and needs no write consent");
             yield return new TestCaseData(AuthenticationMethodKeys.AzureDevOpsPat, false, null, WriteBack.Mapped, null, false)
                 .SetName("A personal access token connection shows no rights and needs no write consent");
+            yield return new TestCaseData(AuthenticationMethodKeys.AzureDevOpsPat, true, WorkItemRights.Read, WriteBack.Mapped, null, false)
+                .SetName("A connection that changed from a sign-in to a token shows no rights of the sign-in it left behind and asks for no consent");
         }
 
         [TestCaseSource(nameof(WriteConsentCases))]
