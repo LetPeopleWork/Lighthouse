@@ -586,7 +586,7 @@ describe("The settings of a section's list", () => {
 		await userEvent.click(screen.getByRole("combobox", { name: "Columns" }));
 		await userEvent.click(screen.getByRole("option", { name: /cycle ?time/i }));
 		await userEvent.keyboard("{Escape}");
-		await userEvent.click(screen.getByRole("radio", { name: /^Asc/ }));
+		await userEvent.click(screen.getByRole("radio", { name: "A to Z" }));
 		const count = screen.getByDisplayValue("5");
 		await userEvent.tripleClick(count);
 		await userEvent.keyboard("7");
