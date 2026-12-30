@@ -10,8 +10,6 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 {
     public class FeatureRepository : RepositoryBase<Feature>, IFeatureRepository
     {
-        private const int MostReadsOfAList = 3;
-
         private readonly IFeatureOrdering featureOrdering;
 
         public FeatureRepository(LighthouseAppContext context, IFeatureOrdering featureOrdering, ILogger<FeatureRepository> logger) : base(context, (context) => context.Features, logger)
@@ -21,12 +19,12 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 
         public override IEnumerable<Feature> GetAll()
         {
-            return featureOrdering.Order(GetFeatures().ToList());
+            return featureOrdering.Order(GetFeatures().ReadWhole());
         }
 
         protected override IQueryable<Feature> GetAllByPredicate(Expression<Func<Feature, bool>> predicate)
         {
-            return featureOrdering.Order(GetFeatures().Where(predicate).AsEnumerable()).AsQueryable();
+            return featureOrdering.Order(GetFeatures().Where(predicate).ReadWhole()).AsQueryable();
         }
 
         public override Feature? GetById(int id)
@@ -96,7 +94,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             => [.. GetAllByPredicate(predicate)];
 
         private List<Feature> WholeFeaturesOfUpperUnit(int upperUnitId, Expression<Func<Feature, bool>> alsoMatching)
-            => [.. featureOrdering.Order(OfUpperUnit(GetFeatures(), upperUnitId).Where(alsoMatching).AsEnumerable())];
+            => [.. featureOrdering.Order(OfUpperUnit(GetFeatures(), upperUnitId).Where(alsoMatching).ReadWhole())];
 
         public IReadOnlyList<Feature> FeaturesOfUpperUnit(int upperUnitId)
             => UntrackedListRead(OfUpperUnit(GetFeatures(), upperUnitId));
@@ -118,7 +116,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
         }
 
         public IReadOnlyList<Feature> EveryFeatureClaimedBy(int upperUnitId)
-            => [.. featureOrdering.Order(ClaimedBy(GetFeatures(), upperUnitId).AsEnumerable())];
+            => [.. featureOrdering.Order(ClaimedBy(GetFeatures(), upperUnitId).ReadWhole())];
 
         public IReadOnlyDictionary<string, int> ClaimedButHeldElsewhere(int upperUnitId)
             => ClaimedBy(Context.Features.AsNoTracking(), upperUnitId)
@@ -146,21 +144,7 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             => UntrackedListRead(GetFeatures().Where(feature => feature.FeatureWork.Any(work => work.TeamId == leafUnitId)));
 
         private List<Feature> UntrackedListRead(IQueryable<Feature> features)
-            => [.. featureOrdering.Order(ReadAgainWhenChangedMeanwhile(features.AsNoTrackingWithIdentityResolution()))];
-
-        // A Feature and its work come from separate statements. On Postgres a refresh can store new Features between
-        // them, and the read then fails although nothing is wrong. Nothing is tracked here, so reading again is safe.
-        private static List<Feature> ReadAgainWhenChangedMeanwhile(IQueryable<Feature> features, int readsLeft = MostReadsOfAList)
-        {
-            try
-            {
-                return [.. features];
-            }
-            catch (DbQueryConcurrencyException) when (readsLeft > 1)
-            {
-                return ReadAgainWhenChangedMeanwhile(features, readsLeft - 1);
-            }
-        }
+            => [.. featureOrdering.Order(features.AsNoTrackingWithIdentityResolution().ReadWhole())];
 
         public IReadOnlyList<FeatureParent> ParentsOf(IReadOnlyCollection<string> referenceIds)
         {
