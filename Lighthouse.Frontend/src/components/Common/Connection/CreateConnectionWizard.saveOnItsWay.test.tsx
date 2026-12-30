@@ -189,6 +189,52 @@ it("opens no sign-in window for a person who went back before it was known where
 	expect(popup).not.toHaveBeenCalled();
 });
 
+it.each([
+	["a check that fails", withAToken, "check"],
+	["the address to sign in at, which fails", withASignIn, "whereToSignIn"],
+	["the sign-in window, which ends well", withASignIn, "window"],
+] as const)(
+	"stays on the step the person went back to, without a message, once %s is answered",
+	async (_what, trackers, late) => {
+		const check = onItsWay<IConnectionValidationResult>();
+		const whereToSignIn = onItsWay<{ authorizationUrl: string }>();
+		const signInWindow = onItsWay<{ status: string }>();
+		popup.mockImplementation(signInWindow.ask);
+		await openTheWizard(trackers, {
+			check: check.ask,
+			askWhereToSignIn:
+				late === "whereToSignIn" ? whereToSignIn.ask : undefined,
+		});
+		await fillIn();
+		await press("Next");
+		await press("Back");
+
+		const failure = () => Promise.reject(new ApiError(502, "No answer."));
+		if (late === "check") {
+			await check.answers(0, failure());
+		} else if (late === "whereToSignIn") {
+			await whereToSignIn.answers(0, failure());
+		} else {
+			await signInWindow.answers(0, { status: "success" });
+		}
+
+		expect(button("Linear")).toBeEnabled();
+		expect(screen.queryByText("No answer.")).not.toBeInTheDocument();
+	},
+);
+
+it("offers Next again once a check was refused", async () => {
+	const check = onItsWay<IConnectionValidationResult>();
+	await openTheWizard(withAToken, { check: check.ask });
+	await fillIn();
+	await press("Next");
+
+	await check.answers(0, { isValid: false, message: "Wrong token." });
+
+	expect(screen.getByText("Wrong token.")).toBeInTheDocument();
+	expect(button("Next")).toBeEnabled();
+});
+
 it("starts no second sign-in while the window of the first one is still open", async () => {
 	popup.mockReturnValue(new Promise(() => {}));
 	await openTheWizard(withASignIn, {});

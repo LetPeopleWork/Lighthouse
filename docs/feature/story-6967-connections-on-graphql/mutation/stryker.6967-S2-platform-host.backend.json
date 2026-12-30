@@ -17,7 +17,7 @@
       "break": 0
     },
     "coverage-analysis": "perTest",
-    "test-case-filter": "(FullyQualifiedName~.OnlyTrackerQuestionsMayTakeLongerTest|FullyQualifiedName~.CallersMistakeOverGraphQlTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "test-case-filter": "(FullyQualifiedName~.GraphQlApiTest|FullyQualifiedName~.OnlyTrackerQuestionsMayTakeLongerTest|FullyQualifiedName~.CallersMistakeOverGraphQlTest|FullyQualifiedName~.TrackerQuestionsTest|FullyQualifiedName~.UnexpectedGraphQlErrorsTest|FullyQualifiedName~.CreatingCheckingAndEditingConnectionsOverGraphQlTest|FullyQualifiedName~.ConnectionListAndDeletionOverGraphQlTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
     "reporters": [
       "progress",
       "json",
