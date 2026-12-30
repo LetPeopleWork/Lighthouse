@@ -128,6 +128,7 @@ export default defineConfig({
 			"src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.choices.test.tsx",
 			"src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.test.tsx",
 			"src/modules/reports/unit/wizard/metricsReport/CreatingAMetricsReport.test.tsx",
+			"src/modules/reports/unit/wizard/metricsReport/listChoices.test.tsx",
 			"src/modules/reports/unit/wizard/metricsReport/metricsReportChangeLaws.test.ts",
 			"src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.test.ts",
 			"src/modules/reports/unit/wizard/metricsReport/metricsReportSections.test.ts",
