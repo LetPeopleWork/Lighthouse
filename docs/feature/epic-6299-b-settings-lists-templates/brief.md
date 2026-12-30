@@ -25,12 +25,18 @@ None.
 Outcome
 
 ```text
-A section's settings open under its row in the step Sections, one section at a time. A section without settings offers none. Each chart offers only what the table 'Which chart has which setting' with V10 to V15 gives it, and only the regular percentiles. Filtered throughput is offered as on the Metrics tab: with Premium and a forecast filter on the unit. A section added newly starts as the chart looks on the Metrics tab
+A section's settings open under its row in the step Sections, one section at a time. Every section of a metrics report has settings, since each can have a title of its own; a chart without choices of its own offers only the title and, where it has items, its list. Each chart offers only what the table 'Which chart has which setting' with V10 to V15 gives it, and only the regular percentiles. Filtered throughput is offered as on the Metrics tab: with Premium and a forecast filter on the unit. A section added newly starts as the chart looks on the Metrics tab
 ```
 
 #### Amendment
 
-None.
+```text
+Maintainer decision V15 of 2026-12-29 in docs/feature/epic-6299-metrics-report/feature-delta.md
+```
+
+```text
+Every section of a metrics report can have a title of its own, so no section of it is without settings
+```
 
 ### P2
 
@@ -85,12 +91,18 @@ None.
 Outcome
 
 ```text
-The user picks the list's columns from the fields Lighthouse knows of an item, additional fields included, orders by any picked column, ascending or descending, and shows all items or the first N. It starts with a sensible set, and shows nothing about a person unless the user picks a field that holds one
+The user picks the list's columns from the fields Lighthouse knows of an item, additional fields included, orders by any picked column in a direction said in plain words (highest or lowest first for numbers, latest or earliest first for dates, A to Z or Z to A for text, high to low, Z to A or low to high, A to Z for additional fields), and shows all items or the first N. It starts with a sensible set, and shows nothing about a person unless the user picks a field that holds one
 ```
 
 #### Amendment
 
-None.
+```text
+Maintainer decision V20 of 2026-12-30 in the same feature-delta; the exact words are the host's
+```
+
+```text
+The direction of a list is said in plain words, not as ascending or descending
+```
 
 ### P7
 
@@ -157,12 +169,18 @@ None.
 Outcome
 
 ```text
-A metrics report is created for several units at once. The wizard offers only the charts every picked unit has, and no named Cycle Time. A unit that already has its one free report is refused with the reason while the others are created
+A metrics report is created for several units at once. The wizard asks for the units last, so it offers the charts, settings and columns that every level has on which the user may create a report, with no named Cycle Time, no additional field, no choice of what Feature Size is drawn against and no Filtered Throughput. A unit that is refused, for whatever reason, is named with its reason while the others get their report
 ```
 
 #### Amendment
 
-None.
+```text
+Decided by the host for several units (B4, 2026-12-30) in the same feature-delta; a host decision, not the maintainer's
+```
+
+```text
+No unit is known while the sections are picked, and creating for several units needs Premium, so the free limit cannot refuse a unit there
+```
 
 ### P13
 

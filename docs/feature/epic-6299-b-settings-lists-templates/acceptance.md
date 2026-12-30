@@ -2845,6 +2845,26 @@ yes
 
 None.
 
+#### E19
+
+##### Promises
+
+P12
+
+```text
+A metrics report is created for several units at once; the wizard offers only the charts that every level has on which the user may create a report, with no named Cycle Time, no additional field, no choice of what Feature Size is drawn against and no Filtered Throughput; a unit that is refused, for whatever reason, is named with its reason while the others get their report.
+```
+
+```text
+The probe sees the levels and rights it sets up itself; that the refusal reason is right for every possible cause is proven by the tests.
+```
+
+yes
+
+yes
+
+None.
+
 ### Waivers
 
 None.

@@ -1158,8 +1158,8 @@
 "B": 5,
 "C": 11,
 "D": 4,
-"E": 18,
-"F": 727,
+"E": 19,
+"F": 738,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -4805,6 +4805,16 @@
 "P13"
 ],
 "text": "F376"
+},
+{
+"blocking": "yes",
+"id": "E19",
+"isolated": "yes",
+"lacuna": "F738",
+"promises": [
+"P12"
+],
+"text": "F737"
 }
 ]
 },
@@ -4854,7 +4864,6 @@
 "F137": "a setting stored by a later version",
 "F138": "settings from wizard to page and PDF",
 "F139": "closed catalog table refused at save",
-"F14": "A metrics report is created for several units at once. The wizard offers only the charts every picked unit has, and no named Cycle Time. A unit that already has its one free report is refused with the reason while the others are created",
 "F140": "every value of the table is offered by the Settings panel",
 "F141": "createReport/editReport -> report.metrics -> ChartInAFrame/PrintedChart",
 "F142": "Not applicable: synchronous functions; loading and failure end states are the existing frame's",
@@ -5018,7 +5027,6 @@
 "F297": "Several units: MetricsReportTemplate.IsForOneUnitOnly becomes false; the bulk wizard offers the charts and columns every picked unit's level has, no named Cycle Time, no field column, filtered throughput only when every picked unit allows it; a start drops what is not offered. ReportBulkCommands creates one report per unit with the same layout; the existing one-free-report-per-type policy refuses a unit with the reason while the others are created.",
 "F298": "Verified for several units: ReportBulkCommands needs no change. Changes: MetricsReportTemplate.IsForOneUnitOnly false (MetricsReportTemplateTest may state the old value and is edited with it); useBulkReportCreation sends metrics and the notes choice, not only templateKey and shownMetricKeys; reportsAcrossUnitsDocuments asks charts, settings and columns of the templates.",
 "F299": "Usage event names keep numbers 0 to 20 when the bulk usage event test moves off the host; sections of a metrics report are not sent. Supports the acceptance designer may add: the start type and an optional starts member on ReportTypeDefinition, an empty StartFrom.",
-"F3": "A section's settings open under its row in the step Sections, one section at a time. A section without settings offers none. Each chart offers only what the table 'Which chart has which setting' with V10 to V15 gives it, and only the regular percentiles. Filtered throughput is offered as on the Metrics tab: with Premium and a forecast filter on the unit. A section added newly starts as the chart looks on the Metrics tab",
 "F30": "Story 7001: a user starts from a ready-made template, and creates a metrics report for several units at once",
 "F300": "S4 retires the row A_metrics_report_is_neither_offered_nor_made_for_several_units_at_once of Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs (first half, examined and closed before S4 starts); the S4 oracle states the opposite: a metrics report is offered and made for several units.",
 "F301": "no shared start control",
@@ -5461,14 +5469,24 @@
 "F725": "Only its row is not created; the others are",
 "F726": "A unit that disappears does not stop the run",
 "F727": "Already proven by BulkReportOwnerDeletedMidRunOnPostgresTests, run with a Then & Now report; the per-unit loop that handles it does not depend on the report type",
+"F728": "A section's settings open under its row in the step Sections, one section at a time. Every section of a metrics report has settings, since each can have a title of its own; a chart without choices of its own offers only the title and, where it has items, its list. Each chart offers only what the table 'Which chart has which setting' with V10 to V15 gives it, and only the regular percentiles. Filtered throughput is offered as on the Metrics tab: with Premium and a forecast filter on the unit. A section added newly starts as the chart looks on the Metrics tab",
+"F729": "Maintainer decision V15 of 2026-12-29 in docs/feature/epic-6299-metrics-report/feature-delta.md",
 "F73": "flat wire input",
+"F730": "Every section of a metrics report can have a title of its own, so no section of it is without settings",
+"F731": "The user picks the list's columns from the fields Lighthouse knows of an item, additional fields included, orders by any picked column in a direction said in plain words (highest or lowest first for numbers, latest or earliest first for dates, A to Z or Z to A for text, high to low, Z to A or low to high, A to Z for additional fields), and shows all items or the first N. It starts with a sensible set, and shows nothing about a person unless the user picks a field that holds one",
+"F732": "Maintainer decision V20 of 2026-12-30 in the same feature-delta; the exact words are the host's",
+"F733": "The direction of a list is said in plain words, not as ascending or descending",
+"F734": "A metrics report is created for several units at once. The wizard asks for the units last, so it offers the charts, settings and columns that every level has on which the user may create a report, with no named Cycle Time, no additional field, no choice of what Feature Size is drawn against and no Filtered Throughput. A unit that is refused, for whatever reason, is named with its reason while the others get their report",
+"F735": "Decided by the host for several units (B4, 2026-12-30) in the same feature-delta; a host decision, not the maintainer's",
+"F736": "No unit is known while the sections are picked, and creating for several units needs Premium, so the free limit cannot refuse a unit there",
+"F737": "A metrics report is created for several units at once; the wizard offers only the charts that every level has on which the user may create a report, with no named Cycle Time, no additional field, no choice of what Feature Size is drawn against and no Filtered Throughput; a unit that is refused, for whatever reason, is named with its reason while the others get their report.",
+"F738": "The probe sees the levels and rights it sets up itself; that the refusal reason is right for every possible cause is proven by the tests.",
 "F74": "flat wire output",
 "F75": "carries title, settings or the offered setting names",
 "F76": "no carrier gives a body its settings from outside; PaperContext owns only paper layout",
 "F77": "draws its control only with a setter; plain legend otherwise",
 "F78": "background comes from the setting in a report",
 "F79": "starting visibility can be given from outside",
-"F8": "The user picks the list's columns from the fields Lighthouse knows of an item, additional fields included, orders by any picked column, ascending or descending, and shows all items or the first N. It starts with a sensible set, and shows nothing about a person unless the user picks a field that holds one",
 "F80": "reads the named Cycle Time through useChartChoice; says a lost one",
 "F81": "takes heading and settings, provides the context",
 "F82": "no namer of copies or titles exists",
@@ -5532,9 +5550,13 @@
 ],
 "promises": [
 {
+"amendment": {
+"authority": "F729",
+"reason": "F730"
+},
 "id": "P1",
 "kind": "Outcome",
-"text": "F3"
+"text": "F728"
 },
 {
 "id": "P2",
@@ -5557,9 +5579,13 @@
 "text": "F7"
 },
 {
+"amendment": {
+"authority": "F732",
+"reason": "F733"
+},
 "id": "P6",
 "kind": "Outcome",
-"text": "F8"
+"text": "F731"
 },
 {
 "id": "P7",
@@ -5587,9 +5613,13 @@
 "text": "F13"
 },
 {
+"amendment": {
+"authority": "F735",
+"reason": "F736"
+},
 "id": "P12",
 "kind": "Outcome",
-"text": "F14"
+"text": "F734"
 },
 {
 "id": "P13",
