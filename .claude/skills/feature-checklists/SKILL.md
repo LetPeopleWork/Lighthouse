@@ -16,7 +16,7 @@ Record the answers in `docs/feature/<feature>/feature-delta.md` under `### DISCU
 | Item | The question |
 |---|---|
 | RBAC impact | Does the feature add an action, a page or data that needs a permission? Which scope (team, portfolio, system) and which role? All gating goes through `IRbacAdministrationService` and `useRbac()`. |
-| Lighthouse-Clients CLI / MCP | Does an API route or DTO change? If so, which client command or MCP tool must follow, and does it need a client version bump? |
+| Lighthouse-Clients CLI / MCP | The clients are being retired: nothing new is added to them. Does the feature remove or change an API route or DTO that an existing command or tool uses? If so, name the smallest fix that keeps it working. Otherwise "N/A, because the clients are being retired". |
 | Website marketing surface | Is this a capability worth a line or a page on the website? Which asset does it hot-link from `docs/assets/`? |
 | Context map | Which bounded contexts it touches, new glossary terms, domain events, and the UI surface (ADR-270, ADR-271). |
 
@@ -32,7 +32,7 @@ delivered, the commits, and anything knowingly left open.
 | Screenshots | Which `@screenshot` tests must be added or re-run? One per theme; run them with `--grep` on the one test, never the whole suite. **When an Epic is split into several features, do not regenerate screenshots per feature:** list the affected tests and answer "deferred to the Epic end"; they run once when the Epic's last feature is finalized. |
 | Demo data | Does the demo data show the feature? Guarded by `DemoDataFactoryTest`. |
 | Website assets | Does any asset the website hot-links from `docs/assets/` change? |
-| Clients (CLI, MCP) | Did DISCUSS's client answer ship, and is the client release noted? |
+| Clients (CLI, MCP) | Do the existing commands and tools still work? Only a fix DISCUSS named is due, never a new command, tool or field. Otherwise "N/A, because the clients are being retired". |
 | Context map, `ARCHITECTURE.md` | Do ADR-270 and `ARCHITECTURE.md` §4 match what shipped? Update them in this commit. |
 | Usage-data event | Is the event emitted and listed in `docs/settings/usagedata.md`? |
 | Expensive tests in the area | Was every test on the feature's list (`feature-delta.md`, see CLAUDE.md) moved down, or does it carry a reason to stay? Backend: name any class still on `HostUsersStillToMove` and where its move runs. Frontend: name each listed component test file with its time before and after. |
