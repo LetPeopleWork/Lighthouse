@@ -1,0 +1,88 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6967-S1.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 4,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": true,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/components/Common/Connections/ReconnectBanner.tsx:11-15",
+		"src/components/Common/Connections/WriteConsentAlert.tsx:6-9",
+		"src/components/Common/Connections/WriteConsentAlert.tsx:13-20",
+		"src/components/Common/Connections/WriteConsentAlert.tsx:23-24",
+		"src/components/Common/Connections/WriteConsentAlert.tsx:57-57",
+		"src/components/Common/CouldNotLoad/CouldNotLoad.tsx:7-15",
+		"src/components/Common/CouldNotLoad/CouldNotLoad.tsx:24-24",
+		"src/components/Common/DeleteConfirmationDialog/DeleteConfirmationDialog.tsx:23-24",
+		"src/components/Common/DeleteConfirmationDialog/DeleteConfirmationDialog.tsx:35-35",
+		"src/components/Common/DeleteConfirmationDialog/DeleteConfirmationDialog.tsx:76-76",
+		"src/hooks/useConfiguredConnections.ts:1-5",
+		"src/hooks/useConfiguredConnections.ts:13-23",
+		"src/hooks/useConfiguredConnections.ts:27-30",
+		"src/hooks/useConfiguredConnections.ts:38-49",
+		"src/hooks/useConfiguredConnections.ts:51-51",
+		"src/hooks/useConfiguredConnections.ts:58-60",
+		"src/hooks/useConfiguredConnections.ts:68-70",
+		"src/hooks/useConfiguredConnections.ts:76-83",
+		"src/modules/connections/ConnectionsApi.ts",
+		"src/modules/connections/changes/deleteConnection.ts",
+		"src/modules/connections/index.ts",
+		"src/modules/connections/reads/connectionFromAnswer.ts",
+		"src/modules/connections/reads/connectionsQuery.ts",
+		"src/modules/connections/reads/useConnections.ts",
+		"src/pages/Settings/Connections/ConnectionsSettings.tsx:17-17",
+		"src/pages/Settings/Connections/ConnectionsSettings.tsx:22-22",
+		"src/pages/Settings/Connections/ConnectionsSettings.tsx:36-39",
+		"src/pages/Settings/Connections/ConnectionsSettings.tsx:42-42",
+		"src/pages/Settings/Connections/ConnectionsSettings.tsx:44-44",
+		"src/pages/Settings/Connections/ConnectionsSettings.tsx:56-56",
+		"src/pages/Settings/Connections/ConnectionsSettings.tsx:58-59",
+		"src/pages/Settings/Connections/ConnectionsSettings.tsx:129-129",
+		"src/pages/Settings/Connections/ConnectionsSettings.tsx:141-141",
+		"src/pages/Settings/Connections/ConnectionsSettings.tsx:209-213",
+		"src/pages/Settings/Connections/ConnectionsSettings.tsx:219-219",
+		"src/pages/Settings/Connections/ConnectionsSettings.tsx:237-241",
+		"src/pages/Settings/Connections/ConnectionsSettings.tsx:281-282",
+		"src/pages/Settings/Connections/ConnectionsSettings.tsx:288-312",
+		"src/pages/Settings/Connections/useConnectionDeletion.ts",
+		"src/pages/Settings/Organization/ConnectionAdditionalFields.tsx:12-12",
+		"src/pages/Settings/Organization/ConnectionMappingPanel.tsx:6-7",
+		"src/pages/Settings/Organization/ConnectionMappingPanel.tsx:42-47",
+		"src/pages/Settings/Organization/ConnectionMappingTab.tsx:7-8",
+		"src/pages/Settings/Organization/ConnectionMappingTab.tsx:32-35",
+		"src/pages/Settings/Organization/ConnectionWriteBack.tsx:5-5",
+		"src/services/Api/ApiServiceContext.ts:3-6",
+		"src/services/Api/ApiServiceContext.ts:117-117",
+		"src/services/Api/ApiServiceContext.ts:154-154"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6967-S1-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6967-S1",
+	"incrementalFile": "reports/mutation/stryker-incremental-6967-S1.json"
+}

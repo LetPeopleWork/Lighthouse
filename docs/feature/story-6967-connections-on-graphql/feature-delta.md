@@ -348,6 +348,13 @@ Found while the design was recorded in nwdes. No decision changed.
 - **The sign-in has no field `state`.** REST has no such value; "needs reconnect" and "needs consent" say all that a page shows.
 - **Two more frontend files belong to S1:** `ApiServiceContext.tsx` and `MockApiServiceProvider`, because the new port is handed to the pages there, as `ReportsApi` is.
 
+### How the slices are checked (2026-12-30)
+
+- **Maintainer:** the full suite runs once per slice; small fixes after it get the tests they affect plus both builds. Mutation testing runs per changed module, 80 % each, with a second look at
+  survivors. Both rules are in the project files.
+- **Host:** the implementer may add tests outside the declared files when a defect would otherwise go unseen, and may refactor what the slice touches inside its commit.
+- **S1, accepted:** when a delete is refused after its dialog was cancelled, nobody is told; the connection stays in the list.
+
 ### Real trackers (maintainer, 2026-12-30)
 
 - **The existing Playwright specs that use a live tracker are the proof for real trackers**, not the OAuth one: `ado`, `jira`, `linear`, `servicenow`, and `csv` with them. The page objects

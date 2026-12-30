@@ -1,0 +1,51 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/WorkTrackingSystemConnectionDto.cs",
+      "**/API/DTO/WorkTrackingSystemConnectionOptionDto.cs",
+      "**/API/WorkTrackingSystemConnectionController.cs",
+      "**/API/WorkTrackingSystemConnectionsController.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionFields.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionLoader.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionOption.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionSecretState.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionSignIn.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionType.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/DeleteConnectionField.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/DeleteConnectionPayload.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/DeleteConnectionRefusal.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/DeleteConnectionRefusalReason.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/GrantedRights.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/Tracker.cs",
+      "**/Modules/TrackerIntegration/Application/ConnectionList.cs",
+      "**/Modules/TrackerIntegration/Application/ConnectionRemoval.cs",
+      "**/Modules/TrackerIntegration/Application/ConnectionRemovalOutcome.cs",
+      "**/Modules/TrackerIntegration/Application/ConnectionSignInState.cs",
+      "**/Modules/TrackerIntegration/Application/ListedConnection.cs",
+      "**/Modules/TrackerIntegration/Application/ListedConnectionOption.cs",
+      "**/Modules/TrackerIntegration/Contracts/ConnectionKey.cs",
+      "**/Modules/TrackerIntegration/Contracts/IConnectionKey.cs",
+      "**/Modules/TrackerIntegration/Contracts/LevelReach.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.ConnectionListAndDeletionOverGraphQlTest|FullyQualifiedName~.ConnectionLoaderTest|FullyQualifiedName~.ConnectionOptionTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerTest|FullyQualifiedName~.WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~.ConnectionReadIsReadOnlyTest|FullyQualifiedName~.ConnectionInUseRefusalTest|FullyQualifiedName~.WorkTrackingSystemConnectionDtoTest|FullyQualifiedName~.ConnectionSaveOptionsTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerWriteBackTest|FullyQualifiedName~.WriteBackLicenseGateTest|FullyQualifiedName~.HighestFillablePlaceDtoTest|FullyQualifiedName~.ConnectionDefaultsDtoTest|FullyQualifiedName~.WriteBackMappingDefinitionDtoTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
