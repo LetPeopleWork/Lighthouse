@@ -46,15 +46,22 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
 
         protected async Task GivenConnectionsCanBeAsked()
         {
-            log.Lines.Clear();
             await GivenAccessRulesAreOn(services =>
             {
                 services.AddTrackerIntegration(new ConfigurationBuilder().Build());
                 services.AddOrganisationSetup();
                 services.AddSingleton<ICryptoService, SomeSecretsCannotBeRead>();
-                services.AddSingleton<ILoggerProvider>(log);
+                KeepEveryLineLogged(services);
                 services.ConfigureDbContext<LighthouseAppContext>(options => options.AddInterceptors(commands));
             });
+        }
+
+        /// <summary>Starts an empty log that keeps the lines of every level, also those an installation shows only when it is asked to.</summary>
+        protected void KeepEveryLineLogged(IServiceCollection services)
+        {
+            log.Lines.Clear();
+            services.AddLogging(logging => logging.SetMinimumLevel(LogLevel.Trace));
+            services.AddSingleton<ILoggerProvider>(log);
         }
 
         protected Task GivenConnections(params WorkTrackingSystemConnection[] connections)

@@ -54,10 +54,11 @@ namespace Lighthouse.Backend.Tests.Platform.Host
 
         [TestCase("query Slow { somethingSlow }", TestName = "A read that asks no tracker is ended after thirty seconds")]
         [TestCase("mutation Slow { changeSomethingSlowly }", TestName = "A change that asks no tracker is ended after thirty seconds")]
+        [TestCase("query Slow { somethingSlow } mutation NotAsked($connection: ConnectionToCheck!) { checkConnection(connection: $connection) { code message technicalDetails field } }", TestName = "A read sent along with a check that is not the one asked is ended after thirty seconds")]
         public async Task A_request_that_asks_no_tracker_is_ended_after_thirty_seconds(string request)
         {
-            var asked = WhenAsked(Alex, request);
-            await slow.Started.WaitAsync(Patience);
+            var asked = WhenTheOperationIsAsked(Alex, request, "Slow");
+            await Task.WhenAny(asked, slow.Started).WaitAsync(Patience);
 
             clock.Advance(TimeSpan.FromSeconds(29));
             var endedEarly = slow.WasEnded;

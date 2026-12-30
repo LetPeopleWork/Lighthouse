@@ -286,13 +286,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F598",
+"still_passes_if": "F690",
 "test": "A_check_that_succeeds_says_so_after_asking_the_tracker_with_what_was_entered_and_stores_nothing",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
 },
-"expected": "F596",
-"stimulus": "F595",
-"user_result": "F597"
+"expected": "F688",
+"stimulus": "F687",
+"user_result": "F689"
 },
 {
 "covers": [
@@ -314,13 +314,13 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F606",
-"test": "A_check_of_a_stored_connection_at_its_address_uses_the_stored_secret_nobody_typed_again",
+"still_passes_if": "F694",
+"test": "A_check_of_a_stored_connection_at_its_address_uses_the_typed_secret_or_else_the_stored_one",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
 },
-"expected": "F604",
-"stimulus": "F603",
-"user_result": "F605"
+"expected": "F692",
+"stimulus": "F691",
+"user_result": "F693"
 },
 {
 "covers": [
@@ -332,13 +332,13 @@
 "obligations": [
 "L3"
 ],
-"still_passes_if": "F610",
+"still_passes_if": "F698",
 "test": "A_check_of_a_stored_connection_at_another_address_asks_for_the_secret_or_the_sign_in_and_not_the_tracker",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
 },
-"expected": "F608",
-"stimulus": "F607",
-"user_result": "F609"
+"expected": "F696",
+"stimulus": "F695",
+"user_result": "F697"
 },
 {
 "covers": [
@@ -491,12 +491,12 @@
 "obligations": [
 "L3"
 ],
-"still_passes_if": "F650",
+"still_passes_if": "F700",
 "test": "A_secret_is_in_no_answer_no_error_and_no_line_of_the_log",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
 },
 "expected": "F648",
-"stimulus": "F647",
+"stimulus": "F699",
 "user_result": "F649"
 },
 {
@@ -508,12 +508,12 @@
 "obligations": [
 "L6"
 ],
-"still_passes_if": "F654",
+"still_passes_if": "F702",
 "test": "A_request_that_asks_no_tracker_is_ended_after_thirty_seconds",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/OnlyTrackerQuestionsMayTakeLongerTest.cs"
 },
 "expected": "F652",
-"stimulus": "F651",
+"stimulus": "F701",
 "user_result": "F653"
 },
 {
@@ -640,6 +640,38 @@
 "expected": "F684",
 "stimulus": "F683",
 "user_result": "F685"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F706",
+"test": "shows the tracker's own words and details and saves nothing when the check is refused",
+"test_path": "Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.couldNotLoad.test.tsx"
+},
+"expected": "F704",
+"stimulus": "F703",
+"user_result": "F705"
+},
+{
+"covers": [
+"P6",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F710",
+"test": "stays open and says why when the save is refused with %s",
+"test_path": "Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.couldNotLoad.test.tsx"
+},
+"expected": "F708",
+"stimulus": "F707",
+"user_result": "F709"
 }
 ]
 },
@@ -648,7 +680,7 @@
 "C": 3,
 "D": 15,
 "E": 18,
-"F": 686,
+"F": 710,
 "K": 17,
 "L": 6,
 "P": 14,
@@ -7489,25 +7521,13 @@
 "F592": "It is stored under its name with the entered values, the secret sealed and the default field of the tracker, and the answer is what a read gives afterwards, its version included.",
 "F593": "The new connection is there and can be edited at once.",
 "F594": "Something entered is lost, the secret is stored in the open, or the answer names another version than the stored one.",
-"F595": "A System Admin checks a connection that is not stored yet and the tracker accepts it.",
-"F596": "The check says it is valid, the tracker was asked once with the entered values, and nothing is stored.",
-"F597": "The admin knows that the details work before saving them.",
-"F598": "The tracker is not asked, is asked with other values, or the check leaves a stored connection behind.",
 "F599": "A System Admin checks a connection and the tracker refuses it.",
 "F6": "Deleting a connection that a unit uses is refused, the dialog says why, and the connection stays",
 "F60": "The set-up helpers keep calling REST",
 "F600": "The code, the sentence, the technical details and the field of the tracker arrive unchanged, and nothing is stored.",
 "F601": "The admin reads what the tracker says is wrong and at which field.",
 "F602": "A general sentence replaces the reason of the tracker.",
-"F603": "A System Admin checks a stored connection at its address and leaves the secret empty.",
-"F604": "The tracker is asked with the stored secret, and what is stored stays as it was.",
-"F605": "The admin need not type a secret again to check a connection.",
-"F606": "The tracker is asked without a secret, or the check changes what is stored.",
-"F607": "A System Admin checks a stored connection at another address without a new secret, once with a token and once with a sign-in.",
-"F608": "The check asks for the secret or for a new sign-in, no tracker is asked, and what is stored stays as it was.",
-"F609": "A stored secret never reaches an address it was not entered for.",
 "F61": "Knows a right without a unit; [UnitRead] and [UnitWrite] keep their meaning",
-"F610": "The stored secret is sent to the new address.",
 "F611": "A System Admin checks a stored connection whose tracker no longer knows one of its additional fields.",
 "F612": "The check fails and names the field, although the form did not send the fields.",
 "F613": "The admin learns about the lost field while checking, as before.",
@@ -7547,15 +7567,11 @@
 "F644": "The answer is not found, no tracker is asked and nothing is stored.",
 "F645": "The admin learns that the connection is gone.",
 "F646": "A general error appears, or a new connection is stored.",
-"F647": "A made-up secret travels through a refused check, a check the tracker breaks off, a request that is not well formed, a creation and a refused edit.",
 "F648": "Neither the typed nor the stored secret is in the answer, in an error or in the log.",
 "F649": "A secret stays where it was entered.",
 "F65": "IRbacAdministrationService (Access Contracts), ILicenseService (Licensing Contracts)",
-"F650": "An error text or a log line repeats what was sent.",
-"F651": "A slow read and a slow change that ask no tracker, seen after twenty-nine and after thirty-one seconds of the clock.",
 "F652": "They go on for twenty-nine seconds and are then ended with the timeout error.",
 "F653": "A request that hangs does not stay open.",
-"F654": "The limit is gone for every request, or it is shorter than before.",
 "F655": "A tracker answers a check after ten minutes: asked alone, through a fragment, and together with a slow change that asks no tracker.",
 "F656": "The answer of the tracker arrives each time.",
 "F657": "A slow tracker may take as long as its connection allows, as before.",
@@ -7591,10 +7607,34 @@
 "F684": "The first save creates, the second names the version the first answered, the third the version the second answered, and the connection is counted as connected once.",
 "F685": "Signing in a second time does not end in a refusal.",
 "F686": "The second or third save is refused as changed meanwhile, or the event is sent more than once.",
+"F687": "A System Admin checks a connection that is not stored yet, one for each of the five trackers, and the tracker accepts it.",
+"F688": "The check says it is valid, the tracker that was chosen was asked once with the entered values, and nothing is stored.",
+"F689": "The admin knows that the details work before saving them, whatever the tracker.",
 "F69": "error code not-allowed, no data, nothing looked up, stored or sent",
+"F690": "Another tracker than the chosen one is asked, the values differ, or the check leaves a stored connection behind.",
+"F691": "A System Admin checks a stored connection at its address, once with the secret left empty and once with a new secret typed.",
+"F692": "The tracker is asked with the stored secret when none is typed and with the typed one otherwise, and what is stored stays as it was.",
+"F693": "The admin need not type a secret again, and can try a new one before saving it.",
+"F694": "The tracker is asked without a secret, a typed secret is ignored, or the check changes what is stored.",
+"F695": "A System Admin checks a stored connection at another address without a new secret, once with a token and once with a stored sign-in.",
+"F696": "The check asks for the secret or for a new sign-in, no tracker is asked, and the stored connection, its version and its sign-in stay as they were.",
+"F697": "A stored secret never reaches an address it was not entered for, and a check signs nobody out.",
+"F698": "The stored secret is sent to the new address, or the check changes the connection or drops its sign-in.",
+"F699": "A made-up secret travels through a refused check, a check the tracker breaks off, a request that is not well formed, a creation and a refused edit, with every level of the log kept.",
 "F7": "A connection can be created, checked and edited for every tracker, with the tracker's own words when the check fails",
 "F70": "The caller has the right and the connection does not exist",
+"F700": "An error text or a log line of any level repeats what was sent.",
+"F701": "A slow read, a slow change, and a slow read sent along with a check that is not the one asked, seen after twenty-nine and after thirty-one seconds of the clock.",
+"F702": "The limit is gone for every request, is shorter than before, or can be avoided by sending a check along that is not asked.",
+"F703": "An admin saves a stored connection in its form and the tracker refuses the check.",
+"F704": "The form shows the sentence and the details of the tracker, stays open, and no save is asked for.",
+"F705": "The admin reads what the tracker says is wrong.",
+"F706": "A general sentence is shown, or the connection is saved although the check failed.",
+"F707": "An admin saves a stored connection and the save is refused, once because the secret is needed and once because someone else saved.",
+"F708": "The form stays open and shows the sentence about the secret, or that the connection was changed by someone else.",
+"F709": "The admin knows what to do next and loses nothing that was entered.",
 "F71": "error code not-found, nothing stored",
+"F710": "The form closes as if it had saved, shows nothing, or shows the same sentence for both.",
 "F72": "The version named is not the stored one",
 "F73": "refusal CHANGED_MEANWHILE, the stored connection as the other person left it",
 "F74": "A tracker does not answer in the time of its connection",

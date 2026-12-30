@@ -542,15 +542,15 @@ Something entered is lost, the secret is stored in the open, or the answer names
 P5
 
 ```text
-A System Admin checks a connection that is not stored yet and the tracker accepts it.
+A System Admin checks a connection that is not stored yet, one for each of the five trackers, and the tracker accepts it.
 ```
 
 ```text
-The check says it is valid, the tracker was asked once with the entered values, and nothing is stored.
+The check says it is valid, the tracker that was chosen was asked once with the entered values, and nothing is stored.
 ```
 
 ```text
-The admin knows that the details work before saving them.
+The admin knows that the details work before saving them, whatever the tracker.
 ```
 
 ##### Disposition
@@ -562,7 +562,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGrap
 A\_check\_that\_succeeds\_says\_so\_after\_asking\_the\_tracker\_with\_what\_was\_entered\_and\_stores\_nothing
 
 ```text
-The tracker is not asked, is asked with other values, or the check leaves a stored connection behind.
+Another tracker than the chosen one is asked, the values differ, or the check leaves a stored connection behind.
 ```
 
 ###### Obligations
@@ -606,15 +606,15 @@ None.
 P5
 
 ```text
-A System Admin checks a stored connection at its address and leaves the secret empty.
+A System Admin checks a stored connection at its address, once with the secret left empty and once with a new secret typed.
 ```
 
 ```text
-The tracker is asked with the stored secret, and what is stored stays as it was.
+The tracker is asked with the stored secret when none is typed and with the typed one otherwise, and what is stored stays as it was.
 ```
 
 ```text
-The admin need not type a secret again to check a connection.
+The admin need not type a secret again, and can try a new one before saving it.
 ```
 
 ##### Disposition
@@ -623,10 +623,10 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/CreatingCheckingAndEditingConnectionsOverGraphQlTest\.cs
 
-A\_check\_of\_a\_stored\_connection\_at\_its\_address\_uses\_the\_stored\_secret\_nobody\_typed\_again
+A\_check\_of\_a\_stored\_connection\_at\_its\_address\_uses\_the\_typed\_secret\_or\_else\_the\_stored\_one
 
 ```text
-The tracker is asked without a secret, or the check changes what is stored.
+The tracker is asked without a secret, a typed secret is ignored, or the check changes what is stored.
 ```
 
 ###### Obligations
@@ -640,15 +640,15 @@ P5
 P6
 
 ```text
-A System Admin checks a stored connection at another address without a new secret, once with a token and once with a sign-in.
+A System Admin checks a stored connection at another address without a new secret, once with a token and once with a stored sign-in.
 ```
 
 ```text
-The check asks for the secret or for a new sign-in, no tracker is asked, and what is stored stays as it was.
+The check asks for the secret or for a new sign-in, no tracker is asked, and the stored connection, its version and its sign-in stay as they were.
 ```
 
 ```text
-A stored secret never reaches an address it was not entered for.
+A stored secret never reaches an address it was not entered for, and a check signs nobody out.
 ```
 
 ##### Disposition
@@ -660,7 +660,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGrap
 A\_check\_of\_a\_stored\_connection\_at\_another\_address\_asks\_for\_the\_secret\_or\_the\_sign\_in\_and\_not\_the\_tracker
 
 ```text
-The stored secret is sent to the new address.
+The stored secret is sent to the new address, or the check changes the connection or drops its sign-in.
 ```
 
 ###### Obligations
@@ -956,7 +956,7 @@ A general error appears, or a new connection is stored.
 P5
 
 ```text
-A made-up secret travels through a refused check, a check the tracker breaks off, a request that is not well formed, a creation and a refused edit.
+A made-up secret travels through a refused check, a check the tracker breaks off, a request that is not well formed, a creation and a refused edit, with every level of the log kept.
 ```
 
 ```text
@@ -976,7 +976,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGrap
 A\_secret\_is\_in\_no\_answer\_no\_error\_and\_no\_line\_of\_the\_log
 
 ```text
-An error text or a log line repeats what was sent.
+An error text or a log line of any level repeats what was sent.
 ```
 
 ###### Obligations
@@ -987,7 +987,7 @@ An error text or a log line repeats what was sent.
 P13
 
 ```text
-A slow read and a slow change that ask no tracker, seen after twenty-nine and after thirty-one seconds of the clock.
+A slow read, a slow change, and a slow read sent along with a check that is not the one asked, seen after twenty-nine and after thirty-one seconds of the clock.
 ```
 
 ```text
@@ -1007,7 +1007,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/Host\/OnlyTrackerQues
 A\_request\_that\_asks\_no\_tracker\_is\_ended\_after\_thirty\_seconds
 
 ```text
-The limit is gone for every request, or it is shorter than before.
+The limit is gone for every request, is shorter than before, or can be avoided by sending a check along that is not asked.
 ```
 
 ###### Obligations
@@ -1262,6 +1262,71 @@ saves a new connection again from the version it was given last\, and counts it 
 
 ```text
 The second or third save is refused as changed meanwhile, or the event is sent more than once.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P5
+
+```text
+An admin saves a stored connection in its form and the tracker refuses the check.
+```
+
+```text
+The form shows the sentence and the details of the tracker, stays open, and no save is asked for.
+```
+
+```text
+The admin reads what the tracker says is wrong.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Connections\/Edit\/EditConnection\.couldNotLoad\.test\.tsx
+
+shows the tracker\'s own words and details and saves nothing when the check is refused
+
+```text
+A general sentence is shown, or the connection is saved although the check failed.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+P7
+
+```text
+An admin saves a stored connection and the save is refused, once because the secret is needed and once because someone else saved.
+```
+
+```text
+The form stays open and shows the sentence about the secret, or that the connection was changed by someone else.
+```
+
+```text
+The admin knows what to do next and loses nothing that was entered.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Connections\/Edit\/EditConnection\.couldNotLoad\.test\.tsx
+
+stays open and says why when the save is refused with \%s
+
+```text
+The form closes as if it had saved, shows nothing, or shows the same sentence for both.
 ```
 
 ###### Obligations

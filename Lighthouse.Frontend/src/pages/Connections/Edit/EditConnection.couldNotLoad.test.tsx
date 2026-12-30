@@ -101,6 +101,15 @@ const overGraphQl = (isMissing: boolean) =>
 			}
 		: { data: { trackers: theTrackers, connection: theConnection } };
 
+const answered = (body: unknown, config: InternalAxiosRequestConfig) =>
+	Promise.resolve({
+		data: JSON.stringify(body),
+		status: 200,
+		statusText: "",
+		headers: { "content-type": "application/json" },
+		config,
+	});
+
 /** Answers the two questions of the page, asked alone or together. */
 const givenTheServer = (trackers: Answer, connection: Answer) =>
 	server.mockImplementation((config: InternalAxiosRequestConfig) => {
@@ -115,18 +124,46 @@ const givenTheServer = (trackers: Answer, connection: Answer) =>
 			);
 		}
 		const isMissing = answers.includes("names nothing");
-		return Promise.resolve({
-			data: JSON.stringify(
-				asked.isGraphQl
-					? overGraphQl(isMissing)
-					: overRest(asked.trackers, isMissing),
-			),
-			status: 200,
-			statusText: "",
-			headers: { "content-type": "application/json" },
+		return answered(
+			asked.isGraphQl
+				? overGraphQl(isMissing)
+				: overRest(asked.trackers, isMissing),
 			config,
-		});
+		);
 	});
+
+const passed = {
+	code: "valid",
+	message: "Connection validated successfully.",
+	technicalDetails: null,
+	field: null,
+};
+
+/** The page loads, a check ends with the verdict and a save with the refusal. Notes what the form asked for. */
+const givenAServerThatRefuses = ({
+	verdict = passed,
+	refusal = null,
+}: {
+	verdict?: Record<string, string | null>;
+	refusal?: { reason: string; message: string } | null;
+}) => {
+	const changes: string[] = [];
+	givenTheServer("arrives", "arrives");
+	const theReads = server.getMockImplementation();
+	server.mockImplementation((config: InternalAxiosRequestConfig) => {
+		const change = /\b(checkConnection|editConnection)\b/.exec(
+			String(config.data),
+		)?.[1];
+		if (change === undefined) {
+			return theReads?.(config);
+		}
+		changes.push(change);
+		const answer =
+			change === "checkConnection" ? verdict : { connection: null, refusal };
+		return answered({ data: { [change]: answer } }, config);
+	});
+	return changes;
+};
 
 const whenTheConnectionIsOpened = () =>
 	renderWithQueryClient(
@@ -199,4 +236,54 @@ describe("Editing a connection that cannot be shown", () => {
 			expect(wayBack).toHaveAttribute("href", "/settings/system/connections");
 		}
 	});
+});
+
+const whenItIsSaved = async () => {
+	whenTheConnectionIsOpened();
+	await screen.findByLabelText("Connection Name");
+	await userEvent.click(screen.getByRole("button", { name: /^Save$/ }));
+};
+
+describe("Saving a connection that is refused", () => {
+	it("shows the tracker's own words and details and saves nothing when the check is refused", async () => {
+		const changes = givenAServerThatRefuses({
+			verdict: {
+				code: "servicenow_login_refused",
+				message: "ServiceNow did not accept the password.",
+				technicalDetails: "HTTP 401 from the user table",
+				field: "Password",
+			},
+		});
+
+		await whenItIsSaved();
+
+		await screen.findByText("ServiceNow did not accept the password.");
+		expect(screen.getByText("HTTP 401 from the user table")).toBeVisible();
+		expect(changes).toEqual(["checkConnection"]);
+		expect(screen.getByLabelText("Connection Name")).toHaveValue("Checkout");
+	});
+
+	it.each([
+		[
+			"SECRET_NEEDED",
+			"Enter the secret again to save this connection.",
+			"Enter the secret again to save this connection.",
+		],
+		[
+			"CHANGED_MEANWHILE",
+			"Someone else has saved this connection.",
+			"This connection was changed by someone else since you opened it. Reload to get the latest values, then re-apply your change.",
+		],
+	])(
+		"stays open and says why when the save is refused with %s",
+		async (reason, message, shown) => {
+			const changes = givenAServerThatRefuses({ refusal: { reason, message } });
+
+			await whenItIsSaved();
+
+			await screen.findByText(shown);
+			expect(changes).toEqual(["checkConnection", "editConnection"]);
+			expect(screen.getByLabelText("Connection Name")).toHaveValue("Checkout");
+		},
+	);
 });

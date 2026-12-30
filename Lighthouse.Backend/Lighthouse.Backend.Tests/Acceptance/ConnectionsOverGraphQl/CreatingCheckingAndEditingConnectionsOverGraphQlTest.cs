@@ -1,10 +1,12 @@
 using System.Collections.Concurrent;
 using System.Globalization;
+using System.IO.Pipelines;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Nodes;
 using HotChocolate.Execution;
 using HotChocolate.Execution.Configuration;
+using HotChocolate.Transport.Formatters;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Data;
@@ -28,7 +30,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
 {
@@ -104,25 +105,39 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
             Assert.That(listed, Is.EqualTo(WhatRestOffers()), "WHAT: GraphQL offers something else than REST. WHY: the options and their first values are the ones REST gives. HOW: answer both from the same template.");
         }
 
+        /// <summary>What an admin enters for one tracker, and its options as they are stored.</summary>
+        private sealed record EnteredConnection(string Tracker, string Method, string StoredAs, string OptionsStored, Dictionary<string, object?>[] Sent)
+        {
+            /// <summary>The same options as the tracker is asked with: a secret is opened, and optional ones look like the others.</summary>
+            public string OptionsAsked => OptionsStored
+                .Replace("<", "", StringComparison.Ordinal)
+                .Replace(", sealed>", "", StringComparison.Ordinal)
+                .Replace("?=", "=", StringComparison.Ordinal);
+        }
+
         // --- Creating ---
 
-        private static IEnumerable<TestCaseData> OneConnectionPerTracker()
+        private static IEnumerable<EnteredConnection> OnePerTracker()
         {
-            yield return Row("AZURE_DEV_OPS", "ado.pat", "AzureDevOps", "Azure DevOps Url=https://dev.azure.com/payments, Personal Access Token=<made-up-secret-typed-now, sealed>",
-                Sent(AzureDevOpsWorkTrackingOptionNames.Url, "https://dev.azure.com/payments"), SentSecret(AzureDevOpsWorkTrackingOptionNames.PersonalAccessToken, TypedSecret));
-            yield return Row("JIRA", "jira.cloud", "Jira", "Api Token=<made-up-secret-typed-now, sealed>, Jira Url=https://payments.atlassian.net, Username=alex@example.test",
-                Sent(JiraWorkTrackingOptionNames.Url, $"{Site}/jira/your-work"), Sent(JiraWorkTrackingOptionNames.Username, "alex@example.test"), SentSecret(JiraWorkTrackingOptionNames.ApiToken, TypedSecret));
-            yield return Row("LINEAR", "linear.apikey", "Linear", $"{LinearWorkTrackingOptionNames.ApiKey}=<made-up-secret-typed-now, sealed>",
-                SentSecret(LinearWorkTrackingOptionNames.ApiKey, TypedSecret));
-            yield return Row("CSV", "none", "Csv", "Delimiter=;, Tags Column?=Labels",
-                Sent(CsvWorkTrackingOptionNames.Delimiter, ";"), Sent(CsvWorkTrackingOptionNames.TagsHeader, "Labels", optional: true));
-            yield return Row("SERVICE_NOW", "servicenow.basic", "ServiceNow", $"Instance Url=https://payments.service-now.test, {ServiceNowWorkTrackingOptionNames.Password}=<made-up-secret-typed-now, sealed>, Username=alex",
-                Sent(ServiceNowWorkTrackingOptionNames.InstanceUrl, "https://payments.service-now.test"), Sent(ServiceNowWorkTrackingOptionNames.Username, "alex"), SentSecret(ServiceNowWorkTrackingOptionNames.Password, TypedSecret));
-
-            static TestCaseData Row(string tracker, string method, string stored, string options, params Dictionary<string, object?>[] sent)
-                => new TestCaseData(tracker, method, sent, $"Checkout ({stored}) by {method} [{options}] fields [The tracker's own] mappings [0]")
-                    .SetArgDisplayNames(tracker);
+            yield return new EnteredConnection("AZURE_DEV_OPS", "ado.pat", "AzureDevOps", "Azure DevOps Url=https://dev.azure.com/payments, Personal Access Token=<made-up-secret-typed-now, sealed>",
+                [Sent(AzureDevOpsWorkTrackingOptionNames.Url, "https://dev.azure.com/payments"), SentSecret(AzureDevOpsWorkTrackingOptionNames.PersonalAccessToken, TypedSecret)]);
+            yield return new EnteredConnection("JIRA", "jira.cloud", "Jira", "Api Token=<made-up-secret-typed-now, sealed>, Jira Url=https://payments.atlassian.net, Username=alex@example.test",
+                [Sent(JiraWorkTrackingOptionNames.Url, $"{Site}/jira/your-work"), Sent(JiraWorkTrackingOptionNames.Username, "alex@example.test"), SentSecret(JiraWorkTrackingOptionNames.ApiToken, TypedSecret)]);
+            yield return new EnteredConnection("LINEAR", "linear.apikey", "Linear", $"{LinearWorkTrackingOptionNames.ApiKey}=<made-up-secret-typed-now, sealed>",
+                [SentSecret(LinearWorkTrackingOptionNames.ApiKey, TypedSecret)]);
+            yield return new EnteredConnection("CSV", "none", "Csv", "Delimiter=;, Tags Column?=Labels",
+                [Sent(CsvWorkTrackingOptionNames.Delimiter, ";"), Sent(CsvWorkTrackingOptionNames.TagsHeader, "Labels", optional: true)]);
+            yield return new EnteredConnection("SERVICE_NOW", "servicenow.basic", "ServiceNow", $"Instance Url=https://payments.service-now.test, {ServiceNowWorkTrackingOptionNames.Password}=<made-up-secret-typed-now, sealed>, Username=alex",
+                [Sent(ServiceNowWorkTrackingOptionNames.InstanceUrl, "https://payments.service-now.test"), Sent(ServiceNowWorkTrackingOptionNames.Username, "alex"), SentSecret(ServiceNowWorkTrackingOptionNames.Password, TypedSecret)]);
         }
+
+        private static IEnumerable<TestCaseData> OneConnectionPerTracker()
+            => OnePerTracker().Select(one => new TestCaseData(one.Tracker, one.Method, one.Sent, $"Checkout ({one.StoredAs}) by {one.Method} [{one.OptionsStored}] fields [The tracker's own] mappings [0]")
+                .SetArgDisplayNames(one.Tracker));
+
+        private static IEnumerable<TestCaseData> OneCheckPerTracker()
+            => OnePerTracker().Select(one => new TestCaseData(one.Tracker, one.Method, one.Sent, $"#0 {one.StoredAs} by {one.Method} [{one.OptionsAsked}] fields []")
+                .SetArgDisplayNames(one.Tracker));
 
         [TestCaseSource(nameof(OneConnectionPerTracker))]
         public async Task A_created_connection_is_stored_with_its_secret_sealed_and_answered_as_it_is_read_afterwards(string tracker, string method, Dictionary<string, object?>[] options, string expected)
@@ -141,14 +156,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
 
         // --- Checking ---
 
-        [Test]
-        public async Task A_check_that_succeeds_says_so_after_asking_the_tracker_with_what_was_entered_and_stores_nothing()
+        [TestCaseSource(nameof(OneCheckPerTracker))]
+        public async Task A_check_that_succeeds_says_so_after_asking_the_tracker_with_what_was_entered_and_stores_nothing(string tracker, string method, Dictionary<string, object?>[] options, string expected)
         {
-            var answer = await WhenOneIsChecked(Alex, null, "jira.cloud", $"{Site}/jira/your-work", TypedSecret);
+            var answer = await WhenAsked(Alex, CheckConnection, new Dictionary<string, object?>
+            {
+                ["connection"] = new Dictionary<string, object?> { ["tracker"] = tracker, ["signInMethod"] = method, ["options"] = options },
+            });
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(VerdictIn(answer), Is.EqualTo("valid | Connection validated successfully. |  | "), "WHAT: the check did not say that the connection works. WHY: the form lets the admin go on only then. HOW: answer the verdict of the tracker.");
-            Assert.That(string.Join("; ", TheTracker.Questions), Is.EqualTo("#0 Jira by jira.cloud [Api Token=made-up-secret-typed-now, Jira Url=https://payments.atlassian.net, Username=alex@example.test] fields []"), "WHAT: the tracker was asked with something else. WHY: the check must try what the admin entered, at the address that will be stored. HOW: hand on the entered options with the address cleaned.");
+            Assert.That(string.Join("; ", TheTracker.Questions), Is.EqualTo(expected), "WHAT: another tracker was asked, or with something else. WHY: the check must try what the admin entered, at the address that will be stored. HOW: ask the connector of the tracker that was sent, with the entered options and the address cleaned.");
             Assert.That(WhatIsStored(), Is.Empty, "WHAT: the check stored a connection. WHY: checking stores nothing. HOW: only ask the tracker.");
         }
 
@@ -164,16 +182,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
             Assert.That(WhatIsStored(), Is.Empty, "WHAT: a refused check stored a connection. WHY: checking stores nothing. HOW: only ask the tracker.");
         }
 
-        [Test]
-        public async Task A_check_of_a_stored_connection_at_its_address_uses_the_stored_secret_nobody_typed_again()
+        [TestCase("", StoredSecret, TestName = "A check of a stored connection uses the stored secret when none is typed")]
+        [TestCase(TypedSecret, TypedSecret, TestName = "A check of a stored connection uses the secret that is typed again")]
+        public async Task A_check_of_a_stored_connection_at_its_address_uses_the_typed_secret_or_else_the_stored_one(string typed, string asked)
         {
             await GivenPayments();
 
-            var answer = await WhenOneIsChecked(Alex, Payments, "jira.cloud", Site, typedSecret: "");
+            var answer = await WhenOneIsChecked(Alex, Payments, "jira.cloud", Site, typed);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(VerdictIn(answer), Does.StartWith("valid | "), "WHAT: the check failed. WHY: the form shows no stored secret, so a secret left empty means the stored one. HOW: fill it in from the stored connection.");
-            Assert.That(TheTracker.Questions, Has.One.StartsWith("#7 Jira by jira.cloud [Api Token=made-up-secret-of-payments, Jira Url=https://payments.atlassian.net, Username=alex@example.test]"), "WHAT: the tracker was not asked with the stored secret. WHY: the check would be about another connection. HOW: find the stored connection by its number and fill in what was kept.");
+            Assert.That(TheTracker.Questions, Has.One.StartsWith($"#7 Jira by jira.cloud [Api Token={asked}, Jira Url=https://payments.atlassian.net, Username=alex@example.test]"), "WHAT: the tracker was not asked with the right secret. WHY: the check would be about another connection than the one a save would store. HOW: find the stored connection by its number and fill in only what was not typed.");
             Assert.That(WhatIsStored(), Is.EqualTo(new[] { PaymentsUntouched }), "WHAT: the check changed the stored connection. WHY: checking stores nothing. HOW: check a copy.");
         }
 
@@ -182,12 +201,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
         public async Task A_check_of_a_stored_connection_at_another_address_asks_for_the_secret_or_the_sign_in_and_not_the_tracker(string method, string expected)
         {
             await GivenPayments(method);
+            if (method == "jira.oauth")
+            {
+                await GivenASignIn(Payments, OAuthCredentialStatus.Valid, WorkItemRights.ReadAndWrite, "made-up-sign-in");
+            }
+
+            var before = (string.Join("; ", WhatIsStored()), VersionsStored().Single(), SignInsStored());
 
             var answer = await WhenOneIsChecked(Alex, Payments, method, AnotherSite, typedSecret: "");
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(VerdictIn(answer), Is.EqualTo(expected), "WHAT: the check did not say what is needed for the new address. WHY: a stored secret belongs to the address it was entered for. HOW: compare the address with the stored one before asking.");
             Assert.That(TheTracker.Questions, Is.Empty, "WHAT: the new address was asked. WHY: it could be anyone's, and the stored secret would go there. HOW: answer before the tracker is asked.");
+            Assert.That((string.Join("; ", WhatIsStored()), VersionsStored().Single(), SignInsStored()), Is.EqualTo(before), "WHAT: the refused check changed the stored connection or signed it out. WHY: only a save may do that, and nobody saved. HOW: check a copy and store nothing.");
         }
 
         [Test]
@@ -348,7 +374,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
             using var _ = Assert.EnterMultipleScope();
             Assert.That(answer, Does.Contain(whatTheAnswerHolds), "WHAT: the request did not get where the secret could leak. WHY: this scenario says something only then. HOW: answer the request as the other scenarios ask.");
             Assert.That(answer, Does.Not.Contain(TypedSecret).And.Not.Contain(StoredSecret).And.Not.Contain(Sealed(TypedSecret)).And.Not.Contain(Sealed(StoredSecret)), "WHAT: the answer holds a secret. WHY: a secret that was entered is never shown again. HOW: leave it out of answers and errors.");
-            Assert.That(LinesLogged, Is.Not.Empty.And.None.Contains(TypedSecret).And.None.Contains(StoredSecret), "WHAT: the log holds a secret. WHY: more people read logs than may see secrets. HOW: log the name of the operation, never what was sent with it.");
+            Assert.That(EverythingLogged, Is.Not.Empty.And.None.Contains(TypedSecret).And.None.Contains(StoredSecret), "WHAT: the log holds a secret. WHY: more people read logs than may see secrets. HOW: log the name of the operation, never what was sent with it.");
         }
 
         // --- Steps of these scenarios ---
@@ -490,7 +516,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
 
     /// <summary>
     /// The connections of the port tests with a tracker whose answers a scenario makes up, secrets that visibly change when they
-    /// are sealed, a second person who may save in between, and every line that is logged.
+    /// are sealed, and a second person who may save in between.
     /// </summary>
     public abstract class ConnectionsWithAStandInTracker : ConnectionsAtThePortTest
     {
@@ -508,21 +534,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
 
         private const string Seal = "sealed-";
 
-        private readonly EveryLine log = new();
-
         private IServiceCollection? registrations;
 
         private protected TrackerWithMadeUpAnswers TheTracker { get; private set; } = new();
 
         private protected AnotherAdmin SomeoneElse { get; private set; } = new();
 
-        protected IReadOnlyCollection<string> LinesLogged => log.Lines;
-
         // --- Given ---
 
         protected Task GivenConnectionsCanBeChanged(Action<IServiceCollection>? standIns = null, Action<IRequestExecutorBuilder>? moreSchema = null)
         {
-            log.Lines.Clear();
             TheTracker = new TrackerWithMadeUpAnswers();
             SomeoneElse = new AnotherAdmin();
             return GivenAccessRulesAreOn(
@@ -533,7 +554,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
                     services.AddOrganisationSetup();
                     services.AddSingleton<ICryptoService, VisiblySealed>();
                     services.AddSingleton<IWorkTrackingConnectorFactory>(TheTracker);
-                    services.AddSingleton<ILoggerProvider>(log);
+                    KeepEveryLineLogged(services);
                     services.ConfigureDbContext<LighthouseAppContext>(options => options.AddInterceptors(SomeoneElse));
                     standIns?.Invoke(services);
                 },
@@ -571,6 +592,20 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
             TheTracker.LetGo();
             await Task.WhenAny(asked);
             return ended;
+        }
+
+        /// <summary>Asks the named operation of a request that may hold several.</summary>
+        protected async Task<string> WhenTheOperationIsAsked(ClaimsPrincipal who, string request, string operation)
+        {
+            await using var services = registrations!.BuildServiceProvider();
+            await using var scope = services.CreateAsyncScope();
+            var executor = await services.GetRequiredService<IRequestExecutorProvider>().GetExecutorAsync();
+            await using var result = await executor.ExecuteAsync(OperationRequestBuilder.New().SetDocument(request).SetOperationName(operation).SetUser(who).SetServices(scope.ServiceProvider).Build());
+            using var text = new MemoryStream();
+            var writer = PipeWriter.Create(text, new StreamPipeWriterOptions(leaveOpen: true));
+            await new JsonResultFormatter().FormatAsync(result, writer, ExecutionResultFormatFlags.None, CancellationToken.None);
+            await writer.CompleteAsync();
+            return Encoding.UTF8.GetString(text.ToArray());
         }
 
         protected static async Task<bool> EndsWithin(Task asked, TimeSpan patience)
@@ -657,7 +692,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
         }
 
         /// <summary>Stands in for every tracker: keeps what it was asked with, secrets opened, and answers what the scenario says.</summary>
-        private protected sealed class TrackerWithMadeUpAnswers : IWorkTrackingConnectorFactory, IWorkTrackingConnector
+        private protected sealed class TrackerWithMadeUpAnswers : IWorkTrackingConnectorFactory
         {
             private readonly ConcurrentQueue<string> questions = [];
 
@@ -679,27 +714,32 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
 
             public void LetGo() => late.TrySetResult(ConnectionValidationResult.Success());
 
-            public IWorkTrackingConnector GetWorkTrackingConnector(WorkTrackingSystems workTrackingSystem) => this;
+            public IWorkTrackingConnector GetWorkTrackingConnector(WorkTrackingSystems workTrackingSystem) => new ConnectorOf(workTrackingSystem, this);
 
-            public Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection)
+            private Task<ConnectionValidationResult> Ask(WorkTrackingSystems tracker, WorkTrackingSystemConnection connection)
             {
-                questions.Enqueue($"#{connection.Id} {connection.WorkTrackingSystem} by {connection.AuthenticationMethodKey} [{InOrder(connection.Options.Select(option => $"{option.Key}={Opened(option.Value)}"))}] fields [{InOrder(connection.AdditionalFieldDefinitions.Select(field => field.DisplayName))}]");
+                questions.Enqueue($"#{connection.Id} {connection.WorkTrackingSystem}{(tracker == connection.WorkTrackingSystem ? "" : $" at the connector of {tracker}")} by {connection.AuthenticationMethodKey} [{InOrder(connection.Options.Select(option => $"{option.Key}={Opened(option.Value)}"))}] fields [{InOrder(connection.AdditionalFieldDefinitions.Select(field => field.DisplayName))}]");
                 asked.TrySetResult();
                 return Answers(connection);
             }
 
-            public bool SupportsTransitionHistory(WorkTrackingSystemConnection connection) => false;
+            private sealed class ConnectorOf(WorkTrackingSystems tracker, TrackerWithMadeUpAnswers answers) : IWorkTrackingConnector
+            {
+                public Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection) => answers.Ask(tracker, connection);
 
-            public IReadOnlyList<AdditionalFieldDefinition> GetPredefinedAdditionalFields(WorkTrackingSystemConnection connection) => [ItsOwnField()];
+                public bool SupportsTransitionHistory(WorkTrackingSystemConnection connection) => false;
 
-            public Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
-                => throw new NotSupportedException("No scenario fetches work items.");
+                public IReadOnlyList<AdditionalFieldDefinition> GetPredefinedAdditionalFields(WorkTrackingSystemConnection connection) => [ItsOwnField()];
 
-            public Task<ConnectionValidationResult> ValidateTeamSettings(TeamOnItsConnection team)
-                => throw new NotSupportedException("No scenario checks a unit.");
+                public Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
+                    => throw new NotSupportedException("No scenario fetches work items.");
 
-            public Task<ConnectionValidationResult> ValidatePortfolioSettings(PortfolioOnItsConnection portfolio)
-                => throw new NotSupportedException("No scenario checks a unit.");
+                public Task<ConnectionValidationResult> ValidateTeamSettings(TeamOnItsConnection team)
+                    => throw new NotSupportedException("No scenario checks a unit.");
+
+                public Task<ConnectionValidationResult> ValidatePortfolioSettings(PortfolioOnItsConnection portfolio)
+                    => throw new NotSupportedException("No scenario checks a unit.");
+            }
         }
 
         /// <summary>Renames the stored connections, either right away or in the moment before another save is written.</summary>
@@ -733,26 +773,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
                 => context.Set<WorkTrackingSystemConnection>().ExecuteUpdateAsync(change => change
                     .SetProperty(one => one.Name, NameTheyGave)
                     .SetProperty(one => one.ConcurrencyToken, Guid.NewGuid()));
-        }
-
-        private sealed class EveryLine : ILoggerProvider, ILogger
-        {
-            public ConcurrentQueue<string> Lines { get; } = [];
-
-            public ILogger CreateLogger(string categoryName) => this;
-
-            public IDisposable? BeginScope<TState>(TState state)
-                where TState : notnull => null;
-
-            public bool IsEnabled(LogLevel logLevel) => true;
-
-            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
-                => Lines.Enqueue($"{formatter(state, exception)} {exception}");
-
-            public void Dispose()
-            {
-                // Nothing is held: the lines end with the scenario.
-            }
         }
     }
 }
