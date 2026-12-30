@@ -1,0 +1,40 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/TrackerIntegration/Adapters/Connectors/ConnectionAddress.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/CheckConnectionField.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionToCheckInput.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionVerdict.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/SignInMethod.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/SignInMethodOption.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/TrackerFields.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/TrackerOption.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/TrackerTemplate.cs",
+      "**/Modules/TrackerIntegration/Application/ConnectionToCheck.cs",
+      "**/Modules/TrackerIntegration/Application/ConnectionValidationService.cs",
+      "**/Modules/TrackerIntegration/Application/IConnectionValidationService.cs",
+      "**/Modules/TrackerIntegration/Contracts/ConnectionOptionInput.cs",
+      "**/Modules/TrackerIntegration/Contracts/IConnectionAddress.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.CreatingCheckingAndEditingConnectionsOverGraphQlTest|FullyQualifiedName~.OneChangeDoesNotTouchAnotherTest|FullyQualifiedName~.ParentSourcesOfAConnectionAtThePortTest|FullyQualifiedName~.ServiceNowConnectionCheckAtThePortTest|FullyQualifiedName~.ConnectionListAndDeletionOverGraphQlTest|FullyQualifiedName~.WorkTrackingSystemConnectionControllerTest|FullyQualifiedName~.WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~.ChangedAddressNeedsTheSecretTest|FullyQualifiedName~.ChangedAddressSignsOutTest|FullyQualifiedName~.ConnectionSaveOptionsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
