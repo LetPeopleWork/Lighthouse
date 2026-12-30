@@ -182,7 +182,8 @@ const ItemListTable: React.FC<ItemListTableProps> = ({
 	const shown = itemListOf(viewData, drawn, order ? [order] : []);
 	// Only on the lowest level do charts show items of another level too: the sizes of Features.
 	const showsFeatures =
-		unit.level === TEAM_LEVEL && viewData.items.some(isFeatureRow);
+		unit.level === TEAM_LEVEL &&
+		(viewData.hiddenWord === "feature" || viewData.items.some(isFeatureRow));
 	const itemsWord = showsFeatures
 		? getTerm(TERMINOLOGY_KEYS.FEATURES)
 		: wordsOfLevel(unit.level).itemPlural;

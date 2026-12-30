@@ -110,6 +110,19 @@ describe("The items behind a chart as a table", () => {
 	);
 });
 
+describe("Features behind a chart of the lowest level", () => {
+	it("keep their word where the reader may open none of them", () => {
+		theList({
+			items: [],
+			viewData: { hiddenCount: 11, hiddenWord: "feature" },
+		});
+
+		expect(
+			screen.getByText("No Features match, 11 not shown"),
+		).toBeInTheDocument();
+	});
+});
+
 describe("A list that is not there yet", () => {
 	it.each([
 		["the names of its fields are", { isPending: true }],
