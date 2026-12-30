@@ -1534,6 +1534,347 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Create a report with a chart and its list, a list alone, a list of blocked items and a chart alone, then read it; ask for a section with neither chart nor list, new and on a stored one; ask each chart for a list; edit a section leaving its list out, and sending no list in so many words
+</code></pre>
+
+<pre><code>The sections read back as set; neither is refused and nothing changes; only charts with items behind them accept a list, the others are refused as having none; a list left out stays, a list sent as null is removed unless nothing would be left
+</code></pre>
+
+<pre><code>A section shows its chart, its list or both, and a chart without items offers no list
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/MetricsReportListsTests.cs</p>
+
+<p>An_edit_with_no_list_in_so_many_words_removes_it_unless_nothing_would_be_left</p>
+
+<pre><code>The answer is right but the page ignores it and draws the chart or no list; the browser tests have to show that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Ask for columns per chart and level, read the columns offered, and save lists with a repeated or unknown column, an unshown order column, no column, and 0 or 501 rows
+</code></pre>
+
+<pre><code>Each column is taken only where it can hold something; the wrong lists are refused and nothing is stored
+</code></pre>
+
+<pre><code>The user picks only columns that mean something there, orders by a shown one and shows all or the first N
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/MetricsReportListsTests.cs</p>
+
+<p>A list without a column is refused, its order naming a column it does not show</p>
+
+<pre><code>A column not named in the cases is offered where it holds nothing
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>As somebody who may read the unit, and as somebody who may not, ask for the names of its additional fields
+</code></pre>
+
+<pre><code>A reader gets each id and name of the unit&#x27;s own connection and no other; the other is refused and gets no name
+</code></pre>
+
+<pre><code>A field column is headed by the field&#x27;s name, and names stay with those who may read the unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/ItemListsOverGraphQlTest.cs</p>
+
+<p>Somebody_who_may_not_read_the_unit_is_told_no_field_name</p>
+
+<pre><code>A field of a connection that no unit uses is named as well
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P13</p>
+
+<pre><code>With a stored column of a later version, read, save without a change, save a changed list, then remove the list
+</code></pre>
+
+<pre><code>The column is left out of the answer, stays stored through both saves and goes only with the list
+</code></pre>
+
+<pre><code>What a later version stored survives an older one
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/MetricsReportListsTests.cs</p>
+
+<p>A_stored_column_that_cannot_be_named_is_left_out_of_the_answer_and_kept_by_a_save</p>
+
+<pre><code>The unknown column is moved to another place among the stored ones
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Name copies of one chart that differ only in their list, and save a new, changed, unchanged and removed list
+</code></pre>
+
+<pre><code>The copies are named list and chart and list; a new report sends showChart and list; an unchanged list is left out, a removed one is sent as null
+</code></pre>
+
+<pre><code>The list is kept as set and the copies are told apart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.test.ts</p>
+
+<p>are told apart by it</p>
+
+<pre><code>The report answers are not asked for showChart and list after a reload, though the fake answers them
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Open a report with a chart and list, a list alone and Work Distribution with a list; switch Show list on in the settings
+</code></pre>
+
+<pre><code>Each list stands under its chart with the items behind it; the list alone draws no chart; a new list starts with name, state and the chart&#x27;s measure and names no person
+</code></pre>
+
+<pre><code>A section shows its chart, its list or both
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx</p>
+
+<p>stands under its chart with the items behind it, first N of all, and alone without the chart</p>
+
+<pre><code>A list on a chart not rendered here, such as throughput or aging, takes rows other than View Data&#x27;s; a list is offered on a chart without items
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>Start a list per chart and open Order by
+</code></pre>
+
+<pre><code>Start is name, state, own measure, highest first, 10, SLE risk added where offered; Order by offers picked columns only
+</code></pre>
+
+<pre><code>The user starts from a sensible list and orders by a shown column
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.test.ts</p>
+
+<p>of items in progress adds the SLE risk where it is offered</p>
+
+<pre><code>The column picker, Desc or Asc and First N controls do not change the draft; editing the columns drops a stored column of a deleted field
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Sort and cut item lists with missing, number, text, date and tied values, generated lists included, and build the line above
+</code></pre>
+
+<pre><code>Missing values last both ways, ties in chart order, first N with N of total, hidden counted, No Work Items match
+</code></pre>
+
+<pre><code>No item is silently lost or misordered
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.test.ts</p>
+
+<p>are the first N of the chart&#x27;s items put in order, none lost or invented, a missing value last</p>
+
+<pre><code>The component hides an empty list or does not pass the hidden count to the line; values of dates and numbers reach the sort as formatted text
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Open a list with a field column while the field names cannot be read; build columns with a deleted field
+</code></pre>
+
+<pre><code>The header says Could not load and keeps the column; a deleted field&#x27;s column is left out
+</code></pre>
+
+<pre><code>A failed read is not taken for a deleted field
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx</p>
+
+<p>says Could not load in the header of a field whose name could not be read, and keeps the column</p>
+
+<pre><code>The failed header offers no way to ask again
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Print a report with a list, and print one whose SLE risk is not yet answered
+</code></pre>
+
+<pre><code>The table has its header row in thead and rows that do not split, and the page is not ready until the SLE risk is in
+</code></pre>
+
+<pre><code>The PDF prints the complete list
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx</p>
+
+<p>is printed with a header row that repeats and rows that do not split</p>
+
+<pre><code>The browser print engine splits or does not repeat the header despite the styles; the age band read is not waited for; the table sits inside the chart&#x27;s fixed height
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Print while the SLE risk read is held
+</code></pre>
+
+<pre><code>Not ready until it arrives, then the list is there
+</code></pre>
+
+<pre><code>A printed list is never half filled
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx</p>
+
+<p>holds the print back until the SLE risk it shows has arrived</p>
+
+<pre><code>The page is unready only because the aging chart waits for the same read
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Ask the Blocked over time chart for its items
+</code></pre>
+
+<pre><code>It hands over the items blocked today
+</code></pre>
+
+<pre><code>Blocked over time gets View Data and a list with the same items
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx</p>
+
+<p>hands over the items blocked today, for View Data and for its list</p>
+
+<pre><code>The Metrics tab does not draw View Data from what the hook hands over
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

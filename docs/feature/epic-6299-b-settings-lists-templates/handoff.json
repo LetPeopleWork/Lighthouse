@@ -715,6 +715,190 @@
 "stimulus": "F595",
 "user_result": "F597"
 }
+],
+"S3": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F601",
+"test": "An_edit_with_no_list_in_so_many_words_removes_it_unless_nothing_would_be_left",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/MetricsReportListsTests.cs"
+},
+"expected": "F599",
+"stimulus": "F598",
+"user_result": "F600"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7/F115",
+"L7/F261"
+],
+"still_passes_if": "F605",
+"test": "A list without a column is refused, its order naming a column it does not show",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/MetricsReportListsTests.cs"
+},
+"expected": "F603",
+"stimulus": "F602",
+"user_result": "F604"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F609",
+"test": "Somebody_who_may_not_read_the_unit_is_told_no_field_name",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/ItemListsOverGraphQlTest.cs"
+},
+"expected": "F607",
+"stimulus": "F606",
+"user_result": "F608"
+},
+{
+"covers": [
+"P4",
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F613",
+"test": "A_stored_column_that_cannot_be_named_is_left_out_of_the_answer_and_kept_by_a_save",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/MetricsReportListsTests.cs"
+},
+"expected": "F611",
+"stimulus": "F610",
+"user_result": "F612"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F617",
+"test": "are told apart by it",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.test.ts"
+},
+"expected": "F615",
+"stimulus": "F614",
+"user_result": "F616"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F621",
+"test": "stands under its chart with the items behind it, first N of all, and alone without the chart",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx"
+},
+"expected": "F619",
+"stimulus": "F618",
+"user_result": "F620"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F625",
+"test": "of items in progress adds the SLE risk where it is offered",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.test.ts"
+},
+"expected": "F623",
+"stimulus": "F622",
+"user_result": "F624"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L6/F255",
+"L6/F256",
+"L6/F257"
+],
+"still_passes_if": "F629",
+"test": "are the first N of the chart's items put in order, none lost or invented, a missing value last",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.test.ts"
+},
+"expected": "F627",
+"stimulus": "F626",
+"user_result": "F628"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F633",
+"test": "says Could not load in the header of a field whose name could not be read, and keeps the column",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx"
+},
+"expected": "F631",
+"stimulus": "F630",
+"user_result": "F632"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F637",
+"test": "is printed with a header row that repeats and rows that do not split",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx"
+},
+"expected": "F635",
+"stimulus": "F634",
+"user_result": "F636"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F641",
+"test": "holds the print back until the SLE risk it shows has arrived",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx"
+},
+"expected": "F639",
+"stimulus": "F638",
+"user_result": "F640"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F645",
+"test": "hands over the items blocked today, for View Data and for its list",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx"
+},
+"expected": "F643",
+"stimulus": "F642",
+"user_result": "F644"
+}
 ]
 },
 "counters": {
@@ -722,7 +906,7 @@
 "C": 11,
 "D": 4,
 "E": 18,
-"F": 597,
+"F": 645,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -4898,12 +5082,60 @@
 "F595": "Open a report whose time per state names a Cycle Time that can no longer be worked out",
 "F596": "The section says so and draws no chart",
 "F597": "The reader learns why the chart is missing",
+"F598": "Create a report with a chart and its list, a list alone, a list of blocked items and a chart alone, then read it; ask for a section with neither chart nor list, new and on a stored one; ask each chart for a list; edit a section leaving its list out, and sending no list in so many words",
+"F599": "The sections read back as set; neither is refused and nothing changes; only charts with items behind them accept a list, the others are refused as having none; a list left out stays, a list sent as null is removed unless nothing would be left",
 "F6": "A chart set to a named Cycle Time that was deleted since says so in its section; so does a chart set to filtered throughput whose unit has no filter any more; the report still opens and the other sections still show. A setting that this version does not know is kept when the report is edited. A setting a chart does not have is refused when asked for, and nothing is stored",
 "F60": "Refusals: setting-not-on-this-chart (a member the chart does not take), unknown-selection (value outside the closed list, or a non-positive id), percentile-out-of-bounds (not 50 70 85 95; narrower than the earlier 1 to 99 design), nothing-selected (empty states), title-too-long (over Report.LongestName). Whether a named Cycle Time id exists, or Premium and a forecast filter hold, is not checked when saving: Reports does not read those; the section says it when shown.",
+"F600": "A section shows its chart, its list or both, and a chart without items offers no list",
+"F601": "The answer is right but the page ignores it and draws the chart or no list; the browser tests have to show that",
+"F602": "Ask for columns per chart and level, read the columns offered, and save lists with a repeated or unknown column, an unshown order column, no column, and 0 or 501 rows",
+"F603": "Each column is taken only where it can hold something; the wrong lists are refused and nothing is stored",
+"F604": "The user picks only columns that mean something there, orders by a shown one and shows all or the first N",
+"F605": "A column not named in the cases is offered where it holds nothing",
+"F606": "As somebody who may read the unit, and as somebody who may not, ask for the names of its additional fields",
+"F607": "A reader gets each id and name of the unit's own connection and no other; the other is refused and gets no name",
+"F608": "A field column is headed by the field's name, and names stay with those who may read the unit",
+"F609": "A field of a connection that no unit uses is named as well",
 "F61": "A chart that cannot show what it is set to draws a sentence in its place, never a default, and counts as ready so the PDF prints it. Exact words with the configured term: 'The {Cycle Time} chosen for this section no longer exists.'; 'The {Cycle Time} \"{name}\" cannot be worked out until its states are fixed.'; 'Estimates are no longer set up, so this chart cannot be drawn against them.' While the unit or the definitions load the section shows loading; if they fail, could not load.",
+"F610": "With a stored column of a later version, read, save without a change, save a changed list, then remove the list",
+"F611": "The column is left out of the answer, stays stored through both saves and goes only with the list",
+"F612": "What a later version stored survives an older one",
+"F613": "The unknown column is moved to another place among the stored ones",
+"F614": "Name copies of one chart that differ only in their list, and save a new, changed, unchanged and removed list",
+"F615": "The copies are named list and chart and list; a new report sends showChart and list; an unchanged list is left out, a removed one is sent as null",
+"F616": "The list is kept as set and the copies are told apart",
+"F617": "The report answers are not asked for showChart and list after a reload, though the fake answers them",
+"F618": "Open a report with a chart and list, a list alone and Work Distribution with a list; switch Show list on in the settings",
+"F619": "Each list stands under its chart with the items behind it; the list alone draws no chart; a new list starts with name, state and the chart's measure and names no person",
 "F62": "sectionNameOf(title, chartName, section, sections, words) is the only namer, used by step, page, popover label and PDF: a title wins; else the chart name, and only when the report holds that chart more than once, ' (' + the values of the members that differ among the copies, in the table's order, in the user's words + ')'; copies that do not differ get ' 2', ' 3' in report order. The step row always shows the chart name with that suffix, and the title beside it when there is one. ChartInAFrame and PrintedChart take the heading as a prop. Example: 'Cycle Time Scatterplot (Lead Time)'. A title is stored, sent and drawn for every chart from this slice on, converted or not.",
+"F620": "A section shows its chart, its list or both",
+"F621": "A list on a chart not rendered here, such as throughput or aging, takes rows other than View Data's; a list is offered on a chart without items",
+"F622": "Start a list per chart and open Order by",
+"F623": "Start is name, state, own measure, highest first, 10, SLE risk added where offered; Order by offers picked columns only",
+"F624": "The user starts from a sensible list and orders by a shown column",
+"F625": "The column picker, Desc or Asc and First N controls do not change the draft; editing the columns drops a stored column of a deleted field",
+"F626": "Sort and cut item lists with missing, number, text, date and tied values, generated lists included, and build the line above",
+"F627": "Missing values last both ways, ties in chart order, first N with N of total, hidden counted, No Work Items match",
+"F628": "No item is silently lost or misordered",
+"F629": "The component hides an empty list or does not pass the hidden count to the line; values of dates and numbers reach the sort as formatted text",
 "F63": "Settings UI: the section row of SectionsStep opens one panel at a time under the row through the type's existing Settings; a chart without settings still offers the title field and so a settings button. Offer of choices comes from ReportTemplate.charts.settings (server list) and the unit: named Cycle Times of the unit, percentiles 50 70 85 95, sizeAgainst estimate only with estimation.",
+"F630": "Open a list with a field column while the field names cannot be read; build columns with a deleted field",
+"F631": "The header says Could not load and keeps the column; a deleted field's column is left out",
+"F632": "A failed read is not taken for a deleted field",
+"F633": "The failed header offers no way to ask again",
+"F634": "Print a report with a list, and print one whose SLE risk is not yet answered",
+"F635": "The table has its header row in thead and rows that do not split, and the page is not ready until the SLE risk is in",
+"F636": "The PDF prints the complete list",
+"F637": "The browser print engine splits or does not repeat the header despite the styles; the age band read is not waited for; the table sits inside the chart's fixed height",
+"F638": "Print while the SLE risk read is held",
+"F639": "Not ready until it arrives, then the list is there",
 "F64": "Behaviour-free commits first: (1) LegendChip, PercentileLegend and CompletionLegendButton accept no toggle; (2) every state named in the first part of the settings table is read through useChartChoice with no provider. Supports the acceptance designer may add so tests compile: chartSettings.ts (context type, provider, hook returning own state), sectionName.ts (returns chartName), records MetricsReportChartSettingsInput and Details, optional Settings and Title on AskedMetricsSection, MetricsReportSection and the section inputs.",
+"F640": "A printed list is never half filled",
+"F641": "The page is unready only because the aging chart waits for the same read",
+"F642": "Ask the Blocked over time chart for its items",
+"F643": "It hands over the items blocked today",
+"F644": "Blocked over time gets View Data and a list with the same items",
+"F645": "The Metrics tab does not draw View Data from what the hook hands over",
 "F65": "owns the closed list of charts; gains the settings each takes",
 "F66": "no owner of a chart's settings values and refusals exists",
 "F67": "owns stored form and edits; keeps unknown members",
