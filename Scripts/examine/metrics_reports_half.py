@@ -67,7 +67,9 @@ def topic_settings(app):
         heading(f"2. The same on {named(at, *upper)}; only what differs from level 1 is written out"),
         *to_the_sections(upper), *every, ["walk settings", {"level": 2, "against": 1}])
     in_the_browser(at, heading(f"3. What the Metrics tab of {named(at, *first)} lets the reader change, and its legends"),
-                   ["wait for the history", {"path": tab}], ["read the controls of the tab", {"path": tab, "keep": True}])
+                   ["wait for the history", {"path": tab}], ["read the controls of the tab", {"path": tab, "keep": True}],
+                   text("  The same tab once more, 45 seconds later and with nothing done in between:"), ["wait", {"seconds": 45}],
+                   ["read the controls of the tab", {"path": tab, "brief": True, "keep": True, "against": True}])
 
     say(f"\n######## 4. A report with copies of charts, each set differently, made in the wizard on {named(at, *first)}")
     process = "PBC Over Time"

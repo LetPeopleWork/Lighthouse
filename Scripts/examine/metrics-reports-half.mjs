@@ -533,12 +533,16 @@ export const moreVerbs = () => ({
 		if (waiting.size) say(`      no View Data button on the tab for: ${[...waiting.values()].map(({ title }) => title).join(", ")}`);
 	},
 
+	"wait": (page, { seconds }) => page.waitForTimeout(seconds * 1000),
+
 	/** What the Metrics tab lets the reader change, chart by chart. */
 	"read the controls of the tab": async (page, { path, brief = false, keep = false, against = false }) => {
 		say(`    opens ${path}`);
 		const seen = [];
 		for (const chip of await openTab(page, path)) {
 			await chip.click();
+			// A pointer resting on a chart opens its bubble, which would count as a word of the chart.
+			await page.mouse.move(0, 0);
 			const lines = [];
 			for (const item of await loaded(page)) {
 				const body = item.locator('[data-testid^="widget-shell-body-"]').first();
@@ -560,7 +564,7 @@ export const moreVerbs = () => ({
 						referenceCount: element.querySelectorAll(".MuiChartsReferenceLine-root").length,
 						references: [...element.querySelectorAll(".MuiChartsReferenceLine-root")].filter(visible).map((one) => one.textContent.trim()).filter(Boolean),
 						shapes: element.querySelectorAll("svg path, svg rect, svg circle, svg line").length,
-						texts: element.textContent.length,
+						texts: element.innerText.trim().replace(/\s+/g, " "),
 					};
 				});
 				const title = oneLine(await header.innerText().catch(() => ""));
@@ -574,11 +578,11 @@ export const moreVerbs = () => ({
 		}
 		mustFind(seen, "the Metrics tab shows no chart");
 		const kept = join(tmpdir(), "tab.json");
+		const before = against ? JSON.parse(readFileSync(kept, "utf8")) : [];
 		if (keep) writeFileSync(kept, JSON.stringify(seen));
 		if (against) {
-			const before = JSON.parse(readFileSync(kept, "utf8"));
-			const changed = seen.filter((one, at) => JSON.stringify(one) !== JSON.stringify(before[at])).map(({ key }) => key);
-			say(`      ${seen.length} widgets now and ${before.length} at the look kept before; read differently in controls, their state, legend, lines, shapes, texts, title or buttons: ${changed.join(", ") || "none of them"}`);
+			const changed = seen.flatMap((one, at) => Object.keys(one).filter((part) => JSON.stringify(one[part]) !== JSON.stringify(before[at]?.[part])).map((part) => `        ${one.key}, ${part}: before ${JSON.stringify(before[at]?.[part])?.slice(0, 300)}; now ${JSON.stringify(one[part])?.slice(0, 300)}`));
+			say(`      ${seen.length} widgets now and ${before.length} at the look kept before; read differently in controls, their state, legend, lines, shapes, texts, title or buttons:${changed.length ? `\n${changed.join("\n")}` : " none of them"}`);
 		}
 		return seen;
 	},
