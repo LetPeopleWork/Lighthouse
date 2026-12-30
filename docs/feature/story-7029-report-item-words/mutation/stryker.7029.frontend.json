@@ -1,0 +1,84 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.7029.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 2,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": false,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/modules/reports/unit/ThenAndNowSummary.tsx:5-5",
+		"src/modules/reports/unit/ThenAndNowSummary.tsx:88-88",
+		"src/modules/reports/unit/ThenAndNowSummary.tsx:109-113",
+		"src/modules/reports/unit/ThenAndNowSummary.tsx:119-119",
+		"src/modules/reports/unit/metricsReport/chartLabel.ts:11-14",
+		"src/modules/reports/unit/metricsReport/chartLabel.ts:23-23",
+		"src/modules/reports/unit/metricsReport/sectionName.ts:2-2",
+		"src/modules/reports/unit/metricsReport/sectionName.ts:28-29",
+		"src/modules/reports/unit/metricsReport/sectionName.ts:64-64",
+		"src/modules/reports/unit/metricsReport/sectionName.ts:72-72",
+		"src/modules/reports/unit/metricsReport/sectionName.ts:117-117",
+		"src/modules/reports/unit/metricsReport/useShownSections.ts:4-4",
+		"src/modules/reports/unit/metricsReport/useShownSections.ts:24-27",
+		"src/modules/reports/unit/metricsReport/useShownSections.ts:30-30",
+		"src/modules/reports/unit/panels/ArrivalsPanel.tsx:22-22",
+		"src/modules/reports/unit/panels/ArrivalsPanel.tsx:76-76",
+		"src/modules/reports/unit/panels/ArrivalsPanel.tsx:97-97",
+		"src/modules/reports/unit/panels/ArrivalsPanel.tsx:106-111",
+		"src/modules/reports/unit/panels/ArrivalsPanel.tsx:149-149",
+		"src/modules/reports/unit/panels/ArrivalsPanel.tsx:159-159",
+		"src/modules/reports/unit/panels/ArrivalsPanel.tsx:168-168",
+		"src/modules/reports/unit/panels/ReportPanels.tsx:2-2",
+		"src/modules/reports/unit/panels/ReportPanels.tsx:16-16",
+		"src/modules/reports/unit/panels/ReportPanels.tsx:32-33",
+		"src/modules/reports/unit/panels/thenNowComparison.ts:78-80",
+		"src/modules/reports/unit/panels/thenNowComparison.ts:85-85",
+		"src/modules/reports/unit/panels/thenNowComparison.ts:87-87",
+		"src/modules/reports/unit/panels/thenNowComparison.ts:90-96",
+		"src/modules/reports/unit/print/reportPrintRoutes.tsx:3-3",
+		"src/modules/reports/unit/print/reportPrintRoutes.tsx:6-6",
+		"src/modules/reports/unit/print/reportPrintRoutes.tsx:60-69",
+		"src/modules/reports/unit/print/reportPrintRoutes.tsx:81-88",
+		"src/modules/reports/unit/print/reportPrintRoutes.tsx:93-93",
+		"src/modules/reports/unit/print/reportPrintRoutes.tsx:95-97",
+		"src/modules/reports/unit/summaryLines.ts:1-1",
+		"src/modules/reports/unit/summaryLines.ts:47-47",
+		"src/modules/reports/unit/summaryLines.ts:51-51",
+		"src/modules/reports/unit/summaryLines.ts:55-55",
+		"src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:3-3",
+		"src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:89-89",
+		"src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts:2-2",
+		"src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts:55-55",
+		"src/modules/reports/unit/wizard/metricsReport/settingChoice.ts:14-15",
+		"src/modules/reports/unit/wizard/metricsReport/unitChoices.tsx:204-204",
+		"src/modules/reports/unit/wizard/metricsReport/unitChoices.tsx:217-217"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-7029-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-7029"
+}
