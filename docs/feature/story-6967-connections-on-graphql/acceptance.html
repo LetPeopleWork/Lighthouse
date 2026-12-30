@@ -160,6 +160,334 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>A System Admin sees every connection with the same name, tracker, options and additional settings as the REST answer shows, and with the units that use it, its sign-in state and any unreadable secret, in the app and over GraphQL.
+</code></pre>
+
+<pre><code>Demo and made-up connections hold few combinations; a signed-in state and a real tracker&#x27;s data are not reachable, and a comparison with the old version shows only through the REST answers.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A person without the right asks over GraphQL to read or change a connection and gets &#x27;not allowed&#x27;, with the same answer for a number that exists and one that does not, and nothing changes.
+</code></pre>
+
+<pre><code>Needs a signed-in person without the right; only the operations that are tried are covered, and differences in response time are not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin who asks for a connection number that does not exist gets &#x27;not found&#x27; for reads and for changes.
+</code></pre>
+
+<pre><code>Only the operations that are tried are covered.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>After a connection is saved with a made-up secret, no answer about it, over GraphQL or REST, in success or in refusal, and no page in the app, contains that secret; each says only that a secret is stored.
+</code></pre>
+
+<pre><code>Only the answers that are captured are searched; logs, stored data and operations that are not tried are not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>A stored secret that can no longer be read is shown as &#x27;cannot be read&#x27;, in the app and over GraphQL, without any part of the secret or of its stored form.
+</code></pre>
+
+<pre><code>Needs a fixture instance whose stored secrets cannot be read; other causes of an unreadable secret are not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>Deleting a connection that a unit uses is refused, the dialog says why in words the user can act on, and the connection and the unit&#x27;s use of it are still there after a reload.
+</code></pre>
+
+<pre><code>One unit and one tracker are tried; a unit that starts to use the connection while the dialog is open is not seen. A connection that no unit uses must still delete.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E7</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>For every tracker the app offers, a System Admin can create a connection, check it and edit it; the saved values are there after a reload and a CSV connection passes its check.
+</code></pre>
+
+<pre><code>No real tracker is reached, so a successful check of a real tracker and every authentication method against it are not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E8</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>A check that fails, for example against a refused address, shows the tracker&#x27;s own reason on the form and over GraphQL, not a general error, and does not save the connection.
+</code></pre>
+
+<pre><code>Only failures that can be produced without a real tracker are seen; refusal texts that a real tracker sends for bad credentials are not.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E9</h4>
+
+<h5>Promises</h5>
+
+<p>P6</p>
+
+<pre><code>Changing the address of a saved connection makes the app ask for the secrets again, the old secret is not reused for the new address, and a signed-in connection is no longer signed in.
+</code></pre>
+
+<pre><code>The sign-out needs a signed-in connection, which cannot be made without a real tracker.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E10</h4>
+
+<h5>Promises</h5>
+
+<p>P7</p>
+
+<pre><code>When two people edit the same connection, its additional fields or its write-back mappings, the second save made on the outdated copy is refused with a reason, and the first person&#x27;s changes are all still there.
+</code></pre>
+
+<pre><code>Saves are tried one after the other; two saves that arrive at exactly the same moment are not seen. Additional fields and mappings need Premium.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E11</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>Without Premium, what additional fields and write-back mappings do is limited as before; with Premium, removing a field that is in use is refused and the field stays.
+</code></pre>
+
+<pre><code>Only the licence states and the uses of a field that are set up are seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E12</h4>
+
+<h5>Promises</h5>
+
+<p>P8</p>
+
+<pre><code>Saving an additional field that the tracker does not know is refused or reported with the name of that field.
+</code></pre>
+
+<pre><code>Without a real tracker this is seen only where a tracker stand-in or a CSV connection can say a field is unknown.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E13</h4>
+
+<h5>Promises</h5>
+
+<p>P9</p>
+
+<pre><code>The board picker offers the same boards as the REST answer and a chosen board fills in the same settings; when the tracker refuses, the picker shows that reason.
+</code></pre>
+
+<pre><code>No real tracker is reached: a filled board list and its settings can be seen only where a connection or a stand-in supplies boards; otherwise only the refusal is seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E14</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>The admin of a unit can choose a connection in the unit&#x27;s settings and sees it by name and tracker, and gets no options, sign-in state or usage for it, in the app or over GraphQL.
+</code></pre>
+
+<pre><code>Needs a signed-in unit admin who is not a System Admin; only the fields that are asked for are tried.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E15</h4>
+
+<h5>Promises</h5>
+
+<p>P11</p>
+
+<pre><code>Starting a sign-in leads to the tracker&#x27;s sign-in address with a return to the plain HTTP callback, signing out leaves the connection signed out, and the health of each connection shows and can be checked as before.
+</code></pre>
+
+<pre><code>No tracker completes a sign-in, so the callback after consent, a real signed-in state and token renewal are not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E16</h4>
+
+<h5>Promises</h5>
+
+<p>P12</p>
+
+<pre><code>When the data of either connection form cannot be loaded, the form says so and offers Retry, which loads the form once the data is available again; an unknown connection number is named as not found, not shown as an empty form.
+</code></pre>
+
+<pre><code>Only the load failures that can be produced in the browser are seen; a partial failure of one of several reads may not be tried.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E17</h4>
+
+<h5>Promises</h5>
+
+<p>P13</p>
+
+<pre><code>A connection check, a board list and a health test against an address that answers slowly, inside the connection&#x27;s own time limit, finish with the tracker&#x27;s result and are not cut off earlier by the app.
+</code></pre>
+
+<pre><code>Only one slow stand-in and one time limit are tried; proxies in front of a real installation are not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E18</h4>
+
+<h5>Promises</h5>
+
+<p>P14</p>
+
+<pre><code>The REST addresses for connections, their fields, mappings, boards, sign-in and health answer with the same shape, status and refusals as before and are marked deprecated in the published API description; a CSV connection can still be created through them.
+</code></pre>
+
+<pre><code>No capture of the old version exists to compare byte by byte, and only the addresses that are called are seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>

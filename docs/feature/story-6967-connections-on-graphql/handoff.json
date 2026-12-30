@@ -3,7 +3,8 @@
 "B": 5,
 "C": 3,
 "D": 15,
-"F": 488,
+"E": 18,
+"F": 524,
 "K": 17,
 "L": 6,
 "P": 14,
@@ -6129,6 +6130,172 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"lacuna": "F490",
+"promises": [
+"P1"
+],
+"text": "F489"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"lacuna": "F492",
+"promises": [
+"P2"
+],
+"text": "F491"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"lacuna": "F494",
+"promises": [
+"P2"
+],
+"text": "F493"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"lacuna": "F496",
+"promises": [
+"P3"
+],
+"text": "F495"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"lacuna": "F498",
+"promises": [
+"P3"
+],
+"text": "F497"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"lacuna": "F500",
+"promises": [
+"P4"
+],
+"text": "F499"
+},
+{
+"blocking": "yes",
+"id": "E7",
+"lacuna": "F502",
+"promises": [
+"P5"
+],
+"text": "F501"
+},
+{
+"blocking": "yes",
+"id": "E8",
+"lacuna": "F504",
+"promises": [
+"P5"
+],
+"text": "F503"
+},
+{
+"blocking": "yes",
+"id": "E9",
+"lacuna": "F506",
+"promises": [
+"P6"
+],
+"text": "F505"
+},
+{
+"blocking": "yes",
+"id": "E10",
+"lacuna": "F508",
+"promises": [
+"P7"
+],
+"text": "F507"
+},
+{
+"blocking": "yes",
+"id": "E11",
+"lacuna": "F510",
+"promises": [
+"P8"
+],
+"text": "F509"
+},
+{
+"blocking": "yes",
+"id": "E12",
+"lacuna": "F512",
+"promises": [
+"P8"
+],
+"text": "F511"
+},
+{
+"blocking": "yes",
+"id": "E13",
+"lacuna": "F514",
+"promises": [
+"P9"
+],
+"text": "F513"
+},
+{
+"blocking": "yes",
+"id": "E14",
+"lacuna": "F516",
+"promises": [
+"P10"
+],
+"text": "F515"
+},
+{
+"blocking": "yes",
+"id": "E15",
+"lacuna": "F518",
+"promises": [
+"P11"
+],
+"text": "F517"
+},
+{
+"blocking": "yes",
+"id": "E16",
+"lacuna": "F520",
+"promises": [
+"P12"
+],
+"text": "F519"
+},
+{
+"blocking": "yes",
+"id": "E17",
+"lacuna": "F522",
+"promises": [
+"P13"
+],
+"text": "F521"
+},
+{
+"blocking": "yes",
+"id": "E18",
+"lacuna": "F524",
+"promises": [
+"P14"
+],
+"text": "F523"
+}
+]
+},
 "facts": {
 "F1": "Tracker connections move to GraphQL. Connections to the work tracking systems. Sign-in and OAuth callbacks stay plain HTTP. Also: connection health, the board wizards, additional fields and write-back mappings. The module's frontend code lives in its own folder and uses the generated types; its hand-written API models and REST service go away. Its queries and mutations, with its own schema types and real enums, live in the backend module. Its non-HTTP logic leaves the controllers and DTOs first. Its REST endpoints are marked deprecated.",
 "F10": "Additional fields and write-back mappings keep their rules: Premium, a field in use cannot be removed, a field the tracker does not know is named",
@@ -6562,11 +6729,47 @@
 "F486": "IOAuthSignIn, IStoredOAuthGrant, IConnectionHealthQuery, IConnectionHealthCheck",
 "F487": "The tracker, when a connection is tested",
 "F488": "field classes and the REST controllers -> the same Application ports; the callback stays in OAuthController",
+"F489": "A System Admin sees every connection with the same name, tracker, options and additional settings as the REST answer shows, and with the units that use it, its sign-in state and any unreadable secret, in the app and over GraphQL.",
 "F49": "K6: one nwdes feature with five slices; each can be released.",
+"F490": "Demo and made-up connections hold few combinations; a signed-in state and a real tracker's data are not reachable, and a comparison with the old version shows only through the REST answers.",
+"F491": "A person without the right asks over GraphQL to read or change a connection and gets 'not allowed', with the same answer for a number that exists and one that does not, and nothing changes.",
+"F492": "Needs a signed-in person without the right; only the operations that are tried are covered, and differences in response time are not seen.",
+"F493": "A System Admin who asks for a connection number that does not exist gets 'not found' for reads and for changes.",
+"F494": "Only the operations that are tried are covered.",
+"F495": "After a connection is saved with a made-up secret, no answer about it, over GraphQL or REST, in success or in refusal, and no page in the app, contains that secret; each says only that a secret is stored.",
+"F496": "Only the answers that are captured are searched; logs, stored data and operations that are not tried are not seen.",
+"F497": "A stored secret that can no longer be read is shown as 'cannot be read', in the app and over GraphQL, without any part of the secret or of its stored form.",
+"F498": "Needs a fixture instance whose stored secrets cannot be read; other causes of an unreadable secret are not seen.",
+"F499": "Deleting a connection that a unit uses is refused, the dialog says why in words the user can act on, and the connection and the unit's use of it are still there after a reload.",
 "F5": "A secret is never in an answer. An answer about a connection says only that one is stored, or that it cannot be read",
 "F50": "REST answers, status codes and their order stay as they are; Lighthouse-Clients and old browser tabs keep working. openapi/v1.json changes only in S5 and only by deprecation marks.",
+"F500": "One unit and one tracker are tried; a unit that starts to use the connection while the dialog is open is not seen. A connection that no unit uses must still delete.",
+"F501": "For every tracker the app offers, a System Admin can create a connection, check it and edit it; the saved values are there after a reload and a CSV connection passes its check.",
+"F502": "No real tracker is reached, so a successful check of a real tracker and every authentication method against it are not seen.",
+"F503": "A check that fails, for example against a refused address, shows the tracker's own reason on the form and over GraphQL, not a general error, and does not save the connection.",
+"F504": "Only failures that can be produced without a real tracker are seen; refusal texts that a real tracker sends for bad credentials are not.",
+"F505": "Changing the address of a saved connection makes the app ask for the secrets again, the old secret is not reused for the new address, and a signed-in connection is no longer signed in.",
+"F506": "The sign-out needs a signed-in connection, which cannot be made without a real tracker.",
+"F507": "When two people edit the same connection, its additional fields or its write-back mappings, the second save made on the outdated copy is refused with a reason, and the first person's changes are all still there.",
+"F508": "Saves are tried one after the other; two saves that arrive at exactly the same moment are not seen. Additional fields and mappings need Premium.",
+"F509": "Without Premium, what additional fields and write-back mappings do is limited as before; with Premium, removing a field that is in use is refused and the field stays.",
 "F51": "No new permission, migration, setting, external call, domain event or usage-data event. WorkTrackingSystemConnected is still sent once, after a connection was created.",
+"F510": "Only the licence states and the uses of a field that are set up are seen.",
+"F511": "Saving an additional field that the tracker does not know is refused or reported with the name of that field.",
+"F512": "Without a real tracker this is seen only where a tracker stand-in or a CSV connection can say a field is unknown.",
+"F513": "The board picker offers the same boards as the REST answer and a chosen board fills in the same settings; when the tracker refuses, the picker shows that reason.",
+"F514": "No real tracker is reached: a filled board list and its settings can be seen only where a connection or a stand-in supplies boards; otherwise only the refusal is seen.",
+"F515": "The admin of a unit can choose a connection in the unit's settings and sees it by name and tracker, and gets no options, sign-in state or usage for it, in the app or over GraphQL.",
+"F516": "Needs a signed-in unit admin who is not a System Admin; only the fields that are asked for are tried.",
+"F517": "Starting a sign-in leads to the tracker's sign-in address with a return to the plain HTTP callback, signing out leaves the connection signed out, and the health of each connection shows and can be checked as before.",
+"F518": "No tracker completes a sign-in, so the callback after consent, a real signed-in state and token renewal are not seen.",
+"F519": "When the data of either connection form cannot be loaded, the form says so and offers Retry, which loads the form once the data is available again; an unknown connection number is named as not found, not shown as an empty form.",
 "F52": "No name in the schema and no new type, member, field or test says Team or Portfolio. The committed-schema test enforces it for the schema, so usage counts and default names speak of leaf and upper units.",
+"F520": "Only the load failures that can be produced in the browser are seen; a partial failure of one of several reads may not be tried.",
+"F521": "A connection check, a board list and a health test against an address that answers slowly, inside the connection's own time limit, finish with the tracker's result and are not cut off earlier by the app.",
+"F522": "Only one slow stand-in and one time limit are tried; proxies in front of a real installation are not seen.",
+"F523": "The REST addresses for connections, their fields, mappings, boards, sign-in and health answer with the same shape, status and refusals as before and are marked deprecated in the published API description; a CSV connection can still be created through them.",
+"F524": "No capture of the old version exists to compare byte by byte, and only the addresses that are called are seen.",
 "F53": "Bounds as today: a request body holds at most what GraphQlRequestBody.MostKilobytes says. No bound on the number of connections, options, fields or mappings exists and none is added. The time a tracker may take is the limit set on the connection, any number the user chose.",
 "F54": "Between S2 and S5 the create form asks for the sign-in over REST, and its item type step stays on REST until Story 6966 A. The old frontend services lose a method when its last reader moved, and go in S5.",
 "F55": "Gets a schema part for the first time: connections, trackers, boards, sign-in, health",
