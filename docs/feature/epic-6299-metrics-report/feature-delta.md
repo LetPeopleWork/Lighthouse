@@ -426,6 +426,9 @@ Decided by the host for the lists (B3, 2026-12-30), where the design was silent:
 - A stored column that this version does not know stays stored when a changed list is saved. It goes only with the list.
 - A new list of items in progress is ordered by age, highest first. SLE risk follows from the age, so the order is the same apart from ties.
 - Columns with dates are ordered by the moment they name, not by their calendar day, so two items of one day keep the order in which they happened.
+- A new list of Blocked over time starts with the longest blocked item first, as V16 has it, so it is ordered by the date ascending.
+- The line above the table says "highest" or "lowest" for numbers, "latest" or "earliest" for dates, and "by Name, A to Z" or "Z to A" for text.
+- A section that the server answers with neither chart nor list (its list is one of a later version) shows its chart.
 
 What V5 means: a report type hands in its templates (a name, and the draft it starts with) in its definition, as it hands in its sections. "Start from" is one
 shared control that knows no type. The wizard puts it on top of the first step after Type, whichever that is, and leaves it out for a

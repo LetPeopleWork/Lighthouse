@@ -177,17 +177,18 @@ describe("A new list", () => {
 	];
 
 	it.each([
-		["throughput", ["cycleTime"], "cycleTime"],
-		["arrivals", ["workItemAge"], "workItemAge"],
-		["feature-size", ["size"], "size"],
-		["blocked-over-time", ["blockedSince"], "blockedSince"],
+		["throughput", ["cycleTime"], "cycleTime", true],
+		["arrivals", ["workItemAge"], "workItemAge", true],
+		["feature-size", ["size"], "size", true],
+		// The date an item was blocked: the earliest is the one blocked longest.
+		["blocked-over-time", ["blockedSince"], "blockedSince", false],
 	])(
-		"of %s starts with name, state and the chart's own measure, the 10 highest first",
-		(chart, own, orderBy) => {
+		"of %s starts with name, state and the chart's own measure, the 10 largest or longest first",
+		(chart, own, orderBy, descending) => {
 			expect(startListOf(chart, [...always, ...own])).toEqual({
 				columns: ["name", "state", ...own],
 				orderBy,
-				descending: true,
+				descending,
 				first: 10,
 			});
 		},

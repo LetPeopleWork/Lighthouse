@@ -954,6 +954,20 @@
 "expected": "F666",
 "stimulus": "F665",
 "user_result": "F667"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F672",
+"test": "of %s starts with name, state and the chart's own measure, the 10 largest or longest first",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.test.ts"
+},
+"expected": "F670",
+"stimulus": "F669",
+"user_result": "F671"
 }
 ]
 },
@@ -962,7 +976,7 @@
 "C": 11,
 "D": 4,
 "E": 18,
-"F": 668,
+"F": 672,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -5210,7 +5224,11 @@
 "F666": "The changed list is handed on, the deleted field kept",
 "F667": "The settings change the list and lose nothing",
 "F668": "All cannot be chosen again",
+"F669": "Start a new list for Blocked over time and for the charts with a number as their measure",
 "F67": "owns stored form and edits; keeps unknown members",
+"F670": "Blocked over time starts with blocked since ascending, so the longest blocked stands first; the others start largest first",
+"F671": "A new list of blocked items shows the longest blocked first",
+"F672": "The table words an ascending date as lowest first instead of longest blocked first",
 "F68": "carries title and settings",
 "F69": "carries asked title and settings",
 "F7": "A section shows its chart, the list of the items behind it, or both, never neither. The list shows exactly the items the chart stands on, the ones View Data shows for it on the Metrics tab. A chart without items behind it offers no list",

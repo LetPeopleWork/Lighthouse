@@ -2052,6 +2052,38 @@ All cannot be chosen again
 
 None.
 
+##### Covers
+
+P6
+
+```text
+Start a new list for Blocked over time and for the charts with a number as their measure
+```
+
+```text
+Blocked over time starts with blocked since ascending, so the longest blocked stands first; the others start largest first
+```
+
+```text
+A new list of blocked items shows the longest blocked first
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/itemList\.test\.ts
+
+of \%s starts with name\, state and the chart\'s own measure\, the 10 largest or longest first
+
+```text
+The table words an ascending date as lowest first instead of longest blocked first
+```
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

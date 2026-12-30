@@ -3,7 +3,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { InternalAxiosRequestConfig } from "axios";
-import { buildSchema, graphql } from "graphql";
+import {
+	buildSchema,
+	defaultFieldResolver,
+	type GraphQLFieldResolver,
+	graphql,
+} from "graphql";
 import { type ReactNode, useState } from "react";
 import { MemoryRouter } from "react-router";
 import {
@@ -43,6 +48,7 @@ import { renderWithQueryClient } from "../../../../tests/renderWithQueryClient";
 import { lightTheme } from "../../../../utils/theme/appThemes";
 import cycleTimes from "../../../flow-metrics/samples/cycle-times-answers.json";
 import sizes from "../../../flow-metrics/samples/size-and-estimates-answers.json";
+import throughput from "../../../flow-metrics/samples/throughput-and-arrivals-answers.json";
 import timeAndBlocked from "../../../flow-metrics/samples/time-and-blocked-answers.json";
 import workInProgress from "../../../flow-metrics/samples/work-in-progress-answers.json";
 import ChartSettingsPanel from "../wizard/metricsReport/ChartSettingsPanel";
@@ -107,6 +113,27 @@ interface Server {
 
 let release = () => {};
 
+/** What the fake server could not answer as the schema demands; any of it fails the row. */
+let serverErrors: string[] = [];
+
+const expectNoServerError = () => expect(serverErrors).toEqual([]);
+
+/** What an item or a stored section says when nothing was set on it, as the server answers it. */
+const UNSET: Readonly<Record<string, unknown>> = {
+	"FlowItem.tags": [],
+	"FlowItem.additionalFieldValues": [],
+	"MetricsReportSection.showChart": true,
+};
+
+const asTheServerResolves: GraphQLFieldResolver<unknown, unknown> = (
+	source,
+	args,
+	context,
+	info,
+) =>
+	defaultFieldResolver(source, args, context, info) ??
+	UNSET[`${info.parentType.name}.${info.fieldName}`];
+
 /** The kit's server, with the report's lists, three finished items, the blocked items and the unit's field names. */
 const theServerHolds = (sections: readonly object[], server: Server = {}) => {
 	const report = { ...aReportOf(), notes: [] };
@@ -123,6 +150,7 @@ const theServerHolds = (sections: readonly object[], server: Server = {}) => {
 		sleRisk: [],
 		flowMetrics: {
 			...cycleTimes.leafUnit.flowMetrics,
+			...throughput.leafUnit,
 			...workInProgress.leafUnit.flowMetrics,
 			...timeAndBlocked.leafUnit.flowMetrics,
 			// Every Feature the chart counts is one the reader may not open.
@@ -145,15 +173,22 @@ const theServerHolds = (sections: readonly object[], server: Server = {}) => {
 	network.mockImplementation(async (config: InternalAxiosRequestConfig) => {
 		const answered = await kit(config);
 		if (!String(config.url).endsWith("/graphql")) return answered;
+		const noteErrors = (answer: unknown) => {
+			const { errors = [] } = answer as { errors?: { message: string }[] };
+			serverErrors.push(...errors.map(({ message }) => message));
+		};
 		const { query, variables } = JSON.parse(config.data);
 		if (server.failed?.test(query)) throw new Error("no answer");
 		if (server.held?.test(query)) await gate;
-		if (!/report\(id|flowMetrics|itemFields|sleRisk/.test(query))
+		if (!/report\(id|flowMetrics|itemFields|sleRisk/.test(query)) {
+			noteErrors(answered.data);
 			return answered;
+		}
 		const data = await graphql({
 			schema,
 			source: query,
 			variableValues: variables,
+			fieldResolver: asTheServerResolves,
 			rootValue: {
 				unit: /report\(id/.test(query)
 					? {
@@ -169,6 +204,7 @@ const theServerHolds = (sections: readonly object[], server: Server = {}) => {
 					: unit,
 			},
 		});
+		noteErrors(data);
 		return { ...answered, data: structuredClone(data) };
 	});
 };
@@ -221,9 +257,13 @@ const theRowsOf = (table: HTMLElement) =>
 		.map((row) => within(row).getAllByRole("cell")[0].textContent);
 
 const theListsOnceDrawn = async (count: number) => {
-	await waitFor(() => expect(theLists(document.body)).toHaveLength(count), {
-		timeout: 1500,
-	});
+	await waitFor(
+		() => {
+			expectNoServerError();
+			expect(theLists(document.body)).toHaveLength(count);
+		},
+		{ timeout: 1500 },
+	);
 	return theLists(document.body);
 };
 
@@ -263,12 +303,14 @@ beforeAll(theCodeOfThePrintPagesIsLoaded);
 
 beforeEach(() => {
 	network.mockReset();
+	serverErrors = [];
 });
 
 afterEach(() => {
 	release();
 	localStorage.clear();
 	forgetTheBrowser();
+	expectNoServerError();
 });
 
 describe("A list in a report", () => {
@@ -343,9 +385,10 @@ describe("A list in a report", () => {
 			held: /sleRisk/,
 		});
 		await openTheAppAt("/print/levels/1/units/7/reports/5");
-		await waitFor(() =>
-			expect(thePrintPage().querySelector(PLOT)).not.toBeNull(),
-		);
+		await waitFor(() => {
+			expectNoServerError();
+			expect(thePrintPage().querySelector(PLOT)).not.toBeNull();
+		});
 		await aMomentLater();
 
 		expect(renderReadiness()).not.toBe("true");
@@ -359,7 +402,10 @@ describe("A list in a report", () => {
 			held: /sleRisk/,
 		});
 		openTheReport(CHECKOUT);
-		await waitFor(() => expect(document.querySelector(PLOT)).not.toBeNull());
+		await waitFor(() => {
+			expectNoServerError();
+			expect(document.querySelector(PLOT)).not.toBeNull();
+		});
 		await aMomentLater();
 
 		expect(screen.getAllByRole("progressbar")).toHaveLength(1);
