@@ -31,7 +31,14 @@ describe("a metrics report that was read", () => {
 			from: "2026-07-05",
 			to: "2026-10-02",
 			sections: [
-				{ id: "s1", chart: "throughput", title: null, settings: null },
+				{
+					id: "s1",
+					chart: "throughput",
+					title: null,
+					settings: null,
+					showChart: true,
+					list: null,
+				},
 			],
 		};
 

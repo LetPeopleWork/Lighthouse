@@ -112,7 +112,7 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
             ("blockedSince", Items.All & ~Items.Features, LeafLevels),
             ("size", Items.All, UpperLevels),
             ("size", Items.Features, LeafLevels),
-            ("forecasts", Items.All, UpperLevels),
+            ("forecasts", Items.InProgressToday | Items.Features, UpperLevels),
             ("forecasts", Items.Features, LeafLevels),
         ];
 

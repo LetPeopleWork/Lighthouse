@@ -19,6 +19,7 @@ export const featureSizesRead = metricRead({
 					featureSizes {
 						items {
 							...FlowItemForecastedFields
+							...FlowItemListedFields
 						}
 						hiddenCount
 						percentiles {

@@ -1,14 +1,19 @@
 import { Box, Typography } from "@mui/material";
 import type React from "react";
-import { memo, useCallback, useState } from "react";
-import type { WidgetStatus } from "../../../../pages/Common/MetricsView/widgetStatus";
+import { memo, useEffect, useState } from "react";
+import {
+	combineWidgetStatuses,
+	type WidgetStatus,
+} from "../../../../pages/Common/MetricsView/widgetStatus";
 import {
 	type LargeChartKey,
 	PrintedChart,
 	PrintedCharts,
 	type UnitKey,
+	useItemFields,
 } from "../../../flow-metrics";
 import type { IMetricsReport } from "../../models/Report";
+import ItemListTable, { showsAField } from "../metricsReport/ItemListTable";
 import { rangeLineOf } from "../metricsReport/metricsReportLines";
 import { drawnSectionsOf, NOTHING_KNOWN } from "../metricsReport/reportCharts";
 import type { NamedSection } from "../metricsReport/sectionName";
@@ -40,6 +45,18 @@ const ROOM_FOR_THE_LIST = {
 	"& tr": { breakInside: "avoid" },
 };
 
+const LIST_ALONE = { width: "186mm" };
+/** A heading never stands at the foot of a page with its list on the next. */
+const HEADING_OF_A_LIST = { ...LIST_ALONE, breakAfter: "avoid" };
+
+const fieldsStatusOf = ({
+	isPending,
+	isFailed,
+}: ReturnType<typeof useItemFields>): WidgetStatus => {
+	if (isFailed) return "error";
+	return isPending ? "loading" : "ready";
+};
+
 const loadStates: Record<WidgetStatus, PrintLoadState> = {
 	loading: "pending",
 	ready: "loaded",
@@ -65,22 +82,44 @@ const Section: React.FC<SectionProps> = ({
 }) => {
 	const shownAs = useShownSections(chart.unit, sections);
 	const [room, setRoom] = useState<HTMLElement | null>(null);
-	const tell = useCallback(
-		(status: WidgetStatus) => tellSection(id, loadStates[status]),
-		[id, tellSection],
+	const { list } = section;
+	const isChartHidden = section.showChart === false && !!list;
+	const fields = useItemFields(chart.unit, chart.range, showsAField(list));
+	const [chartStatus, setChartStatus] = useState<WidgetStatus>("loading");
+	const status = combineWidgetStatuses([chartStatus, fieldsStatusOf(fields)]);
+	useEffect(
+		() => tellSection(id, loadStates[status]),
+		[id, status, tellSection],
 	);
 	return (
-		<Box sx={SECTION}>
-			<Box sx={WHOLE_CHART}>
-				<PrintedChart
-					{...chart}
-					{...shownAs(section)}
-					tell={tell}
-					roomForTheList={room}
-				/>
-			</Box>
-			<Box ref={setRoom} sx={ROOM_FOR_THE_LIST} />
-		</Box>
+		<PrintedChart
+			{...chart}
+			{...shownAs(section)}
+			tell={setChartStatus}
+			roomForTheList={room}
+			renderPrinted={({ heading, chart: drawn, behind }) => (
+				<>
+					{isChartHidden ? (
+						<Box sx={HEADING_OF_A_LIST}>{heading}</Box>
+					) : (
+						<Box sx={SECTION}>
+							<Box sx={WHOLE_CHART}>{drawn}</Box>
+							<Box ref={setRoom} sx={ROOM_FOR_THE_LIST} />
+						</Box>
+					)}
+					{list && behind && (
+						<Box sx={LIST_ALONE}>
+							<ItemListTable
+								unit={chart.unit}
+								list={list}
+								behind={behind}
+								fields={fields}
+							/>
+						</Box>
+					)}
+				</>
+			)}
+		/>
 	);
 };
 

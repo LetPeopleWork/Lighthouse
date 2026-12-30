@@ -92,6 +92,7 @@ export const estimateAgainstCycleTimeRead = metricRead({
 						}
 						items {
 							...FlowItemForecastedFields
+							...FlowItemListedFields
 						}
 					}
 				}

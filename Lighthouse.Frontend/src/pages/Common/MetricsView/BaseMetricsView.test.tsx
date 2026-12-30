@@ -3181,6 +3181,7 @@ describe("BaseMetricsView component", () => {
 				viewData: [
 					"aging",
 					"arrivals",
+					"blockedCountHistory",
 					"cycleScatter",
 					"stacked",
 					"throughput",
@@ -3253,6 +3254,7 @@ describe("BaseMetricsView component", () => {
 				viewData: [
 					"aging",
 					"arrivals",
+					"blockedCountHistory",
 					"cycleScatter",
 					"stacked",
 					"throughput",

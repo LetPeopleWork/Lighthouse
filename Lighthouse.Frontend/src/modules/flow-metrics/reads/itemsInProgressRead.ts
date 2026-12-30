@@ -10,6 +10,7 @@ export const itemsInProgressRead = dayRead({
 				flowMetricsOn(day: $day) {
 					itemsInProgress {
 						...FlowItemProgressFields
+						...FlowItemListedFields
 					}
 				}
 			}

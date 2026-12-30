@@ -11,6 +11,7 @@ import {
 	getApiServices,
 } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
+import { asTheServerResolves } from "../../../tests/asTheServerResolves";
 import {
 	theServerAnswers,
 	theTitlesAmong,
@@ -110,6 +111,7 @@ const theUnitAnswers = (replaced: Values = {}) => {
 			};
 		};
 		const data = await graphql({
+			fieldResolver: asTheServerResolves,
 			schema,
 			source: query,
 			variableValues: variables,

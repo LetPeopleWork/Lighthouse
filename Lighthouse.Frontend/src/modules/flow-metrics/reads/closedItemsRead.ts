@@ -18,6 +18,7 @@ export const closedItemsRead = cycleTimeRead({
 					cycleTimes(definitionId: $definitionId) {
 						items {
 							...FlowItemClosedFields
+							...FlowItemListedFields
 						}
 					}
 				}

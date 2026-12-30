@@ -25,6 +25,7 @@ import {
 	useChartChoice,
 } from "../../../../components/Common/Charts/chartSettings";
 import { AGING_BACKGROUND_STORAGE_KEY } from "../../../../hooks/useAgingBackground";
+import { asTheServerResolves } from "../../../../tests/asTheServerResolves";
 import {
 	openTheReport as openTheReportToChange,
 	theSavesSent,
@@ -101,6 +102,7 @@ const alsoAnswering = (
 			const { query, variables } = JSON.parse(config.data);
 			if (/report\(id/.test(query)) {
 				const data = await graphql({
+					fieldResolver: asTheServerResolves,
 					schema,
 					source: query,
 					variableValues: variables,

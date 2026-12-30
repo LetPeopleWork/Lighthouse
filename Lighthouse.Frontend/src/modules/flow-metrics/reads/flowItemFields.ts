@@ -108,6 +108,17 @@ graphql(`
 	}
 `);
 
+/** What only a list in a report shows of an item, so asked only behind a chart that can have one. */
+graphql(`
+	fragment FlowItemListedFields on FlowItem {
+		tags
+		additionalFieldValues {
+			definitionId
+			value
+		}
+	}
+`);
+
 const staleKinds: Record<AnsweredStaleKind, StaleReasonKind> = {
 	TIME_IN_STATE: "TimeInState",
 	BLOCKED_DURATION: "BlockedDuration",

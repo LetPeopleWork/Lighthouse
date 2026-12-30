@@ -28,6 +28,19 @@ import { WITHOUT_ITS_OWN_TITLE } from "./withoutItsOwnTitle";
 /** As high as a large chart stands on the Metrics tab, also before there is one, so nothing moves when it arrives. */
 const FRAME_HEIGHT = 564;
 const COULD_NOT_LOAD = "Could not load.";
+/** The chart keeps its height whatever stands below it. */
+const CHART_WITH_ITS_NAME = {
+	height: FRAME_HEIGHT - 18,
+	flexShrink: 0,
+	overflow: "auto",
+	display: "flex",
+	flexDirection: "column",
+};
+const LIST_ALONE = {
+	minHeight: 120,
+	display: "flex",
+	flexDirection: "column",
+};
 
 type ChartInAFrameProps = {
 	readonly chart: LargeChartKey;
@@ -37,13 +50,26 @@ type ChartInAFrameProps = {
 	readonly headingOf?: (chartName: string) => string;
 	/** Set where a report says what the chart shows; the reader then has nothing to change. */
 	readonly settings?: ChartSettings;
+	/** What a report puts under the chart, out of the items the chart hands over. */
+	readonly below?: (behind: BehindTheChart) => ReactNode;
+	/** Set where only what stands below is shown; the chart is still asked for. */
+	readonly isChartHidden?: boolean;
+};
+
+/** What a chart hands to whatever stands below it. */
+export type BehindTheChart = {
+	readonly viewData: ChartView["viewData"];
+	/** Whether something the chart can be read without could not be loaded. */
+	readonly isIncomplete: boolean;
 };
 
 type InsideTheFrameProps = Pick<
 	ChartInAFrameProps,
-	"chart" | "unit" | "headingOf"
+	"chart" | "unit" | "headingOf" | "isChartHidden"
 > &
-	Pick<ChartView, "status" | "hasContentToDim" | "body">;
+	Pick<ChartView, "status" | "hasContentToDim" | "body"> & {
+		readonly underneath?: ReactNode;
+	};
 
 const InsideTheFrame = ({
 	chart,
@@ -52,6 +78,8 @@ const InsideTheFrame = ({
 	status,
 	hasContentToDim,
 	body,
+	underneath,
+	isChartHidden = false,
 }: InsideTheFrameProps) => {
 	const chartName = useChartName(
 		chart,
@@ -68,37 +96,67 @@ const InsideTheFrame = ({
 	);
 	const isOnScreen = frameIsReady || (status === "loading" && hasContentToDim);
 
+	const heading = (
+		<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+			<Typography
+				variant="h6"
+				sx={{ flex: "1 1 auto", overflowWrap: "break-word" }}
+			>
+				{name}
+			</Typography>
+			{!isChartHidden && isOnScreen && headerSlot && (
+				<Box sx={{ flex: "0 1 auto", textAlign: "right" }}>{headerSlot}</Box>
+			)}
+			{info && (
+				<InfoPopoverButton
+					label={`About ${name}`}
+					text={info.description}
+					learnMoreUrl={info.learnMoreUrl}
+				/>
+			)}
+		</Box>
+	);
+	const widget = (children: ReactNode) => (
+		<WidgetBody
+			widgetKey={chart}
+			status={status}
+			hasContentToDim={hasContentToDim && !isChartHidden}
+			failureMessage={COULD_NOT_LOAD}
+			onRetry={askAgain}
+		>
+			{children}
+		</WidgetBody>
+	);
+
+	if (isChartHidden) {
+		return (
+			<>
+				{heading}
+				<Box sx={LIST_ALONE}>{widget(status === "ready" && underneath)}</Box>
+			</>
+		);
+	}
+	const framed = widget(
+		<WidgetHeaderSlotContext value={headerSlotOffer}>
+			<Box sx={WITHOUT_ITS_OWN_TITLE}>{body}</Box>
+		</WidgetHeaderSlotContext>,
+	);
+	// With nothing to stand below it, the chart needs no box of its own inside the frame.
+	if (underneath === undefined) {
+		return (
+			<>
+				{heading}
+				{framed}
+			</>
+		);
+	}
 	return (
 		<>
-			<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-				<Typography
-					variant="h6"
-					sx={{ flex: "1 1 auto", overflowWrap: "break-word" }}
-				>
-					{name}
-				</Typography>
-				{isOnScreen && headerSlot && (
-					<Box sx={{ flex: "0 1 auto", textAlign: "right" }}>{headerSlot}</Box>
-				)}
-				{info && (
-					<InfoPopoverButton
-						label={`About ${name}`}
-						text={info.description}
-						learnMoreUrl={info.learnMoreUrl}
-					/>
-				)}
+			<Box sx={CHART_WITH_ITS_NAME}>
+				{heading}
+				{framed}
 			</Box>
-			<WidgetBody
-				widgetKey={chart}
-				status={status}
-				hasContentToDim={hasContentToDim}
-				failureMessage={COULD_NOT_LOAD}
-				onRetry={askAgain}
-			>
-				<WidgetHeaderSlotContext value={headerSlotOffer}>
-					<Box sx={WITHOUT_ITS_OWN_TITLE}>{body}</Box>
-				</WidgetHeaderSlotContext>
-			</WidgetBody>
+			{status === "ready" && underneath}
 		</>
 	);
 };
@@ -109,6 +167,8 @@ type ChartOfUnitProps = {
 	readonly unitStatus: WidgetStatus;
 	readonly range: DayRange;
 	readonly headingOf: ChartInAFrameProps["headingOf"];
+	readonly below: ChartInAFrameProps["below"];
+	readonly isChartHidden: boolean;
 };
 
 const ChartOfUnit = ({
@@ -117,10 +177,18 @@ const ChartOfUnit = ({
 	unitStatus,
 	range,
 	headingOf,
+	below,
+	isChartHidden,
 }: ChartOfUnitProps) => {
 	const useChart: ChartWidgetDefinition["useChart"] =
 		chartWidgets[chart].useChart;
-	const { status, hasContentToDim, body } = useChart(unit, range);
+	const {
+		status,
+		hasContentToDim,
+		body,
+		viewData,
+		isIncomplete = false,
+	} = useChart(unit, range);
 	return (
 		<InsideTheFrame
 			chart={chart}
@@ -129,6 +197,8 @@ const ChartOfUnit = ({
 			status={combineWidgetStatuses([unitStatus, status])}
 			hasContentToDim={hasContentToDim}
 			body={body}
+			underneath={below?.({ viewData, isIncomplete })}
+			isChartHidden={isChartHidden}
 		/>
 	);
 };
@@ -143,6 +213,8 @@ export const ChartInAFrame = ({
 	range,
 	headingOf,
 	settings,
+	below,
+	isChartHidden = false,
 }: ChartInAFrameProps) => {
 	const { ref, isNear } = useNearViewport<HTMLDivElement>();
 	const { unit: chartUnit, status } = useChartUnit(unit);
@@ -153,7 +225,8 @@ export const ChartInAFrame = ({
 				ref={ref}
 				variant="outlined"
 				sx={{
-					height: FRAME_HEIGHT,
+					height: below ? "auto" : FRAME_HEIGHT,
+					minHeight: isChartHidden ? undefined : FRAME_HEIGHT,
 					overflow: "auto",
 					display: "flex",
 					flexDirection: "column",
@@ -170,6 +243,8 @@ export const ChartInAFrame = ({
 							unitStatus={status}
 							range={range}
 							headingOf={headingOf}
+							below={below}
+							isChartHidden={isChartHidden}
 						/>
 					</ChartSettingsContext>
 				) : (
@@ -180,6 +255,7 @@ export const ChartInAFrame = ({
 						status={status === "error" ? "error" : "loading"}
 						hasContentToDim={false}
 						body={null}
+						isChartHidden={isChartHidden}
 					/>
 				)}
 			</Paper>

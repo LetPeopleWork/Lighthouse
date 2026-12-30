@@ -42,7 +42,7 @@ export interface IReportTemplate {
 	templateKey: ReportTemplateKey;
 	metrics: IReportTemplateMetric[];
 	/** The charts a report of the type can hold on the unit, by name; missing when they are not asked for one unit. */
-	charts?: { key: string; settings: string[] }[];
+	charts?: { key: string; settings: string[]; columns?: string[] }[];
 }
 
 /**

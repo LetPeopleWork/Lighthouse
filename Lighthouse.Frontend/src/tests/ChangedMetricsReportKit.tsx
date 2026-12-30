@@ -24,6 +24,7 @@ import {
 } from "../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../services/TerminologyContext";
 import { lightTheme } from "../utils/theme/appThemes";
+import { asTheServerResolves } from "./asTheServerResolves";
 import { readingOf } from "./ReportsTestKit";
 
 /**
@@ -145,6 +146,7 @@ export const theServerHolds = (
 		if (/flowMetrics|sleRisk/.test(query)) return neverAnswered();
 		return structuredClone(
 			await graphql({
+				fieldResolver: asTheServerResolves,
 				schema,
 				source: query,
 				variableValues: variables,

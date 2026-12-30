@@ -1,3 +1,4 @@
+import type { ListSettings } from "../unit/metricsReport/itemList";
 import type { StoredChartSettings } from "../unit/metricsReport/reportChartSettings";
 
 /** A chart of a metrics report. The same chart can be there twice, so a section has an id of its own. */
@@ -8,6 +9,9 @@ interface IMetricsReportSection {
 	/** A title of the user's own; without one the chart's name stands. */
 	title?: string | null;
 	settings?: StoredChartSettings | null;
+	/** Missing for a section stored before a chart could be left out. */
+	showChart?: boolean;
+	list?: ListSettings | null;
 }
 
 /** A section as it is sent: a title or settings left out stay as they are stored. */
@@ -16,6 +20,9 @@ export interface ISentMetricsReportSection {
 	chart: string;
 	title?: string;
 	settings?: StoredChartSettings;
+	showChart?: boolean;
+	/** Null takes the list away; left out, it stays as it is stored. */
+	list?: ListSettings | null;
 }
 
 /** What an edit changes of it; a member left out stays as it is stored. */

@@ -100,5 +100,11 @@ export function useBlockedOverTimeChart(
 			unit.blockedStalenessThresholdDays ?? 0,
 			terms,
 		),
+		viewData: {
+			title: `${terms.blocked} ${terms.workItems}`,
+			items: currentAnswerOf(items) ?? [],
+			context: "blocked",
+			ownerKind: ownerKindOf(unit),
+		},
 	};
 }

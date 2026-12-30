@@ -1,5 +1,5 @@
 import { Box, Typography } from "@mui/material";
-import { useEffect, useMemo } from "react";
+import { type ReactNode, useEffect, useMemo } from "react";
 import {
 	type ChartSettings,
 	ChartSettingsContext,
@@ -14,6 +14,7 @@ import {
 import type { ChartUnit, UnitKey } from "../charts/chartUnit";
 import { useChartUnit } from "../charts/useChartUnit";
 import type { DayRange } from "../reads/metricRead";
+import type { BehindTheChart } from "./ChartInAFrame";
 import { type ChartWidgetDefinition, chartWidgets } from "./chartWidgets";
 import type { LargeChartKey } from "./largeCharts";
 import { WordsOfUnit } from "./WordsOfUnit";
@@ -53,7 +54,16 @@ type DrawnChartProps = Tell & {
 	readonly range: DayRange;
 	readonly roomForTheList: HTMLElement | null;
 	readonly headingOf?: (chartName: string) => string;
+	/** How the report sets the chart on the page, and what it puts beside it. */
+	readonly renderPrinted: RenderPrinted;
 };
+
+type RenderPrinted = (printed: {
+	readonly heading: ReactNode;
+	/** The chart under its name; null until there is a unit to ask about. */
+	readonly chart: ReactNode;
+	readonly behind: BehindTheChart | null;
+}) => ReactNode;
 
 const DrawnChart = ({
 	chart,
@@ -63,23 +73,38 @@ const DrawnChart = ({
 	tell,
 	roomForTheList,
 	headingOf,
+	renderPrinted,
 }: DrawnChartProps) => {
 	const useChart: ChartWidgetDefinition["useChart"] =
 		chartWidgets[chart].useChart;
-	const { status, body, isIncomplete = false } = useChart(unit, range);
+	const {
+		status,
+		body,
+		viewData,
+		isIncomplete = false,
+	} = useChart(unit, range);
 	const chartName = useChartName(
 		chart,
 		useLevelItemWords()(unit.level).itemPlural,
 	);
 	const paper = useMemo(() => ({ roomForTheList }), [roomForTheList]);
+	const heading = (
+		<Typography variant="h6">{headingOf?.(chartName) ?? chartName}</Typography>
+	);
 	return (
-		<Box sx={NAME_ABOVE_THE_CHART}>
-			<Typography variant="h6">
-				{headingOf?.(chartName) ?? chartName}
-			</Typography>
-			<Box sx={WHAT_THE_NAME_LEAVES}>
-				<PaperContext value={paper}>{body}</PaperContext>
-			</Box>
+		<>
+			{renderPrinted({
+				heading,
+				chart: (
+					<Box sx={NAME_ABOVE_THE_CHART}>
+						{heading}
+						<Box sx={WHAT_THE_NAME_LEAVES}>
+							<PaperContext value={paper}>{body}</PaperContext>
+						</Box>
+					</Box>
+				),
+				behind: { viewData, isIncomplete },
+			})}
 			<Told
 				status={combineWidgetStatuses([
 					unitStatus,
@@ -88,9 +113,11 @@ const DrawnChart = ({
 				])}
 				tell={tell}
 			/>
-		</Box>
+		</>
 	);
 };
+
+const THE_CHART_ALONE: RenderPrinted = ({ chart }) => chart;
 
 type PrintedChartProps = Tell & {
 	readonly chart: LargeChartKey;
@@ -101,6 +128,7 @@ type PrintedChartProps = Tell & {
 	readonly headingOf?: (chartName: string) => string;
 	/** What the report says the chart shows. */
 	readonly settings?: ChartSettings;
+	readonly renderPrinted?: RenderPrinted;
 };
 
 /**
@@ -115,12 +143,16 @@ export const PrintedChart = ({
 	roomForTheList,
 	headingOf,
 	settings,
+	renderPrinted = THE_CHART_ALONE,
 }: PrintedChartProps) => {
 	const { unit: chartUnit, status } = useChartUnit(unit);
 	return (
 		<WordsOfUnit level={unit.level}>
 			{chartUnit === null ? (
-				<Told status={status} tell={tell} />
+				<>
+					{renderPrinted({ heading: null, chart: null, behind: null })}
+					<Told status={status} tell={tell} />
+				</>
 			) : (
 				<ChartSettingsContext value={settings ?? null}>
 					<DrawnChart
@@ -131,6 +163,7 @@ export const PrintedChart = ({
 						tell={tell}
 						roomForTheList={roomForTheList}
 						headingOf={headingOf}
+						renderPrinted={renderPrinted}
 					/>
 				</ChartSettingsContext>
 			)}

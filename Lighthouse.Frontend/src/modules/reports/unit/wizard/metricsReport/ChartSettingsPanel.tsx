@@ -2,6 +2,7 @@ import { Stack, TextField } from "@mui/material";
 import type React from "react";
 import type { StoredChartSettings } from "../../metricsReport/reportChartSettings";
 import type { SectionSettingsProps } from "../sections/reportTypeSections";
+import ListChoices from "./listChoices";
 import { type MetricsReportDraft, withSection } from "./metricsReportDraft";
 import {
 	AgeLinesFromChoice,
@@ -50,10 +51,11 @@ const ChartSettingsPanel: React.FC<
 	const section = draft.sections.find(({ id }) => id === sectionId);
 	if (section === undefined) return null;
 
-	const offered =
-		context.templates.templates
-			.find(({ templateKey }) => templateKey === "metrics")
-			?.charts?.find(({ key }) => key === section.chart)?.settings ?? [];
+	const chart = context.templates.templates
+		.find(({ templateKey }) => templateKey === "metrics")
+		?.charts?.find(({ key }) => key === section.chart);
+	const offered = chart?.settings ?? [];
+	const columns = chart?.columns ?? [];
 	const settings = section.settings ?? {};
 	const set = (change: StoredChartSettings) =>
 		onChange(
@@ -85,6 +87,19 @@ const ChartSettingsPanel: React.FC<
 						getTerm={context.getTerm}
 					/>
 				))}
+			{columns.length > 0 && context.unit && (
+				<ListChoices
+					key={section.id}
+					chart={section.chart}
+					offered={columns}
+					unit={{ level: context.unit.level, number: context.unit.id }}
+					showChart={section.showChart ?? true}
+					list={section.list ?? null}
+					set={(change) => onChange(withSection(draft, sectionId, change))}
+					disabled={disabled}
+					getTerm={context.getTerm}
+				/>
+			)}
 		</Stack>
 	);
 };

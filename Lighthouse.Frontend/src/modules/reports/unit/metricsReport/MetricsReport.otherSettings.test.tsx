@@ -12,6 +12,7 @@ import {
 	vi,
 } from "vitest";
 import schemaText from "../../../../../schema.graphql?raw";
+import { asTheServerResolves } from "../../../../tests/asTheServerResolves";
 import {
 	openTheReport as openTheReportToChange,
 	theServerHolds,
@@ -154,6 +155,7 @@ const alsoAnswering = (
 		const { query, variables } = JSON.parse(config.data);
 		if (!/report\(id|flowMetrics|sleRisk/.test(query)) return answered;
 		const data = await graphql({
+			fieldResolver: asTheServerResolves,
 			schema,
 			source: query,
 			variableValues: variables,

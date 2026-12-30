@@ -22,6 +22,7 @@ const document = graphql(`
 				processBehaviour(metric: $metric, view: $view) {
 					items {
 						...FlowItemForecastedFields
+						...FlowItemListedFields
 					}
 				}
 			}

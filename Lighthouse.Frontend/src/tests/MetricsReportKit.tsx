@@ -27,6 +27,7 @@ import {
 import { TerminologyProvider } from "../services/TerminologyContext";
 import { lightTheme } from "../utils/theme/appThemes";
 import { actAndSettle } from "./actAndSettle";
+import { asTheServerResolves } from "./asTheServerResolves";
 
 /**
  * What the tests of a metrics report share: a server that answers as the schema says it does, the page of a report, the
@@ -240,6 +241,7 @@ export const theServerAnswers = (network: Mock, server: ServerOfAReport) =>
 			await server.before?.(operationName);
 			return structuredClone(
 				await graphql({
+					fieldResolver: asTheServerResolves,
 					schema,
 					source: query,
 					variableValues: variables,

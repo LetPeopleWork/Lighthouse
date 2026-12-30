@@ -28,6 +28,7 @@ import {
 import { TerminologyProvider } from "../services/TerminologyContext";
 import { takeWhatWasNoticed } from "../services/UsageData/usageDataBuffer";
 import { darkTheme } from "../utils/theme/appThemes";
+import { asTheServerResolves } from "./asTheServerResolves";
 import { deferred } from "./HeldMetricsService";
 import { inSequence } from "./inSequence";
 import { aQueryClient } from "./ReportPrintTestKit";
@@ -314,6 +315,7 @@ export const aServerWith = (
 			await settle(operationName);
 			return structuredClone(
 				await graphql({
+					fieldResolver: asTheServerResolves,
 					schema,
 					source: query,
 					variableValues: variables,

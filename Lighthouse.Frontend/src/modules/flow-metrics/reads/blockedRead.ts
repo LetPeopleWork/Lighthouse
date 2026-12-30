@@ -47,6 +47,7 @@ export const blockedItemsRead = dayRead({
 				flowMetricsOn(day: $day) {
 					blockedItems {
 					...FlowItemFields
+					...FlowItemListedFields
 					blockedSince
 				}
 				}

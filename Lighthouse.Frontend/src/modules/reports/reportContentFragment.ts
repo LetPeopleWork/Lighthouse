@@ -24,6 +24,13 @@ graphql(`
 				id
 				chart
 				title
+				showChart
+				list {
+					columns
+					orderBy
+					descending
+					first
+				}
 				settings {
 					sleLine
 					percentileLines

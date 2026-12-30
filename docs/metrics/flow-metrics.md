@@ -414,6 +414,8 @@ Click any bar to drill into the items that were blocked on that date. Lighthouse
 
 ![Blocked Over Time drill-through](../assets/features/metrics/blockedOverTimeDrilldown.png)
 
+The chart's own **View Data** lists the Work Items that are blocked today.
+
 ## Status Indicator
 The status reflects how long the oldest currently-blocked item has been blocked, relative to the blocked staleness threshold (`t` days). The amber band starts at 75% of the threshold.
 

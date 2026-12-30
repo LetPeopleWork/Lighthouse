@@ -12,6 +12,7 @@ graphql(`
 		}
 		items {
 			...FlowItemFields
+			...FlowItemListedFields
 		}
 		blackoutDays
 	}

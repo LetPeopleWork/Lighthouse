@@ -1,6 +1,7 @@
 import type {
 	FlowItemClosedFieldsFragment,
 	FlowItemFieldsFragment,
+	FlowItemListedFieldsFragment,
 	FlowItemProgressFieldsFragment,
 	ItemForecastFieldsFragment,
 	ItemsPerDayFieldsFragment,
@@ -766,9 +767,11 @@ const stateCategoryFrom = (category: IWorkItem["stateCategory"] | undefined) =>
 
 function flowItemFrom(
 	item: IWorkItem & Partial<Pick<IFeature, "size" | "owningTeam">>,
-): FlowItemFieldsFragment {
+): FlowItemFieldsFragment & FlowItemListedFieldsFragment {
 	return {
 		id: item.id,
+		tags: [],
+		additionalFieldValues: [],
 		referenceId: item.referenceId,
 		name: item.name,
 		type: item.type,

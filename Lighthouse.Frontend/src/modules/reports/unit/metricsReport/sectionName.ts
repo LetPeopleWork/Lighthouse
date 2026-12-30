@@ -1,4 +1,5 @@
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
+import type { ListSettings } from "./itemList";
 import {
 	type StoredChartSettings,
 	settingsOfEachChart,
@@ -10,7 +11,15 @@ export interface NamedSection {
 	readonly chart: string;
 	readonly title?: string | null;
 	readonly settings?: Readonly<Record<string, unknown>> | null;
+	readonly showChart?: boolean;
+	readonly list?: ListSettings | null;
 }
+
+/** What of a section's list its name says, where the copies of a chart differ in it. */
+const listWords = ({ showChart, list }: NamedSection): string | null => {
+	if (!list) return null;
+	return showChart === false ? "list" : "chart and list";
+};
 
 /** What a name needs beside the report itself. */
 export interface SectionNameWords {
@@ -134,6 +143,9 @@ const toldApart = (
 		const said = value === null ? null : inWords[member](value as never, words);
 		return said === null ? [] : [said];
 	});
+	const list =
+		new Set(copies.map(listWords)).size > 1 ? listWords(section) : null;
+	if (list !== null) values.push(list);
 	return values.length === 0
 		? chartName
 		: `${chartName} (${values.join(", ")})`;

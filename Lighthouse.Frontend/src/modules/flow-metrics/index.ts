@@ -34,7 +34,10 @@ export {
 	TimePerStateChart,
 } from "./charts/whereTimeGoes";
 export { default as WorkInProgressChart } from "./charts/workInProgress/WorkInProgressChart";
-export { ChartInAFrame } from "./dashboard/ChartInAFrame";
+export {
+	type BehindTheChart,
+	ChartInAFrame,
+} from "./dashboard/ChartInAFrame";
 export { ChartWidget } from "./dashboard/ChartWidget";
 export { KeptReads } from "./dashboard/KeptReads";
 export {
@@ -45,5 +48,6 @@ export {
 export { PrintedChart } from "./dashboard/PrintedChart";
 export { useChartInfo } from "./dashboard/useChartInfo";
 export { WordsOfUnit } from "./dashboard/WordsOfUnit";
+export { useItemFields } from "./reads/itemFieldsRead";
 export { PrintedCharts } from "./reads/PrintedCharts";
 export { useAskAgain } from "./reads/useAskAgain";

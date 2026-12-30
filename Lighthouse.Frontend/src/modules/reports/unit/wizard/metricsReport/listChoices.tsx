@@ -1,0 +1,247 @@
+import {
+	Checkbox,
+	FormControl,
+	FormControlLabel,
+	FormLabel,
+	InputLabel,
+	ListItemText,
+	MenuItem,
+	Radio,
+	RadioGroup,
+	Select,
+	Stack,
+	TextField,
+	Typography,
+} from "@mui/material";
+import type React from "react";
+import { useId, useState } from "react";
+import { listColumnsOf } from "../../../../../components/Common/WorkItemsDialog/listColumns";
+import { type UnitKey, useItemFields } from "../../../../flow-metrics";
+import {
+	type ListSettings,
+	listWithColumns,
+	startListOf,
+} from "../../metricsReport/itemList";
+
+const MOST_ROWS = 500;
+const ROWS_AT_FIRST = 10;
+const NO_DAYS = { from: "", to: "" };
+
+interface ListChoicesProps {
+	readonly chart: string;
+	/** The columns the chart offers, additional fields aside. */
+	readonly offered: readonly string[];
+	readonly unit: UnitKey;
+	readonly showChart: boolean;
+	readonly list: ListSettings | null;
+	readonly set: (change: {
+		showChart?: boolean;
+		list?: ListSettings | null;
+	}) => void;
+	readonly disabled: boolean;
+	readonly getTerm: (key: string) => string;
+}
+
+const RowCount: React.FC<{
+	readonly first: number;
+	readonly onChange: (first: number) => void;
+	readonly disabled: boolean;
+}> = ({ first, onChange, disabled }) => {
+	const [typed, setTyped] = useState(String(first));
+	return (
+		<TextField
+			type="number"
+			size="small"
+			value={typed}
+			disabled={disabled}
+			sx={{ width: 100 }}
+			slotProps={{
+				htmlInput: { min: 1, max: MOST_ROWS, "aria-label": "Number of rows" },
+			}}
+			onChange={(event) => {
+				setTyped(event.target.value);
+				const count = Number(event.target.value);
+				if (Number.isInteger(count) && count >= 1 && count <= MOST_ROWS) {
+					onChange(count);
+				}
+			}}
+		/>
+	);
+};
+
+const ListDetails: React.FC<
+	Pick<ListChoicesProps, "offered" | "unit" | "disabled" | "getTerm"> & {
+		readonly list: ListSettings;
+		readonly set: (list: ListSettings) => void;
+	}
+> = ({ offered, unit, list, set, disabled, getTerm }) => {
+	const id = useId();
+	const { fields, isPending, isFailed } = useItemFields(unit, NO_DAYS, true);
+	const columns = listColumnsOf(
+		[...offered, ...fields.map((field) => `field:${field.id}`)],
+		{ getTerm, fields },
+	);
+	const headerOf = (columnId: string) =>
+		columns.find((column) => column.id === columnId)?.header;
+	const known = list.columns.filter((columnId) => headerOf(columnId));
+
+	const pick = (picked: string[]) => {
+		const next = listWithColumns(list, picked, (columnId) =>
+			Boolean(headerOf(columnId)),
+		);
+		if (next) set(next);
+	};
+
+	return (
+		<Stack spacing={2} sx={{ alignItems: "flex-start" }}>
+			<FormControl size="small" sx={{ minWidth: 260 }} disabled={disabled}>
+				<InputLabel id={`${id}-columns`}>Columns</InputLabel>
+				<Select<string[]>
+					multiple
+					labelId={`${id}-columns`}
+					label="Columns"
+					value={known}
+					renderValue={(picked) => picked.map(headerOf).join(", ")}
+					onChange={(event) => pick([...(event.target.value as string[])])}
+				>
+					{columns.map((column) => (
+						<MenuItem key={column.id} value={column.id}>
+							<Checkbox checked={known.includes(column.id)} />
+							<ListItemText primary={column.header} />
+						</MenuItem>
+					))}
+				</Select>
+			</FormControl>
+			{(isPending || isFailed) && (
+				<Typography variant="body2" color="text.secondary">
+					{isFailed
+						? "Could not load the additional fields."
+						: "Loading the additional fields..."}
+				</Typography>
+			)}
+			<Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+				<FormControl size="small" sx={{ minWidth: 200 }} disabled={disabled}>
+					<InputLabel id={`${id}-order`}>Order by</InputLabel>
+					<Select
+						labelId={`${id}-order`}
+						label="Order by"
+						value={headerOf(list.orderBy) ? list.orderBy : ""}
+						onChange={(event) => set({ ...list, orderBy: event.target.value })}
+					>
+						{known.map((columnId) => (
+							<MenuItem key={columnId} value={columnId}>
+								{headerOf(columnId)}
+							</MenuItem>
+						))}
+					</Select>
+				</FormControl>
+				<RadioGroup
+					row
+					value={list.descending ? "desc" : "asc"}
+					onChange={(event) =>
+						set({ ...list, descending: event.target.value === "desc" })
+					}
+				>
+					{[
+						["desc", "Desc"],
+						["asc", "Asc"],
+					].map(([value, label]) => (
+						<FormControlLabel
+							key={value}
+							value={value}
+							label={label}
+							control={<Radio />}
+							disabled={disabled}
+						/>
+					))}
+				</RadioGroup>
+			</Stack>
+			<Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+				<FormLabel id={`${id}-rows`}>Show</FormLabel>
+				<RadioGroup
+					row
+					aria-labelledby={`${id}-rows`}
+					value={list.first ? "first" : "all"}
+					onChange={(event) =>
+						set({
+							...list,
+							first: event.target.value === "first" ? ROWS_AT_FIRST : null,
+						})
+					}
+				>
+					{[
+						["all", "All"],
+						["first", "First"],
+					].map(([value, label]) => (
+						<FormControlLabel
+							key={value}
+							value={value}
+							label={label}
+							control={<Radio />}
+							disabled={disabled}
+						/>
+					))}
+				</RadioGroup>
+				{list.first ? (
+					<RowCount
+						first={list.first}
+						disabled={disabled}
+						onChange={(first) => set({ ...list, first })}
+					/>
+				) : null}
+			</Stack>
+		</Stack>
+	);
+};
+
+/** Whether a section shows its chart, a list of the items behind it, or both, and what that list holds. */
+const ListChoices: React.FC<ListChoicesProps> = ({
+	chart,
+	offered,
+	unit,
+	showChart,
+	list,
+	set,
+	disabled,
+	getTerm,
+}) => (
+	<>
+		<Stack direction="row">
+			<FormControlLabel
+				label="Show chart"
+				control={
+					<Checkbox
+						checked={showChart || !list}
+						// One of the two always stays on.
+						disabled={disabled || !list}
+						onChange={(_, checked) => set({ showChart: checked })}
+					/>
+				}
+			/>
+			<FormControlLabel
+				label="Show list"
+				control={
+					<Checkbox
+						checked={!!list}
+						disabled={disabled || (!!list && !showChart)}
+						onChange={(_, checked) =>
+							set({ list: checked ? startListOf(chart, offered) : null })
+						}
+					/>
+				}
+			/>
+		</Stack>
+		{list && (
+			<ListDetails
+				offered={offered}
+				unit={unit}
+				list={list}
+				set={(changed) => set({ list: changed })}
+				disabled={disabled}
+				getTerm={getTerm}
+			/>
+		)}
+	</>
+);
+
+export default ListChoices;

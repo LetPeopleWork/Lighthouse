@@ -9,6 +9,7 @@ import type {
 	INewMetricsReport,
 	WithoutToken,
 } from "../../../models/Report";
+import type { ListSettings } from "../../metricsReport/itemList";
 import type { StoredChartSettings } from "../../metricsReport/reportChartSettings";
 import { chartNamed } from "../../metricsReport/reportCharts";
 import type { WithoutNotesInPdf } from "../notesInPdf";
@@ -22,6 +23,8 @@ interface PickedChart {
 	readonly chart: string;
 	readonly title?: string | null;
 	readonly settings?: StoredChartSettings | null;
+	readonly showChart?: boolean;
+	readonly list?: ListSettings | null;
 }
 
 /** What the user has entered so far; a null name still follows the days. */
@@ -64,7 +67,7 @@ export const withChart = (
 export const withSection = (
 	draft: MetricsReportDraft,
 	id: string,
-	change: Partial<Pick<PickedChart, "title" | "settings">>,
+	change: Partial<Omit<PickedChart, "id" | "chart">>,
 ): MetricsReportDraft => ({
 	...draft,
 	sections: draft.sections.map((section) =>
@@ -124,14 +127,29 @@ const comparable = (settings: StoredChartSettings | null | undefined) =>
 			]),
 	);
 
-/** The title and settings to send: only what differs from what the server holds, which keeps the rest. */
+type SectionContent = Omit<PickedChart, "id" | "chart">;
+
+const listAsStored = (list: ListSettings | null | undefined) =>
+	JSON.stringify(
+		list
+			? [list.columns, list.orderBy, list.descending, list.first ?? null]
+			: null,
+	);
+
+/** What to send of a section: only what differs from what the server holds, which keeps the rest. */
 const changedOf = (
-	{ title, settings }: PickedChart,
-	stored?: Pick<PickedChart, "title" | "settings">,
-): Pick<ISentMetricsReportSection, "title" | "settings"> => ({
+	{ title, settings, showChart, list }: PickedChart,
+	stored?: SectionContent,
+): Omit<ISentMetricsReportSection, "id" | "chart"> => ({
 	...((title ?? "") !== (stored?.title ?? "") && { title: title ?? "" }),
 	...(comparable(settings) !== comparable(stored?.settings) && {
 		settings: setMembersOf(settings),
+	}),
+	...((showChart ?? true) !== (stored?.showChart ?? true) && {
+		showChart: showChart ?? true,
+	}),
+	...(listAsStored(list) !== listAsStored(stored?.list) && {
+		list: list ?? null,
 	}),
 });
 

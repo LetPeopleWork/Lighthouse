@@ -11,10 +11,7 @@ import type { ParentWorkItem } from "../../../hooks/useParentWorkItems";
 import type { IFeature } from "../../../models/Feature";
 import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import {
-	type IWorkItem,
-	namedCycleTimeValueOf,
-} from "../../../models/WorkItem";
+import type { IWorkItem } from "../../../models/WorkItem";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import {
 	type AgeBandColumnDescriptor,
@@ -24,9 +21,7 @@ import {
 	type SleRiskColumnDescriptor,
 	sleRiskSortValue,
 } from "../../../utils/charts/sleRisk";
-import { calculateHistoricalAge } from "../../../utils/date/age";
 import { formatBlockedSince } from "../../../utils/date/blockedDuration";
-import { formatLocalDate } from "../../../utils/date/localDate";
 import {
 	certainColor,
 	confidentColor,
@@ -40,6 +35,13 @@ import ParentWorkItemCell from "../ParentWorkItemCell/ParentWorkItemCell";
 import TimeInStateBadge, {
 	daysInStateOf,
 } from "../TimeInStateBadge/TimeInStateBadge";
+import {
+	ageOf,
+	asLocalDay,
+	cycleTimeOf,
+	namedCycleTimeOf,
+	type ServerDate,
+} from "./listColumns";
 import type {
 	DaysContributedColumnDescriptor,
 	TimeInStateColumnDefinition,
@@ -95,16 +97,6 @@ const featureRows = (items: readonly IWorkItem[]) => items.some(isFeatureRow);
 const workItemRows = (items: readonly IWorkItem[]) => !featureRows(items);
 
 const NO_PARENT_NAMES = new Map<string, ParentWorkItem>();
-
-type ServerDate = Date | string | null | undefined;
-
-// The rows come straight from the server's JSON, so a date may still be a string, and a date the
-// item does not have arrives as null or as the epoch.
-const asLocalDay = (value: ServerDate): string => {
-	if (value === null || value === undefined) return "";
-	const date = new Date(value);
-	return date.getTime() > 0 ? formatLocalDate(date) : "";
-};
 
 const dayColumn = (
 	field: ColumnId,
@@ -190,38 +182,6 @@ const numberColumn = (
 	},
 });
 
-const isFinished = (row: IWorkItem): boolean => row.stateCategory === "Done";
-
-// Matches how the server counts work in progress: started on or before the day, and not closed
-// on or before it. Days are yyyy-MM-dd, so they compare as text.
-const underWayOn = (row: IWorkItem, day: string): boolean =>
-	row.startedDay != null &&
-	row.startedDay <= day &&
-	(row.closedDay == null || row.closedDay > day);
-
-// Only an item under way has an age: the server reports 0 for one not started yet, which would
-// read as brand new. On a past day an item finished since may still have been under way.
-const ageOf = (
-	row: IWorkItem,
-	{ ageOn }: CatalogueColumnSettings,
-): number | null => {
-	if (ageOn === undefined) {
-		return row.stateCategory === "Doing" ? row.workItemAge : null;
-	}
-	return underWayOn(row, formatLocalDate(ageOn))
-		? calculateHistoricalAge(row, ageOn)
-		: null;
-};
-
-const cycleTimeOf = (row: IWorkItem): number | null =>
-	isFinished(row) ? row.cycleTime : null;
-
-// An item the named cycle time has no value for has not passed through both of its states.
-const namedCycleTimeOf = (
-	row: IWorkItem,
-	definitionId: number,
-): number | null => namedCycleTimeValueOf(row, definitionId)?.days ?? null;
-
 const cycleTimeColumn = (
 	settings: CatalogueColumnSettings,
 ): DataGridColumn<WorkItemRow> => {
@@ -273,7 +233,7 @@ const parentNamesQueryOptions = {
 // The lookup lives in the cell, so it is made only while Parent cells are on screen, and every cell
 // shares one key, so the dialog asks once however many rows it shows. Until the names arrive, or if
 // they never do, the cell shows the reference itself.
-const ParentNameCell: React.FC<{
+export const ParentNameCell: React.FC<{
 	parentReference: string;
 	parentReferences: readonly string[];
 }> = ({ parentReference, parentReferences }) => {
@@ -383,7 +343,7 @@ const CATALOGUE_HEAD: readonly CatalogueEntry[] = [
 			numberColumn(
 				"workItemAge",
 				settings.getTerm(TERMINOLOGY_KEYS.WORK_ITEM_AGE),
-				(row) => ageOf(row, settings),
+				(row) => ageOf(row, settings.ageOn),
 				settings,
 			),
 	},

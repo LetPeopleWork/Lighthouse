@@ -50,6 +50,30 @@ The report's name follows the days, for example "Metrics, last 90 days", until y
 
 If you go back and choose another Type, the wizard starts anew with that Type. Only your choice for the [notes](./reports.html#notes) is kept.
 
+## A List of the Items Behind a Chart
+
+A section can show a list of the Work Items behind its chart, under the chart or instead of it. In the section's settings, turn **Show list** on. One of **Show chart** and **Show list** always stays on.
+
+| Chart | The list holds |
+|---|---|
+| Cycle Time Scatterplot, Work Items Completed, their Process Behaviour Charts, Estimation vs. Cycle Time | Work Items finished in the range |
+| Work Item Aging | Work Items in progress today |
+| Work Items In Progress Over Time, Work Items Total Work Item Age Over Time, their Process Behaviour Charts | Work Items in progress on any day of the range |
+| Work Items Started and its Process Behaviour Chart | Work Items started in the range |
+| Simplified Cumulative Flow Diagram, Work Distribution | Work Items started or finished in the range |
+| Features Size and its Process Behaviour Chart | Features |
+| Blocked Over Time | Work Items blocked today |
+
+The other charts have no list.
+
+- **Columns**: ID, Name, Type, State, Tags, your additional fields, and what the Work Item dialog of that chart shows, such as Cycle Time, Work Item Age, SLE Risk, Blocked since, Size or Forecast. The Forecast column says the date with the highest probability, and that probability. A column of a deleted field is left out.
+- **Order by**: one of the picked columns, **Desc** or **Asc**. Items without a value come last either way.
+- **Show**: **All**, or **First** 1 to 500.
+
+A new list starts with name, state and the chart's own measure, the 10 largest or longest first. For Blocked Over Time that is the Work Item blocked the longest.
+
+The line above the table says how many items are shown and in which order, for example "5 of 23 Work Items, highest SLE Risk first", "5 of 23 Work Items, earliest Blocked since first" or "5 of 23 Work Items, by Name, A to Z". It also says how many items you may not open. If nothing matches, it says "No Work Items match".
+
 ## The Charts You Can Pick
 
 The list offers the large charts of the Metrics tab, in your own [terminology](../settings/terminology.html):
@@ -87,6 +111,7 @@ The report shows the new days and charts as soon as you save. Everyone who opens
 Click [**Export PDF**](./reports.html#export-pdf) on the report, or the PDF icon in its row. The PDF holds what the report shows, laid out for paper:
 
 - **Two charts per page** on upright A4 or Letter paper, in the order of the report. A chart is never split: if it does not fit whole, it moves to the next page. The report's name stands above the first chart.
+- **A list** stands under its chart, or alone under the section's title. A short list shares the page; a long one goes on to the next page and repeats its header row. A row is never split.
 - **The notes** right after the last chart, when the report is set to print them.
 - **The line at the top of every page** names the days, for example "Last 90 days, 5 Jul to 2 Oct 2026".
 
