@@ -1,22 +1,11 @@
 using System.Text.Json.Nodes;
-using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.Auth;
-using Lighthouse.Backend.Modules.Licensing.Contracts;
-using Lighthouse.Backend.Modules.Reports;
-using Lighthouse.Backend.Modules.Reports.Application;
-using Lighthouse.Backend.Platform.Host;
-using Lighthouse.Backend.Tests.Acceptance.GraphQl;
-using Lighthouse.Backend.Tests.TestDoubles;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Options;
-using Moq;
+using Lighthouse.Backend.Tests.Acceptance.ReportSettings;
 
 namespace Lighthouse.Backend.Tests.Acceptance.ReportStarts
 {
     /// <summary>A metrics report offered and created for several units at once, asked through the schema.</summary>
     [TestFixture]
-    public class MetricsReportsForSeveralUnitsOverGraphQlTest : GraphQlAtThePortTest
+    public class MetricsReportsForSeveralUnitsOverGraphQlTest : ReportSettingsAtTheSchemaTest
     {
         private const string CreateSeveral =
             "mutation CreateReports($units: [UnitKey!]!, $report: NewReport!) { createReports(units: $units, report: $report) { outcomes { level number reportId refusal { reason } } refusal { reason } } }";
@@ -32,16 +21,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportStarts
 
         private static readonly string[] BothTypes = ["metrics", "then-and-now"];
 
+        private static readonly string[] OneDaily = ["Daily"];
+
         private static readonly string[] AllCreated = ["1/7 created", "3/12 created", "1/8 created"];
 
         private static readonly string[] OnlyTheUpperUnit = ["1/7 CHART_NOT_ON_THIS_LEVEL", "3/12 created", "1/8 CHART_NOT_ON_THIS_LEVEL"];
 
-        private readonly FakeLighthouseClock clock = new(new(2026, 10, 2, 7, 0, 0, TimeSpan.Zero), TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich"));
-
         [Test]
         public async Task A_metrics_report_is_offered_for_several_units()
         {
-            await GivenTheUnits();
+            await GivenThreeUnits();
 
             var options = await WhenAsked(Alex, "{ reportCreationOptions { templates { templateKey } } }");
 
@@ -52,7 +41,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportStarts
         [Test]
         public async Task The_choices_say_the_charts_of_a_metrics_report_for_each_level_with_their_settings_and_columns()
         {
-            await GivenTheUnits();
+            await GivenThreeUnits();
             const string chart = "{ key settings columns }";
 
             var options = await WhenAsked(Alex, "{ reportCreationOptions { templates { templateKey charts { leaf " + chart + " upper " + chart + " } } } }");
@@ -75,7 +64,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportStarts
         [Test]
         public async Task Each_unit_gets_the_same_title_settings_list_and_choice_about_notes()
         {
-            await GivenTheUnits();
+            await GivenThreeUnits();
 
             var outcomes = await WhenCreatedForSeveral(TheReport());
 
@@ -96,7 +85,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportStarts
         [Test]
         public async Task A_unit_that_cannot_have_a_chart_is_refused_with_the_reason_and_the_others_are_created()
         {
-            await GivenTheUnits();
+            await GivenThreeUnits();
             var report = TheReport();
             report["metrics"] = new Dictionary<string, object?>
             {
@@ -107,6 +96,25 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportStarts
             var outcomes = await WhenCreatedForSeveral(report);
 
             Assert.That(outcomes.Select(Said), Is.EqualTo(OnlyTheUpperUnit), "WHAT: the run was answered otherwise. WHY: a refused unit is told why and stops no other. HOW: judge and refuse per unit.");
+            foreach (var (level, number) in ThreeUnits)
+            {
+                Assert.That(await TheReportsOf(level, number), Is.EqualTo(level == Upper ? OneDaily : []), $"WHAT: unit {level}/{number} holds other reports. WHY: a refused unit gets none and every other exactly one. HOW: store a report only where it was created.");
+            }
+        }
+
+        private async Task GivenThreeUnits()
+        {
+            await GivenTheUnits();
+            await GivenAUnit(1, 8);
+        }
+
+        /// <summary>The names of the reports the unit holds, as its Reports tab is told them.</summary>
+        private async Task<IEnumerable<string>> TheReportsOf(int level, int number)
+        {
+            var listed = await WhenAsked(Alex, "query UnitReports($level: Int!, $number: Int!) { unit(level: $level, number: $number) { reports { reports { name } } } }", Unit(level, number));
+            var reports = JsonNode.Parse(listed)?["data"]?["unit"]?["reports"]?["reports"]?.AsArray();
+            Assert.That(reports, Is.Not.Null, $"WHAT: the list was answered {listed}. WHY: it says what the run left behind. HOW: answer the reports of the unit.");
+            return reports!.Select(report => report!["name"]!.GetValue<string>());
         }
 
         private async Task<JsonArray> WhenCreatedForSeveral(Dictionary<string, object?> report)
@@ -143,28 +151,5 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportStarts
                 },
             },
         };
-
-        private async Task GivenTheUnits()
-        {
-            await GivenAccessRulesAreOn(services =>
-            {
-                services.AddSingleton<ILighthouseClock>(clock);
-                services.AddSingleton(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
-                services.AddSingleton(Options.Create(new AuthorizationConfiguration { Enabled = true, GroupClaimName = "groups" }));
-
-                var lighthouse = new ServiceCollection().AddReports();
-                services.RemoveAll<IReportTemplate>();
-                foreach (var type in lighthouse.Where(registration => registration.ServiceType == typeof(IReportTemplate)))
-                {
-                    services.Add(type);
-                }
-
-                services.TryAdd(lighthouse.Where(registration => registration.ServiceType != typeof(IReportTemplate)));
-            });
-            foreach (var (level, number) in ThreeUnits)
-            {
-                await GivenAUnit(level, number);
-            }
-        }
     }
 }

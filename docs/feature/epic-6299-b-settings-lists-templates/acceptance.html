@@ -2103,28 +2103,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Covers</h5>
 
-<p>P13</p>
-
-<pre><code>Open and save existing reports
-</code></pre>
-
-<pre><code>Unchanged
-</code></pre>
-
-<pre><code>Existing reports look and save as before
-</code></pre>
-
-<h5>Disposition</h5>
-
-<p>NotTested</p>
-
-<pre><code>Already held by the unchanged tests of the earlier slices; this slice adds no observation
-</code></pre>
-
-<p>none declared</p>
-
-<h5>Covers</h5>
-
 <p>P10</p>
 
 <pre><code>Ask which starts a metrics report offers, and fill a report from each, for a unit of each level and for several units
@@ -2287,6 +2265,109 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 <p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>Create Then &amp; Now reports for several units
+</code></pre>
+
+<pre><code>Each unit answered once and a report created only where it may be
+</code></pre>
+
+<pre><code>Then &amp; Now for several units works as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs</p>
+
+<p>A_run_answers_each_unit_once_in_the_order_asked_and_creates_only_where_it_may</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>Open a metrics report whose charts have no settings
+</code></pre>
+
+<pre><code>Drawn as the Metrics tab draws them
+</code></pre>
+
+<pre><code>Such reports look as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>start a chart without settings as the Metrics tab does</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>Save a stored report without a change
+</code></pre>
+
+<pre><code>The stored row is unchanged, also for a section without settings
+</code></pre>
+
+<pre><code>Saving changes nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/OtherChartSettingsTests.cs</p>
+
+<p>Saving_without_touching_the_settings_keeps_them_as_they_are_stored</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P12</p>
+
+<pre><code>A unit is deleted while a run for several units is going
+</code></pre>
+
+<pre><code>Only its row is not created; the others are
+</code></pre>
+
+<pre><code>A unit that disappears does not stop the run
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>Already proven by BulkReportOwnerDeletedMidRunOnPostgresTests, run with a Then &amp; Now report; the per-unit loop that handles it does not depend on the report type
+</code></pre>
+
+<p>Integration/Containers/BulkReportOwnerDeletedMidRunOnPostgresTests</p>
 
 <h2>Expectations</h2>
 

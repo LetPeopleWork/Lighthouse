@@ -2182,32 +2182,6 @@ None.
 
 ##### Covers
 
-P13
-
-```text
-Open and save existing reports
-```
-
-```text
-Unchanged
-```
-
-```text
-Existing reports look and save as before
-```
-
-##### Disposition
-
-NotTested
-
-```text
-Already held by the unchanged tests of the earlier slices; this slice adds no observation
-```
-
-none declared
-
-##### Covers
-
 P10
 
 ```text
@@ -2390,6 +2364,122 @@ None.
 ###### Obligations
 
 None.
+
+##### Covers
+
+P13
+
+```text
+Create Then & Now reports for several units
+```
+
+```text
+Each unit answered once and a report created only where it may be
+```
+
+```text
+Then & Now for several units works as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/ReportsAcrossUnitsOverGraphQlTest\.cs
+
+A\_run\_answers\_each\_unit\_once\_in\_the\_order\_asked\_and\_creates\_only\_where\_it\_may
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P13
+
+```text
+Open a metrics report whose charts have no settings
+```
+
+```text
+Drawn as the Metrics tab draws them
+```
+
+```text
+Such reports look as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/MetricsReport\.settings\.test\.tsx
+
+start a chart without settings as the Metrics tab does
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P13
+
+```text
+Save a stored report without a change
+```
+
+```text
+The stored row is unchanged, also for a section without settings
+```
+
+```text
+Saving changes nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ReportSettings\/OtherChartSettingsTests\.cs
+
+Saving\_without\_touching\_the\_settings\_keeps\_them\_as\_they\_are\_stored
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P12
+
+```text
+A unit is deleted while a run for several units is going
+```
+
+```text
+Only its row is not created; the others are
+```
+
+```text
+A unit that disappears does not stop the run
+```
+
+##### Disposition
+
+NotTested
+
+```text
+Already proven by BulkReportOwnerDeletedMidRunOnPostgresTests, run with a Then & Now report; the per-unit loop that handles it does not depend on the report type
+```
+
+Integration\/Containers\/BulkReportOwnerDeletedMidRunOnPostgresTests
 
 ## Expectations
 

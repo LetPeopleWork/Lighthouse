@@ -1,16 +1,5 @@
 using System.Text.Json.Nodes;
-using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Models.Auth;
-using Lighthouse.Backend.Modules.Licensing.Contracts;
-using Lighthouse.Backend.Modules.Reports;
-using Lighthouse.Backend.Modules.Reports.Application;
-using Lighthouse.Backend.Platform.Host;
-using Lighthouse.Backend.Tests.Acceptance.GraphQl;
-using Lighthouse.Backend.Tests.TestDoubles;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Options;
-using Moq;
+using Lighthouse.Backend.Tests.Acceptance.ReportSettings;
 
 namespace Lighthouse.Backend.Tests.Acceptance.ReportStarts
 {
@@ -19,12 +8,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportStarts
     /// written out as the wizard sends them.
     /// </summary>
     [TestFixture]
-    public class MetricsReportsForSeveralUnitsTests : GraphQlAtThePortTest
+    public class MetricsReportsForSeveralUnitsTests : ReportSettingsAtTheSchemaTest
     {
         private const string CreateOne =
             "mutation CreateReport($unit: UnitKey!, $report: NewReport!) { createReport(unit: $unit, report: $report) { report { id } refusal { reason } } }";
-
-        private readonly FakeLighthouseClock clock = new(new(2026, 10, 2, 7, 0, 0, TimeSpan.Zero), TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich"));
 
         [TestCase("Daily", 1, TestName = "What Daily fills in is accepted for a unit of the lowest level")]
         [TestCase("Daily", 3, TestName = "What Daily fills in is accepted for an upper unit")]
@@ -72,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportStarts
                     Section("cycle-time-process-behaviour"),
                     Section("predictability-score"),
                 ],
-                _ =>
+                "How are we doing?" =>
                 [
                     Section("throughput"),
                     Section("arrivals"),
@@ -82,6 +69,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportStarts
                     Section("work-distribution"),
                     .. lowest ? Array.Empty<Dictionary<string, object?>>() : [Section("feature-size-process-behaviour")],
                 ],
+                _ => throw new ArgumentOutOfRangeException(nameof(start), start, "No such start."),
             };
         }
 
@@ -111,27 +99,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportStarts
             }
 
             return list;
-        }
-
-        private async Task GivenTheUnits()
-        {
-            await GivenAccessRulesAreOn(services =>
-            {
-                services.AddSingleton<ILighthouseClock>(clock);
-                services.AddSingleton(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
-                services.AddSingleton(Options.Create(new AuthorizationConfiguration { Enabled = true, GroupClaimName = "groups" }));
-
-                var lighthouse = new ServiceCollection().AddReports();
-                services.RemoveAll<IReportTemplate>();
-                foreach (var type in lighthouse.Where(registration => registration.ServiceType == typeof(IReportTemplate)))
-                {
-                    services.Add(type);
-                }
-
-                services.TryAdd(lighthouse.Where(registration => registration.ServiceType != typeof(IReportTemplate)));
-            });
-            await GivenAUnit(1, 7);
-            await GivenAUnit(3, 12);
         }
     }
 }

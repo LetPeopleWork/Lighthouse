@@ -1014,19 +1014,6 @@
 },
 {
 "covers": [
-"P13"
-],
-"disposition": {
-"kind": "NotTested",
-"owner": "none declared",
-"reason": "F690"
-},
-"expected": "F688",
-"stimulus": "F687",
-"user_result": "F689"
-},
-{
-"covers": [
 "P10"
 ],
 "disposition": {
@@ -1112,6 +1099,58 @@
 "expected": "F713",
 "stimulus": "F712",
 "user_result": "F714"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_run_answers_each_unit_once_in_the_order_asked_and_creates_only_where_it_may",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/ReportsAcrossUnitsOverGraphQlTest.cs"
+},
+"expected": "F716",
+"stimulus": "F715",
+"user_result": "F717"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "start a chart without settings as the Metrics tab does",
+"test_path": "Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx"
+},
+"expected": "F719",
+"stimulus": "F718",
+"user_result": "F720"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Saving_without_touching_the_settings_keeps_them_as_they_are_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/OtherChartSettingsTests.cs"
+},
+"expected": "F722",
+"stimulus": "F721",
+"user_result": "F723"
+},
+{
+"covers": [
+"P12"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "Integration/Containers/BulkReportOwnerDeletedMidRunOnPostgresTests",
+"reason": "F727"
+},
+"expected": "F725",
+"stimulus": "F724",
+"user_result": "F726"
 }
 ]
 },
@@ -1120,7 +1159,7 @@
 "C": 11,
 "D": 4,
 "E": 18,
-"F": 714,
+"F": 727,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -5384,11 +5423,7 @@
 "F680": "Open the wizard for a type without templates, give it a made-up one, and edit an existing report",
 "F681": "No Start from without templates or when editing; a made-up template of another type is offered and fills the report",
 "F682": "Templates belong to any report type",
-"F687": "Open and save existing reports",
-"F688": "Unchanged",
-"F689": "Existing reports look and save as before",
 "F69": "carries asked title and settings",
-"F690": "Already held by the unchanged tests of the earlier slices; this slice adds no observation",
 "F695": "Ask which starts a metrics report offers, and fill a report from each, for a unit of each level and for several units",
 "F696": "Daily 30 days, the two others 90 days; the charts, lists, settings and name of each as agreed; what the level lacks is dropped",
 "F697": "A ready-made template fills the report",
@@ -5412,7 +5447,20 @@
 "F712": "Ask what can be created for several units",
 "F713": "Each type says its charts per level role with settings and columns, as one unit of that level is told; Then & Now says none, as before",
 "F714": "The several-units wizard is told what each level has",
+"F715": "Create Then & Now reports for several units",
+"F716": "Each unit answered once and a report created only where it may be",
+"F717": "Then & Now for several units works as before",
+"F718": "Open a metrics report whose charts have no settings",
+"F719": "Drawn as the Metrics tab draws them",
 "F72": "maps the new codes",
+"F720": "Such reports look as before",
+"F721": "Save a stored report without a change",
+"F722": "The stored row is unchanged, also for a section without settings",
+"F723": "Saving changes nothing",
+"F724": "A unit is deleted while a run for several units is going",
+"F725": "Only its row is not created; the others are",
+"F726": "A unit that disappears does not stop the run",
+"F727": "Already proven by BulkReportOwnerDeletedMidRunOnPostgresTests, run with a Then & Now report; the per-unit loop that handles it does not depend on the report type",
 "F73": "flat wire input",
 "F74": "flat wire output",
 "F75": "carries title, settings or the offered setting names",
