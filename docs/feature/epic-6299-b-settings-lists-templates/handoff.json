@@ -1159,7 +1159,7 @@
 "C": 11,
 "D": 4,
 "E": 19,
-"F": 738,
+"F": 749,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -4624,6 +4624,160 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E10": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E11": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E12": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E13": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E14": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E15": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E16": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E17": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E18": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E19": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E2": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E3": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E4": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E5": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E6": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E7": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E8": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+},
+"E9": {
+"observations": [
+"F739",
+"F740"
+],
+"reason": "F741",
+"verdict": "not_examined"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -5481,7 +5635,18 @@
 "F736": "No unit is known while the sections are picked, and creating for several units needs Premium, so the free limit cannot refuse a unit there",
 "F737": "A metrics report is created for several units at once; the wizard offers only the charts that every level has on which the user may create a report, with no named Cycle Time, no additional field, no choice of what Feature Size is drawn against and no Filtered Throughput; a unit that is refused, for whatever reason, is named with its reason while the others get their report.",
 "F738": "The probe sees the levels and rights it sets up itself; that the refusal reason is right for every possible cause is proven by the tests.",
+"F739": "Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.",
 "F74": "flat wire output",
+"F740": "Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.",
+"F741": "unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured",
+"F742": "EXA-1 partial: help of metrics-reports-show runs (exit 0) and says what each topic does (O1); help of no other changed verb was probed, so EXA-1 is not proven for every changed verb",
+"F743": "only one declared command was probed for help; the probe refusal blocked the rest",
+"F744": "host rebuilds the candidate frontend pages, then the examiner reruns help and the topics",
+"F745": "metrics-reports-show --help",
+"F746": "EXA-2 not examined: the only refusal reached is the probe gate (stale built pages, O2 O3), not a user-facing refusal; no refusal wording of the product was seen",
+"F747": "every topic probe was refused before it ran",
+"F748": "host rebuilds the candidate frontend and reruns; the refusal and its fix text are judged then",
+"F749": "metrics-reports-show settings and lists topics",
 "F75": "carries title, settings or the offered setting names",
 "F76": "no carrier gives a body its settings from outside; PaperContext owns only paper layout",
 "F77": "draws its control only with a setter; plain legend otherwise",
@@ -5508,6 +5673,22 @@
 "F97": "new sample of the settings per chart, read by both sides; the first-half sample report-charts.json is not edited",
 "F98": "chart read or unit read fails",
 "F99": "Could not load with Retry in that section only"
+},
+"outside": {
+"notes": [
+{
+"how": "F744",
+"locator": "F745",
+"what": "F742",
+"why": "F743"
+},
+{
+"how": "F748",
+"locator": "F749",
+"what": "F746",
+"why": "F747"
+}
+]
 },
 "product": {
 "decisions": [

@@ -2875,4 +2875,420 @@ None.
 
 ## Examination
 
+### E1
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E2
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E3
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E4
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E5
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E6
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E7
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E8
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E9
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E10
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E11
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E12
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E13
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E14
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E15
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E16
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E17
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E18
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
+None.
+
+### E19
+
+not_examined
+
+#### Observations
+
+```text
+Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.
+```
+
+```text
+Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.
+```
+
+```text
+unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured
+```
+
+#### Waiver
+
 None.
