@@ -74,7 +74,7 @@ silently somewhere downstream. Run the wave.
 
 ## DISCUSS, DEVOPS & DELIVER Waves
 
-The project skill `.claude/skills/feature-checklists/SKILL.md` holds Lighthouse's own checklists: one at the end of DISCUSS (RBAC impact, Lighthouse-Clients CLI/MCP, website marketing surface, context map) and one to finalize a delivered feature (docs prose, screenshots, demo data, website assets, clients, context map, usage data, mutation). nWave 4 has no finalize step, so run that checklist yourself once the candidate is accepted and before the push. Apply both in full; the skill is the one place to update them.
+The project skill `.claude/skills/feature-checklists/SKILL.md` holds Lighthouse's own checklists: one at the end of DISCUSS (RBAC impact, existing Lighthouse-Clients still working, website marketing surface, context map) and one to finalize a delivered feature (docs prose, screenshots, demo data, website assets, clients, context map, usage data, mutation). nWave 4 has no finalize step, so run that checklist yourself once the candidate is accepted and before the push. Apply both in full; the skill is the one place to update them.
 
 ### How DELIVER runs on nWave 4 (`nwdes`)
 
@@ -135,7 +135,9 @@ Two standing principles worth keeping visible here because they're easy to skip 
   about the step goes into that command or skill file, version-controlled, in the same session; memory
   is not the place for how-to.
 - **No silent N/A.** Every checklist item gets an explicit answer, including "N/A, because …" — never an implicit skip.
-- **Per-feature, not batched.** Docs/screenshots/client updates happen at feature finalization, not deferred to `/release`. If `/release`'s `update-docs` pass finds a lot of drift, that's a signal the per-feature discipline was skipped — fix it at the feature level.
+- **Per-feature, not batched.** Docs and screenshot updates happen at feature finalization, not deferred to `/release`. If `/release`'s `update-docs` pass finds a lot of drift, that's a signal the per-feature discipline was skipped — fix it at the feature level.
+- **The Lighthouse-Clients (CLI and MCP) are being retired: keep them working, add nothing.** No feature adds a command, a tool or a field
+  there, and no API is shaped around them. If a change breaks an existing command or tool, make the smallest fix that keeps it working.
 - **Every feature is placed on the context map, at DISCUSS or at the latest at DESIGN.**
   `docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md` holds the bounded
   contexts, the context map and the glossary per context. It describes the **target** the code moves towards,
