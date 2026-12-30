@@ -2527,6 +2527,13 @@ cat > "$out/metrics-reports-show" <<EOF
 #           several reports at once, while a chart fails, after the unit's data changed, and of every chart a unit has
 #   before  Then & Now reports made by the version before metrics reports, opened, saved and exported by this one, and one
 #           that lacks a metric
+#   settings  the settings under each row of the step Sections, per chart; copies of a chart set differently; titles and
+#           renamed terms; what the report and its PDF draw; a deleted Cycle Time and filter; settings a chart does not have
+#   lists   chart, list, both and neither; which charts offer a list and with which columns; the rows beside View Data on
+#           the Metrics tab; every order; First N, an empty list, a deleted field, a reader who may open less; the PDF
+#   starts  "Start from" on units of two levels, what each choice fills in and the report made from it
+#   several  metrics reports for several units, of one level and of several, and a unit that is refused
+#   before-settings  a metrics report made before sections could be set, opened and saved by this version (page only)
 set -euo pipefail
 if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
   sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
