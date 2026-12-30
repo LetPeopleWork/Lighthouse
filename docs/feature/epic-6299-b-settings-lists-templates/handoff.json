@@ -1158,8 +1158,8 @@
 "B": 5,
 "C": 11,
 "D": 4,
-"E": 19,
-"F": 784,
+"E": 20,
+"F": 785,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -4632,15 +4632,6 @@
 ],
 "verdict": "met"
 },
-"E10": {
-"class": "expectation_defect",
-"observations": [
-"F767",
-"F768",
-"F769"
-],
-"verdict": "unmet"
-},
 "E11": {
 "observations": [
 "F767",
@@ -4873,16 +4864,6 @@
 },
 {
 "blocking": "yes",
-"id": "E10",
-"isolated": "no",
-"lacuna": "F361",
-"promises": [
-"P6"
-],
-"text": "F360"
-},
-{
-"blocking": "yes",
 "id": "E11",
 "isolated": "no",
 "lacuna": "F363",
@@ -4970,6 +4951,16 @@
 "P12"
 ],
 "text": "F737"
+},
+{
+"blocking": "yes",
+"id": "E20",
+"isolated": "no",
+"lacuna": "F361",
+"promises": [
+"P6"
+],
+"text": "F785"
 }
 ]
 },
@@ -5248,7 +5239,6 @@
 "F357": "A setting unknown to this version cannot be created from the public surface, so keeping it needs a seeded stored value; the refusal is seen only through a direct request, not through any screen.",
 "F358": "Each section shows its chart, the list of the items behind it, or both, never neither; the list shows exactly the items the chart stands on, the ones View Data shows for it on the Metrics tab; a chart without items behind it offers no list.",
 "F359": "Equality with View Data needs the same unit and range captured on both tabs; a chart with no items must be known in advance to be looked for, so a probe may miss a chart that has none.",
-"F360": "The user picks a section's list columns from the fields Lighthouse knows of an item, additional fields included, orders by any picked column ascending or descending, and shows all items or the first N; a sensible set of columns is there at the start.",
 "F361": "The set of known fields is seen only as far as the picker offers it; the order of rows for each direction is checked on the captured values, not on every field's type.",
 "F362": "A list shows nothing about a person unless the user picks a field that holds one.",
 "F363": "Which fields hold a person is known to the product, not to the probe; the probe sees a person only in a field it knows to be one, so an unlabelled person field could pass unseen.",
@@ -5676,6 +5666,7 @@
 "F782": "A list beside its chart should show the items the chart stands on; the described filter and the items shown disagree, so the probe setup or the filter is wrong",
 "F783": "Recheck the filter value the probe set via REST and the Throughput filter result on the Metrics tab before judging E9 or E10",
 "F784": "probe-lists.log section 7",
+"F785": "The user picks a section's list columns from the fields Lighthouse knows of an item, additional fields included, orders by any picked column in either direction, named in plain words, and shows all items or the first N; a sensible set of columns is there at the start.",
 "F79": "starting visibility can be given from outside",
 "F80": "reads the named Cycle Time through useChartChoice; says a lost one",
 "F81": "takes heading and settings, provides the context",

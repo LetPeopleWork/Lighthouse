@@ -2665,26 +2665,6 @@ no
 
 None.
 
-#### E10
-
-##### Promises
-
-P6
-
-```text
-The user picks a section's list columns from the fields Lighthouse knows of an item, additional fields included, orders by any picked column ascending or descending, and shows all items or the first N; a sensible set of columns is there at the start.
-```
-
-```text
-The set of known fields is seen only as far as the picker offers it; the order of rows for each direction is checked on the captured values, not on every field's type.
-```
-
-yes
-
-no
-
-None.
-
 #### E11
 
 ##### Promises
@@ -2865,6 +2845,26 @@ yes
 
 None.
 
+#### E20
+
+##### Promises
+
+P6
+
+```text
+The user picks a section's list columns from the fields Lighthouse knows of an item, additional fields included, orders by any picked column in either direction, named in plain words, and shows all items or the first N; a sensible set of columns is there at the start.
+```
+
+```text
+The set of known fields is seen only as far as the picker offers it; the order of rows for each direction is checked on the captured values, not on every field's type.
+```
+
+yes
+
+no
+
+None.
+
 ### Waivers
 
 None.
@@ -3042,30 +3042,6 @@ probe lists part 8: Sam reads level1 Team Zenith only, lists of all 16 charts: e
 ```
 
 product_violation
-
-#### Waiver
-
-None.
-
-### E10
-
-unmet
-
-#### Observations
-
-```text
-probe lists part 2 list-offering per chart. Level1 22 charts: list offered for 17 (not for Load Balance Matrix, Cumulative Time per State, Predictability Score, Percentiles Over Time, Within SLE Over Time, PBC Over Time). Level2 23 charts: same pattern, Blocked Over Time new list starts Name State, Order Name A to Z. Default column sets sensible (Name State Cycle Time / Work Item Age / SLE Risk / Size). Columns offered include Owner and Entered (additional fields) and Story Points; Owner default absent in every list.
-```
-
-```text
-probe lists part 4 orders with Work Items Team Zenith (31 rows, list only): name asc A to Z (TZ-174 Alert broadcast ...) / desc Z to A; cycleTime lowest first 3,3,3,3,4 ... highest first 58,18,15; closedDate earliest first / latest first; Story Points lowest first 1,1,1,2,2 ... then missing (-) last; highest first 13,13,13,8,8 ... missing last. SLE Risk lowest/highest first 39% 44% 49% 61%. Blocked since earliest/latest one value then missing (-) last both ways. Entered earliest/latest. Owner A to Z: Kim Sample, Kim Sample, Robin Example, then missing last; Owner Z to A: Robin, Kim, Kim, missing last. Titles say direction in plain words (Highest first, Lowest first, earliest Closed first, A to Z, Z to A).
-```
-
-```text
-probe lists part 5: First 3 shows 3 of 31 Work Items highest Cycle Time first; First 500 shows 31 of 31; list with every column offered shows 14 columns ID Name Type State Tags Parent Estimate Started Work Item Age SLE Risk Blocked since Story Points Owner Entered, 4 rows by Name A to Z, missing values rendered dash.
-```
-
-expectation_defect
 
 #### Waiver
 
