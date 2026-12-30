@@ -231,7 +231,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
         }
 
         [Test]
-        public void The_creation_options_offer_the_type_its_metrics_the_window_bounds_and_every_readable_owner()
+        public void The_creation_options_offer_every_type_the_window_bounds_and_every_readable_owner()
         {
             var zenith = ATeam("Zenith");
             var oceanExplorer = APortfolio("Ocean Explorer");
@@ -242,7 +242,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.BaselineReportCreation
             {
                 Assert.That(options.Today, Is.EqualTo(TodayInTheExamples));
                 Assert.That(options.MinimumLengthDays, Is.EqualTo(14));
-                Assert.That(options.Templates.Select(template => template.TemplateKey), Is.EqualTo(new[] { ThenAndNow }));
+                Assert.That(options.Templates.Select(template => template.TemplateKey), Is.EqualTo(new[] { ThenAndNow, "metrics" }));
                 Assert.That(options.Owners.Select(owner => (owner.OwnerLevel, owner.OwnerId, owner.OwnerName)),
                     Is.EquivalentTo(new[] { (zenith.Level, zenith.Id, "Zenith"), (oceanExplorer.Level, oceanExplorer.Id, "Ocean Explorer") }));
             }

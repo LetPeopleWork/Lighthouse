@@ -169,6 +169,14 @@
 								]
 							}
 						]
+					},
+					{
+						"templateKey": "metrics",
+						"metricKeys": {
+							"leaf": [],
+							"upper": []
+						},
+						"metrics": []
 					}
 				],
 				"units": [
