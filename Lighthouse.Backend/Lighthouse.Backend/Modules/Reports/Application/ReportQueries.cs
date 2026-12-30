@@ -84,7 +84,6 @@ namespace Lighthouse.Backend.Modules.Reports.Application
             var started = timeProvider.GetTimestamp();
             var today = clock.Today;
             var offered = templates
-                .Where(template => !template.IsForOneUnitOnly)
                 .Select(template => new ReportCreationTemplate(template.Key, Enum.GetValues<ReportOwnerKind>().ToDictionary(kind => kind, kind => template.MetricKeysFor(StoredUnitKind.UnitOf(kind, 0).Role))))
                 .ToList();
             var readableOwners = owners.All()

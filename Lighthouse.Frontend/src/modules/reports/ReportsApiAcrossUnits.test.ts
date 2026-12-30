@@ -129,6 +129,10 @@ describe("The reports of every unit", () => {
 					templateKey: "then-and-now",
 					metricKeysByRole: { leaf: ALL_METRICS, upper: ALL_METRICS },
 				},
+				{
+					templateKey: "metrics",
+					metricKeysByRole: { leaf: [], upper: [] },
+				},
 			],
 			owners: [
 				{

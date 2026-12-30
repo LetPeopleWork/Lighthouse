@@ -49,6 +49,13 @@
 								"arrivals"
 							]
 						}
+					},
+					{
+						"templateKey": "metrics",
+						"metricKeys": {
+							"leaf": [],
+							"upper": []
+						}
 					}
 				],
 				"units": [

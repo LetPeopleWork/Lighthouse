@@ -180,6 +180,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "MetricsReportSectionEditInput",
                 "MetricsReportSectionInput",
                 "ReportTemplateChartDetails",
+                "ReportChartsByRoleDetails",
                 "ReportTemplateDetails",
                 "ReportTemplateMetricDetails",
                 "ReportTemplatesDetails",

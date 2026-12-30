@@ -118,6 +118,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "MetricsReportSectionEditInput.cs", "MetricsReportSectionEditInput"),
             .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "MetricsReportSectionInput.cs", "MetricsReportSectionInput"),
             .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "ReportTemplateChartDetails.cs", "ReportTemplateChartDetails"),
+            .. File(ImplementationNamespace, ReportsLayer.AdaptersGraphQl, "ReportChartsByRoleDetails.cs", "ReportChartsByRoleDetails"),
             .. File(ImplementationNamespace, ReportsLayer.Application, "UpperUnitReportMetricSeries.cs", "UpperUnitReportMetricSeries"),
             .. File(ImplementationNamespace, ReportsLayer.Application, "ReportBulkCommands.cs", "ReportBulkCommands"),
             .. File(ImplementationNamespace, ReportsLayer.Application, "ReportBulkRemover.cs", "ReportBulkRemover"),

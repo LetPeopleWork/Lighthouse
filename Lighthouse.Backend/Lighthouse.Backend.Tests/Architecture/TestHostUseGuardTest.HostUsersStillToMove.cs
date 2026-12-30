@@ -159,7 +159,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.Integration.Containers.EmbedSessionSingleUseConcurrencyTests",
             "Lighthouse.Backend.Tests.Integration.Containers.LighterRoundsOnPostgresTests",
             "Lighthouse.Backend.Tests.Integration.Containers.ScalabilityTests",
-            "Lighthouse.Backend.Tests.Integration.UsageData.BulkReportsUsageEventTests",
             "Lighthouse.Backend.Tests.Integration.UsageData.OptionalFeatureToggledEventTests",
             "Lighthouse.Backend.Tests.Integration.UsageData.ParentSourcesUsageEventTests",
             "Lighthouse.Backend.Tests.Integration.UsageData.Slice04ProductEventsTests",

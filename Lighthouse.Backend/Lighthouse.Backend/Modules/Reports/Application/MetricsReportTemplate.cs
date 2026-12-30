@@ -16,8 +16,6 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         public string Key => TemplateKey;
 
-        public bool IsForOneUnitOnly => true;
-
         public IReadOnlyList<string> MetricKeysFor(LevelRole ownerRole) => [];
 
         public IReadOnlyList<OfferedSection> OfferedSections() => [];

@@ -1,5 +1,14 @@
-using System.Net;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using Lighthouse.Backend.API;
+using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.Configuration;
+using Lighthouse.Backend.Models.UsageData;
+using Lighthouse.Backend.Platform.Host;
+using Lighthouse.Backend.Platform.UsageData;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Moq;
 
 namespace Lighthouse.Backend.Tests.Integration.UsageData
 {
@@ -11,16 +20,19 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
     /// event named before keeps the number older browsers and instances still send.
     ///
     /// Written as what a browser posts and what reaches the collector, naming everything as text, because that is
-    /// how it travels.
+    /// how it travels. No web host runs: the message goes through the controller, the queue and the way out as
+    /// they are, and only the collector at the far end is a stand-in.
     /// </summary>
     [TestFixture]
     [Category("epic-5733-opt-in-usage-data")]
     [Category("epic-6350-bulk-reports")]
-    public class BulkReportsUsageEventTests : UsageDataCollectorObservationTest
+    public class BulkReportsUsageEventTests
     {
         private const string TheLastEventNamedBeforeThem = "ReportPdfExportStarted";
 
         private const string UsageDataPage = "docs/settings/usagedata.md";
+
+        private static readonly JsonSerializerOptions AsTheApplicationReadsIt = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
 
         private static readonly Dictionary<string, int> EveryEventNamedBeforeThem = new(StringComparer.Ordinal)
         {
@@ -62,17 +74,8 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
         [Test]
         public async Task A_bulk_creation_travels_with_its_name_and_nothing_else()
         {
-            var token = await ABrowserThatAgreedAsync();
-
-            using var handedIn = await HandInAsync(token, AnEvent("ReportBulkCreationStarted"));
-            var answer = await handedIn.Content.ReadAsStringAsync();
-            var messages = EveryMessageIn(await EverythingTheCollectorReceived());
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(handedIn.StatusCode, Is.EqualTo(HttpStatusCode.NoContent), answer);
-                Assert.That(messages, Has.Count.EqualTo(1));
-            }
+            var messages = EveryMessageIn(await WhatTheCollectorReceivesFor(AnEvent("ReportBulkCreationStarted")));
+            Assert.That(messages, Has.Count.EqualTo(1));
 
             using (Assert.EnterMultipleScope())
             {
@@ -139,6 +142,26 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
 
         // --- Steps ---
 
+        private static async Task<string> WhatTheCollectorReceivesFor(string posted)
+        {
+            var permit = new UsageDataEmitPermit("a-pseudonym-this-browser-is-counted-under");
+            var gate = Mock.Of<IUsageDataGate>(agreeing => agreeing.RequestPermitAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()) == Task.FromResult<UsageDataEmitPermit?>(permit));
+            var queue = new UsageDataEventQueue(NullLogger<UsageDataEventQueue>.Instance);
+
+            await new UsageDataController(Mock.Of<IUsageDataConsentService>(), gate, queue)
+                .HandInEvents(JsonSerializer.Deserialize<UsageDataEventBatchDto>(posted, AsTheApplicationReadsIt)!, "a-token", CancellationToken.None);
+            Assert.That(queue.TryTakeNext(out var waiting), Is.True, $"{posted} was not kept");
+
+            using var collector = new TheCollector();
+            var clients = Mock.Of<IHttpClientFactory>(factory => factory.CreateClient(It.IsAny<string>()) == new HttpClient(collector, false));
+            var instance = Mock.Of<IUsageDataInstanceProperties>(properties => properties.Describe() == new UsageDataInstanceFacts("v26.9.13", UsageDataDeploymentMode.Docker, "Community", false, true));
+            var configuration = Mock.Of<IOptionsMonitor<UsageDataConfiguration>>(options => options.CurrentValue == new UsageDataConfiguration { CollectorBaseUrl = "https://collector.usage-data-tests.invalid/", ProjectApiKey = "a-key" });
+
+            await new PostHogUsageDataPublisher(clients, configuration, instance, Mock.Of<ILighthouseClock>(), NullLogger<PostHogUsageDataPublisher>.Instance)
+                .PublishAsync(permit, waiting!, CancellationToken.None);
+            return collector.Received;
+        }
+
         private static string AnEvent(string name)
             => $"{{\"events\":[{{\"name\":\"{name}\",\"offsetMs\":0,\"sequence\":0}}]}}";
 
@@ -181,6 +204,18 @@ namespace Lighthouse.Backend.Tests.Integration.UsageData
             var repositoryRoot = Directory.GetParent(directory!.FullName)!.FullName;
 
             return File.ReadAllText(Path.Combine(repositoryRoot, UsageDataPage.Replace('/', Path.DirectorySeparatorChar)));
+        }
+
+        /// <summary>Answers in place of the network and keeps what it was posted.</summary>
+        private sealed class TheCollector : HttpMessageHandler
+        {
+            public string Received { get; private set; } = string.Empty;
+
+            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                Received = request.Content is { } content ? await content.ReadAsStringAsync(cancellationToken) : string.Empty;
+                return new HttpResponseMessage(System.Net.HttpStatusCode.OK);
+            }
         }
     }
 }

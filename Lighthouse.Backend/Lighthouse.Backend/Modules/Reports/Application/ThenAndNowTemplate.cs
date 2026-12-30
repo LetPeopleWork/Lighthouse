@@ -20,8 +20,6 @@ namespace Lighthouse.Backend.Modules.Reports.Application
 
         public string Key => TemplateKey;
 
-        public bool IsForOneUnitOnly => false;
-
         public IReadOnlyList<string> ChartKeysFor(LevelRole ownerRole) => [];
 
         public IReadOnlyList<string> MetricKeysFor(LevelRole ownerRole) => [.. catalog.For(ownerRole).Select(metric => metric.Key)];

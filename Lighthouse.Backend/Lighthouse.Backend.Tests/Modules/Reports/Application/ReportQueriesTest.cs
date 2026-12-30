@@ -241,9 +241,10 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Application
             {
                 Assert.That(options.Today, Is.EqualTo(new DateOnly(2026, 10, 2)));
                 Assert.That(options.MinimumLengthDays, Is.EqualTo(14));
-                Assert.That(options.Templates.Select(template => template.TemplateKey), Is.EqualTo(new[] { ThenAndNowTemplate.TemplateKey }));
-                Assert.That(options.Templates.Single().MetricKeysByOwnerKind[ReportOwnerKind.Team], Is.EqualTo(CycleTimeShown));
-                Assert.That(options.Templates.Single().MetricKeysByOwnerKind[ReportOwnerKind.Portfolio], Is.EqualTo(CycleTimeShown));
+                Assert.That(options.Templates.Select(template => template.TemplateKey), Is.EqualTo(new[] { ThenAndNowTemplate.TemplateKey, MetricsReportTemplate.TemplateKey }));
+                Assert.That(options.Templates[0].MetricKeysByOwnerKind[ReportOwnerKind.Team], Is.EqualTo(CycleTimeShown));
+                Assert.That(options.Templates[0].MetricKeysByOwnerKind[ReportOwnerKind.Portfolio], Is.EqualTo(CycleTimeShown));
+                Assert.That(options.Templates[1].MetricKeysByOwnerKind.Values, Is.All.Empty);
                 Assert.That(options.Owners, Is.Empty);
             }
         }

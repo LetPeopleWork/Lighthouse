@@ -526,6 +526,11 @@ type Report {
   notes: [ReportNote!]! @cost(weight: "10")
 }
 
+type ReportChartsByRole {
+  leaf: [ReportTemplateChart!]!
+  upper: [ReportTemplateChart!]!
+}
+
 type ReportCreation {
   blockedByLimit: Boolean!
   freeLimit: Int!
@@ -551,6 +556,7 @@ type ReportCreationTemplate {
   templateKey: String!
   metricKeys: ReportMetricKeys!
   metrics: [ReportTemplateMetric!]!
+  charts: ReportChartsByRole!
 }
 
 type ReportCreationUnit {

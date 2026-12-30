@@ -16,9 +16,6 @@ namespace Lighthouse.Backend.Modules.Reports.Application
         /// <summary>The charts a report of this type can hold for a unit of this level; none for a type without charts.</summary>
         IReadOnlyList<string> ChartKeysFor(LevelRole ownerRole);
 
-        /// <summary>Whether a report of this type is made for one unit at a time and never for several at once.</summary>
-        bool IsForOneUnitOnly { get; }
-
         /// <summary>Every section this type of report can show, in the order a report that stores no sections shows them.</summary>
         IReadOnlyList<OfferedSection> OfferedSections();
 
