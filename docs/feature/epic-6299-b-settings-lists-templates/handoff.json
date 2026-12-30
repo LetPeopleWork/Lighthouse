@@ -1159,7 +1159,7 @@
 "C": 11,
 "D": 4,
 "E": 19,
-"F": 749,
+"F": 784,
 "K": 19,
 "L": 8,
 "P": 13,
@@ -4627,155 +4627,156 @@
 "examination": {
 "E1": {
 "observations": [
-"F739",
-"F740"
+"F750",
+"F751"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "met"
 },
 "E10": {
+"class": "expectation_defect",
 "observations": [
-"F739",
-"F740"
+"F767",
+"F768",
+"F769"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "unmet"
 },
 "E11": {
 "observations": [
-"F739",
-"F740"
+"F767",
+"F769"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "met"
 },
 "E12": {
 "observations": [
-"F739",
-"F740"
+"F763",
+"F768",
+"F769",
+"F770",
+"F766"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "met"
 },
 "E13": {
 "observations": [
-"F739",
-"F740"
+"F771"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "met"
 },
 "E14": {
 "observations": [
-"F739",
-"F740"
+"F763"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "met"
 },
 "E15": {
+"class": "observation_gap",
 "observations": [
-"F739",
-"F740"
+"F772",
+"F773",
+"F774"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "unmet"
 },
 "E16": {
+"class": "observation_gap",
 "observations": [
-"F739",
-"F740"
+"F775"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "unmet"
 },
 "E17": {
+"class": "observation_gap",
 "observations": [
-"F739",
-"F740"
+"F776",
+"F765",
+"F777",
+"F778"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "unmet"
 },
 "E18": {
+"class": "observation_gap",
 "observations": [
-"F739",
-"F740"
+"F779",
+"F780"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "unmet"
 },
 "E19": {
+"class": "observation_gap",
 "observations": [
-"F739",
-"F740"
+"F776",
+"F765",
+"F777"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "unmet"
 },
 "E2": {
+"class": "observation_gap",
 "observations": [
-"F739",
-"F740"
+"F750",
+"F751",
+"F752"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "unmet"
 },
 "E3": {
+"class": "observation_gap",
 "observations": [
-"F739",
-"F740"
+"F753",
+"F754"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "unmet"
 },
 "E4": {
+"class": "observation_gap",
 "observations": [
-"F739",
-"F740"
+"F755",
+"F756",
+"F757",
+"F758"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "unmet"
 },
 "E5": {
+"class": "observation_gap",
 "observations": [
-"F739",
-"F740"
+"F752"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "unmet"
 },
 "E6": {
 "observations": [
-"F739",
-"F740"
+"F759",
+"F755"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "met"
 },
 "E7": {
 "observations": [
-"F739",
-"F740"
+"F760"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "met"
 },
 "E8": {
 "observations": [
-"F739",
-"F740"
+"F761",
+"F762",
+"F754"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "met"
 },
 "E9": {
+"class": "product_violation",
 "observations": [
-"F739",
-"F740"
+"F763",
+"F764",
+"F765",
+"F766"
 ],
-"reason": "F741",
-"verdict": "not_examined"
+"verdict": "unmet"
 }
 },
 "expectations": {
@@ -5635,22 +5636,46 @@
 "F736": "No unit is known while the sections are picked, and creating for several units needs Premium, so the free limit cannot refuse a unit there",
 "F737": "A metrics report is created for several units at once; the wizard offers only the charts that every level has on which the user may create a report, with no named Cycle Time, no additional field, no choice of what Feature Size is drawn against and no Filtered Throughput; a unit that is refused, for whatever reason, is named with its reason while the others get their report.",
 "F738": "The probe sees the levels and rights it sets up itself; that the refusal reason is right for every possible cause is proven by the tests.",
-"F739": "Probe metrics-reports-show settings refused, exit 1, no output of the topic. Refusal text verbatim: 'The built pages are older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx, so they are not those of the checked-out sources. Run pnpm build in <candidate>/Lighthouse.Frontend first.' Same refusal on an immediate second run of settings (exit 1). Examiner does not build; no topic output was produced.",
 "F74": "flat wire output",
-"F740": "Probe metrics-reports-show lists refused, exit 1, same verbatim refusal as the settings topic (built pages older than Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx; run pnpm build in candidate Lighthouse.Frontend). Third identical environment refusal in this examination; probing stopped per the retry rule. Blocker owner: host (rebuild of the candidate frontend pages, or host-run examine-feature for metrics-reports-show); examiner is forbidden to build. Remedy: host rebuilds the candidate frontend and reruns the examination.",
-"F741": "unobservable: every probe for this row was refused by the environment (built pages older than the sources; examiner may not build); no public observation of this behaviour was captured",
-"F742": "EXA-1 partial: help of metrics-reports-show runs (exit 0) and says what each topic does (O1); help of no other changed verb was probed, so EXA-1 is not proven for every changed verb",
-"F743": "only one declared command was probed for help; the probe refusal blocked the rest",
-"F744": "host rebuilds the candidate frontend pages, then the examiner reruns help and the topics",
-"F745": "metrics-reports-show --help",
-"F746": "EXA-2 not examined: the only refusal reached is the probe gate (stale built pages, O2 O3), not a user-facing refusal; no refusal wording of the product was seen",
-"F747": "every topic probe was refused before it ran",
-"F748": "host rebuilds the candidate frontend and reruns; the refusal and its fix text are judged then",
-"F749": "metrics-reports-show settings and lists topics",
 "F75": "carries title, settings or the offered setting names",
+"F750": "probe metrics-reports-show settings, Alex, level1 unit1 Team Zenith, 22 charts, step Sections: each row settings open under its row one at a time (press row1 -> row1 settings; press row2 -> row2 only; press row2 again -> none). Log says most open at once 1, dialogs on page 1 (wizard itself); no screenshot, so no-dialog claim only partly shown. Title-only settings for Load Balance Matrix and Predictability Score; Cumulative Time per State shows Cycle Time drop-down. Percentiles shown only 50/70/85/95 (Cycle Time Scatterplot, Features Size). Filtered Throughput checkbox on Work Items Completed, Predictability Score, Throughput PBC on level1 with forecast filter; absent on level2 unit (Project Apollo, no filter).",
+"F751": "probe settings section 2: level2 unit3 Project Apollo, 23 charts. Offered only on level2: Features Completed, Features In Progress, Features Total Work Item Age, Features Started, Features Size PBC; Work Items Completed, Work Items In Progress Over Time, Work Items Total Work Item Age, Work Items Started absent. PBC Over Time measure adds Feature Size. Predictability Score here has Title only (no filtered Throughput).",
+"F752": "probe settings section 3, Metrics tab level1 unit1 (read): cycleScatter controls Cycle Time, Hide outliers on, 50/70/85/95, SLE, Bug and User Story toggles; aging controls Off, Pace percentiles off, 50/70/85/95, SLE, Cycle Time on, Work Item Age off, legend includes Service Level Expectation; throughput Use filtered Throughput off; PBC/Within SLE/feature size controls match wizard defaults. Metrics tab aging SLE toggle state not printed; new Work Item Aging section starts with SLE line unticked (section 1 wizard), so start-state equality for aging SLE is not shown.",
+"F753": "probe settings section 4 reload: on the first look before reload sections 4 and 5 (PBC Over Time, daysBack 90) drew 39 lines from 2026-11-30; after page reload they drew 98 and 99 lines from 2026-10-02 (matching PDF header Last 90 days, 2 Oct to 30 Dec 2026). First look therefore did not show the chart as set until background history filled; log says nothing added for 8 s before first look. Reload result for Alex: sections otherwise identical. Log shows no Sam read: line as Sam who may only read this unit has no lines beneath it (reader-B observation missing).",
+"F754": "probe change (Team Zenith, Alex and Sam): rename, change days 30 to 14 with add and remove and move, note, then Sam as reader: report shows Renamed with Work Items Completed 15 rect 26 line and CT scatter 5 path 33 line 16 circle, same as Alex after reload; Sam create, edit and REST delete refused not-allowed (GraphQL message You are not allowed to change this unit, REST 403); two saves with stale token: second gets CHANGED_MEANWHILE and dialog says changed by someone else, reload then save works; a stored report with unknown section kind text and unknown chart and unknown title setting: Alex renames and moves, after save unknown section and setting kept in stored content (s90 text, s91 chart kept); delete dialog names the report; old link says This report no longer exists.",
+"F755": "probe settings section 4 (copies report, Alex, level1): 7 sections set in wizard: Cycle Time Scatterplot x2 (85/95 pct; no SLE + Lead Time named cycle time), Work Item Aging (SLE, pace, from Work Item Age), PBC Over Time x2 (Throughput; Work Item Age), Work Items Completed x2 (plain; filtered Throughput). Step names rows 1 to 7 distinctly. Stored content matches the copies sections as set (GraphQL CreateReport payload and stored row). Created status 200 report 1.",
+"F756": "probe settings section 4 PDF of copies report (4 pages A4 portrait): each chart name on its page (Cycle Time Scatterplot (85%, 95%) p1; Cycle Time Scatterplot (no SLE line, Lead Time (End to End)) p1; Work Item Aging p2; PBC Over Time p2; PBC Over Time (Work Item Age) p3; Work Items Completed p3; Work Items Completed (filtered Throughput) p4). Each drawing text found on its page except axis titles Cycle Time (days) and Work Item Age (days) reported not found. Note 1 outlier line on p1 charts. Legend lines present (85% 95% SLE Bug User Story). PDF did not show a user title (no title set during that PDF).",
+"F757": "probe settings section 6, Alex: row 3 Work Item Aging title typed What is getting old, saved (200, report 1); page reads title What is getting old in row 3. Title emptied and saved: row 3 reads Work Item Aging again (name is chart name). Stored sections carry title field as typed.",
+"F758": "probe settings section 7 renamed terms: Cycle Time renamed Lead Time, Work Item Age to Waiting Age, Throughput to Output. Copies report names followed: Lead Time Scatterplot (85%, 95%), Lead Time Scatterplot (no SLE line, Lead Time (End to End)), PBC Over Time (Waiting Age), Work Items Completed (filtered Output); PDF texts follow too; terms then put back and names return. Stored content unchanged by renaming (content json shows same chart keys). Distinguishing names still tell copies apart.",
+"F759": "probe settings section 5 legend and marks, Alex, Copies report: pressing each legend entry of charts 1, 2, 3 (85 95 SLE Bug User Story / 50 70 85 95 Bug User Story / 50 70 85 95 SLE User Story) left drawing the same ('same drawing'). Hover on a mark shows item text, e.g. TZ-127 Final medical certification; click opens dialog listing items (Work Items closed on 10/19/2026 with Cycle Time of 13 days, 1 row). Work Item Aging and PBC marks: hover text shown, click no dialog. Work Items Completed (filtered) hover label reads the count twice in one tooltip (10/23/2026 / 2 Work Items twice), cosmetic.",
 "F76": "no carrier gives a body its settings from outside; PaperContext owns only paper layout",
+"F760": "probe settings section 8: REST removed unit forecast filter and deleted Cycle Time Lead Time (End to End). Report reopened: row 2 title Cycle Time Scatterplot (no SLE line); message The Cycle Time chosen for this section no longer exists; Cycle Time drop-down reads No longer exists (greyed); chart drawing absent. Row 7 message There is no forecast filter any more, so filtered Throughput cannot be shown; chart absent. Other rows (1 3 4 5 6) still drew. Report opened, no error page.",
+"F761": "probe settings section 9: unknown setting aLaterSetting written into row 1 DB. Alex edited row 1 (ticked 50 pct, title Edited here), saved 200. Stored row after save keeps aLaterSetting kept as written plus percentileLines 50 85 95 and title Edited here. Row 1 drawn with 50 85 95 and title Edited here (page). Sent payload did not contain aLaterSetting; server kept it.",
+"F762": "probe settings section 10 GraphQL refusals, Alex, level1: CreateReport throughput with sleLine -> SETTING_NOT_ON_THIS_CHART; EditReport same -> same refusal, report 2 stored row unchanged; CreateReport arrivals with filtered -> SETTING_NOT_ON_THIS_CHART; percentileLines 10 -> PERCENTILE_OUT_OF_BOUNDS (create and edit); within-sle horizonDays 45 -> UNKNOWN_SELECTION (create and edit). Each refusal returns status 200 with refusal reason code only, no message text; no report created or changed.",
+"F763": "probe lists part 3 level1 Team Zenith 16 charts all items by ID 2026-12-01 to 2026-12-30 versus View Data of same charts on Metrics tab: for each chart row count and IDs match (e.g. Cycle Time Scatterplot 31 vs 31, Blocked Over Time 1 vs 1 TZ-040, Features Size 11 vs 11). matched by ID only in report none, only in View Data none. Title lines: '31 of 31 Work Items, by ID, A to Z' style. Level 2 Project Apollo 17 charts: same match (Features counts 1 2 4 matched). Blocked Over Time level2: chart, no list, text No Features match. Estimation vs Cycle Time level2: no chart, no list, text No Features match. View Data button absent for those two.",
+"F764": "probe starts part 2 opened reports level1/level2: report 1 Daily: list-only Blocked Over Time shows 1 of 1 Work Items earliest Blocked since first; report 2 Are we predictable? level1 draws CT scatterplot, Within SLE 30 days, PBC charts, Predictability Score; report 3 How are we doing? draws Work Distribution table 8 rows ALT-97 20.4%. Level2 report 6 Within SLE Over Time: no shape, no list, text '30 days | No SLE set - define one in settings to see how many Work Items finish within it over time' (no chart, no list, message only). Level2 report 5 Blocked Over Time: no shape, no list, text 'No Features match'. Level2 report 7 Feature Size PBC drawn; Estimation/Blocked messages same pattern.",
+"F765": "probe several part 2: Alex three units (level 3 Program Artemis, level 2 Project Apollo, level 1 Team Zenith), sections fixed before units: Throughput, Arrivals, Cycle Time Scatterplot, Time per state, Total WIA, Work Distribution. Create 3 reports; each created. Reports opened: Team Zenith and Project Apollo draw all charts; Program Artemis draws Objectives Completed, Objectives Started, Cumulative Time per State, Objectives Total Work Item Age, Work Distribution (list 1 row No Parent 100 pct) but Cycle Time Scatterplot section shows no chart and no list (neither). Picker shown before units with the same 22 charts regardless of level; the wizard did not narrow the offer to charts every picked level has (P12 says it should) and gave no notice for the program level chart drawing nothing.",
+"F766": "probe lists part 8: Sam reads level1 Team Zenith only, lists of all 16 charts: each chart with items shows its list (31 33 35 rows). Features Size shows no chart and no list, only text '11 more Features you can't open / No Work Items match, 11 not shown' (wording says Work Items for Features). Sam reads level2 Project Apollo only: lists shown for 16 charts; Estimation vs Cycle Time: no chart, no list, No Features match.",
+"F767": "probe lists part 2 list-offering per chart. Level1 22 charts: list offered for 17 (not for Load Balance Matrix, Cumulative Time per State, Predictability Score, Percentiles Over Time, Within SLE Over Time, PBC Over Time). Level2 23 charts: same pattern, Blocked Over Time new list starts Name State, Order Name A to Z. Default column sets sensible (Name State Cycle Time / Work Item Age / SLE Risk / Size). Columns offered include Owner and Entered (additional fields) and Story Points; Owner default absent in every list.",
+"F768": "probe lists part 4 orders with Work Items Team Zenith (31 rows, list only): name asc A to Z (TZ-174 Alert broadcast ...) / desc Z to A; cycleTime lowest first 3,3,3,3,4 ... highest first 58,18,15; closedDate earliest first / latest first; Story Points lowest first 1,1,1,2,2 ... then missing (-) last; highest first 13,13,13,8,8 ... missing last. SLE Risk lowest/highest first 39% 44% 49% 61%. Blocked since earliest/latest one value then missing (-) last both ways. Entered earliest/latest. Owner A to Z: Kim Sample, Kim Sample, Robin Example, then missing last; Owner Z to A: Robin, Kim, Kim, missing last. Titles say direction in plain words (Highest first, Lowest first, earliest Closed first, A to Z, Z to A).",
+"F769": "probe lists part 5: First 3 shows 3 of 31 Work Items highest Cycle Time first; First 500 shows 31 of 31; list with every column offered shows 14 columns ID Name Type State Tags Parent Estimate Started Work Item Age SLE Risk Blocked since Story Points Owner Entered, 4 rows by Name A to Z, missing values rendered dash.",
 "F77": "draws its control only with a setter; plain legend otherwise",
+"F770": "probe lists part 6 deleted additional field Entered over REST: Every column list now 13 columns without Entered; order Name A to Z (Order-by reset from Entered); First 3 unaffected. Edit of row 3 showed Columns without Entered.",
+"F771": "probe lists part 9 PDF: report with short list (3 rows of 94, ID Name Owner) and long list (90 rows of 90, ID Name State Owner) on A4 5 pages. Short list sits below its chart on page 1 with its header and 3 rows; long list starts page 2 below its chart and runs on pages 3 to 5 with header row ID Name State Owner repeated at top of each continuation page; rows complete, count 90 of 90; no row cut across. Chart axis label Cycle Time (days) not found in text of page (cosmetic, probe text match).",
+"F772": "probe starts part 1 level1 Team Zenith: 'Start from' offers Daily, Are we predictable?, How are we doing?, Empty in step after Type. Daily fills 30 days, 4 sections (WIP Aging list first 5 by SLE Risk highest first; Blocked Over Time list only, no chart; WIP limit line; Throughput) and name Daily; Are we predictable? fills 90 days, 5 sections, name; How are we doing? fills 90 days, 6 sections; Empty shows 'No sections yet', Create greyed out until a section is added, then created with the one section. Created reports 1 to 4, status 200. User changes freely: removed Blocked Over Time, renamed to My own name, Create enabled. Re-picking a start replaces the sections and name.",
+"F773": "probe starts part 1 level2 Project Apollo: same four starts; Daily fills 30 days, sections Work Item Aging list Name State Work Item Age, Blocked Over Time list Name only, Features In Progress WIP line, Features Completed; Are we predictable? 90 days 5 sections incl Within SLE 30 days; How are we doing? 90 days 7 sections incl Features Size Process Behaviour Chart (absent level1); Level 1 How are we doing? lacked Features Size (level-specific). Created reports 5 to 8 status 200.",
+"F774": "probe starts part 3: after choosing Daily and editing (remove Blocked Over Time, name My own name), re-picking Are we predictable? replaces sections and name with its template; choosing Empty after that shows No sections yet and Create greyed out; Back returns to Start from list. Dialog kept Time range field per start (30 90 90 90). No error observed.",
+"F775": "probe starts part 4: Type Then and Now shows its first step after Type as Then and Now (radio, 'Set today's flow against a window that stays as it was') with Metrics radio beneath; Next leads to 'Then ends on' step (2026-10-01, 90 days) with no Start from step offered. Metrics type shows Start from on its first step after Type. Made-up type not reachable from probe, so any-type templating not observed.",
+"F776": "probe several part 1: Sam (changes 2 level-1 units) multi-unit wizard: Start from offered; sections picker shows all 22 charts (Flow Metrics 10, Predictability 9, Features 3) before units asked; units step last: box list Teams with Only units you are Admin of listed; Create 2 reports; dialog 2 reports created 0 not created, Team Voyager and Team Zenith Created Open. Level-1 multi report opened: charts drawn, no Filtered Throughput checkbox and no Cycle Time choice in settings shown (Cycle Time Scatterplot: SLE, 50/70/85/95, Hide outliers only).",
+"F777": "probe several part 3: Alex set Sam to lose Project Apollo (portfolio 3 member 2 removed, 204) while Sam had two units picked; Create 2 reports: dialog 1 report created, 1 not created; Project Apollo Not created: you are no longer Admin of Project Apollo; Team Zenith Created Open. Refusal named with reason and other unit created. Report for Team Zenith present.",
+"F778": "probe several part 4 GraphQL CreateReports: Sam with Team Zenith and Project Apollo: outcomes Team Zenith reportId 7 refusal null; Project Apollo refusal NOT_ADMIN reportId null. Alex with Team Zenith and Project Apollo and a Feature Size PBC chart: Team Zenith refusal CHART_NOT_ON_THIS_LEVEL reportId null, Project Apollo reportId 8 created. Per unit refusals with reason codes only (no message text), the rest created.",
+"F779": "probe before part (old version then current on same DB, Then and Now reports 1-5 on Team Zenith): page text 35 lines before and after identical for all five; PDF text 45/42/35 lines identical in order; stored name type metrics content identical; REST answer differs only in concurrencyToken. Edit then Save without change: status 200, stored content same, only concurrencyToken changed. Report lacking a metric (WIP removed in DB): picker shows WIP as Not captured for this report with no Add button; page without the missing metric still draws. P13 Then and Now part observed met; metrics part of P13 not in this topic.",
 "F78": "background comes from the setting in a report",
+"F780": "probe before-settings (report made before sections, Team Zenith, metrics 30 days, no sections chart-only): old version showed chart controls inside the charts (Default Hide outliers 50 70 85 95 SLE Bug User Story for Cycle Time Scatterplot; Off Pace percentiles 50 70 85 95 Cycle Time Work Item Age for Work Item Aging). Current version shows no controls in chart; same rect/path/circle counts for Work Items Completed and Cycle Time Scatterplot (5 path 34 line 28 circle), 1 outlier text moved below title. Work Item Aging: old 8 path 10 line 4 circle axis ticks 5 10 15 vs current 8 path 15 line 4 circle axis ticks 2 4 ... 16: drawn scale and line count differ, point counts same; the probe cannot say from its counts whether the same data is drawn. Save without change: status 200, payload has no sections, stored content same text as before (name Made before, sections s1 s2 s3). Pre-existing metrics report still opens and draws in current version.",
+"F781": "Filtered Throughput list shows Bug items under a forecast filter described as type equals User Story (probe lists part 7, O19)",
+"F782": "A list beside its chart should show the items the chart stands on; the described filter and the items shown disagree, so the probe setup or the filter is wrong",
+"F783": "Recheck the filter value the probe set via REST and the Throughput filter result on the Metrics tab before judging E9 or E10",
+"F784": "probe-lists.log section 7",
 "F79": "starting visibility can be given from outside",
 "F80": "reads the named Cycle Time through useChartChoice; says a lost one",
 "F81": "takes heading and settings, provides the context",
@@ -5677,16 +5702,10 @@
 "outside": {
 "notes": [
 {
-"how": "F744",
-"locator": "F745",
-"what": "F742",
-"why": "F743"
-},
-{
-"how": "F748",
-"locator": "F749",
-"what": "F746",
-"why": "F747"
+"how": "F783",
+"locator": "F784",
+"what": "F781",
+"why": "F782"
 }
 ]
 },
