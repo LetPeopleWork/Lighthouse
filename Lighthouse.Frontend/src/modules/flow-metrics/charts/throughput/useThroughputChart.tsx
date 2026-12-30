@@ -21,7 +21,7 @@ export const throughputChartReads = [throughputRead] as const;
 export type ThroughputSettings = {
 	/** Whether the chart shows only what the forecast filter of the unit lets through. */
 	readonly filtered: boolean;
-	readonly onFilteredChange: (filtered: boolean) => void;
+	readonly onFilteredChange?: (filtered: boolean) => void;
 };
 
 export function useThroughputChart(
@@ -59,6 +59,7 @@ export function useThroughputChart(
 		body: shown && (
 			<ThroughputBody
 				title={heading}
+				itemsWord={unit.itemsWord}
 				startDate={dayOf(range.from)}
 				data={shown}
 				ownerKind={ownerKindOf(unit)}

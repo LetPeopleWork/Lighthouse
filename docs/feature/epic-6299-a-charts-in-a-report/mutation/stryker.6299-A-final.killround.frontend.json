@@ -1,0 +1,41 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6299-A-final.killround.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 2,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": false,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/components/Common/Charts/TotalWorkItemAgeRunChart.tsx:119-119",
+		"src/modules/reports/unit/forgetOnceUnwatched.ts:11-26"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6299-A-final-killround-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6299-A-final-killround"
+}

@@ -169,6 +169,11 @@
       "timeout": 1800
     },
     {
+      "name": "metrics-reports-show",
+      "path": "Scripts/examine/bin/metrics-reports-show",
+      "timeout": 1800
+    },
+    {
       "name": "refresh-history-show",
       "path": "Scripts/examine/bin/refresh-history-show",
       "timeout": 600

@@ -40,10 +40,10 @@
 		"@mui/x-charts": "^9.20.0",
 		"@mui/x-data-grid": "^9.20.0",
 		"@mui/x-date-pickers": "^9.20.0",
-		"@svar-ui/react-gantt": "2.8.5",
+		"@svar-ui/react-gantt": "2.8.6",
 		"@tanstack/react-query": "^5.108.9",
 		"@tauri-apps/api": "^2.13.0",
-		"axios": "^1.22.0",
+		"axios": "^1.23.0",
 		"camelcase-keys": "^10.0.3",
 		"date-fns": "^4.4.0",
 		"dayjs": "^1.11.23",
@@ -57,7 +57,7 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.11",
+		"@biomejs/biome": "2.6.12",
 		"@graphql-codegen/cli": "^8.0.0",
 		"@graphql-codegen/client-preset": "^7.0.1",
 		"@graphql-typed-document-node/core": "^3.3.0",

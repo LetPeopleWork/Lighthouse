@@ -311,6 +311,7 @@ def in_a_browser(screen, key, scenario, env=None, **details):
     say(seen.stdout.rstrip())
     if seen.returncode:
         say(f"the browser stopped: {seen.stderr[-1500:]}")
+    return seen.returncode
 
 
 def export(revision, folder, *paths):

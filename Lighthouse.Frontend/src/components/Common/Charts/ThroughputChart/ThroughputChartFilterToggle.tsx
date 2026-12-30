@@ -2,13 +2,15 @@ import { FormControlLabel, Switch } from "@mui/material";
 import { type ChangeEvent, type ReactElement, useState } from "react";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import { useTerminology } from "../../../../services/TerminologyContext";
+import ShownChoice from "../ShownChoice";
 
 export interface ThroughputChartFilterToggleProps {
 	readonly isPremium: boolean;
 	readonly hasFilter: boolean;
 	/** Given by a chart that keeps the choice itself; without it the switch keeps its own. */
 	readonly filtered?: boolean;
-	readonly onChange: (filtered: boolean) => void;
+	/** Without it there is no switch to draw, only the words for a filtered chart. */
+	readonly onChange?: (filtered: boolean) => void;
 }
 
 const ThroughputChartFilterToggle = ({
@@ -20,6 +22,12 @@ const ThroughputChartFilterToggle = ({
 	const [ownFiltered, setOwnFiltered] = useState(false);
 	const { getTerm } = useTerminology();
 	const throughputTerm = getTerm(TERMINOLOGY_KEYS.THROUGHPUT);
+
+	if (!onChange) {
+		return filtered ? (
+			<ShownChoice>{`Filtered ${throughputTerm}`}</ShownChoice>
+		) : null;
+	}
 
 	if (!isPremium || !hasFilter) {
 		return null;

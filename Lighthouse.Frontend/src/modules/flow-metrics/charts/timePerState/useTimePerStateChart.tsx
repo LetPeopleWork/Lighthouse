@@ -2,6 +2,8 @@ import { useState } from "react";
 import CumulativeStateTimeChart from "../../../../components/Common/Charts/CumulativeStateTimeChart";
 import CumulativeStateTimeItemPicker from "../../../../components/Common/Charts/CumulativeStateTimeItemPicker";
 import CumulativeStateTimeScopeControl from "../../../../components/Common/Charts/CumulativeStateTimeScopeControl";
+import { useChartChoice } from "../../../../components/Common/Charts/chartSettings";
+import ShownChoice from "../../../../components/Common/Charts/ShownChoice";
 import WorkItemsDialog from "../../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import type { IWorkItem } from "../../../../models/WorkItem";
@@ -11,6 +13,7 @@ import { useTerminology } from "../../../../services/TerminologyContext";
 import { type DayRange, questionOf } from "../../reads/metricRead";
 import { type ChartUnit, ownerKindOf } from "../chartUnit";
 import type { ChartView } from "../standAloneChart";
+import { cycleTimeAskedFor, useCycleTimeStillThere } from "../useLostSource";
 import { useScopeChoice } from "../useScopeChoice";
 import {
 	everyState,
@@ -28,7 +31,13 @@ export function useTimePerStateChart(
 	const terms = useRagTerms();
 	const question = questionOf(unit, range);
 	const [itemIds, setItemIds] = useState<number[]>([]);
-	const { scopeDefinitionId, chooseScope } = useScopeChoice(question);
+	const ownScope = useScopeChoice(question);
+	const [scopeDefinitionId, chooseScope] = useChartChoice("namedCycleTime", [
+		ownScope.scopeDefinitionId,
+		ownScope.chooseScope,
+	]);
+	const askedFor = chooseScope === undefined ? scopeDefinitionId : null;
+	const asked = cycleTimeAskedFor(unit, askedFor);
 	const chosenIds = itemIds.length > 0 ? itemIds : undefined;
 	const [opened, setOpened] = useState<{
 		readonly state: string;
@@ -39,7 +48,7 @@ export function useTimePerStateChart(
 		unit,
 		range,
 		chosenIds,
-		scopeDefinitionId,
+		asked.isLost ? null : scopeDefinitionId,
 	);
 	const [pickerOpenedFor, setPickerOpenedFor] = useState<string | null>(null);
 	const candidates = useTimePerStateCandidates(
@@ -57,20 +66,26 @@ export function useTimePerStateChart(
 				stateMappings={unit.stateMappings ?? []}
 				completionFilterEnabled={itemIds.length === 0}
 				scopeSlot={
-					<CumulativeStateTimeScopeControl
-						namedCycleTimeDefinitions={unit.cycleTimeDefinitions ?? []}
-						scopeDefinitionId={scopeDefinitionId}
-						onScopeChange={chooseScope}
-					/>
+					chooseScope ? (
+						<CumulativeStateTimeScopeControl
+							namedCycleTimeDefinitions={unit.cycleTimeDefinitions ?? []}
+							scopeDefinitionId={scopeDefinitionId}
+							onScopeChange={chooseScope}
+						/>
+					) : (
+						asked.chosen && <ShownChoice>{asked.chosen.name}</ShownChoice>
+					)
 				}
 				pickerSlot={
-					<CumulativeStateTimeItemPicker
-						candidates={candidates.data ?? []}
-						candidatesLoaded={candidates.isSuccess}
-						selectedItemIds={itemIds}
-						onSelectionChange={setItemIds}
-						onOpen={() => setPickerOpenedFor(question)}
-					/>
+					chooseScope && (
+						<CumulativeStateTimeItemPicker
+							candidates={candidates.data ?? []}
+							candidatesLoaded={candidates.isSuccess}
+							selectedItemIds={itemIds}
+							onSelectionChange={setItemIds}
+							onOpen={() => setPickerOpenedFor(question)}
+						/>
+					)
 				}
 			/>
 			<StateItemsDialog
@@ -83,12 +98,13 @@ export function useTimePerStateChart(
 		</>
 	);
 
-	return {
+	const view: ChartView = {
 		status,
 		hasContentToDim: displayed !== null,
 		body,
 		header: computeCumulativeStateTimeRag(every?.states ?? [], terms),
 	};
+	return useCycleTimeStillThere(view, askedFor, unit);
 }
 
 type DialogProps = {

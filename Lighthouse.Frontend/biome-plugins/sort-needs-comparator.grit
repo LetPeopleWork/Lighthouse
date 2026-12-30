@@ -1,0 +1,3 @@
+or { `$list.sort()`, `$list.toSorted()` } as $call where {
+    register_diagnostic(span=$call, message="Sonar S2871: sort() without a compare function orders by character code, numbers included. Pass one: (one, other) => one.localeCompare(other), or one - other for numbers.", severity="error")
+}

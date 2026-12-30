@@ -191,6 +191,7 @@ describe("A report the print page cannot read", () => {
 		expect(
 			await screen.findByText(THE_REPORT_COULD_NOT_BE_LOADED),
 		).toBeVisible();
+		expect(theBackControl()).toHaveAttribute("href", atTheList);
 		expect(renderReadiness()).toBe("false");
 		await user.click(screen.getByRole("button", { name: "Retry" }));
 

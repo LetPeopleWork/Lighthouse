@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Domain;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Platform.Persistence;
@@ -7,12 +8,6 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 {
     public sealed class WithinSleSnapshotWriter(IWithinSleSnapshotRepository snapshots, ILighthouseClock clock) : IWithinSleSnapshotWriter
     {
-        /// <summary>
-        /// The trailing windows of the Within SLE record. Kept with the one writer of both the day recorded today and
-        /// the day filled in later, so the two always cover the same windows.
-        /// </summary>
-        public static readonly IReadOnlyList<int> Horizons = [30, 60, 90];
-
         public async Task RecordToday(UnitId owner, WithinSleFamilyReader family)
         {
             // Without an SLE a day has nothing to be measured against, so nothing is written.
@@ -24,7 +19,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
 
             var day = clock.Today;
 
-            foreach (var horizon in Horizons)
+            foreach (var horizon in WithinSleHorizons.InDays)
             {
                 var cycleTimesInDays = ReadWindow(family, horizon, day);
                 if (cycleTimesInDays is null)
@@ -53,7 +48,7 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
                 return;
             }
 
-            foreach (var horizon in Horizons)
+            foreach (var horizon in WithinSleHorizons.InDays)
             {
                 // A stored day was measured while it was current, against the SLE then in force; working it out
                 // again now would replace what was observed with a guess, so it is left exactly as it is.

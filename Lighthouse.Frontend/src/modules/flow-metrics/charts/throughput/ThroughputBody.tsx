@@ -6,6 +6,8 @@ import type { RunChartData } from "../../../../models/Metrics/RunChartData";
 
 interface ThroughputBodyProps {
 	readonly title: string;
+	/** What the unit calls its items. */
+	readonly itemsWord: string;
 	readonly startDate: Date;
 	readonly data: RunChartData;
 	readonly ownerKind: WorkItemsDialogOwnerKind;
@@ -14,6 +16,7 @@ interface ThroughputBodyProps {
 
 const ThroughputBody = ({
 	title,
+	itemsWord,
 	startDate,
 	data,
 	ownerKind,
@@ -25,6 +28,7 @@ const ThroughputBody = ({
 			startDate={startDate}
 			chartData={data}
 			displayTotal={true}
+			totalItemsWord={itemsWord}
 			dialogContext="closedItems"
 			ownerKind={ownerKind}
 			filterToggle={filterToggle}

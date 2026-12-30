@@ -6,6 +6,7 @@ interface LegendChipProps {
 	label: string;
 	color: string;
 	visible?: boolean;
+	/** Without it the chip is only the key to a colour, and a hidden entry has none. */
 	onToggle?: () => void;
 	sx?: SxProps;
 }
@@ -28,6 +29,16 @@ const LegendChip: React.FC<LegendChipProps> = ({
 
 	// Add solid border when disabled
 	const borderStyle = visible ? "none" : `2px solid ${color}`;
+
+	if (!onToggle) {
+		return visible ? (
+			<Chip
+				label={label}
+				variant="filled"
+				sx={{ backgroundColor: bg, color: labelColor, ...sx }}
+			/>
+		) : null;
+	}
 
 	return (
 		<Chip

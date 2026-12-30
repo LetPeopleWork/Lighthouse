@@ -22,6 +22,8 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
 
         private const string ChartMember = "chart";
 
+        private const string TitleMember = "title";
+
         private const string IdPrefix = "s";
 
         private readonly IReadOnlyList<StoredEntry> entries;
@@ -63,7 +65,8 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
             var named = new List<StoredEntry>();
             foreach (var section in asked)
             {
-                named.Add(section.Id is string id ? Shown(id)!.Value : NewEntry($"{IdPrefix}{++highest}", section.Chart));
+                var entry = section.Id is string id ? Shown(id)!.Value : NewEntry($"{IdPrefix}{++highest}", section.Chart);
+                named.Add(Changed(entry, section));
             }
 
             return ReportOutcome<MetricsReportSections>.Done(new MetricsReportSections([.. named, .. entries.Where(entry => entry.Section is null)], role));
@@ -90,7 +93,51 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
                 return ReportRefusalCodes.DuplicateSection;
             }
 
-            return ChartRefusalOf([.. asked.Where(section => section.Id is null).Select(section => section.Chart)]);
+            return ChartRefusalOf([.. asked.Where(section => section.Id is null).Select(section => section.Chart)])
+                ?? asked.Select(ContentRefusalOf).FirstOrDefault(refusal => refusal is not null);
+        }
+
+        private string? ContentRefusalOf(AskedMetricsSection section)
+        {
+            if (section.Title?.Trim().Length > Report.LongestName)
+            {
+                return ReportRefusalCodes.TitleTooLong;
+            }
+
+            if (section.Settings is not JsonElement asked)
+            {
+                return null;
+            }
+
+            var settings = MetricsReportChartSettings.For(section.Chart, asked);
+            return settings.Code ?? settings.Value!.RefusalOn(role);
+        }
+
+        // A section whose title and settings are not named keeps its stored entry untouched.
+        private static StoredEntry Changed(StoredEntry entry, AskedMetricsSection asked)
+        {
+            if (asked.Title is null && asked.Settings is null)
+            {
+                return entry;
+            }
+
+            var node = JsonObject.Create(entry.Node)!;
+            if (asked.Title?.Trim() is { Length: > 0 } title)
+            {
+                node[TitleMember] = title;
+            }
+            else if (asked.Title is not null)
+            {
+                node.Remove(TitleMember);
+            }
+
+            if (asked.Settings is JsonElement settings)
+            {
+                MetricsReportChartSettings.For(asked.Chart, settings).Value!.WriteInto(asked.Chart, node[SettingsMember]!.AsObject());
+            }
+
+            var written = JsonSerializer.SerializeToElement(node);
+            return new StoredEntry(written, ChartSectionIn(written));
         }
 
         private string? ChartRefusalOf(IReadOnlyList<string> charts)
@@ -141,8 +188,11 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
                 && TextOf(entry, IdMember) is string id
                 && entry.TryGetProperty(SettingsMember, out var settings)
                 && TextOf(settings, ChartMember) is string chart
-                    ? new MetricsReportSection(id, chart)
+                    ? new MetricsReportSection(id, chart, TitleOf(entry), MetricsReportChartSettings.Read(chart, settings))
                     : null;
+
+        private static string? TitleOf(JsonElement entry)
+            => TextOf(entry, TitleMember) is string title && !string.IsNullOrWhiteSpace(title) ? title : null;
 
         private static string? TextOf(JsonElement entry, string member)
             => entry.ValueKind == JsonValueKind.Object && entry.TryGetProperty(member, out var text) && text.ValueKind == JsonValueKind.String

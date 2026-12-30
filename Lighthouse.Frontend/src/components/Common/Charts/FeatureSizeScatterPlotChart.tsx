@@ -45,6 +45,12 @@ import { ForecastLevel } from "../Forecasts/ForecastLevel";
 import HiddenItemsLine from "../WorkItemsDialog/HiddenItemsLine";
 import WorkItemsDialog from "../WorkItemsDialog/WorkItemsDialog";
 import type { WorkItemsDialogOwnerKind } from "../WorkItemsDialog/workItemsDialogContexts";
+import {
+	AT_FIRST,
+	type ChartMode,
+	useChartChoice,
+	useChartState,
+} from "./chartSettings";
 import LegendChip from "./LegendChip";
 import PercentileLegend from "./PercentileLegend";
 
@@ -264,8 +270,6 @@ interface FeatureSizeScatterPlotChartProps {
 	ownerKind: WorkItemsDialogOwnerKind;
 }
 
-type ChartMode = "cycleTime" | "estimation" | "closedDate";
-
 const getClosedTimestamp = (item: SizedItem, fallbackToday: number): number => {
 	if (item.stateCategory !== "Done") {
 		return fallbackToday;
@@ -421,7 +425,8 @@ const FeatureSizeScatterPlotChart: React.FC<
 	const showEstimationToggle =
 		estimationData?.status === "Ready" && !!estimationData?.estimationUnit;
 
-	const [chartMode, setChartMode] = useState<ChartMode>(
+	const [chartMode, setChartMode] = useChartState(
+		"sizeAgainst",
 		showEstimationToggle ? "estimation" : "cycleTime",
 	);
 
@@ -461,17 +466,23 @@ const FeatureSizeScatterPlotChart: React.FC<
 	);
 
 	const {
-		visiblePercentiles,
-		togglePercentileVisibility,
-		visibleTypes: visibleStateCategories,
-		toggleTypeVisibility: toggleStateCategoryVisibility,
+		visiblePercentiles: ownPercentiles,
+		togglePercentileVisibility: toggleOwnPercentile,
+		visibleTypes: ownStateCategories,
+		toggleTypeVisibility: toggleOwnStateCategory,
 	} = useChartVisibility({
 		percentiles,
 		types: stateCategories,
 		initialTypeVisibility: Object.fromEntries(
-			stateCategories.map((state) => [state, state === "Done"]),
+			stateCategories.map((state) => [state, AT_FIRST.states[state]]),
 		) as Record<StateCategory, boolean>,
 	});
+	const [visiblePercentiles, togglePercentileVisibility] = useChartChoice(
+		"percentileLines",
+		[ownPercentiles, toggleOwnPercentile],
+	);
+	const [visibleStateCategories, toggleStateCategoryVisibility] =
+		useChartChoice("states", [ownStateCategories, toggleOwnStateCategory]);
 
 	useEffect(() => {
 		if (sizeDataPoints.length === 0) {
@@ -712,41 +723,43 @@ const FeatureSizeScatterPlotChart: React.FC<
 							visiblePercentiles={visiblePercentiles}
 							onTogglePercentile={togglePercentileVisibility}
 						/>
-						<ToggleButtonGroup
-							value={chartMode}
-							exclusive
-							onChange={(_e, newMode) => {
-								if (newMode !== null) {
-									setChartMode(newMode as ChartMode);
-								}
-							}}
-							size="small"
-							aria-label="Y-axis mode"
-							sx={{
-								height: 28,
-								"& .MuiToggleButton-root": {
-									fontSize: "0.75rem",
-									py: 0,
-									px: 1,
-									textTransform: "none",
-								},
-							}}
-						>
-							{showEstimationToggle ? (
-								<ToggleButton
-									value="estimation"
-									aria-label={estimationData?.estimationUnit ?? "Estimation"}
-								>
-									{estimationData?.estimationUnit ?? "Estimation"}
+						{setChartMode && (
+							<ToggleButtonGroup
+								value={chartMode}
+								exclusive
+								onChange={(_e, newMode) => {
+									if (newMode !== null) {
+										setChartMode(newMode as ChartMode);
+									}
+								}}
+								size="small"
+								aria-label="Y-axis mode"
+								sx={{
+									height: 28,
+									"& .MuiToggleButton-root": {
+										fontSize: "0.75rem",
+										py: 0,
+										px: 1,
+										textTransform: "none",
+									},
+								}}
+							>
+								{showEstimationToggle ? (
+									<ToggleButton
+										value="estimation"
+										aria-label={estimationData?.estimationUnit ?? "Estimation"}
+									>
+										{estimationData?.estimationUnit ?? "Estimation"}
+									</ToggleButton>
+								) : null}
+								<ToggleButton value="cycleTime" aria-label={cycleTimeTerm}>
+									{cycleTimeTerm}
 								</ToggleButton>
-							) : null}
-							<ToggleButton value="cycleTime" aria-label={cycleTimeTerm}>
-								{cycleTimeTerm}
-							</ToggleButton>
-							<ToggleButton value="closedDate" aria-label="Closed Date">
-								Closed Date
-							</ToggleButton>
-						</ToggleButtonGroup>
+								<ToggleButton value="closedDate" aria-label="Closed Date">
+									Closed Date
+								</ToggleButton>
+							</ToggleButtonGroup>
+						)}
 						{stateCategories.length > 0 && (
 							<Stack
 								direction="row"
@@ -761,8 +774,9 @@ const FeatureSizeScatterPlotChart: React.FC<
 											colorMap[stateCategory] ?? theme.palette.primary.main
 										}
 										visible={visibleStateCategories[stateCategory] !== false}
-										onToggle={() =>
-											toggleStateCategoryVisibility(stateCategory)
+										onToggle={
+											toggleStateCategoryVisibility &&
+											(() => toggleStateCategoryVisibility(stateCategory))
 										}
 									/>
 								))}

@@ -111,7 +111,7 @@ const reportTemplatesOn = (role: "leaf" | "upper") => ({
 		...template,
 		charts:
 			template.templateKey === "metrics"
-				? chartsOffered[role].map((key) => ({ key }))
+				? chartsOffered[role].map((key) => ({ key, settings: [] }))
 				: [],
 	})),
 });

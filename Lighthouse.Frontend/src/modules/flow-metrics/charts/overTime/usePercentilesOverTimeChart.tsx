@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useChartState } from "../../../../components/Common/Charts/chartSettings";
 import type { PercentilesSelection } from "../../../../models/Metrics/PercentilesOverTimeSnapshot";
 import PercentilesOverTimeWidget from "../../../../pages/Common/MetricsView/PercentilesOverTimeWidget";
 import { queriesStateOf } from "../../../../pages/Common/MetricsView/widgetStatus";
@@ -10,7 +10,7 @@ import { useChosenRecord } from "./useChosenRecord";
 
 export type PercentilesOverTimeSettings = {
 	readonly selection: PercentilesSelection;
-	readonly onSelectionChange: (selection: PercentilesSelection) => void;
+	readonly onSelectionChange?: (selection: PercentilesSelection) => void;
 };
 
 export const percentilesOverTimeChartReads = [
@@ -45,7 +45,7 @@ export function usePercentilesOverTimeWithSelection(
 	unit: ChartUnit,
 	range: DayRange,
 ): ChartView {
-	const [selection, setSelection] = useState<PercentilesSelection>(30);
+	const [selection, setSelection] = useChartState("percentilesOf", 30);
 	return usePercentilesOverTimeChart(unit, range, {
 		selection,
 		onSelectionChange: setSelection,

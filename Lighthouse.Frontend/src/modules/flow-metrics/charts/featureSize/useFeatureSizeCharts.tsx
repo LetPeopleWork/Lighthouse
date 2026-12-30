@@ -1,3 +1,6 @@
+import { Typography } from "@mui/material";
+import { useContext } from "react";
+import { ChartSettingsContext } from "../../../../components/Common/Charts/chartSettings";
 import FeatureSizeScatterPlotChart from "../../../../components/Common/Charts/FeatureSizeScatterPlotChart";
 import type { IPercentileValue } from "../../../../models/PercentileValue";
 import FeatureSizePercentilesWidget from "../../../../pages/Common/MetricsView/FeatureSizePercentilesWidget";
@@ -73,18 +76,33 @@ export function useFeatureSizeChart(
 	// Until the dates on screen have answered, nobody knows how many Features are left out.
 	const isHiddenCountUnknown =
 		!isEstimated && (isCommitPending || status !== "ready");
+	const isToldToUseEstimates =
+		useContext(ChartSettingsContext)?.sizeAgainst === "estimation";
+	const hasEstimates =
+		isEstimated &&
+		estimates.answer?.status === "Ready" &&
+		!!estimates.answer.estimationUnit;
+	const isWithoutItsEstimates =
+		isToldToUseEstimates && status === "ready" && !hasEstimates;
 
 	return {
 		status,
 		hasContentToDim: hasData,
-		body: hasData && (
-			<FeatureSizeScatterPlotChart
-				sizeDataPoints={features}
-				hiddenCount={isHiddenCountUnknown ? null : hiddenCount}
-				sizePercentileValues={percentiles}
-				estimationData={(isEstimated ? estimates.answer : null) ?? undefined}
-				ownerKind={ownerKindOf(unit)}
-			/>
+		body: isWithoutItsEstimates ? (
+			<Typography variant="body2" color="text.secondary">
+				Estimates are no longer set up, so this chart cannot be drawn against
+				them.
+			</Typography>
+		) : (
+			hasData && (
+				<FeatureSizeScatterPlotChart
+					sizeDataPoints={features}
+					hiddenCount={isHiddenCountUnknown ? null : hiddenCount}
+					sizePercentileValues={percentiles}
+					estimationData={(isEstimated ? estimates.answer : null) ?? undefined}
+					ownerKind={ownerKindOf(unit)}
+				/>
+			)
 		),
 		header: ratingOf(features, percentiles, terms),
 		viewData: {

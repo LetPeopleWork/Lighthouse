@@ -23,6 +23,23 @@ graphql(`
 			sections {
 				id
 				chart
+				title
+				settings {
+					sleLine
+					percentileLines
+					hideOutliers
+					namedCycleTime
+					ageLinesFrom
+					background
+					sizeAgainst
+					states
+					filtered
+					wipLimitLine
+					trendLine
+					percentilesOf
+					horizonDays
+					metric
+				}
 			}
 		}
 		thenAndNow {

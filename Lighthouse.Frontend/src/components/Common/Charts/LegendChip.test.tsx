@@ -26,19 +26,37 @@ describe("LegendChip", () => {
 
 	describe("Basic Rendering", () => {
 		it("should render chip with provided label", () => {
-			renderWithTheme(<LegendChip label="Test Label" color={testColor} />);
+			renderWithTheme(
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test Label"
+					color={testColor}
+				/>,
+			);
 
 			expect(screen.getByText("Test Label")).toBeInTheDocument();
 		});
 
 		it("should render chip with role button", () => {
-			renderWithTheme(<LegendChip label="Test Label" color={testColor} />);
+			renderWithTheme(
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test Label"
+					color={testColor}
+				/>,
+			);
 
 			expect(screen.getByRole("button")).toBeInTheDocument();
 		});
 
 		it("should have proper aria-label for accessibility", () => {
-			renderWithTheme(<LegendChip label="Test Label" color={testColor} />);
+			renderWithTheme(
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test Label"
+					color={testColor}
+				/>,
+			);
 
 			expect(screen.getByRole("button")).toHaveAttribute(
 				"aria-label",
@@ -49,7 +67,9 @@ describe("LegendChip", () => {
 
 	describe("Visibility States", () => {
 		it("should render with visible state by default", () => {
-			renderWithTheme(<LegendChip label="Test" color={testColor} />);
+			renderWithTheme(
+				<LegendChip onToggle={mockToggle} label="Test" color={testColor} />,
+			);
 
 			const chip = screen.getByRole("button");
 			expect(chip).toHaveAttribute("aria-pressed", "true");
@@ -57,7 +77,12 @@ describe("LegendChip", () => {
 
 		it("should render with visible state when explicitly set to true", () => {
 			renderWithTheme(
-				<LegendChip label="Test" color={testColor} visible={true} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={testColor}
+					visible={true}
+				/>,
 			);
 
 			const chip = screen.getByRole("button");
@@ -66,7 +91,12 @@ describe("LegendChip", () => {
 
 		it("should render with invisible state when set to false", () => {
 			renderWithTheme(
-				<LegendChip label="Test" color={testColor} visible={false} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={testColor}
+					visible={false}
+				/>,
 			);
 
 			const chip = screen.getByRole("button");
@@ -75,7 +105,12 @@ describe("LegendChip", () => {
 
 		it("should apply solid background color when visible", () => {
 			renderWithTheme(
-				<LegendChip label="Test" color={testColor} visible={true} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={testColor}
+					visible={true}
+				/>,
 			);
 
 			const chip = screen.getByRole("button");
@@ -84,7 +119,12 @@ describe("LegendChip", () => {
 
 		it("should apply translucent background when not visible", () => {
 			renderWithTheme(
-				<LegendChip label="Test" color={testColor} visible={false} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={testColor}
+					visible={false}
+				/>,
 			);
 
 			const chip = screen.getByRole("button");
@@ -128,22 +168,13 @@ describe("LegendChip", () => {
 			const chip = screen.getByRole("button");
 			expect(chip).toHaveStyle({ cursor: "pointer" });
 		});
-
-		it("should not call onToggle when not provided", async () => {
-			const user = userEvent.setup();
-			renderWithTheme(<LegendChip label="Test" color={testColor} />);
-
-			const chip = screen.getByRole("button");
-			// This should not throw error even without onToggle
-			await user.click(chip);
-
-			// No assertion needed - test passes if no error thrown
-		});
 	});
 
 	describe("Styling and Theme", () => {
 		it("should render as filled variant without visible border styling", () => {
-			renderWithTheme(<LegendChip label="Test" color={testColor} />);
+			renderWithTheme(
+				<LegendChip onToggle={mockToggle} label="Test" color={testColor} />,
+			);
 
 			const chip = screen.getByRole("button");
 			// Verify the chip renders and has the expected solid background
@@ -153,7 +184,12 @@ describe("LegendChip", () => {
 
 		it("should use white text for enabled chip in both modes", () => {
 			renderWithTheme(
-				<LegendChip label="Test" color={testColor} visible={true} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={testColor}
+					visible={true}
+				/>,
 			);
 
 			const chip = screen.getByRole("button");
@@ -164,7 +200,12 @@ describe("LegendChip", () => {
 		it("should apply custom sx props", () => {
 			const customSx = { margin: "10px" };
 			renderWithTheme(
-				<LegendChip label="Test" color={testColor} sx={customSx} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={testColor}
+					sx={customSx}
+				/>,
 			);
 
 			const chip = screen.getByRole("button");
@@ -173,7 +214,12 @@ describe("LegendChip", () => {
 
 		it("should render correctly in dark theme", () => {
 			renderWithTheme(
-				<LegendChip label="Test" color={testColor} visible={true} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={testColor}
+					visible={true}
+				/>,
 				"dark",
 			);
 
@@ -183,7 +229,12 @@ describe("LegendChip", () => {
 
 		it("should render correctly in light theme", () => {
 			renderWithTheme(
-				<LegendChip label="Test" color={testColor} visible={true} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={testColor}
+					visible={true}
+				/>,
 				"light",
 			);
 
@@ -198,7 +249,12 @@ describe("LegendChip", () => {
 
 			for (const color of colors) {
 				const { unmount } = renderWithTheme(
-					<LegendChip label="Test" color={color} visible={true} />,
+					<LegendChip
+						onToggle={mockToggle}
+						label="Test"
+						color={color}
+						visible={true}
+					/>,
 				);
 
 				const chip = screen.getByRole("button");
@@ -211,7 +267,12 @@ describe("LegendChip", () => {
 		it("should use white text even for light background colors when enabled", () => {
 			const lightColor = "#ffeb3b"; // Yellow - enabled chips still use white text
 			renderWithTheme(
-				<LegendChip label="Test" color={lightColor} visible={true} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={lightColor}
+					visible={true}
+				/>,
 			);
 
 			const chip = screen.getByRole("button");
@@ -222,7 +283,12 @@ describe("LegendChip", () => {
 		it("should use white text for dark background colors when enabled", () => {
 			const darkColor = "#1b3430"; // Dark teal - enabled chips use white text
 			renderWithTheme(
-				<LegendChip label="Test" color={darkColor} visible={true} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={darkColor}
+					visible={true}
+				/>,
 			);
 
 			const chip = screen.getByRole("button");
@@ -257,9 +323,24 @@ describe("LegendChip", () => {
 		it("should render multiple chips with different colors", () => {
 			renderWithTheme(
 				<>
-					<LegendChip label="Series 1" color="#ff0000" visible={true} />
-					<LegendChip label="Series 2" color="#00ff00" visible={true} />
-					<LegendChip label="Series 3" color="#0000ff" visible={false} />
+					<LegendChip
+						onToggle={mockToggle}
+						label="Series 1"
+						color="#ff0000"
+						visible={true}
+					/>
+					<LegendChip
+						onToggle={mockToggle}
+						label="Series 2"
+						color="#00ff00"
+						visible={true}
+					/>
+					<LegendChip
+						onToggle={mockToggle}
+						label="Series 3"
+						color="#0000ff"
+						visible={false}
+					/>
 				</>,
 			);
 
@@ -273,7 +354,12 @@ describe("LegendChip", () => {
 
 		it("should maintain visual consistency across different states", () => {
 			renderWithTheme(
-				<LegendChip label="Test" color={testColor} visible={true} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={testColor}
+					visible={true}
+				/>,
 			);
 
 			const visibleChip = screen.getByRole("button");
@@ -281,7 +367,12 @@ describe("LegendChip", () => {
 
 			// Re-render with invisible state
 			const { unmount } = renderWithTheme(
-				<LegendChip label="Test2" color={testColor} visible={false} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test2"
+					color={testColor}
+					visible={false}
+				/>,
 			);
 
 			const invisibleChip = screen.getByRole("button", { name: /Test2/ });
@@ -297,7 +388,12 @@ describe("LegendChip", () => {
 	describe("Dark Mode White Text", () => {
 		it("should display white text when enabled in dark mode", () => {
 			renderWithTheme(
-				<LegendChip label="Test" color={testColor} visible={true} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={testColor}
+					visible={true}
+				/>,
 				"dark",
 			);
 
@@ -308,7 +404,12 @@ describe("LegendChip", () => {
 		it("should display white text when enabled in light mode", () => {
 			const darkColor = "#1b3430";
 			renderWithTheme(
-				<LegendChip label="Test" color={darkColor} visible={true} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={darkColor}
+					visible={true}
+				/>,
 				"light",
 			);
 
@@ -320,7 +421,12 @@ describe("LegendChip", () => {
 		it("should display dark text when disabled in both modes", () => {
 			// Test in light mode
 			const { unmount } = renderWithTheme(
-				<LegendChip label="Test" color={testColor} visible={false} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={testColor}
+					visible={false}
+				/>,
 				"light",
 			);
 
@@ -331,7 +437,12 @@ describe("LegendChip", () => {
 
 			// Test in dark mode
 			renderWithTheme(
-				<LegendChip label="Test" color={testColor} visible={false} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={testColor}
+					visible={false}
+				/>,
 				"dark",
 			);
 
@@ -347,7 +458,12 @@ describe("LegendChip", () => {
 	describe("Disabled State Border", () => {
 		it("should display solid border when disabled (visible=false)", () => {
 			renderWithTheme(
-				<LegendChip label="Test" color={testColor} visible={false} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={testColor}
+					visible={false}
+				/>,
 			);
 
 			const chip = screen.getByRole("button");
@@ -359,7 +475,12 @@ describe("LegendChip", () => {
 
 		it("should not display border when enabled (visible=true)", () => {
 			renderWithTheme(
-				<LegendChip label="Test" color={testColor} visible={true} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={testColor}
+					visible={true}
+				/>,
 			);
 
 			const chip = screen.getByRole("button");
@@ -371,7 +492,12 @@ describe("LegendChip", () => {
 		it("should display correct colored border for different colors", () => {
 			const redColor = "#f44336";
 			renderWithTheme(
-				<LegendChip label="Test" color={redColor} visible={false} />,
+				<LegendChip
+					onToggle={mockToggle}
+					label="Test"
+					color={redColor}
+					visible={false}
+				/>,
 			);
 
 			const chip = screen.getByRole("button");

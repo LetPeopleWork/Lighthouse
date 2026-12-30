@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useChartState } from "../../../../components/Common/Charts/chartSettings";
 import ThroughputChartFilterToggle from "../../../../components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle";
 import { useLicenseRestrictions } from "../../../../hooks/useLicenseRestrictions";
 import { computePredictabilityScoreRag } from "../../../../pages/Common/MetricsView/ragRulesOverview";
@@ -12,6 +12,7 @@ import {
 import { useMetricRead } from "../../reads/useMetricRead";
 import type { ChartUnit } from "../chartUnit";
 import type { ChartView } from "../standAloneChart";
+import { useForecastFilterStillThere } from "../useLostSource";
 import PredictabilityBody from "./PredictabilityBody";
 
 export const predictabilityChartReads = [predictabilityRead] as const;
@@ -20,7 +21,7 @@ export function usePredictabilityChart(
 	unit: ChartUnit,
 	range: DayRange,
 ): ChartView {
-	const [filtered, setFiltered] = useState(false);
+	const [filtered, setFiltered] = useChartState("filtered", false);
 	const { licenseStatus } = useLicenseRestrictions();
 	const terms = useRagTerms();
 	const everything = useMetricRead(predictabilityRead, unit, range);
@@ -38,7 +39,7 @@ export function usePredictabilityChart(
 			? (passingTheFilter.answer ?? unfiltered)
 			: unfiltered;
 
-	return {
+	const view: ChartView = {
 		status: queriesStateOf(
 			filtered
 				? [everything.progress, passingTheFilter.progress]
@@ -64,4 +65,9 @@ export function usePredictabilityChart(
 			terms,
 		),
 	};
+	return useForecastFilterStillThere(
+		view,
+		filtered && setFiltered === undefined,
+		unit,
+	);
 }

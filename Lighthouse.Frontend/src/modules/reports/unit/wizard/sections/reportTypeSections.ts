@@ -1,5 +1,5 @@
 import type React from "react";
-import type { IReportTemplates } from "../../../models/Report";
+import type { IReportOwner, IReportTemplates } from "../../../models/Report";
 import type { ItemWordsOfUnit } from "../itemWordsOfUnit";
 
 /** What the server offers for a report, and the words of the instance. */
@@ -8,6 +8,10 @@ export interface SectionsContext {
 	getTerm: (key: string) => string;
 	/** What the unit's level calls its items; missing where the report is not for one unit. */
 	itemWords?: ItemWordsOfUnit;
+	/** The unit the report is for; missing where only completeness is asked. */
+	unit?: IReportOwner;
+	/** The name of a Cycle Time of the unit's own, or null when there is none by that number. */
+	namedCycleTimeName?: (id: number) => string | null;
 }
 
 /** A section the type can put into a report. */
@@ -24,6 +28,8 @@ export interface SectionInReport {
 	id: string;
 	key: string;
 	name: string;
+	/** A title the user gave it, shown beside the name. */
+	title?: string;
 }
 
 export interface SectionSettingsProps<TDraft> {
@@ -55,4 +61,8 @@ export interface ReportTypeSections<TDraft> {
 	/** What the type asks beyond a name and one section. */
 	isComplete?: (draft: TDraft, context: SectionsContext) => boolean;
 	Settings?: React.FC<Readonly<SectionSettingsProps<TDraft>>>;
+	/** Settings open under a section's row, one section at a time, instead of standing inside it. */
+	settingsOpenUnderTheRow?: boolean;
+	/** What the type has to ask about the unit before it can name its sections. */
+	useUnitContext?: (unit: IReportOwner) => Partial<SectionsContext>;
 }

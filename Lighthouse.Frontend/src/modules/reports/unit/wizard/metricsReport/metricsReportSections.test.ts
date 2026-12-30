@@ -18,7 +18,10 @@ const templates: IReportTemplates = {
 		{
 			templateKey: "metrics",
 			metrics: [],
-			charts: [{ key: OF_A_LATER_VERSION }, { key: "load-balance-matrix" }],
+			charts: [
+				{ key: OF_A_LATER_VERSION, settings: [] },
+				{ key: "load-balance-matrix", settings: [] },
+			],
 		},
 	],
 };

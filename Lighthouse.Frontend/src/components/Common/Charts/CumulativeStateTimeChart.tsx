@@ -29,6 +29,7 @@ import {
 	displayedWaitStateMatcher,
 	flowEfficiency,
 } from "../../../utils/flowEfficiency";
+import { useOwnToggle } from "./chartSettings";
 
 const HATCH_PATTERN_ID = "cumulative-state-time-ongoing-hatch";
 const WAIT_HATCH_PATTERN_ID = "cumulative-state-time-wait-ongoing-hatch";
@@ -233,37 +234,49 @@ interface CompletionLegendButtonProps {
 	label: string;
 	color: string;
 	visible: boolean;
-	onToggle: () => void;
+	/** Without it this is only the key to a colour, and a hidden class has none. */
+	onToggle?: () => void;
 }
 
-const CompletionLegendButton: React.FC<CompletionLegendButtonProps> = ({
+export const CompletionLegendButton: React.FC<CompletionLegendButtonProps> = ({
 	label,
 	color,
 	visible,
 	onToggle,
-}) => (
-	<Box
-		component="button"
-		type="button"
-		onClick={onToggle}
-		aria-pressed={visible}
-		aria-label={`${label} visibility toggle`}
-		sx={{
-			display: "flex",
-			alignItems: "center",
-			gap: 0.75,
-			border: "none",
-			background: "none",
-			cursor: "pointer",
-			p: 0,
-			color: "text.primary",
-			opacity: visible ? 1 : 0.4,
-		}}
-	>
-		<LegendSwatch color={color} />
-		<Typography variant="body2">{label}</Typography>
-	</Box>
-);
+}) => {
+	if (!onToggle) {
+		return visible ? (
+			<Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+				<LegendSwatch color={color} />
+				<Typography variant="body2">{label}</Typography>
+			</Box>
+		) : null;
+	}
+
+	return (
+		<Box
+			component="button"
+			type="button"
+			onClick={onToggle}
+			aria-pressed={visible}
+			aria-label={`${label} visibility toggle`}
+			sx={{
+				display: "flex",
+				alignItems: "center",
+				gap: 0.75,
+				border: "none",
+				background: "none",
+				cursor: "pointer",
+				p: 0,
+				color: "text.primary",
+				opacity: visible ? 1 : 0.4,
+			}}
+		>
+			<LegendSwatch color={color} />
+			<Typography variant="body2">{label}</Typography>
+		</Box>
+	);
+};
 
 const WaitColourKey: React.FC<{ color: string }> = ({ color }) => (
 	<Box
@@ -299,6 +312,7 @@ const CumulativeStateTimeChart: React.FC<CumulativeStateTimeChartProps> = ({
 	);
 	const { visibleTypes, toggleTypeVisibility } =
 		useTypesVisibility(completionClasses);
+	const completionToggleOf = useOwnToggle(toggleTypeVisibility);
 
 	const orderedStates = useMemo(
 		() => orderByWorkflow(data.states),
@@ -476,13 +490,13 @@ const CumulativeStateTimeChart: React.FC<CumulativeStateTimeChartProps> = ({
 								label={COMPLETED_CLASS}
 								color={theme.palette.primary.main}
 								visible={visibleTypes[COMPLETED_CLASS] !== false}
-								onToggle={() => toggleTypeVisibility(COMPLETED_CLASS)}
+								onToggle={completionToggleOf(COMPLETED_CLASS)}
 							/>
 							<CompletionLegendButton
 								label={ONGOING_CLASS}
 								color={theme.palette.primary.light}
 								visible={visibleTypes[ONGOING_CLASS] !== false}
-								onToggle={() => toggleTypeVisibility(ONGOING_CLASS)}
+								onToggle={completionToggleOf(ONGOING_CLASS)}
 							/>
 						</>
 					)}

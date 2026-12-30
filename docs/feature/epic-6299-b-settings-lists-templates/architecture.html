@@ -1,0 +1,5680 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: epic-6299-b-settings-lists-templates</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>Carriers: a section&#x27;s stored title and settings are owned by MetricsReportSections (server); which chart takes which setting, list and column by ReportChartCatalog; the settings of a drawn chart by the ChartSettings context in components/Common/Charts; the name of a section by sectionNameOf in modules/reports. Refusals are codes in ReportRefusalCodes returned as ReportOutcome. No per-process state.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D2</h4>
+
+<pre><code>No formal model: every new rule is a pure function of one draft, one row or one list of answered items; no new shared state, protocol, retry or crash window, and two savers stay held apart by ConcurrencyToken. Laws are checked by fast-check properties in the browser and finite cases on the server, which has no property library.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D3</h4>
+
+<pre><code>Cross-layer algebra: wire input -&gt; For (refuse or value) -&gt; stored node (merge: sent members replace, unsent stay, unknown kept) -&gt; read (unknown skipped, absent = default) -&gt; ChartSettings context -&gt; drawn chart. Equality is that of stored section and drawn list. Round trips owed by the representation change: an old row read and saved unchanged is byte-equal as parsed JSON; sent settings stored and read back are equal. Failure: a refusal stores nothing; a lost source is said; a failed read is could not load.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>D4</h4>
+
+<pre><code>Self-falsification (by reading, nothing run): &#x27;the server item lacks tags and field values&#x27; was false (FlowItemType.cs:37-38); &#x27;S2 covers every switch&#x27; did not name the delivery chart, item picker or scope select; &#x27;CreateNew&#x27; rows for files an earlier slice creates were wrong. Still unproven: that every control is reached by the setter rule, checked only by the S2 oracle over all 23 charts.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>No type, member, route, field or test is named after Team or Portfolio. No migration, no new permission, no REST change; the GraphQL schema only adds. Constructors keep at most 7 parameters. A slice edits no oracle or support of an earlier slice or of the first half of the feature, with two named exceptions the host approved: ReportsModuleBoundariesArchUnitTest.cs gains new type names (S1, S3), and S4 retires one row of MetricsReportsOverGraphQlTest.cs. Comments cite no internal reference. All files LF; frontend files Biome-formatted.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K2</h4>
+
+<pre><code>New backend scenarios run at the application-service port or through the schema in process: no web host, container or E2E test. Every backend filter ends with the five connector exclusions. layerBoundaries.enforcement.test.ts runs after a frontend file is added or moved; bodies in components/ import nothing from modules/ or pages/.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K3</h4>
+
+<pre><code>A report stores what to show and never a number; the range stays 1 to 3650 days ending on the server&#x27;s today. One chart has two hosts: no chart, read or title is copied. The Metrics tab keeps its own state and controls.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K10</h4>
+
+<pre><code>ADR-299: a new Reports type is listed in ReportsMembership.cs and ReportsModuleBoundariesArchUnitTest.cs; an unknown or unreadable stored value never makes a report unreadable and is kept until changed. ADR-304: chart is hook plus body; bodies and frames fetch nothing and the frame belongs to the place. ADR-305: the server holds the closed list of charts, columns and settings and refuses the rest; the print page reads charts, unit, blackout periods, parent names and field names, changes nothing, and prints when every section answered.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K11</h4>
+
+<pre><code>docs/ci-learnings.md: new request members are nullable, never JsonRequired; no collection is sized from a request, long lists are refused; cognitive complexity at most 15; a removed or renamed control is searched in Lighthouse.EndToEndTests page objects and screenshot specs in the same edit; a server null arrives as null, so the browser reads new members as nullish and sends no title or settings when unset; copy is pinned against literals.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K12</h4>
+
+<pre><code>test-writing: server scenarios drive ServicePortHarness under Tests/Acceptance/&lt;Feature&gt;/, the OverGraphQl files are wire contracts through the schema; a Stryker run names those namespaces; rules are tested on functions, one render per wiring; a new view pins its loading and failure looks; no timeout or retry; a new test file stays under 2 s (.test.tsx) or 0.7 s (.test.ts).
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K13</h4>
+
+<pre><code>Frozen first-half lists stay unedited: chartReads.enforcement (new reads go through useMetricRead and name neither ApiServiceContext nor useQuery), reportPrint.enforcement (new modules do not import usageDataReporter), sample report-charts.json.
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K14</h4>
+
+<pre><code>All decisions M1 to M21 and E1 to E16 of docs/feature/epic-6299-metrics-report/feature-delta.md hold, with V1 to V16 of its last section winning (maintainer, 2026-12-26 to 2026-12-29)
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K15</h4>
+
+<pre><code>The table &#x27;Which chart has which setting&#x27; there, as changed by V10 to V15, is the closed list of settings (maintainer, 2026-12-26 and 2026-12-29)
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K16</h4>
+
+<pre><code>The sketches under &#x27;Approved sketches&#x27; are binding for layout and wording, without the button that adds a percentile (maintainer, 2026-12-29)
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K17</h4>
+
+<pre><code>Templates to start from are a matter of any report type, not of the metrics report (maintainer, 2026-12-29)
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K18</h4>
+
+<pre><code>The three templates hold the charts of V16 (maintainer, 2026-12-29)
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h4>K19</h4>
+
+<pre><code>Notes in the PDF are a setting of every report, whatever its type (maintainer, 2026-12-29)
+</code></pre>
+<p>Governed slices: S1, S2, S3, S4</p>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>None.</p>
+
+<h3>Not applicable</h3>
+
+<p>architectural_tests</p>
+
+<pre><code>The general laws layerBoundaries.enforcement and chartReads.enforcement already cover the boundaries these slices touch (bodies below modules, reports importing only the flow-metrics entry, reads declared). No new costly boundary; no row.
+</code></pre>
+
+<h3>Boundaries</h3>
+
+<pre><code>GraphQL: createReport, editReport, report.metrics, unit report templates; browser: the wizard, the report page and the print page
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>Flow metrics reads already used by the charts
+</code></pre>
+
+<pre><code>Reports table via ReportRepository
+</code></pre>
+
+<pre><code>reports -&gt; flow-metrics public entry -&gt; components/hooks; never the reverse; server Domain depends on nothing
+</code></pre>
+
+<h4>Failures</h4>
+
+<p>None.</p>
+
+<h3>Observations</h3>
+
+<p>None.</p>
+
+<h3>Equality</h3>
+
+<p>None.</p>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<p>None.</p>
+
+<h3>States</h3>
+
+<p>None.</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<p>None.</p>
+
+<h3>Architectural tests</h3>
+
+<p>None.</p>
+
+<h3>Contract tests</h3>
+
+<p>None.</p>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportChartSettings.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSection.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsSection.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsInput.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsDetails.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionInput.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionEditInput.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportInput.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportEditInput.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateDetails.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/chartSettings.ts</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/LegendChip.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/PercentileLegend.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/CycleTimeScatterPlotChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/WorkItemAgingChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/hooks/useAgingBackground.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/hooks/useChartVisibility.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/PrintedChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/index.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.ts</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/utils/charts/outlierWording.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStep.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionRow.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>docs/reports/metrics.md</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportCharts.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/reportTypeSections.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsTests.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~MetricsReportSettingsTests&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx src/modules/reports/unit/metricsReport/sectionName.test.ts
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsOverGraphQlTest.cs</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.settings.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.test.ts</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Create a metrics report over GraphQL with a title and settings per chart, the same chart twice; open its page; edit it sending one section without settings; ask for a setting the chart lacks
+</code></pre>
+
+<pre><code>Each section reads back and draws as set under its title or distinguishing name, with no control or clickable legend; the unsent section is unchanged; the wrong setting is refused and nothing is stored; a deleted named Cycle Time is said in its section; hidden outliers are counted in the body on page and paper
+</code></pre>
+
+<pre><code>A control on a report chart, a default drawn over a setting, a lost unknown member, or a stored wrong setting
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<p>P13</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Legend entries accept no toggle and every chart state in the table is read through useChartChoice; names the follow-up: the report provides settings. no file is split Per file (split/move decision): ReportChartCatalog.cs: none (at most one type); MetricsReportSections.cs: none (MetricsReportSections, StoredEntry: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); MetricsReportSection.cs: none (at most one type); AskedMetricsSection.cs: none (at most one type); ReportRefusalCodes.cs: none (at most one type); ReportRefusalReason.cs: none (at most one type); ReportRefusalReasons.cs: none (at most one type); MetricsReportSectionInput.cs: none (at most one type); MetricsReportSectionEditInput.cs: none (at most one type); MetricsReportSectionDetails.cs: none (at most one type); MetricsReportInput.cs: none (at most one type); MetricsReportEditInput.cs: none (at most one type); ReportTemplateChartDetails.cs: none (at most one type); ReportTemplateDetails.cs: none (at most one type); LegendChip.tsx: none (at most one type); PercentileLegend.tsx: none (at most one type); CycleTimeScatterPlotChart.tsx: none (IGroupedWorkItem, CycleTimeScatterplotSettings, NamedMeasure, CycleTimeScatterPlotChartProps, OutlierHandling: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); WorkItemAgingChart.tsx: none (IPaceBandRect, PaceBandGeometryConfig, ScatterMarkerProps, IGroupedWorkItem, ScatterMarkerConfig, PercentileSource, WorkItemAgingChartProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); FeatureSizeScatterPlotChart.tsx: none (SizedItem, IGroupedFeature, ScatterDatum, ScatterPropsExtended, MarkerOptions, BubbleText, BubbleDescriber, FeatureSizeScatterPlotChartProps, ChartMode, SeriesDataPointOptions, YAxisLabelOptions: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); useAgingBackground.ts: none (AgingBackground, UseAgingBackgroundResult: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); useChartVisibility.ts: none (at most one type); CycleTimeScatterplot.tsx: none (at most one type); ChartInAFrame.tsx: none (ChartInAFrameProps, InsideTheFrameProps, ChartOfUnitProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); PrintedChart.tsx: none (Tell, DrawnChartProps, PrintedChartProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); index.ts: none (at most one type); outlierWording.ts: none (OutlierTerms, AboveAxisLine, OutlierRuleTerms, OutlierWording: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); MetricsReport.tsx: none (at most one type); PrintedMetricsReport.tsx: none (at most one type); metricsReportSections.ts: none (at most one type); SectionsStep.tsx: none (at most one type); SectionRow.tsx: none (at most one type); metricsReport.ts: none (IMetricsReportSection, IMetricsReportChange, IMetricsReportContent: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); reportCharts.ts: none (at most one type); metricsReportDraft.ts: none (PickedChart, MetricsReportDraft: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); reportTypeSections.ts: none (SectionsContext, OfferedSection, SectionInReport, SectionSettingsProps, ReportTypeSections: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); reportContentFragment.ts: none (at most one type). Files a slice creates hold one type from the start.
+</code></pre>
+
+<pre><code>Metrics tab and report behave as before
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics src/components/Common/Charts
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>One mechanism for every chart: components/Common/Charts/chartSettings.ts holds a ChartSettings context and useChartChoice(member, own state). Without a provider (Metrics tab) it answers the own state and its setter; with one (report) it answers the given value, else the default, and no setter. Every control is drawn only when there is a setter; a legend without setter draws plain labels of what is drawn (no button role, hidden entries left out). ChartInAFrame and PrintedChart take the settings and provide the context above the component calling useChart, so page and paper are the same. Hover and click-for-items are untouched.
+</code></pre>
+
+<pre><code>Closed table, first part (member: values, default = a fresh Metrics tab). cycle-time-scatterplot: sleLine on|off, on; percentileLines subset of 50 70 85 95, default = the tab&#x27;s (of equal values only the highest); hideOutliers on|off, on; namedCycleTime id, none = default Cycle Time. work-item-aging: sleLine, off; percentileLines; ageLinesFrom cycle-time|work-item-age, cycle-time; background off|pace-percentiles, off (a report ignores the browser&#x27;s remembered choice). feature-size: percentileLines; sizeAgainst estimate|cycle-time|closed-date, estimate when estimation is ready else cycle-time; states non-empty subset of to-do doing done, done. The other charts take no setting in this slice and keep their controls until S2; every section takes a title.
+</code></pre>
+
+<pre><code>On scatterplot, aging and Feature Size the controls no setting covers are drawn as the tab starts and become plain legend in a report: item-type chips all shown. The outlier chip lives in the widget header, which paper does not offer: with a settings provider the chart offers no chip to the header and draws a plain line in the body, the same on page and paper: &#x27;3 outliers are not drawn on the chart.&#x27; or &#x27;1 outlier is not drawn on the chart.&#x27; (number and words from utils/charts/outlierWording.ts), no line when there are none or when outliers are shown.
+</code></pre>
+
+<pre><code>Wire and stored form: one flat object MetricsReportChartSettings with every member nullable (input and output), checked against the catalog&#x27;s per-chart table. Chosen over a union per chart: GraphQL has no input union, 23 types would repeat shared members, and the query stays one object per section with no resolver and no nested list. Stored flat in the section&#x27;s settings object beside chart; title is a member of the section. Absent member = default. An edit that sends a section without settings (or title) leaves them; with settings it sets the sent members, removes readable ones not sent, and keeps unreadable and unknown ones. Title: trimmed, empty removes it. A stored report without settings reads as all defaults and is never rewritten.
+</code></pre>
+
+<pre><code>Refusals: setting-not-on-this-chart (a member the chart does not take), unknown-selection (value outside the closed list, or a non-positive id), percentile-out-of-bounds (not 50 70 85 95; narrower than the earlier 1 to 99 design), nothing-selected (empty states), title-too-long (over Report.LongestName). Whether a named Cycle Time id exists, or Premium and a forecast filter hold, is not checked when saving: Reports does not read those; the section says it when shown.
+</code></pre>
+
+<pre><code>A chart that cannot show what it is set to draws a sentence in its place, never a default, and counts as ready so the PDF prints it. Exact words with the configured term: &#x27;The {Cycle Time} chosen for this section no longer exists.&#x27;; &#x27;The {Cycle Time} &quot;{name}&quot; cannot be worked out until its states are fixed.&#x27;; &#x27;Estimates are no longer set up, so this chart cannot be drawn against them.&#x27; While the unit or the definitions load the section shows loading; if they fail, could not load.
+</code></pre>
+
+<pre><code>sectionNameOf(title, chartName, section, sections, words) is the only namer, used by step, page, popover label and PDF: a title wins; else the chart name, and only when the report holds that chart more than once, &#x27; (&#x27; + the values of the members that differ among the copies, in the table&#x27;s order, in the user&#x27;s words + &#x27;)&#x27;; copies that do not differ get &#x27; 2&#x27;, &#x27; 3&#x27; in report order. The step row always shows the chart name with that suffix, and the title beside it when there is one. ChartInAFrame and PrintedChart take the heading as a prop. Example: &#x27;Cycle Time Scatterplot (Lead Time)&#x27;. A title is stored, sent and drawn for every chart from this slice on, converted or not.
+</code></pre>
+
+<pre><code>Settings UI: the section row of SectionsStep opens one panel at a time under the row through the type&#x27;s existing Settings; a chart without settings still offers the title field and so a settings button. Offer of choices comes from ReportTemplate.charts.settings (server list) and the unit: named Cycle Times of the unit, percentiles 50 70 85 95, sizeAgainst estimate only with estimation.
+</code></pre>
+
+<pre><code>Accepted interim (host): after S1 the 20 other charts still have their controls in a report; S2 follows directly and removes them.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<pre><code>Behaviour-free commits first: (1) LegendChip, PercentileLegend and CompletionLegendButton accept no toggle; (2) every state named in the first part of the settings table is read through useChartChoice with no provider. Supports the acceptance designer may add so tests compile: chartSettings.ts (context type, provider, hook returning own state), sectionName.ts (returns chartName), records MetricsReportChartSettingsInput and Details, optional Settings and Title on AskedMetricsSection, MetricsReportSection and the section inputs.
+</code></pre>
+
+<h5>Reuse</h5>
+
+<p>ReportChartCatalog</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>owns the closed list of charts; gains the settings each takes
+</code></pre>
+
+<p>MetricsReportChartSettings</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportChartSettings.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no owner of a chart&#x27;s settings values and refusals exists
+</code></pre>
+
+<p>MetricsReportSections</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>owns stored form and edits; keeps unknown members
+</code></pre>
+
+<p>MetricsReportSection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSection.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>carries title and settings
+</code></pre>
+
+<p>AskedMetricsSection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsSection.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>carries asked title and settings
+</code></pre>
+
+<p>ReportRefusalCodes</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>new refusal codes
+</code></pre>
+
+<p>ReportRefusalReason</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>wire names of the new codes
+</code></pre>
+
+<p>ReportRefusalReasons</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>maps the new codes
+</code></pre>
+
+<p>MetricsReportChartSettingsInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsInput.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>flat wire input
+</code></pre>
+
+<p>MetricsReportChartSettingsDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsDetails.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>flat wire output
+</code></pre>
+
+<p>MetricsReportSectionInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionInput.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>carries title, settings or the offered setting names
+</code></pre>
+
+<p>MetricsReportSectionEditInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionEditInput.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>carries title, settings or the offered setting names
+</code></pre>
+
+<p>MetricsReportSectionDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>carries title, settings or the offered setting names
+</code></pre>
+
+<p>MetricsReportInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportInput.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>carries title, settings or the offered setting names
+</code></pre>
+
+<p>MetricsReportEditInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportEditInput.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>carries title, settings or the offered setting names
+</code></pre>
+
+<p>ReportTemplateChartDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>carries title, settings or the offered setting names
+</code></pre>
+
+<p>ReportTemplateDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateDetails.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>carries title, settings or the offered setting names
+</code></pre>
+
+<p>chartSettings</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/chartSettings.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no carrier gives a body its settings from outside; PaperContext owns only paper layout
+</code></pre>
+
+<p>LegendChip</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/LegendChip.tsx:13</p>
+
+<p>Extend</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>PercentileLegend</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/PercentileLegend.tsx:17</p>
+
+<p>Extend</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>CycleTimeScatterPlotChart</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/CycleTimeScatterPlotChart.tsx:228</p>
+
+<p>Extend</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>WorkItemAgingChart</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/WorkItemAgingChart.tsx:347</p>
+
+<p>Extend</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>FeatureSizeScatterPlotChart</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:393</p>
+
+<p>Extend</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>useAgingBackground</p>
+
+<p>Lighthouse.Frontend/src/hooks/useAgingBackground.ts:44</p>
+
+<p>Extend</p>
+
+<pre><code>background comes from the setting in a report
+</code></pre>
+
+<p>useChartVisibility</p>
+
+<p>Lighthouse.Frontend/src/hooks/useChartVisibility.ts:156</p>
+
+<p>Extend</p>
+
+<pre><code>starting visibility can be given from outside
+</code></pre>
+
+<p>CycleTimeScatterplot</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx:24</p>
+
+<p>Extend</p>
+
+<pre><code>reads the named Cycle Time through useChartChoice; says a lost one
+</code></pre>
+
+<p>ChartInAFrame</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:116</p>
+
+<p>Extend</p>
+
+<pre><code>takes heading and settings, provides the context
+</code></pre>
+
+<p>PrintedChart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/PrintedChart.tsx:90</p>
+
+<p>Extend</p>
+
+<pre><code>takes heading and settings, provides the context
+</code></pre>
+
+<p>ChartInAFrame</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/index.ts:37</p>
+
+<p>Extend</p>
+
+<pre><code>takes heading and settings, provides the context
+</code></pre>
+
+<p>sectionName</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no namer of copies or titles exists
+</code></pre>
+
+<p>reportChartSettings</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>browser table: stored names and values to the context, choices per chart
+</code></pre>
+
+<p>ChartSettingsPanel</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>settings and title of one section
+</code></pre>
+
+<p>outlierWording</p>
+
+<p>Lighthouse.Frontend/src/utils/charts/outlierWording.ts:37</p>
+
+<p>Extend</p>
+
+<pre><code>words of the outlier line
+</code></pre>
+
+<p>ReportsMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67</p>
+
+<p>Extend</p>
+
+<pre><code>ADR-299 lists every Reports type: MetricsReportChartSettings, its Input and Details
+</code></pre>
+
+<p>ReportsModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:41</p>
+
+<p>Extend</p>
+
+<pre><code>layer list gains MetricsReportChartSettings, its Input and Details; first-half oracle, host renews approval
+</code></pre>
+
+<p>MetricsReport</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.tsx:9</p>
+
+<p>Extend</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>PrintedMetricsReport</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.tsx:75</p>
+
+<p>Extend</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>metricsReportSections</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts:27</p>
+
+<p>Extend</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>SectionsStep</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStep.tsx:28</p>
+
+<p>Extend</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>SectionRow</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionRow.tsx:17</p>
+
+<p>Extend</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>IMetricsReportChange</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts:9</p>
+
+<p>Extend</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>chartNamesOn</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportCharts.ts:40</p>
+
+<p>Extend</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>MetricsReportDraft</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts:24</p>
+
+<p>Extend</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>SectionsContext</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/reportTypeSections.ts:6</p>
+
+<p>Extend</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>ReportContent</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts:5</p>
+
+<p>Extend</p>
+
+<pre><code>asks title and settings of a section
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql:1</p>
+
+<p>Extend</p>
+
+<pre><code>the checked-in schema follows the server&#x27;s new members
+</code></pre>
+
+<p>report-chart-settings</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>the first-half sample report-charts.json is frozen; settings per chart need their own sample read by both sides
+</code></pre>
+
+<p>metrics</p>
+
+<p>docs/reports/metrics.md:1</p>
+
+<p>Extend</p>
+
+<pre><code>user docs of the metrics report say what this slice adds
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs:9</p>
+
+<p>Changed</p>
+
+<pre><code>owns the closed list of charts; gains the settings each takes
+</code></pre>
+
+<p>domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportChartSettings.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>no owner of a chart&#x27;s settings values and refusals exists
+</code></pre>
+
+<p>domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs:13</p>
+
+<p>Changed</p>
+
+<pre><code>owns stored form and edits; keeps unknown members
+</code></pre>
+
+<p>domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSection.cs:4</p>
+
+<p>Changed</p>
+
+<pre><code>carries title and settings
+</code></pre>
+
+<p>domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsSection.cs:4</p>
+
+<p>Changed</p>
+
+<pre><code>carries asked title and settings
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs:4</p>
+
+<p>Changed</p>
+
+<pre><code>new refusal codes
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs:3</p>
+
+<p>Changed</p>
+
+<pre><code>wire names of the new codes
+</code></pre>
+
+<p>adapter</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs:3</p>
+
+<p>Changed</p>
+
+<pre><code>maps the new codes
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsInput.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>flat wire input
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsDetails.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>flat wire output
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionInput.cs:3</p>
+
+<p>Changed</p>
+
+<pre><code>carries title, settings or the offered setting names
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionEditInput.cs:4</p>
+
+<p>Changed</p>
+
+<pre><code>carries title, settings or the offered setting names
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs:7</p>
+
+<p>Changed</p>
+
+<pre><code>carries title, settings or the offered setting names
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportInput.cs:3</p>
+
+<p>Changed</p>
+
+<pre><code>carries title, settings or the offered setting names
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportEditInput.cs:4</p>
+
+<p>Changed</p>
+
+<pre><code>carries title, settings or the offered setting names
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs:6</p>
+
+<p>Changed</p>
+
+<pre><code>carries title, settings or the offered setting names
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateDetails.cs:6</p>
+
+<p>Changed</p>
+
+<pre><code>carries title, settings or the offered setting names
+</code></pre>
+
+<p>interface</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/chartSettings.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>no carrier gives a body its settings from outside; PaperContext owns only paper layout
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/LegendChip.tsx:13</p>
+
+<p>Changed</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/PercentileLegend.tsx:17</p>
+
+<p>Changed</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/CycleTimeScatterPlotChart.tsx:228</p>
+
+<p>Changed</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/WorkItemAgingChart.tsx:347</p>
+
+<p>Changed</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/FeatureSizeScatterPlotChart.tsx:393</p>
+
+<p>Changed</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>hook</p>
+
+<p>Lighthouse.Frontend/src/hooks/useAgingBackground.ts:44</p>
+
+<p>Changed</p>
+
+<pre><code>background comes from the setting in a report
+</code></pre>
+
+<p>hook</p>
+
+<p>Lighthouse.Frontend/src/hooks/useChartVisibility.ts:156</p>
+
+<p>Changed</p>
+
+<pre><code>starting visibility can be given from outside
+</code></pre>
+
+<p>chart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx:24</p>
+
+<p>Changed</p>
+
+<pre><code>reads the named Cycle Time through useChartChoice; says a lost one
+</code></pre>
+
+<p>chart-host</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:116</p>
+
+<p>Changed</p>
+
+<pre><code>takes heading and settings, provides the context
+</code></pre>
+
+<p>chart-host</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/PrintedChart.tsx:90</p>
+
+<p>Changed</p>
+
+<pre><code>takes heading and settings, provides the context
+</code></pre>
+
+<p>chart-host</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/index.ts:37</p>
+
+<p>Changed</p>
+
+<pre><code>takes heading and settings, provides the context
+</code></pre>
+
+<p>rule</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>no namer of copies or titles exists
+</code></pre>
+
+<p>rule</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>browser table: stored names and values to the context, choices per chart
+</code></pre>
+
+<p>ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>settings and title of one section
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/utils/charts/outlierWording.ts:37</p>
+
+<p>Changed</p>
+
+<pre><code>words of the outlier line
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67</p>
+
+<p>Changed</p>
+
+<pre><code>ADR-299 lists every Reports type: MetricsReportChartSettings, its Input and Details
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:41</p>
+
+<p>Changed</p>
+
+<pre><code>layer list gains MetricsReportChartSettings, its Input and Details; first-half oracle, host renews approval
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.tsx:9</p>
+
+<p>Changed</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.tsx:75</p>
+
+<p>Changed</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts:27</p>
+
+<p>Changed</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionsStep.tsx:28</p>
+
+<p>Changed</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/SectionRow.tsx:17</p>
+
+<p>Changed</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts:9</p>
+
+<p>Changed</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportCharts.ts:40</p>
+
+<p>Changed</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts:24</p>
+
+<p>Changed</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/sections/reportTypeSections.ts:6</p>
+
+<p>Changed</p>
+
+<pre><code>carries or shows title and settings; a changed title or setting counts as a change
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts:5</p>
+
+<p>Changed</p>
+
+<pre><code>asks title and settings of a section
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Frontend/schema.graphql:1</p>
+
+<p>Changed</p>
+
+<pre><code>the checked-in schema follows the server&#x27;s new members
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1</p>
+
+<p>Changed</p>
+
+<pre><code>the first-half sample report-charts.json is frozen; settings per chart need their own sample read by both sides
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/reports/metrics.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>user docs of the metrics report say what this slice adds
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>report GraphQL schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>adds nullable title and settings
+</code></pre>
+
+<p>report GraphQL schema</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>asks the new members in the same commit
+</code></pre>
+
+<p>stored metrics payload</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>writes optional members beside chart
+</code></pre>
+
+<p>stored metrics payload</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/MetricsReportTemplate.cs:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>rows without the members read as defaults; an older version ignores them and keeps the node
+</code></pre>
+
+<p>chart catalog sample</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>new sample of the settings per chart, read by both sides; the first-half sample report-charts.json is not edited
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>GraphQL: createReport, editReport, report.metrics, unit report templates; browser: the wizard, the report page and the print page
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<p>None.</p>
+
+<pre><code>reports -&gt; flow-metrics public entry -&gt; components/hooks; never the reverse; server Domain depends on nothing
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B1</p>
+
+<pre><code>chart read or unit read fails
+</code></pre>
+
+<p>Indeterminate</p>
+
+<pre><code>Could not load with Retry in that section only
+</code></pre>
+
+<p>####### B2</p>
+
+<pre><code>setting the chart does not take
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>setting-not-on-this-chart and nothing stored
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>The section as read back over GraphQL: title and settings; refusal code
+</code></pre>
+
+<p>MetricsReportSection</p>
+
+<pre><code>An absent member from a default chosen explicitly once the browser has applied it
+</code></pre>
+
+<pre><code>The drawn report page: headings, plain legend entries, lines, controls present
+</code></pre>
+
+<p>DOM</p>
+
+<pre><code>Colours and pixel geometry of the chart
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>stored section</p>
+
+<pre><code>Same id, chart, title and the same JSON members with equal values; order of members ignored
+</code></pre>
+
+<h5>Constructors</h5>
+
+<p>MetricsReportSections.Edited</p>
+
+<p>(asked sections) -&gt; ReportOutcome&lt;MetricsReportSections&gt;</p>
+
+<p>MetricsReportChartSettings.For</p>
+
+<p>(chart, asked members) -&gt; ReportOutcome&lt;MetricsReportChartSettings&gt;</p>
+
+<p>sectionNameOf</p>
+
+<p>(title, chartName, section, sections, words) -&gt; string</p>
+
+<h5>Laws</h5>
+
+<h6>L1</h6>
+
+<pre><code>Reading what an edit stored gives back the sent title and members; members the sender could not name are still stored; an edit sending neither title nor settings stores the section byte-equal as parsed JSON
+</code></pre>
+
+<p>RoundTrip</p>
+
+<p>Domain</p>
+
+<p>MetricsReportSections</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>each member set and reset
+</code></pre>
+
+<pre><code>unknown member and unreadable value kept
+</code></pre>
+
+<pre><code>section sent without settings
+</code></pre>
+
+<pre><code>report without any settings saved unchanged
+</code></pre>
+
+<pre><code>closed finite table of charts and members
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L2</h6>
+
+<pre><code>A member is accepted iff the catalog&#x27;s table gives it to that chart and its value is in the closed list; otherwise the request is refused and nothing is stored
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>ReportChartCatalog</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>every chart with every member it takes
+</code></pre>
+
+<pre><code>each refusal code once
+</code></pre>
+
+<pre><code>closed finite table of charts and members
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L3</h6>
+
+<pre><code>Without a title, two sections of one report never get the same name, and a chart that is there once is named as on the Metrics tab; with a title the name is the title
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>sectionNameOf</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>reports of the offered charts with random valid settings and titles
+</code></pre>
+
+<p>1 to 8 sections</p>
+
+<p>fast-check random seed, printed on failure</p>
+
+<h6>Must include</h6>
+
+<pre><code>identical copies
+</code></pre>
+
+<pre><code>copies differing in one member
+</code></pre>
+
+<pre><code>one chart once
+</code></pre>
+
+<p>1</p>
+
+<pre><code>fast-check default
+</code></pre>
+
+<pre><code>set size of names; equality with the plain chart name
+</code></pre>
+
+<pre><code>two copies with equal names, or a suffix on a single chart
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L4</h6>
+
+<pre><code>In a report no chart draws a switch, selector, toggle or clickable legend, for scatterplot, aging and Feature Size at every level; on the Metrics tab each control is as before
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>chartSettings</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>the three charts in a report
+</code></pre>
+
+<pre><code>each chart with a control on the tab (existing tests)
+</code></pre>
+
+<pre><code>closed finite table of charts and members
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<pre><code>One optional member named selection per section is enough
+</code></pre>
+
+<pre><code>Several charts have more than one control
+</code></pre>
+
+<pre><code>work-item-aging: SLE line, percentiles, line source and background at once
+</code></pre>
+
+<h5>Claims</h5>
+
+<h6>C1</h6>
+
+<pre><code>The PDF shows each section with the same settings as the page
+</code></pre>
+
+<pre><code>A reader gets a different chart on paper
+</code></pre>
+
+<p>ChartSettings</p>
+
+<pre><code>a stored section
+</code></pre>
+
+<p>MetricsReportSections.Edited</p>
+
+<p>ChartInAFrame and PrintedChart</p>
+
+<pre><code>print page and report page draw the same legend and heading
+</code></pre>
+
+<pre><code>A future host of a chart that provides no context draws the tab&#x27;s controls
+</code></pre>
+
+<h6>C5</h6>
+
+<pre><code>A member is stored only on a chart that takes it and only with a listed value
+</code></pre>
+
+<pre><code>A report draws something its author could not have set
+</code></pre>
+
+<p>ReportChartCatalog</p>
+
+<pre><code>asked members of createReport or editReport
+</code></pre>
+
+<p>MetricsReportChartSettings.For</p>
+
+<p>MetricsReportSections.Edited</p>
+
+<pre><code>refusal code and nothing stored
+</code></pre>
+
+<pre><code>a row written outside the service; reading skips it
+</code></pre>
+
+<h6>C6</h6>
+
+<pre><code>No two sections of a report bear the same name unless the user typed it
+</code></pre>
+
+<pre><code>A reader takes one copy for the other
+</code></pre>
+
+<p>sectionNameOf</p>
+
+<pre><code>title, chart and settings of each section
+</code></pre>
+
+<p>sectionNameOf</p>
+
+<p>step, page, popover label and PDF</p>
+
+<pre><code>headings on the report and print pages
+</code></pre>
+
+<pre><code>two equal titles typed by the user are kept
+</code></pre>
+
+<h6>C9</h6>
+
+<pre><code>L1: what an edit stores reads back as sent, members it cannot name are kept, and a section nobody changed is not rewritten
+</code></pre>
+
+<pre><code>Settings or members of a later version are lost by an edit, or a report nobody changed is rewritten
+</code></pre>
+
+<p>MetricsReportSections</p>
+
+<pre><code>asked sections of editReport over a stored row, with or without title and settings
+</code></pre>
+
+<p>MetricsReportSections.Edited</p>
+
+<p>report.metrics and the saved Reports row</p>
+
+<pre><code>editReport then report.metrics returns the sent title and settings; after an edit sending neither, or saving a report without settings unchanged, the stored section is equal as parsed JSON and unknown members are still there
+</code></pre>
+
+<pre><code>a row written outside the service; an unreadable value is skipped when read and kept
+</code></pre>
+
+<h6>C10</h6>
+
+<pre><code>L4: Cycle Time Scatterplot, Work Item Aging and Feature Size have no switch, selector or clickable legend in a report or on paper, and keep them on the Metrics tab
+</code></pre>
+
+<pre><code>The page shows something the report does not say, and page and PDF differ
+</code></pre>
+
+<p>chartSettings</p>
+
+<pre><code>a section of one of the three charts, with or without settings
+</code></pre>
+
+<p>useChartChoice</p>
+
+<p>ChartInAFrame, PrintedChart and the Metrics tab</p>
+
+<pre><code>on the report and print pages none of the three charts has a switch, toggle, select or button-role legend entry; on the Metrics tab each still has them
+</code></pre>
+
+<pre><code>a control added later without asking for a setter
+</code></pre>
+
+<h5>States</h5>
+
+<p>Excluded</p>
+
+<pre><code>a stored setting a chart does not take, written by this version
+</code></pre>
+
+<p>None.</p>
+
+<p>Admitted</p>
+
+<pre><code>a stored namedCycleTime whose definition was deleted
+</code></pre>
+
+<p>the report section</p>
+
+<p>Unknown</p>
+
+<pre><code>a setting stored by a later version
+</code></pre>
+
+<p>MetricsReportSections</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>settings from wizard to page and PDF
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>closed catalog table refused at save
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>settings from wizard to page and PDF
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>every value of the table is offered by the Settings panel
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>settings from wizard to page and PDF
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>createReport/editReport -&gt; report.metrics -&gt; ChartInAFrame/PrintedChart
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>settings from wizard to page and PDF
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: synchronous functions; loading and failure end states are the existing frame&#x27;s
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y1</h6>
+
+<p>Stressor</p>
+
+<pre><code>Assumption &#x27;a named Cycle Time stays&#x27; negated
+</code></pre>
+
+<pre><code>report opens, other sections drawn
+</code></pre>
+
+<pre><code>that section says it is gone
+</code></pre>
+
+<pre><code>another Cycle Time shown silently
+</code></pre>
+
+<pre><code>user picks again
+</code></pre>
+
+<p>report section</p>
+
+<h6>Y2</h6>
+
+<p>Bypass</p>
+
+<pre><code>Older version after rollback edits the report
+</code></pre>
+
+<pre><code>stored members
+</code></pre>
+
+<pre><code>draws defaults
+</code></pre>
+
+<pre><code>settings lost
+</code></pre>
+
+<pre><code>members kept by the stored node
+</code></pre>
+
+<p>MetricsReportSections</p>
+
+<h6>Y3</h6>
+
+<p>Stressor</p>
+
+<pre><code>Second walk, not used to design: browser holds a remembered aging background or has another theme
+</code></pre>
+
+<pre><code>settings decide
+</code></pre>
+
+<pre><code>theme colours differ
+</code></pre>
+
+<pre><code>two readers see different lines or bands
+</code></pre>
+
+<pre><code>report reads no localStorage; a metrics report saved before this slice stops showing a reader&#x27;s remembered pace bands
+</code></pre>
+
+<p>useAgingBackground</p>
+
+<h6>Y4</h6>
+
+<p>Stressor</p>
+
+<pre><code>Outlier chip lives in the header slot, which paper does not offer
+</code></pre>
+
+<pre><code>same data
+</code></pre>
+
+<pre><code>chip placed inside the chart on paper
+</code></pre>
+
+<pre><code>page hides outliers and paper does not say so
+</code></pre>
+
+<pre><code>crafter checks the print of the scatterplot with outliers hidden
+</code></pre>
+
+<p>PrintedChart</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<h6>T1</h6>
+
+<pre><code>Server table and browser table give the same settings per chart, and the browser&#x27;s documents are answered by the schema
+</code></pre>
+
+<p>GraphQL report sections</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl</p>
+
+<p>Lighthouse.Frontend/src/modules/reports</p>
+
+<pre><code>setting names per chart and a settings round trip
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/MetricsReportSettingsOverGraphQlTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~MetricsReportSettingsOverGraphQlTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h3>S2</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/LineRunChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/StackedAreaChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/ProcessBehaviourChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/CumulativeStateTimeChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/useProcessBehaviourOverTimeChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/usePercentilesOverTimeChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/useWithinSleOverTimeChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/predictability/usePredictabilityChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/throughput/ThroughputChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/processBehaviour/useProcessBehaviourChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/timePerState/useTimePerStateChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/PbcOverTimeWidget.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/PercentilesOverTimeWidget.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/WithinSleOverTimeWidget.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>docs/reports/metrics.md</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportChartSettings.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsInput.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsDetails.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/OtherChartSettingsTests.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~OtherChartSettingsTests&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.otherSettings.test.tsx</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Create a report with each remaining setting set, among them filtered throughput; open and print it; then remove the unit&#x27;s filter and open it again
+</code></pre>
+
+<pre><code>Each chart draws as set with plain legends and no control; the filtered section then says why in place of the chart
+</code></pre>
+
+<pre><code>A control on any report chart, a default over a setting, or unfiltered numbers in a filtered section
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<p>P13</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Legend entries of these charts accept no toggle and their chart state is read through useChartChoice with no provider; follow-up: the report provides these settings. no file is split Per file (split/move decision): ReportChartCatalog.cs: none (at most one type); LineRunChart.tsx: none (at most one type); StackedAreaChart.tsx: none (AreaChartItem, StackedAreaChartProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); ProcessBehaviourChart.tsx: none (SpecialCauseMarkContextValue, ProcessBehaviourChartType, ProcessBehaviourChartProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); CumulativeStateTimeChart.tsx: none (CumulativeStateTimeChartProps, BarTooltipData, CompletionLegendButtonProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); ThroughputChartFilterToggle.tsx: none (at most one type); useProcessBehaviourOverTimeChart.tsx: none (at most one type); usePercentilesOverTimeChart.tsx: none (at most one type); useWithinSleOverTimeChart.tsx: none (at most one type); usePredictabilityChart.tsx: none (at most one type); ThroughputChart.tsx: none (at most one type); useProcessBehaviourChart.tsx: none (ProcessBehaviourSettings, MetricWords, ListAsked, BehaviourMetric: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); useTimePerStateChart.tsx: none (at most one type); PbcOverTimeWidget.tsx: none (at most one type); PercentilesOverTimeWidget.tsx: none (RecordedDay, PercentilesOverTimeWidgetProps, SelectionChip: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); WithinSleOverTimeWidget.tsx: none (at most one type); metricsReport.ts: none (IMetricsReportSection, IMetricsReportChange, IMetricsReportContent: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner). Files a slice creates hold one type from the start.
+</code></pre>
+
+<pre><code>Metrics tab and report behave as before
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/ProcessBehaviourOutsideTheTab.test.tsx</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/modules/flow-metrics src/components/Common/Charts
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>Closed table, second part, on the same carriers as S1. throughput, predictability-score, throughput-process-behaviour: filtered on|off, off. work-in-progress-over-time: wipLimitLine, on. cumulative-flow: trendLine, on. time-per-state: namedCycleTime. percentiles-over-time: percentilesOf work-item-age|cycle-time-30|cycle-time-60|cycle-time-90, cycle-time-30. within-sle-over-time: horizonDays 30|60|90, 30. process-behaviour-over-time: metric = the metric types of the tab, its default. The other 11 charts have no setting and no control to remove.
+</code></pre>
+
+<pre><code>Now no chart of a report has a control: Completed and Ongoing of time per state become plain legend, both shown; its item picker is hidden; the special-cause chips of the six process behaviour charts keep the tab&#x27;s default highlight, named in a plain legend. A report draws no RAG or trend, so filtered throughput changes no rating. filtered is offered only with Premium and a forecast filter on the unit.
+</code></pre>
+
+<pre><code>Sentences in place of a chart, with the configured terms: &#x27;There is no forecast filter any more, so filtered {Throughput} cannot be shown.&#x27;; &#x27;Filtered {Throughput} needs a Premium licence.&#x27;; for a deleted or broken named Cycle Time of time per state the two sentences of S1.
+</code></pre>
+
+<pre><code>DeliveryPredictabilityChart is out: it is a chart of a delivery, not one of the 23 report charts.
+</code></pre>
+
+<pre><code>All controls of the 23 charts (chart key: control = fate, slice; default = what the Metrics tab starts with, under components/Common/Charts unless a path is given). A click on a point, bar, slice or row that opens items stays on the page everywhere, as does the enlarge button.
+cycleScatter: hide outliers = setting hideOutliers S1, on (flow-metrics/charts/cycleTimes/CycleTimeScatterplot.tsx:14); Cycle Time select = setting namedCycleTime S1, none (same file:13); percentile chips = setting percentileLines S1, highest of equal values (hooks/useChartVisibility.ts:24-27); SLE chip = setting sleLine S1, on (CycleTimeScatterPlotChart.tsx:304); item-type chips = gone S1, all shown (hooks/useChartVisibility.ts:94); outlier chip = gone S1, replaced by the plain line.
+aging: background = setting S1, off (hooks/useAgingBackground.ts:45); line source = setting ageLinesFrom S1, cycle time (WorkItemAgingChart.tsx:365); percentile chips = setting S1; SLE chip = setting S1, off (hooks/useChartVisibility.ts:68); type chips = gone S1, all shown.
+featureSize: percentile chips = setting S1; y-axis toggle = setting sizeAgainst S1, estimate when ready else cycle time (FeatureSizeScatterPlotChart.tsx:425); state chips = setting states S1, Done (same file:472).
+throughput, predictabilityScoreDetails, throughputPbc: filtered switch = setting filtered S2, off (flow-metrics/charts: throughput/ThroughputChart.tsx:13, predictability/usePredictabilityChart.tsx:23, processBehaviour/useProcessBehaviourChart.tsx:236).
+wipOverTime: WIP limit chip = setting wipLimitLine S2, on when a limit is set (LineRunChart.tsx:46-48). stacked: trend switch = setting trendLine S2, on (StackedAreaChart.tsx:37).
+stateTimeCumulative: scope select = setting namedCycleTime S2, none (flow-metrics/charts/timePerState/useTimePerStateChart.tsx:31); item picker = gone S2, all items (same file:30); Completed/Ongoing toggles = gone S2, both shown (CumulativeStateTimeChart.tsx:301).
+percentilesOverTime: selector = setting percentilesOf S2, cycle time 30 (flow-metrics/charts/overTime/usePercentilesOverTimeChart.tsx:48). withinSleOverTime: horizon = setting horizonDays S2, 30 (overTime/useWithinSleOverTimeChart.tsx:48). pbcOverTime: metric selector = setting metric S2, DEFAULT_PROCESS_BEHAVIOR_METRIC_TYPE (overTime/useProcessBehaviourOverTimeChart.tsx:54-55).
+throughputPbc, arrivalsPbc, wipPbc, totalWorkItemAgePbc, cycleTimePbc, featureSizePbc: special-cause chips = gone S2, the default highlight stays, first present cause by priority (ProcessBehaviourChart.tsx:230-232).
+totalWorkItemAgeOverTime, arrivals, loadBalanceMatrix, blockedCountHistory, workDistribution, estimationVsCycleTime: no control.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>ReportChartCatalog</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>gains the settings of the other charts
+</code></pre>
+
+<p>LineRunChart</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/LineRunChart.tsx:32</p>
+
+<p>Extend</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>StackedAreaChart</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/StackedAreaChart.tsx:30</p>
+
+<p>Extend</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>ProcessBehaviourChart</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/ProcessBehaviourChart.tsx:187</p>
+
+<p>Extend</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>CumulativeStateTimeChart</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/CumulativeStateTimeChart.tsx:283</p>
+
+<p>Extend</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>ThroughputChartFilterToggle</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle.tsx:14</p>
+
+<p>Extend</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>useProcessBehaviourOverTimeChart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/useProcessBehaviourOverTimeChart.tsx:23</p>
+
+<p>Extend</p>
+
+<pre><code>reads its choice through useChartChoice; says a lost source
+</code></pre>
+
+<p>usePercentilesOverTimeChart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/usePercentilesOverTimeChart.tsx:20</p>
+
+<p>Extend</p>
+
+<pre><code>reads its choice through useChartChoice; says a lost source
+</code></pre>
+
+<p>useWithinSleOverTimeChart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/useWithinSleOverTimeChart.tsx:20</p>
+
+<p>Extend</p>
+
+<pre><code>reads its choice through useChartChoice; says a lost source
+</code></pre>
+
+<p>usePredictabilityChart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/predictability/usePredictabilityChart.tsx:19</p>
+
+<p>Extend</p>
+
+<pre><code>reads its choice through useChartChoice; says a lost source
+</code></pre>
+
+<p>ThroughputChart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/throughput/ThroughputChart.tsx:21</p>
+
+<p>Extend</p>
+
+<pre><code>reads its choice through useChartChoice; says a lost source
+</code></pre>
+
+<p>useProcessBehaviourChart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/processBehaviour/useProcessBehaviourChart.tsx:127</p>
+
+<p>Extend</p>
+
+<pre><code>reads its choice through useChartChoice; says a lost source
+</code></pre>
+
+<p>useTimePerStateChart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/timePerState/useTimePerStateChart.tsx:24</p>
+
+<p>Extend</p>
+
+<pre><code>reads its choice through useChartChoice; says a lost source
+</code></pre>
+
+<p>PbcOverTimeWidget</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/PbcOverTimeWidget.tsx:132</p>
+
+<p>Extend</p>
+
+<pre><code>selector drawn only with a setter
+</code></pre>
+
+<p>PercentilesOverTimeWidget</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/PercentilesOverTimeWidget.tsx:85</p>
+
+<p>Extend</p>
+
+<pre><code>selector drawn only with a setter
+</code></pre>
+
+<p>WithinSleOverTimeWidget</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/WithinSleOverTimeWidget.tsx:35</p>
+
+<p>Extend</p>
+
+<pre><code>selector drawn only with a setter
+</code></pre>
+
+<p>IMetricsReportChange</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts:9</p>
+
+<p>Extend</p>
+
+<pre><code>carries the other members
+</code></pre>
+
+<p>MetricsReportChartSettings</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportChartSettings.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: gains the other members and their values
+</code></pre>
+
+<p>MetricsReportChartSettingsInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsInput.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: gains the other members
+</code></pre>
+
+<p>MetricsReportChartSettingsDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsDetails.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: gains the other members
+</code></pre>
+
+<p>reportChartSettings</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: choices and names of the other charts; filtered only where the unit allows
+</code></pre>
+
+<p>sectionName</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>not a second owner: S1 creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet)
+</code></pre>
+
+<p>ChartSettingsPanel</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: choices and names of the other charts; filtered only where the unit allows
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql:1</p>
+
+<p>Extend</p>
+
+<pre><code>the checked-in schema follows the server&#x27;s new members
+</code></pre>
+
+<p>report-chart-settings</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); S1 creates the sample and this slice adds to it
+</code></pre>
+
+<p>metrics</p>
+
+<p>docs/reports/metrics.md:1</p>
+
+<p>Extend</p>
+
+<pre><code>user docs of the metrics report say what this slice adds
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs:9</p>
+
+<p>Changed</p>
+
+<pre><code>gains the settings of the other charts
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/LineRunChart.tsx:32</p>
+
+<p>Changed</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/StackedAreaChart.tsx:30</p>
+
+<p>Changed</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/ProcessBehaviourChart.tsx:187</p>
+
+<p>Changed</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/CumulativeStateTimeChart.tsx:283</p>
+
+<p>Changed</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/ThroughputChart/ThroughputChartFilterToggle.tsx:14</p>
+
+<p>Changed</p>
+
+<pre><code>draws its control only with a setter; plain legend otherwise
+</code></pre>
+
+<p>chart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/useProcessBehaviourOverTimeChart.tsx:23</p>
+
+<p>Changed</p>
+
+<pre><code>reads its choice through useChartChoice; says a lost source
+</code></pre>
+
+<p>chart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/usePercentilesOverTimeChart.tsx:20</p>
+
+<p>Changed</p>
+
+<pre><code>reads its choice through useChartChoice; says a lost source
+</code></pre>
+
+<p>chart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/overTime/useWithinSleOverTimeChart.tsx:20</p>
+
+<p>Changed</p>
+
+<pre><code>reads its choice through useChartChoice; says a lost source
+</code></pre>
+
+<p>chart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/predictability/usePredictabilityChart.tsx:19</p>
+
+<p>Changed</p>
+
+<pre><code>reads its choice through useChartChoice; says a lost source
+</code></pre>
+
+<p>chart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/throughput/ThroughputChart.tsx:21</p>
+
+<p>Changed</p>
+
+<pre><code>reads its choice through useChartChoice; says a lost source
+</code></pre>
+
+<p>chart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/processBehaviour/useProcessBehaviourChart.tsx:127</p>
+
+<p>Changed</p>
+
+<pre><code>reads its choice through useChartChoice; says a lost source
+</code></pre>
+
+<p>chart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/timePerState/useTimePerStateChart.tsx:24</p>
+
+<p>Changed</p>
+
+<pre><code>reads its choice through useChartChoice; says a lost source
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/PbcOverTimeWidget.tsx:132</p>
+
+<p>Changed</p>
+
+<pre><code>selector drawn only with a setter
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/PercentilesOverTimeWidget.tsx:85</p>
+
+<p>Changed</p>
+
+<pre><code>selector drawn only with a setter
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/pages/Common/MetricsView/WithinSleOverTimeWidget.tsx:35</p>
+
+<p>Changed</p>
+
+<pre><code>selector drawn only with a setter
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts:9</p>
+
+<p>Changed</p>
+
+<pre><code>carries the other members
+</code></pre>
+
+<p>domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportChartSettings.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>gains the other members and their values
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsInput.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>gains the other members
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsDetails.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>gains the other members
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/reportChartSettings.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>choices and names of the other charts; filtered only where the unit allows
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>choices and names of the other charts; filtered only where the unit allows
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>choices and names of the other charts; filtered only where the unit allows
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Frontend/schema.graphql:1</p>
+
+<p>Changed</p>
+
+<pre><code>the checked-in schema follows the server&#x27;s new members
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1</p>
+
+<p>Changed</p>
+
+<pre><code>not an independent new owner: S1 creates the sample and this slice adds to it
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/reports/metrics.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>user docs of the metrics report say what this slice adds
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/DeliveryPredictabilityChart.tsx:397</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>out: a chart of a delivery, not one of the 23 report charts; its How Likely/When switch stays
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/CumulativeStateTimeItemPicker.tsx:121</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>not edited: useTimePerStateChart renders the picker only with a setter, so a report does not draw it
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/CumulativeStateTimeScopeControl.tsx:35</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>not edited: useTimePerStateChart renders the select only with a setter; its value is the namedCycleTime setting
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/ChartLegend.tsx:67</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>out: used by DeliveryEpicSizeChart and DeliveryFeverChart only, none of the 23 (useLegendFilter likewise)
+</code></pre>
+
+<p>body</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Charts/EnlargeableChart.tsx:46</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>stays on the page: enlarging does not change the picture
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>report GraphQL schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportChartSettingsDetails.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>adds nullable members
+</code></pre>
+
+<p>report GraphQL schema</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportContentFragment.ts:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>asks them in the same commit
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>GraphQL: createReport, editReport, report.metrics, unit report templates; browser: the wizard, the report page and the print page
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<p>None.</p>
+
+<pre><code>reports -&gt; flow-metrics public entry -&gt; components/hooks; never the reverse; server Domain depends on nothing
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B3</p>
+
+<pre><code>filter or licence lost after saving
+</code></pre>
+
+<p>Indeterminate</p>
+
+<pre><code>the sentence in place of the chart, page and PDF
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>The drawn report page of the remaining charts: lines, plain legend entries, controls present
+</code></pre>
+
+<p>DOM</p>
+
+<pre><code>Colours and pixel geometry
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>stored section</p>
+
+<pre><code>Same id, chart, title and the same JSON members with equal values; order of members ignored
+</code></pre>
+
+<h5>Constructors</h5>
+
+<p>MetricsReportChartSettings.For</p>
+
+<p>(chart, asked members) -&gt; ReportOutcome&lt;MetricsReportChartSettings&gt;</p>
+
+<h5>Laws</h5>
+
+<h6>L5</h6>
+
+<pre><code>Every chart with a setting draws the set value, else the Metrics tab&#x27;s start, and no chart of either level draws a switch, selector, toggle or clickable legend in a report
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>chartSettings</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>each of the 23 charts in a report
+</code></pre>
+
+<pre><code>each setting of the second part set and unset
+</code></pre>
+
+<pre><code>closed list of charts
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C2</h6>
+
+<pre><code>A report shows what its settings say on every chart
+</code></pre>
+
+<pre><code>A reader changes or sees something the author did not set
+</code></pre>
+
+<p>ChartSettings</p>
+
+<pre><code>a stored section
+</code></pre>
+
+<p>MetricsReportSections.Edited</p>
+
+<p>ChartInAFrame and PrintedChart</p>
+
+<pre><code>plain legends and no control on the report and print pages; a chart without a setting starts as a fresh Metrics tab does
+</code></pre>
+
+<pre><code>a new chart that adds a control without asking for a setter
+</code></pre>
+
+<h5>States</h5>
+
+<p>Admitted</p>
+
+<pre><code>filtered stored for a unit that lost filter or Premium
+</code></pre>
+
+<p>the report section</p>
+
+<p>Excluded</p>
+
+<pre><code>a setting of the second part stored on a chart that does not take it
+</code></pre>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>remaining settings from wizard to page and PDF
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>closed catalog table refused at save
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>remaining settings from wizard to page and PDF
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>every value is offered by the Settings panel
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>remaining settings from wizard to page and PDF
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>editReport -&gt; report.metrics -&gt; chart frames
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>remaining settings from wizard to page and PDF
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: synchronous functions; read end states are the frame&#x27;s
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y5</h6>
+
+<p>Stressor</p>
+
+<pre><code>Assumption &#x27;a forecast filter stays&#x27; negated
+</code></pre>
+
+<pre><code>report opens, other sections drawn
+</code></pre>
+
+<pre><code>that section says why
+</code></pre>
+
+<pre><code>unfiltered numbers under a filtered name
+</code></pre>
+
+<pre><code>user restores the filter or unsets the choice
+</code></pre>
+
+<p>report section</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<h6>T2</h6>
+
+<pre><code>The other settings round-trip through the schema and both tables name the same settings per chart
+</code></pre>
+
+<p>GraphQL report sections</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl</p>
+
+<p>Lighthouse.Frontend/src/modules/reports</p>
+
+<pre><code>setting names per chart and a round trip
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSettings/OtherChartSettingsTests.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~OtherChartSettingsTests&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h3>S3</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportList.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSection.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsSection.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionInput.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionEditInput.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportInput.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportEditInput.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportListInput.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportListDetails.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/UnitItemFieldsField.cs</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/itemFieldsRead.ts</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/listColumns.ts</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemColumns.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/blocked/useBlockedCharts.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/PrintedChart.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/index.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.ts</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/ItemListTable.tsx</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printReadPort.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>docs/reports/metrics.md</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>docs/metrics/metrics.md</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/closedItemsRead.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsInProgressRead.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsPerDay.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedRead.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/featureSizesRead.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/processBehaviourItemsRead.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/estimationRead.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/MetricsReportListsTests.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~MetricsReportListsTests&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx src/modules/reports/unit/metricsReport/itemList.test.ts
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/ItemListsOverGraphQlTest.cs</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.lists.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.test.ts</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Create a report with a chart and list, a list alone and a list of blocked items; open and print it; ask for a list on a chart without one and a section with neither
+</code></pre>
+
+<pre><code>Rows equal the chart&#x27;s items in the picked order with missing values last, cut to N with the total; hidden items counted; header row repeats on paper; both bad requests refused with nothing stored; blocked over time has View Data with the same items
+</code></pre>
+
+<pre><code>A row the chart does not stand on, a missing value first, a silent cut, or a stored refused list
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<p>P8</p>
+
+<p>P9</p>
+
+<p>P13</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>Column value and text rules move into listColumns, used by the dialog; follow-up: report lists sort by the same rules. no file is split Per file (split/move decision): ReportChartCatalog.cs: none (at most one type); MetricsReportSections.cs: none (MetricsReportSections, StoredEntry: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); MetricsReportSection.cs: none (at most one type); AskedMetricsSection.cs: none (at most one type); ReportRefusalCodes.cs: none (at most one type); ReportRefusalReason.cs: none (at most one type); ReportRefusalReasons.cs: none (at most one type); MetricsReportSectionInput.cs: none (at most one type); MetricsReportSectionEditInput.cs: none (at most one type); MetricsReportSectionDetails.cs: none (at most one type); MetricsReportInput.cs: none (at most one type); MetricsReportEditInput.cs: none (at most one type); ReportTemplateChartDetails.cs: none (at most one type); flowItemFields.ts: none (at most one type); workItemColumns.tsx: none (WorkItemRow, CatalogueColumnSettings, CatalogueEntry, ServerDate, ContextGridLayout: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); useBlockedCharts.tsx: none (at most one type); ChartInAFrame.tsx: none (ChartInAFrameProps, InsideTheFrameProps, ChartOfUnitProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); PrintedChart.tsx: none (Tell, DrawnChartProps, PrintedChartProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); index.ts: none (at most one type); metricsReport.ts: none (IMetricsReportSection, IMetricsReportChange, IMetricsReportContent: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); MetricsReport.tsx: none (at most one type); PrintedMetricsReport.tsx: none (at most one type); printReadPort.ts: none (at most one type); metricsReportDraft.ts: none (PickedChart, MetricsReportDraft: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); closedItemsRead.ts: none (at most one type); itemsInProgressRead.ts: none (at most one type); itemsPerDay.ts: none (at most one type); blockedRead.ts: none (at most one type); featureSizesRead.ts: none (at most one type); processBehaviourItemsRead.ts: none (at most one type); estimationRead.ts: none (at most one type). Files a slice creates hold one type from the start.
+</code></pre>
+
+<pre><code>Dialog shows and sorts as before
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemsDialogContexts.test.ts</p>
+
+<h5>Verification</h5>
+
+<pre><code>pnpm --dir Lighthouse.Frontend test src/components/Common/WorkItemsDialog
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>A section carries showChart and an optional list {columns, orderBy, descending, first}; no list means none, no first means all; a stored section without showChart shows its chart. Server: ReportChartCatalog owns which charts have a list and the columns per chart and level: id, name, type, state, tags, the item dialog&#x27;s catalogue ids of that chart&#x27;s list context, and field:&lt;definitionId&gt;. SLE risk only on the leaf level for items in progress; age for items in progress, started items and items in progress on any day of the range; blocked since only for Work Items; size and forecasts only for Features. Refusals section-shows-nothing, chart-has-no-list, unknown-column, order-by-column-not-shown, count-out-of-bounds (1 to 500). Additional field ids are not checked for existence; unknown stored columns are skipped and kept.
+</code></pre>
+
+<pre><code>Lists by chart: finished items (cycle time scatterplot, throughput, their process behaviour charts, estimate against cycle time); in progress today (work item aging); in progress on any day of the range (WIP over time, total work item age over time, their process behaviour charts); started (arrivals and its process behaviour chart); both (cumulative flow, work distribution); features (feature size and its process behaviour chart); blocked today (blocked over time); none (load balance, time per state, predictability score, percentiles / SLE share / process behaviour over time). The items are the viewData the chart&#x27;s own hook hands over, so list and chart cannot differ and nothing new is asked.
+</code></pre>
+
+<pre><code>One pure function per column in components/Common/WorkItemsDialog/listColumns.ts gives the sort value and the text; the dialog&#x27;s columns use the same functions. Sorting: no value last in both directions; a field:&lt;id&gt; column compares as numbers when every present value is a number, as days when every one is a date, else natural text; ties keep the hook&#x27;s order; then cut to first. The line above the table says shown of total, the order, and how many the reader may not open (viewData.hiddenCount). Empty says &#x27;No &lt;Work Items&gt; match&#x27;.
+</code></pre>
+
+<pre><code>The list is a plain table (not DataGridBase), one component for page and paper, below the chart. ChartInAFrame and PrintedChart take a render prop for what stands below, given the hook&#x27;s viewData, so flow-metrics knows nothing of list settings. With showChart off the hook still runs and only the heading and list are drawn. On paper the table is outside the chart&#x27;s fixed height and outside the side room, thead repeats and a row does not split. A list showing SLE risk or age band is ready only when those reads are. Item names link as in the dialog.
+</code></pre>
+
+<pre><code>Unit.itemFields {id name} is the only new server member (FlowMetrics module, open to whoever may read the unit). FlowItem already exposes tags and additionalFieldValues (FlowItemType.cs:37-38); only the browser does not ask for them. A new fragment FlowItemListedFields {tags additionalFieldValues} in reads/flowItemFields.ts is spread only by the documents behind a chart that has a list: closedItemsRead, itemsInProgressRead, itemsPerDay, blockedRead, featureSizesRead, processBehaviourItemsRead, estimationRead. FlowItemFields itself stays, so tiles, time per state and featuresWorkedOn lists stay as small. The print page&#x27;s read port allows itemFields and parent names. A deleted field leaves its column out; a failed itemFields read says could not load in the header and is never treated as deleted.
+</code></pre>
+
+<pre><code>Blocked over time: its hook hands over viewData with the items blocked today (the blocked read the tile uses), which gives View Data on the Metrics tab and the list in a report.
+</code></pre>
+
+<pre><code>Settings panel: Show chart, Show list, Columns, Order by (offers picked columns), Descending or Ascending, All or First N. A new list starts with name, state and the chart&#x27;s own measure (finished: cycle time; in progress and started: work item age, plus SLE risk where offered; features: size; blocked: blocked since), ordered by that measure descending, first 10. No column about a person is in a default. The section name&#x27;s copy suffix gains &#x27;list&#x27; or &#x27;chart and list&#x27; when copies differ only in that.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<pre><code>first is 1 to 500; columns non-empty, no duplicates, no upper bound beyond those offered. Behaviour-free commit first: the dialog&#x27;s columns take value and text from listColumns. Supports the acceptance designer may add: listColumns.ts and itemList.ts with empty signatures, list input and details records, itemFields field returning none.
+</code></pre>
+
+<pre><code>Columns are refused before any of them is used when a name is unknown or repeated, so no collection is sized from the request. Lists are drawn on the report page as in the PDF.
+</code></pre>
+
+<h5>Reuse</h5>
+
+<p>ReportChartCatalog</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs:9</p>
+
+<p>Extend</p>
+
+<pre><code>list kinds and columns per chart and level
+</code></pre>
+
+<p>MetricsReportList</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportList.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no owner of a list&#x27;s columns, order and count
+</code></pre>
+
+<p>MetricsReportSections</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>stores showChart and list beside settings
+</code></pre>
+
+<p>MetricsReportSection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSection.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>stores showChart and list beside settings
+</code></pre>
+
+<p>AskedMetricsSection</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsSection.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>stores showChart and list beside settings
+</code></pre>
+
+<p>ReportRefusalCodes</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>list refusals
+</code></pre>
+
+<p>ReportRefusalReason</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>ReportRefusalReasons</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>MetricsReportSectionInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionInput.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>MetricsReportSectionEditInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionEditInput.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>MetricsReportSectionDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>MetricsReportInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportInput.cs:3</p>
+
+<p>Extend</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>MetricsReportEditInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportEditInput.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>ReportTemplateChartDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs:6</p>
+
+<p>Extend</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>MetricsReportListInput</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportListInput.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>wire input of a list
+</code></pre>
+
+<p>MetricsReportListDetails</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportListDetails.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>wire output of a list
+</code></pre>
+
+<p>UnitItemFieldsField</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/UnitItemFieldsField.cs:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>field names are only on admin connection settings today
+</code></pre>
+
+<p>outlookReasonKinds</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts:117</p>
+
+<p>Extend</p>
+
+<pre><code>asks and maps the new item members
+</code></pre>
+
+<p>itemFieldsRead</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/itemFieldsRead.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>read of field names
+</code></pre>
+
+<p>listColumns</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/listColumns.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>value and text rules move out of the column builders
+</code></pre>
+
+<p>CatalogueColumnSettings</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemColumns.tsx:56</p>
+
+<p>Extend</p>
+
+<pre><code>uses listColumns
+</code></pre>
+
+<p>blockedTileReads</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/blocked/useBlockedCharts.tsx:21</p>
+
+<p>Extend</p>
+
+<pre><code>hands over blocked items as viewData
+</code></pre>
+
+<p>ChartInAFrame</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:116</p>
+
+<p>Extend</p>
+
+<pre><code>draws what stands below a chart from viewData; may hide the chart
+</code></pre>
+
+<p>PrintedChart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/PrintedChart.tsx:90</p>
+
+<p>Extend</p>
+
+<pre><code>draws what stands below a chart from viewData; may hide the chart
+</code></pre>
+
+<p>ChartInAFrame</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/index.ts:37</p>
+
+<p>Extend</p>
+
+<pre><code>draws what stands below a chart from viewData; may hide the chart
+</code></pre>
+
+<p>itemList</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>sort, cut and count of a report list
+</code></pre>
+
+<p>ItemListTable</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/ItemListTable.tsx:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>plain table for page and paper; DataGridBase draws only rows in view
+</code></pre>
+
+<p>IMetricsReportChange</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts:9</p>
+
+<p>Extend</p>
+
+<pre><code>carries, shows or prints the list
+</code></pre>
+
+<p>MetricsReport</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.tsx:9</p>
+
+<p>Extend</p>
+
+<pre><code>carries, shows or prints the list
+</code></pre>
+
+<p>sectionName</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: carries, shows or prints the list
+</code></pre>
+
+<p>PrintedMetricsReport</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.tsx:75</p>
+
+<p>Extend</p>
+
+<pre><code>carries, shows or prints the list
+</code></pre>
+
+<p>PrintReadPort</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printReadPort.ts:5</p>
+
+<p>Extend</p>
+
+<pre><code>carries, shows or prints the list
+</code></pre>
+
+<p>ChartSettingsPanel</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); an earlier slice of this feature creates it and this slice adds to it: carries, shows or prints the list
+</code></pre>
+
+<p>MetricsReportDraft</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts:24</p>
+
+<p>Extend</p>
+
+<pre><code>carries, shows or prints the list
+</code></pre>
+
+<p>ReportsMembership</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67</p>
+
+<p>Extend</p>
+
+<pre><code>ADR-299: MetricsReportList, its Input and Details
+</code></pre>
+
+<p>ReportsModuleBoundariesArchUnitTest</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:41</p>
+
+<p>Extend</p>
+
+<pre><code>layer list gains MetricsReportList, its Input and Details; first-half oracle, host renews approval
+</code></pre>
+
+<p>schema</p>
+
+<p>Lighthouse.Frontend/schema.graphql:1</p>
+
+<p>Extend</p>
+
+<pre><code>the checked-in schema follows the server&#x27;s new members
+</code></pre>
+
+<p>report-chart-settings</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>not a second owner: an earlier slice of this feature creates the file and this slice extends it (nwdes refuses Extend on a file that does not exist yet); S1 creates the sample and this slice adds to it
+</code></pre>
+
+<p>metrics</p>
+
+<p>docs/reports/metrics.md:1</p>
+
+<p>Extend</p>
+
+<pre><code>user docs of the metrics report say what this slice adds
+</code></pre>
+
+<p>metrics</p>
+
+<p>docs/metrics/metrics.md:1</p>
+
+<p>Extend</p>
+
+<pre><code>blocked over time gains View Data on the Metrics tab
+</code></pre>
+
+<p>FlowItemClosedFields</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/closedItemsRead.ts:20</p>
+
+<p>Extend</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>FlowItemProgressFields</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsInProgressRead.ts:12</p>
+
+<p>Extend</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>FlowItemFields</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsPerDay.ts:14</p>
+
+<p>Extend</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>FlowItemFields</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedRead.ts:49</p>
+
+<p>Extend</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>FlowItemForecastedFields</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/featureSizesRead.ts:21</p>
+
+<p>Extend</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>FlowItemForecastedFields</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/processBehaviourItemsRead.ts:24</p>
+
+<p>Extend</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>FlowItemForecastedFields</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/estimationRead.ts:94</p>
+
+<p>Extend</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/ReportChartCatalog.cs:9</p>
+
+<p>Changed</p>
+
+<pre><code>list kinds and columns per chart and level
+</code></pre>
+
+<p>domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportList.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>no owner of a list&#x27;s columns, order and count
+</code></pre>
+
+<p>domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSections.cs:13</p>
+
+<p>Changed</p>
+
+<pre><code>stores showChart and list beside settings
+</code></pre>
+
+<p>domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/MetricsReportSection.cs:4</p>
+
+<p>Changed</p>
+
+<pre><code>stores showChart and list beside settings
+</code></pre>
+
+<p>domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Domain/AskedMetricsSection.cs:4</p>
+
+<p>Changed</p>
+
+<pre><code>stores showChart and list beside settings
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Models/Reports/ReportRefusalCodes.cs:4</p>
+
+<p>Changed</p>
+
+<pre><code>list refusals
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReason.cs:3</p>
+
+<p>Changed</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportRefusalReasons.cs:3</p>
+
+<p>Changed</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionInput.cs:3</p>
+
+<p>Changed</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionEditInput.cs:4</p>
+
+<p>Changed</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs:7</p>
+
+<p>Changed</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportInput.cs:3</p>
+
+<p>Changed</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportEditInput.cs:4</p>
+
+<p>Changed</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/ReportTemplateChartDetails.cs:6</p>
+
+<p>Changed</p>
+
+<pre><code>carries list and columns
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportListInput.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>wire input of a list
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportListDetails.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>wire output of a list
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/UnitItemFieldsField.cs:1</p>
+
+<p>Changed</p>
+
+<pre><code>field names are only on admin connection settings today
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts:117</p>
+
+<p>Changed</p>
+
+<pre><code>asks and maps the new item members
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/itemFieldsRead.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>read of field names
+</code></pre>
+
+<p>rule</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/listColumns.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>value and text rules move out of the column builders
+</code></pre>
+
+<p>ui</p>
+
+<p>Lighthouse.Frontend/src/components/Common/WorkItemsDialog/workItemColumns.tsx:56</p>
+
+<p>Changed</p>
+
+<pre><code>uses listColumns
+</code></pre>
+
+<p>chart</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/charts/blocked/useBlockedCharts.tsx:21</p>
+
+<p>Changed</p>
+
+<pre><code>hands over blocked items as viewData
+</code></pre>
+
+<p>chart-host</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/ChartInAFrame.tsx:116</p>
+
+<p>Changed</p>
+
+<pre><code>draws what stands below a chart from viewData; may hide the chart
+</code></pre>
+
+<p>chart-host</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/dashboard/PrintedChart.tsx:90</p>
+
+<p>Changed</p>
+
+<pre><code>draws what stands below a chart from viewData; may hide the chart
+</code></pre>
+
+<p>chart-host</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/index.ts:37</p>
+
+<p>Changed</p>
+
+<pre><code>draws what stands below a chart from viewData; may hide the chart
+</code></pre>
+
+<p>rule</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/itemList.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>sort, cut and count of a report list
+</code></pre>
+
+<p>ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/ItemListTable.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>plain table for page and paper; DataGridBase draws only rows in view
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/models/metricsReport.ts:9</p>
+
+<p>Changed</p>
+
+<pre><code>carries, shows or prints the list
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/MetricsReport.tsx:9</p>
+
+<p>Changed</p>
+
+<pre><code>carries, shows or prints the list
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/metricsReport/sectionName.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>carries, shows or prints the list
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/PrintedMetricsReport.tsx:75</p>
+
+<p>Changed</p>
+
+<pre><code>carries, shows or prints the list
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/print/printReadPort.ts:5</p>
+
+<p>Changed</p>
+
+<pre><code>carries, shows or prints the list
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/ChartSettingsPanel.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>carries, shows or prints the list
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportDraft.ts:24</p>
+
+<p>Changed</p>
+
+<pre><code>carries, shows or prints the list
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsMembership.cs:67</p>
+
+<p>Changed</p>
+
+<pre><code>ADR-299: MetricsReportList, its Input and Details
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ReportsModuleBoundariesArchUnitTest.cs:41</p>
+
+<p>Changed</p>
+
+<pre><code>layer list gains MetricsReportList, its Input and Details; first-half oracle, host renews approval
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Frontend/schema.graphql:1</p>
+
+<p>Changed</p>
+
+<pre><code>the checked-in schema follows the server&#x27;s new members
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/samples/report-chart-settings.json:1</p>
+
+<p>Changed</p>
+
+<pre><code>not an independent new owner: S1 creates the sample and this slice adds to it
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/reports/metrics.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>user docs of the metrics report say what this slice adds
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/metrics/metrics.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>blocked over time gains View Data on the Metrics tab
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/closedItemsRead.ts:20</p>
+
+<p>Changed</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsInProgressRead.ts:12</p>
+
+<p>Changed</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/itemsPerDay.ts:14</p>
+
+<p>Changed</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/blockedRead.ts:49</p>
+
+<p>Changed</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/featureSizesRead.ts:21</p>
+
+<p>Changed</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/processBehaviourItemsRead.ts:24</p>
+
+<p>Changed</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<p>read</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/estimationRead.ts:94</p>
+
+<p>Changed</p>
+
+<pre><code>spreads FlowItemListedFields: its items can stand in a report list
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>report GraphQL schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Adapters/GraphQl/MetricsReportSectionDetails.cs:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>adds showChart and list
+</code></pre>
+
+<p>FlowItem</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl/FlowItemType.cs:37</p>
+
+<p>Producer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>tags and additionalFieldValues are already exposed
+</code></pre>
+
+<p>FlowItem</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads/flowItemFields.ts:1</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>asks the two existing members, only for the reads of charts with a list
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>GraphQL: createReport, editReport, report.metrics, unit report templates; browser: the wizard, the report page and the print page
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<p>None.</p>
+
+<pre><code>reports -&gt; flow-metrics public entry -&gt; components/hooks; never the reverse; server Domain depends on nothing
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B4</p>
+
+<pre><code>SLE risk, itemFields or parent names fail
+</code></pre>
+
+<p>Indeterminate</p>
+
+<pre><code>that section or column says could not load; print names it and offers Retry
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>Table headers, rows in order, count line, refusal code
+</code></pre>
+
+<p>ItemList</p>
+
+<pre><code>Ties among equal values beyond the chart&#x27;s order
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>drawn list</p>
+
+<pre><code>Same headers, same row texts in the same order, same count line
+</code></pre>
+
+<h5>Constructors</h5>
+
+<p>ItemList.Of</p>
+
+<p>(items, list settings, columns) -&gt; {rows, total, hidden}</p>
+
+<h5>Laws</h5>
+
+<h6>L6</h6>
+
+<pre><code>The rows are a permutation-prefix of the chart&#x27;s items: total equals the item count, shown equals min(first, total), ordered by the column with missing values last in both directions
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>sortAndCut</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>item lists with missing, numeric, date and text values
+</code></pre>
+
+<p>0 to 40 items</p>
+
+<p>fast-check random seed, printed on failure</p>
+
+<h6>Must include</h6>
+
+<pre><code>all values missing
+</code></pre>
+
+<pre><code>mixed numbers and text
+</code></pre>
+
+<pre><code>first larger than total
+</code></pre>
+
+<p>1</p>
+
+<pre><code>fast-check default
+</code></pre>
+
+<pre><code>multiset of ids and pairwise order
+</code></pre>
+
+<pre><code>missing value first, lost or invented row
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h6>L7</h6>
+
+<pre><code>A list is accepted iff the chart has one for the level, every column is offered, orderBy is among the columns and first is 1 to 500, and the section shows a chart or a list
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Domain</p>
+
+<p>ReportChartCatalog</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>each refusal code once
+</code></pre>
+
+<pre><code>count 0, 1, 500, 501
+</code></pre>
+
+<pre><code>closed table
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<pre><code>The wire already carries what a list may show
+</code></pre>
+
+<pre><code>FlowItem has no tags and no additional field values
+</code></pre>
+
+<pre><code>a list with column tags or field:12
+</code></pre>
+
+<h5>Claims</h5>
+
+<h6>C3</h6>
+
+<pre><code>A list shows exactly the items behind its chart
+</code></pre>
+
+<pre><code>Report and Metrics tab disagree
+</code></pre>
+
+<p>ItemList.Of</p>
+
+<pre><code>viewData of the chart hook
+</code></pre>
+
+<p>ItemList.Of</p>
+
+<p>the list table</p>
+
+<pre><code>same ids as View Data on the tab
+</code></pre>
+
+<pre><code>a chart hook that hands over two viewData over time
+</code></pre>
+
+<h6>C8</h6>
+
+<pre><code>A stored list names only columns its chart and level offer, shown in the order column
+</code></pre>
+
+<pre><code>A list shows a column that means nothing there or an order the reader cannot see
+</code></pre>
+
+<p>ReportChartCatalog</p>
+
+<pre><code>asked list of createReport or editReport
+</code></pre>
+
+<p>MetricsReportList</p>
+
+<p>the list table</p>
+
+<pre><code>refusal code and nothing stored
+</code></pre>
+
+<pre><code>a column of a deleted field is skipped when drawn
+</code></pre>
+
+<h6>C11</h6>
+
+<pre><code>L6: the rows are the chart&#x27;s items in the chosen order, a missing value last, cut to the first N with &#x27;N of total&#x27; said
+</code></pre>
+
+<pre><code>Items are missing and nobody is told
+</code></pre>
+
+<p>sortAndCut</p>
+
+<pre><code>viewData of the chart hook with the section&#x27;s order column, direction and first
+</code></pre>
+
+<p>ItemList.Of</p>
+
+<p>the list table on the report page and in the PDF</p>
+
+<pre><code>with more items than N the table has N rows and the line says N of total; a missing value is the last in both directions; without first every item of the chart is a row
+</code></pre>
+
+<pre><code>none in the report; items the reader may not open are counted as hidden, not listed
+</code></pre>
+
+<h5>States</h5>
+
+<p>Excluded</p>
+
+<pre><code>a section with neither chart nor list
+</code></pre>
+
+<p>None.</p>
+
+<p>Unknown</p>
+
+<pre><code>a column of a later version or a deleted field
+</code></pre>
+
+<p>MetricsReportSections</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>list from settings to PDF
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>closed columns refused at save
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>list from settings to PDF
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>every offered column has a value function
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>list from settings to PDF
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>editReport -&gt; report.metrics -&gt; hook viewData -&gt; table
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>list from settings to PDF
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: pure functions; read end states are loaded or failed
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y6</h6>
+
+<p>Stressor</p>
+
+<pre><code>Assumption &#x27;items are few&#x27; negated: all items of 3650 days
+</code></pre>
+
+<pre><code>report opens
+</code></pre>
+
+<pre><code>slow long table and long PDF
+</code></pre>
+
+<pre><code>silently cut rows
+</code></pre>
+
+<pre><code>user sets first N
+</code></pre>
+
+<p>list table</p>
+
+<h6>Y7</h6>
+
+<p>Stressor</p>
+
+<pre><code>Second walk: the reader may not open some items; a field holds a person&#x27;s name
+</code></pre>
+
+<pre><code>access rules of the reads
+</code></pre>
+
+<pre><code>count of hidden items
+</code></pre>
+
+<pre><code>a hidden item&#x27;s values or a person shown unpicked
+</code></pre>
+
+<pre><code>defaults hold no field column
+</code></pre>
+
+<p>ReportChartCatalog</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<h6>T3</h6>
+
+<pre><code>The browser documents get tags and field values from the unchanged item type, and itemFields names those field ids, only to a reader of the unit
+</code></pre>
+
+<p>Unit.itemFields and FlowItem</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Adapters/GraphQl</p>
+
+<p>Lighthouse.Frontend/src/modules/flow-metrics/reads</p>
+
+<pre><code>names and values through the schema with the real access rules
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportLists/ItemListsOverGraphQlTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~ItemListsOverGraphQlTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h3>S4</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/StartFrom.tsx</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportStarts.ts</p>
+
+<p>Create</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeDefinition.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/StartStep.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.tsx</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useReportCreationOptions.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/pickedReports.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useBulkReportCreation.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportsAcrossUnitsDocuments.ts</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/MetricsReportTemplate.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>docs/reports/metrics.md</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>docs/reports/reports.md</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>Extend</p>
+
+<p>None.</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportStarts/MetricsReportsForSeveralUnitsTests.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~MetricsReportsForSeveralUnitsTests&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test src/modules/reports/unit/wizard/StartFrom.test.tsx src/modules/reports/unit/wizard/metricsReport/metricsReportStarts.test.ts
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportStarts/MetricsReportsForSeveralUnitsOverGraphQlTest.cs</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/StartFrom.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportStarts.test.ts</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>Pick each start for a unit of each level and with a made-up report type; create a metrics report for several units, one already holding its free report
+</code></pre>
+
+<pre><code>Days, sections and name filled and editable; no control for a type without starts; only charts every unit has; the full unit refused with the reason, the others created
+</code></pre>
+
+<pre><code>A chart the level lacks, a start shown for a type without any, or one refusal stopping the rest
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<p>P11</p>
+
+<p>P12</p>
+
+<p>P13</p>
+
+<h4>Prefactoring</h4>
+
+<pre><code>none needed beyond an optional starts member; rules of the bulk wizard the slice touches move to pickedReports functions with tests; follow-up: offering only shared charts. no file is split Per file (split/move decision): reportTypeDefinition.ts: none (at most one type); reportTypes.ts: none (DraftByType, ReportByType, ReportTypeOfWizard, DefinitionByType: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); ReportWizard.tsx: none (at most one type); StartStep.tsx: none (at most one type); metricsReportSections.ts: none (at most one type); BulkReportWizard.tsx: none (IsAdmin, StepContentProps, ReadyWizardProps, CouldNotLoadProps, BulkReportWizardProps: helper, row or props types of the file&#x27;s one owner; this slice adds members, none changes owner); useReportCreationOptions.ts: none (at most one type); pickedReports.ts: none (at most one type); useBulkReportCreation.ts: none (at most one type); reportsAcrossUnitsDocuments.ts: none (at most one type); MetricsReportTemplate.cs: none (at most one type). Files a slice creates hold one type from the start.
+</code></pre>
+
+<pre><code>Bulk creation of Then &amp; Now unchanged
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Integration/UsageData/BulkReportsUsageEventTests.cs</p>
+
+<h5>Verification</h5>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~BulkReportsUsageEventTests&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<pre><code>A report type hands in starts in its ReportTypeDefinition: {key, name, draft(context)}. The word is start, since templateKey already means the type. One shared control StartFrom, knowing no type, stands on top of the first step after Type and is left out for a type with none; Empty is its own choice. Choosing fills days, sections and name of the draft, replacing what was there without asking; the report does not remember it; not offered when editing.
+</code></pre>
+
+<pre><code>DECIDED (V16) metrics templates. Daily, 30 days, name &#x27;Daily&#x27;: Work Item Aging with the SLE line and a list (name, state, age, SLE risk) of the 5 items with the highest SLE risk; Blocked over time as a list only (name, blocked since ascending: longest blocked first); WIP over time (limit line); Work Items Completed (throughput). Are we predictable?, 90 days, that name: Cycle Time Scatterplot with the SLE line, Within SLE over time (30), process behaviour of Throughput and of Cycle Time, Predictability Score. How are we doing?, 90 days, that name: Work Items Completed, Arrivals, Cycle Time Scatterplot, Cumulative Time per State (time-per-state, not Cumulative Flow), Total Work Item Age over time, Work Distribution, and above the leaf level the process behaviour chart of Feature Size. Percentiles 50 and 85. SLE risk and its order fall back to age above the leaf level. A chart or column the level lacks is dropped.
+</code></pre>
+
+<pre><code>Several units: MetricsReportTemplate.IsForOneUnitOnly becomes false; the bulk wizard offers the charts and columns every picked unit&#x27;s level has, no named Cycle Time, no field column, filtered throughput only when every picked unit allows it; a start drops what is not offered. ReportBulkCommands creates one report per unit with the same layout; the existing one-free-report-per-type policy refuses a unit with the reason while the others are created.
+</code></pre>
+
+<pre><code>Verified for several units: ReportBulkCommands needs no change. Changes: MetricsReportTemplate.IsForOneUnitOnly false (MetricsReportTemplateTest may state the old value and is edited with it); useBulkReportCreation sends metrics and the notes choice, not only templateKey and shownMetricKeys; reportsAcrossUnitsDocuments asks charts, settings and columns of the templates.
+</code></pre>
+
+<h5>Constraints</h5>
+
+<pre><code>Usage event names keep numbers 0 to 20 when the bulk usage event test moves off the host; sections of a metrics report are not sent. Supports the acceptance designer may add: the start type and an optional starts member on ReportTypeDefinition, an empty StartFrom.
+</code></pre>
+
+<pre><code>S4 retires the row A_metrics_report_is_neither_offered_nor_made_for_several_units_at_once of Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs (first half, examined and closed before S4 starts); the S4 oracle states the opposite: a metrics report is offered and made for several units.
+</code></pre>
+
+<h5>Reuse</h5>
+
+<p>StartFrom</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/StartFrom.tsx:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>no shared start control
+</code></pre>
+
+<p>metricsReportStarts</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportStarts.ts:1</p>
+
+<p>CreateNew</p>
+
+<pre><code>the three starts of this type
+</code></pre>
+
+<p>ReportTypeDefinition</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeDefinition.ts:11</p>
+
+<p>Extend</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>reportTypes</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts:54</p>
+
+<p>Extend</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>ReportWizard</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx:58</p>
+
+<p>Extend</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>StartStep</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/StartStep.tsx:15</p>
+
+<p>Extend</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>metricsReportSections</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts:27</p>
+
+<p>Extend</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>BulkReportWizard</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.tsx:354</p>
+
+<p>Extend</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>useReportCreationOptions</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useReportCreationOptions.ts:9</p>
+
+<p>Extend</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>pickedReports</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/pickedReports.ts:5</p>
+
+<p>Extend</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>useBulkReportCreation</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useBulkReportCreation.ts:28</p>
+
+<p>Extend</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>allReportsQuery</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportsAcrossUnitsDocuments.ts:3</p>
+
+<p>Extend</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>MetricsReportTemplate</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/MetricsReportTemplate.cs:13</p>
+
+<p>Extend</p>
+
+<pre><code>may be made for several units
+</code></pre>
+
+<p>A_metrics_report_is_neither_offered_nor_made_for_several_units_at_once</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs:262</p>
+
+<p>Replace</p>
+
+<pre><code>states the opposite of E16; retired with the host&#x27;s approval
+</code></pre>
+
+<p>metrics</p>
+
+<p>docs/reports/metrics.md:1</p>
+
+<p>Extend</p>
+
+<pre><code>user docs of the metrics report say what this slice adds
+</code></pre>
+
+<p>reports</p>
+
+<p>docs/reports/reports.md:1</p>
+
+<p>Extend</p>
+
+<pre><code>user docs of reports say templates and several units
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/StartFrom.tsx:1</p>
+
+<p>Changed</p>
+
+<pre><code>no shared start control
+</code></pre>
+
+<p>rule</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportStarts.ts:1</p>
+
+<p>Changed</p>
+
+<pre><code>the three starts of this type
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypeDefinition.ts:11</p>
+
+<p>Changed</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/reportTypes.ts:54</p>
+
+<p>Changed</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx:58</p>
+
+<p>Changed</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/StartStep.tsx:15</p>
+
+<p>Changed</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/unit/wizard/metricsReport/metricsReportSections.ts:27</p>
+
+<p>Changed</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/BulkReportWizard.tsx:354</p>
+
+<p>Changed</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useReportCreationOptions.ts:9</p>
+
+<p>Changed</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/pickedReports.ts:5</p>
+
+<p>Changed</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/all/useBulkReportCreation.ts:28</p>
+
+<p>Changed</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>report-ui</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportsAcrossUnitsDocuments.ts:3</p>
+
+<p>Changed</p>
+
+<pre><code>offers starts and several units
+</code></pre>
+
+<p>domain</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/MetricsReportTemplate.cs:13</p>
+
+<p>Changed</p>
+
+<pre><code>may be made for several units
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportSections/MetricsReportsOverGraphQlTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>one row retired
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/reports/metrics.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>user docs of the metrics report say what this slice adds
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/reports/reports.md:1</p>
+
+<p>Changed</p>
+
+<pre><code>user docs of reports say templates and several units
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>report creation for several units</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports/Application/ReportBulkCommands.cs:1</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>verified: BulkReportChangeFields.CreateReports passes LayoutChoiceOf, metrics included, to each unit; the only gate is templateKeysForOneUnitOnly
+</code></pre>
+
+<p>report creation for several units</p>
+
+<p>Lighthouse.Frontend/src/modules/reports/reportsAcrossUnitsDocuments.ts:1</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>the mutation sends the whole NewReport; its templates query gains charts with settings and columns
+</code></pre>
+
+<h5>Not applicable</h5>
+
+<p>None.</p>
+
+<h5>Boundaries</h5>
+
+<pre><code>GraphQL: createReport, editReport, report.metrics, unit report templates; browser: the wizard, the report page and the print page
+</code></pre>
+
+<h6>Driven ports</h6>
+
+<p>None.</p>
+
+<pre><code>reports -&gt; flow-metrics public entry -&gt; components/hooks; never the reverse; server Domain depends on nothing
+</code></pre>
+
+<h6>Failures</h6>
+
+<p>####### B5</p>
+
+<pre><code>unit at its free report limit or deleted during the run
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>that unit listed with the reason, others created
+</code></pre>
+
+<h5>Observations</h5>
+
+<pre><code>Start choices per type, filled draft, per-unit creation outcomes
+</code></pre>
+
+<p>BulkCreationPayload</p>
+
+<pre><code>Which start a stored report came from
+</code></pre>
+
+<h5>Equality</h5>
+
+<p>filled draft</p>
+
+<pre><code>Same days, name and sections with equal settings, ids ignored
+</code></pre>
+
+<h5>Constructors</h5>
+
+<p>ReportStart.draft</p>
+
+<p>(context) -&gt; TDraft</p>
+
+<h5>Laws</h5>
+
+<h6>L8</h6>
+
+<pre><code>Every draft a start makes for a level is accepted by the server for that level
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>metricsReportStarts</p>
+
+<h6>Treatment</h6>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>each of 3 starts on each level
+</code></pre>
+
+<pre><code>several units of both levels
+</code></pre>
+
+<pre><code>closed lists on both sides, compared through shared sample
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<h6>C4</h6>
+
+<pre><code>A later change of a start changes no report
+</code></pre>
+
+<pre><code>Stored reports change under the user
+</code></pre>
+
+<p>ReportStart</p>
+
+<pre><code>a start key
+</code></pre>
+
+<p>ReportStart.draft</p>
+
+<p>createReport</p>
+
+<pre><code>stored sections are spelled out, no start key
+</code></pre>
+
+<pre><code>none: the input has no start member
+</code></pre>
+
+<h6>C7</h6>
+
+<pre><code>A started draft holds only charts and columns the level of every picked unit has
+</code></pre>
+
+<pre><code>Creation is refused for a choice the user never made
+</code></pre>
+
+<p>metricsReportStarts</p>
+
+<pre><code>a start key and the picked units
+</code></pre>
+
+<p>ReportStart.draft</p>
+
+<p>createReport and bulk creation</p>
+
+<pre><code>each unit created, none refused chart-not-on-this-level
+</code></pre>
+
+<pre><code>a unit that changes level before creation is refused by the server
+</code></pre>
+
+<h5>States</h5>
+
+<p>Excluded</p>
+
+<pre><code>a chart offered for several units that one picked unit lacks
+</code></pre>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<pre><code>start and several units
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>server refuses per unit
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>start and several units
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>each start yields a non-empty draft on each level
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>start and several units
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>wizard -&gt; createReport / bulk creation
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<pre><code>start and several units
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Not applicable: bulk run is bounded by the picked units, unchanged
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<h6>Y8</h6>
+
+<p>Stressor</p>
+
+<pre><code>Assumption &#x27;picked units share a connection&#x27; negated
+</code></pre>
+
+<pre><code>each report opens
+</code></pre>
+
+<pre><code>fewer choices offered
+</code></pre>
+
+<pre><code>a named Cycle Time or field of one unit stored on another
+</code></pre>
+
+<pre><code>user adds them per report
+</code></pre>
+
+<p>BulkReportWizard</p>
+
+<h6>Y9</h6>
+
+<p>Stressor</p>
+
+<pre><code>Second walk: a unit changes level between picking and creating
+</code></pre>
+
+<pre><code>other units created
+</code></pre>
+
+<pre><code>that unit refused chart-not-on-this-level
+</code></pre>
+
+<pre><code>half-made report
+</code></pre>
+
+<pre><code>retry
+</code></pre>
+
+<p>ReportBulkCommands</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<h6>T4</h6>
+
+<pre><code>Creation for several units takes a metrics report and refuses per unit
+</code></pre>
+
+<p>bulk creation GraphQL</p>
+
+<p>Lighthouse.Frontend/src/modules/reports</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/Reports</p>
+
+<pre><code>created and refused units
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ReportStarts/MetricsReportsForSeveralUnitsOverGraphQlTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;FullyQualifiedName~MetricsReportsForSeveralUnitsOverGraphQlTest&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>

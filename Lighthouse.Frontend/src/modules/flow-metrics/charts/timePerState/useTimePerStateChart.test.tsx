@@ -28,6 +28,13 @@ const server = await vi.hoisted(async () => {
 	return answer;
 });
 
+vi.mock("../../../../hooks/useLicenseRestrictions", () => ({
+	useLicenseRestrictions: () => ({
+		status: "ready",
+		licenseStatus: { canUsePremiumFeatures: true },
+	}),
+}));
+
 vi.mock(
 	"../../../../components/Common/Charts/CumulativeStateTimeChart",
 	() => ({

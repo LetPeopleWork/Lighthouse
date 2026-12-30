@@ -1,16 +1,18 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
 	enterDaysBack,
 	enterName,
 	openTheReport,
+	openTheReportAtItsAddress,
 	openTheReportsTab,
 	theChangedReport,
 	theDaysBack,
 	theListedCharts,
 	theMoveUpButtonAt,
 	theName,
+	theNamesOfWhatWasSent,
 	theRemoveButtonAt,
 	theSavesSent,
 	theServerHolds,
@@ -58,6 +60,21 @@ const editFromThePage = () => {
 const theWizardIsClosed = () =>
 	waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 
+/** Notes whether these words are ever on the page from now on, however shortly. */
+const everSaid = (words: string) => {
+	let isSaid = false;
+	const watcher = new MutationObserver(() => {
+		isSaid ||= (document.body.textContent ?? "").includes(words);
+	});
+	watcher.observe(document.body, {
+		subtree: true,
+		childList: true,
+		characterData: true,
+	});
+	onTestFinished(() => watcher.disconnect());
+	return () => isSaid;
+};
+
 beforeEach(() => {
 	network.mockReset();
 });
@@ -77,7 +94,7 @@ describe("Changing a metrics report", () => {
 		});
 		const user = await editFromThePage();
 
-		expect(theListedCharts()).toEqual([SCATTERPLOT, AGING, SCATTERPLOT]);
+		expect(theListedCharts()).toEqual([SCATTERPLOT, AGING, `${SCATTERPLOT} 2`]);
 		expect(theName()).toHaveValue("Metrics, last 45 days");
 		expect(screen.getByRole("checkbox", { name: INCLUDE_NOTES })).toBeChecked();
 		expect(screen.getByRole("checkbox", { name: WITH_NAMES })).toBeChecked();
@@ -111,7 +128,7 @@ describe("Changing a metrics report", () => {
 		await openThePicker(user);
 		await press(user, `Add ${SCATTERPLOT}`);
 		await closeThePicker(user);
-		expect(theListedCharts()).toEqual([AGING, SCATTERPLOT, SCATTERPLOT]);
+		expect(theListedCharts()).toEqual([AGING, SCATTERPLOT, `${SCATTERPLOT} 2`]);
 		enterName("How we did");
 		await press(user, "Back");
 		enterDaysBack("60");
@@ -144,9 +161,9 @@ describe("Changing a metrics report", () => {
 		expect(screen.getByText("How we did")).toBeVisible();
 		expect(
 			screen
-				.getAllByText(new RegExp(`^(${SCATTERPLOT}|${AGING})$`))
+				.getAllByText(new RegExp(`^(${SCATTERPLOT}|${AGING})( 2)?$`))
 				.map(({ textContent }) => textContent),
-		).toEqual([AGING, SCATTERPLOT, SCATTERPLOT]);
+		).toEqual([AGING, SCATTERPLOT, `${SCATTERPLOT} 2`]);
 	});
 
 	it("renames the report from the list, and says nothing about its days and charts", async () => {
@@ -157,7 +174,7 @@ describe("Changing a metrics report", () => {
 		openTheReportsTab();
 		const user = await pressEdit("Edit How we are doing");
 
-		expect(theListedCharts()).toEqual([SCATTERPLOT, AGING, SCATTERPLOT]);
+		expect(theListedCharts()).toEqual([SCATTERPLOT, AGING, `${SCATTERPLOT} 2`]);
 		expect(theName()).toHaveValue("How we are doing");
 		enterName("Flow review");
 		await press(user, "Save");
@@ -209,5 +226,33 @@ describe("Changing a metrics report", () => {
 			metrics: { sections: [{ id: "s2" }, { id: "s3" }] },
 		});
 		expect(later).toEqual([first, first]);
+	});
+});
+
+describe("Deleting a metrics report on its own page", () => {
+	it("leads to the list without it, and neither asks for it again nor says that it no longer exists", async () => {
+		theServerHolds(network, { report: theStoredReport });
+		openTheReportAtItsAddress();
+		const user = userEvent.setup();
+		const isSaidToBeGone = everSaid("This report no longer exists.");
+		await user.click(await screen.findByRole("button", { name: "Delete" }));
+
+		await user.click(
+			within(await screen.findByRole("dialog")).getByRole("button", {
+				name: "Delete",
+			}),
+		);
+
+		expect(
+			await screen.findByRole("button", { name: "Create Report" }),
+		).toBeVisible();
+		await waitFor(() =>
+			expect(screen.queryByText(theStoredReport.name)).toBeNull(),
+		);
+		const sent = theNamesOfWhatWasSent(network);
+		const afterTheDelete = sent.slice(sent.indexOf("DeleteReport") + 1);
+		expect(sent).toContain("DeleteReport");
+		expect(afterTheDelete).not.toContain("Report");
+		expect(isSaidToBeGone()).toBe(false);
 	});
 });

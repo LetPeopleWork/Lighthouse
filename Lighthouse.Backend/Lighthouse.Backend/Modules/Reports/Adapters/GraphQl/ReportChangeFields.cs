@@ -68,13 +68,13 @@ namespace Lighthouse.Backend.Modules.Reports.Adapters.GraphQl
         internal static ReportLayoutChoice LayoutChoiceOf(NewReportInput report)
             => LayoutChoiceOf(report.Sections, report.NotesInPdf) with
             {
-                Metrics = report.Metrics is { } metrics ? new AskedMetricsReport(metrics.DaysBack, [.. metrics.Sections.Select(section => new AskedMetricsSection(section.Chart))]) : null,
+                Metrics = report.Metrics is { } metrics ? new AskedMetricsReport(metrics.DaysBack, [.. metrics.Sections.Select(section => new AskedMetricsSection(section.Chart, Title: section.Title, Settings: section.Settings?.Named()))]) : null,
             };
 
         private static ReportLayoutChoice LayoutChoiceOf(ReportEditInput edit)
             => LayoutChoiceOf(edit.Sections, edit.NotesInPdf) with
             {
-                Metrics = edit.Metrics is { } metrics ? new AskedMetricsReport(metrics.DaysBack, metrics.Sections?.Select(section => new AskedMetricsSection(section.Chart, section.Id)).ToList()) : null,
+                Metrics = edit.Metrics is { } metrics ? new AskedMetricsReport(metrics.DaysBack, metrics.Sections?.Select(section => new AskedMetricsSection(section.Chart, section.Id, section.Title, section.Settings?.Named())).ToList()) : null,
             };
 
         private static ReportLayoutChoice LayoutChoiceOf(IReadOnlyList<ReportSectionInput>? sections, ReportNotesInPdf? notesInPdf)

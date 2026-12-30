@@ -318,9 +318,28 @@ type MetricsReport {
   sections: [MetricsReportSection!]!
 }
 
+type MetricsReportChartSettings {
+  sleLine: Boolean
+  percentileLines: [Int!]
+  hideOutliers: Boolean
+  namedCycleTime: Int
+  ageLinesFrom: String
+  background: String
+  sizeAgainst: String
+  states: [String!]
+  filtered: Boolean
+  wipLimitLine: Boolean
+  trendLine: Boolean
+  percentilesOf: String
+  horizonDays: Int
+  metric: String
+}
+
 type MetricsReportSection {
   id: String!
   chart: String!
+  title: String
+  settings: MetricsReportChartSettings
 }
 
 type MetricTotal {
@@ -603,6 +622,7 @@ type ReportTemplate {
 
 type ReportTemplateChart {
   key: String!
+  settings: [String!]!
 }
 
 type ReportTemplateMetric {
@@ -772,6 +792,23 @@ input BacktestInput {
   filter: ForecastFilterChoice! = AS_CONFIGURED
 }
 
+input MetricsReportChartSettingsInput {
+  sleLine: Boolean
+  percentileLines: [Int!]
+  hideOutliers: Boolean
+  namedCycleTime: Int
+  ageLinesFrom: String
+  background: String
+  sizeAgainst: String
+  states: [String!]
+  filtered: Boolean
+  wipLimitLine: Boolean
+  trendLine: Boolean
+  percentilesOf: String
+  horizonDays: Int
+  metric: String
+}
+
 input MetricsReportEditInput {
   daysBack: Int
   sections: [MetricsReportSectionEditInput!]
@@ -785,10 +822,14 @@ input MetricsReportInput {
 input MetricsReportSectionEditInput {
   id: String
   chart: String!
+  title: String
+  settings: MetricsReportChartSettingsInput
 }
 
 input MetricsReportSectionInput {
   chart: String!
+  title: String
+  settings: MetricsReportChartSettingsInput
 }
 
 input NewReport {
@@ -956,6 +997,11 @@ enum ReportRefusalReason {
   CHANGED_MEANWHILE
   NEEDS_PREMIUM
   TOO_MANY
+  SETTING_NOT_ON_THIS_CHART
+  UNKNOWN_SELECTION
+  PERCENTILE_OUT_OF_BOUNDS
+  NOTHING_SELECTED
+  TITLE_TOO_LONG
 }
 
 enum SpecialCauseType {

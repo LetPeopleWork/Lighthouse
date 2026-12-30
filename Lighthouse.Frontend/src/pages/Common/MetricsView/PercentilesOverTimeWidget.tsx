@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import { LineChart } from "@mui/x-charts";
 import type React from "react";
+import ShownChoice from "../../../components/Common/Charts/ShownChoice";
 import { ForecastLevel } from "../../../components/Common/Forecasts/ForecastLevel";
 import { useChartHeading } from "../../../hooks/useChartHeading";
 import type {
@@ -28,7 +29,8 @@ interface PercentilesOverTimeWidgetProps {
 	/** null while the selected tab is on its way; [] once it has nothing to show. */
 	series: readonly RecordedDay[] | null;
 	selection: PercentilesSelection;
-	onSelectionChange: (selection: PercentilesSelection) => void;
+	/** Without it there is no selector to draw. */
+	onSelectionChange?: (selection: PercentilesSelection) => void;
 }
 
 /** Re-exported so tests assert the shipped string rather than a duplicated copy of the prose. */
@@ -122,31 +124,35 @@ const PercentilesOverTimeWidget: React.FC<PercentilesOverTimeWidgetProps> = ({
 					}}
 				>
 					<Typography variant="h6">{heading}</Typography>
-					<ToggleButtonGroup
-						size="small"
-						exclusive
-						value={selection}
-						aria-label="Percentiles selection"
-					>
-						{chips.map((chip) => (
-							// Tooltip wraps the button, so it — not the ToggleButton — is the
-							// group's direct child and the group's selected/onChange injection
-							// no longer reaches the button. We set selected + onClick
-							// explicitly per button so pressed styling and aria-pressed hold
-							// regardless of group injection — the Age chip included.
-							<Tooltip key={chip.testId} title={chip.tooltip} arrow>
-								<ToggleButton
-									size="small"
-									value={chip.selection}
-									selected={selection === chip.selection}
-									onClick={() => onSelectionChange(chip.selection)}
-									data-testid={chip.testId}
-								>
-									{chip.label}
-								</ToggleButton>
-							</Tooltip>
-						))}
-					</ToggleButtonGroup>
+					{onSelectionChange ? (
+						<ToggleButtonGroup
+							size="small"
+							exclusive
+							value={selection}
+							aria-label="Percentiles selection"
+						>
+							{chips.map((chip) => (
+								// Tooltip wraps the button, so it — not the ToggleButton — is the
+								// group's direct child and the group's selected/onChange injection
+								// no longer reaches the button. We set selected + onClick
+								// explicitly per button so pressed styling and aria-pressed hold
+								// regardless of group injection — the Age chip included.
+								<Tooltip key={chip.testId} title={chip.tooltip} arrow>
+									<ToggleButton
+										size="small"
+										value={chip.selection}
+										selected={selection === chip.selection}
+										onClick={() => onSelectionChange(chip.selection)}
+										data-testid={chip.testId}
+									>
+										{chip.label}
+									</ToggleButton>
+								</Tooltip>
+							))}
+						</ToggleButtonGroup>
+					) : (
+						<ShownChoice>{describeSelection(selection).label}</ShownChoice>
+					)}
 				</Box>
 
 				{hasData ? (
