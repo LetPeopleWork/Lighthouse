@@ -41,15 +41,18 @@ const theList = ({
 	viewData = {} as object | null,
 	isIncomplete = false,
 	isPending = false,
+	hasNoSle = false,
+	orderBy = "name",
 } = {}) =>
 	render(
 		<ItemListTable
 			unit={{ level: 1, number: 7 }}
-			list={{ columns, orderBy: "name", descending: false }}
+			list={{ columns, orderBy, descending: orderBy !== "name" }}
 			behind={
 				{
 					viewData: viewData && { items, ...viewData },
 					isIncomplete,
+					hasNoSle,
 				} as unknown as Behind
 			}
 			fields={{ fields: [], isPending, isFailed: false }}
@@ -129,5 +132,22 @@ describe("A list that shows the risk", () => {
 		});
 
 		expect(screen.getByRole("cell", { name: "86%" })).toBeInTheDocument();
+	});
+});
+
+describe("A list by risk of a unit without an SLE", () => {
+	it("shows no risk, and says that the oldest come first", () => {
+		theList({
+			columns: ["name", "sleRisk"],
+			orderBy: "sleRisk",
+			items: [item(1), item(2)],
+			hasNoSle: true,
+		});
+
+		expect(screen.getAllByRole("columnheader")).toHaveLength(1);
+		expect(screen.getAllByRole("cell")[0]).toHaveTextContent("Item 2");
+		expect(
+			screen.getByText("2 of 2 Work Items, highest Work Item Age first"),
+		).toBeInTheDocument();
 	});
 });

@@ -15,7 +15,6 @@ import {
 	isFieldColumn,
 	type ListColumn,
 	type ListItem,
-	listColumnsOf,
 } from "../../../../components/Common/WorkItemsDialog/listColumns";
 import {
 	isFeatureRow,
@@ -29,10 +28,12 @@ import {
 	useAskAgain,
 } from "../../../flow-metrics";
 import {
+	columnsAsDrawn,
 	comparedAs,
 	type ItemList,
 	itemListOf,
 	type ListSettings,
+	listAsDrawn,
 	listLineOf,
 } from "./itemList";
 
@@ -145,7 +146,8 @@ const ItemListTable: React.FC<ItemListTableProps> = ({
 }) => {
 	const { getTerm } = useTerminology();
 	const askAgain = useAskAgain(unit);
-	const { viewData, isIncomplete } = behind;
+	const { viewData, isIncomplete, hasNoSle } = behind;
+	const drawn = listAsDrawn(list, hasNoSle);
 
 	// A list that shows the risk says nothing without it, unlike the chart beside it.
 	const lacksRisk =
@@ -168,19 +170,18 @@ const ItemListTable: React.FC<ItemListTableProps> = ({
 		return <CircularProgress size={24} />;
 	}
 
-	const columns = listColumnsOf(list.columns, {
+	const { columns, order } = columnsAsDrawn(drawn, {
 		getTerm,
 		fields: fields.fields,
 		fieldsFailed: fields.isFailed,
 		sleRisk: viewData.sleRiskColumn,
 	});
-	const shown = itemListOf(viewData, list, columns);
+	const shown = itemListOf(viewData, drawn, order ? [order] : []);
 	const itemsWord = getTerm(
 		viewData.items.some(isFeatureRow)
 			? TERMINOLOGY_KEYS.FEATURES
 			: TERMINOLOGY_KEYS.WORK_ITEMS,
 	);
-	const order = columns.find(({ id }) => id === list.orderBy);
 
 	return (
 		<Box>
@@ -193,7 +194,7 @@ const ItemListTable: React.FC<ItemListTableProps> = ({
 					shown,
 					order && {
 						header: order.header,
-						descending: list.descending,
+						descending: drawn.descending,
 						compares: comparedAs(viewData.items, order),
 					},
 					itemsWord,

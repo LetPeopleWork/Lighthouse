@@ -2,7 +2,11 @@ import type { ChartSettings } from "../../../../components/Common/Charts/chartSe
 import { useTerminology } from "../../../../services/TerminologyContext";
 import { type UnitKey, useChartUnit } from "../../../flow-metrics";
 import { chartSettingsOf } from "./reportChartSettings";
-import { type NamedSection, sectionNameOf } from "./sectionName";
+import {
+	type NamedSection,
+	namedCycleTimeNameIn,
+	sectionNameOf,
+} from "./sectionName";
 
 /** What a section hands the chart it shows: its name and what it is set to. */
 export interface ShownSection {
@@ -18,8 +22,7 @@ export function useShownSections(
 	const definitions = useChartUnit(unit).unit?.cycleTimeDefinitions;
 	const words = {
 		getTerm,
-		namedCycleTimeName: (id: number) =>
-			definitions?.find((definition) => definition.id === id)?.name ?? null,
+		namedCycleTimeName: namedCycleTimeNameIn(definitions),
 	};
 	return (section) => ({
 		headingOf: (chartName) =>

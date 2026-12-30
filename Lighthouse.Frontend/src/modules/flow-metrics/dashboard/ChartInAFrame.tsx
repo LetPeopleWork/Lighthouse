@@ -61,6 +61,8 @@ export type BehindTheChart = {
 	readonly viewData: ChartView["viewData"];
 	/** Whether something the chart can be read without could not be loaded. */
 	readonly isIncomplete: boolean;
+	/** Whether the unit has no Service Level Expectation, so that no item has a risk of missing it. */
+	readonly hasNoSle: boolean;
 };
 
 type InsideTheFrameProps = Pick<
@@ -188,7 +190,9 @@ const ChartOfUnit = ({
 		body,
 		viewData,
 		isIncomplete = false,
+		cannotBeShown = false,
 	} = useChart(unit, range);
+	const hasNoSle = unit.sleRangeInDays === undefined;
 	return (
 		<InsideTheFrame
 			chart={chart}
@@ -197,8 +201,13 @@ const ChartOfUnit = ({
 			status={combineWidgetStatuses([unitStatus, status])}
 			hasContentToDim={hasContentToDim}
 			body={body}
-			underneath={renderBelow?.({ viewData, isIncomplete })}
-			isChartHidden={isChartHidden}
+			underneath={
+				cannotBeShown
+					? undefined
+					: renderBelow?.({ viewData, isIncomplete, hasNoSle })
+			}
+			// A list that stood alone gives way to the sentence, which the chart's body says.
+			isChartHidden={isChartHidden && !cannotBeShown}
 		/>
 	);
 };

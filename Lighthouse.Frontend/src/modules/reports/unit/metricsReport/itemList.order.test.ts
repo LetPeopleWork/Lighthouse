@@ -4,10 +4,12 @@ import {
 	listColumnsOf,
 } from "../../../../components/Common/WorkItemsDialog/listColumns";
 import {
+	columnsAsDrawn,
 	comparedAs,
 	hasRightRowCount,
 	itemListOf,
 	type ListOrder,
+	listAsDrawn,
 	listLineOf,
 	listWithColumns,
 	orderChoicesOf,
@@ -256,5 +258,36 @@ describe("What a new list starts with", () => {
 		expect(
 			startListOf("throughput", [...offered, "workItemAge"]).columns,
 		).toContain("sleRisk");
+	});
+});
+
+describe("A list as it is drawn", () => {
+	const riskFirst = {
+		columns: ["name", "sleRisk"],
+		orderBy: "sleRisk",
+		descending: true,
+		first: 5,
+	};
+
+	it("leaves the risk out of a unit without an SLE and is ordered by age instead", () => {
+		expect(listAsDrawn(riskFirst, true)).toEqual({
+			columns: ["name"],
+			orderBy: "workItemAge",
+			descending: true,
+			first: 5,
+		});
+		expect(listAsDrawn(riskFirst, false)).toEqual(riskFirst);
+	});
+
+	it.each([
+		["a deleted field", ["field:99"]],
+		["nothing at all", []],
+	])("shows the names where its columns leave %s", (_what, ids) => {
+		const { columns } = columnsAsDrawn(
+			{ ...riskFirst, columns: ids },
+			{ getTerm: (key) => key, fields: [] },
+		);
+
+		expect(columns.map(({ header }) => header)).toEqual(["Name"]);
 	});
 });

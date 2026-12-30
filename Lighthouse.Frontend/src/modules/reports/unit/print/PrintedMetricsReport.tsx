@@ -99,7 +99,7 @@ const Section: React.FC<SectionProps> = ({
 			roomForTheList={room}
 			renderPrinted={({ heading, chart: drawn, behind }) => (
 				<>
-					{isChartHidden ? (
+					{isChartHidden && behind ? (
 						<Box sx={HEADING_OF_A_LIST}>{heading}</Box>
 					) : (
 						<Box sx={SECTION}>

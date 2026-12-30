@@ -2,7 +2,10 @@ import { useChartUnit } from "../../../../flow-metrics";
 import { chartLabelOf } from "../../metricsReport/chartLabel";
 import { hasRightRowCount } from "../../metricsReport/itemList";
 import { chartNamed } from "../../metricsReport/reportCharts";
-import { sectionNameOf } from "../../metricsReport/sectionName";
+import {
+	namedCycleTimeNameIn,
+	sectionNameOf,
+} from "../../metricsReport/sectionName";
 import type {
 	ReportTypeSections,
 	SectionsContext,
@@ -30,11 +33,7 @@ const offeredChartsOf = ({ templates }: SectionsContext) =>
 function useNamedCycleTimes({ level, id }: { level: number; id: number }) {
 	const definitions = useChartUnit({ level, number: id }).unit
 		?.cycleTimeDefinitions;
-	return {
-		namedCycleTimeName: (definitionId: number) =>
-			definitions?.find((definition) => definition.id === definitionId)?.name ??
-			null,
-	};
+	return { namedCycleTimeName: namedCycleTimeNameIn(definitions) };
 }
 
 /** The charts of the Metrics tab as the sections of a report, each as often as it is picked; a removed one is gone. */
@@ -47,10 +46,9 @@ export const metricsReportSections: ReportTypeSections<MetricsReportDraft> = {
 		})),
 	inReport: ({ sections }, context) => {
 		// The step always says which chart a row is, so a title of one's own is no part of its name.
-		const untitled = sections.map(({ id, chart, settings }) => ({
-			id,
-			chart,
-			settings,
+		const untitled = sections.map((section) => ({
+			...section,
+			title: undefined,
 		}));
 		const words = {
 			getTerm: context.getTerm,

@@ -1,5 +1,7 @@
 export type WithinSleHorizon = 30 | 60 | 90;
 
+export const WITHIN_SLE_HORIZONS: readonly WithinSleHorizon[] = [30, 60, 90];
+
 export type WithinSleDayOrigin = "Recorded" | "FilledIn";
 
 export interface IWithinSleDay {

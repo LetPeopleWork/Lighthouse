@@ -151,6 +151,16 @@ const toldApart = (
 		: `${chartName} (${values.join(", ")})`;
 };
 
+/** The name of the unit's own Cycle Time with that id, if the unit still has it. */
+export const namedCycleTimeNameIn =
+	(
+		definitions:
+			| readonly { readonly id: number; readonly name: string }[]
+			| undefined,
+	) =>
+	(id: number): string | null =>
+		definitions?.find((definition) => definition.id === id)?.name ?? null;
+
 /** What a section of a report is called. */
 export const sectionNameOf = (
 	title: string | null | undefined,

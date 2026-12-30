@@ -62,6 +62,7 @@ type RenderPrinted = (printed: {
 	readonly heading: ReactNode;
 	/** The chart under its name; null until there is a unit to ask about. */
 	readonly chart: ReactNode;
+	/** Null where nothing is to stand below: there is no unit yet, or the chart says why it cannot be shown. */
 	readonly behind: BehindTheChart | null;
 }) => ReactNode;
 
@@ -82,7 +83,9 @@ const DrawnChart = ({
 		body,
 		viewData,
 		isIncomplete = false,
+		cannotBeShown = false,
 	} = useChart(unit, range);
+	const hasNoSle = unit.sleRangeInDays === undefined;
 	const chartName = useChartName(
 		chart,
 		useLevelItemWords()(unit.level).itemPlural,
@@ -103,7 +106,7 @@ const DrawnChart = ({
 						</Box>
 					</Box>
 				),
-				behind: { viewData, isIncomplete },
+				behind: cannotBeShown ? null : { viewData, isIncomplete, hasNoSle },
 			})}
 			<Told
 				status={combineWidgetStatuses([

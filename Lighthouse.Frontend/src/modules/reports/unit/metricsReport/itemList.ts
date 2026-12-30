@@ -1,7 +1,9 @@
-import type {
-	Compared,
-	ListColumn,
-	ListItem,
+import {
+	type Compared,
+	type ListColumn,
+	type ListColumnWords,
+	type ListItem,
+	listColumnsOf,
 } from "../../../../components/Common/WorkItemsDialog/listColumns";
 
 /** What a section's list is set to; without `first` it shows every item. */
@@ -18,6 +20,28 @@ export interface ItemList {
 	readonly total: number;
 	readonly hidden: number;
 }
+
+/** Without an SLE there is no risk to show or to order by; the age, which the risk follows from, orders in its place. */
+export const listAsDrawn = (
+	list: ListSettings,
+	hasNoSle: boolean,
+): ListSettings =>
+	hasNoSle
+		? {
+				...list,
+				columns: list.columns.filter((column) => column !== "sleRisk"),
+				orderBy: list.orderBy === "sleRisk" ? "workItemAge" : list.orderBy,
+			}
+		: list;
+
+/** The columns a list shows, its names where none of them can be, and the one it is ordered by, shown or not. */
+export const columnsAsDrawn = (list: ListSettings, words: ListColumnWords) => {
+	const columns = listColumnsOf(list.columns, words);
+	return {
+		columns: columns.length > 0 ? columns : listColumnsOf(["name"], words),
+		order: listColumnsOf([list.orderBy], words).at(0),
+	};
+};
 
 type Value = string | number;
 

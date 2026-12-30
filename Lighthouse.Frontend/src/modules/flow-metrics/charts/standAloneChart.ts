@@ -19,6 +19,8 @@ export type ChartView = {
 	readonly header?: WidgetFooter;
 	readonly trend?: TrendPayload;
 	readonly viewData?: ViewDataPayload;
+	/** Set where the body only says why the chart cannot show what it is set to; nothing stands below it then. */
+	readonly cannotBeShown?: boolean;
 };
 
 /** All a chart needs where no Metrics tab is around it. */

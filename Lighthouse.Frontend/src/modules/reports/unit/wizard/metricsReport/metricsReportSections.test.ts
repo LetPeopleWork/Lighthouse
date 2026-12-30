@@ -94,3 +94,26 @@ it.each([
 
 	expect(metricsReportSections.isComplete?.(draft, context)).toBe(isComplete);
 });
+
+it("names two copies that differ in their list alone apart in the step", () => {
+	const list = {
+		columns: ["name"],
+		orderBy: "name",
+		descending: false,
+		first: 5,
+	};
+	const draft: MetricsReportDraft = {
+		...newMetricsReportDraft(),
+		sections: [
+			{ id: "s1", chart: "throughput" },
+			{ id: "s2", chart: "throughput", showChart: false, list },
+		],
+	};
+
+	const names = metricsReportSections
+		.inReport(draft, context)
+		.map(({ name }) => name);
+
+	expect(names[1]).toMatch(/\(list\)$/);
+	expect(names[0]).not.toBe(names[1]);
+});

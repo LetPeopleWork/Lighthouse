@@ -78,6 +78,6 @@ export function useThroughputChart(
 			closed?.blackoutDayIndices ?? [],
 			terms,
 		),
-		viewData: closedItemsOf(unit, closed),
+		viewData: closedItemsOf(unit, shown),
 	};
 }

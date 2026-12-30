@@ -164,6 +164,24 @@ describe("The throughput chart", () => {
 	});
 });
 
+describe("The list behind the filtered throughput chart", () => {
+	it("holds what the filtered chart draws, not everything that was closed", async () => {
+		const closed = (...ids: number[]) =>
+			new RunChartData(
+				{ 0: ids.map((id) => ({ id }) as never) },
+				1,
+				ids.length,
+			);
+		const { chart, choose } = openTheChart();
+		await actAndSettle(() => calls[0].answer.resolve(closed(1, 2)));
+
+		choose({ filtered: true });
+		await actAndSettle(() => callsFor("filtered")[0].answer.resolve(closed(2)));
+
+		expect(chart.current.viewData?.items.map(({ id }) => id)).toEqual([2]);
+	});
+});
+
 describe("The throughput chart after the reader picked another range", () => {
 	it("dims the latest chart it had until the new answer arrives", async () => {
 		const { chart, choose } = await openTheAnsweredChart();

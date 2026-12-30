@@ -13,6 +13,7 @@ const saying = (sentence: React.ReactNode): ChartView => ({
 	status: "ready",
 	hasContentToDim: false,
 	isIncomplete: false,
+	cannotBeShown: true,
 	body: (
 		<Typography variant="body2" color="text.secondary">
 			{sentence}

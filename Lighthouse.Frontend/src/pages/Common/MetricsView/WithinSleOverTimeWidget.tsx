@@ -12,9 +12,10 @@ import type React from "react";
 import ShownChoice from "../../../components/Common/Charts/ShownChoice";
 import { useChartHeading } from "../../../hooks/useChartHeading";
 import { minimumClosedOf } from "../../../models/Metrics/WithinSleMinimumClosed";
-import type {
-	IWithinSleOverTime,
-	WithinSleHorizon,
+import {
+	type IWithinSleOverTime,
+	WITHIN_SLE_HORIZONS,
+	type WithinSleHorizon,
 } from "../../../models/Metrics/WithinSleOverTime";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
@@ -31,8 +32,6 @@ interface WithinSleOverTimeWidgetProps {
 	/** Without it there is no selector to draw. */
 	onHorizonChange?: (horizon: WithinSleHorizon) => void;
 }
-
-const HORIZONS: readonly WithinSleHorizon[] = [30, 60, 90];
 
 const WithinSleOverTimeWidget: React.FC<WithinSleOverTimeWidgetProps> = ({
 	answer,
@@ -138,7 +137,7 @@ const WithinSleOverTimeWidget: React.FC<WithinSleOverTimeWidgetProps> = ({
 							value={horizon}
 							aria-label={`Within ${sle} horizon`}
 						>
-							{HORIZONS.map((horizonDays) => (
+							{WITHIN_SLE_HORIZONS.map((horizonDays) => (
 								<ToggleButton
 									key={horizonDays}
 									size="small"

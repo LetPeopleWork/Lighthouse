@@ -1,5 +1,6 @@
 import { FormGroup, FormLabel, MenuItem, TextField } from "@mui/material";
 import { AT_FIRST } from "../../../../../components/Common/Charts/chartSettings";
+import { WITHIN_SLE_HORIZONS } from "../../../../../models/Metrics/WithinSleOverTime";
 import { TERMINOLOGY_KEYS } from "../../../../../models/TerminologyKeys";
 import {
 	PERCENTILES_OFFERED,
@@ -197,7 +198,7 @@ export const HorizonDaysChoice: SettingChoice = ({
 		disabled={disabled}
 		onChange={(event) => set({ horizonDays: Number(event.target.value) })}
 	>
-		{[30, 60, 90].map((days) => (
+		{WITHIN_SLE_HORIZONS.map((days) => (
 			<MenuItem key={days} value={days}>
 				{days} days
 			</MenuItem>

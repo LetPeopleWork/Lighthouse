@@ -60,7 +60,7 @@ Every row of **Sections** has a settings button. It opens the section's settings
 | Within SLE Over Time | **Horizon** (30, 60 or 90 days) | 30 days |
 | PBC Over Time | **Measure** | Throughput |
 
-**Filtered Throughput** is offered only with a Premium license and when a forecast filter is set up. If the license or the filter is gone later, the section says so in place of the chart.
+**Filtered Throughput** is offered only with a Premium license and when a forecast filter is set up. If the license or the filter is gone later, the section says so in place of the chart. A list under a chart set to it holds only the filtered Work Items.
 
 When the same chart is in the report more than once and has no title, its name says what tells the copies apart, for example "Cycle Time Scatterplot (Lead Time)". Copies that do not differ are numbered.
 
@@ -84,7 +84,7 @@ A section can show a list of the Work Items behind its chart, under the chart or
 
 The other charts have no list.
 
-- **Columns**: ID, Name, Type, State, Tags, your additional fields, and what the Work Item dialog of that chart shows, such as Cycle Time, Work Item Age, SLE Risk, Blocked since, Size or Forecast. The Forecast column says the date with the highest probability, and that probability. A column of a deleted field is left out.
+- **Columns**: ID, Name, Type, State, Tags, your additional fields, and what the Work Item dialog of that chart shows, such as Cycle Time, Work Item Age, SLE Risk, Blocked since, Size or Forecast. The Forecast column says the date with the highest probability, and that probability. A column of a deleted field is left out, and so is SLE Risk without an SLE: a list ordered by it is then ordered by Work Item Age, and a list left without columns shows the Name.
 - **Order by**: one of the picked columns, and what comes first. Items without a value come last either way.
   - Numbers, such as Cycle Time, Work Item Age, SLE Risk, Size or Estimate: **Highest first** or **Lowest first**.
   - Dates, such as Started, Closed, Blocked since or Forecast: **Latest first** or **Earliest first**.
@@ -112,7 +112,7 @@ The Process Behaviour Chart for Features Size is not offered for a Team. What ea
 
 Under the report's name, one line says which days the report covers and when Lighthouse last updated the data, for example "Last 90 days, 5 Jul to 2 Oct 2026" and "Data updated 2 Oct 2026, 09:14". The charts follow at full width, in the order you gave them.
 
-No chart has switches, selectors or clickable legends in a report: each shows what its section is set to and names it where the Metrics tab has its selector, for example "90 days" or "Filtered Throughput". Legends only say what is drawn. Where the Cycle Time Scatterplot hides outliers, a line says how many, for example "3 outliers are not drawn on the chart." If a section cannot show what it is set to, for example because its Cycle Time was deleted, it says so in place of the chart.
+No chart has switches, selectors or clickable legends in a report: each shows what its section is set to and names it where the Metrics tab has its selector, for example "90 days" or "Filtered Throughput". Legends only say what is drawn. Where the Cycle Time Scatterplot hides outliers, a line says how many, for example "3 outliers are not drawn on the chart." If a section cannot show what it is set to, for example because its Cycle Time was deleted, it says so once, in place of the chart and its list.
 
 Each chart loads on its own when you scroll near it. If one cannot be loaded, only that section says so and offers a retry; the others still show.
 

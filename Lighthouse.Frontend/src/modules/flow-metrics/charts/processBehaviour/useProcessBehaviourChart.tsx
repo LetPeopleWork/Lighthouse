@@ -179,7 +179,7 @@ export function useProcessBehaviourChart(
 
 	const viewData: ViewDataPayload = {
 		...list({ unit, terms, lastDay: dayOf(range.to) }),
-		items: [...(itemsOfEverything.answer?.values() ?? [])],
+		items: [...(items?.values() ?? [])],
 		ownerKind: ownerKindOf(unit),
 	};
 	const chartOf = (shown: ProcessBehaviourChartData) => (

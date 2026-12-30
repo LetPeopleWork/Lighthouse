@@ -133,6 +133,24 @@ describe("The list behind a process behaviour chart", () => {
 	});
 });
 
+describe("The list behind the filtered throughput process behaviour chart", () => {
+	it("holds what the filtered chart draws, not everything that was closed", async () => {
+		flowMetricsComeFrom({
+			getProcessBehaviour: (
+				_unit: number,
+				_from: Date,
+				_to: Date,
+				_metric: string,
+				view?: string,
+			) => answerTo(view ? [2] : [1, 2])(),
+		});
+
+		const { result } = await open("THROUGHPUT", leafUnit, true);
+
+		expect(listedIds(result.current.viewData?.items)).toEqual([2]);
+	});
+});
+
 describe("A process behaviour chart", () => {
 	it.each([
 		["NONE", "green"],
