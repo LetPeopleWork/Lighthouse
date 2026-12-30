@@ -281,8 +281,11 @@ Two standing principles worth keeping visible here because they're easy to skip 
   `Lighthouse.Backend/Test-Fast.ps1 -Changed`, which builds first, plus the slice's oracle test, whatever its tier. Ask
   with `-Changed -WhatIf` first: a run of the whole fast set or of `Architecture` takes the heavy-run lock, a run of a few
   classes does not. The full
-  gates under "Quality Gates" run once at the end of a slice and before every push. A clean fast loop never
+  gates under "Quality Gates" run once per slice (or fix), when it is ready. A clean fast loop never
   replaces them.
+  **After small fixes the full suite does not run again.** A fix from a review, a mutation round or a rebase gets the
+  tests it affects plus `pnpm build` and `dotnet build`; CI runs the rest after the push. Run the full suite again only
+  when a fix changes something widely shared or a large part of the slice, and say which of the two it is.
   **Run the pre-push gates beside EXAMINE.** Once the whole-candidate review has accepted the candidate, start
   the full gates (`dotnet build`, the filtered `dotnet test`, `pnpm test`) as a background job while the examiner
   works; do not wait for EXAMINE first. Do this when no other heavy run is going and no `pnpm build` is due during

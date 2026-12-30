@@ -39,7 +39,7 @@ Inside a DELIVER step, work on the fast loop; the full gates run later.
 Red, green and refactor use `pnpm test:fast --changed` (`pnpm test --changed` after a component edit) and
 `Lighthouse.Backend/Test-Fast.ps1`, which builds first,
 plus the test the step names, whatever its tier. A step whose behaviour lives in a `.test.tsx` or an integration test also runs its own named test.
-The full gates run once at the end of a slice and before every push.
+The full gates run once per slice, when it is ready. Small fixes after that get the tests they affect plus both builds; CI runs the rest.
 A clean fast loop never replaces them.
 
 On the backend, `Lighthouse.Backend/Test-Fast.ps1 -Changed` narrows the run to what you edited: the changed test classes or their

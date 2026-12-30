@@ -134,8 +134,9 @@ are reviewed is complete.
       0. **Any commit after the gates re-runs the static checks.** A mutation round, a review fix or a test
          added after the full gates ran gets `pnpm build` and `dotnet build` again before the push; running only
          the new tests misses Biome and Roslyn rules (Story 6920 went red on main this way).
-      1. Run the full local gates first (the filtered `dotnet test`, `pnpm test`, `pnpm build`,
-         `dotnet build`); never push red. When a full run is red only on
+      1. The full local gates (the filtered `dotnet test`, `pnpm test`, `pnpm build`, `dotnet build`) have run once on the
+         finished slice; never push red. After that, small fixes get only the tests they affect plus both builds
+         (CLAUDE.md, "After small fixes the full suite does not run again"). When a full run is red only on
          time limits under load, re-run just the files it names, on a quiet machine; never the whole suite again. When the slice changes what an API returns or what a page
          shows, also run the E2E specs for that page on a throwaway instance with the premium licence.
          A changed rule can turn demo data that E2E reads into a case the rule now refuses; the unit

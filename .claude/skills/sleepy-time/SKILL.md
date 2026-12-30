@@ -25,10 +25,11 @@ Finish the current slice or feature the normal way. Do not cut corners.
 1. The slice wrap-up (refactor, review, mutation as chosen at AFK entry), or, at a feature's end, the final gates
    (whole-candidate review, EXAMINE, mutation on files changed since their slice's run) and the finalize checklist
    (`feature-checklists`).
-2. The full local gates on the exact commit you push. Run E2E as `CLAUDE.md` and the memory ask for API or page
+2. The full local gates once on the finished work. Small fixes after that get only the tests they affect plus both
+   builds (CLAUDE.md). Run E2E as `CLAUDE.md` and the memory ask for API or page
    changes, on a throwaway instance with the premium licence loaded and CI's environment (OAuth stub, base URL).
-3. `git fetch`. Rebase only this run's own unpushed commits, under the AFK rule; after a rebase, rebuild and re-run the
-   gates. A non-trivial conflict is a stop.
+3. `git fetch`. Rebase only this run's own unpushed commits, under the AFK rule; after a rebase, rebuild and run the
+   tests it affects. A non-trivial conflict is a stop.
 4. Push, move the Story to Resolved (`/ado-sync`), and start the silent CI watch (`/clean-ci` Step 3).
 
 ## 3. Start the next work while CI runs
