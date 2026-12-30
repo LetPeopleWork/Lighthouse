@@ -566,6 +566,701 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A signed-in person without any admin right asks for the list of trackers.
+</code></pre>
+
+<pre><code>Five trackers with their written-out ways to sign in, the fields of each way and the highest level, the same as over the former API.
+</code></pre>
+
+<pre><code>The connection forms offer the same choices as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>Someone_who_is_no_admin_reads_for_every_tracker_how_to_sign_in_and_what_to_enter</p>
+
+<pre><code>A tracker, a way to sign in, a field or its marks for secret, optional and address are missing or differ.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A System Admin creates one connection of each of the five trackers.
+</code></pre>
+
+<pre><code>It is stored under its name with the entered values, the secret sealed and the default field of the tracker, and the answer is what a read gives afterwards, its version included.
+</code></pre>
+
+<pre><code>The new connection is there and can be edited at once.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>A_created_connection_is_stored_with_its_secret_sealed_and_answered_as_it_is_read_afterwards</p>
+
+<pre><code>Something entered is lost, the secret is stored in the open, or the answer names another version than the stored one.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A System Admin checks a connection that is not stored yet and the tracker accepts it.
+</code></pre>
+
+<pre><code>The check says it is valid, the tracker was asked once with the entered values, and nothing is stored.
+</code></pre>
+
+<pre><code>The admin knows that the details work before saving them.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>A_check_that_succeeds_says_so_after_asking_the_tracker_with_what_was_entered_and_stores_nothing</p>
+
+<pre><code>The tracker is not asked, is asked with other values, or the check leaves a stored connection behind.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A System Admin checks a connection and the tracker refuses it.
+</code></pre>
+
+<pre><code>The code, the sentence, the technical details and the field of the tracker arrive unchanged, and nothing is stored.
+</code></pre>
+
+<pre><code>The admin reads what the tracker says is wrong and at which field.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>A_check_the_tracker_refuses_answers_the_trackers_own_code_words_details_and_field</p>
+
+<pre><code>A general sentence replaces the reason of the tracker.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A System Admin checks a stored connection at its address and leaves the secret empty.
+</code></pre>
+
+<pre><code>The tracker is asked with the stored secret, and what is stored stays as it was.
+</code></pre>
+
+<pre><code>The admin need not type a secret again to check a connection.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>A_check_of_a_stored_connection_at_its_address_uses_the_stored_secret_nobody_typed_again</p>
+
+<pre><code>The tracker is asked without a secret, or the check changes what is stored.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<pre><code>A System Admin checks a stored connection at another address without a new secret, once with a token and once with a sign-in.
+</code></pre>
+
+<pre><code>The check asks for the secret or for a new sign-in, no tracker is asked, and what is stored stays as it was.
+</code></pre>
+
+<pre><code>A stored secret never reaches an address it was not entered for.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>A_check_of_a_stored_connection_at_another_address_asks_for_the_secret_or_the_sign_in_and_not_the_tracker</p>
+
+<pre><code>The stored secret is sent to the new address.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A System Admin checks a stored connection whose tracker no longer knows one of its additional fields.
+</code></pre>
+
+<pre><code>The check fails and names the field, although the form did not send the fields.
+</code></pre>
+
+<pre><code>The admin learns about the lost field while checking, as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>A_check_of_a_stored_connection_names_a_stored_field_the_tracker_no_longer_knows</p>
+
+<pre><code>The check looks only at what was sent and says all is well.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P7</p>
+
+<pre><code>A System Admin changes the name and the user name of a connection and names its stored version.
+</code></pre>
+
+<pre><code>The changes are stored, the secret, the additional fields and the write-back mappings stay, and the answer names a new version that is the stored one.
+</code></pre>
+
+<pre><code>An edit changes only what the admin changed.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>An_edit_stores_what_was_sent_and_keeps_the_secret_the_fields_and_the_mappings_nobody_sent</p>
+
+<pre><code>A secret, a field or a mapping nobody sent is lost, or the version stays the same.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A System Admin moves a connection to another address and types the secret again.
+</code></pre>
+
+<pre><code>The new address and the new secret are stored.
+</code></pre>
+
+<pre><code>A connection can move to another address.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>An_edit_to_another_address_with_the_secret_typed_again_stores_both</p>
+
+<pre><code>The move is refused or keeps the former secret.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A System Admin moves a connection to another address and leaves the secret empty.
+</code></pre>
+
+<pre><code>The save is refused because the secret is needed, with the sentence the former API answers, and nothing stored changes.
+</code></pre>
+
+<pre><code>The form asks for the secret again.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>An_edit_to_another_address_without_its_secret_is_refused_and_changes_nothing</p>
+
+<pre><code>The address is stored with the former secret, or the refusal has no reason the form can use.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A System Admin moves a connection that signs in at the tracker to another address.
+</code></pre>
+
+<pre><code>The new address is stored and the stored sign-in is gone.
+</code></pre>
+
+<pre><code>The admin signs in again at the new address.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>An_edit_to_another_address_of_a_connection_that_signs_in_is_stored_and_signs_it_out</p>
+
+<pre><code>The sign-in for the former address is used at the new one.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Another admin saves the same connection, once before the edit arrives and once while it is being stored.
+</code></pre>
+
+<pre><code>The edit is refused as changed meanwhile, and the change of the other admin is what is stored.
+</code></pre>
+
+<pre><code>Nobody overwrites a change they have not seen.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>An_edit_after_someone_else_saved_is_refused_and_leaves_their_change</p>
+
+<pre><code>The later edit overwrites the earlier one, or fails with a general error.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>An edit is sent without its version, and one without its options.
+</code></pre>
+
+<pre><code>The request is refused and names what is missing, and nothing stored changes.
+</code></pre>
+
+<pre><code>An incomplete request can neither overwrite another change nor empty the options.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>An_edit_that_leaves_out_its_version_or_its_options_is_no_valid_request</p>
+
+<pre><code>A save without a version is stored.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Someone who only administers one unit checks, creates and edits, for a stored connection and for a missing one.
+</code></pre>
+
+<pre><code>Each is refused as not allowed in the same way, no tracker is asked and nothing stored changes.
+</code></pre>
+
+<pre><code>Only a System Admin sets up connections, and nobody else finds out which exist.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>Someone_who_only_administers_a_unit_is_refused_alike_for_a_stored_and_a_missing_connection_and_nothing_happens</p>
+
+<pre><code>A missing connection is answered differently, a tracker is asked, or something is stored.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A System Admin checks and edits a connection that does not exist.
+</code></pre>
+
+<pre><code>The answer is not found, no tracker is asked and nothing is stored.
+</code></pre>
+
+<pre><code>The admin learns that the connection is gone.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>A_connection_that_does_not_exist_is_named_as_not_found_and_nothing_happens</p>
+
+<pre><code>A general error appears, or a new connection is stored.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A made-up secret travels through a refused check, a check the tracker breaks off, a request that is not well formed, a creation and a refused edit.
+</code></pre>
+
+<pre><code>Neither the typed nor the stored secret is in the answer, in an error or in the log.
+</code></pre>
+
+<pre><code>A secret stays where it was entered.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>A_secret_is_in_no_answer_no_error_and_no_line_of_the_log</p>
+
+<pre><code>An error text or a log line repeats what was sent.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>A slow read and a slow change that ask no tracker, seen after twenty-nine and after thirty-one seconds of the clock.
+</code></pre>
+
+<pre><code>They go on for twenty-nine seconds and are then ended with the timeout error.
+</code></pre>
+
+<pre><code>A request that hangs does not stay open.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/OnlyTrackerQuestionsMayTakeLongerTest.cs</p>
+
+<p>A_request_that_asks_no_tracker_is_ended_after_thirty_seconds</p>
+
+<pre><code>The limit is gone for every request, or it is shorter than before.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>A tracker answers a check after ten minutes: asked alone, through a fragment, and together with a slow change that asks no tracker.
+</code></pre>
+
+<pre><code>The answer of the tracker arrives each time.
+</code></pre>
+
+<pre><code>A slow tracker may take as long as its connection allows, as before.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/OnlyTrackerQuestionsMayTakeLongerTest.cs</p>
+
+<p>A_request_that_asks_a_tracker_waits_for_its_answer</p>
+
+<pre><code>The check is cut off after thirty seconds, or only when asked through a fragment or beside another field.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>The caller leaves while the tracker is silent, and while a slow read that asks no tracker is running.
+</code></pre>
+
+<pre><code>Both requests end.
+</code></pre>
+
+<pre><code>Nothing goes on for someone who left.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/OnlyTrackerQuestionsMayTakeLongerTest.cs</p>
+
+<p>A_request_ends_when_the_caller_leaves_whether_or_not_it_asks_a_tracker</p>
+
+<pre><code>A check without a limit stays open for as long as the tracker is silent.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P13</p>
+
+<pre><code>Every field of the schema is followed to the calls that wait for a tracker, with a planted field that waits and does not say so.
+</code></pre>
+
+<pre><code>Checking a connection is found, and the planted field is the only one without the mark.
+</code></pre>
+
+<pre><code>A field added later cannot be cut off at the usual limit unnoticed.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryTrackerQuestionIsMarkedTest.cs</p>
+
+<p>EveryFieldThatWaitsForATrackerSaysSo</p>
+
+<pre><code>A field that waits for a tracker carries no mark.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P12</p>
+
+<pre><code>The form for a new connection opens while the trackers cannot be read, and later Retry is pressed when they can.
+</code></pre>
+
+<pre><code>The form says that it could not be loaded and shows no first step, and Retry brings the trackers.
+</code></pre>
+
+<pre><code>The admin knows it is a failure and can try again.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.couldNotLoad.test.tsx</p>
+
+<p>says that the form could not be loaded instead of offering no tracker at all, and Retry reads the trackers again</p>
+
+<pre><code>The form shows a first step without any tracker.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P12</p>
+
+<pre><code>A connection opens for editing while only the trackers cannot be read, and later Retry is pressed.
+</code></pre>
+
+<pre><code>The page says that the form could not be loaded and shows no form, and Retry brings the form with the connection.
+</code></pre>
+
+<pre><code>The admin never sees an empty form for a stored connection.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.couldNotLoad.test.tsx</p>
+
+<p>says that the form could not be loaded when only the trackers fail, and Retry brings the form</p>
+
+<pre><code>An empty form appears.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P12</p>
+
+<pre><code>Neither the trackers nor the connection can be read, then only the connection, then both.
+</code></pre>
+
+<pre><code>One message at a time, no form until both are there, and each press of its button reads again.
+</code></pre>
+
+<pre><code>The admin reads one message and can get out of it.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.couldNotLoad.test.tsx</p>
+
+<p>says it once when both fail, and shows no empty form while only the connection is back</p>
+
+<pre><code>Two messages, an empty form, or a button that reads only one of the two.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P12</p>
+
+<pre><code>A connection that was deleted meanwhile opens for editing.
+</code></pre>
+
+<pre><code>The page says that the connection no longer exists, shows no form and leads back to the connections.
+</code></pre>
+
+<pre><code>The admin does not create a second connection by mistake.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.couldNotLoad.test.tsx</p>
+
+<p>says that a connection no longer exists and offers the way back instead of the form for a new one</p>
+
+<pre><code>The form for a new connection appears.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<p>P5</p>
+
+<pre><code>An admin signs in for a new connection, goes back, signs in again and presses Create.
+</code></pre>
+
+<pre><code>The first save creates, the second names the version the first answered, the third the version the second answered, and the connection is counted as connected once.
+</code></pre>
+
+<pre><code>Signing in a second time does not end in a refusal.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.draftVersion.test.tsx</p>
+
+<p>saves a new connection again from the version it was given last, and counts it as connected once</p>
+
+<pre><code>The second or third save is refused as changed meanwhile, or the event is sent more than once.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

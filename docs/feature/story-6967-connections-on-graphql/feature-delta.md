@@ -338,6 +338,11 @@ Found while the design was recorded in nwdes. No decision changed.
 - **Order:** the slices run one after the other, S1 to S5. S3 and S4 need the tracker mark of S2, and S4 the type of an additional field from S3.
 - **Time limit (D10):** the library has one limit for the whole schema and no setting per request. Tried in a scratch project with the version we use: a request step of our own, placed
   first in `GraphQlApi.cs`, ends an unmarked request and lets a marked one answer. It also ends when the caller leaves.
+- **Time limit in the tests (S2):** no setting for the limit is added. Our own request step measures the 30 seconds with the registered `TimeProvider`, and the
+  tests advance that clock. The library's own limit is set so long that it never ends a request first.
+- **`NOT_ACCEPTED` (S2):** nobody found a case that reaches it, so it has no test. The crafter leaves it out unless the code shows a case.
+- **Sketch B (S2):** the way back is the "Back to ..." link that the page already has, with the configured word, not a new button.
+- **`[AsksTheTracker]` (S2)** is tested on changes only. The first marked read comes with S4.
 - **New edges:** Tracker integration reaches Access and Licensing for the first time, their `Contracts` only: `[NeedsRight]` in S1, Premium in S5. The context map allows it. The architecture
   test, ADR-270 and `ARCHITECTURE.md` get a line. The sentence "no new edge" above is wrong in that point.
 - **Mapping tab:** it reads fields and mappings from the shared list of connections, so it stays on REST until S3. Until then a change drops both caches.

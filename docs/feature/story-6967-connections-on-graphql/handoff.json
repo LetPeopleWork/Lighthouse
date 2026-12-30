@@ -247,6 +247,400 @@
 "stimulus": "F581",
 "user_result": "F583"
 }
+],
+"S2": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F590",
+"test": "Someone_who_is_no_admin_reads_for_every_tracker_how_to_sign_in_and_what_to_enter",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F588",
+"stimulus": "F587",
+"user_result": "F589"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F594",
+"test": "A_created_connection_is_stored_with_its_secret_sealed_and_answered_as_it_is_read_afterwards",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F592",
+"stimulus": "F591",
+"user_result": "F593"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F598",
+"test": "A_check_that_succeeds_says_so_after_asking_the_tracker_with_what_was_entered_and_stores_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F596",
+"stimulus": "F595",
+"user_result": "F597"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F602",
+"test": "A_check_the_tracker_refuses_answers_the_trackers_own_code_words_details_and_field",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F600",
+"stimulus": "F599",
+"user_result": "F601"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F606",
+"test": "A_check_of_a_stored_connection_at_its_address_uses_the_stored_secret_nobody_typed_again",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F604",
+"stimulus": "F603",
+"user_result": "F605"
+},
+{
+"covers": [
+"P5",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F610",
+"test": "A_check_of_a_stored_connection_at_another_address_asks_for_the_secret_or_the_sign_in_and_not_the_tracker",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F608",
+"stimulus": "F607",
+"user_result": "F609"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F614",
+"test": "A_check_of_a_stored_connection_names_a_stored_field_the_tracker_no_longer_knows",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F612",
+"stimulus": "F611",
+"user_result": "F613"
+},
+{
+"covers": [
+"P5",
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F618",
+"test": "An_edit_stores_what_was_sent_and_keeps_the_secret_the_fields_and_the_mappings_nobody_sent",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F616",
+"stimulus": "F615",
+"user_result": "F617"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F622",
+"test": "An_edit_to_another_address_with_the_secret_typed_again_stores_both",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F620",
+"stimulus": "F619",
+"user_result": "F621"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F626",
+"test": "An_edit_to_another_address_without_its_secret_is_refused_and_changes_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F624",
+"stimulus": "F623",
+"user_result": "F625"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F630",
+"test": "An_edit_to_another_address_of_a_connection_that_signs_in_is_stored_and_signs_it_out",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F628",
+"stimulus": "F627",
+"user_result": "F629"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F634",
+"test": "An_edit_after_someone_else_saved_is_refused_and_leaves_their_change",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F632",
+"stimulus": "F631",
+"user_result": "F633"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F638",
+"test": "An_edit_that_leaves_out_its_version_or_its_options_is_no_valid_request",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F636",
+"stimulus": "F635",
+"user_result": "F637"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F642",
+"test": "Someone_who_only_administers_a_unit_is_refused_alike_for_a_stored_and_a_missing_connection_and_nothing_happens",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F640",
+"stimulus": "F639",
+"user_result": "F641"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"still_passes_if": "F646",
+"test": "A_connection_that_does_not_exist_is_named_as_not_found_and_nothing_happens",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F644",
+"stimulus": "F643",
+"user_result": "F645"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F650",
+"test": "A_secret_is_in_no_answer_no_error_and_no_line_of_the_log",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F648",
+"stimulus": "F647",
+"user_result": "F649"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F654",
+"test": "A_request_that_asks_no_tracker_is_ended_after_thirty_seconds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/OnlyTrackerQuestionsMayTakeLongerTest.cs"
+},
+"expected": "F652",
+"stimulus": "F651",
+"user_result": "F653"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F658",
+"test": "A_request_that_asks_a_tracker_waits_for_its_answer",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/OnlyTrackerQuestionsMayTakeLongerTest.cs"
+},
+"expected": "F656",
+"stimulus": "F655",
+"user_result": "F657"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F662",
+"test": "A_request_ends_when_the_caller_leaves_whether_or_not_it_asks_a_tracker",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/OnlyTrackerQuestionsMayTakeLongerTest.cs"
+},
+"expected": "F660",
+"stimulus": "F659",
+"user_result": "F661"
+},
+{
+"covers": [
+"P13"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F666",
+"test": "EveryFieldThatWaitsForATrackerSaysSo",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryTrackerQuestionIsMarkedTest.cs"
+},
+"expected": "F664",
+"stimulus": "F663",
+"user_result": "F665"
+},
+{
+"covers": [
+"P12"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F670",
+"test": "says that the form could not be loaded instead of offering no tracker at all, and Retry reads the trackers again",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.couldNotLoad.test.tsx"
+},
+"expected": "F668",
+"stimulus": "F667",
+"user_result": "F669"
+},
+{
+"covers": [
+"P12"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F674",
+"test": "says that the form could not be loaded when only the trackers fail, and Retry brings the form",
+"test_path": "Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.couldNotLoad.test.tsx"
+},
+"expected": "F672",
+"stimulus": "F671",
+"user_result": "F673"
+},
+{
+"covers": [
+"P12"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F678",
+"test": "says it once when both fail, and shows no empty form while only the connection is back",
+"test_path": "Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.couldNotLoad.test.tsx"
+},
+"expected": "F676",
+"stimulus": "F675",
+"user_result": "F677"
+},
+{
+"covers": [
+"P12"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F682",
+"test": "says that a connection no longer exists and offers the way back instead of the form for a new one",
+"test_path": "Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.couldNotLoad.test.tsx"
+},
+"expected": "F680",
+"stimulus": "F679",
+"user_result": "F681"
+},
+{
+"covers": [
+"P7",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F686",
+"test": "saves a new connection again from the version it was given last, and counts it as connected once",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.draftVersion.test.tsx"
+},
+"expected": "F684",
+"stimulus": "F683",
+"user_result": "F685"
+}
 ]
 },
 "counters": {
@@ -254,7 +648,7 @@
 "C": 3,
 "D": 15,
 "E": 18,
-"F": 586,
+"F": 686,
 "K": 17,
 "L": 6,
 "P": 14,
@@ -7086,17 +7480,117 @@
 "F584": "The server gives the list to someone without the right.",
 "F585": "Both answers are complete, with who uses each, commands were counted, and both take the same number of database commands.",
 "F586": "Both are answered with not-found and the stored connections stay as they were.",
+"F587": "A signed-in person without any admin right asks for the list of trackers.",
+"F588": "Five trackers with their written-out ways to sign in, the fields of each way and the highest level, the same as over the former API.",
+"F589": "The connection forms offer the same choices as before.",
 "F59": "The app moves off it slice by slice, and then it goes",
+"F590": "A tracker, a way to sign in, a field or its marks for secret, optional and address are missing or differ.",
+"F591": "A System Admin creates one connection of each of the five trackers.",
+"F592": "It is stored under its name with the entered values, the secret sealed and the default field of the tracker, and the answer is what a read gives afterwards, its version included.",
+"F593": "The new connection is there and can be edited at once.",
+"F594": "Something entered is lost, the secret is stored in the open, or the answer names another version than the stored one.",
+"F595": "A System Admin checks a connection that is not stored yet and the tracker accepts it.",
+"F596": "The check says it is valid, the tracker was asked once with the entered values, and nothing is stored.",
+"F597": "The admin knows that the details work before saving them.",
+"F598": "The tracker is not asked, is asked with other values, or the check leaves a stored connection behind.",
+"F599": "A System Admin checks a connection and the tracker refuses it.",
 "F6": "Deleting a connection that a unit uses is refused, the dialog says why, and the connection stays",
 "F60": "The set-up helpers keep calling REST",
+"F600": "The code, the sentence, the technical details and the field of the tracker arrive unchanged, and nothing is stored.",
+"F601": "The admin reads what the tracker says is wrong and at which field.",
+"F602": "A general sentence replaces the reason of the tracker.",
+"F603": "A System Admin checks a stored connection at its address and leaves the secret empty.",
+"F604": "The tracker is asked with the stored secret, and what is stored stays as it was.",
+"F605": "The admin need not type a secret again to check a connection.",
+"F606": "The tracker is asked without a secret, or the check changes what is stored.",
+"F607": "A System Admin checks a stored connection at another address without a new secret, once with a token and once with a sign-in.",
+"F608": "The check asks for the secret or for a new sign-in, no tracker is asked, and what is stored stays as it was.",
+"F609": "A stored secret never reaches an address it was not entered for.",
 "F61": "Knows a right without a unit; [UnitRead] and [UnitWrite] keep their meaning",
+"F610": "The stored secret is sent to the new address.",
+"F611": "A System Admin checks a stored connection whose tracker no longer knows one of its additional fields.",
+"F612": "The check fails and names the field, although the form did not send the fields.",
+"F613": "The admin learns about the lost field while checking, as before.",
+"F614": "The check looks only at what was sent and says all is well.",
+"F615": "A System Admin changes the name and the user name of a connection and names its stored version.",
+"F616": "The changes are stored, the secret, the additional fields and the write-back mappings stay, and the answer names a new version that is the stored one.",
+"F617": "An edit changes only what the admin changed.",
+"F618": "A secret, a field or a mapping nobody sent is lost, or the version stays the same.",
+"F619": "A System Admin moves a connection to another address and types the secret again.",
 "F62": "GraphQL fields of Query, Mutation, Connection and ConnectionChoice on the one schema at /api/graphql; REST stays beside it on the same Application classes",
+"F620": "The new address and the new secret are stored.",
+"F621": "A connection can move to another address.",
+"F622": "The move is refused or keeps the former secret.",
+"F623": "A System Admin moves a connection to another address and leaves the secret empty.",
+"F624": "The save is refused because the secret is needed, with the sentence the former API answers, and nothing stored changes.",
+"F625": "The form asks for the secret again.",
+"F626": "The address is stored with the former secret, or the refusal has no reason the form can use.",
+"F627": "A System Admin moves a connection that signs in at the tracker to another address.",
+"F628": "The new address is stored and the stored sign-in is gone.",
+"F629": "The admin signs in again at the new address.",
 "F63": "IConnectionReader, IConnectionStore, IConnectionCredentials, IOAuthCredentialReader, IWorkTrackingConnectorFactory (Tracker integration Contracts)",
+"F630": "The sign-in for the former address is used at the new one.",
+"F631": "Another admin saves the same connection, once before the edit arrives and once while it is being stored.",
+"F632": "The edit is refused as changed meanwhile, and the change of the other admin is what is stored.",
+"F633": "Nobody overwrites a change they have not seen.",
+"F634": "The later edit overwrites the earlier one, or fails with a general error.",
+"F635": "An edit is sent without its version, and one without its options.",
+"F636": "The request is refused and names what is missing, and nothing stored changes.",
+"F637": "An incomplete request can neither overwrite another change nor empty the options.",
+"F638": "A save without a version is stored.",
+"F639": "Someone who only administers one unit checks, creates and edits, for a stored connection and for a missing one.",
 "F64": "IUnitReader (Organisation set-up Contracts)",
+"F640": "Each is refused as not allowed in the same way, no tracker is asked and nothing stored changes.",
+"F641": "Only a System Admin sets up connections, and nobody else finds out which exist.",
+"F642": "A missing connection is answered differently, a tracker is asked, or something is stored.",
+"F643": "A System Admin checks and edits a connection that does not exist.",
+"F644": "The answer is not found, no tracker is asked and nothing is stored.",
+"F645": "The admin learns that the connection is gone.",
+"F646": "A general error appears, or a new connection is stored.",
+"F647": "A made-up secret travels through a refused check, a check the tracker breaks off, a request that is not well formed, a creation and a refused edit.",
+"F648": "Neither the typed nor the stored secret is in the answer, in an error or in the log.",
+"F649": "A secret stays where it was entered.",
 "F65": "IRbacAdministrationService (Access Contracts), ILicenseService (Licensing Contracts)",
+"F650": "An error text or a log line repeats what was sent.",
+"F651": "A slow read and a slow change that ask no tracker, seen after twenty-nine and after thirty-one seconds of the clock.",
+"F652": "They go on for twenty-nine seconds and are then ended with the timeout error.",
+"F653": "A request that hangs does not stay open.",
+"F654": "The limit is gone for every request, or it is shorter than before.",
+"F655": "A tracker answers a check after ten minutes: asked alone, through a fragment, and together with a slow change that asks no tracker.",
+"F656": "The answer of the tracker arrives each time.",
+"F657": "A slow tracker may take as long as its connection allows, as before.",
+"F658": "The check is cut off after thirty seconds, or only when asked through a fragment or beside another field.",
+"F659": "The caller leaves while the tracker is silent, and while a slow read that asks no tracker is running.",
 "F66": "The trackers, through the connectors, as today",
+"F660": "Both requests end.",
+"F661": "Nothing goes on for someone who left.",
+"F662": "A check without a limit stays open for as long as the tracker is silent.",
+"F663": "Every field of the schema is followed to the calls that wait for a tracker, with a planted field that waits and does not say so.",
+"F664": "Checking a connection is found, and the planted field is the only one without the mark.",
+"F665": "A field added later cannot be cut off at the usual limit unnoticed.",
+"F666": "A field that waits for a tracker carries no mark.",
+"F667": "The form for a new connection opens while the trackers cannot be read, and later Retry is pressed when they can.",
+"F668": "The form says that it could not be loaded and shows no first step, and Retry brings the trackers.",
+"F669": "The admin knows it is a failure and can try again.",
 "F67": "Adapters.GraphQl and API -> Application -> Domain and Contracts; Organisation set-up -> Tracker integration's Contracts; Tracker integration -> Organisation set-up's Contracts only; pages use only the entry of modules/connections",
+"F670": "The form shows a first step without any tracker.",
+"F671": "A connection opens for editing while only the trackers cannot be read, and later Retry is pressed.",
+"F672": "The page says that the form could not be loaded and shows no form, and Retry brings the form with the connection.",
+"F673": "The admin never sees an empty form for a stored connection.",
+"F674": "An empty form appears.",
+"F675": "Neither the trackers nor the connection can be read, then only the connection, then both.",
+"F676": "One message at a time, no form until both are there, and each press of its button reads again.",
+"F677": "The admin reads one message and can get out of it.",
+"F678": "Two messages, an empty form, or a button that reads only one of the two.",
+"F679": "A connection that was deleted meanwhile opens for editing.",
 "F68": "The caller lacks the right, whether or not the connection exists",
+"F680": "The page says that the connection no longer exists, shows no form and leads back to the connections.",
+"F681": "The admin does not create a second connection by mistake.",
+"F682": "The form for a new connection appears.",
+"F683": "An admin signs in for a new connection, goes back, signs in again and presses Create.",
+"F684": "The first save creates, the second names the version the first answered, the third the version the second answered, and the connection is counted as connected once.",
+"F685": "Signing in a second time does not end in a refusal.",
+"F686": "The second or third save is refused as changed meanwhile, or the event is sent more than once.",
 "F69": "error code not-allowed, no data, nothing looked up, stored or sent",
 "F7": "A connection can be created, checked and edited for every tracker, with the tracker's own words when the check fails",
 "F70": "The caller has the right and the connection does not exist",
