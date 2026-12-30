@@ -394,6 +394,14 @@ describe("CreateConnectionWizard", () => {
 				expect(screen.getByLabelText("Organization URL")).toBeInTheDocument();
 				expect(screen.getByLabelText("Access Token")).toBeInTheDocument();
 			});
+			for (const step of [
+				"Choose Type",
+				"Configuration",
+				"Item types per level",
+				"Name & Create",
+			]) {
+				expect(screen.getByText(step)).toBeInTheDocument();
+			}
 		});
 	});
 
@@ -524,7 +532,36 @@ describe("CreateConnectionWizard", () => {
 			expect(
 				screen.getByText("Select the type of work tracking system to connect:"),
 			).toBeInTheDocument();
+			expect(
+				screen.queryByRole("button", { name: "Back" }),
+			).not.toBeInTheDocument();
 		});
+
+		it.each([
+			[
+				"a verdict without a message",
+				() => Promise.resolve({ isValid: false }),
+			],
+			["no answer at all", () => Promise.reject(new Error("Failed to fetch"))],
+		])(
+			"says that the connection could not be validated and stays there after %s",
+			async (_answer, validateConnection) => {
+				const user = userEvent.setup();
+				renderWizard({
+					supportedSystems: [mockLinearSystem],
+					validateConnection,
+				});
+				await user.click(await screen.findByRole("button", { name: "Linear" }));
+				await user.type(screen.getByLabelText("API Key"), "made-up");
+
+				await user.click(screen.getByRole("button", { name: "Next" }));
+
+				expect(await screen.findByRole("alert")).toHaveTextContent(
+					"Could not validate the connection. Check your settings and try again.",
+				);
+				expect(screen.getByLabelText("API Key")).toBeInTheDocument();
+			},
+		);
 
 		it("shows the connector's own explanation when the verdict carries one", async () => {
 			const user = userEvent.setup();
@@ -1076,6 +1113,12 @@ describe("CreateConnectionWizard", () => {
 			expect(savedConnection.workTrackingSystem).toBe("AzureDevOps");
 			expect(savedConnection.name).toBe("Azure DevOps");
 			expect(savedConnection.authenticationMethodKey).toBe("ado.pat");
+			expect(savedConnection.options).toContainEqual(
+				expect.objectContaining({
+					key: "RequestTimeoutInSeconds",
+					value: "100",
+				}),
+			);
 		});
 
 		it("shows the server's reason on step 3 and stays there when saving fails", async () => {
@@ -1126,6 +1169,33 @@ describe("CreateConnectionWizard", () => {
 			expect(onComplete).not.toHaveBeenCalled();
 		});
 
+		it("clears the earlier save failure when Create is pressed again", async () => {
+			const saveConnection = vi
+				.fn()
+				.mockRejectedValueOnce(
+					new ApiError(400, "A connection with this name already exists."),
+				)
+				.mockResolvedValueOnce({ id: 1 });
+			const { user, onComplete } = await goToStep3(saveConnection);
+
+			await user.click(screen.getByRole("button", { name: /^Create$/ }));
+			await waitFor(() => {
+				expect(screen.getByRole("alert")).toHaveTextContent(
+					"Could not save the connection: A connection with this name already exists.",
+				);
+			});
+			await waitFor(() => {
+				expect(screen.getByRole("button", { name: /^Create$/ })).toBeEnabled();
+			});
+
+			await user.click(screen.getByRole("button", { name: /^Create$/ }));
+
+			await waitFor(() => {
+				expect(onComplete).toHaveBeenCalledTimes(1);
+			});
+			expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+		});
+
 		it("falls back to the general reason when saving is refused (403)", async () => {
 			const saveConnection = vi
 				.fn()
@@ -1164,6 +1234,29 @@ describe("CreateConnectionWizard", () => {
 	});
 
 	describe("Secret-handling notice", () => {
+		const systemWithoutCredentials = new WorkTrackingSystemConnection({
+			id: 0,
+			name: "Azure DevOps",
+			workTrackingSystem: "AzureDevOps",
+			options: [],
+			availableAuthenticationMethods: [
+				{
+					key: "ado.anonymous",
+					displayName: "No Credential",
+					options: [
+						{
+							key: "Url",
+							displayName: "Organization URL",
+							isSecret: false,
+							isOptional: false,
+						},
+					],
+				},
+			],
+			additionalFieldDefinitions: [],
+			authenticationMethodKey: "ado.anonymous",
+		});
+
 		const openConfigurationStepFor = async (
 			system: WorkTrackingSystemConnection,
 			firstFieldLabel: string,
@@ -1182,6 +1275,17 @@ describe("CreateConnectionWizard", () => {
 			return { user, ...mocks };
 		};
 
+		it("shows no notice on a step that asks for no credential", async () => {
+			await openConfigurationStepFor(
+				systemWithoutCredentials,
+				"Organization URL",
+			);
+
+			expect(
+				screen.queryByTestId(SECRET_HANDLING_NOTICE_TEST_ID),
+			).not.toBeInTheDocument();
+		});
+
 		it("stops showing the notice once the wizard stops asking for a credential", async () => {
 			const { user } = await openConfigurationStepFor(
 				mockAdoSystem,
@@ -1192,6 +1296,9 @@ describe("CreateConnectionWizard", () => {
 				"https://dev.azure.com/acme",
 			);
 			await user.type(screen.getByLabelText("Access Token"), "a-token");
+			expect(
+				screen.getAllByTestId(SECRET_HANDLING_NOTICE_TEST_ID),
+			).toHaveLength(1);
 
 			await user.click(screen.getByRole("button", { name: /^Next$/i }));
 			await passTheItemTypesStep(user);

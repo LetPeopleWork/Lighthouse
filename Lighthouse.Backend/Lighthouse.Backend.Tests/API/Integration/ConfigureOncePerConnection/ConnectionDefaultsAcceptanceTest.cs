@@ -13,7 +13,6 @@ using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Platform.Seeding;
-using Lighthouse.Backend.Services.Interfaces.Update;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -26,7 +25,6 @@ using Serilog.Events;
 using Serilog.Extensions.Logging;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Platform.Host;
-using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 
 namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 {
@@ -86,9 +84,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
         protected static readonly string[] TheThreeFollowers = [FraudSignals, OpsTooling, MobileWallet];
 
         private const string ConnectionsRoute = "/api/latest/worktrackingsystemconnections";
-        private const string TeamsRoute = "/api/latest/teams";
         private const string ConnectionIdMember = "workTrackingSystemConnectionId";
-        private const string TaskListRoute = "/api/latest/update/tasks";
         private const string RefreshLogRoute = "/api/latest/systeminfo/refreshlog";
         private const string JsonMediaType = "application/json";
         private const string AdditionalFieldDefinitions = "additionalFieldDefinitions";
@@ -343,106 +339,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
         protected Task WhenTheAdminSetsTheEstimationDefault(ConnectionDefault theDefault, string fieldName, string unit, bool startUpdates = false)
             => SaveTheConnection(read => DefaultsOf(read)[TheMember(theDefault)] = AnEstimationBundle(TheFieldIdIn(read, fieldName), unit), startUpdates);
 
-        // --- Parent sources: the ordered list as the default and as an owner's own ---
-
-        /// <summary>How the list names the tracker's own parent in a scenario; every other source is an Additional Field's name.</summary>
-        protected const string TheTrackersOwnParentSource = "Parent (Jira's own)";
-
-        private const string ParentSourcesForTeamsMember = "parentSourcesForTeams";
-
-        protected Task WhenTheAdminSetsTheTeamsListTo(bool startUpdates, params string[] sources)
-            => SaveTheConnection(read => DefaultsOf(read)[ParentSourcesForTeamsMember] = TheListOf(read, sources), startUpdates);
-
-        /// <summary>
-        /// The save leaves the list out of the defaults it sends back but still echoes the old number it read, as a
-        /// script does that copies the connection back without knowing the list.
-        /// </summary>
-        protected Task WhenAScriptSavesTheConnectionLeavingTheTeamsListOut()
-            => SaveTheConnection(read => DefaultsOf(read).Remove(ParentSourcesForTeamsMember), startUpdates: false);
-
-        /// <summary>
-        /// An old page or script that knows only the single field: it sends no list and puts the field it chose in
-        /// the old number.
-        /// </summary>
-        protected Task WhenAnOldClientSetsTheTeamsDefaultTo(string fieldName, bool startUpdates)
-            => SaveTheConnection(read =>
-            {
-                var defaults = DefaultsOf(read);
-                defaults.Remove(ParentSourcesForTeamsMember);
-                defaults["parentOverrideForTeams"] = TheFieldIdIn(read, fieldName);
-            }, startUpdates);
-
-        /// <summary>An old page or script that has never heard of the Teams' default: it sends neither the list nor the old number.</summary>
-        protected Task WhenAnOldClientSendsNothingOfTheTeamsDefault(bool startUpdates)
-            => SaveTheConnection(read =>
-            {
-                var defaults = DefaultsOf(read);
-                defaults.Remove(ParentSourcesForTeamsMember);
-                defaults.Remove("parentOverrideForTeams");
-            }, startUpdates);
-
-        /// <summary>The save sends the list as an explicit null: the admin cleared it.</summary>
-        protected Task WhenTheAdminClearsTheTeamsList()
-            => SaveTheConnection(read => DefaultsOf(read)[ParentSourcesForTeamsMember] = null, startUpdates: false);
-
-        protected async Task GivenTheTeamsListIs(params string[] sources)
-        {
-            await WhenTheAdminSetsTheTeamsListTo(false, sources);
-            ThenTheSaveIsAccepted();
-        }
-
-        protected async Task GivenThePortfoliosListIs(params string[] sources)
-        {
-            await SaveTheConnection(read => DefaultsOf(read)["parentSourcesForPortfolios"] = TheListOf(read, sources), startUpdates: false);
-            ThenTheSaveIsAccepted();
-        }
-
-        /// <summary>The sources the connection page shows for the Portfolios' default, in order, by the names it shows.</summary>
-        protected async Task<IReadOnlyList<string>> TheSourcesOfThePortfoliosDefaultOn(string connection)
-        {
-            var read = await TheConnectionAsThePageReadsIt(connection);
-
-            return NamesOfTheSources(read, connection, DefaultsOf(read)["parentSourcesForPortfolios"]);
-        }
-
-        protected async Task GivenTheTeamOwnsTheList(string team, params string[] sources)
-        {
-            var settings = await TheSettingsOf(team);
-            var connectionRead = await TheConnectionAsThePageReadsIt(await TheConnectionOf(team));
-            settings["parentOverrideSource"] = "Own";
-            settings["parentSources"] = TheListOf(connectionRead, sources);
-
-            await PutTheOwner(team, settings);
-            ThenTheOwnerSaveIsAccepted();
-        }
-
-        /// <summary>The sources the connection page shows for the Teams' default, in order, by the names it shows.</summary>
-        protected async Task<IReadOnlyList<string>> TheSourcesOfTheTeamsDefaultOn(string connection)
-            => NamesOfTheSources(await TheConnectionAsThePageReadsIt(connection), connection, DefaultsOf(await TheConnectionAsThePageReadsIt(connection))[ParentSourcesForTeamsMember]);
-
-        /// <summary>The sources a Team's settings page shows as its own list or the default's it follows, in order, by name.</summary>
-        protected async Task<IReadOnlyList<string>> TheSourcesTheSettingsOfShow(string team)
-            => NamesOfTheSources(await TheConnectionAsThePageReadsIt(await TheConnectionOf(team)), await TheConnectionOf(team), (await TheSettingsOf(team))["parentSources"]);
-
-        /// <summary>The number the old pages and scripts still read: the first field of the Teams' default, or nothing.</summary>
-        protected async Task<int?> TheOldNumberTheConnectionStillCarriesForTeams(string connection)
-            => DefaultsOf(await TheConnectionAsThePageReadsIt(connection))["parentOverrideForTeams"]?.GetValue<int>();
-
-        protected async Task<int?> TheOldNumberTheConnectionStillCarriesForPortfolios(string connection)
-            => DefaultsOf(await TheConnectionAsThePageReadsIt(connection))["parentOverrideForPortfolios"]?.GetValue<int>();
-
-        protected Task<int> TheNumberOfTheField(string connection, string fieldName) => TheFieldId(connection, fieldName);
-
-        private static JsonArray TheListOf(JsonObject connectionRead, string[] sources)
-            => new(sources.Select(source => source == TheTrackersOwnParentSource
-                ? (JsonNode)new JsonObject { ["kind"] = "TrackerParent" }
-                : new JsonObject { ["kind"] = "AdditionalField", ["additionalFieldDefinitionId"] = TheFieldIdIn(connectionRead, source) }).ToArray());
-
-        private static List<string> NamesOfTheSources(JsonObject connectionRead, string connection, JsonNode? list)
-            => [.. (list as JsonArray ?? new JsonArray()).OfType<JsonObject>().Select(entry => entry["kind"]!.GetValue<string>() == "TrackerParent"
-                ? TheTrackersOwnParentSource
-                : TheFieldNamedIn(connectionRead, connection, entry["additionalFieldDefinitionId"]!.GetValue<int>())!)];
-
         protected Task WhenTheAdminRemovesTheField(string fieldName)
             => SaveTheConnection(read => FieldsOf(read).Remove(TheField(FieldsOf(read), fieldName)), startUpdates: false);
 
@@ -504,31 +400,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             await PutTheOwner(owner, settings);
         }
 
-        /// <summary>A new Team on the connection, created with a body copied from a Team that names nothing.</summary>
-        protected async Task WhenANewTeamIsCreated(string name)
-        {
-            var settings = await ANewTeamCopiedFromFraudSignals(name);
-
-            using var content = AsJson(settings);
-            using var response = await Client.PostAsync(new Uri(TeamsRoute, UriKind.Relative), content);
-            var body = await response.Content.ReadAsStringAsync();
-
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), body);
-            teamIds[name] = JsonNode.Parse(body)!["id"]!.GetValue<int>();
-        }
-
-        private Task<JsonObject> ANewTeamCopiedFromFraudSignals(string name) => ANewOwnerCopiedFrom(FraudSignals, name);
-
-        private async Task<JsonObject> ANewOwnerCopiedFrom(string owner, string name)
-        {
-            var settings = await TheSettingsOf(owner);
-            settings["id"] = 0;
-            settings["name"] = name;
-            settings["dataRetrievalValue"] = $"project = {name.Replace(' ', '_')}";
-            settings.Remove("concurrencyToken");
-            return settings;
-        }
-
         // Only the refresh history is set aside: what the save before it logged is still that save's to read.
         protected async Task WhenTheNextScheduledUpdateOf(string owner)
         {
@@ -550,8 +421,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
 
         protected void ThenTheSaveIsAccepted()
             => Assert.That(SaveAnswer, Is.EqualTo(HttpStatusCode.OK), $"The save was refused: {SaveAnswerBody}");
-
-        protected void ThenTheOwnerSaveIsAccepted() => ThenTheSaveIsAccepted();
 
         protected void ThenTheSaveIsRefusedWith(HttpStatusCode refusal)
             => Assert.That(SaveAnswer, Is.EqualTo(refusal), $"The save answered {(int)SaveAnswer}: {SaveAnswerBody}");
@@ -669,42 +538,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
             return [.. FieldsOf(read).Select(field => field?[DisplayName]?.ToString() ?? string.Empty)];
         }
 
-        /// <summary>The connection the owner's settings page shows it on.</summary>
-        protected async Task<string> TheConnectionOf(string owner)
-        {
-            var connectionId = (await TheSettingsOf(owner))[ConnectionIdMember]?.GetValue<int>();
-            return connectionIds.FirstOrDefault(connection => connection.Value == connectionId).Key ?? $"<connection {connectionId}>";
-        }
-
         /// <summary>Every Information entry about a changed default the saves since the scenario's start wrote.</summary>
         protected IReadOnlyList<string> TheLogEntriesAboutChangedDefaults()
             => [.. whatWasLogged.At(LogEventLevel.Information).Skip(logLinesBeforeTheSave).Where(line => line.Contains(" default ", StringComparison.Ordinal) && line.StartsWith("Connection \"", StringComparison.Ordinal))];
-
-        /// <summary>
-        /// The Teams and Portfolios the save queued: each one the Task Manager listed at some point, or that has
-        /// already finished. The Task Manager only shows what is still waiting or running, so on a fast machine an
-        /// update can be gone before the first look; the refresh history still shows it ran.
-        /// </summary>
-        protected async Task<IReadOnlyList<string>> WhatTheTaskManagerListsSoonAfterTheSave(int expected)
-        {
-            var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
-            var queued = await TheTeamsAndPortfoliosQueuedSinceTheSave([]);
-
-            while (queued.Count < expected && DateTime.UtcNow < deadline)
-            {
-                await Task.Delay(50);
-                queued = await TheTeamsAndPortfoliosQueuedSinceTheSave(queued);
-            }
-
-            return queued;
-        }
-
-        private async Task<List<string>> TheTeamsAndPortfoliosQueuedSinceTheSave(IReadOnlyList<string> seenSoFar)
-        {
-            var listedNow = await TheTeamsAndPortfoliosInTheTaskManager();
-            var alreadyRan = (await TheRefreshHistorySinceTheSave()).Select(entry => entry.EntityName);
-            return [.. seenSoFar.Concat(listedNow).Concat(alreadyRan).Distinct(StringComparer.Ordinal)];
-        }
 
         /// <summary>Each update run since the save, as "name Mode", once the queue has gone quiet.</summary>
         protected async Task<IReadOnlyList<string>> WhatRanSinceTheSave(params string[] waitingFor)
@@ -1113,19 +949,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConfigureOncePerConnection
         private static StringContent AsJson(JsonObject body) => new(body.ToJsonString(), Encoding.UTF8, JsonMediaType);
 
         // --- Reading the Task Manager and the refresh history ---
-
-        private async Task<List<string>> TheTeamsAndPortfoliosInTheTaskManager()
-        {
-            using var response = await Client.GetAsync(new Uri(TaskListRoute, UriKind.Relative));
-            var body = await response.Content.ReadAsStringAsync();
-
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), body);
-
-            using var rows = JsonDocument.Parse(body);
-            return [.. rows.RootElement.EnumerateArray()
-                .Where(row => row.GetProperty("updateType").GetString() is nameof(UpdateType.Team) or nameof(UpdateType.Features))
-                .Select(row => row.GetProperty("name").GetString() ?? "(a row with no name)")];
-        }
 
         /// <summary>One row of Refresh History, as the System Info page reads it.</summary>
         private sealed record ARefreshHistoryRow(int Id, string EntityName, string Mode);
