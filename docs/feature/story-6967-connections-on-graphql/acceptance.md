@@ -75,7 +75,7 @@ A System Admin asks for the list with 3 and with 30 connections, each used by a 
 ```
 
 ```text
-Both answers are complete, with who uses each, and take the same number of database commands.
+Both answers are complete, with who uses each, commands were counted, and both take the same number of database commands.
 ```
 
 ```text
@@ -137,7 +137,7 @@ A System Admin reads and deletes a connection number that does not exist.
 ```
 
 ```text
-Both are answered with not-found.
+Both are answered with not-found and the stored connections stay as they were.
 ```
 
 ```text

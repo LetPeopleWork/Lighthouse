@@ -87,6 +87,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
             {
                 Assert.That(ConnectionsIn(few), Has.Length.EqualTo(3).And.All.EndsWith("used by 1+0"), "WHAT: the list of 3 is wrong. WHY: the cost counts only for a right answer. HOW: answer each connection with its use.");
                 Assert.That(ConnectionsIn(many), Has.Length.EqualTo(30).And.All.EndsWith("used by 1+0"), "WHAT: the list of 30 is wrong. WHY: the cost counts only for a right answer. HOW: answer each connection with its use.");
+                Assert.That(commandsForFew, Is.GreaterThan(0), "WHAT: no database command was counted for the list of 3. WHY: a count that sees nothing is equal for any list and proves no cost. HOW: read the list through the database context whose commands are counted.");
                 Assert.That(commandsForMany, Is.EqualTo(commandsForFew), $"WHAT: 30 connections took {commandsForMany} commands and 3 took {commandsForFew}. WHY: a command per connection makes the page slow. HOW: load the connections, their sign-ins and their use once per request.");
             }
         }
@@ -124,6 +125,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
             {
                 Assert.That(RefusalIn(read), Is.EqualTo("not-found"), "WHAT: reading a missing connection does not say so. WHY: the page must tell it from a failure. HOW: answer the error not-found.");
                 Assert.That(RefusalIn(delete), Is.EqualTo("not-found"), "WHAT: deleting a missing connection does not say so. WHY: nothing was deleted. HOW: answer the error not-found.");
+                Assert.That(ConnectionsStored(), Is.EqualTo(TheUsedAndTheUnusedOne), "WHAT: deleting a missing connection changed what is stored. WHY: the admin is told that nothing was there, while another connection is gone. HOW: remove only the connection that was named, and nothing when there is none.");
             }
         }
 

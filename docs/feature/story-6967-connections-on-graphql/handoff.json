@@ -48,7 +48,7 @@
 "test": "The_list_costs_the_same_number_of_database_commands_for_30_connections_as_for_3",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/ConnectionListAndDeletionOverGraphQlTest.cs"
 },
-"expected": "F534",
+"expected": "F585",
 "stimulus": "F533",
 "user_result": "F535"
 },
@@ -82,7 +82,7 @@
 "test": "A_System_Admin_is_told_that_a_connection_does_not_exist",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/ConnectionListAndDeletionOverGraphQlTest.cs"
 },
-"expected": "F542",
+"expected": "F586",
 "stimulus": "F541",
 "user_result": "F543"
 },
@@ -254,7 +254,7 @@
 "C": 3,
 "D": 15,
 "E": 18,
-"F": 584,
+"F": 586,
 "K": 17,
 "L": 6,
 "P": 14,
@@ -7030,7 +7030,6 @@
 "F531": "The page of one connection shows what the list shows.",
 "F532": "The list itself is wrong.",
 "F533": "A System Admin asks for the list with 3 and with 30 connections, each used by a unit.",
-"F534": "Both answers are complete, with who uses each, and take the same number of database commands.",
 "F535": "The list stays quick when an organisation has many connections.",
 "F536": "Each command is slow, or the fixed number of commands is higher than needed.",
 "F537": "A reader of a unit, then an admin of a unit, asks for the list, for a stored and a missing connection, and deletes a stored and a missing one.",
@@ -7039,7 +7038,6 @@
 "F54": "Between S2 and S5 the create form asks for the sign-in over REST, and its item type step stays on REST until Story 6966 A. The old frontend services lose a method when its last reader moved, and go in S5.",
 "F540": "A right that belongs to a unit is accepted on another field.",
 "F541": "A System Admin reads and deletes a connection number that does not exist.",
-"F542": "Both are answered with not-found.",
 "F543": "The admin learns that the connection is gone and does not take it for a failure.",
 "F544": "The missing connection is also reported as missing to someone without the right.",
 "F545": "The list, one connection and a refused delete are asked for connections that hold secrets.",
@@ -7086,6 +7084,8 @@
 "F582": "The list says refused, not failed.",
 "F583": "Someone without the right is not told to try again.",
 "F584": "The server gives the list to someone without the right.",
+"F585": "Both answers are complete, with who uses each, commands were counted, and both take the same number of database commands.",
+"F586": "Both are answered with not-found and the stored connections stay as they were.",
 "F59": "The app moves off it slice by slice, and then it goes",
 "F6": "Deleting a connection that a unit uses is refused, the dialog says why, and the connection stays",
 "F60": "The set-up helpers keep calling REST",
