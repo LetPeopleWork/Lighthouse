@@ -198,4 +198,36 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+Probe metrics-reports-show words exit=0 on throwaway instance, 3 levels renamed: level 1 (Teams, first/lowest level) items Ticket/Tickets; level 2 (Portfolios) Initiative/Initiatives; level 3 (Programs) Theme/Themes. Then and Now report of level 1 unit Team Zenith, page: 'Tickets closed' ('33 Tickets closed', '31 Tickets closed'), 'Total 33 Tickets', 'Total started 29 Tickets' / 'Total started 30 Tickets'. No 'Work Items', 'Feature', 'Initiative' or 'Theme' word on that page. Its PDF (1 page, A4, read as real PDF): '33 Tickets closed    31 Tickets closed', 'Total started 30 / Tickets', 'Total 33 Tickets', 'Arrivals 1.00 per day' lines; no higher-level word.
+```
+
+```text
+Then and Now report of level 2 unit Project Apollo, page: singular '1 Initiative closed' (both windows), 'Total 1 Initiative', 'Total started 1 Initiative'; no 'Work Items' or 'Feature'. Its PDF (1 page, real PDF): '1 Initiative closed', 'Total started 1 Initiative', 'Total 1 Initiative'. Level 3 Then and Now report of Program Artemis, page and PDF: '0 Themes closed', 'Total 0 Themes', 'Total started 0 Themes', 'No finished Themes in Then/Now' (zero case uses plural Themes).
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+Metrics report on level 2 unit Project Apollo created by Alex in wizard (status 200, report 4, name 'Told apart'), two PBC Over Time sections; second set to Measure 'Initiatives Size'. Measure options listed: Throughput | Work Item Age | WIP | Cycle Time | Arrivals | Initiatives Size. Section row reads 'PBC Over Time (Initiatives Size)'. Rendered report chart shows title 'PBC Over Time (Initiatives Size)' and axis text 'Initiatives Size'. PDF page 1 (real PDF, 1 page) shows heading 'PBC Over Time (Initiatives Size)' and 'Initiatives Size' with its axis labels; 16 of 16 texts found on the page. Features Size chart itself not captured in this run.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+Probe metrics-reports-show words exit=0 on throwaway instance, 3 levels renamed: level 1 (Teams, first/lowest level) items Ticket/Tickets; level 2 (Portfolios) Initiative/Initiatives; level 3 (Programs) Theme/Themes. Then and Now report of level 1 unit Team Zenith, page: 'Tickets closed' ('33 Tickets closed', '31 Tickets closed'), 'Total 33 Tickets', 'Total started 29 Tickets' / 'Total started 30 Tickets'. No 'Work Items', 'Feature', 'Initiative' or 'Theme' word on that page. Its PDF (1 page, A4, read as real PDF): '33 Tickets closed    31 Tickets closed', 'Total started 30 / Tickets', 'Total 33 Tickets', 'Arrivals 1.00 per day' lines; no higher-level word.
+```
