@@ -41,6 +41,7 @@ const expectOnlyThePasswordToBeHidden = () => {
 it("hides a password while it is typed on the connection page, and no other field", () => {
 	render(
 		<ConnectionAuthSection
+			title="Authentication"
 			authOptions={TYPED}
 			selectedAuthMethod={BASIC}
 			keepsStoredSecrets={false}

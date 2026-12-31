@@ -1,3 +1,6 @@
+import { nameOfTracker } from "../../../models/WorkTracking/nameOfTracker";
+import type { WorkTrackingSystemType } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+
 export const COULD_NOT_LOAD_THE_MAPPING = "Could not load the mapping.";
 
 const possessive = (unit: string) => `${unit}'s`;
@@ -21,3 +24,6 @@ export const alreadyOnThisLevelLine = (type: string) =>
 	`${type} is already on this level.`;
 
 export const NEEDS_A_NAME = "Needs a name";
+
+export const nothingToMapLine = (tracker: WorkTrackingSystemType) =>
+	`${nameOfTracker(tracker)} does not use types; nothing to map.`;

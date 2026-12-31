@@ -11,11 +11,13 @@ import {
 	fieldOfAddressNote,
 	isAddressField,
 	nameOfField,
+	placeholderOf,
 	resolveAuthOptionHelperText,
 	secretCannotBeRead,
 } from "./connectionFormRules";
 
 interface ConnectionAuthSectionProps {
+	title: string;
 	authOptions: IWorkTrackingSystemOption[];
 	selectedAuthMethod: IAuthenticationMethod | null;
 	/** Whether a secret left empty keeps the stored one. */
@@ -30,6 +32,7 @@ interface ConnectionAuthSectionProps {
 }
 
 const ConnectionAuthSection: React.FC<ConnectionAuthSectionProps> = ({
+	title,
 	authOptions,
 	selectedAuthMethod,
 	keepsStoredSecrets,
@@ -43,7 +46,7 @@ const ConnectionAuthSection: React.FC<ConnectionAuthSectionProps> = ({
 	return (
 		<Grid size={{ xs: 12 }}>
 			<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
-				Authentication
+				{title}
 			</Typography>
 			<Grid container spacing={2}>
 				{authOptions.map((option) => {
@@ -59,7 +62,7 @@ const ConnectionAuthSection: React.FC<ConnectionAuthSectionProps> = ({
 								placeholder={
 									keepsStoredSecrets && option.isSecret && option.value === ""
 										? "Leave empty to keep existing value"
-										: ""
+										: placeholderOf(option.key)
 								}
 								slotProps={locked ? { input: { readOnly: true } } : undefined}
 								error={secretCannotBeRead(option)}

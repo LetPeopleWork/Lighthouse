@@ -13,7 +13,7 @@ import { useUsageDataEventDetector } from "./usageDataEvents";
 import {
 	usageDataReportSectionsFor,
 	usageDataReportTemplateOf,
-	usageDataWorkTrackingSystemFor,
+	usageOfConnecting,
 	useUsageDataReporter,
 } from "./usageDataReporter";
 
@@ -95,23 +95,24 @@ const everythingHandedIn = (usageDataService: IUsageDataService) =>
 		.mocked(usageDataService.postEvents)
 		.mock.calls.flatMap(([, events]) => events);
 
-describe("usageDataWorkTrackingSystemFor", () => {
-	// The only event in the set that carries anything beyond its name, so the only place a wrong
-	// answer would be a wrong number rather than an obvious break. The two lists spell the same
-	// names today and are separate on purpose, which is exactly the arrangement where a mistranslation
-	// would go unnoticed.
-	it.each([
-		["AzureDevOps"],
-		["Jira"],
-		["Linear"],
-		["Csv"],
-		["ServiceNow"],
-	] as const)("discloses %s as itself", (system) => {
-		expect(usageDataWorkTrackingSystemFor(system)).toBe(system);
-	});
+describe("usageOfConnecting", () => {
+	// The two lists spell the same names today and are separate on purpose, which is exactly the
+	// arrangement where a mistranslation would go unnoticed.
+	it.each(["AzureDevOps", "Jira", "Linear", "Csv", "ServiceNow"] as const)(
+		"discloses a new %s connection as itself",
+		(workTrackingSystem) => {
+			expect(usageOfConnecting({ id: null, workTrackingSystem })).toEqual({
+				name: UsageDataEventName.WorkTrackingSystemConnected,
+				workTrackingSystem,
+			});
+		},
+	);
 
-	it("says nothing about a tracker that is not offered to users yet", () => {
-		expect(usageDataWorkTrackingSystemFor("KanbanAsCode")).toBeNull();
+	it.each([
+		["a tracker that is not offered to users yet", null, "KanbanAsCode"],
+		["a connection that was only changed", 7, "Jira"],
+	] as const)("says nothing about %s", (_, id, workTrackingSystem) => {
+		expect(usageOfConnecting({ id, workTrackingSystem })).toBeNull();
 	});
 });
 

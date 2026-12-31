@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
         {
             var newConnection = new WorkTrackingSystemConnection
             {
-                Name = $"New {workTrackingSystem} Connection",
+                Name = $"New {NameOf(workTrackingSystem)} Connection",
                 WorkTrackingSystem = workTrackingSystem,
                 AuthenticationMethodKey = AuthenticationMethodKeys.GetDefaultForSystem(workTrackingSystem),
             };
@@ -38,6 +38,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
 
             return newConnection;
         }
+
+        private static string NameOf(WorkTrackingSystems tracker)
+            => tracker == WorkTrackingSystems.KanbanAsCode ? "Kanban as Code (git Repo)" : tracker.ToString();
 
         public WorkTrackingSystemConnection CreateDemoConnection(AdditionalFieldDefinition estimationField)
         {

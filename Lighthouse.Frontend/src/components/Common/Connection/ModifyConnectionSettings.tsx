@@ -20,6 +20,7 @@ import { connectionMappingPathFor } from "../../../models/Settings/settingsAreas
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { IConnectionValidationResult } from "../../../models/WorkTracking/ConnectionValidationResult";
 import type { EnteredConnection } from "../../../models/WorkTracking/EnteredConnection";
+import { nameOfTracker } from "../../../models/WorkTracking/nameOfTracker";
 import type { TrackerTemplate } from "../../../models/WorkTracking/TrackerTemplate";
 import type {
 	IAuthenticationMethod,
@@ -44,6 +45,7 @@ import {
 	judgeConnectionForm,
 	keepsStoredSecrets,
 	type LoadedSignIn,
+	signInWordsOf,
 	withValue,
 } from "./connectionFormRules";
 import OAuthPremiumNotice from "./OAuthPremiumNotice";
@@ -283,6 +285,9 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 		setName(event.target.value);
 	};
 
+	const signInWords = signInWordsOf(
+		selectedWorkTrackingSystem?.workTrackingSystem,
+	);
 	const usesOAuth = isOAuthMethod(selectedAuthMethod);
 	const showAuthFields =
 		showAuthSection &&
@@ -366,7 +371,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 											key={system.workTrackingSystem}
 											value={system.workTrackingSystem}
 										>
-											{system.workTrackingSystem}
+											{nameOfTracker(system.workTrackingSystem)}
 										</MenuItem>
 									))}
 								</Select>
@@ -380,7 +385,13 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 								label={workTrackingSystemTerm}
 								fullWidth
 								disabled
-								value={selectedWorkTrackingSystem?.workTrackingSystem ?? ""}
+								value={
+									selectedWorkTrackingSystem
+										? nameOfTracker(
+												selectedWorkTrackingSystem.workTrackingSystem,
+											)
+										: ""
+								}
 								slotProps={{ input: { readOnly: true } }}
 							/>
 						</Grid>
@@ -396,6 +407,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 								}
 								selectedKey={selectedAuthMethod?.key ?? ""}
 								canUsePremiumFeatures={canUsePremiumFeatures}
+								label={signInWords.choice}
 								onChange={handleAuthMethodKeyChange}
 							/>
 						</Grid>
@@ -411,6 +423,7 @@ const ModifyConnectionSettings: React.FC<ModifyConnectionSettingsProps> = ({
 
 					{showAuthFields && (
 						<ConnectionAuthSection
+							title={signInWords.fields}
 							authOptions={authOptions}
 							selectedAuthMethod={selectedAuthMethod}
 							keepsStoredSecrets={keepsStoredSecrets(signInForm)}

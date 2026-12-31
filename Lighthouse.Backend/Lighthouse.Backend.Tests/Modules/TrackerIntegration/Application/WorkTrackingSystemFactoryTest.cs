@@ -13,9 +13,9 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
     public class WorkTrackingSystemFactoryTest
     {
         [Test]
-        [TestCase(WorkTrackingSystems.Jira)]
-        [TestCase(WorkTrackingSystems.AzureDevOps)]
-        public void CreateDefaultConnectionForWorkTrackingSystem_CreatesDefaultConnection(WorkTrackingSystems workTrackingSystem)
+        [TestCase(WorkTrackingSystems.AzureDevOps, "New AzureDevOps Connection")]
+        [TestCase(WorkTrackingSystems.KanbanAsCode, "New Kanban as Code (git Repo) Connection")]
+        public void CreateDefaultConnectionForWorkTrackingSystem_CreatesDefaultConnection(WorkTrackingSystems workTrackingSystem, string expectedName)
         {
             var subject = CreateSubject();
 
@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(defaultConnection.Id, Is.Zero);
-                Assert.That(defaultConnection.Name, Is.EqualTo($"New {workTrackingSystem} Connection"));
+                Assert.That(defaultConnection.Name, Is.EqualTo(expectedName));
                 Assert.That(defaultConnection.WorkTrackingSystem, Is.EqualTo(workTrackingSystem));
             }
         }

@@ -360,7 +360,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
-					noun="Board"
+					noun="Swimlane"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -371,7 +371,7 @@ describe("BoardWizard", () => {
 
 		await waitFor(() => {
 			expect(
-				screen.getByText("Failed to load boards. Please try again."),
+				screen.getByText("Failed to load swimlanes. Please try again."),
 			).toBeInTheDocument();
 		});
 
@@ -385,7 +385,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
-					noun="Board"
+					noun="Swimlane"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -395,15 +395,15 @@ describe("BoardWizard", () => {
 		);
 
 		await waitFor(() => {
-			expect(screen.getByLabelText("Board")).toBeInTheDocument();
+			expect(screen.getByLabelText("Swimlane")).toBeInTheDocument();
 		});
 
-		await userEvent.click(screen.getByLabelText("Board"));
+		await userEvent.click(screen.getByLabelText("Swimlane"));
 		await userEvent.click(await screen.findByText("Sprint Board"));
 
 		await waitFor(() => {
 			expect(
-				screen.getByText("Failed to read the board. Please try again."),
+				screen.getByText("Failed to read the swimlane. Please try again."),
 			).toBeInTheDocument();
 		});
 

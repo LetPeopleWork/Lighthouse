@@ -11,11 +11,14 @@ import type { IBoardInformation } from "../../models/Boards/BoardInformation";
 import InputGroup from "../Common/InputGroup/InputGroup";
 
 interface BoardInformationDisplayProps {
+	/** What the information is about, as the picker calls it. */
+	noun: string;
 	boardInformation: IBoardInformation | null;
 	loading?: boolean;
 }
 
 const BoardInformationDisplay: React.FC<BoardInformationDisplayProps> = ({
+	noun,
 	boardInformation,
 	loading = false,
 }) => {
@@ -35,7 +38,7 @@ const BoardInformationDisplay: React.FC<BoardInformationDisplayProps> = ({
 			>
 				<CircularProgress />
 				<Typography variant="body2" color="text.secondary">
-					Loading Board Information
+					{`Loading ${noun} Information`}
 				</Typography>
 			</Box>
 		);
@@ -74,7 +77,7 @@ const BoardInformationDisplay: React.FC<BoardInformationDisplayProps> = ({
 	};
 
 	return (
-		<InputGroup title="Board Information" initiallyExpanded={true}>
+		<InputGroup title={`${noun} Information`} initiallyExpanded={true}>
 			<Grid container spacing={2}>
 				<Grid size={{ xs: 12 }}>
 					<Typography

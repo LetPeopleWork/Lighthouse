@@ -3,7 +3,10 @@ import Typography from "@mui/material/Typography";
 import type React from "react";
 import { useContext, useState } from "react";
 import AddItemTypeDialog from "../../../components/Common/ConnectionMapping/AddItemTypeDialog";
-import { COULD_NOT_LOAD_THE_MAPPING } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
+import {
+	COULD_NOT_LOAD_THE_MAPPING,
+	nothingToMapLine,
+} from "../../../components/Common/ConnectionMapping/connectionMappingWords";
 import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
 import { useConnectionMapping } from "../../../hooks/useConnectionMapping";
 import { useLevelWords } from "../../../hooks/useLevelWords";
@@ -55,7 +58,7 @@ const ConnectionMappingPanel: React.FC<{
 	if (!read.usesItemTypes) {
 		return (
 			<Typography variant="body2" sx={{ p: 2 }}>
-				{`${connection.workTrackingSystem} does not use types; nothing to map.`}
+				{nothingToMapLine(connection.workTrackingSystem)}
 			</Typography>
 		);
 	}

@@ -17,10 +17,9 @@ import {
 	useTrackers,
 } from "../../../modules/connections";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
 import {
-	usageDataWorkTrackingSystemFor,
+	usageOfConnecting,
 	useUsageDataReporter,
 } from "../../../services/UsageData/usageDataReporter";
 import { reportFailedNavigation } from "../../../utils/navigation";
@@ -78,16 +77,9 @@ const EditConnectionPage: React.FC = () => {
 		const saved = await connectionsApi.saveConnection(connection);
 		forgetConfiguredConnections();
 
-		// Only a connection being set up, never one being edited. Somebody changing a password on a
-		// connection they have had for a year has not adopted anything.
-		const workTrackingSystem = usageDataWorkTrackingSystemFor(
-			connection.workTrackingSystem,
-		);
-		if (connection.id === null && workTrackingSystem !== null) {
-			reportUsage({
-				name: UsageDataEventName.WorkTrackingSystemConnected,
-				workTrackingSystem,
-			});
+		const usage = usageOfConnecting(connection);
+		if (usage !== null) {
+			reportUsage(usage);
 		}
 
 		return saved;

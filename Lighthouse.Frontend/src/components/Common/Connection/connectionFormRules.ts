@@ -80,12 +80,36 @@ export const isAddressField = (
 	method?.options.some((option) => option.isAddress && option.key === key) ??
 	false;
 
+/** What the form calls the choice of how to sign in, and the section with the fields of that choice. */
+export interface SignInWords {
+	choice: string;
+	fields: string;
+}
+
+const USUAL_SIGN_IN_WORDS: SignInWords = {
+	choice: "Authentication Method",
+	fields: "Authentication",
+};
+
+/** A repository that is open to everyone needs no sign-in, so the choice is about access there. */
+export const signInWordsOf = (
+	tracker: WorkTrackingSystemType | undefined,
+): SignInWords =>
+	tracker === "KanbanAsCode"
+		? { choice: "Access", fields: "Access" }
+		: USUAL_SIGN_IN_WORDS;
+
+/** What an empty field stands for, where that is not plain from its name. */
+export const placeholderOf = (optionKey: string): string =>
+	optionKey === "Branch" ? "default branch" : "";
+
 export type ConnectionStage = "choose" | "configuration" | "itemTypes" | "name";
 
 /** These trackers read no item types the admin could choose, so the step is not shown for them. */
 const TRACKERS_WITHOUT_ITEM_TYPES: ReadonlySet<string> = new Set([
 	"Linear",
 	"Csv",
+	"KanbanAsCode",
 ]);
 
 export const hasItemTypesStage = (tracker: string | undefined): boolean =>

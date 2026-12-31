@@ -44,6 +44,8 @@ import {
 	isOAuthMethod,
 	nameOfField,
 	oauthCallbackUrl,
+	placeholderOf,
+	signInWordsOf,
 	stagesFor,
 	withValue,
 } from "./connectionFormRules";
@@ -468,6 +470,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 						methods={selectedSystem?.availableAuthenticationMethods ?? []}
 						selectedKey={selectedAuthMethod?.key ?? ""}
 						canUsePremiumFeatures={canUsePremiumFeatures}
+						label={signInWordsOf(tracker).choice}
 						onChange={handleAuthMethodChange}
 					/>
 				)}
@@ -504,6 +507,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 						<TextField
 							key={option.key}
 							label={nameOfField(selectedAuthMethod, option.key)}
+							placeholder={placeholderOf(option.key)}
 							type={option.isSecret ? "password" : "text"}
 							fullWidth
 							value={option.value}

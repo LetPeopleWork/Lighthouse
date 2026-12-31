@@ -28,7 +28,7 @@ export class BoardWizard<T> extends BaseWizard<T> {
 	}
 
 	get boardInformationPanel(): Locator {
-		return this.page.getByText("Board InformationQuery");
+		return this.page.getByText(`${this.type} InformationQuery`);
 	}
 
 	get confirmButton(): Locator {

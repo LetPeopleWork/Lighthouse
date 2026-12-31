@@ -34,6 +34,7 @@ const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 	onCancel,
 }) => {
 	const { connectionsApi } = useContext(ApiServiceContext);
+	const nounInASentence = noun.toLowerCase();
 	const [boards, setBoards] = useState<IBoard[]>([]);
 	const [selectedBoard, setSelectedBoard] = useState<IBoard | null>(null);
 	const [boardInformation, setBoardInformation] =
@@ -75,14 +76,24 @@ const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 		} catch (error_) {
 			console.error("Error loading boards:", error_);
 			if (!isLatest()) return;
-			setError(refusalOr(error_, "Failed to load boards. Please try again."));
+			setError(
+				refusalOr(
+					error_,
+					`Failed to load ${nounInASentence}s. Please try again.`,
+				),
+			);
 			setReadFailed(true);
 		} finally {
 			if (isLatest()) {
 				setLoading(false);
 			}
 		}
-	}, [connectionsApi, workTrackingSystemConnectionId, forgetSelection]);
+	}, [
+		connectionsApi,
+		workTrackingSystemConnectionId,
+		forgetSelection,
+		nounInASentence,
+	]);
 
 	useEffect(() => {
 		if (open) {
@@ -113,7 +124,10 @@ const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 				if (isLatest()) {
 					setBoardInformation(null);
 					setError(
-						refusalOr(error_, "Failed to read the board. Please try again."),
+						refusalOr(
+							error_,
+							`Failed to read the ${nounInASentence}. Please try again.`,
+						),
 					);
 					setReadFailed(true);
 				}
@@ -123,7 +137,7 @@ const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 				}
 			}
 		},
-		[connectionsApi, workTrackingSystemConnectionId],
+		[connectionsApi, workTrackingSystemConnectionId, nounInASentence],
 	);
 
 	const handleBoardChange = useCallback(
@@ -172,16 +186,17 @@ const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 								<TextField
 									{...params}
 									label={noun}
-									placeholder={`Search for a ${noun.toLowerCase()}...`}
+									placeholder={`Search for a ${nounInASentence}...`}
 									fullWidth
 									margin="normal"
 								/>
 							)}
 							isOptionEqualToValue={(option, value) => option.id === value.id}
 							disabled={boards.length === 0}
-							noOptionsText={`No ${noun.toLowerCase()}s available`}
+							noOptionsText={`No ${nounInASentence}s available`}
 						/>
 						<BoardInformationDisplay
+							noun={noun}
 							boardInformation={boardInformation}
 							loading={fetchingBoardInfo}
 						/>

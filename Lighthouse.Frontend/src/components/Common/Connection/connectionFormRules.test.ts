@@ -8,6 +8,8 @@ import {
 	isFilledIn,
 	judgeConnectionForm,
 	oauthCallbackUrl,
+	placeholderOf,
+	signInWordsOf,
 	stagesFor,
 	withValue,
 } from "./connectionFormRules";
@@ -286,12 +288,30 @@ describe("the fields a tracker can have on top of its own", () => {
 		expect(hasAdditionalFields(tracker)).toBe(true);
 	});
 
-	it.each(["Linear", "Csv", "ServiceNow", null] as const)(
+	it.each(["Linear", "Csv", "ServiceNow", "KanbanAsCode", null] as const)(
 		"%s has none",
 		(tracker) => {
 			expect(hasAdditionalFields(tracker)).toBe(false);
 		},
 	);
+});
+
+describe("the words of a connection form", () => {
+	it.each([
+		["Jira", "Authentication Method", "Authentication"],
+		[undefined, "Authentication Method", "Authentication"],
+		["KanbanAsCode", "Access", "Access"],
+	] as const)(
+		"for %s the way to sign in is called %s and its fields %s",
+		(tracker, choice, fields) => {
+			expect(signInWordsOf(tracker)).toEqual({ choice, fields });
+		},
+	);
+
+	it("an empty branch says which one is read, and other fields say nothing", () => {
+		expect(placeholderOf("Branch")).toBe("default branch");
+		expect(placeholderOf("Repository Url")).toBe("");
+	});
 });
 
 describe("the steps of creating a connection", () => {
@@ -300,6 +320,7 @@ describe("the steps of creating a connection", () => {
 		["Jira", ["choose", "configuration", "itemTypes", "name"]],
 		["Linear", ["choose", "configuration", "name"]],
 		["Csv", ["choose", "configuration", "name"]],
+		["KanbanAsCode", ["choose", "configuration", "name"]],
 	])("for %s are %j", (tracker, stages) => {
 		expect(stagesFor(tracker)).toEqual(stages);
 	});

@@ -7,6 +7,8 @@ export const nameOfTracker = (tracker: WorkTrackingSystemType): string => {
 			return "Azure DevOps";
 		case "Csv":
 			return "CSV";
+		case "KanbanAsCode":
+			return "Kanban as Code (git Repo)";
 		default:
 			return tracker;
 	}

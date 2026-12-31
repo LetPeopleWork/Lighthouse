@@ -438,7 +438,7 @@ describe("ModifyConnectionSettings", () => {
 					.mockResolvedValue(mockExistingConnection),
 			});
 			await waitFor(() => {
-				const systemField = screen.getByDisplayValue("AzureDevOps");
+				const systemField = screen.getByDisplayValue("Azure DevOps");
 				expect(systemField).toHaveAttribute("readonly");
 			});
 		});

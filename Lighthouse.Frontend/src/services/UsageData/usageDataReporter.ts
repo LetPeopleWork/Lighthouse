@@ -10,9 +10,12 @@ import type {
 	UsageDataUpdates,
 	UsageDataWorkTrackingSystem,
 } from "../../models/UsageData/UsageData";
-import type { WorkTrackingSystemType } from "../../models/WorkTracking/WorkTrackingSystemConnection";
+import type {
+	IWorkTrackingSystemConnection,
+	WorkTrackingSystemType,
+} from "../../models/WorkTracking/WorkTrackingSystemConnection";
 import type { ReportMetricKey, ReportTemplateKey } from "../../modules/reports";
-import type { UsageDataEventName } from "../Api/UsageDataEventName";
+import { UsageDataEventName } from "../Api/UsageDataEventName";
 import { notice } from "./usageDataBuffer";
 
 /**
@@ -57,9 +60,25 @@ const asSomethingWeDisclose: Record<
 	KanbanAsCode: null,
 };
 
-export const usageDataWorkTrackingSystemFor = (
-	system: WorkTrackingSystemType,
-): UsageDataWorkTrackingSystem | null => asSomethingWeDisclose[system];
+/**
+ * What saving a connection says, or null when it says nothing. Only one being set up counts: somebody changing a
+ * password on a connection they have had for a year has not adopted anything.
+ */
+export const usageOfConnecting = ({
+	id,
+	workTrackingSystem,
+}: Pick<
+	IWorkTrackingSystemConnection,
+	"id" | "workTrackingSystem"
+>): UsageDataCapabilityUse | null => {
+	const disclosed = asSomethingWeDisclose[workTrackingSystem];
+	return id === null && disclosed !== null
+		? {
+				name: UsageDataEventName.WorkTrackingSystemConnected,
+				workTrackingSystem: disclosed,
+			}
+		: null;
+};
 
 /**
  * Which Type a report is, said in the words usage data publishes. Written out so that a new Type fails
