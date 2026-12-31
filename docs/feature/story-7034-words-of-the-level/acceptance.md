@@ -2,7 +2,223 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+Open the Delivery dialog of a unit on level 3, and of one on level 2, while its items cannot be loaded.
+```
+
+```text
+Couldn't load this Strategy's Goals.; on level 2: Couldn't load this Programme's Epics.
+```
+
+```text
+The dialog names the unit and its items in the words of that level.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryWordsOfTheLevel\.test\.tsx
+
+name the unit and its items when the items cannot be loaded
+
 None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+In the dialog, pick a Release whose items the unit does not track, on level 3 and on level 2.
+```
+
+```text
+Work is tagged against this Release, but none of those Goals are tracked by this Strategy. Widen what the Strategy covers to bring them in.; on level 2 the same with Epics and Programme.
+```
+
+```text
+The release tab names the unit and its items in the words of that level.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryWordsOfTheLevel\.test\.tsx
+
+name them when the unit tracks none of a Release\'s work
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Open the Delivery timeline with a Team the unit does not list and show the Teams, on level 3 and on level 2.
+```
+
+```text
+A Team from outside this Strategy; on level 2: A Team from outside this Programme.
+```
+
+```text
+The timeline names the outsider by the word of the unit's level.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryWordsOfTheLevel\.test\.tsx
+
+call a Team the unit does not list an outsider to the unit
+
+```text
+The Team word is taken from somewhere other than the Terminology while level 1 is named the same there.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Open the dialog and the release tab of a level-3 unit while the levels load or cannot be read, and the dialog of a level-2 unit while they load.
+```
+
+```text
+Level 3: Couldn't load the items., and the release sentence holds no unit or item word and no gap. Level 2: Couldn't load this Programme's Epics.
+```
+
+```text
+No page waits for a word and no wrong or empty word shows.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryWordsOfTheLevel\.test\.tsx
+
+the Delivery dialog while the levels are not read
+
+```text
+The level-3 release sentence with the levels unread is reworded clumsily but holds no word and no gap.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+P3
+
+```text
+Levels read, with the words of the two lowest levels renamed by the organisation.
+```
+
+```text
+The renamed words show on the dialog, the release tab and the timeline.
+```
+
+```text
+The organisation reads its own words.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryWordsOfTheLevel\.test\.tsx
+
+the Deliveries of a Programme
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+Give the rule of the word check planted sources that read the terms or type a unit word, and sources that only look like it, in ordinary and exempt files.
+```
+
+```text
+Each read and each typed word is found; comments, names, module paths, console and error arguments, texts allowed to stay and exempt files are let through.
+```
+
+```text
+A developer who goes around the one entry point gets a failing check.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/tests\/unitWordsRule\.test\.ts
+
+findUnitWords planted sources
+
+```text
+The tree scan leaves a folder out or the list of offenders is allowed to grow; the scan and its list are the crafter's test.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+Ask the word rules for every level's words when the organisation has one level only.
+```
+
+```text
+Just that level is named.
+```
+
+```text
+Nothing names a level the organisation does not have.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/models\/Levels\/wordsOfLevel\.test\.ts
+
+one level only
+
+```text
+Not yet written: the crafter writes this unit test at the design's locator, because no Delivery page exists with one level and the acceptance oracle cannot observe it.
+```
+
+###### Obligations
+
 
 ## Expectations
 

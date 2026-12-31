@@ -1,8 +1,120 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "name the unit and its items when the items cannot be loaded",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx"
+},
+"expected": "F88",
+"stimulus": "F87",
+"user_result": "F89"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "name them when the unit tracks none of a Release's work",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx"
+},
+"expected": "F91",
+"stimulus": "F90",
+"user_result": "F92"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F96",
+"test": "call a Team the unit does not list an outsider to the unit",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx"
+},
+"expected": "F94",
+"stimulus": "F93",
+"user_result": "F95"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F38"
+],
+"still_passes_if": "F100",
+"test": "the Delivery dialog while the levels are not read",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx"
+},
+"expected": "F98",
+"stimulus": "F97",
+"user_result": "F99"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F39"
+],
+"test": "the Deliveries of a Programme",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx"
+},
+"expected": "F102",
+"stimulus": "F101",
+"user_result": "F103"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F107",
+"test": "findUnitWords planted sources",
+"test_path": "Lighthouse.Frontend/src/tests/unitWordsRule.test.ts"
+},
+"expected": "F105",
+"stimulus": "F104",
+"user_result": "F106"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F40"
+],
+"still_passes_if": "F111",
+"test": "one level only",
+"test_path": "Lighthouse.Frontend/src/models/Levels/wordsOfLevel.test.ts"
+},
+"expected": "F109",
+"stimulus": "F108",
+"user_result": "F110"
+}
+]
+},
 "counters": {
 "D": 4,
 "E": 6,
-"F": 86,
+"F": 111,
 "K": 6,
 "L": 1,
 "P": 5,
@@ -795,7 +907,19 @@
 "facts": {
 "F1": "Each text uses the word of the level it speaks about. Where a text is about several levels, it is worded so that it holds for all of them. One entry point gives the words of a unit, and a check fails when code goes around it; the files that do so today are on a list that may only shrink.",
 "F10": "Update all, the overview without access, the access pages, the reports pages, the onboarding steps and the warnings before data is deleted list every level of the organisation.",
+"F100": "The level-3 release sentence with the levels unread is reworded clumsily but holds no word and no gap.",
+"F101": "Levels read, with the words of the two lowest levels renamed by the organisation.",
+"F102": "The renamed words show on the dialog, the release tab and the timeline.",
+"F103": "The organisation reads its own words.",
+"F104": "Give the rule of the word check planted sources that read the terms or type a unit word, and sources that only look like it, in ordinary and exempt files.",
+"F105": "Each read and each typed word is found; comments, names, module paths, console and error arguments, texts allowed to stay and exempt files are let through.",
+"F106": "A developer who goes around the one entry point gets a failing check.",
+"F107": "The tree scan leaves a folder out or the list of offenders is allowed to grow; the scan and its list are the crafter's test.",
+"F108": "Ask the word rules for every level's words when the organisation has one level only.",
+"F109": "Just that level is named.",
 "F11": "Refusals and results from the backend read right on every level, because they name no unit.",
+"F110": "Nothing names a level the organisation does not have.",
+"F111": "Not yet written: the crafter writes this unit test at the design's locator, because no Delivery page exists with one level and the acceptance oracle cannot observe it.",
 "F12": "The question before an update counts the units of every level apart and leaves out levels with none.",
 "F13": "No formal checker is needed: the rules are pure functions over a short finite list, with no state, order of events or timing. Unit tests carry each rule: wordsOfLevel.test.ts (fallback, unread higher level, one level, lists, counts), the free-limit rule's test, unitWords.enforcement.test.ts (the check), the task level test of the update controller.",
 "F14": "One entry point for words: pure rules in Lighthouse.Frontend/src/models/Levels/wordsOfLevel.ts and one thin hook useWords() in src/hooks/useWords.ts that hands them the levels read and getTerm. The word rules answer undefined for 'no word', so each text decides what it shows then.",
@@ -878,7 +1002,20 @@
 "F84": "The check matches only the patterns it was written for; a term read through another name or a text built in another way passes unseen.",
 "F85": "Messages from the backend that a user reads show no unit word, on an installation with any number of levels.",
 "F86": "Only the backend messages a test triggers are checked; a message shown under a rare failure, or in a language or path no test covers, is not seen.",
-"F9": "The activity list, the messages about members, the limit for free users, the page of a unit that is not available, the reason why an item cannot be moved and the upgrade notes use the word of the unit's own level."
+"F87": "Open the Delivery dialog of a unit on level 3, and of one on level 2, while its items cannot be loaded.",
+"F88": "Couldn't load this Strategy's Goals.; on level 2: Couldn't load this Programme's Epics.",
+"F89": "The dialog names the unit and its items in the words of that level.",
+"F9": "The activity list, the messages about members, the limit for free users, the page of a unit that is not available, the reason why an item cannot be moved and the upgrade notes use the word of the unit's own level.",
+"F90": "In the dialog, pick a Release whose items the unit does not track, on level 3 and on level 2.",
+"F91": "Work is tagged against this Release, but none of those Goals are tracked by this Strategy. Widen what the Strategy covers to bring them in.; on level 2 the same with Epics and Programme.",
+"F92": "The release tab names the unit and its items in the words of that level.",
+"F93": "Open the Delivery timeline with a Team the unit does not list and show the Teams, on level 3 and on level 2.",
+"F94": "A Team from outside this Strategy; on level 2: A Team from outside this Programme.",
+"F95": "The timeline names the outsider by the word of the unit's level.",
+"F96": "The Team word is taken from somewhere other than the Terminology while level 1 is named the same there.",
+"F97": "Open the dialog and the release tab of a level-3 unit while the levels load or cannot be read, and the dialog of a level-2 unit while they load.",
+"F98": "Level 3: Couldn't load the items., and the release sentence holds no unit or item word and no gap. Level 2: Couldn't load this Programme's Epics.",
+"F99": "No page waits for a word and no wrong or empty word shows."
 },
 "product": {
 "promises": [

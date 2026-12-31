@@ -156,7 +156,198 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the Delivery dialog of a unit on level 3, and of one on level 2, while its items cannot be loaded.
+</code></pre>
+
+<pre><code>Couldn&#x27;t load this Strategy&#x27;s Goals.; on level 2: Couldn&#x27;t load this Programme&#x27;s Epics.
+</code></pre>
+
+<pre><code>The dialog names the unit and its items in the words of that level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx</p>
+
+<p>name the unit and its items when the items cannot be loaded</p>
+
 <p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>In the dialog, pick a Release whose items the unit does not track, on level 3 and on level 2.
+</code></pre>
+
+<pre><code>Work is tagged against this Release, but none of those Goals are tracked by this Strategy. Widen what the Strategy covers to bring them in.; on level 2 the same with Epics and Programme.
+</code></pre>
+
+<pre><code>The release tab names the unit and its items in the words of that level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx</p>
+
+<p>name them when the unit tracks none of a Release&#x27;s work</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the Delivery timeline with a Team the unit does not list and show the Teams, on level 3 and on level 2.
+</code></pre>
+
+<pre><code>A Team from outside this Strategy; on level 2: A Team from outside this Programme.
+</code></pre>
+
+<pre><code>The timeline names the outsider by the word of the unit&#x27;s level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx</p>
+
+<p>call a Team the unit does not list an outsider to the unit</p>
+
+<pre><code>The Team word is taken from somewhere other than the Terminology while level 1 is named the same there.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Open the dialog and the release tab of a level-3 unit while the levels load or cannot be read, and the dialog of a level-2 unit while they load.
+</code></pre>
+
+<pre><code>Level 3: Couldn&#x27;t load the items., and the release sentence holds no unit or item word and no gap. Level 2: Couldn&#x27;t load this Programme&#x27;s Epics.
+</code></pre>
+
+<pre><code>No page waits for a word and no wrong or empty word shows.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx</p>
+
+<p>the Delivery dialog while the levels are not read</p>
+
+<pre><code>The level-3 release sentence with the levels unread is reworded clumsily but holds no word and no gap.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Levels read, with the words of the two lowest levels renamed by the organisation.
+</code></pre>
+
+<pre><code>The renamed words show on the dialog, the release tab and the timeline.
+</code></pre>
+
+<pre><code>The organisation reads its own words.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx</p>
+
+<p>the Deliveries of a Programme</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Give the rule of the word check planted sources that read the terms or type a unit word, and sources that only look like it, in ordinary and exempt files.
+</code></pre>
+
+<pre><code>Each read and each typed word is found; comments, names, module paths, console and error arguments, texts allowed to stay and exempt files are let through.
+</code></pre>
+
+<pre><code>A developer who goes around the one entry point gets a failing check.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/tests/unitWordsRule.test.ts</p>
+
+<p>findUnitWords planted sources</p>
+
+<pre><code>The tree scan leaves a folder out or the list of offenders is allowed to grow; the scan and its list are the crafter&#x27;s test.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Ask the word rules for every level&#x27;s words when the organisation has one level only.
+</code></pre>
+
+<pre><code>Just that level is named.
+</code></pre>
+
+<pre><code>Nothing names a level the organisation does not have.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/models/Levels/wordsOfLevel.test.ts</p>
+
+<p>one level only</p>
+
+<pre><code>Not yet written: the crafter writes this unit test at the design&#x27;s locator, because no Delivery page exists with one level and the acceptance oracle cannot observe it.
+</code></pre>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 
