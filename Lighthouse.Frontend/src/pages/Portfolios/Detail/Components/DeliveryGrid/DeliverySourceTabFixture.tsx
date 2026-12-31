@@ -210,6 +210,7 @@ export const publishSwitch = () =>
 
 export const renderModal = (
 	deliveryService: MockDeliveryService = createMockDeliveryService(),
+	level?: number,
 ): RenderResult & { deliveryService: MockDeliveryService } => {
 	// The query cache reports an answer on a timer of its own unless told otherwise, so a suite that
 	// waits only for the request to be sent would read the form before the answer reached it.
@@ -224,6 +225,7 @@ export const renderModal = (
 			<DeliveryCreateModal
 				open={true}
 				upperUnit={mockPortfolio}
+				level={level}
 				onClose={vi.fn()}
 				onSave={vi.fn()}
 			/>

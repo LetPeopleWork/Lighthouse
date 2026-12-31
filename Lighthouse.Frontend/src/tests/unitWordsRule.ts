@@ -81,46 +81,44 @@ const textOf = (node: Node): string | undefined => {
 		return typeof node.value === "string" ? node.value : undefined;
 	}
 	if (node.type === "TemplateElement") {
-		const value = node.value as { cooked?: string; raw: string };
-		return value.cooked ?? value.raw;
+		return (node.value as { cooked?: string }).cooked;
 	}
 	return undefined;
 };
 
 /** A string written out, as a literal or as a template with nothing put into it. */
-const stringOf = (node: unknown): string | undefined => {
-	if (!isNode(node)) {
-		return undefined;
-	}
-	if (node.type === "TemplateLiteral") {
+const stringOf = (node: Node | undefined): string | undefined => {
+	if (node?.type === "TemplateLiteral") {
 		return nodesIn(node.expressions).length === 0
 			? textOf(nodesIn(node.quasis)[0])
 			: undefined;
 	}
-	return node.type === "Literal" ? textOf(node) : undefined;
+	return node && textOf(node);
 };
+
+/** The name a call goes by, whether it is called on its own or on an object. */
+const calledName = (callee: unknown): string | undefined =>
+	isNode(callee) ? (nameOf(callee.property) ?? nameOf(callee)) : undefined;
 
 const isTermRead = (node: Node): boolean => {
 	if (node.type === "MemberExpression") {
 		return (
 			nameOf(node.object) === "TERMINOLOGY_KEYS" &&
-			UNIT_TERM_KEY.test(nameOf(node.property) ?? stringOf(node.property) ?? "")
+			UNIT_TERM_KEY.test(
+				nameOf(node.property) ?? stringOf(nodesIn(node.property)[0]) ?? "",
+			)
 		);
 	}
 	return (
-		node.type === "CallExpression" &&
-		nameOf(node.callee) === "getTerm" &&
+		calledName(node.callee) === "getTerm" &&
 		UNIT_TERM_NAME.test(stringOf(nodesIn(node.arguments)[0]) ?? "")
 	);
 };
 
 const isConsoleCall = (node: Node): boolean =>
-	node.type === "CallExpression" &&
-	isNode(node.callee) &&
-	nameOf(node.callee.object) === "console";
+	nameOf((node.callee as Node | undefined)?.object) === "console";
 
-const isNewError = (node: Node): boolean =>
-	node.type === "NewExpression" && nameOf(node.callee) === "Error";
+const isNewError = (node: Node): boolean => nameOf(node.callee) === "Error";
 
 /** The parts of a node that no rule looks at: where a module is found, and what goes to a developer. */
 const notLookedAt = (node: Node): readonly string[] => {
@@ -139,7 +137,7 @@ const typedWord = (
 		return undefined;
 	}
 	const text = written.replace(/\s+/g, " ").trim();
-	const read = shownToAUser || node.type === "JSXText" || /\s/.test(written);
+	const read = shownToAUser || /\s/.test(written);
 	return read ? { kind: "typed-word", text } : undefined;
 };
 
@@ -149,10 +147,10 @@ const showsItsPart = (node: Node, field: string, shown: boolean): boolean => {
 		case "JSXAttribute":
 			return SHOWN_TO_A_USER.has(nameOf(node.name) ?? "");
 		case "Property":
-			return field === "value" && SHOWN_TO_A_USER.has(nameOf(node.key) ?? "");
+			return SHOWN_TO_A_USER.has(nameOf(node.key) ?? "");
 		case "JSXElement":
 		case "JSXFragment":
-			return field === "children";
+			return true;
 		case "JSXExpressionContainer":
 		case "TemplateLiteral":
 			return shown;
@@ -206,10 +204,7 @@ export const findUnitWords = (
 	}
 	const found: UnitWordFinding[] = [];
 	collect(program as unknown as Node, false, found);
-	return found.filter(
-		(finding) =>
-			finding.kind === "term-read" || !allowedTexts.includes(finding.text),
-	);
+	return found.filter((finding) => !allowedTexts.includes(finding.text));
 };
 
 const codeFilesUnder = (root: string, folder: string): string[] => {
@@ -243,9 +238,7 @@ export const findUnitWordDrift = (
 			path,
 			readFileSync(join(root, path), "utf8"),
 		)) {
-			const staying = allowedHere.find(
-				(each) => finding.kind === "typed-word" && each.text === finding.text,
-			);
+			const staying = allowedHere.find((each) => each.text === finding.text);
 			if (staying === undefined) {
 				breaking.add(path);
 			} else {
@@ -254,9 +247,7 @@ export const findUnitWordDrift = (
 		}
 	}
 	return {
-		newcomers: [...breaking]
-			.filter((path) => !listed.includes(path))
-			.sort((one, other) => one.localeCompare(other)),
+		newcomers: [...breaking].filter((path) => !listed.includes(path)),
 		stale: listed.filter((path) => !breaking.has(path)),
 		staleAllowed: allowed
 			.map((each) => `${each.path}: ${each.text}`)

@@ -237,6 +237,8 @@ interface DialogSetup {
 	featureService?: FeatureServiceDouble;
 	editingDelivery?: IDelivery | null;
 	portfolio?: Portfolio;
+	/** The level of the unit; one that the levels read do not hold has no words. */
+	level?: number;
 	/** Whatever else the scenario answers itself, such as the licence for a suite that reads it for real. */
 	otherServices?: Partial<IApiServiceContext>;
 }
@@ -250,6 +252,7 @@ export const openTheDialog = ({
 	featureService = aFeatureServiceListingNothing(),
 	editingDelivery = null,
 	portfolio = mockPortfolio,
+	level,
 	otherServices = {},
 }: DialogSetup): TheDialog => {
 	const context = createMockApiServiceContext({
@@ -264,6 +267,7 @@ export const openTheDialog = ({
 			<DeliveryCreateModal
 				open={shown.open}
 				upperUnit={shown.portfolio}
+				level={level}
 				editingDelivery={shown.editingDelivery}
 				onClose={vi.fn()}
 				onSave={vi.fn()}

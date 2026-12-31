@@ -104,7 +104,7 @@ describe("DeliveryCreateModal and the one thing it asks for next", () => {
 		await user.type(screen.getByLabelText("Launch Date"), value);
 	};
 
-	const modalOfferingNoSource = () => {
+	const modalOfferingNoSource = (level?: number) => {
 		const deliveryService = createMockDeliveryService();
 		deliveryService.getDeliverySources = vi.fn().mockResolvedValue([]);
 		deliveryService.getRuleSchema = vi.fn().mockResolvedValue({
@@ -120,7 +120,7 @@ describe("DeliveryCreateModal and the one thing it asks for next", () => {
 			maxValueLength: 100,
 		});
 
-		renderModal(deliveryService);
+		renderModal(deliveryService, level);
 		return deliveryService;
 	};
 
@@ -160,6 +160,19 @@ describe("DeliveryCreateModal and the one thing it asks for next", () => {
 
 		await typeTheDate(user, dayOnThisBrowsersCalendar(7));
 		expect(blockingMessage()).toBe("At least one deliverable must be selected");
+	});
+
+	it("asks for a plain item while the level of the unit is not read", async () => {
+		const user = userEvent.setup();
+		modalOfferingNoSource(3);
+
+		await user.type(
+			await screen.findByLabelText("Launch Name"),
+			"Autumn launch",
+		);
+		await typeTheDate(user, dayOnThisBrowsersCalendar(7));
+
+		expect(blockingMessage()).toBe("At least one item must be selected");
 	});
 
 	it("does not treat rules as matched just because the tab was opened", async () => {

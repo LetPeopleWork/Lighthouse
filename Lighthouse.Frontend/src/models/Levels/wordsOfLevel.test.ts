@@ -61,3 +61,12 @@ describe("the words of a level that is not read", () => {
 		]);
 	});
 });
+
+describe("the words of a level that is read", () => {
+	it("are the leaf unit's own, not the Terminology's", () => {
+		expect(unitWordsOfLevel([CREW], 1, theTermItself)).toEqual({
+			unitSingular: "Crew",
+			unitPlural: "Crews",
+		});
+	});
+});

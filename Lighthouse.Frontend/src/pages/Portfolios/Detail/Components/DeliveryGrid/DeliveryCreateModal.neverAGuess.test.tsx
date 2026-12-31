@@ -298,6 +298,19 @@ describe("when the ways to pick could not be checked", () => {
 		expect(theRuleBasedTab()).toBeEnabled();
 	});
 
+	it("the notice names no unit while the level of the unit is not read", async () => {
+		const { deliveryService, sources } = withSourcesStillOnTheirWay();
+		openTheDialog({ deliveryService, level: 3 });
+
+		await whenTheServerFails(sources);
+
+		expect(
+			await screen.findByText(
+				"Couldn't check what the connection offers. Close this dialog and open it again to retry.",
+			),
+		).toBeInTheDocument();
+	});
+
 	it("reopening the dialog asks again, and the Jira Release tab appears once they answer while the notice goes", async () => {
 		const { deliveryService, sources } = withSourcesStillOnTheirWay();
 		const dialog = openTheDialog({ deliveryService });
