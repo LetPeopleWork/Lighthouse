@@ -205,6 +205,9 @@ const theServer = ({
 			name: NorthwindJira,
 			workTrackingSystem: "Jira",
 			authenticationMethodKey: "jira.cloud",
+			usedBy: { teams: 0, portfolios: 0 },
+			additionalFieldDefinitions: [],
+			writeBackMappingDefinitions: [],
 		},
 	]);
 	connectionsApi.getTrackers.mockResolvedValue(supportedSystems);
@@ -278,7 +281,7 @@ const whenTheyOpen = (address: string, instance: Instance = {}) => {
 	const services = theServer(instance);
 	const queryClient = aQueryClient();
 	// The list on System, Connections was read before they set off, so it is the list that can go stale.
-	queryClient.setQueryData(["configuredConnections"], []);
+	queryClient.setQueryData(["connections"], []);
 	inTheApp(
 		anInstanceWhere(services, instance.isSystemAdmin),
 		queryClient,
@@ -358,14 +361,14 @@ const theBackLinkLeadsToTheConnectionsTab = async () =>
 const theListOfConnectionsMustBeAskedForAgain = (queryClient: QueryClient) =>
 	waitFor(() =>
 		expect(
-			queryClient.getQueryData(["configuredConnections"]),
+			queryClient.getQueryData(["connections"]),
 			"The remembered list of connections must be dropped, or System, Connections shows the list from before the change.",
 		).toBeUndefined(),
 	);
 
 const theListOfConnectionsIsStillRemembered = (queryClient: QueryClient) =>
 	expect(
-		queryClient.getQueryData(["configuredConnections"]),
+		queryClient.getQueryData(["connections"]),
 		"Nothing changed, so the remembered list should be left alone.",
 	).toEqual([]);
 

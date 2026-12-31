@@ -17,6 +17,7 @@ import {
 	useNavigate,
 } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ListedConnection } from "../../../modules/connections";
 // The routes load these pages lazily; importing them here loads them before any test runs, so the first test does not pay for it.
 import "../SettingsAreaPage";
 import "../../Connections/Edit/EditConnection";
@@ -81,7 +82,7 @@ const READER: Access = { isSystemAdmin: false, isRbacEnabled: true };
 const THEIR_WORD = "Tracker";
 const THEIR_WORD_PLURAL = "Trackers";
 
-type StoredConnection = WorkTrackingSystemConnection & { id: number };
+type StoredConnection = WorkTrackingSystemConnection & ListedConnection;
 
 const aConnection = (
 	id: number,
@@ -98,7 +99,12 @@ const aConnection = (
 			authenticationMethodKey:
 				workTrackingSystem === "Jira" ? "jira.oauth" : "ado.pat",
 		}),
-		{ id, requiresReconnect },
+		{
+			id,
+			requiresReconnect,
+			usedBy: { teams: 0, portfolios: 0 },
+			writeBackMappingDefinitions: [],
+		},
 	);
 
 const NORTHWIND_JIRA_NEEDING_RECONNECT = aConnection(

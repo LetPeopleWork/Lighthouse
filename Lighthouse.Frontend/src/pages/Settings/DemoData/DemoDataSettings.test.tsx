@@ -142,7 +142,7 @@ describe("DemoDataSettings", () => {
 		mockDemoDataService.loadScenario.mockResolvedValue(undefined);
 
 		const queryClient = new QueryClient();
-		queryClient.setQueryData(["configuredConnections"], []);
+		queryClient.setQueryData(["connections"], []);
 		renderDemoData(queryClient);
 
 		await waitFor(() => {
@@ -168,7 +168,7 @@ describe("DemoDataSettings", () => {
 		});
 		await waitFor(() =>
 			expect(
-				queryClient.getQueryData(["configuredConnections"]),
+				queryClient.getQueryData(["connections"]),
 				"The empty list from before the load must not be shown as current on System, Connections",
 			).toBeUndefined(),
 		);

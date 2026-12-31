@@ -408,13 +408,13 @@ describe("OverviewDashboard", () => {
 			},
 			{ connections: [makeReconnectingConnection(102, "Stale Jira", true)] },
 		);
-		queryClient.setQueryData(["configuredConnections"], []);
+		queryClient.setQueryData(["connections"], []);
 
 		fireEvent.click(await screen.findByRole("button", { name: /Reconnect/i }));
 
 		await waitFor(() =>
 			expect(
-				queryClient.getQueryData(["configuredConnections"]),
+				queryClient.getQueryData(["connections"]),
 				"System, Connections must ask again after a reconnect, or it keeps showing the connection as needing one",
 			).toBeUndefined(),
 		);

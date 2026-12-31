@@ -25,6 +25,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
                 : new AdditionalFieldsOutcome.Read(FieldsOf(connection), connection.ConcurrencyToken));
         }
 
+        public IReadOnlyDictionary<int, IReadOnlyList<AdditionalFieldDefinition>> ByConnection()
+            => connectionReader.All().ToDictionary(connection => connection.Id, FieldsOf);
+
         public async Task<AdditionalFieldsOutcome> Set(int connectionId, IReadOnlyList<AdditionalFieldDefinition> fields, Guid concurrencyToken, bool startUpdates, CancellationToken cancellationToken)
         {
             var save = await connectionSaveService.Open(connectionId, cancellationToken);

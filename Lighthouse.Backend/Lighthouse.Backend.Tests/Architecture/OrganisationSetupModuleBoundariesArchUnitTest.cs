@@ -51,7 +51,10 @@ namespace Lighthouse.Backend.Tests.Architecture
             [
                 "DefaultOptionalFeatureApplier", "FeatureOrderingApplier", "IOptionalFeatureApplier", "OptionalFeatureApplierRegistry",
             ],
-            ["Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl"] = ["ConnectionChangeFields", "ConnectionEditInput", "ConnectionPayload", "ConnectionRefusal", "ConnectionRefusalReason", "NewConnectionInput", "ConnectionUsageAnswer", "ConnectionUsageField", "ConnectionUsageLoader", "UnitQuery", "UnitType"],
+            ["Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl"] = ["ConnectionChangeFields", "ConnectionEditInput", "ConnectionPayload", "ConnectionRefusal", "ConnectionRefusalReason", "NewConnectionInput", "ConnectionUsageAnswer", "ConnectionUsageField", "ConnectionUsageLoader", "UnitQuery", "UnitType",
+                "AdditionalField", "AdditionalFieldInput", "AdditionalFieldsEditInput", "AdditionalFieldsField", "AdditionalFieldsLoader", "AdditionalFieldsPayload", "SaveAdditionalFieldsField",
+                "SaveWriteBackMappingsField", "WriteBackLevel", "WriteBackMapping", "WriteBackMappingInput", "WriteBackMappingsEditInput", "WriteBackMappingsField", "WriteBackMappingsLoader", "WriteBackMappingsPayload",
+            ],
         };
 
         // Set-up's Application reaches no database type and no layer below it. The list only shrinks.

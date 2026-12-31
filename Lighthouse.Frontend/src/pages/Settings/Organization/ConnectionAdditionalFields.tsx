@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import type React from "react";
-import { useContext, useState } from "react";
+import { useState } from "react";
 import UpdateQuestion, {
 	type WhyUpdate,
 } from "../../../components/Common/Connection/UpdateQuestion";
@@ -10,15 +10,14 @@ import {
 	whyUpdate,
 } from "../../../components/Common/Connection/whatASaveAsks";
 import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
-import { useRefreshConfiguredConnections } from "../../../hooks/useConfiguredConnections";
 import { UsageDataUpdates } from "../../../models/UsageData/UsageData";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
-import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { MappedConnection } from "../../../modules/connections";
 import {
 	useConnectionAdditionalFields,
 	useReadWriteBackAgain,
+	useRefreshConnections,
 } from "../../../modules/connections";
-import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import AdditionalFieldsEditor from "../Connections/AdditionalFieldsEditor";
@@ -40,13 +39,12 @@ interface Asking {
 
 /** A connection's Additional Fields, each change saved on its own. */
 const ConnectionAdditionalFields: React.FC<{
-	connection: IWorkTrackingSystemConnection;
+	connection: MappedConnection;
 }> = ({ connection }) => {
 	const connectionId = connection.id ?? 0;
 	const read = useConnectionAdditionalFields(connectionId);
 	const readWriteBackAgain = useReadWriteBackAgain(connectionId);
-	const { workTrackingSystemService } = useContext(ApiServiceContext);
-	const refreshConnections = useRefreshConfiguredConnections();
+	const refreshConnections = useRefreshConnections();
 	const reportUsage = useUsageDataReporter();
 	const [asking, setAsking] = useState<Asking | undefined>(undefined);
 	// Cancel only hides the question, so it fades out; an answer takes it away at once.
@@ -62,7 +60,7 @@ const ConnectionAdditionalFields: React.FC<{
 	): Promise<boolean> => {
 		setSaving(true);
 		try {
-			await workTrackingSystemService.saveAdditionalFields(connectionId, {
+			await read.save({
 				fields,
 				concurrencyToken,
 				startUpdates,

@@ -11,10 +11,6 @@ import DataOverviewTable from "../../components/Common/DataOverviewTable/DataOve
 import FilterBar from "../../components/Common/FilterBar/FilterBar";
 import LoadingAnimation from "../../components/Common/LoadingAnimation/LoadingAnimation";
 import OnboardingStepper from "../../components/Common/OnboardingStepper/OnboardingStepper";
-import {
-	CONNECTIONS_REFUSED_MESSAGE,
-	useForgetConfiguredConnections,
-} from "../../hooks/useConfiguredConnections";
 import { useLevels } from "../../hooks/useLevels";
 import { useLicenseRestrictions } from "../../hooks/useLicenseRestrictions";
 import { useRbac } from "../../hooks/useRbac";
@@ -37,6 +33,10 @@ import type { Team } from "../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../models/TerminologyKeys";
 import { isUpperLevel, newUnitAddress } from "../../models/Units/unitAddress";
 import type { IWorkTrackingSystemConnection } from "../../models/WorkTracking/WorkTrackingSystemConnection";
+import {
+	CONNECTIONS_REFUSED_MESSAGE,
+	useForgetConnections,
+} from "../../modules/connections";
 import {
 	type IReportOwner,
 	ownerReportQueryKeysOf,
@@ -104,7 +104,7 @@ const OverviewDashboard: React.FC = () => {
 	const [filterText, setFilterText] = useState(initialFilterText);
 
 	const queryClient = useQueryClient();
-	const forgetConfiguredConnections = useForgetConfiguredConnections();
+	const forgetConfiguredConnections = useForgetConnections();
 	const { getTerm } = useTerminology();
 	const teamTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
 	const portfolioTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);

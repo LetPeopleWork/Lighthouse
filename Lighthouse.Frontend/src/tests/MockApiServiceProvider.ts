@@ -387,6 +387,10 @@ export const createMockConnectionsApi = (
 	checkConnection: vi.fn().mockResolvedValue({ isValid: false }),
 	saveConnection: vi.fn(),
 	deleteConnection: vi.fn().mockResolvedValue(undefined),
+	getAdditionalFields: vi.fn(),
+	saveAdditionalFields: vi.fn(),
+	getWriteBackMappings: vi.fn(),
+	saveWriteBackMappings: vi.fn(),
 });
 
 export const createMockWorkTrackingSystemService =

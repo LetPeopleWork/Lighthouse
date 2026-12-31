@@ -101,6 +101,7 @@ const fabrikamWithWriteBack = (signIn: SignIn, id = 7, name = FABRIKAM) =>
 			supportedDefaults: [],
 		}),
 		{ ...signIn, id },
+		{ usedBy: { teams: 0, portfolios: 0 }, writeBackMappingDefinitions: [] },
 	);
 
 const needingReconnect = <TConnection extends WorkTrackingSystemConnection>(

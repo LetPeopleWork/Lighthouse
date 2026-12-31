@@ -27,34 +27,43 @@ export const useReadWriteBackAgain = (connectionId: number): (() => void) => {
  * they share one version, so one of them saving holds the others.
  */
 export const useConnectionWriteBackMappings = (connectionId: number) => {
-	const { workTrackingSystemService } = useContext(ApiServiceContext);
+	const { connectionsApi } = useContext(ApiServiceContext);
 	const queryClient = useQueryClient();
 	const query = useQuery({
 		queryKey: keyOf(connectionId),
-		queryFn: () => workTrackingSystemService.getWriteBackMappings(connectionId),
+		queryFn: () => connectionsApi.getWriteBackMappings(connectionId),
 		refetchOnWindowFocus: false,
 		// An open dialog must not get another list under it without the admin asking.
 		refetchOnReconnect: false,
 	});
 	const save = useMutation({
 		mutationKey: keyOf(connectionId),
+		// The connection travels with the change, so an answer lands where it was asked from.
 		mutationFn: (change: {
+			of: number;
 			appliesTo: WriteBackAppliesTo;
 			save: ISaveWriteBackMappings;
 		}) =>
-			workTrackingSystemService.saveWriteBackMappings(
-				connectionId,
+			connectionsApi.saveWriteBackMappings(
+				change.of,
 				change.appliesTo,
 				change.save,
 			),
-		onSuccess: (stored) =>
-			queryClient.setQueryData(keyOf(connectionId), stored),
+		onSuccess: async (stored, { of }) => {
+			// A read still on its way holds the list from before this save.
+			await queryClient.cancelQueries({ queryKey: keyOf(of) });
+			queryClient.setQueryData(keyOf(of), stored);
+		},
 	});
+	const { mutateAsync } = save;
 
 	return {
 		...query,
 		readAgain: useReadWriteBackAgain(connectionId),
-		save: save.mutateAsync,
+		save: (change: {
+			appliesTo: WriteBackAppliesTo;
+			save: ISaveWriteBackMappings;
+		}) => mutateAsync({ of: connectionId, ...change }),
 		isSaving: useIsMutating({ mutationKey: keyOf(connectionId) }) > 0,
 	};
 };

@@ -4,7 +4,6 @@ using HotChocolate.Types;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
-using Microsoft.EntityFrameworkCore;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
 {
@@ -22,18 +21,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
 
         [NeedsRight(RbacGuardRequirement.SystemAdmin)]
         [UseResolverScope]
-        public async Task<ConnectionPayload> EditConnection(int id, ConnectionEditInput edit, [Service] ConnectionChanges changes)
-        {
-            try
-            {
-                return Answer(await changes.Edit(edit.Entered(id)));
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                // Someone else's save was written between reading the connection and writing this one.
-                return ConnectionPayload.Refused(ConnectionRefusal.ChangedMeanwhile);
-            }
-        }
+        public Task<ConnectionPayload> EditConnection(int id, ConnectionEditInput edit, [Service] ConnectionChanges changes)
+            => ConnectionRefusal.WhenOvertaken(async () => Answer(await changes.Edit(edit.Entered(id))), ConnectionPayload.Refused);
 
         private static ConnectionPayload Answer(ConnectionChangeOutcome outcome) => outcome switch
         {
@@ -42,7 +31,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
             ConnectionChangeOutcome.SecretNeeded => ConnectionPayload.Refused(ConnectionRefusal.SecretNeeded),
             // Nobody sent a mapping here: one that is stored was accepted before the rule about it existed.
             ConnectionChangeOutcome.NotAccepted.MappingsRefused mappings => ConnectionPayload.Refused(ConnectionRefusal.NotAccepted(mappings.Reasons)),
-            ConnectionChangeOutcome.NotFound => throw new GraphQLException(ErrorBuilder.New().SetMessage("No such connection.").SetCode(UnitRefusalCodes.NotFound).Build()),
+            ConnectionChangeOutcome.NotFound => throw ConnectionRefusal.NoSuchConnection(),
             // The others are about additional fields and defaults, which cannot be sent here.
             _ => throw new UnreachableException($"No answer is written for {outcome.GetType().Name}."),
         };

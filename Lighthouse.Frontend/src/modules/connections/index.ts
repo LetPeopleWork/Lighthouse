@@ -8,6 +8,15 @@ export {
 	showsWriteBack,
 	targetFields,
 } from "./mappings/writeBackRules";
-export type { ListedConnection } from "./reads/connectionFromAnswer";
-export { useConnections } from "./reads/useConnections";
+export type {
+	ListedConnection,
+	MappedConnection,
+} from "./reads/connectionFromAnswer";
+export {
+	CONNECTIONS_REFUSED_MESSAGE,
+	type ConnectionListState,
+	useConnections,
+	useForgetConnections,
+	useRefreshConnections,
+} from "./reads/useConnections";
 export { useTrackers } from "./reads/useTrackers";

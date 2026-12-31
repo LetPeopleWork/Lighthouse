@@ -3,18 +3,18 @@ import type React from "react";
 import { useState } from "react";
 import WriteConsentAlert from "../../../components/Common/Connections/WriteConsentAlert";
 import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
-import { useRefreshConfiguredConnections } from "../../../hooks/useConfiguredConnections";
-import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import type {
 	IWriteBackMappingDefinition,
 	WriteBackAppliesTo,
 } from "../../../models/WorkTracking/WriteBackMappingDefinition";
+import type { MappedConnection } from "../../../modules/connections";
 import {
 	mappingsOfLevel,
 	showsWriteBack,
 	targetFields,
 	type useConnectionAdditionalFields,
 	useConnectionWriteBackMappings,
+	useRefreshConnections,
 } from "../../../modules/connections";
 import WriteBackMappingsEditor from "../Connections/WriteBackMappingsEditor";
 import LevelSectionLabel from "./LevelSectionLabel";
@@ -26,7 +26,7 @@ const NOT_ON_THIS_PLAN =
 	"Write-back mappings are not available on your current plan.";
 
 interface ConnectionWriteBackProps {
-	connection: IWorkTrackingSystemConnection;
+	connection: MappedConnection;
 	appliesTo: WriteBackAppliesTo;
 	/** The tab's own read of the fields a mapping can write into. */
 	fields: ReturnType<typeof useConnectionAdditionalFields>;
@@ -39,7 +39,7 @@ const WriteBackBlock: React.FC<ConnectionWriteBackProps> = ({
 }) => {
 	const connectionId = connection.id ?? 0;
 	const read = useConnectionWriteBackMappings(connectionId);
-	const refreshConnections = useRefreshConfiguredConnections();
+	const refreshConnections = useRefreshConnections();
 	const [refusal, setRefusal] = useState<string | undefined>(undefined);
 
 	// The list and the version both come from what is on screen when the change is made.

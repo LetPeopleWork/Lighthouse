@@ -18,7 +18,7 @@ import { useLevelWords } from "../../../hooks/useLevelWords";
 import type { LevelWords } from "../../../models/Levels/LevelWords";
 import type { IMappingCopyPreview } from "../../../models/Mapping/MappingCopyPreview";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { MappedConnection } from "../../../modules/connections";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
@@ -27,9 +27,9 @@ import { needsItemTypesSentence } from "./needsItemTypesSentence";
 
 interface CopyMappingDialogProps {
 	open: boolean;
-	target: IWorkTrackingSystemConnection;
+	target: MappedConnection;
 	/** The other connections of the same tracker kind as the target. */
-	sources: IWorkTrackingSystemConnection[];
+	sources: MappedConnection[];
 	onClose: () => void;
 	onCopied: () => void;
 }

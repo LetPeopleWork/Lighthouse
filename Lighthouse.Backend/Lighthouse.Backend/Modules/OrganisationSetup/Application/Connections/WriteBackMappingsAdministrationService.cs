@@ -20,6 +20,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
                 : new WriteBackMappingsOutcome.Read([.. connection.WriteBackMappingDefinitions], connection.ConcurrencyToken));
         }
 
+        public IReadOnlyDictionary<int, IReadOnlyList<WriteBackMappingDefinition>> ByConnection()
+            => connectionReader.All().ToDictionary(connection => connection.Id, IReadOnlyList<WriteBackMappingDefinition> (connection) => [.. connection.WriteBackMappingDefinitions]);
+
         public async Task<WriteBackMappingsOutcome> Set(int connectionId, WriteBackAppliesTo appliesTo, IReadOnlyList<WriteBackMappingDefinition> mappings, Guid concurrencyToken, bool premiumFeaturesLicensed, CancellationToken cancellationToken)
         {
             var save = await connectionSaveService.Open(connectionId, cancellationToken);

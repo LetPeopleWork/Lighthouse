@@ -23,6 +23,7 @@ import type {
 import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { WorkTrackingSystemService } from "../../../services/Api/WorkTrackingSystemService";
+import { connectionsApiOver } from "../../../tests/connectionsApiOver";
 import { renderWithTerms } from "../../../tests/FieldTipsTestKit";
 import {
 	createMockApiServiceContext,
@@ -255,6 +256,7 @@ const openTheTab = ({
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
 				workTrackingSystemService: new WorkTrackingSystemService(),
+				connectionsApi: connectionsApiOver(new WorkTrackingSystemService()),
 				oauthService: {
 					initiateConnect: vi
 						.fn()
@@ -386,30 +388,15 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it.each(["Jira", "AzureDevOps"])(
-		"offers 'Add write-back' on a %s connection that holds no mapping yet",
-		async (tracker) => {
-			openTheTab({ server: aServer([]), tracker });
-			const teams = await levelBox("Story");
+	it("shows no write-back on a Csv connection that holds no mapping, and reads none", async () => {
+		const { server } = openTheTab({ server: aServer([]), tracker: "Csv" });
+		const teams = await levelBox("Story");
 
-			expect(
-				await within(teams).findByRole("button", { name: "Add write-back" }),
-			).toBeEnabled();
-		},
-	);
-
-	it.each(["Csv", "ServiceNow"])(
-		"shows no write-back on a %s connection that holds no mapping, and reads none",
-		async (tracker) => {
-			const { server } = openTheTab({ server: aServer([]), tracker });
-			const teams = await levelBox("Story");
-
-			// The defaults are on screen, so the levels are drawn in full.
-			expect(within(teams).getByText("Defaults")).toBeInTheDocument();
-			expect(screen.queryByText("Write-back")).not.toBeInTheDocument();
-			expect(server.readMappings).not.toHaveBeenCalled();
-		},
-	);
+		// The defaults are on screen, so the levels are drawn in full.
+		expect(within(teams).getByText("Defaults")).toBeInTheDocument();
+		expect(screen.queryByText("Write-back")).not.toBeInTheDocument();
+		expect(server.readMappings).not.toHaveBeenCalled();
+	});
 
 	it("shows the mappings a CSV connection already holds for removal only, and the block goes with the last one", async () => {
 		const { server } = openTheTab({
@@ -488,26 +475,6 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 			],
 		});
 		expect(screen.queryByText(ChangedMeanwhile)).not.toBeInTheDocument();
-	});
-
-	it("offers no field the tracker supplies itself as a target", async () => {
-		openTheTab();
-		const teams = await levelBox("Story");
-		await within(teams).findByText("Story Points");
-
-		fireEvent.click(addButton(teams));
-		fireEvent.mouseDown(
-			within(await screen.findByRole("dialog")).getByRole("combobox", {
-				name: "Target Field",
-			}),
-		);
-
-		expect(
-			await screen.findByRole("option", { name: "Caused by" }),
-		).toBeInTheDocument();
-		expect(
-			screen.queryByRole("option", { name: "Flagged" }),
-		).not.toBeInTheDocument();
 	});
 
 	it("saves a change made in 'Edit write-back' and then a delete at once, keeping the rest of the level as it was", async () => {

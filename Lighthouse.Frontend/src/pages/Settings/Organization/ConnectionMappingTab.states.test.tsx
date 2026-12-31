@@ -7,6 +7,7 @@ import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkT
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IConnectionMappingService } from "../../../services/Api/ConnectionMappingService";
+import { connectionsApiOver } from "../../../tests/connectionsApiOver";
 import {
 	createMockApiServiceContext,
 	createMockConnectionMappingService,
@@ -56,6 +57,7 @@ const openTheTab = ({
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
+				connectionsApi: connectionsApiOver(workTrackingSystemService),
 				workTrackingSystemService,
 				connectionMappingService,
 				levelService: { getLevels: vi.fn(levels) },

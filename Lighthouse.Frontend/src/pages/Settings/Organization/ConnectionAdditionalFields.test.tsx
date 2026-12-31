@@ -13,6 +13,7 @@ import { UsageDataUpdates } from "../../../models/UsageData/UsageData";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { WorkTrackingSystemService } from "../../../services/Api/WorkTrackingSystemService";
+import { connectionsApiOver } from "../../../tests/connectionsApiOver";
 import {
 	createMockApiServiceContext,
 	createMockConnectionMappingService,
@@ -132,6 +133,7 @@ const openTheTab = ({
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
 				workTrackingSystemService: new WorkTrackingSystemService(),
+				connectionsApi: connectionsApiOver(new WorkTrackingSystemService()),
 				connectionMappingService: {
 					...createMockConnectionMappingService(),
 					getMapping,

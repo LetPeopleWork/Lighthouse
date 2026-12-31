@@ -16,9 +16,9 @@ import {
 	type SecretState,
 	SecretStates,
 } from "../../../models/WorkTracking/WorkTrackingSystemOption";
+import { mappingFromAnswer } from "../mappings/writeBackMappingsOperations";
 
-/** A connection as the list shows it. What only its edit page needs is not asked for. */
-export type ListedConnection = Pick<
+type NamedConnection = Pick<
 	IWorkTrackingSystemConnection,
 	| "name"
 	| "workTrackingSystem"
@@ -27,8 +27,17 @@ export type ListedConnection = Pick<
 	| "needsWriteConsent"
 > & { id: number };
 
+/** A connection as the list and the mapping tab show it. What only its edit page needs is not asked for. */
+export type ListedConnection = NamedConnection &
+	Required<
+		Pick<
+			IWorkTrackingSystemConnection,
+			"usedBy" | "additionalFieldDefinitions" | "writeBackMappingDefinitions"
+		>
+	>;
+
 /** A connection as its edit page shows it, with the version a change to it has to name. */
-export type StoredConnection = ListedConnection &
+export type StoredConnection = NamedConnection &
 	Pick<IWorkTrackingSystemConnection, "options" | "grantedRights"> & {
 		concurrencyToken: string;
 	};
@@ -59,15 +68,22 @@ const TRACKER_OF_TYPE: Record<WorkTrackingSystemType, Tracker> = {
 	ServiceNow: "SERVICE_NOW",
 };
 
+/** What a screen needs of a connection to show and change how it is mapped. */
+export type MappedConnection = Omit<ListedConnection, "id"> &
+	Pick<IWorkTrackingSystemConnection, "id">;
+
 export const trackerNamed = (type: WorkTrackingSystemType): Tracker =>
 	TRACKER_OF_TYPE[type];
 
-export const connectionFromAnswer = ({
+const namedConnectionFromAnswer = ({
 	id,
 	name,
 	tracker,
 	signIn,
-}: ConnectionsQuery["connections"][number]): ListedConnection => ({
+}: Pick<
+	ConnectionsQuery["connections"][number],
+	"id" | "name" | "tracker" | "signIn"
+>): NamedConnection => ({
 	id,
 	name,
 	workTrackingSystem: TYPE_OF_TRACKER[tracker],
@@ -76,10 +92,23 @@ export const connectionFromAnswer = ({
 	needsWriteConsent: signIn.needsConsent,
 });
 
+export const connectionFromAnswer = (
+	connection: ConnectionsQuery["connections"][number],
+): ListedConnection => ({
+	...namedConnectionFromAnswer(connection),
+	usedBy: {
+		teams: connection.usedBy.leafUnits,
+		portfolios: connection.usedBy.upperUnits,
+	},
+	additionalFieldDefinitions: connection.additionalFields,
+	writeBackMappingDefinitions:
+		connection.writeBackMappings.map(mappingFromAnswer),
+});
+
 export const storedConnectionFromAnswer = (
 	connection: NonNullable<ConnectionQuery["connection"]>,
 ): StoredConnection => ({
-	...connectionFromAnswer(connection),
+	...namedConnectionFromAnswer(connection),
 	concurrencyToken: connection.version,
 	grantedRights:
 		connection.signIn.grantedRights === null

@@ -9,12 +9,14 @@ import ModifyConnectionSettings from "../../../components/Common/Connection/Modi
 import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
 import LoadingAnimation from "../../../components/Common/LoadingAnimation/LoadingAnimation";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
-import { useForgetConfiguredConnections } from "../../../hooks/useConfiguredConnections";
 import { useRbacGate } from "../../../hooks/useRbacGate";
 import { connectionsTabPath } from "../../../models/Settings/settingsAreas";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { EnteredConnection } from "../../../models/WorkTracking/EnteredConnection";
-import { useTrackers } from "../../../modules/connections";
+import {
+	useForgetConnections,
+	useTrackers,
+} from "../../../modules/connections";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -46,7 +48,7 @@ const EditConnectionPage: React.FC = () => {
 
 	const { connectionsApi } = useContext(ApiServiceContext);
 	const reportUsage = useUsageDataReporter();
-	const forgetConfiguredConnections = useForgetConfiguredConnections();
+	const forgetConfiguredConnections = useForgetConnections();
 
 	const connectionId = isNewConnection ? undefined : Number.parseInt(id, 10);
 

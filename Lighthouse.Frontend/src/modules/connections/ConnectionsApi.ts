@@ -4,11 +4,28 @@ import type {
 	SavedConnection,
 } from "../../models/WorkTracking/EnteredConnection";
 import type { TrackerTemplate } from "../../models/WorkTracking/TrackerTemplate";
+import type {
+	IConnectionWriteBackMappings,
+	ISaveWriteBackMappings,
+} from "../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { WriteBackAppliesTo } from "../../models/WorkTracking/WriteBackMappingDefinition";
 import { ApiError } from "../../services/Api/ApiError";
 import { askGraphQl } from "../../services/Api/askGraphQl";
+import type {
+	IConnectionAdditionalFields,
+	ISaveAdditionalFields,
+} from "../../services/Api/WorkTrackingSystemService";
 import { checkConnection } from "./changes/checkConnection";
 import { deleteConnection } from "./changes/deleteConnection";
 import { saveConnection } from "./changes/saveConnection";
+import {
+	readAdditionalFields,
+	saveAdditionalFields,
+} from "./fields/additionalFieldsOperations";
+import {
+	readWriteBackMappings,
+	saveWriteBackMappings,
+} from "./mappings/writeBackMappingsOperations";
 import {
 	connectionFromAnswer,
 	type ListedConnection,
@@ -37,6 +54,23 @@ export interface IConnectionsApi {
 	saveConnection(connection: EnteredConnection): Promise<SavedConnection>;
 	/** Fails with a conflict and the server's sentence while a unit still uses the connection. */
 	deleteConnection(connectionId: number): Promise<void>;
+	getAdditionalFields(
+		connectionId: number,
+	): Promise<IConnectionAdditionalFields>;
+	/** Takes the whole wanted list; fails when nothing was stored. */
+	saveAdditionalFields(
+		connectionId: number,
+		save: ISaveAdditionalFields,
+	): Promise<IConnectionAdditionalFields>;
+	getWriteBackMappings(
+		connectionId: number,
+	): Promise<IConnectionWriteBackMappings>;
+	/** Takes the wanted list of one level and answers the mappings of all; fails when nothing was stored. */
+	saveWriteBackMappings(
+		connectionId: number,
+		appliesTo: WriteBackAppliesTo,
+		save: ISaveWriteBackMappings,
+	): Promise<IConnectionWriteBackMappings>;
 }
 
 export class ConnectionsApi implements IConnectionsApi {
@@ -76,5 +110,32 @@ export class ConnectionsApi implements IConnectionsApi {
 
 	deleteConnection(connectionId: number): Promise<void> {
 		return deleteConnection(connectionId);
+	}
+
+	getAdditionalFields(
+		connectionId: number,
+	): Promise<IConnectionAdditionalFields> {
+		return readAdditionalFields(connectionId);
+	}
+
+	saveAdditionalFields(
+		connectionId: number,
+		save: ISaveAdditionalFields,
+	): Promise<IConnectionAdditionalFields> {
+		return saveAdditionalFields(connectionId, save);
+	}
+
+	getWriteBackMappings(
+		connectionId: number,
+	): Promise<IConnectionWriteBackMappings> {
+		return readWriteBackMappings(connectionId);
+	}
+
+	saveWriteBackMappings(
+		connectionId: number,
+		appliesTo: WriteBackAppliesTo,
+		save: ISaveWriteBackMappings,
+	): Promise<IConnectionWriteBackMappings> {
+		return saveWriteBackMappings(connectionId, appliesTo, save);
 	}
 }

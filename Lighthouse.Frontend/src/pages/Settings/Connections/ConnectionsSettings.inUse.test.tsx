@@ -28,6 +28,8 @@ const northwind = {
 	tracker: "AZURE_DEV_OPS",
 	version: "5f0c1e52-6b0e-4d7e-9a53-0a4c7d1f2b11",
 	highestPlace: null,
+	additionalFields: [],
+	writeBackMappings: [],
 	signIn: {
 		method: "ado.pat",
 		needsReconnect: false,

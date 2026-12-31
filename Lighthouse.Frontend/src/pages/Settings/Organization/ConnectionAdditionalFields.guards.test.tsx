@@ -10,6 +10,7 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import { connectionsApiOver } from "../../../tests/connectionsApiOver";
 import {
 	createMockApiServiceContext,
 	createMockWorkTrackingSystemService,
@@ -58,6 +59,7 @@ const openTheTab = (
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
+				connectionsApi: connectionsApiOver(service),
 				workTrackingSystemService: service,
 			})}
 		>

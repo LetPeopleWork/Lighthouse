@@ -13,6 +13,7 @@ import {
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IConnectionMappingService } from "../../../services/Api/ConnectionMappingService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
+import { connectionsApiOver } from "../../../tests/connectionsApiOver";
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
@@ -175,6 +176,7 @@ const openConnectionMapping = (
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
+				connectionsApi: connectionsApiOver(workTrackingSystemService),
 				rbacService,
 				workTrackingSystemService,
 				connectionMappingService,

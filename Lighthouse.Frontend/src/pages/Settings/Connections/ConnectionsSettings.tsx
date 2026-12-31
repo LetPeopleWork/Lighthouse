@@ -24,18 +24,16 @@ import DataGridBase from "../../../components/Common/DataGrid/DataGridBase";
 import type { DataGridColumn } from "../../../components/Common/DataGrid/types";
 import DeleteConfirmationDialog from "../../../components/Common/DeleteConfirmationDialog/DeleteConfirmationDialog";
 import {
-	CONNECTIONS_REFUSED_MESSAGE,
-	useForgetConfiguredConnections,
-} from "../../../hooks/useConfiguredConnections";
-import {
 	editConnectionPath,
 	newConnectionPath,
 	settingsTabPath,
 } from "../../../models/Settings/settingsAreas";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import {
+	CONNECTIONS_REFUSED_MESSAGE,
 	type ListedConnection,
 	useConnections,
+	useForgetConnections,
 } from "../../../modules/connections";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { reportFailedNavigation } from "../../../utils/navigation";
@@ -287,7 +285,7 @@ const ConnectionsSection: React.FC<{
 
 /** System, Connections: the one place a System Admin sets up, edits and removes connections. */
 const ConnectionsSettings: React.FC = () => {
-	const forgetConnections = useForgetConfiguredConnections();
+	const forgetConnections = useForgetConnections();
 	const { question, isDeleting, ask, cancel, confirm } =
 		useConnectionDeletion(forgetConnections);
 

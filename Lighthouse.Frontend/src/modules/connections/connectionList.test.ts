@@ -67,6 +67,8 @@ const aConnection = (
 		...signIn,
 	},
 	options: [],
+	additionalFields: [],
+	writeBackMappings: [],
 	usedBy: { leafUnits: 0, upperUnits: 0 },
 });
 

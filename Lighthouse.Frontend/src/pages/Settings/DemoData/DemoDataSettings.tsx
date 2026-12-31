@@ -21,9 +21,9 @@ import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import type React from "react";
 import { useContext, useEffect, useId, useState } from "react";
-import { useForgetConfiguredConnections } from "../../../hooks/useConfiguredConnections";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import type { IDemoDataScenario } from "../../../models/DemoData/IDemoData";
+import { useForgetConnections } from "../../../modules/connections";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 
 const DemoDataSettings: React.FC = () => {
@@ -40,7 +40,7 @@ const DemoDataSettings: React.FC = () => {
 	const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 	const { demoDataService } = useContext(ApiServiceContext);
 	const { licenseStatus } = useLicenseRestrictions();
-	const forgetConfiguredConnections = useForgetConfiguredConnections();
+	const forgetConfiguredConnections = useForgetConnections();
 
 	const dialogTitleId = useId();
 	const dialogDescriptionId = useId();

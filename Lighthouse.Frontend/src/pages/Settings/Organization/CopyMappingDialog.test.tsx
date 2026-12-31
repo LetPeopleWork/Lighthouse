@@ -11,6 +11,7 @@ import {
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IConnectionMappingService } from "../../../services/Api/ConnectionMappingService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
+import { connectionsApiOver } from "../../../tests/connectionsApiOver";
 import {
 	createMockApiServiceContext,
 	createMockConnectionMappingService,
@@ -32,19 +33,22 @@ const PLATFORM_TEAM = 11;
 const OPS_TEAM = 12;
 
 const aJira = (id: number, name: string, host: string) =>
-	new WorkTrackingSystemConnection({
-		id,
-		name,
-		workTrackingSystem: "Jira",
-		options: [
-			{
-				key: "url",
-				value: `https://${host}/`,
-				isSecret: false,
-				isOptional: false,
-			},
-		],
-	});
+	Object.assign(
+		new WorkTrackingSystemConnection({
+			id,
+			name,
+			workTrackingSystem: "Jira",
+			options: [
+				{
+					key: "url",
+					value: `https://${host}/`,
+					isSecret: false,
+					isOptional: false,
+				},
+			],
+		}),
+		{ usedBy: { teams: 0, portfolios: 0 }, writeBackMappingDefinitions: [] },
+	);
 
 const theTarget = () =>
 	aJira(TARGET, "Jira writeback", "lpw-writeback.atlassian.net");
@@ -136,6 +140,7 @@ const withTheApi = (
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
+				connectionsApi: connectionsApiOver(workTrackingSystemService),
 				connectionMappingService,
 				terminologyService,
 				workTrackingSystemService,
@@ -439,21 +444,24 @@ const aConnection = (
 	workTrackingSystem: "Jira" | "AzureDevOps" | "Linear",
 	host?: string,
 ) =>
-	new WorkTrackingSystemConnection({
-		id,
-		name,
-		workTrackingSystem,
-		options: host
-			? [
-					{
-						key: "url",
-						value: `https://${host}/`,
-						isSecret: false,
-						isOptional: false,
-					},
-				]
-			: [],
-	});
+	Object.assign(
+		new WorkTrackingSystemConnection({
+			id,
+			name,
+			workTrackingSystem,
+			options: host
+				? [
+						{
+							key: "url",
+							value: `https://${host}/`,
+							isSecret: false,
+							isOptional: false,
+						},
+					]
+				: [],
+		}),
+		{ usedBy: { teams: 0, portfolios: 0 }, writeBackMappingDefinitions: [] },
+	);
 
 const typesByConnection = (id: number) =>
 	id === 3 ? ["Defect"] : ["Story", "Spike"];

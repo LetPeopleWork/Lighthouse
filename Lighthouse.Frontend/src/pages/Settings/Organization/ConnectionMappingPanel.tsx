@@ -8,8 +8,8 @@ import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
 import { useConnectionMapping } from "../../../hooks/useConnectionMapping";
 import { useLevelWords } from "../../../hooks/useLevelWords";
 import type { IMappedLevel } from "../../../models/Mapping/ConnectionMapping";
-import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { WriteBackAppliesTo } from "../../../models/WorkTracking/WriteBackMappingDefinition";
+import type { MappedConnection } from "../../../modules/connections";
 import {
 	useConnectionAdditionalFields,
 	useReadWriteBackAgain,
@@ -28,9 +28,9 @@ type Editing =
 
 /** One connection's mapping: its level rows, and the add and remove dialogs a System Admin edits it with. */
 const ConnectionMappingPanel: React.FC<{
-	connection: IWorkTrackingSystemConnection;
+	connection: MappedConnection;
 	/** The other connections of the same tracker kind, which a mapping can be copied from. */
-	sources: IWorkTrackingSystemConnection[];
+	sources: MappedConnection[];
 }> = ({ connection, sources }) => {
 	const connectionId = connection.id ?? 0;
 	const mapping = useConnectionMapping(connectionId);

@@ -14,6 +14,9 @@ const connectionNamed = (id: number, name: string): ListedConnection => ({
 	name,
 	workTrackingSystem: "AzureDevOps",
 	authenticationMethodKey: "ado.pat",
+	usedBy: { teams: 0, portfolios: 0 },
+	additionalFieldDefinitions: [],
+	writeBackMappingDefinitions: [],
 });
 
 const northwind = connectionNamed(2, "Northwind ADO");

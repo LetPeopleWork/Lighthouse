@@ -13,7 +13,6 @@ import type React from "react";
 import { useContext, useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router";
 import { useBaseUrl } from "../../../hooks/useBaseUrl";
-import { useForgetConfiguredConnections } from "../../../hooks/useConfiguredConnections";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useOAuthPopup } from "../../../hooks/useOAuthPopup";
 import type { IProposedLevel } from "../../../models/Mapping/ProposedLevel";
@@ -29,6 +28,7 @@ import type {
 } from "../../../models/WorkTracking/TrackerTemplate";
 import type { IAuthenticationMethod } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/WorkTrackingSystemOption";
+import { useForgetConnections } from "../../../modules/connections";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import ActionButton from "../ActionButton/ActionButton";
@@ -123,7 +123,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	/** The connection as it was last stored, so that the next save changes that one from its newest version. */
 	const [draft, setDraft] = useState<SavedConnection | null>(null);
 	const { beforeAsking, disregardEarlierAnswers } = useAnswersInTime();
-	const forgetConfiguredConnections = useForgetConfiguredConnections();
+	const forgetConfiguredConnections = useForgetConnections();
 	const [inlineMessage, setInlineMessage] = useState<InlineMessage | null>(
 		null,
 	);

@@ -60,6 +60,16 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
                 .AddDataLoader<ConnectionUsageLoader>()
                 .AddTypeExtension<ConnectionUsageField>()
                 .AddTypeExtension<ConnectionChangeFields>()
+                .AddDataLoader<AdditionalFieldsLoader>()
+                .AddTypeExtension<AdditionalFieldsField>()
+                .AddTypeExtension<SaveAdditionalFieldsField>()
+                .AddInputObjectType<AdditionalFieldsEditInput>(input => input.Name("AdditionalFieldsEdit"))
+                .AddInputObjectType<AdditionalFieldInput>(input => input.Name("AdditionalFieldEntry"))
+                .AddDataLoader<WriteBackMappingsLoader>()
+                .AddTypeExtension<WriteBackMappingsField>()
+                .AddTypeExtension<SaveWriteBackMappingsField>()
+                .AddInputObjectType<WriteBackMappingsEditInput>(input => input.Name("WriteBackMappingsEdit"))
+                .AddInputObjectType<WriteBackMappingInput>(input => input.Name("WriteBackMappingEntry"))
                 .AddInputObjectType<NewConnectionInput>(input => input.Name("NewConnection"))
                 .AddInputObjectType<ConnectionEditInput>(input => input.Name("ConnectionEdit"));
 

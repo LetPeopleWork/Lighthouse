@@ -11,6 +11,24 @@ export const connectionsQuery = graphql(`
 				needsReconnect
 				needsConsent
 			}
+			usedBy {
+				leafUnits
+				upperUnits
+			}
+			additionalFields {
+				id
+				displayName
+				reference
+				isPredefined
+			}
+			writeBackMappings {
+				id
+				level
+				valueSource
+				additionalFieldId
+				targetValueType
+				dateFormat
+			}
 		}
 	}
 `);

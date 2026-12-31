@@ -5,5 +5,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
         ChangedMeanwhile,
         SecretNeeded,
         NotAccepted,
+        NotPremium,
+        FieldInUse,
     }
 }

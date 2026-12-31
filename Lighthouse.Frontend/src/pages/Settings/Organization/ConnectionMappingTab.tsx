@@ -7,9 +7,9 @@ import { useSearchParams } from "react-router";
 import { COULD_NOT_LOAD_THE_MAPPING } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
 import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
 import {
-	useConfiguredConnections,
-	useForgetConfiguredConnections,
-} from "../../../hooks/useConfiguredConnections";
+	useConnections,
+	useForgetConnections,
+} from "../../../modules/connections";
 import ConnectionAdditionalFields from "./ConnectionAdditionalFields";
 import ConnectionMappingPanel from "./ConnectionMappingPanel";
 import LoneSpinner from "./LoneSpinner";
@@ -17,8 +17,8 @@ import MappingSection from "./MappingSection";
 
 /** Organization, Connection mapping: a sub-tab per connection, each with how its item types map onto the levels. */
 const ConnectionMappingTab: React.FC = () => {
-	const connections = useConfiguredConnections();
-	const forgetConnections = useForgetConfiguredConnections();
+	const connections = useConnections();
+	const forgetConnections = useForgetConnections();
 	// A link from a connection's page names that connection, so its sub-tab opens first.
 	const [searchParams] = useSearchParams();
 	// A number that names no connection, or none at all, leaves the first one open.

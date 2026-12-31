@@ -20,6 +20,13 @@ type Mutation {
     @cost(weight: "10")
   editConnection(id: Int!, edit: ConnectionEdit!): ConnectionPayload!
     @cost(weight: "10")
+  saveAdditionalFields(connectionId: Int!, edit: AdditionalFieldsEdit!): AdditionalFieldsPayload!
+    @cost(weight: "10")
+  saveWriteBackMappings(
+    connectionId: Int!
+    level: Int!
+    edit: WriteBackMappingsEdit!
+  ): WriteBackMappingsPayload! @cost(weight: "10")
   updateForecasts(unit: UnitKey!): UpdateForecastsPayload! @cost(weight: "10")
   createReports(units: [UnitKey!]!, report: NewReport!): BulkCreationPayload!
     @cost(weight: "10")
@@ -38,9 +45,22 @@ type Mutation {
     @cost(weight: "10")
 }
 
+type AdditionalField {
+  id: Int!
+  displayName: String!
+  reference: String!
+  isPredefined: Boolean!
+}
+
 type AdditionalFieldAnswer {
   definitionId: Int!
   value: String
+}
+
+type AdditionalFieldsPayload {
+  fields: [AdditionalField!]
+  version: UUID
+  refusal: ConnectionRefusal
 }
 
 type Backtest {
@@ -94,6 +114,8 @@ type Connection {
   signIn: ConnectionSignIn! @cost(weight: "0")
   options: [ConnectionOption!]! @cost(weight: "0")
   usedBy: ConnectionUsage! @cost(weight: "10")
+  additionalFields: [AdditionalField!]! @cost(weight: "10")
+  writeBackMappings: [WriteBackMapping!]! @cost(weight: "10")
 }
 
 type ConnectionOption {
@@ -903,6 +925,33 @@ type WithinSleShare {
   comparison: MetricComparison!
 }
 
+type WriteBackMapping {
+  id: Int!
+  level: Int!
+  valueSource: WriteBackValueSource!
+  additionalFieldId: Int
+  targetValueType: WriteBackTargetValueType!
+  dateFormat: String
+}
+
+type WriteBackMappingsPayload {
+  mappings: [WriteBackMapping!]
+  version: UUID
+  refusal: ConnectionRefusal
+}
+
+input AdditionalFieldEntry {
+  id: Int
+  displayName: String!
+  reference: String!
+}
+
+input AdditionalFieldsEdit {
+  version: UUID!
+  fields: [AdditionalFieldEntry!]!
+  startUpdates: Boolean!
+}
+
 input BacktestInput {
   startDate: LocalDate!
   endDate: LocalDate!
@@ -1034,6 +1083,19 @@ input UnitKey {
   number: Int!
 }
 
+input WriteBackMappingEntry {
+  id: Int
+  valueSource: WriteBackValueSource!
+  additionalFieldId: Int
+  targetValueType: WriteBackTargetValueType!
+  dateFormat: String
+}
+
+input WriteBackMappingsEdit {
+  version: UUID!
+  mappings: [WriteBackMappingEntry!]!
+}
+
 enum BacktestRefusalReason {
   START_TOO_RECENT
   PERIOD_TOO_SHORT
@@ -1058,6 +1120,8 @@ enum ConnectionRefusalReason {
   CHANGED_MEANWHILE
   SECRET_NEEDED
   NOT_ACCEPTED
+  NOT_PREMIUM
+  FIELD_IN_USE
 }
 
 enum ConnectionSecretState {
@@ -1243,6 +1307,25 @@ enum WithinSleVerdict {
   NO_SLE
   TOO_FEW
   MEASURED
+}
+
+enum WriteBackTargetValueType {
+  DATE
+  FORMATTED_TEXT
+}
+
+enum WriteBackValueSource {
+  WORK_ITEM_AGE_CYCLE_TIME
+  FEATURE_SIZE
+  FORECAST_PERCENTILE50
+  FORECAST_PERCENTILE70
+  FORECAST_PERCENTILE85
+  FORECAST_PERCENTILE95
+  SLE_RISK
+  FORECASTED_START_PERCENTILE50
+  FORECASTED_START_PERCENTILE70
+  FORECASTED_START_PERCENTILE85
+  FORECASTED_START_PERCENTILE95
 }
 
 enum XAxisKind {
