@@ -175,7 +175,7 @@ so S1 passes the level down to `DeliveryCreateModal`. With a higher level not re
 | `useLevelWords` | goes in S2: `useWords().unit(level)` may answer no word, and each of its 22 caller files says what it shows then (D8) |
 | `useLevelItemWords` | thin adapter over the pure rules for untouched callers, which keep the Feature term while a higher level is not read; a touched caller moves to `useWords` |
 | `useSizeWords`, `ItemSizeWord` | stay; part of the entry point |
-| `useDeliveryItemWords` | stays as the Delivery's loading and failure state, asks `useWords` |
+| `useDeliveryItemWords` | asks `useWords`: levels 1 and 2 have their words at once and never wait (D8). It stays the loading and failure state of a Delivery on a higher level, whose columns have no word to show until the levels are read |
 | `useItemWordsOfUnit` (`modules/reports/unit/wizard/itemWordsOfUnit.ts`) | stays; it only picks item words for charts |
 | `levelsSentence`, `freeLimitSentence` | stay; pure sentences that take words |
 | `joinedWithAnd` (`LevelsBox.tsx:56`), `joinedWithOr` (`levelReach.ts:39`) | move into one pure list helper in `models/Levels`, and both old places call it |
