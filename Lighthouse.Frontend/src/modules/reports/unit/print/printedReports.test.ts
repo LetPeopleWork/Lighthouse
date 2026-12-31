@@ -26,6 +26,8 @@ const reportOn = (ownerLevel: number): IMetricsReport => ({
 const itemWordsOf = (level: number) => ({
 	itemSingular: level === 1 ? "Task" : "Epic",
 	itemPlural: level === 1 ? "Tasks" : "Epics",
+	childItemPlural: "Work Items",
+	hasDefaultSize: false,
 	sizedBy: null,
 });
 

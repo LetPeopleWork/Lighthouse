@@ -3,9 +3,17 @@ import type { IFeatureDependency } from "../../models/FeatureDependency";
 import { featureWarningSentences } from "./featureWarningSentences";
 
 const TERMS = {
-	workItemsTerm: "Work Items",
+	childItemsTerm: "Work Items",
 	featureTerm: "Feature",
 	portfolioTerm: "Portfolio",
+	hasDefaultSize: true,
+};
+
+const RENAMED = {
+	childItemsTerm: "Tickets",
+	featureTerm: "Initiative",
+	portfolioTerm: "Stream",
+	hasDefaultSize: true,
 };
 
 const NOTHING_WRONG = {
@@ -45,11 +53,7 @@ describe("featureWarningSentences", () => {
 	it("names that work in the words this instance uses for the things it names", () => {
 		const warnings = featureWarningSentences(
 			{ ...NOTHING_WRONG, isDoneWithRemainingWork: true },
-			{
-				workItemsTerm: "Tickets",
-				featureTerm: "Initiative",
-				portfolioTerm: "Stream",
-			},
+			RENAMED,
 		);
 
 		expect(warnings).toEqual([
@@ -60,17 +64,37 @@ describe("featureWarningSentences", () => {
 	it("explains a size nobody supplied in the words this instance uses", () => {
 		const warnings = featureWarningSentences(
 			{ ...NOTHING_WRONG, isUsingDefaultFeatureSize: true },
-			{
-				workItemsTerm: "Tickets",
-				featureTerm: "Epic",
-				portfolioTerm: "Stream",
-			},
+			RENAMED,
 		);
 
 		expect(warnings).toEqual([
-			"No child Tickets were found for this Epic. The remaining Tickets displayed are based on the default Epic size specified in the advanced project settings.",
+			"No child Tickets were found for this Initiative. The remaining Tickets displayed are based on the default Initiative size specified in the advanced project settings.",
 		]);
 	});
+
+	it.each([
+		{
+			where: "names the setting on a level that has a default size",
+			hasDefaultSize: true,
+			sentence:
+				"No child Tickets yet for this Initiative. It counts as 0 because default Initiative sizing is off in this Stream's settings.",
+		},
+		{
+			where: "names no setting on a level that has no default size",
+			hasDefaultSize: false,
+			sentence: "No child Tickets yet for this Initiative. It counts as 0.",
+		},
+	])(
+		"explains the 0 of an item with nothing below it, and $where",
+		({ hasDefaultSize, sentence }) => {
+			expect(
+				featureWarningSentences(
+					{ ...NOTHING_WRONG, hasNoChildWorkItemsYet: true },
+					{ ...RENAMED, hasDefaultSize },
+				),
+			).toEqual([sentence]);
+		},
+	);
 
 	it("keeps quiet about a dependency there is nothing wrong with", () => {
 		const warnings = featureWarningSentences(

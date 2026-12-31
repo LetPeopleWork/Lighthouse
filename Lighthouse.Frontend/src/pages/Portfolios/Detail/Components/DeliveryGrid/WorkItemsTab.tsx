@@ -7,6 +7,7 @@ import type {
 } from "../../../../../components/Common/DataGrid/types";
 import FeatureListDataGrid from "../../../../../components/Common/FeatureListDataGrid/FeatureListDataGrid";
 import type { IFeature } from "../../../../../models/Feature";
+import type { FeatureWarningTerms } from "../../../../../utils/features/featureWarningSentences";
 
 interface WorkItemsTabProps {
 	isLoadingFeatures: boolean;
@@ -14,6 +15,7 @@ interface WorkItemsTabProps {
 	columns: DataGridColumn<IFeature & GridValidRowModel>[];
 	deliveryId: number;
 	featuresTerm: string;
+	warningTerms: FeatureWarningTerms;
 	deliveryTerm: string;
 	exportFileName: string;
 	exportTable: (orderedRowIds: GridRowId[]) => DataGridExportTable;
@@ -25,6 +27,7 @@ const WorkItemsTab: React.FC<WorkItemsTabProps> = ({
 	columns,
 	deliveryId,
 	featuresTerm,
+	warningTerms,
 	deliveryTerm,
 	exportFileName,
 	exportTable,
@@ -54,6 +57,7 @@ const WorkItemsTab: React.FC<WorkItemsTabProps> = ({
 				hideCompletedStorageKey={`lighthouse_hide_completed_features_delivery_${deliveryId}`}
 				loading={false}
 				itemsTerm={featuresTerm}
+				warningTerms={warningTerms}
 				emptyStateMessage={`No ${featuresTerm} found`}
 				enableExport={true}
 				exportFileName={exportFileName}

@@ -15400,6 +15400,7 @@
           "isBlocked",
           "isUsingDefaultFeatureSize",
           "lastUpdated",
+          "level",
           "moveBlockReason",
           "name",
           "namedCycleTimes",
@@ -15525,6 +15526,11 @@
             "type": "string",
             "format": "date-time",
             "readOnly": true
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
           },
           "moveBlockReason": {
             "type": "string",

@@ -71,8 +71,8 @@ const inTheRefinementList = () =>
 		{ ...theItem, parentReferenceId: theItem.parentWorkItemReference },
 	);
 
-const inTheItemsDialog = () => {
-	const items = [aWorkItem(theItem), aWorkItem(itsNeighbour)];
+const inTheItemsDialog = (item: Partial<typeof theItem> = {}) => {
+	const items = [aWorkItem({ ...theItem, ...item }), aWorkItem(itsNeighbour)];
 	const { columns } = contextGridLayout("workDistribution", items, {
 		getTerm: (key) => key,
 		parentReferences: ["FERN-5", "MOSS-3"],
@@ -82,13 +82,15 @@ const inTheItemsDialog = () => {
 	));
 };
 
-const inTheReport = () => (
+const inTheReport = (item: Partial<typeof theItem> = {}) => (
 	<ItemListTable
 		unit={{ level: 1, number: 7 }}
 		list={{ columns: ["parent"], orderBy: "name", descending: false }}
 		behind={
 			{
-				viewData: { items: [aWorkItem(theItem), aWorkItem(itsNeighbour)] },
+				viewData: {
+					items: [aWorkItem({ ...theItem, ...item }), aWorkItem(itsNeighbour)],
+				},
 			} as unknown as Parameters<typeof ItemListTable>[0]["behind"]
 		}
 		fields={{ fields: [], isPending: false, isFailed: false }}
@@ -195,12 +197,30 @@ describe("The parent of an item", () => {
 		opensInANewTab(link);
 	});
 
-	it("is a muted 'No Parent' without a link when the item has none", () => {
-		render(inTheFeatureList({ parentWorkItemReference: "" }));
+	it("is its name as plain text when it is known without an address", () => {
+		render(
+			inTheFeatureList(
+				{},
+				parentsKnown({ referenceId: "MOSS-3", name: "Moss garden", url: "" }),
+			),
+		);
 
-		const text = screen.getByText("No Parent");
-		expect(text).toHaveStyle({ color: "rgba(0, 0, 0, 0.6)" });
-		expect(text.closest("a")).toBeNull();
+		expect(screen.getByText("MOSS-3: Moss garden").closest("a")).toBeNull();
+	});
+
+	it("is a muted 'No Parent' without a link wherever the item has none", () => {
+		const without = { parentWorkItemReference: "" };
+		showEverywhere({
+			"Feature list": inTheFeatureList(without),
+			"Items dialog": inTheItemsDialog(without),
+			Report: inTheReport(without),
+		});
+
+		for (const place of ["Feature list", "Items dialog", "Report"]) {
+			const text = within(screen.getByTestId(place)).getByText("No Parent");
+			expect(text, place).toHaveStyle({ color: "rgba(0, 0, 0, 0.6)" });
+			expect(text.closest("a"), place).toBeNull();
+		}
 	});
 
 	it("reads 'No Parent' without a reference, even when a known parent has none either", () => {

@@ -77,7 +77,7 @@ const cellOf = (
 			</Link>
 		);
 	}
-	if (column.id === "parent" && item.parentWorkItemReference) {
+	if (column.id === "parent") {
 		return (
 			<ParentNameCell
 				parentReference={item.parentWorkItemReference}

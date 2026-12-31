@@ -10,7 +10,8 @@ namespace Lighthouse.Backend.API.DTO
 {
     /// <summary>
     /// A row of the list: the same fields as <see cref="FeatureDto"/>, with the same names and shapes, except the
-    /// forecast of each contributing Team, which the grid never reads and which only the Delivery timeline draws.
+    /// forecast of each contributing Team, which the grid never reads and which only the Delivery timeline draws, and the
+    /// level, which the reader of one unit's list knows already.
     /// </summary>
     public class FeatureListRowDto : WorkItemDto
     {

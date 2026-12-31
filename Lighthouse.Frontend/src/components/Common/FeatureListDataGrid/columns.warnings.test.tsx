@@ -4,6 +4,7 @@ import type {
 	IFeatureDependency,
 	NotHonouredReason,
 } from "../../../models/FeatureDependency";
+import { DefaultWarningTerms } from "../../../tests/FeatureListTestKit";
 import { createWarningsColumn } from "./columns";
 
 const aDependency = (
@@ -30,7 +31,10 @@ const aRow = (overrides: Partial<IFeature> = {}): IFeature =>
 	}) as unknown as IFeature;
 
 const sortsAsWarning = (row: IFeature): boolean =>
-	createWarningsColumn().valueGetter?.(undefined, row) as boolean;
+	createWarningsColumn(DefaultWarningTerms).valueGetter?.(
+		undefined,
+		row,
+	) as boolean;
 
 // The column is sorted on, and the sort reads this rather than the icons. A row whose only warning is
 // about a dependency has to sort with the warned rows, or the column quietly stops being a way to find
@@ -131,6 +135,6 @@ describe("createWarningsColumn sorts on everything the icons show", () => {
 	});
 
 	it("stays sortable, which is the whole reason the predicate above exists", () => {
-		expect(createWarningsColumn().sortable).toBe(true);
+		expect(createWarningsColumn(DefaultWarningTerms).sortable).toBe(true);
 	});
 });

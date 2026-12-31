@@ -175,6 +175,21 @@ namespace Lighthouse.Backend.Tests.API.DTO
             }
         }
 
+        [Test]
+        public void An_item_names_the_level_of_the_unit_that_holds_it_and_none_when_no_unit_does()
+        {
+            var holder = new Portfolio { Id = 12, Name = "Strategy" };
+            holder.PlaceOnUpperLevel(LevelId.FromNumber(7));
+            var held = new Feature();
+            held.UpperUnits.Add(holder);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(CreateSubject(held).Level, Is.EqualTo(7));
+                Assert.That(CreateSubject(new Feature()).Level, Is.Null);
+            }
+        }
+
         private (FeatureDto Full, FeatureListRowDto Row) BothDtosFor(Feature feature, IEnumerable<int>? readableUpperUnitIds = null)
         {
             var openToReader = OpenToTheReader.Teams(teamsOfTheTest, readableUpperUnitIds ?? feature.UpperUnits.Select(portfolio => portfolio.Id));

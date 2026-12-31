@@ -10,6 +10,7 @@ import type React from "react";
 import { useContext, useMemo, useRef, useState } from "react";
 import { useFeatureOrdering } from "../../../hooks/useFeatureOrdering";
 import { useHideCompletedFeatures } from "../../../hooks/useHideCompletedFeatures";
+import { termsWithoutALevel } from "../../../hooks/useItemWarningTerms";
 import type { IFeature } from "../../../models/Feature";
 import type { FeatureMoveTarget } from "../../../models/FeatureOrdering";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
@@ -52,8 +53,10 @@ const FeatureListDataGrid: React.FC<FeatureListDataGridProps> = ({
 	exportFileName,
 	exportTable,
 	itemsTerm,
+	warningTerms,
 }) => {
 	const { getTerm } = useTerminology();
+	const terms = warningTerms ?? termsWithoutALevel(getTerm);
 	const featuresTerm = itemsTerm ?? getTerm(TERMINOLOGY_KEYS.FEATURES);
 
 	// The column names whoever owns the order, and the same hook decides whether a row may be moved. The
@@ -122,13 +125,10 @@ const FeatureListDataGrid: React.FC<FeatureListDataGridProps> = ({
 	const gridColumns = [
 		...(showPosition ? [createPositionColumn(positionColumnLabel)] : []),
 		nameColumn,
-		createWarningsColumn(),
+		createWarningsColumn(terms),
 		...(activeWorkColumn ? [activeWorkColumn] : []),
 		...surfaceColumns,
-		createDependsOnColumn({
-			featureTerm: getTerm(TERMINOLOGY_KEYS.FEATURE),
-			portfolioTerm: getTerm(TERMINOLOGY_KEYS.PORTFOLIO),
-		}),
+		createDependsOnColumn(terms),
 		// The two surfaces that show a place are the two that let you change it, so one flag names both
 		// and neither caller passes the menu in.
 		...(showPosition

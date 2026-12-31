@@ -10,6 +10,7 @@ import { Team } from "../models/Team/Team";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IFeatureService } from "../services/Api/FeatureService";
 import { TerminologyProvider } from "../services/TerminologyContext";
+import type { FeatureWarningTerms } from "../utils/features/featureWarningSentences";
 import {
 	createMockApiServiceContext,
 	createMockFeatureService,
@@ -26,6 +27,14 @@ export const DefaultTerms: Record<string, string> = {
 	portfolios: "Portfolios",
 	workItem: "Work Item",
 	workItems: "Work Items",
+};
+
+/** The words the warnings of a fresh install's level 2 are written in. */
+export const DefaultWarningTerms: FeatureWarningTerms = {
+	childItemsTerm: DefaultTerms.workItems,
+	featureTerm: DefaultTerms.feature,
+	portfolioTerm: DefaultTerms.portfolio,
+	hasDefaultSize: true,
 };
 
 /** A tenant that renamed the terms a Features list prints, so a hardcoded default word cannot pass unnoticed. */
@@ -165,24 +174,24 @@ const theTermsAnswer = (terms: Record<string, string>) =>
 		value,
 	}));
 
-/** The levels of a fresh install, with the items of level 2 named in the tenant's words. */
-const theLevelsSpeaking = (itemSingular: string, itemPlural: string) => [
+/** The levels of a fresh install, named in the tenant's words. */
+const theLevelsSpeaking = (terms: Record<string, string>) => [
 	{
 		level: 1,
 		ordinal: 1,
-		unitSingular: "Team",
-		unitPlural: "Teams",
-		itemSingular: "Work Item",
-		itemPlural: "Work Items",
+		unitSingular: terms.team,
+		unitPlural: terms.teams,
+		itemSingular: terms.workItem,
+		itemPlural: terms.workItems,
 		unitCount: 0,
 	},
 	{
 		level: 2,
 		ordinal: 2,
-		unitSingular: "Portfolio",
-		unitPlural: "Portfolios",
-		itemSingular,
-		itemPlural,
+		unitSingular: terms.portfolio,
+		unitPlural: terms.portfolios,
+		itemSingular: terms.feature,
+		itemPlural: terms.features,
 		unitCount: 0,
 	},
 ];
@@ -201,7 +210,7 @@ export const renderAFeatureList = async (
 	{
 		featureService,
 		terms = DefaultTerms,
-		levels = theLevelsSpeaking(terms.feature, terms.features),
+		levels = theLevelsSpeaking(terms),
 	}: {
 		featureService: IFeatureService;
 		terms?: Record<string, string>;

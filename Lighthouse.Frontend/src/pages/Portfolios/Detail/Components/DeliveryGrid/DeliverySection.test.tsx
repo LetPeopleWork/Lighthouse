@@ -90,6 +90,14 @@ vi.mock(
 	}),
 );
 
+vi.mock("../../../../../hooks/useLicenseRestrictions", () => ({
+	useLicenseRestrictions: () => ({
+		licenseStatus: { canUsePremiumFeatures: true },
+	}),
+}));
+
+vi.mock("./timeline/DeliveryGanttChart", () => ({ default: () => null }));
+
 describe("DeliverySection", () => {
 	beforeEach(() => {
 		mockGetFeatureWorkItems.mockReset();
@@ -750,6 +758,14 @@ const whenTheUserOpensTheWorkItemsGrid = (
 	workBelow: number,
 ) => {
 	const { delivery, items } = aDeliveryHolding(itemNames, workBelow);
+	showTheDelivery(level, delivery, items);
+};
+
+const showTheDelivery = (
+	level: number,
+	delivery: Delivery,
+	items: Feature[],
+) => {
 	renderWithQueryClient(
 		<MemoryRouter>
 			<DeliverySection
@@ -807,6 +823,38 @@ describe("DeliverySection on any level", () => {
 			"A level-3 Delivery must not call its items by the Feature term",
 		).not.toBeInTheDocument();
 		thenTheGridHasNoTeamColumn();
+	});
+
+	it("warns in the words of the level and of the one below in the grid, and in the same words on the timeline", async () => {
+		mockGetLevels.mockResolvedValue(THREE_LEVELS);
+		const { delivery, items } = aDeliveryHolding(["Checkout"], 0);
+		items[0].hasNoChildWorkItemsYet = true;
+		items[0].startForecast = {
+			source: "Forecast",
+			percentiles: [WhenForecast.new(70, new Date("2025-02-01"))],
+		};
+		items[0].forecasts = [WhenForecast.new(70, new Date("2025-03-01"))];
+		items[0].dependsOn = [
+			{
+				referenceId: "GL-9",
+				name: "Refunds",
+				url: null,
+				source: "TrackerLink",
+				notHonouredReason: "IgnoredByPortfolio",
+				blockerPositionedBelow: false,
+				isWithheld: false,
+			},
+		];
+		showTheDelivery(3, delivery, items);
+
+		expect(
+			(await screen.findByTestId("warnings")).getAttribute("aria-label"),
+		).toBe("No child Capabilities yet for this Goal. It counts as 0.");
+
+		fireEvent.click(screen.getByRole("tab", { name: "Timeline" }));
+		expect(screen.getByTestId("timeline-chart-note")).toHaveTextContent(
+			"Unit 3 is set to ignore dependencies.",
+		);
 	});
 
 	it("counts Work Items in brackets and shows no Team column on a level-2 Delivery", async () => {

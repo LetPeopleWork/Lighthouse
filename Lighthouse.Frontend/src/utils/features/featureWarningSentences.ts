@@ -17,7 +17,10 @@ export type FeatureWarningInput = {
 };
 
 export type FeatureWarningTerms = DependencyTerms & {
-	workItemsTerm: string;
+	/** The items one level below the warned item. */
+	childItemsTerm: string;
+	/** Whether the item's level has a default size a unit can switch off. */
+	hasDefaultSize: boolean;
 };
 
 /**
@@ -32,11 +35,19 @@ export function featureWarningSentences(
 		hasNoChildWorkItemsYet = false,
 		dependencies = [],
 	}: FeatureWarningInput,
-	{ workItemsTerm, featureTerm, portfolioTerm }: FeatureWarningTerms,
+	{
+		childItemsTerm,
+		featureTerm,
+		portfolioTerm,
+		hasDefaultSize,
+	}: FeatureWarningTerms,
 ): string[] {
-	const doneWithRemainingWorkWarning = `This ${featureTerm} is marked as done but still has remaining ${workItemsTerm}. Please verify if all work has been completed.`;
-	const defaultSizeWarning = `No child ${workItemsTerm} were found for this ${featureTerm}. The remaining ${workItemsTerm} displayed are based on the default ${featureTerm} size specified in the advanced project settings.`;
-	const noChildWorkItemsNote = `No child ${workItemsTerm} yet for this ${featureTerm}. It counts as 0 because default ${featureTerm} sizing is off in this ${portfolioTerm}'s settings.`;
+	const doneWithRemainingWorkWarning = `This ${featureTerm} is marked as done but still has remaining ${childItemsTerm}. Please verify if all work has been completed.`;
+	const defaultSizeWarning = `No child ${childItemsTerm} were found for this ${featureTerm}. The remaining ${childItemsTerm} displayed are based on the default ${featureTerm} size specified in the advanced project settings.`;
+	const whyItCountsAsNothing = hasDefaultSize
+		? ` because default ${featureTerm} sizing is off in this ${portfolioTerm}'s settings`
+		: "";
+	const noChildWorkItemsNote = `No child ${childItemsTerm} yet for this ${featureTerm}. It counts as 0${whyItCountsAsNothing}.`;
 
 	return [
 		...(isDoneWithRemainingWork ? [doneWithRemainingWorkWarning] : []),

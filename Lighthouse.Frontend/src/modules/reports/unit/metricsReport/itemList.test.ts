@@ -71,6 +71,26 @@ describe("The rows of a list", () => {
 		expect(listed(values, { descending: true }).rows).toEqual(down);
 	});
 
+	it("stand by the parent's reference with those without a parent last, whatever the cell calls a missing one", () => {
+		const items = ["", "OAK-2", "ELM-1"].map((parent, index) => ({
+			...item(index + 1, null),
+			parentWorkItemReference: parent,
+		}));
+		const byParent = listColumnsOf(["parent"], {
+			getTerm: (key) => key,
+			fields: [],
+		});
+		const parentsOf = (descending: boolean) =>
+			itemListOf(
+				{ items },
+				{ columns: ["parent"], orderBy: "parent", descending },
+				byParent,
+			).rows.map((row) => row.parentWorkItemReference);
+
+		expect(parentsOf(false)).toEqual(["ELM-1", "OAK-2", ""]);
+		expect(parentsOf(true)).toEqual(["OAK-2", "ELM-1", ""]);
+	});
+
 	it("are the first N after sorting, and every item without a count", () => {
 		expect(listed([1, 3, 2], { descending: true, first: 2 }, 4)).toEqual({
 			rows: [2, 3],

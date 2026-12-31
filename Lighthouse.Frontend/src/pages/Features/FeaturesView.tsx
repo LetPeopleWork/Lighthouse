@@ -11,6 +11,7 @@ import {
 	projectNamesText,
 } from "../../components/Common/FeatureListDataGrid/columns";
 import FeatureListDataGrid from "../../components/Common/FeatureListDataGrid/FeatureListDataGrid";
+import { useItemWarningTermsByLevel } from "../../hooks/useItemWarningTerms";
 import type { IFeature } from "../../models/Feature";
 import { TERMINOLOGY_KEYS } from "../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../services/Api/ApiServiceContext";
@@ -26,6 +27,8 @@ const FeaturesView: React.FC = () => {
 	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
 	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
 	const portfoliosTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIOS);
+
+	const warningTermsOf = useItemWarningTermsByLevel();
 
 	const fetchFeatures = useCallback(async () => {
 		const featureData = await featureService.getAllFeatures();
@@ -73,6 +76,7 @@ const FeaturesView: React.FC = () => {
 				loading={isLoading}
 				emptyStateMessage={`No ${featuresTerm} found`}
 				showPosition
+				warningTerms={(feature) => warningTermsOf(feature.level)}
 				// A move renumbers the whole instance, so the places every row shows are re-read, not patched.
 				onOrderChanged={fetchFeatures}
 			/>

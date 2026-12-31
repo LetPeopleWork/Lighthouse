@@ -18,6 +18,7 @@ import {
 	withheldName,
 } from "../../../utils/dependencies/dependencySentences";
 import { getWorkItemName } from "../../../utils/featureName";
+import type { FeatureWarningTerms } from "../../../utils/features/featureWarningSentences";
 import {
 	CANNOT_FORECAST_SHORT,
 	cannotBeForecast,
@@ -32,7 +33,7 @@ import ParentWorkItemCell, {
 import ActiveWorkIndicator from "./ActiveWorkIndicator";
 import FeatureMoveMenu from "./FeatureMoveMenu";
 import ForecastedStartCell from "./ForecastedStartCell";
-import type { FeatureOrderingBinding } from "./types";
+import type { FeatureOrderingBinding, TermsOfRow } from "./types";
 import WarningsIndicator from "./WarningsIndicator";
 
 type NamedWorkItemRow = GridValidRowModel &
@@ -167,9 +168,14 @@ export const createStateColumn = (): DataGridColumn<
 	renderCell: ({ row }) => <span>{row.state}</span>,
 });
 
-export const createWarningsColumn = (): DataGridColumn<
-	IFeature & GridValidRowModel
-> => ({
+const termsFor = <TTerms extends object>(
+	terms: TermsOfRow<TTerms>,
+	row: IFeature,
+): TTerms => (typeof terms === "function" ? terms(row) : terms);
+
+export const createWarningsColumn = (
+	terms: TermsOfRow<FeatureWarningTerms>,
+): DataGridColumn<IFeature & GridValidRowModel> => ({
 	field: "warnings",
 	headerName: "Warnings",
 	type: "boolean",
@@ -190,6 +196,7 @@ export const createWarningsColumn = (): DataGridColumn<
 			isUsingDefaultFeatureSize={row.isUsingDefaultFeatureSize}
 			hasNoChildWorkItemsYet={row.hasNoChildWorkItemsYet}
 			dependencies={row.dependsOn}
+			terms={termsFor(terms, row)}
 		/>
 	),
 });
@@ -289,7 +296,7 @@ const dependenciesText = (dependencies: IFeatureDependency[]): string =>
 		.join(", ");
 
 export const createDependsOnColumn = (
-	terms: DependencyTerms,
+	terms: TermsOfRow<DependencyTerms>,
 ): DataGridColumn<IFeature & GridValidRowModel> => ({
 	field: "dependsOn",
 	headerName: "Dependencies",
@@ -300,7 +307,7 @@ export const createDependsOnColumn = (
 	// the question the column answers first is which rows are entangled at all.
 	valueGetter: (_, row) => (row.dependsOn ?? []).length,
 	valueFormatter: (_, row) => dependenciesText(row.dependsOn ?? []),
-	renderCell: ({ row }) => renderDependsOn(row, terms),
+	renderCell: ({ row }) => renderDependsOn(row, termsFor(terms, row)),
 });
 
 export const createParentColumn = (

@@ -9,7 +9,8 @@ import { buildDeliveryExportTable } from "./deliveryExportTable";
 
 const TERMS = {
 	deliveryTerm: "Delivery",
-	workItemsTerm: "Work Items",
+	childItemsTerm: "Work Items",
+	hasDefaultSize: true,
 	featureTerm: "Feature",
 	portfolioTerm: "Portfolio",
 	teamTerm: "Team",

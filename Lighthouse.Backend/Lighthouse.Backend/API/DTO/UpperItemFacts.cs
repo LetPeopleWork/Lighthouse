@@ -32,9 +32,8 @@ namespace Lighthouse.Backend.API.DTO
             => facts.SelectMany(fact => ItemOutlook.LeafUnitsWithoutForecastIn(fact.Outlook));
 
         /// <summary>The facts of each of these items that sits above the Teams, by its id; an item that holds Team work has none.</summary>
-        public static async Task<IReadOnlyDictionary<int, UpperItemFacts>> OfTheUpperItemsAmong(IReadOnlyCollection<Feature> features, IUpperItemOutlookReader? upperItemOutlooks, IOrganisationStructureQuery? structureQuery, CancellationToken cancellationToken)
+        public static async Task<IReadOnlyDictionary<int, UpperItemFacts>> OfTheUpperItemsAmong(IReadOnlyCollection<Feature> features, IUpperItemOutlookReader? upperItemOutlooks, StructureRead structure)
         {
-            var structure = await StructureRead.Of(structureQuery, cancellationToken);
             var upperIds = features.Where(feature => feature.IsAboveTheItemsOfLeafUnits(structure.IsRightAboveTheLeaf)).Select(feature => feature.Id).ToList();
             if (upperItemOutlooks is null || upperIds.Count == 0)
             {

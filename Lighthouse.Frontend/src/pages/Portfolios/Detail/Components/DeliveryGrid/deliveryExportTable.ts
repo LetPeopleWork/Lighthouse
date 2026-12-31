@@ -9,7 +9,10 @@ import type { IWhenForecast } from "../../../../../models/Forecasts/WhenForecast
 import { formatLocalDate } from "../../../../../utils/date/localDate";
 import { withheldName } from "../../../../../utils/dependencies/dependencySentences";
 import { getWorkItemName } from "../../../../../utils/featureName";
-import { featureWarningSentences } from "../../../../../utils/features/featureWarningSentences";
+import {
+	type FeatureWarningTerms,
+	featureWarningSentences,
+} from "../../../../../utils/features/featureWarningSentences";
 import {
 	CANNOT_FORECAST_SHORT,
 	isHeldBackByATeam,
@@ -18,11 +21,8 @@ import { featureLikelihoodLabel } from "../../../../../utils/forecast/featureLik
 import { formatLikelihood } from "../../../../../utils/forecast/formatLikelihood";
 
 /** The words this instance uses, so an exported file reads in the reader's own vocabulary. */
-export interface DeliveryExportTerms {
+export interface DeliveryExportTerms extends FeatureWarningTerms {
 	deliveryTerm: string;
-	workItemsTerm: string;
-	featureTerm: string;
-	portfolioTerm: string;
 	teamTerm: string;
 }
 
@@ -180,7 +180,7 @@ export function buildDeliveryExportTable(
 
 const archivedDeliveryRow = (
 	archived: ArchivedDelivery,
-	{ deliveryTerm }: DeliveryExportTerms,
+	{ deliveryTerm }: Pick<DeliveryExportTerms, "deliveryTerm">,
 ): string[] => [
 	`${archived.name} (${deliveryTerm})`,
 	NOTHING_TO_SAY,
@@ -245,7 +245,7 @@ const pinnedWarning = (row: FeatureMetric): string => {
 export function buildArchivedDeliveryExportTable(
 	archived: ArchivedDelivery,
 	rows: readonly FeatureMetric[],
-	terms: DeliveryExportTerms,
+	terms: Pick<DeliveryExportTerms, "deliveryTerm">,
 ): DataGridExportTable {
 	return {
 		headers: HEADERS,

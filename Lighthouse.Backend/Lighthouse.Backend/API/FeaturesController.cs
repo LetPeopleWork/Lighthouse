@@ -298,7 +298,8 @@ namespace Lighthouse.Backend.API
         private async Task<List<FeatureDto>> FeatureDtosOf(
             IReadOnlyList<Feature> features, bool everyFeatureIsLoaded = false)
         {
-            var upperFacts = await UpperItemFacts.OfTheUpperItemsAmong(features, upperItemOutlooks, structureQuery, RequestAborted);
+            var structure = await StructureRead.Of(structureQuery, RequestAborted);
+            var upperFacts = await UpperItemFacts.OfTheUpperItemsAmong(features, upperItemOutlooks, structure);
 
             // An item above the Teams lists neither the units nor the Teams beneath it, so they are asked about with the rest.
             var openToReader = await unitsOpenToReader.For(
@@ -319,7 +320,7 @@ namespace Lighthouse.Backend.API
             var readings = new FeatureDtoReadings(blackoutPeriods, openToReader, positions, dependencies);
 
             return readable
-                .Select(f => BuildFeatureDto(f, forecasts[f.Id], verdicts[f.Id], readings, upperFacts.GetValueOrDefault(f.Id)))
+                .Select(f => BuildFeatureDto(f, forecasts[f.Id], verdicts[f.Id], readings, structure.LowestOf(f.LevelsOfItsUnits()), upperFacts.GetValueOrDefault(f.Id)))
                 .ToList();
         }
 
@@ -328,6 +329,7 @@ namespace Lighthouse.Backend.API
             ItemForecast forecast,
             FeatureMoveVerdict verdict,
             FeatureDtoReadings readings,
+            LevelId? level,
             UpperItemFacts? upperItem)
         {
             var isBlocked = feature.UpperUnits.Any(p => blockedItemService.IsBlocked(feature, p));
@@ -336,6 +338,7 @@ namespace Lighthouse.Backend.API
             {
                 // Null only if the Feature was deleted between the row read and the position read.
                 Position = readings.Positions.TryGetValue(feature.Id, out var position) ? position : null,
+                Level = level?.ToNumber(),
                 CanMove = verdict.CanMove,
                 MoveBlockReason = verdict.BlockReason,
             };

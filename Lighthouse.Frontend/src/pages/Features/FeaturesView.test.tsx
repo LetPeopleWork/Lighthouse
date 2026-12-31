@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IEntityReference } from "../../models/EntityReference";
 import { Feature } from "../../models/Feature";
+import type { ILevel } from "../../models/Levels/Level";
 import { TERMINOLOGY_KEYS } from "../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../services/Api/ApiServiceContext";
 import {
@@ -70,10 +71,57 @@ const rankedFeatures = () => [
 	rankedFeature(3, "Publish the partner catalogue", 3, "ToDo"),
 ];
 
-const featuresPage = (featureService: MockFeatureService) => (
+const childlessOnLevel = (id: number, level: number | undefined): Feature => {
+	const feature = rankedFeature(id, `Row ${id}`, id, "ToDo");
+	feature.level = level;
+	feature.hasNoChildWorkItemsYet = true;
+	feature.dependsOn = [
+		{
+			referenceId: "FTR-90",
+			name: "Agree the contract",
+			url: null,
+			source: "TrackerLink",
+			notHonouredReason: "IgnoredByPortfolio",
+			blockerPositionedBelow: false,
+			isWithheld: false,
+		},
+	];
+	return feature;
+};
+
+const aLevel = (
+	level: number,
+	ordinal: number,
+	unitSingular: string,
+	itemSingular: string,
+): ILevel => ({
+	level,
+	ordinal,
+	unitSingular,
+	unitPlural: `${unitSingular}s`,
+	itemSingular,
+	itemPlural: `${itemSingular}s`,
+	unitCount: 1,
+});
+
+// Level 7 was put between levels 2 and 3, so an id says nothing about the place.
+const levelsWithIdsOutOfOrder = [
+	aLevel(1, 1, "Squad", "Task"),
+	aLevel(2, 2, "Initiative", "Epic"),
+	aLevel(7, 3, "Programme", "Change"),
+	aLevel(3, 4, "Strategy", "Goal"),
+];
+
+const featuresPage = (
+	featureService: MockFeatureService,
+	levels: ILevel[] = [],
+) => (
 	<MemoryRouter>
 		<ApiServiceContext.Provider
-			value={createMockApiServiceContext({ featureService })}
+			value={createMockApiServiceContext({
+				featureService,
+				levelService: { getLevels: vi.fn().mockResolvedValue(levels) },
+			})}
 		>
 			<FeaturesView />
 		</ApiServiceContext.Provider>
@@ -214,6 +262,44 @@ describe("FeaturesView", () => {
 		expect(cellsOf(container, "projects")).toEqual([
 			"Platform, Payments",
 			"Partnerships",
+		]);
+	});
+
+	it("warns about each row in the words of the level that holds it, and in the organisation's terms without one", async () => {
+		terminology.terms = {
+			...defaultTerms,
+			[TERMINOLOGY_KEYS.WORK_ITEMS]: "Jobs",
+			[TERMINOLOGY_KEYS.PORTFOLIO]: "Portfolio",
+		};
+		const featureService = serviceReturning([
+			childlessOnLevel(1, 2),
+			childlessOnLevel(2, 7),
+			childlessOnLevel(3, 3),
+			childlessOnLevel(4, undefined),
+		]);
+
+		render(featuresPage(featureService, levelsWithIdsOutOfOrder));
+
+		await screen.findByLabelText(/for this Goal/);
+		expect(
+			screen
+				.getAllByTestId("warnings")
+				.map((icon) => icon.getAttribute("aria-label")),
+		).toEqual([
+			"No child Tasks yet for this Epic. It counts as 0 because default Epic sizing is off in this Initiative's settings.",
+			"No child Epics yet for this Change. It counts as 0.",
+			"No child Changes yet for this Goal. It counts as 0.",
+			"No child Jobs yet for this Deliverable. It counts as 0 because default Deliverable sizing is off in this Portfolio's settings.",
+		]);
+		expect(
+			screen
+				.getAllByTestId("dependency-set-aside")
+				.map((entry) => entry.getAttribute("aria-label")),
+		).toEqual([
+			"Initiative is set to ignore dependencies.",
+			"Programme is set to ignore dependencies.",
+			"Strategy is set to ignore dependencies.",
+			"Portfolio is set to ignore dependencies.",
 		]);
 	});
 

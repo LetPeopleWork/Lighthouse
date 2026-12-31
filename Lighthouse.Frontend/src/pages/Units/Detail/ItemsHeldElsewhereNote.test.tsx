@@ -1,45 +1,28 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import type React from "react";
+import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
+import type { IItemHeldElsewhere } from "../../../models/FeatureList";
+import ItemsHeldElsewhereNote from "./ItemsHeldElsewhereNote";
 
-type HeldElsewhere = { referenceId: string; holderName: string | null };
+type NoteProps = ComponentProps<typeof ItemsHeldElsewhereNote>;
 
-type NoteProps = {
-	words?: { items: string; unit: string };
-	items: HeldElsewhere[] | undefined;
-	look: "loading" | "ready" | "error";
-	onRetry: () => void;
-};
+const renderTheNote = (props: Omit<NoteProps, "words">) =>
+	render(
+		<ItemsHeldElsewhereNote
+			words={{ item: "Objective", items: "Objectives", unit: "Program" }}
+			{...props}
+		/>,
+	);
 
-const SEEDED_WORDS = { items: "Features", unit: "Portfolio" };
-
-// The note is looked up when a test runs, so a missing component fails that test with a reason instead of failing
-// the whole file before any test has run.
-const theNote = "./ItemsHeldElsewhereNote";
-
-async function renderTheNote(props: NoteProps) {
-	const module = (await import(/* @vite-ignore */ theNote).catch(
-		() => ({}),
-	)) as Record<string, unknown>;
-	const Note = (module.default ?? module.ItemsHeldElsewhereNote) as
-		| React.FC<NoteProps>
-		| undefined;
-	expect(
-		Note,
-		"ItemsHeldElsewhereNote exports no component: the upper unit's Features tab has nothing to say which items another unit holds.",
-	).toBeDefined();
-	return render(Note ? <Note words={SEEDED_WORDS} {...props} /> : <div />);
-}
-
-const threeHeldElsewhere: HeldElsewhere[] = [
+const threeHeldElsewhere: IItemHeldElsewhere[] = [
 	{ referenceId: "EP-12", holderName: "Payments" },
 	{ referenceId: "EP-19", holderName: "Payments" },
 	{ referenceId: "EP-40", holderName: null },
 ];
 
 describe("The note on an upper unit's Features tab about items another unit holds", () => {
-	it("says how many items belong to another unit and names each holder, or no holder the reader may not see", async () => {
-		const { container } = await renderTheNote({
+	it("says how many items belong to another unit and names each holder, or no holder the reader may not see", () => {
+		const { container } = renderTheNote({
 			items: threeHeldElsewhere,
 			look: "ready",
 			onRetry: vi.fn(),
@@ -47,30 +30,14 @@ describe("The note on an upper unit's Features tab about items another unit hold
 
 		const text = container.textContent ?? "";
 		expect(text).toContain(
-			"3 Features your query returns belong to another Portfolio.",
+			"3 Objectives your query returns belong to another Program.",
 		);
 		expect(text).toMatch(/EP-12, EP-19\s*->\s*Payments/);
 		expect(text).toMatch(/EP-40\s*->\s*\(no access\)/);
 	});
 
-	it("says it in the words of the unit's own level, whichever level that is", async () => {
-		await renderTheNote({
-			words: { items: "Objectives", unit: "Program" },
-			items: [{ referenceId: "OD-1", holderName: "Program Odyssey" }],
-			look: "ready",
-			onRetry: vi.fn(),
-		});
-
-		expect(
-			screen.queryByText(
-				/1 Objectives your query returns belong to another Program/,
-			),
-			"On a level of Programs holding Objectives the note must use those words, not the Feature and Portfolio terms.",
-		).toBeInTheDocument();
-	});
-
-	it("shows nothing while the list is on its way, never a count of zero", async () => {
-		const { container } = await renderTheNote({
+	it("shows nothing while the list is on its way, never a count of zero", () => {
+		const { container } = renderTheNote({
 			items: undefined,
 			look: "loading",
 			onRetry: vi.fn(),
@@ -79,8 +46,8 @@ describe("The note on an upper unit's Features tab about items another unit hold
 		expect(container.textContent).toBe("");
 	});
 
-	it("shows nothing when the unit's query returns no item another unit holds", async () => {
-		const { container } = await renderTheNote({
+	it("shows nothing when the unit's query returns no item another unit holds", () => {
+		const { container } = renderTheNote({
 			items: [],
 			look: "ready",
 			onRetry: vi.fn(),
@@ -89,9 +56,9 @@ describe("The note on an upper unit's Features tab about items another unit hold
 		expect(container.textContent).toBe("");
 	});
 
-	it("says in one line that the note could not be loaded, with a Retry that asks again", async () => {
+	it("says in one line that the note could not be loaded, with a Retry that asks again", () => {
 		const onRetry = vi.fn();
-		const { container } = await renderTheNote({
+		const { container } = renderTheNote({
 			items: undefined,
 			look: "error",
 			onRetry,

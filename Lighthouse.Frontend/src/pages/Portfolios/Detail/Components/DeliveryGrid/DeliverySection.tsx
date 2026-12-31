@@ -22,6 +22,7 @@ import { useFeatureChildItems } from "../../../../../components/Common/FeatureLi
 import { percentileDateText } from "../../../../../components/Common/Forecasts/forecastPercentileText";
 import ProgressIndicator from "../../../../../components/Common/ProgressIndicator/ProgressIndicator";
 import WorkItemsDialog from "../../../../../components/Common/WorkItemsDialog/WorkItemsDialog";
+import { useItemWarningTerms } from "../../../../../hooks/useItemWarningTerms";
 import type { Delivery } from "../../../../../models/Delivery";
 import type { IDeliverySource } from "../../../../../models/Delivery/DeliverySource";
 import type { IEntityReference } from "../../../../../models/EntityReference";
@@ -146,7 +147,7 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 	} = wordsAreRead ? itemWords : NO_ITEM_WORDS;
 	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 	const deliveryTerm = getTerm(TERMINOLOGY_KEYS.DELIVERY);
-	const portfolioTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
+	const warningTerms = useItemWarningTerms(level);
 	const teamTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
 
 	// The grid hands back the ids in the order the reader is looking at them, so the file is sorted
@@ -161,23 +162,12 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 				.filter((feature): feature is IFeature => feature !== undefined);
 
 			return buildDeliveryExportTable(delivery, orderedFeatures, teams, {
+				...warningTerms,
 				deliveryTerm,
-				workItemsTerm,
-				featureTerm,
-				portfolioTerm,
 				teamTerm,
 			});
 		},
-		[
-			delivery,
-			features,
-			teams,
-			deliveryTerm,
-			workItemsTerm,
-			featureTerm,
-			portfolioTerm,
-			teamTerm,
-		],
+		[delivery, features, teams, deliveryTerm, warningTerms, teamTerm],
 	);
 
 	const isRuleBased = isStoredAs(delivery, DeliverySelectionMode.RuleBased);
@@ -430,6 +420,7 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 										columns={columns}
 										deliveryId={delivery.id}
 										featuresTerm={featuresTerm}
+										warningTerms={warningTerms}
 										deliveryTerm={deliveryTerm}
 										exportFileName={delivery.name}
 										exportTable={exportTable}
@@ -448,6 +439,7 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 										targetDate={targetDate}
 										featuresTerm={featuresTerm}
 										teams={teams}
+										terms={warningTerms}
 									/>
 								)}
 								{activeTab === "notes" && (

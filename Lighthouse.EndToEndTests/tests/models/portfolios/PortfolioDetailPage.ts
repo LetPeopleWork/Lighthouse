@@ -115,7 +115,8 @@ export class PortfolioDetailPage {
 	/** The notes above the list, about items another unit holds and items without a parent. */
 	get notes(): Locator {
 		return this.page.getByRole("alert").filter({
-			hasText: /(belong to another|have no parent on the next level up)/,
+			hasText:
+				/(belongs? to another|(has|have) no parent on the next level up)/,
 		});
 	}
 

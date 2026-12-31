@@ -2,9 +2,10 @@ import CheckIcon from "@mui/icons-material/Check";
 import { IconButton, Tooltip } from "@mui/material";
 import type React from "react";
 import type { IFeatureDependency } from "../../../models/FeatureDependency";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useTerminology } from "../../../services/TerminologyContext";
-import { featureWarningSentences } from "../../../utils/features/featureWarningSentences";
+import {
+	type FeatureWarningTerms,
+	featureWarningSentences,
+} from "../../../utils/features/featureWarningSentences";
 import WarningsIcon from "../WarningsIcon/WarningsIcon";
 
 type WarningsIndicatorProps = {
@@ -12,6 +13,8 @@ type WarningsIndicatorProps = {
 	isUsingDefaultFeatureSize: boolean;
 	hasNoChildWorkItemsYet?: boolean;
 	dependencies?: IFeatureDependency[];
+	/** The words of the level the item belongs to. */
+	terms: FeatureWarningTerms;
 };
 
 const WarningsIndicator: React.FC<WarningsIndicatorProps> = ({
@@ -19,12 +22,8 @@ const WarningsIndicator: React.FC<WarningsIndicatorProps> = ({
 	isUsingDefaultFeatureSize,
 	hasNoChildWorkItemsYet = false,
 	dependencies = [],
+	terms,
 }) => {
-	const { getTerm } = useTerminology();
-	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
-	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
-	const portfolioTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
-
 	const warnings = featureWarningSentences(
 		{
 			isDoneWithRemainingWork,
@@ -32,7 +31,7 @@ const WarningsIndicator: React.FC<WarningsIndicatorProps> = ({
 			hasNoChildWorkItemsYet,
 			dependencies,
 		},
-		{ workItemsTerm, featureTerm, portfolioTerm },
+		terms,
 	);
 
 	if (warnings.length === 0) {

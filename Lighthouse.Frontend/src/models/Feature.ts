@@ -48,6 +48,8 @@ export interface IFeature extends IWorkItem {
 	remainingWork: { [key: number]: number };
 	totalWork: { [key: number]: number };
 	projects: IEntityReference[];
+	// The id of the level that holds the item, the lowest one when several do; absent when no unit holds it.
+	level?: number;
 	forecasts: IWhenForecast[];
 	// When work on this Feature begins, and where that answer came from. Optional for the same reason
 	// every other additive field here is: a fixture built before it existed is still a fixture, and an
@@ -151,6 +153,7 @@ export const FeatureSchema = z.object({
 	isBlocked: z.boolean().optional().default(false),
 	url: z.string().nullable().optional(),
 	projects: z.array(EntityReferenceSchema).optional().default([]),
+	level: z.number().nullish(),
 	remainingWork: WorkByTeamSchema,
 	totalWork: WorkByTeamSchema,
 	forecasts: z.array(WhenForecastSchema),
@@ -247,6 +250,7 @@ export class Feature implements IFeature {
 	isBlocked!: boolean;
 
 	projects: IEntityReference[] = [];
+	level?: number;
 	remainingWork: { [key: number]: number } = {};
 	totalWork: { [key: number]: number } = {};
 	forecasts: IWhenForecast[] = [];
@@ -360,6 +364,7 @@ export class Feature implements IFeature {
 		feature.isBlocked = data.isBlocked;
 		feature.url = data.url ?? "";
 		feature.projects = data.projects;
+		feature.level = data.level ?? undefined;
 		feature.remainingWork = data.remainingWork;
 		feature.totalWork = data.totalWork;
 		feature.forecasts = asWhenForecasts(data.forecasts);

@@ -40,9 +40,10 @@ const aLevel = (
 	unitCount: 1,
 });
 
+// The level right above the leaf units has the id 5, so a rule that reads the id as the place goes wrong here.
 const LEVELS: ILevel[] = [
-	aLevel(1, 1, "Work Item", "Work Items"),
-	aLevel(2, 2, "Epic", "Epics"),
+	aLevel(1, 1, "Task", "Tasks"),
+	aLevel(5, 2, "Epic", "Epics"),
 	aLevel(3, 3, "Initiative", "Initiatives"),
 	aLevel(10, 4, "Theme", "Themes"),
 ];
@@ -146,12 +147,37 @@ describe("the items tab of an upper unit", () => {
 		await expectTheItemsTabToSpeak("Feature", "Features");
 	});
 
+	it("names the unit by its own level's word when it has no items yet", async () => {
+		openTheItemsTabOfAUnitOnLevel(3, () => Promise.resolve(LEVELS), []);
+
+		expect(
+			await screen.findByText("This Unit 3 has no Initiatives yet."),
+		).toBeVisible();
+	});
+
 	it.each([
-		[3, "Initiative"],
-		[10, "Theme"],
+		{
+			level: 5,
+			singular: "Epic",
+			children: "Tasks",
+			childless:
+				"No child Tasks yet for this Epic. It counts as 0 because default Epic sizing is off in this Unit 5's settings.",
+		},
+		{
+			level: 3,
+			singular: "Initiative",
+			children: "Epics",
+			childless: "No child Epics yet for this Initiative. It counts as 0.",
+		},
+		{
+			level: 10,
+			singular: "Theme",
+			children: "Initiatives",
+			childless: "No child Initiatives yet for this Theme. It counts as 0.",
+		},
 	])(
-		"says the items word of a level %i unit in the warnings of its rows",
-		async (level, singular) => {
+		"says the words of level $level and of the one below in the warnings of its rows",
+		async ({ level, singular, children, childless }) => {
 			openTheItemsTabOfAUnitOnLevel(level, () => Promise.resolve(LEVELS), [
 				aRow(1, "ST-1", "Guessed size", { usesDefaultSize: true }),
 				aRow(2, "ST-2", "Fresh idea", { hasNoChildWorkItemsYet: true }),
@@ -169,6 +195,15 @@ describe("the items tab of an upper unit", () => {
 							blockerPositionedBelow: true,
 							isWithheld: false,
 						},
+						{
+							referenceId: "ST-8",
+							name: "Outsider",
+							url: null,
+							source: "TrackerLink" as const,
+							notHonouredReason: "OutsideThisPortfolio" as const,
+							blockerPositionedBelow: false,
+							isWithheld: false,
+						},
 					],
 				}),
 			]);
@@ -176,29 +211,27 @@ describe("the items tab of an upper unit", () => {
 
 			expect(
 				await warningsOfTheRowNamed("Guessed size"),
-				"The default-size warning of a row must name the unit's own items word, never the Feature term.",
+				"The default-size warning of a row must use the words of the unit's level and of the one below.",
 			).toBe(
-				`No child Work Items were found for this ${singular}. The remaining Work Items displayed are based on the default ${singular} size specified in the advanced project settings.`,
+				`No child ${children} were found for this ${singular}. The remaining ${children} displayed are based on the default ${singular} size specified in the advanced project settings.`,
 			);
-			const childlessWarning = await warningsOfTheRowNamed("Fresh idea");
 			expect(
-				childlessWarning,
-				"The childless-row note must name the unit's own items word, never the Feature term.",
-			).toContain(
-				`No child Work Items yet for this ${singular}. It counts as 0`,
-			);
-			expect(childlessWarning).toContain(`default ${singular} sizing is off`);
+				await warningsOfTheRowNamed("Fresh idea"),
+				"The childless-row note must speak of the default size only right above the leaf units, the one level with that setting.",
+			).toBe(childless);
 			expect(
 				await warningsOfTheRowNamed("Closed early"),
-				"The done-with-remaining-work warning must name the unit's own items word, never the Feature term.",
+				"The done-with-remaining-work warning must use the words of the unit's level and of the one below.",
 			).toBe(
-				`This ${singular} is marked as done but still has remaining Work Items. Please verify if all work has been completed.`,
+				`This ${singular} is marked as done but still has remaining ${children}. Please verify if all work has been completed.`,
 			);
 			expect(
 				await warningsOfTheRowNamed("Held up"),
-				"A dependency warning must name the unit's own items word, never the Feature term.",
-			).toBe(
-				`This ${singular} depends on Prerequisite, which sits below it in the order.`,
+				"A dependency warning must use the words of the unit's own level.",
+			).toMatch(
+				new RegExp(
+					`^This ${singular} depends on Prerequisite, which sits below it in the order\\.\\s+This ${singular} depends on Outsider, which is in no Unit ${level} they share\\.`,
+				),
 			);
 		},
 	);

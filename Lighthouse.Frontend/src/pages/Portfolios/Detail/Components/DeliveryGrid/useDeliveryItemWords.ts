@@ -32,14 +32,13 @@ export const useDeliveryItemWords = (
 	const levels = useLevels();
 	const itemWordsOf = useLevelItemWords();
 	const { getTerm } = useTerminology();
-	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
 
 	if (level === undefined) {
 		return {
 			status: "ready",
 			itemSingular: getTerm(TERMINOLOGY_KEYS.FEATURE),
 			itemPlural: getTerm(TERMINOLOGY_KEYS.FEATURES),
-			childItemsPlural: workItemsTerm,
+			childItemsPlural: getTerm(TERMINOLOGY_KEYS.WORK_ITEMS),
 		};
 	}
 
@@ -52,6 +51,6 @@ export const useDeliveryItemWords = (
 		status: "ready",
 		itemSingular: words.itemSingular,
 		itemPlural: words.itemPlural,
-		childItemsPlural: words.sizedBy?.plural ?? workItemsTerm,
+		childItemsPlural: words.childItemPlural,
 	};
 };
