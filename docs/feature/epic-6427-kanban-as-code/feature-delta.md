@@ -368,7 +368,7 @@ A1 is confirmed (D9). The others are proposals.
 | A6 | Reported-by and tags from ADO are kept as an extra field and as `labels` | Extra fields allowed, none named |
 
 | A7 | An item is finished when it first enters any `done` state and stays in one. Moving on from Released to Done keeps the finish date | The last entry into a done state counts, so Done would move the finish date |
-| A8 | The optional `wip` field described above | WIP control is free text only |
+| A8 | The optional `wip` field described above. Direction of the maintainer (2026-12-31, open): some predefined ways to control WIP, and `custom` with a text | WIP control is free text only |
 | A9 | The Initiative workflow has no `sle` | A workflow without `sle` is invalid |
 | A10 | A workflow file is every `workflow.md` whose header has `key` and `states` | The standard leaves open how a tool finds them |
 | A11 | Candidate for a change: several workflows may share one key, as long as an ID is unique among them | The key must be unique for each workflow |
