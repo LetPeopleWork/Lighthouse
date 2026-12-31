@@ -133,9 +133,9 @@
 "expected": "F27",
 "falsifier": "F28",
 "promises": [
+"P4",
 "P1",
-"P3",
-"P4"
+"P3"
 ],
 "stimulus": "F26"
 },
@@ -177,6 +177,9 @@
 }
 ]
 },
+"supports": [
+"Lighthouse.Frontend/src/tests/unitWordsRule.test.ts"
+],
 "targets": [
 {
 "change": "Create",
@@ -201,6 +204,10 @@
 {
 "change": "Create",
 "path": "Lighthouse.Frontend/src/unitWords.offenders.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/tests/unitWordsRule.ts"
 },
 {
 "change": "Extend",
@@ -248,7 +255,7 @@
 }
 ],
 "verification": [
-"pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx",
+"pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx src/tests/unitWordsRule.test.ts",
 "pnpm --dir Lighthouse.Frontend test src/unitWords.enforcement.test.ts src/models/Levels/wordsOfLevel.test.ts"
 ]
 },
@@ -906,9 +913,9 @@
 "id": "S1",
 "observation": "F8",
 "promises": [
+"P4",
 "P1",
-"P3",
-"P4"
+"P3"
 ]
 },
 {

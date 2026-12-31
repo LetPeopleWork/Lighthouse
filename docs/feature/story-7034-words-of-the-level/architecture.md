@@ -206,6 +206,12 @@ Create
 
 None.
 
+Lighthouse\.Frontend\/src\/tests\/unitWordsRule\.ts
+
+Create
+
+None.
+
 Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryCreateModal\.tsx
 
 Extend
@@ -277,13 +283,13 @@ Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/
 #### Verification
 
 ```text
-pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx
+pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx src/tests/unitWordsRule.test.ts
 pnpm --dir Lighthouse.Frontend test src/unitWords.enforcement.test.ts src/models/Levels/wordsOfLevel.test.ts
 ```
 
 #### Supports
 
-None.
+Lighthouse\.Frontend\/src\/tests\/unitWordsRule\.test\.ts
 
 None.
 
@@ -305,11 +311,11 @@ Any of these says Portfolio or Feature on a Strategy, or shows an empty unit wor
 
 ##### Promises
 
+P4
+
 P1
 
 P3
-
-P4
 
 #### Prefactoring
 

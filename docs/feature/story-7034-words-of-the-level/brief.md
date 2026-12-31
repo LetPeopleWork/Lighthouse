@@ -102,11 +102,11 @@ The dialog that creates a Delivery and the Delivery timeline of a unit on any le
 
 #### Promises
 
+P4
+
 P1
 
 P3
-
-P4
 
 #### Depends on
 
