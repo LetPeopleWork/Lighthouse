@@ -11003,7 +11003,7 @@ C4Container
   Container(services, "services", "TypeScript", "API adapters; must not import hooks")
   Container(models, "models", "TypeScript", "Types; must not import pages")
   Container(utils, "utils", "TypeScript", "Helpers; must not import services")
-  Container(check, "layerBoundaries.enforcement.test.ts", "Vitest + Fallow", "Runs fallow architecture, compares with the 21-entry list")
+  Container(check, "layerBoundaries.enforcement.test.ts", "Vitest + Fallow", "Runs fallow architecture, compares with its list of allowed pairs")
   Rel(pages, components, "Imports")
   Rel(components, hooks, "Imports")
   Rel(hooks, services, "Imports")

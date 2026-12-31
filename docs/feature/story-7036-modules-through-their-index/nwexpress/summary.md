@@ -333,7 +333,9 @@ kit: be201cb48c6ac7bf6514670405fabea8627a0ba46492947106b9ab413acaf0dd commit: no
 - M Lighthouse.Frontend/src/pages/Common/MetricsView/BaseMetricsView.tsx (+1 -1 lines)
 - M Lighthouse.Frontend/src/services/UsageData/usageDataReporter.ts (+1 -4 lines)
 - M Lighthouse.Frontend/src/tests/sourcesReached.ts (+5 -1 lines)
-- M docs/feature/story-7036-modules-through-their-index/feature-delta.md (+12 -0 lines)
+- M docs/feature/story-7036-modules-through-their-index/feature-delta.md (+14 -0 lines)
+- A docs/feature/story-7036-modules-through-their-index/nwexpress/REQUEST.md (+105 -0 lines)
+- A docs/feature/story-7036-modules-through-their-index/nwexpress/summary.md (+749 -0 lines)
 - M docs/product/architecture/adr-269-frontend-layer-rules-are-checked-by-fallow-and-ratcheted-in-an-enforcement-test.md (+8 -5 lines)
 
 ## Commits (git log, BASE to HEAD)
@@ -344,7 +346,50 @@ kit: be201cb48c6ac7bf6514670405fabea8627a0ba46492947106b9ab413acaf0dd commit: no
 - 640a633f3 docs(frontend): ADR-269 and the feature record say what the module check covers (Story 7036)
 - 5f5af89b1 docs(frontend): the architecture overview says how modules are entered (Story 7036)
 - 289fda7ec test(frontend): the reach of a source file skips imports the build erases (Story 7036)
+- 85e5e5fe8 docs(frontend): the record of the module entry check (Story 7036)
+- f92aa5e65 docs(frontend): the architecture overview counts the listed layer leaks right (Story 7036)
 
+## Review
+
+- candidate frozen: commit:85e5e5fe8f3608a4432d022c07b4cc4f87ab7efd (recorded 2026-12-31T16:50:00+00:00)
+- verdict: accepted by nw-software-crafter-reviewer-haiku for commit:85e5e5fe8f3608a4432d022c07b4cc4f87ab7efd (recorded 2026-12-31T16:57:02+00:00); it holds for that identity only
+- unverified: PRD-PO-1 (not-judged: Request outcome-to-promise record for the design is not in the lane view); it blocks nothing and is not a yes
+- unverified: PRD-DES-1 (not-judged: Proposed-decision record for this Request is not in the lane view); it blocks nothing and is not a yes
+- unverified: PRD-DES-2 (not-judged: slice ownership record is not in the lane view); it blocks nothing and is not a yes
+- unverified: PRD-DES-3 (not-judged: slice-to-product-slice mapping is not in the lane view); it blocks nothing and is not a yes
+- unverified: PRD-DES-7 (not-judged: guard-row decision for general laws is not in the lane view); it blocks nothing and is not a yes
+- unverified: PRD-DES-16 (not-judged: reuse-analysis targets record is not in the lane view); it blocks nothing and is not a yes
+- unverified: PRD-DES-17 (not-judged: paradigm statement for the design facts is not in the lane view; touched code is config and tests); it blocks nothing and is not a yes
+- unverified: ARCH-4 (not-judged: whole-graph inward-dependency report was not run; only the cycle probe for the reports and flow-metrics indexes was run); it blocks nothing and is not a yes
+- unverified: TEST-9 (not-judged: port class treatment does not apply: the tests drive the Fallow binary over fixture roots, with no port or double); it blocks nothing and is not a yes
+- unverified: TEST-11 (not-judged: general-law verification selection for the change is not in the lane view; the check was run as the selection); it blocks nothing and is not a yes
+- unverified: TEST-12 (not-judged: obligation-to-observation mapping record is not in the lane view); it blocks nothing and is not a yes
+- unverified: TEST-20 (not-judged: domain-reader wording was not assessed against a vocabulary record; titles were checked for symbols and paths only); it blocks nothing and is not a yes
+- unverified: PRD-ORC-1 (not-judged: obligation enumeration O1 with DESIGN ids is not in the lane view); it blocks nothing and is not a yes
+- unverified: PRD-ORC-2 (not-judged: shared-obligation coverage records are not in the lane view); it blocks nothing and is not a yes
+- unverified: PRD-ORC-8 (not-judged: NotTested declarations are not in the lane view; none is present in the test file); it blocks nothing and is not a yes
+- unverified: PRD-ORC-11 (not-judged: the feature DSL is not in the lane view; helpers are local to the file and were read only); it blocks nothing and is not a yes
+- unverified: PRD-ORC-14 (not-judged: incidental-test deletion record is not in the lane view); it blocks nothing and is not a yes
+- unverified: PRD-ORC-15 (not-judged: pre-edit oracle review record is not in the lane view); it blocks nothing and is not a yes
+- unverified: OBL-ORACLE-1 (not-judged: whether spawned Fallow over fixture roots is the DESIGN-declared locator is a design question not in the lane view); it blocks nothing and is not a yes
+- unverified: OBL-ORACLE-2 (not-judged: no construction restriction or error-code identity is in scope; row not applicable); it blocks nothing and is not a yes
+- unverified: OBL-CRAFT-2 (not-judged: crafter fail-fast call record is not in the lane view); it blocks nothing and is not a yes
+- unverified: PRD-CRAFT-2 (not-judged: the oracle baseline is not in the lane view, so the diff of the oracle cannot be separated from the declared test change); it blocks nothing and is not a yes
+- unverified: PRD-CRAFT-3 (not-judged: projected DESIGN decisions are not in the lane view; E1-E6 were judged instead); it blocks nothing and is not a yes
+- unverified: PRD-CRAFT-4 (not-judged: bound paradigm is not stated in the lane view; the diff is configuration and tests, with no domain unit); it blocks nothing and is not a yes
+- unverified: PRD-CRAFT-6 (not-judged: the whole-oracle green run is not in evidence; the recorded full run predates fix 289fda7ec; only the focused file was run by the reviewer); it blocks nothing and is not a yes
+- unverified: PRD-CRAFT-9 (not-judged: not applicable: the work did not close rejected); it blocks nothing and is not a yes
+- unverified: PRD-ITEM (not-judged: per-Request items from the producer handoff are not in the lane view); it blocks nothing and is not a yes
+- unverified: CODE-D13 (not-judged: the diff does not touch a stable local invariant of the constructor kind; not applicable); it blocks nothing and is not a yes
+- unverified: CODE-M2 (not-judged: dead-code sweep of the whole frontend was not run; the changed files were read and no dead branch was seen); it blocks nothing and is not a yes
+- unverified: EVID-1 (not-judged: the full pnpm test of the candidate is not in evidence; the recorded full run predates fix 289fda7ec; only focused runs were reproduced); it blocks nothing and is not a yes
+- unverified: EVID-3 (not-judged: the claimed full population of files and tests was not reconciled to raw evidence); it blocks nothing and is not a yes
+- unverified: EVID-6 (not-judged: the search for home paths, the account name and private names in the added lines was not run); it blocks nothing and is not a yes
+- unverified: EVID-7 (not-judged: no generated file of the candidate was regenerated and compared; src/generated is gitignored); it blocks nothing and is not a yes
+- unverified: EVID-9 (not-judged: commit type versus paths was not checked against the commit message of the candidate); it blocks nothing and is not a yes
+- unverified: EVID-12 (not-judged: the handoff guarantee-to-support mapping is not in the lane view); it blocks nothing and is not a yes
+
+- handoff claims: 2 of 3 checked sentences are not backed by the diff and are left out of the summary
 ## 1. oracle: Frame the work and write the oracle (revision 1)
 
 - **request**:
@@ -747,3 +792,19 @@ kit: be201cb48c6ac7bf6514670405fabea8627a0ba46492947106b9ab413acaf0dd commit: no
 - **typesafe**: refused: the request says Jev consent is unauthorized for this run and ~/.nwave/config.json sets jev unauthorized
 
 ## 3. selfreview: Self-review (revision 1)
+
+
+## 4. handoff: Hand off (revision 1)
+
+- **summary** (sentences the diff backs):
+  - Checked by the enforcement test with deliberate breaks, pnpm test --changed and pnpm build.
+- **not_verified**:
+  - CI and Windows paths
+  - the changed screens in a browser; only build and tests ran
+  - a full pnpm test on the final candidate
+  - imports of JSON samples, which Fallow does not report
+  - types by the scorecard, which ran Biome only; pnpm build checked types
+  - test folders other than src/tests, of which none exists today
+- **pre-review receipt** (run by the tool when this record was written):
+  - candidate: commit f92aa5e65b075b1f8518a37ac7e12c2800637333
+  - no checks declared
