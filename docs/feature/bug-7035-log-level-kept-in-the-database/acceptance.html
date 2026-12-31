@@ -156,9 +156,311 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Start with Debug configured and nothing saved, change the configuration to Error, restart
+</code></pre>
+
+<pre><code>The level is Debug at the first start and still Debug after the restart
+</code></pre>
+
+<pre><code>An installation keeps the level it had configured, and afterwards only the saved level counts
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Logging/LogLevelIsKeptInTheDatabaseTest.cs</p>
+
+<p>A_configured_level_is_taken_over_once_and_later_changes_to_the_configuration_are_ignored</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Start with nothing saved and either no configured level or one that names no level
+</code></pre>
+
+<pre><code>The level is Warning
+</code></pre>
+
+<pre><code>A fresh installation runs at Warning
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Logging/LogLevelIsKeptInTheDatabaseTest.cs</p>
+
+<p>An_instance_with_no_usable_level_anywhere_runs_at_warning</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Start with a saved value that names no level and Debug configured
+</code></pre>
+
+<pre><code>The level is Debug
+</code></pre>
+
+<pre><code>A damaged saved value does not override the configured level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Logging/LogLevelIsKeptInTheDatabaseTest.cs</p>
+
+<p>A_kept_level_that_names_no_level_gives_way_to_the_configured_one</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Start on a database whose settings cannot be read, then choose Error
+</code></pre>
+
+<pre><code>Start and change both succeed, each reports an error, the level is Error after the change
+</code></pre>
+
+<pre><code>A database problem does not stop Lighthouse or block choosing a level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Logging/LogLevelIsKeptInTheDatabaseTest.cs</p>
+
+<p>A_database_that_cannot_be_read_is_reported_and_stops_neither_the_start_nor_a_change</p>
+
+<pre><code>the level reached by a start that could not read the database were any level, since none is promised
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Start an installation whose saved level is Warning or higher
+</code></pre>
+
+<pre><code>The start-up output with the address Lighthouse listens on appears
+</code></pre>
+
+<pre><code>The address of Lighthouse is visible at start and the desktop app opens its window
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>The start-up banner and its order relative to applying the saved level are outside the application-service port; covered by EXAMINE and the existing macOS CI job
+</code></pre>
+
+<p>EXAMINE and the existing macOS CI job</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<pre><code>Choose Warning on an installation that cannot write its settings file and has Information configured, then restart on the same database
+</code></pre>
+
+<pre><code>The request succeeds, no error is written, the level is Warning at once and after the restart
+</code></pre>
+
+<pre><code>The chosen level applies immediately, produces no error and is still chosen after a restart
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Logging/LogLevelIsKeptInTheDatabaseTest.cs</p>
+
+<p>A_changed_level_applies_at_once_without_an_error_and_is_still_in_force_after_a_restart</p>
+
+<pre><code>the level were remembered only inside the running process, which the restart in the test shares
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>Start with Debug configured on a database that refuses writes, then choose Error
+</code></pre>
+
+<pre><code>Start and change both succeed, each reports an error, the level is Debug and then Error
+</code></pre>
+
+<pre><code>A level that cannot be saved still applies until the next start, and the log says so
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Logging/LogLevelIsKeptInTheDatabaseTest.cs</p>
+
+<p>A_database_that_cannot_be_written_is_reported_and_the_level_still_applies</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
 <p>None.</p>
 
 <h2>Expectations</h2>
+
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>Changing the log level takes effect at once and the change reports no error, also when Lighthouse cannot write to its program folder.
+</code></pre>
+
+<pre><code>Does not show whether the new level survives a restart (see P2) or what a read-only program folder does to later start-ups.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>After a chosen log level is saved and Lighthouse is restarted on the same database, the level shown and applied is still the chosen one.
+</code></pre>
+
+<pre><code>Does not show a restart on a different database, or a restart after a change made while the instance was starting.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>After a level has been saved, a later start ignores a different configured level and runs at the saved one.
+</code></pre>
+
+<pre><code>Does not show a start after the configured value was removed, nor a saved level changed from the settings page between two starts.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>An instance with no saved level and no configured level runs at Warning.
+</code></pre>
+
+<pre><code>Does not show which entries Warning writes or doesn&#x27;t write, only the level reported.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>The start-up output, including the address Lighthouse listens on, appears on every start, whatever level is saved.
+</code></pre>
+
+<pre><code>Does not show whether the printed address is reachable, nor output under a level that suppresses start-up messages in a non-public capture.
+</code></pre>
+
+<p>yes</p>
+
+<p>no</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>On the first start with no saved level, Lighthouse runs at the log level the deployer configured for the instance.
+</code></pre>
+
+<pre><code>Does not show which configured source wins when two configured sources disagree, nor an invalid configured value.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
 
 <p>None.</p>
 
