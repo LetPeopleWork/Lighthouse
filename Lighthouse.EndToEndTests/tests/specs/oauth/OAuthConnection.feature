@@ -26,7 +26,7 @@
 #         + Lighthouse.Frontend/src/components/Common/Connections/ReconnectBanner.test.tsx (warning Alert + exact AC #3 copy)
 #         + Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.test.tsx (banner rendered inline in admin connections section)
 #   - "Reconnecting from the banner clears RefreshFailed and restores Status=Valid" (Slice 02, re-layered 2026-05-15)
-#       → Lighthouse.Frontend/src/components/Common/Connections/ReconnectBanner.test.tsx (click → disconnect → initiateConnect → redirect sequence)
+#       → Lighthouse.Frontend/src/components/Common/Connections/ReconnectBanner.test.tsx (click → disconnect → start sign-in → redirect sequence)
 #         + Slice-01 walking-skeleton scenario 1 (above) already covers /connect → /callback → Status=Valid end-to-end; exercising it again after a state-machine round-trip would be duplicative
 #   - "OAuth Health tile shows current setup-success and refresh-success rates to the SystemAdmin" (Slice 02, re-layered 2026-05-15)
 #       → Lighthouse.Backend.Tests/API/Integration/OAuthHealthControllerTest.cs (gates: SystemAdmin + Premium → 403; aggregation correctness)

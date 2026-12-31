@@ -117,7 +117,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.TaskManager.Slice03HowLongHasItBeenGoingTest",
             "Lighthouse.Backend.Tests.API.Integration.TaskManager.Slice04CancellationReachProbe",
             "Lighthouse.Backend.Tests.API.Integration.TaskManager.Slice04StopARefreshTest",
-            "Lighthouse.Backend.Tests.API.Integration.TaskManager.Slice05AnyBrokenCredentialSaysSoTest",
             "Lighthouse.Backend.Tests.API.Integration.TaskManager.Slice06TheWarningsWithoutTheLogTest",
             "Lighthouse.Backend.Tests.API.Integration.TaskManager.Slice07TheQueueReadsLikeAQueueTest",
             "Lighthouse.Backend.Tests.API.Integration.TaskManager.Story6055ActivityNamesTheWorkTest",

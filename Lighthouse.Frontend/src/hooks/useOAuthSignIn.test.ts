@@ -23,14 +23,14 @@ const COPY: OAuthSignInCopy = {
 
 const TARGET = 7;
 
-const anOAuthService = (
+const aSignInPort = (
 	startSignIn: IConnectionsApi["startSignIn"] = vi
 		.fn()
 		.mockResolvedValue("https://login.example.test"),
 ): IConnectionsApi => ({ ...createMockConnectionsApi(), startSignIn });
 
 const renderSignIn = (
-	connectionsApi: IConnectionsApi = anOAuthService(),
+	connectionsApi: IConnectionsApi = aSignInPort(),
 	onSignedIn?: () => void,
 ) => {
 	const context = createMockApiServiceContext({
@@ -72,7 +72,7 @@ describe("useOAuthSignIn", () => {
 		async (_label, popupResult, expected) => {
 			openOAuthPopupMock.mockResolvedValue(popupResult);
 			const onSignedIn = vi.fn();
-			const { result } = renderSignIn(anOAuthService(), onSignedIn);
+			const { result } = renderSignIn(aSignInPort(), onSignedIn);
 
 			await act(() => result.current.signIn(TARGET));
 
@@ -84,7 +84,7 @@ describe("useOAuthSignIn", () => {
 
 	it("when the sign-in cannot start, says it failed to start", async () => {
 		const { result } = renderSignIn(
-			anOAuthService(vi.fn().mockRejectedValue(new Error("offline"))),
+			aSignInPort(vi.fn().mockRejectedValue(new Error("offline"))),
 		);
 
 		await act(() => result.current.signIn(TARGET));
