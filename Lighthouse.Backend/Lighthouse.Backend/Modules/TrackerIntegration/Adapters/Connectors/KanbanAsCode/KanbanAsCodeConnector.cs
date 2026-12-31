@@ -12,14 +12,25 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
     /// Reads work from a git repository that keeps one markdown file per item. It only reads: nothing is ever written to the
     /// repository.
     /// </summary>
-    public sealed class KanbanAsCodeConnector(ICardRepositoryReader repositories, ICryptoService cryptoService) : IKanbanAsCodeWorkTrackingConnector
+    public sealed class KanbanAsCodeConnector(ICardRepositoryReader repositories, ICryptoService cryptoService) : IKanbanAsCodeWorkTrackingConnector, IUnreadableItemSource
     {
         public bool SupportsTransitionHistory(WorkTrackingSystemConnection connection) => true;
 
         public IReadOnlyList<AdditionalFieldDefinition> GetPredefinedAdditionalFields(WorkTrackingSystemConnection connection) => [];
 
-        public Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
-            => throw new InvalidOperationException("Cards are not read into a unit yet.");
+        public async Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
+            => (await ReadLeafItems(team, [], cancellationToken)).Items;
+
+        public async Task<LeafItemRead> ReadLeafItems(TeamOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken)
+        {
+            var folder = await FolderOf(unit, cancellationToken);
+            var kept = folder.KeptAmong(storedIds, [.. unit.Team.AllStates]);
+            return new LeafItemRead(
+                [.. kept.CardsToStore.Select(card => CardItem.For(card, unit.Team))],
+                kept.Ids,
+                [.. folder.Unreadable.Select(card => new UnreadableItem(card.Name, card.Reason))],
+                kept.FilesInDoubt);
+        }
 
         public Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection) => VerdictOf(async () =>
         {
@@ -27,8 +38,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             _ = UsableIn(workflows);
         });
 
-        public Task<ConnectionValidationResult> ValidateTeamSettings(TeamOnItsConnection team)
-            => throw new InvalidOperationException("Cards are not read into a unit yet.");
+        public Task<ConnectionValidationResult> ValidateTeamSettings(TeamOnItsConnection team) => VerdictOf(() => FolderOf(team, CancellationToken.None));
 
         public Task<ConnectionValidationResult> ValidatePortfolioSettings(PortfolioOnItsConnection portfolio)
             => Task.FromResult(ConnectionValidationResult.Failure(
@@ -57,6 +67,24 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                 => workflow.States.Where(state => state.Category == category).Select(state => state.Name);
         }
 
+        private async Task<CardFolder> FolderOf(TeamOnItsConnection unit, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(unit.Team.DataRetrievalValue))
+            {
+                throw KanbanAsCodeReadException.NoPathEntered();
+            }
+
+            var (markdownFiles, workflows) = await Read(unit.Connection, cancellationToken);
+            var workflow = TheFileAt(unit.Team.DataRetrievalValue, workflows);
+            var files = markdownFiles.Where(file => workflow.HasCardAt(file.Path)).Select(CardHeaderReader.Read);
+            return CardFolder.From(files, workflow) switch
+            {
+                CardFolderVerdict.Read read => read.Folder,
+                CardFolderVerdict.Refused refused => throw KanbanAsCodeReadException.ChosenFileRefused(refused.Message),
+                var other => throw new UnreachableException($"No answer is written for {other}."),
+            };
+        }
+
         private static async Task<ConnectionValidationResult> VerdictOf(Func<Task> read)
         {
             try
@@ -80,7 +108,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         private static WorkflowFile TheFileAt(string path, WorkflowFiles workflows) => workflows.At(path) switch
         {
             WorkflowFileVerdict.Usable usable => usable.File,
-            WorkflowFileVerdict.Refused refused => throw KanbanAsCodeReadException.WorkflowFileRefused(refused.Message),
+            WorkflowFileVerdict.Refused refused => throw KanbanAsCodeReadException.ChosenFileRefused(refused.Message),
             var other => throw new UnreachableException($"No answer is written for {other}."),
         };
 

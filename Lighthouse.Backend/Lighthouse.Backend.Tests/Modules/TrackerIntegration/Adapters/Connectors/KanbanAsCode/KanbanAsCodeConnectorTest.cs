@@ -3,6 +3,7 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAs
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.Encryption;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
 using static Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards.CardTexts;
 
@@ -55,6 +56,73 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using var request = repository.AskedAt!.RequestTo("/info/refs", content: null);
             Assert.That(request.Headers.Authorization?.Scheme, Is.EqualTo(scheme));
         }
+
+        [TestCase("features/workflow.md", null)]
+        [TestCase(" /features/workflow.md ", null)]
+        [TestCase("", "Enter the path of a workflow file in the repository, for example features/workflow.md.")]
+        [TestCase("features/missing.md", "There is no file features/missing.md on the default branch of this repository.")]
+        [TestCase("README.md", "README.md is not a workflow file. A workflow file is called workflow.md, and its header has `key` and `states`.")]
+        [TestCase("empty/workflow.md", "No cards were found in 'empty/cards', the folder named in empty/workflow.md.")]
+        public async Task ATypedPath_IsAcceptedOnlyWhenItLeadsToAWorkflowFileWithCards(string path, string? refusal)
+        {
+            AFeatureBoardWith("id: LH1-1\ntitle: A\nstatus: next\ntransitions:\n  - { to: next, at: 2026-11-02T09:00:00Z }")
+                .Add("README.md", "Welcome.")
+                .Add("empty/workflow.md", WithHeader($"key: EM\n{States}", Policies));
+
+            var verdict = await connector.ValidateTeamSettings(AUnitReading(path));
+
+            Assert.That((verdict.IsValid, verdict.IsValid ? null : verdict.Message, verdict.FieldName), Is.EqualTo((refusal is null, refusal, refusal is null ? null : "DataRetrievalValue")));
+        }
+
+        [Test]
+        public async Task ACard_ArrivesWithItsFieldsAndWithItsStatesAndDatesReadThroughTheListsOfTheUnit()
+        {
+            AFeatureBoardWith(
+                """
+                id: LH1-1
+                title: Export a report
+                type: Bug
+                labels: [web, reports]
+                parent: EP-7
+                order: 007
+                url: https://example.test/items/1
+                status: done
+                transitions:
+                  - { to: next, at: 2026-11-02T09:00:00Z }
+                  - { to: build, at: 2026-11-03T09:00:00+01:00 }
+                  - { to: test, at: 2026-11-04T09:00:00Z }
+                  - { to: done, at: 2026-11-05T09:00:00Z }
+                """);
+            var unit = AUnitReading(TheWorkflowPath);
+            unit.Team.StateMappings = [new StateMapping { Name = "Working", States = ["Implementation", "Verification"] }];
+            unit.Team.DoingStates = ["Working"];
+
+            var item = (await connector.GetWorkItemsForTeam(unit, CancellationToken.None)).Single();
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That((item.ReferenceId, item.Name, item.Type, item.ParentReferenceId, item.Order, item.Url), Is.EqualTo(("LH1-1", "Export a report", "Bug", "EP-7", "007", "https://example.test/items/1")));
+            Assert.That(item.Tags, Is.EqualTo((string[])["web", "reports"]));
+            Assert.That((item.State, item.StateCategory), Is.EqualTo(("Done", StateCategories.Done)));
+            Assert.That((item.CreatedDate, item.StartedDate, item.ClosedDate), Is.EqualTo((OnDay(2, 9), OnDay(3, 8), OnDay(5, 9))));
+            Assert.That(item.SyncedTransitions.Select(move => (move.ToState, move.TransitionedAt)), Is.EqualTo(new[] { ("Next", OnDay(2, 9)), ("Working", OnDay(3, 8)), ("Done", OnDay(5, 9)) }));
+            Assert.That(item.TransitionsAreItsWholeHistory, Is.True);
+        }
+
+        private static DateTime? OnDay(int day, int hour) => new DateTime(2026, 11, day, hour, 0, 0, DateTimeKind.Utc);
+
+        private RepositoryInMemory AFeatureBoardWith(string cardHeader)
+            => repository.Add(TheWorkflowPath, WithHeader($"key: LH1\n{States}", Policies)).Add("features/cards/LH1-1.md", WithHeader(cardHeader));
+
+        private static TeamOnItsConnection AUnitReading(string path)
+            => new Team
+            {
+                Name = "Checkout",
+                StoredOn = AConnection(),
+                DataRetrievalValue = path,
+                ToDoStates = ["Next"],
+                DoingStates = ["Implementation", "Verification"],
+                DoneStates = ["Done"],
+            }.OnItsConnection();
 
         private static WorkTrackingSystemConnection AConnection(string way = AuthenticationMethodKeys.KanbanAsCodeOpen)
         {

@@ -17,6 +17,12 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             return this;
         }
 
+        public RepositoryInMemory Remove(string path)
+        {
+            files.Remove(path);
+            return this;
+        }
+
         public Task<CardRepositoryFiles> ReadAsync(CardRepositoryAddress address, string branch, CancellationToken cancellationToken)
         {
             AskedAt = address;

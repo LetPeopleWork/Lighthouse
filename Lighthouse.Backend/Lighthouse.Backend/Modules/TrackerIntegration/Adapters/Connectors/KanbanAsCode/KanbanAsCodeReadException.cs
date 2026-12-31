@@ -12,8 +12,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
     {
         private const string TheWayOut = "If the cards share the repository with other files, keep them on a branch of their own and name that branch in the connection.";
 
-        private KanbanAsCodeReadException(string code, string message)
-            : base(ConnectionValidationResult.Failure(code, message))
+        // The box of the unit's form in which its workflow file is entered.
+        private const string PathField = "DataRetrievalValue";
+
+        private KanbanAsCodeReadException(string code, string message, string? fieldName = null)
+            : base(ConnectionValidationResult.Failure(code, message, fieldName: fieldName))
         {
         }
 
@@ -65,7 +68,13 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         public static KanbanAsCodeReadException NoWorkflowFile()
             => new("no_workflow_file", "No workflow file found in this repository.");
 
+        public static KanbanAsCodeReadException NoPathEntered()
+            => new("no_workflow_file_chosen", "Enter the path of a workflow file in the repository, for example features/workflow.md.", PathField);
+
         public static KanbanAsCodeReadException WorkflowFileRefused(string reason) => new("workflow_file_refused", reason);
+
+        /// <summary>The file a unit names cannot be used, which is put right in the unit's form or in the file.</summary>
+        public static KanbanAsCodeReadException ChosenFileRefused(string reason) => new("workflow_file_refused", reason, PathField);
 
         public static KanbanAsCodeReadException NoTemporaryFolder()
             => new("no_temporary_folder", "The server cannot write to its folder for temporary files, which Lighthouse needs to read a repository. The log of Lighthouse names the folder.");
