@@ -139,6 +139,11 @@
       "timeout": 600
     },
     {
+      "name": "log-level-show",
+      "path": "Scripts/examine/bin/log-level-show",
+      "timeout": 600
+    },
+    {
       "name": "https-show",
       "path": "Scripts/examine/bin/https-show",
       "timeout": 1800

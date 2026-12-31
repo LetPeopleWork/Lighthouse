@@ -2334,6 +2334,26 @@ python3 "$repo/Scripts/examine/api-keys-show.py" "$repo" "\${1:-}" 2>&1
 EOF
 chmod +x "$out/api-keys-show"
 
+cat > "$out/log-level-show" <<EOF
+#!/usr/bin/env bash
+# Changes the log level of a real Lighthouse that cannot write to its program folder, restarts it on the same database,
+# and prints the level, the error entries and the address in the start-up output each time.
+# Usage: log-level-show <topic>   (up to two minutes)
+#   change      changes the level, then restarts on the same database; every level once
+#   configured  the level comes from the settings: taken over at the first start, and what a later setting still does
+#   new         a new installation without any level
+#   docs        prints what the user pages say about the log level
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+python3 "$repo/Scripts/examine/log-level-show.py" "$repo" "\${1:-}" 2>&1
+EOF
+chmod +x "$out/log-level-show"
+
 cat > "$out/https-show" <<EOF
 #!/usr/bin/env bash
 # Starts a real Lighthouse with different certificate and address settings and prints what answers over HTTP and
