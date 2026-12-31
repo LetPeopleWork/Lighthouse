@@ -26,3 +26,18 @@ export const showsWriteBack = (
 ): boolean =>
 	takesWriteBack(tracker) ||
 	mappingsOfLevel(stored ?? [], appliesTo).length > 0;
+
+/** The wanted list after an add or an edit: a mapping the list already holds keeps its place. */
+export const withMapping = (
+	mappings: IWriteBackMappingDefinition[],
+	saved: IWriteBackMappingDefinition,
+): IWriteBackMappingDefinition[] =>
+	mappings.some((mapping) => mapping.id === saved.id)
+		? mappings.map((mapping) => (mapping.id === saved.id ? saved : mapping))
+		: [...mappings, saved];
+
+export const withoutMapping = (
+	mappings: IWriteBackMappingDefinition[],
+	gone: IWriteBackMappingDefinition,
+): IWriteBackMappingDefinition[] =>
+	mappings.filter((mapping) => mapping.id !== gone.id);

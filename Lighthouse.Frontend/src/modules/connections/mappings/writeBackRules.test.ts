@@ -10,6 +10,8 @@ import {
 	mappingsOfLevel,
 	showsWriteBack,
 	targetFields,
+	withMapping,
+	withoutMapping,
 } from "./writeBackRules";
 
 const mappingOn = (
@@ -61,4 +63,16 @@ describe("whether a level shows write-back", () => {
 			false,
 		);
 	});
+});
+
+it("puts an edited mapping in the place of the stored one and a new one at the end", () => {
+	const edited = { ...leaf, additionalFieldDefinitionId: 2 };
+	const added = mappingOn(-1, WriteBackAppliesTo.Team);
+
+	expect(withMapping([leaf, above], edited)).toEqual([edited, above]);
+	expect(withMapping([leaf], added)).toEqual([leaf, added]);
+});
+
+it("takes only the deleted mapping off the list", () => {
+	expect(withoutMapping([leaf, above], leaf)).toEqual([above]);
 });

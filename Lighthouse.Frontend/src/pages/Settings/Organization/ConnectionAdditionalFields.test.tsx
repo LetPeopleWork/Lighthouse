@@ -5,15 +5,14 @@ import {
 	waitForElementToBeRemoved,
 	within,
 } from "@testing-library/react";
-import axios, { AxiosError, type AxiosInstance } from "axios";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IConnectionMapping } from "../../../models/Mapping/ConnectionMapping";
 import { UsageDataUpdates } from "../../../models/UsageData/UsageData";
+import type { ConnectionsApi } from "../../../modules/connections/ConnectionsApi";
+import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
-import { WorkTrackingSystemService } from "../../../services/Api/WorkTrackingSystemService";
-import { connectionsApiOver } from "../../../tests/connectionsApiOver";
 import {
 	createMockApiServiceContext,
 	createMockConnectionMappingService,
@@ -32,7 +31,6 @@ vi.mock("../../../hooks/useLicenseRestrictions", () => ({
 	}),
 }));
 
-const FieldsUrl = "/worktrackingsystemconnections/1/additional-fields";
 const Heading = "Additional fields (all levels)";
 const CouldNotLoadTheFields = "Could not load the additional fields.";
 const NoFields = "No additional fields configured.";
@@ -76,14 +74,14 @@ const theMapping: IConnectionMapping = {
 	],
 };
 
-const refused = (status: number, data: unknown) =>
-	new AxiosError("refused", undefined, undefined, undefined, {
-		status,
-		data,
-		statusText: "",
-		headers: {},
-		config: {} as never,
-	});
+/** A refusal as the connections port passes it on. */
+const refused = (
+	status: number,
+	data: string | { code?: string; detail?: string },
+) => {
+	const { code, detail } = typeof data === "string" ? { detail: data } : data;
+	return new ApiError(status, detail || "refused", undefined, undefined, code);
+};
 
 /** The server behind the connection's routes: what it stores, and what it answers next. */
 const aServer = () => {
@@ -116,24 +114,19 @@ const openTheTab = ({
 		additionalFieldDefinitions: server.stored.fields,
 		usedBy,
 	});
-	vi.spyOn(axios, "create").mockReturnValue({
-		get: vi.fn((url: string) =>
-			url === FieldsUrl
-				? server.readFields()
-				: Promise.resolve({ data: [connection()] }),
+	const connectionsApi = {
+		getConnections: vi.fn(async () => [connection()]),
+		getAdditionalFields: vi.fn(async () => (await server.readFields()).data),
+		saveAdditionalFields: vi.fn(
+			async (_id: number, save: { fields: Field[] }) =>
+				(await server.saveFields(save)).data,
 		),
-		put: vi.fn((url: string, body: { fields: Field[] }) =>
-			url === FieldsUrl
-				? server.saveFields(body)
-				: Promise.reject(new Error(`nothing expects a PUT on ${url}`)),
-		),
-	} as unknown as AxiosInstance);
+	} as unknown as ConnectionsApi;
 
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				workTrackingSystemService: new WorkTrackingSystemService(),
-				connectionsApi: connectionsApiOver(new WorkTrackingSystemService()),
+				connectionsApi,
 				connectionMappingService: {
 					...createMockConnectionMappingService(),
 					getMapping,
@@ -401,7 +394,7 @@ describe("Additional fields on a connection's Connection mapping tab", () => {
 		const server = openTheTab();
 		await theFieldsAreShown();
 		server.saveFields.mockRejectedValueOnce(
-			refused(409, { code: "additional-field-in-use", detail: sentence }),
+			refused(400, { code: "FIELD_IN_USE", detail: sentence }),
 		);
 
 		fireEvent.click(rowButton("Caused by", "delete"));

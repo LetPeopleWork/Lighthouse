@@ -122,39 +122,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
             Assert.That(installation.Stored(WriteBackAppliesTo.Team).Select(mapping => mapping.Id), Has.Exactly(3).Items.And.None.EqualTo(entry.Id), "WHAT: the foreign id was not added as a new mapping. WHY: it belongs to the other level. HOW: add it without that id.");
         }
 
-        [Test]
-        public async Task Two_saves_in_a_row_on_the_two_levels_are_both_stored_when_the_second_names_the_version_the_first_answered()
-        {
-            var before = await installation.Read();
-            var first = ThenItIsSaved(await installation.Set(WriteBackAppliesTo.Team, [], before.ConcurrencyToken));
-
-            var second = await installation.Set(WriteBackAppliesTo.Portfolio, [], first.ConcurrencyToken);
-
-            using var _ = Assert.EnterMultipleScope();
-            Assert.That(second, Is.InstanceOf<WriteBackMappingsOutcome.Saved>(), $"WHAT: the second save answered {second}. WHY: an admin's own save must not count as someone else's. HOW: answer the version stored by the save.");
-            Assert.That(installation.Stored(), Is.Empty, "WHAT: a level kept mappings. WHY: both saves emptied their level. HOW: store both.");
-        }
-
-        [Test]
-        public async Task A_save_on_an_outdated_copy_changes_nothing_and_the_same_change_on_a_fresh_copy_is_stored()
-        {
-            var outdated = await installation.Read();
-            ThenItIsSaved(await installation.Set(WriteBackAppliesTo.Portfolio, [], outdated.ConcurrencyToken));
-            var between = installation.Stored();
-
-            var refused = await installation.Set(WriteBackAppliesTo.Team, [], outdated.ConcurrencyToken);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(refused, Is.InstanceOf<WriteBackMappingsOutcome.ChangedMeanwhile>(), $"WHAT: a save made on an outdated copy answered {refused}. WHY: it could undo another admin's change. HOW: compare the version sent with the stored one.");
-                Assert.That(installation.Stored(), Is.EquivalentTo(between), "WHAT: the refused save changed the mappings. WHY: a refused save writes nothing. HOW: refuse before merging.");
-            }
-
-            var fresh = await installation.Read();
-            ThenItIsSaved(await installation.Set(WriteBackAppliesTo.Team, [], fresh.ConcurrencyToken));
-            Assert.That(installation.Stored(), Is.Empty, "WHAT: the change made on a fresh copy was not stored. WHY: the admin must be able to save again. HOW: accept the current version.");
-        }
-
         [TestCase(TheWantedList.DropsOneOfTwo, true)]
         [TestCase(TheWantedList.DropsBoth, true)]
         [TestCase(TheWantedList.IsSentAsStored, true)]

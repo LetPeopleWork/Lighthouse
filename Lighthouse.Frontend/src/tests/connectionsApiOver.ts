@@ -2,21 +2,19 @@ import { vi } from "vitest";
 import { ConnectionsApi } from "../modules/connections/ConnectionsApi";
 import type { IWorkTrackingSystemService } from "../services/Api/WorkTrackingSystemService";
 
+const unanswered = () => vi.fn(() => new Promise<never>(() => {}));
+
 /**
- * The connections port answered by the stand-in service a screen test already has. Asked at call time, so a test
- * may still replace an answer after the screen is up.
+ * The connections port for a screen test whose list of connections comes from the stand-in service. The fields and
+ * mappings of a connection never answer unless the test gives them an answer.
  */
 export const connectionsApiOver = (
 	service: IWorkTrackingSystemService,
 ): ConnectionsApi =>
 	Object.assign(new ConnectionsApi(), {
 		getConnections: vi.fn(() => service.getConfiguredWorkTrackingSystems()),
-		getAdditionalFields: (id: number) => service.getAdditionalFields(id),
-		saveAdditionalFields: (
-			...asked: Parameters<IWorkTrackingSystemService["saveAdditionalFields"]>
-		) => service.saveAdditionalFields(...asked),
-		getWriteBackMappings: (id: number) => service.getWriteBackMappings(id),
-		saveWriteBackMappings: (
-			...asked: Parameters<IWorkTrackingSystemService["saveWriteBackMappings"]>
-		) => service.saveWriteBackMappings(...asked),
+		getAdditionalFields: unanswered(),
+		saveAdditionalFields: vi.fn(),
+		getWriteBackMappings: unanswered(),
+		saveWriteBackMappings: vi.fn(),
 	}) as unknown as ConnectionsApi;

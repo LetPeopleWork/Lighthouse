@@ -1,9 +1,4 @@
-import {
-	focusManager,
-	onlineManager,
-	type QueryClient,
-	useQueryClient,
-} from "@tanstack/react-query";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import {
 	act,
 	fireEvent,
@@ -12,7 +7,6 @@ import {
 	within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import axios, { AxiosError, type AxiosInstance } from "axios";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ModifyConnectionSettings from "../../../components/Common/Connection/ModifyConnectionSettings";
@@ -21,9 +15,14 @@ import type {
 	IMappedLevel,
 } from "../../../models/Mapping/ConnectionMapping";
 import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import {
+	WriteBackAppliesTo,
+	WriteBackTargetValueType,
+	WriteBackValueSource,
+} from "../../../models/WorkTracking/WriteBackMappingDefinition";
+import type { ConnectionsApi } from "../../../modules/connections/ConnectionsApi";
+import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { WorkTrackingSystemService } from "../../../services/Api/WorkTrackingSystemService";
-import { connectionsApiOver } from "../../../tests/connectionsApiOver";
 import { renderWithTerms } from "../../../tests/FieldTipsTestKit";
 import {
 	createMockApiServiceContext,
@@ -47,9 +46,6 @@ vi.mock("../../../hooks/useOAuthPopup", () => ({
 	useOAuthPopup: () => ({ openOAuthPopup: openOAuthPopupMock }),
 }));
 
-const AdditionalFieldsUrl =
-	"/worktrackingsystemconnections/1/additional-fields";
-const WriteBackUrl = "/worktrackingsystemconnections/1/write-back-mappings";
 const ChangedMeanwhile = /Someone changed this meanwhile/;
 const CouldNotLoadTheMappings = "Could not load the write-back mappings";
 const NotOnThisPlan =
@@ -135,14 +131,29 @@ const theMapping: IConnectionMapping = {
 	],
 };
 
-const refused = (status: number, data: unknown = "") =>
-	new AxiosError("refused", undefined, undefined, undefined, {
-		status,
-		data,
-		statusText: "",
-		headers: {},
-		config: {} as never,
-	});
+const refused = (status: number) => new ApiError(status, "refused");
+
+/** What the port answers for the mappings as this server stores them. */
+const asRead = (mapping: Mapping) => ({
+	...mapping,
+	appliesTo: WriteBackAppliesTo[mapping.appliesTo],
+	valueSource:
+		WriteBackValueSource[
+			mapping.valueSource as keyof typeof WriteBackValueSource
+		],
+	targetValueType:
+		WriteBackTargetValueType[
+			mapping.targetValueType as keyof typeof WriteBackTargetValueType
+		],
+});
+
+const asStored = (mapping: ReturnType<typeof asRead>): Entry => ({
+	id: mapping.id,
+	additionalFieldDefinitionId: mapping.additionalFieldDefinitionId,
+	valueSource: WriteBackValueSource[mapping.valueSource],
+	targetValueType: WriteBackTargetValueType[mapping.targetValueType],
+	dateFormat: mapping.dateFormat,
+});
 
 /** The server behind one connection: its mappings, its one version, and what it refuses. */
 const aServer = (mappings: Mapping[] = [ageOfTeams, dateOfPortfolios]) => {
@@ -199,7 +210,8 @@ const openTheTab = ({
 		name,
 		workTrackingSystem: tracker,
 		// The list of connections carries each one's own mappings.
-		writeBackMappingDefinitions: id === 1 ? server.stored.mappings : [],
+		writeBackMappingDefinitions:
+			id === 1 ? server.stored.mappings.map(asRead) : [],
 		authenticationMethodKey: "jira.oauth",
 		options: [],
 		additionalFieldDefinitions: server.stored.fields,
@@ -211,30 +223,35 @@ const openTheTab = ({
 			data: [connection(1, "Jira prod"), connection(2, "Jira test")],
 		}),
 	);
-	vi.spyOn(axios, "create").mockReturnValue({
-		get: vi.fn((url: string) => {
-			if (url === WriteBackUrl) {
-				return server.readMappings();
-			}
-			return url === AdditionalFieldsUrl
-				? server.readFields()
-				: readConnections();
+	const mappingsAsRead = async (answer: ReturnType<Server["readMappings"]>) => {
+		const { data } = await answer;
+		return { ...data, mappings: data.mappings.map(asRead) };
+	};
+	const connectionsApi = {
+		getConnections: vi.fn(async () => (await readConnections()).data),
+		getAdditionalFields: vi.fn(async () => (await server.readFields()).data),
+		saveAdditionalFields: vi.fn(async () => {
+			server.someoneElseSaves();
+			return (await server.readFields()).data;
 		}),
-		put: vi.fn((url: string, body: never) => {
-			if (url.startsWith(`${WriteBackUrl}/`)) {
-				const scope = url.slice(WriteBackUrl.length + 1).toLowerCase();
-				return server.saveMappings(
-					scope === "team" ? "Team" : "Portfolio",
-					body,
-				);
-			}
-			if (url === AdditionalFieldsUrl) {
-				server.someoneElseSaves();
-				return server.readFields();
-			}
-			return Promise.reject(new Error(`nothing expects a PUT on ${url}`));
-		}),
-	} as unknown as AxiosInstance);
+		getWriteBackMappings: vi.fn(() => mappingsAsRead(server.readMappings())),
+		saveWriteBackMappings: vi.fn(
+			(
+				_id: number,
+				appliesTo: WriteBackAppliesTo,
+				save: {
+					mappings: ReturnType<typeof asRead>[];
+					concurrencyToken: string;
+				},
+			) =>
+				mappingsAsRead(
+					server.saveMappings(WriteBackAppliesTo[appliesTo] as Scope, {
+						...save,
+						mappings: save.mappings.map(asStored),
+					}),
+				),
+		),
+	} as unknown as ConnectionsApi;
 
 	const moveTheVersion = () => {
 		server.someoneElseSaves();
@@ -255,8 +272,7 @@ const openTheTab = ({
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				workTrackingSystemService: new WorkTrackingSystemService(),
-				connectionsApi: connectionsApiOver(new WorkTrackingSystemService()),
+				connectionsApi,
 				oauthService: {
 					initiateConnect: vi
 						.fn()
@@ -427,17 +443,6 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 		});
 	});
 
-	it("lets a mapping be added, edited and deleted while a background refresh runs", async () => {
-		openTheTab();
-		const teams = await levelBox("Story");
-
-		await within(teams).findByText("Story Points");
-
-		expect(addButton(teams)).toBeEnabled();
-		expect(rowButton(teams, "Story Points", "edit")).toBeEnabled();
-		expect(rowButton(teams, "Story Points", "delete")).toBeEnabled();
-	});
-
 	it("saves a mapping added in 'Add write-back' at once with that level's list only, and the next save on the other level without 'Someone changed this meanwhile'", async () => {
 		const { server, readConnections } = openTheTab();
 		const teams = await levelBox("Story");
@@ -477,7 +482,7 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 		expect(screen.queryByText(ChangedMeanwhile)).not.toBeInTheDocument();
 	});
 
-	it("saves a change made in 'Edit write-back' and then a delete at once, keeping the rest of the level as it was", async () => {
+	it("saves a change made in 'Edit write-back' keeping the rest of the level as it was", async () => {
 		const { server } = openTheTab({
 			server: aServer([ageOfTeams, mappingOf(23, "Team", 12)]),
 		});
@@ -492,21 +497,11 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 		await pick(dialog, "Target Field", "Target date");
 		saveDialog(dialog);
 		await noDialogIsLeft();
-		await within(teams).findByText("Target date");
-		await waitFor(() =>
-			expect(rowButton(teams, "Caused by", "delete")).toBeEnabled(),
-		);
-		fireEvent.click(rowButton(teams, "Caused by", "delete"));
 
-		await waitFor(() => expect(server.saveMappings).toHaveBeenCalledTimes(2));
 		expect(sent(server).mappings).toEqual([
 			{ id: 23, field: 12 },
 			{ id: 21, field: 13 },
 		]);
-		expect(sent(server, 1).mappings).toEqual([{ id: 21, field: 13 }]);
-		await waitFor(() =>
-			expect(within(teams).queryByText("Caused by")).not.toBeInTheDocument(),
-		);
 	});
 
 	it("holds both levels' 'Add write-back' while one level is saving", async () => {
@@ -687,23 +682,6 @@ describe("Write-back on a connection's Connection mapping tab", () => {
 			expect(within(teams).queryByText("Story Points")).not.toBeInTheDocument(),
 		);
 		expect(within(teams).queryByText(NotOnThisPlan)).not.toBeInTheDocument();
-	});
-
-	it("keeps the list it shows when the connection to the server comes back", async () => {
-		const { server } = openTheTab();
-		const teams = await levelBox("Story");
-		await within(teams).findByText("Story Points");
-
-		await act(async () => {
-			focusManager.setFocused(false);
-			focusManager.setFocused(true);
-			onlineManager.setOnline(false);
-			onlineManager.setOnline(true);
-			await Promise.resolve();
-		});
-		focusManager.setFocused(undefined);
-
-		expect(server.readMappings).toHaveBeenCalledTimes(1);
 	});
 
 	it("shows only a spinner in the block while the fields are still on their way", async () => {

@@ -45,11 +45,13 @@ const openTheTab = (
 			usedBy,
 		})) as never,
 	);
-	vi.mocked(service.getAdditionalFields).mockResolvedValue({
+	const connectionsApi = connectionsApiOver(service);
+	vi.mocked(connectionsApi.getAdditionalFields).mockResolvedValue({
 		fields,
 		concurrencyToken: "token-1",
 	});
-	service.saveAdditionalFields = save as typeof service.saveAdditionalFields;
+	connectionsApi.saveAdditionalFields =
+		save as typeof connectionsApi.saveAdditionalFields;
 
 	let queryClient: QueryClient | undefined;
 	const KeepTheQueryClient = () => {
@@ -59,7 +61,7 @@ const openTheTab = (
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				connectionsApi: connectionsApiOver(service),
+				connectionsApi,
 				workTrackingSystemService: service,
 			})}
 		>
@@ -75,7 +77,12 @@ const openTheTab = (
 			// The cache tells its readers on the next tick.
 			await new Promise((told) => setTimeout(told, 0));
 		});
-	return { saveAdditionalFields: save, service, readEverythingAgain };
+	return {
+		saveAdditionalFields: save,
+		service,
+		connectionsApi,
+		readEverythingAgain,
+	};
 };
 
 const refusedWith = (status: number, message: string, code?: string) =>
@@ -90,13 +97,7 @@ describe("Guards on a connection's Additional Fields", () => {
 	it("does not show one connection's refusal on another connection's tab", async () => {
 		openTheTab(() =>
 			Promise.reject(
-				new ApiError(
-					409,
-					InUse,
-					undefined,
-					undefined,
-					"additional-field-in-use",
-				),
+				new ApiError(400, InUse, undefined, undefined, "FIELD_IN_USE"),
 			),
 		);
 		await screen.findByText("Caused by");
@@ -171,7 +172,7 @@ describe("Guards on a connection's Additional Fields", () => {
 			Promise.resolve({}),
 		);
 		saveAdditionalFields.mockRejectedValueOnce(
-			refusedWith(409, InUse, "additional-field-in-use"),
+			refusedWith(400, InUse, "FIELD_IN_USE"),
 		);
 		await screen.findByText("Caused by");
 		fireEvent.click(rowButtons("delete")[1]);
@@ -191,7 +192,7 @@ describe("Guards on a connection's Additional Fields", () => {
 	});
 
 	it("keeps the list as read after a refusal that is no conflict, and drops the refusal with the dialog", async () => {
-		const { service } = openTheTab(() =>
+		const { connectionsApi } = openTheTab(() =>
 			Promise.reject(refusedWith(400, "Jira knows no such field.")),
 		);
 		await screen.findByText("Caused by");
@@ -199,7 +200,7 @@ describe("Guards on a connection's Additional Fields", () => {
 		const dialog = await screen.findByRole("dialog", { name: "Edit Field" });
 		fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
 		await within(dialog).findByRole("alert");
-		expect(service.getAdditionalFields).toHaveBeenCalledTimes(1);
+		expect(connectionsApi.getAdditionalFields).toHaveBeenCalledTimes(1);
 
 		fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
 
@@ -212,19 +213,17 @@ describe("Guards on a connection's Additional Fields", () => {
 	});
 
 	it("saves a change under question with the version of the list it was made on, not of a later read", async () => {
-		const { saveAdditionalFields, service, readEverythingAgain } = openTheTab(
-			() => Promise.resolve({}),
-			{ teams: 2, portfolios: 0 },
-		);
+		const { saveAdditionalFields, readEverythingAgain, connectionsApi } =
+			openTheTab(() => Promise.resolve({}), { teams: 2, portfolios: 0 });
 		await screen.findByText("Caused by");
 		fireEvent.click(rowButtons("delete")[1]);
 		await screen.findByRole("dialog");
-		vi.mocked(service.getAdditionalFields).mockResolvedValue({
+		vi.mocked(connectionsApi.getAdditionalFields).mockResolvedValue({
 			fields,
 			concurrencyToken: "token-2",
 		});
 		await readEverythingAgain();
-		expect(service.getAdditionalFields).toHaveBeenCalledTimes(2);
+		expect(connectionsApi.getAdditionalFields).toHaveBeenCalledTimes(2);
 
 		fireEvent.click(screen.getByRole("button", { name: "Save only" }));
 

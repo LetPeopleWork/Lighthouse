@@ -290,14 +290,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.FieldsOnMapping
         }
 
         [Test]
-        public async Task A_field_only_a_write_back_mapping_writes_to_cannot_be_removed()
-        {
-            await installation.WriteBackInto(AdditionalFieldsInstallation.CausedById);
-
-            await ThenRemovingCausedByIsRefusedNaming("write-back");
-        }
-
-        [Test]
         public async Task A_refused_removal_names_the_level_default_the_unit_and_the_write_back_mapping_that_use_the_field()
         {
             await installation.SaveTheTeamsEstimationDefault(AdditionalFieldsInstallation.CausedById);

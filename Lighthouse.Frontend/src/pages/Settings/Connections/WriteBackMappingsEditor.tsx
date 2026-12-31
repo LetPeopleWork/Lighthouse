@@ -26,6 +26,7 @@ import {
 	WriteBackTargetValueType,
 	WriteBackValueSource,
 } from "../../../models/WorkTracking/WriteBackMappingDefinition";
+import { withMapping, withoutMapping } from "../../../modules/connections";
 import MappingEditDialog from "./MappingEditDialog";
 
 interface WriteBackMappingsEditorProps {
@@ -91,9 +92,7 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 		mappingToDelete: IWriteBackMappingDefinition,
 	) => {
 		// The owner of the list says itself why a save failed.
-		onChange(mappings.filter((m) => m.id !== mappingToDelete.id)).catch(
-			() => undefined,
-		);
+		onChange(withoutMapping(mappings, mappingToDelete)).catch(() => undefined);
 	};
 
 	const closeDialog = () => {
@@ -105,12 +104,7 @@ const WriteBackMappingsEditor: React.FC<WriteBackMappingsEditorProps> = ({
 	const handleSaveMapping = async (
 		savedMapping: IWriteBackMappingDefinition,
 	) => {
-		const isListed = mappings.some((m) => m.id === savedMapping.id);
-		const accepted = await onChange(
-			isListed
-				? mappings.map((m) => (m.id === savedMapping.id ? savedMapping : m))
-				: [...mappings, savedMapping],
-		);
+		const accepted = await onChange(withMapping(mappings, savedMapping));
 		if (accepted) {
 			closeDialog();
 		}

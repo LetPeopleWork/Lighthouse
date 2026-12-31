@@ -7,6 +7,8 @@ export {
 	mappingsOfLevel,
 	showsWriteBack,
 	targetFields,
+	withMapping,
+	withoutMapping,
 } from "./mappings/writeBackRules";
 export type {
 	ListedConnection,
