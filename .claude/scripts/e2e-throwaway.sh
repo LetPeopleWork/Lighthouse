@@ -73,6 +73,14 @@ fi
 echo "== browser"
 (cd "$repo/Lighthouse.EndToEndTests" && pnpm exec playwright install chromium) || fail "playwright install chromium failed"
 
+# In a fresh worktree nothing has built the migrations yet, and building the app alone does not build them.
+for provider in Sqlite Postgres; do
+  if [ ! -f "$repo/Lighthouse.Backend/Migrations/Lighthouse.Migrations.$provider.dll" ]; then
+    echo "== migrations for $provider"
+    dotnet build "$repo/Lighthouse.Backend/Lighthouse.Migrations.$provider" -v quiet --nologo || fail "the $provider migrations did not build"
+  fi
+done
+
 # A worktree's first build can run before the migration DLLs exist (they are HintPath references), and the
 # incremental build then never rewrites the deps file without them, so the app cannot find its migrations.
 for deps in "$repo"/Lighthouse.Backend/Lighthouse.Backend/bin/Debug/net11.0/*/Lighthouse.deps.json; do
