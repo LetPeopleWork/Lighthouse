@@ -37,7 +37,7 @@ that stops answering: the library's progress callback cannot stop a fetch that r
 
 | Case | Result |
 |---|---|
-| Open repository, and a right token | read; 1,265 cards and 20 MB of attachments in 0.4 seconds on the same machine |
+| Open repository, and a right token | fetched; our own card repository, with 1,265 cards and 20 MB of attachments, takes 0.4 seconds on the same machine |
 | Wrong token | the library asks for the token a second time; refusing then ends the fetch |
 | Redirect to another host with a token | the library asks again and names the new host; refusing sends no token there |
 | No token, or a missing repository on GitHub | the same answer for both |

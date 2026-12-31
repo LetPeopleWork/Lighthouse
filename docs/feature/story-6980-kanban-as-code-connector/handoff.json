@@ -1,0 +1,126 @@
+{
+"counters": {
+"F": 16,
+"P": 9,
+"S": 5
+},
+"facts": {
+"F1": "As a Lighthouse user who keeps work as cards in git, I connect the repository and see the same metrics and forecasts as with any other tracker. Works with any git URL, with an optional token. A unit on the lowest level shows its cards with cycle time, throughput, age and WIP. Units on higher levels show their items, linked through the parent. I see which cards could not be read, and why. For our own items, Lighthouse shows the same numbers from ADO and from the cards, or the difference is explained. Read-only.",
+"F10": "For the same items Lighthouse shows the same numbers from Azure DevOps and from the cards, or the difference is explained",
+"F11": "A large repository can be kept as a local copy, so that later refreshes fetch only what is new",
+"F12": "With the preview setting on, a System Admin connects a git repository, picks a workflow file for a unit on the lowest level, and the unit shows its cards with cycle time, throughput, age and WIP; a failed or incomplete read removes nothing",
+"F13": "A unit on the level above shows the Epics linked to their Features, with forecasts",
+"F14": "The refresh history names each card that could not be read and why",
+"F15": "The numbers of one unit read from Azure DevOps and from the cards are the same, or each difference is explained",
+"F16": "With the local copy switched on, a second refresh of a large repository fetches only what is new",
+"F2": "Someone who keeps work as cards in git gets the same flow metrics and forecasts as with any other tracker",
+"F3": "A System Admin connects a git repository by its https address, with an optional branch and an optional access token, and the connection check says in plain words why a repository cannot be used",
+"F4": "A unit on the lowest level that picks a workflow file gets its states from it and shows the cards with cycle time, throughput, age and WIP",
+"F5": "A refresh never removes a stored item unless its card is gone from a complete and valid read of the repository",
+"F6": "The tracker is only offered when the server setting Preview__KanbanAsCode is on; connections that exist keep working when it is switched off again",
+"F7": "The access token is sent only to the host the user named, never without encryption, and never appears in a log or a message",
+"F8": "A unit on a level above shows its cards linked to the cards below through their parent, with forecasts",
+"F9": "The user sees which cards could not be read, and why"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+},
+{
+"id": "P7",
+"kind": "Outcome",
+"text": "F9"
+},
+{
+"id": "P8",
+"kind": "Outcome",
+"text": "F10"
+},
+{
+"id": "P9",
+"kind": "Outcome",
+"text": "F11"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F12",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P5"
+]
+},
+{
+"id": "S2",
+"observation": "F13",
+"promises": [
+"P6"
+]
+},
+{
+"id": "S3",
+"observation": "F14",
+"promises": [
+"P7"
+]
+},
+{
+"id": "S4",
+"observation": "F15",
+"promises": [
+"P8"
+]
+},
+{
+"id": "S5",
+"observation": "F16",
+"promises": [
+"P9"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6980-kanban-as-code-connector",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "L",
+"value": "F2"
+}
+}
