@@ -73,8 +73,8 @@ const editTheUnitOnLevel = async (level: string) => {
 		settingsService: {},
 		teamService: { getTeams: vi.fn() },
 		levelService: { getLevels: vi.fn().mockResolvedValue(levels) },
-		workTrackingSystemService: {
-			getConfiguredWorkTrackingSystems: vi
+		connectionsApi: {
+			getConnections: vi
 				.fn()
 				.mockResolvedValue([
 					connectionReaching(1, null),

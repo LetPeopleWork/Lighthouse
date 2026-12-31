@@ -10,9 +10,10 @@ export {
 	withMapping,
 	withoutMapping,
 } from "./mappings/writeBackRules";
-export type {
-	ListedConnection,
-	MappedConnection,
+export {
+	type ListedConnection,
+	type MappedConnection,
+	unitConnectionsOf,
 } from "./reads/connectionFromAnswer";
 export {
 	CONNECTIONS_REFUSED_MESSAGE,

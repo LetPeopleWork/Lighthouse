@@ -95,6 +95,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
                 .AddDataLoader<ConnectionLoader>()
                 .AddType<ConnectionType>()
                 .AddTypeExtension<ConnectionFields>()
+                .AddTypeExtension<ConnectionBoardFields>()
+                .AddTypeExtension<ConnectionChoiceFields>()
                 .AddTypeExtension<DeleteConnectionField>()
                 .AddTypeExtension<TrackerFields>()
                 .AddTypeExtension<CheckConnectionField>()

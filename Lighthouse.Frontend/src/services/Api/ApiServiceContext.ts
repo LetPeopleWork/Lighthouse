@@ -74,7 +74,6 @@ import {
 import { type IUnitService, UnitService } from "./UnitService";
 import { type IUsageDataService, UsageDataService } from "./UsageDataService";
 import { type IVersionService, VersionService } from "./VersionService";
-import { type IWizardService, WizardService } from "./WizardService";
 import {
 	type IWorkTrackingSystemService,
 	WorkTrackingSystemService,
@@ -101,7 +100,6 @@ export interface IApiServiceContext {
 	rbacService: IRbacService;
 	demoDataService: IDemoDataService;
 	deliveryService: IDeliveryService;
-	wizardService: IWizardService;
 	systemInfoService: ISystemInfoService;
 	surveyNudgeService: ISurveyNudgeService;
 	blackoutPeriodService: IBlackoutPeriodService;
@@ -138,7 +136,6 @@ const defaultServices: IApiServiceContext = {
 	rbacService: new RbacService(),
 	demoDataService: new DemoDataService(),
 	deliveryService: new DeliveryService(),
-	wizardService: new WizardService(),
 	systemInfoService: new SystemInfoService(),
 	surveyNudgeService: new SurveyNudgeService(),
 	blackoutPeriodService: new BlackoutPeriodService(),

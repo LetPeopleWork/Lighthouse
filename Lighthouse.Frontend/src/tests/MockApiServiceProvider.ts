@@ -27,6 +27,7 @@ import type { IUsageDataService } from "../services/Api/UsageDataService";
 import type { IVersionService } from "../services/Api/VersionService";
 import type { IWorkTrackingSystemService } from "../services/Api/WorkTrackingSystemService";
 import type { IUpdateSubscriptionService } from "../services/UpdateSubscriptionService";
+import { connectionsApiOver } from "./connectionsApiOver";
 
 type MockApiServiceOverrides = Partial<
 	Omit<IApiServiceContext, "levelService" | "connectionMappingService">
@@ -114,7 +115,6 @@ export const createMockApiServiceContext = (
 		rbacService: createMockRbacService(),
 		demoDataService: null as unknown as IApiServiceContext["demoDataService"],
 		deliveryService: createMockDeliveryService(),
-		wizardService: null as unknown as IApiServiceContext["wizardService"],
 		systemInfoService: createMockSystemInfoService(),
 		surveyNudgeService: createMockSurveyNudgeService(),
 		blackoutPeriodService: createMockBlackoutPeriodService(),
@@ -130,7 +130,9 @@ export const createMockApiServiceContext = (
 			null as unknown as IApiServiceContext["refinementService"],
 		sizingLogService: null as unknown as IApiServiceContext["sizingLogService"],
 		reportsApi: null as unknown as IApiServiceContext["reportsApi"],
-		connectionsApi: null as unknown as IApiServiceContext["connectionsApi"],
+		connectionsApi: overrides.workTrackingSystemService
+			? connectionsApiOver(overrides.workTrackingSystemService)
+			: (null as unknown as IApiServiceContext["connectionsApi"]),
 		...overrides,
 		// A test that answers only the levels read still gets an upgrade notes read with no notes, so the notes box
 		// stays hidden instead of failing beside the levels it is not about.
@@ -387,6 +389,9 @@ export const createMockConnectionsApi = (
 	checkConnection: vi.fn().mockResolvedValue({ isValid: false }),
 	saveConnection: vi.fn(),
 	deleteConnection: vi.fn().mockResolvedValue(undefined),
+	getConnectionChoices: vi.fn().mockResolvedValue([]),
+	getBoards: vi.fn().mockResolvedValue([]),
+	getBoard: vi.fn(),
 	getAdditionalFields: vi.fn(),
 	saveAdditionalFields: vi.fn(),
 	getWriteBackMappings: vi.fn(),

@@ -1,4 +1,6 @@
 import type {
+	ConnectionChoicesQuery,
+	ConnectionDefault,
 	ConnectionQuery,
 	ConnectionSecretState,
 	ConnectionsQuery,
@@ -6,11 +8,16 @@ import type {
 	Tracker,
 	TrackersQuery,
 } from "../../../generated/graphql";
+import type { ParentSourceEntry } from "../../../models/Common/ParentSourceEntry";
 import type { TrackerTemplate } from "../../../models/WorkTracking/TrackerTemplate";
-import type {
-	IWorkTrackingSystemConnection,
-	WorkItemRights,
-	WorkTrackingSystemType,
+import {
+	type ConnectionDefaultName,
+	type IConnectionDefaults,
+	type IEstimationDefault,
+	type IWorkTrackingSystemConnection,
+	type WorkItemRights,
+	WorkTrackingSystemConnection,
+	type WorkTrackingSystemType,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import {
 	type SecretState,
@@ -27,12 +34,21 @@ type NamedConnection = Pick<
 	| "needsWriteConsent"
 > & { id: number };
 
-/** A connection as the list and the mapping tab show it. What only its edit page needs is not asked for. */
+/**
+ * A connection as the list, the mapping tab and a new unit read it. What only its edit page needs is not asked for.
+ * A new unit and the overview also read the defaults and how far the tracker reaches.
+ */
 export type ListedConnection = NamedConnection &
 	Required<
 		Pick<
 			IWorkTrackingSystemConnection,
 			"usedBy" | "additionalFieldDefinitions" | "writeBackMappingDefinitions"
+		>
+	> &
+	Partial<
+		Pick<
+			IWorkTrackingSystemConnection,
+			"options" | "defaults" | "supportedDefaults" | "highestFillablePlace"
 		>
 	>;
 
@@ -60,6 +76,16 @@ const STATE_OF_SECRET: Record<ConnectionSecretState, SecretState> = {
 	UNREADABLE: SecretStates.Unreadable,
 };
 
+const NAME_OF_DEFAULT: Record<ConnectionDefault, ConnectionDefaultName> = {
+	PARENT_SOURCES_FOR_LEAF_UNITS: "parentOverrideForTeams",
+	ESTIMATION_FOR_LEAF_UNITS: "estimationForTeams",
+	PARENT_SOURCES_FOR_UPPER_UNITS: "parentOverrideForPortfolios",
+	DEPENDENCY_FIELD_FOR_UPPER_UNITS: "dependencyFieldForPortfolios",
+	SIZE_ESTIMATE_FIELD_FOR_UPPER_UNITS: "sizeEstimateFieldForPortfolios",
+	FEATURE_OWNER_FIELD_FOR_UPPER_UNITS: "featureOwnerFieldForPortfolios",
+	ESTIMATION_FOR_UPPER_UNITS: "estimationForPortfolios",
+};
+
 const TRACKER_OF_TYPE: Record<WorkTrackingSystemType, Tracker> = {
 	AzureDevOps: "AZURE_DEV_OPS",
 	Jira: "JIRA",
@@ -68,9 +94,102 @@ const TRACKER_OF_TYPE: Record<WorkTrackingSystemType, Tracker> = {
 	ServiceNow: "SERVICE_NOW",
 };
 
+type AnsweredChoice = ConnectionChoicesQuery["connectionChoices"][number];
+
+type AnsweredDefaults = AnsweredChoice["defaults"];
+
+const parentSourcesFromAnswer = (
+	sources: AnsweredDefaults["parentSourcesForLeafUnits"],
+): ParentSourceEntry[] | null =>
+	sources?.map(
+		({ kind, additionalFieldId }): ParentSourceEntry =>
+			kind === "TRACKER_PARENT"
+				? { kind: "TrackerParent" }
+				: {
+						kind: "AdditionalField",
+						additionalFieldDefinitionId: additionalFieldId,
+					},
+	) ?? null;
+
+// The one field a parent default also goes by: the first field of its list.
+const firstFieldOf = (sources: ParentSourceEntry[] | null): number | null =>
+	sources?.find((source) => source.kind === "AdditionalField")
+		?.additionalFieldDefinitionId ?? null;
+
+const estimationFromAnswer = (
+	estimation: AnsweredDefaults["estimationForLeafUnits"],
+): IEstimationDefault | null =>
+	estimation && {
+		additionalFieldDefinitionId: estimation.additionalFieldId,
+		unit: estimation.unit,
+		useNonNumericEstimation: estimation.useNonNumericEstimation,
+		estimationCategoryValues: estimation.estimationCategoryValues,
+	};
+
+const defaultsFromAnswer = (
+	defaults: AnsweredDefaults,
+): IConnectionDefaults => {
+	const leafSources = parentSourcesFromAnswer(
+		defaults.parentSourcesForLeafUnits,
+	);
+	const upperSources = parentSourcesFromAnswer(
+		defaults.parentSourcesForUpperUnits,
+	);
+	return {
+		parentOverrideForTeams: firstFieldOf(leafSources),
+		parentOverrideForPortfolios: firstFieldOf(upperSources),
+		parentSourcesForTeams: leafSources,
+		parentSourcesForPortfolios: upperSources,
+		dependencyFieldForPortfolios: defaults.dependencyFieldForUpperUnits,
+		sizeEstimateFieldForPortfolios: defaults.sizeEstimateFieldForUpperUnits,
+		featureOwnerFieldForPortfolios: defaults.featureOwnerFieldForUpperUnits,
+		estimationForTeams: estimationFromAnswer(defaults.estimationForLeafUnits),
+		estimationForPortfolios: estimationFromAnswer(
+			defaults.estimationForUpperUnits,
+		),
+	};
+};
+
+/** A connection with what the form of a unit reads of it. */
+export const choiceFromAnswer = ({
+	id,
+	name,
+	tracker,
+	highestPlace,
+	additionalFields,
+	defaults,
+	supportedDefaults,
+}: AnsweredChoice): WorkTrackingSystemConnection & { id: number } =>
+	Object.assign(
+		new WorkTrackingSystemConnection({
+			name,
+			workTrackingSystem: TYPE_OF_TRACKER[tracker],
+			options: [],
+			additionalFieldDefinitions: additionalFields,
+			defaults: defaultsFromAnswer(defaults),
+			supportedDefaults: supportedDefaults.map(
+				(supported) => NAME_OF_DEFAULT[supported],
+			),
+			highestFillablePlace: highestPlace,
+		}),
+		{ id },
+	);
+
 /** What a screen needs of a connection to show and change how it is mapped. */
 export type MappedConnection = Omit<ListedConnection, "id"> &
 	Pick<IWorkTrackingSystemConnection, "id">;
+
+/** The listed connections as the form of a unit takes them. */
+export const unitConnectionsOf = (
+	connections: readonly ListedConnection[],
+): IWorkTrackingSystemConnection[] =>
+	connections.map(
+		(connection) =>
+			new WorkTrackingSystemConnection({
+				...connection,
+				options: connection.options ?? [],
+			}),
+	);
 
 export const trackerNamed = (type: WorkTrackingSystemType): Tracker =>
 	TRACKER_OF_TYPE[type];
@@ -94,16 +213,20 @@ const namedConnectionFromAnswer = ({
 
 export const connectionFromAnswer = (
 	connection: ConnectionsQuery["connections"][number],
-): ListedConnection => ({
-	...namedConnectionFromAnswer(connection),
-	usedBy: {
-		teams: connection.usedBy.leafUnits,
-		portfolios: connection.usedBy.upperUnits,
-	},
-	additionalFieldDefinitions: connection.additionalFields,
-	writeBackMappingDefinitions:
-		connection.writeBackMappings.map(mappingFromAnswer),
-});
+): ListedConnection =>
+	Object.assign(
+		choiceFromAnswer(connection),
+		namedConnectionFromAnswer(connection),
+		{
+			usedBy: {
+				teams: connection.usedBy.leafUnits,
+				portfolios: connection.usedBy.upperUnits,
+			},
+			additionalFieldDefinitions: connection.additionalFields,
+			writeBackMappingDefinitions:
+				connection.writeBackMappings.map(mappingFromAnswer),
+		},
+	);
 
 export const storedConnectionFromAnswer = (
 	connection: NonNullable<ConnectionQuery["connection"]>,

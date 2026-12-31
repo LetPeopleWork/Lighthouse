@@ -30,6 +30,16 @@ const northwind = {
 	highestPlace: null,
 	additionalFields: [],
 	writeBackMappings: [],
+	defaults: {
+		parentSourcesForLeafUnits: null,
+		parentSourcesForUpperUnits: null,
+		dependencyFieldForUpperUnits: null,
+		sizeEstimateFieldForUpperUnits: null,
+		featureOwnerFieldForUpperUnits: null,
+		estimationForLeafUnits: null,
+		estimationForUpperUnits: null,
+	},
+	supportedDefaults: [],
 	signIn: {
 		method: "ado.pat",
 		needsReconnect: false,

@@ -22,6 +22,7 @@ import type { IConnectionMappingService } from "../../../services/Api/Connection
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
+	createMockConnectionsApi,
 	createMockLicensingService,
 	createMockPortfolioService,
 	createMockSuggestionService,
@@ -250,10 +251,11 @@ const theServices = ({
 		licensingService,
 		teamService,
 		portfolioService,
-		wizardService: {
+		connectionsApi: {
+			...createMockConnectionsApi(),
 			getBoards: vi.fn().mockResolvedValue([{ id: "7", name: "Northwind" }]),
-			getBoardInformation,
-		} as unknown as IApiServiceContext["wizardService"],
+			getBoard: getBoardInformation,
+		},
 		levelService: {
 			getLevels: vi.fn().mockResolvedValue(squadsAndInitiatives()),
 		},

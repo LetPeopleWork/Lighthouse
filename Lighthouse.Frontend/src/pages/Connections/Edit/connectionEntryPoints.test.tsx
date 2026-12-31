@@ -575,6 +575,9 @@ describe("the entry points on the other pages", () => {
 			isSystemAdmin = true,
 		) => {
 			const services = theServer({ configured: connections });
+			services.connectionsApi.getConnections.mockResolvedValue(
+				connections as never,
+			);
 			const portfolioService = createMockPortfolioService();
 			vi.mocked(portfolioService.getPortfolios).mockResolvedValue([]);
 			const teamService = createMockTeamService();

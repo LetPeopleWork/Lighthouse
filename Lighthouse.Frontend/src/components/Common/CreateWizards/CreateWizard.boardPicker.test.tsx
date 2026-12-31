@@ -6,10 +6,13 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
 import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { IConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IWizardService } from "../../../services/Api/WizardService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
-import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
+import {
+	createMockApiServiceContext,
+	createMockConnectionsApi,
+} from "../../../tests/MockApiServiceProvider";
 import CreateLeafUnitWizard from "./CreateLeafUnitWizard";
 import CreateUpperUnitWizard from "./CreateUpperUnitWizard";
 
@@ -67,13 +70,16 @@ const theCreateFlow = (flow: CreateFlow, authenticationMethodKey: string) => {
 
 const withTheApp = (
 	createFlow: ReactNode,
-	getBoards: IWizardService["getBoards"],
+	getBoards: IConnectionsApi["getBoards"],
 ) => (
 	<QueryClientProvider client={new QueryClient()}>
 		<MemoryRouter>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
-					wizardService: { getBoards, getBoardInformation: vi.fn() },
+					connectionsApi: {
+						...createMockConnectionsApi(),
+						getBoards,
+					},
 				})}
 			>
 				<TerminologyProvider>{createFlow}</TerminologyProvider>

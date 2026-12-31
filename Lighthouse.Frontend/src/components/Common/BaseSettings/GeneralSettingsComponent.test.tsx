@@ -12,6 +12,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
+	createMockConnectionsApi,
 	createMockTerminologyService,
 	createMockWorkTrackingSystemService,
 } from "../../../tests/MockApiServiceProvider";
@@ -1171,7 +1172,7 @@ describe("GeneralSettingsComponent", () => {
 			render(
 				<ApiServiceContext.Provider
 					value={createMockApiServiceContext({
-						wizardService: { getBoards, getBoardInformation: vi.fn() },
+						connectionsApi: { ...createMockConnectionsApi(), getBoards },
 					})}
 				>
 					<GeneralSettingsComponent

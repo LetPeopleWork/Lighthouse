@@ -6,6 +6,33 @@ export const connectionsQuery = graphql(`
 			id
 			name
 			tracker
+			highestPlace
+			defaults {
+				parentSourcesForLeafUnits {
+					kind
+					additionalFieldId
+				}
+				parentSourcesForUpperUnits {
+					kind
+					additionalFieldId
+				}
+				dependencyFieldForUpperUnits
+				sizeEstimateFieldForUpperUnits
+				featureOwnerFieldForUpperUnits
+				estimationForLeafUnits {
+					additionalFieldId
+					unit
+					useNonNumericEstimation
+					estimationCategoryValues
+				}
+				estimationForUpperUnits {
+					additionalFieldId
+					unit
+					useNonNumericEstimation
+					estimationCategoryValues
+				}
+			}
+			supportedDefaults
 			signIn {
 				method
 				needsReconnect

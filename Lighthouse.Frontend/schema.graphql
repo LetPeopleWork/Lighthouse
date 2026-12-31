@@ -6,6 +6,7 @@ schema {
 type Query {
   connections: [Connection!]! @cost(weight: "10")
   connection(id: Int!): Connection @cost(weight: "10")
+  connectionChoices: [ConnectionChoice!]! @cost(weight: "10")
   trackers: [TrackerTemplate!]!
   unit(level: Int!, number: Int!): Unit @cost(weight: "10")
   reports: [ReportSummary!]! @cost(weight: "10")
@@ -88,6 +89,36 @@ type BlockedCount {
   blockedCount: Int!
 }
 
+type Board {
+  id: String!
+  name: String!
+}
+
+type BoardInformation {
+  dataRetrievalValue: String!
+  workItemTypes: [String!]!
+  toDoStates: [String!]!
+  doingStates: [String!]!
+  doneStates: [String!]!
+}
+
+type BoardPayload {
+  board: BoardInformation
+  refusal: BoardRefusal
+}
+
+type BoardRefusal {
+  code: String!
+  message: String!
+  technicalDetails: String
+  field: String
+}
+
+type BoardsPayload {
+  boards: [Board!]
+  refusal: BoardRefusal
+}
+
 type BulkCreationPayload {
   outcomes: [ReportCreationOutcome!]!
   refusal: ReportRefusal
@@ -113,9 +144,41 @@ type Connection {
   highestPlace: Int
   signIn: ConnectionSignIn! @cost(weight: "0")
   options: [ConnectionOption!]! @cost(weight: "0")
+  boards: BoardsPayload! @cost(weight: "10")
+  board(id: String!): BoardPayload! @cost(weight: "10")
   usedBy: ConnectionUsage! @cost(weight: "10")
-  additionalFields: [AdditionalField!]! @cost(weight: "10")
   writeBackMappings: [WriteBackMapping!]! @cost(weight: "10")
+  additionalFields: [AdditionalField!]! @cost(weight: "10")
+  defaults: ConnectionDefaults! @cost(weight: "10")
+  supportedDefaults: [ConnectionDefault!]! @cost(weight: "10")
+}
+
+type ConnectionChoice {
+  id: Int!
+  name: String!
+  tracker: Tracker!
+  "The highest place, counted from the leaf units, that the tracker can fill. Null when it fills every place."
+  highestPlace: Int
+  additionalFields: [AdditionalField!]! @cost(weight: "10")
+  defaults: ConnectionDefaults! @cost(weight: "10")
+  supportedDefaults: [ConnectionDefault!]! @cost(weight: "10")
+}
+
+type ConnectionDefaults {
+  parentSourcesForLeafUnits: [ConnectionParentSource!]
+  parentSourcesForUpperUnits: [ConnectionParentSource!]
+  dependencyFieldForUpperUnits: Int
+  sizeEstimateFieldForUpperUnits: Int
+  featureOwnerFieldForUpperUnits: Int
+  estimationForLeafUnits: ConnectionEstimation
+  estimationForUpperUnits: ConnectionEstimation
+}
+
+type ConnectionEstimation {
+  additionalFieldId: Int
+  unit: String
+  useNonNumericEstimation: Boolean!
+  estimationCategoryValues: [String!]!
 }
 
 type ConnectionOption {
@@ -123,6 +186,11 @@ type ConnectionOption {
   value: String
   isOptional: Boolean!
   secretState: ConnectionSecretState
+}
+
+type ConnectionParentSource {
+  kind: ParentSourceKind!
+  additionalFieldId: Int
 }
 
 type ConnectionPayload {
@@ -1116,6 +1184,16 @@ enum CellOutcome {
   UNDER_FORECAST
 }
 
+enum ConnectionDefault {
+  PARENT_SOURCES_FOR_LEAF_UNITS
+  ESTIMATION_FOR_LEAF_UNITS
+  PARENT_SOURCES_FOR_UPPER_UNITS
+  DEPENDENCY_FIELD_FOR_UPPER_UNITS
+  SIZE_ESTIMATE_FIELD_FOR_UPPER_UNITS
+  FEATURE_OWNER_FIELD_FOR_UPPER_UNITS
+  ESTIMATION_FOR_UPPER_UNITS
+}
+
 enum ConnectionRefusalReason {
   CHANGED_MEANWHILE
   SECRET_NEEDED
@@ -1185,6 +1263,11 @@ enum OutlookReasonKind {
 enum OverTimePercentileMetric {
   CYCLE_TIME
   WORK_ITEM_AGE
+}
+
+enum ParentSourceKind {
+  TRACKER_PARENT
+  ADDITIONAL_FIELD
 }
 
 enum ProcessBehaviourMetric {

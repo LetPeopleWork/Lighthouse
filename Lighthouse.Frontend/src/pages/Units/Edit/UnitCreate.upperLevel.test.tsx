@@ -17,6 +17,7 @@ import type { IUnitService } from "../../../services/Api/UnitService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
+	createMockConnectionsApi,
 	createMockFeatureService,
 	createMockLicensingService,
 	createMockOptionalFeatureService,
@@ -208,10 +209,12 @@ const mountAt = (address: string, app: TheApp) => {
 				.mockResolvedValue([northwindJira()]),
 			getConnectionSummaries: vi.fn().mockResolvedValue([northwindJira()]),
 		} as unknown as IApiServiceContext["workTrackingSystemService"],
-		wizardService: {
+		connectionsApi: {
+			...createMockConnectionsApi([northwindJira() as never]),
+			getConnectionChoices: vi.fn().mockResolvedValue([northwindJira()]),
 			getBoards: vi.fn().mockResolvedValue([{ id: "7", name: "Northwind" }]),
-			getBoardInformation: vi.fn().mockResolvedValue(app.board),
-		} as unknown as IApiServiceContext["wizardService"],
+			getBoard: vi.fn().mockResolvedValue(app.board),
+		},
 		levelService: { getLevels: vi.fn().mockResolvedValue(theLevelRows()) },
 		connectionMappingService: {
 			getMapping: app.getMapping ?? vi.fn().mockResolvedValue(theMapping()),

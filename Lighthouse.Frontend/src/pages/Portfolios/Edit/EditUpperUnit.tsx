@@ -26,6 +26,7 @@ import {
 	CONNECTIONS_NOT_LOADED_MESSAGE,
 	fillsLevel,
 } from "../../../models/WorkTracking/levelReach";
+import { unitConnectionsOf } from "../../../modules/connections";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
@@ -54,8 +55,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 	const [connectionsLoadFailed, setConnectionsLoadFailed] = useState(false);
 
 	const navigate = useNavigate();
-	const { unitService, workTrackingSystemService } =
-		useContext(ApiServiceContext);
+	const { unitService, connectionsApi } = useContext(ApiServiceContext);
 	const { status, canCreatePortfolio } = useLicenseRestrictions();
 	const { unitSingular } = useLevelWords()(unitLevel);
 
@@ -85,7 +85,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 	const getWorkTrackingSystems = async () => {
 		try {
 			const [configured, levels] = await Promise.all([
-				workTrackingSystemService.getConfiguredWorkTrackingSystems(),
+				connectionsApi.getConnections().then(unitConnectionsOf),
 				loadLevels(),
 			]);
 			const place = placeOfLevel(levels, unitLevel);
@@ -127,7 +127,7 @@ const EditUpperUnitOnItsLevel: React.FC<{
 	};
 
 	const getConnections = async () => {
-		return await workTrackingSystemService.getConfiguredWorkTrackingSystems();
+		return unitConnectionsOf(await connectionsApi.getConnections());
 	};
 
 	const wizardSaveUnitSettings = async (

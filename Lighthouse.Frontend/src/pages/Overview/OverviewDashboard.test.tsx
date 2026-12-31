@@ -396,7 +396,7 @@ describe("OverviewDashboard", () => {
 
 	it("a reconnect from the Overview's banner drops the remembered connections list", async () => {
 		openOAuthPopup.mockResolvedValue({ status: "success" });
-		const { queryClient } = renderWithProviders(
+		const { apiContext } = renderWithProviders(
 			<OverviewDashboard />,
 			{
 				oauthService: {
@@ -408,15 +408,13 @@ describe("OverviewDashboard", () => {
 			},
 			{ connections: [makeReconnectingConnection(102, "Stale Jira", true)] },
 		);
-		queryClient.setQueryData(["connections"], []);
-
 		fireEvent.click(await screen.findByRole("button", { name: /Reconnect/i }));
 
 		await waitFor(() =>
 			expect(
-				queryClient.getQueryData(["connections"]),
-				"System, Connections must ask again after a reconnect, or it keeps showing the connection as needing one",
-			).toBeUndefined(),
+				apiContext.connectionsApi.getConnections,
+				"the connections must be asked for again after a reconnect, or one keeps showing as needing it",
+			).toHaveBeenCalledTimes(2),
 		);
 	});
 

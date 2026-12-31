@@ -129,7 +129,7 @@ const LeafUnitDetail: React.FC = () => {
 		teamService,
 		unitService,
 		updateSubscriptionService,
-		workTrackingSystemService,
+		connectionsApi,
 	} = useContext(ApiServiceContext);
 	const unitListsChanged = useUnitListsChanged();
 	const reportUsage = useUsageDataReporter();
@@ -563,7 +563,7 @@ const LeafUnitDetail: React.FC = () => {
 									<ModifyTeamSettings
 										title={`Edit ${teamTerm}`}
 										getWorkTrackingSystems={() =>
-											workTrackingSystemService.getConnectionSummaries()
+											connectionsApi.getConnectionChoices()
 										}
 										getTeamSettings={() =>
 											unitService

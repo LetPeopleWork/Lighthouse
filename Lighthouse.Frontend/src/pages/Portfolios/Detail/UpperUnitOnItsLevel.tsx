@@ -110,7 +110,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 
 	const [involvedTeams, setInvolvedTeams] = useState<ITeamSettings[]>([]);
 
-	const { unitService, updateSubscriptionService, workTrackingSystemService } =
+	const { unitService, updateSubscriptionService, connectionsApi } =
 		useContext(ApiServiceContext);
 	const unitListsChanged = useUnitListsChanged();
 	const getAllTeams = useTeamsLoader();
@@ -491,7 +491,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 										level={unitLevel}
 										title={`Edit ${unitSingular}`}
 										getWorkTrackingSystems={() =>
-											workTrackingSystemService.getConnectionSummaries()
+											connectionsApi.getConnectionChoices()
 										}
 										getProjectSettings={() =>
 											unitService.getUnitSettings(unitLevel, portfolio.id)

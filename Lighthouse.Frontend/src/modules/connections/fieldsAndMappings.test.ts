@@ -349,6 +349,17 @@ it("lists each connection with what the mapping tab shows of it", async () => {
 				usedBy: { leafUnits: 2, upperUnits: 1 },
 				additionalFields: [storyPoints],
 				writeBackMappings: answeredMappings(2),
+				highestPlace: null,
+				defaults: {
+					parentSourcesForLeafUnits: null,
+					parentSourcesForUpperUnits: null,
+					dependencyFieldForUpperUnits: null,
+					sizeEstimateFieldForUpperUnits: null,
+					featureOwnerFieldForUpperUnits: null,
+					estimationForLeafUnits: null,
+					estimationForUpperUnits: null,
+				},
+				supportedDefaults: [],
 			},
 		],
 	});

@@ -69,6 +69,16 @@ const aConnection = (
 	options: [],
 	additionalFields: [],
 	writeBackMappings: [],
+	defaults: {
+		parentSourcesForLeafUnits: null,
+		parentSourcesForUpperUnits: null,
+		dependencyFieldForUpperUnits: null,
+		sizeEstimateFieldForUpperUnits: null,
+		featureOwnerFieldForUpperUnits: null,
+		estimationForLeafUnits: null,
+		estimationForUpperUnits: null,
+	},
+	supportedDefaults: [],
 	usedBy: { leafUnits: 0, upperUnits: 0 },
 });
 

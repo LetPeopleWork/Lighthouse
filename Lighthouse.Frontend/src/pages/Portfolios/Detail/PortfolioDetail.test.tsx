@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Feature } from "../../../models/Feature";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
-import { ApiError } from "../../../services/Api/ApiError";
+import type { IApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { ILevelService } from "../../../services/Api/LevelService";
 import type { ILicensingService } from "../../../services/Api/LicensingService";
@@ -151,13 +151,16 @@ const MockApiServiceProvider = ({
 	children,
 	workTrackingSystemService,
 	levelService,
+	connectionsApi,
 }: {
 	children: React.ReactNode;
 	workTrackingSystemService?: IWorkTrackingSystemService;
+	connectionsApi?: IApiServiceContext["connectionsApi"];
 	levelService?: Partial<ILevelService>;
 }) => {
 	const mockContext = createMockApiServiceContext({
 		workTrackingSystemService,
+		...(connectionsApi && { connectionsApi }),
 		levelService,
 		portfolioService: mockPortfolioService,
 		teamService: mockTeamService,
@@ -445,19 +448,15 @@ describe("PortfolioDetail component", () => {
 	});
 
 	describe("settings tab connection read", () => {
-		it("the settings tab loads its connections from the summary, not the full list", async () => {
-			const workTrackingSystemService = createMockWorkTrackingSystemService();
-			workTrackingSystemService.getConfiguredWorkTrackingSystems = vi
-				.fn()
-				.mockRejectedValue(new ApiError(403, "Forbidden"));
-			workTrackingSystemService.getConnectionSummaries = vi
-				.fn()
-				.mockResolvedValue([{ id: 7, name: "Portfolio Jira" }]);
+		it("the settings tab loads the connections to choose from, not the full list", async () => {
+			const connectionsApi = {
+				getConnectionChoices: vi
+					.fn()
+					.mockResolvedValue([{ id: 7, name: "Portfolio Jira" }]),
+			} as never;
 
 			render(
-				<MockApiServiceProvider
-					workTrackingSystemService={workTrackingSystemService}
-				>
+				<MockApiServiceProvider connectionsApi={connectionsApi}>
 					<MemoryRouter initialEntries={["/levels/2/units/2/settings"]}>
 						<Routes>
 							<Route

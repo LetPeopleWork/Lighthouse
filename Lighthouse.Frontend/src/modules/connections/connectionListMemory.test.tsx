@@ -12,13 +12,15 @@ import {
 	useRefreshConnections,
 } from "./index";
 
-const stateWhenTheListAnswers = (answer: () => Promise<unknown>) => {
+const stateWhenTheListAnswers = (
+	answer: () => Promise<unknown>,
+	queryClient = new QueryClient({
+		defaultOptions: { queries: { retry: false } },
+	}),
+) => {
 	const connectionsApi = {
 		getConnections: vi.fn(answer),
 	} as unknown as ConnectionsApi;
-	const queryClient = new QueryClient({
-		defaultOptions: { queries: { retry: false } },
-	});
 	const wrapper = ({ children }: { children: React.ReactNode }) => (
 		<QueryClientProvider client={queryClient}>
 			<ApiServiceContext.Provider
@@ -60,6 +62,28 @@ describe("useConnections", () => {
 		);
 
 		await waitFor(() => expect(result.current).toEqual({ status: "failed" }));
+	});
+});
+
+describe("a page opened again", () => {
+	it("shows the list as it is on the server now, also when the app remembers answers for longer", async () => {
+		const queryClient = new QueryClient({
+			defaultOptions: { queries: { staleTime: 5 * 60 * 1000 } },
+		});
+		queryClient.setQueryData(["connections"], [{ id: 1, name: "Jira" }]);
+		const renamed = { id: 1, name: "Jira, renamed by a colleague" };
+
+		const { result } = stateWhenTheListAnswers(
+			() => Promise.resolve([renamed]),
+			queryClient,
+		);
+
+		await waitFor(() =>
+			expect(result.current).toEqual({
+				status: "ready",
+				connections: [renamed],
+			}),
+		);
 	});
 });
 

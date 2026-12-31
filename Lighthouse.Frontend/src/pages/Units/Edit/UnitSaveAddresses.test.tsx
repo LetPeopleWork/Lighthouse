@@ -98,9 +98,7 @@ const services = {
 		refreshUnit: vi.fn(async () => undefined),
 	},
 	settingsService: { getDefaultTeamSettings: vi.fn() },
-	workTrackingSystemService: {
-		getConfiguredWorkTrackingSystems: vi.fn(async () => []),
-	},
+	connectionsApi: { getConnections: vi.fn(async () => []) },
 	suggestionService: {},
 } as unknown as IApiServiceContext;
 

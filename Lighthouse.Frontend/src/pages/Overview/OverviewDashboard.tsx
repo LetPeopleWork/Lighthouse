@@ -2,7 +2,7 @@ import AddIcon from "@mui/icons-material/Add";
 import { Alert, Box, Container, Tooltip, Typography } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
 import type React from "react";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { LicenseTooltip } from "../../components/App/License/LicenseToolTip";
 import ActionButton from "../../components/Common/ActionButton/ActionButton";
@@ -32,9 +32,10 @@ import type { Portfolio } from "../../models/Portfolio/Portfolio";
 import type { Team } from "../../models/Team/Team";
 import { TERMINOLOGY_KEYS } from "../../models/TerminologyKeys";
 import { isUpperLevel, newUnitAddress } from "../../models/Units/unitAddress";
-import type { IWorkTrackingSystemConnection } from "../../models/WorkTracking/WorkTrackingSystemConnection";
 import {
 	CONNECTIONS_REFUSED_MESSAGE,
+	unitConnectionsOf,
+	useConnections,
 	useForgetConnections,
 } from "../../modules/connections";
 import {
@@ -42,7 +43,6 @@ import {
 	ownerReportQueryKeysOf,
 	reportsQueryKeyOf,
 } from "../../modules/reports";
-import { ApiError } from "../../services/Api/ApiError";
 import { ApiServiceContext } from "../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../services/TerminologyContext";
@@ -75,19 +75,27 @@ const OverviewDashboard: React.FC = () => {
 	const teams = listOf(teamsRead) ?? NO_TEAMS;
 	const knownPortfolios = listOf(portfoliosRead);
 	const portfolios = knownPortfolios ?? NO_PORTFOLIOS;
-	const [connections, setConnections] = useState<
-		IWorkTrackingSystemConnection[]
-	>([]);
-	const [connectionsRefused, setConnectionsRefused] = useState(false);
+	const connectionList = useConnections();
+	const connections = useMemo(
+		() =>
+			connectionList.status === "ready"
+				? unitConnectionsOf(connectionList.connections)
+				: [],
+		[connectionList],
+	);
+	const connectionsRefused = connectionList.status === "refused";
 	const rbac = useRbac();
-	// The connections and a delete in progress are this page's own; the lists are shared and come from their reads.
-	const [connectionsLoading, setConnectionsLoading] = useState(true);
+	// A delete in progress is this page's own; the lists are shared and come from their reads.
 	const [isDeleting, setIsDeleting] = useState(false);
 	const [ownError, setOwnError] = useState(false);
 	// Each level above the Teams shows its own loading and failure looks in its table, so only the page's own reads
 	// and the Teams hold up the whole page.
-	const isLoading = connectionsLoading || isDeleting || teamsRead.isLoading;
-	const hasError = ownError || listCouldNotBeLoaded(teamsRead);
+	const isLoading =
+		connectionList.status === "loading" || isDeleting || teamsRead.isLoading;
+	const hasError =
+		ownError ||
+		connectionList.status === "failed" ||
+		listCouldNotBeLoaded(teamsRead);
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState<boolean>(false);
 	const [selectedItem, setSelectedItem] = useState<Portfolio | Team | null>(
 		null,
@@ -110,8 +118,7 @@ const OverviewDashboard: React.FC = () => {
 	const portfolioTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
 	const connectionTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
 
-	const { unitService, workTrackingSystemService } =
-		useContext(ApiServiceContext);
+	const { unitService } = useContext(ApiServiceContext);
 	const reportUsage = useUsageDataReporter();
 	const {
 		status: licenseCheckStatus,
@@ -131,36 +138,6 @@ const OverviewDashboard: React.FC = () => {
 	// Without a Team that is the next step whatever the levels are, so only then need they not be known.
 	const canTellWhatIsMissing =
 		knownPortfolios !== undefined && (!hasTeams || !levels.isLoading);
-
-	const fetchConnections = useCallback(async () => {
-		try {
-			const connectionData = await workTrackingSystemService
-				.getConfiguredWorkTrackingSystems()
-				.then((connectionList) => {
-					setConnectionsRefused(false);
-					return connectionList;
-				})
-				.catch((error: unknown) => {
-					if (error instanceof ApiError && error.code === 403) {
-						setConnectionsRefused(true);
-						return [];
-					}
-
-					throw error;
-				});
-			setConnections(connectionData);
-			setConnectionsLoading(false);
-		} catch (error) {
-			console.error("Error fetching overview data:", error);
-			setOwnError(true);
-		}
-	}, [workTrackingSystemService]);
-
-	useEffect(() => {
-		fetchConnections().catch((error) => {
-			console.error("Error fetching overview data:", error);
-		});
-	}, [fetchConnections]);
 
 	const handlePortfolioDelete = (
 		portfolio: IFeatureOwner,

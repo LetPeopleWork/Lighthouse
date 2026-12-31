@@ -13,6 +13,7 @@ export const connectionsApiOver = (
 ): ConnectionsApi =>
 	Object.assign(new ConnectionsApi(), {
 		getConnections: vi.fn(() => service.getConfiguredWorkTrackingSystems()),
+		getConnectionChoices: vi.fn(() => service.getConnectionSummaries()),
 		getAdditionalFields: unanswered(),
 		saveAdditionalFields: vi.fn(),
 		getWriteBackMappings: unanswered(),

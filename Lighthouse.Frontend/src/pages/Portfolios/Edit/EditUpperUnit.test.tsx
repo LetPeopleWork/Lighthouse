@@ -9,6 +9,7 @@ import {
 	ApiServiceContext,
 	type IApiServiceContext,
 } from "../../../services/Api/ApiServiceContext";
+import { connectionsApiOver } from "../../../tests/connectionsApiOver";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import { createMockProjectSettings } from "../../../tests/TestDataProvider";
 import EditUpperUnit from "./EditUpperUnit";
@@ -169,6 +170,9 @@ describe("EditUpperUnit", () => {
 			unitService: mockUnitService,
 			settingsService: mockSettingsService,
 			workTrackingSystemService: mockWorkTrackingSystemService,
+			connectionsApi: connectionsApiOver(
+				mockWorkTrackingSystemService as never,
+			),
 			teamService: mockTeamService,
 			levelService: { getLevels: () => Promise.resolve(levels) },
 		} as unknown as IApiServiceContext;

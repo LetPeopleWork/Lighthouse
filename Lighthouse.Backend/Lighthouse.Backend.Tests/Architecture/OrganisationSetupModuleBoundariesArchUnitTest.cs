@@ -52,7 +52,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "DefaultOptionalFeatureApplier", "FeatureOrderingApplier", "IOptionalFeatureApplier", "OptionalFeatureApplierRegistry",
             ],
             ["Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl"] = ["ConnectionChangeFields", "ConnectionEditInput", "ConnectionPayload", "ConnectionRefusal", "ConnectionRefusalReason", "NewConnectionInput", "ConnectionUsageAnswer", "ConnectionUsageField", "ConnectionUsageLoader", "UnitQuery", "UnitType",
-                "AdditionalField", "AdditionalFieldInput", "AdditionalFieldsEditInput", "AdditionalFieldsField", "AdditionalFieldsLoader", "AdditionalFieldsPayload", "SaveAdditionalFieldsField",
+                "ConnectionDefault", "ConnectionDefaultNames", "ConnectionDefaultsAnswer", "ConnectionDefaultsField", "ConnectionDefaultsLoader", "ConnectionEstimation", "ConnectionParentSource", "AdditionalField", "AdditionalFieldInput", "AdditionalFieldsEditInput", "AdditionalFieldsField", "AdditionalFieldsLoader", "AdditionalFieldsPayload", "SaveAdditionalFieldsField",
                 "SaveWriteBackMappingsField", "WriteBackLevel", "WriteBackMapping", "WriteBackMappingInput", "WriteBackMappingsEditInput", "WriteBackMappingsField", "WriteBackMappingsLoader", "WriteBackMappingsPayload",
             ],
         };

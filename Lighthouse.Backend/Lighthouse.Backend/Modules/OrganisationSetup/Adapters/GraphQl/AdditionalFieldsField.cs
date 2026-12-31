@@ -7,8 +7,8 @@ using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
 {
-    /// <summary>Organisation set-up's addition to a connection.</summary>
-    [ExtendObjectType("Connection")]
+    /// <summary>Organisation set-up's addition to a connection and to a connection to choose from.</summary>
+    [ExtendObjectType(typeof(IConnectionKey))]
     public class AdditionalFieldsField
     {
         [Cost(10)]

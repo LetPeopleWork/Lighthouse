@@ -62,6 +62,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
                 .AddTypeExtension<ConnectionChangeFields>()
                 .AddDataLoader<AdditionalFieldsLoader>()
                 .AddTypeExtension<AdditionalFieldsField>()
+                .AddDataLoader<ConnectionDefaultsLoader>()
+                .AddTypeExtension<ConnectionDefaultsField>()
                 .AddTypeExtension<SaveAdditionalFieldsField>()
                 .AddInputObjectType<AdditionalFieldsEditInput>(input => input.Name("AdditionalFieldsEdit"))
                 .AddInputObjectType<AdditionalFieldInput>(input => input.Name("AdditionalFieldEntry"))

@@ -15,6 +15,7 @@ import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { unitAddress } from "../../../models/Units/unitAddress";
+import { unitConnectionsOf } from "../../../modules/connections";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useTerminology } from "../../../services/TerminologyContext";
@@ -46,7 +47,7 @@ const EditTeamPage: React.FC = () => {
 	const teamTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
 
 	const pageTitle = isNewTeam ? `Create ${teamTerm}` : `Update ${teamTerm}`;
-	const { teamService, unitService, workTrackingSystemService } =
+	const { teamService, unitService, connectionsApi } =
 		useContext(ApiServiceContext);
 
 	const { status, canCreateTeam, canUpdateTeamData } = useLicenseRestrictions();
@@ -98,13 +99,12 @@ const EditTeamPage: React.FC = () => {
 	};
 
 	const getWorkTrackingSystems = async () => {
-		const systems =
-			await workTrackingSystemService.getConfiguredWorkTrackingSystems();
+		const systems = unitConnectionsOf(await connectionsApi.getConnections());
 		return systems;
 	};
 
 	const getConnections = async () => {
-		return await workTrackingSystemService.getConfiguredWorkTrackingSystems();
+		return unitConnectionsOf(await connectionsApi.getConnections());
 	};
 
 	const wizardSaveTeamSettings = async (updatedSettings: ITeamSettings) => {

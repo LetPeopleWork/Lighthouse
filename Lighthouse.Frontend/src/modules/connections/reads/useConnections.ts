@@ -63,6 +63,8 @@ export const useConnections = (): ConnectionListState => {
 		useQuery({
 			queryKey: CONNECTIONS_QUERY_KEY,
 			queryFn: () => connectionsApi.getConnections(),
+			// Someone else may have changed a connection since the last visit, so every visit asks again.
+			staleTime: 0,
 			refetchOnWindowFocus: false,
 		}),
 	);

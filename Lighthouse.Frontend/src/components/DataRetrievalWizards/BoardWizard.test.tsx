@@ -5,7 +5,6 @@ import type { IBoard } from "../../models/Boards/Board";
 import type { IBoardInformation } from "../../models/Boards/BoardInformation";
 import { ApiError } from "../../services/Api/ApiError";
 import { ApiServiceContext } from "../../services/Api/ApiServiceContext";
-import type { IWizardService } from "../../services/Api/WizardService";
 import BoardWizard from "./BoardWizard";
 
 // What the backend already says when a board read is refused, carried to the browser as an ApiError
@@ -36,13 +35,11 @@ describe("BoardWizard", () => {
 		doneStates: ["Done"],
 	};
 
-	const mockWizardService: Partial<IWizardService> = {
-		getBoards: mockGetBoards,
-		getBoardInformation: mockGetBoardInformation,
-	};
-
 	const mockApiServiceContext = {
-		wizardService: mockWizardService as IWizardService,
+		connectionsApi: {
+			getBoards: mockGetBoards,
+			getBoard: mockGetBoardInformation,
+		},
 		// biome-ignore lint/suspicious/noExplicitAny: Required for testing context
 	} as any;
 
@@ -1055,6 +1052,53 @@ describe("BoardWizard", () => {
 			expect(screen.getByLabelText("Board")).toBeDisabled();
 			expect(screen.getByRole("button", { name: "Confirm" })).toBeDisabled();
 		});
+	});
+
+	it("reads the same board again on Retry, and takes no list of an earlier connection", async () => {
+		const user = userEvent.setup();
+		let answerTheFirstConnection: (boards: IBoard[]) => void = () => {};
+		mockGetBoards
+			.mockImplementationOnce(
+				() =>
+					new Promise<IBoard[]>((resolve) => {
+						answerTheFirstConnection = resolve;
+					}),
+			)
+			.mockResolvedValue([{ id: "9", name: "Board of the second" }]);
+		mockGetBoardInformation
+			.mockRejectedValueOnce(new ApiError(400, REFUSAL))
+			.mockResolvedValue(mockBoardInformation);
+		vi.spyOn(console, "error").mockImplementation(() => undefined);
+		const wizardFor = (connectionId: number) => (
+			<ApiServiceContext.Provider value={mockApiServiceContext}>
+				<BoardWizard
+					open={true}
+					workTrackingSystemConnectionId={connectionId}
+					onComplete={mockOnComplete}
+					onCancel={mockOnCancel}
+				/>
+			</ApiServiceContext.Provider>
+		);
+		const { rerender } = render(wizardFor(1));
+
+		rerender(wizardFor(2));
+		await screen.findByRole("combobox", { name: "Board" });
+		await act(async () => answerTheFirstConnection(mockBoards));
+		await user.click(screen.getByRole("combobox", { name: "Board" }));
+		expect(screen.queryByRole("option", { name: "Sprint Board" })).toBeNull();
+		await user.click(
+			screen.getByRole("option", { name: "Board of the second" }),
+		);
+		await user.click(await screen.findByRole("button", { name: "Retry" }));
+
+		await waitFor(() =>
+			expect(screen.getByRole("button", { name: "Confirm" })).toBeEnabled(),
+		);
+		expect(screen.queryByText(REFUSAL)).toBeNull();
+		expect(mockGetBoardInformation.mock.calls).toEqual([
+			[2, "9"],
+			[2, "9"],
+		]);
 	});
 
 	describe("an answer about a board that is no longer the selected one", () => {

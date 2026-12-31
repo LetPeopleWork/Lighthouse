@@ -4,7 +4,6 @@ import userEvent from "@testing-library/user-event";
 import { BrowserRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IUpdateStatus } from "../../../services/UpdateSubscriptionService";
 import {
@@ -12,7 +11,6 @@ import {
 	createMockRbacService,
 	createMockTeamService,
 	createMockUpdateSubscriptionService,
-	createMockWorkTrackingSystemService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import LeafUnitDetail from "./LeafUnitDetail";
@@ -573,21 +571,17 @@ describe("TeamDetail component", () => {
 			mockTeamService.getTeam = vi.fn().mockResolvedValue(mockTeam);
 			const mockUpdateService = createMockUpdateSubscriptionService();
 			mockUpdateService.getUpdateStatus = vi.fn().mockResolvedValue(null);
-			const workTrackingSystemService = createMockWorkTrackingSystemService();
-			workTrackingSystemService.getConfiguredWorkTrackingSystems = vi
-				.fn()
-				.mockRejectedValue(new ApiError(403, "Forbidden"));
-			workTrackingSystemService.getConnectionSummaries = vi
-				.fn()
-				.mockResolvedValue([{ id: 7, name: "Team Jira" }]);
-
 			renderWithQueryClient(
 				<BrowserRouter>
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
 							teamService: mockTeamService,
 							updateSubscriptionService: mockUpdateService,
-							workTrackingSystemService,
+							connectionsApi: {
+								getConnectionChoices: vi
+									.fn()
+									.mockResolvedValue([{ id: 7, name: "Team Jira" }]),
+							} as never,
 						})}
 					>
 						<LeafUnitDetail />

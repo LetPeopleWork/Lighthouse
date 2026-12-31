@@ -6,6 +6,7 @@ import {
 	ApiServiceContext,
 	type IApiServiceContext,
 } from "../../../services/Api/ApiServiceContext";
+import { connectionsApiOver } from "../../../tests/connectionsApiOver";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import EditTeamPage from "./EditTeam";
 
@@ -149,6 +150,7 @@ const renderEditTeamWithContext = () => {
 		teamService: mockTeamService,
 		unitService: mockUnitService,
 		workTrackingSystemService: mockWorkTrackingSystemService,
+		connectionsApi: connectionsApiOver(mockWorkTrackingSystemService as never),
 		suggestionService: mockSuggestionService,
 	} as unknown as IApiServiceContext;
 

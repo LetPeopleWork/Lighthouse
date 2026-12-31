@@ -1,3 +1,5 @@
+import type { IBoard } from "../../models/Boards/Board";
+import type { IBoardInformation } from "../../models/Boards/BoardInformation";
 import type { IConnectionValidationResult } from "../../models/WorkTracking/ConnectionValidationResult";
 import type {
 	EnteredConnection,
@@ -9,10 +11,12 @@ import type {
 	IConnectionWriteBackMappings,
 	ISaveAdditionalFields,
 	ISaveWriteBackMappings,
+	IWorkTrackingSystemConnection,
 } from "../../models/WorkTracking/WorkTrackingSystemConnection";
 import type { WriteBackAppliesTo } from "../../models/WorkTracking/WriteBackMappingDefinition";
 import { ApiError } from "../../services/Api/ApiError";
 import { askGraphQl } from "../../services/Api/askGraphQl";
+import { readBoard, readBoards } from "./boards/boardsQuery";
 import { checkConnection } from "./changes/checkConnection";
 import { deleteConnection } from "./changes/deleteConnection";
 import { saveConnection } from "./changes/saveConnection";
@@ -24,7 +28,9 @@ import {
 	readWriteBackMappings,
 	saveWriteBackMappings,
 } from "./mappings/writeBackMappingsOperations";
+import { connectionChoicesQuery } from "./reads/connectionChoicesQuery";
 import {
+	choiceFromAnswer,
 	connectionFromAnswer,
 	type ListedConnection,
 	type StoredConnection,
@@ -40,6 +46,11 @@ const NOT_FOUND = 404;
 export interface IConnectionsApi {
 	/** Every connection, in the server's order. */
 	getConnections(): Promise<ListedConnection[]>;
+	/** The connections a unit chooses from, which someone who only administers a unit may read. */
+	getConnectionChoices(): Promise<IWorkTrackingSystemConnection[]>;
+	/** Asks the tracker. Fails with the sentence of the server when there are no boards to give. */
+	getBoards(connectionId: number): Promise<IBoard[]>;
+	getBoard(connectionId: number, boardId: string): Promise<IBoardInformation>;
 	/** What a new connection to each supported tracker starts with. */
 	getTrackers(): Promise<TrackerTemplate[]>;
 	/** Null when no such connection exists. */
@@ -75,6 +86,19 @@ export class ConnectionsApi implements IConnectionsApi {
 	async getConnections(): Promise<ListedConnection[]> {
 		const { connections } = await askGraphQl(connectionsQuery, {});
 		return connections.map(connectionFromAnswer);
+	}
+
+	async getConnectionChoices(): Promise<IWorkTrackingSystemConnection[]> {
+		const { connectionChoices } = await askGraphQl(connectionChoicesQuery, {});
+		return connectionChoices.map(choiceFromAnswer);
+	}
+
+	getBoards(connectionId: number): Promise<IBoard[]> {
+		return readBoards(connectionId);
+	}
+
+	getBoard(connectionId: number, boardId: string): Promise<IBoardInformation> {
+		return readBoard(connectionId, boardId);
 	}
 
 	async getTrackers(): Promise<TrackerTemplate[]> {
