@@ -19,7 +19,7 @@
   The maintainer checked that Azure DevOps opens an item of another project under the item's project address.
   Read as: every place that links a known parent (Feature list, items dialog, Refinement, the item list of a report). The list
   beside the Work Distribution chart is not one of them: it links no parent, known or not, and a click on its row opens the
-  items. This reading is the agent's, reported to the maintainer.
+  items. The maintainer confirmed this reading.
 - D8. Linear: the cheapest way. A Project no longer names its Initiative as parent, and the Initiative queries go. If somebody
   needs Initiatives, they become a level of their own later.
 
