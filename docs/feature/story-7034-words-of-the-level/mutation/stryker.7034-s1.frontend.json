@@ -1,0 +1,65 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.mutation.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "incremental": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "incrementalFile": "reports/mutation/stryker-incremental-7034-s1.json",
+  "mutate": [
+    "src/models/Levels/wordsOfLevel.ts",
+    "src/models/Levels/joinedWords.ts",
+    "src/hooks/useWords.ts",
+    "src/hooks/useLevelItemWords.ts",
+    "src/tests/unitWordsRule.ts",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryItemWords.ts:22-44",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryCreateModal.tsx:72-73",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryCreateModal.tsx:105-105",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryCreateModal.tsx:118-123",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryCreateModal.tsx:448-448",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryCreateModal.tsx:465-465",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryModals.tsx:47-47",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryModals.tsx:95-95",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:149-150",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx:153-153",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySelectionContent.tsx:172-172",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySelectionContent.tsx:209-213",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySelectionTabRow.tsx:69-69",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySelectionTabRow.tsx:100-104",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySourceTab.tsx:43-44",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySourceTab.tsx:77-77",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySourceTab.tsx:84-88",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySourceTab.tsx:227-227",
+    "src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/DeliveryTimelineTab.tsx:101-101",
+    "src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx:101-101"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-7034-s1-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-7034-s1"
+}
