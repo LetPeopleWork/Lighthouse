@@ -3,7 +3,6 @@ import type { ItemWords } from "../models/Levels/ItemWords";
 import { PLACE_RIGHT_ABOVE_THE_LEAF_UNITS } from "../models/Levels/Level";
 import type { LevelWords } from "../models/Levels/LevelWords";
 import {
-	featureItemWords,
 	itemWordsOfLevel,
 	leafItemWords,
 	leafUnitWords,
@@ -19,8 +18,6 @@ export interface Words {
 	 */
 	readonly unit: (level: number | undefined) => LevelWords | undefined;
 	readonly item: (level: number | undefined) => ItemWords | undefined;
-	/** The words of the items right above the leaf units, as the Terminology has them. */
-	readonly featureItem: ItemWords;
 }
 
 /** The way to the words of a unit and of its items. */
@@ -35,7 +32,6 @@ export const useWords = (): Words => {
 		return {
 			unit: (level) => unitWordsOfLevel(...asked(level), getTerm),
 			item: (level) => itemWordsOfLevel(...asked(level), getTerm),
-			featureItem: featureItemWords(getTerm),
 		};
 	}, [answer, getTerm]);
 };

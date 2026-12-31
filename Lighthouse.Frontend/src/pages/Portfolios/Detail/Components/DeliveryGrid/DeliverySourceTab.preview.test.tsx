@@ -160,6 +160,24 @@ describe("DeliverySourceTab preview", () => {
 		expect(empty).not.toHaveTextContent(/Portfolio/);
 	});
 
+	it("names no unit while the level of the unit is not read", async () => {
+		const user = userEvent.setup();
+		const deliveryService = previewDeliveryService({
+			name: "Release 44",
+			date: new Date("2026-09-30T00:00:00Z"),
+			features: [],
+			emptyBecause: "TaggedWorkNotTrackedByThisPortfolio",
+		});
+
+		renderTab(deliveryService, { levelNotRead: true });
+		await pickReleaseFortyFourInJustATest(user);
+
+		const empty = await screen.findByTestId("delivery-source-preview-empty");
+		expect(empty.textContent).toBe(
+			"Work is tagged against this Jira Release, but none of those items are tracked here. Widen what is covered here to bring them in.",
+		);
+	});
+
 	it("offers nothing that would persist the picked Release", async () => {
 		const user = userEvent.setup();
 		const deliveryService = previewDeliveryService({

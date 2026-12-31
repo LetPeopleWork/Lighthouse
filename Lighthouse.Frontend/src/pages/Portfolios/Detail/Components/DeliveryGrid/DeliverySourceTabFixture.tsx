@@ -153,6 +153,8 @@ type MockDeliveryService = ReturnType<typeof createMockDeliveryService>;
 export interface TabOverrides {
 	publishForecast?: boolean;
 	onPublishForecastChange?: (publish: boolean) => void;
+	/** The words while the level of the unit is not read: plain items and no unit. */
+	levelNotRead?: boolean;
 }
 
 /**
@@ -189,8 +191,8 @@ export const renderTab = (
 					upperUnitId={1}
 					sourceKey={JIRA_RELEASE_SOURCE.key}
 					sourceName={JIRA_RELEASE_SOURCE.displayName}
-					featuresTerm="Deliverables"
-					portfolioTerm="Value Stream"
+					featuresTerm={overrides.levelNotRead ? "items" : "Deliverables"}
+					portfolioTerm={overrides.levelNotRead ? undefined : "Value Stream"}
 					currentSelection={null}
 					onOptionPicked={vi.fn()}
 					publishForecast={overrides.publishForecast ?? false}

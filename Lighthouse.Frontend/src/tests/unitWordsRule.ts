@@ -43,7 +43,7 @@ const UNIT_WORD = /\b(teams?|portfolios?)\b/i;
 
 /** A file that holds none of these can hold no breach, so it is not parsed. */
 const WORTH_PARSING =
-	/\b(teams?|portfolios?)\b|TERMINOLOGY_KEYS\s*[.[]\s*["']?(TEAM|PORTFOLIO|WORK_ITEM|FEATURE)|getTerm\(\s*["'`]/i;
+	/\b(teams?|portfolios?)\b|TERMINOLOGY_KEYS\s*(\?\.|\.)?\s*(\[\s*)?["'`]?(TEAM|PORTFOLIO|WORK_ITEM|FEATURE)|getTerm\s*(\?\.)?\s*\(\s*["'`]/i;
 
 /** The names under which even a single word is shown to a user. */
 const SHOWN_TO_A_USER: ReadonlySet<string> = new Set([
@@ -75,16 +75,36 @@ const nameOf = (node: unknown): string | undefined => {
 	return typeof name === "string" ? name : undefined;
 };
 
-const stringOf = (node: unknown): string | undefined =>
-	isNode(node) && node.type === "Literal" && typeof node.value === "string"
-		? node.value
-		: undefined;
+/** The text a node holds, if it is a place text is written. */
+const textOf = (node: Node): string | undefined => {
+	if (node.type === "JSXText" || node.type === "Literal") {
+		return typeof node.value === "string" ? node.value : undefined;
+	}
+	if (node.type === "TemplateElement") {
+		const value = node.value as { cooked?: string; raw: string };
+		return value.cooked ?? value.raw;
+	}
+	return undefined;
+};
+
+/** A string written out, as a literal or as a template with nothing put into it. */
+const stringOf = (node: unknown): string | undefined => {
+	if (!isNode(node)) {
+		return undefined;
+	}
+	if (node.type === "TemplateLiteral") {
+		return nodesIn(node.expressions).length === 0
+			? textOf(nodesIn(node.quasis)[0])
+			: undefined;
+	}
+	return node.type === "Literal" ? textOf(node) : undefined;
+};
 
 const isTermRead = (node: Node): boolean => {
 	if (node.type === "MemberExpression") {
 		return (
 			nameOf(node.object) === "TERMINOLOGY_KEYS" &&
-			UNIT_TERM_KEY.test(nameOf(node.property) ?? "")
+			UNIT_TERM_KEY.test(nameOf(node.property) ?? stringOf(node.property) ?? "")
 		);
 	}
 	return (
@@ -108,18 +128,6 @@ const notLookedAt = (node: Node): readonly string[] => {
 		return ["source"];
 	}
 	return isConsoleCall(node) || isNewError(node) ? ["arguments"] : [];
-};
-
-/** The text a node holds, if it is a place text is written. */
-const textOf = (node: Node): string | undefined => {
-	if (node.type === "JSXText" || node.type === "Literal") {
-		return typeof node.value === "string" ? node.value : undefined;
-	}
-	if (node.type === "TemplateElement") {
-		const value = node.value as { cooked?: string; raw: string };
-		return value.cooked ?? value.raw;
-	}
-	return undefined;
 };
 
 const typedWord = (
