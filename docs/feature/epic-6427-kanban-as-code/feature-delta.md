@@ -83,7 +83,7 @@ Added by the maintainer on the same day:
 | D24 | The backfill keeps the comments of an item, at the end of its card. |
 | D25 | The backfill downloads images and attachments and links them from the card. |
 | D26 | The connector is free and is called "Kanban as Code (git Repo)". |
-| D27 | Large repositories must work: keeping a local copy becomes an option of the connection. |
+| D27 | Large repositories must work: keeping a local copy becomes an option of the connection. Changed by D47: every connection keeps one. |
 | D28 | Breaking work down is a skill of its own. |
 | D29 | The first version reads `https` addresses, and `http` without a token. SSH is not planned, but the design leaves room for it. |
 | D30 | How a repository is reached is a choice in the connection form, and each choice shows its own fields. The folder on this computer is one of them (Story #6983). |
@@ -103,6 +103,7 @@ Added by the maintainer on the same day:
 | D44 | (2026-12-31) `kanban-as-code` never names Lighthouse: not in tools, skills, examples or documents. Lighthouse and `lighthouse-backlog` may name `kanban-as-code`. The two mentions on its website (`site/index.html`) stay for now. |
 | D45 | (2026-12-31) A card that went back to to-do and was started again counts as started at its **last** start, as Lighthouse does it for every tracker. The standard counts from the first start. |
 | D46 | (2026-12-31) An item whose card moves to a state the unit does not list is **removed from the unit**, as for every other tracker. It comes back with its history when the state is listed. P3 of Story #6980 is reworded for this. |
+| D47 | (2026-12-31) **Every connection to a card repository keeps a local copy.** The first read downloads the repository, and choosing a workflow file and every refresh then fetch only what is new. All levels share the copy. A missing or damaged copy is downloaded again, and it goes with the connection or when the address or branch changes. The checkbox "Keep a local copy" of the confirmed sketch goes away. F2-S5 delivers this and is built right after F2-S1, before F2-S2. This replaces the option of D27 and changes D41 and ADR-303. |
 
 ## Not tried yet, to try at the end of the Epic
 
@@ -133,13 +134,11 @@ Carried over from today's rules: **only the maintainer moves an Epic.** Nothing 
 The maintainer connected `lighthouse-backlog` in the app, picked a workflow file and set up a unit. It works as wanted. Moving a card and
 refreshing was not tried.
 
-**Choosing a workflow is slow; when to improve it is open.** Measured on that connection: listing the workflow files took 30.6 seconds once
-and 7.4 seconds right after, and reading the chosen file 8.7 seconds. Each of the two steps, like every refresh, fetches the whole history of
-the branch again and throws it away, and this repository holds about 1,400 files. Ways to improve it, cheapest first:
-
-1. Keep what the list read for a few minutes, so that choosing a file does not fetch again.
-2. Fetch only the newest commit. The library's `Depth` setting had no effect in the first trial (ADR-303), so find out why.
-3. Keep a copy on the server and fetch only what is new. ADR-303 decided against a copy, so this needs a new decision.
+**Choosing a workflow is slow; a local copy for every connection solves it (D47).** Measured on that connection: listing the workflow files took
+30.6 seconds once and 7.4 seconds right after, and reading the chosen file 8.7 seconds. Each of the two steps, like every refresh, fetches the
+whole history of the branch again and throws it away, and this repository holds about 1,400 files. The very first download stays as long as it
+is; whether it can be made smaller by fetching only the newest commit is looked at in the same slice (the library's `Depth` setting had no
+effect in the first trial, ADR-303).
 
 ## What the backfill has to handle (counted 2026-12-24)
 
@@ -291,7 +290,7 @@ DESIGN: `f2-git-connector/design.md` and ADR-303.
 | F2-S2 | A unit on the level above shows the Epics, linked to their Features through `parent`, with forecasts. | M |
 | F2-S3 | The user sees which cards could not be read, and why. | S |
 | F2-S4 | For the same items, Lighthouse shows the same numbers from ADO and from the files. Each difference is explained. | M |
-| F2-S5 | With "keep a local copy" switched on, a large repository is downloaded once and later refreshes fetch only what is new. | M |
+| F2-S5 | A repository is downloaded once per connection, and choosing a workflow file and later refreshes fetch only what is new (D47). **Built right after F2-S1.** | M |
 
 Later, as its own Story #6983: Standalone reads a repository in a folder on the user's computer.
 

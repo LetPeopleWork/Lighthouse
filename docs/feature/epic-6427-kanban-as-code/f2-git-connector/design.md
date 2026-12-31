@@ -243,6 +243,9 @@ never from disk, so a path or link inside the repository cannot reach the server
 
 ## Sketches (confirmed by the maintainer, 2026-12-31)
 
+The checkbox "Keep a local copy" was taken out on the same day: every connection keeps a copy (D47). The rest of this document still describes the
+copy as an option; the design revision at the start of F2-S5 changes that, together with ADR-303.
+
 Connection, same form as the other trackers:
 
 ```
@@ -252,7 +255,6 @@ Connection, same form as the other trackers:
  Repository URL         [ https://github.com/…     ]
  Branch (optional)      [ default branch           ]
  Access token           [ ••••••••                 ]
- [ ] Keep a local copy (for large repositories)
                                    [ Validate ] [ Save ]
 ```
 
@@ -326,7 +328,7 @@ Lighthouse when somebody copies it again. Until the folder exists there, S1 star
 | F2-S2 levels above | none |
 | F2-S3 unreadable cards | only shows them; keeping their data is already in S1 |
 | F2-S4 comparison with ADO | needs F1 |
-| F2-S5 local copy | new (D27) |
+| F2-S5 local copy | new (D27); for every connection, and built right after F2-S1 (D47) |
 
 ### Steps inside F2-S1
 
