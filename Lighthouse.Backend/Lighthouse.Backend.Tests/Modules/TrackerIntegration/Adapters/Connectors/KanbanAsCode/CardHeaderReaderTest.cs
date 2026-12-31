@@ -1,6 +1,7 @@
 using System.Text;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode;
 using Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode
 {
@@ -22,6 +23,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         private static IEnumerable<TestCaseData> Mistakes()
         {
             yield return new TestCaseData("id: LH1-1\ntitle: Fix: the report", "the header is not valid YAML, see line 3");
+            yield return new TestCaseData("id: [LH1-1\ntitle: Export a report", "the header is not valid YAML");
             yield return new TestCaseData("id: LH1-1\ntitle: A\nid: LH1-2", "a field is there twice in line 4");
             yield return new TestCaseData("id: LH1-1\ntitle: *other", "a reference to something that is not there in line 3");
             yield return new TestCaseData("id: &a LH1-1\ntitle: &a A", "an anchor is there twice in line 3");
@@ -33,6 +35,37 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public void AMistakeInTheHeader_IsNamedWithItsLineInTheFile(string header, string reason)
         {
             Assert.That(ReasonFor(HeaderOf($"---\n{header}\n---\n")), Is.EqualTo(reason));
+        }
+
+        [Test]
+        public void TypingMistakes_NeverStopTheReadOfTheOtherCards()
+        {
+            SeededProperty.Holds(MistypedHeader, _ => [], header =>
+            {
+                try
+                {
+                    _ = HeaderOf($"---\n{header}\n---\n");
+                    return null;
+                }
+#pragma warning disable CA1031 // whatever the YAML library throws would stop the whole read
+                catch (Exception thrown)
+#pragma warning restore CA1031
+                {
+                    return $"reading it throws {thrown.GetType().Name}";
+                }
+            });
+        }
+
+        private static string MistypedHeader(Random random)
+        {
+            const string Signs = "[]{},:&*!|>'\"%@`#?-\\\n\t ";
+            var header = new StringBuilder("id: LH1-1\ntitle: \"Export\"\nlabels: [web, 'reports']\ntransitions:\n  - { to: next, at: 2026-11-02T09:00:00Z }");
+            for (var mistakes = random.Next(1, 6); mistakes > 0; mistakes--)
+            {
+                header.Insert(random.Next(header.Length), Signs[random.Next(Signs.Length)]);
+            }
+
+            return header.ToString();
         }
 
         [Test]

@@ -56,6 +56,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                 var line = mistake.Start.Line + 1;
                 return new CardHeader.Unreadable(mistake is HeaderMistakeException ? $"{mistake.Message} in line {line}" : $"the header is not valid YAML, see line {line}");
             }
+            catch (InvalidOperationException)
+            {
+                // The library ends this way, and without a line, when a [ is never closed.
+                return new CardHeader.Unreadable("the header is not valid YAML");
+            }
         }
 
         [GeneratedRegex(@"\n---(?:\n|\z)", RegexOptions.CultureInvariant)]
