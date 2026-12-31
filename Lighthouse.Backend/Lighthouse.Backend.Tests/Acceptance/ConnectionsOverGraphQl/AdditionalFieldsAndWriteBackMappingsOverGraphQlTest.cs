@@ -215,6 +215,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
         public async Task Saved_fields_are_answered_with_a_new_version_that_the_next_save_is_accepted_with_and_no_secret_leaves()
         {
             var version = VersionOfPayments();
+            var linesBefore = EverythingLogged.Count;
 
             var answer = await WhenTheFieldsAreSaved(Alex, Payments, version, startUpdates: false,
                 Field(StoryPoints, "Estimate", "customfield_1"), Field(CausedBy, "Caused by", "customfield_2"), Field(null, "Severity", "customfield_5"));
@@ -231,6 +232,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
                 Assert.That(newVersion, Is.EqualTo(VersionOfPayments()).And.Not.EqualTo(version), "WHAT: the answer does not name the new version. WHY: the next save must name it. HOW: answer the stored version.");
                 Assert.That(TheTracker.Questions, Has.One.Contains($"Api Token={StoredSecret}").And.Contains("Severity"), "WHAT: the tracker was not asked about the new list with the stored secret. WHY: it must know the fields. HOW: check before storing.");
                 Assert.That(answer, Does.Not.Contain(StoredSecret).And.Not.Contains(Sealed(StoredSecret)), "WHAT: the secret is in the answer. WHY: a secret never leaves the server. HOW: answer fields and version only.");
+                Assert.That(EverythingLogged, Has.Count.GreaterThan(linesBefore), "WHAT: the save logged nothing. WHY: a log that holds nothing cannot show that the secret is left out. HOW: keep the lines of every level.");
                 Assert.That(EverythingLogged, Has.None.Contains(StoredSecret).And.None.Contains(Sealed(StoredSecret)), "WHAT: the secret was logged. WHY: logs are read by more people than may read secrets. HOW: log no options.");
             }
 
@@ -486,8 +488,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
                 : [answer];
 
         private static string FieldsAndMappingsCounted(string answer)
-            => JsonNode.Parse(answer)?["data"]?["connections"] is JsonArray listed && listed.Where(one => one!["id"]!.GetValue<int>() > 100).ToList() is var added
-                ? $"{added.Count} connections, {added.Sum(one => one!["additionalFields"]!.AsArray().Count)} fields, {added.Sum(one => one!["writeBackMappings"]!.AsArray().Count)} mappings"
+            => JsonNode.Parse(answer)?["data"]?["connections"] is JsonArray listed
+                ? $"{listed.Count} connections, {listed.Sum(one => one!["additionalFields"]!.AsArray().Count)} fields, {listed.Sum(one => one!["writeBackMappings"]!.AsArray().Count)} mappings"
                 : answer;
 
         private static string FieldLine(int id, string name, string reference, bool isPredefined)
