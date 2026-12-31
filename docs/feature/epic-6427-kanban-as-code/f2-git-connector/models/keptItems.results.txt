@@ -1,0 +1,560 @@
+quint 0.33.1
+$ quint typecheck keptItems.qnt
+exit=0
+
+$ quint run broken.qnt --invariant=nothingRemovedUnseen --max-steps=6 --max-samples=50000 --seed=7
+>     val named = itemsRead(repo)
+An example execution:
+
+[State 0]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 1, name: 1, state: "listed" },
+      2 -> { header: 1, name: 1, state: "broken" },
+      3 -> { header: 3, name: 0, state: "broken" }
+    ),
+  stored: Set()
+}
+
+[State 1]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 1, name: 1, state: "listed" },
+      2 -> { header: 3, name: 3, state: "gone" },
+      3 -> { header: 3, name: 0, state: "broken" }
+    ),
+  stored: Set()
+}
+
+[State 2]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 1, name: 1, state: "listed" },
+      2 -> { header: 3, name: 3, state: "gone" },
+      3 -> { header: 3, name: 0, state: "broken" }
+    ),
+  stored: Set()
+}
+
+[State 3]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 1, name: 1, state: "listed" },
+      2 -> { header: 3, name: 3, state: "gone" },
+      3 -> { header: 3, name: 0, state: "broken" }
+    ),
+  stored: Set(1)
+}
+
+[State 4]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 1, name: 1, state: "listed" },
+      2 -> { header: 1, name: 1, state: "listed" },
+      3 -> { header: 3, name: 0, state: "broken" }
+    ),
+  stored: Set(1)
+}
+
+[State 5]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: true,
+  repository:
+    Map(
+      1 -> { header: 1, name: 1, state: "listed" },
+      2 -> { header: 1, name: 1, state: "listed" },
+      3 -> { header: 3, name: 0, state: "broken" }
+    ),
+  stored: Set()
+}
+
+[violation] Found an issue (495ms at 3741 traces/second).
+Use --verbosity=3 to show executions.
+Use --seed=0xb48e --backend=rust to reproduce.
+error: Invariant violated
+exit=1
+
+$ quint run anyId.qnt --invariant=nothingRemovedUnseen --max-steps=6 --max-samples=50000 --seed=7
+>     named
+An example execution:
+
+[State 0]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 0, name: 3, state: "unlisted" },
+      2 -> { header: 0, name: 0, state: "listed" },
+      3 -> { header: 3, name: 0, state: "listed" }
+    ),
+  stored: Set()
+}
+
+[State 1]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 2, name: 2, state: "listed" },
+      2 -> { header: 0, name: 0, state: "listed" },
+      3 -> { header: 3, name: 0, state: "listed" }
+    ),
+  stored: Set()
+}
+
+[State 2]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 2, name: 2, state: "listed" },
+      2 -> { header: 0, name: 0, state: "listed" },
+      3 -> { header: 3, name: 0, state: "listed" }
+    ),
+  stored: Set(2, 3)
+}
+
+[State 3]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 2, name: 2, state: "listed" },
+      2 -> { header: 0, name: 0, state: "listed" },
+      3 -> { header: 3, name: 0, state: "listed" }
+    ),
+  stored: Set(2, 3)
+}
+
+[State 4]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 0, name: 2, state: "broken" },
+      2 -> { header: 0, name: 0, state: "listed" },
+      3 -> { header: 3, name: 0, state: "listed" }
+    ),
+  stored: Set(2, 3)
+}
+
+[State 5]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: true,
+  repository:
+    Map(
+      1 -> { header: 0, name: 2, state: "broken" },
+      2 -> { header: 0, name: 0, state: "listed" },
+      3 -> { header: 3, name: 0, state: "listed" }
+    ),
+  stored: Set(3)
+}
+
+[violation] Found an issue (25ms at 440 traces/second).
+Use --verbosity=3 to show executions.
+Use --seed=0x103 --backend=rust to reproduce.
+error: Invariant violated
+exit=1
+
+$ quint run wrongId.qnt --invariant=nothingRemovedUnseen --max-steps=6 --max-samples=50000 --seed=7
+>     and { file.header != NONE, true }
+An example execution:
+
+[State 0]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 3, name: 1, state: "broken" },
+      2 -> { header: 3, name: 2, state: "unlisted" },
+      3 -> { header: 1, name: 3, state: "listed" }
+    ),
+  stored: Set()
+}
+
+[State 1]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 3, name: 1, state: "broken" },
+      2 -> { header: 3, name: 2, state: "unlisted" },
+      3 -> { header: 1, name: 3, state: "listed" }
+    ),
+  stored: Set(1)
+}
+
+[State 2]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 3, name: 1, state: "broken" },
+      2 -> { header: 3, name: 2, state: "unlisted" },
+      3 -> { header: 1, name: 3, state: "listed" }
+    ),
+  stored: Set(1)
+}
+
+[State 3]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 3, name: 1, state: "broken" },
+      2 -> { header: 3, name: 2, state: "unlisted" },
+      3 -> { header: 1, name: 3, state: "listed" }
+    ),
+  stored: Set(1)
+}
+
+[State 4]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 3, name: 1, state: "broken" },
+      2 -> { header: 3, name: 2, state: "unlisted" },
+      3 -> { header: 1, name: 3, state: "listed" }
+    ),
+  stored: Set(1)
+}
+
+[State 5]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 3, name: 1, state: "broken" },
+      2 -> { header: 3, name: 2, state: "unlisted" },
+      3 -> { header: 3, name: 0, state: "unlisted" }
+    ),
+  stored: Set(1)
+}
+
+[State 6]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: true,
+  repository:
+    Map(
+      1 -> { header: 3, name: 1, state: "broken" },
+      2 -> { header: 3, name: 2, state: "unlisted" },
+      3 -> { header: 3, name: 0, state: "unlisted" }
+    ),
+  stored: Set()
+}
+
+[violation] Found an issue (47ms at 1319 traces/second).
+Use --verbosity=3 to show executions.
+Use --seed=0x604 --backend=rust to reproduce.
+error: Invariant violated
+exit=1
+
+$ quint run sharedId.qnt --invariant=nothingRemovedUnseen --max-steps=6 --max-samples=50000 --seed=7
+>     and { file.header != NONE, says == file.header or (says == NONE) }
+An example execution:
+
+[State 0]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 3, name: 2, state: "listed" },
+      2 -> { header: 1, name: 3, state: "gone" },
+      3 -> { header: 2, name: 2, state: "gone" }
+    ),
+  stored: Set()
+}
+
+[State 1]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 3, name: 2, state: "listed" },
+      2 -> { header: 1, name: 3, state: "gone" },
+      3 -> { header: 2, name: 2, state: "gone" }
+    ),
+  stored: Set(3)
+}
+
+[State 2]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 3, name: 2, state: "listed" },
+      2 -> { header: 1, name: 3, state: "gone" },
+      3 -> { header: 2, name: 0, state: "unlisted" }
+    ),
+  stored: Set(3)
+}
+
+[State 3]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 2, name: 1, state: "listed" },
+      2 -> { header: 1, name: 3, state: "gone" },
+      3 -> { header: 2, name: 0, state: "unlisted" }
+    ),
+  stored: Set(3)
+}
+
+[State 4]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: true,
+  repository:
+    Map(
+      1 -> { header: 2, name: 1, state: "listed" },
+      2 -> { header: 1, name: 3, state: "gone" },
+      3 -> { header: 2, name: 0, state: "unlisted" }
+    ),
+  stored: Set()
+}
+
+[violation] Found an issue (462ms at 3842 traces/second).
+Use --verbosity=3 to show executions.
+Use --seed=0xad09 --backend=rust to reproduce.
+error: Invariant violated
+exit=1
+
+$ quint run fails.qnt --invariant=aFailureChangesNothing --max-steps=6 --max-samples=50000 --seed=7
+>     val after = Set()
+An example execution:
+
+[State 0]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 1, name: 3, state: "broken" },
+      2 -> { header: 0, name: 2, state: "gone" },
+      3 -> { header: 2, name: 0, state: "listed" }
+    ),
+  stored: Set()
+}
+
+[State 1]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 1, name: 3, state: "broken" },
+      2 -> { header: 0, name: 2, state: "gone" },
+      3 -> { header: 2, name: 0, state: "listed" }
+    ),
+  stored: Set()
+}
+
+[State 2]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 1, name: 3, state: "broken" },
+      2 -> { header: 0, name: 2, state: "gone" },
+      3 -> { header: 2, name: 0, state: "listed" }
+    ),
+  stored: Set(2)
+}
+
+[State 3]
+{
+  changedByFailure: true,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 1, name: 3, state: "broken" },
+      2 -> { header: 0, name: 2, state: "gone" },
+      3 -> { header: 2, name: 0, state: "listed" }
+    ),
+  stored: Set()
+}
+
+[violation] Found an issue (25ms at 40 traces/second).
+Use --verbosity=3 to show executions.
+Use --seed=0x7 --backend=rust to reproduce.
+error: Invariant violated
+exit=1
+
+$ quint run keepall.qnt --invariant=aGoneCardLosesItsItem --max-steps=6 --max-samples=50000 --seed=7
+>     named.union(before)
+An example execution:
+
+[State 0]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 1, name: 2, state: "listed" },
+      2 -> { header: 0, name: 2, state: "gone" },
+      3 -> { header: 2, name: 2, state: "broken" }
+    ),
+  stored: Set()
+}
+
+[State 1]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 1, name: 2, state: "listed" },
+      2 -> { header: 0, name: 2, state: "gone" },
+      3 -> { header: 2, name: 2, state: "broken" }
+    ),
+  stored: Set(1)
+}
+
+[State 2]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 1, name: 2, state: "listed" },
+      2 -> { header: 0, name: 2, state: "gone" },
+      3 -> { header: 2, name: 2, state: "broken" }
+    ),
+  stored: Set(1)
+}
+
+[State 3]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 1, name: 2, state: "listed" },
+      2 -> { header: 0, name: 2, state: "gone" },
+      3 -> { header: 3, name: 3, state: "listed" }
+    ),
+  stored: Set(1)
+}
+
+[State 4]
+{
+  changedByFailure: false,
+  goneButKept: false,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 0, name: 0, state: "gone" },
+      2 -> { header: 0, name: 2, state: "gone" },
+      3 -> { header: 3, name: 3, state: "listed" }
+    ),
+  stored: Set(1)
+}
+
+[State 5]
+{
+  changedByFailure: false,
+  goneButKept: true,
+  removedUnseen: false,
+  repository:
+    Map(
+      1 -> { header: 0, name: 0, state: "gone" },
+      2 -> { header: 0, name: 2, state: "gone" },
+      3 -> { header: 3, name: 3, state: "listed" }
+    ),
+  stored: Set(1, 3)
+}
+
+[violation] Found an issue (135ms at 3356 traces/second).
+Use --verbosity=3 to show executions.
+Use --seed=0x2c05 --backend=rust to reproduce.
+error: Invariant violated
+exit=1
+
+$ quint verify keptItems.qnt --invariant=nothingRemovedUnseen --max-steps=4 --server-endpoint=127.0.0.1:8822
+The outcome is: NoError                                           I@17:44:04.100
+[ok] No violation found (51689ms).
+You may increase --max-steps.
+Use --verbosity to produce more (or less) output.
+exit=0
+
+$ quint verify keptItems.qnt --invariant=aFailureChangesNothing --max-steps=4 --server-endpoint=127.0.0.1:8822
+The outcome is: NoError                                           I@17:44:13.295
+[ok] No violation found (8150ms).
+You may increase --max-steps.
+Use --verbosity to produce more (or less) output.
+exit=0
+
+$ quint verify keptItems.qnt --invariant=aGoneCardLosesItsItem --max-steps=4 --server-endpoint=127.0.0.1:8822
+The outcome is: NoError                                           I@17:44:39.621
+[ok] No violation found (25349ms).
+You may increase --max-steps.
+Use --verbosity to produce more (or less) output.
+exit=0

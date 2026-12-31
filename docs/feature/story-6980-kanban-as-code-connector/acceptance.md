@@ -290,6 +290,46 @@ None.
 
 None.
 
+#### E15
+
+##### Promises
+
+P3
+
+```text
+A card moved to a state the unit does not list leaves that unit at the next refresh, as with other trackers, and once the state is listed it comes back with its history, so its dates and cycle time are those of its moves.
+```
+
+```text
+One or two such states are tried; renamed states and long stays outside the unit are not seen.
+```
+
+None.
+
+None.
+
+None.
+
+#### E16
+
+##### Promises
+
+P4
+
+```text
+With Preview__KanbanAsCode off, an existing connection can still be opened, checked and edited in the app, showing its sign-in fields (access, repository address, branch, access token), and the saved change holds.
+```
+
+```text
+Editing through the API and every combination of fields are not seen.
+```
+
+None.
+
+yes
+
+None.
+
 ### Waivers
 
 None.

@@ -169,17 +169,17 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D2</h4>
 
-<pre><code>All network traffic of a read goes through .NET HttpClient: GitOverHttp is an RpcSmartSubtransport of LibGit2Sharp under a scheme of its own. Each read has one deadline of 60 seconds, a limit of 200 MB, no redirects and its own temporary folder, which is always deleted. There is no first request of our own and no thread left behind. This changes the conclusion of the second trial in ADR-303.
+<pre><code>All network traffic of a read goes through .NET HttpClient, as ADR-303 says: GitOverHttp is an RpcSmartSubtransport of LibGit2Sharp under a scheme of its own. Each read has one deadline of 60 seconds, a limit of 200 MB, no redirects and its own temporary folder, which is always deleted.
 </code></pre>
 
 <h4>D3</h4>
 
-<pre><code>Domain/Cards owns the rules of a card and a workflow file: Card, CardMove, CardState, WorkflowFile. A constructor refuses with the reason. Domain may not reach YamlDotNet, so CardHeaderReader in the adapter turns the header into text values and refuses repeated keys.
+<pre><code>Domain/Cards owns the rules of a card and a workflow file: Card, CardMove, CardState, WorkflowFile. CardFolder holds all cards of one read and decides which stored items stay. A constructor refuses with the reason. Domain may not reach YamlDotNet, so CardHeaderReader in the adapter turns the header into text values and refuses repeated keys.
 </code></pre>
 
 <h4>D4</h4>
 
-<pre><code>IUnreadableItemSource in TrackerIntegration.Contracts answers one read: the items, and what could not be read, each with an ID if there is one and the reason. LeafItemDownload keeps the unreadable IDs on the tracker, and everything stored when one has no ID. Other connectors stay as they are.
+<pre><code>IUnreadableItemSource in TrackerIntegration.Contracts answers one read: the items, what could not be read with its reason, and which stored items stay. LeafItemDownload hands in the stored IDs and passes the answer on. An ID is known when the header gives one with the key of the workflow, the file name names no other stored item, and, for an ID in two files, the file name confirms it. While one ID is in doubt, nothing is removed. A file name alone never gives an ID. Other connectors stay as they are.
 </code></pre>
 
 <h4>D5</h4>
@@ -189,12 +189,12 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D6</h4>
 
-<pre><code>Started and Closed come from WorkItemCategoryCrossing, the rule every tracker uses: the last entry into the category from outside. The standard says the first start; a rule of its own would break P8.
+<pre><code>Started and Closed come from WorkItemCategoryCrossing, the rule every tracker uses: the last entry into the category from outside (D45). An item in a state the unit does not list leaves the unit (D46).
 </code></pre>
 
 <h4>D7</h4>
 
-<pre><code>IOfferedTrackers in TrackerIntegration.Contracts is the one place that reads Preview__KanbanAsCode and IPlatformService.IsDevEnvironment. The two lists of trackers and ConnectionChanges.Create ask it. Reading, checking and editing a stored connection never ask it.
+<pre><code>IOfferedTrackers in TrackerIntegration.Contracts is the one place that reads Preview__KanbanAsCode and IPlatformService.IsDevEnvironment. The two lists of trackers, ConnectionChanges.Create and the check of a connection that is not stored yet ask it; the last two answer &quot;Kanban as Code is not available on this server.&quot; and send no request. Reading, checking, editing and refreshing a stored connection never ask it. The edit page takes the sign-in methods from the stored connection (signIn.methods), not from the list of trackers. A unit chooses among stored connections by their own highestPlace, as today.
 </code></pre>
 
 <h4>D8</h4>
@@ -204,7 +204,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D9</h4>
 
-<pre><code>S1 is built in three crafter dispatches with six steps, prefactoring first; the steps are listed in docs/feature/epic-6427-kanban-as-code/f2-git-connector/design.md. It stays one slice with one oracle.
+<pre><code>S1 is built in three crafter dispatches with six steps, prefactoring first; the steps are listed in docs/feature/epic-6427-kanban-as-code/f2-git-connector/design.md. It stays one slice with one oracle. The oracle is written before dispatch A and compiles against the code of today: a real throwaway git repository behind a small loopback server, the tracker named by its text. It is committed red, locally, and turns green by step 6; nothing is pushed before that. A test that names a new type is written at the start of its step and is green at its end.
 </code></pre>
 
 <h4>D10</h4>
@@ -217,6 +217,11 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Checker per claim. M1, which items a refresh may remove: Quint. No model for the network read: it shares no state with another read, is one attempt without a retry, and leaves nothing behind. No model for card parsing and dates: pure functions without shared state, a protocol or a crash window; seeded property tests cover them.
 </code></pre>
 
+<h4>D12</h4>
+
+<pre><code>A unit names its workflow file by its path from the root of the repository. The data retrieval schema is a required free text field labelled &quot;Workflow file&quot; with the placeholder features/workflow.md. The path is typed, with the states entered by hand, or taken from the picker, which fills in both. A path that names no file, or a file that is not a workflow file, gets a plain message at validation and at refresh, never &quot;no cards&quot;.
+</code></pre>
+
 <h3>Constraints</h3>
 
 <h4>K1</h4>
@@ -226,7 +231,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>K2</h4>
 
-<pre><code>A read ends after 60 seconds or 200 MB. One card may have at most 1 MB. YAML aliases are limited.
+<pre><code>A read ends after 60 seconds or 200 MB. One card may have at most 1 MB, and its header at most 10,000 values with every YAML alias counted as often as it is used. With a local copy (S5) the first fetch may take 10 minutes and 5 GB.
 </code></pre>
 
 <h4>K3</h4>
@@ -241,7 +246,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>K5</h4>
 
-<pre><code>The library was tried on Linux only (D42). Windows, macOS and the single-file build are observed in CI during S1; real tokens on GitHub, GitLab, Bitbucket and Azure DevOps are untried.
+<pre><code>The library was tried on Linux only (D42). Windows, macOS and the single-file build are observed in CI after step 6 of S1; real tokens on GitHub, GitLab, Bitbucket and Azure DevOps are untried.
 </code></pre>
 
 <h4>K6</h4>
@@ -335,6 +340,28 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>New reader of a format another repository owns; held by the shared example files
 </code></pre>
 
+<p>GraphQL Connection.signIn</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionSignIn.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Gets the field methods; the others stay
+</code></pre>
+
+<p>GraphQL Connection.signIn</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/reads/connectionQuery.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>The edit page asks for the methods; the list of connections does not
+</code></pre>
+
 <h3>Not applicable</h3>
 
 <p>None.</p>
@@ -384,7 +411,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Refusal</p>
 
-<pre><code>The message names the address to enter; no request goes there
+<pre><code>The message names scheme, host and path of an https address, without user name, query and fragment; any other target gets the message of a missing repository; no request goes there
 </code></pre>
 
 <h5>B4</h5>
@@ -405,6 +432,26 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Refusal</p>
 
 <pre><code>The message names the file and the reason; the stored items stay
+</code></pre>
+
+<h5>B6</h5>
+
+<pre><code>The path of a unit names no file, or a file that is not a workflow file
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>The message names the path and says which of the two it is; the stored items stay
+</code></pre>
+
+<h5>B7</h5>
+
+<pre><code>Somebody checks or creates a connection to a tracker that is not offered
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>&quot;Kanban as Code is not available on this server.&quot;; no request is sent
 </code></pre>
 
 <h3>Observations</h3>
@@ -452,7 +499,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Card.From</p>
 
-<p>header, body, WorkflowFile -&gt; Card or UnreadableCard(id or none, reason)</p>
+<p>header, body, WorkflowFile -&gt; Card or UnreadableCard(id in the header or none, reason)</p>
 
 <p>WorkflowFile.From</p>
 
@@ -462,18 +509,22 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>text, has a token -&gt; CardRepositoryAddress or a refusal</p>
 
+<p>CardFolder.From</p>
+
+<p>files with their names, WorkflowFile -&gt; CardFolder(cards, unreadable cards), which answers the items that stay for the stored IDs and the listed states</p>
+
 <h3>Laws</h3>
 
 <h4>L1</h4>
 
-<pre><code>M1: a stored item is removed only after a complete, valid read, and only when its card is gone or in a state the unit does not list. A failed read changes nothing.
+<pre><code>M1: a stored item is removed only after a complete, valid read in which every ID is known, and only when its card is gone or in a state the unit does not list. A failed read changes nothing. Tested in WhatARefreshKeepsTest.
 </code></pre>
 
 <p>Invariant</p>
 
 <p>Application</p>
 
-<p>LeafItemDownload</p>
+<p>CardFolder</p>
 
 <h5>Treatment</h5>
 
@@ -481,7 +532,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Generator</h6>
 
-<pre><code>Stored items and one read: per card gone, listed, unlisted, unreadable with an ID or unreadable without one; or a failure
+<pre><code>Stored items and one read: per card its true ID, its state, and an ID or none in the header and in the file name; or a failure
 </code></pre>
 
 <p>0 to 8 cards, 200 cases</p>
@@ -490,10 +541,16 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Must include</h6>
 
-<pre><code>an unreadable card without an ID
+<pre><code>a header without a usable ID
 </code></pre>
 
-<pre><code>an unreadable card with an ID that is stored
+<pre><code>a header with the ID of another stored item
+</code></pre>
+
+<pre><code>one ID in two files
+</code></pre>
+
+<pre><code>an ID that is the beginning of another
 </code></pre>
 
 <pre><code>a failure with stored items
@@ -504,26 +561,28 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>remove cards, then refreshes
 </code></pre>
 
-<pre><code>The expected set is worked out from the generated kinds, not from the reader
+<pre><code>The expected set is worked out from the true IDs, which the code under test does not get
 </code></pre>
 
-<pre><code>The unreadable IDs are left out of what is still on the tracker
+<pre><code>An ID from a header is taken as known although the file name names another stored item
 </code></pre>
 
 <h5>Evidence</h5>
 
 <p>docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/keptItems.qnt</p>
 
+<p>docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/keptItems.results.txt</p>
+
 <h4>L2</h4>
 
-<pre><code>M2: readable cards and reported cards together are all .md files in the cards folders, each once.
+<pre><code>M2: readable cards and reported cards together are all .md files in the cards folders, each once. Tested in CardFolderTest.
 </code></pre>
 
 <p>Invariant</p>
 
 <p>Domain</p>
 
-<p>WorkflowFile</p>
+<p>CardFolder</p>
 
 <h5>Treatment</h5>
 
@@ -566,7 +625,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>L3</h4>
 
-<pre><code>M3: Started and Closed follow only from the moves and the lists of the unit, by the shared crossing rule.
+<pre><code>M3: Started and Closed follow only from the moves and the lists of the unit, by the shared crossing rule. Tested in CardDatesTest.
 </code></pre>
 
 <p>Algebraic</p>
@@ -649,7 +708,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>L5</h4>
 
-<pre><code>P5: the token is sent only to the scheme, host and port of the configured address, only over https, and no message or log line holds it.
+<pre><code>P5: the token is sent only to the scheme, host and port of the configured address, only over https, and no message or log line holds it, or a user name or query the host sent in a redirect.
 </code></pre>
 
 <p>Invariant</p>
@@ -673,6 +732,12 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>redirect on the second request
 </code></pre>
 
+<pre><code>redirect to an address with a user name and a query
+</code></pre>
+
+<pre><code>redirect to http
+</code></pre>
+
 <pre><code>http with a token
 </code></pre>
 
@@ -691,7 +756,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>L6</h4>
 
-<pre><code>P4: the tracker is offered and can be created exactly when the setting is on or the server runs in development; a stored connection works either way.
+<pre><code>P4: the tracker is offered, and can be checked as a new connection and created, exactly when the setting is on or the server runs in development; a stored connection works either way.
 </code></pre>
 
 <p>Invariant</p>
@@ -718,7 +783,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>setting missing elsewhere
 </code></pre>
 
-<pre><code>stored connection refreshed and edited with the setting off
+<pre><code>stored connection refreshed, checked and edited with the setting off
+</code></pre>
+
+<pre><code>stored connection opened on the edit page with the setting off
+</code></pre>
+
+<pre><code>new connection checked with the setting off
 </code></pre>
 
 <pre><code>Two yes or no inputs
@@ -748,13 +819,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Azure DevOps answers a caller without a token with 302 to a sign-in address on another host
 </code></pre>
 
-<pre><code>An unreadable card can be left out of the read
+<pre><code>An unreadable card can be left out of the read, or be recognised by the ID in its header or its file name
 </code></pre>
 
-<pre><code>The refresh removes what a read does not name
+<pre><code>The refresh removes what a read does not name, and a header or a file name can hold a wrong ID
 </code></pre>
 
-<pre><code>Mutant of the model: card 1 is broken and its stored item disappears
+<pre><code>File LH1-12-login.md with the header ID LH1-7: LH1-7 counts as there, LH1-12 is removed. In the model: mutants broken, anyId, wrongId and sharedId
 </code></pre>
 
 <pre><code>Started is the first time in a doing state, as the standard says
@@ -764,6 +835,15 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <pre><code>to do, doing, to do, doing: the standard gives the first start, Azure DevOps through Lighthouse gives the second
+</code></pre>
+
+<pre><code>The list of trackers is only read to offer a new connection
+</code></pre>
+
+<pre><code>The edit page takes the sign-in methods of a stored connection from it
+</code></pre>
+
+<pre><code>EditConnection.tsx with withItsSignIns: a tracker that is not in the list has no methods, so the form shows no access choice and no sign-in fields
 </code></pre>
 
 <h3>Claims</h3>
@@ -816,10 +896,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>C3</h4>
 
-<pre><code>A hidden tracker cannot be connected
+<pre><code>A hidden tracker cannot be connected, and a stored connection to it stays usable
 </code></pre>
 
-<pre><code>A user builds on a format that still changes
+<pre><code>A user builds on a format that still changes, or cannot renew a token
 </code></pre>
 
 <p>IOfferedTrackers</p>
@@ -829,12 +909,35 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>OfferedTrackers</p>
 
-<p>ConnectionChanges, TrackerFields, WorkTrackingSystemConnectionsController</p>
+<p>ConnectionChanges, ConnectionValidationService, TrackerFields, WorkTrackingSystemConnectionsController</p>
 
-<pre><code>The lists leave it out and creating is refused with a reason
+<pre><code>The lists leave it out, checking a new one and creating are refused with a reason, and the edit page of a stored one shows its sign-in fields
 </code></pre>
 
 <pre><code>A database restored from a server that offers it brings its connections along; they keep working, as decided
+</code></pre>
+
+<h4>C4</h4>
+
+<pre><code>A stored item is never removed because of a wrong or missing ID (M1)
+</code></pre>
+
+<pre><code>The item, its history and its place in a Delivery are lost
+</code></pre>
+
+<p>CardFolder</p>
+
+<pre><code>the files of one complete read, the stored IDs and the listed states
+</code></pre>
+
+<p>CardFolder.From</p>
+
+<p>LeafItemDownload, and FeatureDownload from S2</p>
+
+<pre><code>After a refresh with a card in doubt every stored item is still there
+</code></pre>
+
+<pre><code>A card with another valid ID that no other file has, and a file name that does not show the old one, looks like a deleted and a new card; the old item is removed
 </code></pre>
 
 <h3>States</h3>
@@ -873,6 +976,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <p>S1 crafter, through CI and a trial of the maintainer</p>
+
+<p>Admitted</p>
+
+<pre><code>A card whose ID is in doubt; it stops every removal of that refresh
+</code></pre>
+
+<p>CardFolder</p>
 
 <h3>Models</h3>
 
@@ -970,46 +1080,77 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Between two refreshes
 </code></pre>
 
+<p>Constant</p>
+
+<p>idIsKnown</p>
+
+<p>CardFolder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardFolder.cs</p>
+
+<p>None.</p>
+
 <h5>Assumptions</h5>
 
 <pre><code>A unit has one refresh at a time; the update queue holds this today
 </code></pre>
 
-<pre><code>Three cards stand for any number, because the rule treats each card alike
+<pre><code>Three cards stand for any number, because the rule compares a card only with one other
+</code></pre>
+
+<pre><code>The ID a file name names is given; that the longest match counts is covered by the property test
 </code></pre>
 
 <h5>Mutants</h5>
 
-<h6>N1</h6>
+<h6>N5</h6>
 
-<pre><code>The ID of an unreadable card is not kept
+<pre><code>wrongId: the ID in a header is always taken as known, whatever the file name says
 </code></pre>
 
 <h6>Kills</h6>
 
 <p>nothingRemovedUnseen</p>
 
-<h6>N2</h6>
+<h6>N6</h6>
 
-<pre><code>One unreadable card without an ID no longer keeps everything that is stored
+<pre><code>sharedId: an ID that two files have is known although the file name does not confirm it
 </code></pre>
 
 <h6>Kills</h6>
 
 <p>nothingRemovedUnseen</p>
 
-<h6>N3</h6>
+<h6>N7</h6>
 
-<pre><code>A failed read stores an empty answer
+<pre><code>broken: the IDs of unreadable cards are left out of what stays
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>nothingRemovedUnseen</p>
+
+<h6>N8</h6>
+
+<pre><code>anyId: a card in doubt no longer keeps everything that is stored
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>nothingRemovedUnseen</p>
+
+<h6>N9</h6>
+
+<pre><code>fails: a failed read stores an empty answer
 </code></pre>
 
 <h6>Kills</h6>
 
 <p>aFailureChangesNothing</p>
 
-<h6>N4</h6>
+<h6>N10</h6>
 
-<pre><code>Everything stored is always kept
+<pre><code>keepall: everything stored is always kept
 </code></pre>
 
 <h6>Kills</h6>
@@ -1027,12 +1168,12 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>DesignedNotBuilt</p>
 
-<pre><code>The three invariants hold in the model up to 5 steps; each fails on its own mutant
+<pre><code>The three invariants hold in the model up to 4 steps, with wrong, missing and shared IDs; each of the six mutants fails
 </code></pre>
 
 <h5>Evidence</h5>
 
-<p>None.</p>
+<p>docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/keptItems.results.txt</p>
 
 <pre><code>The token stays with its host
 </code></pre>
@@ -1131,7 +1272,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>the stored item and its place in a Delivery
 </code></pre>
 
-<pre><code>old data for that card, and no removal at all while a card has no ID
+<pre><code>old data for that card, and no removal at all while an ID is in doubt
 </code></pre>
 
 <pre><code>the item disappears
@@ -1140,7 +1281,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>S3 names the cards in the refresh history; until then only the log does
 </code></pre>
 
-<p>KanbanAsCodeConnector</p>
+<p>CardFolder</p>
 
 <h4>Y3</h4>
 
@@ -1225,6 +1366,111 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <p>ConnectionChanges</p>
+
+<h4>Y7</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second set, card author: a header gets the ID of another card, or a file is copied (walkthrough, not executed)
+</code></pre>
+
+<pre><code>every stored item
+</code></pre>
+
+<pre><code>nothing is removed until the card is corrected
+</code></pre>
+
+<pre><code>the item of the other card disappears
+</code></pre>
+
+<pre><code>an ID that changes together with its file name looks like a new card
+</code></pre>
+
+<p>CardFolder</p>
+
+<h4>Y8</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second set, operator: the setting is switched off while a connection is stored, and its token runs out (walkthrough, not executed)
+</code></pre>
+
+<pre><code>refresh, check and edit of that connection
+</code></pre>
+
+<pre><code>no new connection can be made
+</code></pre>
+
+<pre><code>the edit page has no field for the token
+</code></pre>
+
+<pre><code>none; EditConnection.hiddenTracker.test.tsx
+</code></pre>
+
+<p>EditConnectionPage</p>
+
+<h4>Y9</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second set, card author: an old commit is pushed over the branch (walkthrough, not executed)
+</code></pre>
+
+<pre><code>items whose cards are in that commit
+</code></pre>
+
+<pre><code>items of newer cards are removed, because the read is complete and they are gone
+</code></pre>
+
+<pre><code>a half read of old and new
+</code></pre>
+
+<pre><code>they come back with their dates at the next push, without their place in a Delivery
+</code></pre>
+
+<p>KanbanAsCodeConnector</p>
+
+<h4>Y10</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second set, git host: a redirect carries a secret of the host in its address (walkthrough, not executed)
+</code></pre>
+
+<pre><code>the secret
+</code></pre>
+
+<pre><code>the message names host and path only
+</code></pre>
+
+<pre><code>the query in a message or log
+</code></pre>
+
+<pre><code>a secret in the path itself would be shown
+</code></pre>
+
+<p>GitOverHttp</p>
+
+<h4>Y11</h4>
+
+<p>Stressor</p>
+
+<pre><code>Second set, card author: the workflow file is moved or renamed (walkthrough, not executed)
+</code></pre>
+
+<pre><code>the last good items
+</code></pre>
+
+<pre><code>the refresh fails and names the path
+</code></pre>
+
+<pre><code>an empty unit
+</code></pre>
+
+<pre><code>the unit needs the new path
+</code></pre>
+
+<p>KanbanAsCodeConnector</p>
 
 <h3>Architectural tests</h3>
 
@@ -1693,12 +1939,47 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Row 1 of the module table
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/TrackerNames.cs</p>
+
+<p>Create</p>
+
+<pre><code>Moved out of Tracker.cs unchanged; the enum and its mapping are two types
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardFolder.cs</p>
+
+<p>Create</p>
+
+<pre><code>All cards of one read; which IDs are known and which stored items stay. No owner exists: LeafItemSync only compares two sets
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionSignIn.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The sign-in methods of a stored connection, from AuthenticationMethodSchema
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionValidationService.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Refuses to check a connection that is not stored when its tracker is not offered
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/connections/reads/connectionQuery.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Asks for the sign-in methods
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsItsCardsTest.cs</p>
 
 <h4>Verification</h4>
 
 <pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~AUnitShowsItsCardsTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~Acceptance.KanbanAsCode|FullyQualifiedName~Connectors.KanbanAsCode|FullyQualifiedName~Domain.Cards)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~Acceptance.KanbanAsCode|FullyQualifiedName~Connectors.KanbanAsCode|FullyQualifiedName~Domain.Cards|FullyQualifiedName~WhatARefreshKeepsTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
 pnpm --dir Lighthouse.Frontend test src/pages/Connections src/components/DataRetrievalWizards src/components/Common/Connection
 </code></pre>
 
@@ -1706,13 +1987,21 @@ pnpm --dir Lighthouse.Frontend test src/pages/Connections src/components/DataRet
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AConnectionToACardRepositoryTest.cs</p>
 
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReaderTest.cs</p>
-
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReaderTest.cs</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CheckerExampleFilesTest.cs</p>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CardFolderTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CardDatesTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatARefreshKeepsTest.cs</p>
+
 <p>Lighthouse.Frontend/src/pages/Connections/Edit/kanbanAsCodeConnection.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.hiddenTracker.test.tsx</p>
 
 <p>None.</p>
 
@@ -1720,13 +2009,13 @@ pnpm --dir Lighthouse.Frontend test src/pages/Connections src/components/DataRet
 
 <h4>Public oracle</h4>
 
-<pre><code>With the setting on, create a connection to a card repository, ask for its workflow files, let a leaf unit read one and refresh it. Then break a card, take the ID from another, empty the folder, make the host silent, refuse the token and redirect, each followed by a refresh. Switch the setting off, list the trackers, try to create one more, and refresh the stored one.
+<pre><code>With the setting on, create a connection to a card repository, ask for its workflow files, let a leaf unit read one and refresh it. Type a path that does not exist and one of a file that is no workflow file. Then, each followed by a refresh: break a card, take the ID from another, give a card the ID of another one, empty the folder, make the host silent, refuse access and redirect. Delete a card and move one to a state the unit does not list. Switch the setting off, list the trackers, check and create one more, and open, check and refresh the stored one.
 </code></pre>
 
-<pre><code>The written-out items with state, started, closed, age and cycle time, and the metrics the leaf unit answers from them. After each break the stored items are the same and the refresh names the reason. The host behind the redirect saw no request, and no log line holds the token. With the setting off the lists leave the tracker out, creating is refused, and the stored connection still refreshes.
+<pre><code>The written-out items with state, started, closed, age and cycle time, and the metrics the leaf unit answers from them. Each wrong path gets its own plain message. After each break the stored items are the same, and a failed refresh names the reason. The host behind the redirect saw no request, and no log line holds the token. The deleted card and the one in the unlisted state leave the unit. With the setting off the lists leave the tracker out, checking and creating a new connection are refused, and the stored connection answers its sign-in methods, checks and refreshes.
 </code></pre>
 
-<pre><code>An item that disappears after a broken card or a failed read; a request with a token at the second host; a read that lasts longer than its limit; the tracker in a list while the setting is off.
+<pre><code>An item that disappears after a broken card, a wrong ID or a failed read; &quot;no cards&quot; for a wrong path; a request with a token at the second host; a read that lasts longer than its limit; the tracker in a list while the setting is off; a stored connection without its sign-in methods.
 </code></pre>
 
 <h5>Promises</h5>
@@ -1743,7 +2032,7 @@ pnpm --dir Lighthouse.Frontend test src/pages/Connections src/components/DataRet
 
 <h4>Prefactoring</h4>
 
-<pre><code>CreateWizardShell.tsx and GeneralSettingsComponent.tsx: the noun of the picker moves to the entry in DataRetrievalWizardRegistry.ts, so a workflow file can be named. TrackerFields.cs and WorkTrackingSystemConnectionsController.cs: the list of trackers moves behind IOfferedTrackers, which first answers all of them, so one place can hide a tracker. AdditionalFieldsEditor.tsx: the rule which trackers have additional fields moves to connectionFormRules.ts. Every touched backend file holds one type, or variants of one sum type, so none is split.
+<pre><code>Per file. Tracker.cs: split now, TrackerNames moves to TrackerNames.cs. CreateWizardShell.tsx and GeneralSettingsComponent.tsx: the noun of the picker moves to the entry in DataRetrievalWizardRegistry.ts. TrackerFields.cs and WorkTrackingSystemConnectionsController.cs: the list of trackers moves behind IOfferedTrackers, which first answers all of them. AdditionalFieldsEditor.tsx: the rule which trackers have additional fields moves to connectionFormRules.ts. No move: ConnectionChangeOutcome.cs and LevelReach.cs hold variants of one sum type, LeafItemDownload.cs a record nested in its class, and every other backend file this slice extends one type. WorkTrackingSystemConnection.ts holds several types and is not split: about every screen imports it, and one more tracker does not get easier.
 </code></pre>
 
 <pre><code>Every word on the screen, and the same trackers in the same order over GraphQL and REST
@@ -1754,7 +2043,7 @@ pnpm --dir Lighthouse.Frontend test src/pages/Connections src/components/DataRet
 <h5>Verification</h5>
 
 <pre><code>pnpm --dir Lighthouse.Frontend test src/components/DataRetrievalWizards src/components/Common/CreateWizards src/components/Common/BaseSettings src/pages/Settings/Connections
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~CreatingCheckingAndEditingConnectionsOverGraphQlTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~CreatingCheckingAndEditingConnectionsOverGraphQlTest|FullyQualifiedName~Tests.Architecture)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
 </code></pre>
 
 <h4>Records</h4>
@@ -2280,6 +2569,51 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <p>Extend</p>
 
 <pre><code>Row 1 of the module table
+</code></pre>
+
+<p>TrackerNames</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/TrackerNames.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Moved out of Tracker.cs unchanged; the enum and its mapping are two types
+</code></pre>
+
+<p>CardFolder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardFolder.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>All cards of one read; which IDs are known and which stored items stay. No owner exists: LeafItemSync only compares two sets
+</code></pre>
+
+<p>ConnectionSignIn</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionSignIn.cs:8</p>
+
+<p>Extend</p>
+
+<pre><code>The sign-in methods of a stored connection, from AuthenticationMethodSchema
+</code></pre>
+
+<p>ConnectionValidationService</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionValidationService.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>Refuses to check a connection that is not stored when its tracker is not offered
+</code></pre>
+
+<p>connectionQuery</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/reads/connectionQuery.ts:3</p>
+
+<p>Extend</p>
+
+<pre><code>Asks for the sign-in methods
 </code></pre>
 
 <h5>Impact</h5>
@@ -2869,6 +3203,195 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <pre><code>Not extended while the tracker is hidden
 </code></pre>
 
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/TrackerNames.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Moved out of Tracker.cs unchanged; the enum and its mapping are two types
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardFolder.cs</p>
+
+<p>Changed</p>
+
+<pre><code>All cards of one read; which IDs are known and which stored items stay. No owner exists: LeafItemSync only compares two sets
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionSignIn.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The sign-in methods of a stored connection, from AuthenticationMethodSchema
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionValidationService.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Refuses to check a connection that is not stored when its tracker is not offered
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/reads/connectionQuery.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Asks for the sign-in methods
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Models/SupportedConnectionDefaultsTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Runs over every tracker; the new one supports none
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Counts the trackers in the list; expects the offered ones, and the methods on a connection
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Compares with the committed schema, which changes
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/HighestFillablePlaceDtoTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Runs over every tracker; gets a row
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkTrackingSystemConnectionDtoTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Runs over every tracker; gets a row
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Names the types of Contracts; gets the new ones
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/AdditionalFieldsEditor.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Its rows about which trackers have additional fields move to connectionFormRules.test.ts
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/reads/connectionFromAnswer.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Gets the tracker and the sign-in methods
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The sign-in methods come with the connection
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.fieldChange.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.refusedSave.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.couldNotLoad.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/connectionEntryPoints.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The same
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.tsx</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Takes the methods from the connection it is given, as today; withItsSignIns in connectionFormRules.ts, which looked them up, goes away
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/hooks/useTrackersFillingEveryLevel.ts</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Only names trackers to add when no connection fits; a hidden one must not be named
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/hooks/useCreateWizard.ts</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Offers the stored connections by their own highestPlace and does not read the list of trackers
+</code></pre>
+
 <h5>Agreement</h5>
 
 <p>None.</p>
@@ -2980,11 +3503,12 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <h4>Verification</h4>
 
 <pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ALevelAboveShowsItsCardsTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~WhatALevelAboveKeepsTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
 </code></pre>
 
 <h4>Supports</h4>
 
-<p>None.</p>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatALevelAboveKeepsTest.cs</p>
 
 <p>None.</p>
 
@@ -3160,7 +3684,63 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 
 <h5>Laws</h5>
 
-<p>None.</p>
+<h6>L7</h6>
+
+<pre><code>M1 for a level above: a refresh of an upper unit removes a stored item only under the conditions of M1. Tested in WhatALevelAboveKeepsTest.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>FeatureDownload</p>
+
+<h6>Treatment</h6>
+
+<p>Broad</p>
+
+<h6>Generator</h6>
+
+<pre><code>Stored items and one read: per card its true ID, its state, and an ID or none in the header and in the file name; or a failure
+</code></pre>
+
+<p>0 to 8 cards, 200 cases</p>
+
+<p>fixed seeds, printed on failure</p>
+
+<h6>Must include</h6>
+
+<pre><code>a header without a usable ID
+</code></pre>
+
+<pre><code>a header with the ID of another stored item
+</code></pre>
+
+<pre><code>one ID in two files
+</code></pre>
+
+<pre><code>an ID that is the beginning of another
+</code></pre>
+
+<pre><code>a failure with stored items
+</code></pre>
+
+<p>up to 3 refreshes in a row</p>
+
+<pre><code>remove cards, then refreshes
+</code></pre>
+
+<pre><code>The expected set is worked out from the true IDs, which the code under test does not get
+</code></pre>
+
+<pre><code>FeatureDownload passes on only the items it read, not the ones that stay
+</code></pre>
+
+<h6>Evidence</h6>
+
+<p>docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/keptItems.qnt</p>
+
+<p>docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/keptItems.results.txt</p>
 
 <h5>Refuted</h5>
 

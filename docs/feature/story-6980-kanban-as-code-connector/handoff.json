@@ -1,17 +1,17 @@
 {
 "counters": {
-"B": 5,
-"C": 3,
-"D": 11,
-"E": 14,
-"F": 333,
+"B": 7,
+"C": 4,
+"D": 12,
+"E": 16,
+"F": 441,
 "K": 8,
-"L": 6,
-"N": 4,
+"L": 7,
+"N": 10,
 "P": 9,
 "S": 5,
 "T": 4,
-"Y": 6
+"Y": 11
 },
 "design": {
 "paradigm": "object_oriented",
@@ -58,6 +58,20 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/Card.cs",
 "party": "Consumer",
 "reason": "F41"
+},
+{
+"contract": "GraphQL Connection.signIn",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionSignIn.cs",
+"party": "Producer",
+"reason": "F347"
+},
+{
+"contract": "GraphQL Connection.signIn",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/connections/reads/connectionQuery.ts",
+"party": "Consumer",
+"reason": "F348"
 }
 ],
 "architectural_tests": [
@@ -97,7 +111,7 @@
 {
 "condition": "F50",
 "id": "B3",
-"observation": "F51",
+"observation": "F349",
 "outcome": "Refusal"
 },
 {
@@ -110,6 +124,18 @@
 "condition": "F54",
 "id": "B5",
 "observation": "F55",
+"outcome": "Refusal"
+},
+{
+"condition": "F350",
+"id": "B6",
+"observation": "F351",
+"outcome": "Refusal"
+},
+{
+"condition": "F352",
+"id": "B7",
+"observation": "F353",
 "outcome": "Refusal"
 }
 ]
@@ -141,19 +167,33 @@
 "admitted_input": "F133",
 "bypass": "F135",
 "constructor": "OfferedTrackers",
-"consumer": "ConnectionChanges, TrackerFields, WorkTrackingSystemConnectionsController",
-"harm": "F132",
+"consumer": "ConnectionChanges, ConnectionValidationService, TrackerFields, WorkTrackingSystemConnectionsController",
+"harm": "F378",
 "id": "C3",
 "owner": "IOfferedTrackers",
-"proposition": "F131",
-"public_observation": "F134"
+"proposition": "F377",
+"public_observation": "F379"
+},
+{
+"admitted_input": "F382",
+"bypass": "F384",
+"constructor": "CardFolder.From",
+"consumer": "LeafItemDownload, and FeatureDownload from S2",
+"harm": "F381",
+"id": "C4",
+"owner": "CardFolder",
+"proposition": "F380",
+"public_observation": "F383"
 }
 ],
 "closure": [
 {
 "axis": "Safety",
-"basis": "F154",
+"basis": "F394",
 "design": "Pass",
+"evidence": [
+"docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/keptItems.results.txt"
+],
 "runtime": "DesignedNotBuilt",
 "subject": "F153"
 },
@@ -193,7 +233,7 @@
 },
 {
 "id": "K2",
-"text": "F29"
+"text": "F345"
 },
 {
 "id": "K3",
@@ -205,7 +245,7 @@
 },
 {
 "id": "K5",
-"text": "F32"
+"text": "F346"
 },
 {
 "id": "K6",
@@ -223,7 +263,7 @@
 "constructors": [
 {
 "name": "Card.From",
-"signature": "header, body, WorkflowFile -> Card or UnreadableCard(id or none, reason)"
+"signature": "header, body, WorkflowFile -> Card or UnreadableCard(id in the header or none, reason)"
 },
 {
 "name": "WorkflowFile.From",
@@ -232,6 +272,10 @@
 {
 "name": "CardRepositoryAddress.From",
 "signature": "text, has a token -> CardRepositoryAddress or a refusal"
+},
+{
+"name": "CardFolder.From",
+"signature": "files with their names, WorkflowFile -> CardFolder(cards, unreadable cards), which answers the items that stay for the stored IDs and the listed states"
 }
 ],
 "contract_tests": [
@@ -263,15 +307,15 @@
 },
 {
 "id": "D2",
-"text": "F18"
+"text": "F338"
 },
 {
 "id": "D3",
-"text": "F19"
+"text": "F339"
 },
 {
 "id": "D4",
-"text": "F20"
+"text": "F340"
 },
 {
 "id": "D5",
@@ -279,11 +323,11 @@
 },
 {
 "id": "D6",
-"text": "F22"
+"text": "F341"
 },
 {
 "id": "D7",
-"text": "F23"
+"text": "F342"
 },
 {
 "id": "D8",
@@ -291,7 +335,7 @@
 },
 {
 "id": "D9",
-"text": "F25"
+"text": "F343"
 },
 {
 "id": "D10",
@@ -300,6 +344,10 @@
 {
 "id": "D11",
 "text": "F27"
+},
+{
+"id": "D12",
+"text": "F344"
 }
 ],
 "equality": [
@@ -311,28 +359,31 @@
 "laws": [
 {
 "evidence": [
-"docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/keptItems.qnt"
+"docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/keptItems.qnt",
+"docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/keptItems.results.txt"
 ],
 "id": "L1",
 "kind": "Invariant",
 "layer": "Application",
-"owner": "LeafItemDownload",
-"statement": "F65",
+"owner": "CardFolder",
+"statement": "F354",
 "treatment": {
-"falsifier": "F72",
+"falsifier": "F361",
 "generator": {
 "depth_bound": "up to 3 refreshes in a row",
-"domain": "F66",
+"domain": "F355",
 "must_include": [
-"F67",
-"F68",
+"F356",
+"F357",
+"F358",
+"F359",
 "F69"
 ],
 "seed_policy": "fixed seeds, printed on failure",
 "shrinking": "F70",
 "size_bound": "0 to 8 cards, 200 cases"
 },
-"independent_observation": "F71",
+"independent_observation": "F360",
 "kind": "Broad"
 }
 },
@@ -340,8 +391,8 @@
 "id": "L2",
 "kind": "Invariant",
 "layer": "Domain",
-"owner": "WorkflowFile",
-"statement": "F73",
+"owner": "CardFolder",
+"statement": "F362",
 "treatment": {
 "falsifier": "F80",
 "generator": {
@@ -365,7 +416,7 @@
 "kind": "Algebraic",
 "layer": "Domain",
 "owner": "WorkItemCategoryCrossing",
-"statement": "F81",
+"statement": "F363",
 "treatment": {
 "falsifier": "F89",
 "generator": {
@@ -405,12 +456,14 @@
 "kind": "Invariant",
 "layer": "Adapter",
 "owner": "GitOverHttp",
-"statement": "F94",
+"statement": "F364",
 "treatment": {
 "cases": [
 "F95",
 "F96",
 "F97",
+"F365",
+"F366",
 "F98",
 "F99",
 "F100"
@@ -424,14 +477,16 @@
 "kind": "Invariant",
 "layer": "Application",
 "owner": "IOfferedTrackers",
-"statement": "F102",
+"statement": "F367",
 "treatment": {
 "cases": [
 "F103",
 "F104",
 "F105",
 "F106",
-"F107"
+"F368",
+"F369",
+"F370"
 ],
 "kind": "Finite",
 "reason": "F108"
@@ -442,7 +497,8 @@
 {
 "assumptions": [
 "F147",
-"F148"
+"F386",
+"F387"
 ],
 "atoms": [
 {
@@ -477,34 +533,54 @@
 "name": "somebodyPushes",
 "site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ICardRepositoryReader.cs",
 "symbol": "model-only: a push to the card repository"
+},
+{
+"kind": "Constant",
+"name": "idIsKnown",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardFolder.cs",
+"symbol": "CardFolder"
 }
 ],
 "language": "Quint",
 "mutants": [
 {
-"description": "F149",
-"id": "N1",
+"description": "F388",
+"id": "N5",
 "kills": [
 "nothingRemovedUnseen"
 ]
 },
 {
-"description": "F150",
-"id": "N2",
+"description": "F389",
+"id": "N6",
 "kills": [
 "nothingRemovedUnseen"
 ]
 },
 {
-"description": "F151",
-"id": "N3",
+"description": "F390",
+"id": "N7",
+"kills": [
+"nothingRemovedUnseen"
+]
+},
+{
+"description": "F391",
+"id": "N8",
+"kills": [
+"nothingRemovedUnseen"
+]
+},
+{
+"description": "F392",
+"id": "N9",
 "kills": [
 "aFailureChangesNothing"
 ]
 },
 {
-"description": "F152",
-"id": "N4",
+"description": "F393",
+"id": "N10",
 "kills": [
 "aGoneCardLosesItsItem"
 ]
@@ -570,14 +646,19 @@
 "statement": "F112"
 },
 {
-"cause": "F116",
-"counterexample": "F117",
-"statement": "F115"
+"cause": "F372",
+"counterexample": "F373",
+"statement": "F371"
 },
 {
 "cause": "F119",
 "counterexample": "F120",
 "statement": "F118"
+},
+{
+"cause": "F375",
+"counterexample": "F376",
+"statement": "F374"
 }
 ],
 "risks": [
@@ -592,11 +673,11 @@
 "source": "F163"
 },
 {
-"allowed": "F170",
+"allowed": "F395",
 "forbidden": "F171",
 "id": "Y2",
 "kind": "Stressor",
-"owner": "KanbanAsCodeConnector",
+"owner": "CardFolder",
 "preserved": "F169",
 "residue": "F172",
 "source": "F168"
@@ -640,6 +721,56 @@
 "preserved": "F189",
 "residue": "F192",
 "source": "F188"
+},
+{
+"allowed": "F398",
+"forbidden": "F399",
+"id": "Y7",
+"kind": "Stressor",
+"owner": "CardFolder",
+"preserved": "F397",
+"residue": "F400",
+"source": "F396"
+},
+{
+"allowed": "F403",
+"forbidden": "F404",
+"id": "Y8",
+"kind": "Stressor",
+"owner": "EditConnectionPage",
+"preserved": "F402",
+"residue": "F405",
+"source": "F401"
+},
+{
+"allowed": "F408",
+"forbidden": "F409",
+"id": "Y9",
+"kind": "Stressor",
+"owner": "KanbanAsCodeConnector",
+"preserved": "F407",
+"residue": "F410",
+"source": "F406"
+},
+{
+"allowed": "F413",
+"forbidden": "F414",
+"id": "Y10",
+"kind": "Stressor",
+"owner": "GitOverHttp",
+"preserved": "F412",
+"residue": "F415",
+"source": "F411"
+},
+{
+"allowed": "F417",
+"forbidden": "F418",
+"id": "Y11",
+"kind": "Stressor",
+"owner": "KanbanAsCodeConnector",
+"preserved": "F164",
+"residue": "F419",
+"source": "F416"
 }
 ],
 "states": [
@@ -667,6 +798,11 @@
 "kind": "Unknown",
 "owner": "S1 crafter, through CI and a trial of the maintainer",
 "state": "F140"
+},
+{
+"kind": "Admitted",
+"owner": "CardFolder",
+"state": "F385"
 }
 ]
 },
@@ -675,16 +811,16 @@
 "oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsItsCardsTest.cs",
 "prefactoring": {
 "existing_oracle": "Lighthouse.Frontend/src/components/DataRetrievalWizards/BoardWizard.test.tsx",
-"move": "F294",
+"move": "F430",
 "preserved": "F295",
 "verification": [
 "pnpm --dir Lighthouse.Frontend test src/components/DataRetrievalWizards src/components/Common/CreateWizards src/components/Common/BaseSettings src/pages/Settings/Connections",
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~CreatingCheckingAndEditingConnectionsOverGraphQlTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~CreatingCheckingAndEditingConnectionsOverGraphQlTest|FullyQualifiedName~Tests.Architecture)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
 ]
 },
 "public_oracle": {
-"expected": "F292",
-"falsifier": "F293",
+"expected": "F428",
+"falsifier": "F429",
 "promises": [
 "P1",
 "P2",
@@ -692,7 +828,7 @@
 "P4",
 "P5"
 ],
-"stimulus": "F291"
+"stimulus": "F427"
 },
 "records": {
 "impact": [
@@ -1085,6 +1221,132 @@
 "kind": "source",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Models/UsageData/UsageDataWorkTrackingSystem.cs",
 "reason": "F302"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/TrackerNames.cs",
+"reason": "F422"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardFolder.cs",
+"reason": "F423"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionSignIn.cs",
+"reason": "F424"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionValidationService.cs",
+"reason": "F425"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/modules/connections/reads/connectionQuery.ts",
+"reason": "F426"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/SupportedConnectionDefaultsTest.cs",
+"reason": "F431"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs",
+"reason": "F432"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs",
+"reason": "F433"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/HighestFillablePlaceDtoTest.cs",
+"reason": "F298"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkTrackingSystemConnectionDtoTest.cs",
+"reason": "F298"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
+"reason": "F434"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Connections/AdditionalFieldsEditor.test.tsx",
+"reason": "F435"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/modules/connections/reads/connectionFromAnswer.test.ts",
+"reason": "F436"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.test.tsx",
+"reason": "F437"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.fieldChange.test.tsx",
+"reason": "F438"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.refusedSave.test.tsx",
+"reason": "F438"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.couldNotLoad.test.tsx",
+"reason": "F438"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Connections/Edit/connectionEntryPoints.test.tsx",
+"reason": "F438"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.tsx",
+"reason": "F439"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/hooks/useTrackersFillingEveryLevel.ts",
+"reason": "F440"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts",
+"reason": "F441"
 }
 ],
 "reuse": [
@@ -1429,15 +1691,49 @@
 "locator": "ARCHITECTURE.md:98",
 "reason": "F290",
 "symbol": "Tracker integration"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/TrackerNames.cs",
+"reason": "F422",
+"symbol": "TrackerNames"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardFolder.cs",
+"reason": "F423",
+"symbol": "CardFolder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionSignIn.cs:8",
+"reason": "F424",
+"symbol": "ConnectionSignIn"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionValidationService.cs:7",
+"reason": "F425",
+"symbol": "ConnectionValidationService"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/modules/connections/reads/connectionQuery.ts:3",
+"reason": "F426",
+"symbol": "connectionQuery"
 }
 ]
 },
 "supports": [
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AConnectionToACardRepositoryTest.cs",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReaderTest.cs",
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReaderTest.cs",
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CheckerExampleFilesTest.cs",
-"Lighthouse.Frontend/src/pages/Connections/Edit/kanbanAsCodeConnection.test.tsx"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CardFolderTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CardDatesTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatARefreshKeepsTest.cs",
+"Lighthouse.Frontend/src/pages/Connections/Edit/kanbanAsCodeConnection.test.tsx",
+"Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.hiddenTracker.test.tsx"
 ],
 "targets": [
 {
@@ -1724,11 +2020,36 @@
 "change": "Extend",
 "path": "ARCHITECTURE.md",
 "reason": "F290"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/TrackerNames.cs",
+"reason": "F422"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardFolder.cs",
+"reason": "F423"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionSignIn.cs",
+"reason": "F424"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionValidationService.cs",
+"reason": "F425"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/connections/reads/connectionQuery.ts",
+"reason": "F426"
 }
 ],
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~AUnitShowsItsCardsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~Acceptance.KanbanAsCode|FullyQualifiedName~Connectors.KanbanAsCode|FullyQualifiedName~Domain.Cards)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~Acceptance.KanbanAsCode|FullyQualifiedName~Connectors.KanbanAsCode|FullyQualifiedName~Domain.Cards|FullyQualifiedName~WhatARefreshKeepsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
 "pnpm --dir Lighthouse.Frontend test src/pages/Connections src/components/DataRetrievalWizards src/components/Common/Connection"
 ]
 },
@@ -1781,6 +2102,38 @@
 "reason": "F208"
 }
 ],
+"laws": [
+{
+"evidence": [
+"docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/keptItems.qnt",
+"docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/keptItems.results.txt"
+],
+"id": "L7",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "FeatureDownload",
+"statement": "F420",
+"treatment": {
+"falsifier": "F421",
+"generator": {
+"depth_bound": "up to 3 refreshes in a row",
+"domain": "F355",
+"must_include": [
+"F356",
+"F357",
+"F358",
+"F359",
+"F69"
+],
+"seed_policy": "fixed seeds, printed on failure",
+"shrinking": "F70",
+"size_bound": "0 to 8 cards, 200 cases"
+},
+"independent_observation": "F360",
+"kind": "Broad"
+}
+}
+],
 "not_applicable": [
 {
 "analysis": "prefactoring",
@@ -1826,6 +2179,9 @@
 }
 ]
 },
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatALevelAboveKeepsTest.cs"
+],
 "targets": [
 {
 "change": "Extend",
@@ -1859,7 +2215,8 @@
 }
 ],
 "verification": [
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ALevelAboveShowsItsCardsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ALevelAboveShowsItsCardsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~WhatALevelAboveKeepsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
 ]
 },
 "S3": {
@@ -2273,6 +2630,23 @@
 "P9"
 ],
 "text": "F329"
+},
+{
+"id": "E15",
+"lacuna": "F335",
+"promises": [
+"P3"
+],
+"text": "F334"
+},
+{
+"id": "E16",
+"isolated": "yes",
+"lacuna": "F337",
+"promises": [
+"P4"
+],
+"text": "F336"
 }
 ]
 },
@@ -2281,12 +2655,10 @@
 "F10": "For the same items Lighthouse shows the same numbers from Azure DevOps and from the cards, or the difference is explained",
 "F100": "refused token, with the log read",
 "F101": "A closed list of answers a host can give",
-"F102": "P4: the tracker is offered and can be created exactly when the setting is on or the server runs in development; a stored connection works either way.",
 "F103": "setting on",
 "F104": "setting off",
 "F105": "setting missing in development",
 "F106": "setting missing elsewhere",
-"F107": "stored connection refreshed and edited with the setting off",
 "F108": "Two yes or no inputs",
 "F109": "A thread of its own that may be left behind is needed for a server that goes silent",
 "F11": "A large repository can be kept as a local copy, so that later refreshes fetch only what is new",
@@ -2295,9 +2667,6 @@
 "F112": "Every redirect means that the repository moved",
 "F113": "A host may redirect to its sign-in page",
 "F114": "Azure DevOps answers a caller without a token with 302 to a sign-in address on another host",
-"F115": "An unreadable card can be left out of the read",
-"F116": "The refresh removes what a read does not name",
-"F117": "Mutant of the model: card 1 is broken and its stored item disappears",
 "F118": "Started is the first time in a doing state, as the standard says",
 "F119": "Every other tracker here takes the last entry from outside",
 "F12": "With the preview setting on, a System Admin connects a git repository, picks a workflow file for a unit on the lowest level, and the unit shows its cards with cycle time, throughput, age and WIP; a failed or incomplete read removes nothing",
@@ -2313,10 +2682,7 @@
 "F129": "The stand-in host behind a redirect receives no request",
 "F13": "A unit on the level above shows the Epics linked to their Features, with forecasts",
 "F130": "A proxy set on the machine sees the connection, and the host itself may pass a token on",
-"F131": "A hidden tracker cannot be connected",
-"F132": "A user builds on a format that still changes",
 "F133": "the server setting and the environment",
-"F134": "The lists leave it out and creating is refused with a reason",
 "F135": "A database restored from a server that offers it brings its connections along; they keep working, as decided",
 "F136": "A complete read with unreadable cards",
 "F137": "A stored connection of a tracker that is no longer offered",
@@ -2331,14 +2697,8 @@
 "F145": "The exception ends the refresh before the sync",
 "F146": "Between two refreshes",
 "F147": "A unit has one refresh at a time; the update queue holds this today",
-"F148": "Three cards stand for any number, because the rule treats each card alike",
-"F149": "The ID of an unreadable card is not kept",
 "F15": "The numbers of one unit read from Azure DevOps and from the cards are the same, or each difference is explained",
-"F150": "One unreadable card without an ID no longer keeps everything that is stored",
-"F151": "A failed read stores an empty answer",
-"F152": "Everything stored is always kept",
 "F153": "Items a refresh may remove",
-"F154": "The three invariants hold in the model up to 5 steps; each fails on its own mutant",
 "F155": "The token stays with its host",
 "F156": "Redirects are never followed, so there is no second host; tried on Linux against a stand-in host",
 "F157": "A unit shows its cards",
@@ -2356,7 +2716,6 @@
 "F168": "People write valid cards: a header is broken or an ID is used twice",
 "F169": "the stored item and its place in a Delivery",
 "F17": "KanbanAsCodeConnector in TrackerIntegration.Adapters.Connectors.KanbanAsCode serves IWorkTrackingConnector, IBoardInformationProvider and IUnreadableItemSource. It asks the driven port ICardRepositoryReader for the text files of the newest commit and hands them to the pure model in Domain/Cards. S2 adds IFeatureSource.",
-"F170": "old data for that card, and no removal at all while a card has no ID",
 "F171": "the item disappears",
 "F172": "S3 names the cards in the refresh history; until then only the log does",
 "F173": "The repository stays small: attachments or code make it large",
@@ -2366,7 +2725,6 @@
 "F177": "a branch of its own for the cards; S5 for a local copy",
 "F178": "The standard stays as it is: a rule changes before v1",
 "F179": "connections of other trackers",
-"F18": "All network traffic of a read goes through .NET HttpClient: GitOverHttp is an RpcSmartSubtransport of LibGit2Sharp under a scheme of its own. Each read has one deadline of 60 seconds, a limit of 200 MB, no redirects and its own temporary folder, which is always deleted. There is no first request of our own and no thread left behind. This changes the conclusion of the second trial in ADR-303.",
 "F180": "cards are reported as unreadable until Lighthouse follows",
 "F181": "cards are read with the wrong meaning",
 "F182": "the tracker is hidden and the example files show the difference",
@@ -2377,7 +2735,6 @@
 "F187": "the library is loaded at the first read, not at start; CI covers the shipped platforms",
 "F188": "A new list of trackers is added that does not ask IOfferedTrackers",
 "F189": "creating stays refused",
-"F19": "Domain/Cards owns the rules of a card and a workflow file: Card, CardMove, CardState, WorkflowFile. A constructor refuses with the reason. Domain may not reach YamlDotNet, so CardHeaderReader in the adapter turns the header into text values and refuses repeated keys.",
 "F190": "the tracker is named in one more list",
 "F191": "a connection is created while hidden",
 "F192": "ConnectionChanges.Create is the only way in and has its own test",
@@ -2389,7 +2746,6 @@
 "F198": "Every valid example is readable and every file named in expected.txt is refused",
 "F199": "Give the same moves of the same items once as Azure DevOps history and once as cards to two units with the same states, and refresh both.",
 "F2": "Someone who keeps work as cards in git gets the same flow metrics and forecasts as with any other tracker",
-"F20": "IUnreadableItemSource in TrackerIntegration.Contracts answers one read: the items, and what could not be read, each with an ID if there is one and the reason. LeafItemDownload keeps the unreadable IDs on the tracker, and everything stored when one has no ID. Other connectors stay as they are.",
 "F200": "The same started and closed dates, cycle times, throughput and WIP for both, or a named reason for each item that differs.",
 "F201": "A difference without a reason; an item sent back to to do and started again with two start dates.",
 "F202": "S4 compares and changes no product code; a difference found there is corrected in the slice that owns it",
@@ -2411,7 +2767,6 @@
 "F217": "Hands the unreadable cards over",
 "F218": "The new kind and the optional setting",
 "F219": "Refresh a unit with a card whose status differs from its last move and one without a title, and open the refresh history.",
-"F22": "Started and Closed come from WorkItemCategoryCrossing, the rule every tracker uses: the last entry into the category from outside. The standard says the first start; a rule of its own would break P8.",
 "F220": "\"2 cards could not be read:\" with each ID and its reason, for a leaf unit and a level above; no entry when every card is readable.",
 "F221": "A card that is missing from the sentence; a sentence that names a setting; an old entry without the new kind that no longer opens.",
 "F222": "RefreshFinding.cs holds the record and its two enums. No move is made here: Jira, Azure DevOps and the reporter build the record, and splitting the file does not make the new kind easier; the other files hold one type each",
@@ -2422,7 +2777,6 @@
 "F227": "The copy goes with the connection",
 "F228": "The box of the sketch",
 "F229": "With the local copy on, refresh twice with one new commit in between; then damage the copy, change the branch, and delete the connection.",
-"F23": "IOfferedTrackers in TrackerIntegration.Contracts is the one place that reads Preview__KanbanAsCode and IPlatformService.IsDevEnvironment. The two lists of trackers and ConnectionChanges.Create ask it. Reading, checking and editing a stored connection never ask it.",
 "F230": "The second refresh asks the host only for the new commit and shows the new card; a damaged copy is fetched again; after a change of branch and after deleting, no old copy is left. The token is in no file of the copy.",
 "F231": "The second refresh downloads everything again; an item of the old branch stays; a token in the copy.",
 "F232": "The option. The file is made in S1",
@@ -2444,7 +2798,6 @@
 "F247": "What the rules refused, with its reason",
 "F248": "States and card folders; owns which files are its cards",
 "F249": "The connector; CsvWorkTrackingConnector is the pattern for a tracker read from files",
-"F25": "S1 is built in three crafter dispatches with six steps, prefactoring first; the steps are listed in docs/feature/epic-6427-kanban-as-code/f2-git-connector/design.md. It stays one slice with one oracle.",
 "F250": "Driven port, so tests need no network",
 "F251": "Refuses an address the token may not go to",
 "F252": "The text files of one commit",
@@ -2488,12 +2841,7 @@
 "F287": "Says nothing for this tracker",
 "F288": "Sends no event for it",
 "F289": "Glossary and context map",
-"F29": "A read ends after 60 seconds or 200 MB. One card may have at most 1 MB. YAML aliases are limited.",
 "F290": "Row 1 of the module table",
-"F291": "With the setting on, create a connection to a card repository, ask for its workflow files, let a leaf unit read one and refresh it. Then break a card, take the ID from another, empty the folder, make the host silent, refuse the token and redirect, each followed by a refresh. Switch the setting off, list the trackers, try to create one more, and refresh the stored one.",
-"F292": "The written-out items with state, started, closed, age and cycle time, and the metrics the leaf unit answers from them. After each break the stored items are the same and the refresh names the reason. The host behind the redirect saw no request, and no log line holds the token. With the setting off the lists leave the tracker out, creating is refused, and the stored connection still refreshes.",
-"F293": "An item that disappears after a broken card or a failed read; a request with a token at the second host; a read that lasts longer than its limit; the tracker in a list while the setting is off.",
-"F294": "CreateWizardShell.tsx and GeneralSettingsComponent.tsx: the noun of the picker moves to the entry in DataRetrievalWizardRegistry.ts, so a workflow file can be named. TrackerFields.cs and WorkTrackingSystemConnectionsController.cs: the list of trackers moves behind IOfferedTrackers, which first answers all of them, so one place can hide a tracker. AdditionalFieldsEditor.tsx: the rule which trackers have additional fields moves to connectionFormRules.ts. Every touched backend file holds one type, or variants of one sum type, so none is split.",
 "F295": "Every word on the screen, and the same trackers in the same order over GraphQL and REST",
 "F296": "Compares the list with the length of the enum; expects the offered trackers instead",
 "F297": "Names every type of the module; gets the new ones",
@@ -2522,7 +2870,6 @@
 "F317": "A connection and its units created while Preview__KanbanAsCode was on can still be opened, validated and refreshed after the server restarts with it off.",
 "F318": "Upgrades between released versions with the setting off are not seen.",
 "F319": "The access token goes only to the host in the repository address and only over https: an http address is refused without the token being sent, and a redirect to another host or to http delivers no token there.",
-"F32": "The library was tried on Linux only (D42). Windows, macOS and the single-file build are observed in CI during S1; real tokens on GitHub, GitLab, Bitbucket and Azure DevOps are untried.",
 "F320": "Sees only the hosts the examiner runs; proxies and real host redirects are not tried.",
 "F321": "The access token never appears in server logs, error messages, refresh history, or any GraphQL or REST answer, after successful and after failed attempts.",
 "F322": "A search of observed output cannot prove the token is absent from every log level or unprovoked error.",
@@ -2538,25 +2885,132 @@
 "F331": "A refresh never removes a stored item unless a complete and valid read of the repository shows that its card is gone, or that its card is in a state the unit does not list",
 "F332": "The maintainer, 2026-12-31",
 "F333": "yes, removed from unit, like other trackers",
+"F334": "A card moved to a state the unit does not list leaves that unit at the next refresh, as with other trackers, and once the state is listed it comes back with its history, so its dates and cycle time are those of its moves.",
+"F335": "One or two such states are tried; renamed states and long stays outside the unit are not seen.",
+"F336": "With Preview__KanbanAsCode off, an existing connection can still be opened, checked and edited in the app, showing its sign-in fields (access, repository address, branch, access token), and the saved change holds.",
+"F337": "Editing through the API and every combination of fields are not seen.",
+"F338": "All network traffic of a read goes through .NET HttpClient, as ADR-303 says: GitOverHttp is an RpcSmartSubtransport of LibGit2Sharp under a scheme of its own. Each read has one deadline of 60 seconds, a limit of 200 MB, no redirects and its own temporary folder, which is always deleted.",
+"F339": "Domain/Cards owns the rules of a card and a workflow file: Card, CardMove, CardState, WorkflowFile. CardFolder holds all cards of one read and decides which stored items stay. A constructor refuses with the reason. Domain may not reach YamlDotNet, so CardHeaderReader in the adapter turns the header into text values and refuses repeated keys.",
 "F34": "New names say unit and level, never Team or Portfolio; existing port members keep their names.",
+"F340": "IUnreadableItemSource in TrackerIntegration.Contracts answers one read: the items, what could not be read with its reason, and which stored items stay. LeafItemDownload hands in the stored IDs and passes the answer on. An ID is known when the header gives one with the key of the workflow, the file name names no other stored item, and, for an ID in two files, the file name confirms it. While one ID is in doubt, nothing is removed. A file name alone never gives an ID. Other connectors stay as they are.",
+"F341": "Started and Closed come from WorkItemCategoryCrossing, the rule every tracker uses: the last entry into the category from outside (D45). An item in a state the unit does not list leaves the unit (D46).",
+"F342": "IOfferedTrackers in TrackerIntegration.Contracts is the one place that reads Preview__KanbanAsCode and IPlatformService.IsDevEnvironment. The two lists of trackers, ConnectionChanges.Create and the check of a connection that is not stored yet ask it; the last two answer \"Kanban as Code is not available on this server.\" and send no request. Reading, checking, editing and refreshing a stored connection never ask it. The edit page takes the sign-in methods from the stored connection (signIn.methods), not from the list of trackers. A unit chooses among stored connections by their own highestPlace, as today.",
+"F343": "S1 is built in three crafter dispatches with six steps, prefactoring first; the steps are listed in docs/feature/epic-6427-kanban-as-code/f2-git-connector/design.md. It stays one slice with one oracle. The oracle is written before dispatch A and compiles against the code of today: a real throwaway git repository behind a small loopback server, the tracker named by its text. It is committed red, locally, and turns green by step 6; nothing is pushed before that. A test that names a new type is written at the start of its step and is green at its end.",
+"F344": "A unit names its workflow file by its path from the root of the repository. The data retrieval schema is a required free text field labelled \"Workflow file\" with the placeholder features/workflow.md. The path is typed, with the states entered by hand, or taken from the picker, which fills in both. A path that names no file, or a file that is not a workflow file, gets a plain message at validation and at refresh, never \"no cards\".",
+"F345": "A read ends after 60 seconds or 200 MB. One card may have at most 1 MB, and its header at most 10,000 values with every YAML alias counted as often as it is used. With a local copy (S5) the first fetch may take 10 minutes and 5 GB.",
+"F346": "The library was tried on Linux only (D42). Windows, macOS and the single-file build are observed in CI after step 6 of S1; real tokens on GitHub, GitLab, Bitbucket and Azure DevOps are untried.",
+"F347": "Gets the field methods; the others stay",
+"F348": "The edit page asks for the methods; the list of connections does not",
+"F349": "The message names scheme, host and path of an https address, without user name, query and fragment; any other target gets the message of a missing repository; no request goes there",
 "F35": "New tests start no web host and no container; they run at the service port or as unit tests. No PBT library is present: generators are seeded, print the seed and shrink by removing cards and moves.",
+"F350": "The path of a unit names no file, or a file that is not a workflow file",
+"F351": "The message names the path and says which of the two it is; the stored items stay",
+"F352": "Somebody checks or creates a connection to a tracker that is not offered",
+"F353": "\"Kanban as Code is not available on this server.\"; no request is sent",
+"F354": "M1: a stored item is removed only after a complete, valid read in which every ID is known, and only when its card is gone or in a state the unit does not list. A failed read changes nothing. Tested in WhatARefreshKeepsTest.",
+"F355": "Stored items and one read: per card its true ID, its state, and an ID or none in the header and in the file name; or a failure",
+"F356": "a header without a usable ID",
+"F357": "a header with the ID of another stored item",
+"F358": "one ID in two files",
+"F359": "an ID that is the beginning of another",
 "F36": "One value is added at the end",
+"F360": "The expected set is worked out from the true IDs, which the code under test does not get",
+"F361": "An ID from a header is taken as known although the file name names another stored item",
+"F362": "M2: readable cards and reported cards together are all .md files in the cards folders, each once. Tested in CardFolderTest.",
+"F363": "M3: Started and Closed follow only from the moves and the lists of the unit, by the shared crossing rule. Tested in CardDatesTest.",
+"F364": "P5: the token is sent only to the scheme, host and port of the configured address, only over https, and no message or log line holds it, or a user name or query the host sent in a redirect.",
+"F365": "redirect to an address with a user name and a query",
+"F366": "redirect to http",
+"F367": "P4: the tracker is offered, and can be checked as a new connection and created, exactly when the setting is on or the server runs in development; a stored connection works either way.",
+"F368": "stored connection refreshed, checked and edited with the setting off",
+"F369": "stored connection opened on the edit page with the setting off",
 "F37": "Its two maps are total and get the entry in S1",
+"F370": "new connection checked with the setting off",
+"F371": "An unreadable card can be left out of the read, or be recognised by the ID in its header or its file name",
+"F372": "The refresh removes what a read does not name, and a header or a file name can hold a wrong ID",
+"F373": "File LH1-12-login.md with the header ID LH1-7: LH1-7 counts as there, LH1-12 is removed. In the model: mutants broken, anyId, wrongId and sharedId",
+"F374": "The list of trackers is only read to offer a new connection",
+"F375": "The edit page takes the sign-in methods of a stored connection from it",
+"F376": "EditConnection.tsx with withItsSignIns: a tracker that is not in the list has no methods, so the form shows no access choice and no sign-in fields",
+"F377": "A hidden tracker cannot be connected, and a stored connection to it stays usable",
+"F378": "A user builds on a format that still changes, or cannot renew a token",
+"F379": "The lists leave it out, checking a new one and creating are refused with a reason, and the edit page of a stored one shows its sign-in fields",
 "F38": "Leaves out a tracker that is not offered",
+"F380": "A stored item is never removed because of a wrong or missing ID (M1)",
+"F381": "The item, its history and its place in a Delivery are lost",
+"F382": "the files of one complete read, the stored IDs and the listed states",
+"F383": "After a refresh with a card in doubt every stored item is still there",
+"F384": "A card with another valid ID that no other file has, and a file name that does not show the old one, looks like a deleted and a new card; the old item is removed",
+"F385": "A card whose ID is in doubt; it stops every removal of that refresh",
+"F386": "Three cards stand for any number, because the rule compares a card only with one other",
+"F387": "The ID a file name names is given; that the longest match counts is covered by the property test",
+"F388": "wrongId: the ID in a header is always taken as known, whatever the file name says",
+"F389": "sharedId: an ID that two files have is known although the file name does not confirm it",
 "F39": "Added at the end; older numbers stay. An older version does not know it, so the connection is removed before going back",
+"F390": "broken: the IDs of unreadable cards are left out of what stays",
+"F391": "anyId: a card in doubt no longer keeps everything that is stored",
+"F392": "fails: a failed read stores an empty answer",
+"F393": "keepall: everything stored is always kept",
+"F394": "The three invariants hold in the model up to 4 steps, with wrong, missing and shared IDs; each of the six mutants fails",
+"F395": "old data for that card, and no removal at all while an ID is in doubt",
+"F396": "Second set, card author: a header gets the ID of another card, or a file is copied (walkthrough, not executed)",
+"F397": "every stored item",
+"F398": "nothing is removed until the card is corrected",
+"F399": "the item of the other card disappears",
 "F4": "A unit on the lowest level that picks a workflow file gets its states from it and shows the cards with cycle time, throughput, age and WIP",
 "F40": "Asks for IUnreadableItemSource first and otherwise works as today",
+"F400": "an ID that changes together with its file name looks like a new card",
+"F401": "Second set, operator: the setting is switched off while a connection is stored, and its token runs out (walkthrough, not executed)",
+"F402": "refresh, check and edit of that connection",
+"F403": "no new connection can be made",
+"F404": "the edit page has no field for the token",
+"F405": "none; EditConnection.hiddenTracker.test.tsx",
+"F406": "Second set, card author: an old commit is pushed over the branch (walkthrough, not executed)",
+"F407": "items whose cards are in that commit",
+"F408": "items of newer cards are removed, because the read is complete and they are gone",
+"F409": "a half read of old and new",
 "F41": "New reader of a format another repository owns; held by the shared example files",
+"F410": "they come back with their dates at the next push, without their place in a Delivery",
+"F411": "Second set, git host: a redirect carries a secret of the host in its address (walkthrough, not executed)",
+"F412": "the secret",
+"F413": "the message names host and path only",
+"F414": "the query in a message or log",
+"F415": "a secret in the path itself would be shown",
+"F416": "Second set, card author: the workflow file is moved or renamed (walkthrough, not executed)",
+"F417": "the refresh fails and names the path",
+"F418": "an empty unit",
+"F419": "the unit needs the new path",
 "F42": "ConnectionChanges, ConnectionCheck, ConnectionBoards and the unit refresh (LeafUnitRefresh, UpperUnitRefresh), reached over GraphQL, REST and the update queue",
+"F420": "M1 for a level above: a refresh of an upper unit removes a stored item only under the conditions of M1. Tested in WhatALevelAboveKeepsTest.",
+"F421": "FeatureDownload passes on only the items it read, not the ones that stay",
+"F422": "Moved out of Tracker.cs unchanged; the enum and its mapping are two types",
+"F423": "All cards of one read; which IDs are known and which stored items stay. No owner exists: LeafItemSync only compares two sets",
+"F424": "The sign-in methods of a stored connection, from AuthenticationMethodSchema",
+"F425": "Refuses to check a connection that is not stored when its tracker is not offered",
+"F426": "Asks for the sign-in methods",
+"F427": "With the setting on, create a connection to a card repository, ask for its workflow files, let a leaf unit read one and refresh it. Type a path that does not exist and one of a file that is no workflow file. Then, each followed by a refresh: break a card, take the ID from another, give a card the ID of another one, empty the folder, make the host silent, refuse access and redirect. Delete a card and move one to a state the unit does not list. Switch the setting off, list the trackers, check and create one more, and open, check and refresh the stored one.",
+"F428": "The written-out items with state, started, closed, age and cycle time, and the metrics the leaf unit answers from them. Each wrong path gets its own plain message. After each break the stored items are the same, and a failed refresh names the reason. The host behind the redirect saw no request, and no log line holds the token. The deleted card and the one in the unlisted state leave the unit. With the setting off the lists leave the tracker out, checking and creating a new connection are refused, and the stored connection answers its sign-in methods, checks and refreshes.",
+"F429": "An item that disappears after a broken card, a wrong ID or a failed read; \"no cards\" for a wrong path; a request with a token at the second host; a read that lasts longer than its limit; the tracker in a list while the setting is off; a stored connection without its sign-in methods.",
 "F43": "ICardRepositoryReader: address, branch and token to the text files of the newest commit, or a refusal",
+"F430": "Per file. Tracker.cs: split now, TrackerNames moves to TrackerNames.cs. CreateWizardShell.tsx and GeneralSettingsComponent.tsx: the noun of the picker moves to the entry in DataRetrievalWizardRegistry.ts. TrackerFields.cs and WorkTrackingSystemConnectionsController.cs: the list of trackers moves behind IOfferedTrackers, which first answers all of them. AdditionalFieldsEditor.tsx: the rule which trackers have additional fields moves to connectionFormRules.ts. No move: ConnectionChangeOutcome.cs and LevelReach.cs hold variants of one sum type, LeafItemDownload.cs a record nested in its class, and every other backend file this slice extends one type. WorkTrackingSystemConnection.ts holds several types and is not split: about every screen imports it, and one more tracker does not get easier.",
+"F431": "Runs over every tracker; the new one supports none",
+"F432": "Counts the trackers in the list; expects the offered ones, and the methods on a connection",
+"F433": "Compares with the committed schema, which changes",
+"F434": "Names the types of Contracts; gets the new ones",
+"F435": "Its rows about which trackers have additional fields move to connectionFormRules.test.ts",
+"F436": "Gets the tracker and the sign-in methods",
+"F437": "The sign-in methods come with the connection",
+"F438": "The same",
+"F439": "Takes the methods from the connection it is given, as today; withItsSignIns in connectionFormRules.ts, which looked them up, goes away",
 "F44": "IConnectionStore and the item stores, unchanged",
+"F440": "Only names trackers to add when no connection fits; a hidden one must not be named",
+"F441": "Offers the stored connections by their own highestPlace and does not read the list of trackers",
 "F45": "Adapters reach Application, Contracts and Domain of Tracker integration; Domain/Cards reaches the kernel and the base library only; Work Items and Organisation set-up reach Tracker integration through Contracts only",
 "F46": "The host is silent, slow, down, or sends more than the limit",
 "F47": "The message names the limit or that there was no answer; the stored items stay",
 "F48": "The host refuses, does not know the repository, or redirects to a sign-in page",
 "F49": "One message: not found, or the token has no access",
 "F50": "The repository moved",
-"F51": "The message names the address to enter; no request goes there",
 "F52": "The repository uses the SHA-256 format",
 "F53": "The sentence of the sketch",
 "F54": "The workflow file or its cards folder is broken, gone or empty",
@@ -2571,16 +3025,9 @@
 "F62": "What the host receives: requests, their address and whether they carry a token",
 "F63": "two reads of the same commit",
 "F64": "Two reads are equal when they lead to the same items with the same ID, title, type, state, created, started and closed time, moves, parent and tags. The order of files and the commit do not matter.",
-"F65": "M1: a stored item is removed only after a complete, valid read, and only when its card is gone or in a state the unit does not list. A failed read changes nothing.",
-"F66": "Stored items and one read: per card gone, listed, unlisted, unreadable with an ID or unreadable without one; or a failure",
-"F67": "an unreadable card without an ID",
-"F68": "an unreadable card with an ID that is stored",
 "F69": "a failure with stored items",
 "F7": "The access token is sent only to the host the user named, never without encryption, and never appears in a log or a message",
 "F70": "remove cards, then refreshes",
-"F71": "The expected set is worked out from the generated kinds, not from the reader",
-"F72": "The unreadable IDs are left out of what is still on the tracker",
-"F73": "M2: readable cards and reported cards together are all .md files in the cards folders, each once.",
 "F74": "A folder of files, each valid or broken in one named way",
 "F75": "two files with one ID",
 "F76": "a file without a header",
@@ -2589,7 +3036,6 @@
 "F79": "The number and names of the generated files",
 "F8": "A unit on a level above shows its cards linked to the cards below through their parent, with forecasts",
 "F80": "A broken file is skipped without a report",
-"F81": "M3: Started and Closed follow only from the moves and the lists of the unit, by the shared crossing rule.",
 "F82": "Moves in time order over five states and any split of the states into to do, doing and done",
 "F83": "back to to do and started again",
 "F84": "done, doing, done",
@@ -2603,7 +3049,6 @@
 "F91": "every folder under valid",
 "F92": "every folder under invalid with its expected.txt",
 "F93": "The shared example files are the list of rules; both sides read the same bytes",
-"F94": "P5: the token is sent only to the scheme, host and port of the configured address, only over https, and no message or log line holds it.",
 "F95": "read with a token",
 "F96": "redirect to another host on the first request",
 "F97": "redirect on the second request",

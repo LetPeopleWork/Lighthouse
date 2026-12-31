@@ -1,56 +1,102 @@
 // Which stored items one refresh of a unit may remove, when its cards come from a git repository.
-// A card is known by its number. What one read of the repository found for it:
-//   "gone"      no file for it in the cards folders
-//   "listed"    readable, in a state the unit lists
-//   "unlisted"  readable, in a state the unit does not list
-//   "broken"    cannot be read, but its ID is known
-//   "nameless"  cannot be read, and nobody can say which card it is
+// A card is known here by its true number. Its file can say something else: a header or a file name can hold
+// a wrong ID, or none. Lighthouse sees only the files, never the true number.
 module keptItems {
   val CARDS = Set(1, 2, 3)
-  val FOUND = Set("gone", "listed", "unlisted", "broken", "nameless")
+  val NONE = 0
 
-  var repository: int -> str     // the cards at the newest commit
+  // state   "gone"      no file for the card in the cards folders
+  //         "listed"    in a state the unit lists
+  //         "unlisted"  in a state the unit does not list
+  //         "broken"    breaks a rule of a card, so it cannot be read
+  // header  the ID in the header; NONE when it is missing, unreadable, or without the key of the workflow
+  // name    the ID the file name begins with; NONE when it begins with no ID
+  type File = { state: str, header: int, name: int }
+
+  val FILES: Set[File] =
+    tuples(Set("gone", "listed", "unlisted", "broken"), CARDS.union(Set(NONE)), CARDS.union(Set(NONE)))
+      .map(((s, h, n)) => { state: s, header: h, name: n })
+
+  var repository: int -> File    // the newest commit
   var stored: Set[int]           // items Lighthouse holds for the unit
-  var removedUnseen: bool        // an item was removed that nobody could know to be gone or unlisted
-  var goneButKept: bool          // a card seen to be gone kept its item
+  var removedUnseen: bool        // an item was removed although nobody could know its card to be gone or unlisted
+  var goneButKept: bool          // every ID was known, and the item of a card that is gone stayed
   var changedByFailure: bool     // a read that failed changed what is stored
 
-  def idsWith(found: int -> str, kind: str): Set[int] = CARDS.filter(c => found.get(c) == kind)
+  def present(repo: int -> File): Set[int] = CARDS.filter(c => repo.get(c).state != "gone")
 
-  // The rule the runtime applies: the readable items, the unreadable ones with an ID, and, when one unreadable
-  // card has no ID, everything that was stored before.
-  def stillThere(found: int -> str, before: Set[int]): Set[int] = {
-    val named = idsWith(found, "listed").union(idsWith(found, "broken"))
-    if (idsWith(found, "nameless") != Set()) named.union(before) else named
+  def shared(repo: int -> File, id: int): bool = present(repo).filter(c => repo.get(c).header == id).size() > 1
+
+  // A card without an ID, or with an ID another file has too, cannot be read.
+  def readable(repo: int -> File, c: int): bool = {
+    val file = repo.get(c)
+    and { file.state.in(Set("listed", "unlisted")), file.header != NONE, not(shared(repo, file.header)) }
   }
 
-  action init = all {
-    nondet at = CARDS.setOfMaps(FOUND).oneOf()
-    repository' = at,
-    stored' = Set(),
-    removedUnseen' = false,
-    goneButKept' = false,
-    changedByFailure' = false,
+  // What the file name says, as far as it matters: its own ID, or the ID of another stored item.
+  def nameSays(file: File, before: Set[int]): int =
+    if (file.name == file.header or file.name.in(before)) file.name else NONE
+
+  // The rule the runtime applies. An ID is known when the header gives one and the file name does not name another
+  // stored item. When two files have the same ID, the file name must also confirm it.
+  def idIsKnown(repo: int -> File, before: Set[int], c: int): bool = {
+    val file = repo.get(c)
+    val says = nameSays(file, before)
+    and { file.header != NONE, says == file.header or (says == NONE and not(shared(repo, file.header))) }
+  }
+
+  def everyIdIsKnown(repo: int -> File, before: Set[int]): bool = present(repo).forall(c => idIsKnown(repo, before, c))
+
+  def itemsRead(repo: int -> File): Set[int] =
+    present(repo).filter(c => readable(repo, c) and repo.get(c).state == "listed").map(c => repo.get(c).header)
+
+  def unreadableIds(repo: int -> File): Set[int] =
+    present(repo).filter(c => not(readable(repo, c))).map(c => repo.get(c).header).exclude(Set(NONE))
+
+  def stillThere(repo: int -> File, before: Set[int]): Set[int] = {
+    val named = itemsRead(repo).union(unreadableIds(repo))
+    if (everyIdIsKnown(repo, before)) named else named.union(before)
+  }
+
+  // The limit of the rule: nothing in the file hints at the old ID any more, which looks the same as a new card.
+  def renumbered(repo: int -> File, c: int): bool = {
+    val file = repo.get(c)
+    and { file.header != NONE, file.header != c, file.name != c, file.name == file.header or not(shared(repo, file.header)) }
+  }
+
+  def mayGo(repo: int -> File, c: int): bool = or {
+    repo.get(c).state == "gone",
+    repo.get(c).state == "unlisted" and repo.get(c).header == c,
+    renumbered(repo, c),
+  }
+
+  action init = {
+    nondet one = FILES.oneOf()
+    nondet two = FILES.oneOf()
+    nondet three = FILES.oneOf()
+    all {
+      repository' = Map(1 -> one, 2 -> two, 3 -> three),
+      stored' = Set(),
+      removedUnseen' = false,
+      goneButKept' = false,
+      changedByFailure' = false,
+    }
   }
 
   action somebodyPushes = {
     nondet c = CARDS.oneOf()
-    nondet now = FOUND.oneOf()
+    nondet now = FILES.oneOf()
     all { repository' = repository.set(c, now), stored' = stored, removedUnseen' = removedUnseen, goneButKept' = goneButKept, changedByFailure' = changedByFailure }
   }
 
   action refreshReads = {
-    val after = stored.intersect(stillThere(repository, stored)).union(idsWith(repository, "listed"))
+    val after = stored.intersect(stillThere(repository, stored)).union(itemsRead(repository))
     val removed = stored.exclude(after)
+    val named = present(repository).map(c => repository.get(c).header)
     all {
       stored' = after,
-      // A nameless file may be any card, so while there is one nobody knows which card is gone.
-      removedUnseen' = or {
-        removedUnseen,
-        removed.exists(c => not(repository.get(c).in(Set("gone", "unlisted")))),
-        and { idsWith(repository, "nameless") != Set(), removed != Set() },
-      },
-      goneButKept' = or { goneButKept, and { idsWith(repository, "nameless") == Set(), after.exists(c => repository.get(c) == "gone") } },
+      removedUnseen' = or { removedUnseen, removed.exists(c => not(mayGo(repository, c))) },
+      goneButKept' = or { goneButKept, and { everyIdIsKnown(repository, stored), after.exists(c => repository.get(c).state == "gone" and not(c.in(named))) } },
       changedByFailure' = changedByFailure,
       repository' = repository,
     }

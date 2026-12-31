@@ -120,6 +120,14 @@ The maintainer creates throwaway repositories on Azure DevOps, GitHub and GitLab
 
 Carried over from today's rules: **only the maintainer moves an Epic.** Nothing in this Epic changes that.
 
+## To discuss at the end of the Epic
+
+- **Types as a filter (goes with A13).** The maintainer can imagine a unit that shows only the bugs of a workflow file, and another level that
+  reads the same file and shows only its stories. In F2 a unit reads all cards of its file. To settle: does the workflow file have to list its
+  types, or may it; and what does a unit without a choice show? Proposal: all cards. That needs a new
+  rule: in the connection mapping a tracker either has no item types (Linear, and this one in F2) or needs at least one per level. With types,
+  cards without a type need a name to choose, such as `Card`, and units that exist by then need their level filled in once.
+
 ## What the backfill has to handle (counted 2026-12-24)
 
 | Type | Cards | Open | Notes |
@@ -365,6 +373,7 @@ A1 is confirmed (D9). The others are proposals.
 | A10 | A workflow file is every `workflow.md` whose header has `key` and `states` | The standard leaves open how a tool finds them |
 | A11 | Candidate for a change: several workflows may share one key, as long as an ID is unique among them | The key must be unique for each workflow |
 | A12 | Until the switch the backfill writes the whole card, so a field added by hand and a corrected history do not survive a run | Tools keep fields they do not know, and entries are only added |
+| A13 | (2026-12-31, the maintainer is for it; an open question in the standard since then, not part of F2) A workflow file may list its item types next to its states, for example Story and Bug. A checker could then catch a misspelled type, and Lighthouse could offer a filter by type | A card has an optional, free `type`; the workflow file says nothing about types |
 
 **On A11.** The key does two jobs today: it keeps IDs apart, and it tells which workflow a card is in. The folder already says
 the second. With a shared key, a card that moves to another level keeps its ID, and links to it stay right (2 of our 1,236
