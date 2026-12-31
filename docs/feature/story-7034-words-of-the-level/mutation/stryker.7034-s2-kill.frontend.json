@@ -1,0 +1,89 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.s2kill.mutation.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "incremental": false,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "mutate": [
+    "src/components/App/Header/TaskManager/ActivitySection.tsx:87-97",
+    "src/components/App/Header/TaskManager/ActivitySection.tsx:100-102",
+    "src/components/App/Header/TaskManager/ActivitySection.tsx:104-108",
+    "src/components/App/Header/TaskManager/ActivitySection.tsx:249-249",
+    "src/components/App/Header/TaskManager/ActivitySection.tsx:276-277",
+    "src/components/Common/Connection/ItemTypesPerLevelStep.tsx:45-45",
+    "src/components/Common/Connection/ItemTypesPerLevelStep.tsx:111-111",
+    "src/components/Common/Connection/ItemTypesPerLevelStep.tsx:134-135",
+    "src/components/Common/CreateWizards/ConnectionChoiceStep.tsx:8-8",
+    "src/components/Common/CreateWizards/ConnectionChoiceStep.tsx:14-18",
+    "src/components/Common/CreateWizards/ConnectionChoiceStep.tsx:29-29",
+    "src/components/Common/CreateWizards/CreateLeafUnitWizard.tsx:32-32",
+    "src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:37-40",
+    "src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx:105-107",
+    "src/components/Common/CreateWizards/CreateWizardShell.tsx:39-43",
+    "src/components/Common/CreateWizards/CreateWizardShell.tsx:57-58",
+    "src/components/Common/CreateWizards/CreateWizardShell.tsx:252-252",
+    "src/components/Common/FeatureListDataGrid/FeatureMoveMenu.tsx:56-56",
+    "src/components/Common/FeatureListDataGrid/FeatureMoveMenu.tsx:70-77",
+    "src/components/Common/FeatureListDataGrid/FeatureMoveMenu.tsx:165-166",
+    "src/components/Common/FeatureListDataGrid/FeatureMoveMenu.tsx:169-169",
+    "src/components/Common/FeatureListDataGrid/FeatureMoveMenu.tsx:173-174",
+    "src/components/Common/FeatureListDataGrid/FeatureMoveMenu.tsx:178-178",
+    "src/components/Common/FeatureListDataGrid/FeatureMoveMenu.tsx:181-182",
+    "src/components/Common/ProjectSettings/UnitSizeNote.tsx:17-19",
+    "src/components/Common/WorkItemTypes/WorkItemTypesComponent.tsx:120-120",
+    "src/components/Common/WorkItemTypes/WorkItemTypesComponent.tsx:130-132",
+    "src/components/Common/WorkItemTypes/WorkItemTypesComponent.tsx:165-167",
+    "src/modules/reports/all/BulkResult.tsx:129-129",
+    "src/modules/reports/all/BulkResult.tsx:134-134",
+    "src/modules/reports/all/BulkResult.tsx:144-145",
+    "src/modules/reports/all/NoPdfDialog.tsx:37-42",
+    "src/modules/reports/all/OwnerStep.tsx:175-175",
+    "src/modules/reports/all/OwnerStep.tsx:185-185",
+    "src/modules/reports/unit/ReportList.tsx:171-171",
+    "src/modules/reports/unit/ReportList.tsx:176-178",
+    "src/modules/reports/unit/ReportList.tsx:242-242",
+    "src/modules/reports/unit/ReportList.tsx:250-254",
+    "src/modules/reports/unit/ReportList.tsx:256-256",
+    "src/modules/reports/unit/ReportsTab.tsx:48-48",
+    "src/modules/reports/unit/ReportsTab.tsx:63-63",
+    "src/modules/reports/unit/print/reportPrintRoutes.tsx:57-57",
+    "src/modules/reports/unit/print/reportPrintRoutes.tsx:80-81",
+    "src/modules/reports/unit/wizard/ReportWizard.tsx:111-111",
+    "src/modules/reports/unit/wizard/reportRefusalCopy.ts:17-22",
+    "src/modules/reports/unit/wizard/reportRefusalCopy.ts:31-32",
+    "src/hooks/useWords.ts",
+    "src/models/Levels/wordsOfLevel.ts:46-57",
+    "src/models/Levels/wordsOfLevel.ts:153-157",
+    "src/models/Levels/wordsOfLevel.ts:160-164"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-7034-s2-kill-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-7034-s2k"
+}

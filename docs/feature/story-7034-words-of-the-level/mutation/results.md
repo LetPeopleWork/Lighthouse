@@ -41,3 +41,41 @@ Configs: `stryker.7034-s1.frontend.json` with `vitest.stryker.mutation.ts`, `str
 
 - One-line hand-overs of `level` in `DeliveryModals`, `DeliverySection`, `DeliveryTimelineTab` and `UpperUnitDeliveryView` produced no mutant.
 - `unitWords.enforcement.test.ts` is left out of the runs, because it reads the files Stryker has rewritten.
+
+## S2 (2026-12-31, on 98b253f6c; the kill round is c7ff52a47)
+
+| Module | Score | Tested | Killed | Survived | No coverage |
+|---|---|---|---|---|---|
+| Hooks (`useWords`), after the kill round | **85.7 %** | 14 | 12 | 2 | 0 |
+| Level rules (`src/models/Levels`), whole slice | **91.3 %** | 115 | 105 | 10 | 0 |
+| Level rules, the neutral words added by the kill round | **83.3 %** | 12 | 10 | 2 | 0 |
+| Unit pages (`src/pages/Portfolios`, `src/pages/Units`) | **97.2 %** | 36 | 35 | 1 | 0 |
+| Settings pages | **95.0 %** | 20 | 19 | 1 | 0 |
+| `capitalised` | **100 %** | 5 | 5 | 0 | 0 |
+| Shared components, after the kill round | **84.0 %** | 50 | 42 | 6 | 2 |
+| Reports, after the kill round | **100 %** | 12 | 12 | 0 | 0 |
+| Backend, `UpdateTaskNaming`, after the kill round | **100 %** | 11 | 11 | 0 | 0 |
+| Backend, `UpdateController`, the lines S2 changed | **100 %** | 1 | 1 | 0 | 0 |
+
+The first run scored 87.1 % in total (244 of 280), but reports only 52.2 % and shared components 78.6 %. Only those two, `useWords` and the new
+rules were run again. The backend naming started at 5 of 11. All of `UpdateController` scores 15 of 30: its older rules about waiting and
+cancelling have no fast test, scenarios that start a host carry them.
+
+Configs: `stryker.7034-s2.frontend.json` with `vitest.stryker.s2.mutation.ts`, `stryker.7034-s2-kill.frontend.json` with
+`vitest.stryker.s2kill.mutation.ts`, `stryker.7034-s2.backend.json`.
+
+### Closed by this pass
+
+- The neutral "Unit" and "item" were written out in many files, each with its own untested fallback. They are now one rule with its own tests.
+- The words of a report owner on a higher level, in the bulk result, the list and the refusals.
+- The kinds of update task that name a level, and those that name none.
+
+### Accepted survivors
+
+- `ActivitySection`: guards around a missing level and an unknown update type, where the other path ends in the same text or in no word. The task
+  name alone, for a level without words, is not covered.
+- `FeatureMoveMenu`: "somewhere", the text for a level without words, is not covered.
+- `ConnectionChoiceStep`: "Select the connection to use:" for a level without words is not asserted.
+- `CreateUpperUnitWizard`: "Free users cannot create at this level" looks unreachable (see `resume.md`).
+- `useWords`: the check for a missing level ends in the same empty answer. `item` is proven by tests that this narrow run leaves out.
+- The neutral item words: the plural "items" and "has no default size" are not asserted by a test.
