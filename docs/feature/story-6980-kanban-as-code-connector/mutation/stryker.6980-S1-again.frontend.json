@@ -1,0 +1,62 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6980-S1.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 2,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": false,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"incrementalFile": "reports/mutation/stryker-incremental-6980-S1-again.json",
+	"mutate": [
+		"src/components/Common/BaseSettings/GeneralSettingsComponent.tsx:261-262",
+		"src/components/Common/Connection/connectionFormRules.ts:5-5",
+		"src/components/Common/Connection/connectionFormRules.ts:83-105",
+		"src/components/Common/Connection/connectionFormRules.ts:112-112",
+		"src/components/Common/Connection/connectionFormRules.ts:118-125",
+		"src/components/DataRetrieval/BoardInformationDisplay.tsx:14-17",
+		"src/components/DataRetrieval/BoardInformationDisplay.tsx:23-24",
+		"src/components/DataRetrieval/BoardInformationDisplay.tsx:44-44",
+		"src/components/DataRetrieval/BoardInformationDisplay.tsx:83-83",
+		"src/components/DataRetrieval/BoardInformationDisplay.tsx:91-91",
+		"src/components/DataRetrieval/BoardInformationDisplay.tsx:130-141",
+		"src/models/Common/DataRetrievalSchemaDefaults.ts:73-81",
+		"src/models/Common/DataRetrievalSchemaDefaults.ts:127-134",
+		"src/models/WorkTracking/WorkTrackingSystemConnection.ts:7-7",
+		"src/models/WorkTracking/WorkTrackingSystemConnection.ts:17-18",
+		"src/models/WorkTracking/WorkTrackingSystemConnection.ts:227-228",
+		"src/modules/connections/reads/connectionFromAnswer.ts:15-15",
+		"src/modules/connections/reads/connectionFromAnswer.ts:56-59",
+		"src/modules/connections/reads/connectionFromAnswer.ts:63-63",
+		"src/modules/connections/reads/connectionFromAnswer.ts:72-72",
+		"src/modules/connections/reads/connectionFromAnswer.ts:101-101",
+		"src/modules/connections/reads/connectionFromAnswer.ts:246-246"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6980-S1-again-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6980-S1-again"
+}
