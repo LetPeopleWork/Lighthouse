@@ -110,6 +110,105 @@
 "user_result": "F46"
 }
 ],
+"S2": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F94",
+"test": "No_parent_is_asked_for_by_its_key_of_a_tracker_that_is_read_in_full",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ParentsComeFromTheItemsOfUnitsTest.cs"
+},
+"expected": "F92",
+"stimulus": "F91",
+"user_result": "F93"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F98",
+"test": "Only_the_changed_items_of_a_unit_are_asked_for_by_key_of_a_tracker_that_says_what_changed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ParentsComeFromTheItemsOfUnitsTest.cs"
+},
+"expected": "F96",
+"stimulus": "F95",
+"user_result": "F97"
+},
+{
+"covers": [
+"P5",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F102",
+"test": "A_parent_has_its_name_and_link_only_when_a_unit_holds_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ParentsComeFromTheItemsOfUnitsTest.cs"
+},
+"expected": "F100",
+"stimulus": "F99",
+"user_result": "F101"
+},
+{
+"covers": [
+"P6",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "An_item_its_unit_no_longer_finds_is_gone_after_the_update_although_another_item_names_it_as_parent",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ParentsComeFromTheItemsOfUnitsTest.cs"
+},
+"expected": "F104",
+"stimulus": "F103",
+"user_result": "F105"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F109",
+"test": "Items_an_earlier_version_stored_only_as_parents_are_gone_after_a_start",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ParentsComeFromTheItemsOfUnitsTest.cs"
+},
+"expected": "F107",
+"stimulus": "F106",
+"user_result": "F108"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_held_item_that_was_once_stored_only_as_a_parent_opens_a_blocked_period_like_any_other",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ParentsComeFromTheItemsOfUnitsTest.cs"
+},
+"expected": "F111",
+"stimulus": "F110",
+"user_result": "F112"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_Linear_Project_names_no_parent_and_Linear_is_not_asked_for_Initiatives",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/ParentsComeFromTheItemsOfUnitsTest.cs"
+},
+"expected": "F114",
+"stimulus": "F113",
+"user_result": "F115"
+}
+],
 "S3": [
 {
 "covers": [
@@ -195,7 +294,7 @@
 },
 "counters": {
 "E": 11,
-"F": 90,
+"F": 115,
 "P": 10,
 "S": 3
 },
@@ -380,6 +479,10 @@
 },
 {
 "change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/LevelReach.cs"
+},
+{
+"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnector.cs"
 },
 {
@@ -392,7 +495,19 @@
 },
 {
 "change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Linear/LinearResponses.cs"
+},
+{
+"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Csv/CsvWorkTrackingConnector.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Adapters/Persistence/OrphanedFeatureCleanupServiceTests.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemRefreshTestBuilder.cs"
 },
 {
 "change": "Extend",
@@ -404,7 +519,15 @@
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Adapters/Persistence/OrphanedFeatureCleanupServiceTests.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/ParentPlacementReportTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/RefreshFetchDecisionTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/UpperUnitRefreshFeatureTransitionIntegrationTest.cs"
 },
 {
 "change": "Extend",
@@ -412,11 +535,127 @@
 },
 {
 "change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnectorTest.cs"
+},
+{
+"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Linear/LinearWorkTrackingConnectorTest.cs"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestHelpers/WorkItemRefreshTestBuilder.cs"
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Linear/LinearCancellationGranularityTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Csv/CsvCancellationGranularityTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/AzureDevOps/AzureDevOpsFetchRefusalTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/AzureDevOps/AzureDevOpsIncrementalSyncTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/AzureDevOps/AzureDevOpsWorkTrackingConnectorTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/FeatureSourceCapabilityTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/IncrementalSourceCapabilityTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/DataOwnership/AUnitKnowsItsConnectionByIdTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/UpgradeFixture.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/FeatureTransitionSoleWriterArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemRefreshShapeArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsApplicationLayoutArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsMembershipArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/WorkItemsModuleBoundariesArchUnitTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureRepositoryTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BehaviourSettings/BehaviourSettingsAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/BlockedItems/PortfolioBlockedHistoryAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConfigureOncePerConnection/ConnectionDefaultsAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ConnectionFieldChange/ConnectionFieldChangeAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/Dependencies/DependenciesAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/FasterUpdatesAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/Slice03JiraCloudPortfolioDeltaSpecifications.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/FasterUpdates/Story5913AlwaysFasterUpdatesSpecifications.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ManualSorting/ManualSortingAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OnlyFeaturesAsParentCandidates/ParentPlacementAcceptanceTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OnlyFeaturesAsParentCandidates/Slice03PortfolioOldestLinkScenarios.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ParentFromIssueLinks/Slice02ParentFromLinkSpecifications.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/TaskManager/TaskManagerHarness.cs"
 }
 ],
 "verification": [
@@ -566,7 +805,23 @@
 "facts": {
 "F1": "Bug 7031, Items jump levels: items appear under an item although they sit on another level. A Milestone (level 5) shows overall progress 12/12 while the only unit row below it, the Business Epic Portfolio, says 3/3; another Milestone lists a unit of a much lower level as a row. It should not show up there: a Milestone (level 5) should only show Business Epics (level 4). In that system people link items as they like, so many items skip a level or more, and parents come from various sources.",
 "F10": "A child from another level or from no unit is counted, named, sized or listed, or a child on the level directly below is missing",
+"F100": "A parent that a unit holds, one or more levels up, is shown with its name and link. A parent that no unit holds is shown by its reference only. Today the parent no unit holds has a name and a link too.",
+"F101": "A reader still sees the name and link of every parent the organisation holds, and only the reference of any other.",
+"F102": "another list than the item list of a unit reads its parents in a different way",
+"F103": "An item is no longer in the query of its unit, while an item of another unit still names it as parent. The units are updated.",
+"F104": "The item is no longer stored, and neither is any other item without a unit. The item that names it shows its reference only. Today the item stays stored with its name and link.",
+"F105": "Items that belong to no unit do not stay behind after an update.",
+"F106": "An earlier version stored an item only because an item of a unit names it as parent. The clean-up that every start runs is run.",
+"F107": "Only the item the unit holds is still stored. Today the parent stays.",
+"F108": "An existing installation is cleaned without any action by the user.",
+"F109": "the start no longer runs the clean-up, because the scenario runs the clean-up itself and does not start the product",
 "F11": "For an item above the Teams, Overall progress (done and total) counts only the items on the level directly below that name it as parent. An item from a lower or other level that also names it as parent changes neither number. When each counted child sits in exactly one unit the reader may open, the done and total of the unit rows add up to Overall.",
+"F110": "A unit holds two items, one of which an earlier version had stored only as a parent. Both become blocked and the unit is updated.",
+"F111": "A blocked period is open for both items. Today it is open only for the item that was never stored as a parent.",
+"F112": "The blocked time of an item is right, whatever way the item first came in.",
+"F113": "A unit reads a Linear Project that belongs to an Initiative. Linear answers from recorded replies.",
+"F114": "The Project names no parent, and Linear is asked for Projects without their Initiatives. Today the Project names the Initiative as its parent.",
+"F115": "A Linear Project shows no parent that Lighthouse can never hold.",
 "F12": "The check runs on prepared data with a known parent structure. It does not see a child held by more than one unit, where the sum is not promised, or whether every other screen that shows this item's progress gives the same numbers as the one checked.",
 "F13": "Under an item above the Teams, no unit row or named unit comes from any level other than the one directly below, and no item that no unit holds is counted or listed. Adding or removing such an item or unit leaves the item's progress, size, start and target dates and shown Teams unchanged.",
 "F14": "The check covers the figures and names it reads. It does not see whether every place that shows the item (lists, Deliveries, Active Work, details) was read, or whether a reader can tell why items that showed before are gone.",
@@ -653,7 +908,16 @@
 "F88": "Show an item with a link and without a parent",
 "F89": "The muted words No Parent and no link",
 "F9": "Progress, unit rows, size, dates, Teams at work and the details list hold exactly the children on the level directly below",
-"F90": "An item without a parent looks as before"
+"F90": "An item without a parent looks as before",
+"F91": "Every unit on every level is updated from a tracker that is read in full. Its items name parents that other units hold, parents no unit holds, and parents on the highest level.",
+"F92": "The tracker gets no request that names an item by its key. Today it is asked for five parents by key.",
+"F93": "An update costs no extra requests to the tracker for parents.",
+"F94": "a tracker connector fetches parents by key inside its own reading of a query, because the tracker in this scenario stands above the connectors",
+"F95": "Every unit is updated from a tracker that says which items changed. One item of one unit has changed since the last update.",
+"F96": "The tracker is asked by key for that one changed item only. Today it is asked for five parents too.",
+"F97": "A quick update stays quick, whatever parents the items name.",
+"F98": "a tracker connector fetches parents by key inside its own reading of what changed",
+"F99": "The units are updated and a reader opens the item list of a unit on the lowest upper level and of a unit on the highest level."
 },
 "product": {
 "promises": [

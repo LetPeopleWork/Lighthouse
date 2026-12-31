@@ -252,6 +252,230 @@ None.
 
 None.
 
+### S2
+
+##### Covers
+
+P5
+
+```text
+Every unit on every level is updated from a tracker that is read in full. Its items name parents that other units hold, parents no unit holds, and parents on the highest level.
+```
+
+```text
+The tracker gets no request that names an item by its key. Today it is asked for five parents by key.
+```
+
+```text
+An update costs no extra requests to the tracker for parents.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ParentsComeFromTheItemsOfUnitsTest\.cs
+
+No\_parent\_is\_asked\_for\_by\_its\_key\_of\_a\_tracker\_that\_is\_read\_in\_full
+
+```text
+a tracker connector fetches parents by key inside its own reading of a query, because the tracker in this scenario stands above the connectors
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Every unit is updated from a tracker that says which items changed. One item of one unit has changed since the last update.
+```
+
+```text
+The tracker is asked by key for that one changed item only. Today it is asked for five parents too.
+```
+
+```text
+A quick update stays quick, whatever parents the items name.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ParentsComeFromTheItemsOfUnitsTest\.cs
+
+Only\_the\_changed\_items\_of\_a\_unit\_are\_asked\_for\_by\_key\_of\_a\_tracker\_that\_says\_what\_changed
+
+```text
+a tracker connector fetches parents by key inside its own reading of what changed
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+P6
+
+```text
+The units are updated and a reader opens the item list of a unit on the lowest upper level and of a unit on the highest level.
+```
+
+```text
+A parent that a unit holds, one or more levels up, is shown with its name and link. A parent that no unit holds is shown by its reference only. Today the parent no unit holds has a name and a link too.
+```
+
+```text
+A reader still sees the name and link of every parent the organisation holds, and only the reference of any other.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ParentsComeFromTheItemsOfUnitsTest\.cs
+
+A\_parent\_has\_its\_name\_and\_link\_only\_when\_a\_unit\_holds\_it
+
+```text
+another list than the item list of a unit reads its parents in a different way
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+P5
+
+```text
+An item is no longer in the query of its unit, while an item of another unit still names it as parent. The units are updated.
+```
+
+```text
+The item is no longer stored, and neither is any other item without a unit. The item that names it shows its reference only. Today the item stays stored with its name and link.
+```
+
+```text
+Items that belong to no unit do not stay behind after an update.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ParentsComeFromTheItemsOfUnitsTest\.cs
+
+An\_item\_its\_unit\_no\_longer\_finds\_is\_gone\_after\_the\_update\_although\_another\_item\_names\_it\_as\_parent
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+An earlier version stored an item only because an item of a unit names it as parent. The clean-up that every start runs is run.
+```
+
+```text
+Only the item the unit holds is still stored. Today the parent stays.
+```
+
+```text
+An existing installation is cleaned without any action by the user.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ParentsComeFromTheItemsOfUnitsTest\.cs
+
+Items\_an\_earlier\_version\_stored\_only\_as\_parents\_are\_gone\_after\_a\_start
+
+```text
+the start no longer runs the clean-up, because the scenario runs the clean-up itself and does not start the product
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+A unit holds two items, one of which an earlier version had stored only as a parent. Both become blocked and the unit is updated.
+```
+
+```text
+A blocked period is open for both items. Today it is open only for the item that was never stored as a parent.
+```
+
+```text
+The blocked time of an item is right, whatever way the item first came in.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ParentsComeFromTheItemsOfUnitsTest\.cs
+
+A\_held\_item\_that\_was\_once\_stored\_only\_as\_a\_parent\_opens\_a\_blocked\_period\_like\_any\_other
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+A unit reads a Linear Project that belongs to an Initiative. Linear answers from recorded replies.
+```
+
+```text
+The Project names no parent, and Linear is asked for Projects without their Initiatives. Today the Project names the Initiative as its parent.
+```
+
+```text
+A Linear Project shows no parent that Lighthouse can never hold.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ParentsComeFromTheItemsOfUnitsTest\.cs
+
+A\_Linear\_Project\_names\_no\_parent\_and\_Linear\_is\_not\_asked\_for\_Initiatives
+
+None.
+
+###### Obligations
+
+None.
+
 ### S3
 
 ##### Covers
