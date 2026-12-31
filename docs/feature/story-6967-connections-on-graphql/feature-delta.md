@@ -375,6 +375,25 @@ Found while the design was recorded in nwdes. No decision changed.
 - **Host:** the implementer may add tests outside the declared files when a defect would otherwise go unseen, and may refactor what the slice touches inside its commit.
 - **S1, accepted:** when a delete is refused after its dialog was cancelled, nobody is told; the connection stays in the list.
 
+### Where the rows of two deleted host tests are proven now (2026-12-31)
+
+The whole-candidate review asked for this map. No row was lost.
+
+| Old row | Proven now |
+|---|---|
+| **`ServiceNowConnectionAcceptanceTest`** (6): can be chosen in the wizard; the entry carries the fields of the form | `CreatingCheckingAndEditingConnectionsOverGraphQlTest.Someone_who_is_no_admin_reads_for_every_tracker_how_to_sign_in_and_what_to_enter`: names ServiceNow with its three options and compares the list with the REST answer |
+| Check of an instance that is not there | `ServiceNowConnectionCheckAtThePortTest.A_check_says_that_the_instance_cannot_be_reached` |
+| The password is never handed back | `A_created_connection_is_stored_with_its_secret_sealed_...`, row `SERVICE_NOW`; the read in `ConnectionListAndDeletionOverGraphQlTest` (`Password=<stored>`); over REST `WorkTrackingSystemConnectionDtoTest` |
+| The board list and one board are refused with a reason | `ServiceNowConnectionCheckAtThePortTest.Its_boards_or_one_of_them_are_refused_...`, two rows |
+| **`Slice05AnyBrokenCredentialSaysSoTest`** (17): a rejected refresh; a refresh that works replaces the failure | `ConnectionHealthAtThePortTest.A_refresh_that_works_replaces_the_failure_before_it`, which checks both states |
+| A failure without a reason reads unreachable; a second failure says its own reason | `BrokenCredentialsAtThePortTest.A_connection_that_fails_twice_...`, which checks both states |
+| A stopped refresh says nothing | `TeamUpdaterTest.TriggerUpdate_Cancelled_TellsConnectionHealthNothing` |
+| An unreadable secret is not offered to the tracker; the field to enter again is named | `BrokenCredentialsAtThePortTest.A_secret_that_cannot_be_read_...` |
+| A test with a broken grant; a rejected refresh outranks a valid grant | `BrokenCredentialsAtThePortTest`, one row each |
+| Nothing observed is not healthy; every connection is listed; a lost and an intact grant | `TrackerSignInAndConnectionHealthOverGraphQlTest.The_health_of_every_connection_is_what_REST_answers_...` |
+| A test asks once and is recorded; the other connections stay as they were | `TrackerSignInAndConnectionHealthOverGraphQlTest.Testing_a_connection_answers_the_new_verdict_...` |
+| A missing connection; someone who is no admin | `ConnectionHealthControllerTest`, and `Only_a_System_Admin_gets_in_...` and `A_connection_that_does_not_exist_is_not_found` over GraphQL |
+
 ### Real trackers (maintainer, 2026-12-30)
 
 - **The existing Playwright specs that use a live tracker are the proof for real trackers**, not the OAuth one: `ado`, `jira`, `linear`, `servicenow`, and `csv` with them. The page objects
