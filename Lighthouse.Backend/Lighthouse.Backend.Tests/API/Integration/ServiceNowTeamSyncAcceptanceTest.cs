@@ -48,10 +48,9 @@ namespace Lighthouse.Backend.Tests.API.Integration
             }
         }
 
-        // ServiceNow drops
-        // a query term naming a field the table does not have and answers with the whole table. The
-        // flow coach finds out on the settings page instead of by trusting a Throughput chart drawn
-        // over every incident in the instance.
+        // ServiceNow drops a query term naming a field the table does not have and answers with the
+        // whole table. The flow coach finds out on the settings page instead of by trusting a
+        // Throughput chart drawn over every incident in the instance.
         [Test]
         public async Task AFlowCoachWhoseQueryTheInstanceSilentlyIgnored_IsStoppedOnTheSettingsPage()
         {

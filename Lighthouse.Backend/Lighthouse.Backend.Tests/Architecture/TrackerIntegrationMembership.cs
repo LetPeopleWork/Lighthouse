@@ -232,6 +232,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "WorkflowFiles",
             "WorkflowFileVerdict",
             "WorkItemCategoryCrossing",
+            "WorkItemDates",
             "WorkItemExtensions",
             "WorkItemStateTransitionMapper",
             "WorkTrackingAuthStrategyFactory",

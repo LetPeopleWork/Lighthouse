@@ -56,6 +56,20 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             Assert.That(unit.TakeTheWarnings(), Is.EqualTo(first));
         }
 
+        [Test]
+        public void ALongListOfCardsThatCannotBeRead_IsCutInTheLogAndSaysHowManyMoreThereAre()
+        {
+            var unit = new UnitWithItsCards(new Cards([.. Enumerable.Repeat(Change.StatusIsNotItsLastMove, 22)]));
+            unit.MakeTheChanges();
+
+            unit.Refresh();
+            var warning = unit.TakeTheWarnings().Single();
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(warning.Split("(status differs from its last move)"), Has.Length.EqualTo(21));
+            Assert.That(warning, Does.Contain("22 items cannot be read").And.EndsWith("(status differs from its last move) and 2 more"));
+        }
+
         private static Cards SomeCards(Random random)
             => new([.. Enumerable.Range(0, random.Next(1, 6)).Select(_ => (Change)random.Next(Enum.GetValues<Change>().Length))]);
 

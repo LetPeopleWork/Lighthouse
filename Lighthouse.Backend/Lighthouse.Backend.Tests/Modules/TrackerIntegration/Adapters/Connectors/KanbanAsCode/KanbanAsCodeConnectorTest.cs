@@ -108,6 +108,25 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(item.TransitionsAreItsWholeHistory, Is.True);
         }
 
+        [Test]
+        public async Task ACardThatWentBackToToDo_IsNeitherStartedNorClosedAnyMore()
+        {
+            AFeatureBoardWith(
+                """
+                id: LH1-1
+                title: Export a report
+                status: next
+                transitions:
+                  - { to: build, at: 2026-11-03T09:00:00Z }
+                  - { to: done, at: 2026-11-05T09:00:00Z }
+                  - { to: next, at: 2026-11-06T09:00:00Z }
+                """);
+
+            var item = (await connector.GetWorkItemsForTeam(AUnitReading(TheWorkflowPath), CancellationToken.None)).Single();
+
+            Assert.That((item.StartedDate, item.ClosedDate), Is.EqualTo(((DateTime?)null, (DateTime?)null)));
+        }
+
         private static DateTime? OnDay(int day, int hour) => new DateTime(2026, 11, day, hour, 0, 0, DateTimeKind.Utc);
 
         private RepositoryInMemory AFeatureBoardWith(string cardHeader)

@@ -19,23 +19,9 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
         private static readonly DateTime TheFirstMove = new(2026, 11, 2, 9, 0, 0, DateTimeKind.Utc);
 
         [Test]
-        public void StartedAndClosed_AreTheLastTimesTheCardCameIntoDoingAndDone()
+        public void StartedAndClosed_AreWhatWalkingTheMovesFromTheEndFinds()
         {
             SeededProperty.Holds(AHistory, OneMoveLess, WhatIsWrongWith);
-        }
-
-        private static readonly StateCategories[] TheUsualSplit = [StateCategories.ToDo, StateCategories.ToDo, StateCategories.Doing, StateCategories.Doing, StateCategories.Done];
-
-        private static readonly TestCaseData[] NamedHistories =
-        [
-            new TestCaseData(new[] { 1, 2, 1, 2, 4 }, new[] { 0, 1, 2, 3, 4 }, 3, 4).SetArgDisplayNames("started again after going back to to do"),
-            new TestCaseData(new[] { 1, 2, 4 }, new[] { 0, 1, 1 }, 1, 1).SetArgDisplayNames("two moves at the same time"),
-        ];
-
-        [TestCaseSource(nameof(NamedHistories))]
-        public void AHistoryWithANameOfItsOwn_HasTheseDates(int[] states, int[] hours, int? started, int? closed)
-        {
-            Assert.That(DatesByTheSharedRule(new MadeUpHistory([.. states.Zip(hours)], TheUsualSplit)), Is.EqualTo((At(started), At(closed))));
         }
 
         private static MadeUpHistory AHistory(Random random)
@@ -65,19 +51,30 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
             var file = FileAt("features/cards/LH1-1.md", WithHeader($"id: LH1-1\ntitle: A\nstatus: {States[history.Moves[^1].State].Id}\ntransitions:\n{moves}"));
             var card = ((CardVerdict.Accepted)Card.From(file, TheWorkflow())).Card;
 
-            var doing = NamesIn(history, StateCategories.Doing);
-            var done = NamesIn(history, StateCategories.Done);
-            return (WorkItemCategoryCrossing.LastEntryInto(card.History, doing, done), WorkItemCategoryCrossing.LastEntryInto(card.History, done, []));
+            var lists = new StateCategoryLists(NamesIn(history, StateCategories.ToDo), NamesIn(history, StateCategories.Doing), NamesIn(history, StateCategories.Done), []);
+            return WorkItemDates.From(card.History, lists, history.Split[history.Moves[^1].State]);
         }
 
         private static (DateTime? Started, DateTime? Closed) DatesFromTheEnd(MadeUpHistory history)
         {
+            var now = history.Split[history.Moves[^1].State];
+            if (now == StateCategories.ToDo)
+            {
+                return (null, null);
+            }
+
+            DateTime? queued = null;
             DateTime? started = null;
             DateTime? closed = null;
             for (var index = history.Moves.Count - 1; index >= 0; index--)
             {
                 var into = history.Split[history.Moves[index].State];
                 var from = index == 0 ? StateCategories.Unknown : history.Split[history.Moves[index - 1].State];
+                if (into == StateCategories.ToDo && (from is StateCategories.Unknown or StateCategories.Doing))
+                {
+                    queued ??= At(history.Moves[index].Hour);
+                }
+
                 if (into == StateCategories.Doing && (from is StateCategories.Unknown or StateCategories.ToDo))
                 {
                     started ??= At(history.Moves[index].Hour);
@@ -89,7 +86,12 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
                 }
             }
 
-            return (started, closed);
+            if (now == StateCategories.Doing)
+            {
+                return (started, null);
+            }
+
+            return (queued > started ? closed : started ?? closed, closed);
         }
 
         private static string[] NamesIn(MadeUpHistory history, StateCategories category)

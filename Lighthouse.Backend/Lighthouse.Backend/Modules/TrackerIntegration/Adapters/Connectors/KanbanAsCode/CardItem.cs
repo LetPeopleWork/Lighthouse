@@ -10,7 +10,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
     {
         public static WorkItem For(Card card, Team unit)
         {
-            var done = unit.NormalisedStatesFor(unit.DoneStates);
+            var category = unit.MapStateToStateCategory(card.State.Name);
+            var (started, closed) = WorkItemDates.From(card.History, unit.CategoryLists(), category);
             var item = new WorkItem(
                 new WorkItemBase
                 {
@@ -18,13 +19,13 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                     Name = card.Title,
                     Type = card.Type,
                     State = unit.MapRawStateToMappedName(card.State.Name),
-                    StateCategory = unit.MapStateToStateCategory(card.State.Name),
+                    StateCategory = category,
                     Tags = [.. card.Labels],
                     Order = card.Order ?? string.Empty,
                     Url = card.Url,
                     CreatedDate = card.Created,
-                    StartedDate = WorkItemCategoryCrossing.LastEntryInto(card.History, unit.NormalisedStatesFor(unit.DoingStates), done),
-                    ClosedDate = WorkItemCategoryCrossing.LastEntryInto(card.History, done, []),
+                    StartedDate = started,
+                    ClosedDate = closed,
                     SyncedTransitions = WorkItemStateTransitionMapper.MapToMappedStates(card.History, unit),
                     TransitionsAreItsWholeHistory = true,
                 },

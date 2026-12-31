@@ -1258,7 +1258,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
 
             var revisions = await RevisionsOfWorkItem(workItemQueryOwner, workItem.Id, cancellationToken);
 
-            var (startedDate, closedDate) = StartedAndClosedDateFrom(revisions, workItemQueryOwner.Unit, stateCategory);
+            var (startedDate, closedDate) = WorkItemDates.From([.. StateChangesIn(revisions)], workItemQueryOwner.Unit.CategoryLists(), stateCategory);
 
             var syncedTransitions = SyncedTransitionsFrom(revisions, workItemQueryOwner.Unit);
 
@@ -1313,44 +1313,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         private static IReadOnlyList<WorkItemStateTransition> SyncedTransitionsFrom(
             List<AdoWorkItem> revisions, Unit workItemQueryOwner)
             => WorkItemStateTransitionMapper.MapToMappedStates(StateTransitionsIn(revisions), workItemQueryOwner);
-
-        private static (DateTime? StartedDate, DateTime? ClosedDate) StartedAndClosedDateFrom(
-            List<AdoWorkItem> revisions, Unit workItemQueryOwner, StateCategories stateCategory)
-        {
-            var rawToDoStates = workItemQueryOwner.NormalisedStatesFor(workItemQueryOwner.ToDoStates);
-            var rawDoingStates = workItemQueryOwner.NormalisedStatesFor(workItemQueryOwner.DoingStates);
-            var rawDoneStates = workItemQueryOwner.NormalisedStatesFor(workItemQueryOwner.DoneStates);
-
-            DateTime? startedDate = null;
-            DateTime? closedDate = null;
-
-            if (stateCategory == StateCategories.Done)
-            {
-                startedDate = StateTransitionDateFrom(revisions, rawDoingStates, rawDoneStates);
-                closedDate = StateTransitionDateFrom(revisions, rawDoneStates, []);
-
-                var lastToDoEntryDate = StateTransitionDateFrom(revisions, rawToDoStates, rawDoneStates);
-                if (lastToDoEntryDate.HasValue && startedDate.HasValue && lastToDoEntryDate.Value > startedDate.Value)
-                {
-                    startedDate = null;
-                }
-            }
-            else if (stateCategory == StateCategories.Doing)
-            {
-                startedDate = StateTransitionDateFrom(revisions, rawDoingStates, rawDoneStates);
-            }
-
-            if (startedDate == null && closedDate != null)
-            {
-                startedDate = closedDate;
-            }
-
-            return (startedDate, closedDate);
-        }
-
-        private static DateTime? StateTransitionDateFrom(
-            List<AdoWorkItem> revisions, List<string> targetStates, List<string> statesToIgnore)
-            => WorkItemCategoryCrossing.LastEntryInto(StateChangesIn(revisions), targetStates, statesToIgnore);
 
         // Every revision that changed the state, paired with the state it came from. The earliest one
         // comes from nothing, which is how an item created straight into a category is still dated.

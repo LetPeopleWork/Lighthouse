@@ -256,37 +256,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             }
 
             var lists = workitemQueryOwner.CategoryLists();
-            var stateCategory = lists.CategoryOfRawState(state);
-
-            var rawToDoStates = lists.NormalisedStatesOf(StateCategories.ToDo);
-            var rawDoingStates = lists.NormalisedStatesOf(StateCategories.Doing);
-            var rawDoneStates = lists.NormalisedStatesOf(StateCategories.Done);
-
-            DateTime? closedDate = null;
-            DateTime? startedDate = null;
-
-            if (stateCategory == StateCategories.Done)
-            {
-                closedDate = GetTransitionDate(json, rawDoneStates, []);
-                startedDate = GetTransitionDate(json, rawDoingStates, rawDoneStates);
-
-                var lastToDoEntryDate = GetTransitionDate(json, rawToDoStates, rawDoneStates);
-                if (lastToDoEntryDate.HasValue && startedDate.HasValue && lastToDoEntryDate.Value > startedDate.Value)
-                {
-                    startedDate = null;
-                }
-            }
-            else if (stateCategory == StateCategories.Doing)
-            {
-                startedDate = GetTransitionDate(json, rawDoingStates, rawDoneStates);
-            }
-
-            if (startedDate == null && closedDate != null)
-            {
-                startedDate = closedDate;
-            }
-
-            return (startedDate, closedDate);
+            return WorkItemDates.From(StatusTransitionsIn(json), lists, lists.CategoryOfRawState(state));
         }
 
         private static string? GetIssueTypeFromFields(JsonElement fields, JiraOriginalNames originalNames)
@@ -373,12 +343,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             }
 
             return labels;
-        }
-
-        private static DateTime? GetTransitionDate(JsonElement json, IEnumerable<string> targetStates, IEnumerable<string> statesToIgnoreTransition)
-        {
-            return WorkItemCategoryCrossing.LastEntryInto(
-                StatusTransitionsIn(json), targetStates, statesToIgnoreTransition);
         }
 
         private static DateTime? GetCreatedDateFromFields(JsonElement fields)

@@ -42,14 +42,15 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
         /// <summary>
         /// The stored items that stay: those whose card is here, unless it is readable and in a state the unit does not list. A
         /// wrong ID looks exactly like a deleted card, so while one file is in doubt nothing is removed. A card in doubt is not
-        /// stored under a new ID either: the next refresh would find that ID stored and take the wrong ID for a known one.
+        /// stored either: it could overwrite the item its wrong ID belongs to, and under a new ID the next refresh would take the
+        /// wrong ID for a known one.
         /// </summary>
         public KeptItems KeptAmong(IReadOnlyCollection<string> storedIds, IReadOnlyCollection<string> listedStates)
         {
             var filesInDoubt = FilesInDoubt(storedIds);
             var cardsToStore = Cards
                 .Where(card => listedStates.Contains(card.State.Name, StringComparer.OrdinalIgnoreCase))
-                .Where(card => storedIds.Contains(card.Id, StringComparer.Ordinal) || !filesInDoubt.Contains(card.File.Path))
+                .Where(card => !filesInDoubt.Contains(card.File.Path))
                 .ToList();
             var kept = cardsToStore.Select(card => card.Id)
                 .Concat(Unreadable.Select(card => card.Id).OfType<string>())

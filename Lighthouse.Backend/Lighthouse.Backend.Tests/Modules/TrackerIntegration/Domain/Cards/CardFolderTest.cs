@@ -75,11 +75,11 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
         }
 
         [Test]
-        public void ACardInDoubtThatIsStored_IsStillUpdated()
+        public void ACardInDoubt_NeverOverwritesTheStoredItemItsHeaderNames()
         {
-            var kept = TheFolderOf(ACard("LH1-7", "LH1-12-login.md")).KeptAmong(["LH1-7", "LH1-12"], ListedStates);
+            var kept = TheFolderOf(ACard("LH1-7", "LH1-12-login.md"), ACard("LH1-8", "LH1-8.md")).KeptAmong(["LH1-7", "LH1-8", "LH1-12"], ListedStates);
 
-            Assert.That(kept.CardsToStore.Select(card => card.Id), Is.EqualTo((string[])["LH1-7"]));
+            Assert.That(kept.CardsToStore.Select(card => card.Id), Is.EqualTo((string[])["LH1-8"]));
         }
 
         [Test]

@@ -160,6 +160,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("FeatureSourceCapabilityTest", "Application"),
             ("IncrementalSourceCapabilityTest", "Application"),
             ("WorkItemCategoryCrossingTest", "Application"),
+            ("WorkItemDatesTest", "Application"),
             ("WorkTrackingConnectorFactoryTest", "Application"),
             ("WorkTrackingSystemFactoryTest", "Application"),
             ("WriteBackTargetCapabilityTest", "Application"),
