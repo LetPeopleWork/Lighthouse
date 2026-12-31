@@ -60,6 +60,12 @@ def history(first, count, parent):
     return [item(f"ST-{first + at}", f"Finished work {first + at}", parent, DONE, closed=1 + 2 * at) for at in range(count)]
 
 
+def not_prepared(what):
+    return SystemExit(f"preparing the instance failed: {what}. "
+                      "The pages would not show the case the topic is about, so nothing was opened. "
+                      "Run the topic again; if it fails the same way, start Lighthouse from this checkout and look at its log.")
+
+
 class Organization:
     """Four levels with their units, each unit reading a file of its own that a topic can change."""
 
@@ -73,7 +79,7 @@ class Organization:
                                                           "itemPlural": things}), f"adding the level {several}")
         self.levels = {held["unitPlural"]: held["level"] for held in must(ask(None, "/api/latest/levels"), "reading the levels")}
         if set(self.levels) != set(TYPES):
-            raise SystemExit(f"preparing the instance failed: the levels are {self.levels}")
+            raise not_prepared(f"the levels are {self.levels}")
         self.connection = self.connect()
         self.where = {name: (self.levels[level], self.create(level, name, files.get(name, [])))
                       for level, names in UNITS.items() for name in names}
@@ -137,7 +143,7 @@ class Organization:
 
     def take(self, name, reference):
         if all(row["ID"] != reference for row in self.files[name]):
-            raise SystemExit(f"preparing the instance failed: {name} does not hold {reference}")
+            raise not_prepared(f"{name} does not hold {reference}")
         self.files[name] = [row for row in self.files[name] if row["ID"] != reference]
         self.change(name, dataRetrievalValue=self.text(self.level_of(name), self.files[name]))
 
@@ -157,7 +163,7 @@ class Organization:
                 return
             time.sleep(0.5)
         late = [name for name, where in self.where.items() if now[where] == before[where]]
-        raise SystemExit(f"preparing the instance failed: not refreshed within two minutes: {', '.join(late)}")
+        raise not_prepared(f"not refreshed within two minutes: {', '.join(late)}")
 
     def quiet(self):
         idle = 0
@@ -166,7 +172,7 @@ class Organization:
             if idle == 6:
                 return
             time.sleep(0.25)
-        raise SystemExit("preparing the instance failed: the updates did not end within two minutes")
+        raise not_prepared("the updates did not end within two minutes")
 
     def check(self):
         """Every item of every file has arrived with the unit that holds it."""
@@ -178,7 +184,7 @@ class Organization:
                 listed = must(ask(self.key, f"/api/latest/levels/{level}/units/{number}/items"), f"reading the items of {name}")
                 held = {row["referenceId"] for row in listed["features"]}
             if held != wanted:
-                raise SystemExit(f"preparing the instance failed: {name} should hold {sorted(wanted)} and holds {sorted(held)}")
+                raise not_prepared(f"{name} should hold {sorted(wanted)} and holds {sorted(held)}")
 
     def place(self, name):
         return {"unit": name, "isLeaf": self.level_of(name) == "Teams"}
@@ -210,7 +216,9 @@ class Organization:
                                   firstPicture=self.shown,
                                   env={"EXAMINE_PAGES": page_objects(self.app), "NODE_PATH": f"{REPO}/Lighthouse.EndToEndTests/node_modules"})
         if stopped:
-            raise SystemExit("THE TOPIC WAS NOT FINISHED: a step in the browser could not be done; see the lines above.")
+            raise SystemExit("THE TOPIC WAS NOT FINISHED: a step in the browser could not be done; see the lines above. "
+                             "What is printed is not everything the topic shows, so do not judge by it. "
+                             "Run the topic again; if it stops at the same step, the page no longer matches its page object.")
         self.shown = len(os.listdir(PICTURES)) + 1
 
 
@@ -348,7 +356,7 @@ def topic_parents(app):
                                                                            "descending": False}}]}})["body"]
         made = (json.loads(body).get("data") or {}).get("createReport") or {}
         if not made.get("report"):
-            raise SystemExit(f"preparing the instance failed, creating a report: {body}")
+            raise not_prepared(f"creating a report: {body}")
         reports[name] = path_of(*at.where[name], made["report"]["id"])
 
     at.browse(
