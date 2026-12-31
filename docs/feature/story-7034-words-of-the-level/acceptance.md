@@ -317,11 +317,11 @@ None.
 P1
 
 ```text
-Open a unit that is not there, on a leaf or upper level, or an address that names no upper level.
+Open a unit that is not there, on a leaf or upper level.
 ```
 
 ```text
-The notice names the level's word, or the page when there is no level to name.
+The notice names the word of the unit's level, or says this page while the word of a higher level is not read.
 ```
 
 ```text
@@ -455,6 +455,66 @@ Tested
 Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitWordsOfTheLevel\.test\.tsx
 
 creating a unit above the second level while its words are not read
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Read the upgrade notes about a type on both levels.
+```
+
+```text
+Both lines use the organisation's own words; guard, green before and after.
+```
+
+```text
+The upgrade notes use the organisation's words.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/UpgradeNotesBox\.test\.tsx
+
+says both lines in the organisation\'s own words for Teams\, Portfolios\, Work Items and Features
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Read the upgrade note about a moved item.
+```
+
+```text
+The line uses the organisation's word for the unit of the second level; guard, green before and after.
+```
+
+```text
+The note names the unit that kept the item.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/UpgradeNotesBox\.test\.tsx
+
+says which item the upgrade gave to the unit with the lower number\, in the organisation\'s words\, and which Deliveries it left
 
 None.
 

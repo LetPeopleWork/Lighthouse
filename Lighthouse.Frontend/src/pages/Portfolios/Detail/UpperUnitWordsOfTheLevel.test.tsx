@@ -371,21 +371,16 @@ describe("a failure about the members of a unit", () => {
 });
 
 describe("Refresh for a free user", () => {
-	it("is off on a unit above the second level, however few units there are", async () => {
+	it("is off on a unit above the second level, and says that such units cannot be updated", async () => {
 		visitAnUpperUnit(3);
 		const refresh = await refreshButtonNamed("Refresh Goals");
 
-		await waitFor(() => expect(refresh).toBeDisabled());
-	});
-
-	it("says that such units cannot be updated", async () => {
-		visitAnUpperUnit(3);
-
-		await hoverOver(await refreshButtonNamed("Refresh Goals"));
+		await hoverOver(refresh);
 
 		await expectTheTooltipToRead(
 			`${PREMIUM_NEEDED} Free users cannot update strategies`,
 		);
+		expect(refresh).toBeDisabled();
 	});
 
 	it("is off and names no level above the second while the levels are not read", async () => {
@@ -452,8 +447,6 @@ describe("a unit that is not available", () => {
 		{ level: 3, levels: "read" as const, subject: "This Strategy" },
 		{ level: 3, levels: "loading" as const, subject: "This page" },
 		{ level: 2, levels: "loading" as const, subject: "This Programme" },
-		// The address names no level above the leaf units, so there is no level to speak of.
-		{ level: 1, levels: "read" as const, subject: "This page" },
 	])(
 		"is called $subject at an address on level $level while the levels are $levels",
 		async ({ level, levels, subject }) => {

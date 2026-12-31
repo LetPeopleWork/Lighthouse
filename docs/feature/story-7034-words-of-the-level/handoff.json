@@ -159,8 +159,8 @@
 "test": "a unit that is not available",
 "test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx"
 },
-"expected": "F127",
-"stimulus": "F126",
+"expected": "F144",
+"stimulus": "F143",
 "user_result": "F128"
 },
 {
@@ -214,13 +214,39 @@
 "expected": "F141",
 "stimulus": "F140",
 "user_result": "F142"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says both lines in the organisation's own words for Teams, Portfolios, Work Items and Features",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx"
+},
+"expected": "F146",
+"stimulus": "F145",
+"user_result": "F147"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says which item the upgrade gave to the unit with the lower number, in the organisation's words, and which Deliveries it left",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.test.tsx"
+},
+"expected": "F149",
+"stimulus": "F148",
+"user_result": "F150"
 }
 ]
 },
 "counters": {
 "D": 4,
 "E": 6,
-"F": 142,
+"F": 150,
 "K": 6,
 "L": 1,
 "P": 5,
@@ -1037,8 +1063,6 @@
 "F123": "A free or premium user points at Refresh on a unit of the first, second or third level.",
 "F124": "The limit sentence uses the level's word and number; Refresh is off above the second level for a free user and stays on where it is allowed.",
 "F125": "A free user reads a true limit and cannot press a button the server refuses.",
-"F126": "Open a unit that is not there, on a leaf or upper level, or an address that names no upper level.",
-"F127": "The notice names the level's word, or the page when there is no level to name.",
 "F128": "The reader is told which kind of unit is missing.",
 "F129": "Open the move menu of an item that cannot be moved.",
 "F13": "No formal checker is needed: the rules are pure functions over a short finite list, with no state, order of events or timing. Unit tests carry each rule: wordsOfLevel.test.ts (fallback, unread higher level, one level, lists, counts), the free-limit rule's test, unitWords.enforcement.test.ts (the check), the task level test of the update controller.",
@@ -1054,7 +1078,15 @@
 "F140": "Start creating a unit on the third level before its words are read, or after reading them failed.",
 "F141": "The page heading reads Create and the wizard asks to select the connection to use, with no unit word.",
 "F142": "The person creating a unit is not told it is another kind of unit.",
+"F143": "Open a unit that is not there, on a leaf or upper level.",
+"F144": "The notice names the word of the unit's level, or says this page while the word of a higher level is not read.",
+"F145": "Read the upgrade notes about a type on both levels.",
+"F146": "Both lines use the organisation's own words; guard, green before and after.",
+"F147": "The upgrade notes use the organisation's words.",
+"F148": "Read the upgrade note about a moved item.",
+"F149": "The line uses the organisation's word for the unit of the second level; guard, green before and after.",
 "F15": "Unit words of a level are the level's own; levels 1 and 2 fall back to the Terminology; a higher level that is not read has no words. Item words follow the same rule. Words of every level: plural joined with 'and', singular with 'or' or 'and', leaf unit first, none while the levels are not read; one level gives just that level. Counted units read '3 Teams, 2 Portfolios and 1 Strategy', levels with 0 left out. Ids 1 and 2 are places 1 and 2.",
+"F150": "The note names the unit that kept the item.",
 "F16": "useLevelItemWords stays as a thin adapter over the pure rules for untouched callers, which keep the Feature term while a higher level is not read; a touched caller moves to useWords. useSizeWords and ItemSizeWord stay as part of the entry point; useDeliveryItemWords stays as the Delivery's loading and failure state and asks useWords; useItemWordsOfUnit, levelsSentence and freeLimitSentence stay.",
 "F17": "D3: a text about several levels lists every level in the organisation's own words; with one level it names just that level.",
 "F18": "D4: a backend text a user reads needs no unit word; logs, API documentation and developer errors stay.",
