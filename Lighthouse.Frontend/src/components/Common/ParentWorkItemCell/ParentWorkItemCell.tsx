@@ -1,11 +1,15 @@
 import { Box, Link } from "@mui/material";
 import type React from "react";
 import type { ParentWorkItem } from "../../../hooks/useParentWorkItems";
+import type { IWorkItem } from "../../../models/WorkItem";
 import { getWorkItemName } from "../../../utils/featureName";
+import { parentAddress } from "./parentAddress";
 
 interface ParentWorkItemCellProps {
 	parentReference: string | null | undefined;
 	parentMap: Map<string, ParentWorkItem>;
+	/** The item whose parent is shown: its own link leads to a parent of which only the reference is known. */
+	item: Pick<IWorkItem, "referenceId" | "url">;
 }
 
 export const NO_PARENT_TEXT = "No Parent";
@@ -25,30 +29,33 @@ export const parentWorkItemText = (
 const ParentWorkItemCell: React.FC<ParentWorkItemCellProps> = ({
 	parentReference,
 	parentMap,
+	item,
 }) => {
 	if (!parentReference) {
 		return <Box sx={{ color: "text.secondary" }}>{NO_PARENT_TEXT}</Box>;
 	}
 
 	const parentInfo = parentMap.get(parentReference);
+	const address = parentInfo
+		? parentInfo.url
+		: parentAddress(item.url, item.referenceId, parentReference);
 
-	if (parentInfo) {
-		return (
-			<Box>
-				<Link
-					href={parentInfo.url}
-					target="_blank"
-					rel="noopener noreferrer"
-					sx={{ textDecoration: "none" }}
-				>
-					{parentWorkItemText(parentReference, parentMap)}
-				</Link>
-			</Box>
-		);
+	if (address === null) {
+		return <Box>{parentReference}</Box>;
 	}
 
-	// If we have a reference but couldn't find the parent info, just show the reference
-	return <Box>{parentReference}</Box>;
+	return (
+		<Box>
+			<Link
+				href={address}
+				target="_blank"
+				rel="noopener noreferrer"
+				sx={{ textDecoration: "none" }}
+			>
+				{parentWorkItemText(parentReference, parentMap)}
+			</Link>
+		</Box>
+	);
 };
 
 export default ParentWorkItemCell;

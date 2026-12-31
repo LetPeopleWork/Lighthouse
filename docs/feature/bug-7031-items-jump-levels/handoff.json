@@ -681,6 +681,14 @@
 "path": "Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/parentAddress.ts"
 },
 {
+"change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/parentAddress.doubtfulLinks.test.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/ParentWorkItemCell.namelessParent.test.tsx"
+},
+{
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/ParentWorkItemCell.tsx"
 },

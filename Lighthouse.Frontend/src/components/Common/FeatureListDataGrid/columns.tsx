@@ -318,6 +318,7 @@ export const createParentColumn = (
 			<ParentWorkItemCell
 				parentReference={row.parentWorkItemReference}
 				parentMap={parentMap}
+				item={row}
 			/>
 		</Box>
 	),
