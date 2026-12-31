@@ -1,0 +1,42 @@
+# Bug 7031: items jump levels
+
+## Maintainer decisions (2026-12-31)
+
+- D1. An item above the Teams counts and lists only the items held by a unit on the level directly below it.
+- D2. An item that no unit holds has no level, so it does not count under its parent. This replaces the part of law L2 of
+  Epic 6455 feature D that counted such a child in Overall. A child in a unit the reader may not open still counts there.
+- D3. No hint about the items left out. It would be new UI and is not part of this bug.
+- D4. Rigor: `thorough` (Opus writes, Sonnet reviews).
+- D5. Push to `main` without asking again once the gates, the review, the mutation run and EXAMINE are green.
+
+## Root cause
+
+- `FeatureWorkReader.ChildrenOf` finds children by the parent reference alone. It never asks on which level a child sits.
+  ADR-293 rule 7 and the public docs already say "one level below"; no code enforced it.
+- Wrong items get in two ways. A child can be held by a unit on another level, which adds a row for that unit. A child can be
+  held by no unit: `ParentFeatureRefresh` stores the parents of held items, with their own parent reference, and nothing
+  takes them. Those count in Overall and have no row, so Overall and the rows disagree.
+- `FeaturesController.GetFeatureWorkItems` falls back to the Work Items of the Teams when an item has no child items, on any
+  level, so the details of an upper item can list Work Items that skip every level in between.
+
+## Design
+
+- `Feature` owns the rule: whether it is held by a unit on the level directly below a given level. `StructureRead.LevelAbove`
+  answers which level that is, by position and never by number arithmetic, because a level id says nothing about its place.
+- `IFeatureWorkReader.ChildrenOf` takes the `StructureRead` its callers already hold and answers only such children. The three
+  callers (`UpperItemOutlooks`, `ItemSizes`, `FeaturesController`) cannot forget the rule, and no query is added per depth.
+- The details of an item above the items of the leaf units never fall back to Work Items. An item right above the Teams lists
+  its Work Items.
+- An item that is itself held by no unit has no level, so nothing can be said about the level below it: its details stay as
+  they are today, child items first, then Work Items.
+- Hexagonal: one read port gains a parameter; its adapter, two application services and one HTTP adapter change. No new
+  port, table, migration or external call. Work Items already reads Organisation Setup through this contract.
+- Context map: no new term, edge or event. Surface: unchanged. RBAC: unchanged. Usage data: N/A, a correction adds no
+  feature to count. Loading and failure looks: unchanged, no new fetch.
+- Clients: no field changes; only the numbers become right.
+- Expensive tests in the area: none of the tests of this subject starts a host or a container.
+
+## What a reader will notice
+
+An item whose only children were skipped levels or in no unit now shows `-` and cannot be forecast. Size, dates, Active Work and
+Deliveries of items above the Portfolios can change after the update. Past daily snapshots keep the old numbers.

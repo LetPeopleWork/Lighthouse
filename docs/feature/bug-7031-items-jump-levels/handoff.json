@@ -1,0 +1,230 @@
+{
+"counters": {
+"E": 6,
+"F": 22,
+"P": 4,
+"S": 1
+},
+"design": {
+"paradigm": "object_oriented",
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/AnItemCountsOnlyTheLevelDirectlyBelowTest.cs",
+"public_oracle": {
+"expected": "F9",
+"falsifier": "F10",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4"
+],
+"stimulus": "F8"
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Contracts/IFeatureWorkReader.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/UpperItemOutlooks.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/FlowMetrics/Application/ItemSizes.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/FeaturesController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Adapters/Persistence/FeatureWorkReaderChildrenTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/UpperItemOutlooksUnitsBelowTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/UpperItemOutlooksTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/UpperUnitTeamsReadScopeTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ItemSizesTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/ProcessBehaviourReaderTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/FlowMetrics/Application/UnitSizeMetricsTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeaturesControllerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/FeatureListRowsUnitsBelowTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ContentsOfADelivery.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/ItemsBelowTheArrangedFeatures.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListsDuringARefreshTest.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~AnItemCountsOnlyTheLevelDirectlyBelowTest|FullyQualifiedName~ChildrenTheReaderMayOpenTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+}
+}
+},
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F12",
+"promises": [
+"P1"
+],
+"text": "F11"
+},
+{
+"id": "E2",
+"lacuna": "F14",
+"promises": [
+"P2"
+],
+"text": "F13"
+},
+{
+"id": "E3",
+"lacuna": "F16",
+"promises": [
+"P3"
+],
+"text": "F15"
+},
+{
+"id": "E4",
+"lacuna": "F18",
+"promises": [
+"P3"
+],
+"text": "F17"
+},
+{
+"id": "E5",
+"lacuna": "F20",
+"promises": [
+"P4"
+],
+"text": "F19"
+},
+{
+"id": "E6",
+"lacuna": "F22",
+"promises": [
+"P4"
+],
+"text": "F21"
+}
+]
+},
+"facts": {
+"F1": "Bug 7031, Items jump levels: items appear under an item although they sit on another level. A Milestone (level 5) shows overall progress 12/12 while the only unit row below it, the Business Epic Portfolio, says 3/3; another Milestone lists a unit of a much lower level as a row. It should not show up there: a Milestone (level 5) should only show Business Epics (level 4). In that system people link items as they like, so many items skip a level or more, and parents come from various sources.",
+"F10": "A child from another level or from no unit is counted, named, sized or listed, or a child on the level directly below is missing",
+"F11": "For an item above the Teams, Overall progress (done and total) counts only the items on the level directly below that name it as parent. An item from a lower or other level that also names it as parent changes neither number. When each counted child sits in exactly one unit the reader may open, the done and total of the unit rows add up to Overall.",
+"F12": "The check runs on prepared data with a known parent structure. It does not see a child held by more than one unit, where the sum is not promised, or whether every other screen that shows this item's progress gives the same numbers as the one checked.",
+"F13": "Under an item above the Teams, no unit row or named unit comes from any level other than the one directly below, and no item that no unit holds is counted or listed. Adding or removing such an item or unit leaves the item's progress, size, start and target dates and shown Teams unchanged.",
+"F14": "The check covers the figures and names it reads. It does not see whether every place that shows the item (lists, Deliveries, Active Work, details) was read, or whether a reader can tell why items that showed before are gone.",
+"F15": "The details of an item above the Teams list exactly the children its progress counts: the same items, as many as the Overall total, with as many done as Overall says.",
+"F16": "The check compares the two answers for one reader and one data set. It does not see how the dialog looks while loading or when loading fails, or a difference between the list and the number after a later data refresh.",
+"F17": "The details of an item above the Teams show no Work Items of Teams that sit below a skipped level, including when no item on the level directly below names it as parent: the dialog then does not fill the list with Team Work Items.",
+"F18": "The check sees that the Team Work Items are absent. It does not see whether an empty list reads to the user as correct rather than as missing data or a load failure.",
+"F19": "An item on the level right above the Teams shows the same progress and lists the same Work Items in its details as it did before the change.",
+"F2": "A reader can trust that an item above the Teams counts, lists and forecasts only from the level directly below it",
+"F20": "The check holds only for the prepared cases. It does not see every shape of real tracker data, such as parent links that reach across levels, that an existing instance may have relied on.",
+"F21": "A counted child in a unit the reader may not open is still included in the item's progress totals, and neither that child nor its unit is named to that reader, neither in the unit rows nor in the details.",
+"F22": "The check reads the answers it asks for with one restricted reader. It does not see every surface or role mix through which a hidden child or unit name could be shown.",
+"F3": "Progress of an item above the Teams counts only the items on the level directly below that name it as parent, so Overall equals the sum of its unit rows when every child sits in one unit the reader may open",
+"F4": "A unit on any other level, and an item that no unit holds, never shows up under an item above the Teams, nor in its size, its dates or its Teams",
+"F5": "The details of an item above the Teams list the same children its progress counts, and no Work Items of Teams that skip the levels in between",
+"F6": "An item right above the Teams shows its progress and lists its Work Items as before, and a child in a unit the reader may not open still counts without being named",
+"F7": "An item above the Teams counts, sizes, forecasts and lists only the items that name it as parent and are held by a unit on the level directly below",
+"F8": "List the items of a unit, and open the details of an item, on a level at least two above the Teams, whose stored children sit on the level directly below, on a lower level, on the same level and in no unit",
+"F9": "Progress, unit rows, size, dates, Teams at work and the details list hold exactly the children on the level directly below"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F7",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "bug-7031-items-jump-levels",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
