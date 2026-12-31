@@ -35,15 +35,14 @@ const ENTRY_FILES: ReadonlySet<string> = new Set([
 
 const CODE_FILE = /\.[cm]?[jt]sx?$/;
 const NOT_PRODUCTION =
-	/^src\/(tests|generated)\/|\.test\.|(Kit|Fixture)\.tsx?$/;
+	/(?:^src\/(?:tests|generated)\/)|\.test\.|(?:(?:Kit|Fixture)\.tsx?$)/;
 
 const UNIT_TERM_KEY = /^(TEAMS?|PORTFOLIOS?|WORK_ITEMS?|FEATURES?)$/;
 const UNIT_TERM_NAME = /^(teams?|portfolios?|workItems?|features?)$/;
 const UNIT_WORD = /\b(teams?|portfolios?)\b/i;
 
 /** A file that holds none of these can hold no breach, so it is not parsed. */
-const WORTH_PARSING =
-	/\b(teams?|portfolios?)\b|TERMINOLOGY_KEYS\s*(\?\.|\.)?\s*(\[\s*)?["'`]?(TEAM|PORTFOLIO|WORK_ITEM|FEATURE)|getTerm\s*(\?\.)?\s*\(\s*["'`]/i;
+const WORTH_PARSING = /team|portfolio|TERMINOLOGY_KEYS|getTerm/i;
 
 /** The names under which even a single word is shown to a user. */
 const SHOWN_TO_A_USER: ReadonlySet<string> = new Set([

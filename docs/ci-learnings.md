@@ -56,6 +56,7 @@ docker:S6506 ::: Dockerfile ::: \bcurl\s+(?!.*--proto)- ::: S6506 — curl may f
 typescript:S1874-tanstack ::: ts,tsx ::: \.(fetchQuery|prefetchQuery|ensureQueryData)\s*[<(] ::: S1874 — TanStack Query 5.108 deprecates `fetchQuery`, `prefetchQuery` and `ensureQueryData`. Call `queryClient.query(options)` (add `.catch(noop)` for a prefetch, `staleTime: 'static'` for ensure).
 pnpm:settings-in-package-json ::: json ::: ^\s*"pnpm"\s*:\s*\{ ::: pnpm settings (`overrides`, `onlyBuiltDependencies`, …) belong in `pnpm-workspace.yaml`. In `package.json` they break CI's `--frozen-lockfile` install.
 typescript:S5843 ::: ts,tsx ::: /(?:[^/|]*[^/|\s]\|(?=[^|\s])){15,} ::: S5843 — a regex with this many alternatives is over Sonar's complexity limit of 20. Put the words in a `Set` and look each word up.
+typescript:S5850 ::: ts,tsx ::: /\^(?:[^()|/\\\[\s]|\\.|\[[^\]]*\]|\([^()]*\))*\|(?!\^) ::: S5850 — the `^` binds to the first alternative only. Put each anchored alternative in its own group: `/(?:^a)|b/`, or `/^(?:a|b)/` when it should bind to all.
 <!-- LEDGER-CHECKS:END -->
 
 ## Frontend
