@@ -59,7 +59,7 @@ Always pass `-o json` and parse with `jq` (or `--query` for simple projections).
 | Create a Story / Bug | `az boards work-item create --type "User Story" --title "<title>" --description "<desc>" -o json` |
 | Link new item to parent Epic | `az boards work-item relation add --id <new-id> --relation-type parent --target-id <epic-id>` |
 | State transition | `az boards work-item update --id <id> --state Active` |
-| State transition with reason | `az boards work-item update --id <id> --state Resolved --reason "Fixed and verified"` |
+| State transition with reason | `az boards work-item update --id <id> --state Resolved --reason "Fixed"` (a Bug accepts `Fixed`; `Fixed and verified` is refused. Without `--reason`, ADO fills in its default) |
 | Add a discussion comment | `az boards work-item update --id <id> --discussion "Pushed abc1234..def5678 on branch feat/foo"` |
 | Set tags (overwrites!) | `az boards work-item update --id <id> --fields "System.Tags=Release Notes; community"` |
 | Re-title / re-describe | `az boards work-item update --id <id> --title "<new>" --description "<new>"` |
