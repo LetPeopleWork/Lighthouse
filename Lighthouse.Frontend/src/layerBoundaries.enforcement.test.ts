@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, posix, resolve } from "node:path";
@@ -35,24 +41,130 @@ const ALLOWED_LEAKS = [
 	"src/utils/deliveries/deliveryArchivedRefusal.ts → src/services/Api/ApiError.ts",
 ];
 
-interface BoundaryViolation {
-	details: { from_path: string; to_path: string };
+/**
+ * Every import from a test, or from a kit in `src/tests`, that reaches past a module's public
+ * entries, as it stands today. It shrinks the same way as the list above.
+ */
+const ALLOWED_DEEP_TEST_IMPORTS = [
+	"src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx → src/modules/forecasting/backtest/BacktestForecaster.tsx",
+	"src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx → src/modules/forecasting/backtest/BacktestResultDisplay.tsx",
+	"src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx → src/modules/forecasting/manual/ManualForecaster.tsx",
+	"src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx → src/modules/forecasting/new-items/NewItemForecaster.tsx",
+	"src/modules/flow-metrics/LeafUnitMetricsOutsideTheTab.test.tsx → src/modules/forecasting/reality-check/ForecastRealityCheck.tsx",
+	"src/modules/flow-metrics/charts/forecast/useForecastReads.test.ts → src/modules/forecasting/backtest/BacktestResult.ts",
+	"src/modules/reports/unit/print/PrintedMetricsReport.lost.test.tsx → src/modules/flow-metrics/charts/useChartUnit.ts",
+	"src/pages/Common/MetricsView/BaseMetricsView.test.tsx → src/modules/flow-metrics/charts/predictability/PredictabilityBody.tsx",
+	"src/pages/Portfolios/Detail/PortfolioDetail.reportsTab.test.tsx → src/modules/reports/unit/ReportView.tsx",
+	"src/pages/Portfolios/Detail/PortfolioDetail.reportsTab.test.tsx → src/modules/reports/unit/ReportsTab.tsx",
+	"src/pages/Teams/Detail/TeamDetail.reportsTab.test.tsx → src/modules/reports/unit/ReportView.tsx",
+	"src/pages/Teams/Detail/TeamDetail.reportsTab.test.tsx → src/modules/reports/unit/ReportsTab.tsx",
+	"src/pages/Units/Detail/UnitAddress.test.tsx → src/modules/reports/unit/ReportView.tsx",
+	"src/pages/Units/Detail/UnitAddress.test.tsx → src/modules/reports/unit/ReportsTab.tsx",
+	"src/pages/Units/Detail/UnitDetail.anyLevel.test.tsx → src/modules/reports/unit/ReportsTab.tsx",
+	"src/tests/BulkReportsTestKit.tsx → src/modules/reports/all/ReportsPage.tsx",
+	"src/tests/BulkReportsTestKit.tsx → src/modules/reports/models/ReportsAcrossOwners.ts",
+	"src/tests/ChangedMetricsReportKit.tsx → src/modules/reports/models/Report.ts",
+	"src/tests/ChangedMetricsReportKit.tsx → src/modules/reports/unit/ReportView.tsx",
+	"src/tests/ChangedMetricsReportKit.tsx → src/modules/reports/unit/ReportsTab.tsx",
+	"src/tests/MetricsReportKit.tsx → src/modules/reports/all/ReportsPage.tsx",
+	"src/tests/MetricsReportKit.tsx → src/modules/reports/models/Report.ts",
+	"src/tests/MetricsReportKit.tsx → src/modules/reports/unit/ReportView.tsx",
+	"src/tests/MetricsReportKit.tsx → src/modules/reports/unit/ReportsTab.tsx",
+	"src/tests/PrintedMetricsReportKit.tsx → src/modules/reports/all/ReportsPage.tsx",
+	"src/tests/PrintedMetricsReportKit.tsx → src/modules/reports/unit/ReportView.tsx",
+	"src/tests/PrintedMetricsReportKit.tsx → src/modules/reports/unit/ReportsTab.tsx",
+	"src/tests/PrintedMetricsReportKit.tsx → src/modules/reports/unit/print/reportPrintRoutes.tsx",
+	"src/tests/RealityCheckFixture.tsx → src/modules/forecasting/reality-check/ForecastRealityCheck.tsx",
+	"src/tests/ReportPrintTestKit.tsx → src/modules/reports/models/Report.ts",
+	"src/tests/ReportPrintTestKit.tsx → src/modules/reports/unit/ReportView.tsx",
+	"src/tests/ReportPrintTestKit.tsx → src/modules/reports/unit/ReportsTab.tsx",
+	"src/tests/ReportPrintTestKit.tsx → src/modules/reports/unit/print/ReportPrintPage.tsx",
+	"src/tests/ReportPrintTestKit.tsx → src/modules/reports/unit/print/ReportsPrintPage.tsx",
+	"src/tests/ReportPrintTestKit.tsx → src/modules/reports/unit/print/reportPrintRoutes.tsx",
+	"src/tests/ReportPrintTestKit.tsx → src/modules/reports/unit/reportOwner.ts",
+	"src/tests/ReportSectionsTestKit.tsx → src/modules/reports/models/Report.ts",
+	"src/tests/ReportSectionsTestKit.tsx → src/modules/reports/reportAnswers.ts",
+	"src/tests/ReportSectionsTestKit.tsx → src/modules/reports/unit/print/ReportPrintDocument.tsx",
+	"src/tests/ReportSectionsTestKit.tsx → src/modules/reports/unit/wizard/reportTypes.ts",
+	"src/tests/ReportSectionsTestKit.tsx → src/modules/reports/unit/wizard/thenAndNow/thenAndNowDraft.ts",
+	"src/tests/ReportSectionsTestKit.tsx → src/modules/reports/unit/wizard/useNotesInPdf.ts",
+	"src/tests/ReportsTestKit.tsx → src/modules/reports/models/Report.ts",
+	"src/tests/ReportsTestKit.tsx → src/modules/reports/models/thenAndNowReport.ts",
+	"src/tests/ReportsTestKit.tsx → src/modules/reports/unit/reportOwner.ts",
+	"src/tests/SectionsOfAMadeUpType.tsx → src/modules/reports/models/Report.ts",
+	"src/tests/SectionsOfAMadeUpType.tsx → src/modules/reports/unit/wizard/notesInPdf.ts",
+	"src/tests/SectionsOfAMadeUpType.tsx → src/modules/reports/unit/wizard/sections/newSectionId.ts",
+	"src/tests/SectionsOfAMadeUpType.tsx → src/modules/reports/unit/wizard/sections/reportTypeSections.ts",
+	"src/tests/SectionsOfAMadeUpType.tsx → src/modules/reports/unit/wizard/sections/sectionOrder.ts",
+	"src/tests/SectionsOfAMadeUpType.tsx → src/modules/reports/unit/wizard/sections/sectionsStepOf.ts",
+	"src/tests/SectionsOfAMadeUpType.tsx → src/modules/reports/unit/wizard/useNotesInPdf.ts",
+	"src/tests/flowMetricsFromService.ts → src/modules/flow-metrics/reads/flowItemFields.ts",
+	"src/tests/flowMetricsFromService.ts → src/modules/flow-metrics/reads/metricTotal.ts",
+	"src/tests/flowMetricsHarness.ts → src/modules/flow-metrics/charts/chartUnit.ts",
+	"src/tests/flowMetricsHarness.ts → src/modules/flow-metrics/reads/metricRead.ts",
+	"src/tests/overTimeWidgetsOnService.tsx → src/modules/flow-metrics/charts/chartUnit.ts",
+	"src/tests/overTimeWidgetsOnService.tsx → src/modules/flow-metrics/charts/overTime/usePercentilesOverTimeChart.tsx",
+	"src/tests/overTimeWidgetsOnService.tsx → src/modules/flow-metrics/charts/overTime/useProcessBehaviourOverTimeChart.tsx",
+	"src/tests/overTimeWidgetsOnService.tsx → src/modules/flow-metrics/charts/overTime/useWithinSleOverTimeChart.tsx",
+	"src/tests/overTimeWidgetsOnService.tsx → src/modules/flow-metrics/charts/standAloneChart.ts",
+	"src/tests/overTimeWidgetsOnService.tsx → src/modules/flow-metrics/reads/metricRead.ts",
+];
+
+/** The one file that creates the modules' API ports, and so names each by its own file. */
+const API_PORT_WIRING = "src/services/Api/ApiServiceContext.ts";
+
+const MODULE_API_PORT = /^src\/modules\/[^/]+\/[^/]+Api\.ts$/;
+
+/** The entries tests may use beside `index.ts`: samples and helpers, and the API port. */
+const TEST_ENTRIES = ["testing.ts", "*Api.ts"];
+
+const TEST_IMPORTER = /(\.(test|spec)\.[tj]sx?$|^src\/tests\/)/;
+
+interface Finding {
+	rule: string;
+	details: {
+		from_path?: string;
+		to_path?: string;
+		path?: string;
+		reason?: string;
+	};
 }
 
 const bySortOrder = (a: string, b: string): number => a.localeCompare(b);
 
 const slashed = (path: string): string => path.replaceAll("\\", "/");
 
-const toEntry = ({ details }: BoundaryViolation): string =>
-	`${slashed(details.from_path)} → ${slashed(details.to_path)}`;
+/** An import is named by both ends; a file no zone holds is named by itself. */
+const toEntry = ({ rule, details }: Finding): string => {
+	if (details.from_path && details.to_path) {
+		return `${slashed(details.from_path)} → ${slashed(details.to_path)}`;
+	}
+	if (details.path) {
+		return slashed(details.path);
+	}
+	throw new Error(
+		`The boundary check reported a finding with no file: ${rule}`,
+	);
+};
+
+const entriesOf = (findings: Finding[]): string[] =>
+	findings.map(toEntry).sort(bySortOrder);
+
+const reachesPastAnEntry = ({ details }: Finding): boolean =>
+	details.reason === "internal_file";
+
+const isApiPortWiring = (finding: Finding): boolean =>
+	reachesPastAnEntry(finding) &&
+	slashed(finding.details.from_path ?? "") === API_PORT_WIRING &&
+	MODULE_API_PORT.test(slashed(finding.details.to_path ?? ""));
 
 const realConfig = join(frontendRoot, ".fallowrc.json");
 
 /**
- * Runs the boundary check over a project root; one entry per leaking file pair.
+ * Runs the boundary check over a project root.
  * Anything but "no violations" (0) or "violations found" (1) is a failed run, never an empty result.
  */
-const findLeaks = (root: string, config: string = realConfig): string[] => {
+const runCheck = (root: string, config: string, scope: string[]): Finding[] => {
 	const launcher = nodeRequire.resolve("fallow/bin/fallow");
 	const run = spawnSync(
 		process.execPath,
@@ -61,7 +173,7 @@ const findLeaks = (root: string, config: string = realConfig): string[] => {
 			"architecture",
 			"--only-rules",
 			"boundaries",
-			"--production",
+			...scope,
 			"-r",
 			root,
 			"-c",
@@ -87,7 +199,7 @@ const findLeaks = (root: string, config: string = realConfig): string[] => {
 		);
 	}
 
-	let report: { findings?: BoundaryViolation[] };
+	let report: { findings?: Finding[] };
 	try {
 		report = JSON.parse(run.stdout);
 	} catch {
@@ -109,8 +221,45 @@ const findLeaks = (root: string, config: string = realConfig): string[] => {
 		);
 	}
 
-	return report.findings.map(toEntry).sort(bySortOrder);
+	return report.findings;
 };
+
+/** One entry per leak in the production files: a leaking file pair, or a file no zone holds. */
+const findLeaks = (root: string, config: string = realConfig): string[] =>
+	entriesOf(
+		runCheck(root, config, ["--production"]).filter(
+			(finding) => !isApiPortWiring(finding),
+		),
+	);
+
+/**
+ * The real configuration with the test entries opened and the layer rules taken out. A layer
+ * rule would otherwise report a test's import in place of the entry it reaches past.
+ */
+const configForTests = (): string => {
+	const config = JSON.parse(readFileSync(realConfig, "utf8"));
+	const modules = config.boundaries.zones.find(
+		(zone: { name: string }) => zone.name === "modules",
+	);
+	modules.publicFiles = [...(modules.publicFiles ?? []), ...TEST_ENTRIES];
+	config.boundaries.rules = [];
+	delete config.$schema;
+
+	const path = join(temporaryFolder(), ".fallowrc.json");
+	writeFileSync(path, JSON.stringify(config));
+
+	return path;
+};
+
+/** One entry per import from a test or a kit that reaches past a module's entries. */
+const findDeepTestImports = (root: string): string[] =>
+	entriesOf(
+		runCheck(root, configForTests(), []).filter(
+			(finding) =>
+				reachesPastAnEntry(finding) &&
+				TEST_IMPORTER.test(slashed(finding.details.from_path ?? "")),
+		),
+	);
 
 /** What is left of `entries` after taking away one match for each item of `removed`. */
 const without = (entries: string[], removed: string[]): string[] => {
@@ -140,10 +289,16 @@ const describeDrift = (drift: ReturnType<typeof compareWithAllowList>) =>
 
 const trees: string[] = [];
 
+const temporaryFolder = (): string => {
+	const folder = mkdtempSync(join(tmpdir(), "layer-boundaries-"));
+	trees.push(folder);
+
+	return folder;
+};
+
 /** Writes a small project to a throwaway folder, removed after each test. */
 const projectWith = (files: Record<string, string>): string => {
-	const root = mkdtempSync(join(tmpdir(), "layer-boundaries-"));
-	trees.push(root);
+	const root = temporaryFolder();
 
 	for (const [path, content] of Object.entries(files)) {
 		mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -189,6 +344,19 @@ const importingAlongsideControl = (importer: string, target: string): string =>
 		...importFiles(control.importer, control.target),
 	});
 
+const projectImporting = (pairs: [importer: string, target: string][]) =>
+	projectWith(
+		Object.assign(
+			{},
+			...pairs.map(([importer, target]) => importFiles(importer, target)),
+		),
+	);
+
+const entries = (pairs: [importer: string, target: string][]): string[] =>
+	pairs
+		.map(([importer, target]) => `${importer} → ${target}`)
+		.sort(bySortOrder);
+
 const leaksUnder = (layer: string, entries: string[]): string[] =>
 	entries.filter((entry) => entry.startsWith(`src/${layer}/`));
 
@@ -201,9 +369,23 @@ describe("the frontend layers", () => {
 
 	describe("today's leaks", () => {
 		let leaksToday: string[] = [];
+		let deepTestImportsToday: string[] = [];
 
 		beforeAll(() => {
 			leaksToday = findLeaks(frontendRoot);
+			deepTestImportsToday = findDeepTestImports(frontendRoot);
+		});
+
+		it("lets tests and kits reach past a module's entries only in the listed places, and in all of them", () => {
+			const drift = compareWithAllowList(
+				deepTestImportsToday,
+				[...ALLOWED_DEEP_TEST_IMPORTS].sort(bySortOrder),
+			);
+
+			expect(drift, describeDrift(drift)).toEqual({
+				newcomers: [],
+				stale: [],
+			});
 		});
 
 		it("lets components reach into pages and modules only in the nine listed places, and in all of them", () => {
@@ -417,6 +599,108 @@ describe("the frontend layers", () => {
 				newcomers: [`${importer} → ${target}`],
 				stale: [],
 			});
+		});
+	});
+
+	describe("a module used past its index.ts", () => {
+		const inner = "src/modules/billing/inner.ts";
+
+		it("is refused from a page, another module, a file directly in src, a type-only import and for testing.ts, and not through the index", () => {
+			const refused: [string, string][] = [
+				["src/pages/Page.tsx", inner],
+				["src/modules/shipping/Neighbour.ts", "src/modules/billing/other.ts"],
+				["src/App.tsx", "src/modules/billing/forApp.ts"],
+				["src/pages/Nested.tsx", "src/modules/billing/nested/index.ts"],
+				["src/pages/Sample.tsx", "src/modules/billing/testing.ts"],
+			];
+			const typeOnly = "src/pages/Typed.ts";
+			const typed = "src/modules/billing/types.ts";
+			const root = projectImporting([
+				...refused,
+				["src/modules/shipping/User.ts", "src/modules/billing/index.ts"],
+				["src/pages/Proper.tsx", "src/modules/billing/index.ts"],
+			]);
+			writeFileSync(
+				join(root, typeOnly),
+				`import type { Shape } from "${specifierFrom(typeOnly, typed)}";\nexport const used: Shape = 1;\n`,
+			);
+			writeFileSync(join(root, typed), "export type Shape = number;\n");
+
+			expect(findLeaks(root)).toEqual(entries([...refused, [typeOnly, typed]]));
+		});
+
+		it("lets the file that creates the API ports name a module's port, and nothing else", () => {
+			const wiring = "src/services/Api/ApiServiceContext.ts";
+			const port = "src/modules/billing/BillingApi.ts";
+			const refused: [string, string][] = [
+				[wiring, inner],
+				[wiring, "src/modules/billing/nested/NestedApi.ts"],
+				["src/services/Other.ts", port],
+			];
+			const root = projectWith({
+				...importFiles("src/services/Other.ts", port),
+				...importFiles(refused[1][0], refused[1][1]),
+				[inner]: "export const value = 1;\n",
+				[wiring]: [
+					importStatement(wiring, port, "value"),
+					importStatement(wiring, inner, "value as inside"),
+					importStatement(wiring, refused[1][1], "value as nested"),
+					"export const used = [value, inside, nested];\n",
+				].join(""),
+			});
+
+			expect(findLeaks(root)).toEqual(entries(refused));
+		});
+
+		it("lets a test use the index, testing.ts and the API port, and its own module's tests anything", () => {
+			const pageTest = "src/pages/Page.test.tsx";
+			const refused: [string, string][] = [
+				[pageTest, inner],
+				["src/tests/Kit.ts", inner],
+				["src/hooks/useThing.test.ts", inner],
+			];
+			const root = projectWith({
+				...importFiles("src/modules/billing/own.test.ts", inner),
+				...importFiles("src/tests/Kit.ts", inner),
+				...importFiles("src/hooks/useThing.test.ts", inner),
+				"src/modules/billing/index.ts": "export const value = 1;\n",
+				"src/modules/billing/testing.ts": "export const value = 1;\n",
+				"src/modules/billing/BillingApi.ts": "export const value = 1;\n",
+				[pageTest]: [
+					importStatement(pageTest, "src/modules/billing/index.ts", "value"),
+					importStatement(
+						pageTest,
+						"src/modules/billing/testing.ts",
+						"value as sample",
+					),
+					importStatement(
+						pageTest,
+						"src/modules/billing/BillingApi.ts",
+						"value as port",
+					),
+					importStatement(pageTest, inner, "value as inside"),
+					"export const used = [value, sample, port, inside];\n",
+				].join(""),
+			});
+
+			expect(findDeepTestImports(root)).toEqual(entries(refused));
+		});
+	});
+
+	describe("a file no layer holds", () => {
+		it("is refused by name, in a new folder of src and directly in src/modules", () => {
+			const root = projectWith({
+				"src/workers/sync.ts": "export const value = 1;\n",
+				"src/modules/loose.ts": "export const value = 1;\n",
+				"src/pages/Page.tsx": "export const value = 1;\n",
+				"public/serviceWorker.js": "export const value = 1;\n",
+				"tooling.config.ts": "export default 1;\n",
+			});
+
+			expect(findLeaks(root)).toEqual([
+				"src/modules/loose.ts",
+				"src/workers/sync.ts",
+			]);
 		});
 	});
 
