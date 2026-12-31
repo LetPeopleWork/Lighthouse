@@ -2,6 +2,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
@@ -135,6 +136,18 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var item = (await connector.GetWorkItemsForTeam(AUnitReading(TheWorkflowPath), CancellationToken.None)).Single();
 
             Assert.That((item.Order, item.ParentReferenceId), Is.EqualTo((string.Empty, string.Empty)));
+        }
+
+        [Test]
+        public async Task AMoveBetweenTwoRefreshes_IsKeptOnlyAsTheCardTellsIt()
+        {
+            AFeatureBoardWith("id: LH1-1\ntitle: A\nstatus: done\ntransitions:\n  - { to: next, at: 2026-11-02T09:00:00Z }\n  - { to: done, at: 2026-11-05T09:00:00Z }");
+            var item = (await connector.GetWorkItemsForTeam(AUnitReading(TheWorkflowPath), CancellationToken.None)).Single();
+            var timeOfTheRefresh = new DateTime(2026, 11, 20, 0, 0, 0, DateTimeKind.Utc);
+
+            var kept = WorkItemTransitionWriter.WithSyncDeltaTransition(connector, AConnection(), item, [.. item.SyncedTransitions], "Next", timeOfTheRefresh);
+
+            Assert.That(kept.Select(move => (move.ToState, move.TransitionedAt)), Is.EqualTo(new[] { ("Next", OnDay(2, 9)), ("Done", OnDay(5, 9)) }));
         }
 
         [Test]
