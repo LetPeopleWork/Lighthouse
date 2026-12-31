@@ -11,7 +11,7 @@ This repo is public. Do not write customer, partner or reporter names into this 
 ## Where we stand (2026-12-31)
 
 DISCUSS, DESIGN and DEVOPS are done for F1 to F3; F4 is an outline and has left this Epic (D35). The documents are on `main`.
-The maintainer started DELIVER on 2026-12-31. F1 (Story #6979) was built the same day as a proof of concept (D37): the backfill, the checker and a skill are on `main` of `kanban-as-code`, and the cards are in `lighthouse-backlog`. Not built: the pre-commit hook and the repair skill (D32). Next is F2, on the full route. The F1 design was reviewed again on 2026-12-28 and corrected; the F2 and F3 fixes were not reviewed again.
+The maintainer started DELIVER on 2026-12-31. F1 (Story #6979) was built the same day as a proof of concept (D37): the backfill, the checker and a skill are on `main` of `kanban-as-code`, and the cards are in `lighthouse-backlog`. The checker runs in CI and as a pre-commit hook there. Not built: the repair skill (D32). F2 (Story #6980) is in progress on the full route: its design was brought up to date on 2026-12-31, and F2-S1 is next. The F1 design was reviewed again on 2026-12-28 and corrected; the F2 and F3 fixes were not reviewed again.
 
 ## The request, unchanged
 
@@ -96,11 +96,25 @@ Added by the maintainer on the same day:
 | D37 | (2026-12-31) The tools in `kanban-as-code` start as a **proof of concept**: they must work, but they will change, so they are written directly, without nwdes, oracles, reviews and EXAMINE. This replaces the profile of D34 for F1. What we build **in Lighthouse** (F2 and Story #6983) stays production ready and takes the full route. |
 | D38 | (2026-12-31) F3 (Story #6981) first keeps **both** up to date, ADO and the cards, because we use both for some time. ADO stays the driver. With the switch (Story #6982) this changes to `lighthouse-backlog` only. This replaces the trial workflow of Q5. |
 | D39 | (2026-12-31, proposed) Attachments above 5 MB can stay in ADO and are only linked; the mapping lists them. Five files of two items are left there, which brings the attachments from 94 MB to about 20 MB. |
-| D40 | (2026-12-31) `lighthouse-backlog` was first created in git's SHA-256 format, which the git library cannot read. It was replaced by a repository in the SHA-1 format; the first one is now `lighthouse-backlog-sha256` and can be deleted. |
+| D40 | (2026-12-31) `lighthouse-backlog` was first created in git's SHA-256 format, which the git library cannot read. It was replaced by a repository in the SHA-1 format; the first one is deleted. The message for such a repository is tested with a throwaway repository on the test machine. |
 | D41 | (2026-12-31) The sketches of the F2 connection form and the workflow picker are confirmed as they are in the F2 design. |
 | D42 | (2026-12-31) The git library is tried **on Linux only** before F2-S1. The maintainer tries Windows and macOS later through CI. This narrows the F2 design, which wanted all three first. |
 | D43 | (2026-12-31) F2-S1 runs in AFK mode with the `thorough` profile (opus / sonnet), mutation testing for the slice, and a push. It holds after this slice. |
-| D44 | (2026-12-31) `kanban-as-code` never names Lighthouse: not in tools, skills, examples or documents. Lighthouse and `lighthouse-backlog` may name `kanban-as-code`. |
+| D44 | (2026-12-31) `kanban-as-code` never names Lighthouse: not in tools, skills, examples or documents. Lighthouse and `lighthouse-backlog` may name `kanban-as-code`. The two mentions on its website (`site/index.html`) stay for now. |
+
+## Not tried yet, to try at the end of the Epic
+
+The maintainer creates throwaway repositories on Azure DevOps, GitHub and GitLab for this. Add a line whenever something is left untried.
+
+| What | Why it can differ |
+|---|---|
+| A token on GitHub, GitLab and Azure DevOps | the user name git wants next to a token differs per host |
+| A real redirect, for example a renamed repository, and a GitLab address without `.git` | hosts redirect in different ways |
+| A repository in the SHA-256 format on GitHub | so far only tried with a local one |
+| Windows, through CI | native library |
+| macOS, through CI | the native library must be signed |
+| The single-file Standalone build on all three systems | the native library must be found inside the one file |
+| The container image with a read-only disk, with the final code | the trial used a small program |
 
 Carried over from today's rules: **only the maintainer moves an Epic.** Nothing in this Epic changes that.
 

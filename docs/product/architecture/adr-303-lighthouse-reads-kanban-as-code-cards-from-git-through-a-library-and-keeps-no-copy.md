@@ -14,7 +14,8 @@ git installed.
    other form is refused before the library sees it: `ssh`, `git`, `file`, plain paths, and an address with a user name or
    password in it, which would be stored unencrypted. Addresses inside the company network are allowed on purpose, because
    that is where many git servers are.
-   The token is never sent to another host or over `http` after a redirect.
+   The library keeps the git part only. **Every byte goes through .NET's own HTTP client**, which the library supports as a
+   transport of our own. Redirects are not followed, so the token has no second host to go to.
 2. Each read fetches one branch into a new temporary folder without a checkout, reads the files from the commit, and
    deletes the folder. By default nothing is kept between reads.
 3. Such a fetch stops after 60 seconds or 200 MB. For larger repositories a connection can **keep a local copy**: a cache
@@ -44,12 +45,25 @@ that stops answering: the library's progress callback cannot stop a fetch that r
 | More than the size limit, or a slow server past the time limit | the progress callback stops the fetch at once |
 | **A server that accepts the connection and stays silent** | **cannot be stopped.** The fetch has to run on a thread of its own that is left behind at the limit |
 
-So the reader first asks the server for its list of branches with .NET's own HTTP client, which has working time limits and shows
-redirects, a refused token and the SHA-256 format before the library is used. The thread of its own covers what is left: a server
-that goes silent in the middle of the download. The single-file Standalone build, Windows and macOS are tried later through CI.
+**Third trial, 2026-12-31, on Linux**, with all traffic going through .NET's HTTP client:
+
+| Case | Result |
+|---|---|
+| Open repository, right token, our public repository on GitHub | read |
+| Server silent from the start, or in the middle of the download | stops at the limit |
+| Redirect | not followed, nothing is sent to the new address |
+| Wrong token, or none | one answer, 401 |
+| More than the size limit | stops |
+| SHA-256 repository | "unknown object format", as before |
+
+This solves the silent server without a thread that is left behind. It also uses the machine's certificates and proxy settings
+like the rest of Lighthouse. **Not tried yet:** Windows, macOS, the single-file Standalone build, and real tokens on GitHub,
+GitLab, Bitbucket and Azure DevOps. The first three are tried through CI.
 
 ## Rejected
 
+- **The library's own network code:** a server that goes silent holds its thread for as long as the process runs. A first request of
+  our own and a thread that may be left behind would work around it. This is the way back if our transport fails on a platform.
 - **The `git` program:** Standalone users may not have it, and the image would grow.
 - **The API of each host:** one adapter per host, and one call per card on some of them.
 - **A local copy for every connection:** faster, but it needs storage that survives, cleaning up, and care with several
