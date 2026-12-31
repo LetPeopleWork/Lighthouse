@@ -4,14 +4,14 @@
 **Waves**: DISCUSS (2026-12-24). DISCOVER, DIVERGE and a DISCUSS for the standard itself ran on 2026-11-25 in the
 private organization repo. DISCOVER ended with "more evidence needed": there is no proof of demand yet, and this
 Epic is a deliberate small bet that also produces a working demo.
-**Size**: L. Four nwdes features, delivered in order.
+**Size**: L. Three nwdes features (F1 to F3), delivered in order. F4, the switch away from ADO, is no longer part of this Epic (D35).
 
 This repo is public. Do not write customer, partner or reporter names into this file.
 
-## Where we stand (2026-12-24)
+## Where we stand (2026-12-31)
 
-DISCUSS, DESIGN and DEVOPS are done for F1 to F3; F4 is an outline until F3 is delivered. The documents are on `main`.
-DELIVER has not started; it starts when the maintainer says so. First is F1 (Story #6979), with the `standard` profile (D34). It has no UI to sketch. The F1 design was reviewed again on 2026-12-28 and corrected; the F2 and F3 fixes were not reviewed again.
+DISCUSS, DESIGN and DEVOPS are done for F1 to F3; F4 is an outline and has left this Epic (D35). The documents are on `main`.
+The maintainer started DELIVER on 2026-12-31. First is F1 (Story #6979), with the `standard` profile (D34). It has no UI to sketch. The F1 design was reviewed again on 2026-12-28 and corrected; the F2 and F3 fixes were not reviewed again.
 
 ## The request, unchanged
 
@@ -91,6 +91,7 @@ Added by the maintainer on the same day:
 | D32 | The checker also runs as a pre-commit hook in `lighthouse-backlog`, and a skill lets agents check cards and repair them. |
 | D33 | (2026-12-28) Kanban as Code stays **hidden in Lighthouse** until v1 of the standard is settled: we test and extend it internally first. A server setting, `Preview__KanbanAsCode`, switches it on. It is off in every published build, `dev-latest` included, and on in a local development run. Our own instances set it in their docker command. No docs, screenshots, release notes, website line or usage-data event until then. |
 | D34 | (2026-12-28) F1 will be delivered with the `standard` rigor profile for all five slices. Its tools stay in the public `kanban-as-code` repo. Work there happens on `main`, as in Lighthouse, without a branch. |
+| D35 | (2026-12-31) The switch away from ADO (F4, Story #6982) is **not part of this Epic**. The Story has no parent now. The maintainer starts it later, once they are happy with F1 to F3. Until then ADO stays the source of truth. |
 
 Carried over from today's rules: **only the maintainer moves an Epic.** Nothing in this Epic changes that.
 
@@ -263,7 +264,7 @@ DESIGN: `f3-nwave-moves-cards/design.md`.
 Until F4, a card moved by F3 would be overwritten by the next backfill, because ADO is still the source of truth. F3 is
 therefore tried on a separate trial workflow with its own key and folder, which the backfill never touches (Q5).
 
-### F4. Switch away from ADO (Story #6982)
+### F4. Switch away from ADO (Story #6982, not in this Epic, D35)
 
 Outline: `f4-switch/design.md`.
 
@@ -291,7 +292,7 @@ Files that use ADO today: `.claude/commands/` `ado-sync.md`, `afk.md`, `continuo
    the URL or the token.
 3. They compare the numbers with ADO. If they differ, they fix the backfill or the connector and compare again.
 4. They let nWave move the cards.
-5. They run the backfill a last time, and stop using ADO.
+5. Later, outside this Epic (D35), they run the backfill a last time, and stop using ADO.
 
 Emotion: not supplied.
 

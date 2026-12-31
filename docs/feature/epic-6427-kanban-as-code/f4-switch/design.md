@@ -1,6 +1,6 @@
 # F4: switch away from ADO (outline)
 
-Story #6982. This is an outline on purpose: the details depend on how F3 works in daily use. It gets its full design when F3 is delivered.
+Story #6982. Not part of Epic #6427 any more (D35): the maintainer starts it once they are happy with F1 to F3. This is an outline on purpose: the details depend on how F3 works in daily use. It gets its full design when F3 is delivered.
 
 | Uses ADO today | Becomes | Slice |
 |---|---|---|
