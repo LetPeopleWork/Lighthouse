@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import SnackbarErrorHandler from "../../../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import { Delivery } from "../../../../../models/Delivery";
 import type { IFeature } from "../../../../../models/Feature";
@@ -27,7 +27,6 @@ import {
 	PREMIUM,
 } from "./DeliveryDialogTestKit";
 import { createFeature, datedInProject } from "./DeliverySourceTabFixture";
-import { timelineViewStore } from "./timeline/timelineView";
 
 vi.mock("../../../../../hooks/useLicenseRestrictions", () => ({
 	useLicenseRestrictions: () => ({ licenseStatus: PREMIUM }),
@@ -220,6 +219,8 @@ const pickTheRelease = async () => {
 	);
 };
 
+// The choice of what the timeline shows is remembered. Pressing the pressed choice again keeps it, so this
+// works whatever was chosen before.
 const showTheTeamsOnTheTimeline = async () => {
 	await userEvent.click(await screen.findByText("Autumn launch"));
 	await userEvent.click(
@@ -238,12 +239,6 @@ const theOutsider = async () =>
 	(await screen.findByText(/^A Team from outside/)).textContent;
 
 const RETRY = "Close this dialog and open it again to retry.";
-
-beforeEach(() => {
-	localStorage.clear();
-	// The timeline remembers what was last shown outside React, so it would outlive a test.
-	timelineViewStore.forget();
-});
 
 describe.each([
 	{ level: 3, unit: "Strategy", items: "Goals" },

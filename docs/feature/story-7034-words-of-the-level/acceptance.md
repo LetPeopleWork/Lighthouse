@@ -105,7 +105,7 @@ Open the dialog and the release tab of a level-3 unit while the levels load or c
 ```
 
 ```text
-Level 3: Couldn't load the items., and the release sentence holds no unit or item word and no gap. Level 2: Couldn't load this Programme's Epics.
+Level 3: Couldn't load the items. Close this dialog and open it again to retry., and the release sentence holds no unit or item word and no gap. Level 2: Couldn't load this Programme's Epics. Close this dialog and open it again to retry.
 ```
 
 ```text
@@ -163,15 +163,15 @@ None.
 P4
 
 ```text
-Give the rule of the word check planted sources that read the terms or type a unit word, and sources that only look like it, in ordinary and exempt files.
+Give the word check planted sources and planted project folders: reads and typed words, look-alikes, exempt files, a list of files that may still break it, and texts allowed in one file.
 ```
 
 ```text
-Each read and each typed word is found; comments, names, module paths, console and error arguments, texts allowed to stay and exempt files are let through.
+Each read and typed word is found and look-alikes and exempt files are let through. An unlisted file that breaks the check is new, also in a nested folder. A listed file that still breaks it may wait; one that is clean or gone is stale, and so is an allowed text its file no longer holds. A tree that cannot be read fails.
 ```
 
 ```text
-A developer who goes around the one entry point gets a failing check.
+A developer who goes around the one entry point gets a failing check, and an entry that is no longer needed has to go.
 ```
 
 ##### Disposition
@@ -180,10 +180,10 @@ Tested
 
 Lighthouse\.Frontend\/src\/tests\/unitWordsRule\.test\.ts
 
-findUnitWords planted sources
+findUnitWords planted sources and findUnitWordDrift planted projects
 
 ```text
-The tree scan leaves a folder out or the list of offenders is allowed to grow; the scan and its list are the crafter's test.
+A file is added to the list: the pinned number of entries and the run over the real tree are in the check over the whole tree, which the crafter writes because its list changes in later slices.
 ```
 
 ###### Obligations
