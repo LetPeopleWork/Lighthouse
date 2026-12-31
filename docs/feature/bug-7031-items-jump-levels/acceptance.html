@@ -382,6 +382,172 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Ask for the parent&#x27;s address from an item link that ends with the item&#x27;s own reference: a key, a number, a parameter, and a link that has the reference in two places
+</code></pre>
+
+<pre><code>The item&#x27;s link with the parent&#x27;s reference in place of the item&#x27;s own at the end, and nothing else changed
+</code></pre>
+
+<pre><code>A reader opens an unknown parent in the tracker from its reference
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/parentAddress.test.ts</p>
+
+<p>The address of a parent known only by its reference takes the place of the item&#x27;s own reference in a link</p>
+
+<pre><code>A link is made or refused either way where the item&#x27;s reference follows a hyphen or an underscore, or where the parent&#x27;s reference holds characters an address cannot carry
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Ask for the parent&#x27;s address when the item&#x27;s link ends with a longer number or key, goes on after the reference, is missing, belongs to an item without a reference, is the bare reference, or runs a script
+</code></pre>
+
+<pre><code>No address
+</code></pre>
+
+<pre><code>A reader is never sent to a wrong page; the reference is plain text
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/parentAddress.test.ts</p>
+
+<p>The address of a parent known only by its reference is not made up when the item&#x27;s link</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Show an item whose own link ends with its reference and whose parent is unknown in the Feature list, the Refinement list, the items dialog and the report
+</code></pre>
+
+<pre><code>In each of the four places the parent&#x27;s reference leads to the item&#x27;s address with the parent&#x27;s reference in place of its own
+</code></pre>
+
+<pre><code>A reader can open an unknown parent from every place that shows a parent
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/ParentWorkItemCell.test.tsx</p>
+
+<p>The parent of an item is a link to the tracker wherever only its reference is known</p>
+
+<pre><code>The new link opens in the same tab instead of a new one as the link of a known parent does
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Show an item without a link whose parent is unknown
+</code></pre>
+
+<pre><code>The parent&#x27;s reference as plain text, no link
+</code></pre>
+
+<pre><code>A reader sees the reference as before and no dead link
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/ParentWorkItemCell.test.tsx</p>
+
+<p>The parent of an item is plain text when only its reference is known and the item has no link</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Show an item whose link ends with its reference and whose parent is known, once with a name and once with an empty one
+</code></pre>
+
+<pre><code>The known parent&#x27;s text, linked to the parent&#x27;s own address in a new tab, not to one made from the item&#x27;s link
+</code></pre>
+
+<pre><code>A parent whose name is known looks and works as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/ParentWorkItemCell.test.tsx</p>
+
+<p>The parent of an item is shown and keeps its own link when it is known</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Show an item with a link and without a parent
+</code></pre>
+
+<pre><code>The muted words No Parent and no link
+</code></pre>
+
+<pre><code>An item without a parent looks as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/ParentWorkItemCell.test.tsx</p>
+
+<p>The parent of an item is a muted &#x27;No Parent&#x27; without a link</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

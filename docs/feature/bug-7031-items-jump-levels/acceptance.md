@@ -252,6 +252,192 @@ None.
 
 None.
 
+### S3
+
+##### Covers
+
+P9
+
+```text
+Ask for the parent's address from an item link that ends with the item's own reference: a key, a number, a parameter, and a link that has the reference in two places
+```
+
+```text
+The item's link with the parent's reference in place of the item's own at the end, and nothing else changed
+```
+
+```text
+A reader opens an unknown parent in the tracker from its reference
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/ParentWorkItemCell\/parentAddress\.test\.ts
+
+The address of a parent known only by its reference takes the place of the item\'s own reference in a link
+
+```text
+A link is made or refused either way where the item's reference follows a hyphen or an underscore, or where the parent's reference holds characters an address cannot carry
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+Ask for the parent's address when the item's link ends with a longer number or key, goes on after the reference, is missing, belongs to an item without a reference, is the bare reference, or runs a script
+```
+
+```text
+No address
+```
+
+```text
+A reader is never sent to a wrong page; the reference is plain text
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/ParentWorkItemCell\/parentAddress\.test\.ts
+
+The address of a parent known only by its reference is not made up when the item\'s link
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+Show an item whose own link ends with its reference and whose parent is unknown in the Feature list, the Refinement list, the items dialog and the report
+```
+
+```text
+In each of the four places the parent's reference leads to the item's address with the parent's reference in place of its own
+```
+
+```text
+A reader can open an unknown parent from every place that shows a parent
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/ParentWorkItemCell\/ParentWorkItemCell\.test\.tsx
+
+The parent of an item is a link to the tracker wherever only its reference is known
+
+```text
+The new link opens in the same tab instead of a new one as the link of a known parent does
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+Show an item without a link whose parent is unknown
+```
+
+```text
+The parent's reference as plain text, no link
+```
+
+```text
+A reader sees the reference as before and no dead link
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/ParentWorkItemCell\/ParentWorkItemCell\.test\.tsx
+
+The parent of an item is plain text when only its reference is known and the item has no link
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P10
+
+```text
+Show an item whose link ends with its reference and whose parent is known, once with a name and once with an empty one
+```
+
+```text
+The known parent's text, linked to the parent's own address in a new tab, not to one made from the item's link
+```
+
+```text
+A parent whose name is known looks and works as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/ParentWorkItemCell\/ParentWorkItemCell\.test\.tsx
+
+The parent of an item is shown and keeps its own link when it is known
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P10
+
+```text
+Show an item with a link and without a parent
+```
+
+```text
+The muted words No Parent and no link
+```
+
+```text
+An item without a parent looks as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/ParentWorkItemCell\/ParentWorkItemCell\.test\.tsx
+
+The parent of an item is a muted \'No Parent\' without a link
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
