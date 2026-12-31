@@ -6,6 +6,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Metrics;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.Forecasting.Domain;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Http;
@@ -278,6 +279,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
             {
                 services.AddSingleton<IDrawStreamFactory>(new DrawsFromAPinnedStartingNumber(7));
                 services.AddSingleton(TimeProvider.System);
+                services.AddScoped<IOrganisationStructureQuery>(_ => BuiltLevels.UpTo(3));
             });
             await GivenABlackoutDay();
         }
@@ -331,20 +333,22 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
         }
 
         /// <summary>
-        /// The size of an item of an upper unit is how many items name it as their parent: here two for the one closed before
-        /// the range, three, one and four for those closed in it.
+        /// The size of an item of an upper unit is how many items of the level directly below name it as their parent: here two
+        /// for the one closed before the range, three, one and four for those closed in it.
         /// </summary>
-        private Task GivenItemsBelowThoseOf(UnitId unit)
+        private async Task GivenItemsBelowThoseOf(UnitId unit)
         {
+            var directlyBelow = await GivenAUnit(unit.Level.ToNumber() - 1, 800 + unit.Number);
             var place = (unit.Level.ToNumber() * 10000) + (unit.Number * 10);
-            return Seed(context =>
+            await Seed(context =>
             {
+                var holder = context.Portfolios.Single(entry => entry.Id == directlyBelow.Number);
                 foreach (var (parent, children) in new[] { (place + 5, 2), (place + 1, 3), (place + 2, 1), (place + 3, 4) })
                 {
                     for (var child = 1; child <= children; child++)
                     {
                         var id = (parent * 10) + child;
-                        context.Features.Add(new Feature
+                        var item = new Feature
                         {
                             Id = id,
                             ReferenceId = $"PAY-{id}",
@@ -354,7 +358,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
                             State = "To Do",
                             StateCategory = StateCategories.ToDo,
                             Order = id.ToString(CultureInfo.InvariantCulture),
-                        });
+                        };
+                        item.IsHeldBy(holder);
+                        context.Features.Add(item);
                     }
                 }
             });

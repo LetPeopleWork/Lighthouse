@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             }
         }
 
-        /// <summary>L4: a Delivery of upper items whose every item has children is dated as a Delivery of all their children.</summary>
+        /// <summary>A Delivery of upper items whose every item has children is dated as a Delivery of all their children.</summary>
         [Test]
         public async Task A_Delivery_of_two_Changes_whose_Epics_are_forecast_is_dated_as_a_Delivery_of_those_Epics()
         {
@@ -113,7 +113,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             }
         }
 
-        /// <summary>L4: an item without children gives the Delivery no date and the reason.</summary>
+        /// <summary>An item without children gives the Delivery no date and the reason.</summary>
         [Test]
         public async Task A_Delivery_holding_a_Change_without_Epics_shows_no_date_and_says_that_Change_has_no_Epics()
         {
@@ -180,6 +180,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
                 .ReturnsAsync(true);
 
             services.AddForecasting();
+            services.AddScoped<IOrganisationStructureQuery>(_ => BuiltLevels.UpTo(3));
             services.AddScoped<IDeliveryRepository, DeliveryRepository>();
             services.AddScoped<DeliveryContentsReader>();
             services.AddScoped(_ =>

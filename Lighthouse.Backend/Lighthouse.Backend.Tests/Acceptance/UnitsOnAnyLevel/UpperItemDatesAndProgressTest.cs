@@ -221,7 +221,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             }
         }
 
-        /// <summary>L7: blending is level independent.</summary>
+        /// <summary>Blending is level independent.</summary>
         [Test]
         public void The_date_of_an_item_equals_blending_every_Feature_beneath_it_whatever_the_depth_order_and_grouping()
         {
@@ -239,7 +239,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             }
         }
 
-        /// <summary>L8: the Team rule has one owner.</summary>
+        /// <summary>The Team rule has one owner.</summary>
         [Test]
         public void The_Teams_an_item_names_without_forecast_are_exactly_those_the_forecast_names()
         {
@@ -261,7 +261,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             }
         }
 
-        /// <summary>L7: the order of the items beneath does not matter. S3 holds the order, grouping, repeat, nothing-left and reasons laws of the blend itself on every outlook.</summary>
+        /// <summary>The order of the items beneath does not matter.</summary>
         [Test]
         public void The_date_of_an_item_does_not_depend_on_the_order_of_the_items_beneath_it()
         {
@@ -376,6 +376,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             blackouts.Setup(service => service.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>())).Returns([]);
 
             services.AddForecasting();
+            services.AddScoped<IOrganisationStructureQuery>(_ => BuiltLevels.UpTo(3));
             services.AddScoped<IDeliveryRepository, DeliveryRepository>();
             services.AddScoped<IFeatureWorkReader, FeatureWorkReader>();
             services.AddScoped<DeliveryContentsReader>();

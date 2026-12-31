@@ -262,17 +262,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private static ItemSizes ItemSizesAboveTheUpperUnits(IReadOnlyDictionary<int, int> childrenPerItem)
         {
             var work = new Mock<IFeatureWorkReader>();
-            work.Setup(reader => reader.ChildrenOf(It.IsAny<IReadOnlyCollection<int>>())).ReturnsAsync(
+            work.Setup(reader => reader.ChildrenOf(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<StructureRead>())).ReturnsAsync(
                 childrenPerItem.ToDictionary(
                     item => item.Key,
                     item => (IReadOnlyList<Feature>)[.. Enumerable.Range(1, item.Value).Select(child => new Feature { Id = (item.Key * 100) + child })]));
-            var structure = new Mock<IOrganisationStructureQuery>();
-            structure.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.Migrated(new OrganisationStructureView([
-                new LevelView(LevelId.Team, 1, "Team", "Teams", "Work Item", "Work Items"),
-                new LevelView(LevelId.Portfolio, 2, "Initiative", "Initiatives", "Epic", "Epics"),
-                new LevelView(UnitWorld.Programs, 3, "Program", "Programs", "Change", "Changes"),
-            ])));
-            return new ItemSizes(work.Object, structure.Object);
+            return new ItemSizes(work.Object, BuiltLevels.UpTo(3));
         }
 
         private static DateTime At(int month, int day, int hour = 9, int minute = 0) => UnitWorld.At(month, day, hour, minute);

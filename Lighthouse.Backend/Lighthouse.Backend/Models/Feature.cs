@@ -144,6 +144,24 @@ namespace Lighthouse.Backend.Models
         public bool IsAboveTheItemsOfLeafUnits(Func<LevelId, bool> isRightAboveTheLeafUnits)
             => UpperUnits.Count > 0 && UpperUnits.TrueForAll(owner => !isRightAboveTheLeafUnits(LevelId.Of(owner)));
 
+        /// <summary>The levels of the units that hold this Feature, each once, and none when no unit holds it.</summary>
+        public IReadOnlyCollection<LevelId> LevelsOfItsUnits() => [.. UpperUnits.Select(LevelId.Of).Distinct()];
+
+        /// <summary>
+        /// The units that hold this Feature on the level directly below one of these levels, the levels of the item it names as
+        /// parent.
+        /// </summary>
+        public IReadOnlyCollection<Portfolio> UnitsDirectlyBelow(IReadOnlyCollection<LevelId> levelsOfTheParent, Func<LevelId, LevelId?> levelAbove)
+            => [.. UpperUnits.Where(unit => levelAbove(LevelId.Of(unit)) is { } above && levelsOfTheParent.Contains(above))];
+
+        /// <summary>
+        /// Whether this Feature sits directly below a parent on these levels. Trackers let people link across any number of
+        /// levels, so the link alone does not make it a child. A parent that no unit holds has no level, so nothing says which
+        /// level is below it and only the link is left to go by.
+        /// </summary>
+        public bool IsDirectlyBelow(IReadOnlyCollection<LevelId> levelsOfTheParent, Func<LevelId, LevelId?> levelAbove)
+            => levelsOfTheParent.Count == 0 || UnitsDirectlyBelow(levelsOfTheParent, levelAbove).Count > 0;
+
         /// <summary>The number of the level this Feature sits on, by the first unit that holds it, or nothing when no unit does.</summary>
         public int? LevelNumber => UpperUnits.Count > 0 ? LevelId.Of(UpperUnits[0]).ToNumber() : null;
 

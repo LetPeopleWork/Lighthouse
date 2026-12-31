@@ -14,6 +14,18 @@ None.
 
 #### Targets
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/BuiltLevels\.cs
+
+Create
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestDoubles\/FeaturesHeldInMemory\.cs
+
+Create
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Feature\.cs
 
 Extend

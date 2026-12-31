@@ -143,9 +143,11 @@ namespace Lighthouse.Backend.API
                 return NotFound();
             }
 
-            var children = (await featureWork.ChildrenOf([feature.Id]))[feature.Id];
+            var structure = await StructureRead.Of(structureQuery, RequestAborted);
+            var children = (await featureWork.ChildrenOf([feature.Id], structure))[feature.Id];
+            var listsItems = children.Count > 0 || feature.IsAboveTheItemsOfLeafUnits(structure.IsRightAboveTheLeaf);
 
-            return Ok(children.Count > 0 ? await ChildrenTheCallerMayRead(children) : WorkItemsOfTeamsBelow(feature));
+            return Ok(listsItems ? await ChildrenTheCallerMayRead(children) : WorkItemsOfTeamsBelow(feature));
         }
 
         private ItemChildrenDto WorkItemsOfTeamsBelow(Feature feature)

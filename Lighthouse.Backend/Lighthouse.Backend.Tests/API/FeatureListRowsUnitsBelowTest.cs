@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.Tests.API
             var northwind = new Portfolio { Id = Northwind, Name = "Northwind" };
             var contoso = new Portfolio { Id = Contoso, Name = "Contoso" };
             var strategy = new Portfolio { Id = TheInitiativeUnit, Name = "Strategy" };
-            strategy.PlaceOnUpperLevel(LevelId.FromNumber(4));
+            strategy.PlaceOnUpperLevel(LevelId.FromNumber(3));
 
             initiative = AFeature(1);
             initiative.UpperUnits.Add(strategy);
@@ -115,18 +115,11 @@ namespace Lighthouse.Backend.Tests.API
 
         private UpperItemOutlooks TheOutlookReader()
         {
-            var work = new Mock<IFeatureWorkReader>();
-            work.Setup(w => w.FeaturesWithTheirWork(It.IsAny<IReadOnlyCollection<int>>()))
-                .ReturnsAsync((IReadOnlyCollection<int> ids) => [.. items.Values.Where(candidate => ids.Contains(candidate.Id)).OrderBy(candidate => candidate.Id)]);
-            work.Setup(w => w.ChildrenOf(It.IsAny<IReadOnlyCollection<int>>()))
-                .ReturnsAsync((IReadOnlyCollection<int> ids) => (IReadOnlyDictionary<int, IReadOnlyList<Feature>>)ids.Distinct().ToDictionary(
-                    id => id,
-                    id => (IReadOnlyList<Feature>)[.. items.Values.Where(child => child.ParentReferenceId == items[id].ReferenceId && child.Id != id).OrderBy(child => child.Id)]));
             var forecasts = new Mock<IItemForecastReader>();
             forecasts.Setup(r => r.ForecastsOf(It.IsAny<IReadOnlyCollection<int>>(), ForecastParts.Completion))
                 .ReturnsAsync((IReadOnlyCollection<int> ids, ForecastParts _) => (IReadOnlyDictionary<int, ItemForecast>)ids.ToDictionary(id => id, id => AForecast(id)));
 
-            return new UpperItemOutlooks(work.Object, forecasts.Object);
+            return new UpperItemOutlooks(new FeaturesHeldInMemory(() => items.Values), forecasts.Object, BuiltLevels.UpTo(3));
         }
 
         private async Task<Lighthouse.Backend.API.DTO.FeatureListRowDto> TheRowOf(Feature item, HashSet<int> readable)

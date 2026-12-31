@@ -25,7 +25,6 @@ namespace Lighthouse.Backend.Tests.API
         private readonly List<Feature> parentFeatures = new List<Feature>();
         private readonly List<Feature> features = new List<Feature>();
         private readonly List<WorkItem> workItems = new List<WorkItem>();
-        private readonly List<Feature> childFeatures = [];
 
         private static int featureCounter = 0;
 
@@ -59,7 +58,6 @@ namespace Lighthouse.Backend.Tests.API
             featureOrderingPolicyProviderMock = new Mock<IFeatureOrderingPolicyProvider>();
             featureOrderingPolicyProviderMock.Setup(x => x.GetPolicy()).Returns(FeatureOrderingPolicy.ManualOrder);
             moveVerdict = FeatureMoveVerdict.Allowed;
-            childFeatures.Clear();
 
             features.Clear();
             parentFeatures.Clear();
@@ -500,13 +498,31 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task GetFeatureWorkItems_AChildThatIsAFeature_IsNeverShownAsBlocked()
         {
-            features.Add(CreateFeatureById(1886));
-            childFeatures.Add(CreateFeatureById(1887));
+            var parent = CreateFeatureById(1886);
+            var child = CreateFeatureById(1887);
+            child.ParentReferenceId = parent.ReferenceId;
+            features.AddRange([parent, child]);
 
             var response = await CreateSubject().GetFeatureWorkItems(1886);
 
             var children = (response.Result as OkObjectResult)!.Value as ItemChildrenDto;
             Assert.That(children!.Items.Select(item => (item.Id, item.IsBlocked)), Is.EqualTo(new[] { (1887, false) }));
+        }
+
+        [Test]
+        public async Task GetFeatureWorkItems_EveryChildOfAnItemInNoUnitIsClosedToTheReader_CountsThemAndListsNoWorkItems()
+        {
+            var parent = CreateFeatureById(1886);
+            var closed = AFeatureInPortfolio(1887, 7);
+            closed.ParentReferenceId = parent.ReferenceId;
+            features.AddRange([parent, closed]);
+            workItems.Add(CreateWorkItem(1, parent.ReferenceId, "STORY-1", "Story 1"));
+            TheCallerCannotRead(7);
+
+            var response = await CreateSubject().GetFeatureWorkItems(1886);
+
+            var children = (response.Result as OkObjectResult)!.Value as ItemChildrenDto;
+            Assert.That((children!.Items.Count, children.HiddenCount), Is.EqualTo((0, 1)));
         }
 
         [Test]
@@ -769,16 +785,7 @@ namespace Lighthouse.Backend.Tests.API
                 .ReturnsAsync((ClaimsPrincipal _, IReadOnlyCollection<Feature> requested, ISet<int> _, CancellationToken _) =>
                     requested.ToDictionary(feature => feature.Id, _ => moveVerdict));
 
-            return new FeaturesController(featureRepositoryMock.Object, workItemRepositoryMock.Object, blackoutPeriodServiceMock.Object, rbacAdministrationServiceMock.Object, blockedItemsMock.Object, featurePositionMapMock.Object, featureMoveAuthorizationMock.Object, featureRankingServiceMock.Object, featureOrderingPolicyProviderMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(DateTimeOffset.UtcNow), new Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.DependencyDecision(new Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies.DependencyHonourPolicy(), Mock.Of<Lighthouse.Backend.Modules.Licensing.Contracts.ILicenseService>(licence => licence.CanUsePremiumFeatures())), itemForecasts, UnitsOfTheTeams.Of([]), TestDoubles.ConnectionsOfTheUnitsRead.Of(), upperItemOutlooks ?? Mock.Of<IUpperItemOutlookReader>(), Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>(), ChildFeatures(), new UnitsOpenToReaderLookup(rbacAdministrationServiceMock.Object, UnitsOfTheTeams.Of([])));
-        }
-
-        private Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader ChildFeatures()
-        {
-            var reader = new Mock<Lighthouse.Backend.Modules.WorkItems.Contracts.IFeatureWorkReader>();
-            reader
-                .Setup(work => work.ChildrenOf(It.IsAny<IReadOnlyCollection<int>>()))
-                .ReturnsAsync((IReadOnlyCollection<int> ids) => ids.ToDictionary(id => id, _ => (IReadOnlyList<Feature>)childFeatures));
-            return reader.Object;
+            return new FeaturesController(featureRepositoryMock.Object, workItemRepositoryMock.Object, blackoutPeriodServiceMock.Object, rbacAdministrationServiceMock.Object, blockedItemsMock.Object, featurePositionMapMock.Object, featureMoveAuthorizationMock.Object, featureRankingServiceMock.Object, featureOrderingPolicyProviderMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(DateTimeOffset.UtcNow), new Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.DependencyDecision(new Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies.DependencyHonourPolicy(), Mock.Of<Lighthouse.Backend.Modules.Licensing.Contracts.ILicenseService>(licence => licence.CanUsePremiumFeatures())), itemForecasts, UnitsOfTheTeams.Of([]), TestDoubles.ConnectionsOfTheUnitsRead.Of(), upperItemOutlooks ?? Mock.Of<IUpperItemOutlookReader>(), Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>(), new FeaturesHeldInMemory(() => features.Union(parentFeatures)), new UnitsOpenToReaderLookup(rbacAdministrationServiceMock.Object, UnitsOfTheTeams.Of([])));
         }
     }
 }

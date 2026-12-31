@@ -1,5 +1,6 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,7 +27,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
 #pragma warning restore S8733
         }
 
-        public async Task<IReadOnlyDictionary<int, IReadOnlyList<Feature>>> ChildrenOf(IReadOnlyCollection<int> itemIds)
+        public async Task<IReadOnlyDictionary<int, IReadOnlyList<Feature>>> ChildrenOf(IReadOnlyCollection<int> itemIds, StructureRead structure)
         {
             var answer = itemIds.Distinct().ToDictionary(id => id, _ => (IReadOnlyList<Feature>)[]);
             if (answer.Count == 0)
@@ -34,12 +35,15 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
                 return answer;
             }
 
-            var parents = await context.Features
+            // One row for each unit that holds a parent, and one without a level for a parent that no unit holds.
+            var parentsOnTheirLevels = await context.Features
                 .AsNoTracking()
                 .Where(feature => answer.Keys.Contains(feature.Id))
-                .Select(feature => new { feature.Id, feature.ReferenceId })
+                .SelectMany(
+                    feature => feature.UpperUnits.DefaultIfEmpty(),
+                    (feature, unit) => new { feature.Id, feature.ReferenceId, Level = unit == null ? (int?)null : unit.LevelId })
                 .ToListAsync();
-            var references = parents.Select(parent => parent.ReferenceId).Where(reference => reference != string.Empty).Distinct().ToList();
+            var references = parentsOnTheirLevels.Select(parent => parent.ReferenceId).Where(reference => reference != string.Empty).Distinct().ToList();
             if (references.Count == 0)
             {
                 return answer;
@@ -56,9 +60,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence
                 .ReadWholeAsync();
 #pragma warning restore S8733
 
-            foreach (var parent in parents)
+            foreach (var parent in parentsOnTheirLevels.GroupBy(parent => (parent.Id, parent.ReferenceId), parent => parent.Level))
             {
-                answer[parent.Id] = [.. children.Where(child => child.ParentReferenceId == parent.ReferenceId && child.Id != parent.Id)];
+                var levels = parent.OfType<int>().Select(LevelId.FromNumber).ToHashSet();
+                answer[parent.Key.Id] = [.. children.Where(child => child.ParentReferenceId == parent.Key.ReferenceId && child.Id != parent.Key.Id && child.IsDirectlyBelow(levels, structure.LevelAbove))];
             }
 
             return answer;

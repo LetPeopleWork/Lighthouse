@@ -2,9 +2,9 @@ using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -81,7 +81,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
             var unit = await context.Portfolios.AsNoTracking().SingleAsync(candidate => candidate.Name == unitName);
             var items = await context.Features.AsNoTracking().Include(item => item.FeatureWork).Where(item => item.ReferenceId == itemOfTheUnit).ToListAsync();
-            var reader = new UpperItemOutlooks(new FeatureWorkReader(context), Mock.Of<IItemForecastReader>(), TheStructure());
+            var reader = new UpperItemOutlooks(new FeatureWorkReader(context), Mock.Of<IItemForecastReader>(), BuiltLevels.UpTo(3));
 
             materialised.StartListening();
             try
@@ -92,18 +92,6 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             {
                 materialised.StopListening();
             }
-        }
-
-        private static IOrganisationStructureQuery TheStructure()
-        {
-            var levels = new OrganisationStructureView([
-                new LevelView(LevelId.Team, 1, "Team", "Teams", "Work Item", "Work Items"),
-                new LevelView(Initiatives, 2, "Initiative", "Initiatives", "Epic", "Epics"),
-                new LevelView(Programs, 3, "Program", "Programs", "Change", "Changes"),
-            ]);
-            var structure = new Mock<IOrganisationStructureQuery>();
-            structure.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.Migrated(levels));
-            return structure.Object;
         }
 
         private async Task GivenCheckoutPlatformAndDigital()

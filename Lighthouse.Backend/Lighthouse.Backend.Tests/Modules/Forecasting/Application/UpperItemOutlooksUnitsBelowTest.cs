@@ -3,32 +3,32 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
-using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Lighthouse.Backend.Tests.TestDoubles;
 using Moq;
 using static Lighthouse.Backend.Tests.Modules.Forecasting.Contracts.ItemsOfTheOutlookTests;
 
 namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 {
-    /// <summary>Which units hold the items directly below an upper item, and how far each one is.</summary>
+    /// <summary>Which units on the level directly below hold the children of an item on level 4, and how far each one is.</summary>
     [TestFixture]
     public class UpperItemOutlooksUnitsBelowTest
     {
         private const int Cases = 60;
 
-        private static readonly int[] LevelTwoUnits = [201, 202, 203, 204];
+        private static readonly int[] LevelTwoUnits = [201, 202];
 
-        private static readonly int[] LevelThreeUnits = [301, 302];
+        private static readonly int[] LevelThreeUnits = [301, 302, 303, 304];
 
-        private static readonly int[] SameNamedUnitsByTheirId = [201, 202];
+        private static readonly int[] SameNamedUnitsByTheirId = [301, 302];
 
         private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
-        private sealed record Child(bool IsUpper, bool Done, int[] Holders, Child[] Grandchildren);
+        private sealed record Child(bool Done, int[] Holders, Child[] Grandchildren);
 
         private sealed record Holder(int UnitId, string Name, int Level, int Total, int Done);
 
         [Test]
-        public async Task Each_unit_holding_items_directly_below_an_item_counts_its_items_and_how_many_are_done_whatever_lies_deeper()
+        public async Task Each_unit_on_the_level_directly_below_counts_the_children_it_holds_and_how_many_are_done_whatever_lies_elsewhere()
         {
             for (var seed = 1; seed <= Cases; seed++)
             {
@@ -37,14 +37,14 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
                 var observed = HoldersOf(outlook).OrderBy(holder => holder.UnitId).ToList();
                 var expected = ExpectedHoldersOf(children);
-                var because = $"seed {seed}: {children.Length} items directly below, replay with this seed";
+                var because = $"seed {seed}: {children.Length} items name it as parent, replay with this seed";
 
                 using (Assert.EnterMultipleScope())
                 {
                     Assert.That(observed.Select(holder => (holder.UnitId, holder.Total, holder.Done)), Is.EqualTo(expected.Select(holder => (holder.UnitId, holder.Total, holder.Done))), because);
                     Assert.That(observed.Select(holder => (holder.Name, holder.Level)), Is.EqualTo(expected.Select(holder => (holder.Name, holder.Level))), because);
                     Assert.That(observed.All(holder => holder.Total >= 1 && holder.Done <= holder.Total), Is.True, because);
-                    Assert.That((outlook.ItemsBelow, outlook.ItemsBelowDone), Is.EqualTo((children.Length, children.Count(child => child.Done))), because);
+                    Assert.That((outlook.ItemsBelow, outlook.ItemsBelowDone), Is.EqualTo((children.Count(IsHeldDirectlyBelow), children.Count(child => IsHeldDirectlyBelow(child) && child.Done))), because);
                 }
             }
         }
@@ -60,43 +60,41 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         [Test]
         public async Task Units_sharing_a_name_are_listed_by_their_id()
         {
-            var outlook = await OutlookOfTheRootOver([new Child(false, false, [202, 201], [])], unitName: _ => "Same name");
+            var outlook = await OutlookOfTheRootOver([new Child(false, [302, 301], [])], unitName: _ => "Same name");
 
             Assert.That(HoldersOf(outlook).Select(holder => holder.UnitId), Is.EqualTo(SameNamedUnitsByTheirId));
         }
 
         private static Child[] AForestOfChildren(Random random)
         {
-            // Every forest holds the three shapes the law is about: an item held by two units, one held by none, and a done one.
+            // Every forest holds the shapes the count is about: held by two units, by none, by a unit of the level directly
+            // below and one of another level, by a unit of another level only, and a done one.
             var shapes = new List<Child>
             {
-                new(false, false, [201, 202], []),
-                new(false, false, [], []),
-                new(false, true, [203], []),
+                new(false, [301, 302], []),
+                new(false, [], []),
+                new(false, [301, 201], []),
+                new(true, [202], []),
+                new(true, [303], []),
             };
 
             var extras = random.Next(0, 6);
             for (var index = 0; index < extras; index++)
             {
-                var isUpper = random.Next(3) == 0;
-                var pool = isUpper ? LevelThreeUnits : LevelTwoUnits;
-                var holders = pool.Where(unit => random.Next(2) == 0).Take(3).ToArray();
-                if (isUpper && holders.Length == 0)
-                {
-                    holders = [pool[random.Next(pool.Length)]];
-                }
-
-                var grandchildren = isUpper
-                    ? Enumerable.Range(0, random.Next(0, 3)).Select(position => new Child(false, random.Next(2) == 0, LevelTwoUnits.Where(unit => random.Next(2) == 0).ToArray(), [])).ToArray()
-                    : [];
-                shapes.Add(new Child(isUpper, random.Next(2) == 0, holders, grandchildren));
+                var holders = LevelThreeUnits.Concat(LevelTwoUnits).Where(_ => random.Next(3) == 0).ToArray();
+                var grandchildren = Enumerable.Range(0, random.Next(0, 3))
+                    .Select(_ => new Child(random.Next(2) == 0, [.. LevelTwoUnits.Where(_ => random.Next(2) == 0)], []))
+                    .ToArray();
+                shapes.Add(new Child(random.Next(2) == 0, holders, grandchildren));
             }
 
             return [.. shapes];
         }
 
+        private static bool IsHeldDirectlyBelow(Child child) => child.Holders.Intersect(LevelThreeUnits).Any();
+
         private static List<Holder> ExpectedHoldersOf(Child[] children)
-            => [.. LevelTwoUnits.Concat(LevelThreeUnits).Order()
+            => [.. LevelThreeUnits
                 .Select(unitId => (UnitId: unitId, Held: children.Where(child => child.Holders.Contains(unitId)).ToList()))
                 .Where(unit => unit.Held.Count > 0)
                 .Select(unit => new Holder(unit.UnitId, $"Unit {unit.UnitId}", unit.UnitId / 100, unit.Held.Count, unit.Held.Count(child => child.Done)))];
@@ -147,18 +145,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 }
             }
 
-            var work = new Mock<IFeatureWorkReader>();
-            work.Setup(w => w.FeaturesWithTheirWork(It.IsAny<IReadOnlyCollection<int>>()))
-                .ReturnsAsync((IReadOnlyCollection<int> ids) => [.. items.Values.Where(item => ids.Contains(item.Id)).OrderBy(item => item.Id)]);
-            work.Setup(w => w.ChildrenOf(It.IsAny<IReadOnlyCollection<int>>()))
-                .ReturnsAsync((IReadOnlyCollection<int> ids) => (IReadOnlyDictionary<int, IReadOnlyList<Feature>>)ids.Distinct().ToDictionary(
-                    id => id,
-                    id => (IReadOnlyList<Feature>)[.. items.Values.Where(child => child.ParentReferenceId == items[id].ReferenceId && child.Id != id).OrderBy(child => child.Id)]));
             var forecasts = new Mock<IItemForecastReader>();
             forecasts.Setup(r => r.ForecastsOf(It.IsAny<IReadOnlyCollection<int>>(), ForecastParts.Completion))
                 .ReturnsAsync((IReadOnlyCollection<int> ids, ForecastParts _) => (IReadOnlyDictionary<int, ItemForecast>)ids.ToDictionary(id => id, id => AForecast(id)));
 
-            var answer = await new UpperItemOutlooks(work.Object, forecasts.Object).OutlookOfEach([1]);
+            var answer = await new UpperItemOutlooks(new FeaturesHeldInMemory(() => items.Values), forecasts.Object, BuiltLevels.UpTo(4)).OutlookOfEach([1]);
 
             return answer[1];
         }

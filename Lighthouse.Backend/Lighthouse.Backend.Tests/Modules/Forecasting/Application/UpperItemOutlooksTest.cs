@@ -2,13 +2,13 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.Forecasting.Application;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
-using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Lighthouse.Backend.Tests.TestDoubles;
 using Moq;
 using static Lighthouse.Backend.Tests.Modules.Forecasting.Contracts.ItemsOfTheOutlookTests;
 
 namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 {
-    /// <summary>Items on level 3 sit above the Teams and items on level 2 hold their work; no structure is built, so level 2 is the one right above the Teams.</summary>
+    /// <summary>The organisation has five levels: items on level 2 hold the work of the Teams on level 1, and items on levels 3 to 5 sit above them.</summary>
     [TestFixture]
     public class UpperItemOutlooksTest
     {
@@ -30,18 +30,11 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             items = [];
             forecasts = [];
 
-            var work = new Mock<IFeatureWorkReader>();
-            work.Setup(w => w.FeaturesWithTheirWork(It.IsAny<IReadOnlyCollection<int>>()))
-                .ReturnsAsync((IReadOnlyCollection<int> ids) => [.. items.Values.Where(item => ids.Contains(item.Id)).OrderBy(item => item.Id)]);
-            work.Setup(w => w.ChildrenOf(It.IsAny<IReadOnlyCollection<int>>()))
-                .ReturnsAsync((IReadOnlyCollection<int> ids) => (IReadOnlyDictionary<int, IReadOnlyList<Feature>>)ids.Distinct().ToDictionary(
-                    id => id,
-                    id => (IReadOnlyList<Feature>)[.. items.Values.Where(child => child.ParentReferenceId == items[id].ReferenceId && child.Id != id).OrderBy(child => child.Id)]));
             var itemForecasts = new Mock<IItemForecastReader>();
             itemForecasts.Setup(r => r.ForecastsOf(It.IsAny<IReadOnlyCollection<int>>(), ForecastParts.Completion))
                 .ReturnsAsync((IReadOnlyCollection<int> ids, ForecastParts _) => (IReadOnlyDictionary<int, ItemForecast>)ids.ToDictionary(id => id, id => forecasts.GetValueOrDefault(id) ?? AForecast(id)));
 
-            reader = new UpperItemOutlooks(work.Object, itemForecasts.Object);
+            reader = new UpperItemOutlooks(new FeaturesHeldInMemory(() => items.Values), itemForecasts.Object, BuiltLevels.UpTo(5));
         }
 
         [Test]
@@ -65,7 +58,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         [Test]
         public async Task A_level_between_the_Change_and_the_Epics_is_blended_level_by_level()
         {
-            AnUpperItem(1);
+            AnUpperItem(1, level: 4);
             AnUpperItem(2, parent: "F-1");
             AnEpic(3, "F-2", done: false, (3, 1, 1));
             AnEpic(4, "F-2", done: false, (4, 1, 1));
@@ -112,27 +105,34 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         [Test]
         public async Task Items_that_name_each_other_as_parent_end_the_walk_instead_of_looping()
         {
-            AnUpperItem(1, parent: "F-2");
-            AnUpperItem(2, parent: "F-1");
-
-            var answer = await reader.OutlookOfEach([1]);
-
-            Assert.That(answer[1].Outlook, Is.InstanceOf<CompletionOutlook.NoForecastOutlook>());
-        }
-
-        [Test]
-        public async Task A_Change_sums_the_size_and_names_the_Teams_of_the_Epics_below_it_through_a_level_between()
-        {
-            AnUpperItem(1);
-            AnUpperItem(2, parent: "F-1");
-            AnEpic(3, "F-2", done: false, (3, 1, 4));
-            AnEpic(4, "F-1", done: false, (5, 0, 2), (3, 1, 1));
+            // Only an item held on two levels can sit both above and below another one.
+            AnUpperItem(1, parent: "F-2", level: 5);
+            items[1].UpperUnits.Add(AnUpperUnitOn(3, 11));
+            AnUpperItem(2, parent: "F-1", level: 4);
 
             var answer = await reader.OutlookOfEach([1]);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(answer[1].SizeBelow, Is.EqualTo(7), "Both Epics count once, the one two levels down as much as the one right below.");
+                Assert.That(answer[1].Outlook, Is.EqualTo(CompletionOutlook.NoForecast([new NoForecastReason.ItemHasNoChildren(2)])), "The item below is reached, and its way back up is not followed.");
+                Assert.That(answer[1].ItemsBelow, Is.EqualTo(1));
+            }
+        }
+
+        [Test]
+        public async Task A_Change_sums_the_size_and_names_the_Teams_of_the_Epics_below_it_through_a_level_between()
+        {
+            AnUpperItem(1, level: 4);
+            AnUpperItem(2, parent: "F-1");
+            AnUpperItem(5, parent: "F-1");
+            AnEpic(3, "F-2", done: false, (3, 1, 4));
+            AnEpic(4, "F-5", done: false, (5, 0, 2), (3, 1, 1));
+
+            var answer = await reader.OutlookOfEach([1]);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(answer[1].SizeBelow, Is.EqualTo(7), "Both Epics count once, each through the item between.");
                 Assert.That(answer[1].LeafUnitsBelow.Order(), Is.EqualTo(TeamsThreeAndFive));
             }
         }
@@ -149,10 +149,10 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             Assert.That(teams.Order(), Is.EqualTo(TeamsThreeAndSeven));
         }
 
-        private void AnUpperItem(int id, bool done = false, string parent = "")
+        private void AnUpperItem(int id, bool done = false, string parent = "", int level = 3)
         {
             var item = AFeature(id, done, parent: parent);
-            item.UpperUnits.Add(AnUpperUnitOn(3, id));
+            item.UpperUnits.Add(AnUpperUnitOn(level, id));
             items[id] = item;
         }
 
@@ -166,11 +166,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
         private static Portfolio AnUpperUnitOn(int level, int id)
         {
             var unit = new Portfolio { Id = id, Name = $"Unit {id}" };
-            if (level != 2)
-            {
-                unit.PlaceOnUpperLevel(LevelId.FromNumber(level));
-            }
-
+            unit.PlaceOnUpperLevel(LevelId.FromNumber(level));
             return unit;
         }
     }

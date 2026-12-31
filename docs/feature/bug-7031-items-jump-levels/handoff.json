@@ -138,6 +138,14 @@
 ],
 "targets": [
 {
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/BuiltLevels.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/TestDoubles/FeaturesHeldInMemory.cs"
+},
+{
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Models/Feature.cs"
 },

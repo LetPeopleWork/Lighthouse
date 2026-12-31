@@ -2,6 +2,7 @@ using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Platform.Encryption;
+using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -10,9 +11,15 @@ using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence
 {
-    /// <summary>The items directly below an item are the ones that name its reference as their parent, read with their work and the units that hold them.</summary>
+    /// <summary>
+    /// The children of an item are the ones that name its reference as their parent and that a unit on the level directly below
+    /// holds, read with their work and the units that hold them.
+    /// </summary>
     public class FeatureWorkReaderChildrenTest
     {
+        // The numbers of the levels from the place right above the leaf up, on purpose not in the order of their places.
+        private static readonly int[] LevelsAboveTheLeafUp = [2, 5, 3, 4];
+
         private SqliteConnection sqlite = null!;
         private LighthouseAppContext context = null!;
 
@@ -34,7 +41,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence
         }
 
         [Test]
-        public async Task The_children_of_each_item_are_answered_by_the_item_with_their_work_and_holders()
+        public async Task Every_item_naming_an_item_in_no_unit_as_parent_is_its_child_with_its_work_and_holders()
         {
             var connection = new WorkTrackingSystemConnection { Name = "Tracker", WorkTrackingSystem = WorkTrackingSystems.Jira };
             var team = new Team { Name = "Atlas", StoredOn = connection };
@@ -54,7 +61,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence
             await context.SaveChangesAsync();
             context.ChangeTracker.Clear();
 
-            var answer = await new FeatureWorkReader(context).ChildrenOf([change.Id, otherChange.Id]);
+            var answer = await new FeatureWorkReader(context).ChildrenOf([change.Id, otherChange.Id], BuiltLevels.UpTo(3).Read);
 
             using (Assert.EnterMultipleScope())
             {
@@ -67,6 +74,32 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence
         }
 
         [Test]
+        public async Task An_item_of_a_unit_has_the_items_of_the_level_on_the_next_place_down_as_children_whatever_the_level_numbers_are()
+        {
+            var levels = new BuiltLevels([LevelId.Team, .. LevelsAboveTheLeafUp.Select(LevelId.FromNumber)]);
+            var connection = new WorkTrackingSystemConnection { Name = "Tracker", WorkTrackingSystem = WorkTrackingSystems.Jira };
+            var units = LevelsAboveTheLeafUp.ToDictionary(level => level, level => AUnitOn(level, connection));
+            context.Portfolios.AddRange(units.Values);
+            var parent = AnItem("P", "The parent", parent: string.Empty);
+            parent.IsHeldBy(units[3]);
+            context.Features.Add(parent);
+            foreach (var (reference, level) in new[] { ("DIRECTLY-BELOW", 5), ("TWO-BELOW", 2), ("SAME-LEVEL", 3), ("ABOVE", 4) })
+            {
+                var item = AnItem(reference, reference, parent: "P");
+                item.IsHeldBy(units[level]);
+                context.Features.Add(item);
+            }
+
+            context.Features.Add(AnItem("IN-NO-UNIT", "In no unit", parent: "P"));
+            await context.SaveChangesAsync();
+            context.ChangeTracker.Clear();
+
+            var answer = await new FeatureWorkReader(context).ChildrenOf([parent.Id], levels.Read);
+
+            Assert.That(answer[parent.Id].Select(child => child.ReferenceId), Is.EqualTo(new List<string> { "DIRECTLY-BELOW" }));
+        }
+
+        [Test]
         public async Task Nothing_asked_or_an_item_without_a_reference_gives_nothing_to_read()
         {
             var withoutReference = AnItem(string.Empty, "Nameless", parent: string.Empty);
@@ -75,14 +108,21 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Adapters.Persistence
 
             var reader = new FeatureWorkReader(context);
 
-            var nothingAsked = await reader.ChildrenOf([]);
-            var withoutAReference = await reader.ChildrenOf([withoutReference.Id]);
+            var nothingAsked = await reader.ChildrenOf([], BuiltLevels.UpTo(3).Read);
+            var withoutAReference = await reader.ChildrenOf([withoutReference.Id], BuiltLevels.UpTo(3).Read);
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(nothingAsked, Is.Empty);
                 Assert.That(withoutAReference[withoutReference.Id], Is.Empty, "An empty parent reference names no item as its parent.");
             }
+        }
+
+        private static Portfolio AUnitOn(int level, WorkTrackingSystemConnection connection)
+        {
+            var unit = new Portfolio { Name = $"Unit on level {level}", StoredOn = connection };
+            unit.PlaceOnUpperLevel(LevelId.FromNumber(level));
+            return unit;
         }
 
         private static Feature AnItem(string reference, string name, string parent)

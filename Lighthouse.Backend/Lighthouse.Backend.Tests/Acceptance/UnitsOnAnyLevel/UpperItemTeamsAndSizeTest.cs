@@ -202,9 +202,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         }
 
         /// <summary>
-        /// L2 and L3: over generated trees of items on levels 2 to 4, each unit names the union of the Teams of the items
+        /// Over generated trees of items on levels 2 to 4, each unit names the union of the Teams of the items
         /// right above the Teams below its items, and each item shows the sum of their sizes and has no children only when
-        /// nothing is below it; items on level 2 keep their own answers. Covers L2/F163, L2/F164, L2/F165 and L3/F163.
+        /// nothing is below it; items on level 2 keep their own answers, and one that no unit holds is below nothing.
         /// </summary>
         [Test]
         public async Task Every_unit_and_item_on_any_level_finds_its_Teams_size_and_children_through_the_items_below()
@@ -638,11 +638,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
             public bool HasNoChildrenYet(GeneratedItem item)
                 => item.Level == 2 ? item.Work.Sum(work => work.Total) == 0 && !item.DefaultSized : !Items.Any(other => IsBelow(other, item));
 
-            // The reference: every level-2 item whose chain of parents reaches the item.
+            // The reference: every level-2 item a unit holds whose chain of parents reaches the item.
             private IEnumerable<GeneratedItem> RightAboveTheTeamsBelow(GeneratedItem item) => Items.Where(other => other.Level == 2 && IsBelow(other, item));
 
             private bool IsBelow(GeneratedItem other, GeneratedItem item)
             {
+                if (other.HolderLevel is null)
+                {
+                    return false;
+                }
+
                 var current = other;
                 while (current.Parent.Length > 0 && Items.FirstOrDefault(candidate => candidate.Reference == current.Parent) is { } parent)
                 {
