@@ -12,10 +12,11 @@
   units hold. If the level above is not modelled, or no unit there holds the parent, Lighthouse does not know it. The top level
   is no exception: who wants its parents adds a level. Known and accepted: an organisation with only Teams and Portfolios loses
   the names and links of the parents of its Features. Delivered as the second slice.
-- D7. A parent that no unit holds is shown by its reference, as today for an unknown parent, but as a link: the connector
-  answers the address of an item from its reference without asking the tracker (Jira and Azure DevOps). A CSV has no such
-  address, so there the reference stays plain text. This holds wherever a parent is shown. The Parent column stays on the
-  top level.
+- D7. A parent that no unit holds is shown by its reference, as today for an unknown parent, but as a link. This holds
+  wherever a parent is shown. The Parent column stays on the top level. The link comes from the item's own link: when that
+  ends with the item's own reference, the parent's reference takes its place (Jira, Azure DevOps, and a CSV whose links are
+  built that way). Otherwise the reference stays plain text. One function in the frontend, no connector and no new field.
+  The maintainer checked that Azure DevOps opens an item of another project under the item's project address.
 - D8. Linear: the cheapest way. A Project no longer names its Initiative as parent, and the Initiative queries go. If somebody
   needs Initiatives, they become a level of their own later.
 
@@ -53,3 +54,14 @@
 
 An item whose only children were skipped levels or in no unit now shows `-` and cannot be forecast. Size, dates, Active Work and
 Deliveries of items above the Portfolios can change after the update. Past daily snapshots keep the old numbers.
+
+## Design of the second slice
+
+- `ParentFeatureRefresh` goes, with `IFeatureSource.GetParentFeaturesDetails`, `IIncrementalSource.SweepParentFeatures`, their
+  implementations in the connectors and the parent half of `FeatureDownload`. Reading the parent reference of an item from
+  its ordered sources stays as it is.
+- `OrphanedFeatureCleanupService` deletes every item that no unit holds, also one that a held item names as parent. It already
+  runs at start and after each refresh of an upper unit, so an existing installation is cleaned without a migration.
+- Nothing sets `IsParentFeature` any more. Its column stays, because migrations only add; a held item that carries the old
+  mark must report when it gets blocked like any other.
+- No tracker request is added; every refresh of an upper unit sends fewer.
