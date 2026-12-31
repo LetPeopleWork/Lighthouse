@@ -55,6 +55,11 @@ graph, checks zone rules in 0.4 s, and found the same 21 imports as a hand count
 
 ## Status notes
 
+- 2026-12-31 (Story 7036): the check also covers the public entry of a frontend module (ADR-270). Production code outside a module
+  imports only its `index.ts`; `ApiServiceContext` alone may name a module's API port by its file. Tests outside the module may also
+  use that port file and `testing.ts`, an optional entry for samples and helpers. Today's deeper test imports are a second list that
+  only shrinks. This extends "only production files are checked" above, for module entries only.
+
 - 2026-11-03: the frontend test-time guard follows the ratchet idea of ADR-268 but not this ADR's
   mechanism. Its list is read by a Vitest reporter from the run itself, not by an enforcement test over
   a tool's output. The key is a single test (`file :: full test name`), a stale entry is judged against

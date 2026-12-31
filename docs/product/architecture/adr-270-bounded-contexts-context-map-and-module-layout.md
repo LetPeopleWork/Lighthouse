@@ -1110,7 +1110,8 @@ Chosen over:
 
 **Frontend.** `src/modules/<context>/`, each with one public `index.ts`. Code outside a module imports only from that
 entry. Reports is the first one (Story 6960): it holds its screens, its GraphQL documents and its own API port, `ReportsApi`.
-`ApiServiceContext`, which puts the services together, names that port by its file.
+`ApiServiceContext`, which puts the services together, names that port by its file. Tests outside a module may also use
+that file and `testing.ts`, an optional second entry for samples and helpers. The layer check holds this (ADR-269, Story 7036).
 Chosen over `features/` (collides with the domain word Feature) and `contexts/` (collides with React Context and
 the existing `src/context/`).
 

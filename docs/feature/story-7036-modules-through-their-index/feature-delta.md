@@ -11,7 +11,7 @@ It comes before #6966, which creates the next frontend module.
 |---|---|---|
 | I1 | Code outside a module, another module included, imports only from the module's `index.ts`. The existing layer check enforces it | Decided in ADR-270; the check is this Story |
 | I2 | **`ApiServiceContext.ts` may name a module's API port by its file** (`src/modules/<module>/<Name>Api.ts`), and no other file may. It creates the ports when it loads and module hooks import it back, so going through `index.ts` would be an import cycle | Confirmed (maintainer, 2026-12-31) |
-| I3 | What tests may import | **Open**, with the maintainer |
+| I3 | **Tests follow the rule too, with a list that only shrinks.** A module's own tests may import anything in it. Every other test, and the kits in `src/tests`, use `index.ts`, the module's API port file, or `testing.ts`, an optional second entry with samples and helpers. Production code may not import `testing.ts`. Today's deep test imports are listed pair by pair; a new one fails, in the old modules too, and a fixed one must be deleted from the list | Confirmed (maintainer, 2026-12-31): strict for new modules, "but also with a ratchet and so over time we clean up the existing modules" |
 | I4 | The open module Stories say that they follow the rule from the start, in ADO and in git (ADR-301 rule 10, the documents of #6966 and #6962, the Epic's document) | Done (2026-12-31) |
 
 ## Wave: DISCUSS / What the code shows (2026-12-31)
@@ -25,7 +25,9 @@ Six production imports reach past an `index.ts`. The Story counts six too, but p
 | `services/UsageData/usageDataReporter.ts` | `reports/models/Report` (types) | Export the types |
 | `services/Api/ApiServiceContext.ts` | `connections/ConnectionsApi`, `reports/ReportsApi` | Stays (I2) |
 
-Outside production code, 37 test files reach into a module in 44 file pairs. JSON samples are not counted: Fallow does not report them.
+Under I3, 20 test files and kits reach past an entry in 62 file pairs: 43 into reports, 12 into flow metrics, 7 into forecasting, none into
+connections. 47 of them come from the kits in `src/tests`. Imports of JSON samples are not among them: Fallow does not report them, so the
+check does not see them.
 
 ## Wave: DESIGN / What a trial of Fallow 4.0.0 showed (2026-12-31, on a copy of `src`)
 
@@ -35,4 +37,32 @@ Outside production code, 37 test files reach into a module in 44 file pairs. JSO
 - The rule `from: modules` must go. With it, one module may not import another module's `index.ts`, even with `modules` in its list.
   It allows every other layer today, so nothing is lost.
 - Not reported: a file in a new top-level folder of `src`, and an import of a file that sits directly in `src/modules`.
-  `coverage.requireAllFiles` should report both. Not tried yet.
+  `coverage.requireAllFiles` reports both. It also reports files outside `src` (configuration, `public`, the schema), so those are
+  named in `coverage.allowUnmatched` (`*` and `public/**`).
+- A second run without `--production`, with `publicFiles: ["index.ts", "testing.ts", "*Api.ts"]`, reports the 62 pairs above on the
+  real code. It also reports tests that cross the layers, so only findings with the reason `internal_file` count there.
+
+## Wave: DESIGN / Decisions (2026-12-31)
+
+| # | Decision | Why |
+|---|---|---|
+| D1 | EXTEND `.fallowrc.json`: `modules` gets `autoDiscover` and `publicFiles`, new zones for the files directly in `src` and for `src/tests`, coverage on, and the rule `from: modules` goes | One tool, one configuration (ADR-269) |
+| D2 | EXTEND `layerBoundaries.enforcement.test.ts` with the run that includes tests. Its configuration is the same file with a longer `publicFiles`, made by the test, so the two cannot drift apart | A second committed configuration would |
+| D3 | The I2 exception is one rule in the test, for `ApiServiceContext.ts` and `src/modules/<module>/<Name>Api.ts`, and not two list entries | A new module needs no new entry, and the list keeps its meaning: things to fix |
+| D4 | The list of test imports is a list of its own beside `ALLOWED_LEAKS`, compared with the same function, in both directions | The clean-up shows as a shrinking list |
+
+**How the list shrinks:** a change that touches a listed test file or kit removes its entries where that is cheap, as with any test it touches.
+No clean-up Story of its own.
+
+**One slice**, size S: the check with its cases first (RED), then the four imports to fix, the list, and the documents.
+**Reuse:** nothing new besides the list. **Architecture summary:** no backend, port or adapter changes; only the check around the modules does.
+**Slow tests in the area:** the check's own test starts Fallow once per case. The new cases share runs where they can.
+
+## Wave: DEVOPS (2026-12-31)
+
+No platform risk: no new dependency and no new pipeline stage, because the check runs in `pnpm test`. **Usage data:** N/A, because users see nothing.
+
+## DISCUSS checklist
+
+RBAC, Lighthouse-Clients, website, UI surface and sketches: N/A, because nothing changes for a user or an API. Context map: no new context,
+term or event.
