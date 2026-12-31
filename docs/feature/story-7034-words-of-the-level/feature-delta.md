@@ -24,7 +24,7 @@ Taken over from Story 7030:
 | D5 | The check also finds unit words typed into the code, not only direct reads of the terms | Confirmed by the maintainer |
 | D6 | Texts about a tracker's own thing ("Linear Team"), the names of API key scopes, demo names and phrases such as "valuable for your team" stay | Confirmed by the maintainer |
 | D7 | The texts below under "Agreed texts" are built as sketched. Wording the code forces to change follows the same style and is listed at the hold | Confirmed by the maintainer |
-| D8 | While the levels load or cannot be read, texts about the two lowest levels show their words at once (the Terminology carries them); a text about a higher level leaves the unit word out, and a list says "Update All". No page waits and no wrong word shows | Confirmed by the maintainer |
+| D8 | While the levels load or cannot be read, texts about the two lowest levels show their words at once (the Terminology carries them); a text about a higher level leaves the unit word out, and a list says "Update All". A text that needs a noun says "Unit" (added 2026-12-31). No page waits and no wrong word shows | Confirmed by the maintainer |
 
 Carried over from Bug 7032: nothing is tied to a Team or a Portfolio. Levels are 1, 2, ... x, each with its own words for its unit and its items.
 
@@ -338,7 +338,6 @@ Rigor `standard` for all five slices: Sonnet writes, Haiku reviews and examines.
 - S2, the same state, other texts: activity "Refreshing 'X'", report link "Name", refresh history "X", "belongs nowhere", titles "Edit", "Create" and
   "Update", "Free users cannot create at this level", "load your data", "From this level on this connection". The tab list is called "view tabs" for a
   screen reader on every level.
-- S2, OPEN for the maintainer: where a text needs a noun (report refusals, group headings, size note, access tab, mapping and refresh settings,
-  dependency warnings) it says "Unit" while a higher level is not read. D8 says the unit word is left out. Until they decide, D8 stands and these
-  texts are to be reworded.
+- S2, decided by the maintainer on 2026-12-31: where a text needs a noun (report refusals, group headings, size note, access tab, mapping and
+  refresh settings, dependency warnings) it says "Unit" while a higher level is not read. Every other text leaves the unit word out, as D8 says.
 - The maintainer skipped the 5-minute review windows for this Story (2026-12-31).

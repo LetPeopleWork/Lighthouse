@@ -129,6 +129,7 @@ const withTheApi = (
 	connectionMappingService: IConnectionMappingService,
 	ui: React.ReactElement,
 	connections: IWorkTrackingSystemConnection[] = [],
+	getLevels = () => Promise.resolve(theWords()),
 ) => {
 	const terminologyService = createMockTerminologyService();
 	terminologyService.getAllTerminology = vi.fn().mockResolvedValue([]);
@@ -140,7 +141,7 @@ const withTheApi = (
 				connectionsApi: connectionList,
 				connectionMappingService,
 				terminologyService,
-				levelService: { getLevels: vi.fn().mockResolvedValue(theWords()) },
+				levelService: { getLevels: vi.fn(getLevels) },
 			})}
 		>
 			<TerminologyProvider>
@@ -151,7 +152,10 @@ const withTheApi = (
 };
 
 /** The admin opens the dialog on the target connection; the mapping service answers as the scenario says. */
-const openTheDialog = (service: Partial<IConnectionMappingService>) => {
+const openTheDialog = (
+	service: Partial<IConnectionMappingService>,
+	getLevels?: () => Promise<ReturnType<typeof theWords>>,
+) => {
 	const connectionMappingService = {
 		...createMockConnectionMappingService(),
 		...service,
@@ -167,6 +171,8 @@ const openTheDialog = (service: Partial<IConnectionMappingService>) => {
 			onClose={onClose}
 			onCopied={onCopied}
 		/>,
+		[],
+		getLevels,
 	);
 	return { connectionMappingService, onClose, onCopied };
 };
@@ -309,6 +315,17 @@ describe("Copy mapping to a connection", () => {
 			),
 			"one line for the type, not one per level",
 		).toHaveLength(1);
+	});
+
+	it("shows the preview and allows the copy while the level names are still on their way", async () => {
+		openTheDialog(
+			{ getCopyPreview: vi.fn().mockResolvedValue(thePreview()) },
+			() => new Promise(() => {}),
+		);
+
+		await thePreviewIsShown();
+		expect(screen.queryByRole("progressbar")).toBeNull();
+		expect(theCopyButton()).toBeEnabled();
 	});
 
 	it("says the mapping is already the same and does not allow the copy", async () => {

@@ -110,10 +110,12 @@ const theNamedEntries = [
 	"Forecast: Banking",
 ];
 
-const renderRefreshHistory = (getLevels: () => Promise<ILevel[]>) => {
+const renderRefreshHistory = (
+	getLevels: () => Promise<ILevel[]>,
+	history = theHistory(),
+) => {
 	const systemInfoService: ISystemInfoService = createMockSystemInfoService();
-	const getRefreshLogs = vi.fn().mockResolvedValue(theHistory());
-	systemInfoService.getRefreshLogs = getRefreshLogs;
+	systemInfoService.getRefreshLogs = vi.fn().mockResolvedValue(history);
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false } },
 	});
@@ -130,8 +132,6 @@ const renderRefreshHistory = (getLevels: () => Promise<ILevel[]>) => {
 			</ApiServiceContext.Provider>
 		</QueryClientProvider>,
 	);
-
-	return { getRefreshLogs };
 };
 
 const openTheEntityList = async () => {
@@ -179,28 +179,36 @@ describe("Refresh History names every unit by the word for its level", () => {
 		).toBeInTheDocument();
 	});
 
-	it("keeps the spinner while the level names are on their way, although the history is there", async () => {
+	it("shows the units before the level names arrive, and keeps the chosen one when its word does", async () => {
 		let answerTheLevels: (levels: ILevel[]) => void = () => {};
-		const { getRefreshLogs } = renderRefreshHistory(
+		renderRefreshHistory(
 			() =>
 				new Promise<ILevel[]>((resolve) => {
 					answerTheLevels = resolve;
 				}),
+			[...theHistory(), aRefresh(2, "Portfolio", 3, "Payments")],
 		);
 
-		await waitFor(() => expect(getRefreshLogs).toHaveBeenCalled());
-		await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+		const entries = await openTheEntityList();
 
-		expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-		expect(screen.getByRole("progressbar")).toBeInTheDocument();
+		expect(entries).toEqual(
+			expect.arrayContaining([
+				"Crew: Falcon",
+				"Programme: Payments",
+				"Banking",
+				"Checkout",
+			]),
+		);
+		await userEvent.click(screen.getByRole("option", { name: "Banking" }));
 
 		await act(async () => answerTheLevels(theOrganisationsLevels));
 
-		expect(await screen.findByRole("combobox")).toBeInTheDocument();
-		expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+		await waitFor(() =>
+			expect(screen.getByRole("combobox")).toHaveTextContent("Area: Banking"),
+		);
 	});
 
-	it("uses the Terminology words when only the level names cannot be read", async () => {
+	it("names the leaf units from the Terminology and higher units by name alone when the level names cannot be read", async () => {
 		renderRefreshHistory(() => Promise.reject(new Error("away")));
 
 		const entries = await openTheEntityList();

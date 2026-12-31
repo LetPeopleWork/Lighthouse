@@ -145,7 +145,7 @@ export class FeaturesPage {
 
 	/** The sequence itself, which is what "nothing moved" is judged against. */
 	async getListedFeatureNames(): Promise<string[]> {
-		return this.readColumn("name");
+		return this.readFilledColumn("name");
 	}
 
 	/** "#" while the tracker owns the order, the manual heading once this instance does. */
@@ -177,20 +177,34 @@ export class FeaturesPage {
 	}
 
 	async getListedPositions(): Promise<number[]> {
-		const cells = await this.readColumn("position");
+		const cells = await this.readFilledColumn("position");
 		return cells.map((text) => Number.parseInt(text, 10));
 	}
 
 	/**
 	 * The grid puts a row into the page before it fills that row's cells in, and reading every cell of
-	 * a column happens in one shot that waits for nothing. Read a column the instant the rows appear
-	 * and it can come back empty — which a test then reads as "the list is empty" rather than "the
-	 * list is not drawn yet". So wait for the column's first cell, then read the column.
+	 * a column happens in one shot that waits for nothing. This waits for the first cell only, which is
+	 * enough for a column whose cells may be blank, like a Feature with no forecasted start.
 	 */
 	private async readColumn(field: string): Promise<string[]> {
-		const cells = this.featureRows.locator(`[data-field="${field}"]`);
+		const cells = this.columnCells(field);
 		await expect(cells.first()).toBeVisible();
 		const texts = await cells.allInnerTexts();
 		return texts.map((text) => text.trim());
+	}
+
+	/**
+	 * For a column every row has something in: the rows are filled one after the other, so it is read
+	 * only once no listed cell is left blank, or a later row would read as having no name.
+	 */
+	private async readFilledColumn(field: string): Promise<string[]> {
+		await expect(
+			this.columnCells(field).filter({ hasText: /^\s*$/ }),
+		).toHaveCount(0);
+		return this.readColumn(field);
+	}
+
+	private columnCells(field: string): Locator {
+		return this.featureRows.locator(`[data-field="${field}"]`);
 	}
 }

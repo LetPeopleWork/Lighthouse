@@ -217,8 +217,7 @@ const RefreshHistorySection: React.FC = () => {
 		);
 	};
 
-	// The history's own failure does not wait for the level names.
-	if (!loadFailed && (loading || levels.isLoading)) {
+	if (loading) {
 		return (
 			<Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
 				<CircularProgress />

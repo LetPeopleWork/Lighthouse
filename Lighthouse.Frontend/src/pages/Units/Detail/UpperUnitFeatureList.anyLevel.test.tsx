@@ -47,6 +47,28 @@ const aServiceAnsweringOnlyUnitsOf = (
 const unitNumbered = (id: number) =>
 	Object.assign(new Portfolio(), { id, name: "My Initiatives", features: [] });
 
+const aLevel = (
+	level: number,
+	unitSingular: string,
+	unitPlural: string,
+	itemSingular: string,
+	itemPlural: string,
+) => ({
+	level,
+	ordinal: level,
+	unitSingular,
+	unitPlural,
+	itemSingular,
+	itemPlural,
+	unitCount: 1,
+});
+
+const theLevelsUpToAStrategy = [
+	aLevel(1, "Team", "Teams", "Work Item", "Work Items"),
+	aLevel(2, "Portfolio", "Portfolios", "Feature", "Features"),
+	aLevel(3, "Strategy", "Strategies", "Initiative", "Initiatives"),
+];
+
 describe("The items tab of a unit above the Teams", () => {
 	it("lists the unit's items and shows both notes on level 3", async () => {
 		const service = aServiceAnsweringOnlyUnitsOf([
@@ -66,7 +88,7 @@ describe("The items tab of a unit above the Teams", () => {
 
 		await renderAFeatureList(
 			<UpperUnitFeatureList upperUnit={unitNumbered(8)} unitLevel={3} />,
-			{ featureService: service },
+			{ featureService: service, levels: theLevelsUpToAStrategy },
 		);
 
 		expect(
@@ -75,12 +97,14 @@ describe("The items tab of a unit above the Teams", () => {
 		).toBeInTheDocument();
 		expect(screen.getByText(/Search initiative/)).toBeInTheDocument();
 		expect(
-			screen.getByText(/1 item your query returns belongs to another/),
+			screen.getByText(
+				/1 Initiative your query returns belongs to another Strategy/,
+			),
 			"The note about items another unit holds must say how many, instead of failing to load.",
 		).toBeInTheDocument();
 		expect(screen.getByText(/NW-90 -> Borealis/)).toBeInTheDocument();
 		expect(
-			screen.getByText(/2 items have no parent on the next level/),
+			screen.getByText(/2 Initiatives have no parent on the next level/),
 			"The note about items without a parent must show its count.",
 		).toBeInTheDocument();
 		expect(

@@ -13,7 +13,6 @@ import { useQuery } from "@tanstack/react-query";
 import type React from "react";
 import { useContext, useId, useState } from "react";
 import { typeOnBothLevelsLine } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
-import { useLevels } from "../../../hooks/useLevels";
 import { useLeafWords, useWords } from "../../../hooks/useWords";
 import type { LevelWords } from "../../../models/Levels/LevelWords";
 import { UNNAMED_UNIT_WORDS } from "../../../models/Levels/wordsOfLevel";
@@ -99,7 +98,6 @@ const CopyMappingDialog: React.FC<CopyMappingDialogProps> = ({
 	const workItem = useLeafWords().item.itemSingular;
 	const { unit } = useWords();
 	const wordsOf = (level: number) => unit(level) ?? UNNAMED_UNIT_WORDS;
-	const levels = useLevels();
 	const targetId = target.id ?? 0;
 	const [sourceId, setSourceId] = useState(sources[0]?.id ?? 0);
 	const [copying, setCopying] = useState(false);
@@ -111,8 +109,7 @@ const CopyMappingDialog: React.FC<CopyMappingDialogProps> = ({
 		enabled: open,
 		gcTime: 0,
 	});
-	// The words of the levels are known before the result shows, so it never flashes the stored keys.
-	const shown = levels.isLoading ? undefined : preview.data;
+	const shown = preview.data;
 
 	const copy = async (previewed: IMappingCopyPreview) => {
 		setCopying(true);
@@ -156,9 +153,7 @@ const CopyMappingDialog: React.FC<CopyMappingDialogProps> = ({
 						</MenuItem>
 					))}
 				</TextField>
-				{(preview.isPending || levels.isLoading) && (
-					<CircularProgress size={20} sx={{ mt: 2 }} />
-				)}
+				{preview.isPending && <CircularProgress size={20} sx={{ mt: 2 }} />}
 				{preview.isError && (
 					<Alert severity="error" sx={{ mt: 2 }}>
 						{COULD_NOT_COPY}
