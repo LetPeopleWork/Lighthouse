@@ -22125,6 +22125,7 @@
         "required": [
           "elapsedMs",
           "id",
+          "level",
           "name",
           "status",
           "updateType",
@@ -22140,6 +22141,11 @@
           "id": {
             "type": "integer",
             "format": "int32"
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
           },
           "name": {
             "type": "string"
