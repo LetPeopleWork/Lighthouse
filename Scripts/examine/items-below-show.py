@@ -62,7 +62,7 @@ def history(first, count, parent):
 
 def not_prepared(what):
     return SystemExit(f"preparing the instance failed: {what}. "
-                      "The pages would not show the case the topic is about, so nothing was opened. "
+                      "The pages would not show the case the topic is about. "
                       "Run the topic again; if it fails the same way, start Lighthouse from this checkout and look at its log.")
 
 
@@ -229,7 +229,8 @@ def page_objects(app):
         compiled = subprocess.run(["node_modules/.bin/tsc", "--outDir", folder, "--sourceMap", "false"],
                                   cwd=f"{REPO}/Lighthouse.EndToEndTests", capture_output=True, text=True)
         if compiled.returncode:
-            raise SystemExit(f"compiling the page objects failed: {compiled.stdout[-1500:]} {compiled.stderr[-500:]}")
+            raise SystemExit("compiling the page objects failed, and without them no page can be read. Fix the error below in "
+                             f"Lighthouse.EndToEndTests and run the topic again: {compiled.stdout[-1500:]} {compiled.stderr[-500:]}")
     return folder
 
 
@@ -464,6 +465,7 @@ TOPICS = {"counts": topic_counts, "nothing-below": topic_nothing_below, "parents
 
 if TOPIC in TOPICS:
     if not os.path.exists(f"{REPO}/Lighthouse.EndToEndTests/node_modules/.bin/tsc"):
-        raise SystemExit(f"The packages of the E2E tests are missing. Run 'pnpm install' in {REPO}/Lighthouse.EndToEndTests first.")
+        raise SystemExit("The packages of the E2E tests are missing, and the pages are read with them. "
+                         f"Run 'pnpm install' in {REPO}/Lighthouse.EndToEndTests first.")
     shutil.rmtree(PICTURES, ignore_errors=True)
 tl.run_topic(TOPICS, TOPIC, __doc__)

@@ -200,7 +200,9 @@ const steps = {
 await run({
 	steps: async () => {
 		for (const [name, { who, ...given } = {}] of details.steps) {
-			if (!steps[name]) throw new Error(`there is no step "${name}"`);
+			if (!steps[name]) throw new Error(
+					`there is no step "${name}", so the topic cannot go on. Use one of these in items-below-show.py: ${Object.keys(steps).join(", ")}`,
+				);
 			await steps[name](await pageOf(who), given);
 		}
 	},
