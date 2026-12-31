@@ -456,10 +456,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
             };
         }
 
-        // ADR-118 decision 7 and ADR-117 decision 1 (amended 2026-07-31), through the same rules Jira
-        // and Azure DevOps date work by (Bug #5621 F2). Where the record's state spans were measured
-        // they decide; where none were, ADR-117's request-logged instant and `closed_at` stand,
-        // inflated by queue time and still the only thing a read-only account can support.
+        // Not the shared WorkItemDates: here finished work that goes back to the queue keeps its start, and the shared rule
+        // would drop it. A record without measured states keeps the dates of its own fields, which include time in the queue.
         private static (DateTime? startedDate, DateTime? closedDate) DatesFor(
             MappedRecord entry, Dictionary<string, List<ServiceNowStateSpan>> history, Team team)
         {
