@@ -128,6 +128,19 @@ Carried over from today's rules: **only the maintainer moves an Epic.** Nothing 
   rule: in the connection mapping a tracker either has no item types (Linear, and this one in F2) or needs at least one per level. With types,
   cards without a type need a name to choose, such as `Card`, and units that exist by then need their level filled in once.
 
+## Tried by the maintainer (2026-12-31)
+
+The maintainer connected `lighthouse-backlog` in the app, picked a workflow file and set up a unit. It works as wanted. Moving a card and
+refreshing was not tried.
+
+**Choosing a workflow is slow; when to improve it is open.** Measured on that connection: listing the workflow files took 30.6 seconds once
+and 7.4 seconds right after, and reading the chosen file 8.7 seconds. Each of the two steps, like every refresh, fetches the whole history of
+the branch again and throws it away, and this repository holds about 1,400 files. Ways to improve it, cheapest first:
+
+1. Keep what the list read for a few minutes, so that choosing a file does not fetch again.
+2. Fetch only the newest commit. The library's `Depth` setting had no effect in the first trial (ADR-303), so find out why.
+3. Keep a copy on the server and fetch only what is new. ADR-303 decided against a copy, so this needs a new decision.
+
 ## What the backfill has to handle (counted 2026-12-24)
 
 | Type | Cards | Open | Notes |
