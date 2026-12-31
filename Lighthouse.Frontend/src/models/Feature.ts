@@ -48,7 +48,7 @@ export interface IFeature extends IWorkItem {
 	remainingWork: { [key: number]: number };
 	totalWork: { [key: number]: number };
 	projects: IEntityReference[];
-	// The id of the level that holds the item, the lowest one when several do; absent when no unit holds it.
+	// The id of the level of the unit that holds the item; absent when no unit holds it.
 	level?: number;
 	forecasts: IWhenForecast[];
 	// When work on this Feature begins, and where that answer came from. Optional for the same reason

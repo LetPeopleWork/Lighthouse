@@ -73,11 +73,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
             }
         }
 
-        /// <summary>
-        /// Every field of every row is the field today's Features read returns for the same Feature, the
-        /// per-Team forecasts aside. Dates, progress, position, what it waits on and whether it can be moved
-        /// are compared as the client receives them.
-        /// </summary>
         [Test]
         [Category("driving_port")]
         [Category("guardrail-G2")]
