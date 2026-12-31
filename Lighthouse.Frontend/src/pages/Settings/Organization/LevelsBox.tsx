@@ -20,6 +20,7 @@ import { useLevels } from "../../../hooks/useLevels";
 import { useLevelsMappedOn } from "../../../hooks/useLevelsMappedOn";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useRbac } from "../../../hooks/useRbac";
+import { joinedWithAnd } from "../../../models/Levels/joinedWords";
 import {
 	type ILevel,
 	inOrdinalOrder,
@@ -52,13 +53,6 @@ const HOW_MANY_LEVELS: Readonly<Record<number, string>> = {
 
 const howManyLevels = (count: number): string =>
 	HOW_MANY_LEVELS[count] ?? `Your organization has ${count} levels`;
-
-const joinedWithAnd = (words: readonly string[]): string => {
-	if (words.length <= 2) {
-		return words.join(" and ");
-	}
-	return `${words.slice(0, -1).join(", ")}, and ${words.at(-1)}`;
-};
 
 // The sentence reads from the top level down, in the words of the levels.
 const describeTheLevels = (levels: readonly ILevel[]): string => {

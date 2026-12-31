@@ -1,3 +1,4 @@
+import { joinedWithOr } from "../Levels/joinedWords";
 import { LEAF_UNITS_PLACE } from "../Levels/Level";
 import { nameOfTracker } from "./nameOfTracker";
 import type {
@@ -35,11 +36,6 @@ export const trackersFillingEveryLevel = (
 	supported
 		.filter((template) => template.highestFillablePlace == null)
 		.map((template) => template.workTrackingSystem);
-
-const joinedWithOr = (names: readonly string[]): string =>
-	names.length < 2
-		? names.join("")
-		: `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`;
 
 /**
  * What the create form says when no configured connection can fill the level: which trackers reach how far, in
