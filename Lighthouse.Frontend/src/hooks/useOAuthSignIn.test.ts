@@ -32,13 +32,14 @@ const aSignInPort = (
 const renderSignIn = (
 	connectionsApi: IConnectionsApi = aSignInPort(),
 	onSignedIn?: () => void,
+	copy: OAuthSignInCopy = COPY,
 ) => {
 	const context = createMockApiServiceContext({
 		connectionsApi: connectionsApi,
 	});
 	const wrapper = ({ children }: { children: ReactNode }) =>
 		createElement(ApiServiceContext.Provider, { value: context }, children);
-	return renderHook(() => useOAuthSignIn(COPY, onSignedIn), { wrapper });
+	return renderHook(() => useOAuthSignIn(copy, onSignedIn), { wrapper });
 };
 
 describe("useOAuthSignIn", () => {
@@ -95,6 +96,22 @@ describe("useOAuthSignIn", () => {
 		});
 		expect(result.current.isSigningIn).toBe(false);
 		expect(openOAuthPopupMock).not.toHaveBeenCalled();
+	});
+
+	it("when the sign-in cannot start and there is no text for that, hands the failure on and shows nothing", async () => {
+		const offline = new Error("offline");
+		const { result } = renderSignIn(
+			aSignInPort(vi.fn().mockRejectedValue(offline)),
+			undefined,
+			{ ...COPY, startFailed: undefined },
+		);
+
+		await act(() =>
+			expect(result.current.signIn(TARGET)).rejects.toBe(offline),
+		);
+
+		expect(result.current.inlineMessage).toBeNull();
+		expect(result.current.isSigningIn).toBe(false);
 	});
 
 	it("a successful sign-in with nobody to tell leaves no message", async () => {

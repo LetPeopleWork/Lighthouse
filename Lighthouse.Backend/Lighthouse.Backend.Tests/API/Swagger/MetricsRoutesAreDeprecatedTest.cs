@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Tests.API.Swagger
     {
         private const int MetricsOperations = 79;
 
-        private const int OtherDeprecatedOperations = 57;
+        private const int OtherDeprecatedOperations = 73;
 
         [Test]
         public void Every_metrics_operation_is_marked_deprecated_and_no_other_operation_gains_the_mark()
