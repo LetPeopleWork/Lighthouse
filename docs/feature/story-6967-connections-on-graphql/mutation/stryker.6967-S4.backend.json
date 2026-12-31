@@ -1,0 +1,41 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/AdditionalFieldsField.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionDefault.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionDefaultsAnswer.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionDefaultsField.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionDefaultsLoader.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionEstimation.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionParentSource.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/BoardPayload.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/BoardRefusal.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/BoardsPayload.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionBoardFields.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionChoice.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/ConnectionChoiceFields.cs",
+      "**/Modules/TrackerIntegration/Application/ConnectionBoards.cs",
+      "**/Modules/TrackerIntegration/Application/ConnectionBoardsOutcome.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.BoardsAndConnectionChoicesOverGraphQlTest|FullyQualifiedName~.WizardsControllerTest|FullyQualifiedName~.BoardReadFailureTest|FullyQualifiedName~.ConnectionListAndDeletionOverGraphQlTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
