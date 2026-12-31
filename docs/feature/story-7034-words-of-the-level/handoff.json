@@ -1,0 +1,895 @@
+{
+"counters": {
+"D": 4,
+"F": 74,
+"K": 6,
+"L": 1,
+"P": 5,
+"S": 5,
+"T": 1
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"boundaries": {
+"dependency_direction": "F25",
+"driven_ports": [
+"F24"
+],
+"driving_port": "F23"
+},
+"constraints": [
+{
+"id": "K1",
+"slices": [
+"S3",
+"S5"
+],
+"text": "F17"
+},
+{
+"id": "K2",
+"slices": [
+"S4"
+],
+"text": "F18"
+},
+{
+"id": "K3",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F19"
+},
+{
+"id": "K4",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S4",
+"S5"
+],
+"text": "F20"
+},
+{
+"id": "K5",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S5"
+],
+"text": "F21"
+},
+{
+"id": "K6",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S5"
+],
+"text": "F22"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S5"
+],
+"text": "F13"
+},
+{
+"id": "D2",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S5"
+],
+"text": "F14"
+},
+{
+"id": "D3",
+"slices": [
+"S1",
+"S2",
+"S3",
+"S5"
+],
+"text": "F15"
+},
+{
+"id": "D4",
+"slices": [
+"S1",
+"S2",
+"S3"
+],
+"text": "F16"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/models/WorkTracking/levelReach.test.ts",
+"move": "F29",
+"preserved": "F30",
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/models/WorkTracking/levelReach.test.ts src/pages/Settings/Organization/LevelsBox.frozenNotice.test.tsx src/pages/Settings/Organization/LevelsBox.test.tsx"
+]
+},
+"public_oracle": {
+"expected": "F27",
+"falsifier": "F28",
+"promises": [
+"P1",
+"P3",
+"P4"
+],
+"stimulus": "F26"
+},
+"records": {
+"architectural_tests": [
+{
+"command": "pnpm --dir Lighthouse.Frontend test src/unitWords.enforcement.test.ts",
+"id": "T1",
+"obligation": "F42",
+"oracle": "Lighthouse.Frontend/src/unitWords.enforcement.test.ts"
+}
+],
+"constraints": [
+"F33",
+"F34",
+"F35",
+"F36"
+],
+"decisions": [
+"F31",
+"F32"
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Domain",
+"owner": "Lighthouse.Frontend/src/models/Levels/wordsOfLevel.ts",
+"statement": "F37",
+"treatment": {
+"cases": [
+"F38",
+"F39",
+"F40"
+],
+"kind": "Finite",
+"reason": "F41"
+}
+}
+]
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/models/Levels/wordsOfLevel.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/models/Levels/wordsOfLevel.test.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/models/Levels/joinedWords.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/hooks/useWords.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/unitWords.enforcement.test.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/unitWords.offenders.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryCreateModal.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySelectionContent.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySourceTab.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryModals.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDeliveryView.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/DeliveryTimelineTab.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/timeline/deliveryTeamLanes.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/Components/DeliveryGrid/useDeliveryItemWords.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/LevelsBox.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/WorkTracking/levelReach.ts"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryWordsOfTheLevel.test.tsx",
+"pnpm --dir Lighthouse.Frontend test src/unitWords.enforcement.test.ts src/models/Levels/wordsOfLevel.test.ts"
+]
+},
+"S2": {
+"oracle": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Frontend/src/hooks/useLevelWords.test.tsx",
+"move": "F66",
+"preserved": "F67",
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/pages/Units/Detail/UpperUnitFeatureList.test.tsx src/modules/reports/all/BulkReportWizard.upperUnits.test.tsx"
+]
+},
+"public_oracle": {
+"expected": "F64",
+"falsifier": "F65",
+"promises": [
+"P1",
+"P3"
+],
+"stimulus": "F63"
+},
+"records": {
+"agreement": [
+{
+"contract": "GET /update/tasks",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/services/UpdateSubscriptionService.ts:252",
+"party": "Consumer",
+"reason": "F73"
+},
+{
+"contract": "GET /update/tasks",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.EndToEndTests/perf/helpers/rounds.ts:83",
+"party": "Consumer",
+"reason": "F74"
+}
+],
+"constraints": [
+"F71",
+"F72"
+],
+"decisions": [
+"F68",
+"F69",
+"F70"
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/UpdateTaskLevelTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/UpdateControllerTest.cs"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/models/Levels/freeUpdateLimit.ts"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/models/Levels/freeUpdateLimit.test.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Connection/ItemTypesPerLevelStep.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateLeafUnitWizard.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/CreateWizards/CreateUpperUnitWizard.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/ProjectSettings/UnitSizeNote.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/WorkItemTypes/WorkItemTypesComponent.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useItemWarningTerms.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/all/BulkResult.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/all/NoPdfDialog.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/all/OwnerStep.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/print/reportPrintRoutes.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/ReportWizard.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/wizard/reportRefusalCopy.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/ReportList.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/unit/ReportsTab.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitOnItsLevel.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Edit/EditUpperUnit.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionMappingPanel.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/CopyMappingDialog.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Refresh/RefreshSettingUpdater.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/RefreshHistorySection.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Units/Detail/UpperUnitFeatureList.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useLevelWords.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/App/Header/TaskManager/ActivitySection.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/services/UpdateSubscriptionService.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useScopedAccess.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Teams/Detail/LeafUnitDetail.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitUnavailable.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitDetail.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/FeatureListDataGrid/FeatureMoveMenu.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/UpgradeNotesBox.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/UpdateController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/UpdateQueue/IUpdateTaskNaming.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/UpdateQueue/UpdateTaskNaming.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/unitWords.enforcement.test.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/unitWords.offenders.ts"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx src/unitWords.enforcement.test.ts",
+"dotnet test Lighthouse.Backend/Lighthouse.sln --filter \"(FullyQualifiedName~UpdateTaskLevelTest|FullyQualifiedName~UpdateControllerTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+},
+"S3": {
+"oracle": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx",
+"public_oracle": {
+"expected": "F44",
+"falsifier": "F45",
+"promises": [
+"P2",
+"P3"
+],
+"stimulus": "F43"
+},
+"records": {
+"constraints": [
+"F46",
+"F47"
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F48"
+}
+]
+},
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/App/Header/UpdateAllButton.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Overview/OverviewDashboard.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Rbac/EveryoneSignedInSection.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Rbac/RbacSettings.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/all/OwnerStep.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/all/ReportsPage.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/all/pickLimit.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/OnboardingStepper/OnboardingStepper.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/DatabaseManagement/DatabaseManagementSettings.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/DemoData/DemoDataSettings.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/unitWords.enforcement.test.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/unitWords.offenders.ts"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/pages/Overview/TextsAboutEveryLevel.test.tsx src/unitWords.enforcement.test.ts"
+]
+},
+"S4": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WordsOfTheLevel/RefusalsNameNoUnitTest.cs",
+"public_oracle": {
+"expected": "F50",
+"falsifier": "F51",
+"promises": [
+"P5"
+],
+"stimulus": "F49"
+},
+"records": {
+"constraints": [
+"F53",
+"F54"
+],
+"decisions": [
+"F52"
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F55"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/ReportsControllerTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/RefinementSettingsValidatorTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastFilterRuleServiceTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/ConnectionListAndDeletionOverGraphQlTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/AzureDevOps/AzureDevOpsWorkTrackingConnector.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraWorkTrackingConnector.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Linear/LinearWorkTrackingConnector.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/ServiceNow/ServiceNowTeamQueryVerdict.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/ServiceNow/ServiceNowBoardVerdict.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/ServiceNow/ServiceNowWorkTrackingConnector.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionInUsePolicy.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/ReportsController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/RefinementSettingsValidator.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/RefinementVotesController.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/LeafUnitCollectionEndpoints.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastFilterRuleService.cs"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.sln --filter \"(FullyQualifiedName~RefusalsNameNoUnitTest|FullyQualifiedName~ConnectionInUseRefusalTest|FullyQualifiedName~TeamsControllerTest|FullyQualifiedName~ReportsControllerTest|FullyQualifiedName~RefinementSettingsValidatorTest|FullyQualifiedName~ForecastFilter|FullyQualifiedName~ConnectionListAndDeletionOverGraphQlTest|FullyQualifiedName~ThroughputIsAValueOfItsOwnArchUnitTest|FullyQualifiedName~ServiceNowTeamQueryVerdict|FullyQualifiedName~ServiceNowBoardVerdict)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+},
+"S5": {
+"oracle": "Lighthouse.Frontend/src/components/Common/Connection/UpdateQuestionPerLevel.test.tsx",
+"public_oracle": {
+"expected": "F57",
+"falsifier": "F58",
+"promises": [
+"P2",
+"P3"
+],
+"stimulus": "F56"
+},
+"records": {
+"agreement": [
+{
+"contract": "GraphQL ConnectionUsage",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/connections/reads/connectionsQuery.ts:41",
+"party": "Consumer",
+"reason": "F61"
+}
+],
+"constraints": [
+"F60"
+],
+"decisions": [
+"F59"
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F62"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/ConnectionUsagePerLevelOverGraphQlTest.cs"
+],
+"targets": [
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/IWorkTrackingSystemConnectionUsage.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/Connections/WorkTrackingSystemConnectionUsage.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IUnitReader.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionUsageAnswer.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/schema.graphql"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/connections/reads/connectionsQuery.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/connections/reads/connectionFromAnswer.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Connection/whatASaveAsks.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Connection/UpdateQuestion.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Organization/ConnectionAdditionalFields.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/unitWords.enforcement.test.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/unitWords.offenders.ts"
+}
+],
+"verification": [
+"pnpm --dir Lighthouse.Frontend test src/components/Common/Connection/UpdateQuestionPerLevel.test.tsx src/unitWords.enforcement.test.ts",
+"dotnet test Lighthouse.Backend/Lighthouse.sln --filter \"(FullyQualifiedName~ConnectionUsagePerLevelOverGraphQlTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+}
+}
+},
+"facts": {
+"F1": "Each text uses the word of the level it speaks about. Where a text is about several levels, it is worded so that it holds for all of them. One entry point gives the words of a unit, and a check fails when code goes around it; the files that do so today are on a list that may only shrink.",
+"F10": "Update all, the overview without access, the access pages, the reports pages, the onboarding steps and the warnings before data is deleted list every level of the organisation.",
+"F11": "Refusals and results from the backend read right on every level, because they name no unit.",
+"F12": "The question before an update counts the units of every level apart and leaves out levels with none.",
+"F13": "No formal checker is needed: the rules are pure functions over a short finite list, with no state, order of events or timing. Unit tests carry each rule: wordsOfLevel.test.ts (fallback, unread higher level, one level, lists, counts), the free-limit rule's test, unitWords.enforcement.test.ts (the check), the task level test of the update controller.",
+"F14": "One entry point for words: pure rules in Lighthouse.Frontend/src/models/Levels/wordsOfLevel.ts and one thin hook useWords() in src/hooks/useWords.ts that hands them the levels read and getTerm. The word rules answer undefined for 'no word', so each text decides what it shows then.",
+"F15": "Unit words of a level are the level's own; levels 1 and 2 fall back to the Terminology; a higher level that is not read has no words. Item words follow the same rule. Words of every level: plural joined with 'and', singular with 'or' or 'and', leaf unit first, none while the levels are not read; one level gives just that level. Counted units read '3 Teams, 2 Portfolios and 1 Strategy', levels with 0 left out. Ids 1 and 2 are places 1 and 2.",
+"F16": "useLevelItemWords stays as a thin adapter over the pure rules for untouched callers, which keep the Feature term while a higher level is not read; a touched caller moves to useWords. useSizeWords and ItemSizeWord stay as part of the entry point; useDeliveryItemWords stays as the Delivery's loading and failure state and asks useWords; useItemWordsOfUnit, levelsSentence and freeLimitSentence stay.",
+"F17": "D3: a text about several levels lists every level in the organisation's own words; with one level it names just that level.",
+"F18": "D4: a backend text a user reads needs no unit word; logs, API documentation and developer errors stay.",
+"F19": "D6: texts about a tracker's own thing ('Linear Team'), API key scope names, demo names and phrases such as 'valuable for your team' stay.",
+"F2": "Every text names units and items with the words of the level it speaks about, on every level",
+"F20": "D7: the agreed texts are built as sketched; wording the code forces to change follows the same style and is listed at the hold.",
+"F21": "D8: while the levels load or cannot be read, texts about the two lowest levels show their words at once, a text about a higher level leaves the unit word out, and a list says 'Update All'. No page waits and no wrong word shows. Only words change, no layout.",
+"F22": "A file that breaks the word check and is not moved by a slice stays on the list; a slice removes the entries of the files it moves and lowers the pinned number.",
+"F23": "React pages and dialogs through useWords; GET /update/tasks; the GraphQL connections query; validation and refusal answers of the backend",
+"F24": "the levels read and the Terminology read (frontend); IUnitReader (backend)",
+"F25": "pages and dialogs -> useWords -> pure word rules in models/Levels; controllers and GraphQL adapters -> application services -> Organisation set-up unit reads",
+"F26": "Levels Team, Portfolio and Strategy, items of a Strategy called Goals. Open the Delivery dialog of a Strategy while its Goals cannot be loaded; open the Release tab with a Release whose Goals the Strategy does not track; open the Delivery timeline with a Team the Strategy does not list. Repeat the dialog with the Strategy level not read.",
+"F27": "\"Couldn't load this Strategy's Goals.\"; \"Work is tagged against this Release, but none of those Goals are tracked by this Strategy. Widen what the Strategy covers to bring them in.\"; \"A Team from outside this Strategy\"; with the level not read: \"Couldn't load the items.\"",
+"F28": "Any of these says Portfolio or Feature on a Strategy, or shows an empty unit word.",
+"F29": "Move joinedWithAnd (LevelsBox.tsx) and joinedWithOr (levelReach.ts) into one pure list helper, models/Levels/joinedWords.ts, which both call; it makes the word rules able to list every level.",
+"F3": "A text about one unit names it, and its items, with the words of that unit's level, on every level.",
+"F30": "The frozen-levels notice and the trackers-to-add sentence read as before.",
+"F31": "The dialog gets no level today: UpperUnitDeliveryView hands it to DeliveryModals and on to DeliveryCreateModal, which takes unit and item words from useWords (the Team word of the timeline is the unit word of level 1). No TerminologyOverride wraps the Delivery view. With a higher level not read the dialog says \"Couldn't load the items.\".",
+"F32": "The check is a Vitest test, src/unitWords.enforcement.test.ts, with the list in src/unitWords.offenders.ts. It parses each production file with parseSync from vite, so comments and identifiers are never seen. Biome GritQL (cannot report a stale entry) and a text search (cannot tell a comment or query key from a text) are rejected.",
+"F33": "Agreed texts: dialog \"Couldn't load this Strategy's Goals.\"; Release tab \"Work is tagged against this Release, but none of those Goals are tracked by this Strategy. Widen what the Strategy covers to bring them in.\"; timeline \"A Team from outside this Strategy\".",
+"F34": "Check, reads: TERMINOLOGY_KEYS TEAM(S), PORTFOLIO(S), WORK_ITEM(S), FEATURE(S), also by index; getTerm(\"team\") and its kind. Typed words: team(s) or portfolio(s), any case, in a string, template part or JSX text that holds a space; a single word only where a user reads it (JSX text, label, title, aria-label, placeholder, headerName, description, premiumExtraInfo, defaultTooltip).",
+"F35": "Check, not looked at: import paths, arguments of console.* and new Error(...), test files, kits, fixtures, src/tests, src/generated. Exempt entry files: models/Levels/wordsOfLevel.ts, hooks/useWords.ts, hooks/ItemSizeWord.ts, models/TerminologyKeys.ts, services/TerminologyContext.tsx, modules/flow-metrics/dashboard/WordsOfUnit.tsx.",
+"F36": "Check, D6 map in the test: file, exact string and reason (\"Select Linear Team\", \"Linear Team\", \"Team Admin\", \"Portfolio Admin\", the splash news line, \"valuable for your team\" phrases); a stale line fails. A listed file that no longer breaks a rule fails as stale; the test pins the exact number of entries; entries are files, not counts of hits; the list starts with every file that breaks a rule that day. Planted-source cases prove each rule fails and each exemption passes.",
+"F37": "A unit or item word of level 3 or higher that is not read is absent; levels 1 and 2 always have a word.",
+"F38": "levels unread, levels 1, 2, 3",
+"F39": "levels read, level renamed",
+"F4": "A text about several levels lists every level the organisation has, in its own words. It never leaves one out and never names one it does not have; with one level it names just that level.",
+"F40": "one level only",
+"F41": "The input is a short finite list of levels: unread or read, two lowest or higher, one or several.",
+"F42": "No production file reads the unit or item terms or types a unit word outside the entry point, except the files on the list, which only shrinks.",
+"F43": "Render update all, the overview without access, the access pages, the reports pages, the onboarding steps, delete all data and load demo data, once with levels Team, Portfolio and Strategy and once with the Team level alone.",
+"F44": "Three levels: every text lists all three in the agreed wording; one level: each names just that level.",
+"F45": "A text names two of three levels, a typed unit word stays, or a level that does not exist is named.",
+"F46": "Agreed texts: \"Update All Teams, Portfolios and Strategies\"; \"Please obtain a premium license to update all teams, portfolios and strategies.\"; \"You currently do not have access to any teams, portfolios or strategies. Contact a System Admin to request access.\"; \"Everyone who can sign in, now and later, can read every Team, Portfolio and Strategy, and can vote and comment on Refinement.\"; \"You are not Admin of any Team, Portfolio or Strategy.\"",
+"F47": "Agreed texts: onboarding step 3 \"Group Teams into a Portfolio for metrics and continuous forecasting on that level.\"; delete all data \"This will permanently delete all data including teams, portfolios, strategies, forecasts, and configuration.\" (rest unchanged); load demo data \"Important: Loading demo data will remove all existing teams, portfolios and strategies!\". While the levels are not read a list says \"Update All\".",
+"F48": "The design declares no preparing commit: each file only changes its sentences.",
+"F49": "Cause each refusal or result at its port: a validation that finds nothing or fails unexpectedly, deleting a connection in use, a report run over the limit, a refused refinement state, a second CSV unit without a license, a forecast with the filter, the ServiceNow verdicts.",
+"F5": "While the levels load or cannot be read, texts about the two lowest levels show their words at once, a text about a higher level leaves the unit word out, and a list of levels says no unit word. No page waits for a word.",
+"F50": "No text names a unit: \"No items were found for this configuration.\", \"Validation failed due to an unexpected error.\", \"Cannot delete this connection because it is still in use.\", \"A run is too large: pick at most 50.\" (number from the code).",
+"F51": "A text a user reads still says team, portfolio or work item.",
+"F52": "Backend texts get no guard: a backend string cannot be told from a developer error or a log by form; the tests of the refusals pin the wording. Start by searching the connectors and API again for unit words.",
+"F53": "Agreed texts: \"No items were found for this configuration.\"; \"Validation failed due to an unexpected error.\"; \"Cannot delete this connection because it is still in use.\"; \"A run is too large: pick at most 50.\" (the number comes from the code).",
+"F54": "Wording without an agreed sketch: \"'X' cannot be a refinement state: only To Do and Doing states can be chosen.\"; \"... send an item to discussion\"; \"That item is not in refinement.\"; \"Excluded 3 items via the forecast filter\"; \"Without a license the CSV provider allows only 1. Use the licensed version for more.\"; ServiceNow: \"This team has not said ...\" becomes \"No work item types are named ...\" or \"No ServiceNow query is set ...\"; \"can no longer be turned into a team\" becomes \"can no longer be used\"; \"Portfolios are not supported for ServiceNow\" becomes \"ServiceNow cannot feed this level ...\". The oracle fixes the exact sentences; they are listed at the hold.",
+"F55": "The design declares no preparing commit: only strings change.",
+"F56": "On a connection with 3 Teams, 2 Portfolios and 1 Strategy, change an Additional Field and save.",
+"F57": "The GraphQL connections query answers usedBy.levels with a unit count per level, and the question asks \"Update 3 Teams, 2 Portfolios and 1 Strategy?\", leaving out levels with 0.",
+"F58": "The question says 2 Portfolios while one of them is a Strategy, or names a level with 0.",
+"F59": "ConnectionUsage gains levels { level unitCount } next to leafUnits and upperUnits over GraphQL only; the REST ConnectionUsageDto stays, so the CLI and MCP clients are untouched. Extend connectionFromAnswer tests and kits that write usedBy first; regenerate schema.graphql.",
+"F6": "Code that reads the terms for units and items directly, or types a unit word into a text, fails the check unless its file is on the list, and the list can only shrink.",
+"F60": "Agreed text: \"Update 3 Teams, 2 Portfolios and 1 Strategy?\" (levels with 0 are left out). While the levels are not read the title is \"Update all?\".",
+"F61": "asks for the new levels field",
+"F62": "The design declares no preparing commit; the usage answer only gains a field.",
+"F63": "With levels Team, Portfolio and Strategy: look at the activity list with a task of a Strategy, let loading its members fail, open it as a free user, open an address of a Strategy that is not available, open the move menu of a Goal the reader cannot move, and read GET /update/tasks for a queued Strategy task.",
+"F64": "Activity row kind \"Strategy\"; \"Failed to load strategy members.\"; \"Free users cannot update strategies\" with Refresh off; \"This Strategy is unavailable or you no longer have access. Contact a System Admin if you need access restored.\"; the move refusal names the Strategy; the task answers level 3.",
+"F65": "A Strategy is called Portfolio, Refresh is on for a free user on level 3, or the task carries no level.",
+"F66": "useLevelWords becomes useWords().unit and every caller handles no word; it makes each text about one unit able to leave the word out.",
+"F67": "With the levels read, every touched text reads as before.",
+"F68": "useLevelWords is removed: useWords().unit(level) may answer no word and each of its caller files says what it shows then. This is the preparing commit, reviewed first if one review is too much.",
+"F69": "UpdateTaskResponse gets an additive int? Level, filled by the same unit lookup in UpdateTaskNaming (IUpdateTaskNaming). A queued or running removal still has its unit. Once the unit is gone Level is null: a Team task is level 1 by its type, any other shows no unit word.",
+"F7": "Messages from the backend that a user reads name no unit, so they are right on every level.",
+"F70": "Moving an item: the word is that of the item's level; an item no unit holds is treated as level 2. The moved item of the upgrade keeps the word of level 2, read through the entry point. UpgradeNotesBox 'Teams and Portfolios read it as before' is about the two mapped levels and keeps the words of levels 1 and 2.",
+"F71": "Agreed texts: activity list \"Strategy\"; \"Failed to load strategy members.\"; \"This Strategy is unavailable or you no longer have access. Contact a System Admin if you need access restored.\"; \"Goal X belongs to no Strategy, so nobody can decide where it sits.\"",
+"F72": "Free limit counts per level: level 1 \"Free users can only update up to 3 teams\"; level 2 \"Free users can only update up to 1 portfolio\"; level 3 and up \"Free users cannot update strategies\" with the page's Refresh button off, as a pure rule on the level (DefaultFreeTierLimit.Allows: 3, 1, none). The agreed \"up to 1 strategy\" is not true. The same gate on create and settings save is out of scope.",
+"F73": "reads the additive level",
+"F74": "a new field does not affect it",
+"F8": "The dialog that creates a Delivery and the Delivery timeline of a unit on any level speak that level's words, and new code cannot go around the one entry point.",
+"F9": "The activity list, the messages about members, the limit for free users, the page of a unit that is not available, the reason why an item cannot be moved and the upgrade notes use the word of the unit's own level."
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F8",
+"promises": [
+"P1",
+"P3",
+"P4"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S2",
+"observation": "F9",
+"promises": [
+"P1",
+"P3"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S3",
+"observation": "F10",
+"promises": [
+"P2",
+"P3"
+]
+},
+{
+"id": "S4",
+"observation": "F11",
+"promises": [
+"P5"
+]
+},
+{
+"depends_on": [
+"S1"
+],
+"id": "S5",
+"observation": "F12",
+"promises": [
+"P2",
+"P3"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-7034-words-of-the-level",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}
