@@ -5,16 +5,14 @@ import type {
 } from "../../models/WorkTracking/EnteredConnection";
 import type { TrackerTemplate } from "../../models/WorkTracking/TrackerTemplate";
 import type {
+	IConnectionAdditionalFields,
 	IConnectionWriteBackMappings,
+	ISaveAdditionalFields,
 	ISaveWriteBackMappings,
 } from "../../models/WorkTracking/WorkTrackingSystemConnection";
 import type { WriteBackAppliesTo } from "../../models/WorkTracking/WriteBackMappingDefinition";
 import { ApiError } from "../../services/Api/ApiError";
 import { askGraphQl } from "../../services/Api/askGraphQl";
-import type {
-	IConnectionAdditionalFields,
-	ISaveAdditionalFields,
-} from "../../services/Api/WorkTrackingSystemService";
 import { checkConnection } from "./changes/checkConnection";
 import { deleteConnection } from "./changes/deleteConnection";
 import { saveConnection } from "./changes/saveConnection";

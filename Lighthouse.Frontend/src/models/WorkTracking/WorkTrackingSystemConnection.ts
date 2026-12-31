@@ -133,6 +133,15 @@ export interface IWorkTrackingSystemConnection {
 	highestFillablePlace?: number | null;
 }
 
+export interface IConnectionAdditionalFields {
+	fields: IAdditionalFieldDefinition[];
+	concurrencyToken: string;
+}
+
+export interface ISaveAdditionalFields extends IConnectionAdditionalFields {
+	startUpdates: boolean;
+}
+
 /** A connection's write-back mappings and the connection version a change to them has to name. */
 export interface IConnectionWriteBackMappings {
 	mappings: IWriteBackMappingDefinition[];

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useContext } from "react";
+import type { ISaveAdditionalFields } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { ISaveAdditionalFields } from "../../../services/Api/WorkTrackingSystemService";
 
 const keyOf = (connectionId: number) =>
 	["connectionAdditionalFields", connectionId] as const;

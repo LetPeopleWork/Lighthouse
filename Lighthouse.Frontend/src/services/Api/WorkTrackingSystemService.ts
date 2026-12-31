@@ -1,11 +1,8 @@
 import { z } from "zod";
-import type { IAdditionalFieldDefinition } from "../../models/WorkTracking/AdditionalFieldDefinition";
 import {
 	ConnectionDefaultNames,
 	type EstimationDefaultName,
 	type FieldDefaultName,
-	type IConnectionWriteBackMappings,
-	type ISaveWriteBackMappings,
 	type IWorkTrackingSystemConnection,
 	isConnectionDefaultName,
 	isEstimationDefaultName,
@@ -73,40 +70,10 @@ const ConnectionDefaultsSchema = z.object({
 	supportedDefaults: z.array(z.string()).nullable().optional(),
 });
 
-export interface IConnectionAdditionalFields {
-	fields: IAdditionalFieldDefinition[];
-	concurrencyToken: string;
-}
-
-export interface ISaveAdditionalFields extends IConnectionAdditionalFields {
-	startUpdates: boolean;
-}
-
 export interface IWorkTrackingSystemService {
-	getAdditionalFields(
-		connectionId: number,
-	): Promise<IConnectionAdditionalFields>;
-	saveAdditionalFields(
-		connectionId: number,
-		save: ISaveAdditionalFields,
-	): Promise<IConnectionAdditionalFields>;
 	getConfiguredWorkTrackingSystems(): Promise<IWorkTrackingSystemConnection[]>;
 	getConnectionSummaries(): Promise<IWorkTrackingSystemConnection[]>;
-	getWriteBackMappings(
-		connectionId: number,
-	): Promise<IConnectionWriteBackMappings>;
-	saveWriteBackMappings(
-		connectionId: number,
-		appliesTo: WriteBackAppliesTo,
-		save: ISaveWriteBackMappings,
-	): Promise<IConnectionWriteBackMappings>;
 }
-
-const additionalFieldsRoute = (connectionId: number): string =>
-	`/worktrackingsystemconnections/${connectionId}/additional-fields`;
-
-const writeBackMappingsRoute = (connectionId: number) =>
-	`/worktrackingsystemconnections/${connectionId}/write-back-mappings`;
 
 export class WorkTrackingSystemService
 	extends BaseApiService
@@ -146,80 +113,6 @@ export class WorkTrackingSystemService
 				this.deserializeWorkTrackingSystemConnection(connection),
 			);
 		});
-	}
-
-	getAdditionalFields(
-		connectionId: number,
-	): Promise<IConnectionAdditionalFields> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.get<IConnectionAdditionalFields>(
-				additionalFieldsRoute(connectionId),
-			);
-
-			return response.data;
-		});
-	}
-
-	saveAdditionalFields(
-		connectionId: number,
-		save: ISaveAdditionalFields,
-	): Promise<IConnectionAdditionalFields> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.put<IConnectionAdditionalFields>(
-				additionalFieldsRoute(connectionId),
-				save,
-			);
-
-			return response.data;
-		});
-	}
-
-	getWriteBackMappings(
-		connectionId: number,
-	): Promise<IConnectionWriteBackMappings> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.get<IConnectionWriteBackMappings>(
-				writeBackMappingsRoute(connectionId),
-			);
-
-			return this.deserializeWriteBackMappings(response.data);
-		});
-	}
-
-	saveWriteBackMappings(
-		connectionId: number,
-		appliesTo: WriteBackAppliesTo,
-		save: ISaveWriteBackMappings,
-	): Promise<IConnectionWriteBackMappings> {
-		return this.withErrorHandling(async () => {
-			const response = await this.apiService.put<IConnectionWriteBackMappings>(
-				`${writeBackMappingsRoute(connectionId)}/${WriteBackAppliesTo[appliesTo]}`,
-				{
-					concurrencyToken: save.concurrencyToken,
-					// The route names the level, so no entry carries one.
-					mappings: save.mappings.map(({ appliesTo: _, ...mapping }) => ({
-						...mapping,
-						valueSource: this.nameOfValueSource(mapping.valueSource),
-						targetValueType: WriteBackTargetValueType[mapping.targetValueType],
-					})),
-				},
-			);
-
-			return this.deserializeWriteBackMappings(response.data);
-		});
-	}
-
-	private deserializeWriteBackMappings(
-		answer: IConnectionWriteBackMappings,
-	): IConnectionWriteBackMappings {
-		return {
-			concurrencyToken: answer.concurrencyToken,
-			mappings: answer.mappings.map((mapping) =>
-				this.deserializeWriteBackMapping(
-					mapping as unknown as Record<string, unknown>,
-				),
-			),
-		};
 	}
 
 	private deserializeWorkTrackingSystemConnection(
@@ -298,27 +191,5 @@ export class WorkTrackingSystemService
 						] as unknown as WriteBackTargetValueType)
 					: (targetValueType as WriteBackTargetValueType),
 		};
-	}
-
-	/**
-	 * The wire carries the member name, so a source this build does not know has no name to send. That
-	 * happens when the page was loaded from a bundle older than the server - a long-lived tab across an
-	 * upgrade is enough.
-	 *
-	 * Refusing to save is the point. The name would otherwise be sent as undefined, which JSON drops,
-	 * which the server reads as the first member of the enum: a field set up to receive a forecasted
-	 * start date would silently begin receiving work item age, from an edit the admin made to something
-	 * else entirely on the same screen.
-	 */
-	private nameOfValueSource(valueSource: WriteBackValueSource): string {
-		const name = WriteBackValueSource[valueSource];
-
-		if (name === undefined) {
-			throw new Error(
-				"This page cannot save a write-back mapping it does not recognise. Reload the page to pick up the current version, then try again.",
-			);
-		}
-
-		return name;
 	}
 }

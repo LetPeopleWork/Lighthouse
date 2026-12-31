@@ -4,7 +4,6 @@ import {
 	type IWorkTrackingSystemConnection,
 	WorkTrackingSystemConnection,
 } from "../../models/WorkTracking/WorkTrackingSystemConnection";
-import type { IWriteBackMappingDefinition } from "../../models/WorkTracking/WriteBackMappingDefinition";
 import {
 	WriteBackAppliesTo,
 	WriteBackTargetValueType,
@@ -182,86 +181,6 @@ describe("WorkTrackingSystemService", () => {
 			);
 		});
 
-		const aMapping = (
-			valueSource: WriteBackValueSource,
-		): IWriteBackMappingDefinition => ({
-			id: -1,
-			valueSource,
-			appliesTo: WriteBackAppliesTo.Portfolio,
-			additionalFieldDefinitionId: 10,
-			targetValueType: WriteBackTargetValueType.Date,
-			dateFormat: null,
-		});
-
-		// A tab left open across an upgrade holds a bundle that has never heard of a source the server
-		// added. Sending it as undefined would have JSON drop the field, and the server reads a missing
-		// value as the first member of the enum - so a field set up to receive a forecasted start date
-		// would begin receiving work item age, from an edit to another mapping of the same level.
-		it("refuses to save a write-back mapping whose source this build does not know", async () => {
-			await expect(
-				workTrackingSystemService.saveWriteBackMappings(
-					1,
-					WriteBackAppliesTo.Portfolio,
-					{
-						// A member number no released build has, standing in for one a later server added.
-						mappings: [aMapping(99 as WriteBackValueSource)],
-						concurrencyToken: "token-1",
-					},
-				),
-			).rejects.toThrow(
-				"This page cannot save a write-back mapping it does not recognise. Reload the page to pick up the current version, then try again.",
-			);
-
-			// Nothing reached the server, so the stored mapping is exactly as the admin left it.
-			expect(mockedAxios.put).not.toHaveBeenCalled();
-		});
-
-		it("saves one level's mappings by name under that level's route, and reads the answer back", async () => {
-			mockedAxios.put.mockResolvedValueOnce({
-				data: {
-					concurrencyToken: "token-2",
-					mappings: [
-						{
-							id: 5,
-							valueSource: "FeatureSize",
-							appliesTo: "Portfolio",
-							additionalFieldDefinitionId: 10,
-							targetValueType: "Date",
-							dateFormat: null,
-						},
-					],
-				},
-			});
-
-			const stored = await workTrackingSystemService.saveWriteBackMappings(
-				1,
-				WriteBackAppliesTo.Portfolio,
-				{
-					mappings: [aMapping(WriteBackValueSource.FeatureSize)],
-					concurrencyToken: "token-1",
-				},
-			);
-
-			expect(mockedAxios.put).toHaveBeenCalledWith(
-				"/worktrackingsystemconnections/1/write-back-mappings/Portfolio",
-				{
-					concurrencyToken: "token-1",
-					mappings: [
-						{
-							id: -1,
-							valueSource: "FeatureSize",
-							additionalFieldDefinitionId: 10,
-							targetValueType: "Date",
-							dateFormat: null,
-						},
-					],
-				},
-			);
-			expect(stored.mappings).toEqual([
-				{ ...aMapping(WriteBackValueSource.FeatureSize), id: 5 },
-			]);
-		});
-
 		it("should pass through numeric enum values that are already numeric", async () => {
 			const mockResponse = [
 				{
@@ -419,38 +338,6 @@ describe("WorkTrackingSystemService", () => {
 					useNonNumericEstimation: false,
 					estimationCategoryValues: [],
 				},
-			});
-		});
-	});
-
-	describe("a save the server refuses", () => {
-		it("carries the refusal's reason and its sentence to the page", async () => {
-			const detail =
-				'"Caused by" cannot be removed. It is the Teams\' Parent sources default, and Ledger uses it as its own. Nothing was saved.';
-			mockedAxios.isAxiosError.mockReturnValue(true);
-			mockedAxios.put.mockRejectedValue({
-				isAxiosError: true,
-				message: "Request failed with status code 409",
-				response: {
-					status: 409,
-					data: {
-						title: "An Additional Field this save removes is still in use.",
-						detail,
-						code: "additional-field-in-use",
-					},
-				},
-			});
-
-			await expect(
-				workTrackingSystemService.saveAdditionalFields(7, {
-					concurrencyToken: "token-1",
-					fields: [],
-					startUpdates: false,
-				}),
-			).rejects.toMatchObject({
-				code: 409,
-				problemCode: "additional-field-in-use",
-				message: detail,
 			});
 		});
 	});

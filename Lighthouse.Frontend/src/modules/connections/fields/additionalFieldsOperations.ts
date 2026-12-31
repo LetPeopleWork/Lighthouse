@@ -1,10 +1,10 @@
 import { graphql } from "../../../generated";
-import { ApiError } from "../../../services/Api/ApiError";
-import { askGraphQl } from "../../../services/Api/askGraphQl";
 import type {
 	IConnectionAdditionalFields,
 	ISaveAdditionalFields,
-} from "../../../services/Api/WorkTrackingSystemService";
+} from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import { ApiError } from "../../../services/Api/ApiError";
+import { askGraphQl } from "../../../services/Api/askGraphQl";
 import { refusedSave } from "../changes/refusedSave";
 
 const additionalFieldsQuery = graphql(`

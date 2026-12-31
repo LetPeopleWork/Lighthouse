@@ -101,8 +101,12 @@ const schemaNameOf = <TName extends string>(
 	const found = (Object.keys(names) as TName[]).find(
 		(name) => names[name] === value,
 	);
+	// A page loaded before an upgrade can hold a value it has no name for. Leaving it out would let
+	// the server fill in another one, so nothing is sent.
 	if (found === undefined) {
-		throw new Error(`The server has no name for the value ${value}.`);
+		throw new Error(
+			"This page cannot save a write-back mapping it does not recognise. Reload the page to pick up the current version, then try again.",
+		);
 	}
 	return found;
 };
