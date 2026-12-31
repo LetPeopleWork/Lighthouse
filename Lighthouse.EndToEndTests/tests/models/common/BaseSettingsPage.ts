@@ -45,6 +45,23 @@ export abstract class BaseSettingsPage<T> {
 		return new BoardWizard(this.page, this.createPageHandler, wizardType);
 	}
 
+	/** The connection the unit uses, chosen from those the signed-in person may pick. */
+	get connectionSelect(): Locator {
+		return this.page.getByRole("combobox", { name: /^Select / }).first();
+	}
+
+	async offeredConnections(): Promise<string[]> {
+		await this.connectionSelect.click();
+		const names = await this.page.getByRole("option").allInnerTexts();
+		await this.page.keyboard.press("Escape");
+		return names;
+	}
+
+	async chooseConnection(name: string): Promise<void> {
+		await this.connectionSelect.click();
+		await this.page.getByRole("option", { name, exact: true }).click();
+	}
+
 	async setDataRetrievalValue(
 		dataRetrievalValue: string,
 		dataRetrievalKey: string,
