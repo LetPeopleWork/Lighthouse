@@ -2244,7 +2244,7 @@ A System Admin starts a sign-in at a tracker
 ```
 
 ```text
-The same address to open as over REST
+The same address to open as over REST. The browser flow is carried by the existing specs Lighthouse.EndToEndTests/tests/specs/oauth/OAuthConnection.spec.ts and Lighthouse.EndToEndTests/tests/specs/settings/*
 ```
 
 ```text
@@ -2694,7 +2694,7 @@ The health read fails
 ```
 
 ```text
-The read fails instead of answering an empty list
+The read fails instead of answering an empty list. The crafter also writes a row in Lighthouse.Frontend/src/components/App/Header/TaskManagerIcon.test.tsx: when the health read fails, the popover stays silent and keeps what it showed
 ```
 
 ```text
@@ -3046,7 +3046,7 @@ Compare the compiled code with the Tracker integration rows
 ```
 
 ```text
-Only listed edges
+Only listed edges. The crafter writes the architecture rows for Tracker integration to Licensing Contracts and sees each one fail on a planted violation
 ```
 
 ```text

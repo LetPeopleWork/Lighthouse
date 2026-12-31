@@ -63,14 +63,15 @@ namespace Lighthouse.Backend.Tests.API.Swagger
         [Test]
         public void Both_health_addresses_carry_the_mark()
         {
-            var unmarked = typeof(ConnectionHealthController)
+            var marked = typeof(ConnectionHealthController)
                 .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
                 .Where(action => action.IsDefined(typeof(HttpMethodAttribute), inherit: false))
-                .Where(action => !action.IsDefined(typeof(ReplacedByGraphQlAttribute), inherit: false)
-                    && !typeof(ConnectionHealthController).IsDefined(typeof(ReplacedByGraphQlAttribute), inherit: false))
+                .Where(action => action.IsDefined(typeof(ReplacedByGraphQlAttribute), inherit: false)
+                    || typeof(ConnectionHealthController).IsDefined(typeof(ReplacedByGraphQlAttribute), inherit: false))
                 .Select(action => action.Name);
 
-            Assert.That(unmarked, Is.Empty, "WHAT: these health actions are not marked. WHY: GraphQL replaces them. HOW: mark them as replaced by GraphQL.");
+            Assert.That(marked, Is.EquivalentTo(new[] { nameof(ConnectionHealthController.GetHealth), nameof(ConnectionHealthController.TestConnection) }),
+                "WHAT: not both health actions carry the mark. WHY: GraphQL replaces them. HOW: mark both as replaced by GraphQL.");
         }
     }
 }

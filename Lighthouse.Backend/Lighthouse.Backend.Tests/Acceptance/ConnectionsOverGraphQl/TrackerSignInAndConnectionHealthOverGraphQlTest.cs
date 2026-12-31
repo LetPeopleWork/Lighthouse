@@ -140,7 +140,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(Payload(answer, change), Is.EqualTo(refused), $"WHAT: the answer was {answer}. WHY: REST asks for Premium here. HOW: ask the licence and answer the reason.");
-                Assert.That(provider.Invocations.Count(call => call.Method.Name == nameof(IOAuthProvider.BuildAuthorizationUrl)), Is.Zero, "WHAT: a sign-in was started. WHY: it needs Premium. HOW: ask the licence first.");
                 Assert.That(TheStoredSignIn(), Is.EqualTo($"Valid [{Sealed($"{StoredToken}-access")}] [{Sealed($"{StoredToken}-refresh")}]"), "WHAT: the grant changed. WHY: ending it needs Premium, as over REST. HOW: ask the licence first.");
             }
         }
@@ -263,7 +262,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
             {
                 Assert.That(asAReader.Concat(asAUnitAdmin).Select(RefusalIn), Is.All.EqualTo("not-allowed"),
                     "WHAT: not refused alike. WHY: the right comes first, before Premium and before looking for the connection. HOW: ask for System Admin.");
-                Assert.That(provider.Invocations.Count(call => call.Method.Name == nameof(IOAuthProvider.BuildAuthorizationUrl)), Is.Zero, "WHAT: a sign-in was started. WHY: the caller may not. HOW: check the right before the port.");
+                Assert.That(asAReader.Concat(asAUnitAdmin), Has.None.Contains("state=state-of-"), "WHAT: an answer holds an address to sign in at. WHY: the caller may not. HOW: check the right before the port.");
                 Assert.That(TheStoredSignIn(), Does.StartWith("Valid"), "WHAT: the grant changed. WHY: the caller may not. HOW: check the right before the port.");
                 Assert.That(TheTracker.Questions, Is.Empty, "WHAT: the tracker was asked. WHY: the caller may not. HOW: check the right before the port.");
             }

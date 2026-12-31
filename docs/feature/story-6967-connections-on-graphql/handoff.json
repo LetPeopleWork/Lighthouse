@@ -1120,7 +1120,7 @@
 "test": "Starting_a_sign_in_answers_the_address_at_the_provider_that_REST_answers",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/TrackerSignInAndConnectionHealthOverGraphQlTest.cs"
 },
-"expected": "F801",
+"expected": "F918",
 "stimulus": "F800",
 "user_result": "F802"
 },
@@ -1315,7 +1315,7 @@
 "test": "fails the read of the health when the server cannot answer it",
 "test_path": "Lighthouse.Frontend/src/modules/connections/signInAndHealth.test.ts"
 },
-"expected": "F846",
+"expected": "F919",
 "stimulus": "F845",
 "user_result": "F847"
 },
@@ -1498,7 +1498,7 @@
 "test": "AListedTrackerIntegrationRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs"
 },
-"expected": "F881",
+"expected": "F920",
 "stimulus": "F880",
 "user_result": "F882"
 },
@@ -1754,7 +1754,7 @@
 "C": 3,
 "D": 15,
 "E": 18,
-"F": 917,
+"F": 920,
 "K": 17,
 "L": 6,
 "P": 14,
@@ -8810,7 +8810,6 @@
 "F8": "A new address asks for the secrets again and signs out, as today",
 "F80": "What is stored after a change: the connection, its version, its secrets as encrypted, its sign-in, its fields and mappings",
 "F800": "A System Admin starts a sign-in at a tracker",
-"F801": "The same address to open as over REST",
 "F802": "The popup opens the provider",
 "F803": "A System Admin ends a sign-in",
 "F804": "The stored grant is ended and emptied",
@@ -8859,7 +8858,6 @@
 "F843": "One change for that connection, the verdict handed on",
 "F844": "The row updates",
 "F845": "The health read fails",
-"F846": "The read fails instead of answering an empty list",
 "F847": "The popover can keep what it showed",
 "F848": "The app starts a sign-in",
 "F849": "The address to open",
@@ -8939,7 +8937,10 @@
 "F915": "A request with a marked field, also beside an unmarked one",
 "F916": "It waits for its answer",
 "F917": "A slow tracker answers",
+"F918": "The same address to open as over REST. The browser flow is carried by the existing specs Lighthouse.EndToEndTests/tests/specs/oauth/OAuthConnection.spec.ts and Lighthouse.EndToEndTests/tests/specs/settings/*",
+"F919": "The read fails instead of answering an empty list. The crafter also writes a row in Lighthouse.Frontend/src/components/App/Header/TaskManagerIcon.test.tsx: when the health read fails, the popover stays silent and keeps what it showed",
 "F92": "Both ways ask one class, so only written-out figures show an answer that broke while the code moved.",
+"F920": "Only listed edges. The crafter writes the architecture rows for Tracker integration to Licensing Contracts and sees each one fail on a planted violation",
 "F93": "Without the right every entry answers not-allowed for a stored and for a missing connection; with it a missing one is not-found.",
 "F94": "each entry as a reader",
 "F95": "each entry as a scoped admin",

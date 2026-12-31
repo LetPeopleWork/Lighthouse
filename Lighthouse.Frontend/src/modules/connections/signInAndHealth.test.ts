@@ -171,6 +171,9 @@ it.each(refusedWithoutPremium)(
 	async (_, answer, ask) => {
 		theServerAnswers(answer);
 
-		await expect(ask()).rejects.toBeInstanceOf(ApiError);
+		const failure = await ask().catch((error: unknown) => error);
+
+		expect(failure).toBeInstanceOf(ApiError);
+		expect(failure).toMatchObject({ code: 403 });
 	},
 );
