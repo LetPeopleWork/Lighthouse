@@ -7,9 +7,13 @@ export const sourceRoot = resolve(
 	"..",
 );
 
+/** A statement that is type-only as a whole is erased by the build, so it reaches nothing. */
+const TYPE_ONLY_STATEMENT =
+	/^(?:import|export) type (?:\{[^}]*\}|\*(?: as \w+)?|\w+) from "[^"]+";/gm;
+
 /** Static imports and re-exports, and the `import("./…")` a lazily loaded page is reached through. */
 const relativeImportsOf = (file: string): string[] => {
-	const source = readFileSync(file, "utf8");
+	const source = readFileSync(file, "utf8").replace(TYPE_ONLY_STATEMENT, "");
 	return [
 		...source.matchAll(/\bfrom "(\.{1,2}\/[^"]+)";/g),
 		...source.matchAll(/\bimport\(\s*"(\.{1,2}\/[^"]+)"\s*\)/g),
