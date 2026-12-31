@@ -374,7 +374,7 @@ A1 is confirmed (D9). The others are proposals.
 | # | What we propose | What v0.1 says |
 |---|---|---|
 | A1 | The workflow body has a "Definition of value" section, with an optional "what it is not" | Nothing |
-| A2 | Items that went straight to done use Lighthouse's existing rule (measured from creation) | Open question |
+| A2 | Items that went straight to done use Lighthouse's existing rule: they start and close at the same moment, when they were done | Built that way in F2-S1 |
 | A3 | Cycle time counts whole calendar days including the first, as Lighthouse does | Open question |
 | A4 | Two moves with the same time are valid | "In time order", without saying if equal is allowed |
 | A5 | A discarded card is deleted; git keeps it | Open question |
