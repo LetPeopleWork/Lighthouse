@@ -220,6 +220,11 @@
     {
       "name": "package-targets-show",
       "path": "Scripts/examine/bin/package-targets-show"
+    },
+    {
+      "name": "graphql-connections-show",
+      "path": "Scripts/examine/bin/graphql-connections-show",
+      "timeout": 1800
     }
   ],
   "build": "Scripts/examine/build-examine-commands"

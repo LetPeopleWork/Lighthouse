@@ -152,7 +152,7 @@ def a_first_key(person, subject):
                   "ConcurrencyToken": str(uuid.uuid4()).upper()}
 
 
-def ask(key, path, method="GET", body=None, headers=None):
+def ask(key, path, method="GET", body=None, headers=None, timeout=60):
     """Sends one request. A body that is not bytes is sent as JSON."""
     data = body if body is None or isinstance(body, bytes) else json.dumps(body).encode()
     request = urllib.request.Request(URL + path, method=method, data=data,
@@ -160,7 +160,7 @@ def ask(key, path, method="GET", body=None, headers=None):
     if key is not None:
         request.add_header("X-Api-Key", key)
     try:
-        answer = urllib.request.urlopen(request, timeout=60)
+        answer = urllib.request.urlopen(request, timeout=timeout)
     except urllib.error.HTTPError as refused:
         answer = refused
     return {"status": answer.status, "headers": {name.lower(): value for name, value in answer.getheaders()},

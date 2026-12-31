@@ -15,6 +15,13 @@ export class BoardWizard<T> extends BaseWizard<T> {
 		await this.page.getByRole("option", { name }).click();
 	}
 
+	async offeredNames(): Promise<string[]> {
+		await this.page.getByRole("combobox", { name: this.type }).click();
+		const names = await this.page.getByRole("option").allInnerTexts();
+		await this.page.keyboard.press("Escape");
+		return names;
+	}
+
 	async confirm(): Promise<T> {
 		await this.confirmButton.click();
 		return this.createPageHandler(this.page);

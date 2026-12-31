@@ -2390,6 +2390,24 @@ python3 -B "$repo/Scripts/examine/graphql-reports-show.py" "$repo" "\${1:-}" 2>&
 EOF
 chmod +x "$out/graphql-reports-show"
 
+cat > "$out/graphql-connections-show" <<EOF
+#!/usr/bin/env bash
+# Shows what a real Lighthouse with sign-in on does with connections over GraphQL, over REST and in the app. It starts its
+# own server with its own database and a stand-in tracker, and removes them at the end.
+# Usage: graphql-connections-show <topic>   (each topic takes a few minutes)
+#   list-and-form, rights, create-check-edit, two-editors, in-use, boards, sign-in-and-health, load-failures, rest
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+export PATH="$node_bin:\$PATH"
+python3 -B "$repo/Scripts/examine/graphql-connections-show.py" "$repo" "\${1:-}" 2>&1
+EOF
+chmod +x "$out/graphql-connections-show"
+
 cat > "$out/graphql-flow-metrics-show" <<EOF
 #!/usr/bin/env bash
 # Asks a real Lighthouse with sign-in on for the flow metrics of units over GraphQL and prints what a caller gets back.

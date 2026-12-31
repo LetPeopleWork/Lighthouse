@@ -14,6 +14,25 @@ export class SystemConnectionsPage {
 		return this.page.getByTestId("connections-panel");
 	}
 
+	get rows(): Locator {
+		return this.panel.getByRole("row");
+	}
+
+	get deleteDialog(): Locator {
+		return this.page.getByRole("dialog");
+	}
+
+	async confirmDeletion(): Promise<void> {
+		await this.deleteDialog
+			.getByRole("button", { name: "Delete", exact: true })
+			.click();
+	}
+
+	/** Offered where the connections, or one of the forms, could not be loaded. */
+	get retryButton(): Locator {
+		return this.page.getByRole("button", { name: /^(Retry|Try again)$/ });
+	}
+
 	private connectionRow(connectionName: string): Locator {
 		return this.panel
 			.getByRole("row")
