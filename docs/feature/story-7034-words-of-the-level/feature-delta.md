@@ -340,4 +340,7 @@ Rigor `standard` for all five slices: Sonnet writes, Haiku reviews and examines.
   screen reader on every level.
 - S2, decided by the maintainer on 2026-12-31: where a text needs a noun (report refusals, group headings, size note, access tab, mapping and
   refresh settings, dependency warnings) it says "Unit" while a higher level is not read. Every other text leaves the unit word out, as D8 says.
+- S2, open disagreement with the reviewer: `UpgradeNotesBox` and `useItemWarningTerms` read the words of level 2 from the pure rules in
+  `wordsOfLevel.ts` and not through `useWords()`. The host kept it: the entry point is those rules and the hook together, and the words of level 2
+  are its Terminology rows. The slice review therefore stays formally rejected; both of its visible findings (two waits for the levels) are fixed.
 - The maintainer skipped the 5-minute review windows for this Story (2026-12-31).
