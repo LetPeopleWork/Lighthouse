@@ -9,92 +9,28 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
     public class FeatureBlockedTransitionRepositoryTests : IntegrationTestBase
     {
         [Test]
-        public async Task GetOpenSpell_ReturnsTheOpenSpell_ForMatchingFeatureAndPortfolio()
+        public async Task GetOpenSpells_ReadsTheOpenSpellsOfThatItemInThatUpperUnitOnly_TheLatestStartFirst()
         {
-            var portfolio = await GivenPersistedPortfolio();
-            var feature = await GivenPersistedFeature();
+            var upperUnit = await GivenPersistedPortfolio();
+            var otherUpperUnit = await GivenPersistedPortfolio();
+            var blockedNow = await GivenPersistedFeature();
+            var alsoBlockedNow = await GivenPersistedFeature();
             var subject = CreateSubject();
-
-            subject.Add(BlockedSpell(feature.Id, portfolio.Id, Utc(2026, 6, 10, 9), null));
+            subject.Add(BlockedSpell(blockedNow.Id, upperUnit.Id, Utc(2026, 6, 1, 9), Utc(2026, 6, 2, 9)));
+            subject.Add(BlockedSpell(blockedNow.Id, upperUnit.Id, Utc(2026, 6, 4, 9), null));
+            subject.Add(BlockedSpell(blockedNow.Id, upperUnit.Id, Utc(2026, 6, 10, 9), null));
+            subject.Add(BlockedSpell(blockedNow.Id, otherUpperUnit.Id, Utc(2026, 6, 12, 9), null));
+            subject.Add(BlockedSpell(alsoBlockedNow.Id, upperUnit.Id, Utc(2026, 6, 12, 9), null));
             await subject.Save();
 
-            var openSpell = subject.GetOpenSpell(portfolio.Id, feature.Id);
+            var found = subject.GetOpenSpells(upperUnit.Id, blockedNow.Id);
 
-            Assert.That(openSpell, Is.Not.Null);
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(openSpell!.FeatureId, Is.EqualTo(feature.Id));
-                Assert.That(openSpell.PortfolioId, Is.EqualTo(portfolio.Id));
-                Assert.That(openSpell.EnteredAt, Is.EqualTo(Utc(2026, 6, 10, 9)));
-                Assert.That(openSpell.LeftAt, Is.Null);
-            }
+            Assert.That(found.Select(spell => (spell.FeatureId, spell.PortfolioId, spell.EnteredAt)),
+                Is.EqualTo(new[] { (blockedNow.Id, upperUnit.Id, Utc(2026, 6, 10, 9)), (blockedNow.Id, upperUnit.Id, Utc(2026, 6, 4, 9)) }));
         }
 
         [Test]
-        public async Task GetOpenSpell_ReturnsNull_WhenTheSpellHasBeenClosed()
-        {
-            var portfolio = await GivenPersistedPortfolio();
-            var feature = await GivenPersistedFeature();
-            var subject = CreateSubject();
-
-            var spell = BlockedSpell(feature.Id, portfolio.Id, Utc(2026, 6, 10, 9), null);
-            subject.Add(spell);
-            await subject.Save();
-
-            spell.LeftAt = Utc(2026, 6, 12, 9);
-            subject.Update(spell);
-            await subject.Save();
-
-            var openSpell = subject.GetOpenSpell(portfolio.Id, feature.Id);
-
-            Assert.That(openSpell, Is.Null);
-        }
-
-        [Test]
-        public async Task GetOpenSpell_IsPortfolioScoped_AndInvisibleToAnotherPortfolio()
-        {
-            var blockedPortfolio = await GivenPersistedPortfolio();
-            var otherPortfolio = await GivenPersistedPortfolio();
-            var feature = await GivenPersistedFeature();
-            var subject = CreateSubject();
-
-            subject.Add(BlockedSpell(feature.Id, blockedPortfolio.Id, Utc(2026, 6, 10, 9), null));
-            await subject.Save();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(subject.GetOpenSpell(blockedPortfolio.Id, feature.Id), Is.Not.Null);
-                Assert.That(subject.GetOpenSpell(otherPortfolio.Id, feature.Id), Is.Null);
-            }
-        }
-
-        [Test]
-        public async Task GetOpenSpell_ReturnsTheReopenedSpell_AfterThePreviousSpellWasClosed()
-        {
-            var portfolio = await GivenPersistedPortfolio();
-            var feature = await GivenPersistedFeature();
-            var subject = CreateSubject();
-
-            var firstSpell = BlockedSpell(feature.Id, portfolio.Id, Utc(2026, 6, 10, 9), Utc(2026, 6, 11, 9));
-            subject.Add(firstSpell);
-            await subject.Save();
-
-            var reopenedSpell = BlockedSpell(feature.Id, portfolio.Id, Utc(2026, 6, 13, 9), null);
-            subject.Add(reopenedSpell);
-            await subject.Save();
-
-            var openSpell = subject.GetOpenSpell(portfolio.Id, feature.Id);
-
-            Assert.That(openSpell, Is.Not.Null);
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(openSpell!.Id, Is.EqualTo(reopenedSpell.Id));
-                Assert.That(openSpell.EnteredAt, Is.EqualTo(Utc(2026, 6, 13, 9)));
-            }
-        }
-
-        [Test]
-        public async Task GetOpenSpellsForPortfolio_ReturnsOpenSpellsKeyedByFeatureId_ExcludingClosedSpellsAndOtherPortfolios()
+        public async Task GetOpenSpellsForPortfolio_ReturnsTheLatestOpenSpellByFeatureId_ExcludingClosedSpellsAndOtherPortfolios()
         {
             var portfolio = await GivenPersistedPortfolio();
             var otherPortfolio = await GivenPersistedPortfolio();
@@ -104,6 +40,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var subject = CreateSubject();
 
             subject.Add(BlockedSpell(blockedFeature.Id, portfolio.Id, Utc(2026, 6, 10, 9), null));
+            subject.Add(BlockedSpell(blockedFeature.Id, portfolio.Id, Utc(2026, 6, 4, 9), null));
             subject.Add(BlockedSpell(closedFeature.Id, portfolio.Id, Utc(2026, 6, 9, 9), Utc(2026, 6, 11, 9)));
             subject.Add(BlockedSpell(otherPortfolioFeature.Id, otherPortfolio.Id, Utc(2026, 6, 10, 9), null));
             await subject.Save();

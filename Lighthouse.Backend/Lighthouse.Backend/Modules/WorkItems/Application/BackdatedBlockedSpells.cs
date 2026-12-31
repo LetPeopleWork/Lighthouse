@@ -21,9 +21,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         {
             foreach (var (workItemId, enteredAt) in spells)
             {
-                var existingOpen = transitionRepository.GetOpenSpell(workItemId);
-
-                if (existingOpen != null)
+                if (transitionRepository.GetOpenSpells(workItemId) is [var existingOpen, ..])
                 {
                     existingOpen.EnteredAt = enteredAt;
                     continue;
@@ -44,9 +42,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         {
             foreach (var (featureId, enteredAt) in spells)
             {
-                var existingOpen = featureTransitionRepository.GetOpenSpell(portfolio.Number, featureId);
-
-                if (existingOpen != null)
+                if (featureTransitionRepository.GetOpenSpells(portfolio.Number, featureId) is [var existingOpen, ..])
                 {
                     existingOpen.EnteredAt = enteredAt;
                     continue;

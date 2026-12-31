@@ -7,14 +7,17 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
     public class WorkItemBlockedTransitionRepository(LighthouseAppContext context, ILogger<WorkItemBlockedTransitionRepository> logger)
         : RepositoryBase<WorkItemBlockedTransition>(context, (lighthouseAppContext) => lighthouseAppContext.WorkItemBlockedTransitions, logger), IWorkItemBlockedTransitionRepository
     {
-        public WorkItemBlockedTransition? GetOpenSpell(int workItemId)
-            => GetByPredicate(transition => transition.WorkItemId == workItemId && transition.LeftAt == null);
+        public IReadOnlyList<WorkItemBlockedTransition> GetOpenSpells(int workItemId)
+            => [.. GetAllByPredicate(transition => transition.WorkItemId == workItemId && transition.LeftAt == null)
+                .OrderByDescending(transition => transition.EnteredAt)];
 
         public Dictionary<int, WorkItemBlockedTransition> GetOpenSpellsOfLeafUnit(int leafUnitId)
             => GetAllByPredicate(transition =>
                     transition.LeftAt == null &&
                     Context.WorkItems.Any(item => item.Id == transition.WorkItemId && item.TeamId == leafUnitId))
-                .ToDictionary(transition => transition.WorkItemId);
+                .AsEnumerable()
+                .GroupBy(transition => transition.WorkItemId)
+                .ToDictionary(spells => spells.Key, spells => spells.MaxBy(spell => spell.EnteredAt)!);
 
         public IReadOnlyList<int> GetWorkItemIdsWithBlockedHistory(IReadOnlyCollection<int> workItemIds)
         {

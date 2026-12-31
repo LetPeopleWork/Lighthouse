@@ -93,8 +93,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             var repository = new Mock<IWorkItemBlockedTransitionRepository>();
             WorkItemBlockedTransition? captured = null;
             repository
-                .Setup(r => r.GetOpenSpell(It.IsAny<int>()))
-                .Returns((WorkItemBlockedTransition?)null);
+                .Setup(r => r.GetOpenSpells(It.IsAny<int>()))
+                .Returns([]);
             repository
                 .Setup(r => r.Add(It.IsAny<WorkItemBlockedTransition>()))
                 .Callback<WorkItemBlockedTransition>(transition => captured = transition);

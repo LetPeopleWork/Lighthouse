@@ -434,6 +434,7 @@
 										"estimate",
 										"startedDate",
 										"workItemAge",
+										"blockedSince",
 										"size",
 										"forecasts"
 									]
@@ -558,6 +559,7 @@
 										"estimate",
 										"startedDate",
 										"workItemAge",
+										"blockedSince",
 										"size"
 									]
 								},

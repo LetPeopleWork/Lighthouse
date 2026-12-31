@@ -83,7 +83,7 @@ The blocked **count** is a snapshot as of the **last day of the selected date ra
 
 On every level, a range that ends in the past is answered from the blocked history Lighthouse recorded — "was this item blocked *then*" — rather than from today's tags and state, so an item unblocked since still counts as blocked on that day.
 
-Blocked since is the day Lighthouse first saw the item blocked. For an item that was already blocked before that, the true start can be earlier. It is empty only until the next refresh after you change what counts as blocked, and on past days from before Lighthouse recorded any block of the item.
+Blocked since is the day Lighthouse first saw the current block of the item. An item that was unblocked and is blocked again starts at a new day. If the item was already blocked before Lighthouse saw it, the true start can be earlier. The day can be empty for a short time: after an update of Lighthouse, or after you change what counts as blocked, until the next refresh. It is also empty on past days from before Lighthouse recorded any block of the item.
 
 The trend indicator compares against the previous period of the selected date range (see [Trend Indicators](widgets.html#trend-indicators)).
 

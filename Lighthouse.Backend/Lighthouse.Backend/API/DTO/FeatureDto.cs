@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.API.DTO
             HasNoChildWorkItemsYet = upperItem?.HasNoChildrenYet ?? feature.HasNoChildWorkItemsYet;
             Size = upperItem?.Size ?? feature.Size;
             OwningTeam = feature.OwningTeam;
-            Level = feature.LevelsOfItsUnits() is { Count: 1 } levels ? levels.Single().ToNumber() : null;
+            Level = feature.LevelOfItsHolder?.ToNumber();
 
             ProgressDone = upperItem?.ProgressDone ?? feature.WorkItemsDone;
             ProgressTotal = upperItem?.ProgressTotal ?? feature.WorkItemsTotal;
@@ -90,9 +90,8 @@ namespace Lighthouse.Backend.API.DTO
 
         public string OwningTeam { get; }
 
-        // The id of the level this item sits on, null when no unit holds it. For an item held on several levels only a
-        // read that knows the places of the levels can say which one is lowest, so that read sets it.
-        public int? Level { get; init; }
+        // The id of the level of the unit that holds this item, null when no unit holds it.
+        public int? Level { get; }
 
         public int ProgressDone { get; }
 

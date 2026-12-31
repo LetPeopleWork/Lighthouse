@@ -13,12 +13,16 @@ the push. Rigor `thorough`: Opus writes, Sonnet reviews.
   level, for the lists and for the stale marks.
 - D4. An item that was already blocked when Lighthouse first saw it is blocked since that day, on every level, as level 1 does today. This changes
   the rule of ADR-068 and ADR-104 that such an item has no start.
+- D5. Reports offer the Blocked since column on every level, and a new Daily report starts with it there too. Saved reports stay as they are.
+- D6. The help text of the stale items says that a blocked item is stale once it has been blocked for the blocked staleness threshold. Until now
+  it said that blocked items are left out.
 
 ## What follows from them
 
 - The hint about the default size stays only where the level has that setting: the level right above the units that do the work. It names that
   level's unit and items.
 - "Marked as done but still has remaining ..." and the default-size warning use the words of the same two levels.
+- The level of an item is the level of the unit that holds it, also when queries of units on other levels return it too.
 - The date can be later than the true start, never earlier. It is never the day the item entered its state.
 
 ## The five points

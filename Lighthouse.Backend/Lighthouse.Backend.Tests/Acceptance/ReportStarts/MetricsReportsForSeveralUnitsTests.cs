@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportStarts
                 "Daily" =>
                 [
                     Section("work-item-aging", new() { ["sleLine"] = true, ["percentileLines"] = percentiles }, list: List(lowest ? ["name", "state", "workItemAge", "sleRisk"] : ["name", "state", "workItemAge"], lowest ? "sleRisk" : "workItemAge", descending: true, first: 5)),
-                    Section("blocked-over-time", list: lowest ? List(["name", "blockedSince"], "blockedSince", descending: false) : List(["name"], "name", descending: false), showChart: false),
+                    Section("blocked-over-time", list: List(["name", "blockedSince"], "blockedSince", descending: false), showChart: false),
                     Section("work-in-progress-over-time", new() { ["wipLimitLine"] = true }),
                     Section("throughput"),
                 ],

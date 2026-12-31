@@ -42,7 +42,7 @@ namespace Lighthouse.Backend.API
                 forecastWindowStart, FeatureForecastWindow.EndFor(forecastWindowStart, forecasts.Values));
 
             // An item above the Teams holds no work of a Team: its date, progress and size come from the items below it.
-            var upperFacts = await UpperItemFacts.OfTheUpperItemsAmong(read.Features, upperItemOutlooks, await StructureRead.Of(structureQuery, CancellationToken.None));
+            var upperFacts = await UpperItemFacts.OfTheUpperItemsAmong(read.Features, upperItemOutlooks, structureQuery, CancellationToken.None);
             var openToReader = await OpenToTheReaderOf(read, upperFacts.Values);
 
             return [.. read.Features.Select(feature => ARow(feature, forecasts[feature.Id], blackoutPeriods, openToReader, read, upperFacts.GetValueOrDefault(feature.Id)))];

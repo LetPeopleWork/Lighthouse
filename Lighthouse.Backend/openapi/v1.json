@@ -15530,7 +15530,8 @@
           "level": {
             "type": "integer",
             "format": "int32",
-            "nullable": true
+            "nullable": true,
+            "readOnly": true
           },
           "moveBlockReason": {
             "type": "string",

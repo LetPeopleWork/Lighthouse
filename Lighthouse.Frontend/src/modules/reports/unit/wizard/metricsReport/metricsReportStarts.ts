@@ -33,14 +33,11 @@ const mostAtRisk = (offered: readonly string[]): ListSettings => {
 	};
 };
 
-const longestBlocked = (offered: readonly string[]): ListSettings => {
-	const columns = among(offered, ["name", "blockedSince"]);
-	return {
-		columns,
-		orderBy: columns.includes("blockedSince") ? "blockedSince" : "name",
-		descending: false,
-	};
-};
+const longestBlocked = (): ListSettings => ({
+	columns: ["name", "blockedSince"],
+	orderBy: "blockedSince",
+	descending: false,
+});
 
 const sleLineAndPercentiles: StoredChartSettings = {
 	sleLine: true,

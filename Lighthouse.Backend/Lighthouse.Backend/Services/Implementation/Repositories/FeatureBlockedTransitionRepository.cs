@@ -7,13 +7,14 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
     public class FeatureBlockedTransitionRepository(LighthouseAppContext context, ILogger<FeatureBlockedTransitionRepository> logger)
         : RepositoryBase<FeatureBlockedTransition>(context, (lighthouseAppContext) => lighthouseAppContext.FeatureBlockedTransitions, logger), IFeatureBlockedTransitionRepository
     {
-        public FeatureBlockedTransition? GetOpenSpell(int portfolioId, int featureId)
+        public IReadOnlyList<FeatureBlockedTransition> GetOpenSpells(int portfolioId, int featureId)
         {
             return GetAllByPredicate(transition =>
                     transition.PortfolioId == portfolioId &&
                     transition.FeatureId == featureId &&
                     transition.LeftAt == null)
-                .SingleOrDefault();
+                .OrderByDescending(transition => transition.EnteredAt)
+                .ToList();
         }
 
         public Dictionary<int, FeatureBlockedTransition> GetOpenSpellsForPortfolio(int portfolioId)
@@ -21,7 +22,9 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
             return GetAllByPredicate(transition =>
                     transition.PortfolioId == portfolioId &&
                     transition.LeftAt == null)
-                .ToDictionary(transition => transition.FeatureId);
+                .AsEnumerable()
+                .GroupBy(transition => transition.FeatureId)
+                .ToDictionary(spells => spells.Key, spells => spells.MaxBy(spell => spell.EnteredAt)!);
         }
 
         public IReadOnlyList<FeatureBlockedTransition> GetBlockedTransitionsAt(int portfolioId, DateOnly date)

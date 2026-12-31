@@ -42,8 +42,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
             var blockedEvent = new WorkItemBlocked(42, "Blocked");
 
             transitionRepositoryMock
-                .Setup(r => r.GetOpenSpell(It.IsAny<int>()))
-                .Returns((WorkItemBlockedTransition?)null);
+                .Setup(r => r.GetOpenSpells(It.IsAny<int>()))
+                .Returns([]);
 
             await handler.HandleAsync(blockedEvent, CancellationToken.None);
 
@@ -73,8 +73,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
             };
 
             transitionRepositoryMock
-                .Setup(r => r.GetOpenSpell(It.IsAny<int>()))
-                .Returns(existingOpenTransition);
+                .Setup(r => r.GetOpenSpells(It.IsAny<int>()))
+                .Returns([existingOpenTransition]);
 
             await handler.HandleAsync(blockedEvent, CancellationToken.None);
 
@@ -119,8 +119,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
         private void StoreTransitions(params WorkItemBlockedTransition[] stored)
         {
             transitionRepositoryMock
-                .Setup(r => r.GetOpenSpell(It.IsAny<int>()))
-                .Returns((int workItemId) => stored.FirstOrDefault(transition => transition.WorkItemId == workItemId && transition.LeftAt == null));
+                .Setup(r => r.GetOpenSpells(It.IsAny<int>()))
+                .Returns((int workItemId) => stored.Where(transition => transition.WorkItemId == workItemId && transition.LeftAt == null).ToList());
         }
 
         [Test]
@@ -141,8 +141,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
             };
 
             transitionRepositoryMock
-                .Setup(r => r.GetOpenSpell(It.IsAny<int>()))
-                .Returns(openTransition);
+                .Setup(r => r.GetOpenSpells(It.IsAny<int>()))
+                .Returns([openTransition]);
 
             await closeHandler.HandleAsync(unblockedEvent, CancellationToken.None);
 
@@ -163,8 +163,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
             var unblockedEvent = new WorkItemUnblocked(42);
 
             transitionRepositoryMock
-                .Setup(r => r.GetOpenSpell(It.IsAny<int>()))
-                .Returns((WorkItemBlockedTransition?)null);
+                .Setup(r => r.GetOpenSpells(It.IsAny<int>()))
+                .Returns([]);
 
             await closeHandler.HandleAsync(unblockedEvent, CancellationToken.None);
 

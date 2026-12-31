@@ -41,8 +41,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
             var blockedEvent = new FeatureBlocked(42, 7, "Blocked", LevelId.FromNumber(3));
 
             transitionRepositoryMock
-                .Setup(r => r.GetOpenSpell(blockedEvent.PortfolioId, blockedEvent.FeatureId))
-                .Returns((FeatureBlockedTransition?)null);
+                .Setup(r => r.GetOpenSpells(blockedEvent.PortfolioId, blockedEvent.FeatureId))
+                .Returns([]);
 
             await handler.HandleAsync(blockedEvent, CancellationToken.None);
 
@@ -75,8 +75,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
             };
 
             transitionRepositoryMock
-                .Setup(r => r.GetOpenSpell(blockedEvent.PortfolioId, blockedEvent.FeatureId))
-                .Returns(existingOpenSpell);
+                .Setup(r => r.GetOpenSpells(blockedEvent.PortfolioId, blockedEvent.FeatureId))
+                .Returns([existingOpenSpell]);
 
             await handler.HandleAsync(blockedEvent, CancellationToken.None);
 
@@ -104,8 +104,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
             };
 
             transitionRepositoryMock
-                .Setup(r => r.GetOpenSpell(unblockedEvent.PortfolioId, unblockedEvent.FeatureId))
-                .Returns(openSpell);
+                .Setup(r => r.GetOpenSpells(unblockedEvent.PortfolioId, unblockedEvent.FeatureId))
+                .Returns([openSpell]);
 
             await closeHandler.HandleAsync(unblockedEvent, CancellationToken.None);
 
@@ -126,8 +126,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
             var unblockedEvent = new FeatureUnblocked(42, 7);
 
             transitionRepositoryMock
-                .Setup(r => r.GetOpenSpell(unblockedEvent.PortfolioId, unblockedEvent.FeatureId))
-                .Returns((FeatureBlockedTransition?)null);
+                .Setup(r => r.GetOpenSpells(unblockedEvent.PortfolioId, unblockedEvent.FeatureId))
+                .Returns([]);
 
             await closeHandler.HandleAsync(unblockedEvent, CancellationToken.None);
 
@@ -153,8 +153,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
 
             // First block: no open spell yet.
             transitionRepositoryMock
-                .Setup(r => r.GetOpenSpell(7, 42))
-                .Returns((FeatureBlockedTransition?)null);
+                .Setup(r => r.GetOpenSpells(7, 42))
+                .Returns([]);
             await captureHandler.HandleAsync(blockedEvent, CancellationToken.None);
 
             // Close: an open spell now exists and gets closed.
@@ -167,14 +167,14 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
                 LeftAt = null,
             };
             transitionRepositoryMock
-                .Setup(r => r.GetOpenSpell(7, 42))
-                .Returns(firstSpell);
+                .Setup(r => r.GetOpenSpells(7, 42))
+                .Returns([firstSpell]);
             await closeHandler.HandleAsync(unblockedEvent, CancellationToken.None);
 
             // Re-block: the previous spell is closed, so no open spell → a NEW spell opens.
             transitionRepositoryMock
-                .Setup(r => r.GetOpenSpell(7, 42))
-                .Returns((FeatureBlockedTransition?)null);
+                .Setup(r => r.GetOpenSpells(7, 42))
+                .Returns([]);
             await captureHandler.HandleAsync(blockedEvent, CancellationToken.None);
 
             transitionRepositoryMock.Verify(

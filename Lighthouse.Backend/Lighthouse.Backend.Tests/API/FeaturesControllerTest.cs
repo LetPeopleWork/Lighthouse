@@ -2,10 +2,10 @@
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Models.Dependencies;
 using Lighthouse.Backend.Models.Forecast;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Modules.Access.Application;
 using Lighthouse.Backend.Modules.Access.Contracts;
@@ -765,38 +765,9 @@ namespace Lighthouse.Backend.Tests.API
                 "One question covers every unit the rows show; the other is about the units of everything the items could wait on.");
         }
 
-        [Test]
-        public async Task An_item_held_on_two_levels_names_the_one_with_the_lower_place_whatever_its_id()
-        {
-            var item = CreateFeatureById(901);
-            foreach (var level in new[] { 3, 4 })
-            {
-                var holder = new Portfolio { Id = 400 + level, Name = $"Holder on {level}" };
-                holder.PlaceOnUpperLevel(LevelId.FromNumber(level));
-                item.UpperUnits.Add(holder);
-            }
-
-            features.Add(item);
-            rbacAdministrationServiceMock
-                .Setup(x => x.GetReadableUpperUnitIdsAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((ClaimsPrincipal _, IEnumerable<int> ids, CancellationToken _) => ids.Distinct().ToArray());
-            var levelFourWasAddedBelowLevelThree = Mock.Of<IOrganisationStructureQuery>(query =>
-                query.Structure(It.IsAny<CancellationToken>()) == Task.FromResult<StructureRead>(new StructureRead.Migrated(new OrganisationStructureView(new[]
-                {
-                    new LevelView(LevelId.FromNumber(1), 1, "Squad", "Squads", "Task", "Tasks"),
-                    new LevelView(LevelId.FromNumber(4), 2, "Train", "Trains", "Epic", "Epics"),
-                    new LevelView(LevelId.FromNumber(3), 3, "Program", "Programs", "Theme", "Themes"),
-                }))));
-
-            var response = await CreateSubject(new ForecastsArrangedForTheFeatures(), structureQuery: levelFourWasAddedBelowLevelThree).GetAllFeatures();
-
-            var read = ((List<FeatureDto>)((OkObjectResult)response.Result!).Value!).Single(row => row.Id == item.Id);
-            Assert.That(read.Level, Is.EqualTo(4));
-        }
-
         private FeaturesController CreateSubject() => CreateSubject(new ForecastsArrangedForTheFeatures());
 
-        private FeaturesController CreateSubject(IItemForecastReader itemForecasts, IUpperItemOutlookReader? upperItemOutlooks = null, IOrganisationStructureQuery? structureQuery = null)
+        private FeaturesController CreateSubject(IItemForecastReader itemForecasts, IUpperItemOutlookReader? upperItemOutlooks = null)
         {
             var featurePositionMapMock = new Mock<IFeaturePositionMap>();
             featurePositionMapMock
@@ -814,7 +785,7 @@ namespace Lighthouse.Backend.Tests.API
                 .ReturnsAsync((ClaimsPrincipal _, IReadOnlyCollection<Feature> requested, ISet<int> _, CancellationToken _) =>
                     requested.ToDictionary(feature => feature.Id, _ => moveVerdict));
 
-            return new FeaturesController(featureRepositoryMock.Object, workItemRepositoryMock.Object, blackoutPeriodServiceMock.Object, rbacAdministrationServiceMock.Object, blockedItemsMock.Object, featurePositionMapMock.Object, featureMoveAuthorizationMock.Object, featureRankingServiceMock.Object, featureOrderingPolicyProviderMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(DateTimeOffset.UtcNow), new Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.DependencyDecision(new Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies.DependencyHonourPolicy(), Mock.Of<Lighthouse.Backend.Modules.Licensing.Contracts.ILicenseService>(licence => licence.CanUsePremiumFeatures())), itemForecasts, UnitsOfTheTeams.Of([]), TestDoubles.ConnectionsOfTheUnitsRead.Of(), upperItemOutlooks ?? Mock.Of<IUpperItemOutlookReader>(), structureQuery ?? Mock.Of<IOrganisationStructureQuery>(), new FeaturesHeldInMemory(() => features.Union(parentFeatures)), new UnitsOpenToReaderLookup(rbacAdministrationServiceMock.Object, UnitsOfTheTeams.Of([])));
+            return new FeaturesController(featureRepositoryMock.Object, workItemRepositoryMock.Object, blackoutPeriodServiceMock.Object, rbacAdministrationServiceMock.Object, blockedItemsMock.Object, featurePositionMapMock.Object, featureMoveAuthorizationMock.Object, featureRankingServiceMock.Object, featureOrderingPolicyProviderMock.Object, new Lighthouse.Backend.Tests.TestDoubles.FakeLighthouseClock(DateTimeOffset.UtcNow), new Lighthouse.Backend.Modules.WorkItems.Application.Dependencies.DependencyDecision(new Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies.DependencyHonourPolicy(), Mock.Of<Lighthouse.Backend.Modules.Licensing.Contracts.ILicenseService>(licence => licence.CanUsePremiumFeatures())), itemForecasts, UnitsOfTheTeams.Of([]), TestDoubles.ConnectionsOfTheUnitsRead.Of(), upperItemOutlooks ?? Mock.Of<IUpperItemOutlookReader>(), Mock.Of<Lighthouse.Backend.Modules.OrganisationSetup.Contracts.IOrganisationStructureQuery>(), new FeaturesHeldInMemory(() => features.Union(parentFeatures)), new UnitsOpenToReaderLookup(rbacAdministrationServiceMock.Object, UnitsOfTheTeams.Of([])));
         }
     }
 }

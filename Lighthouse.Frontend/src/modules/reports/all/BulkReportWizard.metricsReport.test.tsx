@@ -24,12 +24,13 @@ const chartsOf = (role: "leaf" | "upper") => [
 			"state",
 			"workItemAge",
 			...(role === "leaf" ? ["sleRisk"] : []),
+			"blockedSince",
 		],
 	},
 	{
 		key: "blocked-over-time",
 		settings: [],
-		columns: ["name", ...(role === "leaf" ? ["blockedSince"] : [])],
+		columns: ["name", "blockedSince"],
 	},
 	{ key: "work-in-progress-over-time", settings: ["wipLimitLine"] },
 	{ key: "throughput", settings: ["filtered"] },
@@ -104,10 +105,11 @@ describe("a metrics report for several units", () => {
 					{
 						chart: "blocked-over-time",
 						showChart: false,
-						list: expect.objectContaining({
-							columns: ["name"],
-							orderBy: "name",
-						}),
+						list: {
+							columns: ["name", "blockedSince"],
+							orderBy: "blockedSince",
+							descending: false,
+						},
 					},
 					{
 						chart: "work-in-progress-over-time",

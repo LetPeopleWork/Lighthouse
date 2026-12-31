@@ -268,6 +268,39 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             ThenTheFeatureBlockedPeriodsAre(portfolioId, opened);
         }
 
+        // An old installation may hold two open blocked periods of one item. Neither may stay open once it is not blocked.
+        [Test]
+        public async Task A_refresh_closes_every_open_blocked_period_of_an_item_of_a_leaf_unit_that_is_no_longer_blocked()
+        {
+            var teamId = GivenATeamReading(TeamFirstUpload);
+            await GivenTheTeamWasRefreshed(teamId);
+            GivenASecondOpenBlockedPeriod(dbContext => dbContext.WorkItemBlockedTransitions.Add(
+                new WorkItemBlockedTransition { WorkItemId = dbContext.WorkItems.Single(item => item.ReferenceId == "WI-3").Id, EnteredAt = EarlierBlock }));
+            GivenADayLaterTheTeamReads(teamId, TeamNextUpload);
+
+            await WhenTheTeamIsRefreshed(teamId);
+
+            ThenTheWorkItemBlockedPeriodsAre(teamId,
+                "WI-3 blocked from 2026-10-10 09:30 until 2026-10-19 09:30",
+                "WI-3 blocked from 2026-10-18 09:30 until 2026-10-19 09:30");
+        }
+
+        [Test]
+        public async Task A_refresh_closes_every_open_blocked_period_of_an_item_of_an_upper_unit_that_is_no_longer_blocked()
+        {
+            var portfolioId = GivenAPortfolioReading(PortfolioNextUpload);
+            await GivenThePortfolioWasRefreshed(portfolioId);
+            GivenASecondOpenBlockedPeriod(dbContext => dbContext.FeatureBlockedTransitions.Add(
+                new FeatureBlockedTransition { FeatureId = dbContext.Features.Single(item => item.ReferenceId == "FEAT-1").Id, PortfolioId = portfolioId, PortfolioLevelId = LevelId.Portfolio.Id, EnteredAt = EarlierBlock }));
+            GivenADayLaterThePortfolioReads(portfolioId, PortfolioFirstUpload);
+
+            await WhenThePortfolioIsRefreshed(portfolioId);
+
+            ThenTheFeatureBlockedPeriodsAre(portfolioId,
+                "FEAT-1 blocked from 2026-10-10 09:30 until 2026-10-19 09:30",
+                "FEAT-1 blocked from 2026-10-18 09:30 until 2026-10-19 09:30");
+        }
+
         /// <summary>
         /// The item has waited since the 6th, but Lighthouse first saw it blocked on the 18th, so it is blocked for two days
         /// on the 19th. The refresh of the 18th already judges it by the period it opened itself.
@@ -298,6 +331,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
 
         // --- Given ---
 
+        private static readonly DateTime EarlierBlock = new(2026, 10, 10, 9, 30, 0, DateTimeKind.Utc);
+
         private void GivenTheRuleOfTheUnitChanges(Func<LighthouseAppContext, Unit> unit, string blockedRule)
         {
             using (var scope = harness.NewScope())
@@ -308,6 +343,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             }
 
             ADayPasses();
+        }
+
+        private void GivenASecondOpenBlockedPeriod(Action<LighthouseAppContext> add)
+        {
+            using var scope = harness.NewScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            add(dbContext);
+            dbContext.SaveChanges();
         }
 
         private void GivenBlockedItemsAreStaleAfter(int teamId, int days)

@@ -5,9 +5,8 @@ using Lighthouse.Backend.Models.Forecast;
 namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
 {
     /// <summary>
-    /// A row of the new list is meant to be today's Feature row minus the per-Team forecasts the grid never reads, so
-    /// each row is compared with the same Feature read the old way: that comparison is what shows the dates, progress
-    /// and dependencies did not move.
+    /// The list a unit's Features tab reads in one request. That a row says the same as the item read on its own is held by
+    /// FeaturesListReadsTest, which needs no web host.
     /// </summary>
     [TestFixture]
     [Category("acceptance")]
@@ -79,22 +78,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
         /// per-Team forecasts aside. Dates, progress, position, what it waits on and whether it can be moved
         /// are compared as the client receives them.
         /// </summary>
-        [Test]
-        [Category("driving_port")]
-        [Category("guardrail-G2")]
-        [Category("kpi-OUT-6400-answers-unchanged")]
-        [Category("contract-shape:unbounded-preservation")]
-        public async Task Every_row_reads_exactly_as_the_same_Feature_reads_today()
-        {
-            var northwind = GivenTheNorthwindInstance();
-
-            var list = await TheAnswerTo(TheListOfThePortfolio(northwind.Platform));
-            var today = await TheAnswerTo(TheFeaturesByIdRoute(CheckoutRedesign, SearchRevamp, LegacyCleanup));
-
-            Assert.That(TheRowsByReference(list.GetProperty(Features)), Is.EqualTo(TheRowsByReference(today, TeamForecasts)),
-                "A row of the list differs from today's row for the same Feature.");
-        }
-
         [Test]
         [Category("driving_port")]
         [Category("guardrail-G2")]
@@ -245,13 +228,5 @@ namespace Lighthouse.Backend.Tests.API.Integration.FastWithManyFeatures
 
             return [];
         }
-
-        private static Dictionary<string, string> TheRowsByReference(JsonElement features, string? leftOut = null)
-            => features.EnumerateArray().ToDictionary(
-                feature => feature.GetProperty(ReferenceId).GetString() ?? string.Empty,
-                feature => string.Join("\n", feature.EnumerateObject()
-                    .Where(property => property.Name != leftOut)
-                    .OrderBy(property => property.Name, StringComparer.Ordinal)
-                    .Select(property => $"{property.Name}={property.Value.GetRawText()}")));
     }
 }

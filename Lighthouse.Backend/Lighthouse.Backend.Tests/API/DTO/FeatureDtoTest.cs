@@ -175,19 +175,31 @@ namespace Lighthouse.Backend.Tests.API.DTO
             }
         }
 
+        /// <summary>Both units read the item with their query. Only one of them holds it.</summary>
         [Test]
-        public void An_item_names_the_level_of_the_unit_that_holds_it_and_none_when_no_unit_does()
+        public void An_item_names_the_level_of_the_unit_that_holds_it_and_not_of_one_that_only_claims_it()
         {
-            var holder = new Portfolio { Id = 12, Name = "Strategy" };
-            holder.PlaceOnUpperLevel(LevelId.FromNumber(7));
-            var held = new Feature();
-            held.UpperUnits.Add(holder);
+            var claimed = AnItemClaimedOnLevel(2);
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(CreateSubject(held).Level, Is.EqualTo(7));
-                Assert.That(CreateSubject(new Feature()).Level, Is.Null);
-            }
+            Assert.That(CreateSubject(claimed).Level, Is.Null, "Nobody holds it yet.");
+
+            claimed.IsHeldNowBy(AnUpperUnitOnLevel(4));
+
+            Assert.That(CreateSubject(claimed).Level, Is.EqualTo(4));
+        }
+
+        private static Feature AnItemClaimedOnLevel(int level)
+        {
+            var item = new Feature();
+            item.IsHeldBy(AnUpperUnitOnLevel(level));
+            return item;
+        }
+
+        private static Portfolio AnUpperUnitOnLevel(int level)
+        {
+            var upperUnit = new Portfolio { Id = 10 + level, Name = $"Unit on level {level}" };
+            upperUnit.PlaceOnUpperLevel(LevelId.FromNumber(level));
+            return upperUnit;
         }
 
         private (FeatureDto Full, FeatureListRowDto Row) BothDtosFor(Feature feature, IEnumerable<int>? readableUpperUnitIds = null)

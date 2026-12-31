@@ -122,7 +122,7 @@ export const widgetInfoMetadata: Record<string, WidgetInfoEntry> = {
 	},
 	staleOverview: {
 		description:
-			"Number of items that have been in their current state longer than the staleness threshold. Blocked items are excluded — they are counted as blocked, not stale. The goal is always zero stale items.",
+			"Number of items that have been in their current state longer than the staleness threshold, or blocked for at least the blocked staleness threshold. The goal is always zero stale items.",
 		learnMoreUrl: `${FLOW_OVERVIEW}#stale-items-overview`,
 		statusGuidance: {
 			sustain: "No items are stale.",

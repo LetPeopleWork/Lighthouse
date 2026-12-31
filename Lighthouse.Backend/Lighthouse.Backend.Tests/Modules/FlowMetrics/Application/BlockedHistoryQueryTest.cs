@@ -707,7 +707,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             public Task Save() => throw new NotSupportedException("A read must not write.");
 
-            public WorkItemBlockedTransition? GetOpenSpell(int workItemId) => Stored.SingleOrDefault(spell => spell.WorkItemId == workItemId && spell.LeftAt == null);
+            public IReadOnlyList<WorkItemBlockedTransition> GetOpenSpells(int workItemId) => throw new NotSupportedException("A read asks for the spells of the whole unit.");
 
             public Dictionary<int, WorkItemBlockedTransition> GetOpenSpellsOfLeafUnit(int leafUnitId)
                 => leafUnitId == 1 ? Stored.Where(spell => spell.LeftAt == null).ToDictionary(spell => spell.WorkItemId) : [];
@@ -729,8 +729,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             public Task Save() => throw new NotSupportedException("A read must not write.");
 
-            public FeatureBlockedTransition? GetOpenSpell(int portfolioId, int featureId)
-                => Stored.SingleOrDefault(spell => spell.PortfolioId == portfolioId && spell.FeatureId == featureId && spell.LeftAt == null);
+            public IReadOnlyList<FeatureBlockedTransition> GetOpenSpells(int portfolioId, int featureId) => throw new NotSupportedException("A read asks for the spells of the whole unit.");
 
             public Dictionary<int, FeatureBlockedTransition> GetOpenSpellsForPortfolio(int portfolioId)
                 => Stored.Where(spell => spell.PortfolioId == portfolioId && spell.LeftAt == null).ToDictionary(spell => spell.FeatureId);

@@ -92,7 +92,7 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task The_other_reads_of_an_item_also_leave_out_a_unit_the_reader_may_not_open_and_keep_its_items_in_the_progress()
         {
-            var facts = (await UpperItemFacts.OfTheUpperItemsAmong([initiative], TheOutlookReader(), new StructureRead.NotMigrated()))[initiative.Id];
+            var facts = (await UpperItemFacts.OfTheUpperItemsAmong([initiative], TheOutlookReader(), null, CancellationToken.None))[initiative.Id];
 
             var item = new Lighthouse.Backend.API.DTO.FeatureDto(initiative, AForecast(1), new FakeLighthouseClock(Now), [], false, null, OpenToTheReader.Teams([], TheInitiativeUnit, Northwind), upperItem: facts);
 

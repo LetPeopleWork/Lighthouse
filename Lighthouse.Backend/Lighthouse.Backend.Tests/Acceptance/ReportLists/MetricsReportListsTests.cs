@@ -115,7 +115,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportLists
                 (Leaf, "arrivals", "workItemAge", true),
                 (Leaf, "work-in-progress-over-time", "workItemAge", true),
                 (Leaf, "blocked-over-time", "blockedSince", true),
-                (Upper, "blocked-over-time", "blockedSince", false),
+                (Upper, "blocked-over-time", "blockedSince", true),
+                (Upper, Aging, "blockedSince", true),
+                (Upper, "throughput", "blockedSince", false),
                 (Upper, FeatureSize, "size", true),
                 (Leaf, FeatureSize, "size", true),
             ];
@@ -290,7 +292,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ReportLists
                     Assert.That(With("sleRisk"), Is.Empty, "WHAT: an upper unit is offered the SLE risk. WHY: only the lowest level has it. HOW: leave it out there.");
                 }
 
-                Assert.That(With("blockedSince"), level == Leaf ? Does.Contain("blocked-over-time") : Is.Empty, "WHAT: blocked since is offered wrongly. WHY: only Work Items carry that date. HOW: offer it on the lowest level.");
+                Assert.That(With("blockedSince"), Is.EquivalentTo(new[] { Aging, "blocked-over-time" }), "WHAT: blocked since is offered wrongly. WHY: an open item of any level carries that date, a finished one does not. HOW: offer it on every level, for items in progress and blocked items.");
             }
         }
 

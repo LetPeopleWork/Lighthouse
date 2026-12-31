@@ -70,6 +70,12 @@ describe("widgetInfoMetadata", () => {
 		);
 	});
 
+	it("says that a blocked item counts as stale once it is blocked for long enough", () => {
+		expect(getWidgetInfo("staleOverview")?.description).toBe(
+			"Number of items that have been in their current state longer than the staleness threshold, or blocked for at least the blocked staleness threshold. The goal is always zero stale items.",
+		);
+	});
+
 	it("getWidgetInfo returns the entry for a known widget key", () => {
 		const info = getWidgetInfo("throughput");
 		expect(info).toBeDefined();

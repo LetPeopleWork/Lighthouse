@@ -11,14 +11,14 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         Task Save();
 
         /// <summary>
-        /// The single open (LeftAt == null) blocked spell of <paramref name="workItemId"/>, tracked, or null when
-        /// the work item is not blocked now. Two open spells throw, so a second one is never opened unnoticed.
+        /// The open blocked spells of <paramref name="workItemId"/>, tracked, the latest start first, and none when it is not
+        /// blocked now. A second one is never opened, but stored data may hold one, and then both have to be closed.
         /// </summary>
-        WorkItemBlockedTransition? GetOpenSpell(int workItemId);
+        IReadOnlyList<WorkItemBlockedTransition> GetOpenSpells(int workItemId);
 
         /// <summary>
-        /// All currently open (LeftAt == null) blocked spells of the work items of <paramref name="leafUnitId"/>, keyed by
-        /// work item id, for a read or a refresh that asks about many items at once.
+        /// The open blocked spell of each blocked work item of <paramref name="leafUnitId"/>, keyed by work item id, for a read
+        /// or a refresh that asks about many items at once. Of two open spells of one item it is the one that started last.
         /// </summary>
         Dictionary<int, WorkItemBlockedTransition> GetOpenSpellsOfLeafUnit(int leafUnitId);
 

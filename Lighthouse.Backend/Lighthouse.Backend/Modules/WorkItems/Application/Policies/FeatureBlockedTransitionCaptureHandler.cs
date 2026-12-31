@@ -13,9 +13,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Policies
     {
         public async Task HandleAsync(FeatureBlocked domainEvent, CancellationToken cancellationToken)
         {
-            var existingOpen = transitionRepository.GetOpenSpell(domainEvent.PortfolioId, domainEvent.FeatureId);
-
-            if (existingOpen != null)
+            if (transitionRepository.GetOpenSpells(domainEvent.PortfolioId, domainEvent.FeatureId).Count > 0)
             {
                 logger.LogInformation(
                     "Feature {FeatureId} in portfolio {PortfolioId} already has an open blocked spell; skipping capture",

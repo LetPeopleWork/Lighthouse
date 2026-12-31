@@ -112,11 +112,32 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             dispatcher.Verify(d => d.PublishAsync(new FeatureUnblocked(99, 7), It.IsAny<CancellationToken>()), Times.Once);
         }
 
+        [Test]
+        public async Task A_blocked_Feature_that_another_unit_holds_gets_no_spell_in_a_unit_whose_query_returns_it_too()
+        {
+            Holds(AFeature("F-1", BlockedState));
+            Holds(AFeature("F-2", BlockedState).IsHeldNowBy(new Portfolio { Id = 8, Name = "Release 2" }));
+            TrackerAnswers(AFeature("F-1", BlockedState), AFeature("F-2", BlockedState));
+
+            await Refresh();
+
+            dispatcher.Verify(d => d.PublishAsync(It.IsAny<FeatureBlocked>(), It.IsAny<CancellationToken>()), Times.Once);
+            dispatcher.Verify(d => d.PublishAsync(It.Is<FeatureBlocked>(blocked => blocked.FeatureId == 1), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
         private void Holds(Feature feature)
         {
             feature.Id = stored.Count + 1;
             feature.IsHeldBy(portfolio);
             stored[feature.ReferenceId] = feature;
+        }
+
+        private IItemHolders HoldersOfTheStoredFeatures()
+        {
+            var holders = new Mock<IItemHolders>();
+            holders.Setup(store => store.TakeIfUnheld(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((int item, int unit, CancellationToken _) => !stored.Values.Any(feature => feature.Id == item && feature.IsHeldByAnotherUpperUnitThan(unit)));
+            return holders.Object;
         }
 
         private void TrackerAnswers(params Feature[] answer)
@@ -141,7 +162,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             return new FeatureSync(
                 features.Object,
-                new UpperUnitHolding(features.Object, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<IItemHolders>(holders => holders.TakeIfUnheld(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()) == Task.FromResult(true))),
+                new UpperUnitHolding(features.Object, FeatureOrderingTestHelper.FollowingTheTracker(), HoldersOfTheStoredFeatures()),
                 download,
                 new FeatureTransitionWriter(transitions.Object),
                 new FeatureBlockedEvents(blocked.Object, spells.Object, dispatcher.Object),

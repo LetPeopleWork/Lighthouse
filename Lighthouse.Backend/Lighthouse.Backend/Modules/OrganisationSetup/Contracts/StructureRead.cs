@@ -35,9 +35,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
         public IReadOnlyList<TUnit> FromTheLeafUp<TUnit>(IEnumerable<TUnit> units, Func<TUnit, LevelId> levelOf)
             => [.. units.OrderBy(unit => PositionOf(levelOf(unit)) is null).ThenBy(unit => PositionOf(levelOf(unit)))];
 
-        /// <summary>The one of these levels on the lowest place, whatever its id, or none when there are none.</summary>
-        public LevelId? LowestOf(IEnumerable<LevelId> levels) => FromTheLeafUp(levels, level => level).Cast<LevelId?>().FirstOrDefault();
-
         /// <summary>How many units this level holds, counted when asked, or none when the structure does not count them: no such level, or the levels are not built yet.</summary>
         public abstract Task<int?> UnitCountOf(LevelId level, CancellationToken cancellationToken);
 

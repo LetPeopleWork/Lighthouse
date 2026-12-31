@@ -50,8 +50,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             await refreshEvents.PublishDomainEvents(events);
 
             // Publishing opened and closed the blocked spells, and a blocked item is stale by the age of its spell.
+            // It marks the item as announced; the save at the end of the refresh keeps that mark.
             var stalenessEvents = refreshEvents.CollectStalenessEvents(team.Team, itemsStillHeld);
-            await workItemRepository.Save();
             await refreshEvents.PublishDomainEvents(stalenessEvents);
 
             return fetch.Outcome;

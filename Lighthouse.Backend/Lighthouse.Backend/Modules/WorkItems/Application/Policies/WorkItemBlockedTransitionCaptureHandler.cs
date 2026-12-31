@@ -13,9 +13,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Policies
     {
         public async Task HandleAsync(WorkItemBlocked domainEvent, CancellationToken cancellationToken)
         {
-            var existingOpen = transitionRepository.GetOpenSpell(domainEvent.WorkItemId);
-
-            if (existingOpen != null)
+            if (transitionRepository.GetOpenSpells(domainEvent.WorkItemId).Count > 0)
             {
                 logger.LogInformation(
                     "WorkItem {WorkItemId} already has an open blocked transition; skipping capture",
