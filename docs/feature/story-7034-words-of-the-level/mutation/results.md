@@ -42,7 +42,7 @@ Configs: `stryker.7034-s1.frontend.json` with `vitest.stryker.mutation.ts`, `str
 - One-line hand-overs of `level` in `DeliveryModals`, `DeliverySection`, `DeliveryTimelineTab` and `UpperUnitDeliveryView` produced no mutant.
 - `unitWords.enforcement.test.ts` is left out of the runs, because it reads the files Stryker has rewritten.
 
-## S2 (2026-12-31, on 98b253f6c; the kill round is c7ff52a47)
+## S2 (2026-12-31, on d00646c61; the kill round is 6995021a2)
 
 | Module | Score | Tested | Killed | Survived | No coverage |
 |---|---|---|---|---|---|
