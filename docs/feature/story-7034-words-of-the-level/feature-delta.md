@@ -146,3 +146,181 @@ With one level only, each text names just that level.
 
 Maintainer decisions: each slice wraps up with refactor, review and mutation; each slice is pushed once its gates are green; rigor `standard` for all
 slices (Sonnet designs and builds, Haiku reviews and examines); no other session goes first.
+
+## DESIGN
+
+DESIGN ran in propose mode on 2026-12-31 with the maintainer away: each recommendation below was taken and needs no other record. D1 to D8 stand.
+Items for the hold are collected under "For the hold".
+
+### 1. One entry point for words
+
+Pure rules in `src/models/Levels/wordsOfLevel.ts`, one thin hook `useWords()` in `src/hooks/useWords.ts` that hands them the levels read and `getTerm`.
+
+| Rule (pure) | Answer |
+|---|---|
+| Unit words of a level | the level's own; levels 1 and 2 fall back to the Terminology; a higher level not read gives no words (D8) |
+| Item words of a level | as `useLevelItemWords` does today, with the same D8 rule |
+| Unit words of every level | plural joined with "and", singular with "or" or "and", leaf unit first; no words while the levels are not read (D8: "Update All"). One level gives just that level (P3) |
+| Counted units | "3 Teams, 2 Portfolios and 1 Strategy"; levels with 0 left out |
+
+"No words" is `undefined`, so each text has to say what it shows then. Levels 1 and 2 are safe to name from the Terminology: only the top level
+can be removed and a new one gets the highest id plus one (`OrganisationStructure.cs` `RemoveLevelAbove`, `NextId`), so ids 1 and 2 are places 1
+and 2, and only those two have Terminology rows (`TerminologyWords.HasRowsFor`).
+
+The dialog gets no level today: `UpperUnitDeliveryView` does not hand it to `DeliveryModals`, and no `TerminologyOverride` wraps the Delivery view,
+so S1 passes the level down to `DeliveryCreateModal`. With a higher level not read the dialog says "Couldn't load the items." (forced wording).
+
+| Today | Becomes |
+|---|---|
+| `useLevelWords` | goes in S2: `useWords().unit(level)` may answer no word, and each of its 22 caller files says what it shows then (D8) |
+| `useLevelItemWords` | thin adapter over the pure rules for untouched callers, which keep the Feature term while a higher level is not read; a touched caller moves to `useWords` |
+| `useSizeWords`, `ItemSizeWord` | stay; part of the entry point |
+| `useDeliveryItemWords` | stays as the Delivery's loading and failure state, asks `useWords` |
+| `useItemWordsOfUnit` (`modules/reports/unit/wizard/itemWordsOfUnit.ts`) | stays; it only picks item words for charts |
+| `levelsSentence`, `freeLimitSentence` | stay; pure sentences that take words |
+| `joinedWithAnd` (`LevelsBox.tsx:56`), `joinedWithOr` (`levelReach.ts:39`) | move into one pure list helper in `models/Levels`, and both old places call it |
+
+### 2. The check (D5)
+
+A Vitest test, `src/unitWords.enforcement.test.ts`, with `src/unitWords.offenders.ts`. It parses each production file with `parseSync` from `vite`
+(already a dev dependency), so comments and identifiers are never seen.
+
+| Rejected | Why |
+|---|---|
+| Biome GritQL plugin | the only list it has is `overrides` in `biome.json`, which cannot report a stale entry, so the list would not have to shrink |
+| Text search like `levelNumberPlaces.enforcement.test.ts` | cannot tell a comment, log or query key from a text |
+
+- **Reads:** `TERMINOLOGY_KEYS.` `TEAM(S)`, `PORTFOLIO(S)`, `WORK_ITEM(S)`, `FEATURE(S)`, also by index; `getTerm("team")` and its kind.
+- **Typed words:** `team(s)` or `portfolio(s)`, any case, in a string, template part or JSX text that holds a space; a single word only where a
+  user reads it (JSX text, `label`, `title`, `aria-label`, `placeholder`, `headerName`, `description`, `premiumExtraInfo`, `defaultTooltip`).
+- **Not looked at:** import paths, arguments of `console.*` and `new Error(...)`, test files, kits, fixtures, `src/tests`, `src/generated`.
+- **Entry files, exempt:** the two new files, `ItemSizeWord.ts`, `TerminologyKeys.ts`, `TerminologyContext.tsx`, `WordsOfUnit.tsx`.
+- **D6:** a short map in the test of file and exact string with its reason ("Select Linear Team", "Linear Team", "Team Admin", "Portfolio Admin",
+  the splash news line, "valuable for your team" phrases). A stale line fails too.
+- **Shrinking:** a listed file that no longer breaks a rule fails as stale, and the test pins the exact number of entries, so adding a name means
+  raising a number a reviewer sees. Entries are files, not counts of hits, as P4 says.
+- Planted-source cases in the same test prove each rule fails and each exemption passes.
+
+**Backend texts (S4) get no guard.** A backend string cannot be told apart from a developer error or a log by form; the wording is pinned by the
+tests of the refusals. The rule is D4 and the review.
+
+### 3. Question before an update
+
+Counts come from `usedBy`, read over GraphQL (`connectionsQuery.ts:41`, `ConnectionUsageAnswer.cs`). `upperUnits` counts every level above the
+Teams (`WorkTrackingSystemConnectionUsage.cs`, `PortfolioCountsByConnection`), so today "2 Portfolios" can include Strategies.
+
+Smallest change, additive: `ConnectionUsage` gains `levels { level unitCount }` next to `leafUnits` and `upperUnits`. No REST change
+(`ConnectionUsageDto` stays), so the CLI and MCP clients are untouched. Frontend test answers that write `usedBy` need the new field: extend
+`connectionFromAnswer` tests and kits first. `Lighthouse.Frontend/schema.graphql` is regenerated. While the levels are not read the title is
+"Update all?" (forced wording).
+
+### 4. Activity list
+
+A task carries no level: `UpdateTaskResponse` (`UpdateController.cs:171`) has type, id, name, status, wait and time. `UpdateTaskNaming` already
+reads the unit by id. Smallest change: an additive `int? Level` on the response, filled by the same lookup.
+
+- A queued or running removal still has its unit, so its level resolves.
+- Once the unit is gone, `Level` is null. A Team task is level 1 by its type; any other shows no unit word (D8 style). The name already falls back
+  to "PortfolioDelete 4" then; that is an existing defect, listed for the hold.
+- `EndToEndTests/perf` reads the list and is not affected by a new field.
+
+### 5. The limit for free users
+
+It counts **per level**, not over the upper levels: the level right above the Teams keeps 1 unit, any higher level keeps none
+(`DefaultFreeTierLimit.Allows`, `LicenseGuardAttribute`). `useLicenseRestrictions` counts only level 2 (`usePortfoliosQuery`) and the page of every
+upper level uses that answer (`UpperUnitOnItsLevel.tsx:429`).
+
+| Level | True sentence |
+|---|---|
+| 1 | Free users can only update up to 3 teams |
+| 2 | Free users can only update up to 1 portfolio |
+| 3 and up | Free users cannot update strategies |
+
+The agreed example "up to 1 strategy" is **not true**. The third sentence follows the backend's own refusal ("Free users cannot add or change ...").
+It can only be shown if the page's Refresh button is off on levels 3 and up; today it is on and the backend answers 403. S2 includes that one
+condition as a pure rule on the level. The same wrong gate and sentence on **create** (`freeLimitSentence` for level 3) and on settings save are
+not in scope; for the hold.
+
+### 6. Slow tests in the area
+
+CI run 52936567378, artifacts `test-timings-backend` and `test-timings-frontend`; seconds are the sum per file or class.
+
+| Slice | Slow tests whose subject changes | Plan |
+|---|---|---|
+| S1 | `DeliverySection.metrics` 3.5, `DeliveryCreateModal` 3.4, `.neverAGuess` 3.1, `DeliverySection` 3.1, `.loadsOnce` 2.8 | new word rules in `.test.ts`; one component test per wiring; move nothing else |
+| S2 | `UpperUnitFeatureList` 3.7, `UpperUnitDetail.itemsWord` 2.6, `TaskManagerIcon` 2.7; host classes `TaskManager.Slice02SeeWhatIsRunning` 8.2, `Story6055ActivityNamesTheWork` 3.7 (both on `HostUsersStillToMove`) | level on the task is proven in `UpdateControllerTest` with mocks; no new host row; move a host row only if it is edited |
+| S3 | `OverviewDashboard` 11.4, `ReportsPage` 4.9, `BulkReportWizard` 4.4, `DatabaseManagementSettings` 2.4 | sentences become pure functions in `.test.ts`; keep one render each |
+| S4 | `Slice02ConnectionsSayWhoUsesThem` 2.9 (on the list), `ForecastFilterBacktest/TeamForecast` integration | only the pinned string changes; no move |
+| S5 | `ConnectionAdditionalFields` 3.6 | counting rule in `.test.ts`; `levels` proven at the GraphQL port (`Acceptance/ConnectionsOverGraphQl`) |
+
+### 7. Slices
+
+S3 is split: the question before an update changes an API, the rest of S3 is frontend text. Five slices, each short enough for one review.
+**S1 S2 S3 S4 S5**; S5 depends on S1.
+
+| Slice | Production files | Public port and observation for the oracle | Fails before | Preparing commit |
+|---|---|---|---|---|
+| S1 | `wordsOfLevel.ts`, `useWords.ts`, list helper; `DeliveryCreateModal`, `DeliverySelectionContent`, `DeliverySourceTab`, `DeliveryModals`, `DeliverySection`, `UpperUnitDeliveryView`, `timeline/DeliveryTimelineTab`, `timeline/deliveryTeamLanes`, `useDeliveryItemWords`; the check and its list | the Delivery dialog and timeline of a Strategy: the three agreed texts | they say "Portfolio" | move the list helpers into `models/Levels` |
+| S2 | `ActivitySection`, `UpdateSubscriptionService`, `UpdateController`, `UpdateTaskNaming` and its interface; `useScopedAccess`; `UpperUnitOnItsLevel`, `LeafUnitDetail`; `UpperUnitUnavailable` and its three callers; `FeatureMoveMenu`; `UpgradeNotesBox` (moved item); the callers of `useLevelWords` | rows, alert, tooltips and menu text on a level-3 unit; `GET /update/tasks` answers `level` | "Portfolio", "portfolio", "up to 1 portfolio", no `level` | `useLevelWords` becomes `useWords().unit`, every caller handles no word |
+| S3 | `UpdateAllButton`, `OverviewDashboard`, `EveryoneSignedInSection`, `RbacSettings`, `OwnerStep`, `ReportsPage`, `pickLimit`, `OnboardingStepper`, `DatabaseManagementSettings`, `DemoDataSettings` | rendered text with three levels and with one | two levels named, or typed words | none |
+| S4 | the three connectors' validation messages, `ConnectionInUsePolicy`, `ReportsController`, `RefinementSettingsValidator`, `RefinementVotesController`, `LeafUnitCollectionEndpoints`, `ForecastFilterRuleService`, `ServiceNowTeamQueryVerdict`, `ServiceNowBoardVerdict`, the ServiceNow refusal of upper units | the refusal or summary text at its port | unit word in the text | none |
+| S5 | `ConnectionUsage`, `WorkTrackingSystemConnectionUsage`, `IUnitReader`, `ConnectionUsageAnswer`, `connectionsQuery`, `connectionFromAnswer`, `whatASaveAsks`, `UpdateQuestion`, `schema.graphql` | the dialog title after an Additional Field change on a connection with units on three levels | "2 Portfolios" holding a Strategy | none |
+
+Notes per slice:
+
+- S2, moving an item: the word is that of the item's `level`. An item no unit holds has none; it is treated as level 2 (not verified, see below).
+- S2, moved item of the upgrade: the upgrade knew only two levels, so the word of level 2 is right; only the read moves to the entry point.
+- S3, "Teams and Portfolios read it as before" (`UpgradeNotesBox`) is about the two levels a type is mapped on, not about all levels. D3 does not
+  apply; it keeps the words of levels 1 and 2 (S2 file).
+- S4, wording for texts with no agreed sketch: "'X' cannot be a refinement state: only To Do and Doing states can be chosen." / "... send an item
+  to discussion" / "That item is not in refinement." / "Excluded 3 items via the forecast filter" / "Without a license the CSV provider allows only
+  1. Use the licensed version for more."
+  ServiceNow: "This team has not said ..." becomes "No work item types are named ..." / "No ServiceNow query is set ..."; "can no longer be turned
+  into a team" becomes "can no longer be used"; "Portfolios are not supported for ServiceNow" becomes "ServiceNow cannot feed this level ...".
+  The exact sentences are fixed by the oracle and listed at the hold.
+
+### 8. Formal model
+
+No checker is needed: pure functions over a short finite list, with no state, order of events or timing. Each rule is carried by unit tests:
+`wordsOfLevel.test.ts` (fallback, D8, one level, lists, counts), the free-limit rule's test, `unitWords.enforcement.test.ts` (check),
+`UpdateControllerTest` (level of a task).
+
+### Open questions, answered
+
+| Question | Answer |
+|---|---|
+| Question before an update | counts per level added to the GraphQL `usedBy` (point 3) |
+| Activity list | no level today; additive `level` on the task (point 4) |
+| Free limit | per level; levels 3 and up cannot be changed at all (point 5) |
+
+### For the hold
+
+1. "Free users can only update up to 1 strategy" is untrue; built as "Free users cannot update strategies", with the Refresh button off.
+2. Create and settings save on levels 3 and up still use the level-2 count and, for create, a wrong sentence. Fix or not?
+3. A finished removal can show "PortfolioDelete 4" in the activity list.
+4. Wording forced by D8 (levels not read) and by S4, listed above, and "Update all?".
+5. Slices: S3 split, S5 added. S2 is the largest (22 caller files); if one review is too much, its preparing commit is reviewed first.
+6. Item words of a level 3 or higher that is not read still show the Feature term in files no slice touches.
+
+### Not verified
+
+No test or build ran. An item no unit holds is assumed to sit on level 2. The backend texts were found by search on single-line strings, so S4 starts by
+searching the connectors and `API` again. `DeliverySelectionContent` and `DeliverySourceTab` were read by search hits only.
+
+### Host decisions on the design (2026-12-31, for the maintainer to confirm at the hold)
+
+- The limit per level was checked in `DefaultFreeTierLimit.Allows`: a free user keeps 3 units on level 1, 1 on level 2 and none above. S2 therefore
+  says "Free users cannot update strategies" there and turns Refresh off. Nothing a free user can do today is lost, because the backend already
+  refuses it.
+- The five slices are accepted. The wrong gate when a unit is created or its settings are saved on level 3 and up stays out of scope.
+
+## DEVOPS
+
+- Platform risk: none. No new service, setting, migration, external call or pipeline change. The new check runs inside `pnpm test`, which CI runs.
+- Rollback: a revert is enough. The two API additions (`level` on a task, `levels` on the use of a connection) are new optional facts, and older
+  pages ignore them.
+- Usage-data event: N/A, because the Story corrects words and adds nothing a user could use or leave unused.
+
+## DELIVER
+
+Rigor `standard` for all five slices: Sonnet writes, Haiku reviews and examines.
