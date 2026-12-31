@@ -35,6 +35,9 @@
   answers which level that is, by position and never by number arithmetic, because a level id says nothing about its place.
 - `IFeatureWorkReader.ChildrenOf` takes the `StructureRead` its callers already hold and answers only such children. The three
   callers (`UpperItemOutlooks`, `ItemSizes`, `FeaturesController`) cannot forget the rule, and no query is added per depth.
+- A child can be held on two levels. It counts, but only its units on the level directly below are named as unit rows.
+- Before the levels are built there is no level above the second one, so tests that place a unit on level 3 build the levels;
+  the rule is not loosened for them.
 - The details of an item above the items of the leaf units never fall back to Work Items. An item right above the Teams lists
   its Work Items.
 - An item that is itself held by no unit has no level, so nothing can be said about the level below it: its details stay as

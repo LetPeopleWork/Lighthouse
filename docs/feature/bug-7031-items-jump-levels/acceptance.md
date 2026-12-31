@@ -2,6 +2,254 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+P2
+
+```text
+List the items of a unit on the fifth level, where an item is named as parent by two items on the level directly below, one two levels too low, one on its own level and one in no unit
+```
+
+```text
+Progress is 1 of 2, and the unit rows are Growth 0 of 1 and Retention 1 of 1
+```
+
+```text
+Overall equals the sum of the unit rows, and no unit of another level is shown
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/AnItemCountsOnlyTheLevelDirectlyBelowTest\.cs
+
+The\_progress\_of\_a\_Goal\_is\_the\_sum\_of\_the\_units\_directly\_below\_that\_hold\_its\_items
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+List the same items, where one more item skips a level further down and the skipping items carry the work of another Team
+```
+
+```text
+Size 3, every date on the day Atlas finishes, no reason without a date, and only Atlas at work
+```
+
+```text
+Size, dates and Teams at work come only from items reached by going down one level at a time
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/AnItemCountsOnlyTheLevelDirectlyBelowTest\.cs
+
+The\_size\_the\_dates\_and\_the\_Teams\_at\_work\_of\_a\_Goal\_come\_only\_from\_items\_reached\_one\_level\_at\_a\_time
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Open the details of the same item
+```
+
+```text
+The two items on the level directly below are listed and none is counted as left out
+```
+
+```text
+The details list the same children the progress counts
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/AnItemCountsOnlyTheLevelDirectlyBelowTest\.cs
+
+The\_details\_of\_a\_Goal\_list\_the\_items\_its\_progress\_counts
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+```text
+List the items of a unit whose item is named as parent only by items of other levels or of no unit
+```
+
+```text
+Progress has no total, there are no unit rows, size is 0, the one reason without a date is that it has no children, and no Team is at work
+```
+
+```text
+The item shows a dash and says it has no children
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/AnItemCountsOnlyTheLevelDirectlyBelowTest\.cs
+
+A\_Goal\_that\_only\_items\_of\_other\_levels\_or\_of\_no\_unit\_name\_as\_parent\_has\_no\_children
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Open the details of that item, which a Work Item of a Team names as parent too
+```
+
+```text
+An empty list with none left out
+```
+
+```text
+The details never show Work Items that skip the levels in between
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/AnItemCountsOnlyTheLevelDirectlyBelowTest\.cs
+
+The\_details\_of\_a\_Goal\_without\_children\_are\_empty\_even\_when\_a\_Work\_Item\_names\_it\_as\_parent
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+P2
+
+```text
+List the items of a unit whose item has one child that a unit directly below and a unit one level lower both hold
+```
+
+```text
+Progress is 0 of 1 and the only unit row is the unit directly below
+```
+
+```text
+A unit of a lower level never shows up as a row
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/AnItemCountsOnlyTheLevelDirectlyBelowTest\.cs
+
+A\_Capability\_that\_a\_unit\_of\_another\_level\_holds\_too\_names\_only\_the\_unit\_directly\_below
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Open the details of an item right above the Teams that two Work Items and an item in no unit name as parent
+```
+
+```text
+The two Work Items are listed and none is counted as left out
+```
+
+```text
+The details of an item right above the Teams list its Work Items
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/AnItemCountsOnlyTheLevelDirectlyBelowTest\.cs
+
+The\_details\_of\_an\_Epic\_list\_its\_Work\_Items\_when\_an\_item\_of\_no\_unit\_names\_it\_as\_parent\_too
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+P2
+
+```text
+Open the details of an item with one child the reader may open, two they may not, and an item in no unit that names it as parent; once held by a unit and once held by no unit
+```
+
+```text
+Two are counted as left out and none of them is named; the item in no unit is listed only when the opened item itself is held by no unit
+```
+
+```text
+The reader learns how many children they may not open and never their names
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/RightsOnAnswers\/ChildrenTheReaderMayOpenTest\.cs
+
+The\_children\_the\_reader\_may\_not\_open\_are\_counted\_and\_not\_named
+
+None.
+
+###### Obligations
+
 None.
 
 ## Expectations

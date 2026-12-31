@@ -1,7 +1,119 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_progress_of_a_Goal_is_the_sum_of_the_units_directly_below_that_hold_its_items",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/AnItemCountsOnlyTheLevelDirectlyBelowTest.cs"
+},
+"expected": "F24",
+"stimulus": "F23",
+"user_result": "F25"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_size_the_dates_and_the_Teams_at_work_of_a_Goal_come_only_from_items_reached_one_level_at_a_time",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/AnItemCountsOnlyTheLevelDirectlyBelowTest.cs"
+},
+"expected": "F27",
+"stimulus": "F26",
+"user_result": "F28"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_details_of_a_Goal_list_the_items_its_progress_counts",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/AnItemCountsOnlyTheLevelDirectlyBelowTest.cs"
+},
+"expected": "F30",
+"stimulus": "F29",
+"user_result": "F31"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_Goal_that_only_items_of_other_levels_or_of_no_unit_name_as_parent_has_no_children",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/AnItemCountsOnlyTheLevelDirectlyBelowTest.cs"
+},
+"expected": "F33",
+"stimulus": "F32",
+"user_result": "F34"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_details_of_a_Goal_without_children_are_empty_even_when_a_Work_Item_names_it_as_parent",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/AnItemCountsOnlyTheLevelDirectlyBelowTest.cs"
+},
+"expected": "F36",
+"stimulus": "F35",
+"user_result": "F37"
+},
+{
+"covers": [
+"P1",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_Capability_that_a_unit_of_another_level_holds_too_names_only_the_unit_directly_below",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/AnItemCountsOnlyTheLevelDirectlyBelowTest.cs"
+},
+"expected": "F39",
+"stimulus": "F38",
+"user_result": "F40"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_details_of_an_Epic_list_its_Work_Items_when_an_item_of_no_unit_names_it_as_parent_too",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OneStructure/AnItemCountsOnlyTheLevelDirectlyBelowTest.cs"
+},
+"expected": "F42",
+"stimulus": "F41",
+"user_result": "F43"
+},
+{
+"covers": [
+"P4",
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_children_the_reader_may_not_open_are_counted_and_not_named",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/RightsOnAnswers/ChildrenTheReaderMayOpenTest.cs"
+},
+"expected": "F45",
+"stimulus": "F44",
+"user_result": "F46"
+}
+]
+},
 "counters": {
 "E": 6,
-"F": 22,
+"F": 46,
 "P": 4,
 "S": 1
 },
@@ -51,6 +163,10 @@
 },
 {
 "change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Models/FeatureParentTest.cs"
+},
+{
+"change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Adapters/Persistence/FeatureWorkReaderChildrenTest.cs"
 },
 {
@@ -96,6 +212,26 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/Repositories/FeatureListsDuringARefreshTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemDatesAndProgressTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/DeliveriesByHandOnAnyLevelTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/UpperItemTeamsAndSizeTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/UnitsOnAnyLevel/ActiveWorkOnAnyLevelTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/FlowMetricsOverGraphQl/ProcessBehaviourAndHistoryOverGraphQlTest.cs"
 }
 ],
 "verification": [
@@ -172,8 +308,32 @@
 "F20": "The check holds only for the prepared cases. It does not see every shape of real tracker data, such as parent links that reach across levels, that an existing instance may have relied on.",
 "F21": "A counted child in a unit the reader may not open is still included in the item's progress totals, and neither that child nor its unit is named to that reader, neither in the unit rows nor in the details.",
 "F22": "The check reads the answers it asks for with one restricted reader. It does not see every surface or role mix through which a hidden child or unit name could be shown.",
+"F23": "List the items of a unit on the fifth level, where an item is named as parent by two items on the level directly below, one two levels too low, one on its own level and one in no unit",
+"F24": "Progress is 1 of 2, and the unit rows are Growth 0 of 1 and Retention 1 of 1",
+"F25": "Overall equals the sum of the unit rows, and no unit of another level is shown",
+"F26": "List the same items, where one more item skips a level further down and the skipping items carry the work of another Team",
+"F27": "Size 3, every date on the day Atlas finishes, no reason without a date, and only Atlas at work",
+"F28": "Size, dates and Teams at work come only from items reached by going down one level at a time",
+"F29": "Open the details of the same item",
 "F3": "Progress of an item above the Teams counts only the items on the level directly below that name it as parent, so Overall equals the sum of its unit rows when every child sits in one unit the reader may open",
+"F30": "The two items on the level directly below are listed and none is counted as left out",
+"F31": "The details list the same children the progress counts",
+"F32": "List the items of a unit whose item is named as parent only by items of other levels or of no unit",
+"F33": "Progress has no total, there are no unit rows, size is 0, the one reason without a date is that it has no children, and no Team is at work",
+"F34": "The item shows a dash and says it has no children",
+"F35": "Open the details of that item, which a Work Item of a Team names as parent too",
+"F36": "An empty list with none left out",
+"F37": "The details never show Work Items that skip the levels in between",
+"F38": "List the items of a unit whose item has one child that a unit directly below and a unit one level lower both hold",
+"F39": "Progress is 0 of 1 and the only unit row is the unit directly below",
 "F4": "A unit on any other level, and an item that no unit holds, never shows up under an item above the Teams, nor in its size, its dates or its Teams",
+"F40": "A unit of a lower level never shows up as a row",
+"F41": "Open the details of an item right above the Teams that two Work Items and an item in no unit name as parent",
+"F42": "The two Work Items are listed and none is counted as left out",
+"F43": "The details of an item right above the Teams list its Work Items",
+"F44": "Open the details of an item with one child the reader may open, two they may not, and an item in no unit that names it as parent; once held by a unit and once held by no unit",
+"F45": "Two are counted as left out and none of them is named; the item in no unit is listed only when the opened item itself is held by no unit",
+"F46": "The reader learns how many children they may not open and never their names",
 "F5": "The details of an item above the Teams list the same children its progress counts, and no Work Items of Teams that skip the levels in between",
 "F6": "An item right above the Teams shows its progress and lists its Work Items as before, and a child in a unit the reader may not open still counts without being named",
 "F7": "An item above the Teams counts, sizes, forecasts and lists only the items that name it as parent and are held by a unit on the level directly below",
