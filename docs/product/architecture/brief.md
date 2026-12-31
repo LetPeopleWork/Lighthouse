@@ -11567,7 +11567,7 @@ capability interface.
 | Interface | Members | Jira | Azure DevOps | Linear | ServiceNow | CSV |
 |---|---|:-:|:-:|:-:|:-:|:-:|
 | `IWorkTrackingConnector` | transition-history probe, predefined fields, full Team read, three validations | yes | yes | yes | yes | yes |
-| `IFeatureSource` | `GetFeaturesForPortfolio`, `GetParentFeaturesDetails` | yes | yes | yes | — | yes |
+| `IFeatureSource` | `GetFeaturesForPortfolio` | yes | yes | yes | — | yes |
 | `IIncrementalSource` | probe `SupportsIncrementalSync(connection)`, Team, Portfolio and parent-Feature sweeps, Team and Portfolio fetches by id | yes | yes | — | — | — |
 | `IWriteBackTarget` | `WriteFieldsToWorkItems` | yes | yes | — | — | — |
 

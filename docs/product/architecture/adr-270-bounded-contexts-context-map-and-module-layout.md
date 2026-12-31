@@ -646,7 +646,7 @@ the round's new full names as listed edges; that list is not changed here.
 
 `WorkItemService` was split along its use cases into `TeamWorkItemRefresh` and `PortfolioFeatureRefresh` (the two
 published ports, `ITeamWorkItemRefresh` and `IPortfolioFeatureRefresh`) and the classes they use: `TeamItemSync`,
-`TeamItemDownload`, `FeatureSync`, `FeatureDownload`, `ParentFeatureRefresh`, `RemainingWorkRefresh`,
+`TeamItemDownload`, `FeatureSync`, `FeatureDownload`, `RemainingWorkRefresh`,
 `DefaultFeatureSize`, `PortfoliosFedByTeam`, `ParentPlacementPolicy`, `RefreshFindingsReporter` and the writers and
 event classes beside them. The move changed no behaviour. The ratchet lists name the new classes, and each old key left
 in the commit that added its new one.

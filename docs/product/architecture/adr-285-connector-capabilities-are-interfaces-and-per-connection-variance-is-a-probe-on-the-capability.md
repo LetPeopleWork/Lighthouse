@@ -42,8 +42,8 @@ interface of its own. A capability whose answer depends on the connection carrie
 |---|---|---|
 | `IWorkTrackingConnector` (base port) | `SupportsTransitionHistory(connection)`, `GetPredefinedAdditionalFields(connection)`, `GetWorkItemsForTeam(team, ct)`, `ValidateConnection`, `ValidateTeamSettings`, `ValidatePortfolioSettings` | Jira, Azure DevOps, Linear, ServiceNow, CSV |
 | `IWriteBackTarget` | `WriteFieldsToWorkItems(connection, updates)` | Jira, Azure DevOps |
-| `IFeatureSource` | `GetFeaturesForPortfolio(portfolio, ct)`, `GetParentFeaturesDetails(portfolio, ids, ct)` | Jira, Azure DevOps, Linear, CSV |
-| `IIncrementalSource` | probe `SupportsIncrementalSync(connection)`; `SweepWorkItemsForTeam`, `SweepFeaturesForPortfolio`, `SweepParentFeatures`; `GetWorkItemsForTeam(team, ids, ct)`, `GetFeaturesForPortfolio(portfolio, ids, ct)` | Jira, Azure DevOps |
+| `IFeatureSource` | `GetFeaturesForPortfolio(portfolio, ct)` (reading parents by key was removed with Bug 7031: a parent is known only when a unit holds it) | Jira, Azure DevOps, Linear, CSV |
+| `IIncrementalSource` | probe `SupportsIncrementalSync(connection)`; `SweepWorkItemsForTeam`, `SweepFeaturesForPortfolio`; `GetWorkItemsForTeam(team, ids, ct)`, `GetFeaturesForPortfolio(portfolio, ids, ct)` | Jira, Azure DevOps |
 
 The existing capability interfaces (`IBoardInformationProvider`, `IDeliverySourceProvider`,
 `IDeliveryForecastPublisher`) are unchanged. The per-system marker interfaces (`IJira…`, `IAzureDevOps…`,

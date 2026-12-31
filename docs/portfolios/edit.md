@@ -356,7 +356,7 @@ See [Defaults](../settings/connectionmapping.html#defaults) for what Lighthouse 
 |---|---|
 | **Jira** | **Read.** A source may be Jira's own Parent, a field, or an issue link type — see [below](#naming-an-issue-link-type-on-a-jira-connection). On Jira Data Center the own Parent is the parent key and, when that is empty, the instance's own parent field. |
 | **Azure DevOps** | **Read.** A source may be the native parent link, or a field holding the parent's ID. A relation type reads nothing — see [Parent sources on Azure DevOps](../concepts/worktrackingsystems/azuredevops.html#parent-sources). |
-| **Linear** | Not read. A Feature's parent is always the Linear initiative its project belongs to. |
+| **Linear** | Not read. A Linear project has no parent in Lighthouse. |
 | **CSV** | Not read. The parent comes from the column named on the connection — see [Parent Reference Id Column](../concepts/worktrackingsystems/csv.html#work-tracking-system-options). |
 | **ServiceNow** | Not applicable. A Portfolio cannot be pointed at a ServiceNow connection at all — see [Portfolios](../concepts/worktrackingsystems/servicenow.html#portfolios). |
 

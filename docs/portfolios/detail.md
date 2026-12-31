@@ -21,7 +21,7 @@ You can directly go to the portfolio detail page if you bookmark the specific UR
 This page describes a Portfolio, but a unit on any level above the Teams has the same page. If your organization has a third level, for example a *Strategy* level whose *Initiatives* hold Features, a Strategy's page looks and works the same: the same tabs, the same list of its items, the same Deliveries. Its address is `/levels/{level}/units/{unit}`, like every unit page. The differences are in what an item shows:
 
 - **Dates** of an item above the Portfolios are blended from the forecasts of the Teams beneath it, level by level. See [Forecasts above the Portfolios](../concepts/howlighthouseforecasts.html#forecasts-above-the-portfolios).
-- **Progress** counts the items of the level directly below. An Initiative with 4 Features, 2 of them done, shows *2 of 4*, however many Work Items are beneath. An item with no items below shows *-*. On the Portfolio level, progress still counts Work Items.
+- **Progress** counts the items of the level directly below, and only those that a unit of that level holds. An item that skips a level, or that no unit's query returns, does not count. An Initiative with 4 Features, 2 of them done, shows *2 of 4*, however many Work Items are beneath. An item with no items below shows *-*. On the Portfolio level, progress still counts Work Items.
 - **Everything else a unit has** works on every level: its flow metrics and their history, its Deliveries (by hand, by rule and from a tracker), its [Reports](../reports/reports.html), its Access tab and [API key](../settings/apikeys.html) scopes. Each reads in the words of the level.
 - **Default size** exists only on the Portfolio level, the level right above the Teams. An open item on a higher level that has no items below it gets no forecast, and says so.
 
@@ -82,7 +82,11 @@ If you would rather Lighthouse owned the order than your Work Tracking System, t
 The name of the feature. This is also a clickable link, that points to this specific item in your work tracking system.
 
 ### Parent
-The item each Feature hangs under in your work tracking system — for example an *Initiative* or *Objective* if you use OKRs or some kind of quarterly planning. The name links to the item in your work tracking system; *No Parent* means the Feature has none. To take the parent from somewhere else, or from several places in order, set the [Parent sources](edit.html#parent-sources).
+The item each Feature hangs under in your work tracking system — for example an *Initiative* or *Objective* if you use OKRs or some kind of quarterly planning. *No Parent* means the Feature has none.
+
+Lighthouse knows the name of a parent when a unit holds that item, for example a unit on the level above. The name then links to the item in your work tracking system. It does not fetch other parents: they show by their ID, which links to the item too if your work tracking system's addresses end with the ID, as in Jira and Azure DevOps. To see names instead, add the level above and a unit whose query returns those items.
+
+To take the parent from somewhere else, or from several places in order, set the [Parent sources](edit.html#parent-sources).
 
 Three further columns say something about every row:
 - **Warnings** carries one icon per Feature — a green check when there is nothing to say, an amber triangle when there is. Hover it to read every reason at once: a Feature marked done that still has open Work Items, one using the *Default Feature Size* because it isn't broken down yet (or, with default Feature sizing off, one that has no child Work Items yet and counts as 0), or a dependency Lighthouse can't take into account. See [Warnings](../features/features.html#warnings).
