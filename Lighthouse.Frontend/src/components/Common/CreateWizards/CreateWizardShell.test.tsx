@@ -94,11 +94,13 @@ const makeMockWizard = (
 ): IDataRetrievalWizard => {
 	const MockWizardComponent: React.FC<DataRetrievalWizardProps> = ({
 		noun,
+		usesItemTypes,
 		onComplete,
 		onCancel,
 	}) => (
 		<div data-testid={`wizard-${id}`}>
 			<p>Picks a {noun}</p>
+			{usesItemTypes === false && <p>Knows no item types</p>}
 			<button type="button" onClick={() => onComplete(boardInfo)}>
 				Complete {name}
 			</button>
@@ -711,7 +713,7 @@ describe("CreateWizardShell", () => {
 		});
 	});
 
-	it("tells the open picker the word its entry gives", () => {
+	it("tells the open picker the word its entry gives, and that the tracker has no item types", () => {
 		const wizard = makeMockWizard("swimlanes", "Swimlanes", defaultBoardInfo);
 		render(
 			<CreateWizardShell
@@ -720,10 +722,11 @@ describe("CreateWizardShell", () => {
 				availableWizards={[wizard]}
 				activeWizard={{ ...wizard, noun: "Swimlane" }}
 				selectedConnectionId={1}
+				showWorkItemTypes={false}
 			/>,
 		);
 		expect(screen.getByTestId("wizard-swimlanes")).toHaveTextContent(
-			"Picks a Swimlane",
+			"Picks a SwimlaneKnows no item types",
 		);
 	});
 });

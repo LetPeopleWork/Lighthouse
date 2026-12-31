@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IDataRetrievalSchema } from "../../../models/Common/DataRetrievalSchema";
+import { getDefaultTeamSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
 import {
 	LEVEL_ABOVE_THE_LEAF_UNITS,
 	TEAM_LEVEL,
@@ -1085,15 +1086,29 @@ describe("GeneralSettingsComponent", () => {
 			rbac.isSystemAdmin = true;
 		});
 
-		it("tells the open picker the word its entry gives", async () => {
+		it("tells the open picker the word its entry gives, and that the tracker has no item types", async () => {
+			const connectionsApi = createMockConnectionsApi();
+			connectionsApi.getBoards = vi
+				.fn()
+				.mockResolvedValue([{ id: "1", name: "Rockets" }]);
+			connectionsApi.getBoard = vi.fn().mockResolvedValue({
+				dataRetrievalValue: "Rockets",
+				workItemTypes: [],
+				toDoStates: ["Backlog"],
+				doingStates: [],
+				doneStates: [],
+			});
 			render(
 				<ApiServiceContext.Provider
-					value={createMockApiServiceContext({
-						connectionsApi: createMockConnectionsApi(),
-					})}
+					value={createMockApiServiceContext({ connectionsApi })}
 				>
 					<GeneralSettingsComponent
-						settings={testSettings}
+						settings={{
+							...testSettings,
+							dataRetrievalSchema: getDefaultTeamSchema({
+								workTrackingSystem: "Linear",
+							}),
+						}}
 						onSettingsChange={mockOnSettingsChange}
 						workTrackingSystems={mockWorkTrackingSystems}
 						selectedWorkTrackingSystem={{
@@ -1112,6 +1127,10 @@ describe("GeneralSettingsComponent", () => {
 			expect(
 				screen.getByRole("dialog", { name: "Select Team" }),
 			).toBeInTheDocument();
+			await userEvent.click(await screen.findByLabelText("Team"));
+			await userEvent.click(screen.getByRole("option", { name: "Rockets" }));
+			expect(await screen.findByText("Backlog")).toBeInTheDocument();
+			expect(screen.queryByText("Work Item Types")).not.toBeInTheDocument();
 		});
 
 		it("offers it to a system administrator", () => {

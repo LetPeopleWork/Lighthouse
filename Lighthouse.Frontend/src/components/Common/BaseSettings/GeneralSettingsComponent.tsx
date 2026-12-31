@@ -259,6 +259,7 @@ const GeneralSettingsComponent = <T extends IBaseSettings>({
 			{activeWizard && selectedWorkTrackingSystem?.id != null && (
 				<activeWizard.component
 					noun={activeWizard.noun}
+					usesItemTypes={schema?.isWorkItemTypesRequired !== false}
 					open={true}
 					workTrackingSystemConnectionId={selectedWorkTrackingSystem.id}
 					onComplete={handleWizardComplete}

@@ -39,6 +39,9 @@ export function isWizardUsable(
 export interface DataRetrievalWizardProps {
 	noun: string;
 
+	/** Whether the tracker has item types at all; it has them when nothing is said. */
+	usesItemTypes?: boolean;
+
 	open: boolean;
 
 	workTrackingSystemConnectionId: number;

@@ -28,6 +28,7 @@ const refusalOr = (err: unknown, fallback: string): string =>
 
 const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 	noun,
+	usesItemTypes,
 	open,
 	workTrackingSystemConnectionId,
 	onComplete,
@@ -197,6 +198,7 @@ const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 						/>
 						<BoardInformationDisplay
 							noun={noun}
+							usesItemTypes={usesItemTypes}
 							boardInformation={boardInformation}
 							loading={fetchingBoardInfo}
 						/>

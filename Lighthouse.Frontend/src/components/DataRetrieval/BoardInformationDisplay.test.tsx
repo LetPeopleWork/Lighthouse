@@ -48,6 +48,7 @@ describe("BoardInformationDisplay", () => {
 		show(theBoard);
 
 		expect(screen.getByText("Swimlane Information")).toBeInTheDocument();
+		expect(screen.getByText("Query")).toBeInTheDocument();
 		expect(screen.getByText("project = PROJ AND sprint = 123").tagName).toBe(
 			"CODE",
 		);
@@ -66,6 +67,23 @@ describe("BoardInformationDisplay", () => {
 				/You can adjust this configuration after closing the wizard/,
 			),
 		).toBeInTheDocument();
+	});
+
+	it("shows what was picked under its own word, and no item types, for a tracker without item types", () => {
+		render(
+			<BoardInformationDisplay
+				noun="Swimlane"
+				usesItemTypes={false}
+				boardInformation={{ ...theBoard, workItemTypes: [] }}
+			/>,
+		);
+
+		expect(screen.getByText("Swimlane").parentElement).toHaveTextContent(
+			"Swimlaneproject = PROJ AND sprint = 123",
+		);
+		expect(screen.queryByText("Query")).not.toBeInTheDocument();
+		expect(screen.queryByText("Work Item Types")).not.toBeInTheDocument();
+		expect(screen.getByText("To Do States")).toBeInTheDocument();
 	});
 
 	it("says for the query and for every list that nothing is configured", () => {

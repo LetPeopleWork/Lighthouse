@@ -13,12 +13,15 @@ import InputGroup from "../Common/InputGroup/InputGroup";
 interface BoardInformationDisplayProps {
 	/** What the information is about, as the picker calls it. */
 	noun: string;
+	/** A tracker without item types is read by the picked thing itself, not by a query. */
+	usesItemTypes?: boolean;
 	boardInformation: IBoardInformation | null;
 	loading?: boolean;
 }
 
 const BoardInformationDisplay: React.FC<BoardInformationDisplayProps> = ({
 	noun,
+	usesItemTypes = true,
 	boardInformation,
 	loading = false,
 }) => {
@@ -85,7 +88,7 @@ const BoardInformationDisplay: React.FC<BoardInformationDisplayProps> = ({
 						sx={{ fontWeight: "bold" }}
 						gutterBottom
 					>
-						Query
+						{usesItemTypes ? "Query" : noun}
 					</Typography>
 					{boardInformation.dataRetrievalValue ? (
 						<Box
@@ -124,16 +127,18 @@ const BoardInformationDisplay: React.FC<BoardInformationDisplayProps> = ({
 					)}
 				</Grid>
 
-				<Grid size={{ xs: 12 }}>
-					<Typography
-						variant="subtitle2"
-						sx={{ fontWeight: "bold" }}
-						gutterBottom
-					>
-						Work Item Types
-					</Typography>
-					{renderList(boardInformation.workItemTypes)}
-				</Grid>
+				{usesItemTypes && (
+					<Grid size={{ xs: 12 }}>
+						<Typography
+							variant="subtitle2"
+							sx={{ fontWeight: "bold" }}
+							gutterBottom
+						>
+							Work Item Types
+						</Typography>
+						{renderList(boardInformation.workItemTypes)}
+					</Grid>
+				)}
 
 				<Grid size={{ xs: 12 }}>
 					<Typography

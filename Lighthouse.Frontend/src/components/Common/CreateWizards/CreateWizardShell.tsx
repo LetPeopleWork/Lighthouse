@@ -185,6 +185,7 @@ const CreateWizardShell: React.FC<CreateWizardShellProps> = ({
 		selectedConnectionId != null && (
 			<activeWizard.component
 				noun={activeWizard.noun}
+				usesItemTypes={showWorkItemTypes}
 				open={true}
 				workTrackingSystemConnectionId={selectedConnectionId}
 				onComplete={onWizardComplete}

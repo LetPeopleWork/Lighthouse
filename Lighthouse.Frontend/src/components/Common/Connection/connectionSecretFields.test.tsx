@@ -24,6 +24,12 @@ const BASIC = {
 			isSecret: true,
 			isOptional: false,
 		},
+		{
+			key: "Branch",
+			displayName: "Branch",
+			isSecret: false,
+			isOptional: true,
+		},
 	],
 };
 const TYPED = BASIC.options.map(({ key, isSecret, isOptional }) => ({
@@ -38,7 +44,13 @@ const expectOnlyThePasswordToBeHidden = () => {
 	expect(screen.getByLabelText("Username")).toHaveAttribute("type", "text");
 };
 
-it("hides a password while it is typed on the connection page, and no other field", () => {
+const expectTheBranchToSayWhatEmptyMeans = () =>
+	expect(screen.getByLabelText("Branch")).toHaveAttribute(
+		"placeholder",
+		"default branch",
+	);
+
+it("on the connection page a password is hidden, no other field is, and an empty branch says what it stands for", () => {
 	render(
 		<ConnectionAuthSection
 			title="Authentication"
@@ -51,9 +63,10 @@ it("hides a password while it is typed on the connection page, and no other fiel
 	);
 
 	expectOnlyThePasswordToBeHidden();
+	expectTheBranchToSayWhatEmptyMeans();
 });
 
-it("hides a password while it is typed in the create wizard, and no other field", async () => {
+it("in the create wizard a password is hidden, no other field is, and an empty branch says what it stands for", async () => {
 	const system = new WorkTrackingSystemConnection({
 		id: 0,
 		name: "ServiceNow",
@@ -78,6 +91,7 @@ it("hides a password while it is typed in the create wizard, and no other field"
 	);
 
 	expectOnlyThePasswordToBeHidden();
+	expectTheBranchToSayWhatEmptyMeans();
 });
 
 it.each([
