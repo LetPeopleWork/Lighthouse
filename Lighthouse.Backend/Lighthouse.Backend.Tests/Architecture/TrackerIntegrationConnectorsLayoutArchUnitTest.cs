@@ -67,6 +67,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             "LinearWorkTrackingOptionNames",
         ];
 
+        private static readonly string[] KanbanAsCodeTypes =
+        [
+            "CardHeaderReader",
+            "RepositoryFile",
+        ];
+
         private static readonly string[] ServiceNowTypes =
         [
             "ServiceNowBoardMapper",
@@ -140,6 +146,12 @@ namespace Lighthouse.Backend.Tests.Architecture
         public void TheLinearConnectorAndItsOptionNames_LiveInTheirTrackerFolder_AndNoneIsLeftUnderServices()
         {
             ModuleRules.TypesLiveInTheirLayer(ProductionModule.Value, $"{ConnectorsNamespace}.Linear", LinearTypes, WhereTheTypesLivedBefore).Check();
+        }
+
+        [Test]
+        public void TheReaderOfCardRepositories_LivesInItsTrackerFolder_AndNothingOfItIsLeftUnderServices()
+        {
+            ModuleRules.TypesLiveInTheirLayer(ProductionModule.Value, $"{ConnectorsNamespace}.KanbanAsCode", KanbanAsCodeTypes, WhereTheTypesLivedBefore).Check();
         }
 
         [Test]

@@ -1,0 +1,5 @@
+The rules these files show are those of https://github.com/LetPeopleWork/kanban-as-code at commit
+b0b5aecb4720f57c8aef8b4da79db0f0ceb86659. Its checker, tools/check-cards.py, accepts every folder under valid. In a folder
+under invalid it calls exactly the files in expected.txt an error.
+
+When a rule changes there, change the files here with it and write down the new commit.

@@ -69,6 +69,7 @@
 		<PackageReference Include="StackExchange.Redis" Version="3.6.0" />
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
 		<PackageReference Include="System.Data.SqlClient" Version="4.9.1" />
+		<PackageReference Include="YamlDotNet" Version="18.1.2" />
 	</ItemGroup>
 
 

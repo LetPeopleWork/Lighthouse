@@ -11,7 +11,8 @@ namespace Lighthouse.Backend.Tests.Architecture
     /// The translation rules that apply a connection's mapping, one answer for every tracker, live in the Tracker integration
     /// module: the state-transition mapper, the parent source selector and the dependency field references in its Domain, which
     /// reaches only the shared kernel and the base library, and the category crossing and the dependency source selector in its
-    /// Application, because they use the shared extension methods a Domain may not reach. The types are named as strings and read
+    /// Application, because they use the shared extension methods a Domain may not reach. The rules for cards kept as files are
+    /// in the Domain too. The types are named as strings and read
     /// from the compiled production assembly, so a type that is missing, renamed or left under Services is a failure that names it.
     /// The Domain rule also runs on made-up Domain types: each one that reaches a forbidden layer must be reported, and a compliant
     /// twin next to it must not be.
@@ -35,6 +36,24 @@ namespace Lighthouse.Backend.Tests.Architecture
             "ParentSourceSelector",
             "DependencyFieldReferences",
             "DeliverySourceBindability",
+            "Cards.Card",
+            "Cards.CardFile",
+            "Cards.CardFolder",
+            "Cards.CardFolderVerdict",
+            "Cards.CardHeader",
+            "Cards.CardHistory",
+            "Cards.CardMove",
+            "Cards.CardSources",
+            "Cards.CardState",
+            "Cards.CardVerdict",
+            "Cards.HeaderValue",
+            "Cards.KeptItems",
+            "Cards.MoveTime",
+            "Cards.Quoted",
+            "Cards.UnreadableCard",
+            "Cards.WorkflowFile",
+            "Cards.WorkflowFileVerdict",
+            "Cards.WorkflowFiles",
         ];
 
         private static readonly string[] ApplicationTypes =
@@ -76,7 +95,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [Test]
-        public void TheTrackerIntegrationDomain_HoldsExactlyTheFourTranslationRulesThatReachOnlyTheKernel()
+        public void TheTrackerIntegrationDomain_HoldsExactlyTheListedRulesThatReachOnlyTheKernel()
         {
             // A nested type belongs to the type that declares it, so only the outermost types count.
             var held = IlDependencies.TypesIn(ProductionModule.Value, TrackerIntegrationDomain)
@@ -90,7 +109,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                 Is.EquivalentTo(expected),
                 $"The Tracker integration Domain holds [{string.Join(", ", held)}] but should hold exactly [{string.Join(", ", expected)}]. " +
                 "Why it matters: a type that is missing has not moved out of Services, and a type that does not belong keeps the Domain from being " +
-                "the short list of pure translation rules. How to fix: move each missing file into the module's Domain folder, and put a type that " +
+                "the short list of pure rules. How to fix: move each missing file into the module's Domain folder, and put a type that " +
                 "reaches the shared extensions in the module's Application instead.");
         }
 

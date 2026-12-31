@@ -1,0 +1,70 @@
+namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
+{
+    /// <summary>
+    /// All workflow files of one read. A key starts the ID of every card, so two files with the same key would mix their cards;
+    /// both are refused.
+    /// </summary>
+    public sealed class WorkflowFiles
+    {
+        private readonly HashSet<string> paths;
+
+        private readonly string branch;
+
+        private readonly Dictionary<string, WorkflowFileVerdict> verdicts;
+
+        private WorkflowFiles(IEnumerable<string> paths, string branch, Dictionary<string, WorkflowFileVerdict> verdicts)
+        {
+            this.paths = new HashSet<string>(paths, StringComparer.Ordinal);
+            this.branch = branch;
+            this.verdicts = verdicts;
+            Usable = [.. verdicts.Values.OfType<WorkflowFileVerdict.Usable>().Select(verdict => verdict.File).OrderBy(file => file.Path, StringComparer.Ordinal)];
+        }
+
+        /// <summary>The files a unit can read, in the order of their paths.</summary>
+        public IReadOnlyList<WorkflowFile> Usable { get; }
+
+        /// <summary>
+        /// Takes the paths of every file in the repository and the files called <c>workflow.md</c>, together with the branch of
+        /// the connection, which is empty for the default branch.
+        /// </summary>
+        public static WorkflowFiles From(IReadOnlyCollection<string> paths, IEnumerable<CardFile> files, string branch)
+        {
+            var verdicts = files.ToDictionary(file => file.Path, file => WorkflowFile.From(file, branch), StringComparer.Ordinal);
+            foreach (var sameKey in verdicts.Values.OfType<WorkflowFileVerdict.Usable>()
+                .Select(verdict => verdict.File)
+                .GroupBy(file => file.Key, StringComparer.Ordinal)
+                .Where(group => group.Skip(1).Any())
+                .ToList())
+            {
+                foreach (var file in sameKey)
+                {
+                    var others = string.Join(", ", sameKey.Where(other => other != file).Select(other => other.Path).Order(StringComparer.Ordinal));
+                    verdicts[file.Path] = WorkflowFile.CannotBeUsed(file.Path, $"its key {Quoted.Text(file.Key)} is also the key of {others}");
+                }
+            }
+
+            return new WorkflowFiles(paths, branch, verdicts);
+        }
+
+        /// <summary>The path a person entered, without spaces around it and without a <c>/</c> at its start.</summary>
+        public static string PathIn(string entered) => entered.Trim().TrimStart('/');
+
+        /// <summary>The file at a path a person entered.</summary>
+        public WorkflowFileVerdict At(string entered)
+        {
+            var path = PathIn(entered);
+            if (verdicts.TryGetValue(path, out var verdict))
+            {
+                return verdict;
+            }
+
+            if (paths.Contains(path))
+            {
+                return WorkflowFile.NotAWorkflowFile(path);
+            }
+
+            var read = branch.Length == 0 ? "the default branch" : $"the branch {Quoted.Text(branch)}";
+            return new WorkflowFileVerdict.Refused($"There is no file {path} on {read} of this repository.");
+        }
+    }
+}

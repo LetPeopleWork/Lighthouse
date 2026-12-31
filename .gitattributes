@@ -60,3 +60,5 @@
 Lighthouse.Backend/openapi/*.json text eol=lf
 # --- Committed GraphQL schema: compared byte for byte, so LF only
 Lighthouse.Frontend/schema.graphql text eol=lf
+# --- Example files of the Kanban as Code standard: their lists are compared line by line, so LF only
+Lighthouse.Backend/Lighthouse.Backend.Tests/TestData/kanban-as-code/** text eol=lf
