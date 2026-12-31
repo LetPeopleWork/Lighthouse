@@ -304,6 +304,14 @@ export class OverviewPage {
 			.fill(searchTerm);
 	}
 
+	/** The names of the units the Overview lists, on every level, after any search. */
+	async unitNamesShown(): Promise<string[]> {
+		return this.page
+			.getByTestId("datagrid-container")
+			.locator('[role="gridcell"][data-field="name"]')
+			.allInnerTexts();
+	}
+
 	/** The titles of the Overview's tables, one per level, in the order shown, once a unit link has appeared. */
 	async levelTableTitles(): Promise<string[]> {
 		await this.page.getByTestId("datagrid-container").first().waitFor();

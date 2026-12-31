@@ -28,6 +28,7 @@ export const browser = await chromium.launch();
 /** A page of its own, signed in with the key given, which is the script's own unless another person opens it. */
 export const open = async (as = key) => {
 	const context = await browser.newContext({
+		baseURL: address,
 		viewport: { width: 1920, height: 1080 },
 		extraHTTPHeaders: as ? { "X-Api-Key": as } : {},
 	});

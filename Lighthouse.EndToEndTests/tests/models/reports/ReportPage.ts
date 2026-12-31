@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import { type LinkedText, readTableRows } from "../common/LinkedText";
 import { ReportPrintPage } from "./ReportPrintPage";
 import { ReportsListPage } from "./ReportsListPage";
 
@@ -56,6 +57,24 @@ export class ReportPage {
 			.filter({ has: this.page.getByRole("heading", { name: chart }) })
 			.locator(".MuiChartsSurface-root")
 			.first();
+	}
+
+	/** The list of items a chart's section of a metrics report shows. */
+	private itemListOf(chart: string): Locator {
+		return this.ready
+			.locator(".MuiPaper-root")
+			.filter({ has: this.page.getByRole("heading", { name: chart }) })
+			.getByRole("table");
+	}
+
+	/** Every row of that list with what it shows under each column. */
+	async readItemList(chart: string): Promise<Record<string, LinkedText>[]> {
+		const list = this.itemListOf(chart);
+		await list.waitFor();
+		return readTableRows(
+			list.getByRole("columnheader"),
+			list.locator("tbody tr"),
+		);
 	}
 
 	get notes(): Locator {

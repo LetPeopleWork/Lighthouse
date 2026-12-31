@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { getLastUpdatedDateFromText } from "../../helpers/dates";
+import { ItemListView } from "../common/ItemListView";
 import { MetricsPage } from "../metrics/MetricsPage";
 import { ReportsListPage } from "../reports/ReportsListPage";
 import { DeliveriesPage } from "./Deliveries/DeliveriesPage";
@@ -22,6 +23,11 @@ export class PortfolioDetailPage {
 	async waitUntilFeatureListReady(): Promise<PortfolioDetailPage> {
 		await this.featureListReady.waitFor();
 		return this;
+	}
+
+	/** The unit's list of items, read the way a reader sees it. */
+	get itemList(): ItemListView {
+		return new ItemListView(this.page);
 	}
 
 	getFeatureLink(feature: string): Locator {
@@ -104,6 +110,13 @@ export class PortfolioDetailPage {
 	async goToMetrics(): Promise<MetricsPage> {
 		await this.page.getByRole("tab", { name: "Metrics" }).click();
 		return new MetricsPage(this.page, "portfolio");
+	}
+
+	/** The notes above the list, about items another unit holds and items without a parent. */
+	get notes(): Locator {
+		return this.page.getByRole("alert").filter({
+			hasText: /(belong to another|have no parent on the next level up)/,
+		});
 	}
 
 	async goToDeliveries(): Promise<DeliveriesPage> {
