@@ -1,6 +1,7 @@
 ﻿using Lighthouse.Backend.Services.Interfaces;
 using Serilog.Core;
 using Serilog.Events;
+using System.Diagnostics.CodeAnalysis;
 using Lighthouse.Backend.Platform.Host;
 
 namespace Lighthouse.Backend.Platform.Logging
@@ -98,6 +99,9 @@ namespace Lighthouse.Backend.Platform.Logging
             return firstLineBreak < 0 ? tail : tail[(firstLineBreak + 1)..];
         }
 
+        public bool Supports([NotNullWhen(true)] string? level)
+            => level is not null && SupportedLogLevels.Contains(level);
+
         public void SetLogLevel(string level)
         {
             LoggingLevelSwitch.MinimumLevel = ParseLogLevelFromString(level);
@@ -105,7 +109,7 @@ namespace Lighthouse.Backend.Platform.Logging
 
         private LogEventLevel ParseLogLevelFromString(string logLevel)
         {
-            if (!SupportedLogLevels.Contains(logLevel))
+            if (!Supports(logLevel))
             {
                 return LogEventLevel.Information;
             }

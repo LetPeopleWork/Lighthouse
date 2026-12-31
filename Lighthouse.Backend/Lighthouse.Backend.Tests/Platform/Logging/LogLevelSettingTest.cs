@@ -11,7 +11,7 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
         public void UseSavedLevel_TheSavedLevelCannotBeRead_DoesNotSaveTheConfiguredLevelOverIt()
         {
             var logConfiguration = new Mock<ILogConfiguration>();
-            logConfiguration.Setup(configuration => configuration.SupportedLogLevels).Returns(["Debug"]);
+            logConfiguration.Setup(configuration => configuration.Supports("Debug")).Returns(true);
             var store = new Mock<ILogLevelStore>();
             store.Setup(levels => levels.Read()).Throws(new InvalidOperationException("The database is busy."));
             var configured = new ConfigurationBuilder()

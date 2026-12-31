@@ -1,10 +1,14 @@
-﻿namespace Lighthouse.Backend.Platform.Logging
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace Lighthouse.Backend.Platform.Logging
 {
     public interface ILogConfiguration
     {
         string CurrentLogLevel { get; }
 
         string[] SupportedLogLevels { get; }
+
+        bool Supports([NotNullWhen(true)] string? level);
 
         string? LogPath { get; }
 

@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace Lighthouse.Backend.Platform.Logging
 {
     public class LogLevelSetting(ILogConfiguration logConfiguration, ILogLevelStore store, IConfiguration configuration, ILogger<LogLevelSetting> logger) : ILogLevelSetting
@@ -29,7 +27,7 @@ namespace Lighthouse.Backend.Platform.Logging
                 return;
             }
 
-            if (IsALevel(saved))
+            if (logConfiguration.Supports(saved))
             {
                 logConfiguration.SetLogLevel(saved);
                 return;
@@ -47,11 +45,8 @@ namespace Lighthouse.Backend.Platform.Logging
         {
             var configured = configuration[ConfiguredLevelKey];
 
-            return IsALevel(configured) ? configured : null;
+            return logConfiguration.Supports(configured) ? configured : null;
         }
-
-        private bool IsALevel([NotNullWhen(true)] string? level)
-            => level is not null && logConfiguration.SupportedLogLevels.Contains(level);
 
         private void Keep(string level)
         {
