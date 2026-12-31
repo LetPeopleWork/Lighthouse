@@ -1,0 +1,69 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6967-S5.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 4,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": true,
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/components/App/Header/TaskManager/ConnectionsSection.tsx:18-18",
+		"src/components/App/Header/TaskManager/connectionHealthWording.ts:4-4",
+		"src/components/App/Header/TaskManager/useTaskManagerPopover.ts:2-2",
+		"src/components/App/Header/TaskManager/useTaskManagerPopover.ts:76-76",
+		"src/components/App/Header/TaskManager/useTaskManagerPopover.ts:105-105",
+		"src/components/App/Header/TaskManager/useTaskManagerPopover.ts:113-113",
+		"src/components/App/Header/TaskManager/useTaskManagerPopover.ts:187-187",
+		"src/components/App/Header/TaskManager/useTaskManagerPopover.ts:205-205",
+		"src/components/Common/Connections/OAuthAuthForm.tsx:2-5",
+		"src/components/Common/Connections/OAuthAuthForm.tsx:14-19",
+		"src/components/Common/Connections/OAuthAuthForm.tsx:39-41",
+		"src/components/Common/Connections/OAuthAuthForm.tsx:83-84",
+		"src/components/Common/Connections/ReconnectBanner.tsx:13-13",
+		"src/components/Common/Connections/ReconnectBanner.tsx:32-32",
+		"src/components/Common/Connections/ReconnectBanner.tsx:46-46",
+		"src/components/Common/Connections/ReconnectBanner.tsx:49-49",
+		"src/components/Common/Connections/WriteConsentAlert.tsx:15-15",
+		"src/components/Common/Connections/WriteConsentAlert.tsx:47-47",
+		"src/components/Common/Connections/WriteConsentAlert.tsx:53-53",
+		"src/models/WorkTracking/ConnectionHealth.ts",
+		"src/modules/connections/ConnectionsApi.ts:3-3",
+		"src/modules/connections/ConnectionsApi.ts:28-31",
+		"src/modules/connections/ConnectionsApi.ts:48-48",
+		"src/modules/connections/ConnectionsApi.ts:89-95",
+		"src/modules/connections/ConnectionsApi.ts:176-191",
+		"src/modules/connections/health/connectionHealthOperations.ts",
+		"src/modules/connections/reads/connectionFromAnswer.ts:194-196",
+		"src/modules/connections/sign-in/signInOperations.ts",
+		"src/hooks/useOAuthSignIn.ts"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6967-S5-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6967-S5",
+	"incrementalFile": "reports/mutation/stryker-incremental-6967-S5.json"
+}
