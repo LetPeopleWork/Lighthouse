@@ -22,6 +22,10 @@ const PLACES_TIED_TO_THE_LEVEL_ABOVE_THE_TEAMS: Record<string, string> = {
 		"the fallback while the levels are not read yet",
 	"src/pages/Teams/Detail/LeafUnitFeatureList.tsx":
 		"a Team's work is held by items of the level right above the Teams",
+	"src/components/Common/FeatureListDataGrid/FeatureMoveMenu.tsx":
+		"an item no unit holds is only listed on a leaf unit's page, so it sits right above it",
+	"src/hooks/useLicenseRestrictions.ts":
+		"a free license has its own limit for the level right above the leaf units",
 };
 
 const NAMES_THE_LEVEL = /\bLEVEL_ABOVE_THE_LEAF_UNITS\b/;

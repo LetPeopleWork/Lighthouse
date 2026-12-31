@@ -57,3 +57,5 @@ They stay byte for byte as approved until the whole-candidate review has closed:
   missed it, although every test it ran was green.
 - SonarCloud refuses complex regular expressions and an ungrouped `^`, which no local check sees.
 - Mutation testing: `mutation/results.md` names the configs. The Vitest copies go into `Lighthouse.Frontend/` before a run.
+- `src/levelNumberPlaces.enforcement.test.ts` lists every file that may name the level right above the leaf units. A changed-files run does not pick
+  it up, so run it whenever a slice uses `LEVEL_ABOVE_THE_LEAF_UNITS`.
