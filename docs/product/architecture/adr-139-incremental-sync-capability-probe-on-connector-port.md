@@ -1,6 +1,6 @@
 # ADR-139: Incremental sync is a per-connection capability on `IWorkTrackingConnector`, not a connector type
 
-**Status**: Accepted. Amended by ADR-285 (2026-11-16)
+**Status**: Accepted. Amended by ADR-285 (2026-11-16). Reading and sweeping parents by key was removed with Bug 7031 (2026-12-31): a parent is known only when a unit holds it
 **Date**: 2026-08-08
 **Feature**: `epic-5687-faster-updates` (ADO Epic #5687 "Faster Updates")
 **Decider**: Morgan (Solution Architect), DESIGN application layer, interaction mode = PROPOSE

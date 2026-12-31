@@ -1,0 +1,34 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/WorkItems/Adapters/Persistence/FeatureWorkReader.cs",
+      "**/Modules/WorkItems/Adapters/Persistence/OrphanedFeatureCleanupService.cs",
+      "**/Modules/WorkItems/Application/FeatureSync.cs",
+      "**/Modules/WorkItems/Application/UpperUnitRefresh.cs",
+      "**/Modules/Forecasting/Application/UpperItemOutlooks.cs",
+      "**/Modules/FlowMetrics/Application/ItemSizes.cs",
+      "**/Models/Feature.cs",
+      "**/API/FeaturesController.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.AnItemCountsOnlyTheLevelDirectlyBelowTest|FullyQualifiedName~.ParentsComeFromTheItemsOfUnitsTest|FullyQualifiedName~.ChildrenTheReaderMayOpenTest|FullyQualifiedName~.UpperItemTeamsAndSizeTest|FullyQualifiedName~.UpperItemDatesAndProgressTest|FullyQualifiedName~.ActiveWorkOnAnyLevelTest|FullyQualifiedName~.FeatureListRowsUnitsBelowTest|FullyQualifiedName~.UpperItemOutlooksTest|FullyQualifiedName~.UpperItemOutlooksUnitsBelowTest|FullyQualifiedName~.ItemSizesTest|FullyQualifiedName~.UnitSizeMetricsTest|FullyQualifiedName~.FeaturesControllerTest|FullyQualifiedName~.OrphanedFeatureCleanupServiceTests|FullyQualifiedName~.PortfolioDeletedOrphanedFeatureCleanupHandlerTest|FullyQualifiedName~.FeatureSyncTest|FullyQualifiedName~.UpperUnitRefreshTest|FullyQualifiedName~.RemainingWorkRefreshTest|FullyQualifiedName~.FeatureTest|FullyQualifiedName~.OneHolderPerItemTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Integration.Containers&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

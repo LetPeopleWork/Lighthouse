@@ -3,6 +3,7 @@
 - **Status**: **Accepted** (maintainer, 2026-09-14) — proposed at DESIGN 2026-08-23, amended after the
   slice-04 probe corrected one of its premises, and again at slice-04 DISTILL. See *Probe correction* and
   *DISTILL corrections* below.
+  `GetParentFeaturesDetails` and `SweepParentFeatures`, named below, were removed with Bug 7031 (2026-12-31).
 - **Date**: 2026-08-23, amended 2026-09-14 (probe) and 2026-09-14 (DISTILL)
 - **Feature**: epic-5511-task-manager (ADO Epic #5511, slice 04 / ADO #5842)
 - **Deciders**: Benjamin Huser-Berta (maintainer), Morgan (Solution Architect)
