@@ -30,7 +30,20 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var reading = provider.GetRequiredService<ICardRepositoryReader>().ReadAsync(CardRepositoryAddress.From(repository.Address, token: null), branch: string.Empty, CancellationToken.None);
 
-            Assert.That(async () => await reading, isRead ? Throws.Nothing : Throws.TypeOf<KanbanAsCodeReadException>().With.Message.StartsWith("The repository is larger than 1 MB"));
+            Assert.That(await RefusalOf(reading), isRead ? Is.Null : Does.StartWith("The repository is larger than 1 MB"));
+        }
+
+        private static async Task<string?> RefusalOf(Task reading)
+        {
+            try
+            {
+                await reading;
+                return null;
+            }
+            catch (KanbanAsCodeReadException refusal)
+            {
+                return refusal.Message;
+            }
         }
     }
 }

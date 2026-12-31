@@ -90,13 +90,13 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var repository = repositories.Add("backlog").Commit("README.md", "On main.");
 
-            Assert.That(() => Read(repository.Address, branch), Refused($"There is no branch '{branch}' in this repository."));
+            AssertRefused(() => Read(repository.Address, branch), $"There is no branch '{branch}' in this repository.");
         }
 
         [Test]
         public void ARepositoryWithoutACommit_IsRefused()
         {
-            Assert.That(() => Read(repositories.Add("backlog").Address), Refused("The default branch of this repository has no commit yet."));
+            AssertRefused(() => Read(repositories.Add("backlog").Address), "The default branch of this repository has no commit yet.");
         }
 
         [Test]
@@ -104,7 +104,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var repository = repositories.Add("backlog", format: "sha256").Commit("README.md", "Text.");
 
-            Assert.That(() => Read(repository.Address), Refused("This repository uses git's SHA-256 format, which Lighthouse cannot read yet. Use a repository in the SHA-1 format."));
+            AssertRefused(() => Read(repository.Address), "This repository uses git's SHA-256 format, which Lighthouse cannot read yet. Use a repository in the SHA-1 format.");
         }
 
         [Test]
@@ -147,7 +147,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using var host = StandInHost.OverHttps(_ => StandInHost.Answer.Of(status, $"You sent {Token}"));
 
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(() => Read($"{host.Address}/backlog", token: Token, trusted: [host]), Refused(message));
+            AssertRefused(() => Read($"{host.Address}/backlog", token: Token, trusted: [host]), message);
             Assert.That(host.Requests, Has.Count.EqualTo(1));
             ThenNoSecretIsLogged();
         }
@@ -168,7 +168,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using var host = StandInHost.OverHttps(_ => StandInHost.Answer.RedirectTo(location));
 
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(() => Read($"{host.Address}/backlog", token: Token, trusted: [host]), Refused(message.Replace("{host}", host.Address, StringComparison.Ordinal)));
+            AssertRefused(() => Read($"{host.Address}/backlog", token: Token, trusted: [host]), message.Replace("{host}", host.Address, StringComparison.Ordinal));
             Assert.That(host.Requests, Has.Count.EqualTo(1));
             ThenNoSecretIsLogged();
         }
@@ -193,14 +193,14 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using var host = StandInHost.OverHttps(ServeTheRepositories);
 
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(() => Read($"{host.Address}/backlog", token: Token), Refused("No secure connection to 127.0.0.1 is possible, because Lighthouse does not trust its certificate."));
+            AssertRefused(() => Read($"{host.Address}/backlog", token: Token), "No secure connection to 127.0.0.1 is possible, because Lighthouse does not trust its certificate.");
             Assert.That(host.Requests, Is.Empty);
         }
 
         [Test]
         public void AServerThatIsNotThere_IsNamed()
         {
-            Assert.That(() => Read("http://127.0.0.1:1/backlog"), Refused("The server 127.0.0.1 could not be reached, or the connection to it broke off. Check the address and try again."));
+            AssertRefused(() => Read("http://127.0.0.1:1/backlog"), "The server 127.0.0.1 could not be reached, or the connection to it broke off. Check the address and try again.");
         }
 
         [Test]
@@ -208,7 +208,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             using var host = StandInHost.Silent();
 
-            Assert.That(() => Read($"{host.Address}/backlog", longest: TimeSpan.FromSeconds(0.5)), Refused($"Reading the repository was not finished after 0.5 seconds, so Lighthouse stopped. {TheWayOut}"));
+            AssertRefused(() => Read($"{host.Address}/backlog", longest: TimeSpan.FromSeconds(0.5)), $"Reading the repository was not finished after 0.5 seconds, so Lighthouse stopped. {TheWayOut}");
         }
 
         [Test]
@@ -218,7 +218,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             repositories.Add("backlog").Commit("LH1-1.md", "Text.");
 
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(() => Read($"{host.Address}/backlog", trusted: [host], longest: TimeSpan.FromSeconds(2)), Refused($"Reading the repository was not finished after 2 seconds, so Lighthouse stopped. {TheWayOut}"));
+            AssertRefused(() => Read($"{host.Address}/backlog", trusted: [host], longest: TimeSpan.FromSeconds(2)), $"Reading the repository was not finished after 2 seconds, so Lighthouse stopped. {TheWayOut}");
             Assert.That(host.Requests, Has.Count.EqualTo(2));
         }
 
@@ -228,7 +228,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using var host = StandInHost.OverHttps(async request => await ServeTheRepositories(request) with { BreaksOffAfter = request.Method == "POST" ? 40 : null });
             repositories.Add("backlog").Commit("LH1-1.md", "Text.");
 
-            Assert.That(() => Read($"{host.Address}/backlog", trusted: [host]), Refused("The server 127.0.0.1 could not be reached, or the connection to it broke off. Check the address and try again."));
+            AssertRefused(() => Read($"{host.Address}/backlog", trusted: [host]), "The server 127.0.0.1 could not be reached, or the connection to it broke off. Check the address and try again.");
         }
 
         [Test]
@@ -254,7 +254,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             new Random(1).NextBytes(bytes);
             var repository = repositories.Add("backlog").Commit("noise.txt", Convert.ToBase64String(bytes));
 
-            Assert.That(() => Read(repository.Address, mostBytes: 200_000), Refused($"The repository is larger than 0.2 MB, so Lighthouse stopped. {TheWayOut}"));
+            AssertRefused(() => Read(repository.Address, mostBytes: 200_000), $"The repository is larger than 0.2 MB, so Lighthouse stopped. {TheWayOut}");
         }
 
         [Test]
@@ -262,7 +262,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var repository = repositories.Add("backlog").Commit("a.md", new string('x', 900_000)).Commit("b.md", new string('x', 900_000));
 
-            Assert.That(() => Read(repository.Address, mostBytes: 1_000_000), Refused($"The repository is larger than 1 MB, so Lighthouse stopped. {TheWayOut}"));
+            AssertRefused(() => Read(repository.Address, mostBytes: 1_000_000), $"The repository is larger than 1 MB, so Lighthouse stopped. {TheWayOut}");
         }
 
         [Test]
@@ -270,7 +270,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             using var host = StandInHost.OverHttps(_ => new StandInHost.Answer(200, "application/x-git-upload-pack-advertisement", Encoding.UTF8.GetBytes($"Not git at all: {Token}")));
 
-            Assert.That(() => Read($"{host.Address}/backlog", trusted: [host]), Refused("The repository could not be read, because the server did not answer the way git expects."));
+            AssertRefused(() => Read($"{host.Address}/backlog", trusted: [host]), "The repository could not be read, because the server did not answer the way git expects.");
         }
 
         [Test]
@@ -281,7 +281,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             try
             {
                 using var _ = Assert.EnterMultipleScope();
-                Assert.That(() => Read(repository.Address, readIn: aFile), Refused("The server cannot write to its folder for temporary files, which Lighthouse needs to read a repository. The log of Lighthouse names the folder."));
+                AssertRefused(() => Read(repository.Address, readIn: aFile), "The server cannot write to its folder for temporary files, which Lighthouse needs to read a repository. The log of Lighthouse names the folder.");
                 Assert.That(log.WarningsAsWritten, Has.One.Contains(aFile));
             }
             finally
@@ -290,7 +290,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             }
         }
 
-        private static NUnit.Framework.Constraints.EqualStringConstraint Refused(string message) => Throws.TypeOf<KanbanAsCodeReadException>().With.Message.EqualTo(message);
+        private static void AssertRefused(Func<Task> read, string message)
+            => Assert.That(read, Throws.TypeOf<KanbanAsCodeReadException>().With.Message.EqualTo(message));
 
         private static async Task Eventually(Func<bool> happened)
         {
