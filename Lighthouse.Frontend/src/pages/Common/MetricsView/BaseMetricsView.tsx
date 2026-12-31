@@ -12,8 +12,8 @@ import {
 	ownerKindOf,
 	useChartInfo,
 	useIsEstimationChartPlaced,
+	useScopeChoice,
 } from "../../../modules/flow-metrics";
-import { useScopeChoice } from "../../../modules/flow-metrics/charts/useScopeChoice";
 import { formatLocalDate } from "../../../utils/date/localDate";
 import { getWidgetsForCategory } from "./categoryMetadata";
 import type { DashboardItem } from "./Dashboard";

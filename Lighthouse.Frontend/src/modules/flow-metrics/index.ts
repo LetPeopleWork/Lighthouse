@@ -27,6 +27,7 @@ export {
 } from "./charts/sizeAndEstimates";
 export { default as ThroughputChart } from "./charts/throughput/ThroughputChart";
 export { useChartUnit } from "./charts/useChartUnit";
+export { useScopeChoice } from "./charts/useScopeChoice";
 export {
 	BlockedOverTimeChart,
 	BlockedTile,

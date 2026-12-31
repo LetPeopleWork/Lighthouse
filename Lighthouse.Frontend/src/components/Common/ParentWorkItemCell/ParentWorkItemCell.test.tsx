@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { ParentWorkItem } from "../../../hooks/useParentWorkItems";
-import ItemListTable from "../../../modules/reports/unit/metricsReport/ItemListTable";
+import { ItemListTable } from "../../../modules/reports/testing";
 import { createRefinementColumns } from "../../../pages/Teams/Detail/Refinement/refinementColumns";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import {

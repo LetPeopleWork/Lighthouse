@@ -11,10 +11,7 @@ import type {
 	UsageDataWorkTrackingSystem,
 } from "../../models/UsageData/UsageData";
 import type { WorkTrackingSystemType } from "../../models/WorkTracking/WorkTrackingSystemConnection";
-import type {
-	ReportMetricKey,
-	ReportTemplateKey,
-} from "../../modules/reports/models/Report";
+import type { ReportMetricKey, ReportTemplateKey } from "../../modules/reports";
 import type { UsageDataEventName } from "../Api/UsageDataEventName";
 import { notice } from "./usageDataBuffer";
 
