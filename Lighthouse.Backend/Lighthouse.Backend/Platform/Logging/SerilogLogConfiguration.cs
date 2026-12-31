@@ -11,14 +11,12 @@ namespace Lighthouse.Backend.Platform.Logging
         private const string LogsNotFoundMessage = "Logs not Found";
 
         private readonly IConfiguration configuration;
-        private readonly IConfigFileUpdater configFileUpdater;
         private readonly IFileSystemService fileSystem;
         private readonly string logFolderPath;
 
-        public SerilogLogConfiguration(IConfiguration configuration, IConfigFileUpdater configFileUpdater, IFileSystemService fileSystem)
+        public SerilogLogConfiguration(IConfiguration configuration, IFileSystemService fileSystem)
         {
             this.configuration = configuration;
-            this.configFileUpdater = configFileUpdater;
             this.fileSystem = fileSystem;
 
             SupportedLogLevels = Enum.GetNames<LogEventLevel>();
@@ -104,9 +102,7 @@ namespace Lighthouse.Backend.Platform.Logging
 
         public void SetLogLevel(string level)
         {
-            var newLogLevel = ParseLogLevelFromString(level);
-            LoggingLevelSwitch.MinimumLevel = newLogLevel;
-            configFileUpdater.UpdateConfigFile(ConfigurationKeyPath, newLogLevel.ToString());
+            LoggingLevelSwitch.MinimumLevel = ParseLogLevelFromString(level);
         }
 
         private LogEventLevel ParseLogLevelFromString(string logLevel)

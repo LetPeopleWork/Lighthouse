@@ -9,13 +9,11 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
 {
     public class SerilogLogConfigurationTest
     {
-        private Mock<IConfigFileUpdater> configFileUpdaterMock;
         private Mock<IFileSystemService> fileSystemMock;
 
         [SetUp]
         public void Setup()
         {
-            configFileUpdaterMock = new Mock<IConfigFileUpdater>();
             fileSystemMock = new Mock<IFileSystemService>();
         }
 
@@ -58,11 +56,7 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
 
             subject.SetLogLevel(logLevel);
 
-            using (Assert.EnterMultipleScope())
-            {
-                configFileUpdaterMock.Verify(x => x.UpdateConfigFile("Serilog:MinimumLevel:Default", logLevel));
-                Assert.That(subject.CurrentLogLevel, Is.EqualTo(logLevel));
-            };
+            Assert.That(subject.CurrentLogLevel, Is.EqualTo(logLevel));
         }
 
         [Test]
@@ -75,11 +69,7 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
 
             subject.SetLogLevel("This is not the best log level in the world - this is just a tribute...");
 
-            using (Assert.EnterMultipleScope())
-            {
-                configFileUpdaterMock.Verify(x => x.UpdateConfigFile("Serilog:MinimumLevel:Default", expectedLogLevel));
-                Assert.That(subject.CurrentLogLevel, Is.EqualTo(expectedLogLevel));
-            };
+            Assert.That(subject.CurrentLogLevel, Is.EqualTo(expectedLogLevel));
         }
 
         [Test]
@@ -301,7 +291,7 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
 
         private SerilogLogConfiguration CreateSubject(IConfiguration config)
         {
-            return new SerilogLogConfiguration(config, configFileUpdaterMock.Object, fileSystemMock.Object);
+            return new SerilogLogConfiguration(config, fileSystemMock.Object);
         }
 
         private IConfiguration SetupConfiguration(string logLevel, string logsFolder = "/logs")

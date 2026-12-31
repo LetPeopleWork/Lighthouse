@@ -28,13 +28,15 @@ namespace Lighthouse.Backend.API
     public class LogsController : ControllerBase
     {
         private readonly ILogConfiguration logConfiguration;
+        private readonly ILogLevelSetting logLevelSetting;
         private readonly IRecentProblemsReport recentProblems;
         private readonly ILighthouseClock clock;
         private readonly ILogger<LogsController> logger;
 
-        public LogsController(ILogConfiguration logConfiguration, IRecentProblemsReport recentProblems, ILighthouseClock clock, ILogger<LogsController> logger)
+        public LogsController(ILogConfiguration logConfiguration, ILogLevelSetting logLevelSetting, IRecentProblemsReport recentProblems, ILighthouseClock clock, ILogger<LogsController> logger)
         {
             this.logConfiguration = logConfiguration;
+            this.logLevelSetting = logLevelSetting;
             this.recentProblems = recentProblems;
             this.clock = clock;
             this.logger = logger;
@@ -68,7 +70,7 @@ namespace Lighthouse.Backend.API
         {
             try
             {
-                logConfiguration.SetLogLevel(logLevel.Level);
+                logLevelSetting.Change(logLevel.Level);
             }
             catch (Exception ex)
             {

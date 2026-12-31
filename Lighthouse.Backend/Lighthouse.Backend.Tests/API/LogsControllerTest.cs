@@ -12,6 +12,7 @@ namespace Lighthouse.Backend.Tests.API
     public class LogsControllerTest
     {
         private Mock<ILogConfiguration> logConfigurationMock;
+        private Mock<ILogLevelSetting> logLevelSettingMock;
         private Mock<IRecentProblemsReport> recentProblemsMock;
         private Mock<ILogger<LogsController>> loggerMock;
         private FakeLighthouseClock clock;
@@ -20,6 +21,7 @@ namespace Lighthouse.Backend.Tests.API
         public void Setup()
         {
             logConfigurationMock = new Mock<ILogConfiguration>();
+            logLevelSettingMock = new Mock<ILogLevelSetting>();
             recentProblemsMock = new Mock<IRecentProblemsReport>();
             loggerMock = new Mock<ILogger<LogsController>>();
             clock = new FakeLighthouseClock(new DateTimeOffset(2026, 7, 15, 12, 0, 0, TimeSpan.Zero));
@@ -64,7 +66,7 @@ namespace Lighthouse.Backend.Tests.API
                 var okResult = response as OkResult;
                 Assert.That(okResult.StatusCode, Is.EqualTo(200));
 
-                logConfigurationMock.Verify(x => x.SetLogLevel(expectedLogLevel));
+                logLevelSettingMock.Verify(x => x.Change(expectedLogLevel));
             }
             ;
         }
@@ -73,7 +75,7 @@ namespace Lighthouse.Backend.Tests.API
         public void SetLogLevel_ExceptionWhenChangingLogLevel_LogsErrorAndHandlesGracefully()
         {
             var expectedLogLevel = "Warning";
-            logConfigurationMock.Setup(x => x.SetLogLevel(expectedLogLevel))
+            logLevelSettingMock.Setup(x => x.Change(expectedLogLevel))
                 .Throws(new Exception("Failed to set log level"));
 
             var subject = CreateSubject();
@@ -87,7 +89,7 @@ namespace Lighthouse.Backend.Tests.API
                 var okResult = response as OkResult;
                 Assert.That(okResult.StatusCode, Is.EqualTo(200));
 
-                logConfigurationMock.Verify(x => x.SetLogLevel(expectedLogLevel));
+                logLevelSettingMock.Verify(x => x.Change(expectedLogLevel));
                 loggerMock.Verify(
                     x => x.Log(
                         LogLevel.Error,
@@ -252,7 +254,7 @@ And a hundred percent reason to remember the name (Mike!)
 
         private LogsController CreateSubject()
         {
-            return new LogsController(logConfigurationMock.Object, recentProblemsMock.Object, clock, loggerMock.Object);
+            return new LogsController(logConfigurationMock.Object, logLevelSettingMock.Object, recentProblemsMock.Object, clock, loggerMock.Object);
         }
     }
 }

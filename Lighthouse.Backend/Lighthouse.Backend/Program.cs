@@ -1310,7 +1310,7 @@ namespace Lighthouse.Backend
             builder.Services.AddScoped<IDemoDataFactory, DemoDataFactory>();
 
             // Services
-            builder.Services.AddScoped<IConfigFileUpdater, ConfigFileUpdater>();
+            builder.Services.AddLogLevelSetting();
             builder.Services.AddAccess();
             builder.Services.AddScoped<IFileSystemService, FileSystemService>();
             builder.Services.AddOrganisationSetup();
@@ -1509,8 +1509,7 @@ namespace Lighthouse.Backend
         private static void ConfigureLogging(WebApplicationBuilder builder)
         {
             var fileSystemService = new FileSystemService();
-            var configFileUpdater = new ConfigFileUpdater(fileSystemService);
-            var serilogConfiguration = new SerilogLogConfiguration(builder.Configuration, configFileUpdater, fileSystemService);
+            var serilogConfiguration = new SerilogLogConfiguration(builder.Configuration, fileSystemService);
 
             builder.Services.AddSingleton<ILogConfiguration>(serilogConfiguration);
 
