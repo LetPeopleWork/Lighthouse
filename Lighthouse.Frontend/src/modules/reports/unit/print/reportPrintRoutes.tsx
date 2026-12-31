@@ -4,7 +4,7 @@ import { lazy, Suspense, useCallback, useContext, useMemo } from "react";
 import { Navigate, Route, useParams } from "react-router";
 import { useLevelItemWords } from "../../../../hooks/useLevelItemWords";
 import { useLevels } from "../../../../hooks/useLevels";
-import { useLevelWords } from "../../../../hooks/useLevelWords";
+import { useWords } from "../../../../hooks/useWords";
 import {
 	LEVEL_ABOVE_THE_LEAF_UNITS,
 	TEAM_LEVEL,
@@ -55,7 +55,11 @@ export interface PrintPagePorts {
 export const usePrintPagePorts = (): PrintPagePorts => {
 	const { reportsApi, unitService } = useContext(ApiServiceContext);
 	const { getTerm, isLoading, error, refetchTerminology } = useTerminology();
-	const wordsOf = useLevelWords();
+	const { unit, rightAboveUnit } = useWords();
+	const wordsOf = useCallback(
+		(level: number) => unit(level) ?? rightAboveUnit,
+		[unit, rightAboveUnit],
+	);
 	const itemWordsOf = useLevelItemWords();
 	// A PDF is kept, so the levels are part of the words it waits for and never a stand-in.
 	const {

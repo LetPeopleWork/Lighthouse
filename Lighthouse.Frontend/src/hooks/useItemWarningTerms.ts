@@ -5,7 +5,7 @@ import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
 import { useTerminology } from "../services/TerminologyContext";
 import type { FeatureWarningTerms } from "../utils/features/featureWarningSentences";
 import { useLevelItemWords } from "./useLevelItemWords";
-import { useLevelWords } from "./useLevelWords";
+import { useWords } from "./useWords";
 
 /** The words for a list that belongs to no upper unit: its items sit right above the leaf units, as the terms name them. */
 export const termsWithoutALevel = (
@@ -46,7 +46,11 @@ export const useItemWarningTermsByLevel = (): ((
 ) => FeatureWarningTerms) => {
 	const { getTerm } = useTerminology();
 	const itemWordsOf = useLevelItemWords();
-	const unitWordsOf = useLevelWords();
+	const { unit, rightAboveUnit } = useWords();
+	const unitWordsOf = useCallback(
+		(level: number) => unit(level) ?? rightAboveUnit,
+		[unit, rightAboveUnit],
+	);
 	return useCallback(
 		(level: number | undefined) =>
 			itemWarningTermsOf(level, { getTerm, itemWordsOf, unitWordsOf }),

@@ -4,7 +4,6 @@ import type React from "react";
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router";
 import WizardStepperFrame from "../../../../components/Common/CreateWizards/WizardStepperFrame";
-import { useLevelWords } from "../../../../hooks/useLevelWords";
 import { queryStatusOf } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { useTerminology } from "../../../../services/TerminologyContext";
@@ -26,7 +25,11 @@ import {
 import { useItemWordsOfUnit } from "./itemWordsOfUnit";
 import { requestWithNotes, type WithoutNotesInPdf } from "./notesInPdf";
 import { newReportInTheMaking, reportBeingChanged } from "./reportInTheMaking";
-import { refusalCopyFor, useRefusalWords } from "./reportRefusalCopy";
+import {
+	refusalCopyFor,
+	useOwnerTerm,
+	useRefusalWords,
+} from "./reportRefusalCopy";
 import { startingTypeOf } from "./reportTypes";
 import {
 	firstStepOf,
@@ -105,7 +108,7 @@ const ReportWizard: React.FC<Readonly<ReportWizardProps>> = ({
 			? templates !== undefined && mayHaveTheType
 			: current.canMoveOn(isFrozen, templates);
 
-	const ownerTerm = useLevelWords()(owner.level).unitSingular;
+	const ownerTerm = useOwnerTerm(owner);
 	const wordsFor = useRefusalWords(owner, ownerName);
 	const refusalWordsFor = (bounds: IReportTemplates) => ({
 		...wordsFor(bounds, report.windowLengthDays),

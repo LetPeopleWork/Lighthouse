@@ -1,8 +1,8 @@
 import type React from "react";
 import { useMappedTypesLoader } from "../../../hooks/useConnectionMapping";
 import { useCreateWizard } from "../../../hooks/useCreateWizard";
-import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
+import { useWords } from "../../../hooks/useWords";
 import { getDefaultTeamSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
 import { freeLimitSentence } from "../../../models/Levels/freeLimitSentence";
 import { LEAF_UNITS_PLACE } from "../../../models/Levels/Level";
@@ -29,7 +29,7 @@ const CreateLeafUnitWizard: React.FC<CreateLeafUnitWizardProps> = ({
 	onCancel,
 }) => {
 	const mappedTypesOn = useMappedTypesLoader(TEAM_LEVEL);
-	const words = useLevelWords()(TEAM_LEVEL);
+	const words = useWords().leafUnit;
 	const { unitSingular } = words;
 	const unitWord = unitSingular.toLowerCase();
 	const wizard = useCreateWizard<ITeamSettings>({

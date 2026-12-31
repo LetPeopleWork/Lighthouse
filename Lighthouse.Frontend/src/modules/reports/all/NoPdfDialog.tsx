@@ -9,7 +9,7 @@ import {
 	Typography,
 } from "@mui/material";
 import type React from "react";
-import { useLevelWords } from "../../../hooks/useLevelWords";
+import { useWords } from "../../../hooks/useWords";
 import type { IReportAcrossOwners } from "../models/ReportsAcrossOwners";
 
 const TITLE_ID = "no-pdf-was-made-title";
@@ -34,9 +34,9 @@ const NoPdfDialog: React.FC<NoPdfDialogProps> = ({
 	onRetry,
 	onCancel,
 }) => {
-	const wordsOf = useLevelWords();
+	const { unit, rightAboveUnit } = useWords();
 	const lineOf = (report: IReportAcrossOwners) =>
-		`${wordsOf(report.ownerLevel).unitSingular} ${report.ownerName}'s report "${report.name}" couldn't be loaded.`;
+		`${(unit(report.ownerLevel) ?? rightAboveUnit).unitSingular} ${report.ownerName}'s report "${report.name}" couldn't be loaded.`;
 	return (
 		<Dialog
 			open

@@ -7,7 +7,6 @@ import CreateUpperUnitWizard from "../../../components/Common/CreateWizards/Crea
 import ModifyUpperUnitSettings from "../../../components/Common/ProjectSettings/ModifyUpperUnitSettings";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import { useLevelsLoader } from "../../../hooks/useLevels";
-import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useRefreshPermissions } from "../../../hooks/useRbac";
 import { useRbacGate } from "../../../hooks/useRbacGate";
@@ -15,6 +14,7 @@ import {
 	useTeamsLoader,
 	useUnitListsChanged,
 } from "../../../hooks/useUnitLists";
+import { useWords } from "../../../hooks/useWords";
 import { placeOfLevel } from "../../../models/Levels/Level";
 import type { UpperUnitLevel } from "../../../models/Mapping/UnitLevel";
 import type { IPortfolioSettings } from "../../../models/Portfolio/PortfolioSettings";
@@ -57,7 +57,8 @@ const EditUpperUnitOnItsLevel: React.FC<{
 	const navigate = useNavigate();
 	const { unitService, connectionsApi } = useContext(ApiServiceContext);
 	const { status, canCreatePortfolio } = useLicenseRestrictions();
-	const { unitSingular } = useLevelWords()(unitLevel);
+	const { unit, rightAboveUnit } = useWords();
+	const { unitSingular } = unit(unitLevel) ?? rightAboveUnit;
 
 	const pageTitle = isNewUnit
 		? `Create ${unitSingular}`

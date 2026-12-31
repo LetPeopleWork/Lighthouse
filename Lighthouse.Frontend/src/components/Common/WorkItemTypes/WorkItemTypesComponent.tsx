@@ -10,7 +10,7 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { useConnectionMapping } from "../../../hooks/useConnectionMapping";
-import { useLevelWords } from "../../../hooks/useLevelWords";
+import { useWords } from "../../../hooks/useWords";
 import {
 	type IMappedType,
 	itemTypeSpellingKey,
@@ -164,7 +164,8 @@ const WorkItemTypesComponent: React.FC<WorkItemTypesComponentProps> = ({
 }) => {
 	const { getTerm } = useTerminology();
 	const workItemTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEM);
-	const { unitSingular: unitTerm } = useLevelWords()(level);
+	const { unit, rightAboveUnit } = useWords();
+	const { unitSingular: unitTerm } = unit(level) ?? rightAboveUnit;
 	const mapping = useConnectionMapping(
 		usesItemTypes ? connectionId : undefined,
 	);

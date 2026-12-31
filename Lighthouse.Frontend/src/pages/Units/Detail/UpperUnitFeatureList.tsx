@@ -16,7 +16,7 @@ import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItem
 import { useFeatureList } from "../../../hooks/useFeatureList";
 import { useItemWarningTerms } from "../../../hooks/useItemWarningTerms";
 import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
-import { useLevelWords } from "../../../hooks/useLevelWords";
+import { useWords } from "../../../hooks/useWords";
 import type { IFeature } from "../../../models/Feature";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
@@ -51,7 +51,8 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 		itemPlural: featuresTerm,
 		childItemPlural: childItemsTerm,
 	} = useLevelItemWords()(unitLevel);
-	const unitWord = useLevelWords()(unitLevel).unitSingular;
+	const { unit, rightAboveUnit } = useWords();
+	const unitWord = (unit(unitLevel) ?? rightAboveUnit).unitSingular;
 	const warningTerms = useItemWarningTerms(unitLevel);
 	const itemTerms = useMemo(
 		() => ({

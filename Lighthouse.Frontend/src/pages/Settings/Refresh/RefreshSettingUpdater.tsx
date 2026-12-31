@@ -3,7 +3,7 @@ import Typography from "@mui/material/Typography";
 import type React from "react";
 import { useContext, useEffect, useState } from "react";
 import LoadingAnimation from "../../../components/Common/LoadingAnimation/LoadingAnimation";
-import { useLevelWords } from "../../../hooks/useLevelWords";
+import { useWords } from "../../../hooks/useWords";
 import type { ILevelDataFreshness } from "../../../models/AppSettings/DataFreshness";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import LevelFreshnessRow from "./LevelFreshnessRow";
@@ -14,7 +14,8 @@ const RefreshSettingUpdater: React.FC = () => {
 	const [hasError, setHasError] = useState<boolean>(false);
 
 	const { settingsService } = useContext(ApiServiceContext);
-	const wordsOf = useLevelWords();
+	const { unit, rightAboveUnit } = useWords();
+	const wordsOf = (level: number) => unit(level) ?? rightAboveUnit;
 
 	useEffect(() => {
 		const fetchData = async () => {

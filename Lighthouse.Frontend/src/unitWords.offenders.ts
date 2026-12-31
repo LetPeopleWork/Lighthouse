@@ -43,7 +43,6 @@ export const UNIT_WORD_OFFENDERS: readonly string[] = [
 	"src/components/Common/WorkItemsDialog/WorkItemsDialog.tsx",
 	"src/components/Common/WorkItemsDialog/workItemColumns.tsx",
 	"src/hooks/useItemWarningTerms.ts",
-	"src/hooks/useLevelWords.ts",
 	"src/hooks/useOutlookReasonWords.ts",
 	"src/hooks/useScopedAccess.ts",
 	"src/models/UsageData/UsageData.ts",

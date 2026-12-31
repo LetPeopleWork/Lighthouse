@@ -2,9 +2,9 @@ import type React from "react";
 import { useMappedTypesLoader } from "../../../hooks/useConnectionMapping";
 import { useCreateWizard } from "../../../hooks/useCreateWizard";
 import { useLevels } from "../../../hooks/useLevels";
-import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useTrackersFillingEveryLevel } from "../../../hooks/useTrackersFillingEveryLevel";
+import { useWords } from "../../../hooks/useWords";
 import { getDefaultPortfolioSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
 import { freeLimitSentence } from "../../../models/Levels/freeLimitSentence";
 import { placeOfLevel } from "../../../models/Levels/Level";
@@ -34,7 +34,8 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 	onCancel,
 }) => {
 	const mappedTypesOn = useMappedTypesLoader(level);
-	const words = useLevelWords()(level);
+	const { unit, rightAboveUnit } = useWords();
+	const words = unit(level) ?? rightAboveUnit;
 	const { unitSingular } = words;
 	const unitWord = unitSingular.toLowerCase();
 	const levelsRead = useLevels();

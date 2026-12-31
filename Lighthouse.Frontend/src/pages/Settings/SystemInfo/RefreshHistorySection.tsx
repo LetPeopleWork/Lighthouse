@@ -14,7 +14,7 @@ import { useContext, useEffect, useState } from "react";
 import RefreshHistoryChart from "../../../components/Common/Charts/RefreshHistoryChart";
 import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
 import { useLevels } from "../../../hooks/useLevels";
-import { useLevelWords } from "../../../hooks/useLevelWords";
+import { useWords } from "../../../hooks/useWords";
 import type { RefreshLog } from "../../../models/SystemInfo/RefreshLog";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { appColors } from "../../../utils/theme/colors";
@@ -38,7 +38,7 @@ const RefreshHistorySection: React.FC = () => {
 	const [selectedKey, setSelectedKey] = useState<string>(ALL_KEY);
 	const { systemInfoService } = useContext(ApiServiceContext);
 	const levels = useLevels();
-	const levelWords = useLevelWords();
+	const { unit, rightAboveUnit } = useWords();
 	const itemWords = useLevelItemWords();
 
 	useEffect(() => {
@@ -59,7 +59,7 @@ const RefreshHistorySection: React.FC = () => {
 	const units = refreshHistoryUnits(
 		logs,
 		levels.answer,
-		(level) => levelWords(level).unitSingular,
+		(level) => (unit(level) ?? rightAboveUnit).unitSingular,
 	);
 
 	const handleChange = (event: SelectChangeEvent) => {

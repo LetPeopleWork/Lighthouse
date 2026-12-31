@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { useLevelWords } from "../../../../hooks/useLevelWords";
+import { useWords } from "../../../../hooks/useWords";
 import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import { ApiError } from "../../../../services/Api/ApiError";
 import { useTerminology } from "../../../../services/TerminologyContext";
@@ -16,6 +16,12 @@ import type {
 	ReportWindowRefusal,
 } from "./reportWindowCheck";
 
+/** The word of the owner's level, as the sentences about its Reports name it. */
+export const useOwnerTerm = ({ level }: IReportOwner): string => {
+	const { unit, rightAboveUnit } = useWords();
+	return (unit(level) ?? rightAboveUnit).unitSingular;
+};
+
 /** The words a refusal names, from the bounds the server answered, the instance's own terms and the window entered. */
 export const useRefusalWords = (
 	owner: IReportOwner,
@@ -25,11 +31,11 @@ export const useRefusalWords = (
 	thenLengthDays: number | null,
 ) => RefusalWords) => {
 	const { getTerm } = useTerminology();
-	const wordsOf = useLevelWords();
+	const ownerTerm = useOwnerTerm(owner);
 	return (bounds, thenLengthDays) => ({
 		minimumLengthDays: bounds.minimumLengthDays,
 		earliestStart: bounds.earliestStart,
-		ownerTerm: wordsOf(owner.level).unitSingular,
+		ownerTerm,
 		workItemsTerm: getTerm(TERMINOLOGY_KEYS.WORK_ITEMS),
 		ownerName,
 		thenLengthDays: thenLengthDays ?? undefined,

@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import type React from "react";
 import { useContext, useEffect, useState } from "react";
 import { useLevels } from "../../../hooks/useLevels";
-import { useLevelWords } from "../../../hooks/useLevelWords";
+import { useWords } from "../../../hooks/useWords";
 import type { IProposedLevel } from "../../../models/Mapping/ProposedLevel";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
@@ -42,7 +42,8 @@ const ItemTypesPerLevelStep: React.FC<ItemTypesPerLevelStepProps> = ({
 }) => {
 	const { connectionMappingService } = useContext(ApiServiceContext);
 	const levels = useLevels();
-	const wordsOf = useLevelWords();
+	const { unit, rightAboveUnit } = useWords();
+	const wordsOf = (level: number) => unit(level) ?? rightAboveUnit;
 	const [adding, setAdding] = useState<number | null>(null);
 	const proposals = useQuery({
 		queryKey: ["connection-mapping-proposals", tracker],

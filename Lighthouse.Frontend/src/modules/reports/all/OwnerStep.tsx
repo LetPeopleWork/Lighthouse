@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { Link as RouterLink } from "react-router";
-import { useLevelWords } from "../../../hooks/useLevelWords";
+import { useWords } from "../../../hooks/useWords";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { isTauriEnv } from "../../../utils/tauri";
@@ -172,7 +172,7 @@ const OwnerList: React.FC<Readonly<OwnerListProps>> = ({
 	groups,
 	...group
 }) => {
-	const wordsOf = useLevelWords();
+	const { unit, rightAboveUnit } = useWords();
 	const pickedCount = groups
 		.flatMap(({ owners }) => owners)
 		.filter((owner) => group.picked.has(ownerKeyOf(owner))).length;
@@ -182,7 +182,7 @@ const OwnerList: React.FC<Readonly<OwnerListProps>> = ({
 			{groups.map(({ level, owners }) => (
 				<OwnerGroup
 					key={level}
-					heading={wordsOf(level).unitPlural}
+					heading={(unit(level) ?? rightAboveUnit).unitPlural}
 					owners={owners}
 					{...group}
 				/>

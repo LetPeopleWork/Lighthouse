@@ -75,6 +75,6 @@ describe("the words of a unit", () => {
 			"A newcomer takes its words from useWords. A stale entry is deleted and the number below lowered.",
 		).toEqual({ newcomers: [], stale: [], staleAllowed: [] });
 		// Adding a file to the list means raising this number, which a reviewer sees.
-		expect(UNIT_WORD_OFFENDERS).toHaveLength(93);
+		expect(UNIT_WORD_OFFENDERS).toHaveLength(92);
 	});
 });

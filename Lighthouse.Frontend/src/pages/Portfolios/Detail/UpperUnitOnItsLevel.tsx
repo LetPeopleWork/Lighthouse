@@ -17,7 +17,6 @@ import RefreshStatusIcon from "../../../components/Common/RefreshStatusIcon/Refr
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import { useRefreshFeatureList } from "../../../hooks/useFeatureList";
 import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
-import { useLevelWords } from "../../../hooks/useLevelWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useRbac } from "../../../hooks/useRbac";
 import { useScopedAccess } from "../../../hooks/useScopedAccess";
@@ -25,6 +24,7 @@ import {
 	useTeamsLoader,
 	useUnitListsChanged,
 } from "../../../hooks/useUnitLists";
+import { useWords } from "../../../hooks/useWords";
 import {
 	TEAM_LEVEL,
 	type UpperUnitLevel,
@@ -134,7 +134,8 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 	const canEditDeliveries = !portfolio || rbac.isPortfolioAdmin(portfolio.id);
 
 	const { getTerm } = useTerminology();
-	const { unitSingular } = useLevelWords()(unitLevel);
+	const { unit: unitWordsOn, rightAboveUnit } = useWords();
+	const { unitSingular } = unitWordsOn(unitLevel) ?? rightAboveUnit;
 	const featuresTerm = useLevelItemWords()(unitLevel).itemPlural;
 	const deliveriesTerm = getTerm(TERMINOLOGY_KEYS.DELIVERIES);
 	const { canUpdatePortfolioData, maxPortfoliosWithoutPremium } =

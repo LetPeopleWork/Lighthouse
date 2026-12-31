@@ -36,6 +36,12 @@ export const leafUnitWords = (
 		: { unitSingular: own.unitSingular, unitPlural: own.unitPlural };
 };
 
+/** The words of the units right above the leaf units, as the Terminology has them. */
+export const rightAboveUnitWords = (getTerm: TermReader): LevelWords => ({
+	unitSingular: getTerm(TERMINOLOGY_KEYS.PORTFOLIO),
+	unitPlural: getTerm(TERMINOLOGY_KEYS.PORTFOLIOS),
+});
+
 /** The words of a level's units, or none for a higher level that is not read. */
 export const unitWordsOfLevel = (
 	levels: readonly ILevel[] | undefined,
@@ -49,12 +55,7 @@ export const unitWordsOfLevel = (
 	if (own !== undefined) {
 		return { unitSingular: own.unitSingular, unitPlural: own.unitPlural };
 	}
-	return level === RIGHT_ABOVE_LEVEL
-		? {
-				unitSingular: getTerm(TERMINOLOGY_KEYS.PORTFOLIO),
-				unitPlural: getTerm(TERMINOLOGY_KEYS.PORTFOLIOS),
-			}
-		: undefined;
+	return level === RIGHT_ABOVE_LEVEL ? rightAboveUnitWords(getTerm) : undefined;
 };
 
 const levelBelow = (
