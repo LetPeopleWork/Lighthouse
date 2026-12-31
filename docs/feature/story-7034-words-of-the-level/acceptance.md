@@ -220,6 +220,248 @@ Not yet written: the crafter writes this unit test at the design's locator, beca
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P1
+
+```text
+Read the activity list with work of units on the second and third level and of removed units.
+```
+
+```text
+The row uses the word of the unit's own level; a removed leaf unit keeps the leaf word; a removed upper unit has no unit word.
+```
+
+```text
+A Strategy is called a Strategy in the activity list.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitWordsOfTheLevel\.test\.tsx
+
+the activity list
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Loading, changing or removing the members of an upper unit fails.
+```
+
+```text
+The failure message names the word of the unit's level.
+```
+
+```text
+The message says which kind of unit it is about.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitWordsOfTheLevel\.test\.tsx
+
+a failure about the members of a unit
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+A free or premium user points at Refresh on a unit of the first, second or third level.
+```
+
+```text
+The limit sentence uses the level's word and number; Refresh is off above the second level for a free user and stays on where it is allowed.
+```
+
+```text
+A free user reads a true limit and cannot press a button the server refuses.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitWordsOfTheLevel\.test\.tsx
+
+Refresh for a free user
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Open a unit that is not there, on a leaf or upper level, or an address that names no upper level.
+```
+
+```text
+The notice names the level's word, or the page when there is no level to name.
+```
+
+```text
+The reader is told which kind of unit is missing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitWordsOfTheLevel\.test\.tsx
+
+a unit that is not available
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Open the move menu of an item that cannot be moved.
+```
+
+```text
+The refusal uses the words of the item's level; an item no unit holds is taken for the second level.
+```
+
+```text
+The reader learns which unit is in the way.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitWordsOfTheLevel\.test\.tsx
+
+why an item cannot be moved
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Read the activity list, member failure, limit, Refresh button, notices, empty list and move refusal before the levels are read.
+```
+
+```text
+The two lowest levels show their words at once; a higher level leaves out both the unit word and the item word, saying plain items; no word of another level is borrowed.
+```
+
+```text
+No wrong word appears while the levels load.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitWordsOfTheLevel\.test\.tsx
+
+while the levels are loading
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Read the list of queued work.
+```
+
+```text
+Each task says the level of its unit, taken from the right kind of unit; a unit that is gone gives no level.
+```
+
+```text
+The activity list can use the unit's own word.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/UpdateTaskLevelTest\.cs
+
+GetTasks\_WorkAboutAUnit\_SaysTheUnitsLevel
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Start creating a unit on the third level before its words are read, or after reading them failed.
+```
+
+```text
+The page heading reads Create and the wizard asks to select the connection to use, with no unit word.
+```
+
+```text
+The person creating a unit is not told it is another kind of unit.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitWordsOfTheLevel\.test\.tsx
+
+creating a unit above the second level while its words are not read
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

@@ -109,12 +109,118 @@
 "stimulus": "F108",
 "user_result": "F110"
 }
+],
+"S2": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "the activity list",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx"
+},
+"expected": "F118",
+"stimulus": "F117",
+"user_result": "F119"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "a failure about the members of a unit",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx"
+},
+"expected": "F121",
+"stimulus": "F120",
+"user_result": "F122"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Refresh for a free user",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx"
+},
+"expected": "F124",
+"stimulus": "F123",
+"user_result": "F125"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "a unit that is not available",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx"
+},
+"expected": "F127",
+"stimulus": "F126",
+"user_result": "F128"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "why an item cannot be moved",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx"
+},
+"expected": "F130",
+"stimulus": "F129",
+"user_result": "F131"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "while the levels are loading",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx"
+},
+"expected": "F139",
+"stimulus": "F138",
+"user_result": "F134"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "GetTasks_WorkAboutAUnit_SaysTheUnitsLevel",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/UpdateTaskLevelTest.cs"
+},
+"expected": "F136",
+"stimulus": "F135",
+"user_result": "F137"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "creating a unit above the second level while its words are not read",
+"test_path": "Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx"
+},
+"expected": "F141",
+"stimulus": "F140",
+"user_result": "F142"
+}
 ]
 },
 "counters": {
 "D": 4,
 "E": 6,
-"F": 116,
+"F": 142,
 "K": 6,
 "L": 1,
 "P": 5,
@@ -921,9 +1027,33 @@
 "F114": "Each read and typed word is found and look-alikes and exempt files are let through. An unlisted file that breaks the check is new, also in a nested folder. A listed file that still breaks it may wait; one that is clean or gone is stale, and so is an allowed text its file no longer holds. A tree that cannot be read fails.",
 "F115": "A developer who goes around the one entry point gets a failing check, and an entry that is no longer needed has to go.",
 "F116": "A file is added to the list: the pinned number of entries and the run over the real tree are in the check over the whole tree, which the crafter writes because its list changes in later slices.",
+"F117": "Read the activity list with work of units on the second and third level and of removed units.",
+"F118": "The row uses the word of the unit's own level; a removed leaf unit keeps the leaf word; a removed upper unit has no unit word.",
+"F119": "A Strategy is called a Strategy in the activity list.",
 "F12": "The question before an update counts the units of every level apart and leaves out levels with none.",
+"F120": "Loading, changing or removing the members of an upper unit fails.",
+"F121": "The failure message names the word of the unit's level.",
+"F122": "The message says which kind of unit it is about.",
+"F123": "A free or premium user points at Refresh on a unit of the first, second or third level.",
+"F124": "The limit sentence uses the level's word and number; Refresh is off above the second level for a free user and stays on where it is allowed.",
+"F125": "A free user reads a true limit and cannot press a button the server refuses.",
+"F126": "Open a unit that is not there, on a leaf or upper level, or an address that names no upper level.",
+"F127": "The notice names the level's word, or the page when there is no level to name.",
+"F128": "The reader is told which kind of unit is missing.",
+"F129": "Open the move menu of an item that cannot be moved.",
 "F13": "No formal checker is needed: the rules are pure functions over a short finite list, with no state, order of events or timing. Unit tests carry each rule: wordsOfLevel.test.ts (fallback, unread higher level, one level, lists, counts), the free-limit rule's test, unitWords.enforcement.test.ts (the check), the task level test of the update controller.",
+"F130": "The refusal uses the words of the item's level; an item no unit holds is taken for the second level.",
+"F131": "The reader learns which unit is in the way.",
+"F134": "No wrong word appears while the levels load.",
+"F135": "Read the list of queued work.",
+"F136": "Each task says the level of its unit, taken from the right kind of unit; a unit that is gone gives no level.",
+"F137": "The activity list can use the unit's own word.",
+"F138": "Read the activity list, member failure, limit, Refresh button, notices, empty list and move refusal before the levels are read.",
+"F139": "The two lowest levels show their words at once; a higher level leaves out both the unit word and the item word, saying plain items; no word of another level is borrowed.",
 "F14": "One entry point for words: pure rules in Lighthouse.Frontend/src/models/Levels/wordsOfLevel.ts and one thin hook useWords() in src/hooks/useWords.ts that hands them the levels read and getTerm. The word rules answer undefined for 'no word', so each text decides what it shows then.",
+"F140": "Start creating a unit on the third level before its words are read, or after reading them failed.",
+"F141": "The page heading reads Create and the wizard asks to select the connection to use, with no unit word.",
+"F142": "The person creating a unit is not told it is another kind of unit.",
 "F15": "Unit words of a level are the level's own; levels 1 and 2 fall back to the Terminology; a higher level that is not read has no words. Item words follow the same rule. Words of every level: plural joined with 'and', singular with 'or' or 'and', leaf unit first, none while the levels are not read; one level gives just that level. Counted units read '3 Teams, 2 Portfolios and 1 Strategy', levels with 0 left out. Ids 1 and 2 are places 1 and 2.",
 "F16": "useLevelItemWords stays as a thin adapter over the pure rules for untouched callers, which keep the Feature term while a higher level is not read; a touched caller moves to useWords. useSizeWords and ItemSizeWord stay as part of the entry point; useDeliveryItemWords stays as the Delivery's loading and failure state and asks useWords; useItemWordsOfUnit, levelsSentence and freeLimitSentence stay.",
 "F17": "D3: a text about several levels lists every level in the organisation's own words; with one level it names just that level.",

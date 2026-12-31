@@ -324,3 +324,15 @@ searching the connectors and `API` again. `DeliverySelectionContent` and `Delive
 ## DELIVER
 
 Rigor `standard` for all five slices: Sonnet writes, Haiku reviews and examines.
+
+### Host decisions while building (for the hold)
+
+- S1: a Delivery on level 1 or 2 no longer waits for the levels (D8; the review found it). A higher level that the levels read do not hold shows the
+  could-not-load look, where it used to show the Feature word.
+- S2, level 3 and up while the levels are not read: items are plain "items" ("There are no items yet.", "Refresh items"), never the Feature word.
+  The limit reads "Free users cannot update at this level", members "Failed to load members.", a unit that is not available "This page is
+  unavailable ...", a blocked move "This item is also worked on somewhere you do not run, ...", the create page "Create" and "Select the connection
+  to use:".
+- S2: an item no unit holds reads the word of level 2. It is only listed on a leaf unit's page, so it sits right above it.
+- S2: the limit sentences have no full stop, as agreed; today's have one.
+- The maintainer skipped the 5-minute review windows for this Story (2026-12-31).

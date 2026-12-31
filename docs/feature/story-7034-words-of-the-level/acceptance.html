@@ -349,6 +349,224 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the activity list with work of units on the second and third level and of removed units.
+</code></pre>
+
+<pre><code>The row uses the word of the unit&#x27;s own level; a removed leaf unit keeps the leaf word; a removed upper unit has no unit word.
+</code></pre>
+
+<pre><code>A Strategy is called a Strategy in the activity list.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx</p>
+
+<p>the activity list</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Loading, changing or removing the members of an upper unit fails.
+</code></pre>
+
+<pre><code>The failure message names the word of the unit&#x27;s level.
+</code></pre>
+
+<pre><code>The message says which kind of unit it is about.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx</p>
+
+<p>a failure about the members of a unit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A free or premium user points at Refresh on a unit of the first, second or third level.
+</code></pre>
+
+<pre><code>The limit sentence uses the level&#x27;s word and number; Refresh is off above the second level for a free user and stays on where it is allowed.
+</code></pre>
+
+<pre><code>A free user reads a true limit and cannot press a button the server refuses.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx</p>
+
+<p>Refresh for a free user</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open a unit that is not there, on a leaf or upper level, or an address that names no upper level.
+</code></pre>
+
+<pre><code>The notice names the level&#x27;s word, or the page when there is no level to name.
+</code></pre>
+
+<pre><code>The reader is told which kind of unit is missing.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx</p>
+
+<p>a unit that is not available</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Open the move menu of an item that cannot be moved.
+</code></pre>
+
+<pre><code>The refusal uses the words of the item&#x27;s level; an item no unit holds is taken for the second level.
+</code></pre>
+
+<pre><code>The reader learns which unit is in the way.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx</p>
+
+<p>why an item cannot be moved</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Read the activity list, member failure, limit, Refresh button, notices, empty list and move refusal before the levels are read.
+</code></pre>
+
+<pre><code>The two lowest levels show their words at once; a higher level leaves out both the unit word and the item word, saying plain items; no word of another level is borrowed.
+</code></pre>
+
+<pre><code>No wrong word appears while the levels load.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx</p>
+
+<p>while the levels are loading</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>Read the list of queued work.
+</code></pre>
+
+<pre><code>Each task says the level of its unit, taken from the right kind of unit; a unit that is gone gives no level.
+</code></pre>
+
+<pre><code>The activity list can use the unit&#x27;s own word.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/UpdateTaskLevelTest.cs</p>
+
+<p>GetTasks_WorkAboutAUnit_SaysTheUnitsLevel</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Start creating a unit on the third level before its words are read, or after reading them failed.
+</code></pre>
+
+<pre><code>The page heading reads Create and the wizard asks to select the connection to use, with no unit word.
+</code></pre>
+
+<pre><code>The person creating a unit is not told it is another kind of unit.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Portfolios/Detail/UpperUnitWordsOfTheLevel.test.tsx</p>
+
+<p>creating a unit above the second level while its words are not read</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>
