@@ -615,13 +615,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P9</p>
 
-<pre><code>Ask for the parent&#x27;s address when the item&#x27;s link ends with a longer number or key, goes on after the reference, is missing, belongs to an item without a reference, is the bare reference, or runs a script
+<pre><code>Ask for the parent&#x27;s address when the item&#x27;s link ends with a longer number or key, goes on after the reference, is missing, belongs to an item without a reference, is the bare reference, runs a script in any letter case, or carries a page of its own
 </code></pre>
 
 <pre><code>No address
 </code></pre>
 
-<pre><code>A reader is never sent to a wrong page; the reference is plain text
+<pre><code>A reader is never sent to a wrong page and never runs a script; the reference is plain text
 </code></pre>
 
 <h5>Disposition</h5>
@@ -642,13 +642,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P9</p>
 
-<pre><code>Show an item whose own link ends with its reference and whose parent is unknown in the Feature list, the Refinement list, the items dialog and the report
+<pre><code>Show an item whose own link ends with its reference in the Feature list, the Refinement list, the items dialog and the report, once the parents are answered and its parent is not among them
 </code></pre>
 
-<pre><code>In each of the four places the parent&#x27;s reference leads to the item&#x27;s address with the parent&#x27;s reference in place of its own
+<pre><code>In each of the four places the parent&#x27;s reference leads to the item&#x27;s address with the parent&#x27;s reference in place of its own, and the link opens a new tab as the link of a known parent does
 </code></pre>
 
-<pre><code>A reader can open an unknown parent from every place that shows a parent
+<pre><code>A reader can open an unknown parent from every place that links a parent, without leaving the page
 </code></pre>
 
 <h5>Disposition</h5>
@@ -659,8 +659,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>The parent of an item is a link to the tracker wherever only its reference is known</p>
 
-<pre><code>The new link opens in the same tab instead of a new one as the link of a known parent does
-</code></pre>
+<p>None.</p>
 
 <h6>Obligations</h6>
 
@@ -670,13 +669,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P9</p>
 
-<pre><code>Show an item without a link whose parent is unknown
+<pre><code>Show an item whose parent is unknown and whose link is missing or does not end with the item&#x27;s reference
 </code></pre>
 
-<pre><code>The parent&#x27;s reference as plain text, no link
+<pre><code>The parent&#x27;s reference as plain text: no link to the item itself and no link without an address
 </code></pre>
 
-<pre><code>A reader sees the reference as before and no dead link
+<pre><code>A reader sees the reference as before and no dead or wrong link
 </code></pre>
 
 <h5>Disposition</h5>
@@ -685,7 +684,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/ParentWorkItemCell.test.tsx</p>
 
-<p>The parent of an item is plain text when only its reference is known and the item has no link</p>
+<p>The parent of an item is plain text when only its reference is known and the item&#x27;s link</p>
 
 <p>None.</p>
 
@@ -697,10 +696,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P10</p>
 
-<pre><code>Show an item whose link ends with its reference and whose parent is known, once with a name and once with an empty one
+<pre><code>Show an item whose link ends with its reference and whose parent is known
 </code></pre>
 
-<pre><code>The known parent&#x27;s text, linked to the parent&#x27;s own address in a new tab, not to one made from the item&#x27;s link
+<pre><code>The known parent&#x27;s reference and name, linked to the parent&#x27;s own address in a new tab, not to one made from the item&#x27;s link
 </code></pre>
 
 <pre><code>A parent whose name is known looks and works as before
@@ -712,7 +711,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/ParentWorkItemCell.test.tsx</p>
 
-<p>The parent of an item is shown and keeps its own link when it is known</p>
+<p>The parent of an item keeps its name and its own link when it is known</p>
 
 <p>None.</p>
 
@@ -739,7 +738,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/ParentWorkItemCell.test.tsx</p>
 
-<p>The parent of an item is a muted &#x27;No Parent&#x27; without a link</p>
+<p>The parent of an item is a muted &#x27;No Parent&#x27; without a link when the item has none</p>
 
 <p>None.</p>
 

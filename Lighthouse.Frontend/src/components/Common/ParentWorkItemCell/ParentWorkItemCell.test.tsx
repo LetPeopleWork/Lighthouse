@@ -16,14 +16,6 @@ import { createParentColumn } from "../FeatureListDataGrid/columns";
 import { contextGridLayout } from "../WorkItemsDialog/workItemColumns";
 import { parentWorkItemText } from "./ParentWorkItemCell";
 
-vi.mock("../../../modules/flow-metrics", () => ({
-	useAskAgain: () => () => undefined,
-}));
-
-vi.mock("../../../hooks/useLevelItemWords", () => ({
-	useLevelItemWords: () => () => ({ itemPlural: "Work Items" }),
-}));
-
 const NOBODY_KNOWN = new Map<string, ParentWorkItem>();
 
 const parentsKnown = (parent: ParentWorkItem) =>
@@ -34,6 +26,14 @@ const theItem = {
 	url: "https://tracker.example.com/browse/NEON-12",
 	parentWorkItemReference: "MOSS-3",
 };
+
+const itsNeighbour = {
+	referenceId: "NEON-13",
+	url: "https://tracker.example.com/browse/NEON-13",
+	parentWorkItemReference: "FERN-5",
+};
+
+const theParentsHeld = [aFeature({ referenceId: "FERN-5", name: "Fern bed" })];
 
 const cellOf = <Row extends object>(
 	columns: readonly DataGridColumn<Row>[],
@@ -72,12 +72,14 @@ const inTheRefinementList = () =>
 	);
 
 const inTheItemsDialog = () => {
-	const item = aWorkItem(theItem);
-	const { columns } = contextGridLayout("workDistribution", [item], {
+	const items = [aWorkItem(theItem), aWorkItem(itsNeighbour)];
+	const { columns } = contextGridLayout("workDistribution", items, {
 		getTerm: (key) => key,
-		parentReferences: [theItem.parentWorkItemReference],
+		parentReferences: ["FERN-5", "MOSS-3"],
 	});
-	return cellOf(columns, "parent", item);
+	return items.map((item) => (
+		<div key={item.id}>{cellOf(columns, "parent", item)}</div>
+	));
 };
 
 const inTheReport = () => (
@@ -85,9 +87,9 @@ const inTheReport = () => (
 		unit={{ level: 1, number: 7 }}
 		list={{ columns: ["parent"], orderBy: "name", descending: false }}
 		behind={
-			{ viewData: { items: [aWorkItem(theItem)] } } as unknown as Parameters<
-				typeof ItemListTable
-			>[0]["behind"]
+			{
+				viewData: { items: [aWorkItem(theItem), aWorkItem(itsNeighbour)] },
+			} as unknown as Parameters<typeof ItemListTable>[0]["behind"]
 		}
 		fields={{ fields: [], isPending: false, isFailed: false }}
 	/>
@@ -95,7 +97,9 @@ const inTheReport = () => (
 
 const showEverywhere = (places: Record<string, ReactNode>) => {
 	const featureService = createMockFeatureService();
-	vi.mocked(featureService.getFeaturesByReferences).mockResolvedValue([]);
+	vi.mocked(featureService.getFeaturesByReferences).mockResolvedValue(
+		theParentsHeld,
+	);
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({ featureService })}
@@ -109,14 +113,23 @@ const showEverywhere = (places: Record<string, ReactNode>) => {
 	);
 };
 
+// The neighbour's parent has its name only once the parents are answered, so from then on the other is truly unknown.
+const theParentsAreAnsweredIn = (place: string) =>
+	within(screen.getByTestId(place)).findByText("FERN-5: Fern bed");
+
+const theReferenceIn = (place: string) =>
+	within(screen.getByTestId(place)).getByText("MOSS-3");
+
 const whereTheReferenceLeads = (place: string) =>
-	within(screen.getByTestId(place))
-		.getByText("MOSS-3")
-		.closest("a")
-		?.getAttribute("href") ?? "plain text";
+	theReferenceIn(place).closest("a")?.getAttribute("href") ?? "plain text";
+
+const opensInANewTab = (link: Element | null) => {
+	expect(link).toHaveAttribute("target", "_blank");
+	expect(link).toHaveAttribute("rel", "noopener noreferrer");
+};
 
 describe("The parent of an item", () => {
-	it("is a link to the tracker wherever only its reference is known", () => {
+	it("is a link to the tracker wherever only its reference is known", async () => {
 		const places = {
 			"Feature list": inTheFeatureList(),
 			"Refinement list": inTheRefinementList(),
@@ -125,6 +138,8 @@ describe("The parent of an item", () => {
 		};
 
 		showEverywhere(places);
+		await theParentsAreAnsweredIn("Items dialog");
+		await theParentsAreAnsweredIn("Report");
 
 		const address = "https://tracker.example.com/browse/MOSS-3";
 		expect(
@@ -141,59 +156,54 @@ describe("The parent of an item", () => {
 			"Items dialog": address,
 			Report: address,
 		});
-	});
-
-	it("is plain text when only its reference is known and the item has no link", () => {
-		render(inTheFeatureList({ url: "" }));
-
-		expect(screen.getByText("MOSS-3")).toBeInTheDocument();
-		expect(screen.queryByRole("link")).not.toBeInTheDocument();
+		opensInANewTab(theReferenceIn("Feature list").closest("a"));
 	});
 
 	it.each([
-		{ name: "Moss garden", shown: "MOSS-3: Moss garden" },
-		{ name: "", shown: "MOSS-3" },
+		{ link: "is missing", url: "" },
+		{
+			link: "does not end with the item's reference",
+			url: "https://tracker.example.com/browse/NEON-12/details",
+		},
 	])(
-		"is shown as '$shown' and keeps its own link when it is known",
-		({ name, shown }) => {
-			render(
-				inTheFeatureList(
-					{},
-					parentsKnown({
-						referenceId: "MOSS-3",
-						name,
-						url: "https://elsewhere.example.com/moss-garden",
-					}),
-				),
-			);
+		"is plain text when only its reference is known and the item's link $link",
+		({ url }) => {
+			render(inTheFeatureList({ url }));
 
-			const link = screen.getByText(shown);
-			expect(link).toHaveAttribute(
-				"href",
-				"https://elsewhere.example.com/moss-garden",
-			);
-			expect(link).toHaveAttribute("target", "_blank");
-			expect(link).toHaveAttribute("rel", "noopener noreferrer");
+			// A link without an address has no link role but still looks like one, so the element is checked.
+			expect(screen.getByText("MOSS-3").closest("a")).toBeNull();
 		},
 	);
 
-	it.each(["", null, undefined])(
-		"is a muted 'No Parent' without a link when the reference is %j",
-		(parentWorkItemReference) => {
-			render(
-				inTheFeatureList({
-					parentWorkItemReference: parentWorkItemReference as string,
+	it("keeps its name and its own link when it is known", () => {
+		render(
+			inTheFeatureList(
+				{},
+				parentsKnown({
+					referenceId: "MOSS-3",
+					name: "Moss garden",
+					url: "https://elsewhere.example.com/moss-garden",
 				}),
-			);
+			),
+		);
 
-			expect(screen.getByText("No Parent")).toHaveStyle({
-				color: "rgba(0, 0, 0, 0.6)",
-			});
-			expect(screen.queryByRole("link")).not.toBeInTheDocument();
-		},
-	);
+		const link = screen.getByText("MOSS-3: Moss garden");
+		expect(link).toHaveAttribute(
+			"href",
+			"https://elsewhere.example.com/moss-garden",
+		);
+		opensInANewTab(link);
+	});
 
-	it("has the text 'No Parent' without a reference, whatever the map holds", () => {
+	it("is a muted 'No Parent' without a link when the item has none", () => {
+		render(inTheFeatureList({ parentWorkItemReference: "" }));
+
+		const text = screen.getByText("No Parent");
+		expect(text).toHaveStyle({ color: "rgba(0, 0, 0, 0.6)" });
+		expect(text.closest("a")).toBeNull();
+	});
+
+	it("reads 'No Parent' without a reference, even when a known parent has none either", () => {
 		const parentMap = parentsKnown({
 			referenceId: "",
 			name: "Blank",

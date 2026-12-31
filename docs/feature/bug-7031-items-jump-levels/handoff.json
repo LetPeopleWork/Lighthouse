@@ -234,8 +234,8 @@
 "test_path": "Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/parentAddress.test.ts"
 },
 "expected": "F76",
-"stimulus": "F75",
-"user_result": "F77"
+"stimulus": "F116",
+"user_result": "F117"
 },
 {
 "covers": [
@@ -243,13 +243,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"still_passes_if": "F81",
 "test": "The parent of an item is a link to the tracker wherever only its reference is known",
 "test_path": "Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/ParentWorkItemCell.test.tsx"
 },
-"expected": "F79",
-"stimulus": "F78",
-"user_result": "F80"
+"expected": "F119",
+"stimulus": "F118",
+"user_result": "F120"
 },
 {
 "covers": [
@@ -257,12 +256,12 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "The parent of an item is plain text when only its reference is known and the item has no link",
+"test": "The parent of an item is plain text when only its reference is known and the item's link",
 "test_path": "Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/ParentWorkItemCell.test.tsx"
 },
-"expected": "F83",
-"stimulus": "F82",
-"user_result": "F84"
+"expected": "F122",
+"stimulus": "F121",
+"user_result": "F123"
 },
 {
 "covers": [
@@ -270,11 +269,11 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "The parent of an item is shown and keeps its own link when it is known",
+"test": "The parent of an item keeps its name and its own link when it is known",
 "test_path": "Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/ParentWorkItemCell.test.tsx"
 },
-"expected": "F86",
-"stimulus": "F85",
+"expected": "F125",
+"stimulus": "F124",
 "user_result": "F87"
 },
 {
@@ -283,7 +282,7 @@
 ],
 "disposition": {
 "kind": "Tested",
-"test": "The parent of an item is a muted 'No Parent' without a link",
+"test": "The parent of an item is a muted 'No Parent' without a link when the item has none",
 "test_path": "Lighthouse.Frontend/src/components/Common/ParentWorkItemCell/ParentWorkItemCell.test.tsx"
 },
 "expected": "F89",
@@ -294,7 +293,7 @@
 },
 "counters": {
 "E": 11,
-"F": 115,
+"F": 125,
 "P": 10,
 "S": 3
 },
@@ -822,7 +821,17 @@
 "F113": "A unit reads a Linear Project that belongs to an Initiative. Linear answers from recorded replies.",
 "F114": "The Project names no parent, and Linear is asked for Projects without their Initiatives. Today the Project names the Initiative as its parent.",
 "F115": "A Linear Project shows no parent that Lighthouse can never hold.",
+"F116": "Ask for the parent's address when the item's link ends with a longer number or key, goes on after the reference, is missing, belongs to an item without a reference, is the bare reference, runs a script in any letter case, or carries a page of its own",
+"F117": "A reader is never sent to a wrong page and never runs a script; the reference is plain text",
+"F118": "Show an item whose own link ends with its reference in the Feature list, the Refinement list, the items dialog and the report, once the parents are answered and its parent is not among them",
+"F119": "In each of the four places the parent's reference leads to the item's address with the parent's reference in place of its own, and the link opens a new tab as the link of a known parent does",
 "F12": "The check runs on prepared data with a known parent structure. It does not see a child held by more than one unit, where the sum is not promised, or whether every other screen that shows this item's progress gives the same numbers as the one checked.",
+"F120": "A reader can open an unknown parent from every place that links a parent, without leaving the page",
+"F121": "Show an item whose parent is unknown and whose link is missing or does not end with the item's reference",
+"F122": "The parent's reference as plain text: no link to the item itself and no link without an address",
+"F123": "A reader sees the reference as before and no dead or wrong link",
+"F124": "Show an item whose link ends with its reference and whose parent is known",
+"F125": "The known parent's reference and name, linked to the parent's own address in a new tab, not to one made from the item's link",
 "F13": "Under an item above the Teams, no unit row or named unit comes from any level other than the one directly below, and no item that no unit holds is counted or listed. Adding or removing such an item or unit leaves the item's progress, size, start and target dates and shown Teams unchanged.",
 "F14": "The check covers the figures and names it reads. It does not see whether every place that shows the item (lists, Deliveries, Active Work, details) was read, or whether a reader can tell why items that showed before are gone.",
 "F15": "The details of an item above the Teams list exactly the children its progress counts: the same items, as many as the Overall total, with as many done as Overall says.",
@@ -891,19 +900,8 @@
 "F72": "The item's link with the parent's reference in place of the item's own at the end, and nothing else changed",
 "F73": "A reader opens an unknown parent in the tracker from its reference",
 "F74": "A link is made or refused either way where the item's reference follows a hyphen or an underscore, or where the parent's reference holds characters an address cannot carry",
-"F75": "Ask for the parent's address when the item's link ends with a longer number or key, goes on after the reference, is missing, belongs to an item without a reference, is the bare reference, or runs a script",
 "F76": "No address",
-"F77": "A reader is never sent to a wrong page; the reference is plain text",
-"F78": "Show an item whose own link ends with its reference and whose parent is unknown in the Feature list, the Refinement list, the items dialog and the report",
-"F79": "In each of the four places the parent's reference leads to the item's address with the parent's reference in place of its own",
 "F8": "List the items of a unit, and open the details of an item, on a level at least two above the Teams, whose stored children sit on the level directly below, on a lower level, on the same level and in no unit",
-"F80": "A reader can open an unknown parent from every place that shows a parent",
-"F81": "The new link opens in the same tab instead of a new one as the link of a known parent does",
-"F82": "Show an item without a link whose parent is unknown",
-"F83": "The parent's reference as plain text, no link",
-"F84": "A reader sees the reference as before and no dead link",
-"F85": "Show an item whose link ends with its reference and whose parent is known, once with a name and once with an empty one",
-"F86": "The known parent's text, linked to the parent's own address in a new tab, not to one made from the item's link",
 "F87": "A parent whose name is known looks and works as before",
 "F88": "Show an item with a link and without a parent",
 "F89": "The muted words No Parent and no link",

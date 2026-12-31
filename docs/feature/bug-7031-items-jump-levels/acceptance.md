@@ -515,7 +515,7 @@ None.
 P9
 
 ```text
-Ask for the parent's address when the item's link ends with a longer number or key, goes on after the reference, is missing, belongs to an item without a reference, is the bare reference, or runs a script
+Ask for the parent's address when the item's link ends with a longer number or key, goes on after the reference, is missing, belongs to an item without a reference, is the bare reference, runs a script in any letter case, or carries a page of its own
 ```
 
 ```text
@@ -523,7 +523,7 @@ No address
 ```
 
 ```text
-A reader is never sent to a wrong page; the reference is plain text
+A reader is never sent to a wrong page and never runs a script; the reference is plain text
 ```
 
 ##### Disposition
@@ -545,15 +545,15 @@ None.
 P9
 
 ```text
-Show an item whose own link ends with its reference and whose parent is unknown in the Feature list, the Refinement list, the items dialog and the report
+Show an item whose own link ends with its reference in the Feature list, the Refinement list, the items dialog and the report, once the parents are answered and its parent is not among them
 ```
 
 ```text
-In each of the four places the parent's reference leads to the item's address with the parent's reference in place of its own
+In each of the four places the parent's reference leads to the item's address with the parent's reference in place of its own, and the link opens a new tab as the link of a known parent does
 ```
 
 ```text
-A reader can open an unknown parent from every place that shows a parent
+A reader can open an unknown parent from every place that links a parent, without leaving the page
 ```
 
 ##### Disposition
@@ -564,9 +564,7 @@ Lighthouse\.Frontend\/src\/components\/Common\/ParentWorkItemCell\/ParentWorkIte
 
 The parent of an item is a link to the tracker wherever only its reference is known
 
-```text
-The new link opens in the same tab instead of a new one as the link of a known parent does
-```
+None.
 
 ###### Obligations
 
@@ -577,15 +575,15 @@ None.
 P9
 
 ```text
-Show an item without a link whose parent is unknown
+Show an item whose parent is unknown and whose link is missing or does not end with the item's reference
 ```
 
 ```text
-The parent's reference as plain text, no link
+The parent's reference as plain text: no link to the item itself and no link without an address
 ```
 
 ```text
-A reader sees the reference as before and no dead link
+A reader sees the reference as before and no dead or wrong link
 ```
 
 ##### Disposition
@@ -594,7 +592,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/components\/Common\/ParentWorkItemCell\/ParentWorkItemCell\.test\.tsx
 
-The parent of an item is plain text when only its reference is known and the item has no link
+The parent of an item is plain text when only its reference is known and the item\'s link
 
 None.
 
@@ -607,11 +605,11 @@ None.
 P10
 
 ```text
-Show an item whose link ends with its reference and whose parent is known, once with a name and once with an empty one
+Show an item whose link ends with its reference and whose parent is known
 ```
 
 ```text
-The known parent's text, linked to the parent's own address in a new tab, not to one made from the item's link
+The known parent's reference and name, linked to the parent's own address in a new tab, not to one made from the item's link
 ```
 
 ```text
@@ -624,7 +622,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/components\/Common\/ParentWorkItemCell\/ParentWorkItemCell\.test\.tsx
 
-The parent of an item is shown and keeps its own link when it is known
+The parent of an item keeps its name and its own link when it is known
 
 None.
 
@@ -654,7 +652,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/components\/Common\/ParentWorkItemCell\/ParentWorkItemCell\.test\.tsx
 
-The parent of an item is a muted \'No Parent\' without a link
+The parent of an item is a muted \'No Parent\' without a link when the item has none
 
 None.
 

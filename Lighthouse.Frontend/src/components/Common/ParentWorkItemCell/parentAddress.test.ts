@@ -95,8 +95,13 @@ describe("The address of a parent known only by its reference", () => {
 			item: "NEON-12",
 		},
 		{
-			link: "runs a script",
-			itemUrl: "javascript:open(1)//NEON-12",
+			link: "runs a script, in whatever letter case",
+			itemUrl: "JavaScript:open(1)//NEON-12",
+			item: "NEON-12",
+		},
+		{
+			link: "carries a page of its own",
+			itemUrl: "data:text/html,garden/NEON-12",
 			item: "NEON-12",
 		},
 	])("is not made up when the item's link $link", ({ itemUrl, item }) => {
