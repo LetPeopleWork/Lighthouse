@@ -14,5 +14,7 @@
         // LighthouseAppContext), so inserting a member above silently repoints every stored
         // connection. ServiceNowConnectionConfigurationTest pins the ordinal.
         ServiceNow,
+
+        KanbanAsCode,
     }
 }

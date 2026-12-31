@@ -42,22 +42,24 @@ export interface UsageDataCapabilityUse {
  * Written out rather than passed straight through, even though the two lists happen to spell the
  * same names today. They are separate on purpose - what leaves an instance must not change because
  * a storage concern changed - and writing it out is what makes a new kind of system fail to compile
- * here rather than start travelling unannounced.
+ * here rather than start travelling unannounced. A kind that is not disclosed says so with null.
  */
 const asSomethingWeDisclose: Record<
 	WorkTrackingSystemType,
-	UsageDataWorkTrackingSystem
+	UsageDataWorkTrackingSystem | null
 > = {
 	AzureDevOps: "AzureDevOps",
 	Jira: "Jira",
 	Linear: "Linear",
 	Csv: "Csv",
 	ServiceNow: "ServiceNow",
+	// Not offered to users yet, so nothing is said about it.
+	KanbanAsCode: null,
 };
 
 export const usageDataWorkTrackingSystemFor = (
 	system: WorkTrackingSystemType,
-): UsageDataWorkTrackingSystem => asSomethingWeDisclose[system];
+): UsageDataWorkTrackingSystem | null => asSomethingWeDisclose[system];
 
 /**
  * Which Type a report is, said in the words usage data publishes. Written out so that a new Type fails

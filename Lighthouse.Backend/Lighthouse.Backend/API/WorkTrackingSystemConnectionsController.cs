@@ -97,6 +97,11 @@ namespace Lighthouse.Backend.API
             {
                 ConnectionChangeOutcome.Stored created => Ok(new WorkTrackingSystemConnectionDto(created.Connection)),
                 ConnectionChangeOutcome.NotAccepted.MappingsRefused mappings => BadRequest(mappings.Reasons),
+                ConnectionChangeOutcome.NotAccepted.TrackerNotOffered notOffered => this.RefusedWithCode(
+                    StatusCodes.Status400BadRequest,
+                    "tracker-not-offered",
+                    title: "This tracker is not offered.",
+                    detail: notOffered.Reason),
                 ConnectionChangeOutcome.NotLicensed => StatusCode(StatusCodes.Status403Forbidden, null),
                 _ => throw new UnreachableException($"No answer is written for {outcome}."),
             };

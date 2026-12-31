@@ -70,6 +70,15 @@ const teamSchemas: Record<WorkTrackingSystemType, IDataRetrievalSchema> = {
 		helpText:
 			"To get an encoded query, filter a list in ServiceNow, right-click the filter breadcrumb, and choose Copy query",
 	},
+	KanbanAsCode: {
+		key: "kanbanascode.workflowfile",
+		displayLabel: "Workflow file",
+		inputKind: "freetext",
+		isRequired: true,
+		isWorkItemTypesRequired: false,
+		wizardHint: null,
+		placeholder: "features/workflow.md",
+	},
 };
 
 const portfolioSchemas: Record<WorkTrackingSystemType, IDataRetrievalSchema> = {
@@ -110,6 +119,14 @@ const portfolioSchemas: Record<WorkTrackingSystemType, IDataRetrievalSchema> = {
 	ServiceNow: {
 		key: "servicenow.query",
 		displayLabel: "Not supported for ServiceNow",
+		inputKind: "none",
+		isRequired: false,
+		isWorkItemTypesRequired: false,
+		wizardHint: null,
+	},
+	KanbanAsCode: {
+		key: "kanbanascode.workflowfile",
+		displayLabel: "Not supported for Kanban as Code",
 		inputKind: "none",
 		isRequired: false,
 		isWorkItemTypesRequired: false,

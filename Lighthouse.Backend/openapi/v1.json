@@ -23404,7 +23404,8 @@
           "Jira",
           "Linear",
           "Csv",
-          "ServiceNow"
+          "ServiceNow",
+          "KanbanAsCode"
         ],
         "type": "string"
       },

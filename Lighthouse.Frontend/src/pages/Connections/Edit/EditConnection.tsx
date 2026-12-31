@@ -4,7 +4,6 @@ import type React from "react";
 import { useCallback, useContext } from "react";
 import { Link as RouterLink, useNavigate, useParams } from "react-router";
 import CreateConnectionWizard from "../../../components/Common/Connection/CreateConnectionWizard";
-import { withItsSignIns } from "../../../components/Common/Connection/connectionFormRules";
 import ModifyConnectionSettings from "../../../components/Common/Connection/ModifyConnectionSettings";
 import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
 import LoadingAnimation from "../../../components/Common/LoadingAnimation/LoadingAnimation";
@@ -68,15 +67,12 @@ const EditConnectionPage: React.FC = () => {
 	);
 
 	const getConnectionSettings = useCallback(async () => {
-		const [{ data, error }, trackers] = await Promise.all([
-			refetch(),
-			getTrackers(),
-		]);
+		const { data, error } = await refetch();
 		if (error) {
 			throw error;
 		}
-		return data ? withItsSignIns(data, trackers) : null;
-	}, [refetch, getTrackers]);
+		return data ?? null;
+	}, [refetch]);
 
 	const saveConnection = async (connection: EnteredConnection) => {
 		const saved = await connectionsApi.saveConnection(connection);
@@ -84,12 +80,13 @@ const EditConnectionPage: React.FC = () => {
 
 		// Only a connection being set up, never one being edited. Somebody changing a password on a
 		// connection they have had for a year has not adopted anything.
-		if (connection.id === null) {
+		const workTrackingSystem = usageDataWorkTrackingSystemFor(
+			connection.workTrackingSystem,
+		);
+		if (connection.id === null && workTrackingSystem !== null) {
 			reportUsage({
 				name: UsageDataEventName.WorkTrackingSystemConnected,
-				workTrackingSystem: usageDataWorkTrackingSystemFor(
-					connection.workTrackingSystem,
-				),
+				workTrackingSystem,
 			});
 		}
 

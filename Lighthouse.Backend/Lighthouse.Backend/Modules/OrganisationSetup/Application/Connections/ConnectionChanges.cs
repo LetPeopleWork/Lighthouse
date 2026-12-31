@@ -9,11 +9,17 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
         IConnectionStore store,
         IPredefinedAdditionalFields predefinedAdditionalFields,
         IConnectionAddress address,
-        ConnectionLicence licence)
+        ConnectionLicence licence,
+        IOfferedTrackers offeredTrackers)
     {
         public async Task<ConnectionChangeOutcome> Create(NewConnection wanted)
         {
             var connection = wanted.AsConnection(address);
+            if (offeredTrackers.RefusalOf(connection.WorkTrackingSystem) is { } notOffered)
+            {
+                return new ConnectionChangeOutcome.NotAccepted.TrackerNotOffered(notOffered);
+            }
+
             if (RefusalToStore(connection, fieldsSent: true, mappingsSent: true) is { } refusal)
             {
                 return refusal;

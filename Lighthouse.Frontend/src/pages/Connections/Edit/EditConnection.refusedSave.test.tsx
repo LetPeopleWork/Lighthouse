@@ -13,6 +13,14 @@ vi.mock("../../../hooks/useRbacGate", () => ({
 
 const password = { key: "Password", isSecret: true, isOptional: false };
 
+const signInMethods = [
+	{
+		key: "servicenow.basic",
+		displayName: "Basic",
+		options: [{ ...password, displayName: "Password" }],
+	},
+];
+
 const givenTheConnectionIsOpened = async (refusal: ApiError) => {
 	const connectionsApi = createMockConnectionsApi();
 	connectionsApi.getTrackers.mockResolvedValue([
@@ -20,13 +28,7 @@ const givenTheConnectionIsOpened = async (refusal: ApiError) => {
 			name: "ServiceNow",
 			workTrackingSystem: "ServiceNow",
 			options: [],
-			availableAuthenticationMethods: [
-				{
-					key: "servicenow.basic",
-					displayName: "Basic",
-					options: [{ ...password, displayName: "Password" }],
-				},
-			],
+			availableAuthenticationMethods: signInMethods,
 		},
 	]);
 	connectionsApi.getConnection.mockResolvedValue({
@@ -36,6 +38,7 @@ const givenTheConnectionIsOpened = async (refusal: ApiError) => {
 		authenticationMethodKey: "servicenow.basic",
 		concurrencyToken: "v1",
 		options: [{ ...password, value: "" }],
+		availableAuthenticationMethods: signInMethods,
 	});
 	connectionsApi.checkConnection.mockResolvedValue({ isValid: true });
 	connectionsApi.saveConnection.mockRejectedValue(refusal);

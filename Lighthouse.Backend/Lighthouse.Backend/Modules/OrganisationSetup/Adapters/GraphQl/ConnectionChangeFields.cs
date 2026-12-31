@@ -31,6 +31,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
             ConnectionChangeOutcome.SecretNeeded => ConnectionPayload.Refused(ConnectionRefusal.SecretNeeded),
             // Nobody sent a mapping here: one that is stored was accepted before the rule about it existed.
             ConnectionChangeOutcome.NotAccepted.MappingsRefused mappings => ConnectionPayload.Refused(ConnectionRefusal.NotAccepted(mappings.Reasons)),
+            ConnectionChangeOutcome.NotAccepted.TrackerNotOffered notOffered => ConnectionPayload.Refused(ConnectionRefusal.NotAccepted([notOffered.Reason])),
             ConnectionChangeOutcome.NotFound => throw ConnectionRefusal.NoSuchConnection(),
             // The others are about additional fields and defaults, which cannot be sent here.
             _ => throw new UnreachableException($"No answer is written for {outcome.GetType().Name}."),

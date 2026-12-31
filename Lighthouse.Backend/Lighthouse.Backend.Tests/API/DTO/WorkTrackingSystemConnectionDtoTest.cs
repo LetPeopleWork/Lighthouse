@@ -139,6 +139,8 @@ namespace Lighthouse.Backend.Tests.API.DTO
             "jira.scopedtoken: Jira Url",
             "jira.oauth: Jira Url",
             "servicenow.basic: Instance Url",
+            "kanbanascode.open: Repository Url",
+            "kanbanascode.token: Repository Url",
         ];
 
         private static readonly bool?[] NeitherIsClaimed = [false, false];

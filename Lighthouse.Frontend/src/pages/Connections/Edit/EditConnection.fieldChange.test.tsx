@@ -62,6 +62,7 @@ const theConnection = {
 	workTrackingSystem: "Jira" as const,
 	authenticationMethodKey: "jira.cloud",
 	concurrencyToken: "v1",
+	availableAuthenticationMethods: theTracker.availableAuthenticationMethods,
 	options: [{ key: "ApiToken", value: "", isSecret: true, isOptional: false }],
 	additionalFieldDefinitions: [
 		{ id: 11, displayName: "Story Points", reference: "customfield_10016" },

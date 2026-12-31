@@ -4,6 +4,7 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Linear;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.ServiceNow;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.OAuth;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 
 namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
 {
@@ -132,6 +133,32 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                             new AuthenticationMethodOption { Key = ServiceNowWorkTrackingOptionNames.InstanceUrl, DisplayName = "ServiceNow Instance URL", IsSecret = false, IsAddress = true },
                             new AuthenticationMethodOption { Key = ServiceNowWorkTrackingOptionNames.Username, DisplayName = "Username", IsSecret = false },
                             new AuthenticationMethodOption { Key = ServiceNowWorkTrackingOptionNames.Password, DisplayName = "Password", IsSecret = true }
+                        ]
+                    }
+                ]
+            },
+            {
+                WorkTrackingSystems.KanbanAsCode,
+                [
+                    new AuthenticationMethod
+                    {
+                        Key = AuthenticationMethodKeys.KanbanAsCodeOpen,
+                        DisplayName = "HTTPS, no sign-in",
+                        Options =
+                        [
+                            new AuthenticationMethodOption { Key = CardRepositoryOptionNames.Address, DisplayName = "Repository URL", IsSecret = false, IsAddress = true },
+                            new AuthenticationMethodOption { Key = CardRepositoryOptionNames.Branch, DisplayName = "Branch (optional)", IsSecret = false, IsOptional = true }
+                        ]
+                    },
+                    new AuthenticationMethod
+                    {
+                        Key = AuthenticationMethodKeys.KanbanAsCodeToken,
+                        DisplayName = "HTTPS with access token",
+                        Options =
+                        [
+                            new AuthenticationMethodOption { Key = CardRepositoryOptionNames.Address, DisplayName = "Repository URL", IsSecret = false, IsAddress = true },
+                            new AuthenticationMethodOption { Key = CardRepositoryOptionNames.Branch, DisplayName = "Branch (optional)", IsSecret = false, IsOptional = true },
+                            new AuthenticationMethodOption { Key = CardRepositoryOptionNames.AccessToken, DisplayName = "Access token", IsSecret = true }
                         ]
                     }
                 ]

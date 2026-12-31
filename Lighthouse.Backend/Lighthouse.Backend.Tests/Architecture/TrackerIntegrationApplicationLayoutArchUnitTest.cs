@@ -49,6 +49,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             "IAzureDevOpsWorkTrackingConnector",
             "IJiraWorkTrackingConnector",
+            "IKanbanAsCodeWorkTrackingConnector",
             "ILinearWorkTrackingConnector",
             "IServiceNowWorkTrackingConnector",
             "IBoardInformationProvider",

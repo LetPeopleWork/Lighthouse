@@ -81,6 +81,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             var collection = new ServiceCollection();
             collection.AddLogging();
             collection.AddSingleton<ICryptoService, FakeCryptoService>();
+            collection.AddSingleton(Moq.Mock.Of<IPlatformService>());
             collection.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(TestToday.FrozenNow));
             collection.AddDbContext<LighthouseAppContext>(options =>
             {

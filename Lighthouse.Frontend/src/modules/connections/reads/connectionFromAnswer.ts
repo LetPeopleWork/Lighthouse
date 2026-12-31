@@ -12,6 +12,7 @@ import type { ParentSourceEntry } from "../../../models/Common/ParentSourceEntry
 import type { TrackerTemplate } from "../../../models/WorkTracking/TrackerTemplate";
 import {
 	type ConnectionDefaultName,
+	type IAuthenticationMethod,
 	type IConnectionDefaults,
 	type IEstimationDefault,
 	type IWorkTrackingSystemConnection,
@@ -52,10 +53,14 @@ export type ListedConnection = NamedConnection &
 		>
 	>;
 
-/** A connection as its edit page shows it, with the version a change to it has to name. */
+/**
+ * A connection as its edit page shows it, with the version a change to it has to name. The ways to sign in come with
+ * it, because its tracker may no longer be offered for a new connection.
+ */
 export type StoredConnection = NamedConnection &
 	Pick<IWorkTrackingSystemConnection, "options" | "grantedRights"> & {
 		concurrencyToken: string;
+		availableAuthenticationMethods: IAuthenticationMethod[];
 	};
 
 const TYPE_OF_TRACKER: Record<Tracker, WorkTrackingSystemType> = {
@@ -64,6 +69,7 @@ const TYPE_OF_TRACKER: Record<Tracker, WorkTrackingSystemType> = {
 	LINEAR: "Linear",
 	CSV: "Csv",
 	SERVICE_NOW: "ServiceNow",
+	KANBAN_AS_CODE: "KanbanAsCode",
 };
 
 const WORDS_OF_RIGHTS: Record<GrantedRights, WorkItemRights> = {
@@ -92,6 +98,7 @@ const TRACKER_OF_TYPE: Record<WorkTrackingSystemType, Tracker> = {
 	Linear: "LINEAR",
 	Csv: "CSV",
 	ServiceNow: "SERVICE_NOW",
+	KanbanAsCode: "KANBAN_AS_CODE",
 };
 
 type AnsweredChoice = ConnectionChoicesQuery["connectionChoices"][number];
@@ -236,6 +243,7 @@ export const storedConnectionFromAnswer = (
 ): StoredConnection => ({
 	...namedConnectionFromAnswer(connection),
 	concurrencyToken: connection.version,
+	availableAuthenticationMethods: connection.signIn.methods,
 	grantedRights:
 		connection.signIn.grantedRights === null
 			? undefined

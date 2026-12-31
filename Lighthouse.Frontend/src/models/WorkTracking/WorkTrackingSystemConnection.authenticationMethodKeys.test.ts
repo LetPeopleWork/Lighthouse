@@ -11,6 +11,8 @@ describe("the sign-in methods the frontend knows by name", () => {
 			JiraOAuth: "jira.oauth",
 			LinearApiKey: "linear.apikey",
 			ServiceNowBasic: "servicenow.basic",
+			KanbanAsCodeOpen: "kanbanascode.open",
+			KanbanAsCodeToken: "kanbanascode.token",
 			None: "none",
 		});
 	});

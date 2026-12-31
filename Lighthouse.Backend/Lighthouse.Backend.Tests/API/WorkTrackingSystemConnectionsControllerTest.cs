@@ -189,6 +189,34 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task CreateNewWorkTrackingSystemConnection_TrackerIsNotOffered_IsRefusedWithTheReasonAndStoresNothing()
+        {
+            offeredTrackersMock.Setup(x => x.RefusalOf(WorkTrackingSystems.KanbanAsCode)).Returns("Not here.");
+            var newConnection = new WorkTrackingSystemConnectionDto { AdditionalFieldDefinitions = [], Name = "Cards", WorkTrackingSystem = WorkTrackingSystems.KanbanAsCode };
+
+            var result = await CreateSubjectAnsweringWithProblemDetails().CreateNewWorkTrackingSystemConnectionAsync(newConnection);
+
+            var refusal = result.Result as ObjectResult;
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(refusal?.StatusCode, Is.EqualTo(400));
+                Assert.That((refusal?.Value as ProblemDetails)?.Detail, Is.EqualTo("Not here."));
+                storeMock.Verify(x => x.Add(It.IsAny<WorkTrackingSystemConnection>()), Times.Never);
+            }
+        }
+
+        [Test]
+        public async Task ValidateConnection_NamesTheStoredConnectionOfAnotherTracker_IsRefusedLikeANewOne()
+        {
+            offeredTrackersMock.Setup(x => x.RefusalOf(WorkTrackingSystems.KanbanAsCode)).Returns("Not here.");
+            readerMock.Setup(x => x.Find(17)).Returns(new WorkTrackingSystemConnection { Id = 17, WorkTrackingSystem = WorkTrackingSystems.Jira });
+
+            var result = await CreateSubject().ValidateConnection(new WorkTrackingSystemConnectionDto { Id = 17, AdditionalFieldDefinitions = [], Name = "Cards", WorkTrackingSystem = WorkTrackingSystems.KanbanAsCode });
+
+            Assert.That(((result.Result as BadRequestObjectResult)?.Value as ConnectionValidationResult)?.Message, Is.EqualTo("Not here."));
+        }
+
+        [Test]
         public async Task ValidateConnection_JiraUrlCopiedFromTheBrowser_PassesTheSiteAddressToTheConnector()
         {
             var connectorMock = new Mock<IWorkTrackingConnector>();
@@ -694,7 +722,7 @@ namespace Lighthouse.Backend.Tests.API
         private WorkTrackingSystemConnectionsController CreateSubject()
         {
             return new WorkTrackingSystemConnectionsController(
-                offeredTrackersMock.Object, workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), ConnectionChangesOver.ThisStore(storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object), new ConnectionAddress(), licenseServiceMock.Object, NobodyUsesAnyConnection(), new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object), new ConnectionAddress()));
+                offeredTrackersMock.Object, workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), ConnectionChangesOver.ThisStore(storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object, offeredTrackersMock.Object), new ConnectionAddress(), licenseServiceMock.Object, NobodyUsesAnyConnection(), new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object), new ConnectionAddress(), offeredTrackersMock.Object));
         }
 
         private static IWorkTrackingSystemConnectionUsage NobodyUsesAnyConnection()
@@ -742,7 +770,7 @@ namespace Lighthouse.Backend.Tests.API
                 [17] = [new FollowerGroup([ConnectionDefaultSetting.DependencyFieldForPortfolios, ConnectionDefaultSetting.EstimationForPortfolios], 1)],
             });
             var subject = new WorkTrackingSystemConnectionsController(
-                offeredTrackersMock.Object, workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), ConnectionChangesOver.ThisStore(storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object), new ConnectionAddress(), licenseServiceMock.Object, usage.Object, new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object), new ConnectionAddress()));
+                offeredTrackersMock.Object, workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), ConnectionChangesOver.ThisStore(storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object, offeredTrackersMock.Object), new ConnectionAddress(), licenseServiceMock.Object, usage.Object, new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object), new ConnectionAddress(), offeredTrackersMock.Object));
 
             var result = subject.GetWorkTrackingSystemConnections();
 

@@ -131,6 +131,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             InPlace("IConnectionAddress", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IConnectionCheck", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IConnectionKey", "TrackerIntegration", ContractAdmission.Seed),
+            InPlace("IOfferedTrackers", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IConnectionCredentials", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("CredentialReentry", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IUnitStore", "OrganisationSetup", ContractAdmission.Seed),

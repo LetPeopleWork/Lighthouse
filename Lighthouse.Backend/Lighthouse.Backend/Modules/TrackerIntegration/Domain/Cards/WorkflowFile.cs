@@ -60,7 +60,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
         internal static WorkflowFileVerdict.Refused CannotBeUsed(string path, string reason) => new($"{path} cannot be used: {reason}.");
 
         internal static WorkflowFileVerdict.Refused NotAWorkflowFile(string path)
-            => new($"{path} is not a workflow file. A workflow file is called {FileName}, and its header has `key` and `states`.");
+            => new($"{path} is not a workflow file. A workflow file is called {FileName}, and its header has `key` and `states`.", IsAnotherFile: true);
 
         private static bool IsAWorkflow(HeaderValue.Fields header) => header.TextOf("key") is not null && header.ValueOf("states") is not null;
 

@@ -11,9 +11,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
     internal static class ConnectionChangesOver
     {
         public static ConnectionChanges TheseSaves(IConnectionSaveService saves, IWorkTrackingConnectorFactory connectors, ILicenseService licence)
-            => new(saves, Mock.Of<IConnectionStore>(), new PredefinedAdditionalFields(connectors), new ConnectionAddress(), new ConnectionLicence(licence));
+            => new(saves, Mock.Of<IConnectionStore>(), new PredefinedAdditionalFields(connectors), new ConnectionAddress(), new ConnectionLicence(licence), Mock.Of<IOfferedTrackers>());
 
-        public static ConnectionChanges ThisStore(IConnectionStore store, IWorkTrackingConnectorFactory connectors, ILicenseService licence)
-            => new(Mock.Of<IConnectionSaveService>(), store, new PredefinedAdditionalFields(connectors), new ConnectionAddress(), new ConnectionLicence(licence));
+        public static ConnectionChanges ThisStore(IConnectionStore store, IWorkTrackingConnectorFactory connectors, ILicenseService licence, IOfferedTrackers? offeredTrackers = null)
+            => new(Mock.Of<IConnectionSaveService>(), store, new PredefinedAdditionalFields(connectors), new ConnectionAddress(), new ConnectionLicence(licence), offeredTrackers ?? Mock.Of<IOfferedTrackers>());
     }
 }

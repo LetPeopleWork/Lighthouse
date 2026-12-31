@@ -17,11 +17,19 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
             this.paths = new HashSet<string>(paths, StringComparer.Ordinal);
             this.branch = branch;
             this.verdicts = verdicts;
+            Mistakes = [.. verdicts.OrderBy(entry => entry.Key, StringComparer.Ordinal)
+                .Select(entry => entry.Value)
+                .OfType<WorkflowFileVerdict.Refused>()
+                .Where(refused => !refused.IsAnotherFile)
+                .Select(refused => refused.Message)];
             Usable = [.. verdicts.Values.OfType<WorkflowFileVerdict.Usable>().Select(verdict => verdict.File).OrderBy(file => file.Path, StringComparer.Ordinal)];
         }
 
         /// <summary>The files a unit can read, in the order of their paths.</summary>
         public IReadOnlyList<WorkflowFile> Usable { get; }
+
+        /// <summary>Why the files that are meant to be workflow files cannot be used. Prose in a file of that name is no mistake.</summary>
+        public IReadOnlyList<string> Mistakes { get; }
 
         /// <summary>
         /// Takes the paths of every file in the repository and the files called <c>workflow.md</c>, together with the branch of

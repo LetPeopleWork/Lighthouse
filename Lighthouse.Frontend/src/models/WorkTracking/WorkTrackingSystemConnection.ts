@@ -4,7 +4,7 @@ import type { IWorkTrackingSystemOption } from "./WorkTrackingSystemOption";
 import type { IWriteBackMappingDefinition } from "./WriteBackMappingDefinition";
 
 export type WorkTrackingSystemType =
-	"Jira" | "AzureDevOps" | "Linear" | "Csv" | "ServiceNow";
+	"Jira" | "AzureDevOps" | "Linear" | "Csv" | "ServiceNow" | "KanbanAsCode";
 
 export const AuthenticationMethodKeys = {
 	AzureDevOpsPat: "ado.pat",
@@ -14,6 +14,8 @@ export const AuthenticationMethodKeys = {
 	JiraOAuth: "jira.oauth",
 	LinearApiKey: "linear.apikey",
 	ServiceNowBasic: "servicenow.basic",
+	KanbanAsCodeOpen: "kanbanascode.open",
+	KanbanAsCodeToken: "kanbanascode.token",
 	None: "none",
 } as const;
 
@@ -222,6 +224,8 @@ export class WorkTrackingSystemConnection
 				return "CSV File Content";
 			case "ServiceNow":
 				return "ServiceNow Query";
+			case "KanbanAsCode":
+				return "Workflow file";
 			default:
 				return "Query";
 		}

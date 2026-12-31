@@ -30,6 +30,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 
             public sealed record OptionsLeftOut : NotAccepted;
 
+            /// <summary>Only for a connection being created: a stored one keeps its tracker.</summary>
+            public sealed record TrackerNotOffered(string Reason) : NotAccepted;
+
             public sealed record MappingsRefused(IReadOnlyList<string> Reasons) : NotAccepted;
 
             public sealed record FieldsInUse(IReadOnlyList<AdditionalFieldInUse> Fields) : NotAccepted;

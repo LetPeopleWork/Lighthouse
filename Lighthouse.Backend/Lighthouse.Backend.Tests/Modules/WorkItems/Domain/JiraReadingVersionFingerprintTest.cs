@@ -27,6 +27,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
             [WorkTrackingSystems.Linear] = ("84866d55cd6efc072cafa3778f552239", "d598704e4cb277f4c2130ce7019d2cae"),
             [WorkTrackingSystems.Csv] = ("fa04b1f34de09f03ffc3e6b499c96c9b", "b3ab6134323d977db36b76e1cf86c1cb"),
             [WorkTrackingSystems.ServiceNow] = ("120a72199f268e6cc33a517ef1836092", "22ad2181303e509bf52ed10e725637c5"),
+            [WorkTrackingSystems.KanbanAsCode] = ("8dc81aa523d04d56bd232b3c5650fa19", "f9eee24ba523caf4a36c1fa39f5cb65e"),
         };
 
         private const string AJiraTeamsFingerprintBeforeTheUpgrade = "550c254f514ed280b0950bf6930cfc58";
@@ -147,6 +148,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Domain
                     WorkTrackingSystems.Jira => AuthenticationMethodKeys.JiraCloud,
                     WorkTrackingSystems.AzureDevOps => AuthenticationMethodKeys.AzureDevOpsPat,
                     WorkTrackingSystems.ServiceNow => AuthenticationMethodKeys.ServiceNowBasic,
+                    WorkTrackingSystems.KanbanAsCode => AuthenticationMethodKeys.KanbanAsCodeOpen,
                     WorkTrackingSystems.Csv => AuthenticationMethodKeys.None,
                     _ => AuthenticationMethodKeys.LinearApiKey,
                 },

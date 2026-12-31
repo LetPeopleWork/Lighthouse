@@ -15,7 +15,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
                 WorkTrackingSystems.ServiceNow => place == ProposalPlace.Leaf ? ["Incident"] : [],
                 WorkTrackingSystems.Jira => Pick(place, ["Story", "Bug"], ["Epic"]),
                 WorkTrackingSystems.AzureDevOps => Pick(place, ["User Story", "Bug"], ["Feature"]),
-                WorkTrackingSystems.Linear or WorkTrackingSystems.Csv => [],
+                WorkTrackingSystems.Linear or WorkTrackingSystems.Csv or WorkTrackingSystems.KanbanAsCode => [],
                 _ => throw new ArgumentOutOfRangeException(
                     nameof(tracker),
                     tracker,

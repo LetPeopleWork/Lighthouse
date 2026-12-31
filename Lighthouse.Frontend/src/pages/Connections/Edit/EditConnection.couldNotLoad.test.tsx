@@ -59,6 +59,7 @@ const theConnection = {
 		grantedRights: null,
 		needsReconnect: false,
 		needsConsent: false,
+		methods: signInMethods,
 	},
 	options: [{ ...theUrl, value: "https://x.test", secretState: null }],
 	usedBy: { leafUnits: 0, upperUnits: 0 },

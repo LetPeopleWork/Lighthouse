@@ -61,11 +61,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain.Mapping
         public MappingOrigin OriginOf(LevelId level)
             => originByLevel.TryGetValue(level, out var origin) ? origin : MappingOrigin.FilledFromUnits;
 
-        // Linear has no item types: a unit there reads every item its query returns.
-        public static bool UsesItemTypes(WorkTrackingSystems tracker) => tracker != WorkTrackingSystems.Linear;
+        // Linear has no item types, so a unit there reads every item its query returns. A card may have a type, but the
+        // workflow file alone says which cards belong together.
+        public static bool UsesItemTypes(WorkTrackingSystems tracker) => tracker is not (WorkTrackingSystems.Linear or WorkTrackingSystems.KanbanAsCode);
 
         // A Jira, Azure DevOps or CSV query is narrowed by its item types, so a unit there with none would fetch
-        // nothing and lose its data; ServiceNow and Linear read what their query returns.
+        // nothing and lose its data; the other trackers read
+        // what their query returns.
         public static bool NeedsItemTypes(WorkTrackingSystems tracker, IReadOnlyCollection<string> types)
             => types.Count == 0 && tracker is WorkTrackingSystems.Jira or WorkTrackingSystems.AzureDevOps or WorkTrackingSystems.Csv;
 

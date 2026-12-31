@@ -139,6 +139,7 @@ it.each([
 					grantedRights,
 					needsReconnect: false,
 					needsConsent: false,
+					methods: [],
 				},
 				options: [],
 			},
@@ -150,6 +151,23 @@ it.each([
 		expect(connection?.grantedRights).toBe(shown);
 	},
 );
+
+const theWaysToSignIn = [
+	{
+		key: "ado.oauth",
+		displayName: "Azure DevOps (OAuth)",
+		isPremium: true,
+		options: [
+			{
+				key: "Url",
+				displayName: "Organization URL",
+				isSecret: false,
+				isOptional: false,
+				isAddress: true,
+			},
+		],
+	},
+];
 
 it("reads a stored connection in the words of the form, a secret without its value and with whether it can still be read", async () => {
 	theServerAnswers({
@@ -163,6 +181,7 @@ it("reads a stored connection in the words of the form, a secret without its val
 				grantedRights: "READ_AND_WRITE",
 				needsReconnect: true,
 				needsConsent: false,
+				methods: theWaysToSignIn,
 			},
 			options: [
 				{
@@ -189,6 +208,7 @@ it("reads a stored connection in the words of the form, a secret without its val
 		concurrencyToken: "v1",
 		authenticationMethodKey: "ado.oauth",
 		grantedRights: "ReadAndWrite",
+		availableAuthenticationMethods: theWaysToSignIn,
 		requiresReconnect: true,
 		needsWriteConsent: false,
 		options: [

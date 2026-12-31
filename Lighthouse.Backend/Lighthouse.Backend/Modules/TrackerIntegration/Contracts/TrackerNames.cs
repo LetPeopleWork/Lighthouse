@@ -12,6 +12,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
             WorkTrackingSystems.Linear => Tracker.Linear,
             WorkTrackingSystems.Csv => Tracker.Csv,
             WorkTrackingSystems.ServiceNow => Tracker.ServiceNow,
+            WorkTrackingSystems.KanbanAsCode => Tracker.KanbanAsCode,
         };
 
         public static WorkTrackingSystems ToModel(this Tracker tracker) => tracker switch
@@ -21,6 +22,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
             Tracker.Linear => WorkTrackingSystems.Linear,
             Tracker.Csv => WorkTrackingSystems.Csv,
             Tracker.ServiceNow => WorkTrackingSystems.ServiceNow,
+            Tracker.KanbanAsCode => WorkTrackingSystems.KanbanAsCode,
         };
 #pragma warning restore CS8524
     }

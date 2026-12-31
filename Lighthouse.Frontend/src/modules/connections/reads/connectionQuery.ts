@@ -12,6 +12,18 @@ export const connectionQuery = graphql(`
 				grantedRights
 				needsReconnect
 				needsConsent
+				methods {
+					key
+					displayName
+					isPremium
+					options {
+						key
+						displayName
+						isSecret
+						isOptional
+						isAddress
+					}
+				}
 			}
 			options {
 				key

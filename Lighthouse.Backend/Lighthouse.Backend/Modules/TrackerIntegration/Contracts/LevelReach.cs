@@ -23,6 +23,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
             // Its tables carry no parent record that work could roll up over.
             WorkTrackingSystems.ServiceNow => new UpTo(LevelPosition.Leaf),
 
+            // A card can name its parent, but the cards of a level above the leaf units are not read yet.
+            WorkTrackingSystems.KanbanAsCode => new UpTo(LevelPosition.Leaf),
+
             // Issues and the projects above them; its initiatives are not read.
             WorkTrackingSystems.Linear => new UpTo(LevelPosition.RightAboveTheLeaf),
 

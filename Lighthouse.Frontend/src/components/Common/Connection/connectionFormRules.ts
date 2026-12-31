@@ -196,23 +196,6 @@ export const fieldsOfStoredConnection = (
 	};
 };
 
-/** The connection with the ways its tracker offers to sign in, which the server tells per tracker. */
-export const withItsSignIns = <
-	TConnection extends Pick<IWorkTrackingSystemConnection, "workTrackingSystem">,
->(
-	connection: TConnection,
-	trackers: readonly Pick<
-		IWorkTrackingSystemConnection,
-		"workTrackingSystem" | "availableAuthenticationMethods"
-	>[],
-) => ({
-	...connection,
-	availableAuthenticationMethods: trackers.find(
-		({ workTrackingSystem }) =>
-			workTrackingSystem === connection.workTrackingSystem,
-	)?.availableAuthenticationMethods,
-});
-
 export const withValue = (
 	options: IWorkTrackingSystemOption[],
 	key: string,

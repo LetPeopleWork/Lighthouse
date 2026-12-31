@@ -5,12 +5,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
     {
         public const string Extension = ".md";
 
-        public string Name => Path[(Path.LastIndexOf('/') + 1)..];
+        public string Name => NameOf(Path);
 
         /// <summary>The path of the folder the file is in, empty for the root of the repository.</summary>
         public string Folder => FolderOf(Path);
 
         public static string FolderOf(string path) => path[..Math.Max(path.LastIndexOf('/'), 0)];
+
+        public static string NameOf(string path) => path[(path.LastIndexOf('/') + 1)..];
 
         /// <summary>A file names an item when its name is the ID, or begins with the ID and a hyphen.</summary>
         public bool Names(string id)

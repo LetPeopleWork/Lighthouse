@@ -26,6 +26,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
         // ServiceNow
         public const string ServiceNowBasic = "servicenow.basic";
 
+        // Kanban as Code
+        public const string KanbanAsCodeOpen = "kanbanascode.open";
+
+        public const string KanbanAsCodeToken = "kanbanascode.token";
+
         // No authentication (e.g., CSV)
         public const string None = "none";
 
@@ -38,6 +43,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                 WorkTrackingSystems.Linear => LinearApiKey,
                 WorkTrackingSystems.Csv => None,
                 WorkTrackingSystems.ServiceNow => ServiceNowBasic,
+                WorkTrackingSystems.KanbanAsCode => KanbanAsCodeOpen,
                 _ => throw new NotSupportedException($"No default authentication method for {system}")
             };
         }

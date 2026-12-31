@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         private const string TrackerIntegrationAdapters = @"^Lighthouse\.Backend\.Modules\.TrackerIntegration\.Adapters(\.|$)";
 
         // Tracker integration publishes these ports so that other contexts read, write and check connections through it, add fields of their own to a connection, register the fields a tracker contributes by itself, and the
-        // levels each tracker can fill, so that other contexts offer only those; an edge into any of them is the intended use of
+        // levels each tracker can fill and the trackers a person may choose, so that other contexts offer only those; an edge into any of them is the intended use of
         // the module, not a crossing. Matched by full name, as the leading negative look-ahead tells the
         // rule, so any other type of Contracts or Application stays counted.
         private static readonly string[] ThePublishedConnectionPorts =
@@ -57,6 +57,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionKey",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionReader",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IConnectionStore",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IOfferedTrackers",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.IPredefinedAdditionalFields",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.LevelReach",
             "Lighthouse.Backend.Modules.TrackerIntegration.Contracts.Tracker",

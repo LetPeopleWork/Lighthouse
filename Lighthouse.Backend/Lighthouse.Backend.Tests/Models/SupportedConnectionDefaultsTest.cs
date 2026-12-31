@@ -27,7 +27,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             WorkTrackingSystems.Jira or WorkTrackingSystems.AzureDevOps => true,
             WorkTrackingSystems.Csv => OfferedOnCsv.Contains(setting),
-            WorkTrackingSystems.Linear or WorkTrackingSystems.ServiceNow => false,
+            WorkTrackingSystems.Linear or WorkTrackingSystems.ServiceNow or WorkTrackingSystems.KanbanAsCode => false,
             _ => throw new InvalidOperationException($"Decide what a {tracker} connection offers as defaults."),
         };
 

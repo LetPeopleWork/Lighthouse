@@ -8,5 +8,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
         Linear,
         Csv,
         ServiceNow,
+        KanbanAsCode,
     }
 }

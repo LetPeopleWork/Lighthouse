@@ -6,6 +6,8 @@ namespace Lighthouse.Backend.API.DTO
     {
         private const string FreeTextInput = "freetext";
 
+        private const string WorkflowFileKey = "kanbanascode.workflowfile";
+
         public string Key { get; set; } = string.Empty;
 
         public string DisplayLabel { get; set; } = string.Empty;
@@ -82,6 +84,15 @@ namespace Lighthouse.Backend.API.DTO
                     Placeholder = "active=true^priority=1",
                     HelpText = "To get an encoded query, filter a list in ServiceNow, right-click the filter breadcrumb, and choose Copy query",
                 },
+                WorkTrackingSystems.KanbanAsCode => new DataRetrievalSchemaDto
+                {
+                    Key = WorkflowFileKey,
+                    DisplayLabel = "Workflow file",
+                    InputKind = FreeTextInput,
+                    IsRequired = true,
+                    IsWorkItemTypesRequired = false,
+                    Placeholder = "features/workflow.md",
+                },
                 _ => new DataRetrievalSchemaDto
                 {
                     Key = "query",
@@ -137,6 +148,14 @@ namespace Lighthouse.Backend.API.DTO
                 {
                     Key = "servicenow.query",
                     DisplayLabel = "Not supported for ServiceNow",
+                    InputKind = "none",
+                    IsRequired = false,
+                    IsWorkItemTypesRequired = false,
+                },
+                WorkTrackingSystems.KanbanAsCode => new DataRetrievalSchemaDto
+                {
+                    Key = WorkflowFileKey,
+                    DisplayLabel = "Not supported for Kanban as Code",
                     InputKind = "none",
                     IsRequired = false,
                     IsWorkItemTypesRequired = false,

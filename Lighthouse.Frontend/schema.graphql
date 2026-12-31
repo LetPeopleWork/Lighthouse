@@ -223,6 +223,7 @@ type ConnectionSignIn {
   needsReconnect: Boolean!
   grantedRights: GrantedRights
   needsConsent: Boolean!
+  methods: [SignInMethod!]!
 }
 
 type ConnectionUsage {
@@ -1407,6 +1408,7 @@ enum Tracker {
   LINEAR
   CSV
   SERVICE_NOW
+  KANBAN_AS_CODE
 }
 
 enum TrackerSignInRefusalReason {

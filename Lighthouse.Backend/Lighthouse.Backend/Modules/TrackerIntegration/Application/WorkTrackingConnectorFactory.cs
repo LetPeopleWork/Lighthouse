@@ -32,6 +32,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                 WorkTrackingSystems.Linear => serviceProvider.GetRequiredService<ILinearWorkTrackingConnector>(),
                 WorkTrackingSystems.Csv => serviceProvider.GetRequiredService<CsvWorkTrackingConnector>(),
                 WorkTrackingSystems.ServiceNow => serviceProvider.GetRequiredService<IServiceNowWorkTrackingConnector>(),
+                WorkTrackingSystems.KanbanAsCode => serviceProvider.GetRequiredService<IKanbanAsCodeWorkTrackingConnector>(),
                 _ => throw new NotSupportedException()
             };
 

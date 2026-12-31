@@ -70,6 +70,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                     return GetOptionsForCsv();
                 case WorkTrackingSystems.ServiceNow:
                     return GetOptionsForServiceNow();
+                case WorkTrackingSystems.KanbanAsCode:
+                    return GetOptionsForKanbanAsCode();
                 default:
                     throw new NotSupportedException("Selected Work Tracking System is Not Supported");
             }
@@ -298,6 +300,36 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                 new WorkTrackingSystemConnectionOption
                 {
                     Key = ServiceNowWorkTrackingOptionNames.Password,
+                    Value = string.Empty,
+                    IsSecret = true,
+                    IsOptional = false,
+                }
+            ];
+        }
+
+        private static List<WorkTrackingSystemConnectionOption> GetOptionsForKanbanAsCode()
+        {
+            return
+            [
+                new WorkTrackingSystemConnectionOption
+                {
+                    Key = CardRepositoryOptionNames.Address,
+                    Value = string.Empty,
+                    IsSecret = false,
+                    IsOptional = false,
+                },
+
+                new WorkTrackingSystemConnectionOption
+                {
+                    Key = CardRepositoryOptionNames.Branch,
+                    Value = string.Empty,
+                    IsSecret = false,
+                    IsOptional = true,
+                },
+
+                new WorkTrackingSystemConnectionOption
+                {
+                    Key = CardRepositoryOptionNames.AccessToken,
                     Value = string.Empty,
                     IsSecret = true,
                     IsOptional = false,

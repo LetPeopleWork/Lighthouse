@@ -109,6 +109,10 @@ describe("usageDataWorkTrackingSystemFor", () => {
 	] as const)("discloses %s as itself", (system) => {
 		expect(usageDataWorkTrackingSystemFor(system)).toBe(system);
 	});
+
+	it("says nothing about a tracker that is not offered to users yet", () => {
+		expect(usageDataWorkTrackingSystemFor("KanbanAsCode")).toBeNull();
+	});
 });
 
 describe("usageDataReportTemplateOf", () => {

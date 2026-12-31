@@ -78,6 +78,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "GitConversation",
             "GitOverHttp",
             "ICardRepositoryReader",
+            "KanbanAsCodeConnector",
             "KanbanAsCodeReadException",
             "RepositoryFile",
         ];

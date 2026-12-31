@@ -62,6 +62,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         public static KanbanAsCodeReadException NoSuchBranch(string branch)
             => new("no_such_branch", $"There is no branch '{branch}' in this repository.");
 
+        public static KanbanAsCodeReadException NoWorkflowFile()
+            => new("no_workflow_file", "No workflow file found in this repository.");
+
+        public static KanbanAsCodeReadException WorkflowFileRefused(string reason) => new("workflow_file_refused", reason);
+
         public static KanbanAsCodeReadException NoTemporaryFolder()
             => new("no_temporary_folder", "The server cannot write to its folder for temporary files, which Lighthouse needs to read a repository. The log of Lighthouse names the folder.");
 

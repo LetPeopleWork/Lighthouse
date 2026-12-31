@@ -8,7 +8,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
         IConnectionReader connectionReader,
         IConnectionCredentials connectionCredentials,
         IConnectionCheck connectionCheck,
-        IConnectionAddress connectionAddress)
+        IConnectionAddress connectionAddress,
+        IOfferedTrackers offeredTrackers)
         : IConnectionValidationService
     {
         public async Task<ConnectionValidationResult?> Validate(ConnectionToCheck entered)
@@ -32,7 +33,13 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
 
         public async Task<ConnectionValidationResult> Validate(WorkTrackingSystemConnection proposed)
         {
-            if (proposed.Id != 0 && connectionReader.Find(proposed.Id) is { } stored)
+            var stored = proposed.Id == 0 ? null : connectionReader.Find(proposed.Id);
+            if (stored?.WorkTrackingSystem != proposed.WorkTrackingSystem && offeredTrackers.RefusalOf(proposed.WorkTrackingSystem) is { } notOffered)
+            {
+                return ConnectionValidationResult.Failure("tracker_not_offered", notOffered);
+            }
+
+            if (stored is not null)
             {
                 switch (connectionCredentials.Judge(stored, proposed))
                 {

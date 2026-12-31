@@ -208,7 +208,15 @@ const theServer = ({
 	connectionsApi.getConnection.mockImplementation((id) => {
 		const stored = configured.find((connection) => connection.id === id);
 		return Promise.resolve(
-			stored ? { ...stored, id, concurrencyToken: "v1" } : null,
+			stored
+				? {
+						...stored,
+						id,
+						concurrencyToken: "v1",
+						availableAuthenticationMethods:
+							stored.availableAuthenticationMethods ?? [],
+					}
+				: null,
 		);
 	});
 	connectionsApi.checkConnection.mockResolvedValue({ isValid: true });

@@ -1,0 +1,106 @@
+using System.Diagnostics;
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Validation;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards;
+using Lighthouse.Backend.Platform.Encryption;
+
+namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode
+{
+    /// <summary>
+    /// Reads work from a git repository that keeps one markdown file per item. It only reads: nothing is ever written to the
+    /// repository.
+    /// </summary>
+    public sealed class KanbanAsCodeConnector(ICardRepositoryReader repositories, ICryptoService cryptoService) : IKanbanAsCodeWorkTrackingConnector
+    {
+        public bool SupportsTransitionHistory(WorkTrackingSystemConnection connection) => true;
+
+        public IReadOnlyList<AdditionalFieldDefinition> GetPredefinedAdditionalFields(WorkTrackingSystemConnection connection) => [];
+
+        public Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
+            => throw new InvalidOperationException("Cards are not read into a unit yet.");
+
+        public Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection) => VerdictOf(async () =>
+        {
+            var (_, workflows) = await Read(connection, CancellationToken.None);
+            _ = UsableIn(workflows);
+        });
+
+        public Task<ConnectionValidationResult> ValidateTeamSettings(TeamOnItsConnection team)
+            => throw new InvalidOperationException("Cards are not read into a unit yet.");
+
+        public Task<ConnectionValidationResult> ValidatePortfolioSettings(PortfolioOnItsConnection portfolio)
+            => Task.FromResult(ConnectionValidationResult.Failure(
+                "level_not_supported",
+                "Kanban as Code can only be read by units on the lowest level so far. Choose another connection for this one."));
+
+        public async Task<IEnumerable<Board>> GetBoards(WorkTrackingSystemConnection workTrackingSystemConnection)
+        {
+            var (_, workflows) = await Read(workTrackingSystemConnection, CancellationToken.None);
+            return UsableIn(workflows).Select(file => new Board { Id = file.Path, Name = $"{file.Path} ({file.Key})" });
+        }
+
+        public async Task<BoardInformation> GetBoardInformation(WorkTrackingSystemConnection workTrackingSystemConnection, string boardId)
+        {
+            var (_, workflows) = await Read(workTrackingSystemConnection, CancellationToken.None);
+            var workflow = TheFileAt(boardId, workflows);
+            return new BoardInformation
+            {
+                DataRetrievalValue = workflow.Path,
+                ToDoStates = NamesIn(StateCategories.ToDo),
+                DoingStates = NamesIn(StateCategories.Doing),
+                DoneStates = NamesIn(StateCategories.Done),
+            };
+
+            IEnumerable<string> NamesIn(StateCategories category)
+                => workflow.States.Where(state => state.Category == category).Select(state => state.Name);
+        }
+
+        private static async Task<ConnectionValidationResult> VerdictOf(Func<Task> read)
+        {
+            try
+            {
+                await read();
+                return ConnectionValidationResult.Success();
+            }
+            catch (KanbanAsCodeReadException refused)
+            {
+                return refused.Verdict;
+            }
+        }
+
+        private static IReadOnlyList<WorkflowFile> UsableIn(WorkflowFiles workflows) => workflows switch
+        {
+            { Usable.Count: > 0 } => workflows.Usable,
+            { Mistakes.Count: > 0 } => throw KanbanAsCodeReadException.WorkflowFileRefused(string.Join(" ", workflows.Mistakes)),
+            _ => throw KanbanAsCodeReadException.NoWorkflowFile(),
+        };
+
+        private static WorkflowFile TheFileAt(string path, WorkflowFiles workflows) => workflows.At(path) switch
+        {
+            WorkflowFileVerdict.Usable usable => usable.File,
+            WorkflowFileVerdict.Refused refused => throw KanbanAsCodeReadException.WorkflowFileRefused(refused.Message),
+            var other => throw new UnreachableException($"No answer is written for {other}."),
+        };
+
+        private async Task<(IReadOnlyList<RepositoryFile> MarkdownFiles, WorkflowFiles Workflows)> Read(WorkTrackingSystemConnection connection, CancellationToken cancellationToken)
+        {
+            var branch = ValueOf(connection, CardRepositoryOptionNames.Branch).Trim();
+            var address = CardRepositoryAddress.From(ValueOf(connection, CardRepositoryOptionNames.Address), TokenOf(connection));
+            var files = await repositories.ReadAsync(address, branch, cancellationToken);
+            var candidates = files.MarkdownFiles.Where(file => CardFile.NameOf(file.Path) == WorkflowFile.FileName).Select(CardHeaderReader.Read);
+            return (files.MarkdownFiles, WorkflowFiles.From(files.Paths, candidates, branch));
+        }
+
+        // A token left over from another way to sign in must not travel with a connection that says it has none.
+        private string? TokenOf(WorkTrackingSystemConnection connection)
+            => connection.AuthenticationMethodKey == AuthenticationMethodKeys.KanbanAsCodeToken
+                && ValueOf(connection, CardRepositoryOptionNames.AccessToken) is { Length: > 0 } sealedToken
+                    ? cryptoService.Decrypt(sealedToken)
+                    : null;
+
+        private static string ValueOf(WorkTrackingSystemConnection connection, string key)
+            => connection.Options.Find(option => option.Key == key)?.Value ?? string.Empty;
+    }
+}
