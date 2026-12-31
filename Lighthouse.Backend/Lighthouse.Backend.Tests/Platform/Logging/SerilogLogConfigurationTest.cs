@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
         [Test]
         public void CreateConfiguration_StartsAtInformation_WhateverIsConfigured()
         {
-            var subject = CreateSubject(SetupConfiguration("Error"));
+            var subject = CreateSubject(SetupConfiguration(configuredLevel: "Error"));
 
             Assert.That(subject.CurrentLogLevel, Is.EqualTo("Information"));
         }
@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
         {
             var logLevel = "Warning";
 
-            var config = SetupConfiguration("");
+            var config = SetupConfiguration();
             var subject = CreateSubject(config);
 
             subject.SetLogLevel(logLevel);
@@ -44,9 +44,10 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
         {
             var expectedLogLevel = "Information";
 
-            var config = SetupConfiguration("Warning");
+            var config = SetupConfiguration();
             var subject = CreateSubject(config);
 
+            subject.SetLogLevel("Error");
             subject.SetLogLevel("This is not the best log level in the world - this is just a tribute...");
 
             Assert.That(subject.CurrentLogLevel, Is.EqualTo(expectedLogLevel));
@@ -61,7 +62,7 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
         [TestCase(LogEventLevel.Fatal)]
         public void GetSupportedLogLevel_SupportsAllSerilogLogLevels(LogEventLevel logLevel)
         {
-            var config = SetupConfiguration("Warning");
+            var config = SetupConfiguration();
             var subject = CreateSubject(config);
 
             var supportedLogLevels = subject.SupportedLogLevels;
@@ -72,7 +73,7 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
         [Test]
         public void GetLogs_NoLogFiles_ReturnsLogsNotFound()
         {
-            var config = SetupConfiguration("Warning");
+            var config = SetupConfiguration();
             fileSystemMock
                 .Setup(fs => fs.GetFiles(It.IsAny<string>(), "*.txt"))
                 .Returns([]);
@@ -91,7 +92,7 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
             var logFilePath = "log-20240721.txt";
             var logFileContent = "Log content";
 
-            var config = SetupConfiguration("Warning", logFolder);
+            var config = SetupConfiguration(logFolder);
 
             fileSystemMock
                 .Setup(fs => fs.GetFiles(It.IsAny<string>(), "*.txt"))
@@ -190,7 +191,7 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
 
         private SerilogLogConfiguration ASubjectWhoseNewestLogHolds(string content)
         {
-            var config = SetupConfiguration("Warning", "./logs/log-.txt");
+            var config = SetupConfiguration("./logs/log-.txt");
 
             fileSystemMock
                 .Setup(fs => fs.GetFiles(It.IsAny<string>(), "*.txt"))
@@ -206,7 +207,7 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
         [Test]
         public void GetLogs_FileOperationException_ReturnsLogsNotFound()
         {
-            var config = SetupConfiguration("Warning");
+            var config = SetupConfiguration();
 
             fileSystemMock
                 .Setup(fs => fs.GetFiles(It.IsAny<string>(), "*.txt"))
@@ -222,7 +223,7 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
         [Test]
         public void LogPath_AFileSinkIsConfigured_IsTheFolderItWritesTo()
         {
-            var subject = CreateSubject(SetupConfiguration("Warning", "./logs/log-.txt"));
+            var subject = CreateSubject(SetupConfiguration("./logs/log-.txt"));
 
             Assert.That(subject.LogPath, Does.EndWith("logs"));
         }
@@ -258,14 +259,12 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
         private static IConfiguration AConfigurationWithoutAFileSink()
             => TestConfiguration.SetupTestConfiguration(new Dictionary<string, string?>
             {
-                { "Serilog:MinimumLevel:Default", "Warning" },
                 { "Serilog:WriteTo:0:Name", "Console" },
             });
 
         private static IConfiguration AFileSinkWithoutAPath()
             => TestConfiguration.SetupTestConfiguration(new Dictionary<string, string?>
             {
-                { "Serilog:MinimumLevel:Default", "Warning" },
                 { "Serilog:WriteTo:0:Name", "File" },
             });
 
@@ -274,11 +273,11 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
             return new SerilogLogConfiguration(config, fileSystemMock.Object);
         }
 
-        private IConfiguration SetupConfiguration(string logLevel, string logsFolder = "/logs")
+        private IConfiguration SetupConfiguration(string logsFolder = "/logs", string? configuredLevel = null)
         {
             var inMemorySettings = new Dictionary<string, string?>
             {
-                { "Serilog:MinimumLevel:Default", logLevel },
+                { "Serilog:MinimumLevel:Default", configuredLevel },
                 { "Serilog:WriteTo:0:Name", "File" },
                 { "Serilog:WriteTo:0:Args:path", logsFolder },
             };

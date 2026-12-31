@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Platform.Logging
             catch (Exception ex)
             {
                 // Nothing is saved now: it could overwrite a level that was chosen and is only unreadable for the moment.
-                logger.LogError(ex, "The saved log level could not be read from the database. The configured level, or else {Level}, applies until the next start.", LevelWhenNoneIsGiven);
+                logger.LogError(ex, "The saved log level could not be read from the database. The configured level, or else {Level}, applies until the next start. Make the database reachable again, then restart Lighthouse.", LevelWhenNoneIsGiven);
                 logConfiguration.SetLogLevel(ConfiguredLevel() ?? LevelWhenNoneIsGiven);
                 return;
             }
