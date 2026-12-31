@@ -6,6 +6,8 @@
 **Decider**: Morgan (Solution Architect)
 **Relationship to prior ADRs**: follows ADR-015/016/017 (`WorkItemStateTransition` placement + capture-dispatch) as the transition-capture precedent and ADR-027 / Epic 5121 (domain-event bus — the memory note "prefer the domain-event bus on changes"). README L1 (Lighthouse-side per-sync capture) governs. Resolves DISCUSS D-CAPTURE, D5, D6.
 
+**Amended (2026-12-31)**: an item that is already blocked when Lighthouse first sees it now gets a spell dated that refresh, on every level, so that every level behaves the same, the item keeps its place in past lists and it can become stale. The rule is no longer an edge between two refreshes: at every refresh an item has an open spell exactly while it is blocked and not finished, judged for everything the unit holds. Statements below that such an item has no start, or that the events fire only on a change of the verdict, describe the earlier rule.
+
 ---
 
 ## Context
@@ -50,7 +52,7 @@ Leave is a domain EVENT (not inline detection) because: (a) the codebase is stan
 ### 3. "blocked \<N>d" (current spell) and first-observation "—" derivation
 
 - Per-item blocked duration = `now − EnteredAt` of the item's OPEN spell (`LeftAt == null`). Surfaced on `WorkItemDto` as a new field `blockedSince : DateTime?` (the open spell's `EnteredAt`, or null) — the FE computes the day count with the SAME day convention the time-in-state badge uses (ADR-026 day-count consistency), and renders "blocked Nd" + an "Approximate — based on sync cadence" tooltip.
-- **First-observation "—"**: an item already blocked at release has NO captured open spell (the `WorkItemBlocked` enter event only fires on a false→true edge, which never occurred for an already-blocked item). `blockedSince` is null ⇒ the FE renders "—" until the next edge-transition establishes a baseline (twin of the time-in-state first-observation behaviour). The handler does NOT fabricate an `EnteredAt` for items blocked before capture began (honest, forward-only — consistent with the snapshot model in ADR-069).
+- **First-observation "—"** (replaced, see the amendment of 2026-12-31): an item already blocked at release has NO captured open spell (the `WorkItemBlocked` enter event only fires on a false→true edge, which never occurred for an already-blocked item). `blockedSince` is null ⇒ the FE renders "—" until the next edge-transition establishes a baseline (twin of the time-in-state first-observation behaviour). The handler does NOT fabricate an `EnteredAt` for items blocked before capture began (honest, forward-only — consistent with the snapshot model in ADR-069).
 - On unblock the open spell closes; `blockedSince` becomes null ⇒ the badge clears.
 
 `blockedSince` is an **additive** field on `WorkItemDto` (no client version gate per ADR-062's additive rule — see ADR-072).
@@ -81,7 +83,7 @@ Leave is a domain EVENT (not inline detection) because: (a) the codebase is stan
 **Positive**:
 - Symmetric enter/leave capture on the bus; per-item duration derives from the single `IsBlocked` definition (ADR-067) via the captured open spell.
 - `WorkItemUnblocked` is a reusable signal (future notifications, recorder cross-checks).
-- First-observation "—" is honest (no fabricated history), matching the established time-in-state and forward-only snapshot conventions.
+- `blockedSince` can be later than the true start for an item that was already blocked when first seen, never earlier.
 
 **Negative**:
 - Sync-cadence resolution: a block+unblock within one cadence collapses to one (or zero) captured spell — a documented L1 limitation, disclosed in the tooltip (R2). Re-block after a closed spell opens a NEW spell (current-spell semantics preserved).
@@ -96,7 +98,7 @@ Leave is a domain EVENT (not inline detection) because: (a) the codebase is stan
 
 - **Enter probe**: an integration test blocks a fixture item (rule match) on a sync, asserts a `WorkItemBlockedTransition` with `EnteredAt` = that sync and `LeftAt == null`, and `blockedSince` populated on the DTO.
 - **Leave probe**: the item stops matching on the next sync; assert `WorkItemUnblocked` is dispatched exactly once and the open spell closes (`LeftAt` set); `blockedSince` becomes null.
-- **First-observation probe**: an item already blocked when capture begins (no prior edge) has null `blockedSince` ⇒ "—"; the next genuine edge establishes the baseline.
+- **First-observation probe**: an item already blocked when Lighthouse first sees it has `blockedSince` = that refresh, and a second refresh keeps that date.
 - **Idempotency probe**: re-running the enter handler with an already-open spell is a no-op (no duplicate spell); the open-spell uniqueness is asserted.
 - **Re-block probe**: block → unblock (spell closes) → block again opens a NEW open spell; the badge reads the new spell's duration, not the old one.
 
@@ -109,7 +111,7 @@ Leave is a domain EVENT (not inline detection) because: (a) the codebase is stan
 | At most one open spell (`LeftAt == null`) per item | NUnit on the enter handler: second enter with an open spell is a no-op |
 | Enter via `WorkItemBlocked`, leave via `WorkItemUnblocked`, both on the dispatcher | NUnit dispatch test: false→true ⇒ one `WorkItemBlocked`; true→false ⇒ one `WorkItemUnblocked`; no inline spell mutation outside the handlers (ArchUnitNET) |
 | `blockedSince` derives only from `IsBlocked` items (ADR-067) | Property test: an item not matching the rule set has no open spell |
-| First-observation items show null `blockedSince` (no fabricated history) | NUnit: pre-capture-blocked item ⇒ null until the next edge |
+| An item first seen blocked is blocked since that refresh, on every level | NUnit: `RefreshesStayTheSameTest` |
 | Capture entity is NOT `WorkItemStateTransition` | ArchUnitNET: `WorkItemBlockedTransition` is a distinct owned entity |
 
 ---

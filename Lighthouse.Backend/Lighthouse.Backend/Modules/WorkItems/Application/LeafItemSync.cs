@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Events;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.Host;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 
@@ -34,11 +35,12 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             var events = new List<IDomainEvent>();
             foreach (var syncedItem in itemsWithTransitions)
             {
-                var newTransitions = transitionWriter.SyncStateTransitions(syncedItem.WithTransitions);
-                events.AddRange(refreshEvents.CollectDomainEvents(team.Team, syncedItem.Synced, newTransitions));
+                events.AddRange(transitionWriter.SyncStateTransitions(syncedItem)
+                    .Select(transition => new WorkItemTransitioned(syncedItem.PersistedItem.Id, transition.FromState, transition.ToState)));
             }
 
-            events.AddRange(refreshEvents.CollectStalenessEvents(team.Team, EverythingTheTeamStillHas(storedWorkItems, itemsWithTransitions, itemsRemovedThisCycle)));
+            var itemsStillHeld = EverythingTheTeamStillHas(storedWorkItems, itemsWithTransitions, itemsRemovedThisCycle);
+            events.AddRange(refreshEvents.CollectBlockedEvents(team.Team, itemsStillHeld));
 
             await transitionWriter.Save();
             await workItemRepository.Save();
@@ -47,6 +49,11 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             await refreshEvents.PublishDomainEvents(events);
 
+            // Publishing opened and closed the blocked spells, and a blocked item is stale by the age of its spell.
+            var stalenessEvents = refreshEvents.CollectStalenessEvents(team.Team, itemsStillHeld);
+            await workItemRepository.Save();
+            await refreshEvents.PublishDomainEvents(stalenessEvents);
+
             return fetch.Outcome;
         }
 
@@ -54,21 +61,18 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// Downloaded payloads only. SyncWorkItem writes the item and WithSyncDeltaTransition dates a move at
         /// this sync, so an item whose remote stamp did not move must never reach this loop.
         /// </summary>
-        private List<LeafItemSyncResult> SyncDownloadedItems(IWorkTrackingConnector connector, TeamOnItsConnection team, List<WorkItem> storedWorkItems, List<WorkItem> downloaded, DateTime syncTime)
+        private List<WorkItemTransitionWriter.WorkItemWithTransitions> SyncDownloadedItems(IWorkTrackingConnector connector, TeamOnItsConnection team, List<WorkItem> storedWorkItems, List<WorkItem> downloaded, DateTime syncTime)
         {
-            var itemsWithTransitions = new List<LeafItemSyncResult>();
+            var itemsWithTransitions = new List<WorkItemTransitionWriter.WorkItemWithTransitions>();
 
             foreach (var item in downloaded)
             {
                 var existingItem = storedWorkItems.SingleOrDefault(wi => wi.ReferenceId == item.ReferenceId);
                 var priorState = existingItem?.State;
-                var wasBlocked = refreshEvents.WasBlocked(team.Team, existingItem);
                 var persistedItem = SyncWorkItem(item, existingItem);
 
                 var syncedTransitions = WorkItemTransitionWriter.WithSyncDeltaTransition(connector, team.Connection, persistedItem, item.SyncedTransitions, priorState, syncTime);
-                itemsWithTransitions.Add(new LeafItemSyncResult(
-                    new WorkItemTransitionWriter.WorkItemWithTransitions(persistedItem, syncedTransitions, item.TransitionsAreItsWholeHistory),
-                    new WorkItemRefreshEvents.SyncedItem(persistedItem, wasBlocked)));
+                itemsWithTransitions.Add(new WorkItemTransitionWriter.WorkItemWithTransitions(persistedItem, syncedTransitions, item.TransitionsAreItsWholeHistory));
             }
 
             return itemsWithTransitions;
@@ -93,7 +97,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// tracker no longer returns - raising staleness for a just-deleted item would name a dead id -
         /// plus whatever this cycle added.
         /// </summary>
-        private static List<WorkItem> EverythingTheTeamStillHas(List<WorkItem> storedWorkItems, List<LeafItemSyncResult> syncedItems, List<WorkItem> itemsRemovedThisCycle)
+        private static List<WorkItem> EverythingTheTeamStillHas(List<WorkItem> storedWorkItems, List<WorkItemTransitionWriter.WorkItemWithTransitions> syncedItems, List<WorkItem> itemsRemovedThisCycle)
         {
             var survivors = storedWorkItems.FindAll(stored => !itemsRemovedThisCycle.Contains(stored));
             survivors.AddRange(syncedItems

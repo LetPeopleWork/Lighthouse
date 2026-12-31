@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(served, Is.EqualTo(new[] { scenario.RebuiltReading(11), scenario.RebuiltReading(12) }),
+                Assert.That(served, Is.EqualTo(new[] { new Reading(11, true, new DateTime(2026, 12, 8, 8, 0, 0)), new Reading(12, true, new DateTime(2026, 12, 9, 12, 0, 0)) }),
                     "WHAT: the list for 2026-12-10 was not the two items that had a blocked spell open that day. WHY: the rebuilt list is still served when the captured count of 3 disagrees. HOW: serve the rebuilt list, never a list shaped by the captured count.");
                 Assert.That(scenario.Warnings(), Has.Count.EqualTo(1), "WHAT: the disagreement did not log exactly one warning. WHY: the operator relies on one line per disagreement. HOW: log once when a captured count exists and differs from the rebuilt count.");
                 Assert.That(scenario.Warnings().Single().Level, Is.EqualTo(LogLevel.Warning), "The disagreement is logged as a warning.");
@@ -123,7 +123,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(served, Is.EqualTo(new[] { scenario.RebuiltReading(11), scenario.RebuiltReading(12) }), "The two items with a spell open on 2026-12-10 are served.");
+                Assert.That(served, Is.EqualTo(new[] { new Reading(11, true, new DateTime(2026, 12, 8, 8, 0, 0)), new Reading(12, true, new DateTime(2026, 12, 9, 12, 0, 0)) }), "The two items with a spell open on 2026-12-10 are served.");
                 Assert.That(scenario.Warnings(), Is.Empty, "WHAT: a warning was logged although the counts agree or none was captured. WHY: a warning means transitions were missed. HOW: warn only when a captured count exists and differs.");
             }
         }
@@ -141,6 +141,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             scenario.Item(23);
             scenario.Item(24, eligible: false);
             scenario.LiveBlocked(21, 23, 24);
+            scenario.Spell(21, new DateTime(2026, 12, 13, 8, 0, 0), null);
             scenario.Spell(22, day.ToDateTime(TimeOnly.MinValue).AddDays(-2), null);
             scenario.Snapshot(day, 9);
 
@@ -148,8 +149,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(served, Is.EqualTo(new[] { scenario.LiveReading(21), scenario.LiveReading(23) }),
-                    "WHAT: today or a later date did not serve exactly the eligible items that are blocked now, with the date they entered their state. WHY: only past days are rebuilt from spells. HOW: apply the live blocked rule to the eligible items for today and later.");
+                Assert.That(served, Is.EqualTo(new[] { new Reading(21, true, new DateTime(2026, 12, 13, 8, 0, 0)), new Reading(23, true, null) }),
+                    "WHAT: today or a later date did not serve exactly the eligible items that are blocked now, each since its open spell began and without a date when none was recorded. WHY: only past days are rebuilt from spells, and the day an item entered its state is not the day it was blocked. HOW: apply the live blocked rule to the eligible items for today and later, and take the date from the open spell.");
                 Assert.That(scenario.Warnings(), Is.Empty, "A live read has nothing to reconcile, so it logs nothing.");
             }
         }
@@ -165,7 +166,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             var served = scenario.Port().BlockedItemsAt(scenario.Unit, December10);
 
-            Assert.That(served, Is.EqualTo(new[] { scenario.RebuiltReading(31), scenario.RebuiltReading(32) }),
+            Assert.That(served, Is.EqualTo(new[] { new Reading(31, true, new DateTime(2026, 12, 9, 8, 0, 0)), new Reading(32, true, new DateTime(2026, 12, 9, 8, 0, 0)) }),
                 "WHAT: a leaf unit's item with a spell that day was left out because it is not blocked-eligible now. WHY: a past day lists every item of the unit that was blocked then. HOW: read the leaf unit's own items, not the blocked-eligible ones, for a past day.");
         }
 
@@ -180,7 +181,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             var served = scenario.Port().BlockedItemsAt(scenario.Unit, December10);
 
-            Assert.That(served, Is.EqualTo(new[] { scenario.RebuiltReading(31) }),
+            Assert.That(served, Is.EqualTo(new[] { new Reading(31, true, new DateTime(2026, 12, 9, 8, 0, 0)) }),
                 "WHAT: a feature that is no longer offered as blocked-eligible was served for a past day. WHY: a feature that left the upper unit is excluded even on days inside its spell. HOW: intersect the spells of that day with the blocked-eligible features.");
         }
 
@@ -206,11 +207,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             {
                 new Reading(41, true, new DateTime(2026, 12, 9, 7, 0, 0)),
                 new Reading(42, false, null),
-                scenario.LiveFallbackReading(43, isBlocked: true),
-                scenario.LiveFallbackReading(44, isBlocked: false),
-                scenario.LiveFallbackReading(45, isBlocked: false),
+                new Reading(43, true, null),
+                new Reading(44, false, null),
+                new Reading(45, false, null),
             }),
-                "WHAT: the in-progress list of a past day was not read from the spells of that day. WHY: an item with spell history is blocked exactly when a spell was open that day, whatever the rule says now (41 blocked since its spell began, 42 not blocked), while an item with no history of its own falls back to the rule now (43 blocked, 44 and 45 not). HOW: prefer the unit's own spells for a past day, and use the live rule only without history.");
+                "WHAT: the in-progress list of a past day was not read from the spells of that day. WHY: an item with spell history is blocked exactly when a spell was open that day, whatever the rule says now (41 blocked since its spell began, 42 not blocked), while an item with no history of its own falls back to the rule now, with no date (43 blocked, 44 and 45 not). HOW: prefer the unit's own spells for a past day, and use the live rule only without history.");
         }
 
         [TestCase(Kind.Leaf, 0)]
@@ -224,39 +225,28 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             scenario.Item(51);
             scenario.Item(52);
             scenario.Item(53);
+            scenario.Item(54);
             scenario.LiveBlocked(51, 53);
             scenario.Spell(51, new DateTime(2026, 12, 5, 8, 0, 0), null);
             scenario.Spell(52, asOf.Date.AddDays(-3), asOf.Date.AddDays(-1));
-            scenario.InProgress(asOf, 51, 52, 53);
+            scenario.Spell(54, new DateTime(2026, 12, 6, 8, 0, 0), null);
+            scenario.InProgress(asOf, 51, 52, 53, 54);
 
             var served = scenario.Port().InProgressAsOf(scenario.Unit, asOf);
 
             Assert.That(served, Is.EqualTo(new[]
             {
-                scenario.LiveFallbackReading(51, isBlocked: true, openSpellStart: new DateTime(2026, 12, 5, 8, 0, 0)),
+                new Reading(51, true, new DateTime(2026, 12, 5, 8, 0, 0)),
                 new Reading(52, false, null),
-                scenario.LiveFallbackReading(53, isBlocked: true),
+                new Reading(53, true, null),
+                new Reading(54, false, null),
             }),
-                "WHAT: the in-progress list of today or later did not follow the rule now. WHY: stored spells answer only for past days; today the rule decides, and the blocked-since date is where the item entered its state for a leaf unit and where its open spell began for an upper unit. HOW: use the live rule for today and later.");
-        }
-
-        [Test]
-        public void ServeNoBlockedSince_WhenItIsNotKnownWhenABlockedLeafUnitItemEnteredItsState()
-        {
-            var scenario = new Scenario(Kind.Leaf);
-            scenario.Item(61, stateEntryKnown: false);
-            scenario.LiveBlocked(61);
-            scenario.InProgress(December10At1530, 61);
-
-            var served = scenario.Port().InProgressAsOf(scenario.Unit, December10At1530);
-
-            Assert.That(served, Is.EqualTo(new[] { new Reading(61, true, null) }),
-                "WHAT: a blocked item first seen now was given a date it is blocked since. WHY: a made-up date shows a number of blocked days nobody recorded. HOW: leave blocked-since empty when the state entry is unknown.");
+                "WHAT: the in-progress list of today or later did not follow the rule now. WHY: stored spells answer only for past days; today the rule decides, and the open spell only says since when: 53 is blocked with no recorded start, and 54 is no longer blocked although its spell was left open. HOW: use the live rule for today and later, and the open spell for the date of a blocked item.");
         }
 
         /// <summary>
         /// For a past day, a unit's blocked items are exactly the items with a spell open on that day in that unit's own
-        /// place, in the order the unit lists them, each once; and one warning is logged exactly when a count was captured
+        /// place, in the order the unit lists them, each once and since the start of that spell; and one warning is logged exactly when a count was captured
         /// on that day and differs from the number served. Cases are generated from a fixed seed each (a failure names it):
         /// 0 to 20 items, days from 2026-11-20 to 2026-12-13, spells that are open on the day, open across it, entered
         /// in its last minute, left at its first instant, ended the day before it or begin the day after it, and a
@@ -278,7 +268,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
                 using (Assert.EnterMultipleScope())
                 {
-                    Assert.That(served, Is.EqualTo(expectation.Readings), $"Seed {seed}, {kind}, day {day:yyyy-MM-dd}: the served items are the items with a spell open on the day, in the unit's order, each once.");
+                    Assert.That(served, Is.EqualTo(expectation.Readings), $"Seed {seed}, {kind}, day {day:yyyy-MM-dd}: the served items are the items with a spell open on the day, in the unit's order, each once and since the latest spell open on it.");
                     Assert.That(scenario.Warnings(), Has.Count.EqualTo(expectation.Warnings), $"Seed {seed}, {kind}, day {day:yyyy-MM-dd}: one warning exactly when a count captured on the day differs from {expectation.Readings.Count} items served.");
                 }
             }
@@ -362,6 +352,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             private readonly HashSet<int> blockedNow = [];
 
+            private readonly List<(int ItemId, DateTime EnteredAt, DateTime? LeftAt)> spellsOfTheUnit = [];
+
             public Scenario(Kind kind)
             {
                 this.kind = kind;
@@ -380,11 +372,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             public static DateTime StateEnteredAt(int itemId) => new DateTime(2026, 11, 1, 9, 0, 0).AddDays(itemId);
 
-            public void Item(int id, bool eligible = true, bool stateEntryKnown = true)
+            public void Item(int id, bool eligible = true)
             {
                 WorkItemBase item = kind == Kind.Leaf
-                    ? new WorkItem { Id = id, ReferenceId = $"ITEM-{id}", TeamId = 1, CurrentStateEnteredAt = stateEntryKnown ? StateEnteredAt(id) : null }
-                    : new Feature { Id = id, ReferenceId = $"ITEM-{id}", CurrentStateEnteredAt = stateEntryKnown ? StateEnteredAt(id) : null };
+                    ? new WorkItem { Id = id, ReferenceId = $"ITEM-{id}", TeamId = 1, CurrentStateEnteredAt = StateEnteredAt(id) }
+                    : new Feature { Id = id, ReferenceId = $"ITEM-{id}", CurrentStateEnteredAt = StateEnteredAt(id) };
 
                 items.Add(item);
 
@@ -400,6 +392,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             public void Spell(int itemId, DateTime enteredAt, DateTime? leftAt)
             {
+                spellsOfTheUnit.Add((itemId, enteredAt, leftAt));
+
                 if (kind == Kind.Leaf)
                 {
                     workItemSpells.Stored.Add(new WorkItemBlockedTransition { WorkItemId = itemId, EnteredAt = enteredAt, LeftAt = leftAt });
@@ -450,14 +444,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                 upperUnitItems.Setup(reader => reader.InProgressOn(It.Is<Portfolio>(portfolio => portfolio.Id == 1), asOf)).Returns(() => listed.OfType<Feature>().ToList());
             }
 
-            public Reading RebuiltReading(int itemId) => new(itemId, true, kind == Kind.Leaf ? null : StateEnteredAt(itemId));
-
-            public Reading LiveReading(int itemId) => new(itemId, true, StateEnteredAt(itemId));
-
-            /// <summary>An item with no history of its own is read by the rule now; its blocked-since is where it entered its state for a leaf unit and where its open spell began for an upper unit.</summary>
-            public Reading LiveFallbackReading(int itemId, bool isBlocked, DateTime? openSpellStart = null)
-                => new(itemId, isBlocked, !isBlocked ? null : kind == Kind.Leaf ? StateEnteredAt(itemId) : openSpellStart);
-
             public IReadOnlyList<LogLine> Warnings()
                 => [.. logs.Lines.Where(line => line.Category == ApplicationNamespace + "BlockedHistoryQuery" && line.Level >= LogLevel.Warning)];
 
@@ -486,7 +472,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
                     if ((shapesThatCover.Contains(first) || shapesThatCover.Contains(second)) && (kind == Kind.Leaf || eligible))
                     {
-                        served.Add(RebuiltReading(id));
+                        served.Add(BlockedOn(day, id));
                     }
                 }
 
@@ -570,6 +556,12 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
                     throw;
                 }
             }
+
+            /// <summary>Of two spells open on one day, the later one is the block that was running when the day ended.</summary>
+            private Reading BlockedOn(DateOnly day, int itemId)
+                => new(itemId, true, spellsOfTheUnit
+                    .Where(spell => spell.ItemId == itemId && DateOnly.FromDateTime(spell.EnteredAt) <= day && (spell.LeftAt == null || DateOnly.FromDateTime(spell.LeftAt.Value) >= day))
+                    .Max(spell => spell.EnteredAt));
 
             private static BlockedCountSnapshot CountOf(int ownerId, OwnerType ownerType, DateOnly day, int count)
                 => new() { OwnerId = ownerId, OwnerType = ownerType, RecordedAt = day, BlockedCount = count };
@@ -715,9 +707,10 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             public Task Save() => throw new NotSupportedException("A read must not write.");
 
-            public IReadOnlyList<int> GetBlockedWorkItemIdsAt(DateOnly date) => [.. GetBlockedTransitionsAt(date).Select(spell => spell.WorkItemId).Distinct()];
-
             public WorkItemBlockedTransition? GetOpenSpell(int workItemId) => Stored.SingleOrDefault(spell => spell.WorkItemId == workItemId && spell.LeftAt == null);
+
+            public Dictionary<int, WorkItemBlockedTransition> GetOpenSpellsOfLeafUnit(int leafUnitId)
+                => leafUnitId == 1 ? Stored.Where(spell => spell.LeftAt == null).ToDictionary(spell => spell.WorkItemId) : [];
 
             public IReadOnlyList<WorkItemBlockedTransition> GetBlockedTransitionsAt(DateOnly date)
                 => [.. Stored.Where(spell => DateOnly.FromDateTime(spell.EnteredAt) <= date && (spell.LeftAt == null || DateOnly.FromDateTime(spell.LeftAt.Value) >= date))];

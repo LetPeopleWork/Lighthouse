@@ -4,52 +4,43 @@ using Lighthouse.Backend.Models.Staleness;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Platform.DomainEvents;
 using Lighthouse.Backend.Platform.Host;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application
 {
     public class WorkItemRefreshEvents(
         IBlockedItemService blockedItemService,
+        IWorkItemBlockedTransitionRepository blockedSpells,
         ILighthouseClock clock,
         IDomainEventDispatcher domainEventDispatcher)
     {
-        public sealed record SyncedItem(WorkItem PersistedItem, bool WasBlockedBeforeSync);
-
-        public bool WasBlocked(Team team, WorkItem? existingItem)
-            => existingItem != null && blockedItemService.IsBlocked(existingItem, team);
-
-        public List<IDomainEvent> CollectDomainEvents(Team team, SyncedItem syncedItem, IReadOnlyList<WorkItemStateTransition> newTransitions)
+        /// <summary>The blocked spells to open and close, judged for everything the unit still has once the items are stored.</summary>
+        public List<IDomainEvent> CollectBlockedEvents(Team leafUnit, List<WorkItem> workItems)
         {
-            var workItem = syncedItem.PersistedItem;
+            var changes = BlockedSpellChanges<WorkItem>.Of(workItems, item => blockedItemService.IsBlocked(item, leafUnit), blockedSpells.GetOpenSpellsOfLeafUnit(leafUnit.Id).Keys);
 
-            var events = new List<IDomainEvent>();
-            events.AddRange(newTransitions.Select(transition => new WorkItemTransitioned(workItem.Id, transition.FromState, transition.ToState)));
-
-            if (!syncedItem.WasBlockedBeforeSync && blockedItemService.IsBlocked(workItem, team))
-            {
-                events.Add(new WorkItemBlocked(workItem.Id, ResolveBlockReason(workItem)));
-            }
-
-            if (syncedItem.WasBlockedBeforeSync && !blockedItemService.IsBlocked(workItem, team))
-            {
-                events.Add(new WorkItemUnblocked(workItem.Id));
-            }
-
-            return events;
+            return
+            [
+                .. changes.ToOpen.Select(item => new WorkItemBlocked(item.Id, ResolveBlockReason(item))),
+                .. changes.ToClose.Select(item => new WorkItemUnblocked(item.Id)),
+            ];
         }
 
         /// <summary>
         /// Staleness is time-driven, so it is derived for everything the team still has rather than for
         /// what this cycle happened to download. An item that stopped changing is
-        /// exactly the item a delta cycle stops fetching, and exactly the item that goes stale.
+        /// exactly the item a delta cycle stops fetching, and exactly the item that goes stale. A blocked item is counted
+        /// from its open spell, so this is asked only after the blocked events of the cycle were published.
         /// </summary>
         public List<IDomainEvent> CollectStalenessEvents(Team team, List<WorkItem> workItems)
         {
             var events = new List<IDomainEvent>();
             var policy = StalenessPolicy.For(team);
+            var openSpells = blockedSpells.GetOpenSpellsOfLeafUnit(team.Id);
 
             foreach (var workItem in workItems)
             {
-                AddStalenessEventIfThresholdCrossed(team, policy, workItem, events);
+                AddStalenessEventIfThresholdCrossed(team, policy, workItem, openSpells.GetValueOrDefault(workItem.Id)?.EnteredAt, events);
             }
 
             return events;
@@ -63,9 +54,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             }
         }
 
-        private void AddStalenessEventIfThresholdCrossed(Team team, StalenessPolicy policy, WorkItem workItem, List<IDomainEvent> events)
+        private void AddStalenessEventIfThresholdCrossed(Team team, StalenessPolicy policy, WorkItem workItem, DateTime? spellStart, List<IDomainEvent> events)
         {
-            var verdict = JudgeStaleness(team, policy, workItem);
+            var verdict = JudgeStaleness(team, policy, workItem, spellStart);
             var isStaleNow = verdict.IsStale;
             if (isStaleNow && !workItem.WasStaleAtLastSync)
             {
@@ -92,9 +83,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         /// Judged by the same rule the WIP reads answer with. The cheap checks come first, so an item with
         /// nothing to judge never pays for a blocked evaluation.
         /// </summary>
-        private StalenessVerdict JudgeStaleness(Team team, StalenessPolicy policy, WorkItem workItem)
+        private StalenessVerdict JudgeStaleness(Team team, StalenessPolicy policy, WorkItem workItem, DateTime? spellStart)
         {
-            if (workItem.StateCategory != StateCategories.Doing || !workItem.CurrentStateEnteredAt.HasValue)
+            if (workItem.StateCategory != StateCategories.Doing || (workItem.CurrentStateEnteredAt is null && spellStart is null))
             {
                 return StalenessVerdict.NotStale;
             }
@@ -105,7 +96,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 workItem.State,
                 workItem.CurrentStateEnteredAt,
                 isBlocked,
-                isBlocked ? workItem.CurrentStateEnteredAt : null);
+                isBlocked ? spellStart : null);
 
             return policy.Evaluate(candidate, clock.Zone, clock.Today);
         }

@@ -6,6 +6,8 @@
 **Decider**: Morgan (Solution Architect), confirmed by user 2026-07-20
 **Relationship to prior ADRs**: applies ADR-068's enter/leave-on-the-bus pattern to the `Feature` aggregate and ADR-017's capture-dispatch idiom to the portfolio refresh path. Consumes ADR-102's entity and ADR-103's keying. Governed by ADR-027 / Epic 5121 (domain-event bus). Resolves DESIGN DDD-3, DDD-4 and DDD-5.
 
+**Amended (2026-12-31)**: a feature that is already blocked when first seen now gets a spell dated that refresh, as on the leaf level, so that every level behaves the same, the item keeps its place in past lists and it can become stale. The verdict before the update is no longer kept: the open spells are compared with what is blocked now, for every feature the unit holds, which is Option B below without its baseline marker. Decision 1 and the first-observation statements below describe the earlier rule; the events, the handlers and the departure sweep stay.
+
 ---
 
 ## Context
@@ -65,7 +67,7 @@ Events are collected into a list and published at the end of `RefreshFeatures` v
 
 **Ordering note**: these publish *before* `PortfolioUpdater:73` raises `PortfolioFeaturesRefreshed`, which is what `BlockedCountSnapshotRecordingHandler` consumes. So spells are written before today's snapshot is recorded, and the two agree for today's bar — which is what makes the ADR-099 reconciliation guard quiet on a healthy system.
 
-**First observation** is preserved by construction: a feature already blocked when capture begins has `existing != null` and `wasBlocked = true`, so no edge fires, no spell opens, `blockedSince` is null and the UI renders "—" with the establishing-baseline tooltip. This is ADR-068 §3's honest forward-only behaviour and satisfies US-02 AC4.
+**First observation** (replaced, see the amendment of 2026-12-31) is preserved by construction: a feature already blocked when capture begins has `existing != null` and `wasBlocked = true`, so no edge fires, no spell opens, `blockedSince` is null and the UI renders "—" with the establishing-baseline tooltip. This is ADR-068 §3's honest forward-only behaviour and satisfies US-02 AC4.
 
 **Capture is confined to `RefreshFeatures`.** `RefreshParentFeatures:547-568` also calls `AddOrUpdateFeature` but is *not* a capture site — parent features are not added to `portfolio.Features` by `UpdateFeatures` (`:492`). DISTILL must pin with a test whether `GetBlockedEligibleFeaturesForPortfolio` includes parent features; if it does, the snapshot count and the reconstructed membership will diverge and the ADR-099 guard will fire. See Open Question OQ-1.
 
@@ -117,7 +119,7 @@ Historic truth is preserved — the spell still covers the interval it genuinely
 
 - Pros: the in-place-mutation problem evaporates — the prior verdict lives in a table `Update()` never touches; no signature change; **self-healing**, because a swallowed handler error is re-derived and re-emitted on the next refresh, which is a genuine advantage given that the dispatcher hides failures.
 - Cons, decisive: it cannot distinguish "never observed by capture" from "observed and not blocked". A feature already blocked at release would therefore have a spell opened with `EnteredAt = now`, rendering "blocked 0d" — fabricated history, contradicting ADR-068 §3 and failing US-02 AC4 outright. Restoring AC4 requires a separate per-`(feature, portfolio)` baseline marker, which is more machinery than Option A saves.
-- **Rejected**, but its self-healing property is worth revisiting: a bounded reconciliation sweep (close open spells whose feature no longer matches the rule set, even when no edge was detected) would recover most of it on top of Option A. Deferred as OQ-2 rather than bundled into slice 02, which already carries the story's uncertainty.
+- **Rejected** at the time; taken on 2026-12-31, once a start on the day of first sight was accepted. The reasoning then: its self-healing property is worth revisiting: a bounded reconciliation sweep (close open spells whose feature no longer matches the rule set, even when no edge was detected) would recover most of it on top of Option A. Deferred as OQ-2 rather than bundled into slice 02, which already carries the story's uncertainty.
 
 **Seam — Option C: derive blocked spells from `FeatureStateTransition` history.**
 
@@ -154,7 +156,7 @@ This was DISCUSS's named fallback if the hypothesis was disproved. Since the hyp
 
 **Negative**:
 
-- **No self-healing.** The verdict is captured in memory for the duration of one refresh; if the dispatcher swallows a handler failure, that edge is lost permanently and the spell is simply missing. The only detector is the ADR-099 reconciliation warning, which compares counts and will catch it the next day. This is a real gap, inherited from the team path, and OQ-2 is where it gets addressed.
+- **No self-healing** (solved on 2026-12-31: the next refresh opens or closes what a failed handler missed). The verdict is captured in memory for the duration of one refresh; if the dispatcher swallows a handler failure, that edge is lost permanently and the spell is simply missing. The only detector is the ADR-099 reconciliation warning, which compares counts and will catch it the next day. This is a real gap, inherited from the team path, and OQ-2 is where it gets addressed.
 - `AddOrUpdateFeature`'s signature change touches `RefreshParentFeatures`.
 - A feature in N portfolios is evaluated once per portfolio refresh — N `IsBlocked` calls per cycle instead of one. Negligible: `IsBlocked` is a pure rule-set match over an already-loaded entity.
 - The sweep adds one indexed query per portfolio refresh.
@@ -173,7 +175,7 @@ Every probe asserts **rows present or absent**, never absence-of-throw: the disp
 - **Enter probe**: a feature starts matching the portfolio's rule set between refresh N−1 and N → exactly one open spell for `(featureId, portfolioId)` with `EnteredAt` at refresh time; `blockedSince` populated on `GET /portfolios/{id}/metrics/wip`. (US-02 AC1/AC3.)
 - **Leave probe**: it stops matching → the open spell closes with `LeftAt` set; `blockedSince` becomes null. (US-02 AC2.)
 - **Re-block probe**: block → unblock → block opens a **new** spell; the badge reads the new spell, not the old one. (US-02 AC2.)
-- **First-observation probe**: a feature already blocked at the first refresh after release opens **no** spell and renders "—". (US-02 AC4.)
+- **First-observation probe**: a feature already blocked at its first refresh opens a spell dated that refresh, and a second refresh keeps it.
 - **Idempotency probe**: replaying `FeatureBlocked` with an open spell present is a no-op — no duplicate row.
 - **Id-timing probe**: a feature seen for the first time (Id = 0 before save) still gets its spell — asserts the second-pass ordering, the failure mode `SyncFeatureStateTransitions` already had to solve.
 - **Departure probe**: a blocked feature disappears from the connector's result → its spell closes at that refresh; `blockedItemsAtDate` for a *later* date excludes it; for a date inside the spell it still includes it.
@@ -191,12 +193,12 @@ Every probe asserts **rows present or absent**, never absence-of-throw: the disp
 | `WorkItemBlocked` handlers never receive feature ids | Type system — separate closed generic registrations; plus the ADR-102 repository invariant test |
 | Capture runs after `featureRepository.Save()` | NUnit: the id-timing probe (a first-seen feature gets a spell) |
 | The departure sweep is skipped on an empty refresh | NUnit: the empty-result probe |
-| Edge detection reads the pre-update entity | NUnit: a feature that becomes blocked in the same refresh in which its fields change still raises exactly one `FeatureBlocked` |
+| An open spell exists exactly while the feature is blocked | NUnit: `FeatureBlockedEventsTest`, `RefreshesStayTheSameTest` |
 
 ---
 
 ## Open Questions (deferred to DISTILL / DELIVER)
 
 - **OQ-1** — Does `GetBlockedEligibleFeaturesForPortfolio` include parent features (`IsParentFeature = true`)? If it does, the snapshot counts a population the capture seam never visits, and the ADR-099 guard will fire on every reconciliation. DISTILL must pin the eligible population with a test and align the capture site to it. Not resolved here because it depends on `PortfolioMetricsService` internals that were not read during this DESIGN pass.
-- **OQ-2** — Should the capture path gain a reconciliation sweep (close open spells whose feature no longer matches the current rule set, independent of edge detection) to recover Option B's self-healing property? Attractive, and it would also cover swallowed handler failures on the team path. Deliberately out of slice 02.
-- **OQ-3** — `TeamMetricsController:524` passes `null` for `blockedSince` in the historic drill-through while `:152` populates it in the historic `wip` read. The portfolio path mirrors the team path for parity; whether both should populate it is a separate, shared question.
+- **OQ-2** — Should the capture path gain a reconciliation sweep (close open spells whose feature no longer matches the current rule set, independent of edge detection) to recover Option B's self-healing property? Attractive, and it would also cover swallowed handler failures on the team path. Deliberately out of slice 02. **Answered 2026-12-31**: yes, on every level, as part of the one comparison of open spells with what is blocked now.
+- **OQ-3** — `TeamMetricsController:524` passes `null` for `blockedSince` in the historic drill-through while `:152` populates it in the historic `wip` read. The portfolio path mirrors the team path for parity; whether both should populate it is a separate, shared question. **Answered 2026-12-31**: both do, with the start of the spell that was open on that day.

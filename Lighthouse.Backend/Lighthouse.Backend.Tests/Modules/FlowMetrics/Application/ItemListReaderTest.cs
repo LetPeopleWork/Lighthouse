@@ -24,12 +24,12 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var leafUnit = new Team { Id = 1, StalenessThresholdDays = 5 };
             var item = new WorkItem { Id = 5, State = "Active", StateCategory = StateCategories.Done, StartedDate = Entered, CurrentStateEnteredAt = Entered };
 
-            var row = RowInProgressOn(leafUnit.OnAConnectionWithoutDefaults(), leafUnit, new BlockedItemReading(item, true, Entered), Mock.Of<IUpperUnitItems>());
+            var row = RowInProgressOn(leafUnit.OnAConnectionWithoutDefaults(), leafUnit, new BlockedItemReading(item, true, Entered.AddDays(2)), Mock.Of<IUpperUnitItems>());
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(row.WorkItemAge, Is.EqualTo(10), "The age counts to the asked day, whatever the item's state is today.");
-                Assert.That((row.IsBlocked, row.BlockedSince), Is.EqualTo((true, (DateTime?)Entered)));
+                Assert.That((row.IsBlocked, row.BlockedSince), Is.EqualTo((true, (DateTime?)Entered.AddDays(2))));
                 Assert.That(row.State, Is.EqualTo("Active"));
             }
         }
@@ -56,11 +56,11 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         public void An_upper_units_blocked_item_is_judged_by_the_blocked_threshold_of_that_unit()
         {
             var upperUnit = new Portfolio { Id = 2, StalenessThresholdDays = 30, BlockedStalenessThresholdDays = 3 };
-            var feature = new Feature { Id = 7, State = "Active", StateCategory = StateCategories.Doing, StartedDate = Entered };
+            var feature = new Feature { Id = 7, State = "Active", StateCategory = StateCategories.Doing, StartedDate = Entered, CurrentStateEnteredAt = Entered };
 
-            var row = RowInProgressOn(upperUnit.OnAConnectionWithoutDefaults(), upperUnit, new BlockedItemReading(feature, true, Entered), Mock.Of<IUpperUnitItems>(items => items.StatesOn(PastDay, upperUnit, It.IsAny<IReadOnlyCollection<Feature>>()) == new Dictionary<int, StateAsOf>()));
+            var row = RowInProgressOn(upperUnit.OnAConnectionWithoutDefaults(), upperUnit, new BlockedItemReading(feature, true, Entered.AddDays(2)), Mock.Of<IUpperUnitItems>(items => items.StatesOn(PastDay, upperUnit, It.IsAny<IReadOnlyCollection<Feature>>()) == new Dictionary<int, StateAsOf>()));
 
-            Assert.That(row.Staleness?.Reasons, Is.EqualTo(new[] { new StaleReason(StaleReasonKind.BlockedDuration, 10, null) }));
+            Assert.That(row.Staleness?.Reasons, Is.EqualTo(new[] { new StaleReason(StaleReasonKind.BlockedDuration, 8, null) }));
         }
 
         [Test]

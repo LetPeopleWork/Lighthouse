@@ -44,6 +44,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             repository.TransitionsOfWorkItems(It.IsAny<IReadOnlyCollection<int>>()) == new List<WorkItemStateTransition>());
         private IFeatureStateTransitionRepository featureStateTransitionRepository = Mock.Of<IFeatureStateTransitionRepository>(repository =>
             repository.TransitionsOfFeatures(It.IsAny<IReadOnlyCollection<int>>()) == new List<FeatureStateTransition>());
+        private IWorkItemBlockedTransitionRepository blockedSpells = Mock.Of<IWorkItemBlockedTransitionRepository>(repository =>
+            repository.GetOpenSpellsOfLeafUnit(It.IsAny<int>()) == new Dictionary<int, WorkItemBlockedTransition>());
         private IDomainEventDispatcher domainEventDispatcher = Mock.Of<IDomainEventDispatcher>();
         private ILogger logger = Mock.Of<ILogger>();
         private SharedParts? shared;
@@ -115,6 +117,12 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         public WorkItemRefreshTestBuilder WithFeatureStateTransitionRepository(IFeatureStateTransitionRepository repository)
         {
             featureStateTransitionRepository = repository;
+            return this;
+        }
+
+        public WorkItemRefreshTestBuilder WithBlockedSpells(IWorkItemBlockedTransitionRepository repository)
+        {
+            blockedSpells = repository;
             return this;
         }
 
@@ -200,7 +208,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                     workItemRepository,
                     new LeafItemDownload(new TheServiceLog<LeafItemDownload>(logger), parts.CancellationContext, workTrackingConnectorFactory, parts.ParentPlacement, parts.RefreshFindings),
                     new WorkItemTransitionWriter(stateTransitionRepository),
-                    new WorkItemRefreshEvents(new BlockedItemService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider()), clock, domainEventDispatcher)),
+                    new WorkItemRefreshEvents(new BlockedItemService(new RuleEvaluator<WorkItem>(), new WorkItemFieldProvider()), blockedSpells, clock, domainEventDispatcher)),
                 new PortfoliosFedByTeam(featureWork, parts.UnitReader, ConnectionsOfTheUnitsRead.Of(), parts.RemainingWork),
                 new UnitStore(teamRepository, storedPortfolios),
                 parts.FetchShapes);

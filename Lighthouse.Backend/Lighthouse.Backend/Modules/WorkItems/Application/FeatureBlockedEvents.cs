@@ -11,35 +11,16 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         IFeatureBlockedTransitionRepository featureBlockedTransitionRepository,
         IDomainEventDispatcher domainEventDispatcher)
     {
-        public sealed record SyncedFeature(Feature PersistedFeature, bool WasObservedBeforeSync, bool WasBlockedBeforeSync);
-
-        public bool IsBlocked(Feature feature, Portfolio portfolio) => blockedItemService.IsBlocked(feature, portfolio);
-
-        public List<IDomainEvent> CollectFeatureBlockedEvents(Portfolio portfolio, SyncedFeature syncedFeature)
+        /// <summary>The blocked spells to open and close, judged for every feature the unit holds once the features are stored.</summary>
+        public List<IDomainEvent> CollectFeatureBlockedEvents(Portfolio upperUnit, List<Feature> heldFeatures)
         {
-            var feature = syncedFeature.PersistedFeature;
-            var events = new List<IDomainEvent>();
+            var changes = BlockedSpellChanges<Feature>.Of(heldFeatures, feature => blockedItemService.IsBlocked(feature, upperUnit), featureBlockedTransitionRepository.GetOpenSpellsForPortfolio(upperUnit.Id).Keys);
 
-            // A feature already blocked the first time capture sees it opens no spell. Without an earlier
-            // not-blocked reading there is no moment when it became blocked, and inventing one would date
-            // the spell from whenever this instance happened to start looking.
-            if (!syncedFeature.WasObservedBeforeSync)
-            {
-                return events;
-            }
-
-            var isBlockedNow = blockedItemService.IsBlocked(feature, portfolio);
-
-            if (!syncedFeature.WasBlockedBeforeSync && isBlockedNow)
-            {
-                events.Add(new FeatureBlocked(feature.Id, portfolio.Id, feature.State, LevelId.Of(portfolio)));
-            }
-            else if (syncedFeature.WasBlockedBeforeSync && !isBlockedNow)
-            {
-                events.Add(new FeatureUnblocked(feature.Id, portfolio.Id));
-            }
-
-            return events;
+            return
+            [
+                .. changes.ToOpen.Select(feature => new FeatureBlocked(feature.Id, upperUnit.Id, feature.State, LevelId.Of(upperUnit))),
+                .. changes.ToClose.Select(feature => new FeatureUnblocked(feature.Id, upperUnit.Id)),
+            ];
         }
 
         public async Task SweepDepartedFeatureSpells(Portfolio portfolio, List<Feature> refreshedFeatures)

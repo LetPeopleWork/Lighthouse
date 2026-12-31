@@ -81,7 +81,9 @@ The target is always zero blocked items. Use the **View Data** button to see all
 {: .important}
 The blocked **count** is a snapshot as of the **last day of the selected date range**. On a range ending today that is the current blocked state.
 
-For both **Teams** and **Portfolios**, a historical range is answered from blocked-transition history — "was this item blocked *then*" — rather than from today's tags and state, so an item (or feature) unblocked since is not retroactively reported as blocked. Items and features that predate blocked-history capture fall back to the live rule, which is the only answer available for them.
+On every level, a range that ends in the past is answered from the blocked history Lighthouse recorded — "was this item blocked *then*" — rather than from today's tags and state, so an item unblocked since still counts as blocked on that day.
+
+Blocked since is the day Lighthouse first saw the item blocked. For an item that was already blocked before that, the true start can be earlier. It is empty only until the next refresh after you change what counts as blocked, and on past days from before Lighthouse recorded any block of the item.
 
 The trend indicator compares against the previous period of the selected date range (see [Trend Indicators](widgets.html#trend-indicators)).
 
@@ -112,7 +114,7 @@ Lighthouse decides which items are stale, once, with one rule. This widget, the 
 
 - Only items in progress — in a state you configured as *Doing* — can be stale.
 - An item that is not blocked is stale once it has sat in its current state for **more** days than the staleness threshold.
-- A blocked item is judged by how long it has been blocked instead: it is stale once it has been blocked for **at least** the blocked staleness threshold. Until then it is not stale, however long it has sat in its state, and it shows up in the [Blocked Overview](#blocked-overview) only.
+- A blocked item is judged by how long it has been blocked instead, counted from its [Blocked since](#blocked-overview) day: it is stale once it has been blocked for **at least** the blocked staleness threshold. Until then it is not stale, however long it has sat in its state, and it shows up in the [Blocked Overview](#blocked-overview) only.
 - A threshold that is not set, or set to 0, turns its check off. With both off, no item is stale.
 - Days are counted the way Work Item Age counts them: the day an item entered its state is day 1, and the day boundary is midnight in the time zone of your Lighthouse instance, not of your browser. Close to midnight a badge may therefore read one day differently from what you expect.
 

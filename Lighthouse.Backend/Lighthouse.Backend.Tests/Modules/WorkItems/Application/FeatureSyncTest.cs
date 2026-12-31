@@ -13,14 +13,16 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
     /// <summary>
-    /// A Portfolio's Feature refresh compares each Feature's blocked verdict before and after it is stored, publishes the
-    /// edge, closes the spells of Features that left the query, and saves twice: once to give new Features their ids, once
+    /// The refresh of an upper unit compares whether each Feature it holds is blocked with the open blocked spells, publishes
+    /// the difference, closes the spells of Features that left the query, and saves twice: once to give new Features their ids, once
     /// for what the second pass wrote.
     /// </summary>
     [TestFixture]
     public class FeatureSyncTest
     {
         private const string BlockedState = "Blocked";
+
+        private static readonly DateTime LastChange = new(2026, 9, 1, 9, 0, 0, DateTimeKind.Utc);
 
         private Portfolio portfolio = null!;
         private Mock<IFeatureRepository> features = null!;
@@ -69,10 +71,32 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         {
             Holds(AFeature("F-1", BlockedState));
             TrackerAnswers(AFeature("F-1", "Doing"));
+            spells.Setup(repository => repository.GetOpenSpellsForPortfolio(7))
+                .Returns(new Dictionary<int, FeatureBlockedTransition> { [1] = new() });
 
             await Refresh();
 
             dispatcher.Verify(d => d.PublishAsync(new FeatureUnblocked(1, 7), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Test]
+        public async Task A_blocked_Feature_without_a_spell_is_reached_by_a_refresh_that_downloads_nothing()
+        {
+            var quiet = AFeature("F-1", BlockedState);
+            quiet.LastChangedRemote = LastChange;
+            Holds(quiet);
+            var incremental = tracker.As<IIncrementalSource>();
+            incremental.Setup(source => source.SupportsIncrementalSync(It.IsAny<WorkTrackingSystemConnection>())).Returns(true);
+            incremental.Setup(source => source.SweepFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync([new RemoteRecordStamp("F-1", LastChange)]);
+
+            var refreshed = await Refresh();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((refreshed.Outcome.Mode, refreshed.Outcome.RecordsFetched), Is.EqualTo((SyncMode.Delta, 0)), "The refresh must download nothing, or this proves nothing.");
+                dispatcher.Verify(d => d.PublishAsync(new FeatureBlocked(1, 7, BlockedState, LevelId.Portfolio), It.IsAny<CancellationToken>()), Times.Once);
+            }
         }
 
         [Test]

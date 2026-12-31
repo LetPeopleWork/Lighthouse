@@ -2,6 +2,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Background;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
@@ -830,13 +831,21 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         }
 
         /// <summary>
-        /// Opens a blocked spell for a Feature in a portfolio, the way the capture handler does. A spell
+        /// Blocks a Feature by the rule of the upper unit and opens its spell, the way a refresh does. A spell
         /// is what the departed-spell sweep closes, so a Feature with one open is the only way to observe
         /// a cycle closing spells for Features it simply did not refetch.
         /// </summary>
         protected void AFeatureIsAlreadyBlockedInThePortfolio(int portfolioId, int featureId, DateTime since)
         {
             using var scope = Factory.Services.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            var blocked = context.Features.Single(feature => feature.Id == featureId);
+            context.Portfolios.Single(upperUnit => upperUnit.Id == portfolioId).BlockedRuleSetJson = WorkItemRuleSetJson.Serialize(new WorkItemRuleSet
+            {
+                Conditions = [new WorkItemRuleCondition { FieldKey = "feature.referenceid", Operator = RuleOperators.Equals, Value = blocked.ReferenceId }],
+            });
+            context.SaveChanges();
+
             var repository = scope.ServiceProvider.GetRequiredService<IFeatureBlockedTransitionRepository>();
 
             repository.Add(new FeatureBlockedTransition

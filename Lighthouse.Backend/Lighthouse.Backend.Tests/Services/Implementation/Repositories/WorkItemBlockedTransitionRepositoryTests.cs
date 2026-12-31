@@ -10,9 +10,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
     {
         private static readonly DateOnly ReconstructDate = new DateOnly(2026, 6, 15);
 
-
         [Test]
-        public async Task GetBlockedWorkItemIdsAt_ReturnsWorkItemsWhoseBlockedSpellCoversTheDate()
+        public async Task GetBlockedTransitionsAt_ReturnsTheSpellsThatCoverTheDate()
         {
             var openSpellCovering = await GivenPersistedWorkItem();
             var closedSpellCovering = await GivenPersistedWorkItem();
@@ -22,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var leftOnDate = await GivenPersistedWorkItem();
             // Boundary items pinning the exact interval-overlap inequalities (EnteredAt < startOfNextDate,
             // LeftAt >= startOfDate): entered at the first instant of the NEXT day is NOT covering; left at
-            // the first instant of the date IS still covering (date-granular, ADR-099).
+            // the first instant of the date IS still covering.
             var enteredAtStartOfNextDay = await GivenPersistedWorkItem();
             var leftAtStartOfDate = await GivenPersistedWorkItem();
 
@@ -38,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             subject.Add(BlockedTransition(leftAtStartOfDate.Id, Utc(2026, 6, 13, 9), Utc(2026, 6, 15, 0)));
             await subject.Save();
 
-            var blockedWorkItemIds = subject.GetBlockedWorkItemIdsAt(ReconstructDate);
+            var blockedWorkItemIds = subject.GetBlockedTransitionsAt(ReconstructDate).Select(spell => spell.WorkItemId);
 
             var expected = new[]
             {
@@ -52,18 +51,19 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         }
 
         [Test]
-        public async Task GetBlockedWorkItemIdsAt_ReturnsEachCoveringWorkItemOnce_WhenMultipleTransitionsCoverTheDate()
+        public async Task GetOpenSpellsOfLeafUnit_ReturnsTheOpenSpellsOfThatLeafUnitByWorkItem()
         {
-            var workItem = await GivenPersistedWorkItem();
+            var blockedNow = await GivenPersistedWorkItem();
+            var blockedNowInAnotherLeafUnit = await GivenPersistedWorkItem();
             var subject = CreateSubject();
-
-            subject.Add(BlockedTransition(workItem.Id, Utc(2026, 6, 10, 9), Utc(2026, 6, 20, 9)));
-            subject.Add(BlockedTransition(workItem.Id, Utc(2026, 6, 14, 9), null));
+            subject.Add(BlockedTransition(blockedNow.Id, Utc(2026, 6, 1, 9), Utc(2026, 6, 2, 9)));
+            subject.Add(BlockedTransition(blockedNow.Id, Utc(2026, 6, 10, 9), null));
+            subject.Add(BlockedTransition(blockedNowInAnotherLeafUnit.Id, Utc(2026, 6, 12, 9), null));
             await subject.Save();
 
-            var blockedWorkItemIds = subject.GetBlockedWorkItemIdsAt(ReconstructDate);
+            var openSpells = subject.GetOpenSpellsOfLeafUnit(blockedNow.TeamId);
 
-            Assert.That(blockedWorkItemIds, Is.EquivalentTo(new[] { workItem.Id }));
+            Assert.That(openSpells.Select(entry => (entry.Key, entry.Value.EnteredAt)), Is.EqualTo(new[] { (blockedNow.Id, Utc(2026, 6, 10, 9)) }));
         }
 
         [Test]

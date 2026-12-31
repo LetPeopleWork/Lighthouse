@@ -210,7 +210,113 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
                 "FEAT-1 blocked in Pinned Portfolio: Waiting");
         }
 
+        [Test]
+        public async Task An_item_of_an_upper_unit_already_blocked_when_first_seen_is_blocked_since_that_refresh_and_stays_so()
+        {
+            var portfolioId = GivenAPortfolioReading(PortfolioNextUpload);
+            await GivenThePortfolioWasRefreshed(portfolioId);
+            ADayPasses();
+
+            await WhenThePortfolioIsRefreshed(portfolioId);
+
+            ThenTheFeatureBlockedPeriodsAre(portfolioId,
+                "FEAT-1 blocked from 2026-10-18 09:30 until still blocked");
+            ThenTheAnnouncementsAre();
+        }
+
+        [Test]
+        public async Task An_item_of_a_leaf_unit_already_blocked_when_first_seen_stays_blocked_since_that_refresh()
+        {
+            var teamId = GivenATeamReading(TeamFirstUpload);
+            await GivenTheTeamWasRefreshed(teamId);
+            ADayPasses();
+
+            await WhenTheTeamIsRefreshed(teamId);
+
+            ThenTheWorkItemBlockedPeriodsAre(teamId,
+                "WI-3 blocked from 2026-10-18 09:30 until still blocked");
+            ThenTheAnnouncementsAre("Team Pinned Team refreshed");
+        }
+
+        // The rule of the unit changes between the refreshes, so no reading before it ever said blocked. A finished item
+        // the new rule matches is not blocked.
+        [TestCase("In Progress", "WI-2")]
+        [TestCase("Done", null)]
+        public async Task A_stored_item_of_a_leaf_unit_that_a_new_blocked_rule_matches_is_blocked_since_the_next_refresh(string state, string? blocked)
+        {
+            var teamId = GivenATeamReading(TeamFirstUpload);
+            await GivenTheTeamWasRefreshed(teamId);
+            GivenTheRuleOfTheUnitChanges(dbContext => dbContext.Teams.Single(team => team.Id == teamId), BlockedWhenInState("workitem.state", state));
+
+            await WhenTheTeamIsRefreshed(teamId);
+
+            string[] opened = blocked is null ? [] : [$"{blocked} blocked from 2026-10-19 09:30 until still blocked"];
+            ThenTheWorkItemBlockedPeriodsAre(teamId, [.. opened, "WI-3 blocked from 2026-10-18 09:30 until 2026-10-19 09:30"]);
+        }
+
+        [TestCase("In Progress", "FEAT-1")]
+        [TestCase("Done", null)]
+        public async Task A_stored_item_of_an_upper_unit_that_a_new_blocked_rule_matches_is_blocked_since_the_next_refresh(string state, string? blocked)
+        {
+            var portfolioId = GivenAPortfolioReading(PortfolioFirstUpload);
+            await GivenThePortfolioWasRefreshed(portfolioId);
+            GivenTheRuleOfTheUnitChanges(dbContext => dbContext.Portfolios.Single(portfolio => portfolio.Id == portfolioId), BlockedWhenInState("feature.state", state));
+
+            await WhenThePortfolioIsRefreshed(portfolioId);
+
+            string[] opened = blocked is null ? [] : [$"{blocked} blocked from 2026-10-19 09:30 until still blocked"];
+            ThenTheFeatureBlockedPeriodsAre(portfolioId, opened);
+        }
+
+        /// <summary>
+        /// The item has waited since the 6th, but Lighthouse first saw it blocked on the 18th, so it is blocked for two days
+        /// on the 19th. The refresh of the 18th already judges it by the period it opened itself.
+        /// </summary>
+        [TestCase(1, "2026-10-18")]
+        [TestCase(2, "2026-10-19")]
+        [TestCase(3, null)]
+        public async Task A_refresh_announces_a_blocked_item_stale_counted_from_the_start_of_its_block(int thresholdDays, string? announcedOn)
+        {
+            var teamId = GivenATeamReading(TeamFirstUpload);
+            GivenBlockedItemsAreStaleAfter(teamId, thresholdDays);
+            var announced = new List<string>();
+
+            foreach (var (day, passes) in new[] { ("2026-10-18", false), ("2026-10-19", true) })
+            {
+                if (passes)
+                {
+                    ADayPasses();
+                }
+
+                await WhenTheTeamIsRefreshed(teamId);
+                announced.AddRange(eventsPublished.All.OfType<WorkItemBecameStale>().Select(_ => day));
+            }
+
+            Assert.That(announced, Is.EqualTo(announcedOn is null ? Array.Empty<string>() : [announcedOn]),
+                "WHAT: the blocked item was announced stale on another day. WHY: its block counts, not its time in the state, and the block starts with the refresh that first saw it. HOW: judge staleness after the blocked period was opened, from that period.");
+        }
+
         // --- Given ---
+
+        private void GivenTheRuleOfTheUnitChanges(Func<LighthouseAppContext, Unit> unit, string blockedRule)
+        {
+            using (var scope = harness.NewScope())
+            {
+                var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+                unit(dbContext).BlockedRuleSetJson = blockedRule;
+                dbContext.SaveChanges();
+            }
+
+            ADayPasses();
+        }
+
+        private void GivenBlockedItemsAreStaleAfter(int teamId, int days)
+        {
+            using var scope = harness.NewScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            dbContext.Teams.Single(team => team.Id == teamId).BlockedStalenessThresholdDays = days;
+            dbContext.SaveChanges();
+        }
 
         private int GivenATeamReading(string upload)
         {
@@ -300,11 +406,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.WorkItems
             return connection;
         }
 
-        private static string BlockedWhenInState(string stateField)
+        private static string BlockedWhenInState(string stateField, string state = BlockedState)
             => JsonSerializer.Serialize(new WorkItemRuleSet
             {
                 Mode = WorkItemRuleSet.ModeOr,
-                Conditions = [new WorkItemRuleCondition { FieldKey = stateField, Operator = RuleOperators.Equals, Value = BlockedState }],
+                Conditions = [new WorkItemRuleCondition { FieldKey = stateField, Operator = RuleOperators.Equals, Value = state }],
             });
 
         // --- When ---

@@ -34,17 +34,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             await ThenTheFeatureExposesNoBlockedDuration(portfolio, "F-100");
         }
 
-        // Nobody saw when it became blocked, so any duration would be made up.
-        [Test]
-        public async Task A_feature_blocked_on_its_first_observation_shows_no_duration_until_a_baseline_exists()
-        {
-            var portfolio = GivenAPortfolioWhoseRulesBlockAFeatureState();
-
-            await WhenThePortfolioRefreshesAndTheFeatureNowMatchesTheBlockedRules(portfolio, "F-100");
-
-            await ThenTheFeatureExposesNoBlockedDuration(portfolio, "F-100");
-        }
-
         // Blocked is judged by the rules of the upper unit that holds the item. The other upper unit reads the same item
         // on its own connection, where it is not blocked, and its rules block nothing; its refresh must neither write the
         // item nor make it appear in its own work in progress.
