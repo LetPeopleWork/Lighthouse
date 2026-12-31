@@ -362,6 +362,10 @@ Found while the design was recorded in nwdes. No decision changed.
 - **`Slice05AnyBrokenCredentialSaysSoTest` starts a web host.** It moves to the service port in S5.
 - **Followers of a default stay out of `usedBy` here.** Only the level defaults show them, so they come with #6966. S1 answers how many leaf units and upper units use a connection.
 - **The sign-in has no field `state`.** REST has no such value; "needs reconnect" and "needs consent" say all that a page shows.
+- **Where the sign-in hook and the health types live (S5, 2026-12-31):** `useOAuthSignIn` stays in `src/hooks` and the health types are in `src/models/WorkTracking`, not in
+  `modules/connections` as the recorded targets say. `ConnectionsSection`, `OAuthAuthForm` and the banners are components, and `layerBoundaries.enforcement.test.ts` lets components
+  import from modules in nine listed places only. The operations themselves are in `modules/connections/sign-in` and `modules/connections/health`.
+- **`testConnection` is a field class of its own (S5)**, because one class cannot extend both the queries and the changes. The schema shows the existing enum `ConnectionHealthState`.
 - **Two more frontend files belong to S1:** `ApiServiceContext.tsx` and `MockApiServiceProvider`, because the new port is handed to the pages there, as `ReportsApi` is.
 
 ### How the slices are checked (2026-12-30)
