@@ -349,6 +349,11 @@ Found while the design was recorded in nwdes. No decision changed.
 - **Level of a mapping (S3, 2026-12-31):** it is the number `LevelId` gives a level, 1 for the leaf level and 2 for the one above. 0 and 3 are invalid requests. The recorded facts said
   "0 and 1", which are the values of the stored enum; those stay inside. Write-back on higher levels is Epic #6349, as decided on 2026-12-11.
 - **The list also asks who uses a connection (S3)**, because the mapping tab offers to update those units after a save.
+- **Names of the defaults (S4):** `ConnectionDefaults` holds `parentSourcesForLeafUnits`, `parentSourcesForUpperUnits`, `dependencyFieldForUpperUnits`,
+  `sizeEstimateFieldForUpperUnits`, `featureOwnerFieldForUpperUnits`, `estimationForLeafUnits` and `estimationForUpperUnits`. The enum `ConnectionDefault` has the same
+  seven names. A parent source has `kind` and `additionalFieldId`; an estimation has `additionalFieldId`, `unit`, `useNonNumericEstimation` and `estimationCategoryValues`.
+- **Refusal of a board question (S4):** `code`, `message`, `technicalDetails` and `field`, as the verdict of a tracker has them; `NO_BOARDS` is one of the codes.
+- **Retry in the board picker (S4, host decision in AFK mode after K3):** it is also offered when the settings of one board could not be read, and reads that board again.
 - **New edges:** Tracker integration reaches Access and Licensing for the first time, their `Contracts` only: `[NeedsRight]` in S1, Premium in S5. The context map allows it. The architecture
   test, ADR-270 and `ARCHITECTURE.md` get a line. The sentence "no new edge" above is wrong in that point.
 - **Mapping tab:** it reads fields and mappings from the shared list of connections, so it stays on REST until S3. Until then a change drops both caches.

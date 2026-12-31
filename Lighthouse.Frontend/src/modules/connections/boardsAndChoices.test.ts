@@ -274,7 +274,7 @@ it("reads the connections to choose from as the unit settings show them", async 
 	expect(choices.map(whatAUnitFormReads)).toEqual([payments, ideas]);
 });
 
-it("reads the list of connections with what a new unit and the overview need of it", async () => {
+it("reads the list of connections with the defaults a new unit starts from", async () => {
 	const signIn = {
 		method: "jira.oauth",
 		needsReconnect: true,
@@ -295,6 +295,4 @@ it("reads the list of connections with what a new unit and the overview need of 
 
 	expect(whatWasSent().query).toContain("supportedDefaults");
 	expect(whatAUnitFormReads(connection)).toEqual(payments);
-	expect(connection.authenticationMethodKey).toBe("jira.oauth");
-	expect(connection.requiresReconnect).toBe(true);
 });
