@@ -2233,6 +2233,1279 @@ None.
 
 None.
 
+### S5
+
+##### Covers
+
+P11
+
+```text
+A System Admin starts a sign-in at a tracker
+```
+
+```text
+The same address to open as over REST
+```
+
+```text
+The popup opens the provider
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/TrackerSignInAndConnectionHealthOverGraphQlTest\.cs
+
+Starting\_a\_sign\_in\_answers\_the\_address\_at\_the\_provider\_that\_REST\_answers
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+A System Admin ends a sign-in
+```
+
+```text
+The stored grant is ended and emptied
+```
+
+```text
+The connection is signed out
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/TrackerSignInAndConnectionHealthOverGraphQlTest\.cs
+
+Ending\_a\_sign\_in\_forgets\_the\_stored\_grant
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+Start and end a sign-in without Premium
+```
+
+```text
+Refused because Premium is needed; nothing starts and the grant stays
+```
+
+```text
+No sign-in without Premium
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/TrackerSignInAndConnectionHealthOverGraphQlTest\.cs
+
+Signing\_in\_and\_out\_needs\_Premium
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+Start and end on a connection whose method has no provider
+```
+
+```text
+Start fails with no address; end succeeds
+```
+
+```text
+No popup opens; signing out is harmless
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/TrackerSignInAndConnectionHealthOverGraphQlTest\.cs
+
+A\_connection\_that\_signs\_in\_with\_no\_provider\_gets\_no\_address\_and\_has\_nothing\_to\_end
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+Read the health of signed-in, broken, never signed-in and observed connections
+```
+
+```text
+State, sentence and time equal to REST; unobserved is unknown, never healthy
+```
+
+```text
+The popover shows each connection as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/TrackerSignInAndConnectionHealthOverGraphQlTest\.cs
+
+The\_health\_of\_every\_connection\_is\_what\_REST\_answers\_and\_nothing\_unobserved\_is\_healthy
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+Test one connection
+```
+
+```text
+The new verdict, asked once, stored for that connection only
+```
+
+```text
+The row and the list agree
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/TrackerSignInAndConnectionHealthOverGraphQlTest\.cs
+
+Testing\_a\_connection\_answers\_the\_new\_verdict\_and\_the\_list\_tells\_it\_afterwards
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+A tracker answers a connection test after minutes
+```
+
+```text
+The verdict still arrives
+```
+
+```text
+A slow tracker is not cut off
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/TrackerSignInAndConnectionHealthOverGraphQlTest\.cs
+
+A\_test\_of\_a\_connection\_waits\_for\_its\_tracker\_longer\_than\_thirty\_seconds
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+Read health with 3 and 30 connections
+```
+
+```text
+The same number of database commands
+```
+
+```text
+The list stays quick
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/TrackerSignInAndConnectionHealthOverGraphQlTest\.cs
+
+The\_health\_list\_runs\_as\_many\_database\_commands\_for\_thirty\_connections\_as\_for\_three
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+A reader or unit admin asks each of the four entries for a stored and a missing connection
+```
+
+```text
+Refused as not allowed; nothing started, changed or asked
+```
+
+```text
+Only a System Admin gets in
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/TrackerSignInAndConnectionHealthOverGraphQlTest\.cs
+
+Only\_a\_System\_Admin\_gets\_in\_whether\_or\_not\_the\_connection\_exists
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+A System Admin names a connection that does not exist
+```
+
+```text
+Not found
+```
+
+```text
+The app tells missing from failed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/TrackerSignInAndConnectionHealthOverGraphQlTest\.cs
+
+A\_connection\_that\_does\_not\_exist\_is\_not\_found
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+Each of the four entries with stored secrets
+```
+
+```text
+No stored secret in an answer or a log line
+```
+
+```text
+Secrets stay on the server
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/TrackerSignInAndConnectionHealthOverGraphQlTest\.cs
+
+No\_stored\_secret\_is\_in\_an\_answer\_or\_in\_the\_log
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P14
+
+```text
+Read the API description
+```
+
+```text
+The sixteen replaced addresses are deprecated, the callback is not
+```
+
+```text
+Clients learn to move
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/ConnectionRoutesAreDeprecatedTest\.cs
+
+Every\_replaced\_address\_is\_marked\_deprecated\_and\_the\_callback\_is\_not
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P14
+
+```text
+Look at the two health actions, which the description does not list
+```
+
+```text
+Both carry the deprecation mark
+```
+
+```text
+The mark is in the code
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Swagger\/ConnectionRoutesAreDeprecatedTest\.cs
+
+Both\_health\_addresses\_carry\_the\_mark
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+The app reads health with each of the four states
+```
+
+```text
+The words and shape the popover shows today
+```
+
+```text
+Popover unchanged
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/signInAndHealth\.test\.ts
+
+hands the popover each connection\'s health in the words it already shows
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+The app tests one connection
+```
+
+```text
+One change for that connection, the verdict handed on
+```
+
+```text
+The row updates
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/signInAndHealth\.test\.ts
+
+tests one connection and hands on the verdict
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+The health read fails
+```
+
+```text
+The read fails instead of answering an empty list
+```
+
+```text
+The popover can keep what it showed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/signInAndHealth\.test\.ts
+
+fails the read of the health when the server cannot answer it
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+The app starts a sign-in
+```
+
+```text
+The address to open
+```
+
+```text
+The popup opens
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/signInAndHealth\.test\.ts
+
+starts the sign\-in of one connection and hands on the address to open
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+The app ends a sign-in
+```
+
+```text
+One change for that connection
+```
+
+```text
+Signed out
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/signInAndHealth\.test\.ts
+
+ends the sign\-in of one connection
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+Premium is refused to the app
+```
+
+```text
+A failure, never an address or a success
+```
+
+```text
+The app shows its failure text
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/signInAndHealth\.test\.ts
+
+fails to \%s a sign\-in that needs Premium
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P11
+
+```text
+Read fields and mappings of both levels
+```
+
+```text
+The stored ones, as over REST
+```
+
+```text
+The tabs show the same
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.cs
+
+The\_fields\_and\_mappings\_are\_the\_stored\_ones\_in\_the\_list\_in\_one\_connection\_and\_over\_REST
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Read the list and try a refused change with stored secrets
+```
+
+```text
+No stored secret in any answer or log
+```
+
+```text
+Secrets stay on the server
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/ConnectionListAndDeletionOverGraphQlTest\.cs
+
+No\_stored\_secret\_is\_in\_an\_answer\_a\_refusal\_or\_the\_log
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Delete a connection no unit uses
+```
+
+```text
+It is removed, the others stay
+```
+
+```text
+The unused one is gone
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/ConnectionListAndDeletionOverGraphQlTest\.cs
+
+A\_connection\_no\_unit\_uses\_is\_deleted\_and\_the\_others\_stay
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Edit after someone else saved
+```
+
+```text
+Refused; their change stays
+```
+
+```text
+Nothing is overwritten
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/CreatingCheckingAndEditingConnectionsOverGraphQlTest\.cs
+
+An\_edit\_after\_someone\_else\_saved\_is\_refused\_and\_leaves\_their\_change
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+A slow field that asks no tracker
+```
+
+```text
+Ended after thirty seconds
+```
+
+```text
+A stuck request ends
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/Host\/OnlyTrackerQuestionsMayTakeLongerTest\.cs
+
+A\_request\_that\_asks\_no\_tracker\_is\_ended\_after\_thirty\_seconds
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+The caller leaves
+```
+
+```text
+The request ends
+```
+
+```text
+No work for nobody
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/Host\/OnlyTrackerQuestionsMayTakeLongerTest\.cs
+
+A\_request\_ends\_when\_the\_caller\_leaves\_whether\_or\_not\_it\_asks\_a\_tracker
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Build the schema
+```
+
+```text
+Every field declares its access
+```
+
+```text
+No open entry
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/EveryActionDeclaresItsAccessArchitectureTest\.cs
+
+AnActionWithoutADeclarationIsReported
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Compare the compiled code with the Access list
+```
+
+```text
+Only listed classes reach Access
+```
+
+```text
+Access stays one place
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/AccessModuleBoundariesArchUnitTest\.cs
+
+AnAccessListedRule\_MatchesWhatTheCompiledCodeReaches\_InBothDirections
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Compare the compiled code with the Tracker integration rows
+```
+
+```text
+Only listed edges
+```
+
+```text
+Module stays apart
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TrackerIntegrationModuleBoundariesArchUnitTest\.cs
+
+AListedTrackerIntegrationRule\_MatchesWhatTheCompiledCodeReaches\_InBothDirections
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Compare the compiled code with the Organisation set-up rows
+```
+
+```text
+Only listed edges
+```
+
+```text
+Module stays apart
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetupModuleBoundariesArchUnitTest\.cs
+
+AListedRule\_MatchesWhatTheCompiledCodeReaches\_InBothDirections
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Look at the published types
+```
+
+```text
+All in Contracts
+```
+
+```text
+Module stays apart
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TrackerIntegrationPublishesItsContractsArchUnitTest\.cs
+
+EachPublishedTypeIsFoundOnceAndInTheContractsOfItsOwnContext
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Look at every answer that can carry a secret
+```
+
+```text
+Never compressed
+```
+
+```text
+Secrets are safe
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/SecretBearingAnswersAreNeverCompressedTest\.cs
+
+Every\_answer\_that\_can\_carry\_a\_secret\_or\_log\_text\_is\_marked\_never\_compress
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Look for tests that start a web host
+```
+
+```text
+Only listed ones
+```
+
+```text
+Fast tests
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TestHostUseGuardTest\.cs
+
+Every\_concrete\_class\_in\_the\_test\_assembly\_keeps\_every\_rule
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Look at what a read can reach
+```
+
+```text
+No write of the connection store
+```
+
+```text
+Reading changes nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ConnectionReadsWriteNothingArchitectureTest\.cs
+
+NoFieldTheSchemaReadsReachesAWriteOfTheConnectionStore
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+Compare the committed schema with the built one
+```
+
+```text
+Equal
+```
+
+```text
+The browser types fit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/CommittedGraphQlSchemaTest\.cs
+
+The\_committed\_schema\_is\_the\_schema\_the\_code\_builds
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P14
+
+```text
+Read connections over REST
+```
+
+```text
+As before
+```
+
+```text
+Clients keep working
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/Connections\/ConnectionReadWireContractTest\.cs
+
+S2\_SystemAdmin\_GetFullList\_Returns200WithFullDtoAndSecretsBlanked
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P14
+
+```text
+Sign in over REST
+```
+
+```text
+As before
+```
+
+```text
+Clients keep working
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/Connections\/OAuthWireContractTest\.cs
+
+Starting\_a\_sign\_in\_answers\_200\_with\_the\_address\_of\_the\_provider
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P14
+
+```text
+Additional fields over REST
+```
+
+```text
+As before
+```
+
+```text
+Clients keep working
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionAdditionalFieldsWireContractTest\.cs
+
+A\_System\_Admin\_reads\_the\_fields\_and\_saves\_them\_back\_with\_the\_version\_and\_the\_update\_choice
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P14
+
+```text
+Write-back mappings over REST
+```
+
+```text
+As before
+```
+
+```text
+Clients keep working
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Contracts\/ConnectionWriteBackMappingsWireContractTest\.cs
+
+A\_System\_Admin\_reads\_the\_mappings\_and\_saves\_one\_level\_s\_list\_with\_the\_version
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P11
+
+```text
+The list of connections with a signed-in, a broken, a never signed-in one and one with an unreadable secret
+```
+
+```text
+The written-out connections, as over REST
+```
+
+```text
+The admin sees what to repair
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/ConnectionListAndDeletionOverGraphQlTest\.cs
+
+A\_System\_Admin\_sees\_every\_connection\_with\_its\_sign\_in\_its\_options\_and\_who\_uses\_it\_as\_over\_REST
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P11
+
+```text
+A failed check and a refused edit with a secret
+```
+
+```text
+No secret in an answer, error or log
+```
+
+```text
+Secrets stay on the server
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/CreatingCheckingAndEditingConnectionsOverGraphQlTest\.cs
+
+A\_secret\_is\_in\_no\_answer\_no\_error\_and\_no\_line\_of\_the\_log
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P11
+
+```text
+Delete a connection used by a leaf or an upper unit
+```
+
+```text
+It stays and the answer says why
+```
+
+```text
+Nothing in use is removed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/ConnectionListAndDeletionOverGraphQlTest\.cs
+
+A\_connection\_in\_use\_stays\_and\_the\_answer\_says\_why
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P11
+
+```text
+Save each level in turn with the version of the answer before
+```
+
+```text
+Stored and answered with a new version
+```
+
+```text
+A second save works
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.cs
+
+Saving\_each\_level\_in\_turn\_changes\_only\_its\_own\_mappings\_and\_answers\_a\_version\_that\_the\_next\_save\_takes
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P11
+
+```text
+A request with a marked field, also beside an unmarked one
+```
+
+```text
+It waits for its answer
+```
+
+```text
+A slow tracker answers
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/Host\/OnlyTrackerQuestionsMayTakeLongerTest\.cs
+
+A\_request\_that\_asks\_a\_tracker\_waits\_for\_its\_answer
+
+None.
+
+###### Obligations
+
+
+
 ## Expectations
 
 ### Rows

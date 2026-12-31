@@ -1109,6 +1109,644 @@
 "stimulus": "F797",
 "user_result": "F799"
 }
+],
+"S5": [
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Starting_a_sign_in_answers_the_address_at_the_provider_that_REST_answers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/TrackerSignInAndConnectionHealthOverGraphQlTest.cs"
+},
+"expected": "F801",
+"stimulus": "F800",
+"user_result": "F802"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Ending_a_sign_in_forgets_the_stored_grant",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/TrackerSignInAndConnectionHealthOverGraphQlTest.cs"
+},
+"expected": "F804",
+"stimulus": "F803",
+"user_result": "F805"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Signing_in_and_out_needs_Premium",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/TrackerSignInAndConnectionHealthOverGraphQlTest.cs"
+},
+"expected": "F807",
+"stimulus": "F806",
+"user_result": "F808"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_connection_that_signs_in_with_no_provider_gets_no_address_and_has_nothing_to_end",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/TrackerSignInAndConnectionHealthOverGraphQlTest.cs"
+},
+"expected": "F810",
+"stimulus": "F809",
+"user_result": "F811"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_health_of_every_connection_is_what_REST_answers_and_nothing_unobserved_is_healthy",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/TrackerSignInAndConnectionHealthOverGraphQlTest.cs"
+},
+"expected": "F813",
+"stimulus": "F812",
+"user_result": "F814"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Testing_a_connection_answers_the_new_verdict_and_the_list_tells_it_afterwards",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/TrackerSignInAndConnectionHealthOverGraphQlTest.cs"
+},
+"expected": "F816",
+"stimulus": "F815",
+"user_result": "F817"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_test_of_a_connection_waits_for_its_tracker_longer_than_thirty_seconds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/TrackerSignInAndConnectionHealthOverGraphQlTest.cs"
+},
+"expected": "F819",
+"stimulus": "F818",
+"user_result": "F820"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_health_list_runs_as_many_database_commands_for_thirty_connections_as_for_three",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/TrackerSignInAndConnectionHealthOverGraphQlTest.cs"
+},
+"expected": "F822",
+"stimulus": "F821",
+"user_result": "F823"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Only_a_System_Admin_gets_in_whether_or_not_the_connection_exists",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/TrackerSignInAndConnectionHealthOverGraphQlTest.cs"
+},
+"expected": "F825",
+"stimulus": "F824",
+"user_result": "F826"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_connection_that_does_not_exist_is_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/TrackerSignInAndConnectionHealthOverGraphQlTest.cs"
+},
+"expected": "F828",
+"stimulus": "F827",
+"user_result": "F829"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "No_stored_secret_is_in_an_answer_or_in_the_log",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/TrackerSignInAndConnectionHealthOverGraphQlTest.cs"
+},
+"expected": "F831",
+"stimulus": "F830",
+"user_result": "F832"
+},
+{
+"covers": [
+"P14"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Every_replaced_address_is_marked_deprecated_and_the_callback_is_not",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/ConnectionRoutesAreDeprecatedTest.cs"
+},
+"expected": "F834",
+"stimulus": "F833",
+"user_result": "F835"
+},
+{
+"covers": [
+"P14"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Both_health_addresses_carry_the_mark",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Swagger/ConnectionRoutesAreDeprecatedTest.cs"
+},
+"expected": "F837",
+"stimulus": "F836",
+"user_result": "F838"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "hands the popover each connection's health in the words it already shows",
+"test_path": "Lighthouse.Frontend/src/modules/connections/signInAndHealth.test.ts"
+},
+"expected": "F840",
+"stimulus": "F839",
+"user_result": "F841"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "tests one connection and hands on the verdict",
+"test_path": "Lighthouse.Frontend/src/modules/connections/signInAndHealth.test.ts"
+},
+"expected": "F843",
+"stimulus": "F842",
+"user_result": "F844"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "fails the read of the health when the server cannot answer it",
+"test_path": "Lighthouse.Frontend/src/modules/connections/signInAndHealth.test.ts"
+},
+"expected": "F846",
+"stimulus": "F845",
+"user_result": "F847"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "starts the sign-in of one connection and hands on the address to open",
+"test_path": "Lighthouse.Frontend/src/modules/connections/signInAndHealth.test.ts"
+},
+"expected": "F849",
+"stimulus": "F848",
+"user_result": "F850"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "ends the sign-in of one connection",
+"test_path": "Lighthouse.Frontend/src/modules/connections/signInAndHealth.test.ts"
+},
+"expected": "F852",
+"stimulus": "F851",
+"user_result": "F853"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"test": "fails to %s a sign-in that needs Premium",
+"test_path": "Lighthouse.Frontend/src/modules/connections/signInAndHealth.test.ts"
+},
+"expected": "F855",
+"stimulus": "F854",
+"user_result": "F856"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F91"
+],
+"test": "The_fields_and_mappings_are_the_stored_ones_in_the_list_in_one_connection_and_over_REST",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs"
+},
+"expected": "F858",
+"stimulus": "F857",
+"user_result": "F859"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F100"
+],
+"test": "No_stored_secret_is_in_an_answer_a_refusal_or_the_log",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/ConnectionListAndDeletionOverGraphQlTest.cs"
+},
+"expected": "F861",
+"stimulus": "F860",
+"user_result": "F832"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F108"
+],
+"test": "A_connection_no_unit_uses_is_deleted_and_the_others_stay",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/ConnectionListAndDeletionOverGraphQlTest.cs"
+},
+"expected": "F863",
+"stimulus": "F862",
+"user_result": "F864"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F112"
+],
+"test": "An_edit_after_someone_else_saved_is_refused_and_leaves_their_change",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F866",
+"stimulus": "F865",
+"user_result": "F867"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F116"
+],
+"test": "A_request_that_asks_no_tracker_is_ended_after_thirty_seconds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/OnlyTrackerQuestionsMayTakeLongerTest.cs"
+},
+"expected": "F869",
+"stimulus": "F868",
+"user_result": "F870"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F120"
+],
+"test": "A_request_ends_when_the_caller_leaves_whether_or_not_it_asks_a_tracker",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/OnlyTrackerQuestionsMayTakeLongerTest.cs"
+},
+"expected": "F872",
+"stimulus": "F871",
+"user_result": "F873"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "AnActionWithoutADeclarationIsReported",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/EveryActionDeclaresItsAccessArchitectureTest.cs"
+},
+"expected": "F875",
+"stimulus": "F874",
+"user_result": "F876"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "AnAccessListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F878",
+"stimulus": "F877",
+"user_result": "F879"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "AListedTrackerIntegrationRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F881",
+"stimulus": "F880",
+"user_result": "F882"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"test": "AListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F881",
+"stimulus": "F883",
+"user_result": "F882"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"test": "EachPublishedTypeIsFoundOnceAndInTheContractsOfItsOwnContext",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationPublishesItsContractsArchUnitTest.cs"
+},
+"expected": "F885",
+"stimulus": "F884",
+"user_result": "F882"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"test": "Every_answer_that_can_carry_a_secret_or_log_text_is_marked_never_compress",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/SecretBearingAnswersAreNeverCompressedTest.cs"
+},
+"expected": "F887",
+"stimulus": "F886",
+"user_result": "F888"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T7"
+],
+"test": "Every_concrete_class_in_the_test_assembly_keeps_every_rule",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TestHostUseGuardTest.cs"
+},
+"expected": "F890",
+"stimulus": "F889",
+"user_result": "F891"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T8"
+],
+"test": "NoFieldTheSchemaReadsReachesAWriteOfTheConnectionStore",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ConnectionReadsWriteNothingArchitectureTest.cs"
+},
+"expected": "F893",
+"stimulus": "F892",
+"user_result": "F894"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T9"
+],
+"test": "The_committed_schema_is_the_schema_the_code_builds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs"
+},
+"expected": "F896",
+"stimulus": "F895",
+"user_result": "F897"
+},
+{
+"covers": [
+"P14"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T10"
+],
+"test": "S2_SystemAdmin_GetFullList_Returns200WithFullDtoAndSecretsBlanked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Connections/ConnectionReadWireContractTest.cs"
+},
+"expected": "F899",
+"stimulus": "F898",
+"user_result": "F900"
+},
+{
+"covers": [
+"P14"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T11"
+],
+"test": "Starting_a_sign_in_answers_200_with_the_address_of_the_provider",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/Connections/OAuthWireContractTest.cs"
+},
+"expected": "F899",
+"stimulus": "F901",
+"user_result": "F900"
+},
+{
+"covers": [
+"P14"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T12"
+],
+"test": "A_System_Admin_reads_the_fields_and_saves_them_back_with_the_version_and_the_update_choice",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionAdditionalFieldsWireContractTest.cs"
+},
+"expected": "F899",
+"stimulus": "F902",
+"user_result": "F900"
+},
+{
+"covers": [
+"P14"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T13"
+],
+"test": "A_System_Admin_reads_the_mappings_and_saves_one_level_s_list_with_the_version",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Contracts/ConnectionWriteBackMappingsWireContractTest.cs"
+},
+"expected": "F899",
+"stimulus": "F903",
+"user_result": "F900"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F88",
+"L1/F89"
+],
+"test": "A_System_Admin_sees_every_connection_with_its_sign_in_its_options_and_who_uses_it_as_over_REST",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/ConnectionListAndDeletionOverGraphQlTest.cs"
+},
+"expected": "F905",
+"stimulus": "F904",
+"user_result": "F906"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F101",
+"L3/F102"
+],
+"test": "A_secret_is_in_no_answer_no_error_and_no_line_of_the_log",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F908",
+"stimulus": "F907",
+"user_result": "F832"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4/F106",
+"L4/F107"
+],
+"test": "A_connection_in_use_stays_and_the_answer_says_why",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/ConnectionListAndDeletionOverGraphQlTest.cs"
+},
+"expected": "F910",
+"stimulus": "F909",
+"user_result": "F911"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5/F111",
+"L5/F113"
+],
+"test": "Saving_each_level_in_turn_changes_only_its_own_mappings_and_answers_a_version_that_the_next_save_takes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs"
+},
+"expected": "F913",
+"stimulus": "F912",
+"user_result": "F914"
+},
+{
+"covers": [
+"P11"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F118",
+"L6/F119"
+],
+"test": "A_request_that_asks_a_tracker_waits_for_its_answer",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Platform/Host/OnlyTrackerQuestionsMayTakeLongerTest.cs"
+},
+"expected": "F916",
+"stimulus": "F915",
+"user_result": "F917"
+}
 ]
 },
 "counters": {
@@ -1116,7 +1754,7 @@
 "C": 3,
 "D": 15,
 "E": 18,
-"F": 799,
+"F": 917,
 "K": 17,
 "L": 6,
 "P": 14,
@@ -8171,18 +8809,136 @@
 "F799": "The admin of a unit can choose a connection",
 "F8": "A new address asks for the secrets again and signs out, as today",
 "F80": "What is stored after a change: the connection, its version, its secrets as encrypted, its sign-in, its fields and mappings",
+"F800": "A System Admin starts a sign-in at a tracker",
+"F801": "The same address to open as over REST",
+"F802": "The popup opens the provider",
+"F803": "A System Admin ends a sign-in",
+"F804": "The stored grant is ended and emptied",
+"F805": "The connection is signed out",
+"F806": "Start and end a sign-in without Premium",
+"F807": "Refused because Premium is needed; nothing starts and the grant stays",
+"F808": "No sign-in without Premium",
+"F809": "Start and end on a connection whose method has no provider",
 "F81": "a refused change from one that was never sent",
+"F810": "Start fails with no address; end succeeds",
+"F811": "No popup opens; signing out is harmless",
+"F812": "Read the health of signed-in, broken, never signed-in and observed connections",
+"F813": "State, sentence and time equal to REST; unobserved is unknown, never healthy",
+"F814": "The popover shows each connection as before",
+"F815": "Test one connection",
+"F816": "The new verdict, asked once, stored for that connection only",
+"F817": "The row and the list agree",
+"F818": "A tracker answers a connection test after minutes",
+"F819": "The verdict still arrives",
 "F82": "What a screen of the connections shows and which requests it sends",
+"F820": "A slow tracker is not cut off",
+"F821": "Read health with 3 and 30 connections",
+"F822": "The same number of database commands",
+"F823": "The list stays quick",
+"F824": "A reader or unit admin asks each of the four entries for a stored and a missing connection",
+"F825": "Refused as not allowed; nothing started, changed or asked",
+"F826": "Only a System Admin gets in",
+"F827": "A System Admin names a connection that does not exist",
+"F828": "Not found",
+"F829": "The app tells missing from failed",
 "F83": "two failures that show the same message",
+"F830": "Each of the four entries with stored secrets",
+"F831": "No stored secret in an answer or a log line",
+"F832": "Secrets stay on the server",
+"F833": "Read the API description",
+"F834": "The sixteen replaced addresses are deprecated, the callback is not",
+"F835": "Clients learn to move",
+"F836": "Look at the two health actions, which the description does not list",
+"F837": "Both carry the deprecation mark",
+"F838": "The mark is in the code",
+"F839": "The app reads health with each of the four states",
 "F84": "What the server writes to its log while a connection is checked or saved",
+"F840": "The words and shape the popover shows today",
+"F841": "Popover unchanged",
+"F842": "The app tests one connection",
+"F843": "One change for that connection, the verdict handed on",
+"F844": "The row updates",
+"F845": "The health read fails",
+"F846": "The read fails instead of answering an empty list",
+"F847": "The popover can keep what it showed",
+"F848": "The app starts a sign-in",
+"F849": "The address to open",
 "F85": "a request with a wrong secret from one with a right secret, by design",
+"F850": "The popup opens",
+"F851": "The app ends a sign-in",
+"F852": "One change for that connection",
+"F853": "Signed out",
+"F854": "Premium is refused to the app",
+"F855": "A failure, never an address or a success",
+"F856": "The app shows its failure text",
+"F857": "Read fields and mappings of both levels",
+"F858": "The stored ones, as over REST",
+"F859": "The tabs show the same",
 "F86": "For the same stored data and caller: the same connections in the same order, the same usage counts, sign-in state, options, fields, mappings, boards and verdict. Names, enum spelling and the place of a value in the answer may differ; a secret appears in neither.",
+"F860": "Read the list and try a refused change with stored secrets",
+"F861": "No stored secret in any answer or log",
+"F862": "Delete a connection no unit uses",
+"F863": "It is removed, the others stay",
+"F864": "The unused one is gone",
+"F865": "Edit after someone else saved",
+"F866": "Refused; their change stays",
+"F867": "Nothing is overwritten",
+"F868": "A slow field that asks no tracker",
+"F869": "Ended after thirty seconds",
 "F87": "For the same stored data the GraphQL answer equals the REST answer, and both equal the written-out figures.",
+"F870": "A stuck request ends",
+"F871": "The caller leaves",
+"F872": "The request ends",
+"F873": "No work for nobody",
+"F874": "Build the schema",
+"F875": "Every field declares its access",
+"F876": "No open entry",
+"F877": "Compare the compiled code with the Access list",
+"F878": "Only listed classes reach Access",
+"F879": "Access stays one place",
 "F88": "the list with a signed-in, a broken and a never signed-in connection",
+"F880": "Compare the compiled code with the Tracker integration rows",
+"F881": "Only listed edges",
+"F882": "Module stays apart",
+"F883": "Compare the compiled code with the Organisation set-up rows",
+"F884": "Look at the published types",
+"F885": "All in Contracts",
+"F886": "Look at every answer that can carry a secret",
+"F887": "Never compressed",
+"F888": "Secrets are safe",
+"F889": "Look for tests that start a web host",
 "F89": "an unreadable secret",
+"F890": "Only listed ones",
+"F891": "Fast tests",
+"F892": "Look at what a read can reach",
+"F893": "No write of the connection store",
+"F894": "Reading changes nothing",
+"F895": "Compare the committed schema with the built one",
+"F896": "Equal",
+"F897": "The browser types fit",
+"F898": "Read connections over REST",
+"F899": "As before",
 "F9": "An edit made on an outdated connection is refused and nothing of the other person's is lost. This holds for the connection, its additional fields and its write-back mappings",
 "F90": "boards of each tracker that has them",
+"F900": "Clients keep working",
+"F901": "Sign in over REST",
+"F902": "Additional fields over REST",
+"F903": "Write-back mappings over REST",
+"F904": "The list of connections with a signed-in, a broken, a never signed-in one and one with an unreadable secret",
+"F905": "The written-out connections, as over REST",
+"F906": "The admin sees what to repair",
+"F907": "A failed check and a refused edit with a secret",
+"F908": "No secret in an answer, error or log",
+"F909": "Delete a connection used by a leaf or an upper unit",
 "F91": "additional fields and mappings of both levels",
+"F910": "It stays and the answer says why",
+"F911": "Nothing in use is removed",
+"F912": "Save each level in turn with the version of the answer before",
+"F913": "Stored and answered with a new version",
+"F914": "A second save works",
+"F915": "A request with a marked field, also beside an unmarked one",
+"F916": "It waits for its answer",
+"F917": "A slow tracker answers",
 "F92": "Both ways ask one class, so only written-out figures show an answer that broke while the code moved.",
 "F93": "Without the right every entry answers not-allowed for a stored and for a missing connection; with it a missing one is not-found.",
 "F94": "each entry as a reader",
