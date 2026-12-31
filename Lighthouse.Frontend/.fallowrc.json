@@ -6,23 +6,30 @@
 			{ "name": "context", "patterns": ["src/context/**"] },
 			{ "name": "hooks", "patterns": ["src/hooks/**"] },
 			{ "name": "models", "patterns": ["src/models/**"] },
-			{ "name": "modules", "patterns": ["src/modules/**"] },
+			{
+				"name": "modules",
+				"autoDiscover": ["src/modules"],
+				"publicFiles": ["index.ts"]
+			},
 			{ "name": "pages", "patterns": ["src/pages/**"] },
 			{ "name": "services", "patterns": ["src/services/**"] },
-			{ "name": "utils", "patterns": ["src/utils/**"] }
+			{ "name": "utils", "patterns": ["src/utils/**"] },
+			{ "name": "app", "patterns": ["src/*"] },
+			{ "name": "tests", "patterns": ["src/tests/**"] }
 		],
 		"rules": [
 			{
 				"from": "components",
-				"allow": ["context", "hooks", "models", "services", "utils"]
+				"allow": ["app", "context", "hooks", "models", "services", "utils"]
 			},
 			{
 				"from": "hooks",
-				"allow": ["context", "models", "services", "utils"]
+				"allow": ["app", "context", "models", "services", "utils"]
 			},
 			{
 				"from": "services",
 				"allow": [
+					"app",
 					"components",
 					"context",
 					"models",
@@ -32,25 +39,17 @@
 				]
 			},
 			{
-				"from": "modules",
-				"allow": [
-					"components",
-					"context",
-					"hooks",
-					"models",
-					"pages",
-					"services",
-					"utils"
-				]
-			},
-			{
 				"from": "models",
-				"allow": ["components", "context", "hooks", "services", "utils"]
+				"allow": ["app", "components", "context", "hooks", "services", "utils"]
 			},
 			{
 				"from": "utils",
-				"allow": ["components", "context", "hooks", "models", "pages"]
+				"allow": ["app", "components", "context", "hooks", "models", "pages"]
 			}
-		]
+		],
+		"coverage": {
+			"requireAllFiles": true,
+			"allowUnmatched": ["*", "public/**"]
+		}
 	}
 }

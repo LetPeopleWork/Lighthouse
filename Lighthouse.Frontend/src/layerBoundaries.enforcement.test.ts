@@ -284,6 +284,7 @@ const compareWithAllowList = (found: string[], allowed: string[]) => ({
 const describeDrift = (drift: ReturnType<typeof compareWithAllowList>) =>
 	[
 		`New leaks (fix them, do not list them): ${drift.newcomers.join("; ") || "none"}`,
+		"To fix one, import from the module's index.ts (a test may also use testing.ts or the API port file). A file named alone sits in no layer of .fallowrc.json.",
 		`Listed but gone (delete these entries): ${drift.stale.join("; ") || "none"}`,
 	].join("\n");
 
@@ -299,8 +300,10 @@ const temporaryFolder = (): string => {
 /** Writes a small project to a throwaway folder, removed after each test. */
 const projectWith = (files: Record<string, string>): string => {
 	const root = temporaryFolder();
+	// The configuration is refused for a project that has no module at all.
+	const withAModule = { "src/modules/any/index.ts": "export {};\n", ...files };
 
-	for (const [path, content] of Object.entries(files)) {
+	for (const [path, content] of Object.entries(withAModule)) {
 		mkdirSync(dirname(join(root, path)), { recursive: true });
 		writeFileSync(join(root, path), content);
 	}
