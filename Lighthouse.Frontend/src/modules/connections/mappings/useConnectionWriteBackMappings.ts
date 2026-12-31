@@ -5,9 +5,9 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { useCallback, useContext } from "react";
-import type { ISaveWriteBackMappings } from "../models/WorkTracking/WorkTrackingSystemConnection";
-import type { WriteBackAppliesTo } from "../models/WorkTracking/WriteBackMappingDefinition";
-import { ApiServiceContext } from "../services/Api/ApiServiceContext";
+import type { ISaveWriteBackMappings } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { WriteBackAppliesTo } from "../../../models/WorkTracking/WriteBackMappingDefinition";
+import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 
 const keyOf = (connectionId: number) =>
 	["writeBackMappings", connectionId] as const;

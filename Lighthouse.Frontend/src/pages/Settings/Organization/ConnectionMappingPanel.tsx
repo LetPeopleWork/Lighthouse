@@ -5,13 +5,15 @@ import { useContext, useState } from "react";
 import AddItemTypeDialog from "../../../components/Common/ConnectionMapping/AddItemTypeDialog";
 import { COULD_NOT_LOAD_THE_MAPPING } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
 import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
-import { useConnectionAdditionalFields } from "../../../hooks/useConnectionAdditionalFields";
 import { useConnectionMapping } from "../../../hooks/useConnectionMapping";
-import { useReadWriteBackAgain } from "../../../hooks/useConnectionWriteBackMappings";
 import { useLevelWords } from "../../../hooks/useLevelWords";
 import type { IMappedLevel } from "../../../models/Mapping/ConnectionMapping";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { WriteBackAppliesTo } from "../../../models/WorkTracking/WriteBackMappingDefinition";
+import {
+	useConnectionAdditionalFields,
+	useReadWriteBackAgain,
+} from "../../../modules/connections";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import ConnectionMappingLevels from "./ConnectionMappingLevels";
 import ConnectionWriteBack from "./ConnectionWriteBack";

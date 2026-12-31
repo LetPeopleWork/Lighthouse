@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useContext } from "react";
-import { ApiServiceContext } from "../services/Api/ApiServiceContext";
+import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 
 const keyOf = (connectionId: number) =>
 	["connectionAdditionalFields", connectionId] as const;

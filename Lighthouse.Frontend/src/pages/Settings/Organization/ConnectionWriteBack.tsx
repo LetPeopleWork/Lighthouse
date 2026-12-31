@@ -4,14 +4,18 @@ import { useState } from "react";
 import WriteConsentAlert from "../../../components/Common/Connections/WriteConsentAlert";
 import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
 import { useRefreshConfiguredConnections } from "../../../hooks/useConfiguredConnections";
-import type { useConnectionAdditionalFields } from "../../../hooks/useConnectionAdditionalFields";
-import { useConnectionWriteBackMappings } from "../../../hooks/useConnectionWriteBackMappings";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
-import {
-	type IWriteBackMappingDefinition,
-	takesWriteBack,
-	type WriteBackAppliesTo,
+import type {
+	IWriteBackMappingDefinition,
+	WriteBackAppliesTo,
 } from "../../../models/WorkTracking/WriteBackMappingDefinition";
+import {
+	mappingsOfLevel,
+	showsWriteBack,
+	targetFields,
+	type useConnectionAdditionalFields,
+	useConnectionWriteBackMappings,
+} from "../../../modules/connections";
 import WriteBackMappingsEditor from "../Connections/WriteBackMappingsEditor";
 import LevelSectionLabel from "./LevelSectionLabel";
 import LoneSpinner from "./LoneSpinner";
@@ -77,9 +81,7 @@ const WriteBackBlock: React.FC<ConnectionWriteBackProps> = ({
 		if (stored === undefined || fields.data === undefined) {
 			return <LoneSpinner widgetKey={`connection-write-back-${appliesTo}`} />;
 		}
-		const mappings = stored.mappings.filter(
-			(mapping) => mapping.appliesTo === appliesTo,
-		);
+		const mappings = mappingsOfLevel(stored.mappings, appliesTo);
 		return (
 			<>
 				{mappings.length > 0 && (
@@ -91,9 +93,7 @@ const WriteBackBlock: React.FC<ConnectionWriteBackProps> = ({
 				<WriteBackMappingsEditor
 					appliesTo={appliesTo}
 					mappings={mappings}
-					additionalFields={fields.data.fields.filter(
-						(field) => !field.isPredefined,
-					)}
+					additionalFields={targetFields(fields.data.fields)}
 					workTrackingSystemType={connection.workTrackingSystem}
 					onChange={(wanted) => change(stored.concurrencyToken, wanted)}
 					busy={read.isSaving || read.isFetching}
@@ -115,12 +115,11 @@ const WriteBackBlock: React.FC<ConnectionWriteBackProps> = ({
 /** What one level of a connection writes back, inside that level's box, each change saved on its own. */
 const ConnectionWriteBack: React.FC<ConnectionWriteBackProps> = (props) => {
 	const { connection, appliesTo } = props;
-	// The API stores a mapping on any tracker, so one that cannot take write-back still has to let it be removed.
-	const shown =
-		takesWriteBack(connection.workTrackingSystem) ||
-		connection.writeBackMappingDefinitions?.some(
-			(mapping) => mapping.appliesTo === appliesTo,
-		);
+	const shown = showsWriteBack(
+		connection.workTrackingSystem,
+		connection.writeBackMappingDefinitions,
+		appliesTo,
+	);
 	return shown ? <WriteBackBlock {...props} /> : null;
 };
 

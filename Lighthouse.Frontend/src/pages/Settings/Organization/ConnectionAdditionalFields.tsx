@@ -11,11 +11,13 @@ import {
 } from "../../../components/Common/Connection/whatASaveAsks";
 import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
 import { useRefreshConfiguredConnections } from "../../../hooks/useConfiguredConnections";
-import { useConnectionAdditionalFields } from "../../../hooks/useConnectionAdditionalFields";
-import { useReadWriteBackAgain } from "../../../hooks/useConnectionWriteBackMappings";
 import { UsageDataUpdates } from "../../../models/UsageData/UsageData";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
 import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import {
+	useConnectionAdditionalFields,
+	useReadWriteBackAgain,
+} from "../../../modules/connections";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
