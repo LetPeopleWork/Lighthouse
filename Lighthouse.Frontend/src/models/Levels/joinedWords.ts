@@ -6,8 +6,18 @@ export const joinedWithAnd = (words: readonly string[]): string => {
 	return `${words.slice(0, -1).join(", ")}, and ${words.at(-1)}`;
 };
 
-/** "A", "A or B", "A, B or C". */
-export const joinedWithOr = (words: readonly string[]): string =>
+const joinedBeforeTheLast = (
+	words: readonly string[],
+	conjunction: "and" | "or",
+): string =>
 	words.length < 2
 		? words.join("")
-		: `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`;
+		: `${words.slice(0, -1).join(", ")} ${conjunction} ${words.at(-1)}`;
+
+/** "A", "A or B", "A, B or C". */
+export const joinedWithOr = (words: readonly string[]): string =>
+	joinedBeforeTheLast(words, "or");
+
+/** "A", "A and B", "A, B and C": the style of the texts that name every level. */
+export const listedWithAnd = (words: readonly string[]): string =>
+	joinedBeforeTheLast(words, "and");

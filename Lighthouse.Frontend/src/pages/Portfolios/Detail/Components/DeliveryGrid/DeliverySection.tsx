@@ -23,6 +23,7 @@ import { percentileDateText } from "../../../../../components/Common/Forecasts/f
 import ProgressIndicator from "../../../../../components/Common/ProgressIndicator/ProgressIndicator";
 import WorkItemsDialog from "../../../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { useItemWarningTerms } from "../../../../../hooks/useItemWarningTerms";
+import { useLeafWords } from "../../../../../hooks/useWords";
 import type { Delivery } from "../../../../../models/Delivery";
 import type { IDeliverySource } from "../../../../../models/Delivery/DeliverySource";
 import type { IEntityReference } from "../../../../../models/EntityReference";
@@ -145,10 +146,11 @@ const DeliverySection: React.FC<DeliverySectionProps> = ({
 		itemPlural: featuresTerm,
 		childItemsPlural: childItemsTerm,
 	} = wordsAreRead ? itemWords : NO_ITEM_WORDS;
-	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
+	const { unit: leafUnit, item: leafItem } = useLeafWords();
+	const workItemsTerm = leafItem.itemPlural;
 	const deliveryTerm = getTerm(TERMINOLOGY_KEYS.DELIVERY);
 	const warningTerms = useItemWarningTerms(level);
-	const teamTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
+	const teamTerm = leafUnit.unitSingular;
 
 	// The grid hands back the ids in the order the reader is looking at them, so the file is sorted
 	// and filtered the way the screen is.

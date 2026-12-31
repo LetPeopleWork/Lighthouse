@@ -8,6 +8,7 @@ import type { DeletableDelivery } from "./useDeliveryManagement";
 
 interface DeliveryModalsProps {
 	upperUnit: Portfolio;
+	level: number;
 	showCreateModal: boolean;
 	selectedDelivery: Delivery | null;
 	deliveryToDelete: DeletableDelivery | null;
@@ -43,6 +44,7 @@ interface DeliveryModalsProps {
 
 export const DeliveryModals: React.FC<DeliveryModalsProps> = ({
 	upperUnit,
+	level,
 	showCreateModal,
 	selectedDelivery,
 	deliveryToDelete,
@@ -90,6 +92,7 @@ export const DeliveryModals: React.FC<DeliveryModalsProps> = ({
 			<DeliveryCreateModal
 				open={isModalOpen}
 				upperUnit={upperUnit}
+				level={level}
 				editingDelivery={editingDelivery}
 				onClose={handleClose}
 				onSave={onCreateDelivery}

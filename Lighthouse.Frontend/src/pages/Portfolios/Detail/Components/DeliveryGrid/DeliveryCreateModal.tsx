@@ -18,6 +18,7 @@ import {
 	useState,
 } from "react";
 import { useLicenseRestrictions } from "../../../../../hooks/useLicenseRestrictions";
+import { useWords } from "../../../../../hooks/useWords";
 import type { IDelivery } from "../../../../../models/Delivery";
 import type { IDeliverySourceOption } from "../../../../../models/Delivery/DeliverySource";
 import type { IFeature } from "../../../../../models/Feature";
@@ -68,6 +69,8 @@ import { useDialogDeliverySources } from "./useDialogDeliverySources";
 interface DeliveryCreateModalProps {
 	open: boolean;
 	upperUnit: Portfolio;
+	/** The level of the unit; a caller that names none means the level right above the leaf units. */
+	level?: number;
 	editingDelivery?: IDelivery | null;
 	onClose: () => void;
 	onSave: (deliveryData: {
@@ -99,6 +102,7 @@ interface DeliveryCreateModalProps {
 export const DeliveryCreateModal: React.FC<DeliveryCreateModalProps> = ({
 	open,
 	upperUnit,
+	level,
 	editingDelivery,
 	onClose,
 	onSave,
@@ -111,9 +115,12 @@ export const DeliveryCreateModal: React.FC<DeliveryCreateModalProps> = ({
 	const deliveryTerm = getTerm(TERMINOLOGY_KEYS.DELIVERY);
 	const deliveriesTerm = getTerm(TERMINOLOGY_KEYS.DELIVERIES);
 	const isEditMode = !!editingDelivery;
-	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
-	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
-	const portfolioTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
+	const words = useWords();
+	const itemWords = words.item(level);
+	// A higher level that is not read has no words, so the dialog speaks of plain items and no unit.
+	const featuresTerm = itemWords?.itemPlural ?? "items";
+	const featureTerm = itemWords?.itemSingular ?? "item";
+	const unitTerm = words.unit(level)?.unitSingular;
 	const [name, setName] = useState("");
 	const [date, setDate] = useState("");
 	const [selectedFeatureIds, setSelectedFeatureIds] = useState<number[]>([]);
@@ -438,7 +445,7 @@ export const DeliveryCreateModal: React.FC<DeliveryCreateModalProps> = ({
 						verdict={verdict}
 						awaitingBoundTab={standsOnNoTab}
 						sourcesStatus={sourcesStatus}
-						portfolioTerm={portfolioTerm}
+						portfolioTerm={unitTerm}
 						onSelect={handleSelectTab}
 					/>
 
@@ -455,7 +462,7 @@ export const DeliveryCreateModal: React.FC<DeliveryCreateModalProps> = ({
 						rulesValidated={rulesValidated}
 						matchedFeatures={matchedFeatures}
 						featuresTerm={featuresTerm}
-						portfolioTerm={portfolioTerm}
+						portfolioTerm={unitTerm}
 						upperUnitId={upperUnit.id}
 						currentSelection={boundSourceSelection(editingDelivery, activeTab)}
 						onSelectedFeaturesChange={setSelectedFeatureIds}

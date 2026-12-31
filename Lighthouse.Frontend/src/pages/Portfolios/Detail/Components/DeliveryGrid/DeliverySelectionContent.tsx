@@ -169,7 +169,7 @@ export const SelectionModeContent: React.FC<
 	Omit<SelectionContentProps, "listIsLoading"> & {
 		tab: DeliverySelectionTab;
 		body: SelectionBody;
-		portfolioTerm: string;
+		portfolioTerm: string | undefined;
 		currentSelection: DeliverySourceCurrentSelection | null;
 		onSourceOptionPicked: (option: IDeliverySourceOption) => void;
 		publishForecastToSource: boolean;
@@ -206,7 +206,11 @@ export const SelectionModeContent: React.FC<
 	if (body.kind === FEATURE_LIST_FAILED) {
 		return (
 			<RetryByReopeningNotice
-				problem={`Couldn't load this ${portfolioTerm}'s ${contentProps.featuresTerm}.`}
+				problem={
+					portfolioTerm === undefined
+						? `Couldn't load the ${contentProps.featuresTerm}.`
+						: `Couldn't load this ${portfolioTerm}'s ${contentProps.featuresTerm}.`
+				}
 			/>
 		);
 	}

@@ -98,6 +98,7 @@ const UpperUnitDeliveryView: React.FC<UpperUnitDeliveryViewProps> = ({
 			{canEdit && (
 				<DeliveryModals
 					upperUnit={unit}
+					level={level}
 					showCreateModal={showCreateModal}
 					selectedDelivery={selectedDelivery}
 					deliveryToDelete={deliveryToDelete}

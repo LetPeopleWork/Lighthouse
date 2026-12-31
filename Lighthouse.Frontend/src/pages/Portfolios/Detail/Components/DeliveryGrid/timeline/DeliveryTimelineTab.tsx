@@ -11,6 +11,7 @@ import { useMemo, useState } from "react";
 import WorkItemsDialog from "../../../../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { useLicenseRestrictions } from "../../../../../../hooks/useLicenseRestrictions";
 import { useOutlookReasonWords } from "../../../../../../hooks/useOutlookReasonWords";
+import { useLeafWords } from "../../../../../../hooks/useWords";
 import type { IEntityReference } from "../../../../../../models/EntityReference";
 import type { IFeature } from "../../../../../../models/Feature";
 import { TERMINOLOGY_KEYS } from "../../../../../../models/TerminologyKeys";
@@ -97,8 +98,7 @@ const DeliveryTimelineTab: React.FC<DeliveryTimelineTabProps> = ({
 	const { getTerm } = useTerminology();
 	const { portfolioTerm } = terms;
 	const deliveryTerm = getTerm(TERMINOLOGY_KEYS.DELIVERY);
-	const teamTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
-	const teamsTerm = getTerm(TERMINOLOGY_KEYS.TEAMS);
+	const { unitSingular: teamTerm, unitPlural: teamsTerm } = useLeafWords().unit;
 	const reasonWords = useOutlookReasonWords();
 	const { view, chooseView } = useTimelineView();
 	const [percentile, setPercentile] = useState<TimelinePercentile>(

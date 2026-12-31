@@ -40,7 +40,8 @@ export interface DeliverySourceTabProps {
 	sourceKey: string;
 	sourceName: string;
 	featuresTerm: string;
-	portfolioTerm: string;
+	/** The word of the unit, or none while the word of its level is not read. */
+	portfolioTerm: string | undefined;
 	/** What this delivery follows today, or null when it follows nothing yet. */
 	currentSelection: DeliverySourceCurrentSelection | null;
 	/** Told which entry is on screen, so the form can show the name and date it would take. */
@@ -73,14 +74,18 @@ const emptyPreviewExplanation = (
 	reason: DeliverySourcePreviewEmptyReason,
 	sourceName: string,
 	featuresTerm: string,
-	portfolioTerm: string,
+	portfolioTerm: string | undefined,
 ): string => {
 	if (reason === "NothingTaggedAgainstTheSource") {
 		return `Nothing is tagged against this ${sourceName} yet. Tag the ${featuresTerm} you expect to ship with it and they will show up here.`;
 	}
 
 	if (reason === "TaggedWorkNotTrackedByThisPortfolio") {
-		return `Work is tagged against this ${sourceName}, but none of those ${featuresTerm} are tracked by this ${portfolioTerm}. Widen what the ${portfolioTerm} covers to bring them in.`;
+		const [trackedBy, widen] =
+			portfolioTerm === undefined
+				? ["here", "what is covered here"]
+				: [`by this ${portfolioTerm}`, `what the ${portfolioTerm} covers`];
+		return `Work is tagged against this ${sourceName}, but none of those ${featuresTerm} are tracked ${trackedBy}. Widen ${widen} to bring them in.`;
 	}
 
 	return `This ${sourceName} has no ${featuresTerm} to show.`;
@@ -219,7 +224,7 @@ const SourcePreview: React.FC<{
 	preview: IDeliverySourcePreview;
 	sourceName: string;
 	featuresTerm: string;
-	portfolioTerm: string;
+	portfolioTerm: string | undefined;
 	upperUnitId: number;
 }> = ({ preview, sourceName, featuresTerm, portfolioTerm, upperUnitId }) => (
 	<Box sx={{ mt: 3 }} data-testid="delivery-source-preview">

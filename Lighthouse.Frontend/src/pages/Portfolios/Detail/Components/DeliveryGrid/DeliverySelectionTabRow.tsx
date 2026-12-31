@@ -66,7 +66,7 @@ export const SelectionTabRow: React.FC<
 		verdict: PremiumVerdict;
 		awaitingBoundTab: boolean;
 		sourcesStatus: SourcesStatus;
-		portfolioTerm: string;
+		portfolioTerm: string | undefined;
 		onSelect: (tab: DeliverySelectionTab) => void;
 	}>
 > = ({
@@ -97,7 +97,11 @@ export const SelectionTabRow: React.FC<
 		</ButtonGroup>
 		{sourcesStatus === "error" && (
 			<RetryByReopeningNotice
-				problem={`Couldn't check what this ${portfolioTerm}'s connection offers.`}
+				problem={
+					portfolioTerm === undefined
+						? "Couldn't check what the connection offers."
+						: `Couldn't check what this ${portfolioTerm}'s connection offers.`
+				}
 				sx={{ mt: 1 }}
 			/>
 		)}

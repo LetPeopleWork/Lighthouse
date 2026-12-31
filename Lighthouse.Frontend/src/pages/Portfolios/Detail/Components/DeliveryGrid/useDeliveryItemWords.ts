@@ -1,7 +1,7 @@
 import { useLevelItemWords } from "../../../../../hooks/useLevelItemWords";
 import { useLevels } from "../../../../../hooks/useLevels";
-import { TERMINOLOGY_KEYS } from "../../../../../models/TerminologyKeys";
-import { useTerminology } from "../../../../../services/TerminologyContext";
+import { useWords } from "../../../../../hooks/useWords";
+import type { ItemWords } from "../../../../../models/Levels/ItemWords";
 
 /** The words a Delivery's grid and header name its items by: the level's own, and those of its child items one level below. */
 export type DeliveryItemWords =
@@ -21,6 +21,13 @@ export const NO_ITEM_WORDS = {
 	childItemsPlural: "",
 } as const;
 
+const ready = (words: ItemWords): DeliveryItemWords => ({
+	status: "ready",
+	itemSingular: words.itemSingular,
+	itemPlural: words.itemPlural,
+	childItemsPlural: words.childItemPlural,
+});
+
 /**
  * The item words of the Delivery's level. They are only known once the levels are read, so until then the reader
  * gets no word at all rather than the Feature term, which is not this level's word. A caller that names no level
@@ -31,26 +38,15 @@ export const useDeliveryItemWords = (
 ): DeliveryItemWords => {
 	const levels = useLevels();
 	const itemWordsOf = useLevelItemWords();
-	const { getTerm } = useTerminology();
+	const { featureItem } = useWords();
 
 	if (level === undefined) {
-		return {
-			status: "ready",
-			itemSingular: getTerm(TERMINOLOGY_KEYS.FEATURE),
-			itemPlural: getTerm(TERMINOLOGY_KEYS.FEATURES),
-			childItemsPlural: getTerm(TERMINOLOGY_KEYS.WORK_ITEMS),
-		};
+		return ready(featureItem);
 	}
 
 	if (levels.answer === undefined) {
 		return { status: levels.isFailed ? "failed" : "loading" };
 	}
 
-	const words = itemWordsOf(level);
-	return {
-		status: "ready",
-		itemSingular: words.itemSingular,
-		itemPlural: words.itemPlural,
-		childItemsPlural: words.childItemPlural,
-	};
+	return ready(itemWordsOf(level));
 };
