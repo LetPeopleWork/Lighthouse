@@ -29,9 +29,24 @@ and in `aspnet:11.0` with a read-only disk. A private repository without a token
 for new repositories. LibGit2Sharp 0.32.0 answers "unknown object format 'sha256'". libgit2 itself reads it from version 2.0.0
 (December 2026), so we expect it with a later LibGit2Sharp. Until then the connection check names this as the reason.
 The `Depth` setting had no effect in the trial, so the full history is fetched. **Not tried yet:** the single-file
-Standalone build, Windows, and macOS. The first slice starts with them. It also tries
+Standalone build, Windows, and macOS, and
 tokens on GitHub, GitLab and Azure DevOps (git wants a user name next to a token, and hosts differ), redirects, and a server
 that stops answering: the library's progress callback cannot stop a fetch that receives nothing.
+
+**Second trial, 2026-12-31, on Linux**, against a git server on the same machine and against GitHub:
+
+| Case | Result |
+|---|---|
+| Open repository, and a right token | read; 1,265 cards and 20 MB of attachments in 0.4 seconds on the same machine |
+| Wrong token | the library asks for the token a second time; refusing then ends the fetch |
+| Redirect to another host with a token | the library asks again and names the new host; refusing sends no token there |
+| No token, or a missing repository on GitHub | the same answer for both |
+| More than the size limit, or a slow server past the time limit | the progress callback stops the fetch at once |
+| **A server that accepts the connection and stays silent** | **cannot be stopped.** The fetch has to run on a thread of its own that is left behind at the limit |
+
+So the reader first asks the server for its list of branches with .NET's own HTTP client, which has working time limits and shows
+redirects, a refused token and the SHA-256 format before the library is used. The thread of its own covers what is left: a server
+that goes silent in the middle of the download. The single-file Standalone build, Windows and macOS are tried later through CI.
 
 ## Rejected
 

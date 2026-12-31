@@ -100,6 +100,7 @@ Added by the maintainer on the same day:
 | D41 | (2026-12-31) The sketches of the F2 connection form and the workflow picker are confirmed as they are in the F2 design. |
 | D42 | (2026-12-31) The git library is tried **on Linux only** before F2-S1. The maintainer tries Windows and macOS later through CI. This narrows the F2 design, which wanted all three first. |
 | D43 | (2026-12-31) F2-S1 runs in AFK mode with the `thorough` profile (opus / sonnet), mutation testing for the slice, and a push. It holds after this slice. |
+| D44 | (2026-12-31) `kanban-as-code` never names Lighthouse: not in tools, skills, examples or documents. Lighthouse and `lighthouse-backlog` may name `kanban-as-code`. |
 
 Carried over from today's rules: **only the maintainer moves an Epic.** Nothing in this Epic changes that.
 
