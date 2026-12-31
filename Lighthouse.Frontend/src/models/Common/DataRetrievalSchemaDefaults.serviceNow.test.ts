@@ -95,3 +95,26 @@ describe("What Lighthouse asks a ServiceNow shop for", () => {
 		});
 	});
 });
+
+describe("What Lighthouse asks for a card repository", () => {
+	const aCardRepository = { workTrackingSystem: "KanbanAsCode" } as const;
+
+	it("asks a unit on the lowest level for its workflow file, with an example path, and for no item types", () => {
+		expect(getDefaultTeamSchema(aCardRepository)).toMatchObject({
+			displayLabel: "Workflow file",
+			inputKind: "freetext",
+			isRequired: true,
+			isWorkItemTypesRequired: false,
+			placeholder: "features/workflow.md",
+		});
+	});
+
+	it("asks a unit above it for nothing and says that it is not supported", () => {
+		expect(getDefaultPortfolioSchema(aCardRepository)).toMatchObject({
+			displayLabel: "Not supported for Kanban as Code",
+			inputKind: "none",
+			isRequired: false,
+			isWorkItemTypesRequired: false,
+		});
+	});
+});

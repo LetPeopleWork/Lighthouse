@@ -52,6 +52,7 @@ describe("BoardInformationDisplay", () => {
 		expect(screen.getByText("project = PROJ AND sprint = 123").tagName).toBe(
 			"CODE",
 		);
+		expect(screen.getByText("project = PROJ AND sprint = 123")).toBeVisible();
 		for (const [name, items] of [
 			["Work Item Types", "StoryBug"],
 			["To Do States", "Backlog"],

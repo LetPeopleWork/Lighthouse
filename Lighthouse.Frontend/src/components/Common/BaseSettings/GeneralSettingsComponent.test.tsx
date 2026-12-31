@@ -1086,52 +1086,58 @@ describe("GeneralSettingsComponent", () => {
 			rbac.isSystemAdmin = true;
 		});
 
-		it("tells the open picker the word its entry gives, and that the tracker has no item types", async () => {
-			const connectionsApi = createMockConnectionsApi();
-			connectionsApi.getBoards = vi
-				.fn()
-				.mockResolvedValue([{ id: "1", name: "Rockets" }]);
-			connectionsApi.getBoard = vi.fn().mockResolvedValue({
-				dataRetrievalValue: "Rockets",
-				workItemTypes: [],
-				toDoStates: ["Backlog"],
-				doingStates: [],
-				doneStates: [],
-			});
-			render(
-				<ApiServiceContext.Provider
-					value={createMockApiServiceContext({ connectionsApi })}
-				>
-					<GeneralSettingsComponent
-						settings={{
-							...testSettings,
-							dataRetrievalSchema: getDefaultTeamSchema({
-								workTrackingSystem: "Linear",
-							}),
-						}}
-						onSettingsChange={mockOnSettingsChange}
-						workTrackingSystems={mockWorkTrackingSystems}
-						selectedWorkTrackingSystem={{
-							...mockWorkTrackingSystems[0],
-							workTrackingSystem: "Linear",
-						}}
-						level={TEAM_LEVEL}
-					/>
-				</ApiServiceContext.Provider>,
-			);
+		it.each([
+			["Linear", "Select Linear Team", "Team", false],
+			["Jira", "Select Jira Board", "Board", true],
+		] as const)(
+			"for %s, %s opens a picker that says %s, and item types are shown: %s",
+			async (tracker, entry, noun, showsItemTypes) => {
+				const connectionsApi = createMockConnectionsApi();
+				connectionsApi.getBoards = vi
+					.fn()
+					.mockResolvedValue([{ id: "1", name: "Rockets" }]);
+				connectionsApi.getBoard = vi.fn().mockResolvedValue({
+					dataRetrievalValue: "Rockets",
+					workItemTypes: showsItemTypes ? ["Bug"] : [],
+					toDoStates: ["Backlog"],
+					doingStates: [],
+					doneStates: [],
+				});
+				render(
+					<ApiServiceContext.Provider
+						value={createMockApiServiceContext({ connectionsApi })}
+					>
+						<GeneralSettingsComponent
+							settings={{
+								...testSettings,
+								dataRetrievalSchema: getDefaultTeamSchema({
+									workTrackingSystem: tracker,
+								}),
+							}}
+							onSettingsChange={mockOnSettingsChange}
+							workTrackingSystems={mockWorkTrackingSystems}
+							selectedWorkTrackingSystem={{
+								...mockWorkTrackingSystems[0],
+								workTrackingSystem: tracker,
+							}}
+							level={TEAM_LEVEL}
+						/>
+					</ApiServiceContext.Provider>,
+				);
 
-			await userEvent.click(
-				screen.getByRole("button", { name: "Select Linear Team" }),
-			);
+				await userEvent.click(screen.getByRole("button", { name: entry }));
 
-			expect(
-				screen.getByRole("dialog", { name: "Select Team" }),
-			).toBeInTheDocument();
-			await userEvent.click(await screen.findByLabelText("Team"));
-			await userEvent.click(screen.getByRole("option", { name: "Rockets" }));
-			expect(await screen.findByText("Backlog")).toBeInTheDocument();
-			expect(screen.queryByText("Work Item Types")).not.toBeInTheDocument();
-		});
+				expect(
+					screen.getByRole("dialog", { name: `Select ${noun}` }),
+				).toBeInTheDocument();
+				await userEvent.click(await screen.findByLabelText(noun));
+				await userEvent.click(screen.getByRole("option", { name: "Rockets" }));
+				expect(await screen.findByText("Backlog")).toBeInTheDocument();
+				expect(screen.queryAllByText("Work Item Types")).toHaveLength(
+					showsItemTypes ? 1 : 0,
+				);
+			},
+		);
 
 		it("offers it to a system administrator", () => {
 			render(
