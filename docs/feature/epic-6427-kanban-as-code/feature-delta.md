@@ -153,6 +153,29 @@ repository, before its design is settled:
 Reading files over each host's own HTTP interface keeps the least, but needs one implementation per host and leaves other git servers out
 (against D7). Already possible today and worth recommending for a monorepo: cards on a branch that shares no history with the code.
 
+### The download trial (2026-12-31)
+
+Measured with the `git` command (2.98), one run each, a bare copy of one branch. `lighthouse-backlog` on all three hosts, over https for GitHub
+and ssh for the other two. The large repository is `Lighthouse` itself, on GitHub only.
+
+| What is downloaded | GitHub | GitLab | Azure DevOps | Large repository |
+|---|---|---|---|---|
+| Everything, with history | 2.8 s, 20 MB | 5.5 s, 20 MB | 4.4 s, 20 MB | 18.2 s, 190 MB |
+| All files, newest commit only | 3.0 s, 20 MB | 4.5 s, 20 MB | 4.0 s, 20 MB | 15.4 s, 80 MB |
+| File list only, newest commit | 1.2 s, 0.15 MB | 2.0 s, 0.15 MB | 1.9 s, 0.15 MB | 0.8 s, 0.8 MB |
+| then all 1,269 Markdown files | 1.4 s, 1.1 MB in total | 2.4 s, 1.1 MB in total | 2.0 s, 1.1 MB in total | not tried |
+| Asking only "is there anything new?" | 1.0 s | 1.8 s | 1.7 s | not tried |
+
+- **All three hosts send the file list without the files**, Azure DevOps too.
+- **The history is not what makes our repository slow**, against what was assumed above: it has five commits. The 20 MB are pictures, a video and
+  PDFs next to the cards; the cards are about 2 MB unpacked. So "newest commit only" gains nothing here, and it is not the way out for a monorepo
+  either (80 MB).
+- **File list first, then only the cards, solves both cases.** The copy stays small whatever else is in the repository.
+- Not tried: a self-hosted server that does not offer it, https with a token on GitLab and Azure DevOps, a refresh after a real change.
+- Open for the design: LibGit2Sharp 0.32 has no setting for it, so it means running the `git` program (is it there in the
+  Docker image? today it is not; and on Windows, in Standalone?) or own code for this one request. The maintainer decides.
+- The times in the app (7 to 31 s) are longer than any row here. Where the rest goes is not measured yet; do that first.
+
 ## What the backfill has to handle (counted 2026-12-24)
 
 | Type | Cards | Open | Notes |
