@@ -63,7 +63,7 @@ MAPPINGS = ("mutation SaveWriteBackMappings($connectionId: Int!, $level: Int!, $
 BOARDS = "query Boards($id: Int!) { connection(id: $id) { boards { boards { id name } refusal { code message technicalDetails field } } } }"
 BOARD = ("query Board($id: Int!, $board: String!) { connection(id: $id) { board(id: $board) { board { dataRetrievalValue "
          "workItemTypes toDoStates doingStates doneStates } refusal { code message } } } }")
-HEALTH_ASKED = "connectionId connectionName workTrackingSystem state message lastCheckedAt"
+HEALTH_ASKED = "connectionId connectionName tracker state message observedAt"
 SIGN_IN = "mutation StartTrackerSignIn($id: Int!) { startTrackerSignIn(connectionId: $id) { authorizationUrl refusal { reason } } }"
 SIGN_OUT = "mutation EndTrackerSignIn($id: Int!) { endTrackerSignIn(connectionId: $id) { refusal { reason } } }"
 HEALTH = f"query ConnectionHealth {{ connectionHealth {{ {HEALTH_ASKED} }} }}"
