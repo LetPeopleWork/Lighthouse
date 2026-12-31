@@ -140,6 +140,18 @@ whole history of the branch again and throws it away, and this repository holds 
 is; whether it can be made smaller by fetching only the newest commit is looked at in the same slice (the library's `Depth` setting had no
 effect in the first trial, ADR-303).
 
+**What the copy holds is open, because of repositories with code in them.** The maintainer (2026-12-31): a copy of a monorepo keeps lots of data
+that nobody needs here. F2-S5 therefore starts with a trial on GitHub, GitLab and Azure DevOps, with sizes and times of a small and a large
+repository, before its design is settled:
+
+- the file list first and then only the cards (git's "partial clone"); to find out: which hosts offer it, and how to do it, since LibGit2Sharp
+  probably cannot;
+- only the newest version of all files ("shallow") where the first does not work;
+- a size limit with a clear message for what is still too large.
+
+Reading files over each host's own HTTP interface keeps the least, but needs one implementation per host and leaves other git servers out
+(against D7). Already possible today and worth recommending for a monorepo: cards on a branch that shares no history with the code.
+
 ## What the backfill has to handle (counted 2026-12-24)
 
 | Type | Cards | Open | Notes |
