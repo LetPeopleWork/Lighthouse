@@ -8,6 +8,16 @@
 - D3. No hint about the items left out. It would be new UI and is not part of this bug.
 - D4. Rigor: `thorough` (Opus writes, Sonnet reviews).
 - D5. Push to `main` without asking again once the gates, the review, the mutation run and EXAMINE are green.
+- D6. Lighthouse no longer fetches parents from the tracker by their key, on any level. A parent is named from the items the
+  units hold. If the level above is not modelled, or no unit there holds the parent, Lighthouse does not know it. The top level
+  is no exception: who wants its parents adds a level. Known and accepted: an organisation with only Teams and Portfolios loses
+  the names and links of the parents of its Features. Delivered as the second slice.
+- D7. A parent that no unit holds is shown by its reference, as today for an unknown parent, but as a link: the connector
+  answers the address of an item from its reference without asking the tracker (Jira and Azure DevOps). A CSV has no such
+  address, so there the reference stays plain text. This holds wherever a parent is shown. The Parent column stays on the
+  top level.
+- D8. Linear: the cheapest way. A Project no longer names its Initiative as parent, and the Initiative queries go. If somebody
+  needs Initiatives, they become a level of their own later.
 
 ## Root cause
 
