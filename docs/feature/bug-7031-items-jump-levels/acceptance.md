@@ -376,6 +376,108 @@ None.
 
 None.
 
+#### E7
+
+##### Promises
+
+P5
+
+P10
+
+```text
+After a refresh, a parent held by a unit, on any level, is shown with its name and its link in every list that shows parents, and an item without a parent shows none, as before.
+```
+
+```text
+The traffic to the tracker is not visible, so it cannot be seen whether a refresh asks for a parent by its key. The check reads the lists it opens on demo or CSV data, not every tracker shape.
+```
+
+None.
+
+None.
+
+None.
+
+#### E8
+
+##### Promises
+
+P6
+
+```text
+An item that no unit holds is found in no list, search or details of the installation, also when an item of a unit names it as parent; that child still shows the reference of its parent.
+```
+
+```text
+A throwaway installation starts on the new version, so the cleaning of an existing installation at start or update is not seen, nor what stays in the database without being shown.
+```
+
+None.
+
+None.
+
+None.
+
+#### E9
+
+##### Promises
+
+P7
+
+```text
+An item that another item first named as parent and that a unit holds later behaves like any other item: it shows with name and link, it can be opened, and it shows as blocked when it meets the blocked rule.
+```
+
+```text
+An item stored only as a parent by an older version cannot be produced in a new installation, so only the order of arrival in current data is seen, not the carried-over case or whether becoming blocked fails in the background.
+```
+
+None.
+
+None.
+
+None.
+
+#### E10
+
+##### Promises
+
+P9
+
+```text
+Wherever a parent is shown that is known only by its reference, the reference is a link to that item in the tracker when the own link of the child ends with the reference of the child, and plain text otherwise.
+```
+
+```text
+Whether the link opens the right page in a real tracker is not visible. Only the link shapes present in the prepared data and the screens opened are checked.
+```
+
+None.
+
+None.
+
+None.
+
+#### E11
+
+##### Promises
+
+P8
+
+```text
+An item from a Linear Project shows no parent.
+```
+
+```text
+Demo and CSV installations have no Linear source and a live Linear is not visible at EXAMINE, so nothing a user sees can be checked there.
+```
+
+no
+
+None.
+
+None.
+
 ### Waivers
 
 None.

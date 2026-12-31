@@ -112,8 +112,8 @@
 ]
 },
 "counters": {
-"E": 6,
-"F": 60,
+"E": 11,
+"F": 70,
 "P": 10,
 "S": 3
 },
@@ -436,6 +436,48 @@
 "P4"
 ],
 "text": "F21"
+},
+{
+"id": "E7",
+"lacuna": "F62",
+"promises": [
+"P5",
+"P10"
+],
+"text": "F61"
+},
+{
+"id": "E8",
+"lacuna": "F64",
+"promises": [
+"P6"
+],
+"text": "F63"
+},
+{
+"id": "E9",
+"lacuna": "F66",
+"promises": [
+"P7"
+],
+"text": "F65"
+},
+{
+"id": "E10",
+"lacuna": "F68",
+"promises": [
+"P9"
+],
+"text": "F67"
+},
+{
+"blocking": "no",
+"id": "E11",
+"lacuna": "F70",
+"promises": [
+"P8"
+],
+"text": "F69"
 }
 ]
 },
@@ -497,7 +539,17 @@
 "F59": "The reference of the unknown parent links to the item's own address with the parent's reference in place of its own; without such an address it is plain text",
 "F6": "An item right above the Teams shows its progress and lists its Work Items as before, and a child in a unit the reader may not open still counts without being named",
 "F60": "A link to the item itself, a link built from an address that does not end with the item's reference, or no link where one can be built",
+"F61": "After a refresh, a parent held by a unit, on any level, is shown with its name and its link in every list that shows parents, and an item without a parent shows none, as before.",
+"F62": "The traffic to the tracker is not visible, so it cannot be seen whether a refresh asks for a parent by its key. The check reads the lists it opens on demo or CSV data, not every tracker shape.",
+"F63": "An item that no unit holds is found in no list, search or details of the installation, also when an item of a unit names it as parent; that child still shows the reference of its parent.",
+"F64": "A throwaway installation starts on the new version, so the cleaning of an existing installation at start or update is not seen, nor what stays in the database without being shown.",
+"F65": "An item that another item first named as parent and that a unit holds later behaves like any other item: it shows with name and link, it can be opened, and it shows as blocked when it meets the blocked rule.",
+"F66": "An item stored only as a parent by an older version cannot be produced in a new installation, so only the order of arrival in current data is seen, not the carried-over case or whether becoming blocked fails in the background.",
+"F67": "Wherever a parent is shown that is known only by its reference, the reference is a link to that item in the tracker when the own link of the child ends with the reference of the child, and plain text otherwise.",
+"F68": "Whether the link opens the right page in a real tracker is not visible. Only the link shapes present in the prepared data and the screens opened are checked.",
+"F69": "An item from a Linear Project shows no parent.",
 "F7": "An item above the Teams counts, sizes, forecasts and lists only the items that name it as parent and are held by a unit on the level directly below",
+"F70": "Demo and CSV installations have no Linear source and a live Linear is not visible at EXAMINE, so nothing a user sees can be checked there.",
 "F8": "List the items of a unit, and open the details of an item, on a level at least two above the Teams, whose stored children sit on the level directly below, on a lower level, on the same level and in no unit",
 "F9": "Progress, unit rows, size, dates, Teams at work and the details list hold exactly the children on the level directly below"
 },
