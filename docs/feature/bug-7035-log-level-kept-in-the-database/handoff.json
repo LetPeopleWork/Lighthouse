@@ -100,7 +100,7 @@
 },
 "counters": {
 "E": 6,
-"F": 47,
+"F": 55,
 "P": 5,
 "S": 1
 },
@@ -175,6 +175,46 @@
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.Logging.LogLevelIsKeptInTheDatabaseTest"
 ]
 }
+}
+},
+"examination": {
+"E1": {
+"observations": [
+"F48"
+],
+"verdict": "met"
+},
+"E2": {
+"observations": [
+"F48"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F49"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F50"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F51",
+"F48",
+"F50"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F49"
+],
+"verdict": "met"
 }
 },
 "expectations": {
@@ -284,11 +324,29 @@
 "F45": "Start with Debug configured on a database that refuses writes, then choose Error",
 "F46": "Start and change both succeed, each reports an error, the level is Debug and then Error",
 "F47": "A level that cannot be saved still applies until the next start, and the log says so",
+"F48": "log-level-show change: header states program folder read-only. Six level changes (Verbose, Debug, Information, Warning, Error, Fatal), each POST /api/latest/logs/level answered status 200 and reported level now equal to the new value before restart. Each restart on same database showed the same level, address http://localhost:18092 and 0 error entries. Serilog__MinimumLevel__Default unset throughout.",
+"F49": "log-level-show configured: start with Serilog__MinimumLevel__Default=Error gave level Error. Restart with setting unset gave Error (saved level). Restart with Information configured still gave Error. Admin set Debug (status 200), level now Debug. Restart with Error configured gave Debug. 0 error entries throughout.",
 "F5": "On the first start without a saved level, Lighthouse takes over the level set in appsettings.json or the environment variable; after that the saved level decides",
+"F50": "log-level-show new: no level saved, none configured. Start gave level Warning, address http://localhost:18092, 0 error entries, shipped settings files naming a level: none.",
+"F51": "log-level-show change and configured: every start printed the line address in the start-up output http://localhost:18092, including starts at Error and Fatal levels. No start lacked the address line.",
+"F52": "Docs wording on when a level change applies",
+"F53": "Docs say applies at once (change) and applies right after start-up (logs page); reader cannot tell if a restart is needed",
+"F54": "Use one phrase for the same timing",
+"F55": "docs/settings/logs.md Log Level section",
 "F6": "An instance with no level saved or configured runs at Warning",
 "F7": "The start-up output, with the address Lighthouse listens on, appears whatever level is saved",
 "F8": "Changing the log level on an installation whose program folder is read-only writes no error, applies at once, and is still in force after a restart",
 "F9": "POST /api/latest/logs/level with Warning on an instance that cannot write its settings files, then a restart of the instance on the same database"
+},
+"outside": {
+"notes": [
+{
+"how": "F54",
+"locator": "F55",
+"what": "F52",
+"why": "F53"
+}
+]
 },
 "product": {
 "promises": [

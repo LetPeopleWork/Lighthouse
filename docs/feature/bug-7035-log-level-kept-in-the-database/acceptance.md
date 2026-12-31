@@ -352,4 +352,70 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+log-level-show change: header states program folder read-only. Six level changes (Verbose, Debug, Information, Warning, Error, Fatal), each POST /api/latest/logs/level answered status 200 and reported level now equal to the new value before restart. Each restart on same database showed the same level, address http://localhost:18092 and 0 error entries. Serilog__MinimumLevel__Default unset throughout.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+log-level-show change: header states program folder read-only. Six level changes (Verbose, Debug, Information, Warning, Error, Fatal), each POST /api/latest/logs/level answered status 200 and reported level now equal to the new value before restart. Each restart on same database showed the same level, address http://localhost:18092 and 0 error entries. Serilog__MinimumLevel__Default unset throughout.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+log-level-show configured: start with Serilog__MinimumLevel__Default=Error gave level Error. Restart with setting unset gave Error (saved level). Restart with Information configured still gave Error. Admin set Debug (status 200), level now Debug. Restart with Error configured gave Debug. 0 error entries throughout.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+log-level-show new: no level saved, none configured. Start gave level Warning, address http://localhost:18092, 0 error entries, shipped settings files naming a level: none.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+log-level-show change and configured: every start printed the line address in the start-up output http://localhost:18092, including starts at Error and Fatal levels. No start lacked the address line.
+```
+
+```text
+log-level-show change: header states program folder read-only. Six level changes (Verbose, Debug, Information, Warning, Error, Fatal), each POST /api/latest/logs/level answered status 200 and reported level now equal to the new value before restart. Each restart on same database showed the same level, address http://localhost:18092 and 0 error entries. Serilog__MinimumLevel__Default unset throughout.
+```
+
+```text
+log-level-show new: no level saved, none configured. Start gave level Warning, address http://localhost:18092, 0 error entries, shipped settings files naming a level: none.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+log-level-show configured: start with Serilog__MinimumLevel__Default=Error gave level Error. Restart with setting unset gave Error (saved level). Restart with Information configured still gave Error. Admin set Debug (status 200), level now Debug. Restart with Error configured gave Debug. 0 error entries throughout.
+```

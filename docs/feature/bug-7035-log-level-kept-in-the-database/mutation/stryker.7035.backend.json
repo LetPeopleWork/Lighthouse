@@ -1,0 +1,20 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": ["Lighthouse.Backend.Tests.csproj"],
+    "mutate": [
+      "**/Platform/Logging/LogLevelSetting.cs",
+      "**/Platform/Logging/LogLevelStore.cs",
+      "**/Platform/Logging/LogLevelRegistration.cs",
+      "**/Platform/Logging/SerilogLogConfiguration.cs"
+    ],
+    "thresholds": { "high": 80, "low": 70, "break": 0 },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "FullyQualifiedName~.LogLevelIsKeptInTheDatabaseTest|FullyQualifiedName~.LogLevelSettingTest|FullyQualifiedName~.LogLevelStoreTest|FullyQualifiedName~.SerilogLogConfigurationTest|FullyQualifiedName~.LogsControllerTest",
+    "reporters": ["progress", "json", "cleartext"],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

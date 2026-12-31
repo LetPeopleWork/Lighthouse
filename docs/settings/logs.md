@@ -68,7 +68,7 @@ Log levels describe the level of detail that should end up in the log. The more 
 
 A change applies at once, without a restart. Lighthouse keeps the level in its database, so it is still in force after a restart or an update. A new instance runs at *Warning*.
 
-Start-up is always logged at *Information*, whatever level you chose. Your level applies right after start-up. At the default level *Warning*, the entries written at *Information* are not in the log.
+Only the entries Lighthouse writes while it starts are always at *Information*. From then on your level applies. At the default level *Warning*, the entries written at *Information* are not in the log.
 
 {: .recommendation}
 For normal operations, we recommend to keep the log level at *Warning* or *Information*. *Debug* and *Verbose* should only be used selectively to analyze errors, as otherwise the log will grow a lot, and most likely you'll have too much information in there for it to be truly useful.
