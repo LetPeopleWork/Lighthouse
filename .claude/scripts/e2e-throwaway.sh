@@ -99,6 +99,9 @@ echo "== backend on :$port (data in $work)"
   export Database__ConnectionString="Data Source=$work/lighthouse.db"
   export Kestrel__Endpoints__Http__Url="http://localhost:$port"
   export Encryption__KeyStorePath="$work/keys"
+  # As in CI: the specs that sign in at a tracker expect a stand-in for it.
+  export Lighthouse__OAuth__UseStubProvider=true
+  export Lighthouse__BaseUrl="http://localhost:$port"
   if [ -n "$auth" ]; then
     export Embed__Enabled=true
     export Authentication__Enabled=true
