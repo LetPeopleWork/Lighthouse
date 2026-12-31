@@ -12,6 +12,7 @@ import {
 import type React from "react";
 import { Link as RouterLink } from "react-router";
 import { useWords } from "../../../hooks/useWords";
+import { UNNAMED_UNIT_WORDS } from "../../../models/Levels/wordsOfLevel";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { isTauriEnv } from "../../../utils/tauri";
@@ -172,7 +173,7 @@ const OwnerList: React.FC<Readonly<OwnerListProps>> = ({
 	groups,
 	...group
 }) => {
-	const { unit, rightAboveUnit } = useWords();
+	const { unit } = useWords();
 	const pickedCount = groups
 		.flatMap(({ owners }) => owners)
 		.filter((owner) => group.picked.has(ownerKeyOf(owner))).length;
@@ -182,7 +183,7 @@ const OwnerList: React.FC<Readonly<OwnerListProps>> = ({
 			{groups.map(({ level, owners }) => (
 				<OwnerGroup
 					key={level}
-					heading={(unit(level) ?? rightAboveUnit).unitPlural}
+					heading={(unit(level) ?? UNNAMED_UNIT_WORDS).unitPlural}
 					owners={owners}
 					{...group}
 				/>

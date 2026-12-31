@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useParams } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -20,6 +20,7 @@ import {
 	createMockLogService,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import TaskManagerIcon from "./TaskManagerIcon";
 
 /**
@@ -80,6 +81,7 @@ const aRunningTeam: IUpdateTask = {
 
 const aQueuedPortfolio: IUpdateTask = {
 	updateType: "Features",
+	level: 2,
 	id: 3,
 	name: "Q4 Platform",
 	status: "Queued",
@@ -90,6 +92,9 @@ const aQueuedPortfolio: IUpdateTask = {
 	},
 };
 
+// The two lowest levels then speak the organisation's Terminology.
+const noLevelsRead = () => ({ getLevels: vi.fn().mockResolvedValue([]) });
+
 const renderIcon = (
 	tasks: IUpdateTask[],
 	configure?: (service: IUpdateSubscriptionService) => void,
@@ -98,10 +103,13 @@ const renderIcon = (
 	updateSubscriptionService.getRunningTasks = vi.fn().mockResolvedValue(tasks);
 	configure?.(updateSubscriptionService);
 
-	render(
+	renderWithQueryClient(
 		<MemoryRouter>
 			<ApiServiceContext.Provider
-				value={createMockApiServiceContext({ updateSubscriptionService })}
+				value={createMockApiServiceContext({
+					levelService: noLevelsRead(),
+					updateSubscriptionService,
+				})}
 			>
 				<TaskManagerIcon />
 			</ApiServiceContext.Provider>
@@ -124,10 +132,11 @@ const renderIconWithConnections = (
 	healthPort.getConnectionHealth = vi.fn().mockResolvedValue(connections);
 	configure?.(healthPort);
 
-	const { container } = render(
+	const { container } = renderWithQueryClient(
 		<MemoryRouter>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
+					levelService: noLevelsRead(),
 					updateSubscriptionService,
 					connectionsApi: healthPort,
 				})}
@@ -169,10 +178,11 @@ const renderIconWithProblems = (
 	logService.getRecentProblems = vi.fn().mockResolvedValue(problems);
 	configure?.(logService);
 
-	render(
+	renderWithQueryClient(
 		<MemoryRouter>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
+					levelService: noLevelsRead(),
 					updateSubscriptionService,
 					logService,
 				})}
@@ -277,10 +287,11 @@ const renderTheWholePopover = () => {
 	const logService = createMockLogService();
 	logService.getRecentProblems = vi.fn().mockResolvedValue([]);
 
-	render(
+	renderWithQueryClient(
 		<MemoryRouter>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
+					levelService: noLevelsRead(),
 					updateSubscriptionService,
 					connectionsApi: healthPort,
 					logService,
@@ -462,6 +473,7 @@ describe("TaskManagerIcon", () => {
 		renderIcon([
 			{
 				updateType: "PortfolioDelete",
+				level: 2,
 				id: 4,
 				name: "Q3 Platform",
 				status: "Queued",
@@ -493,10 +505,11 @@ describe("TaskManagerIcon", () => {
 		const service = createMockUpdateSubscriptionService();
 		service.getRunningTasks = vi.fn().mockResolvedValue([aRunningTeam]);
 
-		const { unmount } = render(
+		const { unmount } = renderWithQueryClient(
 			<MemoryRouter>
 				<ApiServiceContext.Provider
 					value={createMockApiServiceContext({
+						levelService: noLevelsRead(),
 						updateSubscriptionService: service,
 					})}
 				>
@@ -771,6 +784,7 @@ describe("TaskManagerIcon", () => {
 				aRunningTeam,
 				{
 					updateType: "Features",
+					level: 2,
 					id: 7,
 					name: "Q4 Platform",
 					status: "Queued",

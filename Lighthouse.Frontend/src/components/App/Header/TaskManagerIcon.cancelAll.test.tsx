@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +11,7 @@ import {
 	createMockApiServiceContext,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import TaskManagerIcon from "./TaskManagerIcon";
 
 const mockIsSystemAdmin = vi.fn();
@@ -54,6 +55,7 @@ const aRunningTeam: IUpdateTask = {
 
 const aQueuedPortfolio: IUpdateTask = {
 	updateType: "Features",
+	level: 2,
 	id: 3,
 	name: "Platform Modernisation",
 	status: "Queued",
@@ -69,6 +71,9 @@ const aQueuedRemoval: IUpdateTask = {
 const THE_TOOLTIP =
 	/^Stops everything running or queued, except removals\. Scheduled updates carry on as usual\.$/;
 
+// The two lowest levels then speak the organisation's Terminology.
+const noLevelsRead = () => ({ getLevels: vi.fn().mockResolvedValue([]) });
+
 const renderIcon = (
 	tasks: IUpdateTask[],
 	configure?: (service: IUpdateSubscriptionService) => void,
@@ -77,10 +82,13 @@ const renderIcon = (
 	updateSubscriptionService.getRunningTasks = vi.fn().mockResolvedValue(tasks);
 	configure?.(updateSubscriptionService);
 
-	render(
+	renderWithQueryClient(
 		<MemoryRouter>
 			<ApiServiceContext.Provider
-				value={createMockApiServiceContext({ updateSubscriptionService })}
+				value={createMockApiServiceContext({
+					levelService: noLevelsRead(),
+					updateSubscriptionService,
+				})}
 			>
 				<TaskManagerIcon />
 			</ApiServiceContext.Provider>

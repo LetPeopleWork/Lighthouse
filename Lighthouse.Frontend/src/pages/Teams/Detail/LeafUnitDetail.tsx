@@ -30,6 +30,12 @@ import { useRbac } from "../../../hooks/useRbac";
 import { useRefinementSetUpReporter } from "../../../hooks/useRefinementSetUpReporter";
 import { useScopedAccess } from "../../../hooks/useScopedAccess";
 import { useUnitListsChanged } from "../../../hooks/useUnitLists";
+import { useWords } from "../../../hooks/useWords";
+import { freeUpdateSentence } from "../../../models/Levels/freeUpdateLimit";
+import {
+	featureItemWords,
+	rightAboveUnitWords,
+} from "../../../models/Levels/wordsOfLevel";
 import { TEAM_LEVEL } from "../../../models/Mapping/UnitLevel";
 import type { Team } from "../../../models/Team/Team";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
@@ -100,13 +106,13 @@ const LeafUnitDetail: React.FC = () => {
 	});
 
 	const { getTerm } = useTerminology();
-	const teamTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
-	const featuresTerm = getTerm(TERMINOLOGY_KEYS.FEATURES);
-	const portfolioTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
+	const { leafUnit } = useWords();
+	const teamTerm = leafUnit.unitSingular;
+	const featuresTerm = featureItemWords(getTerm).itemPlural;
+	const portfolioTerm = rightAboveUnitWords(getTerm).unitSingular;
 	const refinementTerm = getTerm(TERMINOLOGY_KEYS.REFINEMENT);
 
-	const { canUpdateTeamData, maxTeamsWithoutPremium } =
-		useLicenseRestrictions();
+	const { canUpdateTeamData } = useLicenseRestrictions();
 
 	const [team, setTeam] = useState<Team>();
 	const [hasNoAccess, setHasNoAccess] = useState(false);
@@ -372,8 +378,8 @@ const LeafUnitDetail: React.FC = () => {
 							sx={{ mb: 2 }}
 							data-testid="team-no-access-alert"
 						>
-							This team is unavailable or you no longer have access. Contact a
-							System Admin if you need access restored.
+							This {leafUnit.unitSingular} is unavailable or you no longer have
+							access. Contact a System Admin if you need access restored.
 						</Alert>
 					)}
 
@@ -452,7 +458,7 @@ const LeafUnitDetail: React.FC = () => {
 										<Tabs
 											value={activeView}
 											onChange={handleViewChange}
-											aria-label="team view tabs"
+											aria-label="view tabs"
 										>
 											<Tab
 												label={
@@ -507,7 +513,10 @@ const LeafUnitDetail: React.FC = () => {
 											<LicenseTooltip
 												canUseFeature={canUpdateTeamData}
 												defaultTooltip={`Update ${teamTerm} Data`}
-												premiumExtraInfo={`Free users can only update team data for up to ${maxTeamsWithoutPremium} teams.`}
+												premiumExtraInfo={freeUpdateSentence(
+													TEAM_LEVEL,
+													leafUnit,
+												)}
 											>
 												<span>
 													<IconButton

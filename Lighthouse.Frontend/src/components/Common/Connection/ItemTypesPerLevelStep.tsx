@@ -10,6 +10,7 @@ import type React from "react";
 import { useContext, useEffect, useState } from "react";
 import { useLevels } from "../../../hooks/useLevels";
 import { useWords } from "../../../hooks/useWords";
+import { UNNAMED_UNIT_WORDS } from "../../../models/Levels/wordsOfLevel";
 import type { IProposedLevel } from "../../../models/Mapping/ProposedLevel";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
@@ -42,8 +43,8 @@ const ItemTypesPerLevelStep: React.FC<ItemTypesPerLevelStepProps> = ({
 }) => {
 	const { connectionMappingService } = useContext(ApiServiceContext);
 	const levels = useLevels();
-	const { unit, rightAboveUnit } = useWords();
-	const wordsOf = (level: number) => unit(level) ?? rightAboveUnit;
+	const { unit } = useWords();
+	const wordsOf = (level: number) => unit(level) ?? UNNAMED_UNIT_WORDS;
 	const [adding, setAdding] = useState<number | null>(null);
 	const proposals = useQuery({
 		queryKey: ["connection-mapping-proposals", tracker],

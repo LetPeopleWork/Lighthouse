@@ -5,6 +5,7 @@ import { useContext, useEffect, useState } from "react";
 import LoadingAnimation from "../../../components/Common/LoadingAnimation/LoadingAnimation";
 import { useWords } from "../../../hooks/useWords";
 import type { ILevelDataFreshness } from "../../../models/AppSettings/DataFreshness";
+import { UNNAMED_UNIT_WORDS } from "../../../models/Levels/wordsOfLevel";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import LevelFreshnessRow from "./LevelFreshnessRow";
 
@@ -14,8 +15,8 @@ const RefreshSettingUpdater: React.FC = () => {
 	const [hasError, setHasError] = useState<boolean>(false);
 
 	const { settingsService } = useContext(ApiServiceContext);
-	const { unit, rightAboveUnit } = useWords();
-	const wordsOf = (level: number) => unit(level) ?? rightAboveUnit;
+	const { unit } = useWords();
+	const wordsOf = (level: number) => unit(level) ?? UNNAMED_UNIT_WORDS;
 
 	useEffect(() => {
 		const fetchData = async () => {

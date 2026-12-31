@@ -210,8 +210,8 @@ describe("Refresh History names every unit by the word for its level", () => {
 			expect.arrayContaining([
 				"Crew: Falcon",
 				"Crew: Otter",
-				"Programme: Checkout",
-				"Programme: Banking",
+				"Checkout",
+				"Banking",
 				"Forecast: Banking",
 			]),
 		);

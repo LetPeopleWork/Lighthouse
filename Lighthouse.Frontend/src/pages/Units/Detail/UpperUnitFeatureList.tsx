@@ -15,18 +15,30 @@ import { useFeatureChildItems } from "../../../components/Common/FeatureListData
 import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { useFeatureList } from "../../../hooks/useFeatureList";
 import { useItemWarningTerms } from "../../../hooks/useItemWarningTerms";
-import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
 import { useWords } from "../../../hooks/useWords";
 import type { IFeature } from "../../../models/Feature";
+import {
+	UNNAMED_ITEM_WORDS,
+	UNNAMED_UNIT_WORDS,
+} from "../../../models/Levels/wordsOfLevel";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { TerminologyOverride } from "../../../services/TerminologyContext";
+import { capitalised } from "../../../utils/capitalised";
 import { getWorkItemName } from "../../../utils/featureName";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import ItemsHeldElsewhereNote from "./ItemsHeldElsewhereNote";
 import ItemsWithoutParentNote from "./ItemsWithoutParentNote";
 
 const NO_FEATURES: IFeature[] = [];
+
+const emptyListSentence = (
+	unitWord: string | undefined,
+	items: string,
+): string =>
+	unitWord
+		? `This ${unitWord} has no ${items} yet.`
+		: `There are no ${items} yet.`;
 
 interface UpperUnitFeatureListProps {
 	upperUnit: IUpperUnit;
@@ -46,13 +58,13 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	const features = featureList.data?.features ?? NO_FEATURES;
 	const { parentsByReferenceId } = featureList;
 
+	const { unit, item } = useWords();
 	const {
 		itemSingular: featureTerm,
 		itemPlural: featuresTerm,
 		childItemPlural: childItemsTerm,
-	} = useLevelItemWords()(unitLevel);
-	const { unit, rightAboveUnit } = useWords();
-	const unitWord = (unit(unitLevel) ?? rightAboveUnit).unitSingular;
+	} = item(unitLevel) ?? UNNAMED_ITEM_WORDS;
+	const unitWord = unit(unitLevel)?.unitSingular;
 	const warningTerms = useItemWarningTerms(unitLevel);
 	const itemTerms = useMemo(
 		() => ({
@@ -64,7 +76,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	const noteWords = {
 		item: featureTerm,
 		items: featuresTerm,
-		unit: unitWord,
+		unit: unitWord ?? UNNAMED_UNIT_WORDS.unitSingular,
 	};
 
 	const {
@@ -78,7 +90,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 
 	const columns: DataGridColumn<IFeature & GridValidRowModel>[] = useMemo(
 		() => [
-			createNameColumn(featureTerm),
+			createNameColumn(capitalised(featureTerm)),
 			{
 				field: "progress",
 				headerName: "Progress",
@@ -152,7 +164,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 				// Until an answer has arrived the list is not empty, only unanswered, so it must not claim to be.
 				emptyStateMessage={
 					featureList.look === "ready"
-						? `This ${unitWord} has no ${featuresTerm} yet.`
+						? emptyListSentence(unitWord, featuresTerm)
 						: ""
 				}
 				allCompletedMessage={(count) =>

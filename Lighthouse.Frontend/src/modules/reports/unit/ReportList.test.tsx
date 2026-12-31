@@ -84,7 +84,7 @@ describe("A report of a unit two levels above the Teams", () => {
 			"href",
 			"/levels/3/units/8/reports/7",
 		);
-		expect(screen.getByRole("link", { name: /^Digital,/ })).toHaveAttribute(
+		expect(screen.getByRole("link", { name: "Digital" })).toHaveAttribute(
 			"href",
 			"/levels/3/units/8",
 		);

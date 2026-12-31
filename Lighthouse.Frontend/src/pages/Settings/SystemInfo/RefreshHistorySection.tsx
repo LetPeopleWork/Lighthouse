@@ -12,9 +12,9 @@ import { BarChart } from "@mui/x-charts";
 import type React from "react";
 import { useContext, useEffect, useState } from "react";
 import RefreshHistoryChart from "../../../components/Common/Charts/RefreshHistoryChart";
-import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
 import { useLevels } from "../../../hooks/useLevels";
 import { useWords } from "../../../hooks/useWords";
+import { UNNAMED_ITEM_WORDS } from "../../../models/Levels/wordsOfLevel";
 import type { RefreshLog } from "../../../models/SystemInfo/RefreshLog";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { appColors } from "../../../utils/theme/colors";
@@ -38,8 +38,8 @@ const RefreshHistorySection: React.FC = () => {
 	const [selectedKey, setSelectedKey] = useState<string>(ALL_KEY);
 	const { systemInfoService } = useContext(ApiServiceContext);
 	const levels = useLevels();
-	const { unit, rightAboveUnit } = useWords();
-	const itemWords = useLevelItemWords();
+	const { unit, item } = useWords();
+	const itemWords = (level: number) => item(level) ?? UNNAMED_ITEM_WORDS;
 
 	useEffect(() => {
 		const fetchLogs = async () => {
@@ -59,7 +59,7 @@ const RefreshHistorySection: React.FC = () => {
 	const units = refreshHistoryUnits(
 		logs,
 		levels.answer,
-		(level) => (unit(level) ?? rightAboveUnit).unitSingular,
+		(level) => unit(level)?.unitSingular,
 	);
 
 	const handleChange = (event: SelectChangeEvent) => {

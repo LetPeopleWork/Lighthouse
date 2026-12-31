@@ -19,6 +19,7 @@ import type {
 } from "../../../components/Common/DataGrid/types";
 import StyledLink from "../../../components/Common/StyledLink/StyledLink";
 import { useWords } from "../../../hooks/useWords";
+import { UNNAMED_UNIT_WORDS } from "../../../models/Levels/wordsOfLevel";
 import { parseLocalDate } from "../../../utils/date/localDate";
 import { isTauriOnMac } from "../../../utils/tauri";
 import type { IReportListItem, IReportOwner } from "../models/Report";
@@ -168,12 +169,14 @@ const actionsColumn = (
 const OwnerLink: React.FC<{ readonly report: IReportAcrossOwners }> = ({
 	report,
 }) => {
-	const { unit, rightAboveUnit } = useWords();
+	const { unit } = useWords();
 	const owner = ownerOfReport(report);
 	return (
 		<StyledLink
 			to={ownerPathOf(owner)}
-			aria-label={`${report.ownerName}, ${(unit(owner.level) ?? rightAboveUnit).unitSingular}`}
+			aria-label={[report.ownerName, unit(owner.level)?.unitSingular]
+				.filter(Boolean)
+				.join(", ")}
 		>
 			{report.ownerName}
 		</StyledLink>
@@ -237,7 +240,7 @@ const ReportList: React.FC<Readonly<ReportListProps>> = ({
 	showOwner = false,
 	picking,
 }) => {
-	const { unit, rightAboveUnit } = useWords();
+	const { unit } = useWords();
 	const [filter, setFilter] = useState("");
 	const needle = filter.trim().toLowerCase();
 	const shownReports = useMemo(
@@ -248,10 +251,10 @@ const ReportList: React.FC<Readonly<ReportListProps>> = ({
 						matchesFilter(
 							report,
 							needle,
-							(o) => (unit(o.level) ?? rightAboveUnit).unitSingular,
+							(o) => (unit(o.level) ?? UNNAMED_UNIT_WORDS).unitSingular,
 						),
 					),
-		[reports, needle, unit, rightAboveUnit],
+		[reports, needle, unit],
 	);
 	const columns: DataGridColumn<IReportListItem>[] = useMemo(() => {
 		const shown: DataGridColumn<IReportListItem>[] = [

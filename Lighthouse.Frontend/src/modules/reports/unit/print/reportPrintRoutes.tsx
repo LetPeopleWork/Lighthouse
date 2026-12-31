@@ -2,9 +2,12 @@ import { Box, CircularProgress } from "@mui/material";
 import type React from "react";
 import { lazy, Suspense, useCallback, useContext, useMemo } from "react";
 import { Navigate, Route, useParams } from "react-router";
-import { useLevelItemWords } from "../../../../hooks/useLevelItemWords";
 import { useLevels } from "../../../../hooks/useLevels";
 import { useWords } from "../../../../hooks/useWords";
+import {
+	UNNAMED_ITEM_WORDS,
+	UNNAMED_UNIT_WORDS,
+} from "../../../../models/Levels/wordsOfLevel";
 import {
 	LEVEL_ABOVE_THE_LEAF_UNITS,
 	TEAM_LEVEL,
@@ -55,12 +58,15 @@ export interface PrintPagePorts {
 export const usePrintPagePorts = (): PrintPagePorts => {
 	const { reportsApi, unitService } = useContext(ApiServiceContext);
 	const { getTerm, isLoading, error, refetchTerminology } = useTerminology();
-	const { unit, rightAboveUnit } = useWords();
+	const { unit, item } = useWords();
 	const wordsOf = useCallback(
-		(level: number) => unit(level) ?? rightAboveUnit,
-		[unit, rightAboveUnit],
+		(level: number) => unit(level) ?? UNNAMED_UNIT_WORDS,
+		[unit],
 	);
-	const itemWordsOf = useLevelItemWords();
+	const itemWordsOf = useCallback(
+		(level: number) => item(level) ?? UNNAMED_ITEM_WORDS,
+		[item],
+	);
 	// A PDF is kept, so the levels are part of the words it waits for and never a stand-in.
 	const {
 		isLoading: levelsLoading,

@@ -16,7 +16,6 @@ import QuickSettingsBar from "../../../components/Common/QuickSettingsBar/QuickS
 import RefreshStatusIcon from "../../../components/Common/RefreshStatusIcon/RefreshStatusIcon";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import { useRefreshFeatureList } from "../../../hooks/useFeatureList";
-import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useRbac } from "../../../hooks/useRbac";
 import { useScopedAccess } from "../../../hooks/useScopedAccess";
@@ -25,6 +24,14 @@ import {
 	useUnitListsChanged,
 } from "../../../hooks/useUnitLists";
 import { useWords } from "../../../hooks/useWords";
+import {
+	freeUpdateSentence,
+	unitsFreeUsersMayUpdate,
+} from "../../../models/Levels/freeUpdateLimit";
+import {
+	UNNAMED_ITEM_WORDS,
+	UNNAMED_UNIT_WORDS,
+} from "../../../models/Levels/wordsOfLevel";
 import {
 	TEAM_LEVEL,
 	type UpperUnitLevel,
@@ -46,6 +53,7 @@ import { useTerminology } from "../../../services/TerminologyContext";
 import type { IUpdateStatus } from "../../../services/UpdateSubscriptionService";
 import { useFeaturesHeldForUsageData } from "../../../services/UsageData/usageDataFeaturesHeld";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
+import { capitalised } from "../../../utils/capitalised";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import { reportFailedNavigation } from "../../../utils/navigation";
 import PortfolioMetricsView from "./PortfolioMetricsView";
@@ -134,12 +142,17 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 	const canEditDeliveries = !portfolio || rbac.isPortfolioAdmin(portfolio.id);
 
 	const { getTerm } = useTerminology();
-	const { unit: unitWordsOn, rightAboveUnit } = useWords();
-	const { unitSingular } = unitWordsOn(unitLevel) ?? rightAboveUnit;
-	const featuresTerm = useLevelItemWords()(unitLevel).itemPlural;
+	const { unit: unitWordsOn, item } = useWords();
+	const unitWords = unitWordsOn(unitLevel);
+	const unitSingular = unitWords?.unitSingular;
+	const featuresTerm = (item(unitLevel) ?? UNNAMED_ITEM_WORDS).itemPlural;
 	const deliveriesTerm = getTerm(TERMINOLOGY_KEYS.DELIVERIES);
-	const { canUpdatePortfolioData, maxPortfoliosWithoutPremium } =
-		useLicenseRestrictions();
+	const { canUpdatePortfolioData, licenseStatus } = useLicenseRestrictions();
+	// Settings stay as they are; only the server's refusal of a refresh is shown on the button.
+	const canRefresh =
+		canUpdatePortfolioData &&
+		(unitsFreeUsersMayUpdate(unitLevel) > 0 ||
+			licenseStatus?.canUsePremiumFeatures !== false);
 
 	const fetchPortfolio = useCallback(async () => {
 		const fetchInvolvedTeams = (
@@ -350,7 +363,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 		<SnackbarErrorHandler>
 			<LoadingAnimation hasError={false} isLoading={isLoading}>
 				<Container maxWidth={false}>
-					{hasNoAccess && <UpperUnitUnavailable />}
+					{hasNoAccess && <UpperUnitUnavailable unitWord={unitSingular} />}
 
 					<LoadingAnimation isLoading={false} hasError={couldNotLoad}>
 						{null}
@@ -410,9 +423,9 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 										<Tabs
 											value={activeView}
 											onChange={handleViewChange}
-											aria-label="portfolio view tabs"
+											aria-label="view tabs"
 										>
-											<Tab label={featuresTerm} value="features" />
+											<Tab label={capitalised(featuresTerm)} value="features" />
 											<Tab label={deliveriesTerm} value="deliveries" />
 											<Tab label="Metrics" value="metrics" />
 											<Tab label="Reports" value="reports" />
@@ -425,17 +438,18 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 									rightContent={
 										showWriteControls ? (
 											<LicenseTooltip
-												canUseFeature={canUpdatePortfolioData}
+												canUseFeature={canRefresh}
 												defaultTooltip={`Refresh ${featuresTerm}`}
-												premiumExtraInfo={`Free users can only update portfolio data for up to ${maxPortfoliosWithoutPremium} portfolio.`}
+												premiumExtraInfo={freeUpdateSentence(
+													unitLevel,
+													unitWords,
+												)}
 											>
 												<span>
 													<IconButton
 														aria-label={`Refresh ${featuresTerm}`}
 														onClick={onRefreshFeatures}
-														disabled={
-															!canUpdatePortfolioData || isPortfolioUpdating
-														}
+														disabled={!canRefresh || isPortfolioUpdating}
 														color="primary"
 													>
 														<RefreshStatusIcon
@@ -490,7 +504,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 								{activeView === "settings" && portfolio && (
 									<ModifyUpperUnitSettings
 										level={unitLevel}
-										title={`Edit ${unitSingular}`}
+										title={unitSingular ? `Edit ${unitSingular}` : "Edit"}
 										getWorkTrackingSystems={() =>
 											connectionsApi.getConnectionChoices()
 										}
@@ -516,7 +530,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 									<UnitAccessTab
 										levelRole="upper"
 										unitId={portfolio.id}
-										unitWord={unitSingular}
+										unitWord={unitSingular ?? UNNAMED_UNIT_WORDS.unitSingular}
 										access={access}
 										groupsReadOnly={
 											!rbac.isSystemAdmin || rbac.isLoading || rbac.loadFailed

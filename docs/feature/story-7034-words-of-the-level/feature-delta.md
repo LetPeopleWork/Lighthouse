@@ -335,4 +335,10 @@ Rigor `standard` for all five slices: Sonnet writes, Haiku reviews and examines.
   to use:".
 - S2: an item no unit holds reads the word of level 2. It is only listed on a leaf unit's page, so it sits right above it.
 - S2: the limit sentences have no full stop, as agreed; today's have one.
+- S2, the same state, other texts: activity "Refreshing 'X'", report link "Name", refresh history "X", "belongs nowhere", titles "Edit", "Create" and
+  "Update", "Free users cannot create at this level", "load your data", "From this level on this connection". The tab list is called "view tabs" for a
+  screen reader on every level.
+- S2, OPEN for the maintainer: where a text needs a noun (report refusals, group headings, size note, access tab, mapping and refresh settings,
+  dependency warnings) it says "Unit" while a higher level is not read. D8 says the unit word is left out. Until they decide, D8 stands and these
+  texts are to be reworded.
 - The maintainer skipped the 5-minute review windows for this Story (2026-12-31).

@@ -10,6 +10,7 @@ import {
 import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
 import { useConnectionMapping } from "../../../hooks/useConnectionMapping";
 import { useWords } from "../../../hooks/useWords";
+import { UNNAMED_UNIT_WORDS } from "../../../models/Levels/wordsOfLevel";
 import type { IMappedLevel } from "../../../models/Mapping/ConnectionMapping";
 import { WriteBackAppliesTo } from "../../../models/WorkTracking/WriteBackMappingDefinition";
 import type { MappedConnection } from "../../../modules/connections";
@@ -40,8 +41,8 @@ const ConnectionMappingPanel: React.FC<{
 	const additionalFields = useConnectionAdditionalFields(connectionId);
 	const readWriteBackAgain = useReadWriteBackAgain(connectionId);
 	const { connectionMappingService } = useContext(ApiServiceContext);
-	const { unit, rightAboveUnit } = useWords();
-	const wordsOf = (level: number) => unit(level) ?? rightAboveUnit;
+	const { unit } = useWords();
+	const wordsOf = (level: number) => unit(level) ?? UNNAMED_UNIT_WORDS;
 	const [editing, setEditing] = useState<Editing | undefined>(undefined);
 
 	if (mapping.isFailed) {

@@ -1,10 +1,13 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import type {
 	IUpdateTask,
 	UpdateTaskType,
 } from "../../../../services/UpdateSubscriptionService";
+import { createMockApiServiceContext } from "../../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient } from "../../../../tests/renderWithQueryClient";
 import ActivitySection from "./ActivitySection";
 
 /**
@@ -29,17 +32,27 @@ vi.mock("../../../../services/TerminologyContext", async () => {
 	};
 });
 
-const aTask = (overrides: Partial<IUpdateTask> = {}): IUpdateTask => ({
-	updateType: "Features",
-	id: 3,
-	name: "Ocean Explorer",
-	status: "InProgress",
-	...overrides,
+const aTask = (overrides: Partial<IUpdateTask> = {}): IUpdateTask => {
+	const task: IUpdateTask = {
+		updateType: "Features",
+		id: 3,
+		name: "Ocean Explorer",
+		status: "InProgress",
+		...overrides,
+	};
+	return task.updateType.startsWith("Team") ? task : { level: 2, ...task };
+};
+
+// With no level read, the two lowest levels speak the organisation's Terminology.
+const services = createMockApiServiceContext({
+	levelService: { getLevels: vi.fn().mockResolvedValue([]) },
 });
 
 const renderRows = (tasks: IUpdateTask[]) =>
-	render(
-		<ActivitySection tasks={tasks} stopAsked={new Set()} onCancel={vi.fn()} />,
+	renderWithQueryClient(
+		<ApiServiceContext.Provider value={services}>
+			<ActivitySection tasks={tasks} stopAsked={new Set()} onCancel={vi.fn()} />
+		</ApiServiceContext.Provider>,
 	);
 
 const rowText = (updateType: UpdateTaskType, id: number) =>

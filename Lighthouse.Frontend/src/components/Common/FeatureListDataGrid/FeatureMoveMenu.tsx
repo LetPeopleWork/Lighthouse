@@ -2,13 +2,14 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { IconButton, Menu, MenuItem, Typography } from "@mui/material";
 import type React from "react";
 import { useState } from "react";
+import { useWords } from "../../../hooks/useWords";
 import type { IFeature } from "../../../models/Feature";
 import type {
 	FeatureMoveGate,
 	FeatureMoveTarget,
 } from "../../../models/FeatureOrdering";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useTerminology } from "../../../services/TerminologyContext";
+import { UNNAMED_ITEM_WORDS } from "../../../models/Levels/wordsOfLevel";
+import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
 
 /**
  * The row action menu behind the four move gestures. It renders enabled or disabled from a verdict it
@@ -53,8 +54,7 @@ const FeatureMoveMenu: React.FC<FeatureMoveMenuProps> = ({
 	onMove,
 	visibleNeighbours,
 }) => {
-	const { getTerm } = useTerminology();
-	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
+	const { unit, item } = useWords();
 
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 	const [announcement, setAnnouncement] = useState("");
@@ -68,7 +68,14 @@ const FeatureMoveMenu: React.FC<FeatureMoveMenuProps> = ({
 		return null;
 	}
 
-	const refusal = gate.enabled ? null : refusalText(gate, feature, featureTerm);
+	// An item no unit holds is only listed on a leaf unit's page, so it sits right above it.
+	const level = feature.level ?? LEVEL_ABOVE_THE_LEAF_UNITS;
+	const refusal = gate.enabled
+		? null
+		: refusalText(gate, feature.name, {
+				item: (item(level) ?? UNNAMED_ITEM_WORDS).itemSingular,
+				unit: unit(level)?.unitSingular,
+			});
 
 	const gestures: Gesture[] = [
 		{
@@ -156,22 +163,24 @@ const FeatureMoveMenu: React.FC<FeatureMoveMenuProps> = ({
 
 const refusalText = (
 	gate: Exclude<FeatureMoveGate, { enabled: true }>,
-	feature: IFeature,
-	featureTerm: string,
+	name: string,
+	words: Readonly<{ item: string; unit: string | undefined }>,
 ): string => {
 	if (gate.reason === "sorted") {
-		return `Sorting by a column decides this list's order, so up and down have no meaning here. Sort by position to move ${feature.name}.`;
+		return `Sorting by a column decides this list's order, so up and down have no meaning here. Sort by position to move ${name}.`;
 	}
 
 	if (gate.reason === "orphan") {
-		return `${feature.name} belongs to no Portfolio, so nobody can decide where it sits.`;
+		const nowhere = words.unit ? `to no ${words.unit}` : "nowhere";
+		return `${name} belongs ${nowhere}, so nobody can decide where it sits.`;
 	}
 
 	if (gate.blockingPortfolios.length > 0) {
-		return `${feature.name} is also worked on in ${gate.blockingPortfolios.join(", ")}, which you do not run. Moving it would re-sequence their delivery too.`;
+		return `${name} is also worked on in ${gate.blockingPortfolios.join(", ")}, which you do not run. Moving it would re-sequence their delivery too.`;
 	}
 
-	return `This ${featureTerm} is also worked on in a Portfolio you do not run, so moving it would re-sequence somebody else's delivery.`;
+	const place = words.unit ? `in a ${words.unit}` : "somewhere";
+	return `This ${words.item} is also worked on ${place} you do not run, so moving it would re-sequence somebody else's delivery.`;
 };
 
 export default FeatureMoveMenu;

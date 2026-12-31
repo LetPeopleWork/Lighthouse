@@ -10,11 +10,16 @@ import { COULD_NOT_SAVE } from "../../../components/Common/ConnectionMapping/cou
 import InputGroup from "../../../components/Common/InputGroup/InputGroup";
 import { usePageFreshQuery } from "../../../hooks/usePageFreshQuery";
 import { useRbac } from "../../../hooks/useRbac";
+import { useLeafWords } from "../../../hooks/useWords";
 import type {
 	IMovedItemNote,
 	INeedsItemTypesNote,
 	ITypeOnBothLevelsNote,
 } from "../../../models/Levels/UpgradeNotes";
+import {
+	featureItemWords,
+	rightAboveUnitWords,
+} from "../../../models/Levels/wordsOfLevel";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { unitAddress } from "../../../models/Units/unitAddress";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -47,17 +52,29 @@ const NotesFrame: React.FC<
 const NeedsItemTypesLine: React.FC<{ note: INeedsItemTypesNote }> = ({
 	note,
 }) => {
-	const { getTerm } = useTerminology();
+	const { leafItem } = useWordsOfTheTwoLevels();
 	return (
 		<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
 			<Typography variant="body2">
-				{needsItemTypesSentence(note, getTerm(TERMINOLOGY_KEYS.WORK_ITEM))}
+				{needsItemTypesSentence(note, leafItem.itemSingular)}
 			</Typography>
 			<Button size="small" component={RouterLink} to={settingsPathOf(note)}>
 				Open settings
 			</Button>
 		</Box>
 	);
+};
+
+// A type is mapped on the two lowest levels, whose words the Terminology has without the levels being read.
+const useWordsOfTheTwoLevels = () => {
+	const { unit: leafUnit, item: leafItem } = useLeafWords();
+	const { getTerm } = useTerminology();
+	return {
+		leafUnit,
+		leafItem,
+		unit: rightAboveUnitWords(getTerm),
+		item: featureItemWords(getTerm),
+	};
 };
 
 type Dismissal = "idle" | "saving" | "failed" | "done";
@@ -67,7 +84,7 @@ const TypeOnBothLevelsLine: React.FC<{
 	notesService: IUpgradeNotesService;
 	onDismissed: () => void;
 }> = ({ note, notesService, onDismissed }) => {
-	const { getTerm } = useTerminology();
+	const { leafUnit, unit, item, leafItem } = useWordsOfTheTwoLevels();
 	const [dismissal, setDismissal] = useState<Dismissal>("idle");
 
 	const dismiss = async () => {
@@ -90,7 +107,7 @@ const TypeOnBothLevelsLine: React.FC<{
 		<Box>
 			<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
 				<Typography variant="body2">
-					{`On ${note.connectionName}, ${note.type} is a ${getTerm(TERMINOLOGY_KEYS.WORK_ITEM)} type and a ${getTerm(TERMINOLOGY_KEYS.FEATURE)} type. ${getTerm(TERMINOLOGY_KEYS.TEAMS)} and ${getTerm(TERMINOLOGY_KEYS.PORTFOLIOS)} read it as before. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker.`}
+					{`On ${note.connectionName}, ${note.type} is a ${leafItem.itemSingular} type and a ${item.itemSingular} type. ${leafUnit.unitPlural} and ${unit.unitPlural} read it as before. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker.`}
 				</Typography>
 				<Button
 					size="small"
@@ -111,10 +128,11 @@ const TypeOnBothLevelsLine: React.FC<{
 
 const MovedItemLine: React.FC<{ note: IMovedItemNote }> = ({ note }) => {
 	const { getTerm } = useTerminology();
+	const { unit } = useWordsOfTheTwoLevels();
 	return (
 		<Typography variant="body2">
 			{movedItemSentence(note, {
-				upperUnit: getTerm(TERMINOLOGY_KEYS.PORTFOLIO),
+				upperUnit: unit.unitSingular,
 				delivery: getTerm(TERMINOLOGY_KEYS.DELIVERY),
 				deliveries: getTerm(TERMINOLOGY_KEYS.DELIVERIES),
 			})}

@@ -36,6 +36,11 @@ const emptyListText = (
 	text: string | undefined,
 ): string | undefined => (loading || failed ? undefined : text);
 
+const loadWithAWizard = (unitWord: string | undefined): string => {
+	const data = unitWord ? `${unitWord} data` : "data";
+	return `Use a wizard to quickly load your ${data}, or configure manually:`;
+};
+
 const showsSettingsError = (step: number) =>
 	step === STEP_CONFIGURE || step === STEP_NAME_CREATE;
 
@@ -49,7 +54,8 @@ export interface CreateWizardShellProps {
 	/** What to say when no configured connection can fill the level; leave out where every connection can. */
 	noConnectionCanFillText?: string;
 	/** The lower-case word of the unit being created, used in the step sentences. */
-	unitWord: string;
+	/** None where the level's word is not read. */
+	unitWord: string | undefined;
 	// load data step
 	availableWizards: IDataRetrievalWizard[];
 	activeWizard: IDataRetrievalWizard | null;
@@ -244,10 +250,7 @@ const CreateWizardShell: React.FC<CreateWizardShellProps> = ({
 
 			{activeStep === STEP_LOAD_DATA && (
 				<Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
-					<Typography variant="body1">
-						Use a wizard to quickly load your {unitWord} data, or configure
-						manually:
-					</Typography>
+					<Typography variant="body1">{loadWithAWizard(unitWord)}</Typography>
 					<Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
 						{renderWizardButtons()}
 					</Box>

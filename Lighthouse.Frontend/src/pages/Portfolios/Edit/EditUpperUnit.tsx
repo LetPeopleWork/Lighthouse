@@ -57,12 +57,11 @@ const EditUpperUnitOnItsLevel: React.FC<{
 	const navigate = useNavigate();
 	const { unitService, connectionsApi } = useContext(ApiServiceContext);
 	const { status, canCreatePortfolio } = useLicenseRestrictions();
-	const { unit, rightAboveUnit } = useWords();
-	const { unitSingular } = unit(unitLevel) ?? rightAboveUnit;
+	const { unit } = useWords();
+	const unitSingular = unit(unitLevel)?.unitSingular;
 
-	const pageTitle = isNewUnit
-		? `Create ${unitSingular}`
-		: `Update ${unitSingular}`;
+	const action = isNewUnit ? "Create" : "Update";
+	const pageTitle = unitSingular ? `${action} ${unitSingular}` : action;
 
 	const loadUnitSettings = async (): Promise<IPortfolioSettings> => {
 		if (id !== undefined) {

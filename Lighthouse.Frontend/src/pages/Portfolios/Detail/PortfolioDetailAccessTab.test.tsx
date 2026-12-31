@@ -119,7 +119,8 @@ const openTheAccessTabAs = (
 								.fn()
 								.mockResolvedValue(levelsUpTo(onLevel.level, onLevel.words)),
 						}
-					: undefined,
+					: // With no level read, the second level speaks the Terminology.
+						{ getLevels: vi.fn().mockResolvedValue([]) },
 			})}
 		>
 			<MemoryRouter

@@ -6,6 +6,7 @@ import { ApiError } from "../../../services/Api/ApiError";
 import { RenamedTerms, renderWithTerms } from "../../../tests/FieldTipsTestKit";
 import { deferred } from "../../../tests/HeldMetricsService";
 import {
+	createMockLevelService,
 	createMockPortfolioService,
 	createMockSuggestionService,
 	createMockUnitService,
@@ -70,6 +71,22 @@ const aSize = (featureCount: number): IPortfolioSize => ({
 	isOverThreshold: featureCount > 100,
 });
 
+// The level of the unit, called what the scenario's Terminology calls a Portfolio and its items.
+const theThirdLevelNamedAs = (terms: Record<string, string>) => ({
+	...createMockLevelService(),
+	getLevels: vi.fn().mockResolvedValue([
+		{
+			level: THE_LEVEL_ABOVE_THE_INITIATIVES,
+			ordinal: THE_LEVEL_ABOVE_THE_INITIATIVES,
+			unitSingular: terms.portfolio ?? "Portfolio",
+			unitPlural: "Portfolios",
+			itemSingular: "Feature",
+			itemPlural: terms.features ?? "Features",
+			unitCount: 1,
+		},
+	]),
+});
+
 /** The edit page of a unit on the third level, whose size the server answers with what the scenario chooses, for that level and that unit only. */
 const theUnitSettingsOpen = async (
 	unitId: number,
@@ -111,7 +128,12 @@ const theUnitSettingsOpen = async (
 			validateProjectSettings={vi.fn().mockResolvedValue(true)}
 		/>,
 		terms,
-		{ portfolioService, suggestionService, unitService },
+		{
+			portfolioService,
+			suggestionService,
+			unitService,
+			levelService: theThirdLevelNamedAs(terms),
+		},
 	);
 	await screen.findByText("Edit Unit");
 

@@ -1,11 +1,15 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IFeature } from "../../../models/Feature";
 import type {
 	FeatureMoveGate,
 	FeatureMoveTarget,
 } from "../../../models/FeatureOrdering";
+import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import FeatureMoveMenu from "./FeatureMoveMenu";
 
 /**
@@ -34,6 +38,13 @@ vi.mock("../../../hooks/useRbac", () => ({
 	}),
 }));
 
+const renderInTheApp = (ui: ReactElement) =>
+	renderWithQueryClient(
+		<ApiServiceContext.Provider value={createMockApiServiceContext({})}>
+			{ui}
+		</ApiServiceContext.Provider>,
+	);
+
 const theSearchIndex = (overrides: Partial<IFeature> = {}): IFeature =>
 	({
 		id: 7,
@@ -59,7 +70,7 @@ const renderTheMenu = (
 		.fn()
 		.mockResolvedValue(undefined),
 ) => {
-	render(
+	renderInTheApp(
 		<FeatureMoveMenu
 			feature={feature}
 			gate={gate}
@@ -165,7 +176,7 @@ describe("FeatureMoveMenu", () => {
 		it.each([["not-premium"], ["policy-off"]] as const)(
 			"renders no move actions at all (%s)",
 			(reason) => {
-				render(
+				renderInTheApp(
 					<FeatureMoveMenu
 						feature={theSearchIndex()}
 						gate={{ enabled: false, reason, blockingPortfolios: [] }}
@@ -297,7 +308,7 @@ describe("FeatureMoveMenu", () => {
 		it("disables every gesture that names a row, when there is no row to name", async () => {
 			const onMove = vi.fn().mockResolvedValue(undefined);
 
-			render(
+			renderInTheApp(
 				<FeatureMoveMenu
 					feature={theSearchIndex()}
 					gate={theServerSaysYes}

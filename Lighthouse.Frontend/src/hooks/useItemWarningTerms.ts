@@ -1,19 +1,23 @@
 import { useCallback, useMemo } from "react";
 import type { ItemWords } from "../models/Levels/ItemWords";
 import type { LevelWords } from "../models/Levels/LevelWords";
-import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
+import {
+	featureItemWords,
+	rightAboveUnitWords,
+	UNNAMED_ITEM_WORDS,
+	UNNAMED_UNIT_WORDS,
+} from "../models/Levels/wordsOfLevel";
 import { useTerminology } from "../services/TerminologyContext";
 import type { FeatureWarningTerms } from "../utils/features/featureWarningSentences";
-import { useLevelItemWords } from "./useLevelItemWords";
 import { useWords } from "./useWords";
 
 /** The words for a list that belongs to no upper unit: its items sit right above the leaf units, as the terms name them. */
 export const termsWithoutALevel = (
 	getTerm: (key: string) => string,
 ): FeatureWarningTerms => ({
-	featureTerm: getTerm(TERMINOLOGY_KEYS.FEATURE),
-	childItemsTerm: getTerm(TERMINOLOGY_KEYS.WORK_ITEMS),
-	portfolioTerm: getTerm(TERMINOLOGY_KEYS.PORTFOLIO),
+	featureTerm: featureItemWords(getTerm).itemSingular,
+	childItemsTerm: featureItemWords(getTerm).childItemPlural,
+	portfolioTerm: rightAboveUnitWords(getTerm).unitSingular,
 	hasDefaultSize: true,
 });
 
@@ -45,11 +49,14 @@ export const useItemWarningTermsByLevel = (): ((
 	level: number | undefined,
 ) => FeatureWarningTerms) => {
 	const { getTerm } = useTerminology();
-	const itemWordsOf = useLevelItemWords();
-	const { unit, rightAboveUnit } = useWords();
+	const { unit, item } = useWords();
+	const itemWordsOf = useCallback(
+		(level: number) => item(level) ?? UNNAMED_ITEM_WORDS,
+		[item],
+	);
 	const unitWordsOf = useCallback(
-		(level: number) => unit(level) ?? rightAboveUnit,
-		[unit, rightAboveUnit],
+		(level: number) => unit(level) ?? UNNAMED_UNIT_WORDS,
+		[unit],
 	);
 	return useCallback(
 		(level: number | undefined) =>

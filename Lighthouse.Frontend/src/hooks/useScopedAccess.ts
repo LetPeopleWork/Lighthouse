@@ -10,10 +10,9 @@ import type {
 	RbacScopedMemberSummary,
 	ScopedRbacRole,
 } from "../models/Authorization/RbacModels";
-import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
-import { useTerminology } from "../services/TerminologyContext";
 import { useRefreshPermissions } from "./useRbac";
+import { useWords } from "./useWords";
 
 export type ScopedAccessKind = "Team" | "Portfolio";
 
@@ -42,14 +41,14 @@ export const useScopedAccess = (
 	level: number,
 ): ScopedAccess => {
 	const { rbacService } = useContext(ApiServiceContext);
-	const { getTerm } = useTerminology();
+	const { unit } = useWords();
 	const refreshPermissions = useRefreshPermissions();
-	// Read through a ref so a late terminology answer changes the next message,
+	// Read through a ref so a late answer for the words changes the next message,
 	// not the identity of the handlers a page effect depends on.
 	const scopeWordRef = useRef("");
-	const scopeWord = getTerm(
-		scope === "Team" ? TERMINOLOGY_KEYS.TEAM : TERMINOLOGY_KEYS.PORTFOLIO,
-	).toLowerCase();
+	const unitWord = unit(level)?.unitSingular.toLowerCase();
+	// Said in front of "member", and left out where the level has no word.
+	const scopeWord = unitWord ? `${unitWord} ` : "";
 	useLayoutEffect(() => {
 		scopeWordRef.current = scopeWord;
 	}, [scopeWord]);
@@ -71,7 +70,7 @@ export const useScopedAccess = (
 					: await rbacService.getPortfolioMembers(scopeId),
 			);
 		} catch {
-			setMembersError(`Failed to load ${scopeWordRef.current} members.`);
+			setMembersError(`Failed to load ${scopeWordRef.current}members.`);
 		} finally {
 			setMembersLoading(false);
 		}
@@ -90,9 +89,7 @@ export const useScopedAccess = (
 					: rbacService.upsertPortfolioMember(scopeId, userProfileId, role));
 				await Promise.all([loadMembers(), refreshPermissions()]);
 			} catch {
-				setMembersError(
-					`Failed to update ${scopeWordRef.current} member role.`,
-				);
+				setMembersError(`Failed to update ${scopeWordRef.current}member role.`);
 			}
 		},
 		[rbacService, scope, scopeId, loadMembers, refreshPermissions],
@@ -111,7 +108,7 @@ export const useScopedAccess = (
 					: rbacService.removePortfolioMember(scopeId, userProfileId));
 				await Promise.all([loadMembers(), refreshPermissions()]);
 			} catch {
-				setMembersError(`Failed to remove ${scopeWordRef.current} member.`);
+				setMembersError(`Failed to remove ${scopeWordRef.current}member.`);
 			}
 		},
 		[rbacService, scope, scopeId, loadMembers, refreshPermissions],

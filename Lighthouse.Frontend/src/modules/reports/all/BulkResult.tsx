@@ -11,9 +11,8 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { Link, useHref } from "react-router";
-import { useWords } from "../../../hooks/useWords";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useTerminology } from "../../../services/TerminologyContext";
+import { useLeafWords, useWords } from "../../../hooks/useWords";
+import { UNNAMED_UNIT_WORDS } from "../../../models/Levels/wordsOfLevel";
 import { isTauriEnv } from "../../../utils/tauri";
 import type { IReportCreationOutcome } from "../models/ReportsAcrossOwners";
 import { ownerOfReport, reportPathOf } from "../unit/reportOwner";
@@ -128,12 +127,12 @@ const NotCreatedStatus: React.FC<
 		minimumLengthDays: number;
 	}>
 > = ({ outcome, ownerTerm, minimumLengthDays }) => {
-	const { getTerm } = useTerminology();
+	const workItems = useLeafWords().item.itemPlural;
 	return (
 		<Typography color="error">
 			{notCreatedLineOf(
 				outcome,
-				{ unit: ownerTerm, workItems: getTerm(TERMINOLOGY_KEYS.WORK_ITEMS) },
+				{ unit: ownerTerm, workItems },
 				minimumLengthDays,
 			)}
 		</Typography>
@@ -143,8 +142,9 @@ const NotCreatedStatus: React.FC<
 const OutcomeLine: React.FC<
 	Readonly<{ outcome: IReportCreationOutcome; minimumLengthDays: number }>
 > = ({ outcome, minimumLengthDays }) => {
-	const { unit, rightAboveUnit } = useWords();
-	const ownerTerm = (unit(outcome.ownerLevel) ?? rightAboveUnit).unitSingular;
+	const { unit } = useWords();
+	const ownerTerm = (unit(outcome.ownerLevel) ?? UNNAMED_UNIT_WORDS)
+		.unitSingular;
 	return (
 		<ListItem disableGutters sx={{ gap: 2 }}>
 			<Typography sx={{ flex: 1 }}>{outcome.ownerName ?? ""}</Typography>

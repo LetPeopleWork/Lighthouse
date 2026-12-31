@@ -35,7 +35,7 @@ export const rowsOf = (
 export const refreshHistoryUnits = (
 	rows: readonly RefreshLog[],
 	levels: readonly ILevel[] | undefined,
-	unitWordOf: (level: number) => string,
+	unitWordOf: (level: number) => string | undefined,
 ): RefreshHistoryUnit[] => {
 	const units = new Map<string, NamedUnit>();
 	for (const row of rows) {
@@ -45,7 +45,7 @@ export const refreshHistoryUnits = (
 			const word = isForecast ? "Forecast" : unitWordOf(row.level);
 			units.set(key, {
 				key,
-				label: `${word}: ${row.entityName}`,
+				label: word ? `${word}: ${row.entityName}` : row.entityName,
 				name: row.entityName,
 				isForecast,
 				level: row.level,

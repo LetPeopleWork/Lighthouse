@@ -34,9 +34,12 @@ const NoPdfDialog: React.FC<NoPdfDialogProps> = ({
 	onRetry,
 	onCancel,
 }) => {
-	const { unit, rightAboveUnit } = useWords();
-	const lineOf = (report: IReportAcrossOwners) =>
-		`${(unit(report.ownerLevel) ?? rightAboveUnit).unitSingular} ${report.ownerName}'s report "${report.name}" couldn't be loaded.`;
+	const { unit } = useWords();
+	const lineOf = (report: IReportAcrossOwners) => {
+		const word = unit(report.ownerLevel)?.unitSingular;
+		const owner = word ? `${word} ${report.ownerName}` : report.ownerName;
+		return `${owner}'s report "${report.name}" couldn't be loaded.`;
+	};
 	return (
 		<Dialog
 			open

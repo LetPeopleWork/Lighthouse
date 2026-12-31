@@ -8,6 +8,7 @@ import { useWords } from "../../../hooks/useWords";
 import { getDefaultPortfolioSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
 import { freeLimitSentence } from "../../../models/Levels/freeLimitSentence";
 import { placeOfLevel } from "../../../models/Levels/Level";
+import { UNNAMED_UNIT_WORDS } from "../../../models/Levels/wordsOfLevel";
 import type { UpperLevelOfList } from "../../../models/Mapping/UnitLevel";
 import {
 	DEFAULT_PERCENTILE_HISTORY_DAYS,
@@ -34,10 +35,10 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 	onCancel,
 }) => {
 	const mappedTypesOn = useMappedTypesLoader(level);
-	const { unit, rightAboveUnit } = useWords();
-	const words = unit(level) ?? rightAboveUnit;
-	const { unitSingular } = words;
-	const unitWord = unitSingular.toLowerCase();
+	const { unit } = useWords();
+	const words = unit(level);
+	const { unitSingular } = words ?? UNNAMED_UNIT_WORDS;
+	const unitWord = words?.unitSingular.toLowerCase();
 	const levelsRead = useLevels();
 	const levels = levelsRead.answer;
 	const place =
@@ -102,7 +103,9 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 			createLicenseGate={{
 				status,
 				allowed: canCreatePortfolio,
-				premiumExtraInfo: freeLimitSentence(maxPortfoliosWithoutPremium, words),
+				premiumExtraInfo: words
+					? freeLimitSentence(maxPortfoliosWithoutPremium, words)
+					: "Free users cannot create at this level",
 			}}
 			noConnectionCanFillText={noConnectionCanFillSentence(
 				wizard.configuredConnections,

@@ -107,6 +107,8 @@ const openTheAccessTabAs = (
 					teamService,
 					rbacService,
 					updateSubscriptionService: createMockUpdateSubscriptionService(),
+					// With no level read, the leaf unit speaks the Terminology.
+					levelService: { getLevels: vi.fn().mockResolvedValue([]) },
 				})}
 			>
 				<LeafUnitDetail />

@@ -1,6 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useContext } from "react";
 import type { ILicenseStatus } from "../models/ILicenseStatus";
+import { unitsFreeUsersMayUpdate } from "../models/Levels/freeUpdateLimit";
+import {
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+	TEAM_LEVEL,
+} from "../models/Mapping/UnitLevel";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import { PageMovesContext } from "./PageMovesContext";
 import { recordAskOnPageFor } from "./pageOfTheLatestAsk";
@@ -20,8 +25,10 @@ interface LicenseRestrictions {
 	maxPortfoliosWithoutPremium: number;
 }
 
-const MAX_TEAMS_WITHOUT_PREMIUM = 3;
-const MAX_PORTFOLIOS_WITHOUT_PREMIUM = 1;
+const MAX_TEAMS_WITHOUT_PREMIUM = unitsFreeUsersMayUpdate(TEAM_LEVEL);
+const MAX_PORTFOLIOS_WITHOUT_PREMIUM = unitsFreeUsersMayUpdate(
+	LEVEL_ABOVE_THE_LEAF_UNITS,
+);
 
 export const LICENSE_STATUS_KEY = ["licenseStatus"] as const;
 

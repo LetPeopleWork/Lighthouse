@@ -10,7 +10,7 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { useConnectionMapping } from "../../../hooks/useConnectionMapping";
-import { useWords } from "../../../hooks/useWords";
+import { useLeafWords, useWords } from "../../../hooks/useWords";
 import {
 	type IMappedType,
 	itemTypeSpellingKey,
@@ -20,10 +20,8 @@ import {
 	typesOnLevel,
 	untickedSentence,
 } from "../../../models/Mapping/mappedTypes";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { nameOfTracker } from "../../../models/WorkTracking/nameOfTracker";
 import type { WorkTrackingSystemType } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
-import { useTerminology } from "../../../services/TerminologyContext";
 import InputGroup from "../InputGroup/InputGroup";
 
 interface WorkItemTypesComponentProps {
@@ -119,7 +117,7 @@ const MappedTypeChoice: React.FC<{
 const MappedTypesPick: React.FC<{
 	offered: IMappedType[];
 	workItemTypes: string[];
-	unitTerm: string;
+	unitTerm: string | undefined;
 	onTick: (type: string) => void;
 	onUntick: (type: string) => void;
 }> = ({ offered, workItemTypes, unitTerm, onTick, onUntick }) => {
@@ -129,7 +127,9 @@ const MappedTypesPick: React.FC<{
 	return (
 		<>
 			<Typography variant="body2" color="text.secondary">
-				{`From the ${unitTerm} level on this connection`}
+				{unitTerm
+					? `From the ${unitTerm} level on this connection`
+					: "From this level on this connection"}
 			</Typography>
 			<Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2 }}>
 				{offered.map((type) => (
@@ -162,10 +162,9 @@ const WorkItemTypesComponent: React.FC<WorkItemTypesComponentProps> = ({
 	droppedTypes = [],
 	notMappedTypes = [],
 }) => {
-	const { getTerm } = useTerminology();
-	const workItemTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEM);
-	const { unit, rightAboveUnit } = useWords();
-	const { unitSingular: unitTerm } = unit(level) ?? rightAboveUnit;
+	const workItemTerm = useLeafWords().item.itemSingular;
+	const { unit } = useWords();
+	const unitTerm = unit(level)?.unitSingular;
 	const mapping = useConnectionMapping(
 		usesItemTypes ? connectionId : undefined,
 	);

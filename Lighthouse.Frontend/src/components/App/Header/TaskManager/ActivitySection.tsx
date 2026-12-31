@@ -7,11 +7,8 @@ import CircularProgress from "@mui/material/CircularProgress";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import {
-	TERMINOLOGY_KEYS,
-	type TerminologyKey,
-} from "../../../../models/TerminologyKeys";
-import { useTerminology } from "../../../../services/TerminologyContext";
+import { useWords } from "../../../../hooks/useWords";
+import { TEAM_LEVEL } from "../../../../models/Mapping/UnitLevel";
 import type {
 	IUpdateTask,
 	IWaitingBehind,
@@ -63,7 +60,7 @@ export const taskKey = (task: IUpdateTask): string =>
  * here, while the doing is named in Lighthouse's own and is deliberately never looked up - renaming a
  * Portfolio changes what is being worked on, not what is happening to it.
  *
- * Both tables spell out every update type instead of falling through a catch-all. A catch-all is what
+ * The table spells out every update type instead of falling through a catch-all. A catch-all is what
  * put a Portfolio refresh and the forecast it triggers in the same words, and it would do it again to
  * the next kind of work someone adds; written out, that work cannot be added without being described.
  */
@@ -87,19 +84,28 @@ const WORK_NOUNS: Record<(typeof WORK_VERBS)[UpdateTaskType], string> = {
 	Removing: "removal",
 };
 
-const WORK_SUBJECT_TERMS: Record<UpdateTaskType, TerminologyKey> = {
-	Team: TERMINOLOGY_KEYS.TEAM,
-	TeamDelete: TERMINOLOGY_KEYS.TEAM,
-	Features: TERMINOLOGY_KEYS.PORTFOLIO,
-	Forecasts: TERMINOLOGY_KEYS.PORTFOLIO,
-	PortfolioDelete: TERMINOLOGY_KEYS.PORTFOLIO,
+// Said where a removed unit is gone and its level with it: only the work of a leaf unit says its level by its kind.
+const levelOfTask = ({
+	level,
+	updateType,
+}: IUpdateTask): number | undefined => {
+	if (level !== undefined && level !== null) {
+		return level;
+	}
+	return updateType === "Team" || updateType === "TeamDelete"
+		? TEAM_LEVEL
+		: undefined;
 };
 
-const useKindOf = () => {
-	const { getTerm } = useTerminology();
+/** The unit's word and name, or the name alone where the level has no word. */
+const useSubjectOf = () => {
+	const { unit } = useWords();
 
-	return (updateType: UpdateTaskType): string =>
-		getTerm(WORK_SUBJECT_TERMS[updateType]);
+	return (task: IUpdateTask): string => {
+		const level = levelOfTask(task);
+		const word = level === undefined ? undefined : unit(level)?.unitSingular;
+		return word ? `${word} '${task.name}'` : `'${task.name}'`;
+	};
 };
 
 /**
@@ -240,7 +246,7 @@ const ActivitySection = ({
 	onCancel,
 	cancelAllFailed = false,
 }: Readonly<ActivitySectionProps>) => {
-	const kindOf = useKindOf();
+	const subjectOf = useSubjectOf();
 
 	if (tasks.length === 0) {
 		return (
@@ -267,8 +273,8 @@ const ActivitySection = ({
 					variant="body2"
 					sx={{ flexGrow: 1 }}
 				>
-					{WORK_VERBS[task.updateType]} {kindOf(task.updateType)} '{task.name}'{" "}
-					— {describeState(task, activity)}
+					{WORK_VERBS[task.updateType]} {subjectOf(task)} —{" "}
+					{describeState(task, activity)}
 				</Typography>
 
 				{canBeStopped(task) && (

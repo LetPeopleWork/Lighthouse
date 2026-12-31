@@ -42,6 +42,20 @@ export const rightAboveUnitWords = (getTerm: TermReader): LevelWords => ({
 	unitPlural: getTerm(TERMINOLOGY_KEYS.PORTFOLIOS),
 });
 
+/** For a text that cannot do without a noun while the words of its level are not there. */
+export const UNNAMED_UNIT_WORDS: LevelWords = {
+	unitSingular: "Unit",
+	unitPlural: "Units",
+};
+
+export const UNNAMED_ITEM_WORDS: ItemWords = {
+	itemSingular: "item",
+	itemPlural: "items",
+	childItemPlural: "items",
+	hasDefaultSize: false,
+	sizedBy: null,
+};
+
 /** The words of a level's units, or none for a higher level that is not read. */
 export const unitWordsOfLevel = (
 	levels: readonly ILevel[] | undefined,

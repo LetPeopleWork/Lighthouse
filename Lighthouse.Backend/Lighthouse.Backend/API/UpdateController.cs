@@ -67,13 +67,19 @@ namespace Lighthouse.Backend.API
             var laneHolderName = holdingTheLane is null ? null : naming.NameOf(holdingTheLane);
 
             var tasks = AdmittedWorkOrdering.InTheOrderTheQueueWillReachThem(admitted)
-                .Select(work => new UpdateTaskResponse(
-                    work.UpdateType,
-                    work.Id,
-                    naming.NameOf(work),
-                    work.Status,
-                    WhatItIsWaitingFor(work, holdingTheLane, laneHolderName),
-                    ElapsedOn(work)))
+                .Select(work =>
+                {
+                    var (name, level) = naming.Describe(work);
+
+                    return new UpdateTaskResponse(
+                        work.UpdateType,
+                        work.Id,
+                        name,
+                        work.Status,
+                        WhatItIsWaitingFor(work, holdingTheLane, laneHolderName),
+                        ElapsedOn(work),
+                        level);
+                })
                 .ToList();
 
             return Ok(tasks);
@@ -174,7 +180,8 @@ namespace Lighthouse.Backend.API
             string Name,
             UpdateProgress Status,
             WaitingBehindResponse? WaitingBehind,
-            long? ElapsedMs);
+            long? ElapsedMs,
+            int? Level = null);
 
         /// <summary>
         /// What holds the lane a row is waiting in, as three facts rather than a finished sentence: who

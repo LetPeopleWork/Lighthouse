@@ -14,13 +14,12 @@ import type React from "react";
 import { useContext, useId, useState } from "react";
 import { typeOnBothLevelsLine } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
 import { useLevels } from "../../../hooks/useLevels";
-import { useWords } from "../../../hooks/useWords";
+import { useLeafWords, useWords } from "../../../hooks/useWords";
 import type { LevelWords } from "../../../models/Levels/LevelWords";
+import { UNNAMED_UNIT_WORDS } from "../../../models/Levels/wordsOfLevel";
 import type { IMappingCopyPreview } from "../../../models/Mapping/MappingCopyPreview";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import type { MappedConnection } from "../../../modules/connections";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { useTerminology } from "../../../services/TerminologyContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import { typesOnBothLevels } from "./ConnectionMappingLevels";
 import { needsItemTypesSentence } from "./needsItemTypesSentence";
@@ -97,9 +96,9 @@ const CopyMappingDialog: React.FC<CopyMappingDialogProps> = ({
 }) => {
 	const titleId = useId();
 	const { connectionMappingService } = useContext(ApiServiceContext);
-	const { getTerm } = useTerminology();
-	const { unit, rightAboveUnit } = useWords();
-	const wordsOf = (level: number) => unit(level) ?? rightAboveUnit;
+	const workItem = useLeafWords().item.itemSingular;
+	const { unit } = useWords();
+	const wordsOf = (level: number) => unit(level) ?? UNNAMED_UNIT_WORDS;
 	const levels = useLevels();
 	const targetId = target.id ?? 0;
 	const [sourceId, setSourceId] = useState(sources[0]?.id ?? 0);
@@ -167,11 +166,7 @@ const CopyMappingDialog: React.FC<CopyMappingDialogProps> = ({
 				)}
 				{shown !== undefined && (
 					<Box sx={{ mt: 2 }}>
-						<Preview
-							preview={shown}
-							wordsOf={wordsOf}
-							workItem={getTerm(TERMINOLOGY_KEYS.WORK_ITEM)}
-						/>
+						<Preview preview={shown} wordsOf={wordsOf} workItem={workItem} />
 					</Box>
 				)}
 				{copyFailed && (

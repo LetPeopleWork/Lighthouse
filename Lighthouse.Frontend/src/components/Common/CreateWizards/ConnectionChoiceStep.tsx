@@ -5,11 +5,16 @@ import type { IWorkTrackingSystemConnection } from "../../../models/WorkTracking
 interface ConnectionChoiceStepProps {
 	connections: IWorkTrackingSystemConnection[];
 	/** The lower-case word of the unit being created. */
-	unitWord: string;
+	unitWord: string | undefined;
 	/** What an empty list says; given only once the connections have been read. */
 	noConnectionCanFillText?: string;
 	onSelectConnection: (connection: IWorkTrackingSystemConnection) => void;
 }
+
+const askingFor = (unitWord: string | undefined): string =>
+	unitWord
+		? `Select the connection to use for this ${unitWord}:`
+		: "Select the connection to use:";
 
 const ConnectionChoiceStep: React.FC<ConnectionChoiceStepProps> = ({
 	connections,
@@ -21,7 +26,7 @@ const ConnectionChoiceStep: React.FC<ConnectionChoiceStepProps> = ({
 		<Typography variant="body1">
 			{connections.length === 0 && noConnectionCanFillText !== undefined
 				? noConnectionCanFillText
-				: `Select the connection to use for this ${unitWord}:`}
+				: askingFor(unitWord)}
 		</Typography>
 		{connections.map((connection) => (
 			<Button

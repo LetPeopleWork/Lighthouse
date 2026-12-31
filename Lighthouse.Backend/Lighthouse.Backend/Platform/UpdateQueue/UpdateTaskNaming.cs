@@ -23,11 +23,17 @@ namespace Lighthouse.Backend.Platform.UpdateQueue
 
         public string NameOf(UpdateStatus work)
         {
-            var name = UpdateEntityKinds.Of(work.UpdateType) == UpdateEntityKind.Team
-                ? units.FindTeam(work.Id)?.Name
-                : units.FindUpperUnit(work.Id)?.Name;
+            return Describe(work).Name;
+        }
 
-            return string.IsNullOrWhiteSpace(name) ? $"{work.UpdateType} {work.Id}" : name;
+        public (string Name, int? Level) Describe(UpdateStatus work)
+        {
+            Unit? unit = UpdateEntityKinds.Of(work.UpdateType) == UpdateEntityKind.Team
+                ? units.FindTeam(work.Id)
+                : units.FindUpperUnit(work.Id);
+            var name = unit?.Name;
+
+            return (string.IsNullOrWhiteSpace(name) ? $"{work.UpdateType} {work.Id}" : name, unit?.LevelId);
         }
     }
 }

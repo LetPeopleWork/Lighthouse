@@ -97,9 +97,13 @@ const openTheItemsTabOfAUnitOnLevel = (
 	);
 };
 
-const expectTheItemsTabToSpeak = async (singular: string, plural: string) => {
+const expectTheItemsTabToSpeak = async (
+	singular: string,
+	plural: string,
+	tab: string = plural,
+) => {
 	await waitFor(() => {
-		expect(screen.getByRole("tab", { name: plural })).toBeInTheDocument();
+		expect(screen.getByRole("tab", { name: tab })).toBeInTheDocument();
 	});
 	expect(await screen.findByPlaceholderText(`Search ${plural}`)).toBeVisible();
 	expect(
@@ -133,18 +137,16 @@ describe("the items tab of an upper unit", () => {
 		await expectTheItemsTabToSpeak("Theme", "Themes");
 	});
 
-	it("keeps the Feature words while the levels are not yet read", async () => {
-		openTheItemsTabOfAUnitOnLevel(3, () => new Promise<ILevel[]>(() => {}));
+	it.each([
+		{ when: "not yet read", levels: () => new Promise<ILevel[]>(() => {}) },
+		{
+			when: "not readable",
+			levels: () => Promise.reject(new Error("levels unavailable")),
+		},
+	])("says plain items while the levels are $when", async ({ levels }) => {
+		openTheItemsTabOfAUnitOnLevel(3, levels);
 
-		await expectTheItemsTabToSpeak("Feature", "Features");
-	});
-
-	it("keeps the Feature words when the levels could not be read", async () => {
-		openTheItemsTabOfAUnitOnLevel(3, () =>
-			Promise.reject(new Error("levels unavailable")),
-		);
-
-		await expectTheItemsTabToSpeak("Feature", "Features");
+		await expectTheItemsTabToSpeak("Item", "items", "Items");
 	});
 
 	it("names the unit by its own level's word when it has no items yet", async () => {

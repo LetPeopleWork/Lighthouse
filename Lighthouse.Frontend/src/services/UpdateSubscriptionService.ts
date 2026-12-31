@@ -45,6 +45,8 @@ export interface IUpdateTask {
 	id: number;
 	name: string;
 	status: UpdateProgress;
+	/** The level of the unit the work is about; absent once the unit is gone. */
+	level?: number | null;
 	/** What this one is waiting for. Absent for work that is running, and for work whose lane is free. */
 	waitingBehind?: IWaitingBehind | null;
 	/**

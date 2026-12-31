@@ -59,7 +59,7 @@ const scopes = [
 	{
 		kind: "Portfolio",
 		id: 9,
-		level: 3,
+		level: 2,
 		defaultWord: "portfolio",
 		renamedWord: "program",
 		adminRole: "UnitAdmin",
@@ -143,6 +143,8 @@ const renderScopedAccess = async (
 					value: createMockApiServiceContext({
 						rbacService,
 						terminologyService,
+						// With no level read, the two lowest levels speak the Terminology.
+						levelService: { getLevels: vi.fn().mockResolvedValue([]) },
 					}),
 				},
 				createElement(TerminologyProvider, null, children),
