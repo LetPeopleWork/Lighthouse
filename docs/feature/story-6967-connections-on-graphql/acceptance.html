@@ -1318,6 +1318,387 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Ask the fields and mappings of the connections, in the list and for one connection
+</code></pre>
+
+<pre><code>The stored values with the level as 1 or 2, the same as over REST, and empty lists for a connection with none
+</code></pre>
+
+<pre><code>The tab shows the same fields and mappings as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs</p>
+
+<p>AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.The_fields_and_mappings_are_the_stored_ones_in_the_list_in_one_connection_and_over_REST</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Read the list with fields and mappings for 3 and for 30 connections
+</code></pre>
+
+<pre><code>The same number of database commands, above zero
+</code></pre>
+
+<pre><code>The list does not slow down per connection
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs</p>
+
+<p>AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.The_list_reads_the_fields_and_mappings_of_30_connections_with_as_many_database_commands_as_of_3</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A reader or an admin of a unit saves fields or mappings of a stored and of a missing connection
+</code></pre>
+
+<pre><code>Not allowed for both, nothing stored, no tracker asked, no refresh
+</code></pre>
+
+<pre><code>Nobody without the right changes anything or learns which connections exist
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs</p>
+
+<p>AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.A_caller_without_the_right_of_a_System_Admin_is_refused_alike_for_a_stored_and_a_missing_connection</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>A System Admin saves to a connection that does not exist
+</code></pre>
+
+<pre><code>Not found, nothing stored, no tracker asked
+</code></pre>
+
+<pre><code>The admin learns that the connection is gone
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs</p>
+
+<p>AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.A_save_on_a_connection_that_does_not_exist_is_answered_as_not_found</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<p>P8</p>
+
+<pre><code>Save a list with a renamed field, a new one without id and one left out, then save again with the answered version
+</code></pre>
+
+<pre><code>Stored and answered as sent, a new version that the next save is accepted with, and no secret in the answer or the log
+</code></pre>
+
+<pre><code>The admin edits fields and can save again
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs</p>
+
+<p>AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.Saved_fields_are_answered_with_a_new_version_that_the_next_save_is_accepted_with_and_no_secret_leaves</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Add a field with updating the units now switched on and switched off
+</code></pre>
+
+<pre><code>The leaf unit and the upper unit of the connection are refreshed exactly when asked
+</code></pre>
+
+<pre><code>The admin decides whether units update now
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs</p>
+
+<p>AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.The_units_of_the_connection_are_refreshed_after_a_saved_field_exactly_when_the_save_says_so</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<p>P8</p>
+
+<pre><code>Save level 1, then level 2 with the answered version
+</code></pre>
+
+<pre><code>Each save changes only its level, a new mapping needs no id, no unit is refreshed
+</code></pre>
+
+<pre><code>Each level saves its own mappings
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs</p>
+
+<p>AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.Saving_each_level_in_turn_changes_only_its_own_mappings_and_answers_a_version_that_the_next_save_takes</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Save mappings for level 0 and level 3
+</code></pre>
+
+<pre><code>An invalid request, nothing stored
+</code></pre>
+
+<pre><code>A mapping is never stored on another level than the one named
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs</p>
+
+<p>AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.A_level_that_takes_no_write_back_is_an_invalid_request_and_nothing_is_stored</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Save beyond the plan, remove a field in use, add a field the tracker does not know, map beyond the plan, map onto a field of the tracker
+</code></pre>
+
+<pre><code>The reason, today&#x27;s sentence for the last three kinds, no stored list in the answer, nothing stored
+</code></pre>
+
+<pre><code>The admin learns why nothing was saved
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs</p>
+
+<p>AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.A_refused_save_says_why_and_stores_nothing</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>Save fields or mappings after or during another person&#x27;s save
+</code></pre>
+
+<pre><code>Refused as changed meanwhile, the other change stays, nothing stored
+</code></pre>
+
+<pre><code>Nothing of the other person is lost
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs</p>
+
+<p>AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.A_save_on_a_connection_changed_meanwhile_is_refused_and_the_other_persons_change_stays</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>The app reads and saves fields through the module of connections
+</code></pre>
+
+<pre><code>A new field is sent without id, startUpdates and version are sent, the answer comes back with its version
+</code></pre>
+
+<pre><code>The fields page works as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/fieldsAndMappings.test.ts</p>
+
+<p>saves the fields, a new one without an id, updating the units now, and answers what is stored</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>The app reads and saves mappings through the module of connections
+</code></pre>
+
+<pre><code>The level is sent as 1 or 2 and every value keeps its meaning in both directions
+</code></pre>
+
+<pre><code>Each level shows and saves what it did before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/fieldsAndMappings.test.ts</p>
+
+<p>saves the mappings of the level above under its number, a new one without an id</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<p>P8</p>
+
+<pre><code>The server refuses a save of fields or mappings
+</code></pre>
+
+<pre><code>The page gets the plan words for Premium, the server sentence for a field in use or not accepted, and reads again only when outdated
+</code></pre>
+
+<pre><code>The refusal says the right thing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/fieldsAndMappings.test.ts</p>
+
+<p>fails %s refused with %s, so the page says the right thing and reads again only when outdated</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>The app reads the list of connections for the mapping tab
+</code></pre>
+
+<pre><code>Fields, mappings and how many units use each connection
+</code></pre>
+
+<pre><code>The tab shows the same, and still asks whether to update units
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/fieldsAndMappings.test.ts</p>
+
+<p>lists each connection with what the mapping tab shows of it</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

@@ -1332,6 +1332,429 @@ The form closes as if it had saved, shows nothing, or shows the same sentence fo
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P8
+
+```text
+Ask the fields and mappings of the connections, in the list and for one connection
+```
+
+```text
+The stored values with the level as 1 or 2, the same as over REST, and empty lists for a connection with none
+```
+
+```text
+The tab shows the same fields and mappings as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.cs
+
+AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.The\_fields\_and\_mappings\_are\_the\_stored\_ones\_in\_the\_list\_in\_one\_connection\_and\_over\_REST
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Read the list with fields and mappings for 3 and for 30 connections
+```
+
+```text
+The same number of database commands, above zero
+```
+
+```text
+The list does not slow down per connection
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.cs
+
+AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.The\_list\_reads\_the\_fields\_and\_mappings\_of\_30\_connections\_with\_as\_many\_database\_commands\_as\_of\_3
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+A reader or an admin of a unit saves fields or mappings of a stored and of a missing connection
+```
+
+```text
+Not allowed for both, nothing stored, no tracker asked, no refresh
+```
+
+```text
+Nobody without the right changes anything or learns which connections exist
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.cs
+
+AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.A\_caller\_without\_the\_right\_of\_a\_System\_Admin\_is\_refused\_alike\_for\_a\_stored\_and\_a\_missing\_connection
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+A System Admin saves to a connection that does not exist
+```
+
+```text
+Not found, nothing stored, no tracker asked
+```
+
+```text
+The admin learns that the connection is gone
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.cs
+
+AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.A\_save\_on\_a\_connection\_that\_does\_not\_exist\_is\_answered\_as\_not\_found
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P7
+
+P8
+
+```text
+Save a list with a renamed field, a new one without id and one left out, then save again with the answered version
+```
+
+```text
+Stored and answered as sent, a new version that the next save is accepted with, and no secret in the answer or the log
+```
+
+```text
+The admin edits fields and can save again
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.cs
+
+AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.Saved\_fields\_are\_answered\_with\_a\_new\_version\_that\_the\_next\_save\_is\_accepted\_with\_and\_no\_secret\_leaves
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P8
+
+```text
+Add a field with updating the units now switched on and switched off
+```
+
+```text
+The leaf unit and the upper unit of the connection are refreshed exactly when asked
+```
+
+```text
+The admin decides whether units update now
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.cs
+
+AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.The\_units\_of\_the\_connection\_are\_refreshed\_after\_a\_saved\_field\_exactly\_when\_the\_save\_says\_so
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+P8
+
+```text
+Save level 1, then level 2 with the answered version
+```
+
+```text
+Each save changes only its level, a new mapping needs no id, no unit is refreshed
+```
+
+```text
+Each level saves its own mappings
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.cs
+
+AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.Saving\_each\_level\_in\_turn\_changes\_only\_its\_own\_mappings\_and\_answers\_a\_version\_that\_the\_next\_save\_takes
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+Save mappings for level 0 and level 3
+```
+
+```text
+An invalid request, nothing stored
+```
+
+```text
+A mapping is never stored on another level than the one named
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.cs
+
+AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.A\_level\_that\_takes\_no\_write\_back\_is\_an\_invalid\_request\_and\_nothing\_is\_stored
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+Save beyond the plan, remove a field in use, add a field the tracker does not know, map beyond the plan, map onto a field of the tracker
+```
+
+```text
+The reason, today's sentence for the last three kinds, no stored list in the answer, nothing stored
+```
+
+```text
+The admin learns why nothing was saved
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.cs
+
+AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.A\_refused\_save\_says\_why\_and\_stores\_nothing
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+Save fields or mappings after or during another person's save
+```
+
+```text
+Refused as changed meanwhile, the other change stays, nothing stored
+```
+
+```text
+Nothing of the other person is lost
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.cs
+
+AdditionalFieldsAndWriteBackMappingsOverGraphQlTest\.A\_save\_on\_a\_connection\_changed\_meanwhile\_is\_refused\_and\_the\_other\_persons\_change\_stays
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P8
+
+```text
+The app reads and saves fields through the module of connections
+```
+
+```text
+A new field is sent without id, startUpdates and version are sent, the answer comes back with its version
+```
+
+```text
+The fields page works as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/fieldsAndMappings\.test\.ts
+
+saves the fields\, a new one without an id\, updating the units now\, and answers what is stored
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+The app reads and saves mappings through the module of connections
+```
+
+```text
+The level is sent as 1 or 2 and every value keeps its meaning in both directions
+```
+
+```text
+Each level shows and saves what it did before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/fieldsAndMappings\.test\.ts
+
+saves the mappings of the level above under its number\, a new one without an id
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+P8
+
+```text
+The server refuses a save of fields or mappings
+```
+
+```text
+The page gets the plan words for Premium, the server sentence for a field in use or not accepted, and reads again only when outdated
+```
+
+```text
+The refusal says the right thing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/fieldsAndMappings\.test\.ts
+
+fails \%s refused with \%s\, so the page says the right thing and reads again only when outdated
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P8
+
+```text
+The app reads the list of connections for the mapping tab
+```
+
+```text
+Fields, mappings and how many units use each connection
+```
+
+```text
+The tab shows the same, and still asks whether to update units
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/fieldsAndMappings\.test\.ts
+
+lists each connection with what the mapping tab shows of it
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

@@ -346,6 +346,9 @@ Found while the design was recorded in nwdes. No decision changed.
 - **While a save is on its way (S2, host decision in AFK mode, for the maintainer to look at):** Back, Next, Cancel, Create and the choice of a tracker are disabled in the wizard. While a
   check is on its way, Back and Cancel stay usable, because a tracker can take minutes. A change of the form drops the verdict of a check, never the answer of a save.
 - **Left as it is (S2):** in the edit form, Save stays busy after a change until the check that is on its way answers. The cause is the shared `ActionButton`.
+- **Level of a mapping (S3, 2026-12-31):** it is the number `LevelId` gives a level, 1 for the leaf level and 2 for the one above. 0 and 3 are invalid requests. The recorded facts said
+  "0 and 1", which are the values of the stored enum; those stay inside. Write-back on higher levels is Epic #6349, as decided on 2026-12-11.
+- **The list also asks who uses a connection (S3)**, because the mapping tab offers to update those units after a save.
 - **New edges:** Tracker integration reaches Access and Licensing for the first time, their `Contracts` only: `[NeedsRight]` in S1, Premium in S5. The context map allows it. The architecture
   test, ADR-270 and `ARCHITECTURE.md` get a line. The sentence "no new edge" above is wrong in that point.
 - **Mapping tab:** it reads fields and mappings from the shared list of connections, so it stays on REST until S3. Until then a change drops both caches.

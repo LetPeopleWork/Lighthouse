@@ -673,6 +673,212 @@
 "stimulus": "F707",
 "user_result": "F709"
 }
+],
+"S3": [
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.The_fields_and_mappings_are_the_stored_ones_in_the_list_in_one_connection_and_over_REST",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs"
+},
+"expected": "F712",
+"stimulus": "F711",
+"user_result": "F713"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.The_list_reads_the_fields_and_mappings_of_30_connections_with_as_many_database_commands_as_of_3",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs"
+},
+"expected": "F715",
+"stimulus": "F714",
+"user_result": "F716"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"test": "AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.A_caller_without_the_right_of_a_System_Admin_is_refused_alike_for_a_stored_and_a_missing_connection",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs"
+},
+"expected": "F718",
+"stimulus": "F717",
+"user_result": "F719"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2"
+],
+"test": "AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.A_save_on_a_connection_that_does_not_exist_is_answered_as_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs"
+},
+"expected": "F721",
+"stimulus": "F720",
+"user_result": "F722"
+},
+{
+"covers": [
+"P7",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3",
+"L5"
+],
+"test": "AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.Saved_fields_are_answered_with_a_new_version_that_the_next_save_is_accepted_with_and_no_secret_leaves",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs"
+},
+"expected": "F724",
+"stimulus": "F723",
+"user_result": "F725"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.The_units_of_the_connection_are_refreshed_after_a_saved_field_exactly_when_the_save_says_so",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs"
+},
+"expected": "F727",
+"stimulus": "F726",
+"user_result": "F728"
+},
+{
+"covers": [
+"P7",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"test": "AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.Saving_each_level_in_turn_changes_only_its_own_mappings_and_answers_a_version_that_the_next_save_takes",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs"
+},
+"expected": "F730",
+"stimulus": "F729",
+"user_result": "F731"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.A_level_that_takes_no_write_back_is_an_invalid_request_and_nothing_is_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs"
+},
+"expected": "F733",
+"stimulus": "F732",
+"user_result": "F734"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.A_refused_save_says_why_and_stores_nothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs"
+},
+"expected": "F736",
+"stimulus": "F735",
+"user_result": "F737"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"test": "AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.A_save_on_a_connection_changed_meanwhile_is_refused_and_the_other_persons_change_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/AdditionalFieldsAndWriteBackMappingsOverGraphQlTest.cs"
+},
+"expected": "F739",
+"stimulus": "F738",
+"user_result": "F740"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "saves the fields, a new one without an id, updating the units now, and answers what is stored",
+"test_path": "Lighthouse.Frontend/src/modules/connections/fieldsAndMappings.test.ts"
+},
+"expected": "F742",
+"stimulus": "F741",
+"user_result": "F743"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "saves the mappings of the level above under its number, a new one without an id",
+"test_path": "Lighthouse.Frontend/src/modules/connections/fieldsAndMappings.test.ts"
+},
+"expected": "F745",
+"stimulus": "F744",
+"user_result": "F746"
+},
+{
+"covers": [
+"P7",
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "fails %s refused with %s, so the page says the right thing and reads again only when outdated",
+"test_path": "Lighthouse.Frontend/src/modules/connections/fieldsAndMappings.test.ts"
+},
+"expected": "F748",
+"stimulus": "F747",
+"user_result": "F749"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"test": "lists each connection with what the mapping tab shows of it",
+"test_path": "Lighthouse.Frontend/src/modules/connections/fieldsAndMappings.test.ts"
+},
+"expected": "F751",
+"stimulus": "F750",
+"user_result": "F752"
+}
 ]
 },
 "counters": {
@@ -680,7 +886,7 @@
 "C": 3,
 "D": 15,
 "E": 18,
-"F": 710,
+"F": 752,
 "K": 17,
 "L": 6,
 "P": 14,
@@ -7635,10 +7841,52 @@
 "F709": "The admin knows what to do next and loses nothing that was entered.",
 "F71": "error code not-found, nothing stored",
 "F710": "The form closes as if it had saved, shows nothing, or shows the same sentence for both.",
+"F711": "Ask the fields and mappings of the connections, in the list and for one connection",
+"F712": "The stored values with the level as 1 or 2, the same as over REST, and empty lists for a connection with none",
+"F713": "The tab shows the same fields and mappings as before",
+"F714": "Read the list with fields and mappings for 3 and for 30 connections",
+"F715": "The same number of database commands, above zero",
+"F716": "The list does not slow down per connection",
+"F717": "A reader or an admin of a unit saves fields or mappings of a stored and of a missing connection",
+"F718": "Not allowed for both, nothing stored, no tracker asked, no refresh",
+"F719": "Nobody without the right changes anything or learns which connections exist",
 "F72": "The version named is not the stored one",
+"F720": "A System Admin saves to a connection that does not exist",
+"F721": "Not found, nothing stored, no tracker asked",
+"F722": "The admin learns that the connection is gone",
+"F723": "Save a list with a renamed field, a new one without id and one left out, then save again with the answered version",
+"F724": "Stored and answered as sent, a new version that the next save is accepted with, and no secret in the answer or the log",
+"F725": "The admin edits fields and can save again",
+"F726": "Add a field with updating the units now switched on and switched off",
+"F727": "The leaf unit and the upper unit of the connection are refreshed exactly when asked",
+"F728": "The admin decides whether units update now",
+"F729": "Save level 1, then level 2 with the answered version",
 "F73": "refusal CHANGED_MEANWHILE, the stored connection as the other person left it",
+"F730": "Each save changes only its level, a new mapping needs no id, no unit is refreshed",
+"F731": "Each level saves its own mappings",
+"F732": "Save mappings for level 0 and level 3",
+"F733": "An invalid request, nothing stored",
+"F734": "A mapping is never stored on another level than the one named",
+"F735": "Save beyond the plan, remove a field in use, add a field the tracker does not know, map beyond the plan, map onto a field of the tracker",
+"F736": "The reason, today's sentence for the last three kinds, no stored list in the answer, nothing stored",
+"F737": "The admin learns why nothing was saved",
+"F738": "Save fields or mappings after or during another person's save",
+"F739": "Refused as changed meanwhile, the other change stays, nothing stored",
 "F74": "A tracker does not answer in the time of its connection",
+"F740": "Nothing of the other person is lost",
+"F741": "The app reads and saves fields through the module of connections",
+"F742": "A new field is sent without id, startUpdates and version are sent, the answer comes back with its version",
+"F743": "The fields page works as before",
+"F744": "The app reads and saves mappings through the module of connections",
+"F745": "The level is sent as 1 or 2 and every value keeps its meaning in both directions",
+"F746": "Each level shows and saves what it did before",
+"F747": "The server refuses a save of fields or mappings",
+"F748": "The page gets the plan words for Premium, the server sentence for a field in use or not accepted, and reads again only when outdated",
+"F749": "The refusal says the right thing",
 "F75": "the tracker's reason in the verdict or payload; the request itself is not ended by GraphQL",
+"F750": "The app reads the list of connections for the mapping tab",
+"F751": "Fields, mappings and how many units use each connection",
+"F752": "The tab shows the same, and still asks whether to update units",
 "F76": "A request without a tracker question runs longer than the limit",
 "F77": "the timeout error of today, after 30 seconds",
 "F78": "The answer of a query or mutation about connections: values, a refusal with its reason and message, or an error code",
