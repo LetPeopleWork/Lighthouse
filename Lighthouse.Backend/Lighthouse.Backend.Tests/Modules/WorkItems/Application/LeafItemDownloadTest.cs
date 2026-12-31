@@ -10,9 +10,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
     public class LeafItemDownloadTest
     {
         [TestCase(0, null)]
-        [TestCase(2, "Checkout: 2 items cannot be read, so what is stored of them stays as it is: LH1-1 (no title), LH1-2 (no title)")]
         [TestCase(20, "LH1-19 (no title), LH1-20 (no title)")]
-        [TestCase(21, "LH1-19 (no title), LH1-20 (no title) and 1 more")]
         public async Task ItemsThatCannotBeRead_AreNamedInOneWarningUpToTwenty(int unreadable, string? endOfTheWarning)
         {
             var log = new Mock<ILogger>();

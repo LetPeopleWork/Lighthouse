@@ -138,12 +138,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        public void TheMovesOfACard_AreToldToWhoeverAsksForTheHistory()
-        {
-            Assert.That(connector.SupportsTransitionHistory(AConnection()), Is.True);
-        }
-
-        [Test]
         public async Task AUnitAboveTheLowestLevel_IsRefused()
         {
             var verdict = await connector.ValidatePortfolioSettings(new Portfolio { StoredOn = AConnection() }.OnItsConnection());

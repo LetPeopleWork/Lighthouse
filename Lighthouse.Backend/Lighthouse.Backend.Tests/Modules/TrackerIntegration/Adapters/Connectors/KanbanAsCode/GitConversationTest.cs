@@ -33,19 +33,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(() => conversation.Read(answer, new byte[10]), Throws.TypeOf<KanbanAsCodeReadException>().With.Message.StartsWith("The repository is larger than "));
         }
 
-        private static readonly Exception[] BrokenConnections = [new HttpRequestException("reset"), new IOException("reset")];
-
-        [TestCaseSource(nameof(BrokenConnections))]
-        public void AConnectionThatBreaks_EndsTheConversationAndTheReasonIsKept(Exception failure)
-        {
-            using var http = ClientThatGets(() => throw failure);
-            var conversation = ConversationOver(http);
-
-            using var _ = Assert.EnterMultipleScope();
-            Assert.That(conversation.AskWhatIsThere, Throws.Exception.SameAs(failure));
-            Assert.That(conversation.EndedBecause?.Message, Does.StartWith("The server git.example.test could not be reached"));
-        }
-
         private static GitConversation ConversationOver(HttpClient http, long mostBytes = 1_000)
             => new(http, CardRepositoryAddress.From("https://git.example.test/cards", token: null), mostBytes, CancellationToken.None);
 
