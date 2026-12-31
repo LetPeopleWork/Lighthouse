@@ -3880,4 +3880,228 @@ None.
 
 ## Examination
 
+### E1
+
+unmet
+
+#### Observations
+
+```text
+list-and-form topic: REST and GraphQL answers agree on name, tracker, options, usedBy counts (demo CSV usedBy leafUnits 2 upperUnits 6 matches REST teams 2 portfolios 6) and sign-in method for demo CSV, Stand-in Jira, Azure, Linear. App list shows only Name Type Actions rows. Edit form of Stand-in Jira shows its fields with secret fields empty. No captured app page shows which units use a connection.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E2
+
+met
+
+#### Observations
+
+```text
+rights topic, Sam with no rights and Sam as unit admin of Team Zenith: every captured GraphQL connection operation (connections, connection, boards, board, checkConnection, createConnection, editConnection, deleteConnection, saveAdditionalFields, saveWriteBackMappings, startTrackerSignIn, endTrackerSignIn, connectionHealth, testConnection) answers code not-allowed for stored id 1887 and for missing id 987654 alike. Stored rows unchanged. No request reached the stand-in. REST list as Sam answers 403.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+rights topic, Alex System Admin, missing id 987654: every captured operation (connection, boards, board, checkConnection, editConnection, deleteConnection, saveAdditionalFields, saveWriteBackMappings, startTrackerSignIn, endTrackerSignIn, testConnection) answers code not-found with message No such connection. REST GET, additional-fields and boards for 987654 answer 404.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+list-and-form topic, secret check: a made-up secret saved via CreateConnection and EditConnection is found in no captured REST or GraphQL answer (success or refusal) and in no app page text or HTML (about 214104 characters searched). GraphQL shows secretState STORED with value null. Fragments of the stored form were also found nowhere.
+```
+
+```text
+list-and-form topic: REST and GraphQL answers agree on name, tracker, options, usedBy counts (demo CSV usedBy leafUnits 2 upperUnits 6 matches REST teams 2 portfolios 6) and sign-in method for demo CSV, Stand-in Jira, Azure, Linear. App list shows only Name Type Actions rows. Edit form of Stand-in Jira shows its fields with secret fields empty. No captured app page shows which units use a connection.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+list-and-form topic, unreadable secret: after one character of the Stand-in Jira stored secret was altered in the database, GraphQL shows secretState UNREADABLE value null; the edit form says the secret cannot be read with the current encryption key and asks to enter it again; no part of the secret or its stored form appears in any captured answer or page. Other causes of unreadable secrets not tested.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+in-use topic: demo CSV connection 1886 is used by 2 leaf units and 6 upper units. GraphQL deleteConnection answers refusal IN_USE with message Cannot delete this connection because it is currently used by one or more teams or portfolios. REST DELETE answers 409 with the same sentence. App confirm dialog shows the sentence; the connection stays in the list and its usage is unchanged. Unused connection 1887 was deleted after confirm. The refusal text gives no step to free the connection.
+```
+
+### E7
+
+unmet
+
+#### Observations
+
+```text
+create-check-edit topic, CRUD over GraphQL: create, check (CSV and Jira), edit name and read back worked for AzureDevOps, Jira, Linear, CSV and ServiceNow. App list shows renamed names after edits. App new-connection page offers five types (AzureDevOps, Jira, Linear, Csv, ServiceNow). CSV check answers valid. Jira check against the stand-in answers valid. App forms were used for Jira edit and list reads only; create and check through app forms for each tracker were not captured.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E8
+
+unmet
+
+#### Observations
+
+```text
+create-check-edit topic, refusals: Jira stand-in answering 401 or 403 gives checkConnection authentication_failed, message Authentication failed for Jira with the connection sign-in details, technicalDetails Jira returned 401 Unauthorized, field Api Token; edit-form Save shows the same sentence and detail, and the changed name was not stored. Refused address 127.0.0.1:1 gives connection_failed, message Could not reach Jira with the provided URL, technicalDetails Connection refused, field Jira Url. Linear refused address gives validation_failed with technicalDetails Connection refused (127.0.0.1:1). AzureDevOps check against the reachable stand-in answers validation_failed with message Connection validation failed due to an unexpected error, technicalDetails null, field null; the stand-in received no request, so no tracker reason is shown.
+```
+
+product_violation
+
+#### Waiver
+
+None.
+
+### E9
+
+unmet
+
+#### Observations
+
+```text
+create-check-edit topic, address change: Jira edit with a changed address and empty API Token answers refusal SECRET_NEEDED with message Enter the secret again to save this connection. The form shows The address changed. Enter the API Token again, Save greyed out; old secret not reused. Sign-out of a signed-in connection after an address change was not observed: no signed-in connection could be made without a real tracker.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E10
+
+met
+
+#### Observations
+
+```text
+two-editors topic, concurrency: a second save from the same version is refused CHANGED_MEANWHILE for EditConnection, SaveAdditionalFields and SaveWriteBackMappings, with message This connection was changed by someone else since you opened it. The first persons name, added field and mapping remain stored (GraphQL read). Simultaneous saves not tested.
+```
+
+### E11
+
+met
+
+#### Observations
+
+```text
+two-editors topic, Premium and licence: with Premium, removing a field used by a write-back mapping answers FIELD_IN_USE naming the field, nothing saved, field remains. Jira unknown reference customfield_nobody_knows (create-check-edit topic) gives NOT_ACCEPTED naming the field and listing the link types the Jira defines. The licence row was then removed from LicenseInformation; SaveAdditionalFields and SaveWriteBackMappings answer NOT_PREMIUM with message Your current plan does not include this change, nothing stored. No old-version comparison exists.
+```
+
+### E12
+
+met
+
+#### Observations
+
+```text
+two-editors topic, Premium and licence: with Premium, removing a field used by a write-back mapping answers FIELD_IN_USE naming the field, nothing saved, field remains. Jira unknown reference customfield_nobody_knows (create-check-edit topic) gives NOT_ACCEPTED naming the field and listing the link types the Jira defines. The licence row was then removed from LicenseInformation; SaveAdditionalFields and SaveWriteBackMappings answer NOT_PREMIUM with message Your current plan does not include this change, nothing stored. No old-version comparison exists.
+```
+
+### E13
+
+unmet
+
+#### Observations
+
+```text
+boards topic: GraphQL boards and REST wizards boards return the same Alpha board id 1 and Bravo board id 2; board detail (query, to do, doing, done states) identical in GraphQL and REST. App board picker lists Alpha board and Bravo board; choosing Alpha shows Board Information with the same query and states; captured screens end before Confirm, so the fill of unit settings after Confirm was not captured. Stand-in 403: GraphQL boards refusal board_list_unreadable with message Lighthouse could not read the boards from Jira 403 Forbidden; app picker shows that message with Retry. Tracker without boards (NO_BOARDS) not tested.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E14
+
+unmet
+
+#### Observations
+
+```text
+rights topic, choices: connectionChoices as unit admin returns id, name, tracker, highestPlace for demo CSV and Stand-in Jira. Asking options or signIn on ConnectionChoice fails at schema level (field does not exist). App unit settings for Team Zenith as Sam show the connection select; captured text shows names only, tracker type of the choice not in captured text. Reader without rights not captured.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E15
+
+met
+
+#### Observations
+
+```text
+sign-in-and-health topic: startTrackerSignIn and REST connect give an Atlassian authorization URL with redirect_uri plain http localhost 5311. endTrackerSignIn gives no refusal; the connection then reads signIn needsReconnect true, grantedRights null; app list shows the Reconnect required banner. Health: REST connectionhealth and GraphQL connectionHealth agree; testConnection HEALTHY with stand-in 200 and AUTHENTICATION_FAILED with stand-in 401, same message as REST; app badge Stand-in Jira (Authentication failed). No consent callback and no real signed-in state observed.
+```
+
+### E16
+
+met
+
+#### Observations
+
+```text
+load-failures topic: list read answered 500 shows Could not load the Work Tracking Systems with Retry; Retry after requests allowed loads the list. Edit form 500 shows Could not load this connection with Try again; new-connection page 500 shows The connection form couldnt be loaded with Retry; both recover on retry. Missing id 987654 edit form shows This connection no longer exists. Held answers show a spinner, then data.
+```
+
+### E17
+
+met
+
+#### Observations
+
+```text
+slow stand-in topic: stand-in waits 35 s before each answer, connection time limit 100 s: checkConnection valid after 70.0 s; boards list Alpha and Bravo after 35.0 s; testConnection HEALTHY after 70.0 s. No cut-off observed. Limits below 35 s and proxies in front of a real installation not tested.
+```
+
+### E18
+
+unmet
+
+#### Observations
+
+```text
+rest topic: REST CSV connection created and edited; validate answers valid; additional-fields and write-back-mappings PUT answer 200 with new concurrency token; REST boards, board detail, connectionhealth and health test give the same states as GraphQL; REST missing id answers 404 problem json; REST as Sam answers 403. Published swagger marks deprecated true for every connection address (list, supported, summary, validate, one connection, fields, mappings, boards, oauth connect and disconnect); oauth callback deprecated false. No capture of the old version exists, so same shape, status and refusals as before cannot be compared.
+```
+
+observation_gap
+
+#### Waiver
+
 None.

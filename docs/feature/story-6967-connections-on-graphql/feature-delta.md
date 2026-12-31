@@ -382,10 +382,10 @@ The whole-candidate review asked for this map. No row was lost.
 | Old row | Proven now |
 |---|---|
 | **`ServiceNowConnectionAcceptanceTest`** (6): can be chosen in the wizard; the entry carries the fields of the form | `CreatingCheckingAndEditingConnectionsOverGraphQlTest.Someone_who_is_no_admin_reads_for_every_tracker_how_to_sign_in_and_what_to_enter`: names ServiceNow with its three options and compares the list with the REST answer |
-| Check of an instance that is not there | `ServiceNowConnectionCheckAtThePortTest.A_check_says_that_the_instance_cannot_be_reached` |
+| Check of an instance that is not there | `ServiceNowConnectionCheckAtThePortTest.A_check_says_that_the_instance_cannot_be_reached`; the status REST gives it: `WorkTrackingSystemConnectionsControllerTest.ValidateConnection_DetailedValidationFailure_ReturnsBadRequestWithMessage` |
 | The password is never handed back | `A_created_connection_is_stored_with_its_secret_sealed_...`, row `SERVICE_NOW`; the read in `ConnectionListAndDeletionOverGraphQlTest` (`Password=<stored>`); over REST `WorkTrackingSystemConnectionDtoTest` |
 | The board list and one board are refused with a reason | `ServiceNowConnectionCheckAtThePortTest.Its_boards_or_one_of_them_are_refused_...`, two rows |
-| **`Slice05AnyBrokenCredentialSaysSoTest`** (17): a rejected refresh; a refresh that works replaces the failure | `ConnectionHealthAtThePortTest.A_refresh_that_works_replaces_the_failure_before_it`, which checks both states |
+| **`Slice05AnyBrokenCredentialSaysSoTest`** (17): a rejected refresh; a refresh that works replaces the failure | `ConnectionHealthAtThePortTest.A_refresh_that_works_replaces_the_failure_before_it`, which checks both states; a test the tracker rejects: `A_probe_the_tracker_refuses_is_recorded_as_a_credential_problem` in the same class |
 | A failure without a reason reads unreachable; a second failure says its own reason | `BrokenCredentialsAtThePortTest.A_connection_that_fails_twice_...`, which checks both states |
 | A stopped refresh says nothing | `TeamUpdaterTest.TriggerUpdate_Cancelled_TellsConnectionHealthNothing` |
 | An unreadable secret is not offered to the tracker; the field to enter again is named | `BrokenCredentialsAtThePortTest.A_secret_that_cannot_be_read_...` |
@@ -393,6 +393,13 @@ The whole-candidate review asked for this map. No row was lost.
 | Nothing observed is not healthy; every connection is listed; a lost and an intact grant | `TrackerSignInAndConnectionHealthOverGraphQlTest.The_health_of_every_connection_is_what_REST_answers_...` |
 | A test asks once and is recorded; the other connections stay as they were | `TrackerSignInAndConnectionHealthOverGraphQlTest.Testing_a_connection_answers_the_new_verdict_...` |
 | A missing connection; someone who is no admin | `ConnectionHealthControllerTest`, and `Only_a_System_Admin_gets_in_...` and `A_connection_that_does_not_exist_is_not_found` over GraphQL |
+
+### First EXAMINE (2026-12-31): rejected
+
+11 of 18 expectations are met, 6 were not fully seen (`observation_gap`) and one is a violation:
+
+- **E8:** a check of Azure DevOps that fails for a reason the connector does not know answers only "Connection validation failed due to an unexpected error." The connector drops the reason; Jira and Linear pass it on. It was like this before this Story, and it breaks P5, so it is fixed here, with a test that is red first.
+- **Not fully seen:** who uses a connection, in the app (E1); create and check on the form for every tracker (E7); the sign-out of a signed-in connection by a new address (E9); a chosen board taken over into the settings (E13); the tracker of a choice in the settings of a unit (E14); a comparison of REST with the old version (E18). The examine command shows what it can of these in the second round.
 
 ### Real trackers (maintainer, 2026-12-30)
 
