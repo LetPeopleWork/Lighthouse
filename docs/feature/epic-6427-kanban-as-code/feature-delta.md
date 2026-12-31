@@ -104,6 +104,7 @@ Added by the maintainer on the same day:
 | D45 | (2026-12-31) A card that went back to to-do and was started again counts as started at its **last** start, as Lighthouse does it for every tracker. The standard counts from the first start. |
 | D46 | (2026-12-31) An item whose card moves to a state the unit does not list is **removed from the unit**, as for every other tracker. It comes back with its history when the state is listed. P3 of Story #6980 is reworded for this. |
 | D47 | (2026-12-31) **Every connection to a card repository keeps a local copy.** The first read downloads the repository, and choosing a workflow file and every refresh then fetch only what is new. All levels share the copy. A missing or damaged copy is downloaded again, and it goes with the connection or when the address or branch changes. The checkbox "Keep a local copy" of the confirmed sketch goes away. F2-S5 delivers this and is built right after F2-S1, before F2-S2. This replaces the option of D27 and changes D41 and ADR-303. |
+| D48 | (2026-12-31) **A repository in a folder (Story #6983) is not for Standalone only.** It also works in Docker with a mounted folder and on a server, for example with a network drive. The details are discussed when the Story starts. Proposal: in Standalone every folder works, on a server only folders the operator allows in a setting. To settle as well: who keeps the folder up to date, and folders that belong to another user in Docker. |
 
 ## Not tried yet, to try at the end of the Epic
 
