@@ -36,16 +36,15 @@ const ALLOWED_LEAKS = [
 ];
 
 interface BoundaryViolation {
-	from_path: string;
-	to_path: string;
+	details: { from_path: string; to_path: string };
 }
 
 const bySortOrder = (a: string, b: string): number => a.localeCompare(b);
 
 const slashed = (path: string): string => path.replaceAll("\\", "/");
 
-const toEntry = (violation: BoundaryViolation): string =>
-	`${slashed(violation.from_path)} → ${slashed(violation.to_path)}`;
+const toEntry = ({ details }: BoundaryViolation): string =>
+	`${slashed(details.from_path)} → ${slashed(details.to_path)}`;
 
 const realConfig = join(frontendRoot, ".fallowrc.json");
 
@@ -60,7 +59,8 @@ const findLeaks = (root: string, config: string = realConfig): string[] => {
 		[
 			launcher,
 			"architecture",
-			"--boundaries",
+			"--only-rules",
+			"boundaries",
 			"--production",
 			"-r",
 			root,
@@ -87,7 +87,7 @@ const findLeaks = (root: string, config: string = realConfig): string[] => {
 		);
 	}
 
-	let report: { boundary_violations?: BoundaryViolation[] };
+	let report: { findings?: BoundaryViolation[] };
 	try {
 		report = JSON.parse(run.stdout);
 	} catch {
@@ -96,20 +96,20 @@ const findLeaks = (root: string, config: string = realConfig): string[] => {
 		);
 	}
 
-	if (!Array.isArray(report.boundary_violations)) {
+	if (!Array.isArray(report.findings)) {
 		throw new Error(
 			`The boundary check printed no list of violations.\nstdout: ${run.stdout}`,
 		);
 	}
 
-	const reportedAny = report.boundary_violations.length > 0;
+	const reportedAny = report.findings.length > 0;
 	if (reportedAny !== (run.status === 1)) {
 		throw new Error(
 			`The boundary check exited with status ${run.status} but its violations disagree.\nstdout: ${run.stdout}`,
 		);
 	}
 
-	return report.boundary_violations.map(toEntry).sort(bySortOrder);
+	return report.findings.map(toEntry).sort(bySortOrder);
 };
 
 /** What is left of `entries` after taking away one match for each item of `removed`. */

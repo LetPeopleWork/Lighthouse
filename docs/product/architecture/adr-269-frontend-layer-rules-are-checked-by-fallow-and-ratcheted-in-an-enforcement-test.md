@@ -23,7 +23,7 @@ graph, checks zone rules in 0.4 s, and found the same 21 imports as a hand count
   ones it must not reach: components ↛ pages, hooks ↛ pages and components, services ↛ hooks,
   models ↛ pages, utils ↛ services. Only production files are checked. Fallow is pinned to an exact version.
 - **One enforcement test owns the list**, following ADR-268. `src/layerBoundaries.enforcement.test.ts`
-  runs `fallow architecture --boundaries --production -f json` and compares the reported imports, as
+  runs `fallow architecture --only-rules boundaries --production -f json` and compares the reported imports, as
   `from → to`, with an inline list. A new leak fails, naming the import; a listed import that no longer
   leaks also fails, naming it, until its entry is deleted. One entry per file pair (`from → to`, naming both
   files), not per importing file, so a file already on the list cannot gain a leak to a second target unnoticed;
