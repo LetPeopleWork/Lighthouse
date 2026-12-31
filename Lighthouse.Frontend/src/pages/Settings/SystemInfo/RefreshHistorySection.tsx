@@ -14,7 +14,6 @@ import { useContext, useEffect, useState } from "react";
 import RefreshHistoryChart from "../../../components/Common/Charts/RefreshHistoryChart";
 import { useLevels } from "../../../hooks/useLevels";
 import { useWords } from "../../../hooks/useWords";
-import { UNNAMED_ITEM_WORDS } from "../../../models/Levels/wordsOfLevel";
 import type { RefreshLog } from "../../../models/SystemInfo/RefreshLog";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { appColors } from "../../../utils/theme/colors";
@@ -38,8 +37,7 @@ const RefreshHistorySection: React.FC = () => {
 	const [selectedKey, setSelectedKey] = useState<string>(ALL_KEY);
 	const { systemInfoService } = useContext(ApiServiceContext);
 	const levels = useLevels();
-	const { unit, item } = useWords();
-	const itemWords = (level: number) => item(level) ?? UNNAMED_ITEM_WORDS;
+	const { unit, itemNoun } = useWords();
 
 	useEffect(() => {
 		const fetchLogs = async () => {
@@ -149,7 +147,7 @@ const RefreshHistorySection: React.FC = () => {
 
 		const filtered = rowsOf(logs, selected);
 		const figures = unitFiguresFor(filtered);
-		const { itemSingular, itemPlural } = itemWords(selected.level);
+		const { itemSingular, itemPlural } = itemNoun(selected.level);
 
 		// Shown only when it happened: a line reading zero on every healthy unit teaches the reader to
 		// skip the panel.

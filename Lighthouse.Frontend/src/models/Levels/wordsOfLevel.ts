@@ -43,12 +43,12 @@ export const rightAboveUnitWords = (getTerm: TermReader): LevelWords => ({
 });
 
 /** For a text that cannot do without a noun while the words of its level are not there. */
-export const UNNAMED_UNIT_WORDS: LevelWords = {
+const UNNAMED_UNIT_WORDS: LevelWords = {
 	unitSingular: "Unit",
 	unitPlural: "Units",
 };
 
-export const UNNAMED_ITEM_WORDS: ItemWords = {
+const UNNAMED_ITEM_WORDS: ItemWords = {
 	itemSingular: "item",
 	itemPlural: "items",
 	childItemPlural: "items",
@@ -148,6 +148,20 @@ export const itemWordsOfLevel = (
 	}
 	return level === RIGHT_ABOVE_LEVEL ? featureItemWords(getTerm) : undefined;
 };
+
+/** The words of a level's units for a text that cannot leave the noun out. */
+export const unitNounOfLevel = (
+	levels: readonly ILevel[] | undefined,
+	level: number,
+	getTerm: TermReader,
+): LevelWords => unitWordsOfLevel(levels, level, getTerm) ?? UNNAMED_UNIT_WORDS;
+
+/** The words of a level's items for a text that cannot leave the noun out. */
+export const itemNounOfLevel = (
+	levels: readonly ILevel[] | undefined,
+	level: number,
+	getTerm: TermReader,
+): ItemWords => itemWordsOfLevel(levels, level, getTerm) ?? UNNAMED_ITEM_WORDS;
 
 /** The unit words of all levels at once, the leaf unit first. */
 export interface UnitWordsOfEveryLevel {

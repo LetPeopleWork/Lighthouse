@@ -676,6 +676,39 @@ describe("an Initiative's settings offer the types its connection maps to the In
 	});
 });
 
+describe("the settings of a unit on a higher level that is not read", () => {
+	it("say where the types come from without naming the level", async () => {
+		const getMapping = vi.fn((connectionId: number) =>
+			Promise.resolve({
+				connectionId,
+				usesItemTypes: true,
+				version: "v1",
+				levels: [
+					{
+						level: 3,
+						unitCount: 0,
+						types: [{ name: "Theme", onBothLevels: false }],
+					},
+				],
+			}),
+		);
+		renderInTheApp(
+			{ getMapping },
+			<WorkItemTypesComponent
+				workItemTypes={[]}
+				onAddWorkItemType={vi.fn()}
+				onRemoveWorkItemType={vi.fn()}
+				level={3}
+				connectionId={1}
+			/>,
+		);
+
+		expect(
+			await screen.findByText("From this level on this connection"),
+		).toBeInTheDocument();
+	});
+});
+
 describe("Load from board ticks only the types the connection maps", () => {
 	it.each([
 		{

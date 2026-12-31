@@ -8,7 +8,6 @@ import { useWords } from "../../../hooks/useWords";
 import { getDefaultPortfolioSchema } from "../../../models/Common/DataRetrievalSchemaDefaults";
 import { freeLimitSentence } from "../../../models/Levels/freeLimitSentence";
 import { placeOfLevel } from "../../../models/Levels/Level";
-import { UNNAMED_UNIT_WORDS } from "../../../models/Levels/wordsOfLevel";
 import type { UpperLevelOfList } from "../../../models/Mapping/UnitLevel";
 import {
 	DEFAULT_PERCENTILE_HISTORY_DAYS,
@@ -35,9 +34,9 @@ const CreateUpperUnitWizard: React.FC<CreateUpperUnitWizardProps> = ({
 	onCancel,
 }) => {
 	const mappedTypesOn = useMappedTypesLoader(level);
-	const { unit } = useWords();
+	const { unit, unitNoun } = useWords();
 	const words = unit(level);
-	const { unitSingular } = words ?? UNNAMED_UNIT_WORDS;
+	const { unitSingular } = unitNoun(level);
 	const unitWord = words?.unitSingular.toLowerCase();
 	const levelsRead = useLevels();
 	const levels = levelsRead.answer;

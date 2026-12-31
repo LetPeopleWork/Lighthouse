@@ -193,6 +193,30 @@ describe("CreateWizardShell", () => {
 		});
 	});
 
+	describe("load data step", () => {
+		it.each([
+			["team", "load your team data,"],
+			[undefined, "load your data,"],
+		])("invites to a wizard with the unit word %s", (unitWord, words) => {
+			render(
+				<CreateWizardShell
+					{...baseProps()}
+					activeStep={STEP_LOAD_DATA}
+					unitWord={unitWord}
+					availableWizards={[
+						makeMockWizard("board", "Board", defaultBoardInfo),
+					]}
+				/>,
+			);
+
+			expect(
+				screen.getByText(
+					`Use a wizard to quickly ${words} or configure manually:`,
+				),
+			).toBeInTheDocument();
+		});
+	});
+
 	describe("stepper", () => {
 		it("always renders all four step labels", () => {
 			render(<CreateWizardShell {...baseProps()} />);

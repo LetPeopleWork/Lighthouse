@@ -4,8 +4,6 @@ import type { LevelWords } from "../models/Levels/LevelWords";
 import {
 	featureItemWords,
 	rightAboveUnitWords,
-	UNNAMED_ITEM_WORDS,
-	UNNAMED_UNIT_WORDS,
 } from "../models/Levels/wordsOfLevel";
 import { useTerminology } from "../services/TerminologyContext";
 import type { FeatureWarningTerms } from "../utils/features/featureWarningSentences";
@@ -49,19 +47,15 @@ export const useItemWarningTermsByLevel = (): ((
 	level: number | undefined,
 ) => FeatureWarningTerms) => {
 	const { getTerm } = useTerminology();
-	const { unit, item } = useWords();
-	const itemWordsOf = useCallback(
-		(level: number) => item(level) ?? UNNAMED_ITEM_WORDS,
-		[item],
-	);
-	const unitWordsOf = useCallback(
-		(level: number) => unit(level) ?? UNNAMED_UNIT_WORDS,
-		[unit],
-	);
+	const { unitNoun, itemNoun } = useWords();
 	return useCallback(
 		(level: number | undefined) =>
-			itemWarningTermsOf(level, { getTerm, itemWordsOf, unitWordsOf }),
-		[getTerm, itemWordsOf, unitWordsOf],
+			itemWarningTermsOf(level, {
+				getTerm,
+				itemWordsOf: itemNoun,
+				unitWordsOf: unitNoun,
+			}),
+		[getTerm, itemNoun, unitNoun],
 	);
 };
 

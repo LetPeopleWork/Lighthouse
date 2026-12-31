@@ -15,7 +15,6 @@ import { useContext, useId, useState } from "react";
 import { typeOnBothLevelsLine } from "../../../components/Common/ConnectionMapping/connectionMappingWords";
 import { useLeafWords, useWords } from "../../../hooks/useWords";
 import type { LevelWords } from "../../../models/Levels/LevelWords";
-import { UNNAMED_UNIT_WORDS } from "../../../models/Levels/wordsOfLevel";
 import type { IMappingCopyPreview } from "../../../models/Mapping/MappingCopyPreview";
 import type { MappedConnection } from "../../../modules/connections";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -96,8 +95,7 @@ const CopyMappingDialog: React.FC<CopyMappingDialogProps> = ({
 	const titleId = useId();
 	const { connectionMappingService } = useContext(ApiServiceContext);
 	const workItem = useLeafWords().item.itemSingular;
-	const { unit } = useWords();
-	const wordsOf = (level: number) => unit(level) ?? UNNAMED_UNIT_WORDS;
+	const { unitNoun: wordsOf } = useWords();
 	const targetId = target.id ?? 0;
 	const [sourceId, setSourceId] = useState(sources[0]?.id ?? 0);
 	const [copying, setCopying] = useState(false);

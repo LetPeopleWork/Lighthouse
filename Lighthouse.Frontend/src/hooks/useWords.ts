@@ -3,9 +3,11 @@ import type { ItemWords } from "../models/Levels/ItemWords";
 import { PLACE_RIGHT_ABOVE_THE_LEAF_UNITS } from "../models/Levels/Level";
 import type { LevelWords } from "../models/Levels/LevelWords";
 import {
+	itemNounOfLevel,
 	itemWordsOfLevel,
 	leafItemWords,
 	leafUnitWords,
+	unitNounOfLevel,
 	unitWordsOfLevel,
 } from "../models/Levels/wordsOfLevel";
 import { useTerminology } from "../services/TerminologyContext";
@@ -18,6 +20,9 @@ export interface Words {
 	 */
 	readonly unit: (level: number | undefined) => LevelWords | undefined;
 	readonly item: (level: number | undefined) => ItemWords | undefined;
+	/** As `unit` and `item`, with a neutral noun where those have none. */
+	readonly unitNoun: (level: number | undefined) => LevelWords;
+	readonly itemNoun: (level: number | undefined) => ItemWords;
 	readonly leafUnit: LevelWords;
 }
 
@@ -33,6 +38,8 @@ export const useWords = (): Words => {
 		return {
 			unit: (level) => unitWordsOfLevel(...asked(level), getTerm),
 			item: (level) => itemWordsOfLevel(...asked(level), getTerm),
+			unitNoun: (level) => unitNounOfLevel(...asked(level), getTerm),
+			itemNoun: (level) => itemNounOfLevel(...asked(level), getTerm),
 			leafUnit: leafUnitWords(answer, getTerm),
 		};
 	}, [answer, getTerm]);

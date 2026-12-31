@@ -10,7 +10,6 @@ import type React from "react";
 import { useContext, useEffect, useState } from "react";
 import { useLevels } from "../../../hooks/useLevels";
 import { useWords } from "../../../hooks/useWords";
-import { UNNAMED_UNIT_WORDS } from "../../../models/Levels/wordsOfLevel";
 import type { IProposedLevel } from "../../../models/Mapping/ProposedLevel";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
@@ -43,8 +42,7 @@ const ItemTypesPerLevelStep: React.FC<ItemTypesPerLevelStepProps> = ({
 }) => {
 	const { connectionMappingService } = useContext(ApiServiceContext);
 	const levels = useLevels();
-	const { unit } = useWords();
-	const wordsOf = (level: number) => unit(level) ?? UNNAMED_UNIT_WORDS;
+	const { unitNoun } = useWords();
 	const [adding, setAdding] = useState<number | null>(null);
 	const proposals = useQuery({
 		queryKey: ["connection-mapping-proposals", tracker],
@@ -110,7 +108,7 @@ const ItemTypesPerLevelStep: React.FC<ItemTypesPerLevelStepProps> = ({
 							unitCount: 0,
 							types: each.types.map((name) => ({ name, onBothLevels: false })),
 						}}
-						words={wordsOf(each.level)}
+						words={unitNoun(each.level)}
 						onAdd={() => setAdding(each.level)}
 						onRemove={(type) =>
 							change(
@@ -133,8 +131,8 @@ const ItemTypesPerLevelStep: React.FC<ItemTypesPerLevelStepProps> = ({
 			{body}
 			{addingTo && (
 				<AddItemTypeDialog
-					unitSingular={wordsOf(addingTo.level).unitSingular}
-					unitPlural={wordsOf(addingTo.level).unitPlural}
+					unitSingular={unitNoun(addingTo.level).unitSingular}
+					unitPlural={unitNoun(addingTo.level).unitPlural}
 					unitCount={0}
 					listed={addingTo.types}
 					onAdd={(type) => {

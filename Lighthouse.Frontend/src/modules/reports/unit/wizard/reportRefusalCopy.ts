@@ -1,6 +1,5 @@
 import { format } from "date-fns";
 import { useLeafWords, useWords } from "../../../../hooks/useWords";
-import { UNNAMED_UNIT_WORDS } from "../../../../models/Levels/wordsOfLevel";
 import { ApiError } from "../../../../services/Api/ApiError";
 import { parseLocalDate } from "../../../../utils/date/localDate";
 import type { IReportOwner } from "../../models/Report";
@@ -17,8 +16,8 @@ import type {
 
 /** The word of the owner's level, as the sentences about its Reports name it. */
 export const useOwnerTerm = ({ level }: IReportOwner): string => {
-	const { unit } = useWords();
-	return (unit(level) ?? UNNAMED_UNIT_WORDS).unitSingular;
+	const { unitNoun } = useWords();
+	return unitNoun(level).unitSingular;
 };
 
 /** The words a refusal names, from the bounds the server answered, the instance's own terms and the window entered. */

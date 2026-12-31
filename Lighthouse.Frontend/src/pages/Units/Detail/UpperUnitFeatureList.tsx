@@ -17,10 +17,6 @@ import { useFeatureList } from "../../../hooks/useFeatureList";
 import { useItemWarningTerms } from "../../../hooks/useItemWarningTerms";
 import { useWords } from "../../../hooks/useWords";
 import type { IFeature } from "../../../models/Feature";
-import {
-	UNNAMED_ITEM_WORDS,
-	UNNAMED_UNIT_WORDS,
-} from "../../../models/Levels/wordsOfLevel";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { TerminologyOverride } from "../../../services/TerminologyContext";
@@ -58,12 +54,12 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	const features = featureList.data?.features ?? NO_FEATURES;
 	const { parentsByReferenceId } = featureList;
 
-	const { unit, item } = useWords();
+	const { unit, unitNoun, itemNoun } = useWords();
 	const {
 		itemSingular: featureTerm,
 		itemPlural: featuresTerm,
 		childItemPlural: childItemsTerm,
-	} = item(unitLevel) ?? UNNAMED_ITEM_WORDS;
+	} = itemNoun(unitLevel);
 	const unitWord = unit(unitLevel)?.unitSingular;
 	const warningTerms = useItemWarningTerms(unitLevel);
 	const itemTerms = useMemo(
@@ -76,7 +72,7 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	const noteWords = {
 		item: featureTerm,
 		items: featuresTerm,
-		unit: unitWord ?? UNNAMED_UNIT_WORDS.unitSingular,
+		unit: unitNoun(unitLevel).unitSingular,
 	};
 
 	const {

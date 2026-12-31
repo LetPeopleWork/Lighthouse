@@ -12,7 +12,6 @@ import {
 import type React from "react";
 import { Link, useHref } from "react-router";
 import { useLeafWords, useWords } from "../../../hooks/useWords";
-import { UNNAMED_UNIT_WORDS } from "../../../models/Levels/wordsOfLevel";
 import { isTauriEnv } from "../../../utils/tauri";
 import type { IReportCreationOutcome } from "../models/ReportsAcrossOwners";
 import { ownerOfReport, reportPathOf } from "../unit/reportOwner";
@@ -142,9 +141,8 @@ const NotCreatedStatus: React.FC<
 const OutcomeLine: React.FC<
 	Readonly<{ outcome: IReportCreationOutcome; minimumLengthDays: number }>
 > = ({ outcome, minimumLengthDays }) => {
-	const { unit } = useWords();
-	const ownerTerm = (unit(outcome.ownerLevel) ?? UNNAMED_UNIT_WORDS)
-		.unitSingular;
+	const { unitNoun } = useWords();
+	const ownerTerm = unitNoun(outcome.ownerLevel).unitSingular;
 	return (
 		<ListItem disableGutters sx={{ gap: 2 }}>
 			<Typography sx={{ flex: 1 }}>{outcome.ownerName ?? ""}</Typography>

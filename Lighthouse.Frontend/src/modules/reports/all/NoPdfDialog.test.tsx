@@ -111,6 +111,16 @@ describe("the word that no PDF was made", () => {
 		);
 	});
 
+	it("names the owner on an unread higher level without a word", () => {
+		renderTheDialog([
+			aReportOn({ level: 3, id: 40, name: "Atlas" }, QUARTER, { id: 907 }),
+		]);
+
+		expect(within(theDialog()).getByRole("listitem").textContent).toBe(
+			`Atlas's report "${QUARTER}" couldn't be loaded.`,
+		);
+	});
+
 	it("says why in the words of the export when no report is named", () => {
 		renderTheDialog([], handlersOf(), false);
 

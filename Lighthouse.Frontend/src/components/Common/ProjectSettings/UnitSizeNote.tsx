@@ -4,10 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import type React from "react";
 import { useContext } from "react";
 import { useWords } from "../../../hooks/useWords";
-import {
-	UNNAMED_ITEM_WORDS,
-	UNNAMED_UNIT_WORDS,
-} from "../../../models/Levels/wordsOfLevel";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 
 interface UnitSizeNoteProps {
@@ -18,9 +14,9 @@ interface UnitSizeNoteProps {
 /** Says when the unit holds more items than its pages handle quickly, or that its size could not be read. Never blocks anything. */
 const UnitSizeNote: React.FC<UnitSizeNoteProps> = ({ level, unitId }) => {
 	const { unitService } = useContext(ApiServiceContext);
-	const { unit: unitWordsOn, item } = useWords();
-	const unitWords = unitWordsOn(level) ?? UNNAMED_UNIT_WORDS;
-	const itemWords = item(level) ?? UNNAMED_ITEM_WORDS;
+	const { unitNoun, itemNoun } = useWords();
+	const unitWords = unitNoun(level);
+	const itemWords = itemNoun(level);
 	const size = useQuery({
 		queryKey: ["unitSize", level, unitId],
 		queryFn: () => unitService.getUnitSize(level, unitId),

@@ -4,7 +4,6 @@ import type React from "react";
 import { useState } from "react";
 import { LicenseTooltip } from "../../../components/App/License/LicenseToolTip";
 import { useWords } from "../../../hooks/useWords";
-import { UNNAMED_UNIT_WORDS } from "../../../models/Levels/wordsOfLevel";
 import { WidgetBody } from "../../../pages/Common/MetricsView/WidgetShell";
 import { queryStatusOf } from "../../../pages/Common/MetricsView/widgetStatus";
 import type { IReportListItem, IReportOwner } from "../models/Report";
@@ -46,7 +45,7 @@ const ReportsTab: React.FC<Readonly<ReportsTabProps>> = ({
 	owner,
 	ownerName,
 }) => {
-	const { unit } = useWords();
+	const { unitNoun } = useWords();
 	const [isCreating, setIsCreating] = useState(false);
 	const { isEditor, isLoading: rolesAreLoading } = useMayEditReports(owner);
 	const deletion = useReportDeletion(owner);
@@ -61,7 +60,7 @@ const ReportsTab: React.FC<Readonly<ReportsTabProps>> = ({
 
 	const status = queryStatusOf(isFetching, isError);
 	const isAtTheCap = data?.creationBlockedByCap === true;
-	const ownerTerm = (unit(owner.level) ?? UNNAMED_UNIT_WORDS).unitSingular;
+	const ownerTerm = unitNoun(owner.level).unitSingular;
 	const emptyMessage =
 		isEditor || rolesAreLoading
 			? NO_REPORTS

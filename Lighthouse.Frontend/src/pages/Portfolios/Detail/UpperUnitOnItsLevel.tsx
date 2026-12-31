@@ -29,10 +29,6 @@ import {
 	unitsFreeUsersMayUpdate,
 } from "../../../models/Levels/freeUpdateLimit";
 import {
-	UNNAMED_ITEM_WORDS,
-	UNNAMED_UNIT_WORDS,
-} from "../../../models/Levels/wordsOfLevel";
-import {
 	TEAM_LEVEL,
 	type UpperUnitLevel,
 } from "../../../models/Mapping/UnitLevel";
@@ -142,10 +138,10 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 	const canEditDeliveries = !portfolio || rbac.isPortfolioAdmin(portfolio.id);
 
 	const { getTerm } = useTerminology();
-	const { unit: unitWordsOn, item } = useWords();
+	const { unit: unitWordsOn, unitNoun, itemNoun } = useWords();
 	const unitWords = unitWordsOn(unitLevel);
 	const unitSingular = unitWords?.unitSingular;
-	const featuresTerm = (item(unitLevel) ?? UNNAMED_ITEM_WORDS).itemPlural;
+	const featuresTerm = itemNoun(unitLevel).itemPlural;
 	const deliveriesTerm = getTerm(TERMINOLOGY_KEYS.DELIVERIES);
 	const { canUpdatePortfolioData, licenseStatus } = useLicenseRestrictions();
 	// Settings stay as they are; only the server's refusal of a refresh is shown on the button.
@@ -530,7 +526,7 @@ const UpperUnitOnItsLevel: React.FC<{ readonly unitLevel: UpperUnitLevel }> = ({
 									<UnitAccessTab
 										levelRole="upper"
 										unitId={portfolio.id}
-										unitWord={unitSingular ?? UNNAMED_UNIT_WORDS.unitSingular}
+										unitWord={unitNoun(unitLevel).unitSingular}
 										access={access}
 										groupsReadOnly={
 											!rbac.isSystemAdmin || rbac.isLoading || rbac.loadFailed

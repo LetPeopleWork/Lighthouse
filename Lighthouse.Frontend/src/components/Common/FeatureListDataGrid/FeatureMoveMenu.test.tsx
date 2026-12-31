@@ -272,6 +272,27 @@ describe("FeatureMoveMenu", () => {
 
 		// The named and unnamed refusals must not be the same sentence: one tells you who to ask, the
 		// other cannot, and a reader has to be able to tell those apart.
+		it("says an item of an unread higher level belongs nowhere", async () => {
+			renderTheMenu(
+				theServerSaysNo("orphan"),
+				theSearchIndex({ level: 3, projects: [] }),
+			);
+			await openTheMenu();
+
+			expect(
+				await screen.findByText(/belongs nowhere, so nobody can decide/),
+			).toBeInTheDocument();
+		});
+
+		it("separates the names of several units standing in the way", async () => {
+			renderTheMenu(theServerSaysNo("no-write", ["Apollo", "Gemini"]));
+			await openTheMenu();
+
+			expect(
+				await screen.findByText(/also worked on in Apollo, Gemini, which/),
+			).toBeInTheDocument();
+		});
+
 		it("says whose delivery a half-owned move would re-sequence", async () => {
 			renderTheMenu(theServerSaysNo("no-write", ["New Product Initiative"]));
 			await openTheMenu();

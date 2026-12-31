@@ -8,7 +8,6 @@ import type {
 	FeatureMoveGate,
 	FeatureMoveTarget,
 } from "../../../models/FeatureOrdering";
-import { UNNAMED_ITEM_WORDS } from "../../../models/Levels/wordsOfLevel";
 import { LEVEL_ABOVE_THE_LEAF_UNITS } from "../../../models/Mapping/UnitLevel";
 
 /**
@@ -54,7 +53,7 @@ const FeatureMoveMenu: React.FC<FeatureMoveMenuProps> = ({
 	onMove,
 	visibleNeighbours,
 }) => {
-	const { unit, item } = useWords();
+	const { unit, itemNoun } = useWords();
 
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 	const [announcement, setAnnouncement] = useState("");
@@ -73,7 +72,7 @@ const FeatureMoveMenu: React.FC<FeatureMoveMenuProps> = ({
 	const refusal = gate.enabled
 		? null
 		: refusalText(gate, feature.name, {
-				item: (item(level) ?? UNNAMED_ITEM_WORDS).itemSingular,
+				item: itemNoun(level).itemSingular,
 				unit: unit(level)?.unitSingular,
 			});
 

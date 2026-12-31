@@ -5,10 +5,6 @@ import { Navigate, Route, useParams } from "react-router";
 import { useLevels } from "../../../../hooks/useLevels";
 import { useWords } from "../../../../hooks/useWords";
 import {
-	UNNAMED_ITEM_WORDS,
-	UNNAMED_UNIT_WORDS,
-} from "../../../../models/Levels/wordsOfLevel";
-import {
 	LEVEL_ABOVE_THE_LEAF_UNITS,
 	TEAM_LEVEL,
 } from "../../../../models/Mapping/UnitLevel";
@@ -58,15 +54,7 @@ export interface PrintPagePorts {
 export const usePrintPagePorts = (): PrintPagePorts => {
 	const { reportsApi, unitService } = useContext(ApiServiceContext);
 	const { getTerm, isLoading, error, refetchTerminology } = useTerminology();
-	const { unit, item } = useWords();
-	const wordsOf = useCallback(
-		(level: number) => unit(level) ?? UNNAMED_UNIT_WORDS,
-		[unit],
-	);
-	const itemWordsOf = useCallback(
-		(level: number) => item(level) ?? UNNAMED_ITEM_WORDS,
-		[item],
-	);
+	const { unitNoun, itemNoun } = useWords();
 	// A PDF is kept, so the levels are part of the words it waits for and never a stand-in.
 	const {
 		isLoading: levelsLoading,
@@ -89,16 +77,16 @@ export const usePrintPagePorts = (): PrintPagePorts => {
 	const terms = useMemo(
 		() => ({
 			getTerm,
-			wordsOf,
-			itemWordsOf,
+			wordsOf: unitNoun,
+			itemWordsOf: itemNoun,
 			isLoading: isLoading || levelsLoading,
 			error: error ?? (levelsFailed ? "Failed to load the levels" : null),
 			refetch,
 		}),
 		[
 			getTerm,
-			wordsOf,
-			itemWordsOf,
+			unitNoun,
+			itemNoun,
 			isLoading,
 			levelsLoading,
 			error,

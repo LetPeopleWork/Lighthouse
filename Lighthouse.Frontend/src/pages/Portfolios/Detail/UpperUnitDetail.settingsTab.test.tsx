@@ -21,12 +21,17 @@ vi.mock(
 	"../../../components/Common/ProjectSettings/ModifyUpperUnitSettings",
 	() => ({
 		default: (props: {
+			title: string;
 			validateProjectSettings: (
 				settings: IPortfolioSettings,
 			) => Promise<boolean>;
 		}) => {
 			validate = props.validateProjectSettings;
-			return <div data-testid="settings-editor">Settings Editor</div>;
+			return (
+				<div data-testid="settings-editor">
+					<h2>{props.title}</h2>
+				</div>
+			);
 		},
 	}),
 );
@@ -67,6 +72,8 @@ describe("the settings tab of an upper unit", () => {
 			expect(screen.getByTestId("settings-editor")).toBeInTheDocument();
 		});
 
+		// No level is read, so level 3 has no word to put in the title.
+		expect(screen.getByRole("heading", { name: "Edit" })).toBeInTheDocument();
 		await expect(validate?.(settings)).resolves.toBe(true);
 		expect(services.unitService.validateUnit).toHaveBeenCalledWith(3, settings);
 	});

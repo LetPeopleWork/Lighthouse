@@ -19,7 +19,6 @@ import type {
 } from "../../../components/Common/DataGrid/types";
 import StyledLink from "../../../components/Common/StyledLink/StyledLink";
 import { useWords } from "../../../hooks/useWords";
-import { UNNAMED_UNIT_WORDS } from "../../../models/Levels/wordsOfLevel";
 import { parseLocalDate } from "../../../utils/date/localDate";
 import { isTauriOnMac } from "../../../utils/tauri";
 import type { IReportListItem, IReportOwner } from "../models/Report";
@@ -240,7 +239,7 @@ const ReportList: React.FC<Readonly<ReportListProps>> = ({
 	showOwner = false,
 	picking,
 }) => {
-	const { unit } = useWords();
+	const { unitNoun } = useWords();
 	const [filter, setFilter] = useState("");
 	const needle = filter.trim().toLowerCase();
 	const shownReports = useMemo(
@@ -251,10 +250,10 @@ const ReportList: React.FC<Readonly<ReportListProps>> = ({
 						matchesFilter(
 							report,
 							needle,
-							(o) => (unit(o.level) ?? UNNAMED_UNIT_WORDS).unitSingular,
+							(o) => unitNoun(o.level).unitSingular,
 						),
 					),
-		[reports, needle, unit],
+		[reports, needle, unitNoun],
 	);
 	const columns: DataGridColumn<IReportListItem>[] = useMemo(() => {
 		const shown: DataGridColumn<IReportListItem>[] = [

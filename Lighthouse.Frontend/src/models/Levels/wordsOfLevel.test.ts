@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { ILevel } from "./Level";
 import {
+	itemNounOfLevel,
 	itemWordsOfLevel,
+	unitNounOfLevel,
 	unitWordsOfEveryLevel,
 	unitWordsOfLevel,
 } from "./wordsOfLevel";
@@ -68,5 +70,33 @@ describe("the words of a level that is read", () => {
 			unitSingular: "Crew",
 			unitPlural: "Crews",
 		});
+	});
+});
+
+describe("the noun for a text that cannot leave it out", () => {
+	const nounsOf = (levels: ILevel[] | undefined, level: number) => [
+		unitNounOfLevel(levels, level, theTermItself),
+		itemNounOfLevel(levels, level, theTermItself),
+	];
+
+	it("is the neutral one for a higher level that is not read", () => {
+		expect(nounsOf(undefined, 3)).toMatchObject([
+			{ unitSingular: "Unit", unitPlural: "Units" },
+			{ itemSingular: "item", itemPlural: "items" },
+		]);
+	});
+
+	it("is the level's own once the higher level is read", () => {
+		expect(nounsOf([CREW, PROGRAMME, STRATEGY], 3)).toMatchObject([
+			{ unitSingular: "Strategy", unitPlural: "Strategies" },
+			{ itemSingular: "Strategy item", itemPlural: "Strategy items" },
+		]);
+	});
+
+	it("is the Terminology's for a low level that is not read", () => {
+		expect(nounsOf(undefined, 2)).toMatchObject([
+			{ unitSingular: "term:portfolio", unitPlural: "term:portfolios" },
+			{ itemSingular: "term:feature", itemPlural: "term:features" },
+		]);
 	});
 });
