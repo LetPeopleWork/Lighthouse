@@ -15,11 +15,24 @@ describe("The address of a parent, made from the item's own link", () => {
 			link: "has the reference as the name of the server",
 			itemUrl: "https://12",
 		},
+		{
+			link: "has the reference at the end of the name of the server",
+			itemUrl: "https://garden12",
+		},
+		{
+			link: "runs a script that names a web address",
+			itemUrl: 'javascript:open("https://tracker.example.com/")//12',
+		},
 	])("is left out when the link $link", ({ itemUrl }) => {
 		expect(parentAddress(itemUrl, "12", "7")).toBeNull();
 	});
 
 	it.each([
+		{
+			mark: "the name of the server",
+			itemUrl: "https://tracker.example.com/12",
+			address: "https://tracker.example.com/7",
+		},
 		{
 			mark: "a question mark",
 			itemUrl: "https://tracker.example.com/show?12",
