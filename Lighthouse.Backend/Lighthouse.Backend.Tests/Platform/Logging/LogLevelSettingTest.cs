@@ -7,20 +7,41 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
 {
     public class LogLevelSettingTest
     {
+        private Mock<ILogConfiguration> logConfiguration;
+        private Mock<ILogLevelStore> store;
+
+        [SetUp]
+        public void SetUp()
+        {
+            logConfiguration = new Mock<ILogConfiguration>();
+            logConfiguration.Setup(configuration => configuration.Supports("Debug")).Returns(true);
+            store = new Mock<ILogLevelStore>();
+            store.Setup(levels => levels.Read()).Throws(new InvalidOperationException("The database is busy."));
+        }
+
         [Test]
         public void UseSavedLevel_TheSavedLevelCannotBeRead_DoesNotSaveTheConfiguredLevelOverIt()
         {
-            var logConfiguration = new Mock<ILogConfiguration>();
-            logConfiguration.Setup(configuration => configuration.Supports("Debug")).Returns(true);
-            var store = new Mock<ILogLevelStore>();
-            store.Setup(levels => levels.Read()).Throws(new InvalidOperationException("The database is busy."));
-            var configured = new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?> { ["Serilog:MinimumLevel:Default"] = "Debug" })
-                .Build();
-
-            new LogLevelSetting(logConfiguration.Object, store.Object, configured, NullLogger<LogLevelSetting>.Instance).UseSavedLevel();
+            CreateSubjectWithConfiguredLevel("Debug").UseSavedLevel();
 
             store.Verify(levels => levels.Save(It.IsAny<string>()), Times.Never);
+        }
+
+        [Test]
+        public void UseSavedLevel_TheSavedLevelCannotBeRead_AppliesTheConfiguredLevel()
+        {
+            CreateSubjectWithConfiguredLevel("Debug").UseSavedLevel();
+
+            logConfiguration.Verify(configuration => configuration.SetLogLevel("Debug"), Times.Once);
+        }
+
+        private LogLevelSetting CreateSubjectWithConfiguredLevel(string level)
+        {
+            var configured = new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?> { ["Serilog:MinimumLevel:Default"] = level })
+                .Build();
+
+            return new LogLevelSetting(logConfiguration.Object, store.Object, configured, NullLogger<LogLevelSetting>.Instance);
         }
     }
 }
