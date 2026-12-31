@@ -41,7 +41,9 @@ docs/feature/story-6886-graphql/.
  9. The schema file is written from the code and committed; a fast test compares it byte for byte. The frontend's types are
     generated from it in every build and test run and are not committed.
 10. In the frontend a moved module lives in src/modules/<module>, with its queries, its own narrow API port and one public
-    entry. Screens use the generated types.
+    entry, its index.ts. Screens use the generated types. A new module follows this from its first commit: code outside it,
+    another module included, imports only from index.ts. The one exception is ApiServiceContext, which creates the API ports
+    and names each by its file. Story #7036 adds the check to the layer check of ADR-269 (added 2026-12-31).
 11. Until most modules have moved, GraphQL works with API keys and may still change. After that it becomes the stable
     contract instead of /api/v1. A breaking-change gate for the schema is added then.
 12. A REST endpoint that is rate limited or never compressed keeps that protection when it moves.

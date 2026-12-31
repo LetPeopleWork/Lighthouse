@@ -122,6 +122,7 @@ Connections, additional fields, write-back mappings and boards (#6967); items an
 | D12 | The words, the levels and the unit lists keep their query keys and how long they are kept | Every page reads them; a different cache would show as flicker or as an old name |
 | D13 | Suggestions for states are one field, `stateSuggestions(level)` | Two REST addresses give the same answer for two levels |
 | D14 | The check of a unit (`checkUnit`) is a mutation and is marked `[AsksTheTracker]` (#6967 D10) | It asks the tracker |
+| D15 | **`src/modules/organisation` is used only through its `index.ts`, from A-S1 on.** `ApiServiceContext` alone names the module's ports by their files (added 2026-12-31, Story #7036) | ADR-301 rule 10. #7036 comes first and checks it |
 
 ### Schema (shape, not every field)
 
@@ -426,5 +427,5 @@ fixes are in. The confirmation of O10 came after it.
 ## Before DELIVER
 
 1. The maintainer accepts the sketches of this Story. The design and the rigor per slice are accepted (2026-12-30).
-2. #6967 and #6980 are delivered, and the names in this file are checked against the code.
+2. #6967, #6980 and #7036 are delivered, and the names in this file are checked against the code.
 3. The maintainer says so. The Story stays in `Next` until then.

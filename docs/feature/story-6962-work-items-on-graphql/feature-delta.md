@@ -102,6 +102,7 @@ all levels in the database; paging of the lists; removing REST (#6969).
 | D13 | `refreshHistory` and all list fields are marked safe to compress. `moveItem` is not, as no change is | None holds a secret. The refresh log is compressed over REST today |
 | D14 | **Active work comes through a port of Work Items**, `IItemsInProgress` in its `Contracts`: the references a leaf unit has in progress on a day. Flow metrics implements it | Work Items must not depend on Flow metrics (ADR-270). It takes `FeatureListActiveWork` off the list of exceptions |
 | D15 | **The frontend turns a refused move into a failed one**, as a REST refusal is today | The menu announces the new place to screen readers once the move is through; a refusal in the answer would otherwise be announced as a move |
+| D16 | **`src/modules/work-items` is used only through its `index.ts`, from its first slice on.** `ApiServiceContext` alone names a port of the module by its file (added 2026-12-31, Story #7036) | ADR-301 rule 10, checked by the layer check |
 
 ### Schema (shape, not every field)
 

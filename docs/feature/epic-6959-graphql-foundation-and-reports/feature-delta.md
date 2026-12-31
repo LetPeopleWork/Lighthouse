@@ -237,6 +237,8 @@ Built, reviewed, examined, mutation-tested and rebased onto `main`. The closing 
   `reportCreation { blockedByLimit freeLimit }`. Agreed by the maintainer.
 - **The first module with a right that belongs to no unit** (system admin settings, creating a unit): its design adds an access
   declaration for it beside `[UnitRead]`, and ADR-301 describes it. The rules exist in `IRbacAdministrationService`.
+- **Every module Story still open** (#6966, #6962, #6961, #6965, #6968, #6988): its frontend module is used only through its `index.ts`
+  from the first slice on (ADR-301 rule 10). Story #7036 adds the check and comes before #6966 (maintainer, 2026-12-31).
 
 ### Slow component tests in the area of #6970 (asked for by the maintainer, 2026-12-25)
 
