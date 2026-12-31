@@ -96,6 +96,10 @@ Added by the maintainer on the same day:
 | D37 | (2026-12-31) The tools in `kanban-as-code` start as a **proof of concept**: they must work, but they will change, so they are written directly, without nwdes, oracles, reviews and EXAMINE. This replaces the profile of D34 for F1. What we build **in Lighthouse** (F2 and Story #6983) stays production ready and takes the full route. |
 | D38 | (2026-12-31) F3 (Story #6981) first keeps **both** up to date, ADO and the cards, because we use both for some time. ADO stays the driver. With the switch (Story #6982) this changes to `lighthouse-backlog` only. This replaces the trial workflow of Q5. |
 | D39 | (2026-12-31, proposed) Attachments above 5 MB can stay in ADO and are only linked; the mapping lists them. Five files of two items are left there, which brings the attachments from 94 MB to about 20 MB. |
+| D40 | (2026-12-31) `lighthouse-backlog` was first created in git's SHA-256 format, which the git library cannot read. It was replaced by a repository in the SHA-1 format; the first one is now `lighthouse-backlog-sha256` and can be deleted. |
+| D41 | (2026-12-31) The sketches of the F2 connection form and the workflow picker are confirmed as they are in the F2 design. |
+| D42 | (2026-12-31) The git library is tried **on Linux only** before F2-S1. The maintainer tries Windows and macOS later through CI. This narrows the F2 design, which wanted all three first. |
+| D43 | (2026-12-31) F2-S1 runs in AFK mode with the `thorough` profile (opus / sonnet), mutation testing for the slice, and a push. It holds after this slice. |
 
 Carried over from today's rules: **only the maintainer moves an Epic.** Nothing in this Epic changes that.
 

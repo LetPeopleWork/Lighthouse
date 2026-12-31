@@ -25,6 +25,9 @@ git installed.
 
 A trial on 2026-12-24 with LibGit2Sharp 0.32.0 on .NET 11 read a 16-commit repository in about 0.5 seconds, on the machine
 and in `aspnet:11.0` with a read-only disk. A private repository without a token and a missing one give the same answer.
+**SHA-256 repositories cannot be read** (tried 2026-12-31): git has a second, newer format for its commit ids, and GitHub now offers it
+for new repositories. LibGit2Sharp 0.32.0 answers "unknown object format 'sha256'". libgit2 itself reads it from version 2.0.0
+(December 2026), so we expect it with a later LibGit2Sharp. Until then the connection check names this as the reason.
 The `Depth` setting had no effect in the trial, so the full history is fetched. **Not tried yet:** the single-file
 Standalone build, Windows, and macOS. The first slice starts with them. It also tries
 tokens on GitHub, GitLab and Azure DevOps (git wants a user name next to a token, and hosts differ), redirects, and a server

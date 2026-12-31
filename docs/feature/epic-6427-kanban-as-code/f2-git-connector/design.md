@@ -106,7 +106,7 @@ Only System Admins create connections, as today. The rules for addresses are in 
 never from disk, so a path or link inside the repository cannot reach the server's own files. One card may have at most
 1 MB. YAML aliases are limited. The token never appears in a log or message.
 
-## Sketches (to confirm at the start of DELIVER)
+## Sketches (confirmed by the maintainer, 2026-12-31)
 
 Connection, same form as the other trackers:
 
@@ -137,6 +137,7 @@ Unit set-up, the existing picker with its own noun:
 | Loading | the picker's existing spinner |
 | No workflow file | "No workflow file found in this repository." |
 | Cannot be read | "The repository was not found, or the token has no access to it." |
+| Repository in the SHA-256 format | "This repository uses git's SHA-256 format, which Lighthouse cannot read yet. Use a repository in the SHA-1 format." |
 | Invalid workflow file | "features/workflow.md cannot be used: state 'next' has no category." |
 | Refresh fails | the last good data stays; the refresh history shows the failure, as today |
 | Unreadable cards | in the refresh history: "2 cards could not be read: LH1-12 (status differs from its last move), LH1-40 (no title)." |
