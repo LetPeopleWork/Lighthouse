@@ -2,7 +2,461 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P2
+
+```text
+An admin asks a connection to a repository with two workflow files and one prose file of the same name for its workflows, and for one of them.
+```
+
+```text
+Exactly the two workflow files are offered, by path and key. The chosen one gives its path, no item types and its states as to do, doing and done, a retired state included.
+```
+
+```text
+The user sets up a unit by choosing a workflow.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AUnitShowsItsCardsTest\.cs
+
+A\_workflow\_file\_is\_offered\_as\_a\_board\_with\_its\_states\_in\_three\_groups
+
+```text
+The order of the offered files changes.
+```
+
+###### Obligations
+
 None.
+
+##### Covers
+
+P2
+
+```text
+A unit on the lowest level that reads one workflow file is refreshed.
+```
+
+```text
+Its cards are stored with title, type, state, parent, labels, and started and closed by the last move into doing and done. A card in a state the unit does not list and cards of other workflow files are left out.
+```
+
+```text
+The unit shows its cards with correct dates.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AUnitShowsItsCardsTest\.cs
+
+A\_refresh\_shows\_every\_card\_with\_the\_dates\_its\_moves\_give\_and\_leaves\_out\_a\_state\_the\_unit\_does\_not\_list
+
+```text
+Other fields of an item change.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+After a refresh one card is deleted and one moves to a state the unit does not list; the unit is refreshed again.
+```
+
+```text
+Both items are gone and the third is unchanged.
+```
+
+```text
+Work that no longer exists disappears.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AUnitShowsItsCardsTest\.cs
+
+A\_card\_that\_is\_gone\_or\_moved\_to\_a\_state\_the\_unit\_does\_not\_list\_leaves\_the\_unit
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+After a refresh the host refuses, or the workflow file is gone or broken, or the cards folder is gone; the unit is refreshed again.
+```
+
+```text
+The refresh history shows a failure, every stored item is unchanged, and the reason is told in the confirmed words where there are any.
+```
+
+```text
+A failed read never costs the user stored work.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AUnitShowsItsCardsTest\.cs
+
+A\_refresh\_that\_cannot\_read\_the\_repository\_as\_a\_whole\_fails\_and\_changes\_no\_item
+
+```text
+The words for a missing cards folder change; none are confirmed.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P3
+
+```text
+One card gets a wrong status, or a header nobody can read, while another card is deleted and a third moves on; the unit is refreshed.
+```
+
+```text
+The item of the unreadable card stays and the third card is updated. The deleted card leaves the unit in the first case and stays in the second, because an ID is in doubt.
+```
+
+```text
+A typing error deletes nothing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AUnitShowsItsCardsTest\.cs
+
+A\_card\_that\_cannot\_be\_read\_keeps\_its\_item\_and\_the\_other\_cards\_still\_change
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+An admin checks a repository with cards on the default branch, and one with cards on a named branch only.
+```
+
+```text
+Both checks succeed.
+```
+
+```text
+The admin can connect the repository.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AConnectionToACardRepositoryTest\.cs
+
+A\_repository\_with\_cards\_can\_be\_connected
+
+```text
+The sentence of a successful check changes.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+An admin checks an address with no repository, a web page, a repository without a workflow file, and one in the SHA-256 format.
+```
+
+```text
+Each check is refused with its confirmed sentence.
+```
+
+```text
+The admin learns what to change.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AConnectionToACardRepositoryTest\.cs
+
+A\_repository\_that\_cannot\_be\_used\_is\_refused\_with\_the\_reason\_in\_plain\_words
+
+```text
+Code or technical details of the refusal change.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+An admin checks an http address together with an access token.
+```
+
+```text
+The check is refused with a reason, the server receives no request at all, and neither the answer nor the log at any level holds the token.
+```
+
+```text
+The token never leaves Lighthouse unencrypted.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AConnectionToACardRepositoryTest\.cs
+
+A\_token\_is\_not\_sent\_to\_an\_address\_without\_encryption\_and\_is\_repeated\_nowhere
+
+```text
+The words of the refusal change; none are confirmed.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A server with Preview__KanbanAsCode on is asked for its trackers over GraphQL and over REST.
+```
+
+```text
+Both name the tracker with the two confirmed ways in and their fields; GraphQL also says it reaches the lowest level only.
+```
+
+```text
+An admin can choose Kanban as Code.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AHiddenTrackerTest\.cs
+
+A\_server\_with\_the\_setting\_on\_offers\_both\_ways\_to\_reach\_a\_repository\_for\_the\_lowest\_level
+
+```text
+The keys of the ways in and of the fields are others.
+```
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+A server without the setting is asked for its trackers, and somebody checks and creates a connection by the name of the tracker.
+```
+
+```text
+Neither list names the tracker. Check and create answer that it is not available on this server, nothing is stored and no request is sent.
+```
+
+```text
+The unfinished tracker stays hidden.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AHiddenTrackerTest\.cs
+
+A\_server\_without\_the\_setting\_neither\_offers\_the\_tracker\_nor\_lets\_anyone\_check\_or\_create\_a\_connection
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+With the setting off, an admin checks a stored connection with a changed address.
+```
+
+```text
+The check succeeds.
+```
+
+```text
+Who already uses the tracker can follow a repository that moved.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AHiddenTrackerTest\.cs
+
+A\_stored\_connection\_can\_still\_be\_checked\_at\_a\_new\_address\_after\_the\_setting\_was\_switched\_off
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+With the setting off, a unit on a stored connection is refreshed.
+```
+
+```text
+The unit shows its card.
+```
+
+```text
+Switching the setting off takes nothing away.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AHiddenTrackerTest\.cs
+
+A\_unit\_still\_shows\_its\_cards\_after\_the\_setting\_was\_switched\_off
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+An admin picks Kanban as Code for a new connection and then the way in with a token.
+```
+
+```text
+The form shows Access, Repository URL and Branch (optional); the hidden Access token field appears only with the second way in.
+```
+
+```text
+The form is the confirmed one.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Connections\/Edit\/kanbanAsCodeConnection\.test\.tsx
+
+asks for access\, address and branch\, and for a token only when the repository needs one
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+A user opens the picker of a unit on a Kanban as Code connection.
+```
+
+```text
+The button and the dialog say Select Workflow and the field is called Workflow.
+```
+
+```text
+The user reads the word of this tracker, not Board.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Connections\/Edit\/kanbanAsCodeConnection\.test\.tsx
+
+lets a unit select a workflow and calls it that in the picker
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+An admin opens a stored connection while the list of trackers is without its tracker, changes the branch and saves.
+```
+
+```text
+The page shows access, address, branch and an empty token field, and the save sends the new branch.
+```
+
+```text
+A stored connection can still be edited.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Connections\/Edit\/EditConnection\.hiddenTracker\.test\.tsx
+
+still shows and saves a stored connection when the server no longer offers its tracker
+
+None.
+
+###### Obligations
+
 
 ## Expectations
 

@@ -271,6 +271,8 @@ Unit set-up, the existing picker with its own noun:
 |---|---|
 | Loading | the picker's existing spinner |
 | No workflow file | "No workflow file found in this repository." |
+| No folder with cards | "No cards were found in 'features/cards', the folder named in features/workflow.md." |
+| Token with an `http` address | "An access token is only sent over https. Enter an address that starts with https://." |
 | Cannot be read | "The repository was not found, or the token has no access to it." |
 | Repository in the SHA-256 format | "This repository uses git's SHA-256 format, which Lighthouse cannot read yet. Use a repository in the SHA-1 format." |
 | Invalid workflow file | "features/workflow.md cannot be used: state 'next' has no category." |

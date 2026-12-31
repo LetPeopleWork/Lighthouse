@@ -1,10 +1,246 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F445",
+"test": "A_workflow_file_is_offered_as_a_board_with_its_states_in_three_groups",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsItsCardsTest.cs"
+},
+"expected": "F443",
+"stimulus": "F442",
+"user_result": "F444"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"still_passes_if": "F449",
+"test": "A_refresh_shows_every_card_with_the_dates_its_moves_give_and_leaves_out_a_state_the_unit_does_not_list",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsItsCardsTest.cs"
+},
+"expected": "F447",
+"stimulus": "F446",
+"user_result": "F448"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "A_card_that_is_gone_or_moved_to_a_state_the_unit_does_not_list_leaves_the_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsItsCardsTest.cs"
+},
+"expected": "F451",
+"stimulus": "F450",
+"user_result": "F452"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"still_passes_if": "F456",
+"test": "A_refresh_that_cannot_read_the_repository_as_a_whole_fails_and_changes_no_item",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsItsCardsTest.cs"
+},
+"expected": "F454",
+"stimulus": "F453",
+"user_result": "F455"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1"
+],
+"test": "A_card_that_cannot_be_read_keeps_its_item_and_the_other_cards_still_change",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsItsCardsTest.cs"
+},
+"expected": "F458",
+"stimulus": "F457",
+"user_result": "F459"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F463",
+"test": "A_repository_with_cards_can_be_connected",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AConnectionToACardRepositoryTest.cs"
+},
+"expected": "F461",
+"stimulus": "F460",
+"user_result": "F462"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F467",
+"test": "A_repository_that_cannot_be_used_is_refused_with_the_reason_in_plain_words",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AConnectionToACardRepositoryTest.cs"
+},
+"expected": "F465",
+"stimulus": "F464",
+"user_result": "F466"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5"
+],
+"still_passes_if": "F471",
+"test": "A_token_is_not_sent_to_an_address_without_encryption_and_is_repeated_nowhere",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AConnectionToACardRepositoryTest.cs"
+},
+"expected": "F469",
+"stimulus": "F468",
+"user_result": "F470"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"still_passes_if": "F475",
+"test": "A_server_with_the_setting_on_offers_both_ways_to_reach_a_repository_for_the_lowest_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs"
+},
+"expected": "F473",
+"stimulus": "F472",
+"user_result": "F474"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"test": "A_server_without_the_setting_neither_offers_the_tracker_nor_lets_anyone_check_or_create_a_connection",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs"
+},
+"expected": "F477",
+"stimulus": "F476",
+"user_result": "F478"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"test": "A_stored_connection_can_still_be_checked_at_a_new_address_after_the_setting_was_switched_off",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs"
+},
+"expected": "F480",
+"stimulus": "F479",
+"user_result": "F481"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"test": "A_unit_still_shows_its_cards_after_the_setting_was_switched_off",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs"
+},
+"expected": "F483",
+"stimulus": "F482",
+"user_result": "F484"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "asks for access, address and branch, and for a token only when the repository needs one",
+"test_path": "Lighthouse.Frontend/src/pages/Connections/Edit/kanbanAsCodeConnection.test.tsx"
+},
+"expected": "F486",
+"stimulus": "F485",
+"user_result": "F487"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "lets a unit select a workflow and calls it that in the picker",
+"test_path": "Lighthouse.Frontend/src/pages/Connections/Edit/kanbanAsCodeConnection.test.tsx"
+},
+"expected": "F489",
+"stimulus": "F488",
+"user_result": "F490"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6"
+],
+"test": "still shows and saves a stored connection when the server no longer offers its tracker",
+"test_path": "Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.hiddenTracker.test.tsx"
+},
+"expected": "F492",
+"stimulus": "F491",
+"user_result": "F493"
+}
+]
+},
 "counters": {
 "B": 7,
 "C": 4,
 "D": 12,
 "E": 16,
-"F": 441,
+"F": 493,
 "K": 8,
 "L": 7,
 "N": 10,
@@ -3005,11 +3241,63 @@
 "F44": "IConnectionStore and the item stores, unchanged",
 "F440": "Only names trackers to add when no connection fits; a hidden one must not be named",
 "F441": "Offers the stored connections by their own highestPlace and does not read the list of trackers",
+"F442": "An admin asks a connection to a repository with two workflow files and one prose file of the same name for its workflows, and for one of them.",
+"F443": "Exactly the two workflow files are offered, by path and key. The chosen one gives its path, no item types and its states as to do, doing and done, a retired state included.",
+"F444": "The user sets up a unit by choosing a workflow.",
+"F445": "The order of the offered files changes.",
+"F446": "A unit on the lowest level that reads one workflow file is refreshed.",
+"F447": "Its cards are stored with title, type, state, parent, labels, and started and closed by the last move into doing and done. A card in a state the unit does not list and cards of other workflow files are left out.",
+"F448": "The unit shows its cards with correct dates.",
+"F449": "Other fields of an item change.",
 "F45": "Adapters reach Application, Contracts and Domain of Tracker integration; Domain/Cards reaches the kernel and the base library only; Work Items and Organisation set-up reach Tracker integration through Contracts only",
+"F450": "After a refresh one card is deleted and one moves to a state the unit does not list; the unit is refreshed again.",
+"F451": "Both items are gone and the third is unchanged.",
+"F452": "Work that no longer exists disappears.",
+"F453": "After a refresh the host refuses, or the workflow file is gone or broken, or the cards folder is gone; the unit is refreshed again.",
+"F454": "The refresh history shows a failure, every stored item is unchanged, and the reason is told in the confirmed words where there are any.",
+"F455": "A failed read never costs the user stored work.",
+"F456": "The words for a missing cards folder change; none are confirmed.",
+"F457": "One card gets a wrong status, or a header nobody can read, while another card is deleted and a third moves on; the unit is refreshed.",
+"F458": "The item of the unreadable card stays and the third card is updated. The deleted card leaves the unit in the first case and stays in the second, because an ID is in doubt.",
+"F459": "A typing error deletes nothing.",
 "F46": "The host is silent, slow, down, or sends more than the limit",
+"F460": "An admin checks a repository with cards on the default branch, and one with cards on a named branch only.",
+"F461": "Both checks succeed.",
+"F462": "The admin can connect the repository.",
+"F463": "The sentence of a successful check changes.",
+"F464": "An admin checks an address with no repository, a web page, a repository without a workflow file, and one in the SHA-256 format.",
+"F465": "Each check is refused with its confirmed sentence.",
+"F466": "The admin learns what to change.",
+"F467": "Code or technical details of the refusal change.",
+"F468": "An admin checks an http address together with an access token.",
+"F469": "The check is refused with a reason, the server receives no request at all, and neither the answer nor the log at any level holds the token.",
 "F47": "The message names the limit or that there was no answer; the stored items stay",
+"F470": "The token never leaves Lighthouse unencrypted.",
+"F471": "The words of the refusal change; none are confirmed.",
+"F472": "A server with Preview__KanbanAsCode on is asked for its trackers over GraphQL and over REST.",
+"F473": "Both name the tracker with the two confirmed ways in and their fields; GraphQL also says it reaches the lowest level only.",
+"F474": "An admin can choose Kanban as Code.",
+"F475": "The keys of the ways in and of the fields are others.",
+"F476": "A server without the setting is asked for its trackers, and somebody checks and creates a connection by the name of the tracker.",
+"F477": "Neither list names the tracker. Check and create answer that it is not available on this server, nothing is stored and no request is sent.",
+"F478": "The unfinished tracker stays hidden.",
+"F479": "With the setting off, an admin checks a stored connection with a changed address.",
 "F48": "The host refuses, does not know the repository, or redirects to a sign-in page",
+"F480": "The check succeeds.",
+"F481": "Who already uses the tracker can follow a repository that moved.",
+"F482": "With the setting off, a unit on a stored connection is refreshed.",
+"F483": "The unit shows its card.",
+"F484": "Switching the setting off takes nothing away.",
+"F485": "An admin picks Kanban as Code for a new connection and then the way in with a token.",
+"F486": "The form shows Access, Repository URL and Branch (optional); the hidden Access token field appears only with the second way in.",
+"F487": "The form is the confirmed one.",
+"F488": "A user opens the picker of a unit on a Kanban as Code connection.",
+"F489": "The button and the dialog say Select Workflow and the field is called Workflow.",
 "F49": "One message: not found, or the token has no access",
+"F490": "The user reads the word of this tracker, not Board.",
+"F491": "An admin opens a stored connection while the list of trackers is without its tracker, changes the branch and saves.",
+"F492": "The page shows access, address, branch and an empty token field, and the save sends the new branch.",
+"F493": "A stored connection can still be edited.",
 "F50": "The repository moved",
 "F52": "The repository uses the SHA-256 format",
 "F53": "The sentence of the sketch",
