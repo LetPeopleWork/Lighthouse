@@ -1,0 +1,13 @@
+language js
+
+`import type { $_ } from $source` as $types where {
+	$program <: contains `import { $names } from $source` as $values where {
+		$values <: not $types,
+		$names <: contains r"type\s+\w+"
+	},
+	register_diagnostic(
+		span = $types,
+		message = "Sonar S3863: this module is imported twice. Put the types into the other import: `import { value, type Name } from ...`.",
+		severity = "error"
+	)
+}

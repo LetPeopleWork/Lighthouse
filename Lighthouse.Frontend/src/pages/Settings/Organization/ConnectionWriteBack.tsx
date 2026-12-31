@@ -7,8 +7,8 @@ import type {
 	IWriteBackMappingDefinition,
 	WriteBackAppliesTo,
 } from "../../../models/WorkTracking/WriteBackMappingDefinition";
-import type { MappedConnection } from "../../../modules/connections";
 import {
+	type MappedConnection,
 	mappingsOfLevel,
 	showsWriteBack,
 	targetFields,

@@ -2,8 +2,8 @@ import { renderHook } from "@testing-library/react";
 import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { PrintPageState } from "./printPageState";
-import type { PrintEffectPort } from "./usePrintOnce";
 import {
+	type PrintEffectPort,
 	type PrintFailureLook,
 	type PrintOnceInputs,
 	type PrintOutcome,

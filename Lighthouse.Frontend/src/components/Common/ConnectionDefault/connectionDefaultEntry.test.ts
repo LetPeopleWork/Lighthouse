@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { IBaseSettings } from "../../../models/Common/BaseSettings";
-import type { IConnectionDefaults } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import {
 	type ConnectionDefaultName,
+	type IConnectionDefaults,
 	WorkTrackingSystemConnection,
 	type WorkTrackingSystemType,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
