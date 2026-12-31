@@ -417,6 +417,10 @@ E7, E8 and E13 are met now. E9 is unmet only in the part the maintainer accepted
 - **E19:** nobody had seen the admin of a unit choose and save a connection. The `rights` topic shows it now: chosen, saved, still there after a reload, and stored.
 - The admin of a unit does not get the board picker; only a System Admin does, as before.
 
+**Maintainer decision (2026-12-31): push without another round.** The three open points (E1, E18, E19) are accepted as they are. The last recorded examination stays rejected; no further one was run.
+
+**Mutation after the slice runs:** the only production code changed since then is the last catch of `ValidateConnection` in the Azure DevOps connector. It was mutated by hand (the reason left out: its test fails), not with Stryker.
+
 ### Real trackers (maintainer, 2026-12-30)
 
 - **The existing Playwright specs that use a live tracker are the proof for real trackers**, not the OAuth one: `ado`, `jira`, `linear`, `servicenow`, and `csv` with them. The page objects
