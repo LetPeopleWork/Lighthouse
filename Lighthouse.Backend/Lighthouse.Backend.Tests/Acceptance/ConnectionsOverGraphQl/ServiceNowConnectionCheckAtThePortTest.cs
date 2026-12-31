@@ -11,7 +11,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moq;
 
 namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
 {
@@ -69,8 +68,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
         private async Task<ObjectResult> WhenTheWizardAsksFor(string? board)
         {
             using var scope = TheHarness.NewScope();
-            var wizard = ActivatorUtilities.CreateInstance<WizardsController>(
-                scope.ServiceProvider, Mock.Of<IJiraWorkTrackingConnector>(), Mock.Of<IAzureDevOpsWorkTrackingConnector>(), Mock.Of<ILinearWorkTrackingConnector>());
+            var wizard = ActivatorUtilities.CreateInstance<WizardsController>(scope.ServiceProvider);
             return (ObjectResult)(board is null ? (await wizard.GetBoards(Stored)).Result! : (await wizard.GetBoardInformation(Stored, board)).Result!);
         }
     }

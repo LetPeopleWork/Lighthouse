@@ -101,6 +101,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
             linear = new Mock<ILinearWorkTrackingConnector>();
             serviceNow = new Mock<IServiceNowWorkTrackingConnector>();
             withoutBoards = new Mock<IWorkTrackingConnector>();
+            jira.Setup(one => one.GetPredefinedAdditionalFields(It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
+            azureDevOps.Setup(one => one.GetPredefinedAdditionalFields(It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
+            linear.Setup(one => one.GetPredefinedAdditionalFields(It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
+            serviceNow.Setup(one => one.GetPredefinedAdditionalFields(It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
+            withoutBoards.Setup(one => one.GetPredefinedAdditionalFields(It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
             clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
             commands = new CommandsCounted();
 
