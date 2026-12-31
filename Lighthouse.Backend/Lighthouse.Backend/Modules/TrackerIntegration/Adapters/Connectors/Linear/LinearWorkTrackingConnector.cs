@@ -25,7 +25,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
         private const string UnknownStateIdentifier = "Unknown";
         private const string IssueTypeIdentifier = "Issue";
         private const string ProjectTypeIdentifier = "Project";
-        private const string InitiativeTypeIdentifier = "Initiative";
         private const string ProjectStatusEntryType = "status";
         private const int HistoryPageSize = 25;
 
@@ -118,7 +117,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
             }
 
             var states = portfolio.Portfolio.AllStates.ToList();
-            var featuresWithInitiative = 0;
 
             foreach (var linearProject in projects)
             {
@@ -129,83 +127,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
                     continue;
                 }
 
-                var feature = CreateFeatureFromProject(linearProject, portfolio.Portfolio);
-                features.Add(feature);
-
-                if (!string.IsNullOrEmpty(feature.ParentReferenceId))
-                {
-                    featuresWithInitiative++;
-                }
+                features.Add(CreateFeatureFromProject(linearProject, portfolio.Portfolio));
             }
 
             logger.LogInformation(
-                "Created {Count} features from Linear projects for portfolio {ProjectName} ({WithInitiative} linked to initiatives)",
-                features.Count, portfolio.Portfolio.Name, featuresWithInitiative);
+                "Created {Count} features from Linear projects for portfolio {ProjectName}",
+                features.Count, portfolio.Portfolio.Name);
 
             return features;
-        }
-
-        public async Task<List<Feature>> GetParentFeaturesDetails(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
-        {
-            logger.LogInformation("Getting Parent Features (initiatives) for Linear portfolio {ProjectName}", portfolio.Portfolio.Name);
-
-            var parentFeatures = new List<Feature>();
-            var parentIdList = parentFeatureIds.ToList();
-            var initiativesHydrated = 0;
-            var initiativesFailed = 0;
-
-            foreach (var parentFeatureId in parentIdList)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                try
-                {
-                    var initiative = await GetInitiativeById(portfolio.Connection, parentFeatureId, cancellationToken);
-
-                    if (initiative != null)
-                    {
-                        var parentFeature = new Feature
-                        {
-                            ReferenceId = initiative.Id,
-                            Name = initiative.Name,
-                            Type = InitiativeTypeIdentifier,
-                            State = portfolio.Portfolio.MapRawStateToMappedName(initiative.Status ?? UnknownStateIdentifier),
-                            StateCategory = StateCategories.Unknown,
-                            Url = initiative.Url ?? string.Empty,
-                            ParentReferenceId = string.Empty,
-                            Order = initiative.SortOrder.ToString(),
-                            CreatedDate = initiative.CreatedAt,
-                            StartedDate = initiative.StartedAt,
-                            ClosedDate = initiative.CompletedAt,
-                        };
-
-                        parentFeatures.Add(parentFeature);
-                        initiativesHydrated++;
-                    }
-                    else
-                    {
-                        logger.LogDebug("Initiative {InitiativeId} not found or inaccessible for portfolio {ProjectName}", parentFeatureId, portfolio.Portfolio.Name);
-                        initiativesFailed++;
-                    }
-                }
-                // A cancel is not an initiative that could not be fetched. Caught below it is counted as a
-                // failure and the walk moves on to the next one, which is how a stopped refresh keeps going.
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    logger.LogDebug(ex, "Failed to fetch initiative {InitiativeId} for portfolio {ProjectName}", parentFeatureId, portfolio.Portfolio.Name);
-                    initiativesFailed++;
-                }
-            }
-
-            logger.LogInformation(
-                "Initiative hydration for portfolio {ProjectName}: {Total} requested, {Hydrated} resolved, {Failed} failed",
-                portfolio.Portfolio.Name, parentIdList.Count, initiativesHydrated, initiativesFailed);
-
-            return parentFeatures;
         }
 
         public async Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection)
@@ -406,8 +335,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
             var state = projectNode.Status?.Name ?? UnknownStateIdentifier;
             var stateCategory = portfolio.MapStateToStateCategory(state);
 
-            var initiativeId = projectNode.Initiatives?.Nodes?.FirstOrDefault()?.Id ?? string.Empty;
-
             return new Feature(TheProjectsItWaitsOn(projectNode))
             {
                 ReferenceId = projectNode.Id,
@@ -416,7 +343,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
                 State = portfolio.MapRawStateToMappedName(state),
                 StateCategory = stateCategory,
                 Url = projectNode.Url ?? string.Empty,
-                ParentReferenceId = initiativeId,
                 Order = projectNode.SortOrder.ToString(),
                 CreatedDate = projectNode.CreatedAt,
                 StartedDate = projectNode.StartDate,
@@ -545,14 +471,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
             }, cancellationToken);
 
             return historyFieldRejected ? null : projects;
-        }
-
-        private async Task<InitiativeNode?> GetInitiativeById(
-            WorkTrackingSystemConnection connection, string initiativeId, CancellationToken cancellationToken)
-        {
-            var query = GetInitiativeByIdQuery(initiativeId);
-            var response = await SendQuery<InitiativeResponse>(connection, query, cancellationToken);
-            return response?.Initiative;
         }
 
         private async Task<string?> ResolveTeamIdByName(
@@ -791,12 +709,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
                         createdAt
                         startDate
                         completedAt
-                        initiatives(first: 10) {{
-                            nodes {{
-                                id
-                                name
-                            }}
-                        }}
                         inverseRelations(first: {ProjectRelationPageSize}) {{
                             nodes {{
                                 project {{
@@ -843,23 +755,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
                             }}
                         }}
                     }}", type, cursorParam);
-        }
-
-        private static string GetInitiativeByIdQuery(string initiativeId)
-        {
-            return $@"
-                    query {{
-                        initiative(id: ""{initiativeId}"") {{
-                            id
-                            name
-                            status
-                            url
-                            sortOrder
-                            createdAt
-                            startedAt
-                            completedAt
-                        }}
-                    }}";
         }
 
         private static string GetTeamDetailQuery(string teamId)

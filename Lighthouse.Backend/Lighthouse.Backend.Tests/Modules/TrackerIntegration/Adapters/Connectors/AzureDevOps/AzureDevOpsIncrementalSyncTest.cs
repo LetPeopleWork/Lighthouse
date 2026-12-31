@@ -266,23 +266,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        public async Task SweepParentFeatures_AsksForTheSameKeysTheParentDetailFetchAsksFor()
-        {
-            var (subject, portfolio, ado) = AnAzureDevOpsPortfolioThatHolds(TheItemThatMoved, 3);
-            var parentIds = TheTwoIdsAskedFor.Select(id => $"{id}").ToList();
-
-            await subject.GetParentFeaturesDetails(portfolio.OnItsConnection(), parentIds, CancellationToken.None);
-            var whatTheDetailFetchAsked = ado.WiqlQueries[^1];
-            ado.WiqlQueries.Clear();
-
-            await subject.SweepParentFeatures(portfolio.OnItsConnection(), parentIds, CancellationToken.None);
-
-            Assert.That(ado.WiqlQueries, Has.One.EqualTo(whatTheDetailFetchAsked),
-                "A stored parent key the sweep does not answer for is downloaded rather than removed, so a "
-                + "parent sweep asking a narrower question quietly downloads every parent every cycle.");
-        }
-
-        [Test]
         public async Task GetWorkItemsForTeam_ByReferenceId_DownloadsExactlyTheIdsItWasAskedFor()
         {
             var (subject, team, ado) = AnAzureDevOpsThatHolds(TheItemThatMoved, TheItemThatDidNot, 3);

@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
             // Its tables carry no parent record that work could roll up over.
             WorkTrackingSystems.ServiceNow => new UpTo(LevelPosition.Leaf),
 
-            // Issues and the projects above them; an initiative is only shown as a project's parent, it is not a level.
+            // Issues and the projects above them; its initiatives are not read.
             WorkTrackingSystems.Linear => new UpTo(LevelPosition.RightAboveTheLeaf),
 
             // Parent links, or the parent column of a file, reach any depth.

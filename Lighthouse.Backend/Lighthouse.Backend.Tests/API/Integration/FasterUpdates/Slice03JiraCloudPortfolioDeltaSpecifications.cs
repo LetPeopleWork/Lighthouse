@@ -14,8 +14,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
     ///
     /// Backend-observable contract: the Feature query is still enumerated in full every cycle, so
     /// <c>removed = stored − scanned</c> keeps today's meaning (D2); full Feature payloads are downloaded
-    /// only for records whose remote change stamp differs from the stored one (D12); the parent-Feature
-    /// path sweeps the keys the portfolio STORES and downloads only the parents that moved; a Feature that
+    /// only for records whose remote change stamp differs from the stored one (D12); a Feature that
     /// did not move keeps its portfolio claim, its history and its open blocked spells; and remaining
     /// work, extrapolation, the percentile default size and the forecast trigger recompute every cycle
     /// regardless of mode (D9).
@@ -31,10 +30,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         private const string FetchedField = "fetched=";
 
         private const string TheScansRefusal = "The identity scan was refused by the work tracking system";
-        private const string TheParentScansRefusal = "The parent identity scan was refused by the work tracking system";
 
-        private const string TheParentFeature = "PARENT-1";
-        private const string TheParentsNewName = "The parent feature, renamed";
         private const string TheDeliveredFeature = "FEAT-1";
         private const string TheDepartingFeature = "FEAT-3";
 
@@ -54,12 +50,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
 
             return portfolio;
         }
-
-        /// <summary>
-        /// A Jira Data Center portfolio, in effect: the connector answers that it cannot be swept, so every
-        /// refresh of it downloads the whole query.
-        /// </summary>
-        private SeededPortfolio GivenAPortfolioWhoseTrackerRefusesToBeScanned() => SeedAPortfolio();
 
         private (SeededPortfolio First, SeededPortfolio Second) GivenTwoUpperUnitsThatReadTheSameItems()
         {
@@ -114,15 +104,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         /// </summary>
         private void GivenAThirdFeatureStartsBeingReturnedByTheQuery() => GivenTheTrackerHoldsThreeFeatures();
 
-        private void GivenTheTrackerHoldsTwoFeaturesUnderOneParent()
-        {
-            TheTrackerHoldsFeatures(
-                new RemoteRecord("FEAT-1", AWhileAgo) { ParentReferenceId = TheParentFeature },
-                new RemoteRecord("FEAT-2", AWhileAgo) { ParentReferenceId = TheParentFeature });
-
-            TheTrackerHoldsParentFeatures(new RemoteRecord(TheParentFeature, AWhileAgo) { Name = "The parent feature" });
-        }
-
         private void GivenTheTrackerHoldsOneFeatureWithNoWorkOnItYet()
             => TheTrackerHoldsFeatures(new RemoteRecord(TheDeliveredFeature, AWhileAgo) { Name = "The feature being delivered" });
 
@@ -147,17 +128,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         private void GivenOneFeatureLeftTheQuery(string referenceId) => OnTheTrackerTheFeatureIsGone(referenceId);
 
         private void GivenTheFeatureScanFails() => TheFeatureScanFails(new InvalidOperationException(TheScansRefusal));
-
-        private void GivenTheParentFeatureScanFails() => TheParentFeatureScanFails(new InvalidOperationException(TheParentScansRefusal));
-
-        /// <summary>
-        /// The parent's own record moves while both its children stay exactly where they were. Nothing on
-        /// the Feature side of the cycle can report this, which is why the parent half sweeps at all.
-        /// </summary>
-        private void GivenTheParentFeatureWasRenamedOnTheTracker()
-            => OnTheTrackerTheParentFeatureChanges(TheParentFeature, AWhileAgo.AddHours(1), name: TheParentsNewName);
-
-        private void GivenTheParentFeatureQueryStoppedAnsweringForIt() => OnTheTrackerTheParentFeatureIsGone(TheParentFeature);
 
         /// <summary>
         /// A Feature that has been blocked in this portfolio since before the cycle under test. A spell is
@@ -230,40 +200,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                 + "cycle has refreshed it, the other upper unit's cycle finds it current and must not pay for it a second "
                 + "time. Requested: " + RenderFeatureDownloads());
 
-        private void ThenTheParentFeaturesWereScannedFor(params string[] parentReferenceIds)
-        {
-            Assert.That(ParentFeatureScans, Has.Count.EqualTo(1),
-                "The parent path is a keyed query, so its scan is that same query asking only for identity. Scans: "
-                + RenderParentScans());
-
-            Assert.That(ParentFeatureScans[0], Is.EquivalentTo(parentReferenceIds),
-                "The parent key list is derived from what the portfolio STORES. Derived from what this cycle fetched it "
-                + "shrinks to nothing on a quiet cycle, and the parents drop out without a single other assertion noticing. "
-                + "Scanned: " + RenderParentScans());
-        }
-
-        private void ThenNoParentFeatureWasDownloaded()
-            => Assert.That(ParentFeatureDownloads, Is.Empty,
-                "No child moved, so no parent moved either - and a keyed query for an empty key set still costs a remote "
-                + "round trip on every quiet cycle, which is the cost this epic exists to remove. Requested: "
-                + RenderParentDownloads());
-
-        private void ThenTheParentFeaturesWereNeverScanned()
-            => Assert.That(ParentFeatureScans, Is.Empty,
-                "The connector said its query cannot be swept, and the parent half has to take that answer just as the "
-                + "Feature half does. A scan issued here is a remote round trip against a query that cannot be enumerated "
-                + "reliably, and it costs the same whether or not the answer is then used. Scans: " + RenderParentScans());
-
-        private void ThenTheParentFeaturesWereDownloaded(params string[] parentReferenceIds)
-        {
-            Assert.That(ParentFeatureDownloads, Has.Count.EqualTo(1),
-                "One cycle asks for the parent payloads once. Requests: " + RenderParentDownloads());
-
-            Assert.That(ParentFeatureDownloads[0], Is.EquivalentTo(parentReferenceIds),
-                "A parent this cycle had to fetch and did not is a parent whose stored copy is now wrong, and nothing "
-                + "later in the cycle re-reads it. Requested: " + RenderParentDownloads());
-        }
-
         // --- Then: what the operator reads and what was recorded ---
 
         private void ThenTheOperatorSeesACheaperUpdate(int scanned, int fetched)
@@ -303,12 +239,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         private void ThenTheOperatorIsToldTheScanFailed()
             => Assert.That(CapturedLogs.AtOrAbove(LogEventLevel.Warning), Has.One.Contains(TheScansRefusal),
                 "Falling back silently means nobody ever learns the cheaper path stopped working. Lines: "
-                + string.Join(" | ", CapturedLogs.AtOrAbove(LogEventLevel.Warning)));
-
-        private void ThenTheOperatorIsToldTheParentScanFailed()
-            => Assert.That(CapturedLogs.AtOrAbove(LogEventLevel.Warning), Has.One.Contains(TheParentScansRefusal),
-                "The parent half falls back on its own and has to say so on its own - the Feature half's line says nothing "
-                + "about the parents, so a silent parent fallback is a saving quietly handed back. Lines: "
                 + string.Join(" | ", CapturedLogs.AtOrAbove(LogEventLevel.Warning)));
 
         // --- Then: what the portfolio still holds ---
@@ -359,38 +289,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                     $"'{feature.ReferenceId}' has no remote change stamp, so the next cycle has nothing to compare and downloads every Feature again.");
             }
         }
-
-        private void ThenTheParentFeatureIsStillStoredAndCurrent(string referenceId)
-        {
-            var parent = TheStoredFeature(referenceId);
-
-            Assert.That(parent, Is.Not.Null,
-                $"'{referenceId}' is a parent of Features the portfolio still holds, so a quiet cycle must not lose it.");
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(parent!.IsParentFeature, Is.True,
-                    "A parent that stops being marked as one re-enters blocked-spell edge detection, which it is deliberately excluded from.");
-                Assert.That(parent.LastChangedRemote, Is.EqualTo(TheTrackersChangeStampForFeature(referenceId)),
-                    "A parent whose stamp is lost is refetched in full on every later cycle - the saving handed straight back.");
-            }
-        }
-
-        private void ThenTheParentFeatureShowsWhatTheTrackerNowSays(string referenceId, string name)
-        {
-            var parent = TheStoredFeature(referenceId);
-
-            Assert.That(parent, Is.Not.Null, $"'{referenceId}' is not stored at all.");
-            Assert.That(parent!.Name, Is.EqualTo(name),
-                "A parent whose own record moved is the one thing the children can never report, so a cycle that skips it "
-                + "leaves the portfolio showing a name, a state and an owner the tracker stopped agreeing with - and every "
-                + "later cheap cycle agrees with the stale copy all over again.");
-        }
-
-        private void ThenTheParentFeatureIsStillStored(string referenceId)
-            => Assert.That(TheStoredFeature(referenceId), Is.Not.Null,
-                $"The keyed query stopped answering for '{referenceId}', which is not the same as the tracker saying it is "
-                + "gone. Parents are excluded from the orphaned-Feature cleanup precisely so that silence cannot delete "
-                + "one, and the Feature half's 'stored minus swept' rule is inverted here for the same reason.");
 
         private void ThenTheUntouchedFeaturesHistoryIsIdenticalTo(string before, StoredFeature feature)
             => Assert.That(TheHistoryOf(feature), Is.EqualTo(before),
@@ -499,12 +397,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
 
         private string RenderFeatureDownloads()
             => string.Join(" / ", FeaturePayloadDownloads.ConvertAll(request => string.Join(",", request)));
-
-        private string RenderParentScans()
-            => string.Join(" / ", ParentFeatureScans.ConvertAll(request => string.Join(",", request)));
-
-        private string RenderParentDownloads()
-            => string.Join(" / ", ParentFeatureDownloads.ConvertAll(request => string.Join(",", request)));
 
         private string TheSummaryLine()
         {

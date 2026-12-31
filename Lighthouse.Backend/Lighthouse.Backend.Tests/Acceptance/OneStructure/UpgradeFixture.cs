@@ -360,9 +360,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             public Task<List<Feature>> GetFeaturesForPortfolio(PortfolioOnItsConnection portfolio, CancellationToken cancellationToken)
                 => Task.FromResult(records.Answer(portfolio.Portfolio, trackerHasTypes).Select(record => new Feature(record)).ToList());
 
-            public Task<List<Feature>> GetParentFeaturesDetails(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
-                => Task.FromResult(new List<Feature>());
-
             public Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection) => Task.FromResult(ConnectionValidationResult.Success());
 
             public Task<ConnectionValidationResult> ValidateTeamSettings(TeamOnItsConnection team) => Task.FromResult(ConnectionValidationResult.Success());

@@ -21,8 +21,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         public async Task<List<Feature>> Settle(Portfolio upperUnit, PortfolioFeatures claimed, IEnumerable<Feature> returned, List<IDomainEvent> events)
         {
             // The whole surviving set, not the downloads: a Feature nobody had to download this cycle is still one this
-            // unit's query returns. A Feature left in no unit is deleted by the orphaned-Feature cleanup the updater runs,
-            // unless a Feature in a unit names it as its parent.
+            // unit's query returns. A Feature left in no unit is deleted by the orphaned-Feature cleanup the updater runs.
             var nowClaimed = featureOrdering.Order(returned).Distinct().ToList();
             claimed.Replace(nowClaimed);
 

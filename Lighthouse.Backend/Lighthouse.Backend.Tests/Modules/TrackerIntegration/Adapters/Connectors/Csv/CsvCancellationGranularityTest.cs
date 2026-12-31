@@ -106,22 +106,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             AssertItStoppedMidUpload(subject);
         }
 
-        [Test]
-        public async Task GetParentFeaturesDetails_CancelledBeforeItStarts_StopsRatherThanAnsweringWithNone()
-        {
-            var subject = AConnectorReadingAnUpload();
-
-            using var alreadyCancelled = new CancellationTokenSource();
-            await alreadyCancelled.CancelAsync();
-
-            Assert.That(
-                async () => await subject.GetParentFeaturesDetails(APortfolioWithAnUpload().OnItsConnection(), ["EPIC-001"], alreadyCancelled.Token),
-                Throws.InstanceOf<OperationCanceledException>(),
-                "A CSV upload has no parent features to fetch, so this answers with none - and answering "
-                + "normally lets a cancelled refresh walk on to its next step, which is what the operator "
-                + "pressed the button to prevent.");
-        }
-
         private static void StopOnceParsingIsUnderWay(RecordedCsvConnector subject, CancellationTokenSource stopping)
         {
             if (subject.Uploads.Count == 1 && subject.Uploads[0].Bites == TheBiteTheCancelArrivesOn)

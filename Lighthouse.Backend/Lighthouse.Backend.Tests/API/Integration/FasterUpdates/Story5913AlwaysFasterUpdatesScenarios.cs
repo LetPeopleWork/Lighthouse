@@ -94,23 +94,5 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             ThenOnlyTheFeaturesThatMovedWereDownloaded("FEAT-2");
             ThenTheRefreshReportedACheaperUpdateOf(portfolio, scanned: 3, fetched: 1);
         }
-
-        // The parent Features decide their own mode, separately from the Features under them, so a
-        // portfolio whose Features went cheap says nothing about whether its parents did.
-        [Test]
-        public async Task The_parent_features_on_an_instance_that_had_faster_updates_off_are_scanned_rather_than_downloaded_after_the_upgrade()
-        {
-            var portfolio = GivenAJiraCloudPortfolioWhoseTrackerCanBeScanned();
-            GivenTheInstanceHadFasterUpdates(HowTheOperatorLeftIt.Off);
-            GivenTheTrackerHoldsTwoFeaturesUnderOneParent();
-            await GivenThePortfolioWasRefreshedBeforeTheUpgrade(portfolio);
-            GivenTheInstanceHasBeenUpgraded();
-
-            await WhenTheScheduledRefreshRuns(portfolio);
-
-            ThenTheParentFeaturesWereScannedFor(TheParentFeature);
-            ThenNoParentFeatureWasDownloaded();
-            ThenTheParentFeatureIsStillStoredAndCurrent(TheParentFeature);
-        }
     }
 }

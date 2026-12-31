@@ -43,8 +43,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         // Offset paging over an unordered query, as Jira Data Center does it, can return the same ReferenceId
         // twice in one fetch. Storing both copies breaks the SingleOrDefault lookups on every later sync, and
         // placing both would count and name one record twice. So every download and every identity scan, for
-        // a Team, a Portfolio's Features and the issues above them alike, keeps the first copy of each under
-        // this one rule and one warning, named after whoever synced.
+        // a Team and a Portfolio's Features alike, keeps the first copy of each under this one rule and one
+        // warning, named after whoever synced.
         public List<T> DeduplicateByReferenceId<T>(List<T> fetchedRecords, string syncedFor, Func<T, string> referenceIdOf)
         {
             var groupedByReferenceId = fetchedRecords.GroupBy(referenceIdOf).ToList();

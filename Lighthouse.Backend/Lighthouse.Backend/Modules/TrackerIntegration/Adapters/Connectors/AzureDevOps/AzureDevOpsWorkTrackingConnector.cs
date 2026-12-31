@@ -176,19 +176,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         public Task<IReadOnlyList<RemoteRecordStamp>> SweepFeaturesForPortfolio(PortfolioOnItsConnection portfolio, CancellationToken cancellationToken)
             => SweepIdentities(portfolio, TheQueryAPortfolioIsFetchedBy(portfolio.Portfolio), $"Portfolio {portfolio.Portfolio.Name}", cancellationToken);
 
-        public async Task<List<Feature>> GetParentFeaturesDetails(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
-        {
-            logger.LogInformation("Getting Parent Features with IDs {ParentFeatureIds} for Project {ProjectName}", string.Join(", ", parentFeatureIds), portfolio.Portfolio.Name);
-
-            var features = await GetFeaturesForPortfolioByQuery(portfolio, TheQueryParentFeaturesAreFetchedBy(parentFeatureIds), cancellationToken);
-
-            logger.LogInformation("Found Parent Features with IDs {ParentFeatureIds}", string.Join(", ", features.Select(f => f.ReferenceId)));
-            return features;
-        }
-
-        public Task<IReadOnlyList<RemoteRecordStamp>> SweepParentFeatures(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
-            => SweepIdentities(portfolio, TheQueryParentFeaturesAreFetchedBy(parentFeatureIds), $"Parent Features of Portfolio {portfolio.Portfolio.Name}", cancellationToken);
-
         /// <summary>
         /// The one sweep every caller goes through. A WIQL answers with ids alone, so the stamps cost a second
         /// read - narrowed to the one field, batched at the size the tracker accepts, and with nothing expanded,
@@ -1620,13 +1607,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
 
         private string TheQueryAPortfolioIsFetchedBy(Portfolio portfolio)
             => PrepareQuery(portfolio.WorkItemTypes, portfolio.AllStates, portfolio.DataRetrievalValue, portfolio.DoneItemsCutoffDays);
-
-        private static string TheQueryParentFeaturesAreFetchedBy(IEnumerable<string> parentFeatureIds)
-        {
-            var whereClause = string.Join(" OR ", parentFeatureIds.Select(id => $"[{AzureDevOpsFieldNames.Id}] = {id}"));
-
-            return $"SELECT [{AzureDevOpsFieldNames.Id}], [{AzureDevOpsFieldNames.State}], [{AzureDevOpsFieldNames.Title}], [{AzureDevOpsFieldNames.StackRank}], [{AzureDevOpsFieldNames.BacklogPriority}] FROM WorkItems WHERE {whereClause}";
-        }
 
         private string PrepareQuery(
             IEnumerable<string> includedWorkItemTypes,

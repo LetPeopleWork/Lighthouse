@@ -10,8 +10,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
 {
     /// <summary>
     /// Deleting a Portfolio cleans up its Features at once, with the same rule the refresh and the start use:
-    /// a Feature it leaves in no Portfolio, and a parent item no Feature in a Portfolio names any more, are gone
-    /// from the Team's Features tab without waiting for another refresh or a restart.
+    /// a Feature it leaves in no unit is gone from the Team's Features tab without waiting for another refresh or a
+    /// restart.
     /// </summary>
     [TestFixture]
     public class PortfolioDeletedOrphanedFeatureCleanupHandlerTest
@@ -31,33 +31,19 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
         }
 
         [Test]
-        public async Task DeletingAPortfolio_RemovesItsFeatureAndThatFeaturesFormerParentFromTheTeamsFeaturesTabAtOnce()
+        public async Task DeletingAPortfolio_RemovesTheFeaturesOnlyItReadFromTheTeamsFeaturesTabAtOnce()
         {
             var team = await store.ATeam("Team");
             var deleted = await store.APortfolio("Deleted Portfolio");
             var other = await store.APortfolio("Other Portfolio");
-            await store.AFormerParentItem(team, "PARENT-1", remainingWork: 4, withAForecast: false);
-            await store.AFeature(team, "CHILD-1", remainingWork: 2, inPortfolios: [deleted], parent: "PARENT-1");
-            await store.AFeature(team, "OTHER-1", remainingWork: 3, inPortfolios: [other]);
+            await store.AFeature(team, "GONE-1", remainingWork: 4, inPortfolios: [deleted]);
+            await store.AFeature(team, "SHARED-1", remainingWork: 2, inPortfolios: [deleted, other]);
+            await store.AFeature(team, "OTHER-1", remainingWork: 3, inPortfolios: [other], parent: "GONE-1");
 
             await ThePortfolioIsDeleted(deleted);
 
-            await TheStoredFeaturesAre("OTHER-1");
-            TheTeamsFeaturesTabShows(team, "OTHER-1");
-        }
-
-        [Test]
-        public async Task DeletingAPortfolio_KeepsAParentItemThatAFeatureInAnotherPortfolioStillNamesAsItsParent()
-        {
-            var team = await store.ATeam("Team");
-            var deleted = await store.APortfolio("Deleted Portfolio");
-            var other = await store.APortfolio("Other Portfolio");
-            await store.AFormerParentItem(team, "PARENT-1", remainingWork: 0, withAForecast: false, inPortfolios: [deleted]);
-            await store.AFeature(team, "CHILD-1", remainingWork: 2, inPortfolios: [other], parent: "PARENT-1");
-
-            await ThePortfolioIsDeleted(deleted);
-
-            await TheStoredFeaturesAre("CHILD-1", "PARENT-1");
+            await TheStoredFeaturesAre("SHARED-1", "OTHER-1");
+            TheTeamsFeaturesTabShows(team, "SHARED-1", "OTHER-1");
         }
 
         private async Task ThePortfolioIsDeleted(Portfolio portfolio)
@@ -76,8 +62,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application.Policies
         {
             Assert.That(await store.StoredFeatures(), Is.EquivalentTo(references),
                 "The Features stored right after the Portfolio deletion are not the ones expected. " +
-                "A Feature is kept only while it is in a Portfolio or while a Feature in a Portfolio names it as its parent, and a deletion must apply that at once, not at the next refresh or start; " +
-                "a Feature that still parents a Feature in another Portfolio must survive the deletion. " +
+                "A Feature is kept only while it is in a unit, and a deletion must apply that at once, not at the next refresh or start; " +
+                "a Feature another unit also reads must survive the deletion. " +
                 "Stop the Portfolio removal from deleting Features itself, publish the deletion event after the save, and let the Work Items reaction run the clean-up.");
         }
 

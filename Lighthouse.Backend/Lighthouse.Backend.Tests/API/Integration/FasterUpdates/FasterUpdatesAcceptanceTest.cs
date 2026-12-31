@@ -183,13 +183,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             ConnectorMock.As<IIncrementalSource>().Setup(c => c.SweepWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
             ConnectorMock.As<IIncrementalSource>().Setup(c => c.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
             ConnectorMock.As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
-            ConnectorMock.As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
             // The portfolio half of the same default. A portfolio whose scenario says
             // nothing about the two-phase path behaves as it always did.
             ConnectorMock.As<IIncrementalSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
             ConnectorMock.As<IIncrementalSource>().Setup(c => c.SweepFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
-            ConnectorMock.As<IIncrementalSource>().Setup(c => c.SweepParentFeatures(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
             ConnectorMock.As<IWriteBackTarget>()
                 .Setup(c => c.WriteFieldsToWorkItems(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<IReadOnlyList<WriteBackFieldUpdate>>()))
                 .ReturnsAsync(new WriteBackResult());
@@ -478,18 +476,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         /// <summary>The reference ids of each by-reference-id Feature download, in order.</summary>
         protected List<List<string>> FeaturePayloadDownloads { get; } = [];
 
-        /// <summary>The keys of each parent-Feature identity sweep, in order.</summary>
-        protected List<List<string>> ParentFeatureScans { get; } = [];
-
-        /// <summary>The keys of each parent-Feature payload download, in order.</summary>
-        protected List<List<string>> ParentFeatureDownloads { get; } = [];
-
         private void ResetTrackerObservations()
         {
             ForgetWhatTheTrackerWasAsked();
             remoteRecords.Clear();
             remoteFeatures.Clear();
-            remoteParentFeatures.Clear();
         }
 
         /// <summary>
@@ -505,8 +496,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             FeatureScansIssued = 0;
             FullFeatureDownloadsIssued = 0;
             FeaturePayloadDownloads.Clear();
-            ParentFeatureScans.Clear();
-            ParentFeatureDownloads.Clear();
         }
 
         /// <summary>When the tracker says the named record last changed.</summary>
@@ -575,13 +564,10 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
 
         private readonly List<RemoteRecord> remoteFeatures = [];
 
-        private readonly List<RemoteRecord> remoteParentFeatures = [];
-
         /// <summary>When the tracker says the named Feature last changed.</summary>
         protected DateTime TheTrackersChangeStampForFeature(string referenceId)
         {
-            var record = remoteFeatures.Find(candidate => candidate.ReferenceId == referenceId)
-                ?? remoteParentFeatures.Find(candidate => candidate.ReferenceId == referenceId);
+            var record = remoteFeatures.Find(candidate => candidate.ReferenceId == referenceId);
             Assert.That(record, Is.Not.Null, $"The tracker does not hold Feature '{referenceId}'.");
 
             return record!.ChangedAt;
@@ -622,37 +608,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                 });
         }
 
-        /// <summary>
-        /// The parent-Feature half. Both phases are keyed queries, so both record which keys they were
-        /// asked for - which is the observation that catches a parent key list derived from what this
-        /// cycle fetched rather than from what is stored.
-        /// </summary>
-        protected void TheTrackerHoldsParentFeatures(params RemoteRecord[] records)
-        {
-            remoteParentFeatures.Clear();
-            remoteParentFeatures.AddRange(records);
-
-            ConnectorMock
-                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((PortfolioOnItsConnection _, IEnumerable<string> parentFeatureIds, CancellationToken _) =>
-                {
-                    var requested = parentFeatureIds.ToList();
-                    ParentFeatureDownloads.Add(requested);
-                    return AsFeatures(remoteParentFeatures.Where(record => requested.Contains(record.ReferenceId)));
-                });
-
-            ConnectorMock
-                .As<IIncrementalSource>().Setup(c => c.SweepParentFeatures(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((PortfolioOnItsConnection _, IEnumerable<string> parentFeatureIds, CancellationToken _) =>
-                {
-                    var requested = parentFeatureIds.ToList();
-                    ParentFeatureScans.Add(requested);
-                    return remoteParentFeatures
-                        .FindAll(record => requested.Contains(record.ReferenceId))
-                        .ConvertAll(record => new RemoteRecordStamp(record.ReferenceId, record.ChangedAt));
-                });
-        }
-
         protected void TheFeatureScanFails(Exception failure)
             => ConnectorMock.As<IIncrementalSource>().Setup(c => c.SweepFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>())).ThrowsAsync(failure);
 
@@ -667,32 +622,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
 
         protected void OnTheTrackerTheFeatureIsGone(string referenceId)
             => remoteFeatures.RemoveAll(record => record.ReferenceId == referenceId);
-
-        protected void TheParentFeatureScanFails(Exception failure)
-            => ConnectorMock
-                .As<IIncrementalSource>().Setup(c => c.SweepParentFeatures(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ThrowsAsync(failure);
-
-        /// <summary>
-        /// A parent Feature's own record moves while its children stay put - a rename, a state change, an
-        /// owner swapped. The parent half has to notice on its own, because nothing about the children
-        /// says so.
-        /// </summary>
-        protected void OnTheTrackerTheParentFeatureChanges(string referenceId, DateTime changedAt, string? name = null)
-        {
-            var index = remoteParentFeatures.FindIndex(record => record.ReferenceId == referenceId);
-            Assert.That(index, Is.GreaterThanOrEqualTo(0), $"The tracker does not hold Parent Feature '{referenceId}'.");
-
-            var record = remoteParentFeatures[index];
-            remoteParentFeatures[index] = record with { ChangedAt = changedAt, Name = name ?? record.Name };
-        }
-
-        /// <summary>
-        /// The keyed parent query stops answering for a parent the portfolio's children still name -
-        /// deleted, moved out of scope, or hidden by a permission change. Both phases go quiet about it.
-        /// </summary>
-        protected void OnTheTrackerTheParentFeatureIsGone(string referenceId)
-            => remoteParentFeatures.RemoveAll(record => record.ReferenceId == referenceId);
 
         /// <summary>
         /// The connector hands back a Feature that already carries its remote change stamp - the same

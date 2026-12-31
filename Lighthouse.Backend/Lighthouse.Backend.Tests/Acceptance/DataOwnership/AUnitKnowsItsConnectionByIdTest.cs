@@ -439,7 +439,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.DataOwnership
             tracker.Setup(connector => connector.GetWorkItemsForTeam(It.IsAny<TeamOnItsConnection>(), It.IsAny<CancellationToken>())).Callback(AddTheField).ReturnsAsync([]);
             var features = tracker.As<IFeatureSource>();
             features.Setup(source => source.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>())).Callback(AddTheField).ReturnsAsync([]);
-            features.Setup(source => source.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
             theTracker = services => services.AddSingleton(Mock.Of<IWorkTrackingConnectorFactory>(factory => factory.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>()) == tracker.Object));
             harness.Dispose();

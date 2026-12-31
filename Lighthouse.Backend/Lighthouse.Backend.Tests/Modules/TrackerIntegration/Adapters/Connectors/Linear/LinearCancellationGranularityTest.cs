@@ -33,9 +33,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         /// </summary>
         private const int PagesTheWorkspaceWillOffer = 40;
 
-        private static readonly string[] TenInitiatives =
-            [.. Enumerable.Range(1, 10).Select(initiative => $"INITIATIVE-{initiative}")];
-
         [Test]
         public async Task GetFeaturesForPortfolio_CancelledBeforeItStarts_NeverAsksTheWorkspaceAnything()
         {
@@ -134,36 +131,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                     + "issues - and the two walks are separate calls into the same loop. A test that only "
                     + "stops the portfolio half proves the checkpoint holds once, not that both halves reach "
                     + "it.");
-            }
-        }
-
-        [Test]
-        public void GetParentFeaturesDetails_CancelledWhileItWalksInitiatives_StopsInsteadOfCountingFailures()
-        {
-            using var stopAfterTheThirdInitiative = new CancellationTokenSource();
-
-            var workspace = new AWorkspaceThatAlwaysHasAnotherPage();
-            workspace.OnQuery = () =>
-            {
-                if (workspace.Queries == ThePageTheCancelArrivesOn)
-                {
-                    stopAfterTheThirdInitiative.Cancel();
-                }
-            };
-
-            var subject = ALinearReading(workspace);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(
-                    async () => await subject.GetParentFeaturesDetails(APortfolioOnLinear().OnItsConnection(), TenInitiatives, stopAfterTheThirdInitiative.Token),
-                    Throws.InstanceOf<OperationCanceledException>(),
-                    "This walk fetches one initiative per round trip inside a catch-all. Caught there, a "
-                    + "cancel is counted as an initiative that could not be fetched and the walk moves on to "
-                    + "the next one - a refresh told to stop that keeps going, and says nothing about it.");
-
-                Assert.That(workspace.Queries, Is.EqualTo(3),
-                    "Seven initiatives still to ask about when the operator said stop.");
             }
         }
 

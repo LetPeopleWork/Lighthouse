@@ -98,9 +98,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ManualSorting
             ConnectorMock
                 .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => []);
-            ConnectorMock
-                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(() => []);
 
             connectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
             connectorFactoryMock

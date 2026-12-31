@@ -604,12 +604,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConnectionFieldChange
             connector
                 .As<IIncrementalSource>().Setup(c => c.SweepFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .Returns<PortfolioOnItsConnection, CancellationToken>(async (portfolio, _) => await StampsFor(portfolio.Portfolio));
-            connector
-                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .Returns<PortfolioOnItsConnection, IEnumerable<string>, CancellationToken>(async (_, _, _) => await NoParentFeatures());
-            connector
-                .As<IIncrementalSource>().Setup(c => c.SweepParentFeatures(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .Returns<PortfolioOnItsConnection, IEnumerable<string>, CancellationToken>(async (_, _, _) => await NoParentStamps());
             connector.As<IWriteBackTarget>()
                 .Setup(c => c.WriteFieldsToWorkItems(It.IsAny<WorkTrackingSystemConnection>(), It.IsAny<IReadOnlyList<WriteBackFieldUpdate>>()))
                 .ReturnsAsync(new WriteBackResult());
@@ -676,18 +670,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.ConnectionFieldChange
         {
             await trackerMayAnswer.Task;
             return [new RemoteRecordStamp(TheItemOf(portfolio.Name), TheItemLastChangedAt)];
-        }
-
-        private async Task<List<Feature>> NoParentFeatures()
-        {
-            await trackerMayAnswer.Task;
-            return [];
-        }
-
-        private async Task<List<RemoteRecordStamp>> NoParentStamps()
-        {
-            await trackerMayAnswer.Task;
-            return [];
         }
 
         private void RefuseIfTold(Team team)

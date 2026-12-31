@@ -79,6 +79,10 @@ namespace Lighthouse.Backend.Models
         // silently throws away, so only the reconciler that owns the rewrite may change a stored one.
         public IReadOnlyCollection<FeatureDependencyReference> DependsOnReferences => dependsOnReferences;
 
+        /// <summary>
+        /// Set by earlier versions on an item they stored only because another item named it as parent. Nothing sets or
+        /// reads it any more; it stays so that the column stays.
+        /// </summary>
         public bool IsParentFeature { get; set; } = false;
 
         public bool IsUsingDefaultFeatureSize { get; set; } = false;

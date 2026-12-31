@@ -33,15 +33,5 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
 
         /// <summary>Full payloads (fields, changelog, transitions) for the named Features only.</summary>
         Task<List<Feature>> GetFeaturesForPortfolio(PortfolioOnItsConnection portfolio, IReadOnlyCollection<string> referenceIds, CancellationToken cancellationToken);
-
-        /// <summary>
-        /// The parent read is already a keyed query, so its sweep is that same keyed query asking only for identity
-        /// plus the remote change stamp; the records that moved are then read with
-        /// <see cref="IFeatureSource.GetParentFeaturesDetails"/> over a shorter key list.
-        ///
-        /// <paramref name="parentFeatureIds"/> is derived from what is STORED, never from what this cycle fetched:
-        /// deriving it from the fetched set shrinks it with every partial download, and parents drop out silently.
-        /// </summary>
-        Task<IReadOnlyList<RemoteRecordStamp>> SweepParentFeatures(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken);
     }
 }

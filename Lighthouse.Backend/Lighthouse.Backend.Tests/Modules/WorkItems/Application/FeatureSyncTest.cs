@@ -76,20 +76,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         }
 
         [Test]
-        public async Task A_parent_Feature_the_query_returns_raises_no_blocked_event()
-        {
-            var parent = AFeature("F-1", "Doing");
-            parent.IsParentFeature = true;
-            Holds(parent);
-            TrackerAnswers(AFeature("F-1", BlockedState));
-
-            await Refresh();
-
-            dispatcher.Verify(d => d.PublishAsync(It.IsAny<FeatureBlocked>(), It.IsAny<CancellationToken>()), Times.Never,
-                "Parent Features keep no blocked spells.");
-        }
-
-        [Test]
         public async Task A_Feature_that_left_the_query_has_its_open_spell_closed()
         {
             Holds(AFeature("F-1", "Doing"));
@@ -115,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
         private static Feature AFeature(string referenceId, string state) => new() { ReferenceId = referenceId, Name = referenceId, State = state };
 
-        private Task<(SyncOutcome Outcome, HashSet<string> Downloaded, IReadOnlyList<Feature> Held)> Refresh()
+        private Task<(SyncOutcome Outcome, IReadOnlyList<Feature> Held)> Refresh()
         {
             var factory = new Mock<IWorkTrackingConnectorFactory>();
             factory.Setup(f => f.GetWorkTrackingConnector(It.IsAny<WorkTrackingSystems>())).Returns((IWorkTrackingConnector)tracker.Object);

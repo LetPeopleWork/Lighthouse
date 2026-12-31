@@ -176,7 +176,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             {
                 Assert.That(ParentPlacementReport.Team("Payments"), Is.EqualTo(TheOwner));
                 Assert.That(ParentPlacementReport.Portfolio("Payments"), Is.EqualTo("Portfolio \"Payments\""));
-                Assert.That(ParentPlacementReport.ParentsOfThePortfoliosFeatures("Payments"), Is.EqualTo("the parents of Portfolio \"Payments\"'s Features"));
             }
         }
 

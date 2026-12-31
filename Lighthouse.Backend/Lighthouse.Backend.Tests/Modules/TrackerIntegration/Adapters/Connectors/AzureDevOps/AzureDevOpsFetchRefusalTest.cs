@@ -143,18 +143,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        public void GetParentFeaturesDetails_RefusesWhenTheTrackerWillNotRunTheQuery()
-        {
-            var (subject, portfolio, ado) = AnAzureDevOpsPortfolioThatHolds(TheOnlyItem);
-            ado.RejectTheQuery = true;
-
-            Assert.That(async () => await subject.GetParentFeaturesDetails(portfolio.OnItsConnection(), [$"{TheOnlyItem}"], CancellationToken.None),
-                Throws.TypeOf<VssServiceException>(),
-                "Parent Features are fetched by the same swallowing path, and a parent that comes back empty "
-                + "is one every child Feature stops being able to name.");
-        }
-
-        [Test]
         public async Task GetWorkItemsForTeam_StillAnswersWithNoRecordsWhenTheQueryGenuinelyMatchesNothing()
         {
             var (subject, team, _) = AnAzureDevOpsThatHolds();

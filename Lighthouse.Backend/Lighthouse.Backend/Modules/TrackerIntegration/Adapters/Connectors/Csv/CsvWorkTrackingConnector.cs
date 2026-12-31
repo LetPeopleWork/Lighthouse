@@ -91,18 +91,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv
             return Task.FromResult(features);
         }
 
-        /// <summary>
-        /// A CSV upload has no parent features to go and fetch, so this answers with none - but it still has
-        /// to stop when told to. Answering normally lets the refresh walk on to its next step, which is the
-        /// one thing a cancelled refresh must not do.
-        /// </summary>
-        public Task<List<Feature>> GetParentFeaturesDetails(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            return Task.FromResult(new List<Feature>());
-        }
-
         public Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection)
         {
             var optionsEmpty = connection.Options.Where(o => !o.IsOptional).Any(o => string.IsNullOrEmpty(o.Value));
