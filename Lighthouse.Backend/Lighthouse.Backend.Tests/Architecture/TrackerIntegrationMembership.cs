@@ -24,6 +24,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Board",
             "BoardInformation",
             "ConnectionAddress",
+            "ConnectionBoards",
+            "ConnectionBoardsOutcome",
             "CheckConnectionField",
             "ConnectionCredentials",
             "ConnectionHealthCadence",

@@ -11,60 +11,37 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/[controller]")]
     [ApiController]
     [RbacGuard(RbacGuardRequirement.SystemAdmin)]
-    public class WizardsController(
-        IJiraWorkTrackingConnector jiraWorkTrackingConnector,
-        IAzureDevOpsWorkTrackingConnector azureDevOpsWorkTrackingConnector,
-        ILinearWorkTrackingConnector linearWorkTrackingConnector,
-        IServiceNowWorkTrackingConnector serviceNowWorkTrackingConnector,
-        IConnectionReader connections)
+    public class WizardsController(ConnectionBoards boards, IConnectionReader connections)
     : ControllerBase
     {
         [HttpGet("{workTrackingSystemConnectionId:int}/boards")]
         public Task<ActionResult<IEnumerable<Board>>> GetBoards(int workTrackingSystemConnectionId)
         {
-            return AnsweringARefusalWithItsReason<IEnumerable<Board>>(
-                workTrackingSystemConnectionId,
-                (boardInformationProvider, connection) => boardInformationProvider.GetBoards(connection));
+            return Answering(workTrackingSystemConnectionId, boards.BoardsOf);
         }
 
         [HttpGet("{workTrackingSystemConnectionId:int}/boards/{boardId}")]
         public Task<ActionResult<BoardInformation>> GetBoardInformation(int workTrackingSystemConnectionId,
             string boardId)
         {
-            return AnsweringARefusalWithItsReason(
-                workTrackingSystemConnectionId,
-                (boardInformationProvider, connection) => boardInformationProvider.GetBoardInformation(connection, boardId));
+            return Answering(workTrackingSystemConnectionId, connection => boards.BoardOf(connection, boardId));
         }
 
-        // ADR-126 decision 1. A connector that refused a read already said why, so the reason travels
-        // to the administrator instead of being replaced by "Failed to load boards. Please try again."
-        // Catching the abstract type is what keeps the driving side from naming any one connector.
-        private async Task<ActionResult<TResult>> AnsweringARefusalWithItsReason<TResult>(
+        // A tracker that refused a read already said why, so its reason travels to the administrator.
+        private async Task<ActionResult<TResult>> Answering<TResult>(
             int workTrackingSystemConnectionId,
-            Func<IBoardInformationProvider, WorkTrackingSystemConnection, Task<TResult>> read)
+            Func<WorkTrackingSystemConnection, Task<ConnectionBoardsOutcome<TResult>>> read)
         {
-            try
+            var connection = connections.Find(workTrackingSystemConnectionId);
+            if (connection == null)
             {
-                return await this.GetEntityByIdAnExecuteAction(connections, workTrackingSystemConnectionId,
-                    workTrackingSystemConnection => read(
-                        GetBoardInformationProviderForWorkTrackingSystem(workTrackingSystemConnection),
-                        workTrackingSystemConnection));
+                return NotFound();
             }
-            catch (WorkTrackingReadException refusal)
-            {
-                return BadRequest(refusal.Verdict);
-            }
-        }
 
-        private IBoardInformationProvider GetBoardInformationProviderForWorkTrackingSystem(
-            WorkTrackingSystemConnection workTrackingSystemConnection)
-        {
-            return workTrackingSystemConnection.WorkTrackingSystem switch
+            return await read(connection) switch
             {
-                WorkTrackingSystems.AzureDevOps => azureDevOpsWorkTrackingConnector,
-                WorkTrackingSystems.Jira => jiraWorkTrackingConnector,
-                WorkTrackingSystems.Linear => linearWorkTrackingConnector,
-                WorkTrackingSystems.ServiceNow => serviceNowWorkTrackingConnector,
+                ConnectionBoardsOutcome<TResult>.Answered answered => Ok(answered.Read),
+                ConnectionBoardsOutcome<TResult>.Refused refused => BadRequest(refused.Verdict),
                 _ => throw new NotImplementedException(
                     "Work Tracking System Type {Type} does not support Board Information!")
             };

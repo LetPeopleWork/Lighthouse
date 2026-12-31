@@ -17,8 +17,6 @@ namespace Lighthouse.Backend.Tests.API
 
         private Mock<ILinearWorkTrackingConnector> linearWorkTrackingConnectorMock;
 
-        private Mock<IServiceNowWorkTrackingConnector> serviceNowWorkTrackingConnectorMock;
-        
         private Mock<IConnectionReader> connectionReaderMock;
 
         [SetUp]
@@ -27,7 +25,6 @@ namespace Lighthouse.Backend.Tests.API
             jiraWorkTrackingConnectorMock = new Mock<IJiraWorkTrackingConnector>();
             azureDevOpsWorkTrackingConnectorMock = new Mock<IAzureDevOpsWorkTrackingConnector>();
             linearWorkTrackingConnectorMock = new Mock<ILinearWorkTrackingConnector>();
-            serviceNowWorkTrackingConnectorMock = new Mock<IServiceNowWorkTrackingConnector>();
             connectionReaderMock = new Mock<IConnectionReader>();
         }
         
@@ -171,7 +168,12 @@ namespace Lighthouse.Backend.Tests.API
         
         private WizardsController CreateSubject()
         {
-            return new WizardsController(jiraWorkTrackingConnectorMock.Object, azureDevOpsWorkTrackingConnectorMock.Object, linearWorkTrackingConnectorMock.Object, serviceNowWorkTrackingConnectorMock.Object, connectionReaderMock.Object);
+            var connectorFactoryMock = new Mock<IWorkTrackingConnectorFactory>();
+            connectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(WorkTrackingSystems.Jira)).Returns(() => jiraWorkTrackingConnectorMock.Object);
+            connectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(WorkTrackingSystems.AzureDevOps)).Returns(() => azureDevOpsWorkTrackingConnectorMock.Object);
+            connectorFactoryMock.Setup(x => x.GetWorkTrackingConnector(WorkTrackingSystems.Linear)).Returns(() => linearWorkTrackingConnectorMock.Object);
+
+            return new WizardsController(new ConnectionBoards(connectorFactoryMock.Object), connectionReaderMock.Object);
         }
     }
 }

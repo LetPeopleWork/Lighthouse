@@ -541,12 +541,10 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var connections = new Mock<IConnectionReader>();
             connections.Setup(repository => repository.Find(connection.Id)).Returns(connection);
 
-            return new WizardsController(
-                Mock.Of<IJiraWorkTrackingConnector>(),
-                organisation.Connector(),
-                Mock.Of<ILinearWorkTrackingConnector>(),
-                Mock.Of<IServiceNowWorkTrackingConnector>(),
-                connections.Object);
+            var connectorFactory = new Mock<IWorkTrackingConnectorFactory>();
+            connectorFactory.Setup(factory => factory.GetWorkTrackingConnector(WorkTrackingSystems.AzureDevOps)).Returns(organisation.Connector());
+
+            return new WizardsController(new ConnectionBoards(connectorFactory.Object), connections.Object);
         }
 
         private static string MessageOfTheRefusal(ActionResult? result)
