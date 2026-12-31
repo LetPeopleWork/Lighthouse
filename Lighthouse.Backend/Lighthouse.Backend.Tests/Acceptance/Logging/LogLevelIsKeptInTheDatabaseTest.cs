@@ -17,6 +17,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.Logging
     {
         private const string ConfiguredLevelKey = "Serilog:MinimumLevel:Default";
 
+        // A later release has to find the level again, so the name it is saved under must not change.
+        private const string SavedLevelKey = "Logging:Level";
+
         private ServicePortHarness harness = null!;
 
         private RecordedErrors errors = null!;
@@ -87,11 +90,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Logging
         [Test]
         public void A_kept_level_that_names_no_level_gives_way_to_the_configured_one()
         {
-            InTheDatabase(context =>
-            {
-                context.AppSettings.Add(new AppSetting { Key = "Logging:Level", Value = "Loud" });
-                context.SaveChanges();
-            });
+            GivenASavedLevel("Loud");
             configuredLevel = "Debug";
 
             var level = LevelOf(Start());
@@ -102,11 +101,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Logging
         [Test]
         public void A_database_that_cannot_be_written_is_reported_and_the_level_still_applies()
         {
-            InTheDatabase(context =>
-            {
-                context.Database.ExecuteSqlRaw("CREATE TRIGGER NoNewSetting BEFORE INSERT ON AppSettings BEGIN SELECT RAISE(ABORT, 'read only'); END");
-                context.Database.ExecuteSqlRaw("CREATE TRIGGER NoChangedSetting BEFORE UPDATE ON AppSettings BEGIN SELECT RAISE(ABORT, 'read only'); END");
-            });
+            GivenADatabaseThatCannotBeWritten();
             configuredLevel = "Debug";
 
             var instance = Start();
@@ -127,7 +122,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.Logging
         [Test]
         public void A_database_that_cannot_be_read_is_reported_and_stops_neither_the_start_nor_a_change()
         {
-            InTheDatabase(context => context.Database.ExecuteSqlRaw("DROP TABLE AppSettings"));
+            GivenADatabaseThatCannotBeRead();
 
             var instance = Start();
             var errorsOfTheStart = errors.TakeAll();
@@ -161,6 +156,24 @@ namespace Lighthouse.Backend.Tests.Acceptance.Logging
             services.AddScoped<ILogConfiguration, SerilogLogConfiguration>();
             services.AddLogLevelSetting();
         }
+
+        private void GivenASavedLevel(string level)
+            => InTheDatabase(context =>
+            {
+                context.AppSettings.Add(new AppSetting { Key = SavedLevelKey, Value = level });
+                context.SaveChanges();
+            });
+
+        // The real database is broken, not replaced, so Lighthouse meets the failure an installation would.
+        private void GivenADatabaseThatCannotBeWritten()
+            => InTheDatabase(context =>
+            {
+                context.Database.ExecuteSqlRaw("CREATE TRIGGER NoNewSetting BEFORE INSERT ON AppSettings BEGIN SELECT RAISE(ABORT, 'read only'); END");
+                context.Database.ExecuteSqlRaw("CREATE TRIGGER NoChangedSetting BEFORE UPDATE ON AppSettings BEGIN SELECT RAISE(ABORT, 'read only'); END");
+            });
+
+        private void GivenADatabaseThatCannotBeRead()
+            => InTheDatabase(context => context.Database.ExecuteSqlRaw("DROP TABLE AppSettings"));
 
         private IServiceProvider Start()
         {
