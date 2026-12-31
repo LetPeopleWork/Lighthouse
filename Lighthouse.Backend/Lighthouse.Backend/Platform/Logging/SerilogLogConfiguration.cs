@@ -7,7 +7,6 @@ namespace Lighthouse.Backend.Platform.Logging
 {
     public class SerilogLogConfiguration : ILogConfiguration
     {
-        private const string ConfigurationKeyPath = "Serilog:MinimumLevel:Default";
         private const string LogsNotFoundMessage = "Logs not Found";
 
         private readonly IConfiguration configuration;
@@ -21,12 +20,11 @@ namespace Lighthouse.Backend.Platform.Logging
 
             SupportedLogLevels = Enum.GetNames<LogEventLevel>();
 
-            var minimumLogLevel = configuration[ConfigurationKeyPath] ?? "";
-            var currentLogLevel = ParseLogLevelFromString(minimumLogLevel);
-
+            // The saved level applies only after the start-up banner: the desktop shell reads the address from it,
+            // and it is an Information entry.
             LoggingLevelSwitch = new LoggingLevelSwitch
             {
-                MinimumLevel = currentLogLevel
+                MinimumLevel = LogEventLevel.Information
             };
 
             logFolderPath = GetLogsFolderPath();

@@ -16,7 +16,7 @@ For this case, you can check the *Logs*.
 If you are here because something looks wrong *right now*, the [Task Manager](taskmanager.html) in the header lists the recent warnings and errors on their own, without the rest of the log around them — and it links back to this page when you need the full picture.
 
 ## Connection default changes
-Each save of a level's [defaults](connectionmapping.html#defaults) writes one Information entry. It names the connection and the level, how many units the change makes Lighthouse fetch differently, and how many updates the save queued:
+Each save of a level's [defaults](connectionmapping.html#defaults) writes one Information entry. It names the connection and the level, how many units the change makes Lighthouse fetch differently, and how many updates the save queued. It only shows while the [Log Level](#log-level) is *Information* or more detailed:
 
 ```
 Connection "Jira Cloud" changed the Teams level's defaults; the fetch of 3 units moved; 3 updates queued.
@@ -66,12 +66,16 @@ Log levels describe the level of detail that should end up in the log. The more 
 | Error | Error events that might still allow the application to continue |
 | Fatal | Very severe errors that will terminate the application |
 
+A change applies at once, without a restart. Lighthouse keeps the level in its database, so it is still in force after a restart or an update. A new instance runs at *Warning*.
+
+Start-up is always logged at *Information*, whatever level you chose. Your level applies right after start-up. At the default level *Warning*, the entries written at *Information* are not in the log.
+
 {: .recommendation}
 For normal operations, we recommend to keep the log level at *Warning* or *Information*. *Debug* and *Verbose* should only be used selectively to analyze errors, as otherwise the log will grow a lot, and most likely you'll have too much information in there for it to be truly useful.
 
 ## What an Update Writes
 
-At *Information*, every completed update writes a single summary line that says what it did:
+At *Information*, every completed update writes a single summary line that says what it did. At the default level *Warning* this line is not written:
 
 ```
 Update completed | Team 'Zenith' | mode=Full | scanned=4013 | fetched=4013 | duration=291043ms | success=True

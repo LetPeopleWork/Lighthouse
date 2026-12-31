@@ -74,8 +74,9 @@ export type MachineLoad = {
 export const harnessLogTemplate =
 	"{@t:yyyy-MM-ddTHH:mm:ss.fffzzz} | {@l:u} | {SourceContext} | rid={RequestId} | {@m}\n{@x}";
 
-/** Category overrides the readings need; the shipped settings keep all three above what the harness reads. */
+/** Category overrides the readings need; by default an instance keeps all of these above what the harness reads. */
 export const harnessLogLevels: Record<string, string> = {
+	"Lighthouse.Backend": "Information",
 	"Microsoft.AspNetCore.Hosting.Diagnostics": "Information",
 	"Microsoft.EntityFrameworkCore.Database.Command": "Information",
 	"Lighthouse.Backend.Modules.Forecasting.Adapters.Background.ForecastUpdater":

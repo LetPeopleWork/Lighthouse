@@ -17,41 +17,21 @@ namespace Lighthouse.Backend.Tests.Platform.Logging
             fileSystemMock = new Mock<IFileSystemService>();
         }
 
+        // The address Lighthouse listens on is an Information entry, and the desktop shell reads it at start-up.
         [Test]
-        public void CreateConfiguration_InitializesWithValueFromConfig()
+        public void CreateConfiguration_StartsAtInformation_WhateverIsConfigured()
         {
-            var logLevel = "Warning";
+            var subject = CreateSubject(SetupConfiguration("Error"));
 
-            var config = SetupConfiguration(logLevel);
-            var subject = CreateSubject(config);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(config["Serilog:MinimumLevel:Default"], Is.EqualTo(logLevel));
-                Assert.That(subject.CurrentLogLevel, Is.EqualTo(logLevel));
-            };
-        }
-
-        [Test]
-        public void CreateConfiguration_NoConfigValue_InitializesWithInformation()
-        {
-            var expectedLogLevel = "Information";
-
-            var config = SetupConfiguration("");
-            var subject = CreateSubject(config);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(subject.CurrentLogLevel, Is.EqualTo(expectedLogLevel));
-            };
+            Assert.That(subject.CurrentLogLevel, Is.EqualTo("Information"));
         }
 
         [Test]
         public void SetLogLevel_ChangesCurrentLogLevel()
         {
-            var logLevel = "Information";
+            var logLevel = "Warning";
 
-            var config = SetupConfiguration("Warning");
+            var config = SetupConfiguration("");
             var subject = CreateSubject(config);
 
             subject.SetLogLevel(logLevel);

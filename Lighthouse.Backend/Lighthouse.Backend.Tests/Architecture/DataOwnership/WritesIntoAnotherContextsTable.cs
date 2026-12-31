@@ -32,6 +32,8 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             "Lighthouse.Backend.Platform.DemoData.DemoUnits -> Unit",
             "Lighthouse.Backend.Platform.Encryption.SecretCustodyService -> OAuthCredential",
             "Lighthouse.Backend.Platform.Encryption.SecretCustodyService -> WorkTrackingSystemConnectionOption",
+            // The one row that holds the chosen log level. The platform lane may not call into a module to have it written.
+            "Lighthouse.Backend.Platform.Logging.LogLevelStore -> AppSetting",
         ];
 
         public static IEnumerable<string> WritersNotYetInAModule => [

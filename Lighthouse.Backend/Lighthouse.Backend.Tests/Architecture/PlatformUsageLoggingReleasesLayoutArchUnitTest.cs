@@ -34,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] TheSuppressedTypes = ["LighthouseReleaseService"];
 
-        private static readonly string[] TheLoggingTestClasses = ["ConfigFileUpdaterTests", "RecentProblemsSinkTest", "SerilogLogConfigurationTest"];
+        private static readonly string[] TheLoggingTestClasses = ["RecentProblemsSinkTest", "SerilogLogConfigurationTest"];
 
         private static readonly string[] TheReleasesTestClasses = ["LighthouseReleaseServiceIntegrationTest", "LighthouseReleaseServiceTest"];
 
@@ -133,9 +133,9 @@ namespace Lighthouse.Backend.Tests.Architecture
             Assert.That(
                 movingTypes.Select(type => type.Name),
                 Does.Contain("UsageDataGate").And.Contain("IUsageDataPublisher").And.Contain("UsageDataConsentPruningService")
-                    .And.Contain("RecentProblemsSink").And.Contain("SerilogLogConfiguration").And.Contain("ConfigFileUpdater")
+                    .And.Contain("RecentProblemsSink").And.Contain("SerilogLogConfiguration")
                     .And.Contain("GitHubService").And.Contain("LighthouseReleaseService").And.Contain("AssemblyService"),
-                "The membership map gave the usage-data, logging and releases move none of UsageDataGate, IUsageDataPublisher, UsageDataConsentPruningService, RecentProblemsSink, SerilogLogConfiguration, ConfigFileUpdater, GitHubService, LighthouseReleaseService or AssemblyService. " +
+                "The membership map gave the usage-data, logging and releases move none of UsageDataGate, IUsageDataPublisher, UsageDataConsentPruningService, RecentProblemsSink, SerilogLogConfiguration, GitHubService, LighthouseReleaseService or AssemblyService. " +
                 "Why it matters: the layout check would pass over a list that misses the types the move is about. How to fix: read the map's moving types whose area belongs to this move.");
             return movingTypes;
         }

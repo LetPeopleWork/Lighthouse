@@ -128,7 +128,11 @@ namespace Lighthouse.Backend
                     Log.Information("Backend is ready. Starting web host...");
                 }
 
-                await RunHostAsync(app, () => PrintSystemInfo(app, builder));
+                await RunHostAsync(app, () =>
+                {
+                    PrintSystemInfo(app, builder);
+                    UseSavedLogLevel(app);
+                });
             }
             catch (Exception ex)
             {
@@ -1603,6 +1607,17 @@ namespace Lighthouse.Backend
             {
                 builder.WebHost.ConfigureKestrel(options => options.Configure(webServerSettings, reloadOnChange: false));
             }
+        }
+
+        private static void UseSavedLogLevel(WebApplication app)
+        {
+            if (app.Environment.IsEnvironment("Testing"))
+            {
+                return;
+            }
+
+            using var scope = app.Services.CreateScope();
+            scope.ServiceProvider.GetRequiredService<ILogLevelSetting>().UseSavedLevel();
         }
 
         private static void PrintSystemInfo(WebApplication app, WebApplicationBuilder builder)

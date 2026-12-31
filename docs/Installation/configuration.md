@@ -35,6 +35,10 @@ Please only use this option if you know what you're doing. If you don't provide 
 
 # Configuration Options
 
+## Log Level
+
+The log level is not set in the configuration. You choose it under [Settings → System → Logs](../settings/logs.html#log-level), and Lighthouse keeps it in its database. A value in `Serilog:MinimumLevel:Default` (or `Serilog__MinimumLevel__Default`) is taken over once, on the first start without a saved level, and ignored afterwards. Per-category overrides under `Serilog:MinimumLevel:Override` still work.
+
 ## Instance Time Zone
 
 {: .important}
