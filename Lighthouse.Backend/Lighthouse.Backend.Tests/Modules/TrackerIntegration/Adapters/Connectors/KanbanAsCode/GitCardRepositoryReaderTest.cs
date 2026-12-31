@@ -223,6 +223,15 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
+        public void AConnectionThatBreaksInTheMiddleOfAnAnswer_IsNamedAsThat()
+        {
+            using var host = StandInHost.OverHttps(async request => await ServeTheRepositories(request) with { BreaksOffAfter = request.Method == "POST" ? 40 : null });
+            repositories.Add("backlog").Commit("LH1-1.md", "Text.");
+
+            Assert.That(() => Read($"{host.Address}/backlog", trusted: [host]), Refused("The server 127.0.0.1 could not be reached, or the connection to it broke off. Check the address and try again."));
+        }
+
+        [Test]
         public async Task ACancelledRead_EndsAtOnceAndIsNoRefusal()
         {
             using var host = StandInHost.Silent();

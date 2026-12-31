@@ -1,5 +1,9 @@
 The rules these files show are those of https://github.com/LetPeopleWork/kanban-as-code at commit
 b0b5aecb4720f57c8aef8b4da79db0f0ceb86659. Its checker, tools/check-cards.py, accepts every folder under valid. In a folder
-under invalid it calls exactly the files in expected.txt an error.
+under invalid it calls the files in expected.txt an error and no other, with one difference: where two files have the same ID
+or the same key, the checker names only the second one, and Lighthouse refuses both, because it cannot know which one is right.
+
+A date written as a week, such as 2026-W45-1, is not in these files: the checker reads it when its Python does, and Lighthouse
+refuses it.
 
 When a rule changes there, change the files here with it and write down the new commit.

@@ -101,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 requests.Enqueue(request);
                 var answer = await answerTo(request).WaitAsync(closing.Token);
                 await stream.WriteAsync(Encoding.ASCII.GetBytes(answer.Head()), closing.Token);
-                await stream.WriteAsync(answer.Body.AsMemory(0, answer.StopsAfter ?? answer.Body.Length), closing.Token);
+                await stream.WriteAsync(answer.Body.AsMemory(0, answer.StopsAfter ?? answer.BreaksOffAfter ?? answer.Body.Length), closing.Token);
                 await stream.FlushAsync(closing.Token);
                 if (answer.StopsAfter is not null)
                 {
@@ -139,7 +139,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         /// <param name="Body">The whole body.</param>
         /// <param name="Location">Where a redirect leads.</param>
         /// <param name="StopsAfter">Sends only so many bytes of the body and then falls silent.</param>
-        internal sealed record Answer(int Status, string ContentType, byte[] Body, string? Location = null, int? StopsAfter = null)
+        /// <param name="BreaksOffAfter">Sends only so many bytes of the body and then closes the connection.</param>
+        internal sealed record Answer(int Status, string ContentType, byte[] Body, string? Location = null, int? StopsAfter = null, int? BreaksOffAfter = null)
         {
             public static Answer Of(int status, string body = "") => new(status, "text/html", Encoding.UTF8.GetBytes(body));
 

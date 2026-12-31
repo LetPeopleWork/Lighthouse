@@ -1,5 +1,5 @@
 ---
-key: PORT
+key: FEAT
 states:
   - { id: next, name: Next, category: todo }
   - { id: build, name: Build, category: doing }

@@ -16,6 +16,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
 
         public const int DeepestNesting = 100;
 
+        public const int LongestText = RepositoryFile.LargestInBytes;
+
         private const string TheOpeningLine = "---\n";
 
         private static readonly HashSet<string> TagsOfPlainYaml = new(
@@ -61,7 +63,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
 
         private sealed class HeaderMistakeException(Mark at, string reason) : YamlException(at, at, reason);
 
-        private sealed record Anchored(HeaderValue Value, int Values);
+        private sealed record Anchored(HeaderValue Value, int Values, int Length);
 
         private sealed class Reading(string header)
         {
@@ -70,6 +72,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             private readonly Dictionary<AnchorName, Anchored> anchors = [];
 
             private int valuesSoFar;
+
+            private int lengthSoFar;
 
             public HeaderValue? TheOnlyDocument()
             {
@@ -99,17 +103,17 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                         throw new HeaderMistakeException(alias.Start, "a reference to something that is not there");
                     }
 
-                    Count(anchored.Values);
+                    Count(anchored.Values, anchored.Length);
                     return anchored.Value;
                 }
 
-                var before = valuesSoFar;
-                Count(1);
+                var (valuesBefore, lengthBefore) = (valuesSoFar, lengthSoFar);
+                Count(1, (parser.Current as Scalar)?.Value.Length ?? 0);
                 if (parser.Current is NodeEvent node)
                 {
                     CheckTheTagOf(node);
                     var value = ValueOf(node, depth);
-                    if (!node.Anchor.IsEmpty && !anchors.TryAdd(node.Anchor, new Anchored(value, valuesSoFar - before)))
+                    if (!node.Anchor.IsEmpty && !anchors.TryAdd(node.Anchor, new Anchored(value, valuesSoFar - valuesBefore, lengthSoFar - lengthBefore)))
                     {
                         throw new HeaderMistakeException(node.Start, "an anchor is there twice");
                     }
@@ -162,12 +166,19 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                 return new HeaderValue.Fields(fields);
             }
 
-            private void Count(int values)
+            // A reference counts with everything it stands for, because whoever prints the value prints all of it.
+            private void Count(int values, int length)
             {
                 valuesSoFar += values;
+                lengthSoFar += length;
                 if (valuesSoFar > MostValues)
                 {
                     throw Mistake("the header has too many values");
+                }
+
+                if (lengthSoFar > LongestText)
+                {
+                    throw Mistake("the header is too long");
                 }
             }
 

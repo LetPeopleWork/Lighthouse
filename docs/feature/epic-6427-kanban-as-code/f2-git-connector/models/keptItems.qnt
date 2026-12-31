@@ -50,6 +50,16 @@ module keptItems {
   def itemsRead(repo: int -> File): Set[int] =
     present(repo).filter(c => readable(repo, c) and repo.get(c).state == "listed").map(c => repo.get(c).header)
 
+  // A card in doubt is not stored under an ID that is not stored yet, or the next refresh would take that ID for known.
+  // An ID that begins with another one, such as 12-login beside 12, is not in this model; the test of the runtime's
+  // CardFolder holds that case, with two refreshes in a row.
+  def itemsToStore(repo: int -> File, before: Set[int]): Set[int] =
+    present(repo).filter(c => and {
+      readable(repo, c),
+      repo.get(c).state == "listed",
+      idIsKnown(repo, before, c) or repo.get(c).header.in(before),
+    }).map(c => repo.get(c).header)
+
   def unreadableIds(repo: int -> File): Set[int] =
     present(repo).filter(c => not(readable(repo, c))).map(c => repo.get(c).header).exclude(Set(NONE))
 
@@ -90,7 +100,7 @@ module keptItems {
   }
 
   action refreshReads = {
-    val after = stored.intersect(stillThere(repository, stored)).union(itemsRead(repository))
+    val after = stored.intersect(stillThere(repository, stored)).union(itemsToStore(repository, stored))
     val removed = stored.exclude(after)
     val named = present(repository).map(c => repository.get(c).header)
     all {

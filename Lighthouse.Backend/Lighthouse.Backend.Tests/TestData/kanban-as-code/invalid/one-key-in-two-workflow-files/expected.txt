@@ -1,2 +1,2 @@
-portfolio/workflow.md
-team/workflow.md
+features/workflow.md
+stories/workflow.md

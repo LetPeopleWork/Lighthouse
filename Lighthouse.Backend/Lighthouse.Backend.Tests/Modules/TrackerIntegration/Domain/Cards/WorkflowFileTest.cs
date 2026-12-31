@@ -23,6 +23,14 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
                 }));
         }
 
+        [Test]
+        public void AStateThatIsThereTwice_CountsAsItWasWrittenLast()
+        {
+            var workflow = TheWorkflow("key: LH1\nstates:\n  - { id: next, name: Next, category: todo }\n  - { id: live, category: done }\n  - { id: next, name: Up next, category: doing }");
+
+            Assert.That(workflow.States, Is.EqualTo(new[] { new CardState("live", "live", StateCategories.Done), new CardState("next", "Up next", StateCategories.Doing) }));
+        }
+
         private static IEnumerable<TestCaseData> WhereTheCardsAre()
         {
             yield return new TestCaseData("features/workflow.md", "", (string[])["features/cards"]).SetArgDisplayNames("nothing said");

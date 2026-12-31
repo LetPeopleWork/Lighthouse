@@ -58,6 +58,31 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
         }
 
         [Test]
+        public void ACardInDoubtThatIsNotStoredYet_IsNeverStoredSoNoLaterRefreshTakesItForKnown()
+        {
+            var folder = TheFolderOf(ACard("LH1-12-login", "LH1-12-login.md"), ACard("LH1-13", "LH1-13.md"));
+            string[] stored = ["LH1-12"];
+
+            for (var refresh = 1; refresh <= 2; refresh++)
+            {
+                var kept = folder.KeptAmong(stored, ListedStates);
+                stored = [.. stored.Where(kept.Ids.Contains).Union(kept.CardsToStore.Select(card => card.Id))];
+
+                using var _ = Assert.EnterMultipleScope();
+                Assert.That(stored, Is.EqualTo((string[])["LH1-12", "LH1-13"]), $"after refresh {refresh}");
+                Assert.That(kept.FilesInDoubt, Is.EqualTo((string[])["features/cards/LH1-12-login.md"]), $"in refresh {refresh}");
+            }
+        }
+
+        [Test]
+        public void ACardInDoubtThatIsStored_IsStillUpdated()
+        {
+            var kept = TheFolderOf(ACard("LH1-7", "LH1-12-login.md")).KeptAmong(["LH1-7", "LH1-12"], ListedStates);
+
+            Assert.That(kept.CardsToStore.Select(card => card.Id), Is.EqualTo((string[])["LH1-7"]));
+        }
+
+        [Test]
         public void AnItemWhoseCardIsInAStateTheUnitDoesNotList_DoesNotStay()
         {
             var folder = TheFolderOf(ACard("LH1-1", "LH1-1.md", "done"), ACard("LH1-2", "LH1-2.md", "next"));
@@ -162,7 +187,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
                 CardFileKind.WithoutATitle => FileAt(Path, WithHeader($"id: LH1-{Number}\nstatus: next\ntransitions: [{{ to: next, at: 2026-11-02T09:00:00Z }}]")),
                 CardFileKind.StatusThatDiffersFromTheLastMove => FileAt(Path, WithHeader($"id: LH1-{Number}\ntitle: A\nstatus: done\ntransitions: [{{ to: next, at: 2026-11-02T09:00:00Z }}]")),
                 CardFileKind.IdOfAnotherFile => ACard(TheSharedId, Name),
-                CardFileKind.IdOfAnotherWorkflow => ACard($"PORT-{Number}", Name),
+                CardFileKind.IdOfAnotherWorkflow => ACard($"FEAT-{Number}", Name),
                 _ => ACard($"LH1-{Number}", Name),
             };
 

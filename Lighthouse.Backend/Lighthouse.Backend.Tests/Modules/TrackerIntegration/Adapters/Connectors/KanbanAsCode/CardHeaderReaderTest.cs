@@ -59,6 +59,15 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(ReasonFor(header), Does.StartWith("the header has too many values"));
         }
 
+        [TestCase(1, null)]
+        [TestCase(2, "the header is too long in line 3")]
+        public void AReference_CountsWithTheWholeTextItStandsFor(int references, string? reason)
+        {
+            var half = new string('a', (CardHeaderReader.LongestText / 2) - 100);
+
+            Assert.That(ReasonFor(HeaderOf($"---\nl: &l {half}\ntitle: [{string.Join(", ", Enumerable.Repeat("*l", references))}]\n---\n")), Is.EqualTo(reason));
+        }
+
         [TestCase(CardHeaderReader.DeepestNesting - 2, null)]
         [TestCase(CardHeaderReader.DeepestNesting + 50_000, "the header is nested too deeply in line 2")]
         public void TheNesting_HasALimit(int lists, string? reason)

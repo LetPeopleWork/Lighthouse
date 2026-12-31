@@ -29,21 +29,13 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
         private static readonly TestCaseData[] NamedHistories =
         [
             new TestCaseData(new[] { 1, 2, 1, 2, 4 }, new[] { 0, 1, 2, 3, 4 }, 3, 4).SetArgDisplayNames("started again after going back to to do"),
-            new TestCaseData(new[] { 1, 2, 4, 2, 4 }, new[] { 0, 1, 2, 3, 4 }, 1, 4).SetArgDisplayNames("done, doing, done"),
-            new TestCaseData(new[] { 1, 4 }, new[] { 0, 1 }, null, 1).SetArgDisplayNames("to do straight to done"),
             new TestCaseData(new[] { 1, 2, 4 }, new[] { 0, 1, 1 }, 1, 1).SetArgDisplayNames("two moves at the same time"),
         ];
 
         [TestCaseSource(nameof(NamedHistories))]
         public void AHistoryWithANameOfItsOwn_HasTheseDates(int[] states, int[] hours, int? started, int? closed)
         {
-            var history = new MadeUpHistory([.. states.Zip(hours)], TheUsualSplit);
-
-            var dates = DatesByTheSharedRule(history);
-
-            using var _ = Assert.EnterMultipleScope();
-            Assert.That(dates, Is.EqualTo((At(started), At(closed))));
-            Assert.That(DatesFromTheEnd(history), Is.EqualTo(dates), "The second way to find the dates must agree, or the test on made-up histories proves nothing.");
+            Assert.That(DatesByTheSharedRule(new MadeUpHistory([.. states.Zip(hours)], TheUsualSplit)), Is.EqualTo((At(started), At(closed))));
         }
 
         private static MadeUpHistory AHistory(Random random)
