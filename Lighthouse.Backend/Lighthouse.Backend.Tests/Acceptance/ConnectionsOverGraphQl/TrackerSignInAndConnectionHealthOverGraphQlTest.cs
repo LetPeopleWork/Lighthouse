@@ -203,7 +203,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
             var answer = await WhenAsked(Alex, TestIt, Id(1));
             var listed = await WhenAsked(Alex, HealthList);
 
-            var tested = $"1 Alpha (jira) authenticationfailed | Jira refused the token. | {TestToday.FrozenNow.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)}";
+            var tested = $"1 Alpha (jira) authenticationfailed | Jira refused the token. | {TheTimeOfThePort().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)}";
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(HealthIn(answer, "testConnection"), Is.EqualTo(new[] { tested }), "WHAT: the test answered something else. WHY: the popover writes this into the row. HOW: answer what the health check gives.");
@@ -386,7 +386,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
             IEnumerable<JsonNode?> rows = data switch
             {
                 JsonArray listed => listed,
-                JsonObject one => [one],
+                JsonObject one => new List<JsonNode?> { one },
                 _ => [],
             };
 
@@ -406,6 +406,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
             => $"{id} {name} ({OneWordOf(tracker)}) {OneWordOf(state)} | {message ?? "no sentence"} | {observed?.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "no time"}";
 
         private static string OneWordOf(string member) => member.Replace("_", "", StringComparison.Ordinal).ToLowerInvariant();
+
+        private DateTime TheTimeOfThePort()
+        {
+            using var scope = TheHarness.NewScope();
+            return scope.ServiceProvider.GetRequiredService<ILighthouseClock>().Now.UtcDateTime;
+        }
 
         private string TheStoredSignIn()
         {
