@@ -75,6 +75,8 @@ term or event.
 | E2 | The deeper import E1 found, a 63rd pair (`ParentWorkItemCell.test.tsx` to `reports/unit/metricsReport/ItemListTable`), is fixed through a new `reports/testing.ts`, not listed | The list stays at 62 and may not grow |
 | E3 | The layer allow lists name the new zone for the files directly in `src` | Without it, a layer file that imports one would newly fail |
 | E4 | No test pins the two `ApiServiceContext.ts` pairs | D3: a new module needs no new entry |
+| E5 | `src/tests/sourcesReached.ts` skips statements that are type-only as a whole | `usageDataReporter.ts` now takes its types from `reports/index.ts`, and two guards counted the whole module behind that erased import as reached |
+| E6 | The full `pnpm test` ran once and is not repeated; acceptance sentence 10 is replaced (decided by the coordinator session) | That run failed only in the 8 tests of the two guards of E5, which pass after E5, as do the tests `pnpm test --changed` picks; only those two guards use the helper |
 
 A project with no module at all is refused by the configuration (Fallow cannot discover zones in a missing `src/modules`), so the small
 projects the check's cases write each hold one.
