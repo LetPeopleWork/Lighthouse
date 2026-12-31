@@ -14,20 +14,17 @@ import FeatureProgressIndicator from "../../../components/Common/FeatureListData
 import { useFeatureChildItems } from "../../../components/Common/FeatureListDataGrid/useFeatureChildItems";
 import WorkItemsDialog from "../../../components/Common/WorkItemsDialog/WorkItemsDialog";
 import { useFeatureList } from "../../../hooks/useFeatureList";
+import { useItemWarningTerms } from "../../../hooks/useItemWarningTerms";
 import { useLevelItemWords } from "../../../hooks/useLevelItemWords";
-import { useLevels } from "../../../hooks/useLevels";
+import { useLevelWords } from "../../../hooks/useLevelWords";
 import type { IFeature } from "../../../models/Feature";
 import type { IUpperUnit } from "../../../models/Portfolio/Portfolio";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import {
-	TerminologyOverride,
-	useTerminology,
-} from "../../../services/TerminologyContext";
+import { TerminologyOverride } from "../../../services/TerminologyContext";
 import { getWorkItemName } from "../../../utils/featureName";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import ItemsHeldElsewhereNote from "./ItemsHeldElsewhereNote";
 import ItemsWithoutParentNote from "./ItemsWithoutParentNote";
-import { noteWordsOf } from "./levelNoteWords";
 
 const NO_FEATURES: IFeature[] = [];
 
@@ -49,12 +46,13 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 	const features = featureList.data?.features ?? NO_FEATURES;
 	const { parentsByReferenceId } = featureList;
 
-	const { getTerm } = useTerminology();
-	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
-	const itemWords = useLevelItemWords()(unitLevel);
-	const featureTerm = itemWords.itemSingular;
-	const featuresTerm = itemWords.itemPlural;
-	const childItemsTerm = itemWords.sizedBy?.plural ?? workItemsTerm;
+	const {
+		itemSingular: featureTerm,
+		itemPlural: featuresTerm,
+		childItemPlural: childItemsTerm,
+	} = useLevelItemWords()(unitLevel);
+	const unitWord = useLevelWords()(unitLevel).unitSingular;
+	const warningTerms = useItemWarningTerms(unitLevel);
 	const itemTerms = useMemo(
 		() => ({
 			[TERMINOLOGY_KEYS.FEATURE]: featureTerm,
@@ -62,12 +60,11 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 		}),
 		[featureTerm, featuresTerm],
 	);
-	const upperUnitTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
-	const levels = useLevels();
-	const noteWords = noteWordsOf(levels.answer, unitLevel, {
+	const noteWords = {
+		item: featureTerm,
 		items: featuresTerm,
-		unit: upperUnitTerm,
-	});
+		unit: unitWord,
+	};
 
 	const {
 		selectedFeature,
@@ -149,11 +146,12 @@ const UpperUnitFeatureList: React.FC<UpperUnitFeatureListProps> = ({
 				columns={columns}
 				storageKey={`portfolio-features-${upperUnit.id}`}
 				hideCompletedStorageKey={`lighthouse_hide_completed_features_portfolio_${upperUnit.id}`}
+				warningTerms={warningTerms}
 				status={featureList.look}
 				// Until an answer has arrived the list is not empty, only unanswered, so it must not claim to be.
 				emptyStateMessage={
 					featureList.look === "ready"
-						? `This ${upperUnitTerm} has no ${featuresTerm} yet.`
+						? `This ${unitWord} has no ${featuresTerm} yet.`
 						: ""
 				}
 				allCompletedMessage={(count) =>

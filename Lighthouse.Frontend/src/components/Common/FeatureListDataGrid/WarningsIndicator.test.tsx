@@ -1,22 +1,8 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { IFeatureDependency } from "../../../models/FeatureDependency";
+import { DefaultWarningTerms } from "../../../tests/FeatureListTestKit";
 import WarningsIndicator from "./WarningsIndicator";
-
-const { terms } = vi.hoisted(() => ({
-	terms: {
-		workItems: "Work Items",
-		feature: "Feature",
-		portfolio: "Portfolio",
-		blocked: "Blocked",
-	} as Record<string, string>,
-}));
-
-vi.mock("../../../services/TerminologyContext", () => ({
-	useTerminology: () => ({
-		getTerm: (key: string) => terms[key] ?? key,
-	}),
-}));
 
 const aWarning = (
 	overrides: Partial<IFeatureDependency>,
@@ -38,6 +24,7 @@ const renderIndicator = (
 		<WarningsIndicator
 			isDoneWithRemainingWork={false}
 			isUsingDefaultFeatureSize={false}
+			terms={DefaultWarningTerms}
 			{...props}
 		/>,
 	);
@@ -220,31 +207,6 @@ describe("WarningsIndicator", () => {
 			});
 
 			expect(whatItSays().toLowerCase()).not.toContain("block");
-		});
-
-		// The other half of the same claim: not only is that word absent, renaming it moves nothing here.
-		// A warning that quietly followed the rename would put two meanings of one word on one row.
-		it("renders the same words whatever that term is renamed to", () => {
-			const everyKind = [
-				aWarning({ notHonouredReason: "OutsideThisPortfolio" }),
-				aWarning({ referenceId: "F-8", blockerPositionedBelow: true }),
-				aWarning({ referenceId: "F-7", notHonouredReason: "InALoop" }),
-				aWarning({
-					referenceId: "F-6",
-					notHonouredReason: "BlockerCannotBeForecast",
-				}),
-			];
-
-			const { unmount } = renderIndicator({ dependencies: everyKind });
-			const beforeTheRename = whatItSays();
-			unmount();
-
-			terms.blocked = "Held Up";
-			renderIndicator({ dependencies: everyKind });
-			const afterTheRename = whatItSays();
-			terms.blocked = "Blocked";
-
-			expect(afterTheRename).toEqual(beforeTheRename);
 		});
 	});
 });

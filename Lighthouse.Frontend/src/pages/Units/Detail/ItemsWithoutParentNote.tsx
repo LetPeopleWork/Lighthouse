@@ -4,7 +4,7 @@ import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import type React from "react";
 import type { FeatureListLook } from "../../../hooks/useFeatureList";
-import type { NoteWords } from "./levelNoteWords";
+import { type NoteWords, withoutParentSentence } from "./levelNoteWords";
 
 interface ItemsWithoutParentNoteProps {
 	words: NoteWords;
@@ -47,7 +47,7 @@ const ItemsWithoutParentNote: React.FC<ItemsWithoutParentNoteProps> = ({
 
 	return (
 		<Alert severity="info" sx={{ mb: 1 }}>
-			{`${count} ${words.items} have no parent on the next level up.`}
+			{withoutParentSentence(count, words)}
 		</Alert>
 	);
 };

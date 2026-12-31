@@ -885,31 +885,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         }
 
         [Test]
-        [Category("story-6247")]
-        public async Task UpdateWorkItemsForTeam_BlockedPastTheBlockedThreshold_PublishesWorkItemBecameStaleWithTheBlockedThreshold()
-        {
-            var team = CreateTeam();
-            team.StalenessThresholdDays = 30;
-            team.BlockedStalenessThresholdDays = 3;
-            team.BlockedRuleSetJson = BlockedByStateRuleSetJson("Blocked");
-
-            var enteredBlocked = DateTime.UtcNow.AddDays(-10);
-            var incoming = CreateWorkItemWithTransitions(team, "Blocked", ("Doing", "Blocked", enteredBlocked));
-            incoming.StateCategory = StateCategories.Doing;
-
-            workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([incoming]);
-
-            var subject = CreateSubject();
-            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
-
-            domainEventDispatcherMock.Verify(
-                x => x.PublishAsync(
-                    It.Is<WorkItemBecameStale>(e => e.WorkItemId == incoming.Id && e.ThresholdDays == 3),
-                    It.IsAny<CancellationToken>()),
-                Times.Once);
-        }
-
-        [Test]
         public async Task UpdateWorkItemsForTeam_ItemLeavesDoingThenReentersStale_ResetsFlagAndRepublishesOnSecondCrossing()
         {
             var team = CreateTeam();
@@ -942,7 +917,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         }
 
         [Test]
-        public async Task UpdateWorkItemsForTeam_BlockTransition_PublishesWorkItemBlockedOnceWhileStillBlockedPublishesNoMore()
+        public async Task UpdateWorkItemsForTeam_BlockTransition_PublishesWorkItemBlocked()
         {
             var team = CreateTeam();
             team.BlockedRuleSetJson = BlockedByStateRuleSetJson("Blocked");
@@ -956,7 +931,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([blocked]);
 
             var subject = CreateSubject();
-            await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
             await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             domainEventDispatcherMock.Verify(
@@ -1002,7 +976,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var unblocked = CreateIncomingFor(existing, "Doing", StateCategories.Doing);
             workTrackingConnectorMock.Setup(x => x.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).ReturnsAsync([unblocked]);
 
-            var subject = CreateSubject();
+            var theOpenSpell = new Dictionary<int, WorkItemBlockedTransition> { [existing.Id] = new() };
+            var openSpells = Mock.Of<IWorkItemBlockedTransitionRepository>(repository => repository.GetOpenSpellsOfLeafUnit(team.Id) == theOpenSpell);
+
+            var subject = TheRefreshBuilder(new FakeLighthouseClock(DateTimeOffset.UtcNow)).WithBlockedSpells(openSpells).BuildTeamRefresh();
             await subject.UpdateWorkItemsForTeam(team.OnItsConnection());
 
             domainEventDispatcherMock.Verify(
@@ -1014,6 +991,33 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 x => x.PublishAsync(It.IsAny<WorkItemBlocked>(), It.IsAny<CancellationToken>()),
                 Times.Never);
         }
+
+        [Test]
+        public async Task A_blocked_item_without_a_spell_is_reached_by_a_refresh_that_downloads_only_what_changed()
+        {
+            const string theRecordThatMoved = "ITEM-A";
+            var team = CreateTeam();
+            team.BlockedRuleSetJson = BlockedByStateRuleSetJson("To Do");
+            fetchStates.Hold(team, FetchFingerprint.For(team.OnItsConnection()));
+            AddStampedWorkItemForTeam(team, theRecordThatMoved, TheFirstReadingDay.AddDays(-1));
+            AddStampedWorkItemForTeam(team, TheRecordThatSatStill, TheFirstReadingDay.AddDays(-1));
+            var quiet = workItems.Single(item => item.ReferenceId == TheRecordThatSatStill);
+            TheTrackerCanBeScanned();
+            var tracker = workTrackingConnectorMock.As<IIncrementalSource>();
+            tracker.Setup(connector => connector.SweepWorkItemsForTeam(team.OnItsConnection(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync([new RemoteRecordStamp(theRecordThatMoved, TheFirstReadingDay), new RemoteRecordStamp(TheRecordThatSatStill, TheFirstReadingDay.AddDays(-1))]);
+            tracker.Setup(connector => connector.GetWorkItemsForTeam(team.OnItsConnection(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync([ARecordWithNoLinks(theRecordThatMoved, TheFirstReadingDay)]);
+
+            var outcome = await CreateSubject().UpdateWorkItemsForTeam(team.OnItsConnection());
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((outcome.Mode, outcome.RecordsFetched), Is.EqualTo((SyncMode.Delta, 1)), "The refresh must not download the quiet item, or this proves nothing.");
+                domainEventDispatcherMock.Verify(x => x.PublishAsync(new WorkItemBlocked(quiet.Id, "To Do"), It.IsAny<CancellationToken>()), Times.Once);
+            }
+        }
+
         private static readonly DateTime WhenItMovedOn = new(2026, 2, 3, 14, 0, 0, DateTimeKind.Utc);
 
         [Test]

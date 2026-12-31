@@ -12,9 +12,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Policies
     {
         public async Task HandleAsync(WorkItemUnblocked domainEvent, CancellationToken cancellationToken)
         {
-            var openTransition = transitionRepository.GetOpenSpell(domainEvent.WorkItemId);
+            var openSpells = transitionRepository.GetOpenSpells(domainEvent.WorkItemId);
 
-            if (openTransition == null)
+            if (openSpells.Count == 0)
             {
                 logger.LogInformation(
                     "No open blocked transition found for WorkItem {WorkItemId}; skipping close",
@@ -22,8 +22,13 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application.Policies
                 return;
             }
 
-            openTransition.LeftAt = timeProvider.GetUtcNow().UtcDateTime;
-            transitionRepository.Update(openTransition);
+            var now = timeProvider.GetUtcNow().UtcDateTime;
+            foreach (var openSpell in openSpells)
+            {
+                openSpell.LeftAt = now;
+                transitionRepository.Update(openSpell);
+            }
+
             await transitionRepository.Save();
         }
     }

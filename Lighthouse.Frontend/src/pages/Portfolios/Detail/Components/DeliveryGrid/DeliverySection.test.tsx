@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Delivery } from "../../../../../models/Delivery";
 import type { IEntityReference } from "../../../../../models/EntityReference";
 import { Feature } from "../../../../../models/Feature";
@@ -89,6 +89,14 @@ vi.mock(
 			) : null,
 	}),
 );
+
+vi.mock("../../../../../hooks/useLicenseRestrictions", () => ({
+	useLicenseRestrictions: () => ({
+		licenseStatus: { canUsePremiumFeatures: true },
+	}),
+}));
+
+vi.mock("./timeline/DeliveryGanttChart", () => ({ default: () => null }));
 
 describe("DeliverySection", () => {
 	beforeEach(() => {
@@ -750,6 +758,14 @@ const whenTheUserOpensTheWorkItemsGrid = (
 	workBelow: number,
 ) => {
 	const { delivery, items } = aDeliveryHolding(itemNames, workBelow);
+	showTheDelivery(level, delivery, items);
+};
+
+const showTheDelivery = (
+	level: number,
+	delivery: Delivery,
+	items: Feature[],
+) => {
 	renderWithQueryClient(
 		<MemoryRouter>
 			<DeliverySection
@@ -787,6 +803,11 @@ describe("DeliverySection on any level", () => {
 		mockGetLevels.mockReset();
 	});
 
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+	});
+
 	it("speaks the level's own items word on a level-3 Delivery", async () => {
 		mockGetLevels.mockResolvedValue(THREE_LEVELS);
 
@@ -807,6 +828,74 @@ describe("DeliverySection on any level", () => {
 			"A level-3 Delivery must not call its items by the Feature term",
 		).not.toBeInTheDocument();
 		thenTheGridHasNoTeamColumn();
+	});
+
+	it("warns in the words of the level and of the one below in the grid, and in the same words on the timeline", async () => {
+		mockGetLevels.mockResolvedValue(THREE_LEVELS);
+		const { delivery, items } = aDeliveryHolding(["Checkout"], 0);
+		items[0].hasNoChildWorkItemsYet = true;
+		items[0].startForecast = {
+			source: "Forecast",
+			percentiles: [WhenForecast.new(70, new Date("2025-02-01"))],
+		};
+		items[0].forecasts = [WhenForecast.new(70, new Date("2025-03-01"))];
+		items[0].dependsOn = [
+			{
+				referenceId: "GL-9",
+				name: "Refunds",
+				url: null,
+				source: "TrackerLink",
+				notHonouredReason: "IgnoredByPortfolio",
+				blockerPositionedBelow: false,
+				isWithheld: false,
+			},
+		];
+		showTheDelivery(3, delivery, items);
+
+		expect(
+			(await screen.findByTestId("warnings")).getAttribute("aria-label"),
+		).toBe("No child Capabilities yet for this Goal. It counts as 0.");
+
+		fireEvent.click(screen.getByRole("tab", { name: "Timeline" }));
+		expect(screen.getByTestId("timeline-chart-note")).toHaveTextContent(
+			"Unit 3 is set to ignore dependencies.",
+		);
+	});
+
+	it("exports a hidden dependency in the word of the level, which it read only after the Delivery was shown", async () => {
+		const written: Blob[] = [];
+		vi.stubGlobal(
+			"URL",
+			class extends URL {
+				static override createObjectURL = (file: Blob) => {
+					written.push(file);
+					return "blob:export";
+				};
+				static override revokeObjectURL = () => undefined;
+			},
+		);
+		vi.spyOn(HTMLAnchorElement.prototype, "click").mockReturnValue();
+		mockGetLevels.mockResolvedValue(THREE_LEVELS);
+		const { delivery, items } = aDeliveryHolding(["Checkout"], 0);
+		items[0].dependsOn = [
+			{
+				referenceId: "",
+				name: "",
+				url: null,
+				source: "TrackerLink",
+				notHonouredReason: null,
+				blockerPositionedBelow: false,
+				isWithheld: true,
+			},
+		];
+		showTheDelivery(3, delivery, items);
+
+		fireEvent.click(await screen.findByTestId("export-button"));
+
+		await waitFor(() => expect(written).toHaveLength(1));
+		expect(await written[0].text()).toContain(
+			"a Goal you do not have access to",
+		);
 	});
 
 	it("counts Work Items in brackets and shows no Team column on a level-2 Delivery", async () => {

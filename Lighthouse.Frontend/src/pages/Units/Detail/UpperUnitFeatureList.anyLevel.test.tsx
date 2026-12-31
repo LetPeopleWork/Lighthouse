@@ -75,7 +75,7 @@ describe("The items tab of a unit above the Teams", () => {
 		).toBeInTheDocument();
 		expect(screen.getByText(/Search initiative/)).toBeInTheDocument();
 		expect(
-			screen.getByText(/1 Features your query returns belong to another/),
+			screen.getByText(/1 Feature your query returns belongs to another/),
 			"The note about items another unit holds must say how many, instead of failing to load.",
 		).toBeInTheDocument();
 		expect(screen.getByText(/NW-90 -> Borealis/)).toBeInTheDocument();
@@ -113,12 +113,12 @@ describe("The items tab of a unit above the Teams", () => {
 		);
 		await screen.findByText(/Level two item/);
 		expect(
-			screen.getByText(/1 Features your query returns belong to another/),
+			screen.getByText(/1 Feature your query returns belongs to another/),
 			"The note about items another unit holds must show on a level-2 unit.",
 		).toBeInTheDocument();
 		expect(screen.getByText(/NW-91 -> Atlas/)).toBeInTheDocument();
 		expect(
-			screen.getByText(/1 Features have no parent on the next level/),
+			screen.getByText(/1 Feature has no parent on the next level/),
 			"The note about items without a parent must show on a level-2 unit that has a level above.",
 		).toBeInTheDocument();
 

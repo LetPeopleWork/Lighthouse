@@ -109,7 +109,7 @@ namespace Lighthouse.Backend.Modules.Reports.Domain
             ("cycleTime", Items.All & ~(Items.InProgressToday | Items.BlockedToday), EveryLevel),
             ("workItemAge", Items.All & ~Items.Finished, EveryLevel),
             ("sleRisk", Items.InProgressToday, LeafLevels),
-            ("blockedSince", Items.InProgressToday | Items.BlockedToday, LeafLevels),
+            ("blockedSince", Items.InProgressToday | Items.BlockedToday, EveryLevel),
             ("size", Items.All, UpperLevels),
             ("size", Items.Features, LeafLevels),
             ("forecasts", Items.InProgressToday | Items.Features, UpperLevels),

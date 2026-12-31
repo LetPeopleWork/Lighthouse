@@ -9,6 +9,8 @@ import type {
 } from "../../../../../../models/FeatureDependency";
 import { WhenForecast } from "../../../../../../models/Forecasts/WhenForecast";
 import { TERMINOLOGY_KEYS } from "../../../../../../models/TerminologyKeys";
+import { DefaultWarningTerms } from "../../../../../../tests/FeatureListTestKit";
+import type { FeatureWarningTerms } from "../../../../../../utils/features/featureWarningSentences";
 import DeliveryTimelineTab from "./DeliveryTimelineTab";
 import type { DrawnDependency } from "./deliveryDependencyOverlay";
 import type { TeamColour, TeamLane } from "./deliveryTeamLanes";
@@ -145,6 +147,7 @@ const renderTab = (
 	features: IFeature[],
 	targetDate?: Date,
 	teams: IEntityReference[] = [],
+	terms = DefaultWarningTerms,
 ) =>
 	render(
 		<DeliveryTimelineTab
@@ -152,6 +155,7 @@ const renderTab = (
 			targetDate={targetDate}
 			featuresTerm="Features"
 			teams={teams}
+			terms={terms}
 		/>,
 	);
 
@@ -672,18 +676,75 @@ describe("DeliveryTimelineTab", () => {
 		);
 	});
 
-	it("warns in the words this instance uses for the things it names", () => {
+	it("warns in the words of the level it is given, on the bar and in the list opened from it", async () => {
 		timelineViewStore.set("warnings");
+		const note = "No child Changes yet for this Goal. It counts as 0.";
 
-		terminology.overrides = { [TERMINOLOGY_KEYS.WORK_ITEMS]: "Tickets" };
-
-		renderTab([
-			feature({ id: 1, name: "Sonar Refit", isUsingDefaultFeatureSize: true }),
-		]);
-
-		expect(markOn(1)).toHaveAccessibleName(
-			"Warning. No child Tickets were found for this Feature. The remaining Tickets displayed are based on the default Feature size specified in the advanced project settings.",
+		renderTab(
+			[
+				feature({
+					id: 1,
+					name: "Sonar Refit",
+					referenceId: "OE-002",
+					hasNoChildWorkItemsYet: true,
+				}),
+			],
+			undefined,
+			[],
+			{
+				childItemsTerm: "Changes",
+				featureTerm: "Goal",
+				portfolioTerm: "Tribe",
+				hasDefaultSize: false,
+			},
 		);
+
+		expect(markOn(1)).toHaveAccessibleName(`Warning. ${note}`);
+
+		act(() => ganttProps.current?.onBarSelected?.(1));
+		expect(
+			await screen.findByTestId("warningsColumnContent"),
+		).toHaveTextContent(note);
+	});
+
+	it("changes its words when those of the level arrive after the chart was drawn", async () => {
+		const features = [
+			feature({
+				id: 1,
+				name: "Sonar Refit",
+				referenceId: "OE-002",
+				hasNoChildWorkItemsYet: true,
+				dependsOn: [
+					waitingOn("OE-001", "Hull Fabrication", "IgnoredByPortfolio"),
+				],
+			}),
+		];
+		const tab = (terms: FeatureWarningTerms) => (
+			<DeliveryTimelineTab
+				features={features}
+				featuresTerm="Features"
+				teams={[]}
+				terms={terms}
+			/>
+		);
+		const { rerender } = render(tab(DefaultWarningTerms));
+
+		rerender(
+			tab({
+				childItemsTerm: "Changes",
+				featureTerm: "Goal",
+				portfolioTerm: "Tribe",
+				hasDefaultSize: false,
+			}),
+		);
+
+		expect(screen.getByTestId("timeline-chart-note")).toHaveTextContent(
+			"Tribe is set to ignore dependencies.",
+		);
+		act(() => ganttProps.current?.onBarSelected?.(1));
+		expect(
+			await screen.findByTestId("warningsColumnContent"),
+		).toHaveTextContent("No child Changes yet for this Goal. It counts as 0.");
 	});
 });
 

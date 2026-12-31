@@ -9,6 +9,8 @@ const terms = {
 	itemWordsOf: () => ({
 		itemSingular: "Task",
 		itemPlural: "Tasks",
+		childItemPlural: "Work Items",
+		hasDefaultSize: false,
 		sizedBy: null,
 	}),
 } as unknown as PrintTerms;

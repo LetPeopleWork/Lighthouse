@@ -1326,7 +1326,7 @@ C4Component
 Four commitments the diagrams make visible:
 
 1. **One `IsBlocked` (ADR-067)** — every signal (badge, widget, snapshot count, blocked-staleness, `WasBlocked` seam) resolves through `IBlockedItemService` → `RuleEvaluator<T>` over `BlockedRuleSet`; no `BlockedStates`/`BlockedTags` read path survives the migration.
-2. **Symmetric capture on the bus (ADR-068)** — enter via the existing `WorkItemBlocked`, leave via the new `WorkItemUnblocked`; at most one open spell; first-observation is honest "—".
+2. **Symmetric capture on the bus (ADR-068)** — enter via the existing `WorkItemBlocked`, leave via the new `WorkItemUnblocked`; at most one open spell; an item first seen blocked is blocked since that refresh (amended 2026-12-31).
 3. **Forward-only owner-grained trend (ADR-069)** — a sibling `BlockedCountSnapshot` (NOT the delivery-grained `DeliveryMetricSnapshot`) fed by a post-sync recorder; new endpoint ⇒ client version-gate `> v26.6.7.1`.
 4. **Staleness amends ADR-026 (ADR-070)** — `deriveStaleness` returns a multi-reason result; time-in-state keeps the `!isBlocked` guard; a distinct blocked-duration trigger (`≥`) OR's in; one stale state, reasons listed.
 

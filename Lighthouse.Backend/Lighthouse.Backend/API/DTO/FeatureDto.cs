@@ -33,6 +33,7 @@ namespace Lighthouse.Backend.API.DTO
             HasNoChildWorkItemsYet = upperItem?.HasNoChildrenYet ?? feature.HasNoChildWorkItemsYet;
             Size = upperItem?.Size ?? feature.Size;
             OwningTeam = feature.OwningTeam;
+            Level = feature.LevelOfItsHolder?.ToNumber();
 
             ProgressDone = upperItem?.ProgressDone ?? feature.WorkItemsDone;
             ProgressTotal = upperItem?.ProgressTotal ?? feature.WorkItemsTotal;
@@ -88,6 +89,9 @@ namespace Lighthouse.Backend.API.DTO
         public int Size { get; init; }
 
         public string OwningTeam { get; }
+
+        // The id of the level of the unit that holds this item, null when no unit holds it.
+        public int? Level { get; }
 
         public int ProgressDone { get; }
 

@@ -209,4 +209,12 @@ describe("reading the units below that hold an item's directly-below items", () 
 	it("is an empty list, never undefined, when the backend sends none", () => {
 		expect(decode(wireFeature()).unitsBelow).toEqual([]);
 	});
+
+	it.each([
+		{ sent: { level: 7 }, held: 7 },
+		{ sent: { level: null }, held: undefined },
+		{ sent: {}, held: undefined },
+	])("holds the level $sent names as $held", ({ sent, held }) => {
+		expect(decode({ ...wireFeature(), ...sent }).level).toBe(held);
+	});
 });

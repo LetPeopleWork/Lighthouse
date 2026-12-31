@@ -142,6 +142,12 @@ namespace Lighthouse.Backend.Models
         public int? HolderUnitId { get; }
 
         /// <summary>
+        /// The level of the unit that holds this item, or none when no unit does. A unit on another level whose query returns the
+        /// item too only claims it, so it does not count.
+        /// </summary>
+        public LevelId? LevelOfItsHolder => UpperUnits.Find(unit => unit.Id == HolderUnitId) is { } holder ? LevelId.Of(holder) : null;
+
+        /// <summary>
         /// Whether every unit that holds this Feature sits above the place right above the leaf units, so the Feature holds no
         /// work of any leaf unit and takes its date and progress from the items below it.
         /// </summary>

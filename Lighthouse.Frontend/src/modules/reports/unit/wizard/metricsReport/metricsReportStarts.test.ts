@@ -24,19 +24,16 @@ const settingsOf: Record<string, string[]> = {
 	"within-sle-over-time": ["horizonDays"],
 };
 
-/** The columns the server offers for the two lists a start holds; an upper unit has fewer. */
+/** The columns the server offers for the two lists a start holds; only a leaf unit has the SLE risk. */
 const columnsOn = (role: Offered): Record<string, string[]> => ({
 	"work-item-aging": [
 		"name",
 		"state",
 		"workItemAge",
-		...(role === "leaf" ? ["sleRisk", "blockedSince"] : []),
+		...(role === "leaf" ? ["sleRisk"] : []),
+		"blockedSince",
 	],
-	"blocked-over-time": [
-		"name",
-		"workItemAge",
-		...(role === "leaf" ? ["blockedSince"] : []),
-	],
+	"blocked-over-time": ["name", "workItemAge", "blockedSince"],
 });
 
 /** Several units are offered what every one of them has. */
@@ -116,21 +113,12 @@ const daily = (role: Offered) => [
 	{
 		...chart("blocked-over-time"),
 		showChart: false,
-		// Where the level has no date to order by, either direction by name will do.
-		list:
-			role === "leaf"
-				? {
-						columns: ["name", "blockedSince"],
-						orderBy: "blockedSince",
-						descending: false,
-						first: null,
-					}
-				: {
-						columns: ["name"],
-						orderBy: "name",
-						descending: expect.any(Boolean),
-						first: null,
-					},
+		list: {
+			columns: ["name", "blockedSince"],
+			orderBy: "blockedSince",
+			descending: false,
+			first: null,
+		},
 	},
 	chart("work-in-progress-over-time", { wipLimitLine: true }),
 	chart("throughput"),

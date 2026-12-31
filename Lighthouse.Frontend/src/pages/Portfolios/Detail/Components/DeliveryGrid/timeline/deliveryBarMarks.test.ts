@@ -13,7 +13,8 @@ import type { UnlanedTeam } from "./deliveryTeamLanes";
 // the chart ended up drawing.
 
 const TERMS = {
-	workItemsTerm: "Work Items",
+	childItemsTerm: "Work Items",
+	hasDefaultSize: true,
 	featureTerm: "Feature",
 	portfolioTerm: "Portfolio",
 };

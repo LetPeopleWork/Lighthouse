@@ -39,9 +39,10 @@ const ParentWorkItemCell: React.FC<ParentWorkItemCellProps> = ({
 	const address = parentInfo
 		? parentInfo.url
 		: parentAddress(item.url, item.referenceId, parentReference);
+	const text = parentWorkItemText(parentReference, parentMap);
 
-	if (address === null) {
-		return <Box>{parentReference}</Box>;
+	if (!address) {
+		return <Box>{text}</Box>;
 	}
 
 	return (
@@ -52,7 +53,7 @@ const ParentWorkItemCell: React.FC<ParentWorkItemCellProps> = ({
 				rel="noopener noreferrer"
 				sx={{ textDecoration: "none" }}
 			>
-				{parentWorkItemText(parentReference, parentMap)}
+				{text}
 			</Link>
 		</Box>
 	);

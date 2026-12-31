@@ -5,7 +5,7 @@ import Typography from "@mui/material/Typography";
 import type React from "react";
 import type { FeatureListLook } from "../../../hooks/useFeatureList";
 import type { IItemHeldElsewhere } from "../../../models/FeatureList";
-import type { NoteWords } from "./levelNoteWords";
+import { heldElsewhereSentence, type NoteWords } from "./levelNoteWords";
 
 const NO_ACCESS = "(no access)";
 
@@ -64,7 +64,7 @@ const ItemsHeldElsewhereNote: React.FC<ItemsHeldElsewhereNoteProps> = ({
 
 	return (
 		<Alert severity="info" sx={{ mb: 1 }}>
-			{`${items.length} ${words.items} your query returns belong to another ${words.unit}.`}
+			{heldElsewhereSentence(items.length, words)}
 			{byHolder(items).map(({ holder, referenceIds }) => (
 				<Box component="span" key={holder} sx={{ ml: 3 }}>
 					{`${referenceIds.join(", ")} -> ${holder}`}

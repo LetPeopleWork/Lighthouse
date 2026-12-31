@@ -14,8 +14,9 @@ namespace Lighthouse.Backend.Tests.Modules.Reports.Domain
         [TestCase("work-in-progress-over-time", LevelRole.Leaf, ",closedDate,cycleTime,workItemAge")]
         [TestCase("cumulative-flow", LevelRole.Leaf, ",closedDate,cycleTime,workItemAge")]
         [TestCase("work-item-aging", LevelRole.Leaf, ",workItemAge,sleRisk,blockedSince")]
-        [TestCase("work-item-aging", LevelRole.FeatureLevel, ",workItemAge,size,forecasts")]
+        [TestCase("work-item-aging", LevelRole.FeatureLevel, ",workItemAge,blockedSince,size,forecasts")]
         [TestCase("blocked-over-time", LevelRole.Leaf, ",workItemAge,blockedSince")]
+        [TestCase("blocked-over-time", LevelRole.FeatureLevel, ",workItemAge,blockedSince,size")]
         [TestCase("feature-size", LevelRole.Leaf, ",closedDate,cycleTime,workItemAge,size,forecasts")]
         public void A_list_can_have_the_columns_its_items_can_fill(string chart, LevelRole role, string ofTheseItems)
         {

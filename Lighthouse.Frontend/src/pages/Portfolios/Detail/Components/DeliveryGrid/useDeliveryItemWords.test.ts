@@ -17,7 +17,7 @@ vi.mock("../../../../../hooks/useLevelItemWords", () => ({
 	useLevelItemWords: () => () => ({
 		itemSingular: "Initiative",
 		itemPlural: "Initiatives",
-		sizedBy: { plural: "Epics" },
+		childItemPlural: "Epics",
 	}),
 }));
 

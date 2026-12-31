@@ -7,7 +7,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
     /// <summary>
     /// Step definitions for feature blocked-spell capture and blocked duration on the portfolio wip
     /// read: a feature whose blocked verdict flips across two refreshes surfaces a non-null
-    /// blockedSince (and clears it on the leave edge), first observation stays "—", and the
+    /// blockedSince (and clears it once it is no longer blocked), and the
     /// per-portfolio verdict does not leak across portfolios. The "blocked Nd" badge copy, RAG chip and
     /// blocked->stale treatment are rendered by shared frontend components and tested there.
     /// </summary>

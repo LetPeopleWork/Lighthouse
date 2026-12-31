@@ -11,23 +11,22 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         Task Save();
 
         /// <summary>
-        /// The single open (LeftAt == null) blocked spell for (<paramref name="featureId"/>,
-        /// <paramref name="portfolioId"/>), or null when the feature is not currently blocked in that
-        /// portfolio. Portfolio-scoped per ADR-103 — spells are keyed (FeatureId, PortfolioId). Used by
-        /// the close handler and by capture idempotency so a second open spell is never opened.
+        /// The open blocked spells of <paramref name="featureId"/> in the upper unit <paramref name="portfolioId"/>, tracked, the
+        /// latest start first, and none when it is not blocked there now. Each unit judges blocked by its own rule. A second one
+        /// is never opened, but stored data may hold one, and then both have to be closed.
         /// </summary>
-        FeatureBlockedTransition? GetOpenSpell(int portfolioId, int featureId);
+        IReadOnlyList<FeatureBlockedTransition> GetOpenSpells(int portfolioId, int featureId);
 
         /// <summary>
-        /// All currently-open (LeftAt == null) blocked spells in <paramref name="portfolioId"/>, keyed by
-        /// FeatureId. Used by the wip live-read to populate blockedSince for each blocked feature.
+        /// The open blocked spell of each blocked item of the upper unit <paramref name="portfolioId"/>, keyed by item id. Of two
+        /// open spells of one item it is the one that started last.
         /// </summary>
         Dictionary<int, FeatureBlockedTransition> GetOpenSpellsForPortfolio(int portfolioId);
 
         /// <summary>
         /// The blocked spells in <paramref name="portfolioId"/> that were open on <paramref name="date"/>,
         /// carrying their EnteredAt so a historic read can report how long a feature had been blocked as of
-        /// that day (US-03, the portfolio twin of the team read). Portfolio-scoped per ADR-103.
+        /// that day.
         /// </summary>
         IReadOnlyList<FeatureBlockedTransition> GetBlockedTransitionsAt(int portfolioId, DateOnly date);
 
@@ -35,7 +34,7 @@ namespace Lighthouse.Backend.Services.Interfaces.Repositories
         /// Which of <paramref name="featureIds"/> have any blocked history at all in
         /// <paramref name="portfolioId"/>. A feature with none predates blocked-history capture, so a
         /// historic read has nothing to answer from and falls back to the live rule; a feature WITH history
-        /// but no covering spell reads not blocked — absence of a spell is evidence, not a gap (US-03 AC4).
+        /// but no covering spell reads not blocked: absence of a spell is evidence, not a gap.
         /// </summary>
         IReadOnlyList<int> GetFeatureIdsWithBlockedHistory(int portfolioId, IReadOnlyCollection<int> featureIds);
     }

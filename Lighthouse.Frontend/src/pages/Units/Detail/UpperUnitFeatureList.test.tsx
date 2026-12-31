@@ -21,7 +21,6 @@ import {
 } from "../../../tests/FeatureListTestKit";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
-import { featureWarningSentences } from "../../../utils/features/featureWarningSentences";
 import { buildDeliveryExportTable } from "../../Portfolios/Detail/Components/DeliveryGrid/deliveryExportTable";
 import {
 	anythingToWarnAbout,
@@ -331,71 +330,6 @@ describe("UpperUnitFeatureList component", () => {
 		);
 	});
 
-	it("should render the correct number of features", async () => {
-		const { default: userEvent } = await import("@testing-library/user-event");
-		const user = userEvent.setup();
-
-		renderWithQueryClient(
-			<MockApiServiceProvider>
-				<MemoryRouter>
-					<UpperUnitFeatureList upperUnit={portfolio} unitLevel={2} />
-				</MemoryRouter>
-			</MockApiServiceProvider>,
-		);
-
-		// Wait for the grid to render
-		const grid = await screen.findByRole("grid");
-		expect(grid).toBeInTheDocument();
-
-		// Uncheck the toggle to show all features including completed ones
-		const toggle = screen.getByTestId("hide-completed-features-toggle");
-		const switchInput = toggle.querySelector('input[type="checkbox"]');
-		await user.click(switchInput as HTMLElement);
-
-		// Check for all feature IDs and names
-		expect(await screen.findByText(/FTR-1/)).toBeInTheDocument();
-		expect(await screen.findByText(/Feature 1/)).toBeInTheDocument();
-		expect(await screen.findByText(/FTR-2/)).toBeInTheDocument();
-		expect(await screen.findByText(/Feature 2/)).toBeInTheDocument();
-		expect(await screen.findByText(/FTR-3/)).toBeInTheDocument();
-		expect(await screen.findByText(/Feature 3/)).toBeInTheDocument();
-	});
-
-	it("should display the warning icon for features using the default feature size", async () => {
-		renderWithQueryClient(
-			<MockApiServiceProvider>
-				<MemoryRouter>
-					<UpperUnitFeatureList upperUnit={portfolio} unitLevel={2} />
-				</MemoryRouter>
-			</MockApiServiceProvider>,
-		);
-
-		// Wait for the grid to render
-		const grid = await screen.findByRole("grid");
-		expect(grid).toBeInTheDocument();
-
-		// Feature 2 uses default feature size
-		expect(await screen.findByText(/FTR-2/)).toBeInTheDocument();
-		expect(await screen.findByText(/Feature 2/)).toBeInTheDocument();
-	});
-
-	it("should render toggle for hide completed features", async () => {
-		renderWithQueryClient(
-			<MockApiServiceProvider>
-				<MemoryRouter>
-					<UpperUnitFeatureList upperUnit={portfolio} unitLevel={2} />
-				</MemoryRouter>
-			</MockApiServiceProvider>,
-		);
-
-		// Wait for component to render
-		await screen.findByTestId("hide-completed-features-toggle");
-
-		expect(
-			screen.getByTestId("hide-completed-features-toggle"),
-		).toBeInTheDocument();
-	});
-
 	it("should open work items dialog when Overall Progress is clicked", async () => {
 		const { default: userEvent } = await import("@testing-library/user-event");
 		const user = userEvent.setup();
@@ -419,14 +353,15 @@ describe("UpperUnitFeatureList component", () => {
 const TENANT_TERMS = { ...RenamedTerms, workItem: "Task", workItems: "Tasks" };
 
 const RENAMED = {
-	workItemsTerm: "Tasks",
+	childItemsTerm: "Tasks",
 	featureTerm: "Bet",
 	portfolioTerm: "Program",
+	hasDefaultSize: true,
 };
 
-const NO_CHILDREN_NOTE = `No child ${RENAMED.workItemsTerm} yet for this ${RENAMED.featureTerm}. It counts as 0 because default ${RENAMED.featureTerm} sizing is off in this ${RENAMED.portfolioTerm}'s settings.`;
+const NO_CHILDREN_NOTE = `No child ${RENAMED.childItemsTerm} yet for this ${RENAMED.featureTerm}. It counts as 0 because default ${RENAMED.featureTerm} sizing is off in this ${RENAMED.portfolioTerm}'s settings.`;
 
-const DEFAULT_SIZE_SENTENCE = `No child ${RENAMED.workItemsTerm} were found for this ${RENAMED.featureTerm}. The remaining ${RENAMED.workItemsTerm} displayed are based on the default ${RENAMED.featureTerm} size specified in the advanced project settings.`;
+const DEFAULT_SIZE_SENTENCE = `No child ${RENAMED.childItemsTerm} were found for this ${RENAMED.featureTerm}. The remaining ${RENAMED.childItemsTerm} displayed are based on the default ${RENAMED.featureTerm} size specified in the advanced project settings.`;
 
 const theRowOf = (name: RegExp) => screen.findByRole("row", { name });
 
@@ -576,37 +511,6 @@ describe("a Feature without child Work Items says so on the Delivery timeline an
 			selectionMode: DeliverySelectionMode.Manual,
 			metricSnapshotCount: 0,
 		} as unknown as IDelivery);
-
-	const warningsOf = (feature: IFeature) =>
-		featureWarningSentences(
-			{
-				isDoneWithRemainingWork: false,
-				isUsingDefaultFeatureSize: feature.isUsingDefaultFeatureSize,
-				hasNoChildWorkItemsYet: feature.hasNoChildWorkItemsYet,
-			},
-			RENAMED,
-		);
-
-	it("the sentence owner gives the note alone for a childless Feature", () => {
-		expect(warningsOf(childlessFeature())).toEqual([NO_CHILDREN_NOTE]);
-	});
-
-	it("the sentence owner gives the default-size sentence alone for a default-sized Feature", () => {
-		expect(
-			warningsOf(
-				childlessFeature({
-					isUsingDefaultFeatureSize: true,
-					hasNoChildWorkItemsYet: false,
-				}),
-			),
-		).toEqual([DEFAULT_SIZE_SENTENCE]);
-	});
-
-	it("the sentence owner gives nothing for a Feature that is neither", () => {
-		expect(
-			warningsOf(childlessFeature({ hasNoChildWorkItemsYet: false })),
-		).toEqual([]);
-	});
 
 	it("the timeline bar carries the note as a warning", () => {
 		const marks = barMarksFor(

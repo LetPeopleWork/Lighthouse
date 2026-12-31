@@ -115,6 +115,8 @@ const TERMS: PrintTerms = {
 	itemWordsOf: () => ({
 		itemSingular: "Work Item",
 		itemPlural: "Work Items",
+		childItemPlural: "Work Items",
+		hasDefaultSize: false,
 		sizedBy: null,
 	}),
 	isLoading: false,

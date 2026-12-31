@@ -231,6 +231,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.FlowMetricsOverGraphQl
                 var leafUnit = await GivenALeafUnitWithItems(number);
                 await GivenFiveFeaturesWorkedOn(leafUnit);
                 await GivenAForecast(FirstFeature + 1, number);
+                await Seed(context => context.WorkItemBlockedTransitions.Add(new WorkItemBlockedTransition { WorkItemId = 10000 + (number * 10) + 4, EnteredAt = new DateTime(2026, 9, 25, 7, 0, 0, DateTimeKind.Utc) }));
                 return leafUnit;
             }
 

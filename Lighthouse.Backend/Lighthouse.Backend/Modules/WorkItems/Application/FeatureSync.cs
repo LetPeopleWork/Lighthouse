@@ -29,14 +29,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             var events = new List<IDomainEvent>();
             var nowHeld = await holding.Settle(upperUnit.Portfolio, claimed, featuresTheQueryStillReturns, events);
 
-            // Edge detection runs in the SAME second pass as SyncFeatureStateTransitions because feature.Id
-            // is 0 until Settle saves — the FeatureBlocked/Unblocked events must carry the persisted id.
+            // Only after Settle saved, because a new feature has no id before that and both the moves and the blocked
+            // events carry it.
             synced.WithTransitions.ForEach(featureTransitionWriter.SyncFeatureStateTransitions);
-
-            foreach (var syncedFeature in synced.ForEdgeDetection)
-            {
-                events.AddRange(featureBlockedEvents.CollectFeatureBlockedEvents(upperUnit.Portfolio, syncedFeature));
-            }
+            events.AddRange(featureBlockedEvents.CollectFeatureBlockedEvents(upperUnit.Portfolio, nowHeld));
 
             await featureTransitionWriter.Save();
             await featureRepository.Save();
@@ -50,13 +46,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
         private UpperItemsSynced SyncDownloadedFeatures(Portfolio upperUnit, IEnumerable<Feature> fetched)
         {
-            var synced = new UpperItemsSynced([], [], []);
+            var synced = new UpperItemsSynced([], []);
 
             foreach (var feature in fetched)
             {
-                // Read the PRE-UPDATE per-portfolio blocked verdict BEFORE AddOrUpdateFeature mutates the
-                // persisted feature in place - otherwise the prior state is destroyed
-                // before the rising/falling edge can be observed.
                 var existingFeature = featureRepository.FeatureWithReferenceId(feature.ReferenceId);
 
                 // Only the holder's refresh writes an item. This unit still claims it, since its query returns it.
@@ -65,14 +58,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                     continue;
                 }
 
-                var wasObservedBeforeSync = existingFeature != null;
-                var wasBlockedBeforeSync = existingFeature != null && featureBlockedEvents.IsBlocked(existingFeature, upperUnit);
-
                 var featureFromDatabase = storedFeatureUpdate.AddOrUpdateFeature(feature, existingFeature);
 
                 synced.Downloaded.Add(featureFromDatabase);
                 synced.WithTransitions.Add(new FeatureTransitionWriter.FeatureWithTransitions(featureFromDatabase, feature.SyncedTransitions, feature.TransitionsAreItsWholeHistory));
-                synced.ForEdgeDetection.Add(new FeatureBlockedEvents.SyncedFeature(featureFromDatabase, wasObservedBeforeSync, wasBlockedBeforeSync));
             }
 
             return synced;

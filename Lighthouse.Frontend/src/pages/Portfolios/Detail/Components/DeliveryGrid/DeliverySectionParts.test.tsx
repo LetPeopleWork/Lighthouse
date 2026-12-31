@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Delivery } from "../../../../../models/Delivery";
 import type { IEntityReference } from "../../../../../models/EntityReference";
 import { Feature } from "../../../../../models/Feature";
+import { DefaultWarningTerms } from "../../../../../tests/FeatureListTestKit";
 import { renderWithQueryClient } from "../../../../../tests/renderWithQueryClient";
 import {
 	DeliveryRowActions,
@@ -208,6 +209,7 @@ describe("the work items tab", () => {
 					})}
 					deliveryId={delivery.id}
 					featuresTerm="Features"
+					warningTerms={DefaultWarningTerms}
 					deliveryTerm="Delivery"
 					exportFileName="release-3"
 					exportTable={vi.fn()}

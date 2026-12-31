@@ -65,8 +65,6 @@ const ArchivedDeliveriesSection: React.FC<ArchivedDeliveriesSectionProps> = ({
 			featureTerm: getTerm(TERMINOLOGY_KEYS.FEATURE),
 			featuresTerm: getTerm(TERMINOLOGY_KEYS.FEATURES),
 			workItemsTerm: getTerm(TERMINOLOGY_KEYS.WORK_ITEMS),
-			portfolioTerm: getTerm(TERMINOLOGY_KEYS.PORTFOLIO),
-			teamTerm: getTerm(TERMINOLOGY_KEYS.TEAM),
 		}),
 		[getTerm],
 	);
@@ -111,8 +109,6 @@ interface ArchivedRowTerms {
 	featureTerm: string;
 	featuresTerm: string;
 	workItemsTerm: string;
-	portfolioTerm: string;
-	teamTerm: string;
 }
 
 interface ArchivedDeliveryRowProps {

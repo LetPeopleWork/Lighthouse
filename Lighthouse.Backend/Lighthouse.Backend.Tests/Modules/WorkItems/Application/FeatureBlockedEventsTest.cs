@@ -8,8 +8,8 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
     /// <summary>
-    /// A Feature that becomes blocked or unblocked during a refresh raises one event for its Portfolio, a Feature seen for
-    /// the first time raises none, and a Feature that left the Portfolio's query closes the spell it still had open.
+    /// After a refresh of an upper unit a Feature it holds has an open blocked spell exactly while it is blocked, also when
+    /// it was already blocked when first seen, and a Feature that left the unit's query closes the spell it still had open.
     /// </summary>
     [TestFixture]
     public class FeatureBlockedEventsTest
@@ -35,37 +35,23 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         }
 
         [Test]
-        public void A_Feature_seen_for_the_first_time_already_blocked_raises_nothing()
+        public void A_blocked_Feature_without_an_open_spell_raises_FeatureBlocked_with_its_state_and_the_level_of_its_upper_unit()
         {
-            var events = subject.CollectFeatureBlockedEvents(portfolio, new FeatureBlockedEvents.SyncedFeature(AFeature(1, BlockedState), false, false));
+            GivenOpenSpellsOf();
 
-            Assert.That(events, Is.Empty, "Without an earlier reading there is no moment the Feature became blocked.");
+            Assert.That(subject.CollectFeatureBlockedEvents(portfolio, [AFeature(1, BlockedState)]), Is.EqualTo(new[] { new FeatureBlocked(1, 7, BlockedState, Programs) }));
         }
 
         [Test]
-        public void A_Feature_that_became_blocked_raises_FeatureBlocked_with_its_state_and_the_level_of_its_upper_unit()
+        public void A_Feature_with_an_open_spell_that_is_no_longer_blocked_raises_FeatureUnblocked()
         {
-            var events = subject.CollectFeatureBlockedEvents(portfolio, new FeatureBlockedEvents.SyncedFeature(AFeature(1, BlockedState), true, false));
+            GivenOpenSpellsOf(1);
 
-            Assert.That(events, Is.EqualTo(new[] { new FeatureBlocked(1, 7, BlockedState, Programs) }));
+            Assert.That(subject.CollectFeatureBlockedEvents(portfolio, [AFeature(1, "Doing")]), Is.EqualTo(new[] { new FeatureUnblocked(1, 7) }));
         }
 
-        [Test]
-        public void A_Feature_that_is_no_longer_blocked_raises_FeatureUnblocked()
-        {
-            var events = subject.CollectFeatureBlockedEvents(portfolio, new FeatureBlockedEvents.SyncedFeature(AFeature(1, "Doing"), true, true));
-
-            Assert.That(events, Is.EqualTo(new[] { new FeatureUnblocked(1, 7) }));
-        }
-
-        [TestCase(BlockedState, true)]
-        [TestCase("Doing", false)]
-        public void A_Feature_whose_blocked_verdict_did_not_change_raises_nothing(string stateNow, bool wasBlocked)
-        {
-            var events = subject.CollectFeatureBlockedEvents(portfolio, new FeatureBlockedEvents.SyncedFeature(AFeature(1, stateNow), true, wasBlocked));
-
-            Assert.That(events, Is.Empty);
-        }
+        private void GivenOpenSpellsOf(params int[] featureIds)
+            => spells.Setup(repository => repository.GetOpenSpellsForPortfolio(7)).Returns(featureIds.ToDictionary(id => id, _ => new FeatureBlockedTransition()));
 
         [Test]
         public async Task A_Feature_that_left_the_query_has_its_open_spell_closed_and_one_still_returned_keeps_it()

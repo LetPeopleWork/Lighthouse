@@ -406,7 +406,7 @@ describe("Parent shows the parent's name, looked up only while it is shown", () 
 	);
 
 	it(
-		"links a parent's name to the parent, and one without an address to nowhere",
+		"links a parent's name to the parent, and shows one without an address as plain text",
 		async () => {
 			const { featureService, answers } = parentLookups();
 			openTheDialog({
@@ -426,8 +426,10 @@ describe("Parent shows the parent's name, looked up only while it is shown", () 
 				within(cellIn("parent", "ST-1")).getByRole("link"),
 			).toHaveAttribute("href", "https://example.com/FTR-1");
 			expect(
-				within(cellIn("parent", "ST-2")).getByText("FTR-2: Search rebuild"),
-			).toHaveAttribute("href", "");
+				within(cellIn("parent", "ST-2"))
+					.getByText("FTR-2: Search rebuild")
+					.closest("a"),
+			).toBeNull();
 		},
 		RENDER_HEAVY,
 	);

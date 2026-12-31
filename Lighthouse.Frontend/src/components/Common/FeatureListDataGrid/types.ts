@@ -5,6 +5,7 @@ import type {
 	FeatureMoveGate,
 	FeatureMoveTarget,
 } from "../../../models/FeatureOrdering";
+import type { FeatureWarningTerms } from "../../../utils/features/featureWarningSentences";
 import type { DataGridColumn, DataGridExportTable } from "../DataGrid/types";
 
 /**
@@ -22,6 +23,9 @@ export interface FeatureOrderingBinding {
 	onMove: (featureId: number, target: FeatureMoveTarget) => Promise<void>;
 }
 
+/** One set of words for every row, or the words of each row where the rows sit on different levels. */
+export type TermsOfRow<TTerms> = TTerms | ((feature: IFeature) => TTerms);
+
 export interface FeatureListDataGridProps {
 	features: IFeature[];
 	columns: DataGridColumn<IFeature & GridValidRowModel>[];
@@ -32,6 +36,8 @@ export interface FeatureListDataGridProps {
 	status?: "loading" | "ready" | "error";
 	/** The plural the list names its items by in search and Hide Completed; without it the Features term is used. */
 	itemsTerm?: string;
+	/** The words the warnings and dependencies are written in; without them the organisation's terms are used. */
+	warningTerms?: TermsOfRow<FeatureWarningTerms>;
 	/** Said when there are no Features at all. Without it the grid keeps its own wording. */
 	emptyStateMessage?: string;
 	/** Said when Hide Completed hides every Feature; given how many are held. Without it the empty message is used. */

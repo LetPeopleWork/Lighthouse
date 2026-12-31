@@ -58,7 +58,7 @@ describe("The count of items without a parent on an upper unit's page", () => {
 			expect(featureService.getFeatureList).toHaveBeenCalledTimes(2),
 		);
 		expect(
-			await screen.findByText(/1 Features have no parent on the next level/),
+			await screen.findByText(/1 Feature has no parent on the next level/),
 		).toBeInTheDocument();
 	});
 });

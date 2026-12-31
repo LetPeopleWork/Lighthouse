@@ -10,6 +10,7 @@ import {
 	aList,
 	aRow,
 	Borealis,
+	DefaultWarningTerms,
 	NorthwindPlatform,
 	renderAFeatureList,
 	stubTheScreenSizeTheGridAsksFor,
@@ -73,6 +74,7 @@ const givenTheDeliveryWorkItemsTab = async (features: IFeature[]) => {
 			})}
 			deliveryId={delivery.id}
 			featuresTerm="Features"
+			warningTerms={DefaultWarningTerms}
 			deliveryTerm="Delivery"
 			exportFileName="q3-launch"
 			exportTable={vi.fn()}

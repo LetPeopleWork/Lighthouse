@@ -15,58 +15,28 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     {
         public bool IsPast(DateOnly day) => BlockedReadingRule.IsPast(clock, day);
 
+        // A feature that has left the unit is left out even on days inside its spell.
         public IReadOnlyList<BlockedItemReading> BlockedItemsAt(Portfolio upperUnit, DateOnly day)
-        {
-            if (!IsPast(day))
-            {
-                return
-                [
-                    .. upperUnitItems
-                        .ToDoOrInProgress(upperUnit)
-                        .Where(feature => blockedRule.IsBlocked(feature, upperUnit))
-                        .Select(feature => new BlockedItemReading(feature, true, feature.CurrentStateEnteredAt)),
-                ];
-            }
-
-            var blockedFeatureIds = spells
-                .GetBlockedTransitionsAt(upperUnit.Id, day)
-                .Select(spell => spell.FeatureId)
-                .ToHashSet();
-
-            // A feature that has left the unit is left out even on days inside its spell.
-            return
-            [
-                .. upperUnitItems
-                    .ToDoOrInProgress(upperUnit)
-                    .Where(feature => blockedFeatureIds.Contains(feature.Id))
-                    .Select(feature => new BlockedItemReading(feature, true, feature.CurrentStateEnteredAt)),
-            ];
-        }
+            => RuleOn(upperUnit, day).BlockedAmong(
+                upperUnitItems.ToDoOrInProgress(upperUnit),
+                feature => blockedRule.IsBlocked(feature, upperUnit));
 
         public IReadOnlyList<BlockedItemReading> InProgressAsOf(Portfolio upperUnit, DateTime asOfDate)
         {
             var inProgress = upperUnitItems.InProgressOn(upperUnit, asOfDate).ToList();
             var asOfDay = DateOnly.FromDateTime(asOfDate);
-            var isPast = IsPast(asOfDay);
-
-            // Indexed once rather than scanned per feature, so a unit of n features does not cost n squared.
-            var spellStartByFeature = (isPast ? spells.GetBlockedTransitionsAt(upperUnit.Id, asOfDay) : [])
-                .GroupBy(spell => spell.FeatureId)
-                .ToDictionary(group => group.Key, group => group.First().EnteredAt);
-            var idsWithHistory = (isPast ? spells.GetFeatureIdsWithBlockedHistory(upperUnit.Id, [.. inProgress.Select(feature => feature.Id)]) : [])
+            var idsWithHistory = (IsPast(asOfDay) ? spells.GetFeatureIdsWithBlockedHistory(upperUnit.Id, [.. inProgress.Select(feature => feature.Id)]) : [])
                 .ToHashSet();
-            var rule = new BlockedReadingRule(isPast, spellStartByFeature, idsWithHistory);
 
-            // The open spell supplies the blocked-since of a feature that is blocked now.
-            var openSpells = spells.GetOpenSpellsForPortfolio(upperUnit.Id);
+            return RuleOn(upperUnit, asOfDay).EachOf(inProgress, idsWithHistory, feature => blockedRule.IsBlocked(feature, upperUnit));
+        }
 
-            return
-            [
-                .. inProgress.Select(feature => rule.Read(
-                    feature,
-                    () => blockedRule.IsBlocked(feature, upperUnit),
-                    _ => openSpells.TryGetValue(feature.Id, out var openSpell) ? openSpell.EnteredAt : (DateTime?)null)),
-            ];
+        private BlockedReadingRule RuleOn(Portfolio upperUnit, DateOnly day)
+        {
+            var isPast = IsPast(day);
+            IEnumerable<FeatureBlockedTransition> openThatDay = isPast ? spells.GetBlockedTransitionsAt(upperUnit.Id, day) : spells.GetOpenSpellsForPortfolio(upperUnit.Id).Values;
+
+            return new BlockedReadingRule(isPast, openThatDay.Select(spell => (spell.FeatureId, spell.EnteredAt)));
         }
     }
 }

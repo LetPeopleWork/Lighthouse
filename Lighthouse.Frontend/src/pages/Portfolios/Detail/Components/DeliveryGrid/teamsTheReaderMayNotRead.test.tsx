@@ -10,6 +10,7 @@ import { WhenForecast } from "../../../../../models/Forecasts/WhenForecast";
 import type { IOutlookReason } from "../../../../../models/OutlookReason";
 import { ApiServiceContext } from "../../../../../services/Api/ApiServiceContext";
 import { makeArchivedDelivery } from "../../../../../tests/ArchivedDeliveryFixture";
+import { DefaultWarningTerms } from "../../../../../tests/FeatureListTestKit";
 import { createMockApiServiceContext } from "../../../../../tests/MockApiServiceProvider";
 import { outlookReasonLines } from "../../../../../utils/forecast/outlookReasonLines";
 import ArchivedDeliveriesSection from "./ArchivedDeliveriesSection";
@@ -114,6 +115,7 @@ const showTheTimeline = (reason: IOutlookReason) => {
 			features={[itemHeldBackBy(reason)]}
 			featuresTerm="Features"
 			teams={[]}
+			terms={DefaultWarningTerms}
 		/>,
 	);
 };
@@ -187,13 +189,7 @@ describe("an item held back by Teams the reader may not read", () => {
 			delivery,
 			[itemHeldBackBy(teamsWithoutHistory(2))],
 			[],
-			{
-				deliveryTerm: "Delivery",
-				workItemsTerm: "Work Items",
-				featureTerm: "Feature",
-				portfolioTerm: "Portfolio",
-				teamTerm: "Team",
-			},
+			{ ...DefaultWarningTerms, deliveryTerm: "Delivery", teamTerm: "Team" },
 		);
 
 		const dates = table.headers.flatMap((header, column) =>

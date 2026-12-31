@@ -16,6 +16,7 @@ import type { IFeature } from "../../../../../../models/Feature";
 import { TERMINOLOGY_KEYS } from "../../../../../../models/TerminologyKeys";
 import { useTerminology } from "../../../../../../services/TerminologyContext";
 import { getWorkItemName } from "../../../../../../utils/featureName";
+import type { FeatureWarningTerms } from "../../../../../../utils/features/featureWarningSentences";
 import { isHeldBackByATeam } from "../../../../../../utils/forecast/cannotForecast";
 import DeliveryGanttChart from "./DeliveryGanttChart";
 import {
@@ -47,6 +48,8 @@ export interface DeliveryTimelineTabProps {
 	 * Feature's forecast carries Team ids and no names at all.
 	 */
 	teams: IEntityReference[];
+	/** The words of the Delivery's level, which every sentence on the chart is written in. */
+	terms: FeatureWarningTerms;
 }
 
 /** One empty map rather than a fresh one per render, which would re-run every memo below it. */
@@ -88,12 +91,11 @@ const DeliveryTimelineTab: React.FC<DeliveryTimelineTabProps> = ({
 	targetDate,
 	featuresTerm,
 	teams,
+	terms,
 }) => {
 	const { licenseStatus } = useLicenseRestrictions();
 	const { getTerm } = useTerminology();
-	const featureTerm = getTerm(TERMINOLOGY_KEYS.FEATURE);
-	const portfolioTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
-	const workItemsTerm = getTerm(TERMINOLOGY_KEYS.WORK_ITEMS);
+	const { portfolioTerm } = terms;
 	const deliveryTerm = getTerm(TERMINOLOGY_KEYS.DELIVERY);
 	const teamTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
 	const teamsTerm = getTerm(TERMINOLOGY_KEYS.TEAMS);
@@ -125,12 +127,8 @@ const DeliveryTimelineTab: React.FC<DeliveryTimelineTabProps> = ({
 	const { bars, unplaceable } = timeline;
 
 	const { edges, marks, chartNote } = useMemo(
-		() =>
-			buildDependencyOverlay(features, timeline, {
-				featureTerm,
-				portfolioTerm,
-			}),
-		[features, timeline, featureTerm, portfolioTerm],
+		() => buildDependencyOverlay(features, timeline, terms),
+		[features, timeline, terms],
 	);
 
 	const teamsOnTheChart = useMemo(
@@ -188,13 +186,8 @@ const DeliveryTimelineTab: React.FC<DeliveryTimelineTabProps> = ({
 		placeable.some((feature) => feature.closedDate != null);
 
 	const canShowWarnings = useMemo(
-		() =>
-			anythingToWarnAbout(placeable, {
-				workItemsTerm,
-				featureTerm,
-				portfolioTerm,
-			}),
-		[placeable, workItemsTerm, featureTerm, portfolioTerm],
+		() => anythingToWarnAbout(placeable, terms),
+		[placeable, terms],
 	);
 
 	const offeredViews: TimelineViewOption[] = [
@@ -224,7 +217,7 @@ const DeliveryTimelineTab: React.FC<DeliveryTimelineTabProps> = ({
 			barMarksFor(
 				features,
 				marks,
-				{ workItemsTerm, featureTerm, portfolioTerm },
+				terms,
 				// Only while the Teams are shown. What these notes serve is the promise that a
 				// split never shows fewer Teams than the Feature has - and with the Teams hidden
 				// there is no split to disagree with. A sentence about a missing lane, on a chart
@@ -233,25 +226,12 @@ const DeliveryTimelineTab: React.FC<DeliveryTimelineTabProps> = ({
 				showing === "teams" ? teamsOnTheChart.unlanedTeams : NO_TEAM_NOTES,
 				showing === "warnings",
 			),
-		[
-			features,
-			marks,
-			workItemsTerm,
-			featureTerm,
-			portfolioTerm,
-			teamsOnTheChart,
-			showing,
-		],
+		[features, marks, terms, teamsOnTheChart, showing],
 	);
 
 	const warningsColumn = useMemo(
-		() =>
-			warningsColumnFor(features, {
-				workItemsTerm,
-				featureTerm,
-				portfolioTerm,
-			}),
-		[features, workItemsTerm, featureTerm, portfolioTerm],
+		() => warningsColumnFor(features, terms),
+		[features, terms],
 	);
 
 	if (!licenseStatus?.canUsePremiumFeatures) {

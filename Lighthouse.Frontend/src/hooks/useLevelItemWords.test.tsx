@@ -40,7 +40,7 @@ const aLevel = (
 	unitCount: 1,
 });
 
-const teams = aLevel(TEAM_LEVEL, "Work Item", "Work Items");
+const teams = aLevel(TEAM_LEVEL, "Task", "Tasks");
 const initiatives = aLevel(2, "Epic", "Epics");
 const programs = aLevel(3, "Change", "Changes");
 
@@ -74,6 +74,8 @@ describe("the item words of a level", () => {
 			expect(result.current(programs.level)).toEqual({
 				itemSingular: "Bet",
 				itemPlural: "Bets",
+				childItemPlural: "Work Items",
+				hasDefaultSize: false,
 				sizedBy: null,
 			}),
 		);
@@ -86,6 +88,8 @@ describe("the item words of a level", () => {
 			expect(result.current(TEAM_LEVEL)).toEqual({
 				itemSingular: "Work Item",
 				itemPlural: "Work Items",
+				childItemPlural: "Work Items",
+				hasDefaultSize: false,
 				sizedBy: null,
 			}),
 		);
@@ -100,12 +104,16 @@ describe("the item words of a level", () => {
 			expect(result.current(programs.level)).toEqual({
 				itemSingular: "Change",
 				itemPlural: "Changes",
+				childItemPlural: "Epics",
+				hasDefaultSize: false,
 				sizedBy: { singular: "Epic", plural: "Epics" },
 			}),
 		);
 		expect(result.current(initiatives.level)).toEqual({
 			itemSingular: "Epic",
 			itemPlural: "Epics",
+			childItemPlural: "Tasks",
+			hasDefaultSize: true,
 			sizedBy: null,
 		});
 	});
@@ -123,9 +131,37 @@ describe("the item words of a level", () => {
 			}),
 		);
 		expect(result.current(TEAM_LEVEL)).toEqual({
-			itemSingular: "Work Item",
-			itemPlural: "Work Items",
+			itemSingular: "Task",
+			itemPlural: "Tasks",
+			childItemPlural: "Work Items",
+			hasDefaultSize: false,
 			sizedBy: null,
+		});
+	});
+
+	it("tell the level with a default size by its place, not by its id", async () => {
+		const placed = [
+			teams,
+			{ ...aLevel(5, "Epic", "Epics"), ordinal: 2 },
+			{ ...aLevel(2, "Goal", "Goals"), ordinal: 3 },
+			{ ...aLevel(3, "Theme", "Themes"), ordinal: 4 },
+		];
+		const { result } = itemWordsWith(() => Promise.resolve(placed));
+
+		await waitFor(() =>
+			expect(result.current(5)).toMatchObject({
+				childItemPlural: "Tasks",
+				hasDefaultSize: true,
+				sizedBy: null,
+			}),
+		);
+		expect(result.current(2)).toMatchObject({
+			childItemPlural: "Epics",
+			hasDefaultSize: false,
+		});
+		expect(result.current(3)).toMatchObject({
+			childItemPlural: "Goals",
+			hasDefaultSize: false,
 		});
 	});
 });

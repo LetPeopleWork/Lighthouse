@@ -10,8 +10,8 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 {
     /// <summary>
-    /// The edges of the in-progress read that the port test leaves open: a day that is not past never consults the
-    /// stored blocked spells, a past day takes the first of several spell rows an item has, and a unit of a kind that
+    /// The edges of the in-progress read that the port test leaves open: a day that is not past consults
+    /// only the open spells, a past day takes the latest of several spells an item had open, and a unit of a kind that
     /// keeps no blocked spells is refused loudly.
     /// </summary>
     public class BlockedHistoryReadingEdgesTest
@@ -34,6 +34,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var items = new Mock<ILeafUnitItems>();
             var rule = new Mock<IBlockedItemService>();
             var team = new Team { Id = 1 };
+            spells.Setup(repository => repository.GetOpenSpellsOfLeafUnit(1)).Returns(new Dictionary<int, WorkItemBlockedTransition> { [1] = new() { WorkItemId = 1, EnteredAt = FirstSpellStart } });
             items.Setup(service => service.InProgressOn(team, Today)).Returns([item]);
             rule.Setup(service => service.IsBlocked(item, team)).Returns(true);
 
@@ -41,7 +42,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(served, Is.EqualTo(new[] { new BlockedItemReading(item, true, item.CurrentStateEnteredAt) }), "Today is read by the rule now, with the date the item entered its state.");
+                Assert.That(served, Is.EqualTo(new[] { new BlockedItemReading(item, true, FirstSpellStart) }), "Today is read by the rule now, with the start of the open spell.");
                 spells.Verify(repository => repository.GetBlockedTransitionsAt(It.IsAny<DateOnly>()), Times.Never, "WHAT: the spells of the day were read for today. WHY: only a past day is answered from spells. HOW: skip the spell reads unless the day is past.");
                 spells.Verify(repository => repository.GetWorkItemIdsWithBlockedHistory(It.IsAny<IReadOnlyCollection<int>>()), Times.Never, "WHAT: the spell history was looked up for today. WHY: only a past day is answered from spells. HOW: skip the history lookup unless the day is past.");
             }
@@ -70,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         }
 
         [Test]
-        public void TakeTheFirstSpellRowOfAnItem_WhenALeafUnitItemHasSeveralSpellsOpenOnAPastDay()
+        public void TakeTheLatestSpellOfAnItem_WhenALeafUnitItemHasSeveralSpellsOpenOnAPastDay()
         {
             var item = new WorkItem { Id = 1, ReferenceId = "W-1", TeamId = 1 };
             var spells = new Mock<IWorkItemBlockedTransitionRepository>();
@@ -79,25 +80,24 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             items.Setup(service => service.InProgressOn(team, PastDay)).Returns([item]);
             spells.Setup(repository => repository.GetBlockedTransitionsAt(new DateOnly(2026, 12, 10))).Returns(
             [
-                new WorkItemBlockedTransition { WorkItemId = 1, EnteredAt = FirstSpellStart },
                 new WorkItemBlockedTransition { WorkItemId = 1, EnteredAt = SecondSpellStart },
+                new WorkItemBlockedTransition { WorkItemId = 1, EnteredAt = FirstSpellStart },
             ]);
             spells.Setup(repository => repository.GetWorkItemIdsWithBlockedHistory(It.IsAny<IReadOnlyCollection<int>>())).Returns([1]);
 
             var served = LeafStrategy(spells, items, new Mock<IBlockedItemService>()).InProgressAsOf(team, PastDay);
 
-            Assert.That(served, Is.EqualTo(new[] { new BlockedItemReading(item, true, FirstSpellStart) }), "WHAT: the blocked-since was not the start of the first spell row. WHY: the read has always taken the first row of an item. HOW: take the first row per item.");
+            Assert.That(served, Is.EqualTo(new[] { new BlockedItemReading(item, true, SecondSpellStart) }), "WHAT: the blocked-since was not the start of the latest spell. WHY: an item unblocked and blocked again on one day ends that day in the later block. HOW: take the latest start per item, whatever order the rows come in.");
         }
 
         [Test]
-        public void TakeTheFirstSpellRowOfAnItem_WhenAnUpperUnitItemHasSeveralSpellsOpenOnAPastDay()
+        public void TakeTheLatestSpellOfAnItem_WhenAnUpperUnitItemHasSeveralSpellsOpenOnAPastDay()
         {
             var item = new Feature { Id = 1, ReferenceId = "F-1" };
             var spells = new Mock<IFeatureBlockedTransitionRepository>();
             var items = new Mock<IUpperUnitItems>();
             var portfolio = new Portfolio { Id = 1 };
             items.Setup(service => service.InProgressOn(portfolio, PastDay)).Returns([item]);
-            spells.Setup(repository => repository.GetOpenSpellsForPortfolio(1)).Returns(new Dictionary<int, FeatureBlockedTransition>());
             spells.Setup(repository => repository.GetBlockedTransitionsAt(1, new DateOnly(2026, 12, 10))).Returns(
             [
                 new FeatureBlockedTransition { FeatureId = 1, PortfolioId = 1, EnteredAt = FirstSpellStart },
@@ -107,7 +107,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             var served = UpperStrategy(spells, items, new Mock<IBlockedItemService>()).InProgressAsOf(portfolio, PastDay);
 
-            Assert.That(served, Is.EqualTo(new[] { new BlockedItemReading(item, true, FirstSpellStart) }), "WHAT: the blocked-since was not the start of the first spell row. WHY: the read has always taken the first row of an item. HOW: take the first row per item.");
+            Assert.That(served, Is.EqualTo(new[] { new BlockedItemReading(item, true, SecondSpellStart) }), "WHAT: the blocked-since was not the start of the latest spell. WHY: an item unblocked and blocked again on one day ends that day in the later block. HOW: take the latest start per item, whatever order the rows come in.");
         }
 
         [Test]

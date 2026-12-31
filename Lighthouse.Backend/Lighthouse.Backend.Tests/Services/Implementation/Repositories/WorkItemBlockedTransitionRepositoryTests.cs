@@ -10,9 +10,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
     {
         private static readonly DateOnly ReconstructDate = new DateOnly(2026, 6, 15);
 
-
         [Test]
-        public async Task GetBlockedWorkItemIdsAt_ReturnsWorkItemsWhoseBlockedSpellCoversTheDate()
+        public async Task GetBlockedTransitionsAt_ReturnsTheSpellsThatCoverTheDate()
         {
             var openSpellCovering = await GivenPersistedWorkItem();
             var closedSpellCovering = await GivenPersistedWorkItem();
@@ -22,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var leftOnDate = await GivenPersistedWorkItem();
             // Boundary items pinning the exact interval-overlap inequalities (EnteredAt < startOfNextDate,
             // LeftAt >= startOfDate): entered at the first instant of the NEXT day is NOT covering; left at
-            // the first instant of the date IS still covering (date-granular, ADR-099).
+            // the first instant of the date IS still covering.
             var enteredAtStartOfNextDay = await GivenPersistedWorkItem();
             var leftAtStartOfDate = await GivenPersistedWorkItem();
 
@@ -38,7 +37,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             subject.Add(BlockedTransition(leftAtStartOfDate.Id, Utc(2026, 6, 13, 9), Utc(2026, 6, 15, 0)));
             await subject.Save();
 
-            var blockedWorkItemIds = subject.GetBlockedWorkItemIdsAt(ReconstructDate);
+            var blockedWorkItemIds = subject.GetBlockedTransitionsAt(ReconstructDate).Select(spell => spell.WorkItemId);
 
             var expected = new[]
             {
@@ -52,18 +51,20 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         }
 
         [Test]
-        public async Task GetBlockedWorkItemIdsAt_ReturnsEachCoveringWorkItemOnce_WhenMultipleTransitionsCoverTheDate()
+        public async Task GetOpenSpellsOfLeafUnit_ReturnsTheLatestOpenSpellOfEachWorkItemOfThatLeafUnit()
         {
-            var workItem = await GivenPersistedWorkItem();
+            var blockedNow = await GivenPersistedWorkItem();
+            var blockedNowInAnotherLeafUnit = await GivenPersistedWorkItem();
             var subject = CreateSubject();
-
-            subject.Add(BlockedTransition(workItem.Id, Utc(2026, 6, 10, 9), Utc(2026, 6, 20, 9)));
-            subject.Add(BlockedTransition(workItem.Id, Utc(2026, 6, 14, 9), null));
+            subject.Add(BlockedTransition(blockedNow.Id, Utc(2026, 6, 1, 9), Utc(2026, 6, 2, 9)));
+            subject.Add(BlockedTransition(blockedNow.Id, Utc(2026, 6, 10, 9), null));
+            subject.Add(BlockedTransition(blockedNow.Id, Utc(2026, 6, 4, 9), null));
+            subject.Add(BlockedTransition(blockedNowInAnotherLeafUnit.Id, Utc(2026, 6, 12, 9), null));
             await subject.Save();
 
-            var blockedWorkItemIds = subject.GetBlockedWorkItemIdsAt(ReconstructDate);
+            var openSpells = subject.GetOpenSpellsOfLeafUnit(blockedNow.TeamId);
 
-            Assert.That(blockedWorkItemIds, Is.EquivalentTo(new[] { workItem.Id }));
+            Assert.That(openSpells.Select(entry => (entry.Key, entry.Value.EnteredAt)), Is.EqualTo(new[] { (blockedNow.Id, Utc(2026, 6, 10, 9)) }));
         }
 
         [Test]
@@ -93,48 +94,20 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         }
 
         [Test]
-        public async Task GetOpenSpell_ReadsTheOpenSpellOfThatWorkItemOnly()
+        public async Task GetOpenSpells_ReadsTheOpenSpellsOfThatWorkItemOnly_TheLatestStartFirst()
         {
             var blockedNow = await GivenPersistedWorkItem();
             var alsoBlockedNow = await GivenPersistedWorkItem();
             var subject = CreateSubject();
             subject.Add(BlockedTransition(blockedNow.Id, Utc(2026, 6, 1, 9), Utc(2026, 6, 2, 9)));
+            subject.Add(BlockedTransition(blockedNow.Id, Utc(2026, 6, 4, 9), null));
             subject.Add(BlockedTransition(blockedNow.Id, Utc(2026, 6, 10, 9), null));
             subject.Add(BlockedTransition(alsoBlockedNow.Id, Utc(2026, 6, 12, 9), null));
             await subject.Save();
 
-            var found = new WorkItemBlockedTransitionRepository(AFreshContext(), Mock.Of<ILogger<WorkItemBlockedTransitionRepository>>()).GetOpenSpell(blockedNow.Id);
+            var found = new WorkItemBlockedTransitionRepository(AFreshContext(), Mock.Of<ILogger<WorkItemBlockedTransitionRepository>>()).GetOpenSpells(blockedNow.Id);
 
-            Assert.That(found, Is.Not.Null);
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(found.WorkItemId, Is.EqualTo(blockedNow.Id));
-                Assert.That(found.EnteredAt, Is.EqualTo(Utc(2026, 6, 10, 9)));
-                Assert.That(found.LeftAt, Is.Null);
-            }
-        }
-
-        [Test]
-        public async Task GetOpenSpell_OnlyClosedSpells_ReturnsNull()
-        {
-            var unblocked = await GivenPersistedWorkItem();
-            var subject = CreateSubject();
-            subject.Add(BlockedTransition(unblocked.Id, Utc(2026, 6, 1, 9), Utc(2026, 6, 2, 9)));
-            await subject.Save();
-
-            Assert.That(subject.GetOpenSpell(unblocked.Id), Is.Null);
-        }
-
-        [Test]
-        public async Task GetOpenSpell_TwoOpenSpells_Throws()
-        {
-            var workItem = await GivenPersistedWorkItem();
-            var subject = CreateSubject();
-            subject.Add(BlockedTransition(workItem.Id, Utc(2026, 6, 1, 9), null));
-            subject.Add(BlockedTransition(workItem.Id, Utc(2026, 6, 3, 9), null));
-            await subject.Save();
-
-            Assert.Throws<InvalidOperationException>(() => subject.GetOpenSpell(workItem.Id));
+            Assert.That(found.Select(spell => (spell.WorkItemId, spell.EnteredAt)), Is.EqualTo(new[] { (blockedNow.Id, Utc(2026, 6, 10, 9)), (blockedNow.Id, Utc(2026, 6, 4, 9)) }));
         }
 
         private static WorkItemBlockedTransition BlockedTransition(int workItemId, DateTime enteredAt, DateTime? leftAt)

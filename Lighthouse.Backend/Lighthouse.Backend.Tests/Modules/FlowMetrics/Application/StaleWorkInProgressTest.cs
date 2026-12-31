@@ -1,8 +1,10 @@
+using System.Text.Json;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Modules.FlowMetrics.Adapters.Persistence;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
 using Lighthouse.Backend.Models.Staleness;
+using Lighthouse.Backend.Models.WorkItemRules;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.FlowMetrics.Contracts;
 using Lighthouse.Backend.Services.Implementation.Repositories;
@@ -85,6 +87,33 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
 
             Assert.That(judged["STORY-1"], Is.EqualTo(new[] { new StaleReason(StaleReasonKind.TimeInState, 12, Doing) }));
         }
+
+        [Test]
+        public void Todays_read_judges_a_blocked_item_from_the_start_of_its_block()
+        {
+            var leafUnit = Store(new Team { Name = "Payments", StoredOn = Connection(), DoingStates = [Doing], BlockedStalenessThresholdDays = 3, BlockedRuleSetJson = BlockedInDoing() });
+            var today = DateOnly.FromDateTime(TestToday.FrozenNow.UtcDateTime);
+            DateTime DaysAgo(int days) => today.AddDays(1 - days).ToDateTime(new TimeOnly(12, 0), DateTimeKind.Utc);
+            var blockedForLong = Store(Item<WorkItem>("STORY-1", Doing, DaysAgo(30), item => item.TeamId = leafUnit.Id));
+            var blockedYesterday = Store(Item<WorkItem>("STORY-2", Doing, DaysAgo(30), item => item.TeamId = leafUnit.Id));
+            Store(new WorkItemBlockedTransition { WorkItemId = blockedForLong.Id, EnteredAt = DaysAgo(4) });
+            Store(new WorkItemBlockedTransition { WorkItemId = blockedYesterday.Id, EnteredAt = DaysAgo(2) });
+
+            var judged = JudgedOn(today, context => context.Teams.Single().OnAConnectionWithoutDefaults(), out _);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(judged["STORY-1"], Is.EqualTo(new[] { new StaleReason(StaleReasonKind.BlockedDuration, 4, null) }));
+                Assert.That(judged["STORY-2"], Is.Empty, "30 days in the state are not 30 days blocked.");
+            }
+        }
+
+        private static string BlockedInDoing()
+            => JsonSerializer.Serialize(new WorkItemRuleSet
+            {
+                Mode = WorkItemRuleSet.ModeOr,
+                Conditions = [new WorkItemRuleCondition { FieldKey = "workitem.state", Operator = RuleOperators.Equals, Value = Doing }],
+            });
 
         private static IAppSettingService RefreshSettingsOfUnits()
         {

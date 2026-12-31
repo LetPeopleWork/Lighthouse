@@ -62,7 +62,7 @@ namespace Lighthouse.Backend.Tests.API.Swagger
             [
                 "approximate", "blockedSince", "blockingPortfolios", "canMove", "closedDate", "currentStateEnteredAt",
                 "closedDay", "currentStateEnteredDay", "cycleTime", "dependsOn", "estimate", "forecasts", "hasNoChildWorkItemsYet", "id", "isBlocked",
-                "isUsingDefaultFeatureSize", "lastUpdated", "moveBlockReason", "name", "namedCycleTimes", "owningTeam",
+                "isUsingDefaultFeatureSize", "lastUpdated", "level", "moveBlockReason", "name", "namedCycleTimes", "owningTeam",
                 "parentWorkItemReference", "position", "projects", "referenceId", "remainingWork", "size", "startForecast",
                 "startedDate", "startedDay", "state", "stateCategory", "teamForecasts", "teamsWithoutForecast", "totalWork", "type", "url",
                 "workItemAge", "outlookReasons", "progressDone", "progressTotal", "unitsBelow"

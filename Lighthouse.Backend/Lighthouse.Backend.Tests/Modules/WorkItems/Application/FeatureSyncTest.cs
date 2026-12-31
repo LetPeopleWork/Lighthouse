@@ -13,14 +13,16 @@ using Moq;
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
     /// <summary>
-    /// A Portfolio's Feature refresh compares each Feature's blocked verdict before and after it is stored, publishes the
-    /// edge, closes the spells of Features that left the query, and saves twice: once to give new Features their ids, once
+    /// The refresh of an upper unit compares whether each Feature it holds is blocked with the open blocked spells, publishes
+    /// the difference, closes the spells of Features that left the query, and saves twice: once to give new Features their ids, once
     /// for what the second pass wrote.
     /// </summary>
     [TestFixture]
     public class FeatureSyncTest
     {
         private const string BlockedState = "Blocked";
+
+        private static readonly DateTime LastChange = new(2026, 9, 1, 9, 0, 0, DateTimeKind.Utc);
 
         private Portfolio portfolio = null!;
         private Mock<IFeatureRepository> features = null!;
@@ -69,10 +71,32 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         {
             Holds(AFeature("F-1", BlockedState));
             TrackerAnswers(AFeature("F-1", "Doing"));
+            spells.Setup(repository => repository.GetOpenSpellsForPortfolio(7))
+                .Returns(new Dictionary<int, FeatureBlockedTransition> { [1] = new() });
 
             await Refresh();
 
             dispatcher.Verify(d => d.PublishAsync(new FeatureUnblocked(1, 7), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Test]
+        public async Task A_blocked_Feature_without_a_spell_is_reached_by_a_refresh_that_downloads_nothing()
+        {
+            var quiet = AFeature("F-1", BlockedState);
+            quiet.LastChangedRemote = LastChange;
+            Holds(quiet);
+            var incremental = tracker.As<IIncrementalSource>();
+            incremental.Setup(source => source.SupportsIncrementalSync(It.IsAny<WorkTrackingSystemConnection>())).Returns(true);
+            incremental.Setup(source => source.SweepFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync([new RemoteRecordStamp("F-1", LastChange)]);
+
+            var refreshed = await Refresh();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((refreshed.Outcome.Mode, refreshed.Outcome.RecordsFetched), Is.EqualTo((SyncMode.Delta, 0)), "The refresh must download nothing, or this proves nothing.");
+                dispatcher.Verify(d => d.PublishAsync(new FeatureBlocked(1, 7, BlockedState, LevelId.Portfolio), It.IsAny<CancellationToken>()), Times.Once);
+            }
         }
 
         [Test]
@@ -88,11 +112,32 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             dispatcher.Verify(d => d.PublishAsync(new FeatureUnblocked(99, 7), It.IsAny<CancellationToken>()), Times.Once);
         }
 
+        [Test]
+        public async Task A_blocked_Feature_that_another_unit_holds_gets_no_spell_in_a_unit_whose_query_returns_it_too()
+        {
+            Holds(AFeature("F-1", BlockedState));
+            Holds(AFeature("F-2", BlockedState).IsHeldNowBy(new Portfolio { Id = 8, Name = "Release 2" }));
+            TrackerAnswers(AFeature("F-1", BlockedState), AFeature("F-2", BlockedState));
+
+            await Refresh();
+
+            dispatcher.Verify(d => d.PublishAsync(It.IsAny<FeatureBlocked>(), It.IsAny<CancellationToken>()), Times.Once);
+            dispatcher.Verify(d => d.PublishAsync(It.Is<FeatureBlocked>(blocked => blocked.FeatureId == 1), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
         private void Holds(Feature feature)
         {
             feature.Id = stored.Count + 1;
             feature.IsHeldBy(portfolio);
             stored[feature.ReferenceId] = feature;
+        }
+
+        private IItemHolders HoldersOfTheStoredFeatures()
+        {
+            var holders = new Mock<IItemHolders>();
+            holders.Setup(store => store.TakeIfUnheld(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((int item, int unit, CancellationToken _) => !stored.Values.Any(feature => feature.Id == item && feature.IsHeldByAnotherUpperUnitThan(unit)));
+            return holders.Object;
         }
 
         private void TrackerAnswers(params Feature[] answer)
@@ -117,7 +162,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             return new FeatureSync(
                 features.Object,
-                new UpperUnitHolding(features.Object, FeatureOrderingTestHelper.FollowingTheTracker(), Mock.Of<IItemHolders>(holders => holders.TakeIfUnheld(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()) == Task.FromResult(true))),
+                new UpperUnitHolding(features.Object, FeatureOrderingTestHelper.FollowingTheTracker(), HoldersOfTheStoredFeatures()),
                 download,
                 new FeatureTransitionWriter(transitions.Object),
                 new FeatureBlockedEvents(blocked.Object, spells.Object, dispatcher.Object),

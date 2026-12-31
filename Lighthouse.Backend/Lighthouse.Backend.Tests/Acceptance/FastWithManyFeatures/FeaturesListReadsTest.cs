@@ -136,6 +136,21 @@ namespace Lighthouse.Backend.Tests.Acceptance.FastWithManyFeatures
             ApprovedBodies.Verify(JsonSerializer.Serialize(answer, answer.GetType(), AsTheControllersWriteIt), ApprovedBodiesFolder, $"slice03-{approvedName}", AConcurrencyToken);
         }
 
+        /// <summary>
+        /// A row leaves out the forecasts per leaf unit, which the grid never reads, and the level, which a reader of one unit's
+        /// list already knows.
+        /// </summary>
+        [Test]
+        public async Task Every_row_of_the_list_reads_exactly_as_the_same_Feature_read_on_its_own()
+        {
+            var northwind = GivenTheNorthwindInstance();
+
+            var rows = await WhenTheListIsRead(northwind.Platform);
+            var alone = await WhenTheFeaturesAreReadById(CheckoutRedesign, SearchRevamp, LegacyCleanup);
+
+            Assert.That(ByReference(rows), Is.EqualTo(ByReference(alone, "teamForecasts", "level")));
+        }
+
         [Test]
         public async Task Northwind_Platforms_list_reads_the_forecast_histograms_of_the_Features_it_shows_and_no_others()
         {
@@ -266,6 +281,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.FastWithManyFeatures
             var answer = await TheFeaturesService(scope.ServiceProvider).GetFeatureDetailsById(ids);
 
             return (List<FeatureDto>)((OkObjectResult)answer.Result!).Value!;
+        }
+
+        private async Task<IReadOnlyList<FeatureListRowDto>> WhenTheListIsRead(int upperUnitId)
+        {
+            using var scope = harness.NewScope();
+            var read = await BuiltAsTheHostBuildsIt<FeatureListService>(scope.ServiceProvider).ForUpperUnitAsync(new ClaimsPrincipal(), upperUnitId, CancellationToken.None);
+
+            return (await ActivatorUtilities.CreateInstance<FeatureListRows>(scope.ServiceProvider).Of(read)).Features;
         }
 
         private async Task<IReadOnlyList<FeatureDto>> WhenTheFeaturesAreReadByReference(params string[] references)
@@ -401,6 +424,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.FastWithManyFeatures
 
         // --- Then ---
 
+        private static Dictionary<string, string> ByReference<TRow>(IEnumerable<TRow> rows, params string[] leftOut)
+            => JsonSerializer.SerializeToElement(rows, AsTheControllersWriteIt).EnumerateArray().ToDictionary(
+                row => row.GetProperty("referenceId").GetString() ?? string.Empty,
+                row => string.Join("\n", row.EnumerateObject()
+                    .Where(property => !leftOut.Contains(property.Name))
+                    .OrderBy(property => property.Name, StringComparer.Ordinal)
+                    .Select(property => $"{property.Name}={property.Value.GetRawText()}")));
+
         private static List<string> TheNamesIn(IEnumerable<FeatureDto> features) => [.. features.Select(feature => feature.Name)];
 
         private int TheWarningsNaming(string referenceId)
@@ -450,8 +481,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.FastWithManyFeatures
             GivenTheTeamIsWorkingOn(atlas, CheckoutRedesign);
             GivenTheTeamIsWorkingOn(cobalt, CheckoutRedesign);
             GivenTheTeamIsWorkingOn(borealis, PaymentProviderSwitch);
+            GivenEachFeatureHasItsHolder();
 
             return new Northwind(platform, payments, strategy, archive, mobile, atlas, borealis, cobalt);
+        }
+
+        private void GivenEachFeatureHasItsHolder()
+        {
+            using var scope = harness.NewScope();
+            StoredItemHolders.GiveEachClaimedItemItsHolderNow(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>());
         }
 
         private int GivenATeam(string name)

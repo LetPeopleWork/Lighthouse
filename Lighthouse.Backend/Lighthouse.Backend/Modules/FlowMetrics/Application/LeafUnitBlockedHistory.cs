@@ -16,50 +16,28 @@ namespace Lighthouse.Backend.Modules.FlowMetrics.Application
     {
         public bool IsPast(DateOnly day) => BlockedReadingRule.IsPast(clock, day);
 
+        // A past day lists every item of the unit that was blocked then, also one finished since.
         public IReadOnlyList<BlockedItemReading> BlockedItemsAt(Team leafUnit, DateOnly day)
-        {
-            if (!IsPast(day))
-            {
-                return
-                [
-                    .. leafUnitItems
-                        .ToDoOrInProgress(leafUnit)
-                        .Where(item => blockedRule.IsBlocked(item, leafUnit))
-                        .Select(item => new BlockedItemReading(item, true, item.CurrentStateEnteredAt)),
-                ];
-            }
-
-            var blockedIds = spells.GetBlockedWorkItemIdsAt(day);
-            return
-            [
-                .. workItems
-                    .ItemsOfTeam(leafUnit.Id)
-                    .Where(item => blockedIds.Contains(item.Id))
-                    .Select(item => new BlockedItemReading(item, true, null)),
-            ];
-        }
+            => RuleOn(leafUnit, day).BlockedAmong(
+                IsPast(day) ? workItems.ItemsOfTeam(leafUnit.Id) : leafUnitItems.ToDoOrInProgress(leafUnit),
+                item => blockedRule.IsBlocked(item, leafUnit));
 
         public IReadOnlyList<BlockedItemReading> InProgressAsOf(Team leafUnit, DateTime asOfDate)
         {
             var inProgress = leafUnitItems.InProgressOn(leafUnit, asOfDate).ToList();
             var asOfDay = DateOnly.FromDateTime(asOfDate);
-            var isPast = IsPast(asOfDay);
-
-            // Indexed once rather than scanned per item, so a board of n items does not cost n squared.
-            var spellStartByItem = (isPast ? spells.GetBlockedTransitionsAt(asOfDay) : [])
-                .GroupBy(spell => spell.WorkItemId)
-                .ToDictionary(group => group.Key, group => group.First().EnteredAt);
-            var idsWithHistory = (isPast ? spells.GetWorkItemIdsWithBlockedHistory([.. inProgress.Select(item => item.Id)]) : [])
+            var idsWithHistory = (IsPast(asOfDay) ? spells.GetWorkItemIdsWithBlockedHistory([.. inProgress.Select(item => item.Id)]) : [])
                 .ToHashSet();
-            var rule = new BlockedReadingRule(isPast, spellStartByItem, idsWithHistory);
 
-            return
-            [
-                .. inProgress.Select(item => rule.Read(
-                    item,
-                    () => blockedRule.IsBlocked(item, leafUnit),
-                    isBlocked => isBlocked ? item.CurrentStateEnteredAt : null)),
-            ];
+            return RuleOn(leafUnit, asOfDay).EachOf(inProgress, idsWithHistory, item => blockedRule.IsBlocked(item, leafUnit));
+        }
+
+        private BlockedReadingRule RuleOn(Team leafUnit, DateOnly day)
+        {
+            var isPast = IsPast(day);
+            IEnumerable<WorkItemBlockedTransition> openThatDay = isPast ? spells.GetBlockedTransitionsAt(day) : spells.GetOpenSpellsOfLeafUnit(leafUnit.Id).Values;
+
+            return new BlockedReadingRule(isPast, openThatDay.Select(spell => (spell.WorkItemId, spell.EnteredAt)));
         }
     }
 }

@@ -1,44 +1,20 @@
 import { describe, expect, it } from "vitest";
-import type { ILevel } from "../../../models/Levels/Level";
-import { noteWordsOf } from "./levelNoteWords";
+import { heldElsewhereSentence, withoutParentSentence } from "./levelNoteWords";
 
-const programs: ILevel = {
-	level: 3,
-	ordinal: 3,
-	unitSingular: "Program",
-	unitPlural: "Programs",
-	itemSingular: "Objective",
-	itemPlural: "Objectives",
-};
+const words = { item: "Change", items: "Changes", unit: "Tribe" };
 
-const portfolios: ILevel = {
-	level: 2,
-	ordinal: 2,
-	unitSingular: "Portfolio",
-	unitPlural: "Portfolios",
-	itemSingular: "Feature",
-	itemPlural: "Features",
-};
-
-const standIn = { items: "Changes", unit: "Tribe" };
-
-describe("the words a note on an upper unit's page uses", () => {
-	it("are the items and the unit of the unit's own level", () => {
-		expect(
-			noteWordsOf([portfolios, programs], programs.level, standIn),
-		).toEqual({
-			items: "Objectives",
-			unit: "Program",
-		});
+describe("the sentences of the notes on an upper unit's page", () => {
+	it.each([
+		[1, "1 Change has no parent on the next level up."],
+		[2, "2 Changes have no parent on the next level up."],
+	])("say that %i of the items without a parent", (count, sentence) => {
+		expect(withoutParentSentence(count, words)).toBe(sentence);
 	});
 
-	it("are the stand-in words while the levels are not read", () => {
-		expect(noteWordsOf(undefined, programs.level, standIn)).toEqual(standIn);
-	});
-
-	it("are the stand-in words for a page that does not know its level", () => {
-		expect(noteWordsOf([portfolios, programs], undefined, standIn)).toEqual(
-			standIn,
-		);
+	it.each([
+		[1, "1 Change your query returns belongs to another Tribe."],
+		[2, "2 Changes your query returns belong to another Tribe."],
+	])("say that %i of the items another unit holds", (count, sentence) => {
+		expect(heldElsewhereSentence(count, words)).toBe(sentence);
 	});
 });
