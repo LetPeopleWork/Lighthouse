@@ -511,7 +511,7 @@ def topic_load_failures(app):
                       ["mend"], ["retry"], look(f"{what}, after Retry with the requests let through"))
         say(f"\n== {what}: the answers to '{words[0]}' are held back 8 seconds")
         it.screen(["disturb", {"word": words[0], "how": "hold", "seconds": 8}], ["gotoNow", {"path": path}],
-                  look(f"{what}, while held back"), ["wait", {"seconds": 10}], look(f"{what}, later"))
+                  look(f"{what}, while held back"), ["wait", {"seconds": 25}], look(f"{what}, later"))
     say(f"\n== A connection number that does not exist: {MISSING}")
     it.screen(goto(form(MISSING)), ["wait", {"seconds": 3}], look("edit form of the missing number"))
 
