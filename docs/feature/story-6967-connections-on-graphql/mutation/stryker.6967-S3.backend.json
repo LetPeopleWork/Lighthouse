@@ -1,0 +1,47 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/AdditionalField.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/AdditionalFieldInput.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/AdditionalFieldsEditInput.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/AdditionalFieldsField.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/AdditionalFieldsLoader.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/AdditionalFieldsPayload.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionChangeFields.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionRefusal.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionRefusalReason.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/SaveAdditionalFieldsField.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/SaveWriteBackMappingsField.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/WriteBackLevel.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/WriteBackMapping.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/WriteBackMappingInput.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/WriteBackMappingsEditInput.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/WriteBackMappingsField.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/WriteBackMappingsLoader.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/WriteBackMappingsPayload.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/AdditionalFieldsAdministrationService.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/WriteBackMappingsAdministrationService.cs",
+      "**/Modules/OrganisationSetup/OrganisationSetupModule.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.AdditionalFieldsAndWriteBackMappingsOverGraphQlTest|FullyQualifiedName~.CreatingCheckingAndEditingConnectionsOverGraphQlTest|FullyQualifiedName~.OneChangeDoesNotTouchAnotherTest|FullyQualifiedName~.AdditionalFieldsEditTest|FullyQualifiedName~.WriteBackMappingsEditTest|FullyQualifiedName~.MappingToANewFieldTest|FullyQualifiedName~.AdditionalFieldsHelperTest|FullyQualifiedName~.WriteBackMappingsHelperTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

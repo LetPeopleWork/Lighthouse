@@ -5,7 +5,10 @@ import {
 	type WriteBackValueSource,
 } from "../../../models/WorkTracking/WriteBackMappingDefinition";
 import { askGraphQl } from "../../../services/Api/askGraphQl";
-import { saveWriteBackMappings } from "./writeBackMappingsOperations";
+import {
+	readWriteBackMappings,
+	saveWriteBackMappings,
+} from "./writeBackMappingsOperations";
 
 vi.mock("../../../services/Api/askGraphQl");
 
@@ -36,4 +39,14 @@ describe("saving the write-back mappings of a level", () => {
 
 		expect(askGraphQl).not.toHaveBeenCalled();
 	});
+});
+
+it("reads the mappings of the connection it is asked about", async () => {
+	vi.mocked(askGraphQl).mockResolvedValue({
+		connection: { id: 7, version: "v1", writeBackMappings: [] },
+	});
+
+	await readWriteBackMappings(7);
+
+	expect(askGraphQl).toHaveBeenCalledWith(expect.anything(), { id: 7 });
 });

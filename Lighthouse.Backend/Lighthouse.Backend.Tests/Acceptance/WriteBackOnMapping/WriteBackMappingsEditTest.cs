@@ -184,6 +184,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
         }
 
         [Test]
+        public async Task An_outdated_copy_is_answered_as_such_before_what_is_wrong_with_its_mappings()
+        {
+            var outdated = await installation.Read();
+            ThenItIsSaved(await installation.Set(WriteBackAppliesTo.Portfolio, [], outdated.ConcurrencyToken));
+
+            var outcome = await installation.Set(WriteBackAppliesTo.Team, [WriteBackInstallation.Forecast(WriteBackAppliesTo.Team, 987654)], outdated.ConcurrencyToken);
+
+            Assert.That(outcome, Is.InstanceOf<WriteBackMappingsOutcome.ChangedMeanwhile>(), $"WHAT: an outdated copy answered {outcome}. WHY: the admin would mend a mapping and still have to load again. HOW: compare the versions before judging the mappings.");
+        }
+
+        [Test]
         public async Task Reading_and_saving_the_mappings_of_an_unknown_connection_is_answered_as_not_found()
         {
             var read = await installation.ReadOf(987654);
