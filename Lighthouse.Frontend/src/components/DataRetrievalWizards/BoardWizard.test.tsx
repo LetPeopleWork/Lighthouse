@@ -509,60 +509,32 @@ describe("BoardWizard", () => {
 		});
 	});
 
-	it("resets state when Cancel is clicked after selecting a board", async () => {
+	it("has forgotten the chosen board when it is opened again after Cancel", async () => {
 		mockGetBoards.mockResolvedValue(mockBoards);
-
-		const { rerender } = render(
+		mockGetBoardInformation.mockResolvedValue(mockBoardInformation);
+		const wizard = (open: boolean) => (
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
-					open={true}
+					open={open}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
 					onCancel={mockOnCancel}
 				/>
-			</ApiServiceContext.Provider>,
+			</ApiServiceContext.Provider>
 		);
-
-		await waitFor(() => {
-			expect(screen.getByLabelText("Board")).toBeInTheDocument();
-		});
-
-		const autocomplete = screen.getByLabelText("Board");
-		await userEvent.click(autocomplete);
-
-		await waitFor(() => {
-			expect(screen.getByText("Project X Board")).toBeInTheDocument();
-		});
-
+		const { rerender } = render(wizard(true));
+		await userEvent.click(await screen.findByLabelText("Board"));
 		await userEvent.click(screen.getByText("Project X Board"));
-
-		const cancelButton = screen.getByRole("button", { name: "Cancel" });
-		await userEvent.click(cancelButton);
-
-		// Reopen the wizard
-		mockGetBoards.mockClear();
-		mockGetBoards.mockResolvedValue(mockBoards);
-
-		rerender(
-			<ApiServiceContext.Provider value={mockApiServiceContext}>
-				<BoardWizard
-					open={true}
-					workTrackingSystemConnectionId={1}
-					onComplete={mockOnComplete}
-					onCancel={mockOnCancel}
-				/>
-			</ApiServiceContext.Provider>,
+		await waitFor(() =>
+			expect(screen.getByRole("button", { name: "Confirm" })).toBeEnabled(),
 		);
 
-		await waitFor(() => {
-			expect(screen.getByLabelText("Board")).toBeInTheDocument();
-		});
+		await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+		rerender(wizard(false));
+		rerender(wizard(true));
 
-		// Confirm button should be disabled (state was reset)
-		const confirmButton = screen.getByRole("button", {
-			name: "Confirm",
-		});
-		expect(confirmButton).toBeDisabled();
+		expect(await screen.findByLabelText("Board")).toHaveValue("");
+		expect(screen.getByRole("button", { name: "Confirm" })).toBeDisabled();
 	});
 
 	it("allows searching through boards", async () => {
@@ -1099,6 +1071,65 @@ describe("BoardWizard", () => {
 			[2, "9"],
 			[2, "9"],
 		]);
+		expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+	});
+
+	it("keeps waiting for the connection it is now pointed at when an earlier one fails late", async () => {
+		let failTheFirstConnection: (reason: unknown) => void = () => {};
+		mockGetBoards
+			.mockImplementationOnce(
+				() =>
+					new Promise<IBoard[]>((_, reject) => {
+						failTheFirstConnection = reject;
+					}),
+			)
+			.mockImplementationOnce(() => new Promise<IBoard[]>(() => {}));
+		vi.spyOn(console, "error").mockImplementation(() => undefined);
+		const wizardFor = (connectionId: number) => (
+			<ApiServiceContext.Provider value={mockApiServiceContext}>
+				<BoardWizard
+					open={true}
+					workTrackingSystemConnectionId={connectionId}
+					onComplete={mockOnComplete}
+					onCancel={mockOnCancel}
+				/>
+			</ApiServiceContext.Provider>
+		);
+		const { rerender } = render(wizardFor(1));
+
+		rerender(wizardFor(2));
+		await act(async () => failTheFirstConnection(new ApiError(400, REFUSAL)));
+
+		expect(screen.getByRole("progressbar")).toBeInTheDocument();
+		expect(screen.queryByText(REFUSAL)).toBeNull();
+		expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+	});
+
+	it("takes the reason and Retry away with the board that could not be read", async () => {
+		const user = userEvent.setup();
+		mockGetBoards.mockResolvedValue(mockBoards);
+		mockGetBoardInformation.mockRejectedValue(new ApiError(400, REFUSAL));
+		vi.spyOn(console, "error").mockImplementation(() => undefined);
+		render(
+			<ApiServiceContext.Provider value={mockApiServiceContext}>
+				<BoardWizard
+					open={true}
+					workTrackingSystemConnectionId={1}
+					onComplete={mockOnComplete}
+					onCancel={mockOnCancel}
+				/>
+			</ApiServiceContext.Provider>,
+		);
+		const picker = await screen.findByRole("combobox", { name: "Board" });
+		await user.click(picker);
+		await user.click(screen.getByRole("option", { name: "Sprint Board" }));
+		await screen.findByText(REFUSAL);
+
+		await user.click(screen.getByRole("button", { name: "Clear" }));
+
+		expect(picker).toHaveValue("");
+		expect(screen.queryByText(REFUSAL)).toBeNull();
+		expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
 	});
 
 	describe("an answer about a board that is no longer the selected one", () => {

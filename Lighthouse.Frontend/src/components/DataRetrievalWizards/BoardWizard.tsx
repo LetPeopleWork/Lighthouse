@@ -41,7 +41,7 @@ const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 	const [loading, setLoading] = useState<boolean>(false);
 	const [fetchingBoardInfo, setFetchingBoardInfo] = useState<boolean>(false);
 	const [error, setError] = useState<string>("");
-	const [failedRead, setFailedRead] = useState<"list" | "board" | null>(null);
+	const [readFailed, setReadFailed] = useState<boolean>(false);
 	// Each question has a number, so that only the answer to the latest one is shown.
 	const latestListRead = useRef(0);
 	const latestBoardRead = useRef(0);
@@ -52,7 +52,7 @@ const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 		setBoardInformation(null);
 		setFetchingBoardInfo(false);
 		setError("");
-		setFailedRead(null);
+		setReadFailed(false);
 	}, []);
 
 	const loadBoards = useCallback(async () => {
@@ -76,7 +76,7 @@ const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 			console.error("Error loading boards:", error_);
 			if (!isLatest()) return;
 			setError(refusalOr(error_, "Failed to load boards. Please try again."));
-			setFailedRead("list");
+			setReadFailed(true);
 		} finally {
 			if (isLatest()) {
 				setLoading(false);
@@ -98,7 +98,7 @@ const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 			const isLatest = () => latestBoardRead.current === read;
 			setFetchingBoardInfo(true);
 			setError("");
-			setFailedRead(null);
+			setReadFailed(false);
 
 			try {
 				const info = await connectionsApi.getBoard(
@@ -115,7 +115,7 @@ const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 					setError(
 						refusalOr(error_, "Failed to read the board. Please try again."),
 					);
-					setFailedRead("board");
+					setReadFailed(true);
 				}
 			} finally {
 				if (isLatest()) {
@@ -128,47 +128,35 @@ const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 
 	const handleBoardChange = useCallback(
 		(_: unknown, newValue: IBoard | null) => {
-			setSelectedBoard(newValue);
 			if (newValue) {
+				setSelectedBoard(newValue);
 				fetchBoardInformation(newValue).catch((error) => {
 					console.error("Error fetching board information:", error);
 				});
 			} else {
-				latestBoardRead.current += 1;
-				setBoardInformation(null);
-				setFetchingBoardInfo(false);
-				setError("");
-				setFailedRead(null);
+				forgetSelection();
 			}
 		},
-		[fetchBoardInformation],
+		[fetchBoardInformation, forgetSelection],
 	);
 
 	const handleConfirm = () => {
 		if (boardInformation) {
 			onComplete(boardInformation);
 		}
-
-		forgetSelection();
 	};
 
 	const retry = () => {
-		const read =
-			failedRead === "board" && selectedBoard
-				? fetchBoardInformation(selectedBoard)
-				: loadBoards();
+		const read = selectedBoard
+			? fetchBoardInformation(selectedBoard)
+			: loadBoards();
 		read.catch((error) => {
 			console.error("Error reading again:", error);
 		});
 	};
 
-	const handleCancel = () => {
-		forgetSelection();
-		onCancel();
-	};
-
 	return (
-		<Dialog open={open} onClose={handleCancel} maxWidth="sm" fullWidth>
+		<Dialog open={open} onClose={onCancel} maxWidth="sm" fullWidth>
 			<DialogTitle>Select {boardType}</DialogTitle>
 			<DialogContent>
 				{loading ? (
@@ -204,10 +192,10 @@ const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 						{error}
 					</Typography>
 				)}
-				{failedRead && <Button onClick={retry}>Retry</Button>}
+				{readFailed && <Button onClick={retry}>Retry</Button>}
 			</DialogContent>
 			<DialogActions>
-				<Button onClick={handleCancel}>Cancel</Button>
+				<Button onClick={onCancel}>Cancel</Button>
 				<Button
 					onClick={handleConfirm}
 					variant="contained"

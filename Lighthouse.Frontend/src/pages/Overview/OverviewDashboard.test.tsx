@@ -344,6 +344,23 @@ describe("OverviewDashboard", () => {
 		).toBeInTheDocument();
 	});
 
+	it("shows its content only once the connections are there, so it never asks to set one up meanwhile", async () => {
+		const connections = deferred<WorkTrackingSystemConnection[]>();
+		const workTrackingSystemService = createMockWorkTrackingSystemService();
+		workTrackingSystemService.getConfiguredWorkTrackingSystems = vi.fn(
+			() => connections.promise,
+		);
+		const { queryClient } = renderWithProviders(<OverviewDashboard />, {
+			workTrackingSystemService,
+		});
+		await waitFor(() => expect(queryClient.isFetching()).toBe(1));
+		expect(screen.queryByTestId("overview-filter-bar")).toBeNull();
+
+		await actAndSettle(() => connections.resolve(mockConnections));
+
+		expect(await screen.findByTestId("overview-filter-bar")).toBeVisible();
+	});
+
 	it("renders portfolios section after loading", async () => {
 		renderWithProviders(<OverviewDashboard />);
 
