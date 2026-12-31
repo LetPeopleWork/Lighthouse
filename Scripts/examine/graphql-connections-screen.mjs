@@ -228,6 +228,10 @@ const steps = {
 		await settings.chooseConnection(name);
 		await settle(page);
 	},
+	query: async ({ label, value }) => {
+		await settings.setDataRetrievalValue(value, label);
+		await page.keyboard.press("Tab");
+	},
 	openBoards: async ({ tracker }) => {
 		await settings.selectWizard(tracker);
 		await settle(page);

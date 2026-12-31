@@ -318,6 +318,22 @@ def shown_units_of_a_connection(it, number):
               look("after saving a new additional field"))
 
 
+def without_demo_settings(it, unit):
+    it.app.sql('UPDATE "Units" SET "CycleTimeDefinitions"=?, "EstimationAdditionalFieldDefinitionId"=NULL WHERE "Id"=? AND "LevelId"=1',
+               ("[]", unit))
+    say(f"In the database, the named cycle times and the estimation field of the unit '{it.at.units[1][unit]}' were removed. Both belong "
+        "to the demo data: the cycle times name its states, the field is one of its connection, and the unit's settings are not "
+        "saved on another board and connection while they are set.")
+
+
+def board_taken_over():
+    return [["offeredBoards"], ["board", {"name": "Alpha board"}], ["wait", {"seconds": 3}],
+            look("after choosing Alpha board"), ["confirmBoard"], ["wait", {"seconds": 8}],
+            ["look", {"what": "the settings of the unit after Confirm", "whole": True}], ["unitSettings"],
+            ["reload"], ["wait", {"seconds": 3}],
+            ["look", {"what": "the settings of the unit after a reload", "whole": True}], ["unitSettings"]]
+
+
 def topic_rights(app):
     it = Instance(app)
     number = it.make("Jira", "Stand-in Jira")
@@ -362,6 +378,17 @@ def topic_rights(app):
     it.screen(goto(f"/levels/1/units/{unit}/settings"), ["everything", {"what": "the settings of the unit, as Sam"}],
               ["openConnectionChoice"], ["everything", {"what": "the same with the choice of connections open"}], person=it.sam)
     it.screen(goto(f"/levels/1/units/{unit}/settings"), ["offeredConnections"], person=it.sam)
+    say("\n== The unit admin takes another connection for the unit and enters a query for it, and the settings are read again after a reload")
+    Tracker.holds_an_item = True
+    without_demo_settings(it, unit)
+    it.screen(goto(f"/levels/1/units/{unit}/settings"), ["chooseConnection", {"name": "Stand-in Jira"}],
+              ["query", {"label": "JQL Query", "value": "project = STAND"}], ["wait", {"seconds": 8}],
+              ["look", {"what": "the settings of the unit after the choice and the query", "whole": True}],
+              ["reload"], ["wait", {"seconds": 3}],
+              ["look", {"what": "the settings of the unit after a reload", "whole": True}], person=it.sam)
+    say(f"  the numbers of the connections: {dict((number, it.one(number)['name']) for number in it.numbers())}")
+    say("  over REST, the settings of that unit as they are stored now:")
+    it.send(it.sam, f"/api/latest/levels/1/units/{unit}/settings", cut=2500)
     say(f"\n== Alex, System Admin, asks for {MISSING}, which no connection has")
     for query, variables in tries(MISSING):
         if variables and MISSING in (variables.get("id"), variables.get("connectionId"), variables.get("connection", {}).get("id")):
@@ -516,19 +543,10 @@ def topic_boards(app):
         it.send(it.alex, f"/api/latest/wizards/{number}/boards/1")
         say(f"  the stand-in was asked: {Tracker.seen}")
         unit = min(it.at.units[1])
-        it.app.sql('UPDATE "Units" SET "CycleTimeDefinitions"=?, "EstimationAdditionalFieldDefinitionId"=NULL WHERE "Id"=? AND "LevelId"=1',
-                   ("[]", unit))
-        say(f"In the database, the named cycle times and the estimation field of the unit '{it.at.units[1][unit]}' were removed. Both belong "
-            "to the demo data: the cycle times name its states, the field is one of its connection, and the unit's settings are not "
-            "saved on another board and connection while they are set.")
-        taken_over = [["offeredBoards"], ["board", {"name": "Alpha board"}], ["wait", {"seconds": 3}],
-                      look("after choosing Alpha board"), ["confirmBoard"], ["wait", {"seconds": 8}],
-                      ["look", {"what": "the settings of the unit after Confirm", "whole": True}], ["unitSettings"],
-                      ["reload"], ["wait", {"seconds": 3}],
-                      ["look", {"what": "the settings of the unit after a reload", "whole": True}], ["unitSettings"]]
+        without_demo_settings(it, unit)
         it.screen(goto(f"/levels/1/units/{unit}/settings"), ["chooseConnection", {"name": "Stand-in Jira"}],
                   ["openBoards", {"tracker": "Jira"}], ["wait", {"seconds": 3}], look("the board picker"),
-                  *([] if refuse else taken_over))
+                  *([] if refuse else board_taken_over()))
         if not refuse:
             say("  over REST, the settings of that unit as they are stored now:")
             it.send(it.alex, f"/api/latest/levels/1/units/{unit}/settings", cut=2500)
