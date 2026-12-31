@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.API.DTO;
+﻿using Lighthouse.Backend.API.Swagger;
+using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models;
@@ -22,6 +23,7 @@ namespace Lighthouse.Backend.API
     // connection reads it as well. It is still one job: reading, saving and deleting one
     // connection, behind one route. Splitting it would put that route in two controllers.
 #pragma warning disable S6960
+    [ReplacedByGraphQl]
     public class WorkTrackingSystemConnectionController(
         IConnectionReader connectionReader,
         ConnectionRemoval connectionRemoval,

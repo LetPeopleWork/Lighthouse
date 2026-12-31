@@ -1,3 +1,4 @@
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models.Authorization;
@@ -12,6 +13,7 @@ namespace Lighthouse.Backend.API
     [Route("api/v1/worktrackingsystemconnections/{workTrackingSystemConnectionId:int}/write-back-mappings")]
     [Route("api/latest/worktrackingsystemconnections/{workTrackingSystemConnectionId:int}/write-back-mappings")]
     [ApiController]
+    [ReplacedByGraphQl]
     public class ConnectionWriteBackMappingsController(IWriteBackMappingsAdministration writeBackMappings, ILicenseService licenseService) : ControllerBase
     {
         [HttpGet]

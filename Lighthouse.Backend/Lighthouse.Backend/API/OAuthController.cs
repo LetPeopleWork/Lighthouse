@@ -1,3 +1,4 @@
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application.OAuth;
@@ -19,6 +20,7 @@ namespace Lighthouse.Backend.API
         private readonly ILogger<OAuthController> logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
         [HttpPost("{providerKey}/connect")]
+        [ReplacedByGraphQl]
         [Authorize]
         [LicenseGuard(RequirePremium = true)]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
@@ -74,6 +76,7 @@ namespace Lighthouse.Backend.API
         }
 
         [HttpPost("{providerKey}/disconnect")]
+        [ReplacedByGraphQl]
         [Authorize]
         [LicenseGuard(RequirePremium = true)]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]

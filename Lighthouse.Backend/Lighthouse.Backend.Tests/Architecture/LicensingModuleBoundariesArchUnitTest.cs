@@ -119,6 +119,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure.LevelAddBack",
             "Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionLicence",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.SaveWriteBackMappingsField",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Adapters.GraphQl.TrackerSignInFields",
         ];
 
         // The outside types, besides the API, that reach Licensing's Http adapters. The list only shrinks.

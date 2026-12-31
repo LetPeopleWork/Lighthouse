@@ -97,6 +97,9 @@ namespace Lighthouse.Backend.Tests.Architecture
         // A schema field says who may use it, and only Access publishes the words for that, so this one edge is no crossing.
         private const string ASchemaFieldNamingWhatAccessPublishes = @"^Lighthouse\.Backend\.Modules\.TrackerIntegration\.Adapters\.GraphQl\.\w+ -> Lighthouse\.Backend\.Modules\.Access\.Contracts\.\w+$";
 
+        // Starting and ending a sign-in need Premium, and only Licensing can say whether it is there.
+        private const string TheSignInFieldAskingWhetherPremiumIsThere = @"^Lighthouse\.Backend\.Modules\.TrackerIntegration\.Adapters\.GraphQl\.TrackerSignInFields -> Lighthouse\.Backend\.Modules\.Licensing\.Contracts\.ILicenseService$";
+
         private const string RetiredLeafPattern = "WorkTrackingIntegrationPattern";
 
         private const string RetiredLeafRule = "WorkTrackingIntegration_IsALeafInputAdapter";
@@ -582,7 +585,11 @@ namespace Lighthouse.Backend.Tests.Architecture
                 "other way round. Every new edge makes reading a tracker wait on another context's decision. Hand the connector the values it " +
                 "needs from its caller.");
 
-            return verdict with { Edges = [.. verdict.Edges.Where(edge => !Regex.IsMatch(edge, ASchemaFieldNamingWhatAccessPublishes, RegexOptions.None, PatternTimeout))] };
+            return verdict with
+            {
+                Edges = [.. verdict.Edges.Where(edge => !Regex.IsMatch(edge, ASchemaFieldNamingWhatAccessPublishes, RegexOptions.None, PatternTimeout)
+                    && !Regex.IsMatch(edge, TheSignInFieldAskingWhetherPremiumIsThere, RegexOptions.None, PatternTimeout))],
+            };
         }
 
         private static OutboundVerdict RepositoriesRule(ModuleDefinition module, string trackerIntegration, IReadOnlyCollection<string> listed)

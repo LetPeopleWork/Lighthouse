@@ -1,3 +1,4 @@
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Models.ConnectionHealth;
@@ -17,6 +18,7 @@ namespace Lighthouse.Backend.API
     [ApiController]
     [Authorize]
     [RbacGuard(RbacGuardRequirement.SystemAdmin)]
+    [ReplacedByGraphQl]
     public sealed class ConnectionHealthController : ControllerBase
     {
         private readonly IConnectionHealthQuery healthQuery;

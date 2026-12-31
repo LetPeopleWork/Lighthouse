@@ -1,3 +1,4 @@
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Models.Authorization;
@@ -10,6 +11,7 @@ namespace Lighthouse.Backend.API
     [Route("api/v1/worktrackingsystemconnections/{workTrackingSystemConnectionId:int}/additional-fields")]
     [Route("api/latest/worktrackingsystemconnections/{workTrackingSystemConnectionId:int}/additional-fields")]
     [ApiController]
+    [ReplacedByGraphQl]
     public class ConnectionAdditionalFieldsController(IAdditionalFieldsAdministration additionalFields) : ControllerBase
     {
         [HttpGet]

@@ -8,6 +8,7 @@ type Query {
   connection(id: Int!): Connection @cost(weight: "10")
   connectionChoices: [ConnectionChoice!]! @cost(weight: "10")
   trackers: [TrackerTemplate!]!
+  connectionHealth: [ConnectionHealth!]! @cost(weight: "10")
   unit(level: Int!, number: Int!): Unit @cost(weight: "10")
   reports: [ReportSummary!]! @cost(weight: "10")
   reportCreationOptions: ReportCreationOptions! @cost(weight: "10")
@@ -17,6 +18,11 @@ type Mutation {
   deleteConnection(id: Int!): DeleteConnectionPayload! @cost(weight: "10")
   checkConnection(connection: ConnectionToCheck!): ConnectionVerdict!
     @cost(weight: "10")
+  startTrackerSignIn(connectionId: Int!): TrackerSignInPayload!
+    @cost(weight: "10")
+  endTrackerSignIn(connectionId: Int!): EndTrackerSignInPayload!
+    @cost(weight: "10")
+  testConnection(id: Int!): ConnectionHealth! @cost(weight: "10")
   createConnection(connection: NewConnection!): ConnectionPayload!
     @cost(weight: "10")
   editConnection(id: Int!, edit: ConnectionEdit!): ConnectionPayload!
@@ -181,6 +187,15 @@ type ConnectionEstimation {
   estimationCategoryValues: [String!]!
 }
 
+type ConnectionHealth {
+  connectionId: Int!
+  connectionName: String!
+  tracker: Tracker!
+  state: ConnectionHealthState!
+  message: String
+  observedAt: DateTime
+}
+
 type ConnectionOption {
   key: String!
   value: String
@@ -251,6 +266,10 @@ type DeleteConnectionRefusal {
 
 type DeleteReportPayload {
   refusal: ReportRefusal
+}
+
+type EndTrackerSignInPayload {
+  refusal: TrackerSignInRefusal
 }
 
 type EstimateAgainstCycleTime {
@@ -916,6 +935,15 @@ type TrackerOption {
   isOptional: Boolean!
 }
 
+type TrackerSignInPayload {
+  authorizationUrl: String
+  refusal: TrackerSignInRefusal
+}
+
+type TrackerSignInRefusal {
+  reason: TrackerSignInRefusalReason!
+}
+
 type TrackerTemplate {
   tracker: Tracker!
   name: String!
@@ -1194,6 +1222,13 @@ enum ConnectionDefault {
   ESTIMATION_FOR_UPPER_UNITS
 }
 
+enum ConnectionHealthState {
+  UNKNOWN
+  HEALTHY
+  UNREACHABLE
+  AUTHENTICATION_FAILED
+}
+
 enum ConnectionRefusalReason {
   CHANGED_MEANWHILE
   SECRET_NEEDED
@@ -1372,6 +1407,10 @@ enum Tracker {
   LINEAR
   CSV
   SERVICE_NOW
+}
+
+enum TrackerSignInRefusalReason {
+  NOT_PREMIUM
 }
 
 enum TrendDirection {

@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.API.DTO;
+﻿using Lighthouse.Backend.API.Swagger;
+using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Factories;
@@ -19,6 +20,7 @@ namespace Lighthouse.Backend.API
     [Route("api/v1/[controller]")]
     [Route("api/latest/[controller]")]
     [ApiController]
+    [ReplacedByGraphQl]
     public class WorkTrackingSystemConnectionsController : ControllerBase
     {
         private readonly IWorkTrackingSystemFactory workTrackingSystemFactory;

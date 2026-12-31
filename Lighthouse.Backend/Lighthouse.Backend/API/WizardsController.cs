@@ -1,3 +1,4 @@
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
@@ -11,6 +12,7 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/[controller]")]
     [ApiController]
     [RbacGuard(RbacGuardRequirement.SystemAdmin)]
+    [ReplacedByGraphQl]
     public class WizardsController(ConnectionBoards boards, IConnectionReader connections)
     : ControllerBase
     {

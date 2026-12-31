@@ -97,7 +97,8 @@
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/oauth/{providerKey}/disconnect": {
@@ -150,7 +151,8 @@
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/AppSettings/DataFreshness": {
@@ -2670,7 +2672,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/Wizards/{workTrackingSystemConnectionId}/boards/{boardId}": {
@@ -2708,7 +2711,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/WorkTrackingSystemConnections": {
@@ -2730,7 +2734,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       },
       "post": {
         "tags": [
@@ -2778,7 +2783,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/WorkTrackingSystemConnections/summary": {
@@ -2800,7 +2806,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/WorkTrackingSystemConnections/supported": {
@@ -2822,7 +2829,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/WorkTrackingSystemConnections/validate": {
@@ -2865,7 +2873,8 @@
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/apikeys": {
@@ -12487,7 +12496,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       },
       "put": {
         "tags": [
@@ -12554,7 +12564,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       },
       "delete": {
         "tags": [
@@ -12575,7 +12586,8 @@
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/worktrackingsystemconnections/{workTrackingSystemConnectionId}/additional-fields": {
@@ -12605,7 +12617,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       },
       "put": {
         "tags": [
@@ -12664,7 +12677,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/worktrackingsystemconnections/{workTrackingSystemConnectionId}/write-back-mappings": {
@@ -12694,7 +12708,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/worktrackingsystemconnections/{workTrackingSystemConnectionId}/write-back-mappings/{appliesTo}": {
@@ -12767,7 +12782,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/embed/enter": {
