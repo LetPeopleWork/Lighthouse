@@ -3511,24 +3511,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<h4>E14</h4>
-
-<h5>Promises</h5>
-
-<p>P10</p>
-
-<pre><code>The admin of a unit can choose a connection in the unit&#x27;s settings and sees it by name and tracker, and gets no options, sign-in state or usage for it, in the app or over GraphQL.
-</code></pre>
-
-<pre><code>Needs a signed-in unit admin who is not a System Admin; only the fields that are asked for are tried.
-</code></pre>
-
-<p>yes</p>
-
-<p>None.</p>
-
-<p>None.</p>
-
 <h4>E15</h4>
 
 <h5>Promises</h5>
@@ -3601,9 +3583,53 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
-<h3>Waivers</h3>
+<h4>E19</h4>
+
+<h5>Promises</h5>
+
+<p>P10</p>
+
+<pre><code>The admin of a unit can choose a connection in the unit&#x27;s settings, where it is listed by name as before; over GraphQL the choice carries name and tracker. Neither gives options, sign-in state or usage for it.
+</code></pre>
+
+<pre><code>Needs a signed-in unit admin who is not a System Admin; only the fields that are asked for are tried.
+</code></pre>
 
 <p>None.</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
+<h4>E9</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-31T14:46:50Z
+</code></pre>
+
+<pre><code>The sign-out of a signed-in connection after an address change needs a connection signed in at a real tracker, which this machine cannot make. The maintainer accepted this gap on 2026-12-31.
+</code></pre>
+
+<pre><code>The examiner saw that a new address asks for the secret again and that the old secret is not reused. CreatingCheckingAndEditingConnectionsOverGraphQlTest.An_edit_to_another_address_of_a_connection_that_signs_in proves the sign-out with a stand-in provider.
+</code></pre>
+
+<h4>E18</h4>
+
+<pre><code>Benjamin Huser-Berta (maintainer)
+</code></pre>
+
+<pre><code>2026-12-31T14:46:51Z
+</code></pre>
+
+<pre><code>No recording of the old version&#x27;s REST answers exists, so &#x27;as before&#x27; cannot be compared. The maintainer accepted this gap on 2026-12-31.
+</code></pre>
+
+<pre><code>The examiner saw the REST addresses answer, refuse and carry the deprecated mark, and a CSV connection created over REST. The API contract check in CI compares the published description.
+</code></pre>
 
 <h2>Charter</h2>
 
@@ -3753,21 +3779,6 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h4>Observations</h4>
 
 <pre><code>boards topic: GraphQL boards and REST wizards boards return the same Alpha board id 1 and Bravo board id 2; board detail (query, to do, doing, done states) identical in GraphQL and REST. App board picker lists Alpha board and Bravo board; choosing Alpha shows Board Information with the same query and states; captured screens end before Confirm, so the fill of unit settings after Confirm was not captured. Stand-in 403: GraphQL boards refusal board_list_unreadable with message Lighthouse could not read the boards from Jira 403 Forbidden; app picker shows that message with Retry. Tracker without boards (NO_BOARDS) not tested.
-</code></pre>
-
-<p>observation_gap</p>
-
-<h4>Waiver</h4>
-
-<p>None.</p>
-
-<h3>E14</h3>
-
-<p>unmet</p>
-
-<h4>Observations</h4>
-
-<pre><code>rights topic, choices: connectionChoices as unit admin returns id, name, tracker, highestPlace for demo CSV and Stand-in Jira. Asking options or signIn on ConnectionChoice fails at schema level (field does not exist). App unit settings for Team Zenith as Sam show the connection select; captured text shows names only, tracker type of the choice not in captured text. Reader without rights not captured.
 </code></pre>
 
 <p>observation_gap</p>

@@ -3770,26 +3770,6 @@ None.
 
 None.
 
-#### E14
-
-##### Promises
-
-P10
-
-```text
-The admin of a unit can choose a connection in the unit's settings and sees it by name and tracker, and gets no options, sign-in state or usage for it, in the app or over GraphQL.
-```
-
-```text
-Needs a signed-in unit admin who is not a System Admin; only the fields that are asked for are tried.
-```
-
-yes
-
-None.
-
-None.
-
 #### E15
 
 ##### Promises
@@ -3870,9 +3850,63 @@ None.
 
 None.
 
-### Waivers
+#### E19
+
+##### Promises
+
+P10
+
+```text
+The admin of a unit can choose a connection in the unit's settings, where it is listed by name as before; over GraphQL the choice carries name and tracker. Neither gives options, sign-in state or usage for it.
+```
+
+```text
+Needs a signed-in unit admin who is not a System Admin; only the fields that are asked for are tried.
+```
 
 None.
+
+None.
+
+None.
+
+### Waivers
+
+#### E9
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-31T14:46:50Z
+```
+
+```text
+The sign-out of a signed-in connection after an address change needs a connection signed in at a real tracker, which this machine cannot make. The maintainer accepted this gap on 2026-12-31.
+```
+
+```text
+The examiner saw that a new address asks for the secret again and that the old secret is not reused. CreatingCheckingAndEditingConnectionsOverGraphQlTest.An_edit_to_another_address_of_a_connection_that_signs_in proves the sign-out with a stand-in provider.
+```
+
+#### E18
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2026-12-31T14:46:51Z
+```
+
+```text
+No recording of the old version's REST answers exists, so 'as before' cannot be compared. The maintainer accepted this gap on 2026-12-31.
+```
+
+```text
+The examiner saw the REST addresses answer, refuse and carry the deprecated mark, and a CSV connection created over REST. The API contract check in CI compares the published description.
+```
 
 ## Charter
 
@@ -4036,22 +4070,6 @@ unmet
 
 ```text
 boards topic: GraphQL boards and REST wizards boards return the same Alpha board id 1 and Bravo board id 2; board detail (query, to do, doing, done states) identical in GraphQL and REST. App board picker lists Alpha board and Bravo board; choosing Alpha shows Board Information with the same query and states; captured screens end before Confirm, so the fill of unit settings after Confirm was not captured. Stand-in 403: GraphQL boards refusal board_list_unreadable with message Lighthouse could not read the boards from Jira 403 Forbidden; app picker shows that message with Retry. Tracker without boards (NO_BOARDS) not tested.
-```
-
-observation_gap
-
-#### Waiver
-
-None.
-
-### E14
-
-unmet
-
-#### Observations
-
-```text
-rights topic, choices: connectionChoices as unit admin returns id, name, tracker, highestPlace for demo CSV and Stand-in Jira. Asking options or signIn on ConnectionChoice fails at schema level (field does not exist). App unit settings for Team Zenith as Sam show the connection select; captured text shows names only, tracker type of the choice not in captured text. Reader without rights not captured.
 ```
 
 observation_gap

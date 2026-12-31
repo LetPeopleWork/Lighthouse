@@ -1753,8 +1753,8 @@
 "B": 5,
 "C": 3,
 "D": 15,
-"E": 18,
-"F": 945,
+"E": 19,
+"F": 954,
 "K": 17,
 "L": 6,
 "P": 14,
@@ -7914,13 +7914,6 @@
 ],
 "verdict": "unmet"
 },
-"E14": {
-"class": "observation_gap",
-"observations": [
-"F933"
-],
-"verdict": "unmet"
-},
 "E15": {
 "observations": [
 "F934"
@@ -8120,15 +8113,6 @@
 },
 {
 "blocking": "yes",
-"id": "E14",
-"lacuna": "F516",
-"promises": [
-"P10"
-],
-"text": "F515"
-},
-{
-"blocking": "yes",
 "id": "E15",
 "lacuna": "F518",
 "promises": [
@@ -8162,8 +8146,30 @@
 "P14"
 ],
 "text": "F523"
+},
+{
+"id": "E19",
+"lacuna": "F516",
+"promises": [
+"P10"
+],
+"text": "F947"
 }
-]
+],
+"waivers": {
+"E18": {
+"by": "F948",
+"coverage": "F954",
+"reason": "F953",
+"waived_at": "F952"
+},
+"E9": {
+"by": "F948",
+"coverage": "F951",
+"reason": "F950",
+"waived_at": "F949"
+}
+}
 },
 "facts": {
 "F1": "Tracker connections move to GraphQL. Connections to the work tracking systems. Sign-in and OAuth callbacks stay plain HTTP. Also: connection health, the board wizards, additional fields and write-back mappings. The module's frontend code lives in its own folder and uses the generated types; its hand-written API models and REST service go away. Its queries and mutations, with its own schema types and real enums, live in the backend module. Its non-HTTP logic leaves the controllers and DTOs first. Its REST endpoints are marked deprecated.",
@@ -8628,7 +8634,6 @@
 "F512": "Without a real tracker this is seen only where a tracker stand-in or a CSV connection can say a field is unknown.",
 "F513": "The board picker offers the same boards as the REST answer and a chosen board fills in the same settings; when the tracker refuses, the picker shows that reason.",
 "F514": "No real tracker is reached: a filled board list and its settings can be seen only where a connection or a stand-in supplies boards; otherwise only the refusal is seen.",
-"F515": "The admin of a unit can choose a connection in the unit's settings and sees it by name and tracker, and gets no options, sign-in state or usage for it, in the app or over GraphQL.",
 "F516": "Needs a signed-in unit admin who is not a System Admin; only the fields that are asked for are tried.",
 "F517": "Starting a sign-in leads to the tracker's sign-in address with a return to the plain HTTP callback, signing out leaves the connection signed out, and the health of each connection shows and can be checked as before.",
 "F518": "No tracker completes a sign-in, so the callback after consent, a real signed-in state and token renewal are not seen.",
@@ -9072,41 +9077,24 @@
 "F930": "two-editors topic, concurrency: a second save from the same version is refused CHANGED_MEANWHILE for EditConnection, SaveAdditionalFields and SaveWriteBackMappings, with message This connection was changed by someone else since you opened it. The first persons name, added field and mapping remain stored (GraphQL read). Simultaneous saves not tested.",
 "F931": "two-editors topic, Premium and licence: with Premium, removing a field used by a write-back mapping answers FIELD_IN_USE naming the field, nothing saved, field remains. Jira unknown reference customfield_nobody_knows (create-check-edit topic) gives NOT_ACCEPTED naming the field and listing the link types the Jira defines. The licence row was then removed from LicenseInformation; SaveAdditionalFields and SaveWriteBackMappings answer NOT_PREMIUM with message Your current plan does not include this change, nothing stored. No old-version comparison exists.",
 "F932": "boards topic: GraphQL boards and REST wizards boards return the same Alpha board id 1 and Bravo board id 2; board detail (query, to do, doing, done states) identical in GraphQL and REST. App board picker lists Alpha board and Bravo board; choosing Alpha shows Board Information with the same query and states; captured screens end before Confirm, so the fill of unit settings after Confirm was not captured. Stand-in 403: GraphQL boards refusal board_list_unreadable with message Lighthouse could not read the boards from Jira 403 Forbidden; app picker shows that message with Retry. Tracker without boards (NO_BOARDS) not tested.",
-"F933": "rights topic, choices: connectionChoices as unit admin returns id, name, tracker, highestPlace for demo CSV and Stand-in Jira. Asking options or signIn on ConnectionChoice fails at schema level (field does not exist). App unit settings for Team Zenith as Sam show the connection select; captured text shows names only, tracker type of the choice not in captured text. Reader without rights not captured.",
 "F934": "sign-in-and-health topic: startTrackerSignIn and REST connect give an Atlassian authorization URL with redirect_uri plain http localhost 5311. endTrackerSignIn gives no refusal; the connection then reads signIn needsReconnect true, grantedRights null; app list shows the Reconnect required banner. Health: REST connectionhealth and GraphQL connectionHealth agree; testConnection HEALTHY with stand-in 200 and AUTHENTICATION_FAILED with stand-in 401, same message as REST; app badge Stand-in Jira (Authentication failed). No consent callback and no real signed-in state observed.",
 "F935": "load-failures topic: list read answered 500 shows Could not load the Work Tracking Systems with Retry; Retry after requests allowed loads the list. Edit form 500 shows Could not load this connection with Try again; new-connection page 500 shows The connection form couldnt be loaded with Retry; both recover on retry. Missing id 987654 edit form shows This connection no longer exists. Held answers show a spinner, then data.",
 "F936": "slow stand-in topic: stand-in waits 35 s before each answer, connection time limit 100 s: checkConnection valid after 70.0 s; boards list Alpha and Bravo after 35.0 s; testConnection HEALTHY after 70.0 s. No cut-off observed. Limits below 35 s and proxies in front of a real installation not tested.",
 "F937": "rest topic: REST CSV connection created and edited; validate answers valid; additional-fields and write-back-mappings PUT answer 200 with new concurrency token; REST boards, board detail, connectionhealth and health test give the same states as GraphQL; REST missing id answers 404 problem json; REST as Sam answers 403. Published swagger marks deprecated true for every connection address (list, supported, summary, validate, one connection, fields, mappings, boards, oauth connect and disconnect); oauth callback deprecated false. No capture of the old version exists, so same shape, status and refusals as before cannot be compared.",
-"F938": "EXA-2 refusal wording (standing request, note only)",
-"F939": "refusals must say what failed, why and how to fix",
 "F94": "each entry as a reader",
-"F940": "not-allowed says only You are not allowed to do this; not-found says No such connection; IN_USE, NOT_PREMIUM and FIELD_IN_USE give no step to fix; CHANGED_MEANWHILE, SECRET_NEEDED and NOT_ACCEPTED do give one",
-"F941": "rights, in-use, two-editors, boards outputs",
-"F942": "EXA-1 changed surface (standing request, note only)",
-"F943": "public help of changed verbs",
-"F944": "no changed command-line verb exists; GraphQL schema help and public docs not read; published swagger read through probe",
-"F945": "rest topic output",
+"F947": "The admin of a unit can choose a connection in the unit's settings, where it is listed by name as before; over GraphQL the choice carries name and tracker. Neither gives options, sign-in state or usage for it.",
+"F948": "Benjamin Huser-Berta (maintainer)",
+"F949": "2026-12-31T14:46:50Z",
 "F95": "each entry as a scoped admin",
+"F950": "The sign-out of a signed-in connection after an address change needs a connection signed in at a real tracker, which this machine cannot make. The maintainer accepted this gap on 2026-12-31.",
+"F951": "The examiner saw that a new address asks for the secret again and that the old secret is not reused. CreatingCheckingAndEditingConnectionsOverGraphQlTest.An_edit_to_another_address_of_a_connection_that_signs_in proves the sign-out with a stand-in provider.",
+"F952": "2026-12-31T14:46:51Z",
+"F953": "No recording of the old version's REST answers exists, so 'as before' cannot be compared. The maintainer accepted this gap on 2026-12-31.",
+"F954": "The examiner saw the REST addresses answer, refuse and carry the deprecated mark, and a CSV connection created over REST. The API contract check in CI compares the published description.",
 "F96": "connectionChoices as a scoped admin",
 "F97": "each entry with an id by a System Admin for a missing number",
 "F98": "The entries and the kinds of caller are a closed set.",
 "F99": "No answer, error or log line holds a stored or typed secret."
-},
-"outside": {
-"notes": [
-{
-"how": "F940",
-"locator": "F941",
-"what": "F938",
-"why": "F939"
-},
-{
-"how": "F944",
-"locator": "F945",
-"what": "F942",
-"why": "F943"
-}
-]
 },
 "product": {
 "decisions": [

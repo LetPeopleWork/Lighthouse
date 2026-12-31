@@ -401,6 +401,13 @@ The whole-candidate review asked for this map. No row was lost.
 - **E8:** a check of Azure DevOps that fails for a reason the connector does not know answers only "Connection validation failed due to an unexpected error." The connector drops the reason; Jira and Linear pass it on. It was like this before this Story, and it breaks P5, so it is fixed here, with a test that is red first.
 - **Not fully seen:** who uses a connection, in the app (E1); create and check on the form for every tracker (E7); the sign-out of a signed-in connection by a new address (E9); a chosen board taken over into the settings (E13); the tracker of a choice in the settings of a unit (E14); a comparison of REST with the old version (E18). The examine command shows what it can of these in the second round.
 
+**What followed (2026-12-31):**
+
+- **E8 is fixed** (e7c5194d0): the check passes on the reason. For the examined case it is "Basic authentication requires a secure connection to the server.": the client library sends no token over plain http.
+- **The maintainer accepts two gaps**, recorded as waivers: the sign-out of a connection signed in at a real tracker (E9) and the comparison of REST with the old version (E18). No other gap is accepted.
+- **E14 was worded wrongly by the host:** it said the settings of a unit show the tracker of a connection. They always listed the name only, and P10 does not ask for the tracker. The examiner classed it `expectation_defect`; E19 replaces it.
+- **Seen on the way, older than this Story, not changed:** REST answers 500 when asked for the boards of a CSV connection (GraphQL answers `NO_BOARDS`).
+
 ### Real trackers (maintainer, 2026-12-30)
 
 - **The existing Playwright specs that use a live tracker are the proof for real trackers**, not the OAuth one: `ado`, `jira`, `linear`, `servicenow`, and `csv` with them. The page objects
