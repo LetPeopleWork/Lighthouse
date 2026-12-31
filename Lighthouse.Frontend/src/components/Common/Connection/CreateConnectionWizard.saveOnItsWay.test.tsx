@@ -88,6 +88,7 @@ const openTheWizard = (
 					server.check ?? (() => Promise.resolve({ isValid: true }))
 				}
 				saveConnection={server.save ?? (() => Promise.resolve(theStored))}
+				onDraftDeleted={vi.fn()}
 				onCancel={vi.fn()}
 			/>
 		</MemoryRouter>,

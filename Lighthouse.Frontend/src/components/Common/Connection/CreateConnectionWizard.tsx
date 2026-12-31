@@ -28,7 +28,6 @@ import type {
 } from "../../../models/WorkTracking/TrackerTemplate";
 import type { IAuthenticationMethod } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/WorkTrackingSystemOption";
-import { useForgetConnections } from "../../../modules/connections";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import ActionButton from "../ActionButton/ActionButton";
@@ -84,6 +83,8 @@ interface CreateConnectionWizardProps {
 		connection: EnteredConnection,
 	) => Promise<IConnectionValidationResult>;
 	saveConnection: (connection: EnteredConnection) => Promise<SavedConnection>;
+	/** A draft stored for a sign-in was given up again, so a list of connections read meanwhile is old. */
+	onDraftDeleted: () => void;
 	onCancel: () => void;
 	onComplete?: () => void;
 }
@@ -92,6 +93,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	trackers,
 	validateConnection,
 	saveConnection,
+	onDraftDeleted,
 	onCancel,
 	onComplete,
 }) => {
@@ -123,7 +125,6 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	/** The connection as it was last stored, so that the next save changes that one from its newest version. */
 	const [draft, setDraft] = useState<SavedConnection | null>(null);
 	const { beforeAsking, disregardEarlierAnswers } = useAnswersInTime();
-	const forgetConfiguredConnections = useForgetConnections();
 	const [inlineMessage, setInlineMessage] = useState<InlineMessage | null>(
 		null,
 	);
@@ -268,7 +269,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 			// A draft that cannot be deleted is left behind and can be deleted from the list.
 			await connectionsApi.deleteConnection(id).catch(() => undefined);
 		}
-		forgetConfiguredConnections();
+		onDraftDeleted();
 	};
 
 	const discardDraft = async (discarded: SavedConnection): Promise<void> => {

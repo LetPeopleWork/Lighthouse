@@ -480,6 +480,8 @@ describe("every way to a connection leads to System, Connections", () => {
 			fireEvent.click(screen.getByRole("button", { name: "Next" }));
 			await passTheItemTypesStep();
 			await screen.findByLabelText(/Connection Name/i);
+			// Read while the draft was stored, so only its deletion makes this list old.
+			queryClient.setQueryData(["connections"], []);
 			await whenTheyCancelTheWizard();
 
 			await theyAreOnTheConnectionsTab();

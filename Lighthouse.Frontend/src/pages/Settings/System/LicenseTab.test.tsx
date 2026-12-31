@@ -502,6 +502,7 @@ describe("the ways into the License tab", () => {
 					trackers={{ status: "ready", trackers: [wizardOfASystemWithOAuth] }}
 					validateConnection={vi.fn().mockResolvedValue({ isValid: true })}
 					saveConnection={vi.fn()}
+					onDraftDeleted={vi.fn()}
 					onCancel={vi.fn()}
 					onComplete={vi.fn()}
 				/>

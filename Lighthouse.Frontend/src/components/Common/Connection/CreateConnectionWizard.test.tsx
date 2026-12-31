@@ -347,6 +347,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 		},
 	});
 
+	const onDraftDeleted = vi.fn();
 	render(
 		<QueryClientProvider client={createQueryClient()}>
 			<MemoryRouter initialEntries={[initialUrl]}>
@@ -356,6 +357,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 							trackers={{ status: "ready", trackers: supportedSystems }}
 							validateConnection={validateConnection}
 							saveConnection={saveConnection}
+							onDraftDeleted={onDraftDeleted}
 							onCancel={onCancel}
 							onComplete={onComplete}
 						/>
@@ -371,6 +373,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 		onCancel,
 		onComplete,
 		deleteConnection,
+		onDraftDeleted,
 	};
 };
 
@@ -790,7 +793,7 @@ describe("CreateConnectionWizard", () => {
 
 			openOAuthPopupMock.mockResolvedValue({ status: "popup_blocked" });
 
-			renderWizard({
+			const { onDraftDeleted } = renderWizard({
 				supportedSystems: [mockJiraSystemWithOAuth],
 				canUsePremiumFeatures: true,
 				baseUrl: "https://lighthouse.example.com",
@@ -836,6 +839,7 @@ describe("CreateConnectionWizard", () => {
 			await waitFor(() => {
 				expect(deleteConnection).toHaveBeenCalledWith(88);
 			});
+			await waitFor(() => expect(onDraftDeleted).toHaveBeenCalledTimes(1));
 		});
 
 		it("deletes the draft connection when the OAuth popup resolves with cancelled", async () => {

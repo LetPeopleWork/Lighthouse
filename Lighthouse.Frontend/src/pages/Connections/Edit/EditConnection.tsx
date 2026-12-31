@@ -134,6 +134,7 @@ const EditConnectionPage: React.FC = () => {
 						<NewConnection
 							validateConnection={checkConnection}
 							saveConnection={saveConnection}
+							onDraftDeleted={forgetConfiguredConnections}
 							onCancel={goToConnections}
 							onComplete={goToConnections}
 						/>

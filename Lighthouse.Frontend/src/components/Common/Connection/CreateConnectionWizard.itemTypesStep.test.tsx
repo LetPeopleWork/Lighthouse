@@ -181,6 +181,7 @@ const renderWizard = (
 							trackers={{ status: "ready", trackers: [system] }}
 							validateConnection={vi.fn().mockResolvedValue({ isValid: true })}
 							saveConnection={saveConnection}
+							onDraftDeleted={vi.fn()}
 							onCancel={vi.fn()}
 							onComplete={onComplete}
 						/>

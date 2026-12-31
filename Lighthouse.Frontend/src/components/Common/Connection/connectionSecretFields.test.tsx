@@ -66,6 +66,7 @@ it("hides a password while it is typed in the create wizard, and no other field"
 				trackers={{ status: "ready", trackers: [system] }}
 				validateConnection={vi.fn()}
 				saveConnection={vi.fn()}
+				onDraftDeleted={vi.fn()}
 				onCancel={vi.fn()}
 			/>
 		</MemoryRouter>,

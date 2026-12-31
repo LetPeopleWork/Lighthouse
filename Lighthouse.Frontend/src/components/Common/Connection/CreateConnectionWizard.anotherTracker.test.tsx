@@ -82,6 +82,7 @@ const openTheWizard = async () => {
 				trackers={{ status: "ready", trackers: systems }}
 				validateConnection={() => Promise.resolve({ isValid: true })}
 				saveConnection={saveConnection}
+				onDraftDeleted={vi.fn()}
 				onCancel={vi.fn()}
 			/>
 		</MemoryRouter>,
