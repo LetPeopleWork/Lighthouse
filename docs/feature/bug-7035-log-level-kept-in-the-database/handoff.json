@@ -1,0 +1,146 @@
+{
+"counters": {
+"F": 11,
+"P": 5,
+"S": 1
+},
+"design": {
+"paradigm": "object_oriented",
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/Logging/LogLevelIsKeptInTheDatabaseTest.cs",
+"public_oracle": {
+"expected": "F10",
+"falsifier": "F11",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P5"
+],
+"stimulus": "F9"
+},
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/Logging/ILogLevelStore.cs"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/Logging/LogLevelStore.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/Logging/LogLevelSetting.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/Logging/ILogLevelSetting.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/Logging/LogLevelRegistration.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Platform/Logging/SerilogLogConfiguration.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Program.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/appsettings.json"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/appsettings.Development.json"
+},
+{
+"change": "Extend",
+"path": "docs/settings/logs.md"
+},
+{
+"change": "Extend",
+"path": "docs/Installation/configuration.md"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.EndToEndTests/perf/helpers/collect.ts"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter FullyQualifiedName~Acceptance.Logging.LogLevelIsKeptInTheDatabaseTest"
+]
+}
+}
+},
+"facts": {
+"F1": "Bug 7035: Error when switching Log Level. Switching the level from Info to Warning works, but the log shows 'Error when setting log level to Warning' because Lighthouse cannot write its settings file (Docker: access denied, Linux standalone: read-only file system).",
+"F10": "No error is logged; the level is Warning at once and after the restart. With no saved level the configured level is taken over once, and with none configured either the level is Warning",
+"F11": "An error entry about the settings file, a level that falls back after the restart, a configured level that wins over the saved one, or a start whose log no longer shows the address of Lighthouse",
+"F2": "An admin changes the log level without an error on every kind of installation, and the choice is still there after a restart",
+"F3": "Changing the log level takes effect at once and writes no error, also when Lighthouse cannot write to its program folder",
+"F4": "The chosen log level is still in force after a restart",
+"F5": "On the first start without a saved level, Lighthouse takes over the level set in appsettings.json or the environment variable; after that the saved level decides",
+"F6": "An instance with no level saved or configured runs at Warning",
+"F7": "The start-up output, with the address Lighthouse listens on, appears whatever level is saved",
+"F8": "Changing the log level on an installation whose program folder is read-only writes no error, applies at once, and is still in force after a restart",
+"F9": "POST /api/latest/logs/level with Warning on an instance that cannot write its settings files, then a restart of the instance on the same database"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F8",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P5"
+]
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "bug-7035-log-level-kept-in-the-database",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "S",
+"value": "F2"
+}
+}
