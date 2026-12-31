@@ -138,7 +138,7 @@ namespace Lighthouse.Backend.Tests.API
             WorkTrackingSystemConnection? added = null;
             store.Setup(x => x.Add(It.IsAny<WorkTrackingSystemConnection>())).Callback<WorkTrackingSystemConnection>(connection => added = connection);
             var usage = Mock.Of<IWorkTrackingSystemConnectionUsage>(u => u.ByConnection() == new Dictionary<int, ConnectionUsage>());
-            var subject = new WorkTrackingSystemConnectionsController(Mock.Of<IWorkTrackingSystemFactory>(), reader.Object, new ConnectionList(reader.Object, Mock.Of<IOAuthCredentialReader>(), Mock.Of<ICryptoService>()), ConnectionChangesOver.ThisStore(store.Object, factory.Object, Mock.Of<ILicenseService>()), new ConnectionAddress(), Mock.Of<ILicenseService>(), usage, Mock.Of<IConnectionValidationService>());
+            var subject = new WorkTrackingSystemConnectionsController(Mock.Of<IOfferedTrackers>(), Mock.Of<IWorkTrackingSystemFactory>(), reader.Object, new ConnectionList(reader.Object, Mock.Of<IOAuthCredentialReader>(), Mock.Of<ICryptoService>()), ConnectionChangesOver.ThisStore(store.Object, factory.Object, Mock.Of<ILicenseService>()), new ConnectionAddress(), Mock.Of<ILicenseService>(), usage, Mock.Of<IConnectionValidationService>());
 
             await subject.CreateNewWorkTrackingSystemConnectionAsync(new WorkTrackingSystemConnectionDto { Name = "New", WorkTrackingSystem = system });
 

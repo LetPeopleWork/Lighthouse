@@ -70,6 +70,18 @@ describe("DataRetrievalWizardRegistry", () => {
 		});
 	});
 
+	it.each([
+		["csv.upload", "CSV File"],
+		["jira.board", "Board"],
+		["ado.board", "Board"],
+		["linear.team", "Team"],
+		["servicenow.board", "Board"],
+	])("the picker %s calls what it picks a %s", (id, noun) => {
+		expect(dataRetrievalWizards.find((wizard) => wizard.id === id)?.noun).toBe(
+			noun,
+		);
+	});
+
 	describe("getWizardsForSystem", () => {
 		it("should return CSV wizard for Csv system type", () => {
 			const wizards = getWizardsForSystem("Csv");

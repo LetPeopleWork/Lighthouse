@@ -258,11 +258,11 @@ const GeneralSettingsComponent = <T extends IBaseSettings>({
 			{/* Render the active wizard dialog */}
 			{activeWizard && selectedWorkTrackingSystem?.id != null && (
 				<activeWizard.component
+					noun={activeWizard.noun}
 					open={true}
 					workTrackingSystemConnectionId={selectedWorkTrackingSystem.id}
 					onComplete={handleWizardComplete}
 					onCancel={handleWizardCancel}
-					boardType={activeWizard.id === "linear.team" ? "Team" : "Board"}
 				/>
 			)}
 		</InputGroup>

@@ -93,10 +93,12 @@ const makeMockWizard = (
 	boardInfo: IBoardInformation,
 ): IDataRetrievalWizard => {
 	const MockWizardComponent: React.FC<DataRetrievalWizardProps> = ({
+		noun,
 		onComplete,
 		onCancel,
 	}) => (
 		<div data-testid={`wizard-${id}`}>
+			<p>Picks a {noun}</p>
 			<button type="button" onClick={() => onComplete(boardInfo)}>
 				Complete {name}
 			</button>
@@ -109,6 +111,7 @@ const makeMockWizard = (
 	return {
 		id,
 		name,
+		noun: "Board",
 		applicableSystemTypes: ["AzureDevOps"],
 		applicableSettingsContexts: ["team"],
 		component: MockWizardComponent,
@@ -708,24 +711,19 @@ describe("CreateWizardShell", () => {
 		});
 	});
 
-	describe("linear wizard boardType routing", () => {
-		it("passes boardType='Team' for linear.team wizard id", () => {
-			const linearWizard: IDataRetrievalWizard = {
-				...makeMockWizard("linear.team", "Linear Wizard", defaultBoardInfo),
-				id: "linear.team",
-			};
-			// The component passes boardType to the wizard component.
-			// We verify it renders without crashing and the dialog is present.
-			render(
-				<CreateWizardShell
-					{...baseProps()}
-					activeStep={STEP_LOAD_DATA}
-					availableWizards={[linearWizard]}
-					activeWizard={linearWizard}
-					selectedConnectionId={1}
-				/>,
-			);
-			expect(screen.getByTestId("wizard-linear.team")).toBeInTheDocument();
-		});
+	it("tells the open picker the word its entry gives", () => {
+		const wizard = makeMockWizard("swimlanes", "Swimlanes", defaultBoardInfo);
+		render(
+			<CreateWizardShell
+				{...baseProps()}
+				activeStep={STEP_LOAD_DATA}
+				availableWizards={[wizard]}
+				activeWizard={{ ...wizard, noun: "Swimlane" }}
+				selectedConnectionId={1}
+			/>,
+		);
+		expect(screen.getByTestId("wizard-swimlanes")).toHaveTextContent(
+			"Picks a Swimlane",
+		);
 	});
 });

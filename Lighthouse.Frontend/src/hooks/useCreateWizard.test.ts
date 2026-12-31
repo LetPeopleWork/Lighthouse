@@ -201,6 +201,7 @@ describe("useCreateWizard", () => {
 				{
 					id: "w1",
 					name: "Wizard",
+					noun: "Board",
 					applicableSystemTypes: [],
 					applicableSettingsContexts: [],
 					component: () =>
@@ -472,6 +473,7 @@ describe("useCreateWizard", () => {
 				{
 					id: "w1",
 					name: "Wizard",
+					noun: "Board",
 					applicableSystemTypes: [],
 					applicableSettingsContexts: [],
 					component: () =>

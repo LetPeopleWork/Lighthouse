@@ -13,6 +13,7 @@ const dataRetrievalWizards: IDataRetrievalWizard[] = [
 	{
 		id: "csv.upload",
 		name: "Select CSV File",
+		noun: "CSV File",
 		applicableSystemTypes: ["Csv"],
 		applicableSettingsContexts: ["team", "portfolio"],
 		component: CsvUploadWizard,
@@ -20,6 +21,7 @@ const dataRetrievalWizards: IDataRetrievalWizard[] = [
 	{
 		id: "jira.board",
 		name: "Select Jira Board",
+		noun: "Board",
 		applicableSystemTypes: ["Jira"],
 		applicableSettingsContexts: ["team", "portfolio"],
 		component: BoardWizard,
@@ -35,6 +37,7 @@ const dataRetrievalWizards: IDataRetrievalWizard[] = [
 	{
 		id: "ado.board",
 		name: "Select Azure DevOps Board",
+		noun: "Board",
 		applicableSystemTypes: ["AzureDevOps"],
 		applicableSettingsContexts: ["team", "portfolio"],
 		component: BoardWizard,
@@ -42,6 +45,7 @@ const dataRetrievalWizards: IDataRetrievalWizard[] = [
 	{
 		id: "linear.team",
 		name: "Select Linear Team",
+		noun: "Team",
 		applicableSystemTypes: ["Linear"],
 		applicableSettingsContexts: ["team"],
 		component: BoardWizard,
@@ -49,6 +53,7 @@ const dataRetrievalWizards: IDataRetrievalWizard[] = [
 	{
 		id: "servicenow.board",
 		name: "Select Visual Task Board",
+		noun: "Board",
 		applicableSystemTypes: ["ServiceNow"],
 		// Team only: a ServiceNow portfolio renders no query field for a board to fill in (ADR-125).
 		applicableSettingsContexts: ["team"],

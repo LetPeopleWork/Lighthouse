@@ -28,6 +28,7 @@ it("offers Retry after the boards could not be read, and Retry reads them again"
 		<QueryClientProvider client={queries}>
 			<ApiServiceContext.Provider value={context}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={7}
 					onComplete={vi.fn()}

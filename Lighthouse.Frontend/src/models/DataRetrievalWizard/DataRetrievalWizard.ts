@@ -8,6 +8,9 @@ export interface IDataRetrievalWizard {
 
 	name: string;
 
+	/** What the picker calls the thing it picks, as in "Select Board". */
+	noun: string;
+
 	applicableSystemTypes: WorkTrackingSystemType[];
 
 	applicableSettingsContexts: SettingsContext[];
@@ -34,6 +37,8 @@ export function isWizardUsable(
 }
 
 export interface DataRetrievalWizardProps {
+	noun: string;
+
 	open: boolean;
 
 	workTrackingSystemConnectionId: number;
@@ -41,6 +46,4 @@ export interface DataRetrievalWizardProps {
 	onComplete: (value: IBoardInformation) => void;
 
 	onCancel: () => void;
-
-	boardType?: "Board" | "Team";
 }

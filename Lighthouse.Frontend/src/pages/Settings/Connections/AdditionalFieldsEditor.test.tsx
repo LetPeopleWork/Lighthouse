@@ -592,118 +592,18 @@ describe("AdditionalFieldsEditor", () => {
 		});
 	});
 
-	describe("Disabled State for Unsupported Systems", () => {
-		it("should disable Add Field button when system type is null", () => {
-			render(
-				<AdditionalFieldsEditor
-					workTrackingSystemType={null}
-					fields={[]}
-					onChange={mockOnChange}
-				/>,
-			);
+	it("offers no change to the fields of a tracker that can have none", () => {
+		render(
+			<AdditionalFieldsEditor
+				workTrackingSystemType="Linear"
+				fields={[{ id: 1, displayName: "Test Field", reference: "test.field" }]}
+				onChange={mockOnChange}
+			/>,
+		);
 
-			const addButton = screen.getByRole("button", { name: /add field/i });
-			expect(addButton).toBeDisabled();
-		});
-
-		it("should disable Add Field button when system type is Linear", () => {
-			render(
-				<AdditionalFieldsEditor
-					workTrackingSystemType="Linear"
-					fields={[]}
-					onChange={mockOnChange}
-				/>,
-			);
-
-			const addButton = screen.getByRole("button", { name: /add field/i });
-			expect(addButton).toBeDisabled();
-		});
-
-		it("should enable Add Field button for AzureDevOps", () => {
-			render(
-				<AdditionalFieldsEditor
-					workTrackingSystemType="AzureDevOps"
-					fields={[]}
-					onChange={mockOnChange}
-				/>,
-			);
-
-			const addButton = screen.getByRole("button", { name: /add field/i });
-			expect(addButton).toBeEnabled();
-		});
-
-		it("should enable Add Field button for Jira", () => {
-			render(
-				<AdditionalFieldsEditor
-					workTrackingSystemType="Jira"
-					fields={[]}
-					onChange={mockOnChange}
-				/>,
-			);
-
-			const addButton = screen.getByRole("button", { name: /add field/i });
-			expect(addButton).toBeEnabled();
-		});
-
-		it("should disable edit and delete buttons when system type is null", () => {
-			const fields: IAdditionalFieldDefinition[] = [
-				{ id: 1, displayName: "Test Field", reference: "test.field" },
-			];
-
-			render(
-				<AdditionalFieldsEditor
-					workTrackingSystemType={null}
-					fields={fields}
-					onChange={mockOnChange}
-				/>,
-			);
-
-			const editButton = screen.getByLabelText("edit");
-			const deleteButton = screen.getByLabelText("delete");
-
-			expect(editButton).toBeDisabled();
-			expect(deleteButton).toBeDisabled();
-		});
-
-		it("should disable edit and delete buttons when system type is Linear", () => {
-			const fields: IAdditionalFieldDefinition[] = [
-				{ id: 1, displayName: "Test Field", reference: "test.field" },
-			];
-
-			render(
-				<AdditionalFieldsEditor
-					workTrackingSystemType="Linear"
-					fields={fields}
-					onChange={mockOnChange}
-				/>,
-			);
-
-			const editButton = screen.getByLabelText("edit");
-			const deleteButton = screen.getByLabelText("delete");
-
-			expect(editButton).toBeDisabled();
-			expect(deleteButton).toBeDisabled();
-		});
-
-		it("should enable edit and delete buttons for supported systems", () => {
-			const fields: IAdditionalFieldDefinition[] = [
-				{ id: 1, displayName: "Test Field", reference: "test.field" },
-			];
-
-			render(
-				<AdditionalFieldsEditor
-					workTrackingSystemType="AzureDevOps"
-					fields={fields}
-					onChange={mockOnChange}
-				/>,
-			);
-
-			const editButton = screen.getByLabelText("edit");
-			const deleteButton = screen.getByLabelText("delete");
-
-			expect(editButton).toBeEnabled();
-			expect(deleteButton).toBeEnabled();
-		});
+		expect(screen.getByRole("button", { name: /add field/i })).toBeDisabled();
+		expect(screen.getByLabelText("edit")).toBeDisabled();
+		expect(screen.getByLabelText("delete")).toBeDisabled();
 	});
 
 	describe("System-Specific Helper Text", () => {
@@ -1078,19 +978,7 @@ describe("AdditionalFieldsEditor", () => {
 		});
 	});
 
-	describe("A tracker whose fields cannot be filled, and a dialog opened again", () => {
-		it("offers no 'Add Field' on a CSV connection", () => {
-			render(
-				<AdditionalFieldsEditor
-					workTrackingSystemType="Csv"
-					fields={[]}
-					onChange={mockOnChange}
-				/>,
-			);
-
-			expect(screen.getByRole("button", { name: /add field/i })).toBeDisabled();
-		});
-
+	describe("A dialog opened again", () => {
 		it("shows the stored values again after typing was cancelled", async () => {
 			const user = userEvent.setup();
 			render(

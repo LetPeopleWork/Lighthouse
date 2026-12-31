@@ -86,6 +86,7 @@ const anAdminReachesTheLastStep = async (): Promise<HTMLElement> => {
 		{
 			id: "test.board",
 			name: "Pick board",
+			noun: "Board",
 			applicableSystemTypes: ["Jira"],
 			applicableSettingsContexts: ["team"],
 			component: PickBoard,

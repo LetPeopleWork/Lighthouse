@@ -178,6 +178,7 @@ describe("A refused create of a leaf unit", () => {
 				{
 					id: "mock.board",
 					name: "Select Board",
+					noun: "Board",
 					applicableSystemTypes: ["Jira"],
 					applicableSettingsContexts: ["team"],
 					component: completeWizard,
@@ -563,6 +564,7 @@ describe("A refused create of an upper unit", () => {
 			{
 				id: "mock.board",
 				name: "Select Board",
+				noun: "Board",
 				applicableSystemTypes: ["Jira"],
 				applicableSettingsContexts: ["portfolio"],
 				component: ({ onComplete }: DataRetrievalWizardProps) => (

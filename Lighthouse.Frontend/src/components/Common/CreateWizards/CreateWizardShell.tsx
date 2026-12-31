@@ -184,11 +184,11 @@ const CreateWizardShell: React.FC<CreateWizardShellProps> = ({
 		activeWizard &&
 		selectedConnectionId != null && (
 			<activeWizard.component
+				noun={activeWizard.noun}
 				open={true}
 				workTrackingSystemConnectionId={selectedConnectionId}
 				onComplete={onWizardComplete}
 				onCancel={onWizardCancel}
-				boardType={activeWizard.id === "linear.team" ? "Team" : "Board"}
 			/>
 		);
 

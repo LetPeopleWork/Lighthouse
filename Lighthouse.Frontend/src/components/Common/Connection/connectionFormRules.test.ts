@@ -4,6 +4,7 @@ import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/Wor
 import {
 	fieldsOfNewConnection,
 	fieldsOfStoredConnection,
+	hasAdditionalFields,
 	isFilledIn,
 	judgeConnectionForm,
 	oauthCallbackUrl,
@@ -278,6 +279,19 @@ describe("the fields of a connection form", () => {
 		expect(isFilledIn([anOption("a", "1"), optional])).toBe(true);
 		expect(isFilledIn([anOption("a", ""), optional])).toBe(false);
 	});
+});
+
+describe("the fields a tracker can have on top of its own", () => {
+	it.each(["AzureDevOps", "Jira"] as const)("%s has them", (tracker) => {
+		expect(hasAdditionalFields(tracker)).toBe(true);
+	});
+
+	it.each(["Linear", "Csv", "ServiceNow", null] as const)(
+		"%s has none",
+		(tracker) => {
+			expect(hasAdditionalFields(tracker)).toBe(false);
+		},
+	);
 });
 
 describe("the steps of creating a connection", () => {

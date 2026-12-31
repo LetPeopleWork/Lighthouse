@@ -23,6 +23,7 @@ namespace Lighthouse.Backend.API
     [ReplacedByGraphQl]
     public class WorkTrackingSystemConnectionsController : ControllerBase
     {
+        private readonly IOfferedTrackers offeredTrackers;
         private readonly IWorkTrackingSystemFactory workTrackingSystemFactory;
         private readonly IConnectionReader connections;
         private readonly ConnectionList connectionList;
@@ -33,9 +34,10 @@ namespace Lighthouse.Backend.API
         private readonly IConnectionValidationService connectionValidationService;
 
         public WorkTrackingSystemConnectionsController(
-            IWorkTrackingSystemFactory workTrackingSystemFactory, IConnectionReader connections, ConnectionList connectionList, ConnectionChanges connectionChanges, IConnectionAddress connectionAddress, ILicenseService licenseService, IWorkTrackingSystemConnectionUsage connectionUsage,
+            IOfferedTrackers offeredTrackers, IWorkTrackingSystemFactory workTrackingSystemFactory, IConnectionReader connections, ConnectionList connectionList, ConnectionChanges connectionChanges, IConnectionAddress connectionAddress, ILicenseService licenseService, IWorkTrackingSystemConnectionUsage connectionUsage,
             IConnectionValidationService connectionValidationService)
         {
+            this.offeredTrackers = offeredTrackers;
             this.workTrackingSystemFactory = workTrackingSystemFactory;
             this.connections = connections;
             this.connectionList = connectionList;
@@ -46,18 +48,14 @@ namespace Lighthouse.Backend.API
             this.connectionValidationService = connectionValidationService;
         }
 
-        [SignedInOnly("Lists the default connection template of each supported tracker and reads no stored connection.")]
+        [SignedInOnly("Lists the default connection template of each offered tracker and reads no stored connection.")]
         [HttpGet("supported")]
         public ActionResult<IEnumerable<WorkTrackingSystemConnectionDto>> GetSupportedWorkTrackingSystemConnections()
         {
-            var supportedSystems = new List<WorkTrackingSystemConnectionDto>();
-
-            foreach (var system in Enum.GetValues<WorkTrackingSystems>())
-            {
-                AddConnectionForWorkTrackingSystem(supportedSystems, system);
-            }
-
-            return Ok(supportedSystems);
+            var templates = offeredTrackers.All
+                .Select(tracker => new WorkTrackingSystemConnectionDto(workTrackingSystemFactory.CreateDefaultConnectionForWorkTrackingSystem(tracker)))
+                .ToList();
+            return Ok(templates);
         }
 
         [HttpGet]
@@ -146,12 +144,5 @@ namespace Lighthouse.Backend.API
                 "connection-default-on-create",
                 title: "A connection being created cannot hold defaults yet.",
                 detail: $"Create the connection first, then set these on it: {string.Join(", ", named)}.");
-
-        private void AddConnectionForWorkTrackingSystem(List<WorkTrackingSystemConnectionDto> supportedSystems, WorkTrackingSystems system)
-        {
-            var defaultConnection = workTrackingSystemFactory.CreateDefaultConnectionForWorkTrackingSystem(system);
-
-            supportedSystems.Add(new WorkTrackingSystemConnectionDto(defaultConnection));
-        }
     }
 }

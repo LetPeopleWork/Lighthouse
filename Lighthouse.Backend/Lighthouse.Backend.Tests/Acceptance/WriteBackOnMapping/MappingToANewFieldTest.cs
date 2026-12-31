@@ -46,6 +46,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
                 services.AddScoped<IConnectionAddress, ConnectionAddress>();
                 services.AddScoped<IPredefinedAdditionalFields, PredefinedAdditionalFields>();
                 services.AddScoped<IWorkTrackingSystemFactory, WorkTrackingSystemFactory>();
+                services.AddSingleton<IOfferedTrackers, OfferedTrackers>();
                 services.AddScoped<ConnectionInUsePolicy>();
                 services.AddScoped<ConnectionList>();
                 services.AddScoped<ConnectionRemoval>();

@@ -50,12 +50,37 @@ describe("BoardWizard", () => {
 		mockGetBoardInformation.mockClear();
 	});
 
+	it("calls what it picks by the word it is given", async () => {
+		mockGetBoards.mockResolvedValue(mockBoards);
+
+		render(
+			<ApiServiceContext.Provider value={mockApiServiceContext}>
+				<BoardWizard
+					noun="Swimlane"
+					open={true}
+					workTrackingSystemConnectionId={1}
+					onComplete={mockOnComplete}
+					onCancel={mockOnCancel}
+				/>
+			</ApiServiceContext.Provider>,
+		);
+
+		expect(await screen.findByLabelText("Swimlane")).toHaveAttribute(
+			"placeholder",
+			"Search for a swimlane...",
+		);
+		expect(
+			screen.getByRole("dialog", { name: "Select Swimlane" }),
+		).toBeInTheDocument();
+	});
+
 	it("renders the wizard when open", async () => {
 		mockGetBoards.mockResolvedValue(mockBoards);
 
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -79,6 +104,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={false}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -100,6 +126,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -117,6 +144,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -136,6 +164,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -166,6 +195,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -191,6 +221,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -232,6 +263,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -275,6 +307,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -304,6 +337,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -326,6 +360,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -350,6 +385,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -383,6 +419,7 @@ describe("BoardWizard", () => {
 		const { rerender } = render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -396,6 +433,7 @@ describe("BoardWizard", () => {
 		rerender(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={42}
 					onComplete={mockOnComplete}
@@ -420,6 +458,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -443,6 +482,7 @@ describe("BoardWizard", () => {
 		const { rerender } = render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -480,6 +520,7 @@ describe("BoardWizard", () => {
 		rerender(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={false}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -495,6 +536,7 @@ describe("BoardWizard", () => {
 		rerender(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -515,6 +557,7 @@ describe("BoardWizard", () => {
 		const wizard = (open: boolean) => (
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={open}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -543,6 +586,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -572,6 +616,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={42}
 					onComplete={mockOnComplete}
@@ -594,6 +639,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -615,6 +661,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -652,6 +699,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -702,6 +750,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -748,6 +797,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -801,6 +851,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -839,6 +890,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -880,6 +932,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -916,6 +969,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -940,32 +994,26 @@ describe("BoardWizard", () => {
 		const THE_BOARD_WAS_REFUSED =
 			"Lighthouse could not read this board from Jira: 403 Forbidden. Check the connection's URL and sign-in details, then try again.";
 
-		const thePickerFor = (
-			connectionId: number,
-			boardType?: "Board" | "Team",
-		) => (
+		const thePickerFor = (connectionId: number) => (
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={connectionId}
 					onComplete={mockOnComplete}
 					onCancel={mockOnCancel}
-					boardType={boardType}
 				/>
 			</ApiServiceContext.Provider>
 		);
 
-		it.each(["Board", "Team"] as const)(
-			"says the same thing about an empty list on a %s picker",
-			async (boardType) => {
-				mockGetBoards.mockResolvedValue([]);
+		it("names the possible causes of an empty list and cannot be confirmed", async () => {
+			mockGetBoards.mockResolvedValue([]);
 
-				render(thePickerFor(1, boardType));
+			render(thePickerFor(1));
 
-				expect(await screen.findByText(NOTHING_TO_OFFER)).toBeInTheDocument();
-				expect(screen.getByRole("button", { name: "Confirm" })).toBeDisabled();
-			},
-		);
+			expect(await screen.findByText(NOTHING_TO_OFFER)).toBeInTheDocument();
+			expect(screen.getByRole("button", { name: "Confirm" })).toBeDisabled();
+		});
 
 		it("shows what the tracker said about a board and cannot be confirmed", async () => {
 			mockGetBoards.mockResolvedValue(mockBoards);
@@ -1044,6 +1092,7 @@ describe("BoardWizard", () => {
 		const wizardFor = (connectionId: number) => (
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={connectionId}
 					onComplete={mockOnComplete}
@@ -1088,6 +1137,7 @@ describe("BoardWizard", () => {
 		const wizardFor = (connectionId: number) => (
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={connectionId}
 					onComplete={mockOnComplete}
@@ -1113,6 +1163,7 @@ describe("BoardWizard", () => {
 		render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<BoardWizard
+					noun="Board"
 					open={true}
 					workTrackingSystemConnectionId={1}
 					onComplete={mockOnComplete}
@@ -1172,6 +1223,7 @@ describe("BoardWizard", () => {
 			render(
 				<ApiServiceContext.Provider value={mockApiServiceContext}>
 					<BoardWizard
+						noun="Board"
 						open={true}
 						workTrackingSystemConnectionId={1}
 						onComplete={mockOnComplete}
@@ -1247,6 +1299,7 @@ describe("BoardWizard", () => {
 			render(
 				<ApiServiceContext.Provider value={mockApiServiceContext}>
 					<BoardWizard
+						noun="Board"
 						open={true}
 						workTrackingSystemConnectionId={1}
 						onComplete={mockOnComplete}

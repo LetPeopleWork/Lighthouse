@@ -2,6 +2,7 @@ import type {
 	IAuthenticationMethod,
 	IWorkTrackingSystemConnection,
 	WorkItemRights,
+	WorkTrackingSystemType,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import {
 	type IWorkTrackingSystemOption,
@@ -89,6 +90,14 @@ const TRACKERS_WITHOUT_ITEM_TYPES: ReadonlySet<string> = new Set([
 
 export const hasItemTypesStage = (tracker: string | undefined): boolean =>
 	tracker !== undefined && !TRACKERS_WITHOUT_ITEM_TYPES.has(tracker);
+
+/** A field added to any other tracker would never be filled, so the page offers none there. */
+const TRACKERS_WITH_ADDITIONAL_FIELDS: ReadonlySet<WorkTrackingSystemType> =
+	new Set(["AzureDevOps", "Jira"]);
+
+export const hasAdditionalFields = (
+	tracker: WorkTrackingSystemType | null,
+): boolean => tracker !== null && TRACKERS_WITH_ADDITIONAL_FIELDS.has(tracker);
 
 /** The steps of creating a connection, which depend on the tracker once one is picked. */
 export const stagesFor = (tracker: string | undefined): ConnectionStage[] =>

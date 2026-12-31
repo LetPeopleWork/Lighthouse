@@ -66,6 +66,7 @@ const createMockWizard = (
 ): IDataRetrievalWizard => ({
 	id: `mock.${name}`,
 	name,
+	noun: "Board",
 	applicableSystemTypes: ["AzureDevOps"],
 	applicableSettingsContexts: ["portfolio"],
 	component: createMockWizardComponent(boardInfo),

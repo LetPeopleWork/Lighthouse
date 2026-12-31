@@ -15,6 +15,7 @@ import {
 import type React from "react";
 import { useState } from "react";
 import { LicenseTooltip } from "../../../components/App/License/LicenseToolTip";
+import { hasAdditionalFields } from "../../../components/Common/Connection/connectionFormRules";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import type { IAdditionalFieldDefinition } from "../../../models/WorkTracking/AdditionalFieldDefinition";
 import type { WorkTrackingSystemType } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
@@ -48,13 +49,7 @@ const AdditionalFieldsEditor: React.FC<AdditionalFieldsEditorProps> = ({
 	const [tempIdCounter, setTempIdCounter] = useState(-1);
 	const { licenseStatus } = useLicenseRestrictions();
 
-	// ServiceNow ships no predefined additional fields and its connector cannot fill
-	// custom ones yet, so offering to add one would promise a value that never arrives.
-	const isSupportedSystem =
-		workTrackingSystemType !== null &&
-		workTrackingSystemType !== "Linear" &&
-		workTrackingSystemType !== "Csv" &&
-		workTrackingSystemType !== "ServiceNow";
+	const isSupportedSystem = hasAdditionalFields(workTrackingSystemType);
 
 	// Predefined (system-owned) fields are surfaced read-only: they are not
 	// editable/deletable and do not consume a user field slot. Filter only at

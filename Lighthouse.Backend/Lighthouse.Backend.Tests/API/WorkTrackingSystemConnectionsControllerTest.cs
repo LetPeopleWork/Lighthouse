@@ -29,6 +29,8 @@ namespace Lighthouse.Backend.Tests.API
 {
     public class WorkTrackingSystemConnectionsControllerTest
     {
+        private Mock<IOfferedTrackers> offeredTrackersMock;
+
         private Mock<IWorkTrackingSystemFactory> workTrackingSystemsFactoryMock;
 
         private Mock<IConnectionReader> readerMock;
@@ -47,6 +49,7 @@ namespace Lighthouse.Backend.Tests.API
         [SetUp]
         public void Setup()
         {
+            offeredTrackersMock = new Mock<IOfferedTrackers>();
             workTrackingSystemsFactoryMock = new Mock<IWorkTrackingSystemFactory>();
             readerMock = new Mock<IConnectionReader>();
             storeMock = new Mock<IConnectionStore>();
@@ -66,31 +69,15 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        [TestCase(WorkTrackingSystems.Jira, WorkTrackingSystems.AzureDevOps, WorkTrackingSystems.Linear, WorkTrackingSystems.Csv)]
-        public void GetSupportedWorkTrackingSystems_ReturnsDefaultSystemsFromFactory(params WorkTrackingSystems[] workTrackingSystems)
+        public void GetSupportedWorkTrackingSystems_AnswersATemplateForEachOfferedTrackerAndForNoOther()
         {
-            foreach (var workTrackingSystem in workTrackingSystems)
-            {
-                workTrackingSystemsFactoryMock.Setup(x => x.CreateDefaultConnectionForWorkTrackingSystem(workTrackingSystem)).Returns(new WorkTrackingSystemConnection());
-            }
+            WorkTrackingSystems[] offered = [WorkTrackingSystems.Linear, WorkTrackingSystems.Jira];
+            offeredTrackersMock.Setup(x => x.All).Returns(offered);
 
-            var subject = CreateSubject();
+            var result = CreateSubject().GetSupportedWorkTrackingSystemConnections();
 
-            var result = subject.GetSupportedWorkTrackingSystemConnections();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
-
-                var okResult = result.Result as OkObjectResult;
-                Assert.That(okResult.StatusCode, Is.EqualTo(200));
-
-                var supportedSystems = okResult.Value as IEnumerable<WorkTrackingSystemConnectionDto>;
-
-                Assert.That(supportedSystems?.Count(), Is.EqualTo(Enum.GetValues<WorkTrackingSystems>().Length));
-            }
-
-            workTrackingSystemsFactoryMock.Verify(x => x.CreateDefaultConnectionForWorkTrackingSystem(It.IsAny<WorkTrackingSystems>()), Times.Exactly(Enum.GetValues<WorkTrackingSystems>().Length));
+            var templates = (IEnumerable<WorkTrackingSystemConnectionDto>)((OkObjectResult)result.Result!).Value!;
+            Assert.That(templates.Select(template => template.WorkTrackingSystem), Is.EqualTo(offered));
         }
 
         [Test]
@@ -707,7 +694,7 @@ namespace Lighthouse.Backend.Tests.API
         private WorkTrackingSystemConnectionsController CreateSubject()
         {
             return new WorkTrackingSystemConnectionsController(
-                workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), ConnectionChangesOver.ThisStore(storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object), new ConnectionAddress(), licenseServiceMock.Object, NobodyUsesAnyConnection(), new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object), new ConnectionAddress()));
+                offeredTrackersMock.Object, workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), ConnectionChangesOver.ThisStore(storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object), new ConnectionAddress(), licenseServiceMock.Object, NobodyUsesAnyConnection(), new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object), new ConnectionAddress()));
         }
 
         private static IWorkTrackingSystemConnectionUsage NobodyUsesAnyConnection()
@@ -755,7 +742,7 @@ namespace Lighthouse.Backend.Tests.API
                 [17] = [new FollowerGroup([ConnectionDefaultSetting.DependencyFieldForPortfolios, ConnectionDefaultSetting.EstimationForPortfolios], 1)],
             });
             var subject = new WorkTrackingSystemConnectionsController(
-                workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), ConnectionChangesOver.ThisStore(storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object), new ConnectionAddress(), licenseServiceMock.Object, usage.Object, new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object), new ConnectionAddress()));
+                offeredTrackersMock.Object, workTrackingSystemsFactoryMock.Object, readerMock.Object, new ConnectionList(readerMock.Object, oAuthCredentialRepositoryMock.Object, cryptoServiceMock.Object), ConnectionChangesOver.ThisStore(storeMock.Object, workTrackingConnectorFactoryMock.Object, licenseServiceMock.Object), new ConnectionAddress(), licenseServiceMock.Object, usage.Object, new ConnectionValidationService(readerMock.Object, new ConnectionCredentials(cryptoServiceMock.Object), new ConnectionCheck(workTrackingConnectorFactoryMock.Object), new ConnectionAddress()));
 
             var result = subject.GetWorkTrackingSystemConnections();
 

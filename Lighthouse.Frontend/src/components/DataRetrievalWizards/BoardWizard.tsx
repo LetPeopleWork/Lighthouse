@@ -27,11 +27,11 @@ const refusalOr = (err: unknown, fallback: string): string =>
 	err instanceof ApiError && err.message ? err.message : fallback;
 
 const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
+	noun,
 	open,
 	workTrackingSystemConnectionId,
 	onComplete,
 	onCancel,
-	boardType = "Board",
 }) => {
 	const { connectionsApi } = useContext(ApiServiceContext);
 	const [boards, setBoards] = useState<IBoard[]>([]);
@@ -157,7 +157,7 @@ const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 
 	return (
 		<Dialog open={open} onClose={onCancel} maxWidth="sm" fullWidth>
-			<DialogTitle>Select {boardType}</DialogTitle>
+			<DialogTitle>Select {noun}</DialogTitle>
 			<DialogContent>
 				{loading ? (
 					<CircularProgress sx={{ display: "block", margin: "2rem auto" }} />
@@ -171,15 +171,15 @@ const BoardWizard: React.FC<DataRetrievalWizardProps> = ({
 							renderInput={(params) => (
 								<TextField
 									{...params}
-									label={boardType}
-									placeholder={`Search for a ${boardType.toLowerCase()}...`}
+									label={noun}
+									placeholder={`Search for a ${noun.toLowerCase()}...`}
 									fullWidth
 									margin="normal"
 								/>
 							)}
 							isOptionEqualToValue={(option, value) => option.id === value.id}
 							disabled={boards.length === 0}
-							noOptionsText={`No ${boardType.toLowerCase()}s available`}
+							noOptionsText={`No ${noun.toLowerCase()}s available`}
 						/>
 						<BoardInformationDisplay
 							boardInformation={boardInformation}

@@ -41,7 +41,7 @@ const DropZone = styled(Box)(({ theme }) => ({
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
-const CsvUploadWizard: React.FC<DataRetrievalWizardProps> = ({
+const CsvUploadWizard: React.FC<Omit<DataRetrievalWizardProps, "noun">> = ({
 	open,
 	workTrackingSystemConnectionId: _workTrackingSystemConnectionId,
 	onComplete,

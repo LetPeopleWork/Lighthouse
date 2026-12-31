@@ -123,6 +123,7 @@ const whenThePersonOpensTheWizard = (kind: Kind, levels: Promise<ILevel[]>) => {
 		{
 			id: "test.board",
 			name: "Pick board",
+			noun: "Board",
 			applicableSystemTypes: ["Jira"],
 			applicableSettingsContexts: [kind === "leaf" ? "team" : "portfolio"],
 			component: PickBoard,

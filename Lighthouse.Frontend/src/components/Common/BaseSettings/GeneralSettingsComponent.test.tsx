@@ -1085,6 +1085,35 @@ describe("GeneralSettingsComponent", () => {
 			rbac.isSystemAdmin = true;
 		});
 
+		it("tells the open picker the word its entry gives", async () => {
+			render(
+				<ApiServiceContext.Provider
+					value={createMockApiServiceContext({
+						connectionsApi: createMockConnectionsApi(),
+					})}
+				>
+					<GeneralSettingsComponent
+						settings={testSettings}
+						onSettingsChange={mockOnSettingsChange}
+						workTrackingSystems={mockWorkTrackingSystems}
+						selectedWorkTrackingSystem={{
+							...mockWorkTrackingSystems[0],
+							workTrackingSystem: "Linear",
+						}}
+						level={TEAM_LEVEL}
+					/>
+				</ApiServiceContext.Provider>,
+			);
+
+			await userEvent.click(
+				screen.getByRole("button", { name: "Select Linear Team" }),
+			);
+
+			expect(
+				screen.getByRole("dialog", { name: "Select Team" }),
+			).toBeInTheDocument();
+		});
+
 		it("offers it to a system administrator", () => {
 			render(
 				<GeneralSettingsComponent

@@ -28,6 +28,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
             serviceCollection.AddScoped<IWorkTrackingConnectorFactory, WorkTrackingConnectorFactory>();
             serviceCollection.AddScoped<IIssueFactory, IssueFactory>();
             serviceCollection.AddScoped<IWorkTrackingSystemFactory, WorkTrackingSystemFactory>();
+            serviceCollection.AddSingleton<IOfferedTrackers, OfferedTrackers>();
             serviceCollection.AddScoped<IAzureDevOpsWorkTrackingConnector, AzureDevOpsWorkTrackingConnector>();
             serviceCollection.AddScoped<IJiraWorkTrackingConnector, JiraWorkTrackingConnector>();
             serviceCollection.AddScoped<ILinearWorkTrackingConnector, LinearWorkTrackingConnector>();
