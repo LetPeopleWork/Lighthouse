@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Delivery } from "../../../../../models/Delivery";
 import type { IEntityReference } from "../../../../../models/EntityReference";
 import { Feature } from "../../../../../models/Feature";
@@ -803,6 +803,11 @@ describe("DeliverySection on any level", () => {
 		mockGetLevels.mockReset();
 	});
 
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+	});
+
 	it("speaks the level's own items word on a level-3 Delivery", async () => {
 		mockGetLevels.mockResolvedValue(THREE_LEVELS);
 
@@ -854,6 +859,42 @@ describe("DeliverySection on any level", () => {
 		fireEvent.click(screen.getByRole("tab", { name: "Timeline" }));
 		expect(screen.getByTestId("timeline-chart-note")).toHaveTextContent(
 			"Unit 3 is set to ignore dependencies.",
+		);
+	});
+
+	it("exports a hidden dependency in the word of the level, which it read only after the Delivery was shown", async () => {
+		const written: Blob[] = [];
+		vi.stubGlobal(
+			"URL",
+			class extends URL {
+				static override createObjectURL = (file: Blob) => {
+					written.push(file);
+					return "blob:export";
+				};
+				static override revokeObjectURL = () => undefined;
+			},
+		);
+		vi.spyOn(HTMLAnchorElement.prototype, "click").mockReturnValue();
+		mockGetLevels.mockResolvedValue(THREE_LEVELS);
+		const { delivery, items } = aDeliveryHolding(["Checkout"], 0);
+		items[0].dependsOn = [
+			{
+				referenceId: "",
+				name: "",
+				url: null,
+				source: "TrackerLink",
+				notHonouredReason: null,
+				blockerPositionedBelow: false,
+				isWithheld: true,
+			},
+		];
+		showTheDelivery(3, delivery, items);
+
+		fireEvent.click(await screen.findByTestId("export-button"));
+
+		await waitFor(() => expect(written).toHaveLength(1));
+		expect(await written[0].text()).toContain(
+			"a Goal you do not have access to",
 		);
 	});
 
