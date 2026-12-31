@@ -4,21 +4,16 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
 {
     /// <summary>
     /// DISTILL acceptance scenarios (Epic 5687 — Faster Updates), slice 03: a portfolio refresh downloads
-    /// full Feature payloads — and parent-Feature payloads — only for the Features that moved, while still
+    /// full Feature payloads only for the Features that moved, while still
     /// enumerating the whole query so removals keep meaning what they mean today.
     /// Driving port: the scheduled portfolio refresh. US-03, AC-3.1 … AC-3.6.
     ///
     /// The Feature is not a leaf, and that is what makes this slice its own design rather than slice 02
-    /// pointed at a different method. Two failure modes have their own scenario each:
-    ///
-    /// 1. <b>The portfolio is rebuilt from what was fetched.</b> A full refresh sets which Features
-    ///    the Portfolio holds from the list it downloaded, and hands the departed-spell sweep the same
-    ///    list. Under delta that list holds only the Features that moved — so every unchanged Feature
-    ///    loses its portfolio claim, is deleted by the orphaned-Feature cleanup the updater runs, and has
-    ///    its open blocked spells closed. Data loss on a green sync.
-    /// 2. <b>The parent key list shrinks.</b> The parent path derives its keys from what the portfolio
-    ///    stores, which is only safe as long as (1) holds. A cycle in which no child Feature moved must
-    ///    still leave every parent present and current.
+    /// pointed at a different method. <b>The portfolio is rebuilt from what was fetched.</b> A full refresh
+    /// sets which Features the Portfolio holds from the list it downloaded, and hands the departed-spell
+    /// sweep the same list. Under delta that list holds only the Features that moved, so every unchanged
+    /// Feature could lose its portfolio claim, be deleted by the orphaned-Feature cleanup the updater runs,
+    /// and have its open blocked spells closed. Data loss on a green sync.
     ///
     /// AC-3.5 (D9) is the guard against confusing "the Feature record did not move remotely" with "the
     /// Feature's rollup did not change": remaining work, extrapolation, the percentile default size and
@@ -75,7 +70,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             ThenTheRefreshReportedACheaperUpdateOf(portfolio, scanned: 3, fetched: 1);
         }
 
-        // Failure mode 1, and the reason this slice is not slice 02 pointed at another method: the
+        // The reason this slice is not slice 02 pointed at another method: the
         // portfolio is rebuilt from the fetched list, so under delta the Features that did NOT move are
         // the ones at risk. Losing a Feature here deletes it outright.
         [Test]
@@ -93,7 +88,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             ThenTheRefreshReportedACheaperUpdateOf(portfolio, scanned: 3, fetched: 1);
         }
 
-        // The second half of failure mode 1: what a dropped Feature costs beyond the row itself.
+        // The other half of that: what a dropped Feature costs beyond the row itself.
         [Test]
         public async Task A_feature_that_did_not_move_keeps_its_history_and_stays_blocked_if_it_was()
         {
@@ -192,23 +187,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             ThenTheRefreshReportedACheaperUpdateOf(first, scanned: 2, fetched: 0);
         }
 
-        // Failure mode 2: the parent key list is derived from what the portfolio STORES. Derived from
-        // what this cycle fetched, it shrinks to nothing on a quiet cycle and the parents drop out.
-        [Test]
-        public async Task The_parent_features_survive_a_cycle_in_which_no_child_feature_moved()
-        {
-            var portfolio = GivenAPortfolioWhoseTrackerCanBeScanned();
-            GivenTheTrackerHoldsTwoFeaturesUnderOneParent();
-            await GivenThePortfolioHasAlreadyBeenRefreshed(portfolio);
-
-            await WhenTheScheduledRefreshRuns(portfolio);
-
-            ThenTheParentFeatureIsStillStoredAndCurrent("PARENT-1");
-            ThenTheParentFeaturesWereScannedFor("PARENT-1");
-            ThenNoParentFeatureWasDownloaded();
-            ThenTheRefreshReportedACheaperUpdateOf(portfolio, scanned: 2, fetched: 0);
-        }
-
         // "The Feature record did not move remotely" is not "the Feature's rollup did not change". The
         // work under a Feature belongs to a team whose own refresh has its own schedule.
         [Test]
@@ -243,76 +221,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
             ThenTheRefreshReportedAFullUpdateOf(portfolio, scanned: 3, fetched: 3);
             ThenTheUpperUnitLists(portfolio, "FEAT-1", "FEAT-2", "FEAT-3");
             ThenTheOperatorIsToldTheScanFailed();
-        }
-
-        // The other direction of the quiet-cycle scenario above: a parent whose OWN record moved has to be
-        // refetched even though not one child did. Nothing on the Feature side of the cycle can report
-        // this, which is the whole reason the parent half sweeps at all.
-        [Test]
-        public async Task A_parent_feature_that_moved_on_the_tracker_is_refetched_by_the_cheaper_cycle()
-        {
-            var portfolio = GivenAPortfolioWhoseTrackerCanBeScanned();
-            GivenTheTrackerHoldsTwoFeaturesUnderOneParent();
-            await GivenThePortfolioHasAlreadyBeenRefreshed(portfolio);
-
-            GivenTheParentFeatureWasRenamedOnTheTracker();
-            await WhenTheScheduledRefreshRuns(portfolio);
-
-            ThenTheParentFeaturesWereScannedFor(TheParentFeature);
-            ThenTheParentFeaturesWereDownloaded(TheParentFeature);
-            ThenTheParentFeatureShowsWhatTheTrackerNowSays(TheParentFeature, TheParentsNewName);
-            ThenTheRefreshReportedACheaperUpdateOf(portfolio, scanned: 2, fetched: 0);
-        }
-
-        // The Feature half's rule inverted. A Feature the sweep does not answer for has left the query and
-        // is dropped; a PARENT the sweep does not answer for is downloaded, because parents are excluded
-        // from the orphaned-Feature cleanup and silence must never be read as departure.
-        [Test]
-        public async Task A_parent_feature_the_sweep_did_not_answer_for_is_asked_for_rather_than_assumed_gone()
-        {
-            var portfolio = GivenAPortfolioWhoseTrackerCanBeScanned();
-            GivenTheTrackerHoldsTwoFeaturesUnderOneParent();
-            await GivenThePortfolioHasAlreadyBeenRefreshed(portfolio);
-
-            GivenTheParentFeatureQueryStoppedAnsweringForIt();
-            await WhenTheScheduledRefreshRuns(portfolio);
-
-            ThenTheParentFeaturesWereDownloaded(TheParentFeature);
-            ThenTheParentFeatureIsStillStored(TheParentFeature);
-        }
-
-        // The parent half of D8, and the half no scenario reached: the parent path scans and falls back on
-        // its own, so the Feature half's fallback says nothing about it.
-        [Test]
-        public async Task A_portfolio_refresh_whose_parent_scan_fails_downloads_every_parent_rather_than_half()
-        {
-            var portfolio = GivenAPortfolioWhoseTrackerCanBeScanned();
-            GivenTheTrackerHoldsTwoFeaturesUnderOneParent();
-            await GivenThePortfolioHasAlreadyBeenRefreshed(portfolio);
-
-            GivenTheParentFeatureScanFails();
-            await WhenTheScheduledRefreshRuns(portfolio);
-
-            ThenTheParentFeaturesWereDownloaded(TheParentFeature);
-            ThenTheParentFeatureIsStillStoredAndCurrent(TheParentFeature);
-            ThenTheOperatorIsToldTheParentScanFailed();
-        }
-
-        // Whether a query can be swept is per connector, and the parent half honours that answer on its own.
-        // A Jira Data Center portfolio still gets every parent, downloaded in full.
-        [Test]
-        public async Task A_portfolio_whose_tracker_refuses_to_be_scanned_still_gets_every_parent_feature()
-        {
-            var portfolio = GivenAPortfolioWhoseTrackerRefusesToBeScanned();
-            GivenTheTrackerHoldsTwoFeaturesUnderOneParent();
-            await GivenThePortfolioHasAlreadyBeenRefreshed(portfolio);
-
-            await WhenTheScheduledRefreshRuns(portfolio);
-
-            ThenTheParentFeaturesWereNeverScanned();
-            ThenTheParentFeaturesWereDownloaded(TheParentFeature);
-            ThenTheParentFeatureIsStillStoredAndCurrent(TheParentFeature);
-            ThenTheRefreshReportedAFullUpdateOf(portfolio, scanned: 2, fetched: 2);
         }
 
         // The mirror of "a quiet Feature keeps its open spell": a Feature that genuinely LEFT this

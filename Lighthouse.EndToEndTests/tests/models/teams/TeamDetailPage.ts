@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { getLastUpdatedDateFromText } from "../../helpers/dates";
+import { ItemListView } from "../common/ItemListView";
 import { MetricsPage } from "../metrics/MetricsPage";
 import { ReportsListPage } from "../reports/ReportsListPage";
 import { TeamEditPage } from "./TeamEditPage";
@@ -40,6 +41,11 @@ export class TeamDetailPage {
 		return this.page.locator('[data-widget-status="ready"]').filter({
 			has: this.page.getByTestId("hide-completed-features-toggle"),
 		});
+	}
+
+	/** The unit's list of items, read the way a reader sees it. */
+	get itemList(): ItemListView {
+		return new ItemListView(this.page);
 	}
 
 	async getNumberOfFeatures(): Promise<number> {

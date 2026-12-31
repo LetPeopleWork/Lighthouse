@@ -246,10 +246,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .ReturnsAsync([.. TheStoredRecords.Select(referenceId => new RemoteRecordStamp(referenceId, TheDayEverythingWasLastRead))]);
             featureSource.Setup(source => source.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([.. TheStoredRecords.Select(AFeature)]);
-            scanner.Setup(source => source.SweepParentFeatures(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync([]);
-            featureSource.Setup(source => source.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync([]);
 
             return portfolio;
         }

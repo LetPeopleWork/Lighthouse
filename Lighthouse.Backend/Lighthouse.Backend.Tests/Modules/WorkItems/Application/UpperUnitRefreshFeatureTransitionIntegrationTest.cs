@@ -166,7 +166,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         {
             var connectorMock = new Mock<IWorkTrackingConnector>();
             connectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None)).ReturnsAsync(incomingFeatures.ToList());
-            connectorMock.As<IFeatureSource>().Setup(x => x.GetParentFeaturesDetails(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
             return new WorkItemRefreshTestBuilder()
                 .WithConnector(connectorMock.Object)

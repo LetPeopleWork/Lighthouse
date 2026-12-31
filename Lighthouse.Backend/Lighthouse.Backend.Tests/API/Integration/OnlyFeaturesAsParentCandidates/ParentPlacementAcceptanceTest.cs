@@ -58,8 +58,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
 
         protected const string ThePortfolio = "Portfolio \"Payments Q4\"";
 
-        protected const string TheParentsOfThePortfoliosFeatures = "the parents of Portfolio \"Payments Q4\"'s Features";
-
         /// <summary>The phrase a Work Item reads its Feature through, and a Feature the level above it.</summary>
         protected const string TheUpwardPhrase = "is caused by";
 

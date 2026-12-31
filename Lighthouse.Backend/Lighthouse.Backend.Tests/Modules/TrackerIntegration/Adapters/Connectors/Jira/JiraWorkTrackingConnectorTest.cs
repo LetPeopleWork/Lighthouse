@@ -534,25 +534,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        public async Task GetParentFeaturesDetails_ReturnsCorrectDetails()
-        {
-            var subject = CreateSubject();
-            var portfolio = CreatePortfolio($"project = LGHTHSDMO");
-
-            var parentItems = await subject.GetParentFeaturesDetails(portfolio.OnItsConnection(), ["LGHTHSDMO-2377"], CancellationToken.None);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(parentItems, Has.Count.EqualTo(1));
-                var parentItem = parentItems.Single();
-
-                Assert.That(parentItem.ReferenceId, Is.EqualTo("LGHTHSDMO-2377"));
-                Assert.That(parentItem.Name, Is.EqualTo("Delivery for Agnieszka"));
-                Assert.That(parentItem.Url, Is.EqualTo("https://letpeoplework.atlassian.net/browse/LGHTHSDMO-2377"));
-            }
-        }
-
-        [Test]
         public async Task GetJiraBoards_ReturnsCorrectBoards()
         {
             var subject = CreateSubject();

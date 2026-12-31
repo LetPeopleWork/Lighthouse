@@ -35,27 +35,5 @@ namespace Lighthouse.Backend.Tests.TestDoubles
                 .ReturnsAsync(new Dictionary<int, UpperItemOutlook>());
             return outlooks.Object;
         }
-
-        private sealed class FeaturesHeldInMemory(Func<IEnumerable<Feature>> source) : IFeatureWorkReader
-        {
-            public Task<IReadOnlyList<Feature>> FeaturesWithTheirWork(IReadOnlyCollection<int> featureIds)
-                => Task.FromResult<IReadOnlyList<Feature>>(
-                    [.. source().Where(feature => featureIds.Contains(feature.Id)).DistinctBy(feature => feature.Id).OrderBy(feature => feature.Id)]);
-
-            public Task<IReadOnlyDictionary<int, IReadOnlyList<Feature>>> ChildrenOf(IReadOnlyCollection<int> itemIds)
-                => Task.FromResult<IReadOnlyDictionary<int, IReadOnlyList<Feature>>>(itemIds.Distinct().ToDictionary(
-                    id => id,
-                    id => (IReadOnlyList<Feature>)[.. source().Where(child => source().Any(parent => parent.Id == id && parent.ReferenceId == child.ParentReferenceId)).DistinctBy(child => child.Id)]));
-
-            public IReadOnlyCollection<int> GetPortfolioIdsForTeam(int teamId) => GetPortfolioIdsForTeams([teamId]);
-
-            public IReadOnlyCollection<int> TeamIdsOf(int portfolioId)
-                => [.. source().Where(feature => feature.UpperUnits.Any(portfolio => portfolio.Id == portfolioId))
-                    .SelectMany(feature => feature.FeatureWork).Select(work => work.TeamId).Distinct()];
-
-            public IReadOnlyCollection<int> GetPortfolioIdsForTeams(IReadOnlyCollection<int> teamIds)
-                => [.. source().Where(feature => feature.FeatureWork.Any(work => teamIds.Contains(work.TeamId)))
-                    .SelectMany(feature => feature.UpperUnits).Select(portfolio => portfolio.Id).Distinct()];
-        }
     }
 }

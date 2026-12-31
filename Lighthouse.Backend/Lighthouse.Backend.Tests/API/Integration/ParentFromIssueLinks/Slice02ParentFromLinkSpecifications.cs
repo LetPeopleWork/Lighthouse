@@ -256,17 +256,16 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
         }
 
         /// <summary>
-        /// One refresh of a Portfolio as the update actually runs it: the Features the query returns, and
-        /// then the Features those hang under, which are fetched separately because they are not in the
-        /// query. Two fetches, one connector - the same connector a refresh builds once and uses throughout.
+        /// Two fetches over one connector, the one a refresh builds once and uses throughout: every Feature the
+        /// query returns, and then the one that changed, by its key.
         /// </summary>
-        private async Task ThePortfolioAndTheFeaturesAboveItAreRefreshed()
+        private async Task OneRefreshFetchesTwice()
         {
             var portfolio = APortfolioCarryingTheOverride();
             var connector = JiraConnectorTestSetup.AConnectorOver(AJiraAnsweringForThatInstance(), whatTheRefreshWroteToTheLog.Object);
 
             await connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
-            await connector.GetParentFeaturesDetails(portfolio.OnItsConnection(), [TheLevelAboveTheFeature], CancellationToken.None);
+            await connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), [TheFeature], CancellationToken.None);
         }
 
         private Portfolio APortfolioCarryingTheOverride()

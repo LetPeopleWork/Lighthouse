@@ -29,18 +29,18 @@ Lighthouse will automatically fetch all issues for the selected team. Work item 
 # Portfolios
 Linear portfolios retrieve all **projects** from the authenticated workspace as Lighthouse features. No query or work item type configuration is required.
 
-Each Linear project becomes a Lighthouse feature, and its issues roll up as work items. If a project is linked to a Linear **initiative**, Lighthouse will resolve that initiative as the parent feature.
+Each Linear project becomes a Lighthouse feature, and its issues roll up as work items. Lighthouse does not read Linear **initiatives**, so these features show *No Parent*.
 
 # Hierarchy
-Lighthouse maps the full Linear hierarchy:
+Lighthouse maps two levels of the Linear hierarchy:
 
 | Linear Concept | Lighthouse Concept |
 |---|---|
 | Issue | Work Item (team level) |
 | Project | Feature (portfolio level) |
-| Initiative | Parent Feature |
+| Initiative | Not read |
 
-Issues are associated with the project they belong to. If an issue does not have a direct project association, Lighthouse checks the issue's parent chain to find the project. Projects linked to initiatives will display the initiative as a parent feature with its name, status, and URL fetched from the Linear API.
+Issues are associated with the project they belong to. If an issue does not have a direct project association, Lighthouse checks the issue's parent chain to find the project.
 
 A Linear connection fills the first two levels only: Teams (issues) and the level above (projects). A Linear initiative is not a level of its own, so a third level cannot read from Linear; use a Jira, Azure DevOps or CSV connection for it. See [Connection mapping](../../settings/connectionmapping.html#only-the-levels-a-tracker-can-fill).
 

@@ -35,8 +35,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
         private const string ScannedField = "scanned=";
         private const string FetchedField = "fetched=";
 
-        private const string TheParentFeature = "PARENT-1";
-
         private static readonly DateTime AWhileAgo = new(2026, 8, 1, 9, 0, 0, DateTimeKind.Utc);
 
         private readonly record struct SeededTeam(int Id);
@@ -120,15 +118,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                 new RemoteRecord("FEAT-1", AWhileAgo),
                 new RemoteRecord("FEAT-2", AWhileAgo),
                 new RemoteRecord("FEAT-3", AWhileAgo));
-
-        private void GivenTheTrackerHoldsTwoFeaturesUnderOneParent()
-        {
-            TheTrackerHoldsFeatures(
-                new RemoteRecord("FEAT-1", AWhileAgo) { ParentReferenceId = TheParentFeature },
-                new RemoteRecord("FEAT-2", AWhileAgo) { ParentReferenceId = TheParentFeature });
-
-            TheTrackerHoldsParentFeatures(new RemoteRecord(TheParentFeature, AWhileAgo) { Name = "The parent feature" });
-        }
 
         /// <summary>
         /// The refresh the instance ran while the switch was still off. It downloads everything, and in
@@ -234,16 +223,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                 "One request, for exactly the Features whose change stamp moved. Requested: "
                 + string.Join(" / ", FeaturePayloadDownloads.ConvertAll(request => string.Join(",", request))));
 
-        private void ThenTheParentFeaturesWereScannedFor(params string[] parentReferenceIds)
-            => Assert.That(ParentFeatureScans, Is.EqualTo(new List<List<string>> { new(parentReferenceIds) }),
-                "The parents take the cheaper path on their own, and nothing asks for it any more. Scans: "
-                + string.Join(" / ", ParentFeatureScans.ConvertAll(request => string.Join(",", request))));
-
-        private void ThenNoParentFeatureWasDownloaded()
-            => Assert.That(ParentFeatureDownloads, Is.Empty,
-                "No parent moved on the tracker, so none may be downloaded. Requested: "
-                + string.Join(" / ", ParentFeatureDownloads.ConvertAll(request => string.Join(",", request))));
-
         // --- Then: what the operator reads and what was recorded ---
 
         private void ThenTheOperatorSeesACheaperUpdate(int scanned, int fetched)
@@ -274,21 +253,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.FasterUpdates
                 Assert.That(recorded.RecordsScanned, Is.EqualTo(scanned));
                 Assert.That(recorded.RecordsFetched, Is.EqualTo(fetched));
                 Assert.That(recorded.Success, Is.True);
-            }
-        }
-
-        // --- Then: what is stored ---
-
-        private void ThenTheParentFeatureIsStillStoredAndCurrent(string referenceId)
-        {
-            var parent = TheStoredFeature(referenceId);
-
-            Assert.That(parent, Is.Not.Null, $"'{referenceId}' is a parent of Features the portfolio still holds, so a quiet cycle must not lose it.");
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(parent!.IsParentFeature, Is.True);
-                Assert.That(parent.LastChangedRemote, Is.EqualTo(TheTrackersChangeStampForFeature(referenceId)),
-                    "A parent whose stamp is lost is downloaded again on every later cycle.");
             }
         }
 

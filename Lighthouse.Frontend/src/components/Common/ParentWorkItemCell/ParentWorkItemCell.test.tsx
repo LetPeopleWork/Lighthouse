@@ -1,99 +1,214 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
 import type { ParentWorkItem } from "../../../hooks/useParentWorkItems";
-import ParentWorkItemCell, { parentWorkItemText } from "./ParentWorkItemCell";
+import ItemListTable from "../../../modules/reports/unit/metricsReport/ItemListTable";
+import { createRefinementColumns } from "../../../pages/Teams/Detail/Refinement/refinementColumns";
+import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
+import {
+	createMockApiServiceContext,
+	createMockFeatureService,
+} from "../../../tests/MockApiServiceProvider";
+import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
+import { aFeature, aWorkItem } from "../../../tests/WorkItemsDialogTestKit";
+import type { DataGridColumn } from "../DataGrid/types";
+import { createParentColumn } from "../FeatureListDataGrid/columns";
+import { contextGridLayout } from "../WorkItemsDialog/workItemColumns";
+import { parentWorkItemText } from "./ParentWorkItemCell";
 
-describe("ParentWorkItemCell", () => {
-	it("should display 'No Parent' when parentReference is null", () => {
-		const parentMap = new Map<string, ParentWorkItem>();
+const NOBODY_KNOWN = new Map<string, ParentWorkItem>();
 
-		render(<ParentWorkItemCell parentReference={null} parentMap={parentMap} />);
+const parentsKnown = (parent: ParentWorkItem) =>
+	new Map([[parent.referenceId, parent]]);
 
-		expect(screen.getByText("No Parent")).toBeInTheDocument();
+const theItem = {
+	referenceId: "NEON-12",
+	url: "https://tracker.example.com/browse/NEON-12",
+	parentWorkItemReference: "MOSS-3",
+};
+
+const itsNeighbour = {
+	referenceId: "NEON-13",
+	url: "https://tracker.example.com/browse/NEON-13",
+	parentWorkItemReference: "FERN-5",
+};
+
+const theParentsHeld = [aFeature({ referenceId: "FERN-5", name: "Fern bed" })];
+
+const cellOf = <Row extends object>(
+	columns: readonly DataGridColumn<Row>[],
+	field: string,
+	row: object,
+): ReactNode =>
+	columns
+		.find((column) => column.field === field)
+		?.renderCell?.({ row } as never);
+
+const inTheFeatureList = (
+	item: Partial<typeof theItem> = {},
+	parents = NOBODY_KNOWN,
+) =>
+	cellOf(
+		[createParentColumn(parents)],
+		"parent",
+		aFeature({ ...theItem, ...item }),
+	);
+
+const inTheRefinementList = () =>
+	cellOf(
+		createRefinementColumns({
+			workItemTerm: "Work Item",
+			parentMap: NOBODY_KNOWN,
+			voteQuestion: { question: "Small enough?", tooltip: "" },
+			stagesConfigured: false,
+			numbersNeeded: false,
+			votesBeingSent: new Set(),
+			onVote: vi.fn(),
+			onTakeBack: vi.fn(),
+			onOpenVotes: vi.fn(),
+		}),
+		"parentReferenceId",
+		{ ...theItem, parentReferenceId: theItem.parentWorkItemReference },
+	);
+
+const inTheItemsDialog = () => {
+	const items = [aWorkItem(theItem), aWorkItem(itsNeighbour)];
+	const { columns } = contextGridLayout("workDistribution", items, {
+		getTerm: (key) => key,
+		parentReferences: ["FERN-5", "MOSS-3"],
 	});
+	return items.map((item) => (
+		<div key={item.id}>{cellOf(columns, "parent", item)}</div>
+	));
+};
 
-	it("should display 'No Parent' when parentReference is undefined", () => {
-		const parentMap = new Map<string, ParentWorkItem>();
+const inTheReport = () => (
+	<ItemListTable
+		unit={{ level: 1, number: 7 }}
+		list={{ columns: ["parent"], orderBy: "name", descending: false }}
+		behind={
+			{
+				viewData: { items: [aWorkItem(theItem), aWorkItem(itsNeighbour)] },
+			} as unknown as Parameters<typeof ItemListTable>[0]["behind"]
+		}
+		fields={{ fields: [], isPending: false, isFailed: false }}
+	/>
+);
 
-		render(
-			<ParentWorkItemCell parentReference={undefined} parentMap={parentMap} />,
-		);
+const showEverywhere = (places: Record<string, ReactNode>) => {
+	const featureService = createMockFeatureService();
+	vi.mocked(featureService.getFeaturesByReferences).mockResolvedValue(
+		theParentsHeld,
+	);
+	renderWithQueryClient(
+		<ApiServiceContext.Provider
+			value={createMockApiServiceContext({ featureService })}
+		>
+			{Object.entries(places).map(([place, parent]) => (
+				<div key={place} data-testid={place}>
+					{parent}
+				</div>
+			))}
+		</ApiServiceContext.Provider>,
+	);
+};
 
-		expect(screen.getByText("No Parent")).toBeInTheDocument();
-	});
+// The neighbour's parent has its name only once the parents are answered, so from then on the other is truly unknown.
+const theParentsAreAnsweredIn = (place: string) =>
+	within(screen.getByTestId(place)).findByText("FERN-5: Fern bed");
 
-	it("should display 'No Parent' when parentReference is empty string", () => {
-		const parentMap = new Map<string, ParentWorkItem>();
+const theReferenceIn = (place: string) =>
+	within(screen.getByTestId(place)).getByText("MOSS-3");
 
-		render(<ParentWorkItemCell parentReference="" parentMap={parentMap} />);
+const whereTheReferenceLeads = (place: string) =>
+	theReferenceIn(place).closest("a")?.getAttribute("href") ?? "plain text";
 
-		expect(screen.getByText("No Parent")).toBeInTheDocument();
-	});
+const opensInANewTab = (link: Element | null) => {
+	expect(link).toHaveAttribute("target", "_blank");
+	expect(link).toHaveAttribute("rel", "noopener noreferrer");
+};
 
-	it("should display parent info with link when parent is found in map", () => {
-		const parentMap = new Map<string, ParentWorkItem>();
-		parentMap.set("PARENT-1", {
-			referenceId: "PARENT-1",
-			name: "Parent Feature",
-			url: "http://example.com/parent",
+describe("The parent of an item", () => {
+	it("is a link to the tracker wherever only its reference is known", async () => {
+		const places = {
+			"Feature list": inTheFeatureList(),
+			"Refinement list": inTheRefinementList(),
+			"Items dialog": inTheItemsDialog(),
+			Report: inTheReport(),
+		};
+
+		showEverywhere(places);
+		await theParentsAreAnsweredIn("Items dialog");
+		await theParentsAreAnsweredIn("Report");
+
+		const address = "https://tracker.example.com/browse/MOSS-3";
+		expect(
+			Object.fromEntries(
+				Object.keys(places).map((place) => [
+					place,
+					whereTheReferenceLeads(place),
+				]),
+			),
+			"WHAT: the reference of an unknown parent does not lead to the parent in every place. WHY: the reference is all a reader has to open it. HOW: give the cell in each place the item's own link and reference.",
+		).toEqual({
+			"Feature list": address,
+			"Refinement list": address,
+			"Items dialog": address,
+			Report: address,
 		});
-
-		render(
-			<ParentWorkItemCell parentReference="PARENT-1" parentMap={parentMap} />,
-		);
-
-		const link = screen.getByRole("link");
-		expect(link).toHaveAttribute("href", "http://example.com/parent");
-		expect(link).toHaveAttribute("target", "_blank");
-		expect(link).toHaveAttribute("rel", "noopener noreferrer");
-		expect(screen.getByText("PARENT-1: Parent Feature")).toBeInTheDocument();
+		opensInANewTab(theReferenceIn("Feature list").closest("a"));
 	});
 
-	it("should display reference ID when parent is not found in map", () => {
-		const parentMap = new Map<string, ParentWorkItem>();
+	it.each([
+		{ link: "is missing", url: "" },
+		{
+			link: "does not end with the item's reference",
+			url: "https://tracker.example.com/browse/NEON-12/details",
+		},
+	])(
+		"is plain text when only its reference is known and the item's link $link",
+		({ url }) => {
+			render(inTheFeatureList({ url }));
 
+			// A link without an address has no link role but still looks like one, so the element is checked.
+			expect(screen.getByText("MOSS-3").closest("a")).toBeNull();
+		},
+	);
+
+	it("keeps its name and its own link when it is known", () => {
 		render(
-			<ParentWorkItemCell parentReference="PARENT-1" parentMap={parentMap} />,
+			inTheFeatureList(
+				{},
+				parentsKnown({
+					referenceId: "MOSS-3",
+					name: "Moss garden",
+					url: "https://elsewhere.example.com/moss-garden",
+				}),
+			),
 		);
 
-		expect(screen.getByText("PARENT-1")).toBeInTheDocument();
-		expect(screen.queryByRole("link")).not.toBeInTheDocument();
+		const link = screen.getByText("MOSS-3: Moss garden");
+		expect(link).toHaveAttribute(
+			"href",
+			"https://elsewhere.example.com/moss-garden",
+		);
+		opensInANewTab(link);
 	});
 
-	it("should handle parent with empty name gracefully", () => {
-		const parentMap = new Map<string, ParentWorkItem>();
-		parentMap.set("PARENT-1", {
-			referenceId: "PARENT-1",
-			name: "",
-			url: "http://example.com/parent",
+	it("is a muted 'No Parent' without a link when the item has none", () => {
+		render(inTheFeatureList({ parentWorkItemReference: "" }));
+
+		const text = screen.getByText("No Parent");
+		expect(text).toHaveStyle({ color: "rgba(0, 0, 0, 0.6)" });
+		expect(text.closest("a")).toBeNull();
+	});
+
+	it("reads 'No Parent' without a reference, even when a known parent has none either", () => {
+		const parentMap = parentsKnown({
+			referenceId: "",
+			name: "Blank",
+			url: "http://example.com/x",
 		});
-
-		render(
-			<ParentWorkItemCell parentReference="PARENT-1" parentMap={parentMap} />,
-		);
-
-		const link = screen.getByRole("link");
-		expect(link).toBeInTheDocument();
-		expect(screen.getByText(/PARENT-1/)).toBeInTheDocument();
-	});
-
-	it("should show the absent-parent text in the muted secondary colour", () => {
-		render(
-			<ParentWorkItemCell
-				parentReference={null}
-				parentMap={new Map<string, ParentWorkItem>()}
-			/>,
-		);
-
-		expect(screen.getByText("No Parent")).toHaveStyle({
-			color: "rgba(0, 0, 0, 0.6)",
-		});
-	});
-
-	it("should give the text 'No Parent' for an absent reference, whatever the map holds", () => {
-		const parentMap = new Map<string, ParentWorkItem>([
-			["", { referenceId: "", name: "Blank", url: "http://example.com/x" }],
-		]);
 
 		expect(parentWorkItemText(null, parentMap)).toBe("No Parent");
 		expect(parentWorkItemText(undefined, parentMap)).toBe("No Parent");

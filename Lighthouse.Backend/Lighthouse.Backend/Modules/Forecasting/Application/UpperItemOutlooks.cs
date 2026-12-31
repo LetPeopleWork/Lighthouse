@@ -24,24 +24,26 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             var levelOfItems = Feature.LevelNumbersOf([.. roots, .. below.Upper.Values, .. below.RightAboveTheTeams.Values]);
             var blended = new Dictionary<int, CompletionOutlook>();
             var answer = new Dictionary<int, UpperItemOutlook>();
-            foreach (var rootId in roots.Select(root => root.Id))
+            foreach (var root in roots)
             {
+                var rootId = root.Id;
                 var outlook = BlendOf(rootId, below, leafOutlooks, blended, []);
                 var childIds = below.ChildrenOf.GetValueOrDefault(rootId) ?? [];
-                var doneBelow = childIds.Count(id => (below.Upper.GetValueOrDefault(id) ?? below.RightAboveTheTeams[id]).StateCategory == StateCategories.Done);
+                var children = childIds.Select(id => below.Upper.GetValueOrDefault(id) ?? below.RightAboveTheTeams[id]).ToList();
+                var doneBelow = children.Count(child => child.StateCategory == StateCategories.Done);
                 var rightAboveTheTeams = below.RightAboveTheTeamsUnder(rootId);
                 answer[rootId] = new UpperItemOutlook(outlook, OutlookDates.DatesOf(outlook, forecasts), childIds.Count, doneBelow, rightAboveTheTeams.Sum(item => item.Size), Feature.LeafUnitIdsOf(rightAboveTheTeams), levelOfItems)
                 {
-                    UnitsBelow = HoldersOf(childIds.Select(id => below.Upper.GetValueOrDefault(id) ?? below.RightAboveTheTeams[id])),
+                    UnitsBelow = HoldersOf(children, root, structure),
                 };
             }
 
             return answer;
         }
 
-        private static List<ItemsHeldByUnit> HoldersOf(IEnumerable<Feature> childrenBelow)
+        private static List<ItemsHeldByUnit> HoldersOf(IEnumerable<Feature> childrenBelow, Feature parent, StructureRead structure)
             => [.. childrenBelow
-                .SelectMany(child => child.UpperUnits.DistinctBy(unit => unit.Id).Select(unit => (Unit: unit, Child: child)))
+                .SelectMany(child => child.UnitsDirectlyBelow(parent.LevelsOfItsUnits(), structure.LevelAbove).DistinctBy(unit => unit.Id).Select(unit => (Unit: unit, Child: child)))
                 .GroupBy(held => held.Unit.Id)
                 .Select(group => ItemsHeldByUnit.Of(group.First().Unit, group.Count(), group.Count(held => held.Child.StateCategory == StateCategories.Done)))
                 .OrderBy(held => held.Name, StringComparer.Ordinal).ThenBy(held => held.Id)];
@@ -94,7 +96,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
             while (frontier.Count > 0)
             {
                 var next = new List<int>();
-                foreach (var (parentId, children) in await featureWork.ChildrenOf(frontier))
+                foreach (var (parentId, children) in await featureWork.ChildrenOf(frontier, structure))
                 {
                     below.ChildrenOf[parentId] = [.. children.Select(child => child.Id).Distinct()];
                     foreach (var child in children.Where(child => seen.Add(child.Id)))

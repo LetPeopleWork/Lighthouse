@@ -236,7 +236,8 @@ const parentNamesQueryOptions = {
 export const ParentNameCell: React.FC<{
 	parentReference: string;
 	parentReferences: readonly string[];
-}> = ({ parentReference, parentReferences }) => {
+	item: Pick<IWorkItem, "referenceId" | "url">;
+}> = ({ parentReference, parentReferences, item }) => {
 	const { featureService } = useContext(ApiServiceContext);
 	const { data: parentNames = NO_PARENT_NAMES } = useQuery({
 		...parentNamesQueryOptions,
@@ -263,6 +264,7 @@ export const ParentNameCell: React.FC<{
 		<ParentWorkItemCell
 			parentReference={parentReference}
 			parentMap={parentNames}
+			item={item}
 		/>
 	);
 };
@@ -279,6 +281,7 @@ const parentColumn = ({
 		<ParentNameCell
 			parentReference={row.parentWorkItemReference}
 			parentReferences={parentReferences}
+			item={row}
 		/>
 	),
 });

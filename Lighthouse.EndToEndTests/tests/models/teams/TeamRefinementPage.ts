@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import { type LinkedText, readLinkedText } from "../common/LinkedText";
 
 const NEXT_REFINEMENT =
 	/^Next Refinement: \w{3} \d{1,2} \w{3} · (tomorrow|in \d+ days)$/;
@@ -63,6 +64,23 @@ export class TeamRefinementPage {
 
 	workItemRow(referenceId: string): Locator {
 		return this.workItemRows.filter({ hasText: referenceId });
+	}
+
+	/** The name and the parent of every listed Work Item, in the order shown. */
+	async readNamesAndParents(): Promise<
+		{ name: LinkedText; parent: LinkedText }[]
+	> {
+		await this.firstWorkItemRow.waitFor();
+		const read: { name: LinkedText; parent: LinkedText }[] = [];
+		for (const row of await this.workItemRows.all()) {
+			read.push({
+				name: await readLinkedText(row.locator('[data-field="name"]')),
+				parent: await readLinkedText(
+					row.locator('[data-field="parentReferenceId"]'),
+				),
+			});
+		}
+		return read;
 	}
 
 	/** One of the three answers on a Work Item's row: "Yes", "Yes, if…" or "No". */

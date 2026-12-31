@@ -124,7 +124,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 ListOf.WhatAnUpperUnitClaimsToChange => Features(context).EveryFeatureClaimedBy(platformId),
                 ListOf.TheOnesWithGivenIdsToChange => Features(context).FeaturesWithIds([FirstFreeId, FirstFreeId - 1]),
                 ListOf.TheOnesWithGivenIds => await new FeatureWorkReader(context).FeaturesWithTheirWork([FirstFreeId, FirstFreeId - 1]),
-                ListOf.TheChildrenOfAnItem => (await new FeatureWorkReader(context).ChildrenOf([ParentId]))[ParentId],
+                ListOf.TheChildrenOfAnItem => (await new FeatureWorkReader(context).ChildrenOf([ParentId], new StructureRead.NotMigrated()))[ParentId],
                 _ => throw new ArgumentOutOfRangeException(nameof(list), list, null),
             };
         }

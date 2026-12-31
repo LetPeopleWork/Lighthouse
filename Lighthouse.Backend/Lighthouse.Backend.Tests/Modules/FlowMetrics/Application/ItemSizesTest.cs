@@ -2,6 +2,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Lighthouse.Backend.Tests.TestDoubles;
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
@@ -45,14 +46,8 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
         private static ItemSizes TheItemSizes(IReadOnlyDictionary<int, IReadOnlyList<Feature>> children)
         {
             var work = new Mock<IFeatureWorkReader>();
-            work.Setup(reader => reader.ChildrenOf(It.IsAny<IReadOnlyCollection<int>>())).ReturnsAsync(children);
-            var structure = new Mock<IOrganisationStructureQuery>();
-            structure.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.Migrated(new OrganisationStructureView([
-                new LevelView(LevelId.Team, 1, "Team", "Teams", "Work Item", "Work Items"),
-                new LevelView(LevelId.Portfolio, 2, "Initiative", "Initiatives", "Epic", "Epics"),
-                new LevelView(Programs, 3, "Program", "Programs", "Change", "Changes"),
-            ])));
-            return new ItemSizes(work.Object, structure.Object);
+            work.Setup(reader => reader.ChildrenOf(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<StructureRead>())).ReturnsAsync(children);
+            return new ItemSizes(work.Object, BuiltLevels.UpTo(3));
         }
     }
 }

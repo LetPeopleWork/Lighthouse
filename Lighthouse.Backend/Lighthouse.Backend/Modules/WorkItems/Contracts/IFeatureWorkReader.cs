@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Contracts
 {
@@ -9,10 +10,12 @@ namespace Lighthouse.Backend.Modules.WorkItems.Contracts
         Task<IReadOnlyList<Feature>> FeaturesWithTheirWork(IReadOnlyCollection<int> featureIds);
 
         /// <summary>
-        /// The Features whose parent is each given item, by the id of that item, with their work and the units that hold them,
-        /// to be read and not changed. An item without children is answered with an empty list.
+        /// The children of each given item, by the id of that item, with their work and the units that hold them, to be read and
+        /// not changed: the Features that name it as parent and that a unit on the level directly below it holds. An item that
+        /// no unit holds has no level, so every Feature naming it is its child. An item without children is answered with an
+        /// empty list.
         /// </summary>
-        Task<IReadOnlyDictionary<int, IReadOnlyList<Feature>>> ChildrenOf(IReadOnlyCollection<int> itemIds);
+        Task<IReadOnlyDictionary<int, IReadOnlyList<Feature>>> ChildrenOf(IReadOnlyCollection<int> itemIds, StructureRead structure);
 
         /// <summary>
         /// The ids of the portfolios the given team does work for, and nothing else about them. Reading a

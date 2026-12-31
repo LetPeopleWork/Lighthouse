@@ -11567,8 +11567,8 @@ capability interface.
 | Interface | Members | Jira | Azure DevOps | Linear | ServiceNow | CSV |
 |---|---|:-:|:-:|:-:|:-:|:-:|
 | `IWorkTrackingConnector` | transition-history probe, predefined fields, full Team read, three validations | yes | yes | yes | yes | yes |
-| `IFeatureSource` | `GetFeaturesForPortfolio`, `GetParentFeaturesDetails` | yes | yes | yes | — | yes |
-| `IIncrementalSource` | probe `SupportsIncrementalSync(connection)`, Team, Portfolio and parent-Feature sweeps, Team and Portfolio fetches by id | yes | yes | — | — | — |
+| `IFeatureSource` | `GetFeaturesForPortfolio` | yes | yes | yes | — | yes |
+| `IIncrementalSource` | probe `SupportsIncrementalSync(connection)`, Team and Portfolio sweeps, Team and Portfolio fetches by id | yes | yes | — | — | — |
 | `IWriteBackTarget` | `WriteFieldsToWorkItems` | yes | yes | — | — | — |
 
 The per-system markers (`IJira…`, `IAzureDevOps…`, `ILinear…`, `IServiceNow…WorkTrackingConnector`) list their
@@ -11580,7 +11580,7 @@ makes Teams and Portfolios units. `GetFeaturesForProject` is renamed `GetFeature
 ### Caller rule
 
 Callers test the type: `WorkItemService` sweeps only when `connector is IIncrementalSource` and its probe says yes for
-the connection (Team, Portfolio and parent-Feature scans), and reads Features through `FeatureSourceFor`, which asks
+the connection (Team and Portfolio scans), and reads Features through `FeatureSourceFor`, which asks
 for `IFeatureSource`. `WriteBackService.WriteUpdates` asks for `IWriteBackTarget`. A missing capability fails where
 the old throw did, with the log-only sentence "… is not supported for {system}". Validation and Promises callers are
 unchanged.

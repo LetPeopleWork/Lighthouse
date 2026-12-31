@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import { type LinkedText, readTableRows } from "../common/LinkedText";
 
 export class WorkItemsDialog {
 	page: Page;
@@ -83,6 +84,42 @@ export class WorkItemsDialog {
 		await this.page
 			.getByRole("menuitem", { name: "Manage columns", exact: true })
 			.click();
+	}
+
+	/** Shows a column the dialog offers but does not show at first. */
+	async showColumn(name: string): Promise<void> {
+		await this.openManageColumns();
+		await this.page.getByRole("checkbox", { name, exact: true }).check();
+		await this.title.click();
+		await this.columnHeader(name).waitFor();
+	}
+
+	/** The answer has arrived: rows, the sentence for none, the line about hidden items, or the failure. */
+	async waitUntilLoaded(): Promise<WorkItemsDialog> {
+		await this.rows
+			.or(this.sentenceForNoItems)
+			.or(this.hiddenItemsLine)
+			.or(this.dialog.getByText(/couldn't be loaded/))
+			.first()
+			.waitFor();
+		return this;
+	}
+
+	get sentenceForNoItems(): Locator {
+		return this.dialog.getByText("No items to display", { exact: true });
+	}
+
+	/** Counts the items the reader may not open, without naming them. */
+	get hiddenItemsLine(): Locator {
+		return this.dialog.getByText(/^\d+ more .+ you can't open$/);
+	}
+
+	/** Every row with what it shows under each column on screen. */
+	async readRows(): Promise<Record<string, LinkedText>[]> {
+		return readTableRows(
+			this.dialog.locator('[role="columnheader"][data-field]'),
+			this.rows,
+		);
 	}
 
 	get timeInStateColumnHeader(): Locator {

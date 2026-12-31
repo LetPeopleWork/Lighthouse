@@ -82,6 +82,7 @@ const cellOf = (
 			<ParentNameCell
 				parentReference={item.parentWorkItemReference}
 				parentReferences={parentReferences}
+				item={item}
 			/>
 		);
 	}

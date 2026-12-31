@@ -144,10 +144,10 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// and the caller falls back to the whole query.
         /// </summary>
         public Task<IReadOnlyList<RemoteRecordStamp>> SweepWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
-            => SweepIdentities(team, [PrepareQuery(team.Team)], $"Team {team.Team.Name}", cancellationToken);
+            => SweepIdentities(team, PrepareQuery(team.Team), $"Team {team.Team.Name}", cancellationToken);
 
         /// <summary>
-        /// The one sweep every caller goes through: walk each query in full, keep identity and the change stamp,
+        /// The one sweep every caller goes through: walk the query in full, keep identity and the change stamp,
         /// and refuse to answer at all when a page was rejected - a half-walked query reported as whole puts every
         /// record on the missing pages into "stored minus swept", which deletes them.
         ///
@@ -155,7 +155,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// so the transport has to be settled before the first request goes out.
         /// </summary>
         private async Task<IReadOnlyList<RemoteRecordStamp>> SweepIdentities(
-            UnitOnItsConnection owner, IEnumerable<string> sweepQueries, string sweptDescription, CancellationToken cancellationToken)
+            UnitOnItsConnection owner, string sweepQuery, string sweptDescription, CancellationToken cancellationToken)
         {
             var connection = owner.Connection;
             var transport = SearchTransportOf(connection);
@@ -169,15 +169,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
             var pageLimit = ResolveIssuesPerRequest(connection);
             var stamps = new List<RemoteRecordStamp>();
 
-            foreach (var sweepQuery in sweepQueries)
-            {
-                var rejection = await WalkSweep(client, transport, sweepQuery, pageLimit, CollectStamp, cancellationToken);
+            var rejection = await WalkSweep(client, transport, sweepQuery, pageLimit, CollectStamp, cancellationToken);
 
-                if (rejection is not null)
-                {
-                    LogTheRefusal(sweepQuery, rejection);
-                    throw new InvalidOperationException($"Jira rejected a page of the identity sweep for {sweptDescription}.");
-                }
+            if (rejection is not null)
+            {
+                LogTheRefusal(sweepQuery, rejection);
+                throw new InvalidOperationException($"Jira rejected a page of the identity sweep for {sweptDescription}.");
             }
 
             return stamps;
@@ -356,37 +353,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// issues, narrowed to identity plus the change stamp.
         /// </summary>
         public Task<IReadOnlyList<RemoteRecordStamp>> SweepFeaturesForPortfolio(PortfolioOnItsConnection portfolio, CancellationToken cancellationToken)
-            => SweepIdentities(portfolio, [PrepareQuery(portfolio.Portfolio)], $"Portfolio {portfolio.Portfolio.Name}", cancellationToken);
-
-        public async Task<List<Feature>> GetParentFeaturesDetails(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
-        {
-            var keys = parentFeatureIds.ToList();
-            logger.LogInformation("Getting Parent Features Details for Project {ProjectName} with Feature IDs {FeatureIds}", portfolio.Portfolio.Name, string.Join(", ", keys));
-
-            var issues = new List<Issue>();
-
-            // Chunked like the sweep half, and for more reason: this fetch also asks for the changelog, so an
-            // unsplit list would be the largest answer the connector asks for in one round trip.
-            foreach (var chunk in keys.Chunk(ReferenceIdsPerQuery))
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                issues.AddRange(await GetIssuesByQuery(portfolio, PrepareIssueKeyQuery(chunk), cancellationToken));
-            }
-
-            return await CreateFeaturesFromIssues(portfolio, issues);
-        }
-
-        /// <summary>
-        /// Phase 1 for the parent Features: the very keys <see cref="GetParentFeaturesDetails"/> asks for,
-        /// chunked the same way, narrowed to identity plus the change stamp.
-        /// </summary>
-        public Task<IReadOnlyList<RemoteRecordStamp>> SweepParentFeatures(PortfolioOnItsConnection portfolio, IEnumerable<string> parentFeatureIds, CancellationToken cancellationToken)
-            => SweepIdentities(
-                portfolio,
-                parentFeatureIds.Chunk(ReferenceIdsPerQuery).Select(PrepareIssueKeyQuery),
-                $"the parent Features of Portfolio {portfolio.Portfolio.Name}",
-                cancellationToken);
+            => SweepIdentities(portfolio, PrepareQuery(portfolio.Portfolio), $"Portfolio {portfolio.Portfolio.Name}", cancellationToken);
 
         public async Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection)
         {
@@ -3074,7 +3041,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira
         /// </summary>
         private static string OrderedForOffsetPaging(string jql) => $"{jql.TrimEnd()} {OrderByKeyword} key ASC";
 
-        /// <summary>Names issues by key and nothing else - shared by the parent lookup and by the download of what moved.</summary>
+        /// <summary>Names issues by key and nothing else, for the download of what moved.</summary>
         private static string PrepareIssueKeyQuery(IEnumerable<string> referenceIds)
             => string.Join(" OR ", referenceIds.Select(id => $"key = \"{id}\""));
 

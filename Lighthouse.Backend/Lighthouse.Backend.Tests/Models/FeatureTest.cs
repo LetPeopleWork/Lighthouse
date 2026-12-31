@@ -278,15 +278,11 @@ namespace Lighthouse.Backend.Tests.Models
         }
 
         [Test]
-        public void ANewFeature_IsNotAParentFeatureAndNamesNoOwningTeam()
+        public void ANewFeature_NamesNoOwningTeam()
         {
             var subject = new Feature();
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(subject.IsParentFeature, Is.False);
-                Assert.That(subject.OwningTeam, Is.Empty);
-            }
+            Assert.That(subject.OwningTeam, Is.Empty);
         }
 
         [Test]

@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         FeatureBlockedEvents featureBlockedEvents,
         StoredFeatureUpdate storedFeatureUpdate)
     {
-        public async Task<(SyncOutcome Outcome, HashSet<string> Downloaded, IReadOnlyList<Feature> Held)> RefreshFeatures(PortfolioOnItsConnection upperUnit, bool fetchShapeChanged)
+        public async Task<(SyncOutcome Outcome, IReadOnlyList<Feature> Held)> RefreshFeatures(PortfolioOnItsConnection upperUnit, bool fetchShapeChanged)
         {
             // Read BEFORE Settle below rewrites what this unit claims: what it already claims is the resolver's
             // input, and an empty or unstamped set is what keeps an upgraded instance on the full path for one cycle.
@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             await featureBlockedEvents.SweepDepartedFeatureSpells(upperUnit.Portfolio, featuresTheQueryStillReturns);
 
-            return (fetch.Outcome, fetch.Features.Select(feature => feature.ReferenceId).ToHashSet(StringComparer.Ordinal), nowHeld);
+            return (fetch.Outcome, nowHeld);
         }
 
         private UpperItemsSynced SyncDownloadedFeatures(Portfolio upperUnit, IEnumerable<Feature> fetched)
@@ -72,13 +72,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
                 synced.Downloaded.Add(featureFromDatabase);
                 synced.WithTransitions.Add(new FeatureTransitionWriter.FeatureWithTransitions(featureFromDatabase, feature.SyncedTransitions, feature.TransitionsAreItsWholeHistory));
-
-                // Parent features are captured through RefreshParentFeatures and never emit blocked
-                // spells - exclude them from the eligible edge-detection set.
-                if (!featureFromDatabase.IsParentFeature)
-                {
-                    synced.ForEdgeDetection.Add(new FeatureBlockedEvents.SyncedFeature(featureFromDatabase, wasObservedBeforeSync, wasBlockedBeforeSync));
-                }
+                synced.ForEdgeDetection.Add(new FeatureBlockedEvents.SyncedFeature(featureFromDatabase, wasObservedBeforeSync, wasBlockedBeforeSync));
             }
 
             return synced;

@@ -7,9 +7,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
     /// parent, the one whose link was made first. Driving port: a Portfolio refresh through the running
     /// application.
     ///
-    /// Nothing is set aside first at this level. The issues above a Feature are stored only once a refresh
-    /// has read them, so "only the Features Lighthouse holds" would throw away every parent the first time
-    /// it is seen. The pick alone decides, and every candidate is named in the
+    /// Nothing is set aside first at this level. The issue above a Feature may be one no unit holds, so
+    /// "only the Features Lighthouse holds" would throw away parents the tracker does name.
+    /// The pick alone decides, and every candidate is named in the
     /// line, so a Portfolio reading its links in the wrong direction stays easy to spot.
     /// </summary>
     [TestFixture]
@@ -22,8 +22,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
 
         private const string TheFeatureWithUndatedLinks = "PAY-92";
 
-        private const string TheFeatureThatNamesTheOlderInitiative = "PAY-93";
-
         private const string TheFeatureThatGainsASecondLink = "PAY-94";
 
         private const string TheInitiative = "PAY-7";
@@ -35,10 +33,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
         private const string AProblemRecord = "PRB-120";
 
         private const string AnotherProblemRecord = "PRB-130";
-
-        private const string TheTheme = "INIT-1";
-
-        private const string TheOtherTheme = "INIT-2";
 
         private static readonly DateTime December1 = On(2025, 12, 1);
 
@@ -118,51 +112,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(TheStoredParentOfTheFeature(TheFeatureWithUndatedLinks), Is.EqualTo(TheInitiative),
-                    "No link is dated and neither parent is stored yet, so nothing but the key can decide, and it decides the same way every time.");
+                    "No link is dated and neither parent is stored, so nothing but the key can decide, and it decides the same way every time.");
                 Assert.That(TheOneLineThatPlacedFor(ThePortfolio), Does.Contain(
                     $"{TheFeatureWithUndatedLinks} under {TheInitiative} (lowest key; set aside {TheOlderInitiative})"),
                     "The line says the key decided.");
                 Assert.That(figures.NotPlaced, Is.Zero,
                     "A Feature at this level is never left not placed: the key always ends the pick.");
-            }
-        }
-
-        /// <summary>
-        /// The one documented move. First read, neither parent above is stored, so the key decides. That
-        /// refresh stores the parents, and the next reading of the Feature, once it moves, finds the older one
-        /// by its created date. After that the answer holds.
-        /// </summary>
-        [Test]
-        [Category("edge")]
-        public async Task An_undated_Feature_moves_once_to_the_older_parent_after_the_parents_are_stored_and_then_holds()
-        {
-            ThePortfolioReadsItsFeaturesParentsFromTheCausedByLink();
-            TheTrackerHoldsTheIssueAbove(TheInitiative, On(2026, 2, 1));
-            TheTrackerHoldsTheIssueAbove(TheOlderInitiative, On(2025, 10, 1));
-            ThePortfolioHoldsTheFeature(TheFeatureWithUndatedLinks);
-            TheIssueIsCausedBy(TheFeatureWithUndatedLinks, TheInitiative, TheOlderInitiative);
-            ThePortfolioHoldsTheFeature(TheFeatureThatNamesTheOlderInitiative);
-            TheIssueIsCausedBy(TheFeatureThatNamesTheOlderInitiative, TheOlderInitiative);
-
-            await ThePortfolioRefreshes();
-            var afterTheFirstReading = TheStoredParentOfTheFeature(TheFeatureWithUndatedLinks);
-            var firstMode = (await WhatRefreshHistoryShowsForThePortfolio()).Mode;
-            TheIssueMoves(TheFeatureWithUndatedLinks);
-            await ThePortfolioRefreshes();
-            var afterTheParentsWereStored = TheStoredParentOfTheFeature(TheFeatureWithUndatedLinks);
-            var secondMode = (await WhatRefreshHistoryShowsForThePortfolio()).Mode;
-            TheIssueMoves(TheFeatureWithUndatedLinks);
-            await ThePortfolioRefreshes();
-            var thirdMode = (await WhatRefreshHistoryShowsForThePortfolio()).Mode;
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That((firstMode, secondMode, thirdMode), Is.EqualTo(("Full", "Delta", "Delta")),
-                    "positive control: the first refresh reads every Feature and stores the parents, and each later one is the cheap one that re-reads the Feature because it moved.");
-                Assert.That(
-                    new[] { afterTheFirstReading, afterTheParentsWereStored, TheStoredParentOfTheFeature(TheFeatureWithUndatedLinks) },
-                    Is.EqualTo(TheOneMoveThenItHolds),
-                    "Once both parents are stored, their created dates are known and the older one wins. It moves once, because the stored parents changed, and then it holds.");
             }
         }
 
@@ -224,80 +179,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
             }
         }
 
-        /// <summary>
-        /// The issues above a Portfolio's Features are fetched in a sweep of their own, and their links can
-        /// name several issues too. They are placed by the same rule and named on a line of their own, but
-        /// not counted on the Portfolio's row, which counts only the Portfolio's own Features.
-        /// </summary>
-        [Test]
-        [Category("edge")]
-        public async Task The_issues_above_are_placed_too_named_on_their_own_line_and_not_counted()
-        {
-            ThePortfolioReadsItsFeaturesParentsFromTheCausedByLink();
-            ThePortfolioHoldsTheFeature(TheFeature);
-            TheIssueIsCausedBy(TheFeature, TheInitiative);
-            TheTrackerHoldsTheIssueAbove(TheInitiative, SomeLongAgoDay);
-            TheIssueHasTheLinkHistory(TheInitiative, LinkEvent.Linked(TheTheme, On(2025, 1, 10)), LinkEvent.Linked(TheOtherTheme, On(2025, 3, 1)));
-
-            await ThePortfolioRefreshes();
-
-            var figures = await WhatRefreshHistoryShowsForThePortfolio();
-            var line = TheOneLineThatPlacedFor(TheParentsOfThePortfoliosFeatures);
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(TheStoredParentOfTheFeature(TheInitiative), Is.EqualTo(TheTheme),
-                    "An Initiative linked to two themes would otherwise keep refusing, one level up, the very thing its Features no longer do.");
-                Assert.That(line, Does.Contain($"{TheInitiative} under {TheTheme} (oldest link, 2025-01-10; set aside {TheOtherTheme}, 2025-03-01)"),
-                    "The line names its owner as the level above, so it is not mistaken for one of the Portfolio's own Features.");
-                Assert.That(figures.Placed, Is.Zero,
-                    "The Portfolio's row counts its own Features, and none of them had more than one candidate.");
-            }
-        }
-
-        /// <summary>
-        /// A Portfolio Feature can also be the issue above another of its Features, so the sweep for the
-        /// issues above downloads it a second time in the same refresh. By then that refresh has stored the
-        /// created dates the first placing could not see, so placing it again could pick another parent, and
-        /// the counted line would name a parent that was never stored.
-        /// </summary>
-        [Test]
-        [Category("edge")]
-        public async Task A_Feature_that_is_also_the_parent_of_another_Feature_is_placed_once_and_stored_as_its_line_says()
-        {
-            ThePortfolioReadsItsFeaturesParentsFromTheCausedByLink();
-            ThePortfolioHoldsTheFeature(TheLaterCreatedFeature, On(2025, 6, 1));
-            ThePortfolioHoldsTheFeature(TheEarlierCreatedFeature, On(2025, 1, 1));
-            ThePortfolioHoldsTheFeature(TheFeatureAboveAnother);
-            ThePortfolioHoldsTheFeature(TheFeatureBelowIt);
-            TheIssueIsCausedBy(TheFeatureAboveAnother, TheEarlierCreatedFeature, TheLaterCreatedFeature);
-            TheIssueIsCausedBy(TheFeatureBelowIt, TheFeatureAboveAnother);
-
-            await ThePortfolioRefreshes();
-
-            var placedLine = TheOneLineThatPlacedFor(ThePortfolio);
-            var linesThatPlacedIt = WhatTheLastRefreshWarned().Count(line => line.Contains($"{TheFeatureAboveAnother} under ", StringComparison.Ordinal));
-            var parentsLines = WhatTheLastRefreshWarned().Where(line => line.StartsWith(TheParentsOfThePortfoliosFeatures, StringComparison.Ordinal));
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(placedLine, Does.Contain($"{TheFeatureAboveAnother} under {TheStoredParentOfTheFeature(TheFeatureAboveAnother)} ("),
-                    "The counted line has to name the parent that was stored, or the administrator checks an answer Lighthouse did not keep.");
-                Assert.That(linesThatPlacedIt, Is.EqualTo(1),
-                    "One refresh places a record once. Two lines with two different answers leave nobody able to tell which one holds.");
-                Assert.That(parentsLines.Where(line => line.Contains(TheFeatureAboveAnother, StringComparison.Ordinal)), Is.Empty,
-                    "The line for the issues above exists so they are not mistaken for the Portfolio's own Features, so it must not name one.");
-            }
-        }
-
-        private const string TheLaterCreatedFeature = "PAY-10";
-
-        private const string TheEarlierCreatedFeature = "PAY-20";
-
-        private const string TheFeatureAboveAnother = "PAY-30";
-
-        private const string TheFeatureBelowIt = "PAY-40";
-
         private static readonly string[] TwelveChildren = [.. Enumerable.Range(300, 12).Select(number => $"PAY-{number}")];
-
-        private static readonly string[] TheOneMoveThenItHolds = [TheInitiative, TheOlderInitiative, TheOlderInitiative];
     }
 }

@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
     ///   CH-3 Search        (Digital)   above EP-3, Atlas in progress, and EP-4, Hidden in progress
     ///   CH-4 Archive       (Digital)   above EP-5, which Atlas and Hidden work on, nothing in progress
     ///   CH-5 Partners      (Digital)   above EP-6, held by Billing, Atlas in progress
-    ///   CY-A and CY-B      (Digital)   each the parent of the other, CY-B above EP-8, Atlas in progress
+    ///   CY-A and CY-B      (Digital)   each names the other as its parent, CY-B above EP-8, Atlas in progress
     ///   a Change without a reference id (Digital), and EP-7 without a parent, Atlas in progress
     ///
     /// The scenarios read the list as the unit page does, through the feature list service of the product and the rows it
@@ -66,8 +66,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         private const int GeneratedTrees = 6;
 
         private const int Seed = 6922;
-
-        private static readonly TimeSpan LongestRead = TimeSpan.FromSeconds(20);
 
         private static readonly DateOnly Today = new(2026, 12, 1);
 
@@ -103,8 +101,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         [TestCase("CH-3", new[] { Atlas }, true, TestName = "A Change worked on by a readable and a hidden Team names only the readable one and is marked active through a hidden Team")]
         [TestCase("CH-4", new string[0], false, TestName = "A Change whose Teams have nothing in progress below it is idle")]
         [TestCase("CH-5", new[] { Atlas }, false, TestName = "A Change is active through an Epic below it that another unit holds")]
-        [TestCase("CY-A", new[] { Atlas }, false, TestName = "A Change on a loop of parent links is active through the Epic below the loop, and the read ends")]
-        [TestCase("CY-B", new[] { Atlas }, false, TestName = "The other Change on the loop is active through the same Epic, named once")]
+        [TestCase("CY-A", new string[0], false, TestName = "A Change is idle when a Team is at work only below another Change that names it as parent")]
         public async Task Each_Change_of_a_Program_shows_whether_a_Team_is_at_work_below_it(string change, string[] named, bool activeThroughHiddenTeams)
         {
             GivenTheCheckoutBillingDigitalAndGrowthItems();
@@ -158,13 +155,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
         }
 
         /// <summary>
-        /// Over generated forests of items on levels 2 to 4, with loops of parent links, reference ids stored twice,
-        /// children another unit holds, items without a reference id, items active only through a hidden Team, items
-        /// active through a readable and a hidden Team, and idle items: every listed item names exactly the readable Teams
-        /// in progress on an item right above the Teams reachable below it (the item itself on level 2, with today's
-        /// check), each once, and is marked when a hidden Team is. The expected answer is a plain fixpoint over the
-        /// generated parent links, not the walk of the product, so a shared mistake cannot hide. A failing forest is
-        /// shrunk by dropping one item at a time while it still fails, and printed with the seed.
+        /// Over generated forests of items on levels 2 to 4, with parent links that skip a level or stay on one, reference ids
+        /// stored twice, children another unit holds or none does, items without a reference id, items active only through a
+        /// hidden Team, items active through a readable and a hidden Team, and idle items: every listed item names exactly the
+        /// readable Teams in progress on an item right above the Teams that is reached by going down one level at a time (the
+        /// item itself on level 2, with today's check), each once, and is marked when a hidden Team is. The expected answer is
+        /// a plain fixpoint over the generated parent links, not the walk of the product, so a shared mistake cannot hide. A
+        /// failing forest is shrunk by dropping one item at a time while it still fails, and printed with the seed.
         /// </summary>
         [Test]
         public async Task Every_item_on_any_level_is_active_by_the_Teams_in_progress_anywhere_below_it()
@@ -178,7 +175,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
                 if (failure is not null)
                 {
                     var smallest = await TheSmallestStillFailing(tree);
-                    Assert.Fail($"{await TheFailureOfAFreshRead(smallest) ?? failure} Seed {Seed}, forest {tree.Index}, smallest failing forest: {smallest}. WHY: an item is active when some Team is in progress on an item right above the Teams anywhere below it, named only when the reader may read it and never more than once. HOW: walk below each listed item once, ending on loops, and match each Team's in-progress reference ids against the items it holds work on.");
+                    Assert.Fail($"{await TheFailureOfAFreshRead(smallest) ?? failure} Seed {Seed}, forest {tree.Index}, smallest failing forest: {smallest}. WHY: an item is active when some Team is in progress on an item right above the Teams anywhere below it, named only when the reader may read it and never more than once. HOW: walk below each listed item one level at a time, and match each Team's in-progress reference ids against the items it holds work on.");
                 }
             }
         }
@@ -343,25 +340,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
 
         private async Task<ListAnswer> WhenTheItemsAreListed(string unitName)
         {
-            var reading = Task.Run(async () =>
-            {
-                using var scope = harness.NewScope();
-                var services = scope.ServiceProvider;
-                var read = await TheFeatureListService(services).ForUpperUnitAsync(Reader, UnitIdOf(services, unitName), CancellationToken.None);
-                var answer = await ActivatorUtilities.CreateInstance<FeatureListRows>(services).Of(read);
-                var teamNames = services.GetRequiredService<LighthouseAppContext>().Teams.ToDictionary(team => team.Id, team => team.Name);
-                return new ListAnswer(unitName, answer, teamNames);
-            });
+            using var scope = harness.NewScope();
+            var services = scope.ServiceProvider;
+            var read = await TheFeatureListService(services).ForUpperUnitAsync(Reader, UnitIdOf(services, unitName), CancellationToken.None);
+            var answer = await ActivatorUtilities.CreateInstance<FeatureListRows>(services).Of(read);
+            var teamNames = services.GetRequiredService<LighthouseAppContext>().Teams.ToDictionary(team => team.Id, team => team.Name);
 
-            try
-            {
-                return await reading.WaitAsync(LongestRead);
-            }
-            catch (TimeoutException)
-            {
-                Assert.Fail($"WHAT: the item list of {unitName} gave no answer within {LongestRead.TotalSeconds} seconds. WHY: parent links may form a loop, and the walk below an item must end on it rather than go round. HOW: keep the items already seen and walk each item once.");
-                throw;
-            }
+            return new ListAnswer(unitName, answer, teamNames);
         }
 
         // The feature list service of the product, its active work as the container builds it; the order, the moves and
@@ -700,15 +685,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.UnitsOnAnyLevel
                 => Reachable(item).Where(below => !below.IsAboveTheTeams)
                     .SelectMany(below => below.Work.Where(work => below.Reference.Length > 0 && InProgress(work.Team).Contains(below.Reference)).Select(work => work.Team));
 
-            // A plain fixpoint over the parent links: children by reference id, going on only through items above the Teams.
+            // A plain fixpoint over the parent links: by reference id, to an item a unit holds one level further down.
             private HashSet<GeneratedItem> Reachable(GeneratedItem item)
             {
                 var reached = new HashSet<GeneratedItem>(ReferenceEqualityComparer.Instance);
                 var grown = true;
                 while (grown)
                 {
-                    var parents = reached.Where(found => found.IsAboveTheTeams).Append(item).Select(found => found.Reference).Where(found => found.Length > 0).ToHashSet(StringComparer.Ordinal);
-                    var next = Items.Where(candidate => parents.Contains(candidate.Parent)).ToList();
+                    var parents = reached.Append(item).Where(found => found.Reference.Length > 0).Select(found => (found.Reference, found.Level)).ToHashSet();
+                    var next = Items.Where(candidate => candidate.Holder is not null && parents.Contains((candidate.Parent, candidate.Level + 1))).ToList();
                     var added = next.Where(reached.Add).ToList();
                     grown = added.Count > 0;
                 }

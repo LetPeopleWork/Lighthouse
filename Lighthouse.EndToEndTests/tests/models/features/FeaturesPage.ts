@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { ItemListView } from "../common/ItemListView";
 
 /**
  * The Features view: every Feature the visitor may see, across every Portfolio,
@@ -21,6 +22,11 @@ export class FeaturesPage {
 				'.MuiDataGrid-columnHeader[data-field="position"]',
 			),
 		});
+	}
+
+	/** The list with its search box, read the way a reader sees it. */
+	get itemList(): ItemListView {
+		return new ItemListView(this.page);
 	}
 
 	get featureRows(): Locator {

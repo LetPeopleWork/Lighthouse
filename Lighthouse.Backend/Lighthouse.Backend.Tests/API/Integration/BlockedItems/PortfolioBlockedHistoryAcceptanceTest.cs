@@ -93,9 +93,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BlockedItems
             ConnectorMock
                 .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => []);
-            ConnectorMock
-                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(() => []);
 
             RootFactory.Clock.Reset();
             RootFactory.UseFreshDatabase();

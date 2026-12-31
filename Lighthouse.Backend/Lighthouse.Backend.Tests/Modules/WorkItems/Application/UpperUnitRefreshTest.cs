@@ -32,7 +32,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var portfolio = new Portfolio { Id = 7, Name = "Release 1", NeedsItemTypes = true };
 
             // Every collaborator is left out on purpose: a refresh that went past the check would fail on the first one.
-            var outcome = await new UpperUnitRefresh(logger, null!, null!, null!, null!, null!)
+            var outcome = await new UpperUnitRefresh(logger, null!, null!, null!, null!)
                 .UpdateFeaturesForPortfolio(new PortfolioOnItsConnection(portfolio, new WorkTrackingSystemConnection()));
 
             using (Assert.EnterMultipleScope())
@@ -50,7 +50,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         private const string TheFeatureWithOneLink = "FTR-3";
         private const string TheFeatureWithNoLink = "FTR-4";
         private const string TheFeatureThatSatStill = "FTR-5";
-        private const string TheIssueAbove = "INIT-1";
 
         private static readonly string[] BothDependencyPhrases = ["depends on", "is depended on by"];
 
@@ -117,55 +116,10 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             Assert.That(FeaturesHeldBy(project), Is.Empty);
         }
 
-        [Test]
-        public async Task UpdateFeaturesForProject_FeatureHasParent_StoresParentAsFeature()
-        {
-            var team = CreateTeam();
-            var project = CreatePortfolio();
-            var feature = new Feature(team, 12) { ReferenceId = "12", ParentReferenceId = "1886" };
-            var parentFeature = new Feature { ReferenceId = "1886" };
-
-            featureRepositoryMock.Setup(x => x.FeatureWithReferenceId(It.IsAny<string>())).Returns((string _) => null);
-
-            SetupWorkForFeature(feature, 1, 0, team);
-
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetParentFeaturesDetails(project.OnItsConnection(), new[] { feature.ParentReferenceId }, CancellationToken.None)).ReturnsAsync(
-                [parentFeature]);
-
-            var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
-
-            featureRepositoryMock.Verify(x => x.Add(parentFeature));
-            Assert.That(parentFeature.IsParentFeature, Is.True);
-        }
-
-        [Test]
-        public async Task UpdateFeaturesForProject_FeatureHasParent_FeatureAlreadyExists_UpdatesParentFeature()
-        {
-            var team = CreateTeam();
-            var project = CreatePortfolio();
-            var feature = new Feature(team, 12) { ReferenceId = "12", ParentReferenceId = "1886" };
-            var parentFeature = new Feature { ReferenceId = "1886" };
-
-            featureRepositoryMock.Setup(x => x.FeatureWithReferenceId(It.IsAny<string>())).Returns((string referenceId) => new List<Feature> { parentFeature }.SingleOrDefault(feature => feature.ReferenceId == referenceId));
-
-            SetupWorkForFeature(feature, 1, 0, team);
-
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetFeaturesForPortfolio(project.OnItsConnection(), CancellationToken.None)).Returns(Task.FromResult(new List<Feature> { feature }));
-            workTrackingConnectorMock.As<IFeatureSource>().Setup(x => x.GetParentFeaturesDetails(project.OnItsConnection(), new[] { feature.ParentReferenceId }, CancellationToken.None)).ReturnsAsync(
-                [parentFeature]);
-
-            var subject = CreateSubject();
-            await subject.UpdateFeaturesForPortfolio(Known(project).OnItsConnection());
-
-            Assert.That(parentFeature.IsParentFeature, Is.True);
-        }
-
         /// <summary>
         /// The portfolio half of the same thing, through its own door. Nothing is set aside at this level:
-        /// the issues above a Feature are stored only once a refresh has read them, so setting aside what is
-        /// not stored would throw away every parent the first time it is seen. The pick always ends
+        /// the item above may be one no unit holds, so setting aside what is not stored would throw away
+        /// parents the tracker does name. The pick always ends
         /// somewhere: two incidents nobody stores fall to the lowest key. Its refresh history is a page of its
         /// own, read by people who never open a Team, so the placement is counted on its row.
         /// </summary>
@@ -181,7 +135,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .ReturnsAsync(ADownloadOfEveryKindOfFeature(TheFirstReadingDay));
             TheStoredFeaturesAre(TheStoredFeature);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             var subject = CreateSubject();
 
@@ -233,7 +186,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .ReturnsAsync(ADownloadOfEveryKindOfFeature(TheFirstReadingDay));
             TheStoredFeaturesAre(TheStoredFeature);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             var subject = CreateSubject();
 
@@ -280,7 +232,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([AStampedFeature(TheFeatureThatSatStill, whenEveryStoredRecordLastChanged)]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
@@ -306,7 +257,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     ADownloadedFeature(TheFeatureWithOneLink, TheLoneLink, OneIncident, TheLoneLink, TheFirstReadingDay),
                     ADownloadedFeature(TheFeatureWithNoLink, TheTrackersOwnParent, [], string.Empty, TheFirstReadingDay)]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             var subject = CreateSubject();
 
@@ -340,7 +290,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     ADownloadedFeature(TheFeatureUnderTwoIncidents, TheTrackersOwnParent, TwoIssuesNobodyHoldsAsAFeature, string.Empty, TheFirstReadingDay)]);
             TheStoredFeaturesAre(TheStoredFeature);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             var subject = CreateSubject();
 
@@ -379,7 +328,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([.. EveryKindOfFeature.Select(referenceId => AFeatureWhoseDependencyFieldPointsBothWays(referenceId, named, bothPhrases, TheFirstReadingDay))]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             var subject = CreateSubject();
 
@@ -413,7 +361,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([AFeatureWhoseDependencyFieldPointsBothWays("FTR-1", "Dependency", BothDependencyPhrases, TheFirstReadingDay)]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
@@ -440,7 +387,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     RefreshFindings = [new RefreshFinding(RefreshFindingKind.NamedLinkMatchedNothing, RefreshFindingSetting.DependencyField, "depends on", TheLinksSeenWhereNothingMatched)],
                 })]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
@@ -465,7 +411,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     RefreshFindings = [new RefreshFinding(RefreshFindingKind.NamedLinkMatchedNothing, RefreshFindingSetting.DependencyField, "depends on", TheLinksSeenWhereNothingMatched)],
                 }]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
@@ -488,7 +433,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     RefreshFindings = [new RefreshFinding(RefreshFindingKind.RelationTypeHasNoDirection, RefreshFindingSetting.DependencyField, "System.LinkTypes.Related", [])],
                 }]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
@@ -511,7 +455,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     RefreshFindings = [new RefreshFinding(RefreshFindingKind.RelationTypeNamedWithoutItsEnd, RefreshFindingSetting.DependencyField, "Contoso.DependsOn", [])],
                 }]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
@@ -538,7 +481,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     RefreshFindings = [new RefreshFinding(RefreshFindingKind.NamedLinkMatchedNothing, RefreshFindingSetting.DependencyField, "depends on", TheLinksSeenWhereNothingMatched)],
                 }]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
@@ -563,7 +505,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     RefreshFindings = [new RefreshFinding(AKindThisBuildDoesNotWord, RefreshFindingSetting.ParentOverrideField, "Contoso.DependsOn", BothDependencyPhrases)],
                 }]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
@@ -586,7 +527,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     RefreshFindings = [new RefreshFinding(RefreshFindingKind.RelationTypeCannotBeReadHere, RefreshFindingSetting.ParentOverrideField, "Contoso.DependsOn-Forward", [])],
                 }]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
@@ -610,7 +550,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     RefreshFindings = [new RefreshFinding(RefreshFindingKind.ParentSourceMatchedNothing, RefreshFindingSetting.ParentOverrideField, "Stale", [], hadANextSource)],
                 }]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
@@ -635,7 +574,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     RefreshFindings = [new RefreshFinding(kind, RefreshFindingSetting.DependencyField, "Contoso.DependsOn", [])],
                 }]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
@@ -662,7 +600,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     RefreshFindings = [new RefreshFinding(RefreshFindingKind.NamedLinkMatchedNothing, RefreshFindingSetting.DependencyField, "depends on", TheLinksSeenWhereNothingMatched)],
                 }]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
@@ -693,7 +630,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     RefreshFindings = [inTheDependencyField, inTheParentOverrideField],
                 })]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             var outcome = await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
 
@@ -728,7 +664,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 .As<IIncrementalSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync([.. EveryKindOfFeature.Select(referenceId => AFeatureWhoseDependencyFieldPointsBothWays(referenceId, "Dependency", BothDependencyPhrases, TheFirstReadingDay))]);
 
-            NothingAboveTheFeaturesIsDownloaded();
 
             var subject = CreateSubject();
 
@@ -776,16 +711,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             return (feature.ParentReferenceId, feature.AdditionalFieldValues.GetValueOrDefault(TheFieldThatNamesTheLinkType));
         }
 
-        private void NothingAboveTheFeaturesIsDownloaded()
-        {
-            workTrackingConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.SweepParentFeatures(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync([]);
-            workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync([]);
-        }
-
         private List<Feature> TheFeaturesTheRefreshStores()
         {
             var stored = new List<Feature>();
@@ -814,202 +739,6 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 ParentReadings = ReadingsOf(candidates),
                 AdditionalFieldValues = { [TheFieldThatNamesTheLinkType] = shown },
             };
-
-        /// <summary>
-        /// The issues above a Portfolio's Features are downloaded in a sweep of their own, and their links can
-        /// name several issues too, so they are placed by the same rule as the Features. They are not counted:
-        /// the Portfolio's row counts its own Features. A tracker that sends the same issue twice in one
-        /// download gets it placed and stored once.
-        /// </summary>
-        [Test]
-        public async Task UpdateFeaturesForPortfolio_FullRefresh_PlacesTheIssuesAboveOnceAndCountsNoneOfThem()
-        {
-            var portfolio = CreatePortfolio();
-            portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
-            var stored = TheFeaturesTheRefreshStores();
-
-            workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync([AFeatureUnderTheIssueAbove(TheFirstReadingDay)]);
-            workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetParentFeaturesDetails(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync([TheIssueAboveAsDownloaded(), TheIssueAboveAsDownloaded()]);
-            TheStoredFeaturesAre(TheStoredFeature);
-
-            var subject = CreateSubject();
-
-            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
-
-            var storedIssuesAbove = stored.FindAll(feature => feature.ReferenceId == TheIssueAbove);
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(outcome.Mode, Is.EqualTo(SyncMode.Full),
-                    "positive control: this fixture is about the whole-query path, so it has to have taken it.");
-                Assert.That(storedIssuesAbove, Has.Count.EqualTo(1),
-                    "The tracker sent the issue above twice; it is one issue, so it is stored once.");
-                Assert.That(TimesTheLinesName(TheIssueAbove), Is.EqualTo(1),
-                    "The copies are dropped before anything is placed, so the line names the issue above once.");
-                TheIssueAboveWasPlacedAndNotCounted(outcome, storedIssuesAbove[0]);
-            }
-
-            featureRepositoryMock.Verify(repository => repository.GetStoredFeatureCreatedDates(), Times.Once,
-                "Only the issue above needed placing, so the stored Features are read once, for it.");
-        }
-
-        /// <summary>
-        /// The cheap refresh downloads only the issues above that moved, and places them in the same way.
-        /// </summary>
-        [Test]
-        public async Task UpdateFeaturesForPortfolio_CheaperRefresh_PlacesTheIssuesAboveItDownloadedAndCountsNoneOfThem()
-        {
-            var whenEveryStoredRecordLastChanged = TheFirstReadingDay.AddDays(-30);
-
-            var portfolio = CreatePortfolio();
-            portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
-            fetchStates.Hold(portfolio, FetchFingerprint.For(portfolio.OnItsConnection()));
-            var theStoredFeature = AFeatureUnderTheIssueAbove(whenEveryStoredRecordLastChanged);
-            Hold(portfolio, theStoredFeature);
-            var theStoredIssueAbove = AStampedFeature(TheIssueAbove, whenEveryStoredRecordLastChanged);
-            theStoredIssueAbove.IsParentFeature = true;
-            List<Feature> everythingStored = [theStoredFeature, theStoredIssueAbove];
-            featureRepositoryMock
-                .Setup(repository => repository.FeatureWithReferenceId(It.IsAny<string>()))
-                .Returns((string referenceId) => everythingStored.SingleOrDefault(feature => feature.ReferenceId == referenceId));
-
-            TheTrackerCanBeScanned();
-
-            workTrackingConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.SweepFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync([new RemoteRecordStamp(TheFeatureWithOneLink, whenEveryStoredRecordLastChanged)]);
-            workTrackingConnectorMock
-                .As<IIncrementalSource>().Setup(connector => connector.SweepParentFeatures(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync([new RemoteRecordStamp(TheIssueAbove, TheFirstReadingDay)]);
-            workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetParentFeaturesDetails(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync([TheIssueAboveAsDownloaded()]);
-            TheStoredFeaturesAre(TheStoredFeature);
-
-            var subject = CreateSubject();
-
-            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(outcome.Mode, Is.EqualTo(SyncMode.Delta),
-                    "positive control: nothing about the fetch changed and the tracker could be scanned, so this has to be the cheap refresh.");
-                Assert.That(theStoredIssueAbove.LastChangedRemote, Is.EqualTo(TheFirstReadingDay),
-                    "positive control: the issue above moved, so the cheap refresh downloaded it and updated the stored one.");
-                TheIssueAboveWasPlacedAndNotCounted(outcome, theStoredIssueAbove);
-            }
-        }
-
-        /// <summary>
-        /// The issues above the Features follow the same answer. Their sweep would have said nothing moved
-        /// and asked for nothing, so only a refresh that skips the sweep downloads the issue above again.
-        /// </summary>
-        [Test]
-        public async Task UpdateFeaturesForPortfolio_ConnectorCannotSweepThisConnection_DownloadsEveryIssueAboveWithoutSweeping()
-        {
-            var whenEveryStoredRecordLastChanged = TheFirstReadingDay.AddDays(-30);
-
-            var portfolio = CreatePortfolio();
-            portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
-            fetchStates.Hold(portfolio, FetchFingerprint.For(portfolio.OnItsConnection()));
-            var theStoredFeature = AFeatureUnderTheIssueAbove(whenEveryStoredRecordLastChanged);
-            Hold(portfolio, theStoredFeature);
-            var theStoredIssueAbove = AStampedFeature(TheIssueAbove, whenEveryStoredRecordLastChanged);
-            theStoredIssueAbove.IsParentFeature = true;
-            List<Feature> everythingStored = [theStoredFeature, theStoredIssueAbove];
-            featureRepositoryMock
-                .Setup(repository => repository.FeatureWithReferenceId(It.IsAny<string>()))
-                .Returns((string referenceId) => everythingStored.SingleOrDefault(feature => feature.ReferenceId == referenceId));
-
-            TheTrackerCannotBeScannedOnThisConnection();
-
-            var incrementalSource = workTrackingConnectorMock.As<IIncrementalSource>();
-            incrementalSource
-                .Setup(connector => connector.SweepParentFeatures(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync([new RemoteRecordStamp(TheIssueAbove, whenEveryStoredRecordLastChanged)]);
-            var featureSource = workTrackingConnectorMock.As<IFeatureSource>();
-            featureSource
-                .Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync([AFeatureUnderTheIssueAbove(whenEveryStoredRecordLastChanged)]);
-            featureSource
-                .Setup(connector => connector.GetParentFeaturesDetails(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync([TheIssueAboveAsDownloaded()]);
-            TheStoredFeaturesAre(TheStoredFeature);
-
-            await CreateSubject().UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
-
-            Assert.That(theStoredIssueAbove.LastChangedRemote, Is.EqualTo(TheFirstReadingDay),
-                "The issue above was downloaded in full, so the stored one carries the downloaded stamp.");
-            incrementalSource.Verify(connector => connector.SweepParentFeatures(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()), Times.Never);
-            featureSource.Verify(connector => connector.GetParentFeaturesDetails(portfolio.OnItsConnection(), new[] { TheIssueAbove }, It.IsAny<CancellationToken>()), Times.Once);
-        }
-
-        /// <summary>
-        /// A Portfolio Feature that is also the issue above another of its Features is read by both halves of
-        /// one refresh. The Feature half already placed and stored it, so the sweep for the issues above
-        /// leaves it alone: placing it again, against Features this refresh has just stored, could pick
-        /// another parent and save it over the one the counted line names.
-        /// </summary>
-        [Test]
-        public async Task UpdateFeaturesForPortfolio_AFeatureIsAlsoTheIssueAboveAnother_IsPlacedOnceAndKeepsTheParentItsLineNames()
-        {
-            var portfolio = CreatePortfolio();
-            portfolio.OwnParentOverride(TheFieldThatNamesTheLinkType);
-            var stored = TheFeaturesTheRefreshStores();
-            featureRepositoryMock
-                .Setup(repository => repository.FeatureWithReferenceId(It.IsAny<string>()))
-                .Returns((string referenceId) => stored.SingleOrDefault(feature => feature.ReferenceId == referenceId));
-            featureRepositoryMock
-                .SetupSequence(repository => repository.GetStoredFeatureCreatedDates())
-                .Returns(new StoredFeatures(new Dictionary<string, DateTime?>()))
-                .Returns(new StoredFeatures(new Dictionary<string, DateTime?> { ["INC-5610"] = TheFirstReadingDay.AddYears(-1) }));
-
-            workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync([TheIssueAboveAsDownloaded(), AFeatureUnderTheIssueAbove(TheFirstReadingDay)]);
-            workTrackingConnectorMock
-                .As<IFeatureSource>().Setup(connector => connector.GetParentFeaturesDetails(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((PortfolioOnItsConnection _, IEnumerable<string> keys, CancellationToken _) => keys.Contains(TheIssueAbove) ? [TheIssueAboveAsDownloaded()] : []);
-
-            var subject = CreateSubject();
-
-            var outcome = await subject.UpdateFeaturesForPortfolio(Known(portfolio).OnItsConnection());
-
-            var theIssueAbove = stored.Single(feature => feature.ReferenceId == TheIssueAbove);
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(theIssueAbove.ParentReferenceId, Is.EqualTo("INC-5602"),
-                    "Nothing was stored when the Feature half placed it, so the lowest key decided, and that is the parent it keeps.");
-                Assert.That(whatTheRefreshWrote.Warnings.Count(line => line.Contains($"{TheIssueAbove} under ", StringComparison.Ordinal)), Is.EqualTo(1),
-                    "One refresh places a record once, so only one line names where it went.");
-                Assert.That(outcome.RecordsPlacedFromLinksNamingMoreThanOneParent, Is.EqualTo(1),
-                    "It is one of the Portfolio's own Features, so its row counts it, once.");
-            }
-        }
-
-        private static void TheIssueAboveWasPlacedAndNotCounted(SyncOutcome outcome, Feature storedIssueAbove)
-        {
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(storedIssueAbove.ParentReferenceId, Is.EqualTo("INC-5602"),
-                    "Nothing is set aside above a Portfolio's Features, so two incidents nobody stores fall to the lowest key.");
-                Assert.That(storedIssueAbove.AdditionalFieldValues.GetValueOrDefault(TheFieldThatNamesTheLinkType), Is.EqualTo("INC-5602"),
-                    "The Additional Field shows the key that was used.");
-                Assert.That(outcome.RecordsPlacedFromLinksNamingMoreThanOneParent, Is.Zero,
-                    "The Portfolio's row counts its own Features, and none of them had more than one candidate.");
-                Assert.That(outcome.RecordsWhoseLinksNamedMoreThanOneParent, Is.Zero,
-                    "The issues above are not the Portfolio's own Features, so they are not counted as not placed either.");
-            }
-        }
-
-        private static Feature AFeatureUnderTheIssueAbove(DateTime lastChangedRemote)
-            => ADownloadedFeature(TheFeatureWithOneLink, TheIssueAbove, [new ParentCandidate(TheIssueAbove, null)], TheIssueAbove, lastChangedRemote);
-
-        private static Feature TheIssueAboveAsDownloaded()
-            => ADownloadedFeature(TheIssueAbove, TheTrackersOwnParent, TwoIssuesNobodyHoldsAsAFeature, string.Empty, TheFirstReadingDay);
 
         [Test]
         public void UpdateFeaturesForPortfolio_TrackerCouldNotBeAsked_KeepsTheFeaturesThePortfolioHolds()

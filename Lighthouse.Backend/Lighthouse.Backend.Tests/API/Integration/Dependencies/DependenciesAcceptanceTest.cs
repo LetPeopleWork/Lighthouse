@@ -129,9 +129,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.Dependencies
             ConnectorMock
                 .As<IFeatureSource>().Setup(c => c.GetFeaturesForPortfolio(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => []);
-            ConnectorMock
-                .As<IFeatureSource>().Setup(c => c.GetParentFeaturesDetails(It.IsAny<PortfolioOnItsConnection>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(() => []);
 
             // A Monte Carlo run over seeded throughput would make every scenario here time against a
             // simulation it says nothing about.

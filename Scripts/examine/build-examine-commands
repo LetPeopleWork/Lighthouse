@@ -2478,6 +2478,33 @@ python3 -B "$repo/Scripts/examine/report-work-show.py" "$repo" "\${1:-}" 2>&1
 EOF
 chmod +x "$out/report-work-show"
 
+cat > "$out/items-below-show" <<EOF
+#!/usr/bin/env bash
+# Shows what the pages say about items above and below each other, in an organization with four levels: Teams, Portfolios,
+# Programs and Strategies. It starts its own Lighthouse with its own database, reads the pages in a real browser, prints
+# what was prepared and what the pages show, and saves pictures. It judges nothing and removes the server at the end.
+# Usage: items-below-show <topic>   (each topic takes one to three minutes)
+#   counts         an item of a Strategy with children on the level directly below; then a child two levels below is
+#                  added, then one that no unit holds: Overall, every unit row and the list that opens from it
+#   nothing-below  an item whose only children skip a level or are in no unit, one without children, and items right above
+#                  the Teams with their Work Items
+#   parents        the Parent column in every list that has one: a parent a unit holds, one no unit holds, one whose child
+#                  has another kind of link or none, and no parent
+#   not-held       items that are only named as a parent, looked for in every list, search and list of details
+#   held-later     an item first only named as a parent, then held by a Program, opened, and then blocked
+#   reader         a reader who may not open one of the units below, beside one who may open everything
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+export PATH="$node_bin:\$PATH"
+python3 -B "$repo/Scripts/examine/items-below-show.py" "$repo" "\${1:-}" 2>&1
+EOF
+chmod +x "$out/items-below-show"
+
 cat > "$out/report-sections-show" <<EOF
 #!/usr/bin/env bash
 # Works with the sections of Then & Now reports on a real Lighthouse (the numbers each shows, their order, and the notes

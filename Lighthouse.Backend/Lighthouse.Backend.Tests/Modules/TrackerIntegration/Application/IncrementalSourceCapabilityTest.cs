@@ -48,7 +48,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             new("GetWorkItemsForTeam", typeof(Task<IEnumerable<WorkItem>>), [typeof(TeamOnItsConnection), typeof(IReadOnlyCollection<string>), typeof(CancellationToken)]),
             new("SweepFeaturesForPortfolio", typeof(Task<IReadOnlyList<RemoteRecordStamp>>), [typeof(PortfolioOnItsConnection), typeof(CancellationToken)]),
             new("GetFeaturesForPortfolio", typeof(Task<List<Feature>>), [typeof(PortfolioOnItsConnection), typeof(IReadOnlyCollection<string>), typeof(CancellationToken)]),
-            new("SweepParentFeatures", typeof(Task<IReadOnlyList<RemoteRecordStamp>>), [typeof(PortfolioOnItsConnection), typeof(IEnumerable<string>), typeof(CancellationToken)]),
         ];
 
         private static readonly MemberShape[] WhatEveryConnectorServes =
@@ -120,22 +119,11 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
         public async Task APortfolioRefreshOnAConnectorThatCannotSweep_DownloadsEveryFeature()
         {
             var connector = GivenAConnectorThatCannotSweep();
-            var portfolio = GivenAPortfolioWhoseQueryHoldsOneFeature(connector, parentReferenceId: null);
+            var portfolio = GivenAPortfolioWhoseQueryHoldsOneFeature(connector);
 
             await WhenThePortfolioIsRefreshed(connector, portfolio);
 
             ThenTheWholeQueryWasDownloadedOnceAndNothingWasSwept(connector, PortfolioDownload);
-        }
-
-        [Test]
-        public async Task AParentFeatureReadOnAConnectorThatCannotSweep_ReadsEveryParentInFull()
-        {
-            var connector = GivenAConnectorThatCannotSweep();
-            var portfolio = GivenAPortfolioWhoseQueryHoldsOneFeature(connector, parentReferenceId: "PARENT-1");
-
-            await WhenThePortfolioIsRefreshed(connector, portfolio);
-
-            ThenTheWholeQueryWasDownloadedOnceAndNothingWasSwept(connector, ParentDownload);
         }
 
         private static Type GivenTheIncrementalSourceCapability()
@@ -147,7 +135,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
                 Is.Not.Null,
                 $"WHAT: there is no {IncrementalSourceCapabilityName} in Lighthouse.Backend. WHY: without a sweeping capability of its own, " +
                 "every connector is asked to sweep and to fetch by id, and CSV, Linear and ServiceNow can only refuse what they claim to do. " +
-                "HOW: add the interface in Modules/TrackerIntegration/Contracts, move the per-connection probe, the three sweeps and " +
+                "HOW: add the interface in Modules/TrackerIntegration/Contracts, move the per-connection probe, the two sweeps and " +
                 "the two fetches by id onto it, and let only the Jira and Azure DevOps connectors take it on.");
             Assert.That(capability!.IsInterface, Is.True, $"WHAT: {IncrementalSourceCapabilityName} is not an interface. WHY: a connector takes a capability on by implementing it. HOW: declare it as an interface.");
 
@@ -238,7 +226,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
                 Is.EquivalentTo(expected),
                 $"WHAT: IWorkTrackingConnector declares [{string.Join("; ", declared)}], expected exactly [{string.Join("; ", expected)}]. " +
                 "WHY: any further member is one CSV, Linear or ServiceNow must claim and can only refuse, and a missing one is a question " +
-                "every refresh asks. HOW: remove the probe, the three sweeps and the two fetches by id from IWorkTrackingConnector; they " +
+                "every refresh asks. HOW: remove the probe, the two sweeps and the two fetches by id from IWorkTrackingConnector; they " +
                 "live on the sweeping capability.");
         }
 
@@ -327,7 +315,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             return team;
         }
 
-        private static Portfolio GivenAPortfolioWhoseQueryHoldsOneFeature(Mock<IWorkTrackingConnector> connector, string? parentReferenceId)
+        private static Portfolio GivenAPortfolioWhoseQueryHoldsOneFeature(Mock<IWorkTrackingConnector> connector)
         {
             var portfolio = new Portfolio { Id = 52, Name = "A Portfolio on a tracker that cannot sweep", StoredOn = ACsvConnection() };
             portfolio.WorkItemTypes.Add("Feature");
@@ -335,10 +323,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             var features = connector.As<IFeatureSource>();
             features
                 .Setup(source => source.GetFeaturesForPortfolio(portfolio.OnItsConnection(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync([new Feature(new WorkItemBase { ReferenceId = "FEATURE-1", Name = "The only Feature", Type = "Feature" }) { ParentReferenceId = parentReferenceId ?? string.Empty }]);
-            features
-                .Setup(source => source.GetParentFeaturesDetails(portfolio.OnItsConnection(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync([]);
+                .ReturnsAsync([new Feature(new WorkItemBase { ReferenceId = "FEATURE-1", Name = "The only Feature", Type = "Feature" })]);
 
             return portfolio;
         }
@@ -389,9 +374,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
 
         private static readonly FullDownload PortfolioDownload = new(
             new("GetFeaturesForPortfolio", typeof(Task<List<Feature>>), [typeof(PortfolioOnItsConnection), typeof(CancellationToken)]), "the Portfolio's Features");
-
-        private static readonly FullDownload ParentDownload = new(
-            new("GetParentFeaturesDetails", typeof(Task<List<Feature>>), [typeof(PortfolioOnItsConnection), typeof(IEnumerable<string>), typeof(CancellationToken)]), "the parent Features");
 
         private sealed record FullDownload(MemberShape Member, string What);
 

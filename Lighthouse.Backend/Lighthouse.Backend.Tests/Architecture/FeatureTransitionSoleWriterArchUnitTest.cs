@@ -55,7 +55,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             new object[] { FeatureTransitionWriter, new[] { FeatureTransitionWriter }, 1 },
             new object[] { "Lighthouse.Backend.Modules.WorkItems.Application.FeatureBlockedEvents", new[] { "Lighthouse.Backend.Modules.WorkItems.Application.FeatureBlockedEvents" }, 1 },
             new object[] { "Lighthouse.Backend.Modules.WorkItems.Application.StoredFeatureUpdate", new[] { "Lighthouse.Backend.Modules.WorkItems.Application.StoredFeatureUpdate" }, 1 },
-            new object[] { "Lighthouse.Backend.Modules.WorkItems.Application.ParentFeatureRefresh", new[] { "Lighthouse.Backend.Modules.WorkItems.Application.ParentFeatureRefresh" }, 1 },
             new object[] { "Lighthouse.Backend.Modules.WorkItems.Application.FetchShapeStore", new[] { "Lighthouse.Backend.Modules.WorkItems.Application.FetchShapeStore" }, 1 },
             new object[] { ParentPlacementPolicy, new[] { ParentPlacementPolicy }, 2 },
             new object[] { "Lighthouse.Backend.Modules.WorkItems.Application.RefreshFindingsReporter", new[] { "Lighthouse.Backend.Modules.WorkItems.Application.RefreshFindingsReporter" }, 2 },

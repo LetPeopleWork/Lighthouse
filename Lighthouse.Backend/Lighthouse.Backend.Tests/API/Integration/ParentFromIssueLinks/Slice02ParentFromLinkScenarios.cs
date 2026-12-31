@@ -193,7 +193,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.ParentFromIssueLinks
             TheParentOverrideNames(ALinkTypeAPortfolioNames.Name);
             TheIssueHasOneLinkWhoseInwardIssueIs(TheFeature, ALinkTypeAPortfolioNames, TheLevelAboveTheFeature);
 
-            await ThePortfolioAndTheFeaturesAboveItAreRefreshed();
+            await OneRefreshFetchesTwice();
 
             Assert.That(HowOftenTheInstanceWasAskedForItsLinkTypes(), Is.EqualTo(1),
                 "Two fetches of one refresh read the same list, and asking twice for an answer that changes about once a year is a round trip spent on every cycle of every connection using this feature.");

@@ -496,21 +496,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        public async Task GetParentFeaturesDetails_AndTheByKeyFetch_IssueTheSameQuery()
-        {
-            var (subject, team, jira) = await AJiraThatHasAlreadyBeenTalkedTo(Cloud);
-
-            await subject.GetWorkItemsForTeam(team.OnItsConnection(), TheTwoKeysAskedFor, CancellationToken.None);
-            var byKeyQuery = jira.SearchRequests.Last().Value("jql");
-
-            await subject.GetParentFeaturesDetails(CreatePortfolio(team).OnItsConnection(), TheTwoKeysAskedFor, CancellationToken.None);
-
-            Assert.That(jira.SearchRequests.Last().Value("jql"), Is.EqualTo(byKeyQuery),
-                "Two callers, one query. A second copy of the key-OR builder drifts the moment either side "
-                + "learns to escape a quote.");
-        }
-
-        [Test]
         public async Task SweepFeaturesForPortfolio_AsksTheVeryQuestionTheWholeFeatureQueryAsks()
         {
             var (subject, portfolio, jira) = await AJiraPortfolioThatHasAlreadyBeenTalkedTo(Cloud);
@@ -676,66 +661,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 Assert.That(jira.Requests.Any(uri => uri.AbsolutePath.EndsWith("/changelog", StringComparison.Ordinal)), Is.True,
                     "Jira caps the inlined changelog at 30 entries; the 31st only arrives via the paged endpoint.");
             }
-        }
-
-        [Test]
-        public async Task SweepParentFeatures_SweepsTheSameKeyedQueryTheParentDetailFetchIssues()
-        {
-            var (subject, portfolio, jira) = await AJiraPortfolioThatHasAlreadyBeenTalkedTo(Cloud);
-
-            await subject.GetParentFeaturesDetails(portfolio.OnItsConnection(), TheTwoKeysAskedFor, CancellationToken.None);
-            var detailQuery = jira.SearchRequests.Last().Value("jql");
-
-            await subject.SweepParentFeatures(portfolio.OnItsConnection(), TheTwoKeysAskedFor, CancellationToken.None);
-
-            Assert.That(jira.SearchRequests.Last().Value("jql"), Is.EqualTo(detailQuery),
-                "The parent sweep and the parent detail fetch answer for the same set of keys. A sweep that names "
-                + "a different set makes the per-record comparison meaningless for whatever the two disagree about.");
-        }
-
-        [Test]
-        public async Task SweepParentFeatures_AsksOnlyForIdentityAndTheChangeStamp()
-        {
-            var (subject, portfolio, jira) = await AJiraPortfolioThatHasAlreadyBeenTalkedTo(Cloud);
-
-            await subject.SweepParentFeatures(portfolio.OnItsConnection(), ["PROJ-1"], CancellationToken.None);
-
-            var sweep = jira.SearchRequests.Last();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(sweep.Value("fields"), Is.EqualTo(SweepFieldList));
-                Assert.That(sweep.Value("expand"), Is.Empty,
-                    "A parent sweep that pulled the changelog would cost more than the detail fetch it exists to avoid.");
-            }
-        }
-
-        [Test]
-        public async Task SweepParentFeatures_SplitsALargeSetAcrossSeveralRequests()
-        {
-            var (subject, portfolio, jira) = await AJiraPortfolioThatHasAlreadyBeenTalkedTo(Cloud);
-            var requestsBefore = jira.SearchRequests.Count();
-            var manyKeys = Enumerable.Range(1, 250).Select(number => $"PROJ-{number}").ToList();
-
-            await subject.SweepParentFeatures(portfolio.OnItsConnection(), manyKeys, CancellationToken.None);
-
-            Assert.That(jira.SearchRequests.Count() - requestsBefore, Is.EqualTo(2),
-                "Chunked the way the keyed detail fetch is chunked - a single 250-clause URL is one no proxy is obliged to carry.");
-        }
-
-        [Test]
-        public async Task GetParentFeaturesDetails_SplitsALargeSetAcrossSeveralRequests()
-        {
-            var (subject, portfolio, jira) = await AJiraPortfolioThatHasAlreadyBeenTalkedTo(Cloud);
-            var requestsBefore = jira.SearchRequests.Count();
-            var manyKeys = Enumerable.Range(1, 250).Select(number => $"PROJ-{number}").ToList();
-
-            await subject.GetParentFeaturesDetails(portfolio.OnItsConnection(), manyKeys, CancellationToken.None);
-
-            Assert.That(jira.SearchRequests.Count() - requestsBefore, Is.EqualTo(2),
-                "A Data Center user's refresh sent 210 keys as one query - about 7.5 KB URL-encoded, with "
-                + "expand=changelog, against the 8 KB ceiling a proxy or Tomcat typically enforces. Every other "
-                + "by-key fetch in this connector already splits at the same size.");
         }
 
         // --- Jira Data Center ---
@@ -934,21 +859,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                     "One sweep, reached by both entity types: a portfolio that walked its own way would be a second "
                     + "implementation to keep in step with the first.");
             }
-        }
-
-        [Test]
-        public async Task SweepParentFeatures_OnDataCenter_SweepsTheSameKeyedQueryTheParentDetailFetchIssues()
-        {
-            var (subject, portfolio, jira) = await AJiraPortfolioThatHasAlreadyBeenTalkedTo(DataCenter);
-
-            await subject.GetParentFeaturesDetails(portfolio.OnItsConnection(), TheTwoKeysAskedFor, CancellationToken.None);
-            var detailQuery = jira.SearchRequests.Last().Value("jql").Trim();
-
-            await subject.SweepParentFeatures(portfolio.OnItsConnection(), TheTwoKeysAskedFor, CancellationToken.None);
-
-            Assert.That(WithoutOrdering(jira.SearchRequests.Last().Value("jql")), Is.EqualTo(detailQuery),
-                "The parent sweep and the parent detail fetch answer for the same set of keys. A sweep that names a "
-                + "different set makes the per-record comparison meaningless for whatever the two disagree about.");
         }
 
         [Test]

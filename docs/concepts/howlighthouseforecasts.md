@@ -347,7 +347,7 @@ Lighthouse blends level by level. An Initiative takes the forecasts of its Featu
 
 Some rules hold for every level above the Portfolios:
 
-- An item counts only the items of the level directly below that name it as their parent.
+- An item counts only the items that name it as their parent and that a unit on the level directly below holds. Items that skip a level, or that no unit's query returns, do not count.
 - An open item with no items below it has no forecast. The default size exists only on the Portfolio level.
 - One part without a forecast means no date. The item shows **Cannot forecast**, and its tooltip names every reason, one line per kind, such as *1 Initiative has no Features.*
 - The order in which the Teams work is always decided on the Portfolio level. Higher levels do not change it.

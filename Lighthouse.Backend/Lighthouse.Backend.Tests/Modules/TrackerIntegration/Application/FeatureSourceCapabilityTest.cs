@@ -23,8 +23,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
 
         private const string FeatureReadMember = "GetFeaturesForPortfolio";
 
-        private const string ParentReadMember = "GetParentFeaturesDetails";
-
         private static readonly string[] ConnectorsThatReadFeatures =
         [
             "JiraWorkTrackingConnector",
@@ -44,14 +42,12 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
 
         private static readonly Type[] FeatureReadParameters = [typeof(PortfolioOnItsConnection), typeof(CancellationToken)];
 
-        private static readonly Type[] ParentReadParameters = [typeof(PortfolioOnItsConnection), typeof(IEnumerable<string>), typeof(CancellationToken)];
-
         [Test]
         public void ReadingPortfolioFeaturesIsItsOwnCapability_AndNoLongerAskedOfEveryConnector()
         {
             var capability = GivenTheFeatureSourceCapability();
 
-            ThenTheCapabilityDeclaresBothFeatureReads(capability);
+            ThenTheCapabilityDeclaresTheFeatureRead(capability);
             ThenEveryConnectorIsNoLongerAskedToReadFeatures();
         }
 
@@ -86,8 +82,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
                 Is.Not.Null,
                 $"WHAT: there is no {FeatureSourceCapabilityName} in Lighthouse.Backend. WHY: without a Feature-reading capability of its " +
                 "own, every connector is asked to read Portfolio Features, and ServiceNow can only refuse what it claims to do. HOW: add the " +
-                $"interface in Modules/TrackerIntegration/Contracts, move {FeatureReadMember}(PortfolioOnItsConnection, CancellationToken) and " +
-                $"{ParentReadMember} onto it, and let only the Jira, Azure DevOps, Linear and CSV connectors take it on.");
+                $"interface in Modules/TrackerIntegration/Contracts, move {FeatureReadMember}(PortfolioOnItsConnection, CancellationToken) " +
+                "onto it, and let only the Jira, Azure DevOps, Linear and CSV connectors take it on.");
             Assert.That(capability!.IsInterface, Is.True, $"WHAT: {FeatureSourceCapabilityName} is not an interface. WHY: a connector takes a capability on by implementing it. HOW: declare it as an interface.");
 
             return capability;
@@ -97,47 +93,28 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             => [.. typeof(IWorkTrackingConnector).Assembly.GetTypes()
                 .Where(type => type is { IsClass: true, IsAbstract: false } && typeof(IWorkTrackingConnector).IsAssignableFrom(type))];
 
-        private static void ThenTheCapabilityDeclaresBothFeatureReads(Type capability)
+        private static void ThenTheCapabilityDeclaresTheFeatureRead(Type capability)
         {
             var featureRead = capability.GetMethod(FeatureReadMember, BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly, FeatureReadParameters);
-            var parentRead = capability.GetMethod(ParentReadMember, BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly, ParentReadParameters);
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(
-                    featureRead?.ReturnType,
-                    Is.EqualTo(typeof(Task<List<Feature>>)),
-                    $"WHAT: {FeatureSourceCapabilityName} does not declare Task<List<Feature>> {FeatureReadMember}(PortfolioOnItsConnection, CancellationToken). " +
-                    "WHY: a Portfolio refresh asks the capability for every Feature its query returns. HOW: move the member from " +
-                    "IWorkTrackingConnector onto the capability unchanged.");
-                Assert.That(
-                    parentRead?.ReturnType,
-                    Is.EqualTo(typeof(Task<List<Feature>>)),
-                    $"WHAT: {FeatureSourceCapabilityName} does not declare Task<List<Feature>> {ParentReadMember}(PortfolioOnItsConnection, IEnumerable<string>, " +
-                    "CancellationToken). WHY: a Portfolio refresh reads the parents of its Features from the same source as the Features. " +
-                    "HOW: move the member from IWorkTrackingConnector onto the capability unchanged.");
-            }
+            Assert.That(
+                featureRead?.ReturnType,
+                Is.EqualTo(typeof(Task<List<Feature>>)),
+                $"WHAT: {FeatureSourceCapabilityName} does not declare Task<List<Feature>> {FeatureReadMember}(PortfolioOnItsConnection, CancellationToken). " +
+                "WHY: a Portfolio refresh asks the capability for every Feature its query returns. HOW: move the member from " +
+                "IWorkTrackingConnector onto the capability unchanged.");
         }
 
         private static void ThenEveryConnectorIsNoLongerAskedToReadFeatures()
         {
             var featureReadOnTheBase = typeof(IWorkTrackingConnector).GetMethod(FeatureReadMember, BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly, FeatureReadParameters);
-            var parentReadOnTheBase = typeof(IWorkTrackingConnector).GetMethod(ParentReadMember, BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly, ParentReadParameters);
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(
-                    featureReadOnTheBase,
-                    Is.Null,
-                    $"WHAT: IWorkTrackingConnector still declares {FeatureReadMember}(PortfolioOnItsConnection, CancellationToken). WHY: then ServiceNow must " +
-                    "still claim a Feature read it can only refuse. HOW: remove the member from IWorkTrackingConnector; it lives on the " +
-                    "Feature-reading capability.");
-                Assert.That(
-                    parentReadOnTheBase,
-                    Is.Null,
-                    $"WHAT: IWorkTrackingConnector still declares {ParentReadMember}. WHY: then ServiceNow must still claim a parent-Feature " +
-                    "read it can only refuse. HOW: remove the member from IWorkTrackingConnector; it lives on the Feature-reading capability.");
-            }
+            Assert.That(
+                featureReadOnTheBase,
+                Is.Null,
+                $"WHAT: IWorkTrackingConnector still declares {FeatureReadMember}(PortfolioOnItsConnection, CancellationToken). WHY: then ServiceNow must " +
+                "still claim a Feature read it can only refuse. HOW: remove the member from IWorkTrackingConnector; it lives on the " +
+                "Feature-reading capability.");
         }
 
         private static void ThenEveryKnownConnectorWasRead(List<Type> connectors)

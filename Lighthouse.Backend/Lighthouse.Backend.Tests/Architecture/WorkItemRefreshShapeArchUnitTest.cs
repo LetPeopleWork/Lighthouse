@@ -38,7 +38,6 @@ namespace Lighthouse.Backend.Tests.Architecture
         [
             Application + "LeafItemSync",
             Application + "FeatureSync",
-            Application + "ParentFeatureRefresh",
             Application + "RemainingWorkRefresh",
             Application + "PortfoliosFedByTeam",
         ];

@@ -125,6 +125,7 @@ export const createRefinementColumns = ({
 			<ParentWorkItemCell
 				parentReference={row.parentReferenceId}
 				parentMap={parentMap}
+				item={row}
 			/>
 		),
 	},

@@ -19,8 +19,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
 
         private const string AFeatureStoredLater = "PAY-95";
 
-        private const string TheInitiativeAbove = "PAY-7";
-
         private const string TheItemCausedByItsFeatureAndAnIncident = "PAY-311";
 
         private const string TheItemCausedOnlyByIncidents = "PAY-402";
@@ -32,8 +30,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
         private const string TheItemThatGainsASecondLink = "PAY-416";
 
         private const string TheItemWhoseFeatureIsStoredLater = "PAY-430";
-
-        private const string TheItemCausedByTheLevelAbove = "PAY-440";
 
         private const string AnotherItemCausedByItsFeatureAndAnIncident = "PAY-450";
 
@@ -244,28 +240,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.OnlyFeaturesAsParentCandidate
                 Assert.That(line, Does.Contain($"{TheItemThatGainsASecondLink} (linked to "),
                     "The administrator finds the item that lost its parent from the line alone.");
             }
-        }
-
-        /// <summary>
-        /// A Portfolio stores the level above its Features as well as the Features. Those count as Features
-        /// Lighthouse holds, so an item caused by one of them and by an incident is placed under it.
-        /// </summary>
-        [Test]
-        [Category("edge")]
-        public async Task A_Feature_stored_only_as_the_level_above_a_Portfolio_counts_as_a_Feature_Lighthouse_holds()
-        {
-            TheTeamReadsItsParentsFromTheCausedByLink();
-            ThePortfolioHoldsTheFeature(TheFeature);
-            TheTrackersOwnParentOf(TheFeature, TheInitiativeAbove);
-            TheTrackerHoldsTheIssueAbove(TheInitiativeAbove, SomeLongAgoDay);
-            TheTeamHoldsTheWorkItem(TheItemCausedByTheLevelAbove);
-            TheIssueIsCausedBy(TheItemCausedByTheLevelAbove, TheInitiativeAbove, AnIncident);
-            await ThePortfolioRefreshes();
-
-            await TheTeamRefreshes();
-
-            Assert.That(TheStoredParentOfTheWorkItem(TheItemCausedByTheLevelAbove), Is.EqualTo(TheInitiativeAbove),
-                "Any stored Feature counts, the level above included, because refusing it would treat a record Lighthouse holds as one it does not.");
         }
 
         /// <summary>

@@ -164,6 +164,11 @@
       "timeout": 1800
     },
     {
+      "name": "items-below-show",
+      "path": "Scripts/examine/bin/items-below-show",
+      "timeout": 1800
+    },
+    {
       "name": "report-sections-show",
       "path": "Scripts/examine/bin/report-sections-show",
       "timeout": 1800

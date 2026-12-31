@@ -6,7 +6,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
     public class UpperUnitRefresh(
         ILogger<UpperUnitRefresh> logger,
         FeatureSync featureSync,
-        ParentFeatureRefresh parentFeatureRefresh,
         RemainingWorkRefresh remainingWorkRefresh,
         IDependencyRefreshReporter dependencyRefreshReporter,
         FetchShapeStore fetchShapes)
@@ -31,11 +30,10 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             var fetchShape = await fetchShapes.ForPortfolio(portfolioOnItsConnection);
 
-            var featureHalf = await featureSync.RefreshFeatures(portfolioOnItsConnection, fetchShape.Changed);
-            await parentFeatureRefresh.RefreshParentFeatures(portfolioOnItsConnection, fetchShape.Changed, featureHalf.Downloaded, featureHalf.Held);
-            var outcome = featureHalf.Outcome with { Reason = fetchShape.Reason };
+            var features = await featureSync.RefreshFeatures(portfolioOnItsConnection, fetchShape.Changed);
+            var outcome = features.Outcome with { Reason = fetchShape.Reason };
 
-            await remainingWorkRefresh.UpdateRemainingWorkOfUpperUnit(portfolio, new Lazy<PortfolioOnItsConnection?>(portfolioOnItsConnection), featureHalf.Held);
+            await remainingWorkRefresh.UpdateRemainingWorkOfUpperUnit(portfolio, new Lazy<PortfolioOnItsConnection?>(portfolioOnItsConnection), features.Held);
 
             await dependencyRefreshReporter.ReportOn(portfolio);
 

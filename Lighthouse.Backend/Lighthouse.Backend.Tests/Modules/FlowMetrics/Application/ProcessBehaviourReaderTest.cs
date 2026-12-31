@@ -56,7 +56,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             var flowItems = new FlowItemReader(Mock.Of<IBlockedItemService>(), new FakeLighthouseClock(TestToday.FrozenNow));
             var itemList = new ItemListReader(flowItems, Mock.Of<IBlockedHistoryQuery>(), leafUnitItems.Object, upperUnitItems.Object);
             featureWork = new Mock<IFeatureWorkReader>();
-            var itemSizes = new ItemSizes(featureWork.Object, ThreeLevels());
+            var itemSizes = new ItemSizes(featureWork.Object, BuiltLevels.UpTo(3));
             subject = new ProcessBehaviourReader(unitMetrics.Object, throughputView.Object, sizeMetrics.Object, blackoutDays.Object, itemList, flowItems, itemSizes);
         }
 
@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             upperUnit.PlaceOnUpperLevel(LevelId.FromNumber(3));
             feature.UpperUnits.Add(upperUnit);
             sizeMetrics.Setup(metrics => metrics.ForSizeChart(upperUnit, From, To)).Returns([feature]);
-            featureWork.Setup(work => work.ChildrenOf(It.IsAny<IReadOnlyCollection<int>>()))
+            featureWork.Setup(work => work.ChildrenOf(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<StructureRead>()))
                 .ReturnsAsync(new Dictionary<int, IReadOnlyList<Feature>> { [Stored] = [new Feature { Id = 10 }, new Feature { Id = 11 }] });
 
             var items = subject.ItemsBehind(OnItsConnection(upperUnit), ProcessBehaviorMetricType.FeatureSize, ChartNaming(Stored), From, To);
@@ -119,17 +119,6 @@ namespace Lighthouse.Backend.Tests.Modules.FlowMetrics.Application
             int[] inTheOrderOfTheDays = [10, 20];
 
             Assert.That(items.Select(item => item.Id), Is.EqualTo(inTheOrderOfTheDays));
-        }
-
-        private static IOrganisationStructureQuery ThreeLevels()
-        {
-            var structure = new Mock<IOrganisationStructureQuery>();
-            structure.Setup(query => query.Structure(It.IsAny<CancellationToken>())).ReturnsAsync(new StructureRead.Migrated(new OrganisationStructureView([
-                new LevelView(LevelId.Team, 1, "Team", "Teams", "Work Item", "Work Items"),
-                new LevelView(LevelId.Portfolio, 2, "Initiative", "Initiatives", "Epic", "Epics"),
-                new LevelView(LevelId.FromNumber(3), 3, "Program", "Programs", "Change", "Changes"),
-            ])));
-            return structure.Object;
         }
 
         [Test]

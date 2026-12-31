@@ -279,24 +279,24 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         /// <summary>
         /// The one read a refresh makes to learn which candidates are Features this instance holds. It covers
-        /// every Portfolio and the level above their Features alike, because any stored Feature counts.
+        /// every unit alike, because any stored Feature counts.
         /// </summary>
         [Test]
         [Category("story-6301-only-features-as-parent-candidates")]
         [Category("slice-01")]
-        public async Task The_stored_Feature_snapshot_holds_every_Feature_with_its_created_date_the_level_above_included()
+        public async Task The_stored_Feature_snapshot_holds_every_Feature_with_its_created_date()
         {
             var subject = CreateSubject();
             subject.Add(AFeatureCreatedOn("PAY-88", TheFirstOfNovember));
-            subject.Add(AFeatureCreatedOn("PAY-7", TheFifteenthOfJanuary, isTheLevelAbove: true));
+            subject.Add(AFeatureCreatedOn("PAY-7", TheFifteenthOfJanuary));
             await subject.Save();
 
             var snapshot = subject.GetStoredFeatureCreatedDates();
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(snapshot.CreatedDateOf("PAY-88"), Is.EqualTo(TheFirstOfNovember), "A Portfolio's own Feature, with the date the pick falls back on.");
-                Assert.That(snapshot.CreatedDateOf("PAY-7"), Is.EqualTo(TheFifteenthOfJanuary), "The level above is stored as a Feature too, and counts as one.");
+                Assert.That(snapshot.CreatedDateOf("PAY-88"), Is.EqualTo(TheFirstOfNovember), "A stored Feature, with the date the pick falls back on.");
+                Assert.That(snapshot.CreatedDateOf("PAY-7"), Is.EqualTo(TheFifteenthOfJanuary), "Every stored Feature is in the snapshot, not only the first.");
                 Assert.That(snapshot.Holds("INC-5531"), Is.False, "An issue Lighthouse never stored is not a Feature it holds.");
             }
         }
@@ -314,7 +314,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
             var subject = CreateSubject();
             subject.Add(AFeatureCreatedOn("PAY-88", TheFifteenthOfJanuary));
             subject.Add(AFeatureCreatedOn("PAY-88", DateTime.MinValue));
-            subject.Add(AFeatureCreatedOn("PAY-88", TheFirstOfNovember, isTheLevelAbove: true));
+            subject.Add(AFeatureCreatedOn("PAY-88", TheFirstOfNovember));
             await subject.Save();
 
             var snapshot = subject.GetStoredFeatureCreatedDates();
@@ -504,7 +504,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
 
         private static readonly DateTime TheFifteenthOfJanuary = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);
 
-        private static Feature AFeatureCreatedOn(string referenceId, DateTime createdDate, bool isTheLevelAbove = false)
+        private static Feature AFeatureCreatedOn(string referenceId, DateTime createdDate)
             => new()
             {
                 ReferenceId = referenceId,
@@ -512,7 +512,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
                 Order = "1",
                 Type = "Epic",
                 CreatedDate = createdDate,
-                IsParentFeature = isTheLevelAbove,
             };
 
         private async Task<FeatureRepository> GivenTheLadderFixture()
