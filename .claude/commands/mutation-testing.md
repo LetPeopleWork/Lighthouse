@@ -198,6 +198,12 @@ Frontend-specific traps:
   `docs/feature/servicenow-multi-table-work-item-types/mutation/vitest.stryker.mutation.ts` and swap
   the `include` list. It carries `// @ts-nocheck` at the top on purpose — it is not a source file.
 
+- **Leave `*.westOfUtc.test.*` files out, and any test that scans `src/`.** The first kind fails Stryker's initial run, because
+  only the normal config gives it a clock behind UTC. The second kind (`*.enforcement.test.ts` over the source tree) reads the
+  files Stryker has rewritten in place; name it with `--leave-out`.
+- **Set `"related": false` under `vitest` when a test loads its subject through a path in a variable.** Stryker by default runs only
+  the tests that import a mutated file statically, so such an oracle never runs. Story 7034 S1 showed 35 % and "no coverage"
+  on a file that 59 tests cover. Check that every listed test file appears under `testFiles` in the JSON report.
 - **Set `onUnhandledError` in the vitest config copy.** A mutant can leave a rejection that nobody handles, and that
   ends the whole run. `docs/feature/story-6925-write-back-on-mapping/mutation/vitest.stryker.mutation.ts` has the form.
 

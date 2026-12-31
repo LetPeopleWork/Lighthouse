@@ -7,7 +7,8 @@ A test file left out of the list never runs, so everything it proves counts as "
 drops for no reason. The Vitest config is looked for beside the Stryker config. Reported are:
   - test files added or changed since <commit>, committed or not;
   - test files that stand beside a mutated file and carry its name;
-  - listed files that do not exist.
+  - listed files that do not exist;
+  - listed west-of-UTC tests: they need a time zone of their own, which a Stryker run does not give them.
 """
 import argparse
 import json
@@ -17,7 +18,8 @@ import sys
 from pathlib import Path
 
 FRONTEND = "Lighthouse.Frontend/"
-TEST_FILE = re.compile(r"\.test\.tsx?$")
+WEST_OF_UTC = ".westOfUtc.test."
+TEST_FILE = re.compile(r"(?<!\.westOfUtc)\.test\.tsx?$")
 LINE_RANGE = re.compile(r":\d+(:\d+)?-\d+(:\d+)?$")
 
 
@@ -73,6 +75,7 @@ def main():
         ("changed since the base, not in the list", changed_tests(root, options.base) - known),
         ("beside a mutated file, not in the list", beside - known),
         ("in the list, but no such file", missing_files),
+        ("in the list, but it needs a clock behind UTC", {path for path in included if WEST_OF_UTC in path}),
     ]
     for reason, paths in problems:
         for path in sorted(paths):
