@@ -305,7 +305,7 @@ DESIGN: `f2-git-connector/design.md` and ADR-303.
 | F2-S4 | For the same items, Lighthouse shows the same numbers from ADO and from the files. Each difference is explained. | M |
 | F2-S5 | A repository is downloaded once per connection, and choosing a workflow file and later refreshes fetch only what is new (D47). **Built right after F2-S1.** | M |
 
-Later, as its own Story #6983: Standalone reads a repository in a folder on the user's computer.
+Later, as its own Story #6983: Lighthouse reads a repository in a folder it can reach (D48).
 
 ### F3. nWave moves the cards (Story #6981)
 

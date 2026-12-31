@@ -116,7 +116,7 @@ A read takes place in a new temporary folder without a checkout. The folder is d
   |---|---|---|
   | HTTPS, no sign-in | address, branch, local copy | this Story |
   | HTTPS with access token | the same, and the token | this Story |
-  | Folder on this computer | folder, branch | Story #6983, offered only in Standalone and refused by any other server |
+  | Folder on this computer | folder, branch | Story #6983, not for Standalone only (D48); which folders a server may read is settled there |
   | SSH | | not planned (D29) |
 
   HTTPS is there twice, because Lighthouse asks for every secret of a method again when the address changes, and an empty optional token would block that.
@@ -445,7 +445,7 @@ Nothing in this design stands in the way. What it would look like:
 | Case | Today's design |
 |---|---|
 | A git server in the company network | works, it is a normal `https` address |
-| A folder on the user's computer, with Standalone | its own Story #6983, after this one: the reader takes a path instead of an address |
+| A folder Lighthouse can reach (D48) | its own Story #6983, after this one: the reader takes a path instead of an address |
 | A folder on the machine of a shared server | refused. Anyone who may create connections could otherwise read files of the server. An operator could allow one folder in the configuration. |
 | A folder without git | the standard allows it; it would be another small reader behind the same port |
 
