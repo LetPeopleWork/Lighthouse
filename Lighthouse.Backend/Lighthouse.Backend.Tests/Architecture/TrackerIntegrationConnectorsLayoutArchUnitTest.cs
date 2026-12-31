@@ -70,6 +70,15 @@ namespace Lighthouse.Backend.Tests.Architecture
         private static readonly string[] KanbanAsCodeTypes =
         [
             "CardHeaderReader",
+            "CardRepositoryAddress",
+            "CardRepositoryFiles",
+            "CardRepositoryReadSettings",
+            "CardRepositoryReaderRegistration",
+            "GitCardRepositoryReader",
+            "GitConversation",
+            "GitOverHttp",
+            "ICardRepositoryReader",
+            "KanbanAsCodeReadException",
             "RepositoryFile",
         ];
 

@@ -98,3 +98,20 @@ Lighthouse bundles third-party open-source components, each under its own
 license. The complete inventory, with versions and licenses, is generated per
 release as a CycloneDX SBOM and is readable in the running application under
 Settings > System Info > OSS Attribution.
+
+One of them has a license that asks to be named here. To read git repositories,
+Lighthouse ships the native library libgit2 (https://github.com/libgit2/libgit2),
+unchanged, as packaged by the LibGit2Sharp project
+(https://github.com/libgit2/libgit2sharp.nativebinaries, where its source is
+linked). libgit2 is licensed under the GNU General Public License, version 2,
+with a linking exception. The exception reads:
+
+    In addition to the permissions in the GNU General Public License, the
+    authors give you unlimited permission to link the compiled version of this
+    library into combinations with other programs, and to distribute those
+    combinations without any restriction coming from the use of this file. (The
+    General Public License restrictions do apply in other respects; for example,
+    they cover modification of the file, and distribution when not linked into a
+    combined executable.)
+
+The full text is in the file COPYING of libgit2.

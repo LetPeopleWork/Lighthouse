@@ -9,6 +9,7 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Auth;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.AzureDevOps;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Csv;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira;
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Linear;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.OAuth;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.ServiceNow;
@@ -29,6 +30,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
             serviceCollection.AddScoped<IIssueFactory, IssueFactory>();
             serviceCollection.AddScoped<IWorkTrackingSystemFactory, WorkTrackingSystemFactory>();
             serviceCollection.AddSingleton<IOfferedTrackers, OfferedTrackers>();
+            serviceCollection.AddCardRepositoryReader();
             serviceCollection.AddScoped<IAzureDevOpsWorkTrackingConnector, AzureDevOpsWorkTrackingConnector>();
             serviceCollection.AddScoped<IJiraWorkTrackingConnector, JiraWorkTrackingConnector>();
             serviceCollection.AddScoped<ILinearWorkTrackingConnector, LinearWorkTrackingConnector>();
