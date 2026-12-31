@@ -68,6 +68,78 @@ An item right above the Teams shows its progress and lists its Work Items as bef
 
 None.
 
+### P5
+
+Outcome
+
+```text
+A refresh never asks the tracker for a parent by its key, on any level and for any tracker; a parent held by a unit on any level keeps its name and link in every list
+```
+
+#### Amendment
+
+None.
+
+### P6
+
+Outcome
+
+```text
+An item that no unit holds is not kept, also when an item of a unit names it as parent; an existing installation is cleaned at the next start or update
+```
+
+#### Amendment
+
+None.
+
+### P7
+
+Outcome
+
+```text
+An item that was once stored only as a parent and is now held by a unit behaves like any other item, also when it gets blocked
+```
+
+#### Amendment
+
+None.
+
+### P8
+
+Outcome
+
+```text
+A Linear Project names no parent
+```
+
+#### Amendment
+
+None.
+
+### P9
+
+Outcome
+
+```text
+A parent known only by its reference is a link to it in the tracker wherever a parent is shown, when the item's own link ends with the item's reference; otherwise it is plain text
+```
+
+#### Amendment
+
+None.
+
+### P10
+
+Outcome
+
+```text
+A parent whose name is known, and an item without a parent, look as before
+```
+
+#### Amendment
+
+None.
+
 ## Scope
 
 None.
@@ -97,6 +169,50 @@ P2
 P3
 
 P4
+
+#### Depends on
+
+None.
+
+#### Slice work
+
+None.
+
+### S2
+
+```text
+A refresh of an upper unit asks the tracker only for the items its query returns; the parent of an item is named only when a unit holds it, and items no unit holds are gone after an update
+```
+
+#### Promises
+
+P5
+
+P6
+
+P7
+
+P8
+
+#### Depends on
+
+None.
+
+#### Slice work
+
+None.
+
+### S3
+
+```text
+Where a parent is shown and only its reference is known, the reference links to the parent in the tracker
+```
+
+#### Promises
+
+P9
+
+P10
 
 #### Depends on
 

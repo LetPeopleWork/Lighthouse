@@ -218,6 +218,256 @@ None.
 
 None.
 
+### S2
+
+#### Targets
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/ParentFeatureRefresh\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/FeatureDownload\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/FeatureSync\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/UpperUnitRefresh\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/ParentPlacementReport\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/WorkItemsModule\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Adapters\/Persistence\/OrphanedFeatureCleanupService\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/IFeatureSource\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/IIncrementalSource\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/Jira\/JiraWorkTrackingConnector\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/AzureDevOps\/AzureDevOpsWorkTrackingConnector\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/Linear\/LinearWorkTrackingConnector\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/Csv\/CsvWorkTrackingConnector\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/UpperUnitRefreshTest\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/FeatureSyncTest\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Adapters\/Persistence\/OrphanedFeatureCleanupServiceTests\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/Jira\/JiraIncrementalSyncTest\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/Linear\/LinearWorkTrackingConnectorTest\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/WorkItemRefreshTestBuilder\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OneStructure\/ParentsComeFromTheItemsOfUnitsTest\.cs
+
+#### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifiedName~ParentsComeFromTheItemsOfUnitsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+```
+
+#### Supports
+
+None.
+
+None.
+
+None.
+
+#### Public oracle
+
+```text
+Refresh an upper unit whose items name parents that a unit holds, that no unit holds and that a unit held before, then list its items
+```
+
+```text
+The tracker is never asked for an item by the key of a parent, a parent a unit holds has its name and link, any other parent has only its reference, and no item without a unit is stored
+```
+
+```text
+A request for a parent by its key, a stored item no unit holds, or a held parent without its name
+```
+
+##### Promises
+
+P5
+
+P6
+
+P7
+
+P8
+
+#### Prefactoring
+
+None.
+
+#### Records
+
+None.
+
+### S3
+
+#### Targets
+
+Lighthouse\.Frontend\/src\/components\/Common\/ParentWorkItemCell\/parentAddress\.ts
+
+Create
+
+None.
+
+Lighthouse\.Frontend\/src\/components\/Common\/ParentWorkItemCell\/ParentWorkItemCell\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/components\/Common\/FeatureListDataGrid\/columns\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemsDialog\/workItemColumns\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/Refinement\/refinementColumns\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/metricsReport\/ItemListTable\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/components\/Common\/ParentWorkItemCell\/parentAddress\.test\.ts
+
+#### Verification
+
+```text
+pnpm --dir Lighthouse.Frontend test src/components/Common/ParentWorkItemCell
+```
+
+#### Supports
+
+Lighthouse\.Frontend\/src\/components\/Common\/ParentWorkItemCell\/ParentWorkItemCell\.test\.tsx
+
+None.
+
+None.
+
+#### Public oracle
+
+```text
+Show the parent of an item whose own link ends with its own reference, and of one whose link does not
+```
+
+```text
+The reference of the unknown parent links to the item's own address with the parent's reference in place of its own; without such an address it is plain text
+```
+
+```text
+A link to the item itself, a link built from an address that does not end with the item's reference, or no link where one can be built
+```
+
+##### Promises
+
+P9
+
+P10
+
+#### Prefactoring
+
+None.
+
+#### Records
+
+None.
+
 ## ADRs
 
 None.

@@ -210,6 +210,66 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>P5</h3>
+
+<p>Outcome</p>
+
+<p>A refresh never asks the tracker for a parent by its key, on any level and for any tracker; a parent held by a unit on any level keeps its name and link in every list</p>
+
+<h4>Amendment</h4>
+
+<p>None.</p>
+
+<h3>P6</h3>
+
+<p>Outcome</p>
+
+<p>An item that no unit holds is not kept, also when an item of a unit names it as parent; an existing installation is cleaned at the next start or update</p>
+
+<h4>Amendment</h4>
+
+<p>None.</p>
+
+<h3>P7</h3>
+
+<p>Outcome</p>
+
+<p>An item that was once stored only as a parent and is now held by a unit behaves like any other item, also when it gets blocked</p>
+
+<h4>Amendment</h4>
+
+<p>None.</p>
+
+<h3>P8</h3>
+
+<p>Outcome</p>
+
+<p>A Linear Project names no parent</p>
+
+<h4>Amendment</h4>
+
+<p>None.</p>
+
+<h3>P9</h3>
+
+<p>Outcome</p>
+
+<p>A parent known only by its reference is a link to it in the tracker wherever a parent is shown, when the item&#x27;s own link ends with the item&#x27;s reference; otherwise it is plain text</p>
+
+<h4>Amendment</h4>
+
+<p>None.</p>
+
+<h3>P10</h3>
+
+<p>Outcome</p>
+
+<p>A parent whose name is known, and an item without a parent, look as before</p>
+
+<h4>Amendment</h4>
+
+<p>None.</p>
+
 <h2>Scope</h2>
 
 <p>None.</p>
@@ -237,6 +297,46 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>P3</p>
 
 <p>P4</p>
+
+<h4>Depends on</h4>
+
+<p>None.</p>
+
+<h4>Slice work</h4>
+
+<p>None.</p>
+
+<h3>S2</h3>
+
+<p>A refresh of an upper unit asks the tracker only for the items its query returns; the parent of an item is named only when a unit holds it, and items no unit holds are gone after an update</p>
+
+<h4>Promises</h4>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<p>P7</p>
+
+<p>P8</p>
+
+<h4>Depends on</h4>
+
+<p>None.</p>
+
+<h4>Slice work</h4>
+
+<p>None.</p>
+
+<h3>S3</h3>
+
+<p>Where a parent is shown and only its reference is known, the reference links to the parent in the tracker</p>
+
+<h4>Promises</h4>
+
+<p>P9</p>
+
+<p>P10</p>
 
 <h4>Depends on</h4>
 
