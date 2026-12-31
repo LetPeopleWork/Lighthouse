@@ -50,15 +50,21 @@ export abstract class BaseSettingsPage<T> {
 		return this.page.getByRole("combobox", { name: /^Select / }).first();
 	}
 
-	async offeredConnections(): Promise<string[]> {
+	/** Opens the choice of connections and leaves it open. */
+	async openConnectionChoice(): Promise<void> {
 		await this.connectionSelect.click();
+		await this.page.getByRole("listbox").waitFor();
+	}
+
+	async offeredConnections(): Promise<string[]> {
+		await this.openConnectionChoice();
 		const names = await this.page.getByRole("option").allInnerTexts();
 		await this.page.keyboard.press("Escape");
 		return names;
 	}
 
 	async chooseConnection(name: string): Promise<void> {
-		await this.connectionSelect.click();
+		await this.openConnectionChoice();
 		await this.page.getByRole("option", { name, exact: true }).click();
 	}
 

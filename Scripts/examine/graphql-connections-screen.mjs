@@ -31,6 +31,9 @@ const { WorkTrackingSystemEditPage } = require(
 const { BoardWizard } = require(`${models}/common/BoardWizard.js`);
 
 const { BaseSettingsPage } = require(`${models}/common/BaseSettingsPage.js`);
+const { ConnectionMappingPage } = require(
+	`${models}/settings/Organization/ConnectionMappingPage.js`,
+);
 
 const page = await open(details.person);
 const list = new SystemConnectionsPage(page);
@@ -38,6 +41,7 @@ const edit = new WorkTrackingSystemEditPage(page);
 const create = new WorkTrackingSystemCreateWizard(page);
 const board = new BoardWizard(page, () => null, "Board");
 const settings = new BaseSettingsPage(page, () => null);
+const mapping = new ConnectionMappingPage(page);
 
 const keep = (text) =>
 	details.captured && appendFileSync(details.captured, `${text}\n`);
@@ -56,7 +60,9 @@ const fieldsOnThePage = () =>
 					field.labels?.[0]?.innerText ??
 					field.getAttribute("aria-label") ??
 					"(no label)";
-				const value = field.value ?? field.innerText;
+				const typed = field.value ?? field.innerText;
+				const value =
+					field.type === "password" && typed ? "(filled in)" : typed;
 				const help = field
 					.closest(".MuiFormControl-root")
 					?.querySelector(".MuiFormHelperText-root")?.innerText;
@@ -64,13 +70,13 @@ const fieldsOnThePage = () =>
 			}),
 	);
 
-const look = async (what) => {
+const look = async (what, whole = false) => {
 	const text = await pageText(page);
 	const fields = await fieldsOnThePage();
 	keep(text);
 	keep(await page.content());
 	say(`  screen, ${what} (${new URL(page.url()).pathname}):`);
-	say(`    text: ${text.slice(0, 1500)}`);
+	say(`    text: ${whole ? text : text.slice(0, 1500)}`);
 	if (fields.length > 0) say(`    fields: ${fields.join("; ")}`);
 	say(
 		`    spinners on the page: ${await page.getByRole("progressbar").count()}`,
@@ -81,15 +87,103 @@ const look = async (what) => {
 	}
 };
 
+/** Everything written anywhere on the page, the app's own bar, open choices and dialogs included. */
+const everything = async (what) => {
+	const text = oneLine(await page.locator("body").innerText());
+	keep(text);
+	keep(await page.content());
+	say(
+		`  screen, ${what} (${new URL(page.url()).pathname}), every visible text:`,
+	);
+	say(`    ${text}`);
+	const fields = await fieldsOnThePage();
+	if (fields.length > 0) say(`    fields: ${fields.join("; ")}`);
+};
+
+const rows = async () => {
+	say("  screen, the rows of the list of connections:");
+	for (const row of await list.rows.all()) {
+		say(`    | ${oneLine(await row.innerText())} |`);
+	}
+};
+
+// The app's own way of adding a connection, stopping with what the page says wherever it does not go on.
+const createThroughForm = async ({ type, method, values, name }) => {
+	await goTo(page, "/settings/system/connections/new");
+	await create.selectWorkTrackingSystemType(type);
+	await settle(page);
+	if (method) await create.selectAuthenticationMethod(method);
+	for (const [label, value] of values) {
+		await create.setWorkTrackingSystemOption(label, value);
+	}
+	await look("the form filled in", true);
+	if (await create.nextButton.isDisabled()) {
+		say('    "Next" is greyed out and cannot be pressed');
+		return;
+	}
+	await create.goToNextStep();
+	await create.validatingButton
+		.waitFor({ state: "hidden", timeout: 120000 })
+		.catch(() => {});
+	await settle(page);
+	await look('after pressing "Next", which checks what was entered', true);
+	if (await create.itemTypesHeading.isVisible()) {
+		await create.acceptTheProposedItemTypes();
+		await settle(page);
+	}
+	if (!(await create.connectionNameField.isVisible())) return;
+	await create.setConnectionName(name);
+	await create.pressCreate();
+	await settle(page);
+	await look('after pressing "Create"');
+	await goTo(page, "/settings/system/connections");
+	await rows();
+	await list.editConnection(name);
+	await settle(page);
+	await page.reload();
+	await settle(page);
+	await look(`the edit form of ${name} after a reload`, true);
+};
+
+const unitSettings = async () => {
+	say("  screen, the settings of the unit:");
+	say(
+		`    ticked work item types: ${JSON.stringify(await settings.getWorkItemTypes())}`,
+	);
+	say(`    To Do states: ${JSON.stringify(await settings.getToDoStates())}`);
+	say(`    Doing states: ${JSON.stringify(await settings.getDoingStates())}`);
+	say(`    Done states: ${JSON.stringify(await settings.getDoneStates())}`);
+};
+
 const steps = {
-	goto: async ({ path }) => goTo(page, path),
-	look: async ({ what }) => look(what),
-	rows: async () => {
-		say("  screen, the rows of the list of connections:");
-		for (const row of await list.rows.all()) {
-			say(`    | ${oneLine(await row.innerText())} |`);
-		}
+	createThroughForm,
+	everything: async ({ what }) => everything(what),
+	unitSettings,
+	openConnectionChoice: async () => settings.openConnectionChoice(),
+	confirmBoard: async () => {
+		// The settings save themselves; what the page sends and receives then tells why something was not stored.
+		page.on("response", async (answer) => {
+			const request = answer.request();
+			if (request.method() === "GET" || !/\/api\//.test(request.url())) return;
+			const body = await answer.text().catch(() => "");
+			say(
+				`    the page sent ${request.method()} ${new URL(request.url()).pathname} and received status ${answer.status()}: ${body.slice(0, 600) || "(empty)"}`,
+			);
+		});
+		await board.confirm();
+		await settle(page);
 	},
+	mappingOf: async ({ name }) => {
+		await mapping.openConnection(name);
+		await mapping.waitUntilFieldsAndWriteBackAreShown();
+	},
+	saveNewField: async ({ name, reference }) => {
+		await mapping.saveNewField(name, reference);
+		await settle(page);
+	},
+	goto: async ({ path }) => goTo(page, path),
+	look: async ({ what, whole }) => look(what, whole),
+	rows,
 	edit: async ({ name }) => {
 		await list.editConnection(name);
 		await settle(page);

@@ -2395,7 +2395,8 @@ cat > "$out/graphql-connections-show" <<EOF
 # Shows what a real Lighthouse with sign-in on does with connections over GraphQL, over REST and in the app. It starts its
 # own server with its own database and a stand-in tracker, and removes them at the end.
 # Usage: graphql-connections-show <topic>   (each topic takes a few minutes)
-#   list-and-form, rights, create-check-edit, two-editors, in-use, boards, sign-in-and-health, load-failures, rest
+#   list-and-form, rights, create-forms, create-check-edit, two-editors, in-use, boards, sign-in-and-health,
+#   load-failures, rest
 set -euo pipefail
 if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
   sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'

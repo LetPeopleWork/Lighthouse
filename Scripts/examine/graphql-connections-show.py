@@ -2,14 +2,18 @@
 
 Usage: graphql-connections-show <topic>
   list-and-form     connections of several trackers over REST, GraphQL, in the list and in the edit form; a stored
-                    secret that can no longer be read; a made-up secret searched for in every answer and page
+                    secret that can no longer be read; a made-up secret searched for in every answer and page; what the
+                    app says about the units of a connection when its additional fields change
   rights            a signed-in person without rights and the admin of one unit ask to read and change connections, for
                     a stored number and a number no connection has; a System Admin asks for that missing number
-  create-check-edit every tracker the app offers is checked, created and edited against a local stand-in; refused
-                    addresses; a changed address; an additional field the tracker does not know; a slow tracker
+  create-forms      every tracker the app offers is added through the app's own form against the stand-in: what the
+                    page says after the check, the list, the edit form after a reload
+  create-check-edit every tracker the app offers is checked, created and edited over GraphQL against a local stand-in;
+                    refused addresses; a changed address; an additional field the tracker does not know; a slow tracker
   two-editors       two saves made from the same version, without and with Premium; removing a field that is in use
   in-use            deleting a connection that a unit uses, and one that nothing uses
-  boards            the boards of a Jira stand-in over GraphQL, REST and in the picker; then the stand-in refuses
+  boards            the boards of a Jira stand-in over GraphQL, REST and in the picker, one board chosen and taken
+                    into a unit's settings; then the stand-in refuses; the boards of a CSV connection
   sign-in-and-health  starting and ending a sign-in at a tracker, health and test, over REST, GraphQL and on screen
   load-failures     the list and both forms while reads are refused or held back, Retry, a number no connection has
   rest              the REST addresses: status, body, and whether the published API description marks them deprecated
@@ -73,6 +77,7 @@ TEST = f"mutation TestConnection($id: Int!) {{ testConnection(id: $id) {{ {HEALT
 class Tracker(BaseHTTPRequestHandler):
     """A stand-in for a tracker. How it behaves is set by the topic."""
     delay, refuse, seen = 0, None, []
+    holds_an_item = False
     unknown_fields = True
 
     def answer(self):
@@ -108,7 +113,10 @@ class Tracker(BaseHTTPRequestHandler):
         elif path.endswith("/issuetype"):
             body = [{"id": "1", "name": "Story"}, {"id": "2", "name": "Bug"}]
         elif "/search" in path or path.endswith("/issue"):
-            body = {"issues": [], "isLast": True, "total": 0, "startAt": 0, "maxResults": 50}
+            items = [{"id": "1", "key": "STAND-1", "fields": {
+                "summary": "A made-up item", "created": "2026-01-05T09:00:00.000+0000", "updated": "2026-01-06T09:00:00.000+0000",
+                "issuetype": {"id": "2", "name": "Bug"}, "status": {"id": "2", "name": "In Progress"}, "labels": []}}] if Tracker.holds_an_item else []
+            body = {"issues": items, "isLast": True, "total": len(items), "startAt": 0, "maxResults": 50}
         data = json.dumps(body).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
@@ -293,7 +301,21 @@ def topic_list_and_form(app):
     it.gql(it.alex, ONE, {"id": made[0]}, cut=2500)
     it.send(it.alex, CONNECTIONS, cut=3000)
     it.screen(goto(LIST), ["rows"], goto(form(made[0])), look("edit form with the unreadable secret"))
+    shown_units_of_a_connection(it, made[1])
     it.search_for_secrets()
+
+
+def shown_units_of_a_connection(it, number):
+    say("\n== 5. What the app says about the units of a connection, when its additional fields change")
+    for level in (1, 2):
+        unit = min(it.at.units[level])
+        it.app.sql('UPDATE "Units" SET "WorkTrackingSystemConnectionId"=? WHERE "Id"=? AND "LevelId"=?', (number, unit, level))
+        say(f"In the database, the unit '{it.at.units[level][unit]}' (level {level}) was put on 'Stand-in Azure DevOps'.")
+    say(f"  GraphQL says it is used by: {it.one(number)['usedBy']}")
+    it.screen(goto("/settings/organization/connection-mapping"), ["mappingOf", {"name": "Stand-in Azure DevOps"}],
+              ["everything", {"what": "Connection mapping of 'Stand-in Azure DevOps'"}],
+              ["saveNewField", {"name": "A new field", "reference": "Custom.NewField"}],
+              look("after saving a new additional field"))
 
 
 def topic_rights(app):
@@ -337,11 +359,33 @@ def topic_rights(app):
     it.gql(it.sam, "{ connectionChoices { options { key } } }", what="asking a choice for its options: ")
     it.gql(it.sam, "{ connectionChoices { signIn { method } usedBy { leafUnits } } }", what="asking a choice for sign-in and usage: ")
     it.send(it.sam, CONNECTIONS, cut=2000)
-    it.screen(goto(f"/levels/1/units/{unit}/settings"), look("the settings of the unit, as Sam"), ["offeredConnections"], person=it.sam)
+    it.screen(goto(f"/levels/1/units/{unit}/settings"), ["everything", {"what": "the settings of the unit, as Sam"}],
+              ["openConnectionChoice"], ["everything", {"what": "the same with the choice of connections open"}], person=it.sam)
+    it.screen(goto(f"/levels/1/units/{unit}/settings"), ["offeredConnections"], person=it.sam)
     say(f"\n== Alex, System Admin, asks for {MISSING}, which no connection has")
     for query, variables in tries(MISSING):
         if variables and MISSING in (variables.get("id"), variables.get("connectionId"), variables.get("connection", {}).get("id")):
             it.gql(it.alex, query, variables, cut=400)
+
+
+def topic_create_forms(app):
+    it = Instance(app)
+    for template, method in list(it.offered()):
+        tracker = template["workTrackingSystem"]
+        values = {option["key"]: option["value"] for option in it.options_for(template, method)}
+        of_method = {option["key"]: option.get("displayName") or option["key"] for option in method.get("options") or []}
+        filled = [[label, values[key]] for key, label in of_method.items() if values[key]]
+        filled += [[option["key"], values[option["key"]]] for option in template.get("options") or []
+                   if option["key"] not in of_method and not option.get("isOptional") and values[option["key"]]]
+        methods = template.get("availableAuthenticationMethods") or []
+        other_than_first = methods and method["key"] != methods[0]["key"]
+        say(f"\n== {tracker}: added through the app's form, signing in with {method['key']}; "
+            f"address fields hold {STAND_IN}, secrets are made up")
+        Tracker.seen = []
+        it.screen(["createThroughForm", {"type": template["name"].removeprefix("New ").removesuffix(" Connection"),
+                                         "method": method["displayName"] if other_than_first else None,
+                                         "values": filled, "name": f"Form {tracker}"}])
+        say(f"    the stand-in was asked: {Tracker.seen[:6]}")
 
 
 def topic_create_check_edit(app):
@@ -461,6 +505,8 @@ def topic_in_use(app):
 def topic_boards(app):
     it = Instance(app)
     number = it.make("Jira", "Stand-in Jira")
+    Tracker.holds_an_item = True
+    say("The stand-in answers every search with one item, of type Bug in status In Progress.")
     for refuse in (None, 403):
         Tracker.refuse, Tracker.seen = refuse, []
         say(f"\n== The stand-in {'refuses every request with status 403' if refuse else 'has two boards, Alpha and Bravo'}")
@@ -469,11 +515,28 @@ def topic_boards(app):
         it.gql(it.alex, BOARD, {"id": number, "board": "1"})
         it.send(it.alex, f"/api/latest/wizards/{number}/boards/1")
         say(f"  the stand-in was asked: {Tracker.seen}")
-        it.screen(goto(f"/levels/1/units/{min(it.at.units[1])}/settings"), ["chooseConnection", {"name": "Stand-in Jira"}],
+        unit = min(it.at.units[1])
+        it.app.sql('UPDATE "Units" SET "CycleTimeDefinitions"=?, "EstimationAdditionalFieldDefinitionId"=NULL WHERE "Id"=? AND "LevelId"=1',
+                   ("[]", unit))
+        say(f"In the database, the named cycle times and the estimation field of the unit '{it.at.units[1][unit]}' were removed. Both belong "
+            "to the demo data: the cycle times name its states, the field is one of its connection, and the unit's settings are not "
+            "saved on another board and connection while they are set.")
+        taken_over = [["offeredBoards"], ["board", {"name": "Alpha board"}], ["wait", {"seconds": 3}],
+                      look("after choosing Alpha board"), ["confirmBoard"], ["wait", {"seconds": 8}],
+                      ["look", {"what": "the settings of the unit after Confirm", "whole": True}], ["unitSettings"],
+                      ["reload"], ["wait", {"seconds": 3}],
+                      ["look", {"what": "the settings of the unit after a reload", "whole": True}], ["unitSettings"]]
+        it.screen(goto(f"/levels/1/units/{unit}/settings"), ["chooseConnection", {"name": "Stand-in Jira"}],
                   ["openBoards", {"tracker": "Jira"}], ["wait", {"seconds": 3}], look("the board picker"),
-                  *([] if refuse else [["offeredBoards"], ["board", {"name": "Alpha board"}], ["wait", {"seconds": 3}],
-                                       look("after choosing Alpha board")]))
+                  *([] if refuse else taken_over))
+        if not refuse:
+            say("  over REST, the settings of that unit as they are stored now:")
+            it.send(it.alex, f"/api/latest/levels/1/units/{unit}/settings", cut=2500)
     Tracker.refuse = None
+    say("\n== A connection whose tracker has no boards (CSV)")
+    csv = it.make("Csv", "CSV without boards")
+    it.gql(it.alex, BOARDS, {"id": csv})
+    it.send(it.alex, f"/api/latest/wizards/{csv}/boards")
 
 
 def topic_sign_in_and_health(app):

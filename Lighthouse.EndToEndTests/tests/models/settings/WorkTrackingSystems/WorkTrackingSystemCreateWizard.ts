@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { LighthousePage } from "../../app/LighthousePage";
 import type { OverviewPage } from "../../overview/OverviewPage";
 
@@ -56,10 +56,33 @@ export class WorkTrackingSystemCreateWizard {
 		await dialog.waitFor({ state: "hidden" });
 	}
 
-	async create(): Promise<OverviewPage> {
+	/** Stands on the first steps only; it cannot be pressed while something required is empty. */
+	get nextButton(): Locator {
+		return this.page.getByRole("button", { name: "Next", exact: true });
+	}
+
+	/** The Next button while the tracker is being asked whether the entered details work. */
+	get validatingButton(): Locator {
+		return this.page.getByRole("button", { name: "Validating..." });
+	}
+
+	get itemTypesHeading(): Locator {
+		return this.page.getByRole("heading", { name: "Item types per level" });
+	}
+
+	get connectionNameField(): Locator {
+		return this.page.getByLabel("Connection Name");
+	}
+
+	/** Presses Create and leaves what follows to the caller: a refused save keeps the wizard open. */
+	async pressCreate(): Promise<void> {
 		await this.page
 			.getByRole("button", { name: "Create", exact: true })
 			.click();
+	}
+
+	async create(): Promise<OverviewPage> {
+		await this.pressCreate();
 		// The app leaves the wizard for System, Connections only once the connection is saved; moving on sooner cancels the save.
 		await this.page.waitForURL(
 			(url) => url.pathname === "/settings/system/connections",

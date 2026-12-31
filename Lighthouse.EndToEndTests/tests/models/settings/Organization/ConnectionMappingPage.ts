@@ -66,6 +66,17 @@ export class ConnectionMappingPage {
 		});
 	}
 
+	/** Fills the dialog for a new Additional Field and presses Save. A connection in use asks about its units next. */
+	async saveNewField(displayName: string, reference: string): Promise<void> {
+		await this.additionalFields
+			.getByRole("button", { name: "Add Field" })
+			.click();
+		const dialog = this.page.getByRole("dialog");
+		await dialog.getByLabel("Display Name").fill(displayName);
+		await dialog.getByLabel("Field Reference").fill(reference);
+		await dialog.getByRole("button", { name: "Save", exact: true }).click();
+	}
+
 	/** The box of one level, named by its unit word: its types, its defaults and what it writes back. */
 	levelBox(unitSingular: string): Locator {
 		return (
