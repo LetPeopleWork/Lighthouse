@@ -11,7 +11,7 @@ This repo is public. Do not write customer, partner or reporter names into this 
 ## Where we stand (2026-12-31)
 
 DISCUSS, DESIGN and DEVOPS are done for F1 to F3; F4 is an outline and has left this Epic (D35). The documents are on `main`.
-The maintainer started DELIVER on 2026-12-31. First is F1 (Story #6979), with the `standard` profile (D34). It has no UI to sketch. The F1 design was reviewed again on 2026-12-28 and corrected; the F2 and F3 fixes were not reviewed again.
+The maintainer started DELIVER on 2026-12-31. F1 (Story #6979) was built the same day as a proof of concept (D37): the backfill, the checker and a skill are on `main` of `kanban-as-code`, and the cards are in `lighthouse-backlog`. Not built: the pre-commit hook and the repair skill (D32). Next is F2, on the full route. The F1 design was reviewed again on 2026-12-28 and corrected; the F2 and F3 fixes were not reviewed again.
 
 ## The request, unchanged
 
@@ -92,6 +92,10 @@ Added by the maintainer on the same day:
 | D33 | (2026-12-28) Kanban as Code stays **hidden in Lighthouse** until v1 of the standard is settled: we test and extend it internally first. A server setting, `Preview__KanbanAsCode`, switches it on. It is off in every published build, `dev-latest` included, and on in a local development run. Our own instances set it in their docker command. No docs, screenshots, release notes, website line or usage-data event until then. |
 | D34 | (2026-12-28) F1 will be delivered with the `standard` rigor profile for all five slices. Its tools stay in the public `kanban-as-code` repo. Work there happens on `main`, as in Lighthouse, without a branch. |
 | D35 | (2026-12-31) The switch away from ADO (F4, Story #6982) is **not part of this Epic**. The Story has no parent now. The maintainer starts it later, once they are happy with F1 to F3. Until then ADO stays the source of truth. |
+| D36 | (2026-12-31) A re-run of the backfill never loses what did not come from ADO. ADO wins for the fields it supplies. Fields a person added to a card stay, and cards created by hand are never touched. What a stopped run left behind is set aside, not thrown away. A card is deleted only if it came from ADO and its item is Removed there. This replaces A12 and the part of SP1 and SP3 that says otherwise. |
+| D37 | (2026-12-31) The tools in `kanban-as-code` start as a **proof of concept**: they must work, but they will change, so they are written directly, without nwdes, oracles, reviews and EXAMINE. This replaces the profile of D34 for F1. What we build **in Lighthouse** (F2 and Story #6983) stays production ready and takes the full route. |
+| D38 | (2026-12-31) F3 (Story #6981) first keeps **both** up to date, ADO and the cards, because we use both for some time. ADO stays the driver. With the switch (Story #6982) this changes to `lighthouse-backlog` only. This replaces the trial workflow of Q5. |
+| D39 | (2026-12-31, proposed) Attachments above 5 MB can stay in ADO and are only linked; the mapping lists them. Five files of two items are left there, which brings the attachments from 94 MB to about 20 MB. |
 
 Carried over from today's rules: **only the maintainer moves an Epic.** Nothing in this Epic changes that.
 
@@ -261,8 +265,8 @@ DESIGN: `f3-nwave-moves-cards/design.md`.
 | F3-S2 | Starting an nwdes feature moves its card to Implementation, pushing moves it to Verification, and green CI moves it to Done. | M |
 | F3-S3 | An agent asked to break an Epic down reads the definition of value and proposes Features that fit it. | S |
 
-Until F4, a card moved by F3 would be overwritten by the next backfill, because ADO is still the source of truth. F3 is
-therefore tried on a separate trial workflow with its own key and folder, which the backfill never touches (Q5).
+Until F4, ADO is the driver and nWave keeps both up to date (D38). The next backfill brings a card back in line with ADO, so
+a move that only one of the two got is repaired and not lost.
 
 ### F4. Switch away from ADO (Story #6982, not in this Epic, D35)
 
@@ -357,7 +361,7 @@ Known gap that we do not solve here: the standard says whether a card is blocked
 | Q2 | Answered: see D22. | | | |
 | Q3 | Answered: see D18. | | | |
 | Q4 | Answered: see D17. | | | |
-| Q5 | How is F3 tried before the switch? | On a trial workflow with its own key, for example `LHT`, holding copies of this Epic's Features | Maintainer | F3 |
+| Q5 | Answered: see D38. | | | |
 | Q6 | Answered: see D13. | | | |
 | Q12 | Answered: see D20. | | | |
 | Q7 | Answered: the backfill tool lives in the public `kanban-as-code` repo under `tools/`, with nothing Lighthouse-specific in it. It is a tool, not a change to the standard, so D10 still holds. Our mapping and the cards live in `lighthouse-backlog`. | | | |

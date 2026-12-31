@@ -1,6 +1,7 @@
 # Design F3: nWave moves the cards
 
-Story #6981. Decisions are in `../feature-delta.md`. Status: proposed, 2026-12-24. No change to the Lighthouse app.
+Story #6981. Decisions are in `../feature-delta.md`. Status: proposed, 2026-12-24. **To be revised for D38 before F3 starts:** nWave first
+moves the item in ADO and the card, instead of a trial workflow (DF3, DF8 and the last lines below). No change to the Lighthouse app.
 
 ## Pieces
 

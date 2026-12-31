@@ -1,6 +1,8 @@
 # Design F1: ADO backfill and card checker
 
-Part of Epic #6427. Decisions D1 to D34 are in `../feature-delta.md`. Status: proposed, 2026-12-24.
+Part of Epic #6427. Decisions D1 to D34 are in `../feature-delta.md`. Status: built on 2026-12-31 as a proof of concept (D37). Where D36 and this document differ, D36 and the
+tool are right: a re-run keeps hand-made cards, fields a person added, and text below `<!-- keep -->`. The model in `models/`
+still describes the exact copy from before D36.
 
 **Paradigm:** Python, small pure functions with thin edges, as in the existing `backfill-from-git.py`.
 **Lighthouse code:** none changes. ADR-270 stays as it is.
