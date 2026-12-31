@@ -408,6 +408,15 @@ The whole-candidate review asked for this map. No row was lost.
 - **E14 was worded wrongly by the host:** it said the settings of a unit show the tracker of a connection. They always listed the name only, and P10 does not ask for the tracker. The examiner classed it `expectation_defect`; E19 replaces it.
 - **Seen on the way, older than this Story, not changed:** REST answers 500 when asked for the boards of a CSV connection (GraphQL answers `NO_BOARDS`).
 
+### Second EXAMINE (2026-12-31): rejected, without a defect to fix in the code
+
+E7, E8 and E13 are met now. E9 is unmet only in the part the maintainer accepted. Open:
+
+- **E1, classed as a violation:** for the same stored secret REST says `Envelope` and GraphQL says `STORED`. That is on purpose: P3 lets an answer say only that a secret is stored or cannot be read, and `Envelope` names how it is encrypted. "The same options as REST" in E1 is wider than the promise.
+- **E18, a second gap:** the REST address for connection health is not in the published API description, neither before this Story nor now, because it has no `v1` address. So its deprecated mark cannot be seen there, although the code sets it.
+- **E19:** nobody had seen the admin of a unit choose and save a connection. The `rights` topic shows it now: chosen, saved, still there after a reload, and stored.
+- The admin of a unit does not get the board picker; only a System Admin does, as before.
+
 ### Real trackers (maintainer, 2026-12-30)
 
 - **The existing Playwright specs that use a live tracker are the proof for real trackers**, not the OAuth one: `ado`, `jira`, `linear`, `servicenow`, and `csv` with them. The page objects

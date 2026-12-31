@@ -1754,7 +1754,7 @@
 "C": 3,
 "D": 15,
 "E": 19,
-"F": 954,
+"F": 978,
 "K": 17,
 "L": 6,
 "P": 14,
@@ -7883,9 +7883,12 @@
 },
 "examination": {
 "E1": {
-"class": "observation_gap",
+"class": "product_violation",
 "observations": [
-"F921"
+"F955",
+"F956",
+"F957",
+"F958"
 ],
 "verdict": "unmet"
 },
@@ -7908,11 +7911,12 @@
 "verdict": "met"
 },
 "E13": {
-"class": "observation_gap",
 "observations": [
-"F932"
+"F970",
+"F971",
+"F972"
 ],
-"verdict": "unmet"
+"verdict": "met"
 },
 "E15": {
 "observations": [
@@ -7935,7 +7939,24 @@
 "E18": {
 "class": "observation_gap",
 "observations": [
-"F937"
+"F973",
+"F974",
+"F975",
+"F976"
+],
+"verdict": "unmet",
+"waiver": {
+"by": "F948",
+"coverage": "F954",
+"reason": "F953",
+"waived_at": "F952"
+}
+},
+"E19": {
+"class": "observation_gap",
+"observations": [
+"F977",
+"F978"
 ],
 "verdict": "unmet"
 },
@@ -7971,25 +7992,42 @@
 "verdict": "met"
 },
 "E7": {
-"class": "observation_gap",
 "observations": [
-"F927"
+"F959",
+"F960",
+"F961",
+"F962",
+"F963",
+"F964",
+"F965",
+"F966"
 ],
-"verdict": "unmet"
+"verdict": "met"
 },
 "E8": {
-"class": "product_violation",
 "observations": [
-"F928"
+"F961",
+"F962",
+"F963",
+"F964",
+"F967",
+"F966"
 ],
-"verdict": "unmet"
+"verdict": "met"
 },
 "E9": {
 "class": "observation_gap",
 "observations": [
-"F929"
+"F968",
+"F969"
 ],
-"verdict": "unmet"
+"verdict": "unmet",
+"waiver": {
+"by": "F948",
+"coverage": "F951",
+"reason": "F950",
+"waived_at": "F949"
+}
 }
 },
 "expectations": {
@@ -9070,17 +9108,12 @@
 "F924": "list-and-form topic, secret check: a made-up secret saved via CreateConnection and EditConnection is found in no captured REST or GraphQL answer (success or refusal) and in no app page text or HTML (about 214104 characters searched). GraphQL shows secretState STORED with value null. Fragments of the stored form were also found nowhere.",
 "F925": "list-and-form topic, unreadable secret: after one character of the Stand-in Jira stored secret was altered in the database, GraphQL shows secretState UNREADABLE value null; the edit form says the secret cannot be read with the current encryption key and asks to enter it again; no part of the secret or its stored form appears in any captured answer or page. Other causes of unreadable secrets not tested.",
 "F926": "in-use topic: demo CSV connection 1886 is used by 2 leaf units and 6 upper units. GraphQL deleteConnection answers refusal IN_USE with message Cannot delete this connection because it is currently used by one or more teams or portfolios. REST DELETE answers 409 with the same sentence. App confirm dialog shows the sentence; the connection stays in the list and its usage is unchanged. Unused connection 1887 was deleted after confirm. The refusal text gives no step to free the connection.",
-"F927": "create-check-edit topic, CRUD over GraphQL: create, check (CSV and Jira), edit name and read back worked for AzureDevOps, Jira, Linear, CSV and ServiceNow. App list shows renamed names after edits. App new-connection page offers five types (AzureDevOps, Jira, Linear, Csv, ServiceNow). CSV check answers valid. Jira check against the stand-in answers valid. App forms were used for Jira edit and list reads only; create and check through app forms for each tracker were not captured.",
-"F928": "create-check-edit topic, refusals: Jira stand-in answering 401 or 403 gives checkConnection authentication_failed, message Authentication failed for Jira with the connection sign-in details, technicalDetails Jira returned 401 Unauthorized, field Api Token; edit-form Save shows the same sentence and detail, and the changed name was not stored. Refused address 127.0.0.1:1 gives connection_failed, message Could not reach Jira with the provided URL, technicalDetails Connection refused, field Jira Url. Linear refused address gives validation_failed with technicalDetails Connection refused (127.0.0.1:1). AzureDevOps check against the reachable stand-in answers validation_failed with message Connection validation failed due to an unexpected error, technicalDetails null, field null; the stand-in received no request, so no tracker reason is shown.",
-"F929": "create-check-edit topic, address change: Jira edit with a changed address and empty API Token answers refusal SECRET_NEEDED with message Enter the secret again to save this connection. The form shows The address changed. Enter the API Token again, Save greyed out; old secret not reused. Sign-out of a signed-in connection after an address change was not observed: no signed-in connection could be made without a real tracker.",
 "F93": "Without the right every entry answers not-allowed for a stored and for a missing connection; with it a missing one is not-found.",
 "F930": "two-editors topic, concurrency: a second save from the same version is refused CHANGED_MEANWHILE for EditConnection, SaveAdditionalFields and SaveWriteBackMappings, with message This connection was changed by someone else since you opened it. The first persons name, added field and mapping remain stored (GraphQL read). Simultaneous saves not tested.",
 "F931": "two-editors topic, Premium and licence: with Premium, removing a field used by a write-back mapping answers FIELD_IN_USE naming the field, nothing saved, field remains. Jira unknown reference customfield_nobody_knows (create-check-edit topic) gives NOT_ACCEPTED naming the field and listing the link types the Jira defines. The licence row was then removed from LicenseInformation; SaveAdditionalFields and SaveWriteBackMappings answer NOT_PREMIUM with message Your current plan does not include this change, nothing stored. No old-version comparison exists.",
-"F932": "boards topic: GraphQL boards and REST wizards boards return the same Alpha board id 1 and Bravo board id 2; board detail (query, to do, doing, done states) identical in GraphQL and REST. App board picker lists Alpha board and Bravo board; choosing Alpha shows Board Information with the same query and states; captured screens end before Confirm, so the fill of unit settings after Confirm was not captured. Stand-in 403: GraphQL boards refusal board_list_unreadable with message Lighthouse could not read the boards from Jira 403 Forbidden; app picker shows that message with Retry. Tracker without boards (NO_BOARDS) not tested.",
 "F934": "sign-in-and-health topic: startTrackerSignIn and REST connect give an Atlassian authorization URL with redirect_uri plain http localhost 5311. endTrackerSignIn gives no refusal; the connection then reads signIn needsReconnect true, grantedRights null; app list shows the Reconnect required banner. Health: REST connectionhealth and GraphQL connectionHealth agree; testConnection HEALTHY with stand-in 200 and AUTHENTICATION_FAILED with stand-in 401, same message as REST; app badge Stand-in Jira (Authentication failed). No consent callback and no real signed-in state observed.",
 "F935": "load-failures topic: list read answered 500 shows Could not load the Work Tracking Systems with Retry; Retry after requests allowed loads the list. Edit form 500 shows Could not load this connection with Try again; new-connection page 500 shows The connection form couldnt be loaded with Retry; both recover on retry. Missing id 987654 edit form shows This connection no longer exists. Held answers show a spinner, then data.",
 "F936": "slow stand-in topic: stand-in waits 35 s before each answer, connection time limit 100 s: checkConnection valid after 70.0 s; boards list Alpha and Bravo after 35.0 s; testConnection HEALTHY after 70.0 s. No cut-off observed. Limits below 35 s and proxies in front of a real installation not tested.",
-"F937": "rest topic: REST CSV connection created and edited; validate answers valid; additional-fields and write-back-mappings PUT answer 200 with new concurrency token; REST boards, board detail, connectionhealth and health test give the same states as GraphQL; REST missing id answers 404 problem json; REST as Sam answers 403. Published swagger marks deprecated true for every connection address (list, supported, summary, validate, one connection, fields, mappings, boards, oauth connect and disconnect); oauth callback deprecated false. No capture of the old version exists, so same shape, status and refusals as before cannot be compared.",
 "F94": "each entry as a reader",
 "F947": "The admin of a unit can choose a connection in the unit's settings, where it is listed by name as before; over GraphQL the choice carries name and tracker. Neither gives options, sign-in state or usage for it.",
 "F948": "Benjamin Huser-Berta (maintainer)",
@@ -9091,8 +9124,32 @@
 "F952": "2026-12-31T14:46:51Z",
 "F953": "No recording of the old version's REST answers exists, so 'as before' cannot be compared. The maintainer accepted this gap on 2026-12-31.",
 "F954": "The examiner saw the REST addresses answer, refuse and carry the deprecated mark, and a CSV connection created over REST. The API contract check in CI compares the published description.",
+"F955": "list-and-form capture: REST list and GraphQL connections list agree for CSV connection 1886 on name Demo Data CSV Connector, tracker Csv, and on every option key and value in the visible part of the answer (Delimiter, Date Time Format, Tag Separator, column names, Synthesize State Journey True). Additional field Story Points appears in both. Units: REST usedBy teams 2 and portfolios 6, GraphQL usedBy leafUnits 2 and upperUnits 6, the same counts.",
+"F956": "list-and-form capture, Stand-in Jira 1887 same time, before the secret was damaged: REST option Api Token value empty with secretState Envelope; GraphQL option Api Token value null with secretState STORED. Name, tracker, Jira Url and Username and Request Timeout and Issues Per Request match. Additional field Flagged in both REST additionalFieldDefinitions and GraphQL additionalFields. The same secret is labelled differently by the two surfaces.",
+"F957": "list-and-form capture: after one stored character of the Stand-in Jira secret was changed in the database, GraphQL shows secretState UNREADABLE with value null. The edit form shows This secret cannot be read with the current encryption key. Enter it again. The navigation health shows Stand-in Jira Authentication failed. The made-up secret text was found nowhere in the captured REST, GraphQL or page text.",
+"F958": "list-and-form capture, usage change: Team Zenith (leaf unit) and a level 2 unit were put on Stand-in Azure DevOps in the database. GraphQL usedBy reads leafUnits 1 upperUnits 1. Saving a new additional field on Connection mapping opens the dialog Update 1 Team and 1 Portfolio? which matches the counts. The connection mapping page shows no per-connection list of the units themselves.",
+"F959": "create-forms capture (declared command graphql-connections-show create-forms, stand-in Jira/ADO/Linear/CSV/ServiceNow on 127.0.0.1:5312): Jira created through the app form (check passed, Next showed item types, Create listed Form Jira); reload of its edit form shows Jira URL, Username (Email), Request Timeout 100, Issues Per Request 1000, API Token empty with no secret shown.",
 "F96": "connectionChoices as a scoped admin",
+"F960": "create-forms capture: CSV created through the app form (New Csv Connection, Create) and listed as Form Csv; reload of its edit form shows Delimiter, Date Time Format, Tag Separator, all column names and Synthesize State Journey False.",
+"F961": "create-forms capture: AzureDevOps form, Personal Access Token, Organization URL http://127.0.0.1:5312. Next refused on the form: 'Connection validation failed due to an unexpected error.' then reason 'Basic authentication requires a secure connection to the server.' Connection not saved; no stand-in request reached it.",
+"F962": "create-forms capture: Linear form, API Key. Next refused on the form: 'Could not validate the Linear connection with the provided settings.' reason 'Connection refused (127.0.0.1:1)'. The form has no address field, so this reason names an address the user did not enter. Connection not created in the form.",
+"F963": "create-forms capture: ServiceNow form, instance URL 127.0.0.1:5312. Next refused on the form with 'The credential authenticated, but the table task returned no visible rows' and the stand-in empty-table reason. Connection not created in the form.",
+"F964": "create-check-edit capture over GraphQL, per tracker check then create then edit name then read back: AzureDevOps check validation_failed (technicalDetails Basic authentication requires a secure connection), create id 1887 ok, rename ok, read back shows renamed name and Personal Access Token secretState STORED. Jira check valid, create 1888, rename, read back ok, Api Token STORED. Linear check validation_failed (Connection refused 127.0.0.1:1), create 1889 ok, rename, read back ok, ApiKey STORED. CSV check valid, create 1890, rename, read back ok. ServiceNow check no_records_visible with reason text, create 1891, rename, read back ok, Password STORED.",
+"F965": "create-check-edit capture: the app new-connection page offers exactly five types: New AzureDevOps Connection, New Jira Connection, New Linear Connection, New Csv Connection, New ServiceNow Connection. The connection list after the GraphQL edits shows the renamed names.",
+"F966": "create-check-edit capture: CreateConnection over GraphQL and REST stored connections with no passing check (ADO 1887 after a failed check; Jira 1893 after a 403 check; REST POST Jira 1894). Checks themselves store nothing.",
+"F967": "create-check-edit capture, refused check: Jira connection 1892 on stand-in answering 401 then 403: checkConnection authentication_failed, message Authentication failed for Jira. Check all of this connection's sign-in details, technicalDetails Jira returned 401 Unauthorized, field Api Token. Unreachable address 127.0.0.1:1: connection_failed, technicalDetails Connection refused. Edit form Save after the 401 showed the same message and reason on the form; the connection name stayed For failures afterwards.",
+"F968": "create-check-edit capture, address change: Jira 1892 edited to http://localhost:5312 with an empty secret: refusal reason SECRET_NEEDED, message Enter the secret again to save this connection. The edit form shows The address changed. Enter the API Token again., API Token field empty, Save greyed out. The stored secret was not sent or reused for the new address.",
+"F969": "create-check-edit capture: no signed-in connection was made in these topics. The sign-out of a connection signed in at a real tracker, and the state after an address change of a signed-in connection, were not observed.",
 "F97": "each entry with an id by a System Admin for a missing number",
+"F970": "boards capture (Stand-in Jira 1887, boards Alpha and Bravo): GraphQL boards and REST wizards boards list both answer Alpha board id 1 and Bravo board id 2. The app board picker offers Alpha board and Bravo board.",
+"F971": "boards capture, chosen board: GraphQL board 1 returns dataRetrievalValue (project = STAND AND issuetype = Story), workItemTypes Bug, toDoStates Open, doingStates In Progress, doneStates Closed; REST wizards board 1 the same. After Confirm the app settings show that JQL and states Open, In Progress, Closed; the PUT of the unit answered 200 and REST GET of the unit settings shows the same values after the save and after a reload.",
+"F972": "boards capture, refused tracker (stand-in answers 403): GraphQL boards refusal board_list_unreadable with message Lighthouse could not read the boards from Jira: 403 Forbidden. Check the connection's URL and sign-in details, then try again. REST wizards boards answered 400 JSON with the same code and message. The app board picker shows that same reason with Retry and Cancel; Retry button present, not pressed. Board read GraphQL board_unreadable and REST 400 with the same reason.",
+"F973": "boards capture, tracker without boards (CSV connection 1888): GraphQL boards refusal NO_BOARDS with message The tracker of this connection has no boards. REST GET wizards 1888 boards answered HTTP 500 with the application HTML page as body, not a JSON refusal. Only one REST answer for this case was captured; no earlier capture exists to compare.",
+"F974": "rest capture: REST addresses answered with their shapes and statuses: list 200, supported 200, summary 200, additional-fields GET and PUT 200 with concurrencyToken, write-back-mappings GET and PUT 200, wizards boards 200 list and board 1, connectionhealth list 200 and POST test 200, PUT 200, DELETE 200 as System Admin. A CSV connection was created over REST POST and listed. Unknown id 987654 answered 404 problem JSON on connection, additional-fields and boards. As Sam with no rights the REST list and DELETE answered 403 with an empty body.",
+"F975": "rest capture, published API description (swagger v1): every listed v1 connection address is deprecated=True: connections list, supported, summary, validate, POST create, GET PUT DELETE by id, additional-fields GET PUT, write-back-mappings GET and PUT, wizards boards GET and board GET, oauth connect and disconnect deprecated=True. The oauth callback is deprecated=False. No connection health address appears in the captured list; the captured list does not show whether a v1 health address exists or is marked.",
+"F976": "rights capture, E18 limit: the earlier version was not captured, so the comparison of REST answers with the old version, including the 500 page for the CSV boards case, cannot be made from this run.",
+"F977": "rights capture, Sam as admin of unit Team Zenith (level 1): every connection operation again answered not-allowed for stored and missing numbers, same text, no stand-in request. The connection choice in the unit settings lists Demo Data CSV Connector and Stand-in Jira by name. The settings page as Sam shows no options, sign-in state or usage of any connection. GraphQL connectionChoices returns id, name, tracker and highestPlace. Asking options, signIn or usedBy on a choice is refused by the schema with field does not exist. REST list answered 403 for Sam.",
+"F978": "rights capture, E19 limit: as the unit admin only the connection list of the unit settings was opened. No connection was selected and saved by the unit admin, so the choice and its saving as the unit admin were not observed.",
 "F98": "The entries and the kinds of caller are a closed set.",
 "F99": "No answer, error or log line holds a stored or typed secret."
 },
