@@ -1,3 +1,4 @@
+using System.Globalization;
 using Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards;
 using static Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards.CardTexts;
 
@@ -47,6 +48,15 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
             Assert.That(Refused($"id: LH1-1\ntitle: A\nstatus: next\ntransitions:\n  - {{ to: next, at: '{at}' }}").Reason, Is.EqualTo($"'{at}' is not a time with a time zone"));
         }
 
+        [TestCase("2026-11-02T09:00:07.1234567+01:00:30", "2026-11-02T07:59:37.1234560Z", TestName = "A time is read with its seconds, to the microsecond, and with the seconds of its zone")]
+        [TestCase("0001-01-01T00:00:00Z", "0001-01-01T00:00:00.0000000Z", TestName = "The first time there is counts as a time")]
+        public void ATime_IsReadToItsLastPart(string at, string utc)
+        {
+            var card = Accepted($"id: LH1-1\ntitle: A\nstatus: next\ntransitions:\n  - {{ to: next, at: '{at}' }}");
+
+            Assert.That(card.Created.ToString("O", CultureInfo.InvariantCulture), Is.EqualTo(utc));
+        }
+
         [TestCase("https://example.test/items/1", "https://example.test/items/1")]
         [TestCase("http://example.test/items/1", "http://example.test/items/1")]
         [TestCase("javascript:alert(1)", null)]
@@ -80,10 +90,48 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
             Assert.That(card.Dependencies, Is.Empty);
         }
 
-        [Test]
-        public void ASingleLabel_CountsAsAListOfOne()
+        [TestCase("labels: web", TestName = "A single label counts as a list of one")]
+        [TestCase("labels: [web, '']", TestName = "An empty label is left out")]
+        public void TheLabels_AreTheTextsThereAre(string labels)
         {
-            Assert.That(CardWith("labels: web").Labels, Is.EqualTo((string[])["web"]));
+            Assert.That(CardWith(labels).Labels, Is.EqualTo((string[])["web"]));
+        }
+
+        [Test]
+        public void ATitleThatYamlTakesForAList_IsShownAsItWasTyped()
+        {
+            var card = Accepted("id: LH1-1\ntitle: [Export, { as: csv, for: reports }]\nstatus: next\ntransitions: [{ to: next, at: 2026-11-02T09:00:00Z }]");
+
+            Assert.That(card.Title, Is.EqualTo("[Export, {as: csv, for: reports}]"));
+        }
+
+        private static IEnumerable<TestCaseData> WhatCanBeWrong()
+        {
+            const string Named = "id: LH1-1\ntitle: A\n";
+            const string Moved = "transitions: [{ to: next, at: 2026-11-02T09:00:00Z }]";
+            var aHundredSigns = new string('x', 100);
+
+            yield return Row("no header", "Only prose.", "no header");
+            yield return Row("no ID", WithHeader($"title: A\nstatus: next\n{Moved}"), "no id");
+            yield return Row("the ID of another workflow", WithHeader($"id: PORT-1\ntitle: A\nstatus: next\n{Moved}"), "the id 'PORT-1' does not start with LH1-");
+            yield return Row("no status", WithHeader($"{Named}{Moved}"), "no status");
+            yield return Row("a status of the longest text a message repeats", WithHeader($"{Named}status: {aHundredSigns}\n{Moved}"), $"unknown state '{aHundredSigns}', status differs from its last move");
+            yield return Row("no moves", WithHeader($"{Named}status: next"), "no transitions");
+            yield return Row("one entry among the moves that is none", WithHeader($"{Named}status: next\ntransitions: [{{ to: next, at: 2026-11-02T09:00:00Z }}, next]"), "transitions is not a list of moves");
+            yield return Row("a move to nowhere", WithHeader($"{Named}status: next\ntransitions: [{{ at: 2026-11-02T09:00:00Z }}]"), "a move to the unknown state '', status differs from its last move");
+            yield return Row("a move without a time", WithHeader($"{Named}status: next\ntransitions: [{{ to: next }}]"), "'' is not a time with a time zone");
+            yield return Row(
+                "a move out of order after one whose time cannot be read",
+                WithHeader($"{Named}status: next\ntransitions:\n  - {{ to: next, at: 2026-11-02T09:00:00Z }}\n  - {{ to: build, at: 2026-11-04T09:00:00Z }}\n  - {{ to: test, at: yesterday }}\n  - {{ to: next, at: 2026-11-03T09:00:00Z }}"),
+                "'yesterday' is not a time with a time zone, the move at '2026-11-03T09:00:00Z' is out of order");
+
+            static TestCaseData Row(string name, string file, string reason) => new TestCaseData(file, reason).SetArgDisplayNames(name);
+        }
+
+        [TestCaseSource(nameof(WhatCanBeWrong))]
+        public void ACardWithAMistake_SaysWhatIsWrong(string file, string reason)
+        {
+            Assert.That((JudgedFile(file) as CardVerdict.Refused)?.Card.Reason, Is.EqualTo(reason));
         }
 
         [Test]
@@ -137,6 +185,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
         private static UnreadableCard Refused(string header)
             => (Judged(header) as CardVerdict.Refused)?.Card ?? throw new AssertionException("The card was accepted.");
 
-        private static CardVerdict Judged(string header) => Card.From(FileAt("features/cards/some-file.md", WithHeader(header)), TheWorkflow());
+        private static CardVerdict Judged(string header) => JudgedFile(WithHeader(header));
+
+        private static CardVerdict JudgedFile(string text) => Card.From(FileAt("features/cards/some-file.md", text), TheWorkflow());
     }
 }

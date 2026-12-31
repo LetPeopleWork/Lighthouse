@@ -98,6 +98,21 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
         }
 
         [Test]
+        public void CreateOptionsForWorkTrackingSystem_GivenKanbanAsCode_ReturnsCorrectOptions()
+        {
+            var connection = CreateSubject().CreateDefaultConnectionForWorkTrackingSystem(WorkTrackingSystems.KanbanAsCode);
+
+            Assert.That(
+                connection.Options.Select(option => (option.Key, option.Value, option.IsSecret, option.IsOptional)),
+                Is.EqualTo(new[]
+                {
+                    (CardRepositoryOptionNames.Address, string.Empty, false, false),
+                    (CardRepositoryOptionNames.Branch, string.Empty, false, true),
+                    (CardRepositoryOptionNames.AccessToken, string.Empty, true, false),
+                }));
+        }
+
+        [Test]
         public void CreateOptionsForWorkTrackingSystem_GivenCsv_ReturnsCorrectOptions()
         {
             var subject = CreateSubject();

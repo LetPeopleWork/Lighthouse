@@ -213,7 +213,8 @@ namespace Lighthouse.Backend.Tests.API
 
             var result = await CreateSubject().ValidateConnection(new WorkTrackingSystemConnectionDto { Id = 17, AdditionalFieldDefinitions = [], Name = "Cards", WorkTrackingSystem = WorkTrackingSystems.KanbanAsCode });
 
-            Assert.That(((result.Result as BadRequestObjectResult)?.Value as ConnectionValidationResult)?.Message, Is.EqualTo("Not here."));
+            var verdict = (result.Result as BadRequestObjectResult)?.Value as ConnectionValidationResult;
+            Assert.That((verdict?.Code, verdict?.Message), Is.EqualTo(("tracker_not_offered", "Not here.")));
         }
 
         [Test]

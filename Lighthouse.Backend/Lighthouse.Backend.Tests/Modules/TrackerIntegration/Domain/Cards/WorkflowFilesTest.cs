@@ -55,6 +55,23 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
             Assert.That(workflows.Usable.Select(file => file.Path), Is.EqualTo((string[])["features/workflow.md", "stories/workflow.md"]));
         }
 
+        [Test]
+        public void TheMistakes_AreThoseOfBrokenWorkflowFilesInTheOrderOfTheirPaths_AndProseIsNone()
+        {
+            CardFile[] files =
+            [
+                WorkflowFileAt("stories/workflow.md", "key: ST\nstates: [{ id: next }]"),
+                FileAt("docs/workflow.md", "How we work, in prose."),
+                WorkflowFileAt("features/workflow.md", "key: LH1\nstates: next"),
+            ];
+
+            var workflows = WorkflowFiles.From([.. files.Select(file => file.Path)], files, branch: string.Empty);
+
+            Assert.That(
+                workflows.Mistakes,
+                Is.EqualTo((string[])["features/workflow.md cannot be used: `states` is not a list.", "stories/workflow.md cannot be used: state 'next' has no category."]));
+        }
+
         private static WorkflowFiles TheFiles(string branch = "")
             => WorkflowFiles.From(["README.md", "features/workflow.md"], [WorkflowFileAt("features/workflow.md")], branch);
 

@@ -28,6 +28,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             yield return new TestCaseData("id: LH1-1\ntitle: *other", "a reference to something that is not there in line 3");
             yield return new TestCaseData("id: &a LH1-1\ntitle: &a A", "an anchor is there twice in line 3");
             yield return new TestCaseData("id: LH1-1\ntitle: !secret A", "a value has a tag of its own in line 3");
+            yield return new TestCaseData("id: LH1-1\ntitle: !!binary QQ==", "a value has a tag of its own in line 3");
+            yield return new TestCaseData("id: LH1-1\n--- { title: A }", "a second document starts in line 3");
             yield return new TestCaseData("id: LH1-1\n? [a, b]\n: c", "the name of a field is not a text in line 3");
         }
 
@@ -35,6 +37,18 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public void AMistakeInTheHeader_IsNamedWithItsLineInTheFile(string header, string reason)
         {
             Assert.That(ReasonFor(HeaderOf($"---\n{header}\n---\n")), Is.EqualTo(reason));
+        }
+
+        [Test]
+        public void TheTagsOfPlainYaml_AreNoMistake()
+        {
+            Assert.That(ReasonFor(HeaderOf("---\na: !!seq [!!str a, !!int 1, !!float 1.5, !!bool true, !!null '', !!timestamp 2026-11-02, !!map { b: c }]\n---\n")), Is.Null);
+        }
+
+        [Test]
+        public void AHeaderOfNothingButARemark_IsNone()
+        {
+            Assert.That(HeaderOf("---\n# Nothing yet.\n---\n"), Is.TypeOf<CardHeader.Missing>());
         }
 
         [Test]
@@ -92,20 +106,33 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(ReasonFor(header), Does.StartWith("the header has too many values"));
         }
 
+        [Test]
+        public void AShortReferenceLateInALongHeader_CountsOnlyForItself()
+        {
+            var labels = string.Concat(Enumerable.Repeat("a, ", CardHeaderReader.MostValues * 6 / 10));
+            var text = new string('x', CardHeaderReader.LongestText * 6 / 10);
+
+            Assert.That(ReasonFor(HeaderOf($"---\nlabels: [{labels}a]\ntext: {text}\nowner: &o Alex\nreviewer: *o\n---\n")), Is.Null);
+        }
+
         [TestCase(1, null)]
         [TestCase(2, "the header is too long in line 3")]
         public void AReference_CountsWithTheWholeTextItStandsFor(int references, string? reason)
         {
-            var half = new string('a', (CardHeaderReader.LongestText / 2) - 100);
+            // One reference makes the header exactly as long as it may be, together with the names of its two fields.
+            var half = new string('a', (CardHeaderReader.LongestText - "l".Length - "title".Length) / 2);
 
             Assert.That(ReasonFor(HeaderOf($"---\nl: &l {half}\ntitle: [{string.Join(", ", Enumerable.Repeat("*l", references))}]\n---\n")), Is.EqualTo(reason));
         }
 
-        [TestCase(CardHeaderReader.DeepestNesting - 2, null)]
-        [TestCase(CardHeaderReader.DeepestNesting + 50_000, "the header is nested too deeply in line 2")]
-        public void TheNesting_HasALimit(int lists, string? reason)
+        [TestCase("[", "]", CardHeaderReader.DeepestNesting - 2, null)]
+        [TestCase("[", "]", CardHeaderReader.DeepestNesting + 50_000, "the header is nested too deeply in line 2")]
+        [TestCase("{ a: ", "}", CardHeaderReader.DeepestNesting - 2, null)]
+        [TestCase("{ a: ", "}", CardHeaderReader.DeepestNesting - 1, "the header is nested too deeply in line 2")]
+        [TestCase("{", "}", CardHeaderReader.DeepestNesting - 1, "the header is nested too deeply in line 2")]
+        public void TheNesting_HasALimit(string opens, string closes, int times, string? reason)
         {
-            Assert.That(ReasonFor(HeaderOf($"---\nlabels: {new string('[', lists)}a{new string(']', lists)}\n---\n")), Is.EqualTo(reason));
+            Assert.That(ReasonFor(HeaderOf($"---\nlabels: {string.Concat(Enumerable.Repeat(opens, times))}a{string.Concat(Enumerable.Repeat(closes, times))}\n---\n")), Is.EqualTo(reason));
         }
 
         [Test]

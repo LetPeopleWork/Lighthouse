@@ -20,6 +20,14 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(CardRepositoryAddress.From(entered, token).ToString(), Is.EqualTo(address));
         }
 
+        [Test]
+        public void ABlankToken_IsNotSent()
+        {
+            using var request = CardRepositoryAddress.From("https://git.example.test/acme/cards", "  ").RequestTo("/info/refs", content: null);
+
+            Assert.That(request.Headers.Authorization, Is.Null);
+        }
+
         [TestCase("", null, NoWebAddress)]
         [TestCase("git@git.example.test:acme/cards.git", null, NoWebAddress)]
         [TestCase("ssh://git.example.test/acme/cards.git", null, NoWebAddress)]

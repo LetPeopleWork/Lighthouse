@@ -138,6 +138,12 @@ namespace Lighthouse.Backend.Tests.API.DTO
             Assert.That(help, Is.EqualTo("To get an encoded query, filter a list in ServiceNow, right-click the filter breadcrumb, and choose Copy query"));
         }
 
+        [Test]
+        public void TheFieldOfACardRepository_ShowsTheExamplePathOfAWorkflowFile()
+        {
+            Assert.That(DataRetrievalSchemaDto.ForTeam(WorkTrackingSystems.KanbanAsCode).Placeholder, Is.EqualTo("features/workflow.md"));
+        }
+
         // AC-A2. The guidance is carried by the schema, so a connector that has nothing to explain
         // renders exactly what it renders today. Stated as an absence claim, which is why it is a pin
         // rather than a red test: it exists to fail the day somebody adds copy to a shared arm.

@@ -18,6 +18,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Domain.Mapping
         [TestCase(WorkTrackingSystems.AzureDevOps, ProposalPlace.Higher)]
         [TestCase(WorkTrackingSystems.Linear, ProposalPlace.Leaf)]
         [TestCase(WorkTrackingSystems.Csv, ProposalPlace.RightAboveTheLeaf)]
+        [TestCase(WorkTrackingSystems.KanbanAsCode, ProposalPlace.Leaf)]
         public void A_tracker_proposes_its_types_for_the_place_of_the_level(WorkTrackingSystems tracker, ProposalPlace place, params string[] expected)
         {
             Assert.That(ProposedItemTypes.For(tracker, place), Is.EqualTo(expected));

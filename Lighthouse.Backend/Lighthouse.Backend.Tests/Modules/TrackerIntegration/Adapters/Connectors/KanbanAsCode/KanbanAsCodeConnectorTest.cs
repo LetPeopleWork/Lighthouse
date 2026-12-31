@@ -127,6 +127,32 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That((item.StartedDate, item.ClosedDate), Is.EqualTo(((DateTime?)null, (DateTime?)null)));
         }
 
+        [Test]
+        public async Task WhatACardLeavesOut_IsEmptyOnItsItem()
+        {
+            AFeatureBoardWith("id: LH1-1\ntitle: A\nstatus: next\ntransitions:\n  - { to: next, at: 2026-11-02T09:00:00Z }");
+
+            var item = (await connector.GetWorkItemsForTeam(AUnitReading(TheWorkflowPath), CancellationToken.None)).Single();
+
+            Assert.That((item.Order, item.ParentReferenceId), Is.EqualTo((string.Empty, string.Empty)));
+        }
+
+        [Test]
+        public void TheMovesOfACard_AreToldToWhoeverAsksForTheHistory()
+        {
+            Assert.That(connector.SupportsTransitionHistory(AConnection()), Is.True);
+        }
+
+        [Test]
+        public async Task AUnitAboveTheLowestLevel_IsRefused()
+        {
+            var verdict = await connector.ValidatePortfolioSettings(new Portfolio { StoredOn = AConnection() }.OnItsConnection());
+
+            Assert.That(
+                (verdict.IsValid, verdict.Code, verdict.Message),
+                Is.EqualTo((false, "level_not_supported", "Kanban as Code can only be read by units on the lowest level so far. Choose another connection for this one.")));
+        }
+
         private static DateTime? OnDay(int day, int hour) => new DateTime(2026, 11, day, hour, 0, 0, DateTimeKind.Utc);
 
         private RepositoryInMemory AFeatureBoardWith(string cardHeader)

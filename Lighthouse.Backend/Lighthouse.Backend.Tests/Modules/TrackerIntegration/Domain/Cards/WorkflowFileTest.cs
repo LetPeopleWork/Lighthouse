@@ -53,20 +53,38 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
             yield return Mistake("a state without a category", "key: LH1\nstates: [{ id: next }]", "state 'next' has no category");
             yield return Mistake("two mistakes", "key: LH1\nstates: [{ name: Next }, { id: build, category: busy }]", "a state has no id, state 'build' has the category 'busy', which is not todo, doing or done");
             yield return Mistake("a WIP limit", $"key: LH1\n{States}wip: [{{ states: [review], min: 3, max: 2 }}]", "a WIP limit names the unknown state 'review', a WIP limit has `min` above `max`");
-            yield return Mistake("a WIP limit in words", $"key: LH1\n{States}wip: [{{ states: build, min: one, max: two }}]", "the states of a WIP limit are not a list, a WIP limit is not a whole number");
+            yield return Mistake("a WIP limit in words", $"key: LH1\n{States}wip: [{{ states: review, min: one, max: two }}]", "the states of a WIP limit are not a list, a WIP limit is not a whole number");
             yield return Mistake("WIP limits as text", $"key: LH1\n{States}wip: three", "`wip` is not a list of limits");
+            yield return Mistake("one WIP limit that is a text", $"key: LH1\n{States}wip: [{{ states: [build], max: 2 }}, three]", "`wip` is not a list of limits");
             yield return Mistake("another repository", $"key: LH1\n{States}sources: [{{ repo: acme/payments }}]", "it keeps cards in the repository 'acme/payments', and Lighthouse reads only the connected one, without `repo`");
             yield return Mistake("another branch", $"key: LH1\n{States}sources: [{{ branch: kanban }}]", "it keeps cards on the branch 'kanban', and the connection reads the default branch");
+            yield return Mistake("another branch than the named one", $"key: LH1\n{States}sources: [{{ branch: main }}]", "it keeps cards on the branch 'main', and the connection reads the branch 'kanban'", branch: "kanban");
             yield return Mistake("a folder outside", $"key: LH1\n{States}sources: [{{ paths: [../../cards] }}]", "the folder '../../cards' is outside the repository");
             yield return Mistake("a folder of the server", $"key: LH1\n{States}sources: [{{ paths: [/etc] }}]", "the folder '/etc' is outside the repository");
             yield return Mistake("no folder", $"key: LH1\n{States}sources: [{{ paths: [] }}]", "`paths` is not a list of folders");
             yield return Mistake("sources as text", $"key: LH1\n{States}sources: cards", "`sources` is not a list of places");
+            yield return Mistake("one source that is a text", $"key: LH1\n{States}sources: [{{ paths: [cards] }}, more-cards]", "`sources` is not a list of places");
+            yield return Mistake("one folder without a name", $"key: LH1\n{States}sources: [{{ paths: [cards, ''] }}]", "`paths` is not a list of folders");
         }
 
         [TestCaseSource(nameof(Mistakes))]
-        public void AFileWithAMistake_IsRefusedWithEveryReason(string header, string reasons)
+        public void AFileWithAMistake_IsRefusedWithEveryReason(string header, string reasons, string branch)
         {
-            Assert.That(MessageFor(WorkflowFileAt(TheWorkflowPath, header)), Is.EqualTo($"features/workflow.md cannot be used: {reasons}."));
+            Assert.That(MessageFor(WorkflowFileAt(TheWorkflowPath, header), branch), Is.EqualTo($"features/workflow.md cannot be used: {reasons}."));
+        }
+
+        [Test]
+        public void AFileWithoutText_IsRefusedBecauseItsPoliciesAreMissing()
+        {
+            Assert.That(
+                MessageFor(WorkflowFileAt(TheWorkflowPath, body: " \n")),
+                Is.EqualTo("features/workflow.md cannot be used: its text does not say how WIP is controlled and what the policies are."));
+        }
+
+        [Test]
+        public void AWipLimitOfExactlyOneNumber_IsNoMistake()
+        {
+            Assert.That(MessageFor(WorkflowFileAt(TheWorkflowPath, $"key: LH1\n{States}wip: [{{ states: [build], min: 2, max: 2 }}]")), Is.Null);
         }
 
         [Test]
@@ -95,8 +113,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
             Assert.That(TheWorkflow().HasCardAt(path), Is.EqualTo(isACard));
         }
 
-        private static TestCaseData Mistake(string name, string header, string reasons) => new TestCaseData(header, reasons).SetArgDisplayNames(name);
+        private static TestCaseData Mistake(string name, string header, string reasons, string branch = "") => new TestCaseData(header, reasons, branch).SetArgDisplayNames(name);
 
-        private static string? MessageFor(CardFile file) => (WorkflowFile.From(file, branch: string.Empty) as WorkflowFileVerdict.Refused)?.Message;
+        private static string? MessageFor(CardFile file, string branch = "") => (WorkflowFile.From(file, branch) as WorkflowFileVerdict.Refused)?.Message;
     }
 }
