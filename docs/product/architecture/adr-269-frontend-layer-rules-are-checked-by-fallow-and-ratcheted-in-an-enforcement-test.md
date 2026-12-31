@@ -19,12 +19,15 @@ graph, checks zone rules in 0.4 s, and found the same 21 imports as a hand count
 ## Decision
 
 - **Fallow checks the layer rules.** `Lighthouse.Frontend/.fallowrc.json` declares one zone per top-level
-  `src/` layer. Fallow rules are allow-lists, so each constrained layer allows every other zone except the
-  ones it must not reach: components ↛ pages, hooks ↛ pages and components, services ↛ hooks,
-  models ↛ pages, utils ↛ services. Only production files are checked. Fallow is pinned to an exact version.
+  `src/` layer, one per module, one for the files directly in `src` and one for `src/tests`. A production file
+  that no zone holds fails. Fallow rules are allow-lists, so each constrained layer allows every other zone except the
+  ones it must not reach: components ↛ pages and modules, hooks ↛ pages, components and modules,
+  services ↛ hooks, models ↛ pages and modules, utils ↛ services and modules. The layer rules check production
+  files only; the module entries are checked in tests too. Fallow is pinned to an exact version.
 - **One enforcement test owns the list**, following ADR-268. `src/layerBoundaries.enforcement.test.ts`
   runs `fallow architecture --only-rules boundaries --production -f json` and compares the reported imports, as
-  `from → to`, with an inline list. A new leak fails, naming the import; a listed import that no longer
+  `from → to`, with an inline list. A second run, without `--production`, checks what tests and kits import from
+  a module against a list of its own. A new leak fails, naming the import; a listed import that no longer
   leaks also fails, naming it, until its entry is deleted. One entry per file pair (`from → to`, naming both
   files), not per importing file, so a file already on the list cannot gain a leak to a second target unnoticed;
   this refines ADR-268's "file or type" to the pair. Fallow reports a pair once, however many import statements
@@ -51,7 +54,7 @@ graph, checks zone rules in 0.4 s, and found the same 21 imports as a hand count
   automerge absorb the cadence; a bump that changes the JSON shape goes red rather than silently green,
   because an unparsed result cannot equal the list.
 - Module zones (packaging the frontend by module) extend the same `.fallowrc.json`.
-- A top-level `src/` folder added later is unconstrained until a zone names it.
+- A top-level `src/` folder added later fails the check until a zone names it.
 
 ## Status notes
 

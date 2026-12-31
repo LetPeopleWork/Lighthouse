@@ -66,3 +66,15 @@ No platform risk: no new dependency and no new pipeline stage, because the check
 
 RBAC, Lighthouse-Clients, website, UI surface and sketches: N/A, because nothing changes for a user or an API. Context map: no new context,
 term or event.
+
+## Wave: DELIVER / Decisions taken while the maintainer was away (2026-12-31)
+
+| # | Decision | Why |
+|---|---|---|
+| E1 | The run that includes tests also takes the layer rules out of its copy of the configuration (beyond D2) | A layer rule reports a test's import in place of the module entry it passes, without the `internal_file` reason, so hooks, components, models and utils tests were not checked |
+| E2 | The deeper import E1 found, a 63rd pair (`ParentWorkItemCell.test.tsx` to `reports/unit/metricsReport/ItemListTable`), is fixed through a new `reports/testing.ts`, not listed | The list stays at 62 and may not grow |
+| E3 | The layer allow lists name the new zone for the files directly in `src` | Without it, a layer file that imports one would newly fail |
+| E4 | No test pins the two `ApiServiceContext.ts` pairs | D3: a new module needs no new entry |
+
+A project with no module at all is refused by the configuration (Fallow cannot discover zones in a missing `src/modules`), so the small
+projects the check's cases write each hold one.
