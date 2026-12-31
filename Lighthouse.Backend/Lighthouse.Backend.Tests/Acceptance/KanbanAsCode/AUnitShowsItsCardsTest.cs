@@ -81,17 +81,20 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         }
 
         [Test]
-        public async Task A_refresh_shows_every_card_with_the_dates_its_moves_give_and_leaves_out_a_state_the_unit_does_not_list()
+        public async Task A_refresh_shows_every_card_of_the_named_branch_with_the_dates_its_moves_give_and_leaves_out_a_state_the_unit_does_not_list()
         {
+            repository.SwitchTo("kanban");
             repository.CommitCard("LH1-4", "Old idea", "parked", ["backlog 2026-09-01T08:00:00Z", "parked 2026-09-02T08:00:00Z"]);
-            var unit = await GivenAUnitReading(await GivenAConnectionTo(repository));
+            repository.SwitchTo("main");
+            repository.Remove("features/cards/LH1-2.md");
+            var unit = await GivenAUnitReading(await GivenAConnectionTo(repository, branch: "kanban"));
 
             var refresh = await WhenTheUnitIsRefreshed(unit);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(refresh.Succeeded, Is.True, $"WHAT: the refresh failed: {refresh.Failure}. WHY: the repository can be read. HOW: read the cards of the workflow file the unit names.");
             Assert.That(ItemsOf(unit), Is.EqualTo(AllThreeCards),
-                "WHAT: the unit does not hold its cards as the files say. WHY: every metric and forecast is worked out from these items. HOW: take started from the last move into a doing state and closed from the last move into a done state, in UTC, and leave out other states and other workflow files.");
+                "WHAT: the unit does not hold its cards as the files say. WHY: every metric and forecast is worked out from these items. HOW: read the branch the connection names, take started from the last move into a doing state and closed from the last move into a done state, in UTC, and leave out other states and other workflow files.");
         }
 
         [Test]
@@ -111,8 +114,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         [TestCase(WhatHappens.TheHostRefuses, "The repository was not found, or the token has no access to it.")]
         [TestCase(WhatHappens.TheWorkflowFileIsGone, "There is no file features/workflow.md on the default branch of this repository.")]
         [TestCase(WhatHappens.TheWorkflowFileIsBroken, "features/workflow.md cannot be used: state 'next' has no category.")]
-        [TestCase(WhatHappens.TheCardsFolderIsGone, null)]
-        public async Task A_refresh_that_cannot_read_the_repository_as_a_whole_fails_and_changes_no_item(WhatHappens happens, string? reason)
+        [TestCase(WhatHappens.TheCardsFolderIsGone, "No cards were found in 'features/cards', the folder named in features/workflow.md.")]
+        public async Task A_refresh_that_cannot_read_the_repository_as_a_whole_fails_and_changes_no_item(WhatHappens happens, string reason)
         {
             var unit = await GivenAUnitReading(await GivenAConnectionTo(repository));
             await GivenTheUnitWasRefreshed(unit);
@@ -124,10 +127,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             Assert.That(refresh.Succeeded, Is.False, "WHAT: the refresh history shows a success. WHY: the user would trust data that is not up to date. HOW: let the refresh fail when the repository was not read as a whole.");
             Assert.That(ItemsOf(unit), Is.EqualTo(AllThreeCards),
                 "WHAT: a failed read changed the stored items. WHY: a removed item loses its history and its place in a Delivery, and nothing says that the cards are gone. HOW: store and remove nothing unless the whole read succeeded.");
-            if (reason is not null)
-            {
-                Assert.That(EverythingLogged, Has.Some.Contains(reason), "WHAT: the reason is not told in the confirmed words. WHY: the operator has to know what to repair. HOW: fail the read with this sentence.");
-            }
+            Assert.That(EverythingLogged, Has.Some.Contains(reason), "WHAT: the reason is not told in the confirmed words. WHY: the operator has to know what to repair. HOW: fail the read with this sentence.");
         }
 
         [TestCase(WhatIsWrongWithTheCard.ItsStatusIsNotItsLastMove, new[] { ExportStarted, ImportStarted }, TestName = "A card with a wrong status keeps its item, and a card that is gone still leaves the unit")]

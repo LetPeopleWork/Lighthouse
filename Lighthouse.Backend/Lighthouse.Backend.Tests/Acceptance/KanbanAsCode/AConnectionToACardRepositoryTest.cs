@@ -48,15 +48,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         [SetUp]
         public Task GivenTheTrackerIsOffered() => GivenLighthouseRuns(withTheTrackerOffered: true);
 
-        [TestCase("main", "", TestName = "A repository with cards on its default branch can be connected without naming a branch")]
+        [TestCase("trunk", "", TestName = "A repository with cards on its default branch can be connected without naming a branch")]
         [TestCase("kanban", "kanban", TestName = "A repository with cards on a branch of their own can be connected by naming the branch")]
         public async Task A_repository_with_cards_can_be_connected(string cardsAreOn, string branchEntered)
         {
-            var repository = Repositories.Add("backlog");
+            var repository = Repositories.Add("backlog", defaultBranch: "trunk");
             repository.Commit("README.md", "Only code here.");
             repository.SwitchTo(cardsAreOn);
             repository.CommitABoardOfFeatures();
-            repository.SwitchTo("main");
+            repository.SwitchTo("trunk");
 
             var verdict = await WhenANewConnectionIsChecked(await TheWayIn(withToken: false), repository.Address, branchEntered);
 
@@ -72,7 +72,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
                 .SetArgDisplayNames("a web page");
             yield return new TestCaseData((Func<GitHost, string>)(host => host.Add("code").Commit("README.md", "Only code here.").Address), "No workflow file found in this repository.")
                 .SetArgDisplayNames("no workflow file");
-            yield return new TestCaseData((Func<GitHost, string>)(host => host.Add("modern", "sha256").CommitABoardOfFeatures().Address), "This repository uses git's SHA-256 format, which Lighthouse cannot read yet. Use a repository in the SHA-1 format.")
+            yield return new TestCaseData((Func<GitHost, string>)(host => host.Add("modern", format: "sha256").CommitABoardOfFeatures().Address), "This repository uses git's SHA-256 format, which Lighthouse cannot read yet. Use a repository in the SHA-1 format.")
                 .SetArgDisplayNames("SHA-256 format");
         }
 
@@ -95,7 +95,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(verdict.Code, Is.Not.EqualTo("valid"), "WHAT: a token was accepted for an http address. WHY: anyone on the way could read it. HOW: accept a token only together with https.");
-            Assert.That(verdict.Message, Is.Not.Empty, "WHAT: the refusal gives no reason. WHY: the admin has to learn that the address must be https. HOW: say so.");
+            Assert.That(verdict.Message, Is.EqualTo("An access token is only sent over https. Enter an address that starts with https://."), "WHAT: the refusal does not say the confirmed sentence. WHY: the admin has to learn that the address must be https. HOW: answer this sentence, not a general or technical one.");
             Assert.That(Repositories.Requests, Is.Empty, "WHAT: the server received a request. WHY: the token must not leave Lighthouse unencrypted, so nothing may be sent at all. HOW: judge the address before the first request.");
             Assert.That(verdict.WholeAnswer, Does.Not.Contain(Token), "WHAT: the answer repeats the token. WHY: a secret never leaves the server again. HOW: name the address only.");
             Assert.That(EverythingLogged, Has.None.Contains(Token), "WHAT: the log holds the token. WHY: logs are read and shared. HOW: never log what was entered as a secret.");
@@ -141,6 +141,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             {
                 services.AddSingleton<IConfiguration>(settings);
                 services.AddSingleton(Mock.Of<IPlatformService>(platform => !platform.IsDevEnvironment));
+                services.AddHttpClient();
                 services.AddTrackerIntegration(settings);
                 services.AddOrganisationSetup();
                 RegisterTheRefreshOfAUnit(services);
@@ -148,9 +149,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             });
         }
 
-        protected async Task<int> GivenAConnectionTo(CardRepository repository)
+        protected async Task<int> GivenAConnectionTo(CardRepository repository, string branch = "")
         {
-            var answer = await WhenANewConnectionIsCreated(await TheWayIn(withToken: false), repository.Address);
+            var answer = await WhenANewConnectionIsCreated(await TheWayIn(withToken: false), repository.Address, branch);
             var id = answer["connection"]?["id"]?.GetValue<int>();
             Assert.That(id, Is.Not.Null, $"WHAT: no connection to a readable repository was created: {answer.ToJsonString()}. WHY: without a connection no unit can show a card. HOW: create it like one to any other tracker.");
             return id!.Value;
@@ -184,14 +185,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         {
             var offered = TheTrackerIn(await WhenTheTrackersAreAsked());
             Assert.That(offered, Is.Not.Null, "WHAT: the list of trackers does not name Kanban as Code. WHY: an admin cannot connect a card repository without it. HOW: offer the tracker when Preview__KanbanAsCode is on.");
-            var ways = offered!["signInMethods"]!.AsArray().Select(way => new WayIn(
-                way!["key"]!.GetValue<string>(),
-                [.. way["options"]!.AsArray().Select(field => new Field(
-                    field!["key"]!.GetValue<string>(),
-                    field["isAddress"]!.GetValue<bool>(),
-                    field["isSecret"]!.GetValue<bool>(),
-                    field["isOptional"]!.GetValue<bool>()))]));
-            return ways.Single(way => way.AsksForAToken == withToken);
+            return offered!["signInMethods"]!.AsArray().Select(way => TheWayInOf(way!)).Single(way => way.AsksForAToken == withToken);
         }
 
         // --- When ---
@@ -205,9 +199,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             => VerdictIn(await WhenAsked(Alex, CheckConnection, TheConnection(new() { ["id"] = id, ["tracker"] = TheTracker, ["signInMethod"] = way.Key, ["options"] = way.FilledIn(address) })));
 
         /// <summary>What creating answers: the connection, or the refusal; the whole answer when it is neither.</summary>
-        protected async Task<JsonNode> WhenANewConnectionIsCreated(WayIn way, string address)
+        protected async Task<JsonNode> WhenANewConnectionIsCreated(WayIn way, string address, string branch = "")
         {
-            var answer = JsonNode.Parse(await WhenAsked(Alex, CreateConnection, TheConnection(new() { ["name"] = "Lighthouse backlog", ["tracker"] = TheTracker, ["signInMethod"] = way.Key, ["options"] = way.FilledIn(address) })))!;
+            var answer = JsonNode.Parse(await WhenAsked(Alex, CreateConnection, TheConnection(new() { ["name"] = "Lighthouse backlog", ["tracker"] = TheTracker, ["signInMethod"] = way.Key, ["options"] = way.FilledIn(address, branch) })))!;
             return answer["data"]?["createConnection"] ?? answer;
         }
 
@@ -248,6 +242,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
         protected static JsonNode? TheTrackerIn(string answer)
             => JsonNode.Parse(answer)?["data"]?["trackers"]?.AsArray().SingleOrDefault(one => one!["tracker"]!.GetValue<string>() == TheTracker);
+
+        protected static WayIn TheWayInOf(JsonNode way)
+            => new(
+                way["key"]!.GetValue<string>(),
+                [.. way["options"]!.AsArray().Select(field => new Field(
+                    field!["key"]!.GetValue<string>(),
+                    field["isAddress"]!.GetValue<bool>(),
+                    field["isSecret"]!.GetValue<bool>(),
+                    field["isOptional"]!.GetValue<bool>()))]);
 
         /// <summary>One line per item the unit holds, in the order of their IDs.</summary>
         protected string[] ItemsOf(int unit)
@@ -404,10 +407,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             return AddressOf(name);
         }
 
-        public CardRepository Add(string name, string format = "sha1")
+        public CardRepository Add(string name, string defaultBranch = "main", string format = "sha1")
         {
             var directory = Directory.CreateDirectory(Path.Combine(folder, name)).FullName;
-            return new CardRepository(AddressOf(name), directory, NoSettings, format);
+            return new CardRepository(AddressOf(name), directory, NoSettings, defaultBranch, format);
         }
 
         public void Dispose()
@@ -571,12 +574,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
         private readonly string noSettings;
 
-        internal CardRepository(string address, string directory, string noSettings, string format)
+        internal CardRepository(string address, string directory, string noSettings, string defaultBranch, string format)
         {
             Address = address;
             this.directory = directory;
             this.noSettings = noSettings;
-            Git("init", "--quiet", "--initial-branch=main", $"--object-format={format}");
+            Git("init", "--quiet", $"--initial-branch={defaultBranch}", $"--object-format={format}");
         }
 
         public string Address { get; }

@@ -41,11 +41,11 @@ None.
 P2
 
 ```text
-A unit on the lowest level that reads one workflow file is refreshed.
+A unit on the lowest level that reads one workflow file, on a connection that names a branch, is refreshed. The default branch lacks one of the cards.
 ```
 
 ```text
-Its cards are stored with title, type, state, parent, labels, and started and closed by the last move into doing and done. A card in a state the unit does not list and cards of other workflow files are left out.
+The cards of the named branch are stored with title, type, state, parent, labels, and started and closed by the last move into doing and done. A card in a state the unit does not list and cards of other workflow files are left out.
 ```
 
 ```text
@@ -58,7 +58,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AUnitShowsItsCardsTest\.cs
 
-A\_refresh\_shows\_every\_card\_with\_the\_dates\_its\_moves\_give\_and\_leaves\_out\_a\_state\_the\_unit\_does\_not\_list
+A\_refresh\_shows\_every\_card\_of\_the\_named\_branch\_with\_the\_dates\_its\_moves\_give\_and\_leaves\_out\_a\_state\_the\_unit\_does\_not\_list
 
 ```text
 Other fields of an item change.
@@ -105,7 +105,7 @@ After a refresh the host refuses, or the workflow file is gone or broken, or the
 ```
 
 ```text
-The refresh history shows a failure, every stored item is unchanged, and the reason is told in the confirmed words where there are any.
+The refresh fails, every stored item is unchanged, and the log tells the confirmed reason. For the missing cards folder: No cards were found in 'features/cards', the folder named in features/workflow.md.
 ```
 
 ```text
@@ -120,9 +120,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AUnit
 
 A\_refresh\_that\_cannot\_read\_the\_repository\_as\_a\_whole\_fails\_and\_changes\_no\_item
 
-```text
-The words for a missing cards folder change; none are confirmed.
-```
+None.
 
 ###### Obligations
 
@@ -161,7 +159,7 @@ None.
 P1
 
 ```text
-An admin checks a repository with cards on the default branch, and one with cards on a named branch only.
+An admin checks a repository with cards on a default branch that is not called main, and one with cards on a named branch only.
 ```
 
 ```text
@@ -229,7 +227,7 @@ An admin checks an http address together with an access token.
 ```
 
 ```text
-The check is refused with a reason, the server receives no request at all, and neither the answer nor the log at any level holds the token.
+The check is refused with: An access token is only sent over https. Enter an address that starts with https://. The server receives no request at all, and neither the answer nor the log at any level holds the token.
 ```
 
 ```text
@@ -244,9 +242,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AConn
 
 A\_token\_is\_not\_sent\_to\_an\_address\_without\_encryption\_and\_is\_repeated\_nowhere
 
-```text
-The words of the refusal change; none are confirmed.
-```
+None.
 
 ###### Obligations
 
@@ -454,6 +450,37 @@ Lighthouse\.Frontend\/src\/pages\/Connections\/Edit\/EditConnection\.hiddenTrack
 still shows and saves a stored connection when the server no longer offers its tracker
 
 None.
+
+###### Obligations
+
+
+##### Covers
+
+P4
+
+```text
+With the setting off, an admin reads the ways in of a stored connection, changes its branch and saves.
+```
+
+```text
+The connection answers both ways in with their fields, and the new branch is stored.
+```
+
+```text
+Who already uses the tracker can still edit the connection.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AHiddenTrackerTest\.cs
+
+A\_stored\_connection\_still\_tells\_its\_ways\_in\_and\_can\_be\_edited\_after\_the\_setting\_was\_switched\_off
+
+```text
+The keys of the ways in and of the fields are others.
+```
 
 ###### Obligations
 

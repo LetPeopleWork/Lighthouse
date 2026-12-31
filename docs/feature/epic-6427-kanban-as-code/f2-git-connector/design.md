@@ -339,6 +339,13 @@ They are committed red, locally, and turn green by step 6. **Nothing is pushed b
 types are written at the start of their step and are green at its end: `CheckerExampleFilesTest`, `CardFolderTest` and `CardDatesTest` in step 2, `GitCardRepositoryReaderTest` in step 3,
 `WhatARefreshKeepsTest` in step 5. The token over `https` is tested at the reader, where the test can trust its own certificate.
 
+Three more cases are proven in their step, not in the oracle. Step 4: `OfferedTrackersTest` says that a development run offers the tracker and any
+other server only with the setting. Step 5: a unit with a typed path is refused when it is validated, once for a path that does not exist and once for a
+file that is not a workflow file, such as `README.md`, each with its plain message.
+
+**One rule about the code changes with step 2.** `TrackerIntegrationDomainLayoutArchUnitTest` lists every type of the module's domain, four today.
+The card types join that list by name, and the test is renamed so that it no longer says "four". What the domain may reach stays as strict as it is.
+
 In every step, "green" means everything except those red tests.
 
 | Dispatch | Step | Result |

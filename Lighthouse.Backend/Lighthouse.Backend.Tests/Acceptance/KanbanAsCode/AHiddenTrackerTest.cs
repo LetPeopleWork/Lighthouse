@@ -25,6 +25,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             "HTTPS with access token: Repository URL, Branch (optional), Access token",
         ];
 
+        private const string TheEditPageQuestion =
+            "query Connection($id: Int!) { connection(id: $id) { version signIn { method methods { key displayName options { key displayName isSecret isOptional isAddress } } } } }";
+
+        private const string EditConnection =
+            "mutation EditConnection($id: Int!, $edit: ConnectionEdit!) { editConnection(id: $id, edit: $edit) { connection { id } refusal { reason message } } }";
+
         private static readonly string[] TheOnlyCard =
             ["LH1-1 | Export a report | Card | Backlog (ToDo) | started - | closed - | parent - | tags -"];
 
@@ -36,7 +42,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             var offered = TheTrackerIn(await WhenTheTrackersAreAsked());
 
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(WaysIn(offered), Is.EqualTo(BothWays), "WHAT: GraphQL does not offer the tracker with its two ways in. WHY: the form is built from this answer. HOW: list the tracker with the confirmed names when the setting is on.");
+            Assert.That(WaysIn(offered?["signInMethods"]), Is.EqualTo(BothWays), "WHAT: GraphQL does not offer the tracker with its two ways in. WHY: the form is built from this answer. HOW: list the tracker with the confirmed names when the setting is on.");
             Assert.That(offered?["highestPlace"]?.GetValue<int>(), Is.EqualTo(1), "WHAT: the tracker is offered for another level than the lowest. WHY: it reads no level above yet, so such a unit would fail at its first refresh. HOW: let it reach the lowest level only.");
             Assert.That(WaysInOverRest(), Is.EqualTo(BothWays), "WHAT: REST offers something else than GraphQL. WHY: both answer the same question. HOW: ask one place which trackers are offered.");
         }
@@ -73,6 +79,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         }
 
         [Test]
+        public async Task A_stored_connection_still_tells_its_ways_in_and_can_be_edited_after_the_setting_was_switched_off()
+        {
+            await GivenAStoredConnectionOnAServerWithoutTheSetting();
+            var stored = await WhatTheEditPageReads();
+
+            var answer = await WhenItsBranchIsChanged(stored, "kanban");
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(WaysIn(stored["signIn"]!["methods"]), Is.EqualTo(BothWays), "WHAT: the stored connection does not tell its ways in. WHY: the list of trackers no longer names the tracker, so the edit page would show no fields. HOW: answer the ways in together with the connection.");
+            Assert.That(ValuesStored(), Does.Contain("kanban"), $"WHAT: the edit was not stored but answered {answer}. WHY: who already uses the tracker must be able to change the connection. HOW: ask whether the tracker is offered only when a connection is created.");
+        }
+
+        [Test]
         public async Task A_unit_still_shows_its_cards_after_the_setting_was_switched_off()
         {
             await GivenAStoredConnectionOnAServerWithoutTheSetting();
@@ -94,6 +113,35 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             await GivenConnections(connection);
         }
 
+        private async Task<JsonNode> WhatTheEditPageReads()
+        {
+            var answer = await WhenAsked(Alex, TheEditPageQuestion, new Dictionary<string, object?> { ["id"] = Stored });
+            var connection = JsonNode.Parse(answer)?["data"]?["connection"];
+            Assert.That(connection, Is.Not.Null, $"WHAT: the edit page cannot read the stored connection with its ways in: {answer}. WHY: without them it has no fields to show. HOW: answer signIn.methods for every stored connection.");
+            return connection!;
+        }
+
+        private Task<string> WhenItsBranchIsChanged(JsonNode stored, string branch)
+        {
+            var signIn = stored["signIn"]!;
+            var method = signIn["method"]!.GetValue<string>();
+            var way = signIn["methods"]!.AsArray().Select(one => TheWayInOf(one!)).Single(one => one.Key == method);
+            return WhenAsked(Alex, EditConnection, new Dictionary<string, object?>
+            {
+                ["id"] = Stored,
+                ["edit"] = new Dictionary<string, object?>
+                {
+                    ["name"] = "Lighthouse backlog",
+                    ["signInMethod"] = method,
+                    ["options"] = way.FilledIn(Repositories.AddressOf("backlog"), branch),
+                    ["version"] = stored["version"]!.GetValue<string>(),
+                },
+            });
+        }
+
+        private List<string> ValuesStored()
+            => Read(context => context.WorkTrackingSystemConnections.Where(one => one.Id == Stored).SelectMany(one => one.Options).Select(option => option.Value).ToList());
+
         /// <summary>The way in without a token. A server that hides the tracker does not tell it, so it is read where the server keeps it.</summary>
         private static WayIn AWayInTheListDoesNotTell()
             => AuthenticationMethodSchema.GetMethodsForSystem(TheStoredTracker())
@@ -107,8 +155,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             return tracker;
         }
 
-        private static string[] WaysIn(JsonNode? tracker)
-            => [.. tracker?["signInMethods"]?.AsArray().Select(way => WayLine(
+        private static string[] WaysIn(JsonNode? ways)
+            => [.. ways?.AsArray().Select(way => WayLine(
                 way!["displayName"]!.GetValue<string>(),
                 way["options"]!.AsArray().Select(field => field!["displayName"]!.GetValue<string>()))) ?? []];
 
