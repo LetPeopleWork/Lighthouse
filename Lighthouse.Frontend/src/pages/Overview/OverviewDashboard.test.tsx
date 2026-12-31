@@ -32,8 +32,8 @@ import {
 	createMockTerminologyService,
 	createMockUnitService,
 	createMockUpdateSubscriptionService,
-	createMockWorkTrackingSystemService,
 } from "../../tests/MockApiServiceProvider";
+import { createMockConnectionList } from "../../tests/mockConnectionList";
 import {
 	aListedReport,
 	aReportList,
@@ -136,7 +136,7 @@ const renderWithProviders = (
 	const mockRbacService = createMockRbacService();
 	const mockTerminologyService = createMockTerminologyService();
 	const mockUpdateSubscriptionService = createMockUpdateSubscriptionService();
-	const mockWorkTrackingSystemService = createMockWorkTrackingSystemService();
+	const mockConnectionList = createMockConnectionList();
 
 	// Mock data for portfolios and teams
 	const mockPortfolios = portfolioOverrides
@@ -286,9 +286,7 @@ const renderWithProviders = (
 			hasActiveUpdates: false,
 			activeCount: 0,
 		});
-	mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems = vi
-		.fn()
-		.mockResolvedValue(connections);
+	mockConnectionList.getConnections = vi.fn().mockResolvedValue(connections);
 	mockRbacService.getStatus = vi.fn().mockResolvedValue({
 		enabled: false,
 		premiumGateSatisfied: true,
@@ -311,7 +309,6 @@ const renderWithProviders = (
 		rbacService: mockRbacService,
 		terminologyService: mockTerminologyService,
 		updateSubscriptionService: mockUpdateSubscriptionService,
-		workTrackingSystemService: mockWorkTrackingSystemService,
 		licensingService: {
 			getLicenseStatus: vi.fn().mockResolvedValue({
 				canUsePremiumFeatures: true,
@@ -320,6 +317,11 @@ const renderWithProviders = (
 			clearLicense: vi.fn(),
 		},
 		...overrides,
+		// A test that answers only part of the port keeps the list given above.
+		connectionsApi: Object.assign(
+			mockConnectionList,
+			overrides?.connectionsApi,
+		),
 	});
 
 	const rendered = render(
@@ -346,12 +348,10 @@ describe("OverviewDashboard", () => {
 
 	it("shows its content only once the connections are there, so it never asks to set one up meanwhile", async () => {
 		const connections = deferred<WorkTrackingSystemConnection[]>();
-		const workTrackingSystemService = createMockWorkTrackingSystemService();
-		workTrackingSystemService.getConfiguredWorkTrackingSystems = vi.fn(
-			() => connections.promise,
-		);
+		const connectionList = createMockConnectionList();
+		connectionList.getConnections = vi.fn(() => connections.promise);
 		const { queryClient } = renderWithProviders(<OverviewDashboard />, {
-			workTrackingSystemService,
+			connectionsApi: connectionList,
 		});
 		await waitFor(() => expect(queryClient.isFetching()).toBe(1));
 		expect(screen.queryByTestId("overview-filter-bar")).toBeNull();
@@ -416,12 +416,10 @@ describe("OverviewDashboard", () => {
 		const { apiContext } = renderWithProviders(
 			<OverviewDashboard />,
 			{
-				oauthService: {
-					disconnect: vi.fn().mockResolvedValue(undefined),
-					initiateConnect: vi
-						.fn()
-						.mockResolvedValue({ authorizationUrl: "https://tracker/auth" }),
-				} as unknown as IApiServiceContext["oauthService"],
+				connectionsApi: {
+					endSignIn: vi.fn().mockResolvedValue(undefined),
+					startSignIn: vi.fn().mockResolvedValue("https://tracker/auth"),
+				} as unknown as IApiServiceContext["connectionsApi"],
 			},
 			{ connections: [makeReconnectingConnection(102, "Stale Jira", true)] },
 		);
@@ -530,14 +528,14 @@ describe("OverviewDashboard", () => {
 			canCreatePortfolio: true,
 		});
 
-		const mockWorkTrackingSystemService = createMockWorkTrackingSystemService();
-		mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems = vi
+		const mockConnectionList = createMockConnectionList();
+		mockConnectionList.getConnections = vi
 			.fn()
 			.mockRejectedValue(new ApiError(403, "Forbidden"));
 
 		renderWithProviders(<OverviewDashboard />, {
 			rbacService: mockRbacService,
-			workTrackingSystemService: mockWorkTrackingSystemService,
+			connectionsApi: mockConnectionList,
 		});
 
 		await waitFor(() => {
@@ -764,9 +762,9 @@ describe("OverviewDashboard", () => {
 
 		const renderWithConnections = (
 			isSystemAdmin: boolean,
-			getConfiguredWorkTrackingSystems: ReturnType<
-				typeof createMockWorkTrackingSystemService
-			>["getConfiguredWorkTrackingSystems"],
+			getConnections: ReturnType<
+				typeof createMockConnectionList
+			>["getConnections"],
 		) => {
 			const mockRbacService = createMockRbacService();
 			mockRbacService.getAuthorizationSummary = vi.fn().mockResolvedValue({
@@ -776,16 +774,14 @@ describe("OverviewDashboard", () => {
 				canCreatePortfolio: isSystemAdmin,
 				systemAdminDisplayNames: ["Admin User"],
 			});
-			const mockWorkTrackingSystemService =
-				createMockWorkTrackingSystemService();
-			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems =
-				getConfiguredWorkTrackingSystems;
+			const mockConnectionList = createMockConnectionList();
+			mockConnectionList.getConnections = getConnections;
 
 			renderWithProviders(
 				<OverviewDashboard />,
 				{
 					rbacService: mockRbacService,
-					workTrackingSystemService: mockWorkTrackingSystemService,
+					connectionsApi: mockConnectionList,
 				},
 				{ teams: [], portfolios: [] },
 			);
@@ -827,9 +823,8 @@ describe("OverviewDashboard", () => {
 			mockRbacService.getAuthorizationSummary = vi
 				.fn()
 				.mockReturnValue(new Promise(() => {}));
-			const mockWorkTrackingSystemService =
-				createMockWorkTrackingSystemService();
-			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems = vi
+			const mockConnectionList = createMockConnectionList();
+			mockConnectionList.getConnections = vi
 				.fn()
 				.mockRejectedValue(new ApiError(403, "Forbidden"));
 
@@ -837,7 +832,7 @@ describe("OverviewDashboard", () => {
 				<OverviewDashboard />,
 				{
 					rbacService: mockRbacService,
-					workTrackingSystemService: mockWorkTrackingSystemService,
+					connectionsApi: mockConnectionList,
 				},
 				{ teams: [], portfolios: [] },
 			);

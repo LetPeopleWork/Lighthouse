@@ -6,7 +6,6 @@ import {
 	ApiServiceContext,
 	type IApiServiceContext,
 } from "../../../services/Api/ApiServiceContext";
-import { connectionsApiOver } from "../../../tests/connectionsApiOver";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import EditTeamPage from "./EditTeam";
 
@@ -116,8 +115,8 @@ const mockSettingsService = {
 	getDefaultTeamSettings: vi.fn(),
 };
 
-const mockWorkTrackingSystemService = {
-	getConfiguredWorkTrackingSystems: vi.fn(),
+const mockConnectionList = {
+	getConnections: vi.fn(),
 };
 
 const mockSuggestionService = {
@@ -149,8 +148,7 @@ const renderEditTeamWithContext = () => {
 		settingsService: mockSettingsService,
 		teamService: mockTeamService,
 		unitService: mockUnitService,
-		workTrackingSystemService: mockWorkTrackingSystemService,
-		connectionsApi: connectionsApiOver(mockWorkTrackingSystemService as never),
+		connectionsApi: mockConnectionList,
 		suggestionService: mockSuggestionService,
 	} as unknown as IApiServiceContext;
 
@@ -195,9 +193,7 @@ describe("EditTeam", () => {
 			processBehaviourChartBaselineStartDate: null,
 			processBehaviourChartBaselineEndDate: null,
 		});
-		mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockResolvedValue(
-			[],
-		);
+		mockConnectionList.getConnections.mockResolvedValue([]);
 		mockSuggestionService.getTags.mockResolvedValue([]);
 		mockSuggestionService.getWorkItemTypesForTeams.mockResolvedValue([]);
 		mockSuggestionService.getStatesForTeams.mockResolvedValue([]);

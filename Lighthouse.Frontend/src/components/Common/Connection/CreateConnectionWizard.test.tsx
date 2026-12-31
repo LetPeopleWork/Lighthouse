@@ -10,17 +10,16 @@ import type {
 	SavedConnection,
 } from "../../../models/WorkTracking/EnteredConnection";
 import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { IConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { ILicensingService } from "../../../services/Api/LicensingService";
-import type { IOAuthService } from "../../../services/Api/OAuthService";
 import type { IPortfolioService } from "../../../services/Api/PortfolioService";
 import type { ITeamService } from "../../../services/Api/TeamService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockConnectionsApi,
-	createMockOAuthService,
 	createMockSystemInfoService,
 	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
@@ -277,7 +276,7 @@ interface RenderOptions {
 	onComplete?: () => void;
 	canUsePremiumFeatures?: boolean;
 	baseUrl?: string | null;
-	oauthService?: IOAuthService;
+	signInPort?: IConnectionsApi;
 	initialUrl?: string;
 	deleteConnection?: (id: number) => Promise<void>;
 }
@@ -293,7 +292,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 		onComplete = vi.fn(),
 		canUsePremiumFeatures = true,
 		baseUrl,
-		oauthService = createMockOAuthService(),
+		signInPort = createMockConnectionsApi(),
 		initialUrl = "/settings/connections/new",
 		deleteConnection = vi.fn().mockResolvedValue(undefined),
 	} = options;
@@ -330,6 +329,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 
 	const connectionsApi = {
 		...createMockConnectionsApi(),
+		startSignIn: signInPort.startSignIn,
 		deleteConnection,
 	};
 
@@ -339,7 +339,6 @@ const renderWizard = (options: RenderOptions = {}) => {
 		systemInfoService: mockSystemInfoService,
 		teamService: mockTeamService,
 		portfolioService: mockPortfolioService,
-		oauthService,
 		connectionsApi,
 		connectionMappingService: {
 			getProposals: vi.fn().mockResolvedValue([{ level: 1, types: ["Story"] }]),
@@ -736,10 +735,10 @@ describe("CreateConnectionWizard", () => {
 				tracker.signedInAt = tracker.storedAddress;
 				return Promise.resolve({ status: "success", connectionId: 88 });
 			});
-			const oauthService = createMockOAuthService();
-			vi.mocked(oauthService.initiateConnect).mockResolvedValue({
-				authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
-			});
+			const signInPort = createMockConnectionsApi();
+			vi.mocked(signInPort.startSignIn).mockResolvedValue(
+				"https://auth.atlassian.com/authorize?state=xyz",
+			);
 			const onComplete = vi.fn();
 			const fillIn = async (label: string, value: string) => {
 				await user.clear(screen.getByLabelText(label));
@@ -753,7 +752,7 @@ describe("CreateConnectionWizard", () => {
 				);
 			};
 
-			await goToOAuthStep2({ saveConnection, oauthService, onComplete });
+			await goToOAuthStep2({ saveConnection, signInPort, onComplete });
 			await fillIn("Jira URL", "https://first.example.com");
 			await fillIn("Client ID", "stub-client-id");
 			await fillIn("Client Secret", "stub-client-secret");
@@ -785,10 +784,10 @@ describe("CreateConnectionWizard", () => {
 				authenticationMethodKey: "jira.oauth",
 			});
 			const saveConnection = vi.fn().mockResolvedValue(savedDraft);
-			const oauthService = createMockOAuthService();
-			vi.mocked(oauthService.initiateConnect).mockResolvedValue({
-				authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
-			});
+			const signInPort = createMockConnectionsApi();
+			vi.mocked(signInPort.startSignIn).mockResolvedValue(
+				"https://auth.atlassian.com/authorize?state=xyz",
+			);
 			const deleteConnection = vi.fn().mockResolvedValue(undefined);
 
 			openOAuthPopupMock.mockResolvedValue({ status: "popup_blocked" });
@@ -798,7 +797,7 @@ describe("CreateConnectionWizard", () => {
 				canUsePremiumFeatures: true,
 				baseUrl: "https://lighthouse.example.com",
 				saveConnection,
-				oauthService,
+				signInPort,
 				deleteConnection,
 			});
 			await waitFor(() => {
@@ -855,10 +854,10 @@ describe("CreateConnectionWizard", () => {
 				authenticationMethodKey: "jira.oauth",
 			});
 			const saveConnection = vi.fn().mockResolvedValue(savedDraft);
-			const oauthService = createMockOAuthService();
-			vi.mocked(oauthService.initiateConnect).mockResolvedValue({
-				authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
-			});
+			const signInPort = createMockConnectionsApi();
+			vi.mocked(signInPort.startSignIn).mockResolvedValue(
+				"https://auth.atlassian.com/authorize?state=xyz",
+			);
 			const deleteConnection = vi.fn().mockResolvedValue(undefined);
 
 			openOAuthPopupMock.mockResolvedValue({ status: "cancelled" });
@@ -868,7 +867,7 @@ describe("CreateConnectionWizard", () => {
 				canUsePremiumFeatures: true,
 				baseUrl: "https://lighthouse.example.com",
 				saveConnection,
-				oauthService,
+				signInPort,
 				deleteConnection,
 			});
 			await waitFor(() => {
@@ -918,10 +917,10 @@ describe("CreateConnectionWizard", () => {
 				authenticationMethodKey: "jira.oauth",
 			});
 			const saveConnection = vi.fn().mockResolvedValue(savedDraft);
-			const oauthService = createMockOAuthService();
-			vi.mocked(oauthService.initiateConnect).mockResolvedValue({
-				authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
-			});
+			const signInPort = createMockConnectionsApi();
+			vi.mocked(signInPort.startSignIn).mockResolvedValue(
+				"https://auth.atlassian.com/authorize?state=xyz",
+			);
 			const deleteConnection = vi.fn().mockResolvedValue(undefined);
 
 			openOAuthPopupMock.mockResolvedValue({
@@ -934,7 +933,7 @@ describe("CreateConnectionWizard", () => {
 				canUsePremiumFeatures: true,
 				baseUrl: "https://lighthouse.example.com",
 				saveConnection,
-				oauthService,
+				signInPort,
 				deleteConnection,
 			});
 			await waitFor(() => {
@@ -993,10 +992,10 @@ describe("CreateConnectionWizard", () => {
 				.fn()
 				.mockResolvedValueOnce(firstDraft)
 				.mockResolvedValueOnce(secondDraft);
-			const oauthService = createMockOAuthService();
-			vi.mocked(oauthService.initiateConnect).mockResolvedValue({
-				authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
-			});
+			const signInPort = createMockConnectionsApi();
+			vi.mocked(signInPort.startSignIn).mockResolvedValue(
+				"https://auth.atlassian.com/authorize?state=xyz",
+			);
 			const deleteConnection = vi.fn().mockResolvedValue(undefined);
 
 			openOAuthPopupMock.mockResolvedValueOnce({ status: "cancelled" });
@@ -1010,7 +1009,7 @@ describe("CreateConnectionWizard", () => {
 				canUsePremiumFeatures: true,
 				baseUrl: "https://lighthouse.example.com",
 				saveConnection,
-				oauthService,
+				signInPort,
 				deleteConnection,
 			});
 			await waitFor(() => {
@@ -1047,10 +1046,7 @@ describe("CreateConnectionWizard", () => {
 			await waitFor(() => {
 				expect(saveConnection).toHaveBeenCalledTimes(2);
 			});
-			expect(oauthService.initiateConnect).toHaveBeenLastCalledWith(
-				"jira.oauth",
-				202,
-			);
+			expect(signInPort.startSignIn).toHaveBeenLastCalledWith(202);
 		});
 
 		it("renders Upgrade affordance and hides Client ID / Secret when not Premium", async () => {

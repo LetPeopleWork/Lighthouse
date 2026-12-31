@@ -7,12 +7,11 @@ import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkT
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IConnectionMappingService } from "../../../services/Api/ConnectionMappingService";
-import { connectionsApiOver } from "../../../tests/connectionsApiOver";
 import {
 	createMockApiServiceContext,
 	createMockConnectionMappingService,
-	createMockWorkTrackingSystemService,
 } from "../../../tests/MockApiServiceProvider";
+import { createMockConnectionList } from "../../../tests/mockConnectionList";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import ConnectionMappingTab from "./ConnectionMappingTab";
 
@@ -46,9 +45,8 @@ const openTheTab = ({
 	mappings?: Partial<IConnectionMappingService>;
 	levels?: () => Promise<ILevel[]>;
 }) => {
-	const workTrackingSystemService = createMockWorkTrackingSystemService();
-	workTrackingSystemService.getConfiguredWorkTrackingSystems =
-		vi.fn(connections);
+	const connectionList = createMockConnectionList();
+	connectionList.getConnections = vi.fn(connections);
 	const connectionMappingService = {
 		...createMockConnectionMappingService(),
 		getMapping: vi.fn().mockResolvedValue(theMapping),
@@ -57,8 +55,7 @@ const openTheTab = ({
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				connectionsApi: connectionsApiOver(workTrackingSystemService),
-				workTrackingSystemService,
+				connectionsApi: connectionList,
 				connectionMappingService,
 				levelService: { getLevels: vi.fn(levels) },
 			})}
@@ -68,7 +65,7 @@ const openTheTab = ({
 			</MemoryRouter>
 		</ApiServiceContext.Provider>,
 	);
-	return { workTrackingSystemService, connectionMappingService };
+	return { connectionList, connectionMappingService };
 };
 
 describe("ConnectionMappingTab, when what it reads is late or missing", () => {
@@ -81,7 +78,7 @@ describe("ConnectionMappingTab, when what it reads is late or missing", () => {
 	])(
 		"says it could not load when the connections list %s, and asks again on Try again",
 		async (_, connections) => {
-			const { workTrackingSystemService } = openTheTab({ connections });
+			const { connectionList } = openTheTab({ connections });
 
 			expect(
 				await screen.findByText("Could not load the mapping."),
@@ -89,9 +86,7 @@ describe("ConnectionMappingTab, when what it reads is late or missing", () => {
 			fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
 			await waitFor(() =>
-				expect(
-					workTrackingSystemService.getConfiguredWorkTrackingSystems,
-				).toHaveBeenCalledTimes(2),
+				expect(connectionList.getConnections).toHaveBeenCalledTimes(2),
 			);
 		},
 	);

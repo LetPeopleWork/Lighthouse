@@ -12,10 +12,7 @@ import SignInAlert from "./SignInAlert";
 interface WriteConsentAlertProps {
 	readonly connection: Pick<
 		IWorkTrackingSystemConnection,
-		| "id"
-		| "workTrackingSystem"
-		| "authenticationMethodKey"
-		| "needsWriteConsent"
+		"id" | "workTrackingSystem" | "needsWriteConsent"
 	>;
 	readonly onSignedIn?: () => void;
 }
@@ -47,16 +44,13 @@ const WriteConsentAlert = ({
 		return null;
 	}
 
-	const target = {
-		providerKey: connection.authenticationMethodKey,
-		connectionId: connection.id,
-	};
+	const connectionId = connection.id;
 
 	return (
 		<SignInAlert
 			message={writeConsentCopy(connection.workTrackingSystem)}
 			actionLabel="Sign in again"
-			onAction={() => signIn(target)}
+			onAction={() => signIn(connectionId)}
 			isSigningIn={isSigningIn}
 			inlineMessage={inlineMessage}
 			inlineMessageTestId="write-consent-alert-inline-message"

@@ -7,6 +7,7 @@ import {
 	WorkTrackingSystemConnection,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { renderWithTerms } from "../../../tests/FieldTipsTestKit";
+import { createMockConnectionsApi } from "../../../tests/MockApiServiceProvider";
 import ModifyConnectionSettings from "./ModifyConnectionSettings";
 
 const openOAuthPopupMock = vi.fn();
@@ -84,11 +85,10 @@ const openTheConnection = async (
 		</MemoryRouter>,
 		{},
 		{
-			oauthService: {
-				initiateConnect: vi.fn().mockResolvedValue({
-					authorizationUrl: "https://login.example.test",
-				}),
-				disconnect: vi.fn().mockResolvedValue(undefined),
+			connectionsApi: {
+				...createMockConnectionsApi(),
+				startSignIn: vi.fn().mockResolvedValue("https://login.example.test"),
+				endSignIn: vi.fn().mockResolvedValue(undefined),
 			},
 		},
 	);

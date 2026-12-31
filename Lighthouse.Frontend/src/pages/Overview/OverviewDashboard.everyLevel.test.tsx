@@ -18,8 +18,8 @@ import {
 	createMockRbacService,
 	createMockUnitService,
 	createMockUpdateSubscriptionService,
-	createMockWorkTrackingSystemService,
 } from "../../tests/MockApiServiceProvider";
+import { createMockConnectionList } from "../../tests/mockConnectionList";
 import OverviewDashboard from "./OverviewDashboard";
 
 vi.mock("../../hooks/useLicenseRestrictions", () => ({
@@ -118,10 +118,8 @@ const openTheOverview = (listOfLevel: ListOfLevel) => {
 		...createMockUnitService(),
 		listUnits: vi.fn(listOfLevel) as unknown as IUnitService["listUnits"],
 	};
-	const workTrackingSystemService = createMockWorkTrackingSystemService();
-	workTrackingSystemService.getConfiguredWorkTrackingSystems = vi
-		.fn()
-		.mockResolvedValue([]);
+	const connectionList = createMockConnectionList();
+	connectionList.getConnections = vi.fn().mockResolvedValue([]);
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false } },
 	});
@@ -134,7 +132,7 @@ const openTheOverview = (listOfLevel: ListOfLevel) => {
 							levelService,
 							rbacService: createMockRbacService(),
 							updateSubscriptionService: createMockUpdateSubscriptionService(),
-							workTrackingSystemService,
+							connectionsApi: connectionList,
 						}),
 						unitService,
 					}}

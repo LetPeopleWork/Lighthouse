@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Feature } from "../../../models/Feature";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
+import type { IConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import type { IApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { ILevelService } from "../../../services/Api/LevelService";
@@ -13,7 +14,6 @@ import type { ILicensingService } from "../../../services/Api/LicensingService";
 import type { IOptionalFeatureService } from "../../../services/Api/OptionalFeatureService";
 import type { IPortfolioService } from "../../../services/Api/PortfolioService";
 import type { ITeamService } from "../../../services/Api/TeamService";
-import type { IWorkTrackingSystemService } from "../../../services/Api/WorkTrackingSystemService";
 import type {
 	IUpdateStatus,
 	IUpdateSubscriptionService,
@@ -27,8 +27,8 @@ import {
 	createMockRbacService,
 	createMockTeamService,
 	createMockUpdateSubscriptionService,
-	createMockWorkTrackingSystemService,
 } from "../../../tests/MockApiServiceProvider";
+import { createMockConnectionList } from "../../../tests/mockConnectionList";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import UpperUnitDetail from "./UpperUnitDetail";
 
@@ -149,18 +149,17 @@ mockUpdateSubscriptionService.getUpdateStatus = mockGetUpdateStatus;
 
 const MockApiServiceProvider = ({
 	children,
-	workTrackingSystemService,
+	connectionList,
 	levelService,
 	connectionsApi,
 }: {
 	children: React.ReactNode;
-	workTrackingSystemService?: IWorkTrackingSystemService;
+	connectionList?: IConnectionsApi;
 	connectionsApi?: IApiServiceContext["connectionsApi"];
 	levelService?: Partial<ILevelService>;
 }) => {
 	const mockContext = createMockApiServiceContext({
-		workTrackingSystemService,
-		...(connectionsApi && { connectionsApi }),
+		connectionsApi: connectionsApi ?? connectionList,
 		levelService,
 		portfolioService: mockPortfolioService,
 		teamService: mockTeamService,
@@ -476,10 +475,8 @@ describe("PortfolioDetail component", () => {
 
 	describe("settings tab heading", () => {
 		it("names the unit by its own level's word on a level above the Portfolios", async () => {
-			const workTrackingSystemService = createMockWorkTrackingSystemService();
-			workTrackingSystemService.getConnectionSummaries = vi
-				.fn()
-				.mockResolvedValue([]);
+			const connectionList = createMockConnectionList();
+			connectionList.getConnectionChoices = vi.fn().mockResolvedValue([]);
 			const levelService = createMockLevelService();
 			levelService.getLevels = vi.fn().mockResolvedValue([
 				...(await createMockLevelService().getLevels()),
@@ -496,7 +493,7 @@ describe("PortfolioDetail component", () => {
 
 			render(
 				<MockApiServiceProvider
-					workTrackingSystemService={workTrackingSystemService}
+					connectionList={connectionList}
 					levelService={levelService}
 				>
 					<MemoryRouter initialEntries={["/levels/3/units/2/settings"]}>

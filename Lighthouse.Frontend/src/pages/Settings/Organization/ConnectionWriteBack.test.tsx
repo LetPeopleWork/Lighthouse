@@ -272,13 +272,10 @@ const openTheTab = ({
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				connectionsApi,
-				oauthService: {
-					initiateConnect: vi
-						.fn()
-						.mockResolvedValue({ authorizationUrl: "https://sign.in" }),
-					disconnect: vi.fn(),
-				},
+				connectionsApi: Object.assign(connectionsApi, {
+					startSignIn: vi.fn().mockResolvedValue("https://sign.in"),
+					endSignIn: vi.fn(),
+				}),
 				updateSubscriptionService,
 				connectionMappingService: {
 					...createMockConnectionMappingService(),

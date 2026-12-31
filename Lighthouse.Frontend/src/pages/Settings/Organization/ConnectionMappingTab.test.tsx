@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { Suspense } from "react";
 import { MemoryRouter, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createMockConnectionList } from "../../../tests/mockConnectionList";
 // The area page is loaded lazily; importing it here loads it before any test runs, so no test pays for it.
 import "../SettingsAreaPage";
 import type { IConnectionMapping } from "../../../models/Mapping/ConnectionMapping";
@@ -13,7 +14,6 @@ import {
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IConnectionMappingService } from "../../../services/Api/ConnectionMappingService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
-import { connectionsApiOver } from "../../../tests/connectionsApiOver";
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
@@ -24,7 +24,6 @@ import {
 	createMockRecurringBlackoutRuleService,
 	createMockSettingsService,
 	createMockTerminologyService,
-	createMockWorkTrackingSystemService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import { settingsRoutes } from "../settingsRoutes";
@@ -162,10 +161,8 @@ const openConnectionMapping = (
 		canCreateTeam: false,
 		canCreatePortfolio: false,
 	});
-	const workTrackingSystemService = createMockWorkTrackingSystemService();
-	workTrackingSystemService.getConfiguredWorkTrackingSystems = vi
-		.fn()
-		.mockResolvedValue(connections);
+	const connectionList = createMockConnectionList();
+	connectionList.getConnections = vi.fn().mockResolvedValue(connections);
 	const connectionMappingService = {
 		...createMockConnectionMappingService(),
 		...mappings,
@@ -176,9 +173,8 @@ const openConnectionMapping = (
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				connectionsApi: connectionsApiOver(workTrackingSystemService),
+				connectionsApi: connectionList,
 				rbacService,
-				workTrackingSystemService,
 				connectionMappingService,
 				terminologyService,
 				levelService: {

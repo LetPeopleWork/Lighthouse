@@ -76,7 +76,7 @@ const openTheWizard = (
 	server: {
 		check?: () => Promise<IConnectionValidationResult>;
 		save?: () => Promise<SavedConnection>;
-		askWhereToSignIn?: () => Promise<{ authorizationUrl: string }>;
+		askWhereToSignIn?: () => Promise<string>;
 		deleteDraft?: () => Promise<void>;
 	},
 ) =>
@@ -94,17 +94,11 @@ const openTheWizard = (
 		</MemoryRouter>,
 		{},
 		{
-			oauthService: {
-				initiateConnect:
-					server.askWhereToSignIn ??
-					(() =>
-						Promise.resolve({
-							authorizationUrl: "https://login.example.test",
-						})),
-				disconnect: () => Promise.resolve(),
-			},
 			connectionsApi: {
 				...createMockConnectionsApi(),
+				startSignIn:
+					server.askWhereToSignIn ??
+					(() => Promise.resolve("https://login.example.test")),
 				deleteConnection: server.deleteDraft ?? (() => Promise.resolve()),
 			},
 		},
@@ -177,15 +171,13 @@ it("offers Next again after going back during a check, and the answer of that ch
 });
 
 it("opens no sign-in window for a person who went back before it was known where to sign in", async () => {
-	const whereToSignIn = onItsWay<{ authorizationUrl: string }>();
+	const whereToSignIn = onItsWay<string>();
 	await openTheWizard(withASignIn, { askWhereToSignIn: whereToSignIn.ask });
 	await fillIn();
 	await press("Next");
 	await press("Back");
 
-	await whereToSignIn.answers(0, {
-		authorizationUrl: "https://login.example.test",
-	});
+	await whereToSignIn.answers(0, "https://login.example.test");
 
 	expect(popup).not.toHaveBeenCalled();
 });
@@ -198,7 +190,7 @@ it.each([
 	"stays on the step the person went back to, without a message, once %s is answered",
 	async (_what, trackers, late) => {
 		const check = onItsWay<IConnectionValidationResult>();
-		const whereToSignIn = onItsWay<{ authorizationUrl: string }>();
+		const whereToSignIn = onItsWay<string>();
 		const signInWindow = onItsWay<{ status: string }>();
 		popup.mockImplementation(signInWindow.ask);
 		await openTheWizard(trackers, {

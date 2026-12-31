@@ -16,10 +16,6 @@ import {
 	type IBlackoutPeriodService,
 } from "./BlackoutPeriodService";
 import {
-	ConnectionHealthService,
-	type IConnectionHealthService,
-} from "./ConnectionHealthService";
-import {
 	ConnectionMappingService,
 	type IConnectionMappingService,
 } from "./ConnectionMappingService";
@@ -37,7 +33,6 @@ import { FeatureService, type IFeatureService } from "./FeatureService";
 import { type ILevelService, LevelService } from "./LevelService";
 import { type ILicensingService, LicensingService } from "./LicensingService";
 import { type ILogService, LogService } from "./LogService";
-import { type IOAuthService, OAuthService } from "./OAuthService";
 import {
 	type IOptionalFeatureService,
 	OptionalFeatureService,
@@ -74,10 +69,6 @@ import {
 import { type IUnitService, UnitService } from "./UnitService";
 import { type IUsageDataService, UsageDataService } from "./UsageDataService";
 import { type IVersionService, VersionService } from "./VersionService";
-import {
-	type IWorkTrackingSystemService,
-	WorkTrackingSystemService,
-} from "./WorkTrackingSystemService";
 
 export interface IApiServiceContext {
 	authService: IAuthService;
@@ -88,7 +79,6 @@ export interface IApiServiceContext {
 	teamService: ITeamService;
 	unitService: IUnitService;
 	versionService: IVersionService;
-	workTrackingSystemService: IWorkTrackingSystemService;
 	optionalFeatureService: IOptionalFeatureService;
 	updateSubscriptionService: IUpdateSubscriptionService;
 	suggestionService: ISuggestionService;
@@ -105,8 +95,6 @@ export interface IApiServiceContext {
 	blackoutPeriodService: IBlackoutPeriodService;
 	recurringBlackoutRuleService: IRecurringBlackoutRuleService;
 	databaseManagementService: IDatabaseManagementService;
-	oauthService: IOAuthService;
-	connectionHealthService: IConnectionHealthService;
 	encryptionService: IEncryptionService;
 	usageDataService: IUsageDataService;
 	refinementService: IRefinementService;
@@ -124,7 +112,6 @@ const defaultServices: IApiServiceContext = {
 	teamService: new TeamService(),
 	unitService: new UnitService(),
 	versionService: new VersionService(),
-	workTrackingSystemService: new WorkTrackingSystemService(),
 	optionalFeatureService: new OptionalFeatureService(),
 	updateSubscriptionService: new UpdateSubscriptionService(),
 	suggestionService: new SuggestionService(),
@@ -141,8 +128,6 @@ const defaultServices: IApiServiceContext = {
 	blackoutPeriodService: new BlackoutPeriodService(),
 	recurringBlackoutRuleService: new RecurringBlackoutRuleService(),
 	databaseManagementService: new DatabaseManagementService(),
-	oauthService: new OAuthService(),
-	connectionHealthService: new ConnectionHealthService(),
 	encryptionService: new EncryptionService(),
 	usageDataService: new UsageDataService(),
 	refinementService: new RefinementService(),

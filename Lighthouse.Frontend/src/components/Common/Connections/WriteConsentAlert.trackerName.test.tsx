@@ -5,8 +5,8 @@ import {
 	WorkTrackingSystemConnection,
 	type WorkTrackingSystemType,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
-import type { IOAuthService } from "../../../services/Api/OAuthService";
 import { renderWithTerms } from "../../../tests/FieldTipsTestKit";
+import { createMockConnectionsApi } from "../../../tests/MockApiServiceProvider";
 import WriteConsentAlert from "./WriteConsentAlert";
 
 /**
@@ -39,14 +39,11 @@ const readOnlyOAuthConnection = (
 const givenPriyaSeesTheWarningOf = async (
 	connection: WorkTrackingSystemConnection,
 ) => {
-	const oauthService: IOAuthService = {
-		initiateConnect: vi.fn(),
-		disconnect: vi.fn(),
-	};
+	const signInPort = createMockConnectionsApi();
 	await renderWithTerms(
 		<WriteConsentAlert connection={connection} />,
 		{},
-		{ oauthService },
+		{ connectionsApi: signInPort },
 	);
 	return screen.getByRole("alert");
 };

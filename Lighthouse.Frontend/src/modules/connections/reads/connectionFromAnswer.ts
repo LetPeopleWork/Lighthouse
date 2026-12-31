@@ -191,6 +191,9 @@ export const unitConnectionsOf = (
 			}),
 	);
 
+export const typeOfTracker = (tracker: Tracker): WorkTrackingSystemType =>
+	TYPE_OF_TRACKER[tracker];
+
 export const trackerNamed = (type: WorkTrackingSystemType): Tracker =>
 	TRACKER_OF_TYPE[type];
 

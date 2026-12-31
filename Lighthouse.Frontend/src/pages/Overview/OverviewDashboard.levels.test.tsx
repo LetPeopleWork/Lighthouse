@@ -14,8 +14,8 @@ import {
 	createMockRbacService,
 	createMockTeamService,
 	createMockUpdateSubscriptionService,
-	createMockWorkTrackingSystemService,
 } from "../../tests/MockApiServiceProvider";
+import { createMockConnectionList } from "../../tests/mockConnectionList";
 import OverviewDashboard from "./OverviewDashboard";
 
 vi.mock("../../hooks/useLicenseRestrictions", () => ({
@@ -92,10 +92,8 @@ const openTheOverview = (
 	portfolioService.getPortfolios = vi.fn(portfolios);
 	const teamService = createMockTeamService();
 	teamService.getTeams = vi.fn().mockResolvedValue([aTeam]);
-	const workTrackingSystemService = createMockWorkTrackingSystemService();
-	workTrackingSystemService.getConfiguredWorkTrackingSystems = vi
-		.fn()
-		.mockResolvedValue([]);
+	const connectionList = createMockConnectionList();
+	connectionList.getConnections = vi.fn().mockResolvedValue([]);
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false } },
 	});
@@ -109,7 +107,7 @@ const openTheOverview = (
 						teamService,
 						rbacService: createMockRbacService(),
 						updateSubscriptionService: createMockUpdateSubscriptionService(),
-						workTrackingSystemService,
+						connectionsApi: connectionList,
 					})}
 				>
 					<TerminologyProvider>

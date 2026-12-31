@@ -15,6 +15,7 @@ import {
 import { ApiError } from "../../../services/Api/ApiError";
 import { renderWithTerms } from "../../../tests/FieldTipsTestKit";
 import { inSequence } from "../../../tests/inSequence";
+import { createMockConnectionsApi } from "../../../tests/MockApiServiceProvider";
 import ModifyConnectionSettings from "./ModifyConnectionSettings";
 
 vi.mock("../../../hooks/useOAuthPopup", () => ({
@@ -149,10 +150,9 @@ const openThePage = async (
 		</MemoryRouter>,
 		{},
 		{
-			oauthService: {
-				initiateConnect: () =>
-					Promise.resolve({ authorizationUrl: "https://login.example.test" }),
-				disconnect: () => Promise.resolve(),
+			connectionsApi: {
+				...createMockConnectionsApi(),
+				startSignIn: () => Promise.resolve("https://login.example.test"),
 			},
 		},
 	);

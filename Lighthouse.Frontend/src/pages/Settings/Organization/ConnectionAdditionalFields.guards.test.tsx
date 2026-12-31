@@ -10,11 +10,8 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { connectionsApiOver } from "../../../tests/connectionsApiOver";
-import {
-	createMockApiServiceContext,
-	createMockWorkTrackingSystemService,
-} from "../../../tests/MockApiServiceProvider";
+import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
+import { createMockConnectionList } from "../../../tests/mockConnectionList";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import ConnectionMappingTab from "./ConnectionMappingTab";
 
@@ -35,9 +32,9 @@ const openTheTab = (
 	saveAdditionalFields: () => Promise<unknown>,
 	usedBy?: { teams: number; portfolios: number },
 ) => {
-	const service = createMockWorkTrackingSystemService();
+	const service = createMockConnectionList();
 	const save = vi.fn(saveAdditionalFields);
-	vi.mocked(service.getConfiguredWorkTrackingSystems).mockResolvedValue(
+	vi.mocked(service.getConnections).mockResolvedValue(
 		["Jira prod", "Jira test"].map((name, index) => ({
 			id: index + 1,
 			name,
@@ -45,7 +42,7 @@ const openTheTab = (
 			usedBy,
 		})) as never,
 	);
-	const connectionsApi = connectionsApiOver(service);
+	const connectionsApi = service;
 	vi.mocked(connectionsApi.getAdditionalFields).mockResolvedValue({
 		fields,
 		concurrencyToken: "token-1",
@@ -62,7 +59,6 @@ const openTheTab = (
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
 				connectionsApi,
-				workTrackingSystemService: service,
 			})}
 		>
 			<MemoryRouter>
@@ -177,12 +173,12 @@ describe("Guards on a connection's Additional Fields", () => {
 		await screen.findByText("Caused by");
 		fireEvent.click(rowButtons("delete")[1]);
 		await screen.findByText(InUse);
-		expect(service.getConfiguredWorkTrackingSystems).toHaveBeenCalledTimes(1);
+		expect(service.getConnections).toHaveBeenCalledTimes(1);
 
 		fireEvent.click(rowButtons("delete")[1]);
 
 		await waitFor(() =>
-			expect(service.getConfiguredWorkTrackingSystems).toHaveBeenCalledTimes(2),
+			expect(service.getConnections).toHaveBeenCalledTimes(2),
 		);
 		expect(screen.queryByText(InUse)).not.toBeInTheDocument();
 		expect(saveAdditionalFields).toHaveBeenLastCalledWith(

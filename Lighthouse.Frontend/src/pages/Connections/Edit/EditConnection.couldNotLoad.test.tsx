@@ -5,7 +5,6 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { ConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { WorkTrackingSystemService } from "../../../services/Api/WorkTrackingSystemService";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import EditConnectionPage from "./EditConnection";
@@ -170,7 +169,6 @@ const whenTheConnectionIsOpened = () =>
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
 				connectionsApi: new ConnectionsApi(),
-				workTrackingSystemService: new WorkTrackingSystemService(),
 			})}
 		>
 			<MemoryRouter initialEntries={["/connections/7"]}>

@@ -3,7 +3,6 @@ import type { IConnectionsApi } from "../modules/connections/ConnectionsApi";
 import type { IApiKeyService } from "../services/Api/ApiKeyService";
 import type { IApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IBlackoutPeriodService } from "../services/Api/BlackoutPeriodService";
-import type { IConnectionHealthService } from "../services/Api/ConnectionHealthService";
 import type { IConnectionMappingService } from "../services/Api/ConnectionMappingService";
 import type { IDeliveryService } from "../services/Api/DeliveryService";
 import type { IEncryptionService } from "../services/Api/EncryptionService";
@@ -11,7 +10,6 @@ import type { IFeatureService } from "../services/Api/FeatureService";
 import type { ILevelService } from "../services/Api/LevelService";
 import type { ILicensingService } from "../services/Api/LicensingService";
 import type { ILogService } from "../services/Api/LogService";
-import type { IOAuthService } from "../services/Api/OAuthService";
 import type { IOptionalFeatureService } from "../services/Api/OptionalFeatureService";
 import type { IPortfolioService } from "../services/Api/PortfolioService";
 import type { IRbacService } from "../services/Api/RbacService";
@@ -25,9 +23,7 @@ import type { ITerminologyService } from "../services/Api/TerminologyService";
 import type { IUnitService } from "../services/Api/UnitService";
 import type { IUsageDataService } from "../services/Api/UsageDataService";
 import type { IVersionService } from "../services/Api/VersionService";
-import type { IWorkTrackingSystemService } from "../services/Api/WorkTrackingSystemService";
 import type { IUpdateSubscriptionService } from "../services/UpdateSubscriptionService";
-import { connectionsApiOver } from "./connectionsApiOver";
 
 type MockApiServiceOverrides = Partial<
 	Omit<IApiServiceContext, "levelService" | "connectionMappingService">
@@ -100,8 +96,6 @@ export const createMockApiServiceContext = (
 		teamService: null as unknown as IApiServiceContext["teamService"],
 		unitService: unitServiceOverTheOldOnes(overrides),
 		versionService: null as unknown as IApiServiceContext["versionService"],
-		workTrackingSystemService:
-			null as unknown as IApiServiceContext["workTrackingSystemService"],
 		optionalFeatureService:
 			null as unknown as IApiServiceContext["optionalFeatureService"],
 		updateSubscriptionService:
@@ -122,17 +116,13 @@ export const createMockApiServiceContext = (
 			null as unknown as IApiServiceContext["recurringBlackoutRuleService"],
 		databaseManagementService:
 			null as unknown as IApiServiceContext["databaseManagementService"],
-		oauthService: createMockOAuthService(),
-		connectionHealthService: createMockConnectionHealthService(),
 		encryptionService: createMockEncryptionService(),
 		usageDataService: createMockUsageDataService(),
 		refinementService:
 			null as unknown as IApiServiceContext["refinementService"],
 		sizingLogService: null as unknown as IApiServiceContext["sizingLogService"],
 		reportsApi: null as unknown as IApiServiceContext["reportsApi"],
-		connectionsApi: overrides.workTrackingSystemService
-			? connectionsApiOver(overrides.workTrackingSystemService)
-			: (null as unknown as IApiServiceContext["connectionsApi"]),
+		connectionsApi: null as unknown as IApiServiceContext["connectionsApi"],
 		...overrides,
 		// A test that answers only the levels read still gets an upgrade notes read with no notes, so the notes box
 		// stays hidden instead of failing beside the levels it is not about.
@@ -209,23 +199,6 @@ export const createMockEncryptionService = (): IEncryptionService => {
 		reEncryptSecrets: vi.fn().mockResolvedValue(nothingToReport),
 	};
 };
-
-export const createMockOAuthService = (): IOAuthService => {
-	return {
-		initiateConnect: vi.fn(),
-		disconnect: vi.fn(),
-	};
-};
-
-export const createMockConnectionHealthService =
-	(): IConnectionHealthService => {
-		return {
-			// An instance with no connections at all, so a test that forgets to override this gets a header
-			// with nothing to warn about rather than an invented problem over whatever it was really testing.
-			getHealth: vi.fn().mockResolvedValue([]),
-			testConnection: vi.fn(),
-		};
-	};
 
 export const createMockConnectionMappingService =
 	(): Mocked<IConnectionMappingService> => {
@@ -396,15 +369,12 @@ export const createMockConnectionsApi = (
 	saveAdditionalFields: vi.fn(),
 	getWriteBackMappings: vi.fn(),
 	saveWriteBackMappings: vi.fn(),
+	// No connections to warn about, so a test that does not care gets a header with nothing to say.
+	getConnectionHealth: vi.fn().mockResolvedValue([]),
+	testConnection: vi.fn(),
+	startSignIn: vi.fn(),
+	endSignIn: vi.fn().mockResolvedValue(undefined),
 });
-
-export const createMockWorkTrackingSystemService =
-	(): IWorkTrackingSystemService => {
-		return {
-			getConfiguredWorkTrackingSystems: vi.fn().mockResolvedValue([{ id: 1 }]),
-			getConnectionSummaries: vi.fn().mockResolvedValue([{ id: 1 }]),
-		};
-	};
 
 export const createMockUpdateSubscriptionService =
 	(): IUpdateSubscriptionService => {

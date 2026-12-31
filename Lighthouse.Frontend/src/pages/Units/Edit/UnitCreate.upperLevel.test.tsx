@@ -203,12 +203,6 @@ const mountAt = (address: string, app: TheApp) => {
 			getUnitSettings: vi.fn().mockResolvedValue(aSavedDivision()),
 			refreshUnit: vi.fn().mockResolvedValue(undefined),
 		} as unknown as IUnitService,
-		workTrackingSystemService: {
-			getConfiguredWorkTrackingSystems: vi
-				.fn()
-				.mockResolvedValue([northwindJira()]),
-			getConnectionSummaries: vi.fn().mockResolvedValue([northwindJira()]),
-		} as unknown as IApiServiceContext["workTrackingSystemService"],
 		connectionsApi: {
 			...createMockConnectionsApi([northwindJira() as never]),
 			getConnectionChoices: vi.fn().mockResolvedValue([northwindJira()]),

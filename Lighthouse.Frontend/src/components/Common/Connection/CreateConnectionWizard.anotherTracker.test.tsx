@@ -88,13 +88,9 @@ const openTheWizard = async () => {
 		</MemoryRouter>,
 		{},
 		{
-			oauthService: {
-				initiateConnect: () =>
-					Promise.resolve({ authorizationUrl: "https://login.example.test" }),
-				disconnect: () => Promise.resolve(),
-			},
 			connectionsApi: {
 				...createMockConnectionsApi(),
+				startSignIn: () => Promise.resolve("https://login.example.test"),
 				deleteConnection,
 			},
 		},

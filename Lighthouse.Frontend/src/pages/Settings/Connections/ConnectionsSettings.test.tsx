@@ -35,7 +35,6 @@ import {
 	createMockTeamService,
 	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
-	createMockWorkTrackingSystemService,
 } from "../../../tests/MockApiServiceProvider";
 import EditConnectionPage from "../../Connections/Edit/EditConnection";
 import OverviewDashboard from "../../Overview/OverviewDashboard";
@@ -260,10 +259,6 @@ const renderTheApp = ({
 			value: THEIR_WORD_PLURAL,
 		},
 	]);
-	const workTrackingSystemService = createMockWorkTrackingSystemService();
-	vi.mocked(
-		workTrackingSystemService.getConfiguredWorkTrackingSystems,
-	).mockImplementation(() => theListAnswer(list));
 	const connectionsApi = createMockConnectionsApi();
 	connectionsApi.getConnections.mockImplementation(() => theListAnswer(list));
 	connectionsApi.getTrackers.mockResolvedValue([AZURE_DEVOPS_AS_OFFERED]);
@@ -289,7 +284,6 @@ const renderTheApp = ({
 				value={createMockApiServiceContext({
 					rbacService,
 					terminologyService,
-					workTrackingSystemService,
 					connectionsApi,
 					portfolioService,
 					teamService,
@@ -322,7 +316,7 @@ const renderTheApp = ({
 			</ApiServiceContext.Provider>
 		</QueryClientProvider>,
 	);
-	return { workTrackingSystemService, connectionsApi };
+	return { connectionsApi };
 };
 
 // ---------------------------------------------------------------------------------------------

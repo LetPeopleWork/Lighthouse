@@ -14,8 +14,8 @@ import {
 	createMockApiServiceContext,
 	createMockConnectionsApi,
 	createMockTerminologyService,
-	createMockWorkTrackingSystemService,
 } from "../../../tests/MockApiServiceProvider";
+import { createMockConnectionList } from "../../../tests/mockConnectionList";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
 import { createMockTeamSettings } from "../../../tests/TestDataProvider";
 import { waitPastTheDebounce } from "../../../tests/waitPastTheDebounce";
@@ -196,7 +196,7 @@ describe("GeneralSettingsComponent", () => {
 		]);
 
 		const mockApiContext = createMockApiServiceContext({
-			workTrackingSystemService: createMockWorkTrackingSystemService(),
+			connectionsApi: createMockConnectionList(),
 			terminologyService: mockTerminologyService,
 		});
 
@@ -230,7 +230,7 @@ describe("GeneralSettingsComponent", () => {
 	});
 
 	it("calls onWorkTrackingSystemChange when switching work tracking systems", async () => {
-		const mockWorkTrackingSystemService = createMockWorkTrackingSystemService();
+		const mockConnectionList = createMockConnectionList();
 
 		const mockTerminologyService = createMockTerminologyService();
 		mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -239,7 +239,7 @@ describe("GeneralSettingsComponent", () => {
 		]);
 
 		const mockApiContext = createMockApiServiceContext({
-			workTrackingSystemService: mockWorkTrackingSystemService,
+			connectionsApi: mockConnectionList,
 			terminologyService: mockTerminologyService,
 		});
 
@@ -281,7 +281,7 @@ describe("GeneralSettingsComponent", () => {
 	});
 
 	it("preserves dataRetrievalValue when no previous system was selected", async () => {
-		const mockWorkTrackingSystemService = createMockWorkTrackingSystemService();
+		const mockConnectionList = createMockConnectionList();
 
 		const mockTerminologyService = createMockTerminologyService();
 		mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -290,7 +290,7 @@ describe("GeneralSettingsComponent", () => {
 		]);
 
 		const mockApiContext = createMockApiServiceContext({
-			workTrackingSystemService: mockWorkTrackingSystemService,
+			connectionsApi: mockConnectionList,
 			terminologyService: mockTerminologyService,
 		});
 
@@ -344,7 +344,7 @@ describe("GeneralSettingsComponent", () => {
 		]);
 
 		const mockApiContext = createMockApiServiceContext({
-			workTrackingSystemService: createMockWorkTrackingSystemService(),
+			connectionsApi: createMockConnectionList(),
 			terminologyService: mockTerminologyService,
 		});
 
@@ -399,7 +399,7 @@ describe("GeneralSettingsComponent", () => {
 		]);
 
 		const mockApiContext = createMockApiServiceContext({
-			workTrackingSystemService: createMockWorkTrackingSystemService(),
+			connectionsApi: createMockConnectionList(),
 			terminologyService: mockTerminologyService,
 		});
 
@@ -437,8 +437,7 @@ describe("GeneralSettingsComponent", () => {
 
 	describe("Wizard Functionality", () => {
 		it("opens wizard button when CSV system is selected", async () => {
-			const mockWorkTrackingSystemService =
-				createMockWorkTrackingSystemService();
+			const mockConnectionList = createMockConnectionList();
 
 			const mockTerminologyService = createMockTerminologyService();
 			mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -447,7 +446,7 @@ describe("GeneralSettingsComponent", () => {
 			]);
 
 			const mockApiContext = createMockApiServiceContext({
-				workTrackingSystemService: mockWorkTrackingSystemService,
+				connectionsApi: mockConnectionList,
 				terminologyService: mockTerminologyService,
 			});
 
@@ -496,8 +495,7 @@ describe("GeneralSettingsComponent", () => {
 		});
 
 		it("wizard button is clickable and interactive", async () => {
-			const mockWorkTrackingSystemService =
-				createMockWorkTrackingSystemService();
+			const mockConnectionList = createMockConnectionList();
 
 			const mockTerminologyService = createMockTerminologyService();
 			mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -506,7 +504,7 @@ describe("GeneralSettingsComponent", () => {
 			]);
 
 			const mockApiContext = createMockApiServiceContext({
-				workTrackingSystemService: mockWorkTrackingSystemService,
+				connectionsApi: mockConnectionList,
 				terminologyService: mockTerminologyService,
 			});
 
@@ -559,8 +557,7 @@ describe("GeneralSettingsComponent", () => {
 		});
 
 		it("does not show wizard buttons when selected system has no wizards", () => {
-			const mockWorkTrackingSystemService =
-				createMockWorkTrackingSystemService();
+			const mockConnectionList = createMockConnectionList();
 
 			const mockTerminologyService = createMockTerminologyService();
 			mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -569,7 +566,7 @@ describe("GeneralSettingsComponent", () => {
 			]);
 
 			const mockApiContext = createMockApiServiceContext({
-				workTrackingSystemService: mockWorkTrackingSystemService,
+				connectionsApi: mockConnectionList,
 				terminologyService: mockTerminologyService,
 			});
 
@@ -607,8 +604,7 @@ describe("GeneralSettingsComponent", () => {
 		});
 
 		it("does not show wizard buttons when no work tracking system is selected", () => {
-			const mockWorkTrackingSystemService =
-				createMockWorkTrackingSystemService();
+			const mockConnectionList = createMockConnectionList();
 
 			const mockTerminologyService = createMockTerminologyService();
 			mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -617,7 +613,7 @@ describe("GeneralSettingsComponent", () => {
 			]);
 
 			const mockApiContext = createMockApiServiceContext({
-				workTrackingSystemService: mockWorkTrackingSystemService,
+				connectionsApi: mockConnectionList,
 				terminologyService: mockTerminologyService,
 			});
 
@@ -657,8 +653,7 @@ describe("GeneralSettingsComponent", () => {
 			// This test verifies that wizard buttons are controlled by whether a system
 			// is selected, not by the showWorkTrackingSystemSelection flag.
 			// This allows wizards to be used even when the selection UI is hidden.
-			const mockWorkTrackingSystemService =
-				createMockWorkTrackingSystemService();
+			const mockConnectionList = createMockConnectionList();
 
 			const mockTerminologyService = createMockTerminologyService();
 			mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -667,7 +662,7 @@ describe("GeneralSettingsComponent", () => {
 			]);
 
 			const mockApiContext = createMockApiServiceContext({
-				workTrackingSystemService: mockWorkTrackingSystemService,
+				connectionsApi: mockConnectionList,
 				terminologyService: mockTerminologyService,
 			});
 
@@ -718,8 +713,7 @@ describe("GeneralSettingsComponent", () => {
 		it("shows multiple wizard buttons when system has multiple wizards", async () => {
 			// This is a future-proofing test for when systems have multiple wizards
 			// Currently only CSV has one wizard, but this validates the rendering logic
-			const mockWorkTrackingSystemService =
-				createMockWorkTrackingSystemService();
+			const mockConnectionList = createMockConnectionList();
 
 			const mockTerminologyService = createMockTerminologyService();
 			mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -728,7 +722,7 @@ describe("GeneralSettingsComponent", () => {
 			]);
 
 			const mockApiContext = createMockApiServiceContext({
-				workTrackingSystemService: mockWorkTrackingSystemService,
+				connectionsApi: mockConnectionList,
 				terminologyService: mockTerminologyService,
 			});
 
@@ -781,8 +775,7 @@ describe("GeneralSettingsComponent", () => {
 
 	describe("handleWizardComplete integration", () => {
 		it("updates all fields when CSV wizard completes with populated data", async () => {
-			const mockWorkTrackingSystemService =
-				createMockWorkTrackingSystemService();
+			const mockConnectionList = createMockConnectionList();
 
 			const mockTerminologyService = createMockTerminologyService();
 			mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
@@ -791,7 +784,7 @@ describe("GeneralSettingsComponent", () => {
 			]);
 
 			const mockApiContext = createMockApiServiceContext({
-				workTrackingSystemService: mockWorkTrackingSystemService,
+				connectionsApi: mockConnectionList,
 				terminologyService: mockTerminologyService,
 			});
 

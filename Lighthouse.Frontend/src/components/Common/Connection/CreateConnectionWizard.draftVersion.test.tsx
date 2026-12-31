@@ -7,7 +7,6 @@ import { ConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import EditConnectionPage from "../../../pages/Connections/Edit/EditConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
-import { WorkTrackingSystemService } from "../../../services/Api/WorkTrackingSystemService";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 
@@ -136,13 +135,9 @@ const openTheFormForANewConnection = () =>
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				connectionsApi: new ConnectionsApi(),
-				workTrackingSystemService: new WorkTrackingSystemService(),
-				oauthService: {
-					initiateConnect: () =>
-						Promise.resolve({ authorizationUrl: "https://login.example.test" }),
-					disconnect: () => Promise.resolve(),
-				},
+				connectionsApi: Object.assign(new ConnectionsApi(), {
+					startSignIn: () => Promise.resolve("https://login.example.test"),
+				}),
 			})}
 		>
 			<MemoryRouter initialEntries={["/connections/new"]}>

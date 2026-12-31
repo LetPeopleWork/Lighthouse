@@ -1,12 +1,10 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useParams } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { IConnectionHealth } from "../../../models/WorkTracking/ConnectionHealth";
+import type { IConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type {
-	IConnectionHealth,
-	IConnectionHealthService,
-} from "../../../services/Api/ConnectionHealthService";
 import type {
 	ILogService,
 	IRecentProblem,
@@ -18,7 +16,7 @@ import type {
 import { inSequence } from "../../../tests/inSequence";
 import {
 	createMockApiServiceContext,
-	createMockConnectionHealthService,
+	createMockConnectionsApi,
 	createMockLogService,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
@@ -115,23 +113,23 @@ const renderIcon = (
 
 const renderIconWithConnections = (
 	connections: IConnectionHealth[],
-	configure?: (service: IConnectionHealthService) => void,
+	configure?: (service: IConnectionsApi) => void,
 	/** Left empty unless the scenario is about the two halves together, as the badge count is. */
 	tasks: IUpdateTask[] = [],
 ) => {
 	const updateSubscriptionService = createMockUpdateSubscriptionService();
 	updateSubscriptionService.getRunningTasks = vi.fn().mockResolvedValue(tasks);
 
-	const connectionHealthService = createMockConnectionHealthService();
-	connectionHealthService.getHealth = vi.fn().mockResolvedValue(connections);
-	configure?.(connectionHealthService);
+	const healthPort = createMockConnectionsApi();
+	healthPort.getConnectionHealth = vi.fn().mockResolvedValue(connections);
+	configure?.(healthPort);
 
 	const { container } = render(
 		<MemoryRouter>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
 					updateSubscriptionService,
-					connectionHealthService,
+					connectionsApi: healthPort,
 				})}
 			>
 				<TaskManagerIcon />
@@ -147,7 +145,7 @@ const renderIconWithConnections = (
 		</MemoryRouter>,
 	);
 
-	return { service: connectionHealthService, container };
+	return { service: healthPort, container };
 };
 
 /**
@@ -266,8 +264,8 @@ const renderTheWholePopover = () => {
 		.fn()
 		.mockResolvedValue([aRunningTeam]);
 
-	const connectionHealthService = createMockConnectionHealthService();
-	connectionHealthService.getHealth = vi.fn().mockResolvedValue([
+	const healthPort = createMockConnectionsApi();
+	healthPort.getConnectionHealth = vi.fn().mockResolvedValue([
 		{
 			connectionId: 21,
 			connectionName: "Jira Cloud",
@@ -284,7 +282,7 @@ const renderTheWholePopover = () => {
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
 					updateSubscriptionService,
-					connectionHealthService,
+					connectionsApi: healthPort,
 					logService,
 				})}
 			>
@@ -1163,6 +1161,66 @@ describe("TaskManagerIcon", () => {
 					within(screen.getByTestId("connection-health-11")).getByRole("img"),
 				).toHaveAccessibleName(/Authentication failed/i);
 			});
+		});
+
+		const readAgainByReopening = async () => {
+			await userEvent.keyboard("{Escape}");
+			await openThePopover();
+		};
+
+		// A read that failed is not an instance with no connections, so it may not empty the section.
+		it("says nothing and keeps what it showed when the health cannot be read again", async () => {
+			const { service } = renderIconWithConnections([aBrokenCredential]);
+			await openThePopover();
+			await screen.findByTestId("connection-health-11");
+			const refused = vi.fn().mockRejectedValue(new Error("offline"));
+			service.getConnectionHealth = refused;
+
+			await readAgainByReopening();
+			await waitFor(() => expect(refused).toHaveBeenCalled());
+
+			expect(
+				within(await screen.findByTestId("connection-health-11")).getByRole(
+					"img",
+				),
+			).toHaveAccessibleName(/Authentication failed/i);
+			expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+		});
+
+		it("writes a late verdict into the list as it was last read, not as it was when the test started", async () => {
+			let answer: (verdict: IConnectionHealth) => void = () => {};
+			const { service } = renderIconWithConnections(
+				[aBrokenCredential, anUnreachableTracker],
+				(svc) => {
+					svc.testConnection = vi.fn(
+						() =>
+							new Promise<IConnectionHealth>((resolve) => {
+								answer = resolve;
+							}),
+					);
+				},
+			);
+			await openThePopover();
+			await userEvent.click(
+				await screen.findByRole("button", {
+					name: /test Work Tracking System Jira Cloud/i,
+				}),
+			);
+			service.getConnectionHealth = vi
+				.fn()
+				.mockResolvedValue([aBrokenCredential, anUntestedConnection]);
+			await readAgainByReopening();
+			await screen.findByTestId("connection-health-13");
+
+			await act(async () => answer({ ...aBrokenCredential, state: "Healthy" }));
+
+			expect(
+				within(screen.getByTestId("connection-health-11")).getByRole("img"),
+			).toHaveAccessibleName(/Healthy/i);
+			expect(screen.getByTestId("connection-health-13")).toBeInTheDocument();
+			expect(
+				screen.queryByTestId("connection-health-12"),
+			).not.toBeInTheDocument();
 		});
 
 		// AC-05.5 — the route the deleted icon offered. Being told a credential is broken without a way to

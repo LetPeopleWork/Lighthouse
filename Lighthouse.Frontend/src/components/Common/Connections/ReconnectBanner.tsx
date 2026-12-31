@@ -10,7 +10,7 @@ import SignInAlert from "./SignInAlert";
 interface ReconnectBannerProps {
 	readonly connection: Pick<
 		IWorkTrackingSystemConnection,
-		"id" | "authenticationMethodKey" | "requiresReconnect"
+		"id" | "requiresReconnect"
 	>;
 	readonly onReconnected?: () => void;
 }
@@ -29,7 +29,7 @@ const ReconnectBanner = ({
 	connection,
 	onReconnected,
 }: ReconnectBannerProps) => {
-	const { oauthService } = useContext(ApiServiceContext);
+	const { connectionsApi } = useContext(ApiServiceContext);
 	const { signIn, isSigningIn, inlineMessage } = useOAuthSignIn(
 		RECONNECT_SIGN_IN_COPY,
 		onReconnected,
@@ -43,15 +43,10 @@ const ReconnectBanner = ({
 		return null;
 	}
 
-	const target = {
-		providerKey: connection.authenticationMethodKey,
-		connectionId: connection.id,
-	};
+	const connectionId = connection.id;
 
 	const handleReconnect = () =>
-		signIn(target, () =>
-			oauthService.disconnect(target.providerKey, target.connectionId),
-		);
+		signIn(connectionId, () => connectionsApi.endSignIn(connectionId));
 
 	return (
 		<SignInAlert

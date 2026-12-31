@@ -23,11 +23,11 @@ import OAuthPremiumNotice from "../../../components/Common/Connection/OAuthPremi
 import LicenseStatusIcon from "../../../components/Common/LicenseStatus/LicenseStatusIcon";
 import type { ILicenseStatus } from "../../../models/ILicenseStatus";
 import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { IConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { ILicensingService } from "../../../services/Api/LicensingService";
 import type { IPortfolioService } from "../../../services/Api/PortfolioService";
 import type { ITeamService } from "../../../services/Api/TeamService";
-import type { IWorkTrackingSystemService } from "../../../services/Api/WorkTrackingSystemService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
@@ -516,9 +516,9 @@ describe("the ways into the License tab", () => {
 				portfolioService: {
 					getPortfolios: vi.fn().mockResolvedValue([]),
 				} as unknown as IPortfolioService,
-				workTrackingSystemService: {
-					getConfiguredWorkTrackingSystems: vi.fn().mockResolvedValue([]),
-				} as unknown as IWorkTrackingSystemService,
+				connectionsApi: {
+					getConnections: vi.fn().mockResolvedValue([]),
+				} as unknown as IConnectionsApi,
 			},
 		});
 		const user = userEvent.setup();

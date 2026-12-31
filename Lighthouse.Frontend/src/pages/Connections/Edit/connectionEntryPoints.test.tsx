@@ -19,23 +19,21 @@ import "./EditConnection";
 import "../../Settings/SettingsAreaPage";
 import ConnectionsSection from "../../../components/App/Header/TaskManager/ConnectionsSection";
 import OnboardingStepper from "../../../components/Common/OnboardingStepper/OnboardingStepper";
+import type { IConnectionHealth } from "../../../models/WorkTracking/ConnectionHealth";
 import {
 	type IWorkTrackingSystemConnection,
 	WorkTrackingSystemConnection,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IConnectionHealth } from "../../../services/Api/ConnectionHealthService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockConnectionsApi,
-	createMockOAuthService,
 	createMockPortfolioService,
 	createMockRbacService,
 	createMockTeamService,
 	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
-	createMockWorkTrackingSystemService,
 } from "../../../tests/MockApiServiceProvider";
 import OverviewDashboard from "../../Overview/OverviewDashboard";
 import ConnectionsSettings from "../../Settings/Connections/ConnectionsSettings";
@@ -195,10 +193,6 @@ const theServer = ({
 	supportedSystems = [jiraWithAnApiToken(0, NorthwindJira)],
 	configured = [jiraWithAnApiToken(4, NorthwindJira)],
 }: Instance) => {
-	const server = createMockWorkTrackingSystemService();
-	vi.mocked(server.getConfiguredWorkTrackingSystems).mockResolvedValue(
-		configured,
-	);
 	const connectionsApi = createMockConnectionsApi([
 		{
 			id: 4,
@@ -222,7 +216,7 @@ const theServer = ({
 		id: 88,
 		concurrencyToken: "v2",
 	});
-	return { workTrackingSystemService: server, connectionsApi };
+	return { connectionsApi };
 };
 
 const anInstanceWhere = (
@@ -239,19 +233,22 @@ const anInstanceWhere = (
 		adminTeamIds: [],
 		adminPortfolioIds: [],
 	});
-	const oauthService = createMockOAuthService();
-	vi.mocked(oauthService.initiateConnect).mockResolvedValue({
-		authorizationUrl: "https://tracker.example/authorize",
-	});
 	return createMockApiServiceContext({
 		terminologyService: theirTerminology(),
 		rbacService,
-		oauthService,
 		connectionMappingService: {
 			getProposals: vi.fn().mockResolvedValue([{ level: 1, types: ["Story"] }]),
 			setStartingTypes: vi.fn().mockResolvedValue(undefined),
 		},
 		...context,
+		connectionsApi: Object.assign(
+			context.connectionsApi ?? createMockConnectionsApi(),
+			{
+				startSignIn: vi
+					.fn()
+					.mockResolvedValue("https://tracker.example/authorize"),
+			},
+		),
 	});
 };
 

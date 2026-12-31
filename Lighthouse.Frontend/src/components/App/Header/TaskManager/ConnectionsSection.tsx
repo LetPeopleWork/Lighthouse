@@ -15,7 +15,7 @@ import { TERMINOLOGY_KEYS } from "../../../../models/TerminologyKeys";
 import type {
 	ConnectionHealthState,
 	IConnectionHealth,
-} from "../../../../services/Api/ConnectionHealthService";
+} from "../../../../models/WorkTracking/ConnectionHealth";
 import { useTerminology } from "../../../../services/TerminologyContext";
 import { CONNECTION_STATE_WORDING, isBroken } from "./connectionHealthWording";
 

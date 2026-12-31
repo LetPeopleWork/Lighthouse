@@ -11,13 +11,12 @@ import {
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IConnectionMappingService } from "../../../services/Api/ConnectionMappingService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
-import { connectionsApiOver } from "../../../tests/connectionsApiOver";
 import {
 	createMockApiServiceContext,
 	createMockConnectionMappingService,
 	createMockTerminologyService,
-	createMockWorkTrackingSystemService,
 } from "../../../tests/MockApiServiceProvider";
+import { createMockConnectionList } from "../../../tests/mockConnectionList";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import ConnectionMappingTab from "./ConnectionMappingTab";
 import CopyMappingDialog from "./CopyMappingDialog";
@@ -133,17 +132,14 @@ const withTheApi = (
 ) => {
 	const terminologyService = createMockTerminologyService();
 	terminologyService.getAllTerminology = vi.fn().mockResolvedValue([]);
-	const workTrackingSystemService = createMockWorkTrackingSystemService();
-	workTrackingSystemService.getConfiguredWorkTrackingSystems = vi
-		.fn()
-		.mockResolvedValue(connections);
+	const connectionList = createMockConnectionList();
+	connectionList.getConnections = vi.fn().mockResolvedValue(connections);
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				connectionsApi: connectionsApiOver(workTrackingSystemService),
+				connectionsApi: connectionList,
 				connectionMappingService,
 				terminologyService,
-				workTrackingSystemService,
 				levelService: { getLevels: vi.fn().mockResolvedValue(theWords()) },
 			})}
 		>

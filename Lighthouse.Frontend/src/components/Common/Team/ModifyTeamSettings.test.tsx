@@ -324,7 +324,7 @@ describe("ModifyTeamSettings", () => {
 		>("../BaseSettings/GeneralSettingsComponent");
 		realGeneralSettings.component =
 			actual.default as unknown as React.ComponentType<Record<string, unknown>>;
-		// The shape getConnectionSummaries returns: no options and no authentication fields.
+		// The shape getConnectionChoices returns: no options and no authentication fields.
 		const summaryConnection = new WorkTrackingSystemConnection({
 			id: 7,
 			name: "Summary Jira",

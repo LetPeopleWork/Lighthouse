@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import type { IConnectionHealth } from "../../../../models/WorkTracking/ConnectionHealth";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
-import type { IConnectionHealth } from "../../../../services/Api/ConnectionHealthService";
 import type { IRecentProblem } from "../../../../services/Api/LogService";
 import type { IUpdateTask } from "../../../../services/UpdateSubscriptionService";
 import { fireAndForget } from "../../../../utils/fireAndForget";
@@ -73,7 +73,7 @@ const noLongerRemembering = (
  * shortcut.
  */
 export const useTaskManagerPopover = (enabled: boolean) => {
-	const { updateSubscriptionService, connectionHealthService, logService } =
+	const { updateSubscriptionService, connectionsApi, logService } =
 		useContext(ApiServiceContext);
 
 	const [tasks, setTasks] = useState<IUpdateTask[]>([]);
@@ -102,7 +102,7 @@ export const useTaskManagerPopover = (enabled: boolean) => {
 		);
 
 		await readAndKeepWhatWasThereIfItFails(
-			() => connectionHealthService.getHealth(),
+			() => connectionsApi.getConnectionHealth(),
 			setConnections,
 		);
 
@@ -110,7 +110,7 @@ export const useTaskManagerPopover = (enabled: boolean) => {
 			() => logService.getRecentProblems(),
 			setProblems,
 		);
-	}, [connectionHealthService, logService, updateSubscriptionService]);
+	}, [connectionsApi, logService, updateSubscriptionService]);
 
 	/**
 	 * The row says the stop was asked for straight away, because the connector will not notice until its
@@ -184,7 +184,7 @@ export const useTaskManagerPopover = (enabled: boolean) => {
 	const test = useCallback(
 		async (connection: IConnectionHealth) => {
 			try {
-				const verdict = await connectionHealthService.testConnection(
+				const verdict = await connectionsApi.testConnection(
 					connection.connectionId,
 				);
 
@@ -202,7 +202,7 @@ export const useTaskManagerPopover = (enabled: boolean) => {
 				// Nothing is claimed on the strength of a failed ask.
 			}
 		},
-		[connectionHealthService],
+		[connectionsApi],
 	);
 
 	useEffect(() => {

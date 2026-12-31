@@ -1,9 +1,12 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { IConnectionsApi } from "../modules/connections/ConnectionsApi";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
-import type { IOAuthService } from "../services/Api/OAuthService";
-import { createMockApiServiceContext } from "../tests/MockApiServiceProvider";
+import {
+	createMockApiServiceContext,
+	createMockConnectionsApi,
+} from "../tests/MockApiServiceProvider";
 import { type OAuthSignInCopy, useOAuthSignIn } from "./useOAuthSignIn";
 
 const openOAuthPopupMock = vi.fn();
@@ -18,19 +21,21 @@ const COPY: OAuthSignInCopy = {
 	startFailed: "The sign-in could not start.",
 };
 
-const TARGET = { providerKey: "ado.oauth", connectionId: 7 };
+const TARGET = 7;
 
 const anOAuthService = (
-	initiateConnect: IOAuthService["initiateConnect"] = vi
+	startSignIn: IConnectionsApi["startSignIn"] = vi
 		.fn()
-		.mockResolvedValue({ authorizationUrl: "https://login.example.test" }),
-): IOAuthService => ({ initiateConnect, disconnect: vi.fn() });
+		.mockResolvedValue("https://login.example.test"),
+): IConnectionsApi => ({ ...createMockConnectionsApi(), startSignIn });
 
 const renderSignIn = (
-	oauthService: IOAuthService = anOAuthService(),
+	connectionsApi: IConnectionsApi = anOAuthService(),
 	onSignedIn?: () => void,
 ) => {
-	const context = createMockApiServiceContext({ oauthService });
+	const context = createMockApiServiceContext({
+		connectionsApi: connectionsApi,
+	});
 	const wrapper = ({ children }: { children: ReactNode }) =>
 		createElement(ApiServiceContext.Provider, { value: context }, children);
 	return renderHook(() => useOAuthSignIn(COPY, onSignedIn), { wrapper });

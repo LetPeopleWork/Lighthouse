@@ -130,7 +130,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 	);
 	const [chosenTypes, setChosenTypes] = useState<IProposedLevel[] | null>(null);
 	const [itemTypesReady, setItemTypesReady] = useState(false);
-	const { oauthService, connectionsApi, connectionMappingService } =
+	const { connectionsApi, connectionMappingService } =
 		useContext(ApiServiceContext);
 	const { openOAuthPopup } = useOAuthPopup();
 
@@ -306,10 +306,7 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 				await discardDraft(saved);
 				return;
 			}
-			const { authorizationUrl } = await oauthService.initiateConnect(
-				entered.authenticationMethodKey,
-				saved.id,
-			);
+			const authorizationUrl = await connectionsApi.startSignIn(saved.id);
 			if (!isInTime()) {
 				return;
 			}

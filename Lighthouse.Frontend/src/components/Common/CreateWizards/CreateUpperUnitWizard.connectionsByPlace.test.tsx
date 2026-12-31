@@ -8,10 +8,7 @@ import {
 	WorkTrackingSystemConnection,
 	type WorkTrackingSystemType,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
-import {
-	ApiServiceContext,
-	type IApiServiceContext,
-} from "../../../services/Api/ApiServiceContext";
+import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
@@ -93,9 +90,6 @@ const openTheWizardOn = (
 				<ApiServiceContext.Provider
 					value={createMockApiServiceContext({
 						levelService: { getLevels: vi.fn().mockReturnValue(levelsAnswer) },
-						workTrackingSystemService: {
-							getConfiguredWorkTrackingSystems: vi.fn(),
-						} as unknown as IApiServiceContext["workTrackingSystemService"],
 						connectionsApi: {
 							...createMockConnectionsApi(),
 							getTrackers: templates,

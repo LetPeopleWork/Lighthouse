@@ -1,9 +1,12 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { IConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IOAuthService } from "../../../services/Api/OAuthService";
-import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
+import {
+	createMockApiServiceContext,
+	createMockConnectionsApi,
+} from "../../../tests/MockApiServiceProvider";
 import OAuthAuthForm from "./OAuthAuthForm";
 
 const openOAuthPopupMock = vi.fn();
@@ -12,20 +15,15 @@ vi.mock("../../../hooks/useOAuthPopup", () => ({
 	useOAuthPopup: () => ({ openOAuthPopup: openOAuthPopupMock }),
 }));
 
-const createMockOAuthService = (): IOAuthService => ({
-	initiateConnect: vi.fn(),
-	disconnect: vi.fn(),
-});
-
 const renderForm = (props: {
 	connectionId: number;
 	providerKey: string;
 	baseUrl: string | null;
-	oauthService: IOAuthService;
+	connectionsApi: IConnectionsApi;
 	onConnect?: () => void;
 }) => {
 	const mockApiServiceContext = createMockApiServiceContext({
-		oauthService: props.oauthService,
+		connectionsApi: props.connectionsApi,
 	});
 
 	return render(
@@ -61,7 +59,7 @@ describe("OAuthAuthForm", () => {
 			connectionId: 7,
 			providerKey: "jira.oauth",
 			baseUrl: "https://lighthouse.example.com",
-			oauthService: createMockOAuthService(),
+			connectionsApi: createMockConnectionsApi(),
 		});
 
 		const callback = screen.getByLabelText<HTMLInputElement>("Callback URL");
@@ -86,7 +84,7 @@ describe("OAuthAuthForm", () => {
 			connectionId: 7,
 			providerKey: "jira.oauth",
 			baseUrl: null,
-			oauthService: createMockOAuthService(),
+			connectionsApi: createMockConnectionsApi(),
 		});
 
 		expect(
@@ -100,12 +98,12 @@ describe("OAuthAuthForm", () => {
 		);
 	});
 
-	it("calls initiateConnect with prop values and opens the OAuth popup with the authorization URL on Connect click", async () => {
+	it("asks to sign in at the saved connection and opens the OAuth popup with the authorization URL on Connect click", async () => {
 		const user = userEvent.setup();
-		const oauthService = createMockOAuthService();
-		vi.mocked(oauthService.initiateConnect).mockResolvedValue({
-			authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
-		});
+		const signInPort = createMockConnectionsApi();
+		vi.mocked(signInPort.startSignIn).mockResolvedValue(
+			"https://auth.atlassian.com/authorize?state=xyz",
+		);
 		openOAuthPopupMock.mockResolvedValue({
 			status: "success",
 			connectionId: 42,
@@ -115,16 +113,13 @@ describe("OAuthAuthForm", () => {
 			connectionId: 42,
 			providerKey: "jira.oauth",
 			baseUrl: "https://lighthouse.example.com",
-			oauthService,
+			connectionsApi: signInPort,
 		});
 
 		await user.click(screen.getByRole("button", { name: /Connect/i }));
 
 		await waitFor(() => {
-			expect(oauthService.initiateConnect).toHaveBeenCalledWith(
-				"jira.oauth",
-				42,
-			);
+			expect(signInPort.startSignIn).toHaveBeenCalledWith(42);
 		});
 
 		await waitFor(() => {
@@ -136,10 +131,10 @@ describe("OAuthAuthForm", () => {
 
 	it("invokes onConnect exactly once after the OAuth popup resolves with success", async () => {
 		const user = userEvent.setup();
-		const oauthService = createMockOAuthService();
-		vi.mocked(oauthService.initiateConnect).mockResolvedValue({
-			authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
-		});
+		const signInPort = createMockConnectionsApi();
+		vi.mocked(signInPort.startSignIn).mockResolvedValue(
+			"https://auth.atlassian.com/authorize?state=xyz",
+		);
 		openOAuthPopupMock.mockResolvedValue({
 			status: "success",
 			connectionId: 42,
@@ -150,7 +145,7 @@ describe("OAuthAuthForm", () => {
 			connectionId: 42,
 			providerKey: "jira.oauth",
 			baseUrl: "https://lighthouse.example.com",
-			oauthService,
+			connectionsApi: signInPort,
 			onConnect,
 		});
 
@@ -163,10 +158,10 @@ describe("OAuthAuthForm", () => {
 
 	it("surfaces the popup-blocked alert and re-enables Connect when the browser blocks the OAuth popup", async () => {
 		const user = userEvent.setup();
-		const oauthService = createMockOAuthService();
-		vi.mocked(oauthService.initiateConnect).mockResolvedValue({
-			authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
-		});
+		const signInPort = createMockConnectionsApi();
+		vi.mocked(signInPort.startSignIn).mockResolvedValue(
+			"https://auth.atlassian.com/authorize?state=xyz",
+		);
 		openOAuthPopupMock.mockResolvedValue({ status: "popup_blocked" });
 		const onConnect = vi.fn();
 
@@ -174,7 +169,7 @@ describe("OAuthAuthForm", () => {
 			connectionId: 42,
 			providerKey: "jira.oauth",
 			baseUrl: "https://lighthouse.example.com",
-			oauthService,
+			connectionsApi: signInPort,
 			onConnect,
 		});
 
@@ -190,10 +185,10 @@ describe("OAuthAuthForm", () => {
 
 	it("surfaces a cancellation notice inline and re-enables Connect when the user closes the OAuth popup", async () => {
 		const user = userEvent.setup();
-		const oauthService = createMockOAuthService();
-		vi.mocked(oauthService.initiateConnect).mockResolvedValue({
-			authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
-		});
+		const signInPort = createMockConnectionsApi();
+		vi.mocked(signInPort.startSignIn).mockResolvedValue(
+			"https://auth.atlassian.com/authorize?state=xyz",
+		);
 		openOAuthPopupMock.mockResolvedValue({ status: "cancelled" });
 		const onConnect = vi.fn();
 
@@ -201,7 +196,7 @@ describe("OAuthAuthForm", () => {
 			connectionId: 42,
 			providerKey: "jira.oauth",
 			baseUrl: "https://lighthouse.example.com",
-			oauthService,
+			connectionsApi: signInPort,
 			onConnect,
 		});
 
@@ -216,10 +211,10 @@ describe("OAuthAuthForm", () => {
 
 	it("surfaces the IdP error reason inline when the OAuth popup resolves with error", async () => {
 		const user = userEvent.setup();
-		const oauthService = createMockOAuthService();
-		vi.mocked(oauthService.initiateConnect).mockResolvedValue({
-			authorizationUrl: "https://auth.atlassian.com/authorize?state=xyz",
-		});
+		const signInPort = createMockConnectionsApi();
+		vi.mocked(signInPort.startSignIn).mockResolvedValue(
+			"https://auth.atlassian.com/authorize?state=xyz",
+		);
 		openOAuthPopupMock.mockResolvedValue({
 			status: "error",
 			reason: "invalid_grant",
@@ -230,7 +225,7 @@ describe("OAuthAuthForm", () => {
 			connectionId: 42,
 			providerKey: "jira.oauth",
 			baseUrl: "https://lighthouse.example.com",
-			oauthService,
+			connectionsApi: signInPort,
 			onConnect,
 		});
 
@@ -248,7 +243,7 @@ describe("OAuthAuthForm", () => {
 			connectionId: 7,
 			providerKey: "ado.oauth",
 			baseUrl: "http://lighthouse.example.com",
-			oauthService: createMockOAuthService(),
+			connectionsApi: createMockConnectionsApi(),
 		});
 
 		expect(
@@ -267,7 +262,7 @@ describe("OAuthAuthForm", () => {
 			connectionId: 7,
 			providerKey: "ado.oauth",
 			baseUrl: null,
-			oauthService: createMockOAuthService(),
+			connectionsApi: createMockConnectionsApi(),
 		});
 
 		expect(
@@ -280,7 +275,7 @@ describe("OAuthAuthForm", () => {
 			connectionId: 7,
 			providerKey: "ado.oauth",
 			baseUrl: "https://lighthouse.example.com",
-			oauthService: createMockOAuthService(),
+			connectionsApi: createMockConnectionsApi(),
 		});
 
 		expect(
@@ -295,7 +290,7 @@ describe("OAuthAuthForm", () => {
 			connectionId: 7,
 			providerKey: "jira.oauth",
 			baseUrl: "http://lighthouse.example.com",
-			oauthService: createMockOAuthService(),
+			connectionsApi: createMockConnectionsApi(),
 		});
 
 		expect(
@@ -305,19 +300,19 @@ describe("OAuthAuthForm", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("disables Connect button while initiateConnect is in flight", async () => {
+	it("disables Connect button while startSignIn is in flight", async () => {
 		const user = userEvent.setup();
-		const oauthService = createMockOAuthService();
-		const pending = new Promise<{ authorizationUrl: string }>(() => {
+		const signInPort = createMockConnectionsApi();
+		const pending = new Promise<string>(() => {
 			// never resolves — keeps the request in flight for the duration of the test
 		});
-		vi.mocked(oauthService.initiateConnect).mockReturnValue(pending);
+		vi.mocked(signInPort.startSignIn).mockReturnValue(pending);
 
 		renderForm({
 			connectionId: 42,
 			providerKey: "jira.oauth",
 			baseUrl: "https://lighthouse.example.com",
-			oauthService,
+			connectionsApi: signInPort,
 		});
 
 		const button = screen.getByRole("button", { name: /Connect/i });

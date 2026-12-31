@@ -22,8 +22,8 @@ import {
 	createMockTeamService,
 	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
-	createMockWorkTrackingSystemService,
 } from "../tests/MockApiServiceProvider";
+import { createMockConnectionList } from "../tests/mockConnectionList";
 import { aReportList, aReportsApi } from "../tests/ReportsTestKit";
 import {
 	usePortfoliosQuery,
@@ -123,8 +123,7 @@ class OwnChangeScenario {
 	private readonly teamService = createMockTeamService();
 	private readonly portfolioService = createMockPortfolioService();
 	private readonly licensingService = createMockLicensingService();
-	private readonly workTrackingSystemService =
-		createMockWorkTrackingSystemService();
+	private readonly connectionList = createMockConnectionList();
 	private readonly updateSubscriptionService =
 		createMockUpdateSubscriptionService();
 	private readonly services = createMockApiServiceContext({
@@ -133,7 +132,7 @@ class OwnChangeScenario {
 		licensingService: this.licensingService,
 		rbacService: createMockRbacService(),
 		terminologyService: createMockTerminologyService(),
-		workTrackingSystemService: this.workTrackingSystemService,
+		connectionsApi: this.connectionList,
 		reportsApi: aReportsApi({
 			getReports: vi.fn().mockResolvedValue(aReportList([])),
 		}),
@@ -176,9 +175,7 @@ class OwnChangeScenario {
 			id: 9,
 			name: "Comet",
 		} as IPortfolioSettings);
-		vi.mocked(
-			this.workTrackingSystemService.getConfiguredWorkTrackingSystems,
-		).mockResolvedValue([
+		vi.mocked(this.connectionList.getConnections).mockResolvedValue([
 			new WorkTrackingSystemConnection({
 				name: "My connection",
 				workTrackingSystem: "AzureDevOps",

@@ -428,8 +428,8 @@ describe("A refused create of a leaf unit", () => {
 					}),
 					getForecastFilterSchema: vi.fn().mockResolvedValue(null),
 				}),
-				workTrackingSystemService: {
-					getConfiguredWorkTrackingSystems: vi
+				connectionsApi: {
+					getConnections: vi
 						.fn()
 						.mockResolvedValue([
 							aConnection(7, "Summary Jira"),
@@ -507,8 +507,8 @@ describe("A refused create of an upper unit", () => {
 		});
 		const context = createMockApiServiceContext({
 			portfolioService,
-			workTrackingSystemService: {
-				getConfiguredWorkTrackingSystems: vi
+			connectionsApi: {
+				getConnections: vi
 					.fn()
 					.mockResolvedValue([
 						aConnection(7, "Summary Jira"),

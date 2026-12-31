@@ -16,8 +16,8 @@ import {
 	createMockRbacService,
 	createMockTeamService,
 	createMockUpdateSubscriptionService,
-	createMockWorkTrackingSystemService,
 } from "../../tests/MockApiServiceProvider";
+import { createMockConnectionList } from "../../tests/mockConnectionList";
 import OverviewDashboard from "./OverviewDashboard";
 
 const COULD_NOT_CHECK =
@@ -97,9 +97,9 @@ const anAdminOpensTheOverview = async ({
 	teams?: Team[];
 	portfolios?: Portfolio[];
 } = {}) => {
-	const workTrackingSystemService = {
-		...createMockWorkTrackingSystemService(),
-		getConfiguredWorkTrackingSystems: vi.fn().mockResolvedValue([
+	const connectionList = {
+		...createMockConnectionList(),
+		getConnections: vi.fn().mockResolvedValue([
 			new WorkTrackingSystemConnection({
 				id: 1,
 				name: "Northwind Jira",
@@ -145,7 +145,7 @@ const anAdminOpensTheOverview = async ({
 							},
 							rbacService,
 							updateSubscriptionService,
-							workTrackingSystemService,
+							connectionsApi: connectionList,
 						})}
 					>
 						<TerminologyProvider>

@@ -11,18 +11,14 @@ export interface OAuthSignInMessage {
 export interface OAuthSignInCopy {
 	popupBlocked: string;
 	cancelled: string;
-	startFailed: string;
-}
-
-export interface OAuthSignInTarget {
-	providerKey: string;
-	connectionId: number;
+	/** Left out, a failed start is left to the caller of `signIn`. */
+	startFailed?: string;
 }
 
 export interface UseOAuthSignIn {
 	/** Runs `beforeSignIn` (if any), then starts the sign-in for the target and opens its popup. */
 	signIn(
-		target: OAuthSignInTarget,
+		connectionId: number,
 		beforeSignIn?: () => Promise<void>,
 	): Promise<void>;
 	isSigningIn: boolean;
@@ -33,7 +29,7 @@ export const useOAuthSignIn = (
 	copy: OAuthSignInCopy,
 	onSignedIn?: () => void,
 ): UseOAuthSignIn => {
-	const { oauthService } = useContext(ApiServiceContext);
+	const { connectionsApi } = useContext(ApiServiceContext);
 	const { openOAuthPopup } = useOAuthPopup();
 	const [isSigningIn, setIsSigningIn] = useState(false);
 	const [inlineMessage, setInlineMessage] = useState<OAuthSignInMessage | null>(
@@ -41,17 +37,14 @@ export const useOAuthSignIn = (
 	);
 
 	const signIn = async (
-		{ providerKey, connectionId }: OAuthSignInTarget,
+		connectionId: number,
 		beforeSignIn?: () => Promise<void>,
 	) => {
 		setIsSigningIn(true);
 		setInlineMessage(null);
 		try {
 			await beforeSignIn?.();
-			const { authorizationUrl } = await oauthService.initiateConnect(
-				providerKey,
-				connectionId,
-			);
+			const authorizationUrl = await connectionsApi.startSignIn(connectionId);
 			const result = await openOAuthPopup(authorizationUrl);
 			switch (result.status) {
 				case "success":
@@ -71,7 +64,10 @@ export const useOAuthSignIn = (
 					});
 					break;
 			}
-		} catch {
+		} catch (error) {
+			if (copy.startFailed === undefined) {
+				throw error;
+			}
 			setInlineMessage({ severity: "error", text: copy.startFailed });
 		} finally {
 			setIsSigningIn(false);

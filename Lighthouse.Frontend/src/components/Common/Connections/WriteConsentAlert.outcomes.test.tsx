@@ -2,9 +2,12 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WorkTrackingSystemConnection } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { IConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IOAuthService } from "../../../services/Api/OAuthService";
-import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
+import {
+	createMockApiServiceContext,
+	createMockConnectionsApi,
+} from "../../../tests/MockApiServiceProvider";
 import WriteConsentAlert from "./WriteConsentAlert";
 
 const openOAuthPopupMock = vi.fn();
@@ -26,14 +29,14 @@ const aConnection = (needsWriteConsent: boolean, id: number | null = 7) =>
 
 const renderAlert = (
 	connection: WorkTrackingSystemConnection,
-	initiateConnect: IOAuthService["initiateConnect"] = vi
+	startSignIn: IConnectionsApi["startSignIn"] = vi
 		.fn()
-		.mockResolvedValue({ authorizationUrl: "https://login.example.test" }),
+		.mockResolvedValue("https://login.example.test"),
 ) =>
 	render(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				oauthService: { initiateConnect, disconnect: vi.fn() },
+				connectionsApi: { ...createMockConnectionsApi(), startSignIn },
 			})}
 		>
 			<WriteConsentAlert connection={connection} />

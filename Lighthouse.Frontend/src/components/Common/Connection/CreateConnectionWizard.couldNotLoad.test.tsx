@@ -6,7 +6,6 @@ import { expect, it, vi } from "vitest";
 import { ConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import EditConnectionPage from "../../../pages/Connections/Edit/EditConnection";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { WorkTrackingSystemService } from "../../../services/Api/WorkTrackingSystemService";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 
@@ -51,7 +50,6 @@ it("says that the form could not be loaded instead of offering no tracker at all
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
 				connectionsApi: new ConnectionsApi(),
-				workTrackingSystemService: new WorkTrackingSystemService(),
 			})}
 		>
 			<MemoryRouter>

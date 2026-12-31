@@ -86,10 +86,6 @@ it.each([
 					Promise.resolve([{ id: 12, name: "Payments" }]),
 				getConnections: onlyForASystemAdmin,
 			},
-			workTrackingSystemService: {
-				getConnectionSummaries: onlyForASystemAdmin,
-				getConfiguredWorkTrackingSystems: onlyForASystemAdmin,
-			},
 		});
 
 		renderWithQueryClient(

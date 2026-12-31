@@ -1,7 +1,7 @@
 import type {
 	ConnectionHealthState,
 	IConnectionHealth,
-} from "../../../../services/Api/ConnectionHealthService";
+} from "../../../../models/WorkTracking/ConnectionHealth";
 
 const ACTIVITY_LABEL = "Activity";
 

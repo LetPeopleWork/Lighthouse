@@ -9,7 +9,6 @@ import {
 	ApiServiceContext,
 	type IApiServiceContext,
 } from "../../../services/Api/ApiServiceContext";
-import { connectionsApiOver } from "../../../tests/connectionsApiOver";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import { createMockProjectSettings } from "../../../tests/TestDataProvider";
 import EditUpperUnit from "./EditUpperUnit";
@@ -157,8 +156,8 @@ describe("EditUpperUnit", () => {
 		>;
 	};
 
-	let mockWorkTrackingSystemService: {
-		getConfiguredWorkTrackingSystems: MockedFunction<() => Promise<unknown[]>>;
+	let mockConnectionList: {
+		getConnections: MockedFunction<() => Promise<unknown[]>>;
 	};
 
 	let mockTeamService: {
@@ -169,10 +168,7 @@ describe("EditUpperUnit", () => {
 		const mockApiServiceContext = {
 			unitService: mockUnitService,
 			settingsService: mockSettingsService,
-			workTrackingSystemService: mockWorkTrackingSystemService,
-			connectionsApi: connectionsApiOver(
-				mockWorkTrackingSystemService as never,
-			),
+			connectionsApi: mockConnectionList,
 			teamService: mockTeamService,
 			levelService: { getLevels: () => Promise.resolve(levels) },
 		} as unknown as IApiServiceContext;
@@ -237,8 +233,8 @@ describe("EditUpperUnit", () => {
 			getDefaultProjectSettings: vi.fn(),
 		};
 
-		mockWorkTrackingSystemService = {
-			getConfiguredWorkTrackingSystems: vi.fn(),
+		mockConnectionList = {
+			getConnections: vi.fn(),
 		};
 
 		mockTeamService = {
@@ -279,9 +275,7 @@ describe("EditUpperUnit", () => {
 			stalenessThresholdDays: 0,
 			blockedStalenessThresholdDays: 0,
 		});
-		mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockResolvedValue(
-			[],
-		);
+		mockConnectionList.getConnections.mockResolvedValue([]);
 		mockTeamService.getTeams.mockResolvedValue([]);
 	});
 
@@ -495,9 +489,12 @@ describe("EditUpperUnit", () => {
 		};
 
 		it("lists only the connections that can fill the level of the unit being created", async () => {
-			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockResolvedValue(
-				[jira, linear, serviceNow, azure],
-			);
+			mockConnectionList.getConnections.mockResolvedValue([
+				jira,
+				linear,
+				serviceNow,
+				azure,
+			]);
 
 			createOnLevel("3");
 
@@ -516,9 +513,11 @@ describe("EditUpperUnit", () => {
 		});
 
 		it("lists a connection that reaches up to the level of the unit being created", async () => {
-			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockResolvedValue(
-				[jira, linear, serviceNow],
-			);
+			mockConnectionList.getConnections.mockResolvedValue([
+				jira,
+				linear,
+				serviceNow,
+			]);
 
 			createOnLevel("2");
 
@@ -534,9 +533,7 @@ describe("EditUpperUnit", () => {
 		});
 
 		it("says no connection can fill the level, what each configured tracker fills and where to add one", async () => {
-			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockResolvedValue(
-				[linear, serviceNow],
-			);
+			mockConnectionList.getConnections.mockResolvedValue([linear, serviceNow]);
 
 			createOnLevel("3");
 
@@ -552,9 +549,7 @@ describe("EditUpperUnit", () => {
 		});
 
 		it("names only the trackers that are configured when it says no connection can fill the level", async () => {
-			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockResolvedValue(
-				[linear],
-			);
+			mockConnectionList.getConnections.mockResolvedValue([linear]);
 
 			createOnLevel("3");
 
@@ -565,7 +560,7 @@ describe("EditUpperUnit", () => {
 		});
 
 		it("says the connections could not be loaded instead of showing an empty list", async () => {
-			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockRejectedValue(
+			mockConnectionList.getConnections.mockRejectedValue(
 				new Error("network down"),
 			);
 
@@ -594,9 +589,12 @@ describe("EditUpperUnit", () => {
 		};
 
 		it("offers an existing unit's edit form only the connections that can fill its level", async () => {
-			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockResolvedValue(
-				[jira, linear, serviceNow, azure],
-			);
+			mockConnectionList.getConnections.mockResolvedValue([
+				jira,
+				linear,
+				serviceNow,
+				azure,
+			]);
 
 			editLevelThreeUnit();
 			fireEvent.mouseDown(await screen.findByRole("combobox"));
@@ -616,7 +614,7 @@ describe("EditUpperUnit", () => {
 		});
 
 		it("says the connections could not be loaded on an existing unit's edit form instead of showing an empty list", async () => {
-			mockWorkTrackingSystemService.getConfiguredWorkTrackingSystems.mockRejectedValue(
+			mockConnectionList.getConnections.mockRejectedValue(
 				new Error("network down"),
 			);
 

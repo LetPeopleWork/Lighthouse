@@ -1,5 +1,6 @@
 import type { IBoard } from "../../models/Boards/Board";
 import type { IBoardInformation } from "../../models/Boards/BoardInformation";
+import type { IConnectionHealth } from "../../models/WorkTracking/ConnectionHealth";
 import type { IConnectionValidationResult } from "../../models/WorkTracking/ConnectionValidationResult";
 import type {
 	EnteredConnection,
@@ -25,6 +26,10 @@ import {
 	saveAdditionalFields,
 } from "./fields/additionalFieldsOperations";
 import {
+	readConnectionHealth,
+	testConnection,
+} from "./health/connectionHealthOperations";
+import {
 	readWriteBackMappings,
 	saveWriteBackMappings,
 } from "./mappings/writeBackMappingsOperations";
@@ -40,6 +45,7 @@ import {
 import { connectionQuery } from "./reads/connectionQuery";
 import { connectionsQuery } from "./reads/connectionsQuery";
 import { trackersQuery } from "./reads/trackersQuery";
+import { endSignIn, startSignIn } from "./sign-in/signInOperations";
 
 const NOT_FOUND = 404;
 
@@ -80,6 +86,13 @@ export interface IConnectionsApi {
 		appliesTo: WriteBackAppliesTo,
 		save: ISaveWriteBackMappings,
 	): Promise<IConnectionWriteBackMappings>;
+	/** Fails when the health cannot be read, so that a failure cannot be taken for an empty list. */
+	getConnectionHealth(): Promise<IConnectionHealth[]>;
+	/** Asks the tracker and answers the new verdict. */
+	testConnection(connectionId: number): Promise<IConnectionHealth>;
+	/** The address at the provider to open. */
+	startSignIn(connectionId: number): Promise<string>;
+	endSignIn(connectionId: number): Promise<void>;
 }
 
 export class ConnectionsApi implements IConnectionsApi {
@@ -159,5 +172,21 @@ export class ConnectionsApi implements IConnectionsApi {
 		save: ISaveWriteBackMappings,
 	): Promise<IConnectionWriteBackMappings> {
 		return saveWriteBackMappings(connectionId, appliesTo, save);
+	}
+
+	getConnectionHealth(): Promise<IConnectionHealth[]> {
+		return readConnectionHealth();
+	}
+
+	testConnection(connectionId: number): Promise<IConnectionHealth> {
+		return testConnection(connectionId);
+	}
+
+	startSignIn(connectionId: number): Promise<string> {
+		return startSignIn(connectionId);
+	}
+
+	endSignIn(connectionId: number): Promise<void> {
+		return endSignIn(connectionId);
 	}
 }

@@ -4,7 +4,6 @@ import { ApiError } from "./ApiError";
 import { PortfolioService } from "./PortfolioService";
 import { TeamService } from "./TeamService";
 import { VersionService } from "./VersionService";
-import { WorkTrackingSystemService } from "./WorkTrackingSystemService";
 
 vi.mock("axios");
 const mockedAxios = vi.mocked(axios, true);
@@ -29,14 +28,6 @@ describe("list endpoints given a response that is not an array", () => {
 		[
 			"PortfolioService.getPortfolios",
 			() => new PortfolioService().getPortfolios(),
-		],
-		[
-			"WorkTrackingSystemService.getConfiguredWorkTrackingSystems",
-			() => new WorkTrackingSystemService().getConfiguredWorkTrackingSystems(),
-		],
-		[
-			"WorkTrackingSystemService.getConnectionSummaries",
-			() => new WorkTrackingSystemService().getConnectionSummaries(),
 		],
 		[
 			"VersionService.getNewReleases",

@@ -20,8 +20,8 @@ import {
 	createMockTeamService,
 	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
-	createMockWorkTrackingSystemService,
 } from "../../../tests/MockApiServiceProvider";
+import { createMockConnectionList } from "../../../tests/mockConnectionList";
 
 const theLicense = vi.hoisted(() => ({ premium: true }));
 const usageReported = vi.hoisted(() => ({ report: vi.fn() }));
@@ -144,9 +144,9 @@ const openTheSetUp = (setup: Setup) => {
 			value: "Portfolios",
 		},
 	]);
-	const workTrackingSystemService = {
-		...createMockWorkTrackingSystemService(),
-		getConfiguredWorkTrackingSystems: vi.fn().mockResolvedValue([
+	const connectionList = {
+		...createMockConnectionList(),
+		getConnections: vi.fn().mockResolvedValue([
 			new WorkTrackingSystemConnection({
 				id: 1,
 				name: "Northwind Jira",
@@ -175,7 +175,7 @@ const openTheSetUp = (setup: Setup) => {
 							getTeams: vi.fn().mockResolvedValue([]),
 						},
 						updateSubscriptionService: createMockUpdateSubscriptionService(),
-						workTrackingSystemService,
+						connectionsApi: connectionList,
 					})}
 				>
 					<TerminologyProvider>

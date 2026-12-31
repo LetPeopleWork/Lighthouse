@@ -9,16 +9,17 @@ import {
 	type SecretState,
 	SecretStates,
 } from "../../../models/WorkTracking/WorkTrackingSystemOption";
+import type { IConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { ILicensingService } from "../../../services/Api/LicensingService";
-import type { IOAuthService } from "../../../services/Api/OAuthService";
 import type { IPortfolioService } from "../../../services/Api/PortfolioService";
 import type { ITeamService } from "../../../services/Api/TeamService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { inSequence } from "../../../tests/inSequence";
 import {
 	createMockApiServiceContext,
+	createMockConnectionsApi,
 	createMockSystemInfoService,
 	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
@@ -46,11 +47,6 @@ const createEmptyTeamService = (): Partial<ITeamService> => ({
 
 const createEmptyPortfolioService = (): Partial<IPortfolioService> => ({
 	getPortfolios: vi.fn().mockResolvedValue([]),
-});
-
-const createMockOAuthService = (): IOAuthService => ({
-	initiateConnect: vi.fn(),
-	disconnect: vi.fn(),
 });
 
 const mockSystem = new WorkTrackingSystemConnection({
@@ -282,7 +278,7 @@ const renderComponent = (
 	propsOverride: Partial<typeof defaultProps> = {},
 	contextOverrides: {
 		canUsePremiumFeatures?: boolean;
-		oauthService?: IOAuthService;
+		signInPort?: IConnectionsApi;
 		baseUrl?: string | null;
 	} = {},
 ) => {
@@ -318,7 +314,7 @@ const renderComponent = (
 		),
 		teamService: createEmptyTeamService() as ITeamService,
 		portfolioService: createEmptyPortfolioService() as IPortfolioService,
-		oauthService: contextOverrides.oauthService ?? createMockOAuthService(),
+		connectionsApi: contextOverrides.signInPort ?? createMockConnectionsApi(),
 		systemInfoService: mockSystemInfoService,
 	});
 

@@ -5,9 +5,12 @@ import {
 	type IWorkTrackingSystemConnection,
 	WorkTrackingSystemConnection,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { IConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IOAuthService } from "../../../services/Api/OAuthService";
-import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
+import {
+	createMockApiServiceContext,
+	createMockConnectionsApi,
+} from "../../../tests/MockApiServiceProvider";
 import ReconnectBanner from "./ReconnectBanner";
 
 const openOAuthPopupMock = vi.fn();
@@ -15,11 +18,6 @@ const openOAuthPopupMock = vi.fn();
 vi.mock("../../../hooks/useOAuthPopup", () => ({
 	useOAuthPopup: () => ({ openOAuthPopup: openOAuthPopupMock }),
 }));
-
-const createMockOAuthService = (): IOAuthService => ({
-	initiateConnect: vi.fn(),
-	disconnect: vi.fn(),
-});
 
 const getMockConnection = (
 	overrides: Partial<IWorkTrackingSystemConnection> = {},
@@ -36,14 +34,16 @@ const getMockConnection = (
 
 const renderBanner = (props: {
 	connection: IWorkTrackingSystemConnection;
-	oauthService?: IOAuthService;
+	signInPort?: IConnectionsApi;
 	onReconnected?: () => void;
 }) => {
-	const oauthService = props.oauthService ?? createMockOAuthService();
-	const mockApiServiceContext = createMockApiServiceContext({ oauthService });
+	const signInPort = props.signInPort ?? createMockConnectionsApi();
+	const mockApiServiceContext = createMockApiServiceContext({
+		connectionsApi: signInPort,
+	});
 
 	return {
-		oauthService,
+		signInPort,
 		...render(
 			<ApiServiceContext.Provider value={mockApiServiceContext}>
 				<ReconnectBanner
@@ -102,19 +102,17 @@ describe("ReconnectBanner", () => {
 		},
 	);
 
-	it("on Reconnect click, calls disconnect THEN initiateConnect with the provider key + connection id, then opens the OAuth popup with the authorization URL", async () => {
+	it("on Reconnect click, calls disconnect THEN startSignIn with the connection id, then opens the OAuth popup with the authorization URL", async () => {
 		const user = userEvent.setup();
-		const oauthService = createMockOAuthService();
+		const signInPort = createMockConnectionsApi();
 		const callOrder: string[] = [];
-		vi.mocked(oauthService.disconnect).mockImplementation(() => {
+		vi.mocked(signInPort.endSignIn).mockImplementation(() => {
 			callOrder.push("disconnect");
 			return Promise.resolve();
 		});
-		vi.mocked(oauthService.initiateConnect).mockImplementation(() => {
-			callOrder.push("initiateConnect");
-			return Promise.resolve({
-				authorizationUrl: "https://auth.atlassian.com/authorize?state=z",
-			});
+		vi.mocked(signInPort.startSignIn).mockImplementation(() => {
+			callOrder.push("startSignIn");
+			return Promise.resolve("https://auth.atlassian.com/authorize?state=z");
 		});
 		openOAuthPopupMock.mockResolvedValue({
 			status: "success",
@@ -127,20 +125,17 @@ describe("ReconnectBanner", () => {
 				authenticationMethodKey: "jira.oauth",
 				requiresReconnect: true,
 			}),
-			oauthService,
+			signInPort,
 		});
 
 		await user.click(screen.getByRole("button", { name: /Reconnect/i }));
 
 		await waitFor(() => {
-			expect(oauthService.disconnect).toHaveBeenCalledWith("jira.oauth", 42);
-			expect(oauthService.initiateConnect).toHaveBeenCalledWith(
-				"jira.oauth",
-				42,
-			);
+			expect(signInPort.endSignIn).toHaveBeenCalledWith(42);
+			expect(signInPort.startSignIn).toHaveBeenCalledWith(42);
 		});
 
-		expect(callOrder).toEqual(["disconnect", "initiateConnect"]);
+		expect(callOrder).toEqual(["disconnect", "startSignIn"]);
 
 		await waitFor(() => {
 			expect(openOAuthPopupMock).toHaveBeenCalledWith(
@@ -151,11 +146,11 @@ describe("ReconnectBanner", () => {
 
 	it("invokes onReconnected exactly once after the OAuth popup resolves with success", async () => {
 		const user = userEvent.setup();
-		const oauthService = createMockOAuthService();
-		vi.mocked(oauthService.disconnect).mockResolvedValue(undefined);
-		vi.mocked(oauthService.initiateConnect).mockResolvedValue({
-			authorizationUrl: "https://auth.atlassian.com/authorize?state=z",
-		});
+		const signInPort = createMockConnectionsApi();
+		vi.mocked(signInPort.endSignIn).mockResolvedValue(undefined);
+		vi.mocked(signInPort.startSignIn).mockResolvedValue(
+			"https://auth.atlassian.com/authorize?state=z",
+		);
 		openOAuthPopupMock.mockResolvedValue({
 			status: "success",
 			connectionId: 42,
@@ -164,7 +159,7 @@ describe("ReconnectBanner", () => {
 
 		renderBanner({
 			connection: getMockConnection({ requiresReconnect: true }),
-			oauthService,
+			signInPort,
 			onReconnected,
 		});
 
@@ -177,17 +172,17 @@ describe("ReconnectBanner", () => {
 
 	it("keeps the banner visible and surfaces an inline alert when the OAuth popup is blocked by the browser", async () => {
 		const user = userEvent.setup();
-		const oauthService = createMockOAuthService();
-		vi.mocked(oauthService.disconnect).mockResolvedValue(undefined);
-		vi.mocked(oauthService.initiateConnect).mockResolvedValue({
-			authorizationUrl: "https://auth.atlassian.com/authorize?state=z",
-		});
+		const signInPort = createMockConnectionsApi();
+		vi.mocked(signInPort.endSignIn).mockResolvedValue(undefined);
+		vi.mocked(signInPort.startSignIn).mockResolvedValue(
+			"https://auth.atlassian.com/authorize?state=z",
+		);
 		openOAuthPopupMock.mockResolvedValue({ status: "popup_blocked" });
 		const onReconnected = vi.fn();
 
 		renderBanner({
 			connection: getMockConnection({ requiresReconnect: true }),
-			oauthService,
+			signInPort,
 			onReconnected,
 		});
 
@@ -208,17 +203,17 @@ describe("ReconnectBanner", () => {
 
 	it("keeps the banner visible and surfaces an inline notice when the user cancels the OAuth popup", async () => {
 		const user = userEvent.setup();
-		const oauthService = createMockOAuthService();
-		vi.mocked(oauthService.disconnect).mockResolvedValue(undefined);
-		vi.mocked(oauthService.initiateConnect).mockResolvedValue({
-			authorizationUrl: "https://auth.atlassian.com/authorize?state=z",
-		});
+		const signInPort = createMockConnectionsApi();
+		vi.mocked(signInPort.endSignIn).mockResolvedValue(undefined);
+		vi.mocked(signInPort.startSignIn).mockResolvedValue(
+			"https://auth.atlassian.com/authorize?state=z",
+		);
 		openOAuthPopupMock.mockResolvedValue({ status: "cancelled" });
 		const onReconnected = vi.fn();
 
 		renderBanner({
 			connection: getMockConnection({ requiresReconnect: true }),
-			oauthService,
+			signInPort,
 			onReconnected,
 		});
 
@@ -234,15 +229,13 @@ describe("ReconnectBanner", () => {
 
 	it("says the reconnect failed to start when the sign-in cannot start", async () => {
 		const user = userEvent.setup();
-		const oauthService = createMockOAuthService();
-		vi.mocked(oauthService.disconnect).mockResolvedValue(undefined);
-		vi.mocked(oauthService.initiateConnect).mockRejectedValue(
-			new Error("offline"),
-		);
+		const signInPort = createMockConnectionsApi();
+		vi.mocked(signInPort.endSignIn).mockResolvedValue(undefined);
+		vi.mocked(signInPort.startSignIn).mockRejectedValue(new Error("offline"));
 
 		renderBanner({
 			connection: getMockConnection({ requiresReconnect: true }),
-			oauthService,
+			signInPort,
 		});
 
 		await user.click(screen.getByRole("button", { name: /Reconnect/i }));
@@ -255,16 +248,16 @@ describe("ReconnectBanner", () => {
 
 	it("disables the Reconnect button while the disconnect-then-reconnect flow is in flight", async () => {
 		const user = userEvent.setup();
-		const oauthService = createMockOAuthService();
-		vi.mocked(oauthService.disconnect).mockResolvedValue(undefined);
-		const pending = new Promise<{ authorizationUrl: string }>(() => {
+		const signInPort = createMockConnectionsApi();
+		vi.mocked(signInPort.endSignIn).mockResolvedValue(undefined);
+		const pending = new Promise<string>(() => {
 			// never resolves while the test runs
 		});
-		vi.mocked(oauthService.initiateConnect).mockReturnValue(pending);
+		vi.mocked(signInPort.startSignIn).mockReturnValue(pending);
 
 		renderBanner({
 			connection: getMockConnection({ requiresReconnect: true }),
-			oauthService,
+			signInPort,
 		});
 
 		const button = screen.getByRole("button", { name: /Reconnect/i });

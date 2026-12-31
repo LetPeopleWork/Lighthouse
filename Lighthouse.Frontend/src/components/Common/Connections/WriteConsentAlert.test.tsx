@@ -10,7 +10,6 @@ import {
 } from "../../../models/WorkTracking/WriteBackMappingDefinition";
 import type { IConnectionsApi } from "../../../modules/connections/ConnectionsApi";
 import ConnectionsSettings from "../../../pages/Settings/Connections/ConnectionsSettings";
-import type { IOAuthService } from "../../../services/Api/OAuthService";
 import { renderWithTerms } from "../../../tests/FieldTipsTestKit";
 import { createMockConnectionsApi } from "../../../tests/MockApiServiceProvider";
 import ModifyConnectionSettings from "../Connection/ModifyConnectionSettings";
@@ -108,16 +107,14 @@ const needingReconnect = <TConnection extends WorkTrackingSystemConnection>(
 	connection: TConnection,
 ) => Object.assign(connection, { requiresReconnect: true });
 
-const anOAuthServiceThatSignsIn = (): IOAuthService => ({
-	initiateConnect: vi
-		.fn()
-		.mockResolvedValue({ authorizationUrl: AUTHORIZATION_URL }),
-	disconnect: vi.fn(),
+const aPortThatSignsIn = () => ({
+	...createMockConnectionsApi(),
+	startSignIn: vi.fn().mockResolvedValue(AUTHORIZATION_URL),
 });
 
 const givenPriyaOpensTheConnection = async (
 	load: () => Promise<WorkTrackingSystemConnection | null>,
-	oauthService: IOAuthService = anOAuthServiceThatSignsIn(),
+	signInPort: IConnectionsApi = aPortThatSignsIn(),
 ) => {
 	const getConnectionSettings = vi.fn(load);
 	await renderWithTerms(
@@ -131,9 +128,9 @@ const givenPriyaOpensTheConnection = async (
 			/>
 		</MemoryRouter>,
 		{},
-		{ oauthService },
+		{ connectionsApi: signInPort },
 	);
-	return { getConnectionSettings, oauthService };
+	return { getConnectionSettings, signInPort };
 };
 
 const givenPriyaOpensTheLoadedConnection = async (signIn: SignIn) => {
@@ -146,16 +143,21 @@ const givenPriyaOpensTheLoadedConnection = async (signIn: SignIn) => {
 
 const givenPriyaOpensTheConnectionsList = async (
 	connectionsApi: IConnectionsApi,
-	oauthService: IOAuthService = anOAuthServiceThatSignsIn(),
+	signInPort = aPortThatSignsIn(),
 ) => {
 	await renderWithTerms(
 		<MemoryRouter>
 			<ConnectionsSettings />
 		</MemoryRouter>,
 		{},
-		{ connectionsApi, oauthService },
+		{
+			connectionsApi: Object.assign(connectionsApi, {
+				startSignIn: signInPort.startSignIn,
+				endSignIn: signInPort.endSignIn,
+			}),
+		},
 	);
-	return { connectionsApi, oauthService };
+	return { connectionsApi, signInPort };
 };
 
 const theWriteConsentWarnings = () =>
@@ -200,7 +202,7 @@ const thenTheWarningSaysWhatIsMissingAndHowToFixIt = (warning: HTMLElement) => {
 };
 
 const thenTheSignInStartedWithoutDisconnecting = async (
-	oauthService: IOAuthService,
+	signInPort: IConnectionsApi,
 ) => {
 	await waitFor(() =>
 		expect(
@@ -209,11 +211,11 @@ const thenTheSignInStartedWithoutDisconnecting = async (
 		).toHaveBeenCalledWith(AUTHORIZATION_URL),
 	);
 	expect(
-		oauthService.initiateConnect,
-		"WHAT: Sign in again did not start the sign-in for this connection. HOW: call initiateConnect with the connection's method key and id.",
-	).toHaveBeenCalledWith("ado.oauth", 7);
+		signInPort.startSignIn,
+		"WHAT: Sign in again did not start the sign-in for this connection. HOW: call startSignIn with the connection's id.",
+	).toHaveBeenCalledWith(7);
 	expect(
-		oauthService.disconnect,
+		signInPort.endSignIn,
 		"WHAT: Sign in again disconnected the connection first. WHY: if the admin cancels, reads must keep working. HOW: unlike Reconnect, never call disconnect.",
 	).not.toHaveBeenCalled();
 };
@@ -283,7 +285,7 @@ describe("A connection whose sign-in may only read asks for write consent once w
 	});
 
 	it("the connections list shows the warning only beside the connection that needs write consent, and signing in again reloads the list", async () => {
-		const { connectionsApi, oauthService } =
+		const { connectionsApi, signInPort } =
 			await givenPriyaOpensTheConnectionsList(
 				createMockConnectionsApi([
 					needingReconnect(
@@ -313,7 +315,7 @@ describe("A connection whose sign-in may only read asks for write consent once w
 
 		await whenPriyaSignsInAgain(warning);
 
-		await thenTheSignInStartedWithoutDisconnecting(oauthService);
+		await thenTheSignInStartedWithoutDisconnecting(signInPort);
 		await waitFor(() =>
 			expect(
 				connectionsApi.getConnections,
