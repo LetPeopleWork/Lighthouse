@@ -2,10 +2,14 @@
 
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.AzureDevOps;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application;
+using Lighthouse.Backend.Tests.TestHelpers;
 
 using Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models;
 using Microsoft.VisualStudio.Services.Common;
 using Microsoft.VisualStudio.Services.WebApi;
+using Microsoft.Extensions.Logging;
+using Moq;
 
 using static Lighthouse.Backend.Tests.TestHelpers.AzureDevOpsOrganisation;
 
@@ -468,6 +472,48 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 + "method, but whichever one happens to come next, anywhere. That is why pressing Test "
                 + "connection answered 500 with a message about a key nobody had touched, and why one "
                 + "connection's check took an entire health pass down with it.");
+        }
+
+        /// <summary>
+        /// The real connector and the real client library, against a loopback address over plain http that
+        /// nothing listens on: the library refuses to send a token there, so the check fails before any
+        /// request leaves the machine.
+        /// </summary>
+        [Test]
+        public async Task ValidateConnection_SaysWhyWhenTheCheckFailsForAReasonItHasNoWordsFor()
+        {
+            const string TheMadeUpToken = "made-up-token-for-this-test";
+            var subject = new AzureDevOpsWorkTrackingConnector(
+                Mock.Of<ILogger<AzureDevOpsWorkTrackingConnector>>(),
+                TestAuthStrategyFactory.CreateRealFactory(new FakeCryptoService()),
+                TimeProvider.System);
+
+            var result = await subject.ValidateConnection(AConnectionOverPlainHttp(TheMadeUpToken));
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result.Code, Is.EqualTo("validation_failed"));
+                Assert.That(result.Message, Is.EqualTo("Connection validation failed due to an unexpected error."));
+                Assert.That(result.TechnicalDetails ?? string.Empty, Does.Contain("Basic authentication requires a secure connection"),
+                    "Without the cause, an administrator cannot tell that the address has to start with https.");
+                Assert.That($"{result.Message} {result.TechnicalDetails}", Does.Not.Contain(TheMadeUpToken));
+            }
+        }
+
+        private static WorkTrackingSystemConnection AConnectionOverPlainHttp(string token)
+        {
+            var connection = new WorkTrackingSystemConnection
+            {
+                Name = "Plain http",
+                WorkTrackingSystem = WorkTrackingSystems.AzureDevOps,
+                AuthenticationMethodKey = AuthenticationMethodKeys.AzureDevOpsPat,
+            };
+            connection.Options.AddRange([
+                new WorkTrackingSystemConnectionOption { Key = AzureDevOpsWorkTrackingOptionNames.Url, Value = "http://127.0.0.1:1/", IsSecret = false },
+                new WorkTrackingSystemConnectionOption { Key = AzureDevOpsWorkTrackingOptionNames.PersonalAccessToken, Value = token, IsSecret = true },
+                new WorkTrackingSystemConnectionOption { Key = AzureDevOpsWorkTrackingOptionNames.RequestTimeoutInSeconds, Value = "5", IsSecret = false },
+            ]);
+            return connection;
         }
 
         private static void AskFor(string reference, WorkTrackingSystemConnection connection)
