@@ -293,7 +293,7 @@
 },
 "counters": {
 "E": 11,
-"F": 125,
+"F": 154,
 "P": 10,
 "S": 3
 },
@@ -751,6 +751,80 @@
 }
 }
 },
+"examination": {
+"E1": {
+"observations": [
+"F126",
+"F127"
+],
+"verdict": "met"
+},
+"E10": {
+"observations": [
+"F133",
+"F131"
+],
+"verdict": "met"
+},
+"E11": {
+"class": "observation_gap",
+"observations": [
+"F134"
+],
+"verdict": "unmet"
+},
+"E2": {
+"observations": [
+"F126",
+"F128"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F126",
+"F128"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F128"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F129"
+],
+"verdict": "met"
+},
+"E6": {
+"observations": [
+"F130"
+],
+"verdict": "met"
+},
+"E7": {
+"observations": [
+"F127",
+"F126"
+],
+"verdict": "met"
+},
+"E8": {
+"observations": [
+"F131"
+],
+"verdict": "met"
+},
+"E9": {
+"observations": [
+"F132"
+],
+"verdict": "met"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -876,9 +950,38 @@
 "F123": "A reader sees the reference as before and no dead or wrong link",
 "F124": "Show an item whose link ends with its reference and whose parent is known",
 "F125": "The known parent's reference and name, linked to the parent's own address in a new tab, not to one made from the item's link",
+"F126": "probe items-below-show counts (exit 0): Strategy item G-1 has C-1, C-2 (Growth, open) and C-3 (Retention, done) naming it. Northstar list shows Overall 33.33% (1/3), Growth 0% (0/2), Retention 100% (1/1); progress dialog lists exactly C-1, C-2, C-3 (1 Done). Progress, rows, Active Work (Atlas), Forecasted Start and Completion and dialog stay identical after adding E-4 (two levels below, naming G-1, worked by Borealis), C-9 (in no unit, naming G-1, with E-5 under it) and Work Item ST-54 (three levels below, naming G-1). Billing list shows E-4 with Parent G-1: Enter the market as a link.",
+"F127": "probe parents (exit 0): parents held by units (G-1, C-1, C-2, E-1, E-2, E-31..E-35) show ID: name with link in unit lists, children dialogs, View Data dialogs of all four levels, Refinement tab and metrics report; items naming no parent show 'No Parent' (report: empty). Refinement tab only: parent E-34 (held, no tracker link) is rendered as 'a link without an address'.",
+"F128": "probe nothing-below (exit 0): G-2 is named only by E-6 (two levels below, has work), C-8 (in no unit) and Work Item ST-162. G-2 shows 0 of 0, no unit row, no Teams, dialog '0 item(s) / No items to display', same figures as G-3 which nobody names. G-1 dialog lists C-1, C-2, C-3 only.",
+"F129": "probe nothing-below (exit 0): level right above the Teams. Checkout list E-1 85.71% (12/14), dialog 14 Work Items of which 12 Done; E-2 0% (0/1), dialog 1 (ST-53); E-7 with no Work Items 0 of 0, dialog 0. Same E-1 progress and 14 items on the Team Atlas page. All match the prepared Work Items naming them.",
 "F13": "Under an item above the Teams, no unit row or named unit comes from any level other than the one directly below, and no item that no unit holds is counted or listed. Adding or removing such an item or unit leaves the item's progress, size, start and target dates and shown Teams unchanged.",
+"F130": "probe reader (exit 0): sign-in on. Alex sees G-1 33.33% (1/3), rows Growth and Retention, dialog 3. Sam (not Retention, not Atlas) sees Overall 33.33% (1/3), row Growth 0/2 only, dialog lists C-1, C-2 and says '1 more item you can't open'; C-3 and Retention are not named; Active Work says 'This Goal is actively being worked on.' without Team names.",
+"F131": "probe not-held (exit 0): C-70 (never in any file) and C-9 (held once by Growth, then removed) give no row of their own in Overview search, Features page search, and the list search of all eight units; G-1 children dialog and Growth Work In Progress dialog omit C-9. Their children show Parent C-70 and C-9 as reference-only links.",
+"F132": "probe held-later (exit 0): C-50 first only named by E-9: not in Growth list, E-9 shows C-50 as reference link, blocked tile 0. After Growth holds it: listed with name and link, Parent G-1, E-9 shows 'C-50: Arrived later' as link, dialog lists E-9. After tag Blocked and refresh: Blocked tile 1, Blocked Work Items dialog lists C-50 with name and link; its 'Blocked since' is (empty). No other item is blocked for comparison.",
+"F133": "probe parents (exit 0): reference-only parents on every level. Child link ending with own reference: parent is a link with the reference swapped (AMB-90, G-90, C-90, E-90, 4700 on a _workitems/edit URL). Child link ?number=N (AMB-91, G-91, C-91, E-91) or no child link (AMB-92, G-92, C-92, E-92): plain text. Same in unit lists, View Data dialogs, Refinement tab and metrics report.",
+"F134": "nwdes examine read docs/portfolios/edit.md and portfolios/detail.md: docs say 'Linear: Not read. A Linear project has no parent in Lighthouse.'; no Linear source exists in a throwaway installation and the command shows none. detail.md also says an item above the Portfolios with no items below shows '-'.",
+"F135": "Childless item on a Strategy or Program warns that default Goal/Change sizing is off 'in this Portfolio's settings' and that it has 'No child Work Items' (EXA-2 no). Expected: a message naming the unit's own level and the missing child level, with a fix that exists. Observed: it points to a Portfolio setting; docs say default size exists only on the Portfolio level.",
+"F136": "A reader on an upper level is sent to a setting that does not exist there.",
+"F137": "Word the warning per level and drop the default-sizing sentence above the level right above the Teams.",
+"F138": "O10; items-below-show nothing-below (G-2, G-3), parents (G-12, C-21)",
+"F139": "docs/portfolios/detail.md says an item above the Portfolios with no items below shows '-'; the list shows 'Overall Progress | 0 of 0'.",
 "F14": "The check covers the figures and names it reads. It does not see whether every place that shows the item (lists, Deliveries, Active Work, details) was read, or whether a reader can tell why items that showed before are gone.",
+"F140": "Public help and product disagree.",
+"F141": "Correct the docs or the page.",
+"F142": "O9, O10",
+"F143": "Blocked since is empty for C-50 after it became blocked at a refresh. No other item is blocked in the run, so it cannot be told whether upper-level items in general behave so.",
+"F144": "P7 says it behaves like any other item when it gets blocked.",
+"F145": "Evidence owner: add to held-later an always-held item blocked in the same refresh and compare Blocked since.",
+"F146": "O8; held-later step 3",
+"F147": "Coverage limits: no item naming a parent on its own level is prepared; item start and target dates show only as Forecasted Start and Completion with near-identical values; cleaning of an existing installation and refresh traffic are not visible.",
+"F148": "These parts of P1, P2, P5 and P6 rest on less or no observation here.",
+"F149": "Cover in tests, or add a same-level namer to the counts topic.",
 "F15": "The details of an item above the Teams list exactly the children its progress counts: the same items, as many as the Overall total, with as many done as Overall says.",
+"F150": "O1, O2",
+"F151": "Small display oddities: Checkout note reads '1 Features have no parent on the next level up.'; Refinement tab renders a held parent without tracker link as a link without an address.",
+"F152": "Grammar and a dead anchor.",
+"F153": "Singular form in the note; plain text when a parent has no address.",
+"F154": "O10, O5",
 "F16": "The check compares the two answers for one reader and one data set. It does not see how the dialog looks while loading or when loading fails, or a difference between the list and the number after a later data refresh.",
 "F17": "The details of an item above the Teams show no Work Items of Teams that sit below a skipped level, including when no item on the level directly below names it as parent: the dialog then does not fill the list with Team Work Items.",
 "F18": "The check sees that the Team Work Items are absent. It does not see whether an empty list reads to the user as correct rather than as missing data or a load failure.",
@@ -960,6 +1063,40 @@
 "F97": "A quick update stays quick, whatever parents the items name.",
 "F98": "a tracker connector fetches parents by key inside its own reading of what changed",
 "F99": "The units are updated and a reader opens the item list of a unit on the lowest upper level and of a unit on the highest level."
+},
+"outside": {
+"notes": [
+{
+"how": "F137",
+"locator": "F138",
+"what": "F135",
+"why": "F136"
+},
+{
+"how": "F141",
+"locator": "F142",
+"what": "F139",
+"why": "F140"
+},
+{
+"how": "F145",
+"locator": "F146",
+"what": "F143",
+"why": "F144"
+},
+{
+"how": "F149",
+"locator": "F150",
+"what": "F147",
+"why": "F148"
+},
+{
+"how": "F153",
+"locator": "F154",
+"what": "F151",
+"why": "F152"
+}
+]
 },
 "product": {
 "promises": [

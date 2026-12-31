@@ -896,4 +896,138 @@ None.
 
 ## Examination
 
+### E1
+
+met
+
+#### Observations
+
+```text
+probe items-below-show counts (exit 0): Strategy item G-1 has C-1, C-2 (Growth, open) and C-3 (Retention, done) naming it. Northstar list shows Overall 33.33% (1/3), Growth 0% (0/2), Retention 100% (1/1); progress dialog lists exactly C-1, C-2, C-3 (1 Done). Progress, rows, Active Work (Atlas), Forecasted Start and Completion and dialog stay identical after adding E-4 (two levels below, naming G-1, worked by Borealis), C-9 (in no unit, naming G-1, with E-5 under it) and Work Item ST-54 (three levels below, naming G-1). Billing list shows E-4 with Parent G-1: Enter the market as a link.
+```
+
+```text
+probe parents (exit 0): parents held by units (G-1, C-1, C-2, E-1, E-2, E-31..E-35) show ID: name with link in unit lists, children dialogs, View Data dialogs of all four levels, Refinement tab and metrics report; items naming no parent show 'No Parent' (report: empty). Refinement tab only: parent E-34 (held, no tracker link) is rendered as 'a link without an address'.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+probe items-below-show counts (exit 0): Strategy item G-1 has C-1, C-2 (Growth, open) and C-3 (Retention, done) naming it. Northstar list shows Overall 33.33% (1/3), Growth 0% (0/2), Retention 100% (1/1); progress dialog lists exactly C-1, C-2, C-3 (1 Done). Progress, rows, Active Work (Atlas), Forecasted Start and Completion and dialog stay identical after adding E-4 (two levels below, naming G-1, worked by Borealis), C-9 (in no unit, naming G-1, with E-5 under it) and Work Item ST-54 (three levels below, naming G-1). Billing list shows E-4 with Parent G-1: Enter the market as a link.
+```
+
+```text
+probe nothing-below (exit 0): G-2 is named only by E-6 (two levels below, has work), C-8 (in no unit) and Work Item ST-162. G-2 shows 0 of 0, no unit row, no Teams, dialog '0 item(s) / No items to display', same figures as G-3 which nobody names. G-1 dialog lists C-1, C-2, C-3 only.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+probe items-below-show counts (exit 0): Strategy item G-1 has C-1, C-2 (Growth, open) and C-3 (Retention, done) naming it. Northstar list shows Overall 33.33% (1/3), Growth 0% (0/2), Retention 100% (1/1); progress dialog lists exactly C-1, C-2, C-3 (1 Done). Progress, rows, Active Work (Atlas), Forecasted Start and Completion and dialog stay identical after adding E-4 (two levels below, naming G-1, worked by Borealis), C-9 (in no unit, naming G-1, with E-5 under it) and Work Item ST-54 (three levels below, naming G-1). Billing list shows E-4 with Parent G-1: Enter the market as a link.
+```
+
+```text
+probe nothing-below (exit 0): G-2 is named only by E-6 (two levels below, has work), C-8 (in no unit) and Work Item ST-162. G-2 shows 0 of 0, no unit row, no Teams, dialog '0 item(s) / No items to display', same figures as G-3 which nobody names. G-1 dialog lists C-1, C-2, C-3 only.
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+probe nothing-below (exit 0): G-2 is named only by E-6 (two levels below, has work), C-8 (in no unit) and Work Item ST-162. G-2 shows 0 of 0, no unit row, no Teams, dialog '0 item(s) / No items to display', same figures as G-3 which nobody names. G-1 dialog lists C-1, C-2, C-3 only.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+probe nothing-below (exit 0): level right above the Teams. Checkout list E-1 85.71% (12/14), dialog 14 Work Items of which 12 Done; E-2 0% (0/1), dialog 1 (ST-53); E-7 with no Work Items 0 of 0, dialog 0. Same E-1 progress and 14 items on the Team Atlas page. All match the prepared Work Items naming them.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+probe reader (exit 0): sign-in on. Alex sees G-1 33.33% (1/3), rows Growth and Retention, dialog 3. Sam (not Retention, not Atlas) sees Overall 33.33% (1/3), row Growth 0/2 only, dialog lists C-1, C-2 and says '1 more item you can't open'; C-3 and Retention are not named; Active Work says 'This Goal is actively being worked on.' without Team names.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+probe parents (exit 0): parents held by units (G-1, C-1, C-2, E-1, E-2, E-31..E-35) show ID: name with link in unit lists, children dialogs, View Data dialogs of all four levels, Refinement tab and metrics report; items naming no parent show 'No Parent' (report: empty). Refinement tab only: parent E-34 (held, no tracker link) is rendered as 'a link without an address'.
+```
+
+```text
+probe items-below-show counts (exit 0): Strategy item G-1 has C-1, C-2 (Growth, open) and C-3 (Retention, done) naming it. Northstar list shows Overall 33.33% (1/3), Growth 0% (0/2), Retention 100% (1/1); progress dialog lists exactly C-1, C-2, C-3 (1 Done). Progress, rows, Active Work (Atlas), Forecasted Start and Completion and dialog stay identical after adding E-4 (two levels below, naming G-1, worked by Borealis), C-9 (in no unit, naming G-1, with E-5 under it) and Work Item ST-54 (three levels below, naming G-1). Billing list shows E-4 with Parent G-1: Enter the market as a link.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+probe not-held (exit 0): C-70 (never in any file) and C-9 (held once by Growth, then removed) give no row of their own in Overview search, Features page search, and the list search of all eight units; G-1 children dialog and Growth Work In Progress dialog omit C-9. Their children show Parent C-70 and C-9 as reference-only links.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+probe held-later (exit 0): C-50 first only named by E-9: not in Growth list, E-9 shows C-50 as reference link, blocked tile 0. After Growth holds it: listed with name and link, Parent G-1, E-9 shows 'C-50: Arrived later' as link, dialog lists E-9. After tag Blocked and refresh: Blocked tile 1, Blocked Work Items dialog lists C-50 with name and link; its 'Blocked since' is (empty). No other item is blocked for comparison.
+```
+
+### E10
+
+met
+
+#### Observations
+
+```text
+probe parents (exit 0): reference-only parents on every level. Child link ending with own reference: parent is a link with the reference swapped (AMB-90, G-90, C-90, E-90, 4700 on a _workitems/edit URL). Child link ?number=N (AMB-91, G-91, C-91, E-91) or no child link (AMB-92, G-92, C-92, E-92): plain text. Same in unit lists, View Data dialogs, Refinement tab and metrics report.
+```
+
+```text
+probe not-held (exit 0): C-70 (never in any file) and C-9 (held once by Growth, then removed) give no row of their own in Overview search, Features page search, and the list search of all eight units; G-1 children dialog and Growth Work In Progress dialog omit C-9. Their children show Parent C-70 and C-9 as reference-only links.
+```
+
+### E11
+
+unmet
+
+#### Observations
+
+```text
+nwdes examine read docs/portfolios/edit.md and portfolios/detail.md: docs say 'Linear: Not read. A Linear project has no parent in Lighthouse.'; no Linear source exists in a throwaway installation and the command shows none. detail.md also says an item above the Portfolios with no items below shows '-'.
+```
+
+observation_gap
+
+#### Waiver
+
 None.
