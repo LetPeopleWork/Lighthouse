@@ -3,7 +3,8 @@
 "B": 5,
 "C": 3,
 "D": 11,
-"F": 302,
+"E": 14,
+"F": 333,
 "K": 8,
 "L": 6,
 "N": 4,
@@ -2157,6 +2158,124 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F304",
+"promises": [
+"P1"
+],
+"text": "F303"
+},
+{
+"id": "E2",
+"lacuna": "F306",
+"promises": [
+"P1"
+],
+"text": "F305"
+},
+{
+"id": "E3",
+"lacuna": "F308",
+"promises": [
+"P2"
+],
+"text": "F307"
+},
+{
+"id": "E4",
+"lacuna": "F310",
+"promises": [
+"P2"
+],
+"text": "F309"
+},
+{
+"id": "E5",
+"lacuna": "F312",
+"promises": [
+"P3"
+],
+"text": "F311"
+},
+{
+"id": "E6",
+"lacuna": "F314",
+"promises": [
+"P3"
+],
+"text": "F313"
+},
+{
+"id": "E7",
+"lacuna": "F316",
+"promises": [
+"P4"
+],
+"text": "F315"
+},
+{
+"id": "E8",
+"isolated": "yes",
+"lacuna": "F318",
+"promises": [
+"P4"
+],
+"text": "F317"
+},
+{
+"id": "E9",
+"lacuna": "F320",
+"promises": [
+"P5"
+],
+"text": "F319"
+},
+{
+"id": "E10",
+"lacuna": "F322",
+"promises": [
+"P5"
+],
+"text": "F321"
+},
+{
+"id": "E11",
+"lacuna": "F324",
+"promises": [
+"P6"
+],
+"text": "F323"
+},
+{
+"id": "E12",
+"lacuna": "F326",
+"promises": [
+"P7",
+"P3"
+],
+"text": "F325"
+},
+{
+"id": "E13",
+"lacuna": "F328",
+"promises": [
+"P8"
+],
+"text": "F327"
+},
+{
+"id": "E14",
+"lacuna": "F330",
+"promises": [
+"P9"
+],
+"text": "F329"
+}
+]
+},
 "facts": {
 "F1": "As a Lighthouse user who keeps work as cards in git, I connect the repository and see the same metrics and forecasts as with any other tracker. Works with any git URL, with an optional token. A unit on the lowest level shows its cards with cycle time, throughput, age and WIP. Units on higher levels show their items, linked through the parent. I see which cards could not be read, and why. For our own items, Lighthouse shows the same numbers from ADO and from the cards, or the difference is explained. Read-only.",
 "F10": "For the same items Lighthouse shows the same numbers from Azure DevOps and from the cards, or the difference is explained",
@@ -2385,9 +2504,40 @@
 "F300": "Asks the connector whether it has boards",
 "F301": "Removes what is not in the set it is given; the set changes, not the rule",
 "F302": "Not extended while the tracker is hidden",
+"F303": "A System Admin picks 'Kanban as Code (git Repo)' like any other tracker, enters name, https repository address, optional branch and optional access token, validates and saves. A repository that needs a token and one that needs none both connect; an empty branch reads the default branch and a named branch reads that branch.",
+"F304": "Real GitHub, GitLab and Azure DevOps hosts and tokens are not tried; only a git server on the same machine.",
+"F305": "When a repository cannot be used, the connection check or the workflow picker says why in the confirmed plain words: not found or no access; no workflow file; SHA-256 format; invalid workflow file with its name and the reason. A missing branch or unreachable address also gets a readable reason, never a generic or technical error.",
+"F306": "Wording that real hosts would provoke, and failure causes nobody listed, are not seen.",
+"F307": "On a unit of the lowest level the user picks a workflow file in 'Select Workflow' (with the usual spinner while loading), sees its states grouped as To do, Doing and Done, confirms, and the unit has exactly those states.",
+"F308": "Does not see what happens when the workflow file is edited after it was picked.",
+"F309": "After a refresh that unit shows the repository's cards, and cycle time, throughput, work item age and WIP match what the cards' own state moves and dates give by hand.",
 "F31": "The sketches in docs/feature/epic-6427-kanban-as-code/f2-git-connector/design.md are confirmed (D41). The keep-a-local-copy box of the sketch appears with S5.",
+"F310": "A small hand-made repository does not show every history shape, such as reopened cards or moves on day boundaries in other time zones.",
+"F311": "A card deleted from the repository is gone from Lighthouse after the next successful refresh, and all other items stay unchanged.",
+"F312": "Does not see renamed or moved cards beyond what one deletion shows.",
+"F313": "When a refresh cannot read the repository completely and validly (server stopped, access refused, broken workflow file, cut-off transfer), every stored item and its numbers stay as before and the refresh history shows the failure.",
+"F314": "Only the failure kinds produced on the local server are seen; a silent or half-answering real host may behave differently.",
+"F315": "Without Preview__KanbanAsCode on, a new connection cannot choose Kanban as Code in the app or through the API; with it on, it can.",
+"F316": "Does not see whether documentation or other screens mention the hidden tracker.",
+"F317": "A connection and its units created while Preview__KanbanAsCode was on can still be opened, validated and refreshed after the server restarts with it off.",
+"F318": "Upgrades between released versions with the setting off are not seen.",
+"F319": "The access token goes only to the host in the repository address and only over https: an http address is refused without the token being sent, and a redirect to another host or to http delivers no token there.",
 "F32": "The library was tried on Linux only (D42). Windows, macOS and the single-file build are observed in CI during S1; real tokens on GitHub, GitLab, Bitbucket and Azure DevOps are untried.",
+"F320": "Sees only the hosts the examiner runs; proxies and real host redirects are not tried.",
+"F321": "The access token never appears in server logs, error messages, refresh history, or any GraphQL or REST answer, after successful and after failed attempts.",
+"F322": "A search of observed output cannot prove the token is absent from every log level or unprovoked error.",
+"F323": "A unit on a level above, reading the same repository, shows its cards, links each to the lower-level cards that name it as parent, counts their progress and gives forecasts for them.",
+"F324": "Forecast accuracy and deeper hierarchies than the levels set up are not judged.",
+"F325": "After a refresh the refresh history says how many cards could not be read and names each with its reason (for example status differs from its last move, or no title). The other cards still load, and an item already stored whose card is now unreadable is not removed.",
+"F326": "Only the kinds of broken card the examiner makes are seen.",
+"F327": "For the same items with the same dates, the cards give the same cycle time, throughput, age and WIP as another source of those items in Lighthouse, and any difference from Azure DevOps is explained in a place the user can read.",
+"F328": "No live Azure DevOps comparison is made; the maintainer does that at the end of the Epic.",
+"F329": "With 'Keep a local copy' ticked, a first refresh shows the same items and numbers as without it, and later refreshes show new and changed cards while the git server sees only the new data being fetched.",
 "F33": "kanban-as-code never names Lighthouse (D44). Lighthouse holds a copy of the example files with the commit it came from.",
+"F330": "Gain in time or size on a truly large repository, and disk use over long periods, are not seen.",
+"F331": "A refresh never removes a stored item unless a complete and valid read of the repository shows that its card is gone, or that its card is in a state the unit does not list",
+"F332": "The maintainer, 2026-12-31",
+"F333": "yes, removed from unit, like other trackers",
 "F34": "New names say unit and level, never Team or Portfolio; existing port members keep their names.",
 "F35": "New tests start no web host and no container; they run at the service port or as unit tests. No PBT library is present: generators are seeded, print the seed and shrink by removing cards and moves.",
 "F36": "One value is added at the end",
@@ -2405,7 +2555,6 @@
 "F47": "The message names the limit or that there was no answer; the stored items stay",
 "F48": "The host refuses, does not know the repository, or redirects to a sign-in page",
 "F49": "One message: not found, or the token has no access",
-"F5": "A refresh never removes a stored item unless its card is gone from a complete and valid read of the repository",
 "F50": "The repository moved",
 "F51": "The message names the address to enter; no request goes there",
 "F52": "The repository uses the SHA-256 format",
@@ -2474,9 +2623,13 @@
 "text": "F4"
 },
 {
+"amendment": {
+"authority": "F332",
+"reason": "F333"
+},
 "id": "P3",
 "kind": "Outcome",
-"text": "F5"
+"text": "F331"
 },
 {
 "id": "P4",

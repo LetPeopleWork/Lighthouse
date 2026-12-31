@@ -101,6 +101,8 @@ Added by the maintainer on the same day:
 | D42 | (2026-12-31) The git library is tried **on Linux only** before F2-S1. The maintainer tries Windows and macOS later through CI. This narrows the F2 design, which wanted all three first. |
 | D43 | (2026-12-31) F2-S1 runs in AFK mode with the `thorough` profile (opus / sonnet), mutation testing for the slice, and a push. It holds after this slice. |
 | D44 | (2026-12-31) `kanban-as-code` never names Lighthouse: not in tools, skills, examples or documents. Lighthouse and `lighthouse-backlog` may name `kanban-as-code`. The two mentions on its website (`site/index.html`) stay for now. |
+| D45 | (2026-12-31) A card that went back to to-do and was started again counts as started at its **last** start, as Lighthouse does it for every tracker. The standard counts from the first start. |
+| D46 | (2026-12-31) An item whose card moves to a state the unit does not list is **removed from the unit**, as for every other tracker. It comes back with its history when the state is listed. P3 of Story #6980 is reworded for this. |
 
 ## Not tried yet, to try at the end of the Epic
 

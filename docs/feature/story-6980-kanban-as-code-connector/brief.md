@@ -49,12 +49,18 @@ None.
 Outcome
 
 ```text
-A refresh never removes a stored item unless its card is gone from a complete and valid read of the repository
+A refresh never removes a stored item unless a complete and valid read of the repository shows that its card is gone, or that its card is in a state the unit does not list
 ```
 
 #### Amendment
 
-None.
+```text
+The maintainer, 2026-12-31
+```
+
+```text
+yes, removed from unit, like other trackers
+```
 
 ### P4
 
