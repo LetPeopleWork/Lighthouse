@@ -44,9 +44,9 @@ namespace Lighthouse.Backend.Tests.API
         /// away from that. The two only coincide on a host sitting at UTC, which is why the backend test
         /// host is pinned to a zone that is not (lighthouse.runsettings).
         /// </summary>
-        private static readonly DateTime AWallClockReading = new(2026, 12, 31, 10, 0, 0, DateTimeKind.Unspecified);
+        private static readonly DateTime AWallClockReading = DateTime.SpecifyKind(TestToday.FrozenNow.UtcDateTime.Date.AddDays(30).AddHours(10), DateTimeKind.Unspecified);
 
-        private static readonly DateTime TheSameReadingLabelledUtc = new(2026, 12, 31, 10, 0, 0, DateTimeKind.Utc);
+        private static readonly DateTime TheSameReadingLabelledUtc = DateTime.SpecifyKind(AWallClockReading, DateTimeKind.Utc);
 
         private static readonly TimeSpan WhatTheInstanceZoneAddsThatDay = TimeZoneInfo.Local.GetUtcOffset(AWallClockReading);
 
