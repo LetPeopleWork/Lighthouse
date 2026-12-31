@@ -31,7 +31,6 @@ export default defineConfig({
 			"src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryCreateModal.sourceBinding.test.tsx",
 			"src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryCreateModal.sourceValidation.test.tsx",
 			"src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryCreateModal.test.tsx",
-			"src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryCreateModal.westOfUtc.test.tsx",
 			"src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliveryItemWordsNotRead.test.tsx",
 			"src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.archive.test.tsx",
 			"src/pages/Portfolios/Detail/Components/DeliveryGrid/DeliverySection.beyondTheHorizon.test.tsx",

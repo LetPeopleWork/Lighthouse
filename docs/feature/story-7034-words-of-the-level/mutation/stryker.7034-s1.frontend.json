@@ -5,7 +5,8 @@
     "@stryker-mutator/vitest-runner"
   ],
   "vitest": {
-    "configFile": "vitest.stryker.mutation.ts"
+    "configFile": "vitest.stryker.mutation.ts",
+    "related": false
   },
   "reporters": [
     "clear-text",
