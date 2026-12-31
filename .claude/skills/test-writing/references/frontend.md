@@ -131,4 +131,20 @@ const rects = computePaceBandRects({ perStatePercentileValues, doingStates, xSca
 expect(rects[0].x).toBe(stateIndex - STATE_BAND_HALF_WIDTH);
 ```
 
+### 9. Use a module through its entry
+
+**Finding.** When the module check came (2026-12-31), 62 imports in 20 test files and kits reached past the entry of a module, 47 of them in the
+kits of `src/tests`. Each one breaks when a file inside the module moves, although nothing changed for the user.
+
+**Example.** A test outside `src/modules/<module>` imports its `index.ts`, its API port (`<Name>Api.ts`), or `testing.ts`, an optional entry for
+samples and helpers that production code may not use. A module's own tests import anything in it:
+
+```ts
+import { ReportsTab } from "../../../modules/reports"; // the entry
+import { ItemListTable } from "../../../modules/reports/testing"; // only tests need it
+```
+
+`src/layerBoundaries.enforcement.test.ts` lists the old ones. A new one is fixed, never listed. When you touch a listed file, move its imports to an
+entry where that is cheap and delete the entries from the list. The check does not see imports of JSON samples, so keep to the rule there yourself.
+
 End of frontend.md
