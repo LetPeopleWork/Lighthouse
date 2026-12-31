@@ -879,6 +879,223 @@
 "stimulus": "F750",
 "user_result": "F752"
 }
+],
+"S4": [
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F90"
+],
+"test": "The_boards_and_the_settings_of_one_board_are_the_ones_REST_gives",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs"
+},
+"expected": "F754",
+"stimulus": "F753",
+"user_result": "F755"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_tracker_without_boards_answers_NO_BOARDS_to_both_questions_and_is_never_asked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs"
+},
+"expected": "F757",
+"stimulus": "F756",
+"user_result": "F758"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F103"
+],
+"test": "A_refusal_of_the_tracker_keeps_its_own_reason_and_no_secret_leaves_with_it",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs"
+},
+"expected": "F760",
+"stimulus": "F759",
+"user_result": "F761"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F117"
+],
+"test": "A_board_question_waits_for_its_tracker",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs"
+},
+"expected": "F763",
+"stimulus": "F762",
+"user_result": "F764"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F96"
+],
+"test": "The_connections_come_with_their_fields_and_defaults",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs"
+},
+"expected": "F766",
+"stimulus": "F765",
+"user_result": "F767"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F94"
+],
+"test": "Someone_who_only_reads_a_unit_is_refused_the_connections_to_choose_from",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs"
+},
+"expected": "F769",
+"stimulus": "F768",
+"user_result": "F770"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_connection_to_choose_from_has_no_options_no_sign_in_and_no_use_to_ask_for",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs"
+},
+"expected": "F772",
+"stimulus": "F771",
+"user_result": "F773"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"test": "The_choices_cost_the_same_number_of_database_commands_for_30_connections_as_for_3",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs"
+},
+"expected": "F715",
+"stimulus": "F774",
+"user_result": "F775"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "asks one connection for its boards and hands them on",
+"test_path": "Lighthouse.Frontend/src/modules/connections/boardsAndChoices.test.ts"
+},
+"expected": "F777",
+"stimulus": "F776",
+"user_result": "F778"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "asks one connection for the settings of one board and hands them on",
+"test_path": "Lighthouse.Frontend/src/modules/connections/boardsAndChoices.test.ts"
+},
+"expected": "F780",
+"stimulus": "F779",
+"user_result": "F781"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "hands on the sentence of the server when %s",
+"test_path": "Lighthouse.Frontend/src/modules/connections/boardsAndChoices.test.ts"
+},
+"expected": "F783",
+"stimulus": "F782",
+"user_result": "F784"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"test": "reads the connections to choose from as the unit settings show them",
+"test_path": "Lighthouse.Frontend/src/modules/connections/boardsAndChoices.test.ts"
+},
+"expected": "F786",
+"stimulus": "F785",
+"user_result": "F787"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"test": "reads the list of connections with what a new unit and the overview need of it",
+"test_path": "Lighthouse.Frontend/src/modules/connections/boardsAndChoices.test.ts"
+},
+"expected": "F789",
+"stimulus": "F788",
+"user_result": "F790"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "offers Retry after the boards could not be read, and Retry reads them again",
+"test_path": "Lighthouse.Frontend/src/components/DataRetrievalWizards/BoardWizard.couldNotLoad.test.tsx"
+},
+"expected": "F792",
+"stimulus": "F791",
+"user_result": "F793"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2/F94",
+"L2/F95",
+"L2/F97"
+],
+"test": "Without_the_right_of_a_System_Admin_the_boards_are_refused_and_with_it_a_missing_connection_is_not_found",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs"
+},
+"expected": "F795",
+"stimulus": "F794",
+"user_result": "F796"
+}
 ]
 },
 "counters": {
@@ -886,7 +1103,7 @@
 "C": 3,
 "D": 15,
 "E": 18,
-"F": 752,
+"F": 796,
 "K": 17,
 "L": 6,
 "P": 14,
@@ -7887,10 +8104,54 @@
 "F750": "The app reads the list of connections for the mapping tab",
 "F751": "Fields, mappings and how many units use each connection",
 "F752": "The tab shows the same, and still asks whether to update units",
+"F753": "Ask the boards and one board of a connection, for each of the four trackers that have boards",
+"F754": "The boards and settings the tracker gives, equal to REST and to written-out values",
+"F755": "The picker offers the same boards and fills in the same settings",
+"F756": "Ask both board questions of a connection whose tracker has no boards",
+"F757": "NO_BOARDS with a sentence, and no connector is asked",
+"F758": "The admin is told that there are no boards to offer",
+"F759": "The tracker refuses both board questions",
 "F76": "A request without a tracker question runs longer than the limit",
+"F760": "The code, sentence, details and field of the tracker; the stored secret in no answer, error or log line",
+"F761": "The admin reads why the tracker refused",
+"F762": "The tracker answers a board question after ten minutes on the clock",
+"F763": "The answer arrives",
+"F764": "A slow tracker still fills the picker",
+"F765": "A System Admin and a unit admin ask the choices; a System Admin asks the list",
+"F766": "Name, tracker, highest level, fields, defaults and supported defaults in leaf and upper units",
+"F767": "The unit forms show the same choices as before",
+"F768": "A reader asks the choices",
+"F769": "not-allowed",
 "F77": "the timeout error of today, after 30 seconds",
+"F770": "A reader gets no connections",
+"F771": "Read the schema type of a choice",
+"F772": "No options, sign-in or use to ask for",
+"F773": "The admin of a unit cannot see how a connection signs in",
+"F774": "Ask the choices for 3 and for 30 connections",
+"F775": "Unit settings stay fast with many connections",
+"F776": "The browser asks the boards of one connection",
+"F777": "One question for that connection; the boards as read",
+"F778": "The picker lists the boards",
+"F779": "The browser asks one board",
 "F78": "The answer of a query or mutation about connections: values, a refusal with its reason and message, or an error code",
+"F780": "The five settings as read",
+"F781": "The unit is filled in from the board",
+"F782": "The server refuses a board question for the tracker or for no boards",
+"F783": "The sentence of the server is handed on as a failure",
+"F784": "The picker shows why",
+"F785": "The browser reads the choices",
+"F786": "Every value the unit settings read, under the names they read it by",
+"F787": "The settings of a unit show the same choices as before",
+"F788": "The browser reads the list of connections",
+"F789": "Fields, defaults, highest level, query name and sign-in of each connection",
 "F79": "which class answered it, or how long it took",
+"F790": "A new unit and the overview work as before",
+"F791": "The first read of the boards fails, then Retry is pressed",
+"F792": "The sentence and Retry; Retry asks again and offers the boards",
+"F793": "A failed read can be repeated and never looks like no boards",
+"F794": "A reader and a unit admin ask for boards of a stored and a missing connection; a System Admin asks a missing one",
+"F795": "not-allowed alike, then not-found; no tracker is asked",
+"F796": "Nobody without the right learns about connections or boards",
 "F8": "A new address asks for the secrets again and signs out, as today",
 "F80": "What is stored after a change: the connection, its version, its secrets as encrypted, its sign-in, its fields and mappings",
 "F81": "a refused change from one that was never sent",

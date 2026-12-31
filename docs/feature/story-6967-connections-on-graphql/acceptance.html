@@ -1699,6 +1699,409 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Ask the boards and one board of a connection, for each of the four trackers that have boards
+</code></pre>
+
+<pre><code>The boards and settings the tracker gives, equal to REST and to written-out values
+</code></pre>
+
+<pre><code>The picker offers the same boards and fills in the same settings
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs</p>
+
+<p>The_boards_and_the_settings_of_one_board_are_the_ones_REST_gives</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>Ask both board questions of a connection whose tracker has no boards
+</code></pre>
+
+<pre><code>NO_BOARDS with a sentence, and no connector is asked
+</code></pre>
+
+<pre><code>The admin is told that there are no boards to offer
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs</p>
+
+<p>A_tracker_without_boards_answers_NO_BOARDS_to_both_questions_and_is_never_asked</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The tracker refuses both board questions
+</code></pre>
+
+<pre><code>The code, sentence, details and field of the tracker; the stored secret in no answer, error or log line
+</code></pre>
+
+<pre><code>The admin reads why the tracker refused
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs</p>
+
+<p>A_refusal_of_the_tracker_keeps_its_own_reason_and_no_secret_leaves_with_it</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The tracker answers a board question after ten minutes on the clock
+</code></pre>
+
+<pre><code>The answer arrives
+</code></pre>
+
+<pre><code>A slow tracker still fills the picker
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs</p>
+
+<p>A_board_question_waits_for_its_tracker</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>A System Admin and a unit admin ask the choices; a System Admin asks the list
+</code></pre>
+
+<pre><code>Name, tracker, highest level, fields, defaults and supported defaults in leaf and upper units
+</code></pre>
+
+<pre><code>The unit forms show the same choices as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs</p>
+
+<p>The_connections_come_with_their_fields_and_defaults</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>A reader asks the choices
+</code></pre>
+
+<pre><code>not-allowed
+</code></pre>
+
+<pre><code>A reader gets no connections
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs</p>
+
+<p>Someone_who_only_reads_a_unit_is_refused_the_connections_to_choose_from</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Read the schema type of a choice
+</code></pre>
+
+<pre><code>No options, sign-in or use to ask for
+</code></pre>
+
+<pre><code>The admin of a unit cannot see how a connection signs in
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs</p>
+
+<p>A_connection_to_choose_from_has_no_options_no_sign_in_and_no_use_to_ask_for</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>Ask the choices for 3 and for 30 connections
+</code></pre>
+
+<pre><code>The same number of database commands, above zero
+</code></pre>
+
+<pre><code>Unit settings stay fast with many connections
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs</p>
+
+<p>The_choices_cost_the_same_number_of_database_commands_for_30_connections_as_for_3</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The browser asks the boards of one connection
+</code></pre>
+
+<pre><code>One question for that connection; the boards as read
+</code></pre>
+
+<pre><code>The picker lists the boards
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/boardsAndChoices.test.ts</p>
+
+<p>asks one connection for its boards and hands them on</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The browser asks one board
+</code></pre>
+
+<pre><code>The five settings as read
+</code></pre>
+
+<pre><code>The unit is filled in from the board
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/boardsAndChoices.test.ts</p>
+
+<p>asks one connection for the settings of one board and hands them on</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The server refuses a board question for the tracker or for no boards
+</code></pre>
+
+<pre><code>The sentence of the server is handed on as a failure
+</code></pre>
+
+<pre><code>The picker shows why
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/boardsAndChoices.test.ts</p>
+
+<p>hands on the sentence of the server when %s</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>The browser reads the choices
+</code></pre>
+
+<pre><code>Every value the unit settings read, under the names they read it by
+</code></pre>
+
+<pre><code>The settings of a unit show the same choices as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/boardsAndChoices.test.ts</p>
+
+<p>reads the connections to choose from as the unit settings show them</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P10</p>
+
+<pre><code>The browser reads the list of connections
+</code></pre>
+
+<pre><code>Fields, defaults, highest level, query name and sign-in of each connection
+</code></pre>
+
+<pre><code>A new unit and the overview work as before
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/boardsAndChoices.test.ts</p>
+
+<p>reads the list of connections with what a new unit and the overview need of it</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The first read of the boards fails, then Retry is pressed
+</code></pre>
+
+<pre><code>The sentence and Retry; Retry asks again and offers the boards
+</code></pre>
+
+<pre><code>A failed read can be repeated and never looks like no boards
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/DataRetrievalWizards/BoardWizard.couldNotLoad.test.tsx</p>
+
+<p>offers Retry after the boards could not be read, and Retry reads them again</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>A reader and a unit admin ask for boards of a stored and a missing connection; a System Admin asks a missing one
+</code></pre>
+
+<pre><code>not-allowed alike, then not-found; no tracker is asked
+</code></pre>
+
+<pre><code>Nobody without the right learns about connections or boards
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/BoardsAndConnectionChoicesOverGraphQlTest.cs</p>
+
+<p>Without_the_right_of_a_System_Admin_the_boards_are_refused_and_with_it_a_missing_connection_is_not_found</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

@@ -1755,6 +1755,454 @@ None.
 
 None.
 
+### S4
+
+##### Covers
+
+P9
+
+```text
+Ask the boards and one board of a connection, for each of the four trackers that have boards
+```
+
+```text
+The boards and settings the tracker gives, equal to REST and to written-out values
+```
+
+```text
+The picker offers the same boards and fills in the same settings
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/BoardsAndConnectionChoicesOverGraphQlTest\.cs
+
+The\_boards\_and\_the\_settings\_of\_one\_board\_are\_the\_ones\_REST\_gives
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P9
+
+```text
+Ask both board questions of a connection whose tracker has no boards
+```
+
+```text
+NO_BOARDS with a sentence, and no connector is asked
+```
+
+```text
+The admin is told that there are no boards to offer
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/BoardsAndConnectionChoicesOverGraphQlTest\.cs
+
+A\_tracker\_without\_boards\_answers\_NO\_BOARDS\_to\_both\_questions\_and\_is\_never\_asked
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The tracker refuses both board questions
+```
+
+```text
+The code, sentence, details and field of the tracker; the stored secret in no answer, error or log line
+```
+
+```text
+The admin reads why the tracker refused
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/BoardsAndConnectionChoicesOverGraphQlTest\.cs
+
+A\_refusal\_of\_the\_tracker\_keeps\_its\_own\_reason\_and\_no\_secret\_leaves\_with\_it
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P9
+
+```text
+The tracker answers a board question after ten minutes on the clock
+```
+
+```text
+The answer arrives
+```
+
+```text
+A slow tracker still fills the picker
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/BoardsAndConnectionChoicesOverGraphQlTest\.cs
+
+A\_board\_question\_waits\_for\_its\_tracker
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P10
+
+```text
+A System Admin and a unit admin ask the choices; a System Admin asks the list
+```
+
+```text
+Name, tracker, highest level, fields, defaults and supported defaults in leaf and upper units
+```
+
+```text
+The unit forms show the same choices as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/BoardsAndConnectionChoicesOverGraphQlTest\.cs
+
+The\_connections\_come\_with\_their\_fields\_and\_defaults
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P10
+
+```text
+A reader asks the choices
+```
+
+```text
+not-allowed
+```
+
+```text
+A reader gets no connections
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/BoardsAndConnectionChoicesOverGraphQlTest\.cs
+
+Someone\_who\_only\_reads\_a\_unit\_is\_refused\_the\_connections\_to\_choose\_from
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P10
+
+```text
+Read the schema type of a choice
+```
+
+```text
+No options, sign-in or use to ask for
+```
+
+```text
+The admin of a unit cannot see how a connection signs in
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/BoardsAndConnectionChoicesOverGraphQlTest\.cs
+
+A\_connection\_to\_choose\_from\_has\_no\_options\_no\_sign\_in\_and\_no\_use\_to\_ask\_for
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P10
+
+```text
+Ask the choices for 3 and for 30 connections
+```
+
+```text
+The same number of database commands, above zero
+```
+
+```text
+Unit settings stay fast with many connections
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/BoardsAndConnectionChoicesOverGraphQlTest\.cs
+
+The\_choices\_cost\_the\_same\_number\_of\_database\_commands\_for\_30\_connections\_as\_for\_3
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The browser asks the boards of one connection
+```
+
+```text
+One question for that connection; the boards as read
+```
+
+```text
+The picker lists the boards
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/boardsAndChoices\.test\.ts
+
+asks one connection for its boards and hands them on
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The browser asks one board
+```
+
+```text
+The five settings as read
+```
+
+```text
+The unit is filled in from the board
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/boardsAndChoices\.test\.ts
+
+asks one connection for the settings of one board and hands them on
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The server refuses a board question for the tracker or for no boards
+```
+
+```text
+The sentence of the server is handed on as a failure
+```
+
+```text
+The picker shows why
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/boardsAndChoices\.test\.ts
+
+hands on the sentence of the server when \%s
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P10
+
+```text
+The browser reads the choices
+```
+
+```text
+Every value the unit settings read, under the names they read it by
+```
+
+```text
+The settings of a unit show the same choices as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/boardsAndChoices\.test\.ts
+
+reads the connections to choose from as the unit settings show them
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P10
+
+```text
+The browser reads the list of connections
+```
+
+```text
+Fields, defaults, highest level, query name and sign-in of each connection
+```
+
+```text
+A new unit and the overview work as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/connections\/boardsAndChoices\.test\.ts
+
+reads the list of connections with what a new unit and the overview need of it
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The first read of the boards fails, then Retry is pressed
+```
+
+```text
+The sentence and Retry; Retry asks again and offers the boards
+```
+
+```text
+A failed read can be repeated and never looks like no boards
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/DataRetrievalWizards\/BoardWizard\.couldNotLoad\.test\.tsx
+
+offers Retry after the boards could not be read\, and Retry reads them again
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+A reader and a unit admin ask for boards of a stored and a missing connection; a System Admin asks a missing one
+```
+
+```text
+not-allowed alike, then not-found; no tracker is asked
+```
+
+```text
+Nobody without the right learns about connections or boards
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/BoardsAndConnectionChoicesOverGraphQlTest\.cs
+
+Without\_the\_right\_of\_a\_System\_Admin\_the\_boards\_are\_refused\_and\_with\_it\_a\_missing\_connection\_is\_not\_found
+
+None.
+
+###### Obligations
+
+
+
+
 ## Expectations
 
 ### Rows
