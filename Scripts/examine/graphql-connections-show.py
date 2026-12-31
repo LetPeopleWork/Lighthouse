@@ -530,8 +530,11 @@ def topic_rest(app):
     body = it.body_for("Csv", "CSV edited over REST")
     it.send(it.alex, base, "PUT", {**body, "id": number})
     it.send(it.alex, f"{CONNECTIONS}/validate", "POST", body)
-    it.send(it.alex, f"{base}/additional-fields", "PUT", {"additionalFieldDefinitions": [], "startUpdates": False})
-    it.send(it.alex, f"{base}/write-back-mappings/1", "PUT", [])
+    def version():
+        return json.loads(it.send(it.alex, f"{base}/additional-fields", show=False)["body"])["concurrencyToken"]
+
+    it.send(it.alex, f"{base}/additional-fields", "PUT", {"fields": [], "concurrencyToken": version(), "startUpdates": False})
+    it.send(it.alex, f"{base}/write-back-mappings/1", "PUT", {"mappings": [], "concurrencyToken": version()})
     it.send(it.alex, f"/api/latest/connectionhealth/{jira}/test", "POST")
     for path in (f"{CONNECTIONS}/{MISSING}", f"{CONNECTIONS}/{MISSING}/additional-fields", f"/api/latest/wizards/{MISSING}/boards"):
         it.send(it.alex, path)
