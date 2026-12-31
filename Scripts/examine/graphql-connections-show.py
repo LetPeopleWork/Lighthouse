@@ -371,14 +371,15 @@ def topic_create_check_edit(app):
     for status in (401, 403):
         Tracker.refuse = status
         it.gql(it.alex, CHECK, {"connection": {"tracker": "JIRA", "id": number, **fields}}, what=f"stand-in answers {status}: ")
-    it.gql(it.alex, CREATE, {"connection": {"tracker": "JIRA", "name": "Never to be saved", **fields}}, what="stand-in answers 403: ")
+    it.gql(it.alex, CREATE, {"connection": {"tracker": "JIRA", "name": "Created over GraphQL without a check", **fields}}, what="stand-in answers 403: ")
+    it.send(it.alex, CONNECTIONS, "POST", {**body, "name": "Created over REST without a check"})
     nobody = it.body_for("Jira", "x", address="http://127.0.0.1:1")
     Tracker.refuse = None
     it.gql(it.alex, CHECK, {"connection": {"tracker": "JIRA", "signInMethod": fields["signInMethod"], "options": nobody["options"]}},
            what="an address where nothing listens: ")
     before = it.numbers()
     Tracker.refuse = 401
-    it.screen(goto(form(number)), ["name", {"value": "Saved although refused"}], ["save"], look("after Save while the stand-in answers 401"))
+    it.screen(goto(form(number)), ["name", {"value": "Renamed while the tracker refuses"}], ["save"], look("after Save while the stand-in answers 401"))
     Tracker.refuse = None
     say(f"  connections after that: numbers {it.numbers()} (before {before}), name of {number}: {it.one(number)['name']!r}")
     say("\n== The address of a saved connection changes")
