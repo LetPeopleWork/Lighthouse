@@ -1095,6 +1095,19 @@
 "expected": "F795",
 "stimulus": "F794",
 "user_result": "F796"
+},
+{
+"covers": [
+"P10"
+],
+"disposition": {
+"kind": "Tested",
+"test": "offers the admin of %s the connections to choose from",
+"test_path": "Lighthouse.Frontend/src/pages/Units/unitSettingsConnections.test.tsx"
+},
+"expected": "F798",
+"stimulus": "F797",
+"user_result": "F799"
 }
 ]
 },
@@ -1103,7 +1116,7 @@
 "C": 3,
 "D": 15,
 "E": 18,
-"F": 796,
+"F": 799,
 "K": 17,
 "L": 6,
 "P": 14,
@@ -5895,7 +5908,8 @@
 },
 "supports": [
 "Lighthouse.Frontend/src/modules/connections/boardsAndChoices.test.ts",
-"Lighthouse.Frontend/src/components/DataRetrievalWizards/BoardWizard.couldNotLoad.test.tsx"
+"Lighthouse.Frontend/src/components/DataRetrievalWizards/BoardWizard.couldNotLoad.test.tsx",
+"Lighthouse.Frontend/src/pages/Units/unitSettingsConnections.test.tsx"
 ],
 "targets": [
 {
@@ -8152,6 +8166,9 @@
 "F794": "A reader and a unit admin ask for boards of a stored and a missing connection; a System Admin asks a missing one",
 "F795": "not-allowed alike, then not-found; no tracker is asked",
 "F796": "Nobody without the right learns about connections or boards",
+"F797": "The admin of a unit opens its settings, on a leaf unit and on a unit above; the list of a System Admin and the old summary address refuse",
+"F798": "The form is given the connection to choose from",
+"F799": "The admin of a unit can choose a connection",
 "F8": "A new address asks for the secrets again and signs out, as today",
 "F80": "What is stored after a change: the connection, its version, its secrets as encrypted, its sign-in, its fields and mappings",
 "F81": "a refused change from one that was never sent",

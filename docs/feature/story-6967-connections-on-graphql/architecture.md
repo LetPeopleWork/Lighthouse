@@ -7642,6 +7642,8 @@ Lighthouse\.Frontend\/src\/modules\/connections\/boardsAndChoices\.test\.ts
 
 Lighthouse\.Frontend\/src\/components\/DataRetrievalWizards\/BoardWizard\.couldNotLoad\.test\.tsx
 
+Lighthouse\.Frontend\/src\/pages\/Units\/unitSettingsConnections\.test\.tsx
+
 None.
 
 None.

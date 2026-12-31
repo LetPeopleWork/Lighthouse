@@ -2203,6 +2203,36 @@ None.
 
 
 
+##### Covers
+
+P10
+
+```text
+The admin of a unit opens its settings, on a leaf unit and on a unit above; the list of a System Admin and the old summary address refuse
+```
+
+```text
+The form is given the connection to choose from
+```
+
+```text
+The admin of a unit can choose a connection
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Units\/unitSettingsConnections\.test\.tsx
+
+offers the admin of \%s the connections to choose from
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows

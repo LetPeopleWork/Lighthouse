@@ -15,10 +15,16 @@ it("offers Retry after the boards could not be read, and Retry reads them again"
 		.fn()
 		.mockRejectedValueOnce(new ApiError(400, WHY_IT_FAILED))
 		.mockResolvedValue([{ id: "b-1", name: "Delivery" }]);
+	const askedOverRest = vi
+		.fn()
+		.mockRejectedValue(new ApiError(400, "The old address was asked."));
 	const context = {
 		connectionsApi: { getBoards, getBoard: vi.fn() },
-		// The service the picker asks today; it goes when the picker reads through the port above.
-		wizardService: { getBoards, getBoardInformation: vi.fn() },
+		// The service the picker asks today. Its answer is another one, so only the port above passes.
+		wizardService: {
+			getBoards: askedOverRest,
+			getBoardInformation: vi.fn(),
+		},
 		// biome-ignore lint/suspicious/noExplicitAny: only what the picker reads is stood in for
 	} as any;
 	const queries = new QueryClient({
