@@ -160,6 +160,118 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Expectations</h2>
 
+<h3>Rows</h3>
+
+<h4>E1</h4>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<pre><code>On a text about one unit, the unit name and its items use the word of that unit&#x27;s level, on every level of an installation with Team, Portfolio and Strategy.
+</code></pre>
+
+<pre><code>Automated tests check only the texts they were written against; a text reached only after some click or only on a rarely opened page is not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E2</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>On a text that names several levels, each level of the installation appears by its own word, and a level the installation does not have never appears.
+</code></pre>
+
+<pre><code>Automated tests see only the level set they configure; a level set that differs from theirs, or a list on a page no test opens, is not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E3</h4>
+
+<h5>Promises</h5>
+
+<p>P2</p>
+
+<pre><code>On an installation with one level only, a text that names several levels names just that one level, with its own word.
+</code></pre>
+
+<pre><code>The one-level case is seen only where a test provides a one-level organisation; the pages of an organisation with one level that a user opens are not checked.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E4</h4>
+
+<h5>Promises</h5>
+
+<p>P3</p>
+
+<pre><code>While the levels are loading or cannot be read, texts about the two lowest levels show their unit word at once, texts about higher levels show no unit word, and no page waits for a word.
+</code></pre>
+
+<pre><code>Automated tests simulate a loading or failing state; a slow connection a user really has, or a page reopened after the levels arrive, is not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<h4>E5</h4>
+
+<h5>Promises</h5>
+
+<p>P4</p>
+
+<pre><code>Running the project&#x27;s own check command fails when code reads the unit or item terms directly or types a unit word into a text, unless that file is on the list, and a file taken off the list is not put back.
+</code></pre>
+
+<pre><code>The check matches only the patterns it was written for; a term read through another name or a text built in another way passes unseen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>E6</h4>
+
+<h5>Promises</h5>
+
+<p>P5</p>
+
+<pre><code>Messages from the backend that a user reads show no unit word, on an installation with any number of levels.
+</code></pre>
+
+<pre><code>Only the backend messages a test triggers are checked; a message shown under a rare failure, or in a language or path no test covers, is not seen.
+</code></pre>
+
+<p>yes</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h3>Waivers</h3>
+
 <p>None.</p>
 
 <h2>Charter</h2>

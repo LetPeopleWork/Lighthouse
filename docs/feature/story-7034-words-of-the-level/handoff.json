@@ -1,7 +1,8 @@
 {
 "counters": {
 "D": 4,
-"F": 74,
+"E": 6,
+"F": 86,
 "K": 6,
 "L": 1,
 "P": 5,
@@ -725,6 +726,65 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"blocking": "yes",
+"id": "E1",
+"lacuna": "F76",
+"promises": [
+"P1"
+],
+"text": "F75"
+},
+{
+"blocking": "yes",
+"id": "E2",
+"lacuna": "F78",
+"promises": [
+"P2"
+],
+"text": "F77"
+},
+{
+"blocking": "yes",
+"id": "E3",
+"lacuna": "F80",
+"promises": [
+"P2"
+],
+"text": "F79"
+},
+{
+"blocking": "yes",
+"id": "E4",
+"isolated": "yes",
+"lacuna": "F82",
+"promises": [
+"P3"
+],
+"text": "F81"
+},
+{
+"blocking": "yes",
+"id": "E5",
+"lacuna": "F84",
+"promises": [
+"P4"
+],
+"text": "F83"
+},
+{
+"blocking": "yes",
+"id": "E6",
+"lacuna": "F86",
+"promises": [
+"P5"
+],
+"text": "F85"
+}
+]
+},
 "facts": {
 "F1": "Each text uses the word of the level it speaks about. Where a text is about several levels, it is worded so that it holds for all of them. One entry point gives the words of a unit, and a check fails when code goes around it; the files that do so today are on a list that may only shrink.",
 "F10": "Update all, the overview without access, the access pages, the reports pages, the onboarding steps and the warnings before data is deleted list every level of the organisation.",
@@ -798,7 +858,19 @@
 "F72": "Free limit counts per level: level 1 \"Free users can only update up to 3 teams\"; level 2 \"Free users can only update up to 1 portfolio\"; level 3 and up \"Free users cannot update strategies\" with the page's Refresh button off, as a pure rule on the level (DefaultFreeTierLimit.Allows: 3, 1, none). The agreed \"up to 1 strategy\" is not true. The same gate on create and settings save is out of scope.",
 "F73": "reads the additive level",
 "F74": "a new field does not affect it",
+"F75": "On a text about one unit, the unit name and its items use the word of that unit's level, on every level of an installation with Team, Portfolio and Strategy.",
+"F76": "Automated tests check only the texts they were written against; a text reached only after some click or only on a rarely opened page is not seen.",
+"F77": "On a text that names several levels, each level of the installation appears by its own word, and a level the installation does not have never appears.",
+"F78": "Automated tests see only the level set they configure; a level set that differs from theirs, or a list on a page no test opens, is not seen.",
+"F79": "On an installation with one level only, a text that names several levels names just that one level, with its own word.",
 "F8": "The dialog that creates a Delivery and the Delivery timeline of a unit on any level speak that level's words, and new code cannot go around the one entry point.",
+"F80": "The one-level case is seen only where a test provides a one-level organisation; the pages of an organisation with one level that a user opens are not checked.",
+"F81": "While the levels are loading or cannot be read, texts about the two lowest levels show their unit word at once, texts about higher levels show no unit word, and no page waits for a word.",
+"F82": "Automated tests simulate a loading or failing state; a slow connection a user really has, or a page reopened after the levels arrive, is not seen.",
+"F83": "Running the project's own check command fails when code reads the unit or item terms directly or types a unit word into a text, unless that file is on the list, and a file taken off the list is not put back.",
+"F84": "The check matches only the patterns it was written for; a term read through another name or a text built in another way passes unseen.",
+"F85": "Messages from the backend that a user reads show no unit word, on an installation with any number of levels.",
+"F86": "Only the backend messages a test triggers are checked; a message shown under a rare failure, or in a language or path no test covers, is not seen.",
 "F9": "The activity list, the messages about members, the limit for free users, the page of a unit that is not available, the reason why an item cannot be moved and the upgrade notes use the word of the unit's own level."
 },
 "product": {
