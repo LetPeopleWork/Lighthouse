@@ -502,7 +502,7 @@
 "C": 6,
 "D": 12,
 "E": 16,
-"F": 793,
+"F": 798,
 "K": 10,
 "L": 12,
 "N": 25,
@@ -3092,6 +3092,18 @@
 "kind": "source",
 "locator": "Lighthouse.Frontend/src/components/DataRetrievalWizards/DataRetrievalWizardRegistry.ts",
 "reason": "F208"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DataRetrievalSchemaDto.cs",
+"reason": "F794"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/models/Common/DataRetrievalSchemaDefaults.ts",
+"reason": "F795"
 }
 ],
 "laws": [
@@ -3168,11 +3180,25 @@
 "locator": "Lighthouse.Frontend/src/components/DataRetrievalWizards/DataRetrievalWizardRegistry.ts:12",
 "reason": "F208",
 "symbol": "dataRetrievalWizards"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DataRetrievalSchemaDto.cs:5",
+"reason": "F794",
+"symbol": "DataRetrievalSchemaDto"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/models/Common/DataRetrievalSchemaDefaults.ts:84",
+"reason": "F795",
+"symbol": "portfolioSchemas"
 }
 ]
 },
 "supports": [
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatALevelAboveKeepsTest.cs"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatALevelAboveKeepsTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/CardRepositoriesAtThePortTest.cs",
+"Lighthouse.Frontend/src/components/DataRetrievalWizards/DataRetrievalWizardRegistry.test.ts"
 ],
 "targets": [
 {
@@ -3204,11 +3230,22 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/components/DataRetrievalWizards/DataRetrievalWizardRegistry.ts",
 "reason": "F208"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/DTO/DataRetrievalSchemaDto.cs",
+"reason": "F794"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Common/DataRetrievalSchemaDefaults.ts",
+"reason": "F795"
 }
 ],
 "verification": [
 "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ALevelAboveShowsItsCardsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~WhatALevelAboveKeepsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~WhatALevelAboveKeepsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"pnpm --dir Lighthouse.Frontend test src/components/DataRetrievalWizards/DataRetrievalWizardRegistry.test.ts"
 ]
 },
 "S3": {
@@ -3686,12 +3723,6 @@
 "symbol": "GitConversation"
 },
 {
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitOverHttp.cs:10",
-"reason": "F660",
-"symbol": "GitOverHttp"
-},
-{
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryFiles.cs:4",
 "reason": "F727",
@@ -3746,42 +3777,6 @@
 "symbol": "WorkflowFile"
 },
 {
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:38",
-"reason": "F670",
-"symbol": "LibGit2Sharp"
-},
-{
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/packages.lock.json:70",
-"reason": "F679",
-"symbol": "LibGit2Sharp"
-},
-{
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/packages.lock.json:677",
-"reason": "F679",
-"symbol": "LibGit2Sharp"
-},
-{
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/packages.lock.json:513",
-"reason": "F679",
-"symbol": "LibGit2Sharp"
-},
-{
-"decision": "Replace",
-"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/packages.lock.json:510",
-"reason": "F679",
-"symbol": "LibGit2Sharp"
-},
-{
-"decision": "Replace",
-"locator": "NOTICE:103",
-"reason": "F680",
-"symbol": "libgit2"
-},
-{
 "decision": "Extend",
 "locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:920",
 "reason": "F681",
@@ -3792,6 +3787,42 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFiles.cs:7",
 "reason": "F728",
 "symbol": "WorkflowFiles"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:32",
+"reason": "F796",
+"symbol": "PackageReference"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/packages.lock.json:3",
+"reason": "F797",
+"symbol": "dependencies"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/packages.lock.json:3",
+"reason": "F797",
+"symbol": "dependencies"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/packages.lock.json:3",
+"reason": "F797",
+"symbol": "dependencies"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/packages.lock.json:3",
+"reason": "F797",
+"symbol": "dependencies"
+},
+{
+"decision": "Extend",
+"locator": "NOTICE:1",
+"reason": "F798",
+"symbol": "Lighthouse"
 }
 ]
 },
@@ -3879,11 +3910,6 @@
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitConversation.cs",
 "reason": "F726"
-},
-{
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitOverHttp.cs",
-"reason": "F660"
 },
 {
 "change": "Extend",
@@ -4654,8 +4680,6 @@
 "F673": "The glossary of Tracker integration gets Kept read",
 "F677": "split-now: no file, because every production file this slice changes holds one type, or one type with its variants or private parts. The move: CardRepositoryFiles holds CardFile (new file CardFile.cs), the path with its header, instead of RepositoryFile; GitCardRepositoryReader calls CardHeaderReader instead of KanbanAsCodeConnector; CardHeader.Readable says whether there is text below the header instead of holding it, and WorkflowFile asks that. It makes keeping a read small by its type. Per file: GitCardRepositoryReader.cs, GitConversation.cs, CardRepositoryFiles.cs, CardRepositoryReadSettings.cs, CardRepositoryReaderRegistration.cs, KanbanAsCodeReadException.cs, KanbanAsCodeConnector.cs, WorkflowFile.cs and ICardRepositoryReader.cs: not-applicable, one type each. CardHeader.cs: sum-type, the variants stay together. CardHeaderReader.cs: not-applicable, its three other types are private parts of it. GitOverHttp.cs: not-applicable, the file is deleted. In the tests AConnectionToACardRepositoryTest.cs: split-now, CardRepositoriesAtThePortTest, GitHost and CardRepository go to files of their own, by the acceptance designer.",
 "F678": "A unit shows the same cards, workflow files and refusals, and a workflow file without text below its header is still no workflow file.",
-"F679": "The package goes with its reference; the reader of our own takes its place",
-"F680": "The paragraph goes, because the library is no longer shipped",
 "F681": "Kept read joins the glossary beside it",
 "F682": "Stays what CardHeaderReader takes",
 "F683": "Uses the fields of a header only",
@@ -4775,6 +4799,11 @@
 "F791": "The picker for the workflow file is offered there, as on the lowest level",
 "F792": "A person picks the workflow file on every level instead of typing it",
 "F793": "The picker looks different",
+"F794": "A unit above the lowest level asks for its workflow file; until now the answer was a tracker that is not supported there, without a field.",
+"F795": "The same answer as the backend gives, for the settings page before the connection is read.",
+"F796": "Built: the reference to LibGit2Sharp is removed from this list; the other packages stay.",
+"F797": "Built: the entries of LibGit2Sharp are removed from this list; nothing else in it changed for it.",
+"F798": "Built: the paragraph about libgit2 is removed with the library; the other notices stay.",
 "F8": "A unit on a level above shows its cards linked to the cards below through their parent, with forecasts",
 "F80": "A broken file is skipped without a report",
 "F82": "Moves in time order over five states and any split of the states into to do, doing and done",

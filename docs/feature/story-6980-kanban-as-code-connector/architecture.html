@@ -4364,17 +4364,36 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <pre><code>The picker on a level above
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DataRetrievalSchemaDto.cs</p>
+
+<p>Extend</p>
+
+<pre><code>A unit above the lowest level asks for its workflow file; until now the answer was a tracker that is not supported there, without a field.
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/Common/DataRetrievalSchemaDefaults.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The same answer as the backend gives, for the settings page before the connection is read.
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALevelAboveShowsItsCardsTest.cs</p>
 
 <h4>Verification</h4>
 
 <pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~ALevelAboveShowsItsCardsTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~WhatALevelAboveKeepsTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test src/components/DataRetrievalWizards/DataRetrievalWizardRegistry.test.ts
 </code></pre>
 
 <h4>Supports</h4>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatALevelAboveKeepsTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/CardRepositoriesAtThePortTest.cs</p>
+
+<p>Lighthouse.Frontend/src/components/DataRetrievalWizards/DataRetrievalWizardRegistry.test.ts</p>
 
 <p>None.</p>
 
@@ -4465,6 +4484,24 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <pre><code>The picker on a level above
 </code></pre>
 
+<p>DataRetrievalSchemaDto</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DataRetrievalSchemaDto.cs:5</p>
+
+<p>Extend</p>
+
+<pre><code>A unit above the lowest level asks for its workflow file; until now the answer was a tracker that is not supported there, without a field.
+</code></pre>
+
+<p>portfolioSchemas</p>
+
+<p>Lighthouse.Frontend/src/models/Common/DataRetrievalSchemaDefaults.ts:84</p>
+
+<p>Extend</p>
+
+<pre><code>The same answer as the backend gives, for the settings page before the connection is read.
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>source</p>
@@ -4519,6 +4556,24 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <p>Changed</p>
 
 <pre><code>The picker on a level above
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/DTO/DataRetrievalSchemaDto.cs</p>
+
+<p>Changed</p>
+
+<pre><code>A unit above the lowest level asks for its workflow file; until now the answer was a tracker that is not supported there, without a field.
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/models/Common/DataRetrievalSchemaDefaults.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The same answer as the backend gives, for the settings page before the connection is read.
 </code></pre>
 
 <h5>Agreement</h5>
@@ -5125,13 +5180,6 @@ pnpm --dir Lighthouse.Frontend test src/pages/Settings/SystemInfo
 <pre><code>Asynchronous, and counts in ReadAllowance; 429 gets the sentence for errors of a server; the token, redirects and other meanings of a status stay
 </code></pre>
 
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitOverHttp.cs</p>
-
-<p>Extend</p>
-
-<pre><code>The file is deleted with the library it connects
-</code></pre>
-
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryFiles.cs</p>
 
 <p>Extend</p>
@@ -5459,15 +5507,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <pre><code>Asynchronous, and counts in ReadAllowance; 429 gets the sentence for errors of a server; the token, redirects and other meanings of a status stay
 </code></pre>
 
-<p>GitOverHttp</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitOverHttp.cs:10</p>
-
-<p>Replace</p>
-
-<pre><code>The file is deleted with the library it connects
-</code></pre>
-
 <p>CardRepositoryFiles</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryFiles.cs:4</p>
@@ -5549,60 +5588,6 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <pre><code>Asks whether there is text below, as before
 </code></pre>
 
-<p>LibGit2Sharp</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:38</p>
-
-<p>Replace</p>
-
-<pre><code>The package goes. IncludeNativeLibrariesForSelfExtract stays, SQLite needs it
-</code></pre>
-
-<p>LibGit2Sharp</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend/packages.lock.json:70</p>
-
-<p>Replace</p>
-
-<pre><code>The package goes with its reference; the reader of our own takes its place
-</code></pre>
-
-<p>LibGit2Sharp</p>
-
-<p>Lighthouse.Backend/Lighthouse.Backend.Tests/packages.lock.json:677</p>
-
-<p>Replace</p>
-
-<pre><code>The package goes with its reference; the reader of our own takes its place
-</code></pre>
-
-<p>LibGit2Sharp</p>
-
-<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/packages.lock.json:513</p>
-
-<p>Replace</p>
-
-<pre><code>The package goes with its reference; the reader of our own takes its place
-</code></pre>
-
-<p>LibGit2Sharp</p>
-
-<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/packages.lock.json:510</p>
-
-<p>Replace</p>
-
-<pre><code>The package goes with its reference; the reader of our own takes its place
-</code></pre>
-
-<p>libgit2</p>
-
-<p>NOTICE:103</p>
-
-<p>Replace</p>
-
-<pre><code>The paragraph goes, because the library is no longer shipped
-</code></pre>
-
 <p>Card repository</p>
 
 <p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:920</p>
@@ -5619,6 +5604,60 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <p>Extend</p>
 
 <pre><code>No longer takes all paths. A typed path that does not end in .md is always answered with &quot;is not a workflow file&quot;
+</code></pre>
+
+<p>PackageReference</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:32</p>
+
+<p>Extend</p>
+
+<pre><code>Built: the reference to LibGit2Sharp is removed from this list; the other packages stay.
+</code></pre>
+
+<p>dependencies</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/packages.lock.json:3</p>
+
+<p>Extend</p>
+
+<pre><code>Built: the entries of LibGit2Sharp are removed from this list; nothing else in it changed for it.
+</code></pre>
+
+<p>dependencies</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/packages.lock.json:3</p>
+
+<p>Extend</p>
+
+<pre><code>Built: the entries of LibGit2Sharp are removed from this list; nothing else in it changed for it.
+</code></pre>
+
+<p>dependencies</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Postgres/packages.lock.json:3</p>
+
+<p>Extend</p>
+
+<pre><code>Built: the entries of LibGit2Sharp are removed from this list; nothing else in it changed for it.
+</code></pre>
+
+<p>dependencies</p>
+
+<p>Lighthouse.Backend/Lighthouse.Migrations.Sqlite/packages.lock.json:3</p>
+
+<p>Extend</p>
+
+<pre><code>Built: the entries of LibGit2Sharp are removed from this list; nothing else in it changed for it.
+</code></pre>
+
+<p>Lighthouse</p>
+
+<p>NOTICE:1</p>
+
+<p>Extend</p>
+
+<pre><code>Built: the paragraph about libgit2 is removed with the library; the other notices stay.
 </code></pre>
 
 <h5>Impact</h5>

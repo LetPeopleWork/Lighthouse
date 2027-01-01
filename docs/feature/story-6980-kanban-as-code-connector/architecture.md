@@ -4807,6 +4807,22 @@ Extend
 The picker on a level above
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/DataRetrievalSchemaDto\.cs
+
+Extend
+
+```text
+A unit above the lowest level asks for its workflow file; until now the answer was a tracker that is not supported there, without a field.
+```
+
+Lighthouse\.Frontend\/src\/models\/Common\/DataRetrievalSchemaDefaults\.ts
+
+Extend
+
+```text
+The same answer as the backend gives, for the settings page before the connection is read.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/ALevelAboveShowsItsCardsTest\.cs
 
 #### Verification
@@ -4814,11 +4830,16 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/ALeve
 ```text
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifiedName~ALevelAboveShowsItsCardsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
 dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifiedName~WhatALevelAboveKeepsTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+pnpm --dir Lighthouse.Frontend test src/components/DataRetrievalWizards/DataRetrievalWizardRegistry.test.ts
 ```
 
 #### Supports
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WhatALevelAboveKeepsTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/CardRepositoriesAtThePortTest\.cs
+
+Lighthouse\.Frontend\/src\/components\/DataRetrievalWizards\/DataRetrievalWizardRegistry\.test\.ts
 
 None.
 
@@ -4918,6 +4939,26 @@ Extend
 The picker on a level above
 ```
 
+DataRetrievalSchemaDto
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/DataRetrievalSchemaDto\.cs\:5
+
+Extend
+
+```text
+A unit above the lowest level asks for its workflow file; until now the answer was a tracker that is not supported there, without a field.
+```
+
+portfolioSchemas
+
+Lighthouse\.Frontend\/src\/models\/Common\/DataRetrievalSchemaDefaults\.ts\:84
+
+Extend
+
+```text
+The same answer as the backend gives, for the settings page before the connection is read.
+```
+
 ##### Impact
 
 source
@@ -4978,6 +5019,26 @@ Changed
 
 ```text
 The picker on a level above
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/DataRetrievalSchemaDto\.cs
+
+Changed
+
+```text
+A unit above the lowest level asks for its workflow file; until now the answer was a tracker that is not supported there, without a field.
+```
+
+source
+
+Lighthouse\.Frontend\/src\/models\/Common\/DataRetrievalSchemaDefaults\.ts
+
+Changed
+
+```text
+The same answer as the backend gives, for the settings page before the connection is read.
 ```
 
 ##### Agreement
@@ -5637,14 +5698,6 @@ Extend
 Asynchronous, and counts in ReadAllowance; 429 gets the sentence for errors of a server; the token, redirects and other meanings of a status stay
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitOverHttp\.cs
-
-Extend
-
-```text
-The file is deleted with the library it connects
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryFiles\.cs
 
 Extend
@@ -6008,16 +6061,6 @@ Extend
 Asynchronous, and counts in ReadAllowance; 429 gets the sentence for errors of a server; the token, redirects and other meanings of a status stay
 ```
 
-GitOverHttp
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitOverHttp\.cs\:10
-
-Replace
-
-```text
-The file is deleted with the library it connects
-```
-
 CardRepositoryFiles
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryFiles\.cs\:4
@@ -6108,66 +6151,6 @@ Extend
 Asks whether there is text below, as before
 ```
 
-LibGit2Sharp
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Lighthouse\.Backend\.csproj\:38
-
-Replace
-
-```text
-The package goes. IncludeNativeLibrariesForSelfExtract stays, SQLite needs it
-```
-
-LibGit2Sharp
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/packages\.lock\.json\:70
-
-Replace
-
-```text
-The package goes with its reference; the reader of our own takes its place
-```
-
-LibGit2Sharp
-
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/packages\.lock\.json\:677
-
-Replace
-
-```text
-The package goes with its reference; the reader of our own takes its place
-```
-
-LibGit2Sharp
-
-Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/packages\.lock\.json\:513
-
-Replace
-
-```text
-The package goes with its reference; the reader of our own takes its place
-```
-
-LibGit2Sharp
-
-Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/packages\.lock\.json\:510
-
-Replace
-
-```text
-The package goes with its reference; the reader of our own takes its place
-```
-
-libgit2
-
-NOTICE\:103
-
-Replace
-
-```text
-The paragraph goes, because the library is no longer shipped
-```
-
 Card repository
 
 docs\/product\/architecture\/adr\-270\-bounded\-contexts\-context\-map\-and\-module\-layout\.md\:920
@@ -6186,6 +6169,66 @@ Extend
 
 ```text
 No longer takes all paths. A typed path that does not end in .md is always answered with "is not a workflow file"
+```
+
+PackageReference
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Lighthouse\.Backend\.csproj\:32
+
+Extend
+
+```text
+Built: the reference to LibGit2Sharp is removed from this list; the other packages stay.
+```
+
+dependencies
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/packages\.lock\.json\:3
+
+Extend
+
+```text
+Built: the entries of LibGit2Sharp are removed from this list; nothing else in it changed for it.
+```
+
+dependencies
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/packages\.lock\.json\:3
+
+Extend
+
+```text
+Built: the entries of LibGit2Sharp are removed from this list; nothing else in it changed for it.
+```
+
+dependencies
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/packages\.lock\.json\:3
+
+Extend
+
+```text
+Built: the entries of LibGit2Sharp are removed from this list; nothing else in it changed for it.
+```
+
+dependencies
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/packages\.lock\.json\:3
+
+Extend
+
+```text
+Built: the entries of LibGit2Sharp are removed from this list; nothing else in it changed for it.
+```
+
+Lighthouse
+
+NOTICE\:1
+
+Extend
+
+```text
+Built: the paragraph about libgit2 is removed with the library; the other notices stay.
 ```
 
 ##### Impact
