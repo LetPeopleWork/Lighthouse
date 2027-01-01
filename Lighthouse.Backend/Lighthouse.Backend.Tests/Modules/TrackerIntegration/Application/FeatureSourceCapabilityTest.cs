@@ -11,9 +11,8 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
 {
     /// <summary>
-    /// Jira, Azure DevOps, Linear and CSV can read the Features of a Portfolio; ServiceNow cannot. A connector that
-    /// cannot must not claim it can, so reading Portfolio Features is its own capability that only those four
-    /// connectors take on. A Portfolio refresh on a ServiceNow connection still fails, as it always has, and leaves
+    /// Every tracker but ServiceNow can read the items of a unit above the lowest level. A connector that
+    /// cannot must not claim it can, so reading them is its own capability that only the others take on. A Portfolio refresh on a ServiceNow connection still fails, as it always has, and leaves
     /// the Portfolio's Features as they were.
     /// </summary>
     [TestFixture]
@@ -29,16 +28,10 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             "AzureDevOpsWorkTrackingConnector",
             "LinearWorkTrackingConnector",
             "CsvWorkTrackingConnector",
+            "KanbanAsCodeConnector",
         ];
 
-        private static readonly string[] EveryKnownConnector =
-        [
-            "JiraWorkTrackingConnector",
-            "AzureDevOpsWorkTrackingConnector",
-            "LinearWorkTrackingConnector",
-            "CsvWorkTrackingConnector",
-            "ServiceNowWorkTrackingConnector",
-        ];
+        private static readonly string[] EveryKnownConnector = [.. ConnectorsThatReadFeatures, "ServiceNowWorkTrackingConnector"];
 
         private static readonly Type[] FeatureReadParameters = [typeof(PortfolioOnItsConnection), typeof(CancellationToken)];
 
@@ -52,14 +45,14 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
         }
 
         [Test]
-        public void OnlyJiraAzureDevOpsLinearAndCsvReadPortfolioFeatures()
+        public void EveryConnectorButServiceNowReadsTheItemsOfALevelAbove()
         {
             var capability = GivenTheFeatureSourceCapability();
 
             var connectors = WhenEveryConnectorIsRead();
 
             ThenEveryKnownConnectorWasRead(connectors);
-            ThenExactlyTheFourFeatureReadersTakeOnTheCapability(connectors, capability);
+            ThenExactlyTheFeatureReadersTakeOnTheCapability(connectors, capability);
         }
 
         [Test]
@@ -83,7 +76,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
                 $"WHAT: there is no {FeatureSourceCapabilityName} in Lighthouse.Backend. WHY: without a Feature-reading capability of its " +
                 "own, every connector is asked to read Portfolio Features, and ServiceNow can only refuse what it claims to do. HOW: add the " +
                 $"interface in Modules/TrackerIntegration/Contracts, move {FeatureReadMember}(PortfolioOnItsConnection, CancellationToken) " +
-                "onto it, and let only the Jira, Azure DevOps, Linear and CSV connectors take it on.");
+                "onto it, and let every connector but ServiceNow take it on.");
             Assert.That(capability!.IsInterface, Is.True, $"WHAT: {FeatureSourceCapabilityName} is not an interface. WHY: a connector takes a capability on by implementing it. HOW: declare it as an interface.");
 
             return capability;
@@ -124,12 +117,12 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             Assert.That(
                 read,
                 Is.SupersetOf(EveryKnownConnector),
-                $"WHAT: the connectors read were [{string.Join(", ", read)}], which does not hold all five of [{string.Join(", ", EveryKnownConnector)}]. " +
+                $"WHAT: the connectors read were [{string.Join(", ", read)}], which does not hold all of [{string.Join(", ", EveryKnownConnector)}]. " +
                 "WHY: a connector that is not read is never checked, and the answer below would hold without looking. HOW: each connector " +
                 "must remain a concrete class in Lighthouse.Backend implementing IWorkTrackingConnector.");
         }
 
-        private static void ThenExactlyTheFourFeatureReadersTakeOnTheCapability(List<Type> connectors, Type capability)
+        private static void ThenExactlyTheFeatureReadersTakeOnTheCapability(List<Type> connectors, Type capability)
         {
             var readingFeatures = connectors.Where(capability.IsAssignableFrom).Select(type => type.Name).ToList();
 
@@ -138,9 +131,9 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
                 Is.EquivalentTo(ConnectorsThatReadFeatures),
                 $"WHAT: the connectors that take on the Feature-reading capability are [{string.Join(", ", readingFeatures)}], expected exactly " +
                 $"[{string.Join(", ", ConnectorsThatReadFeatures)}]. WHY: ServiceNow cannot read Portfolio Features, so taking the capability " +
-                "on would claim a read it can only refuse, and dropping any of the other four would stop its Portfolio refreshes. HOW: list " +
+                "on would claim a read it can only refuse, and dropping any of the others would stop its Portfolio refreshes. HOW: list " +
                 "the capability on IJiraWorkTrackingConnector, IAzureDevOpsWorkTrackingConnector and ILinearWorkTrackingConnector, declare it " +
-                "on CsvWorkTrackingConnector, and remove the Feature-read members from the ServiceNow connector.");
+                "on CsvWorkTrackingConnector and KanbanAsCodeConnector, and remove the Feature-read members from the ServiceNow connector.");
         }
 
         private static ServiceNowPortfolioScenario GivenAServiceNowPortfolioHoldingOneFeature()

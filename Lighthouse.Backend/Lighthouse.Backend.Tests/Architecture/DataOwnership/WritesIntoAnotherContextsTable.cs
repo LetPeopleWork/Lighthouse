@@ -18,6 +18,7 @@ namespace Lighthouse.Backend.Tests.Architecture.DataOwnership
             "Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira.JiraWorkTrackingConnector -> Feature",
             "Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira.JiraWorkTrackingConnector -> WorkItem",
             "Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode.CardItem -> Feature",
+            "Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode.CardItem -> WorkItem",
             "Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Linear.LinearWorkTrackingConnector -> Feature",
             "Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Linear.LinearWorkTrackingConnector -> WorkItem",
             "Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.ServiceNow.ServiceNowWorkItemMapper -> Feature",
