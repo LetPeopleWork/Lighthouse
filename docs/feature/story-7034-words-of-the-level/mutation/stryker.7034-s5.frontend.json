@@ -1,0 +1,62 @@
+{
+  "packageManager": "pnpm",
+  "testRunner": "vitest",
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "vitest": {
+    "configFile": "vitest.stryker.s5.mutation.ts"
+  },
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "coverageAnalysis": "perTest",
+  "concurrency": 2,
+  "timeoutMS": 120000,
+  "inPlace": true,
+  "incremental": true,
+  "disableTypeChecks": false,
+  "ignorePatterns": [
+    "/dist",
+    "/coverage",
+    "/playwright-report",
+    "/reports",
+    "/src-tauri/target"
+  ],
+  "incrementalFile": "reports/mutation/stryker-incremental-7034-s5.json",
+  "mutate": [
+    "src/components/Common/Connection/UpdateQuestion.tsx:11-13",
+    "src/components/Common/Connection/UpdateQuestion.tsx:21-21",
+    "src/components/Common/Connection/UpdateQuestion.tsx:46-49",
+    "src/components/Common/Connection/UpdateQuestion.tsx:51-53",
+    "src/components/Common/Connection/UpdateQuestion.tsx:61-61",
+    "src/components/Common/Connection/UpdateQuestion.tsx:68-68",
+    "src/components/Common/Connection/UpdateQuestion.tsx:88-90",
+    "src/components/Common/Connection/UpdateQuestion.tsx:102-102",
+    "src/components/Common/Connection/UpdateQuestion.tsx:105-105",
+    "src/components/Common/Connection/whatASaveAsks.ts:21-21",
+    "src/components/Common/Connection/whatASaveAsks.ts:29-29",
+    "src/hooks/useWords.ts:6-7",
+    "src/hooks/useWords.ts:18-18",
+    "src/hooks/useWords.ts:33-35",
+    "src/hooks/useWords.ts:57-58",
+    "src/models/Levels/wordsOfLevel.ts:3-3",
+    "src/models/Levels/wordsOfLevel.ts:167-207",
+    "src/models/WorkTracking/WorkTrackingSystemConnection.ts:52-57",
+    "src/models/WorkTracking/WorkTrackingSystemConnection.ts:59-59",
+    "src/modules/connections/reads/connectionFromAnswer.ts:231-231",
+    "src/modules/connections/reads/connectionsQuery.ts:42-45",
+    "src/pages/Settings/Organization/ConnectionAdditionalFields.tsx:90-90"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 0
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/stryker-7034-s5-frontend.json"
+  },
+  "tempDirName": ".stryker-tmp-7034-s5"
+}

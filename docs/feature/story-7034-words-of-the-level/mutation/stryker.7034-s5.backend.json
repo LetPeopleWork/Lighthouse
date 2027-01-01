@@ -1,0 +1,33 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/DTO/WorkTrackingSystemConnectionDto.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ConnectionUsageAnswer.cs",
+      "**/Modules/OrganisationSetup/Adapters/Persistence/UnitReader.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/IWorkTrackingSystemConnectionUsage.cs",
+      "**/Modules/OrganisationSetup/Application/Connections/WorkTrackingSystemConnectionUsage.cs",
+      "**/Services/Implementation/Repositories/PortfolioRepository.cs",
+      "**/Services/Implementation/Repositories/TeamRepository.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.WorkTrackingSystemConnectionsControllerTest|FullyQualifiedName~.UnitReaderTest|FullyQualifiedName~.UnitReadsByConnectionTest|FullyQualifiedName~.WorkTrackingSystemConnectionUsageTest|FullyQualifiedName~.ConnectionUsagePerLevelOverGraphQlTest|FullyQualifiedName~.WorkTrackingSystemConnectionDtoTest|FullyQualifiedName~.TeamRepositoryTest|FullyQualifiedName~.PortfolioRepositoryTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
