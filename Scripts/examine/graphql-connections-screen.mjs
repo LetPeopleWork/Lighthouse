@@ -1,10 +1,11 @@
 // Works the connection pages of a running Lighthouse in a real browser, through the page objects of the E2E tests, and
 // prints what a person sees there, the units that read such a connection and their refresh history included. Started by
-// graphql-connections-show.py and card-repositories-show.py, which also compile those page objects.
+// graphql-connections-show.py, card-repositories-show.py and card-folders-show.py, which also compile those page objects.
 // Usage: node graphql-connections-screen.mjs <repository> <address> steps, with the compiled page objects in
 // EXAMINE_PAGES and the steps, the person's key and the file for the captured texts as JSON in EXAMINE_DETAILS
 import { appendFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
+import { folderSteps } from "./allowed-folders-steps.mjs";
 import {
 	browser,
 	buttons,
@@ -117,8 +118,8 @@ const rows = async () => {
 	}
 };
 
-// The app's own way of adding a connection, stopping with what the page says wherever it does not go on.
-const createThroughForm = async ({ type, method, values, name }) => {
+/** Opens the form of a new connection and enters what is given: values by their label, and the folder of cards. */
+const fillInNewConnection = async ({ type, method, values = [], folder }) => {
 	await goTo(page, "/settings/system/connections/new");
 	await create.selectWorkTrackingSystemType(type);
 	await settle(page);
@@ -126,6 +127,15 @@ const createThroughForm = async ({ type, method, values, name }) => {
 	for (const [label, value] of values) {
 		await create.setWorkTrackingSystemOption(label, value);
 	}
+	if (folder) {
+		await create.folderFields.choose(folder.allowed);
+		await create.folderFields.enterFolderInside(folder.inside ?? "");
+	}
+};
+
+// The app's own way of adding a connection, stopping with what the page says wherever it does not go on.
+const createThroughForm = async ({ type, method, values, folder, name }) => {
+	await fillInNewConnection({ type, method, values, folder });
 	await look("the form filled in", true);
 	if (await create.nextButton.isDisabled()) {
 		say('    "Next" is greyed out and cannot be pressed');
@@ -185,14 +195,8 @@ const fieldsPerSignIn = async ({ type }) => {
 };
 
 /** Presses "Next" on the filled-in form of a new connection, and prints only what the page then says. */
-const checkNewConnection = async ({ what, type, method, values }) => {
-	await goTo(page, "/settings/system/connections/new");
-	await create.selectWorkTrackingSystemType(type);
-	await settle(page);
-	await create.selectAuthenticationMethod(method);
-	for (const [label, value] of values) {
-		await create.setWorkTrackingSystemOption(label, value);
-	}
+const checkNewConnection = async ({ what, type, method, values, folder }) => {
+	await fillInNewConnection({ type, method, values, folder });
 	await create.goToNextStep();
 	await create.validatingButton
 		.waitFor({ state: "hidden", timeout: 120000 })
@@ -303,6 +307,7 @@ const pickerWhileLoading = async ({ tracker }) => {
 };
 
 const steps = {
+	...folderSteps({ page, list, create, edit }),
 	activity,
 	pickerWhileLoading,
 	whatTheTrackersAre,
