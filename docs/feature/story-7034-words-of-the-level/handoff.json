@@ -250,12 +250,17 @@
 ],
 "disposition": {
 "kind": "Tested",
+"obligations": [
+"L1/F38",
+"L1/F39",
+"L1/F40"
+],
 "still_passes_if": "F154",
 "test": "Update all names every level of the organisation",
 "test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
 },
-"expected": "F152",
-"stimulus": "F151",
+"expected": "F192",
+"stimulus": "F191",
 "user_result": "F153"
 },
 {
@@ -265,6 +270,10 @@
 ],
 "disposition": {
 "kind": "Tested",
+"obligations": [
+"L1/F38",
+"L1/F39"
+],
 "still_passes_if": "F158",
 "test": "The overview without access names every level of the organisation",
 "test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
@@ -280,6 +289,10 @@
 ],
 "disposition": {
 "kind": "Tested",
+"obligations": [
+"L1/F38",
+"L1/F39"
+],
 "still_passes_if": "F162",
 "test": "The onboarding step above the leaf units words its level",
 "test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
@@ -295,6 +308,10 @@
 ],
 "disposition": {
 "kind": "Tested",
+"obligations": [
+"L1/F38",
+"L1/F39"
+],
 "still_passes_if": "F166",
 "test": "The access page names every level of the organisation",
 "test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
@@ -310,6 +327,11 @@
 ],
 "disposition": {
 "kind": "Tested",
+"obligations": [
+"L1/F38",
+"L1/F39",
+"L1/F40"
+],
 "still_passes_if": "F170",
 "test": "The reports pages name every level of the organisation > with no report and no unit of the reader's own; names only the one level there is",
 "test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
@@ -325,6 +347,10 @@
 ],
 "disposition": {
 "kind": "Tested",
+"obligations": [
+"L1/F38",
+"L1/F39"
+],
 "still_passes_if": "F174",
 "test": "The reports pages name every level of the organisation > when Remove is held back",
 "test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
@@ -340,6 +366,10 @@
 ],
 "disposition": {
 "kind": "Tested",
+"obligations": [
+"L1/F38",
+"L1/F39"
+],
 "still_passes_if": "F178",
 "test": "The reports pages name every level of the organisation > when the owners cannot be loaded; while the owners are on their way",
 "test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
@@ -355,6 +385,11 @@
 ],
 "disposition": {
 "kind": "Tested",
+"obligations": [
+"L1/F38",
+"L1/F39",
+"L1/F40"
+],
 "still_passes_if": "F182",
 "test": "The warning before all data is deleted names every level of the organisation",
 "test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
@@ -370,6 +405,10 @@
 ],
 "disposition": {
 "kind": "Tested",
+"obligations": [
+"L1/F38",
+"L1/F39"
+],
 "still_passes_if": "F186",
 "test": "The warnings before demo data replaces everything name every level of the organisation",
 "test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
@@ -396,7 +435,7 @@
 "counters": {
 "D": 4,
 "E": 6,
-"F": 190,
+"F": 192,
 "K": 6,
 "L": 1,
 "P": 5,
@@ -1256,8 +1295,6 @@
 "F149": "The line uses the organisation's word for the unit of the second level; guard, green before and after.",
 "F15": "Unit words of a level are the level's own; levels 1 and 2 fall back to the Terminology; a higher level that is not read has no words. Item words follow the same rule. Words of every level: plural joined with 'and', singular with 'or' or 'and', leaf unit first, none while the levels are not read; one level gives just that level. Counted units read '3 Teams, 2 Portfolios and 1 Strategy', levels with 0 left out. Ids 1 and 2 are places 1 and 2.",
 "F150": "The note names the unit that kept the item.",
-"F151": "Show update all as a premium and as a free user, with three levels, one level and levels not read",
-"F152": "Button, tooltip and hint name every level; one level names only it; levels not read give Update All",
 "F153": "The reader knows update all covers every level",
 "F154": "the hint at one level is built apart from the button and names a second level",
 "F155": "Open the overview with no access, with three levels and with levels not read",
@@ -1300,6 +1337,8 @@
 "F189": "The reader knows what is loading",
 "F19": "D6: texts about a tracker's own thing ('Linear Team'), API key scope names, demo names and phrases such as 'valuable for your team' stay.",
 "F190": "The Reports page keeps Create reports disabled until roles arrive, and levels already read are not loading, so the public page cannot show this state",
+"F191": "Show update all as a premium and as a free user, with three levels, one level, levels not read and levels still loading",
+"F192": "Button, tooltip and hint name every level; one level names only it; levels not read or still loading give Update All",
 "F2": "Every text names units and items with the words of the level it speaks about, on every level",
 "F20": "D7: the agreed texts are built as sketched; wording the code forces to change follows the same style and is listed at the hold.",
 "F21": "D8: while the levels load or cannot be read, texts about the two lowest levels show their words at once, a text about a higher level leaves the unit word out, and a list says 'Update All'. No page waits and no wrong word shows. Only words change, no layout.",

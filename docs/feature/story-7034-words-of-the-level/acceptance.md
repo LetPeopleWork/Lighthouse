@@ -531,11 +531,11 @@ P2
 P3
 
 ```text
-Show update all as a premium and as a free user, with three levels, one level and levels not read
+Show update all as a premium and as a free user, with three levels, one level, levels not read and levels still loading
 ```
 
 ```text
-Button, tooltip and hint name every level; one level names only it; levels not read give Update All
+Button, tooltip and hint name every level; one level names only it; levels not read or still loading give Update All
 ```
 
 ```text
@@ -556,7 +556,8 @@ the hint at one level is built apart from the button and names a second level
 
 ###### Obligations
 
-None.
+
+
 
 ##### Covers
 
@@ -590,7 +591,7 @@ at one level the notice is a typed sentence of its own
 
 ###### Obligations
 
-None.
+
 
 ##### Covers
 
@@ -624,7 +625,7 @@ step 3 waits for the levels while they load; the step is hidden then by recorded
 
 ###### Obligations
 
-None.
+
 
 ##### Covers
 
@@ -658,7 +659,7 @@ at one level the label is built apart and names a second level
 
 ###### Obligations
 
-None.
+
 
 ##### Covers
 
@@ -692,7 +693,8 @@ the empty text at one level names a second level
 
 ###### Obligations
 
-None.
+
+
 
 ##### Covers
 
@@ -726,7 +728,7 @@ at one level the reason is typed apart
 
 ###### Obligations
 
-None.
+
 
 ##### Covers
 
@@ -760,7 +762,7 @@ the loading label keeps two levels once three are read
 
 ###### Obligations
 
-None.
+
 
 ##### Covers
 
@@ -794,7 +796,8 @@ the list is capitalised only for other plurals than the ones given
 
 ###### Obligations
 
-None.
+
+
 
 ##### Covers
 
@@ -828,7 +831,7 @@ at one level the warning is typed apart
 
 ###### Obligations
 
-None.
+
 
 ##### Covers
 

@@ -64,18 +64,20 @@ const THE_TERMS: Record<string, string> = {
 	refinement: "Refinement",
 };
 
-/** What the page learns about the levels: three of them, the lowest alone, or nothing. */
-type Structure = "three" | "one" | "unread";
+/** What the page learns about the levels: three of them, the lowest alone, a failed read, or no answer yet. */
+type Structure = "three" | "one" | "unread" | "loading";
 
 const LEVELS_OF = {
 	three: [PARTY, FAMILY, STRATEGY],
 	one: [PARTY],
 };
 
-const readLevels = (structure: Structure): Promise<ILevel[]> =>
-	structure === "unread"
+const readLevels = (structure: Structure): Promise<ILevel[]> => {
+	if (structure === "loading") return new Promise<never>(() => {});
+	return structure === "unread"
 		? Promise.reject(new Error("The levels could not be read"))
 		: Promise.resolve(LEVELS_OF[structure]);
+};
 
 const theServices = (structure: Structure) => {
 	const levelService = createMockLevelService();
@@ -157,6 +159,7 @@ describe("Update all names every level of the organisation", () => {
 		["three", "Update All Parties, Families and Strategies"],
 		["one", "Update All Parties"],
 		["unread", "Update All"],
+		["loading", "Update All"],
 	] as const)(
 		"as button and tooltip, with levels %s",
 		async (structure, name) => {
@@ -282,7 +285,7 @@ describe("The access page names every level of the organisation", () => {
 
 describe("The reports pages name every level of the organisation", () => {
 	const showTheReports = (
-		structure: Structure,
+		structure: Exclude<Structure, "loading">,
 		scene: Parameters<typeof renderTheReportsPage>[0] = {},
 	) =>
 		renderTheReportsPage({
