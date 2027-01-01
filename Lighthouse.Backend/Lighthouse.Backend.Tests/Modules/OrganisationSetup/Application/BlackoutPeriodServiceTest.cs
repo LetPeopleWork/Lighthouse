@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Implementation;
@@ -38,7 +39,35 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
 
             dispatcherMock = new Mock<IDomainEventDispatcher>();
 
-            subject = new BlackoutPeriodService(repositoryMock.Object, recurringRuleRepositoryMock.Object, dispatcherMock.Object);
+            subject = new BlackoutPeriodService(repositoryMock.Object, recurringRuleRepositoryMock.Object, dispatcherMock.Object, Licensed(premium: true));
+        }
+
+        private static SetUpLicence Licensed(bool premium)
+            => new(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures() == premium));
+
+        private static BlackoutPeriod Written(CalendarWriteOutcome<BlackoutPeriod> outcome)
+            => ((CalendarWriteOutcome<BlackoutPeriod>.Written)outcome).Entry;
+
+        [Test]
+        public async Task Without_Premium_no_change_is_stored_or_announced()
+        {
+            blackoutPeriods.Add(new BlackoutPeriod(new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 5), "Kept") { Id = 1 });
+            repositoryMock.Setup(r => r.Exists(1)).Returns(true);
+            var unlicensed = new BlackoutPeriodService(repositoryMock.Object, recurringRuleRepositoryMock.Object, dispatcherMock.Object, Licensed(premium: false));
+            var dto = new BlackoutPeriodDto { Start = new DateOnly(2026, 2, 1), End = new DateOnly(2026, 2, 2) };
+
+            var created = await unlicensed.Create(dto);
+            var updated = await unlicensed.Update(1, dto);
+            var deleted = await unlicensed.Delete(1);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(created, Is.InstanceOf<CalendarWriteOutcome<BlackoutPeriod>.NotPremium>());
+                Assert.That(updated, Is.InstanceOf<CalendarWriteOutcome<BlackoutPeriod>.NotPremium>());
+                Assert.That(deleted, Is.InstanceOf<CalendarWriteOutcome<int>.NotPremium>());
+                repositoryMock.Verify(r => r.Save(), Times.Never);
+                VerifyBlackoutConfigurationChangedPublished(Times.Never());
+            }
         }
 
         private void VerifyBlackoutConfigurationChangedPublished(Times times)
@@ -141,7 +170,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
                 Description = "Spring break"
             };
 
-            var result = await subject.Create(dto);
+            var result = Written(await subject.Create(dto));
 
             using (Assert.EnterMultipleScope())
             {
@@ -159,7 +188,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         }
 
         [Test]
-        public async Task Create_StartAfterEnd_ThrowsArgumentException()
+        public async Task Create_StartAfterEnd_IsRefused()
         {
             var dto = new BlackoutPeriodDto
             {
@@ -168,7 +197,9 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
                 Description = "Invalid"
             };
 
-            await Assert.ThrowsAsync<ArgumentException>(async () => await subject.Create(dto));
+            var outcome = await subject.Create(dto);
+
+            Assert.That(outcome, Is.EqualTo(new CalendarWriteOutcome<BlackoutPeriod>.NotAccepted("Start date must be on or before end date.")));
 
             VerifyBlackoutConfigurationChangedPublished(Times.Never());
         }
@@ -183,7 +214,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
                 Description = "Single day"
             };
 
-            var result = await subject.Create(dto);
+            var result = Written(await subject.Create(dto));
 
             Assert.That(result.Start, Is.EqualTo(result.End));
         }
@@ -201,7 +232,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
                 Description = "Updated"
             };
 
-            var result = await subject.Update(1, dto);
+            var result = Written(await subject.Update(1, dto));
 
             using (Assert.EnterMultipleScope())
             {
@@ -215,7 +246,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         }
 
         [Test]
-        public async Task Update_NonExistingId_ThrowsKeyNotFoundException()
+        public async Task Update_NonExistingId_IsNotFound()
         {
             var dto = new BlackoutPeriodDto
             {
@@ -223,11 +254,13 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
                 End = new DateOnly(2026, 2, 10)
             };
 
-            await Assert.ThrowsAsync<KeyNotFoundException>(async () => await subject.Update(999, dto));
+            var outcome = await subject.Update(999, dto);
+
+            Assert.That(outcome, Is.EqualTo(new CalendarWriteOutcome<BlackoutPeriod>.NotFound("Blackout period with id 999 not found.")));
         }
 
         [Test]
-        public async Task Update_StartAfterEnd_ThrowsArgumentException()
+        public async Task Update_StartAfterEnd_IsRefused()
         {
             blackoutPeriods.Add(new BlackoutPeriod(new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 5), string.Empty) { Id = 1 });
 
@@ -237,7 +270,9 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
                 End = new DateOnly(2026, 4, 10)
             };
 
-            await Assert.ThrowsAsync<ArgumentException>(async () => await subject.Update(1, dto));
+            var outcome = await subject.Update(1, dto);
+
+            Assert.That(outcome, Is.EqualTo(new CalendarWriteOutcome<BlackoutPeriod>.NotAccepted("Start date must be on or before end date.")));
         }
 
         [Test]
@@ -257,11 +292,13 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         }
 
         [Test]
-        public async Task Delete_NonExistingId_ThrowsKeyNotFoundException()
+        public async Task Delete_NonExistingId_IsNotFound()
         {
             repositoryMock.Setup(r => r.Exists(999)).Returns(false);
 
-            await Assert.ThrowsAsync<KeyNotFoundException>(async () => await subject.Delete(999));
+            var outcome = await subject.Delete(999);
+
+            Assert.That(outcome, Is.EqualTo(new CalendarWriteOutcome<int>.NotFound("Blackout period with id 999 not found.")));
 
             VerifyBlackoutConfigurationChangedPublished(Times.Never());
         }

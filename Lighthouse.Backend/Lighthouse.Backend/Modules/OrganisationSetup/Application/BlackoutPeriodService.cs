@@ -6,13 +6,15 @@ using Lighthouse.Backend.Platform.DomainEvents;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 {
-    public class BlackoutPeriodService(IBlackoutPeriodStore repository, IRecurringBlackoutRuleStore recurringRuleRepository, IDomainEventDispatcher domainEventDispatcher) : IBlackoutPeriodService
+    public class BlackoutPeriodService(IBlackoutPeriodStore repository, IRecurringBlackoutRuleStore recurringRuleRepository, IDomainEventDispatcher domainEventDispatcher, SetUpLicence licence) : IBlackoutPeriodService
     {
         private readonly IBlackoutPeriodStore repository = repository ?? throw new ArgumentNullException(nameof(repository));
 
         private readonly IRecurringBlackoutRuleStore recurringRuleRepository = recurringRuleRepository ?? throw new ArgumentNullException(nameof(recurringRuleRepository));
 
         private readonly IDomainEventDispatcher domainEventDispatcher = domainEventDispatcher ?? throw new ArgumentNullException(nameof(domainEventDispatcher));
+
+        private readonly SetUpLicence licence = licence ?? throw new ArgumentNullException(nameof(licence));
 
         public IEnumerable<BlackoutPeriod> GetAll()
         {
@@ -39,24 +41,53 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             return repository.FindById(id);
         }
 
-        public async Task<BlackoutPeriod> Create(BlackoutPeriodDto dto)
+        public async Task<CalendarWriteOutcome<BlackoutPeriod>> Create(BlackoutPeriodDto dto)
         {
-            var blackoutPeriod = new BlackoutPeriod(dto.Start, dto.End, dto.Description);
+            if (!licence.CoversPremiumChanges())
+            {
+                return new CalendarWriteOutcome<BlackoutPeriod>.NotPremium();
+            }
 
-            repository.Add(blackoutPeriod);
+            BlackoutPeriod entry;
+            try
+            {
+                entry = new BlackoutPeriod(dto.Start, dto.End, dto.Description);
+            }
+            catch (ArgumentException refused)
+            {
+                return new CalendarWriteOutcome<BlackoutPeriod>.NotAccepted(refused.Message);
+            }
+
+            repository.Add(entry);
             await repository.Save();
 
             await domainEventDispatcher.PublishAsync(new BlackoutConfigurationChanged());
 
-            return blackoutPeriod;
+            return new CalendarWriteOutcome<BlackoutPeriod>.Written(entry);
         }
 
-        public async Task<BlackoutPeriod> Update(int id, BlackoutPeriodDto dto)
+        public async Task<CalendarWriteOutcome<BlackoutPeriod>> Update(int id, BlackoutPeriodDto dto)
         {
-            var replacement = new BlackoutPeriod(dto.Start, dto.End, dto.Description);
+            if (!licence.CoversPremiumChanges())
+            {
+                return new CalendarWriteOutcome<BlackoutPeriod>.NotPremium();
+            }
 
-            var existing = repository.FindById(id)
-                ?? throw new KeyNotFoundException($"Blackout period with id {id} not found.");
+            BlackoutPeriod replacement;
+            try
+            {
+                replacement = new BlackoutPeriod(dto.Start, dto.End, dto.Description);
+            }
+            catch (ArgumentException refused)
+            {
+                return new CalendarWriteOutcome<BlackoutPeriod>.NotAccepted(refused.Message);
+            }
+
+            var existing = repository.FindById(id);
+            if (existing is null)
+            {
+                return new CalendarWriteOutcome<BlackoutPeriod>.NotFound($"Blackout period with id {id} not found.");
+            }
 
             existing.Become(replacement);
 
@@ -64,20 +95,27 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
             await domainEventDispatcher.PublishAsync(new BlackoutConfigurationChanged());
 
-            return existing;
+            return new CalendarWriteOutcome<BlackoutPeriod>.Written(existing);
         }
 
-        public async Task Delete(int id)
+        public async Task<CalendarWriteOutcome<int>> Delete(int id)
         {
+            if (!licence.CoversPremiumChanges())
+            {
+                return new CalendarWriteOutcome<int>.NotPremium();
+            }
+
             if (!repository.Exists(id))
             {
-                throw new KeyNotFoundException($"Blackout period with id {id} not found.");
+                return new CalendarWriteOutcome<int>.NotFound($"Blackout period with id {id} not found.");
             }
 
             repository.Remove(id);
             await repository.Save();
 
             await domainEventDispatcher.PublishAsync(new BlackoutConfigurationChanged());
+
+            return new CalendarWriteOutcome<int>.Written(id);
         }
     }
 }

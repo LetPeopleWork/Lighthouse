@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -24,7 +25,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             store = new Mock<IBlackoutPeriodStore>();
             dispatcher = new Mock<IDomainEventDispatcher>();
-            service = new BlackoutPeriodService(store.Object, new Mock<IRecurringBlackoutRuleStore>().Object, dispatcher.Object);
+            service = new BlackoutPeriodService(store.Object, new Mock<IRecurringBlackoutRuleStore>().Object, dispatcher.Object, new SetUpLicence(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures())));
         }
 
         [Test]
@@ -80,11 +81,12 @@ namespace Lighthouse.Backend.Tests.Models
         [Test]
         public async Task CreatingAPeriodWithItsStartAfterItsEnd_IsRefusedWithTheRangeTextAndNothingIsSavedOrAnnounced()
         {
-            var refusal = await Assert.ThrowsAsync<ArgumentException>(async () => await service.Create(BadBody()));
+            var outcome = await service.Create(BadBody());
+            var refusal = outcome as CalendarWriteOutcome<BlackoutPeriod>.NotAccepted;
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(refusal.Message, Is.EqualTo(RefusalText));
+                Assert.That(refusal?.Sentence, Is.EqualTo(RefusalText));
                 store.Verify(s => s.Add(It.IsAny<BlackoutPeriod>()), Times.Never);
                 store.Verify(s => s.Save(), Times.Never);
                 dispatcher.Verify(d => d.PublishAsync(It.IsAny<BlackoutConfigurationChanged>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -97,11 +99,12 @@ namespace Lighthouse.Backend.Tests.Models
             var stored = new BlackoutPeriod(EarlierDay, LaterDay, "Stored") { Id = 3 };
             store.Setup(s => s.FindById(3)).Returns(stored);
 
-            var refusal = await Assert.ThrowsAsync<ArgumentException>(async () => await service.Update(3, BadBody()));
+            var outcome = await service.Update(3, BadBody());
+            var refusal = outcome as CalendarWriteOutcome<BlackoutPeriod>.NotAccepted;
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(refusal.Message, Is.EqualTo(RefusalText));
+                Assert.That(refusal?.Sentence, Is.EqualTo(RefusalText));
                 Assert.That(stored.Start, Is.EqualTo(EarlierDay));
                 Assert.That(stored.End, Is.EqualTo(LaterDay));
                 Assert.That(stored.Description, Is.EqualTo("Stored"));
@@ -113,11 +116,12 @@ namespace Lighthouse.Backend.Tests.Models
         [Test]
         public async Task ChangingAPeriodNoStoreHoldsToAStartAfterItsEnd_IsRefusedForTheRangeAndNotAsNotFound()
         {
-            var refusal = await Assert.ThrowsAsync<ArgumentException>(async () => await service.Update(99, BadBody()));
+            var outcome = await service.Update(99, BadBody());
+            var refusal = outcome as CalendarWriteOutcome<BlackoutPeriod>.NotAccepted;
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(refusal.Message, Is.EqualTo(RefusalText), "A bad range is refused before the id is looked up, so the API answers 400 and not 404.");
+                Assert.That(refusal?.Sentence, Is.EqualTo(RefusalText), "A bad range is refused before the id is looked up, so the API answers 400 and not 404.");
                 store.Verify(s => s.FindById(It.IsAny<int>()), Times.Never);
                 store.Verify(s => s.Save(), Times.Never);
             }

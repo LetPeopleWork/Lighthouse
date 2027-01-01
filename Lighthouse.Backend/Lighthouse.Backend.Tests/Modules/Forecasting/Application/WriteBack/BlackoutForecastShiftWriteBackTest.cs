@@ -153,7 +153,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application.WriteBack
             var ruleRepository = new Mock<IRecurringBlackoutRuleStore>();
             ruleRepository.Setup(r => r.GetAll()).Returns(rules.AsQueryable());
             var realBlackouts = new BlackoutPeriodService(
-                oneOffRepository.Object, ruleRepository.Object, Mock.Of<IDomainEventDispatcher>());
+                oneOffRepository.Object, ruleRepository.Object, Mock.Of<IDomainEventDispatcher>(), new SetUpLicence(Mock.Of<ILicenseService>()));
             var weekendAwareSubject = new WriteBackTriggerService(
                 licenseServiceMock.Object,
                 workItemRepositoryMock.Object,

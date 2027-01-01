@@ -1,3 +1,5 @@
+using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
+using System.Reflection;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Models;
@@ -70,7 +72,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var created = new BlackoutPeriod(dto.Start, dto.End, dto.Description) { Id = 1 };
 
-            serviceMock.Setup(s => s.Create(dto)).ReturnsAsync(created);
+            serviceMock.Setup(s => s.Create(dto)).ReturnsAsync(new CalendarWriteOutcome<BlackoutPeriod>.Written(created));
 
             var result = await subject.Create(dto);
 
@@ -92,11 +94,11 @@ namespace Lighthouse.Backend.Tests.API
                 End = new DateOnly(2026, 4, 10)
             };
 
-            serviceMock.Setup(s => s.Create(dto)).ThrowsAsync(new ArgumentException("Start date must be on or before end date."));
+            serviceMock.Setup(s => s.Create(dto)).ReturnsAsync(new CalendarWriteOutcome<BlackoutPeriod>.NotAccepted("Start date must be on or before end date."));
 
             var result = await subject.Create(dto);
 
-            Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
+            Assert.That((result as BadRequestObjectResult)?.Value, Is.EqualTo("Start date must be on or before end date."));
         }
 
         [Test]
@@ -111,7 +113,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var updated = new BlackoutPeriod(dto.Start, dto.End, dto.Description) { Id = 1 };
 
-            serviceMock.Setup(s => s.Update(1, dto)).ReturnsAsync(updated);
+            serviceMock.Setup(s => s.Update(1, dto)).ReturnsAsync(new CalendarWriteOutcome<BlackoutPeriod>.Written(updated));
 
             var result = await subject.Update(1, dto);
 
@@ -132,11 +134,11 @@ namespace Lighthouse.Backend.Tests.API
                 End = new DateOnly(2026, 5, 10)
             };
 
-            serviceMock.Setup(s => s.Update(999, dto)).ThrowsAsync(new KeyNotFoundException("Not found"));
+            serviceMock.Setup(s => s.Update(999, dto)).ReturnsAsync(new CalendarWriteOutcome<BlackoutPeriod>.NotFound("Blackout period with id 999 not found."));
 
             var result = await subject.Update(999, dto);
 
-            Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+            Assert.That((result as NotFoundObjectResult)?.Value, Is.EqualTo("Blackout period with id 999 not found."));
         }
 
         [Test]
@@ -148,17 +150,17 @@ namespace Lighthouse.Backend.Tests.API
                 End = new DateOnly(2026, 5, 1)
             };
 
-            serviceMock.Setup(s => s.Update(1, dto)).ThrowsAsync(new ArgumentException("Start date must be on or before end date."));
+            serviceMock.Setup(s => s.Update(1, dto)).ReturnsAsync(new CalendarWriteOutcome<BlackoutPeriod>.NotAccepted("Start date must be on or before end date."));
 
             var result = await subject.Update(1, dto);
 
-            Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
+            Assert.That((result as BadRequestObjectResult)?.Value, Is.EqualTo("Start date must be on or before end date."));
         }
 
         [Test]
         public async Task Delete_ExistingId_ReturnsNoContent()
         {
-            serviceMock.Setup(s => s.Delete(1)).Returns(Task.CompletedTask);
+            serviceMock.Setup(s => s.Delete(1)).ReturnsAsync(new CalendarWriteOutcome<int>.Written(1));
 
             var result = await subject.Delete(1);
 
@@ -172,23 +174,37 @@ namespace Lighthouse.Backend.Tests.API
         [Test]
         public async Task Delete_NonExistingId_ReturnsNotFound()
         {
-            serviceMock.Setup(s => s.Delete(999)).ThrowsAsync(new KeyNotFoundException("Not found"));
+            serviceMock.Setup(s => s.Delete(999)).ReturnsAsync(new CalendarWriteOutcome<int>.NotFound("Blackout period with id 999 not found."));
 
             var result = await subject.Delete(999);
 
-            Assert.That(result, Is.InstanceOf<NotFoundObjectResult>());
+            Assert.That((result as NotFoundObjectResult)?.Value, Is.EqualTo("Blackout period with id 999 not found."));
+        }
+
+        [TestCase(nameof(BlackoutPeriodsController.Create))]
+        [TestCase(nameof(BlackoutPeriodsController.Update))]
+        [TestCase(nameof(BlackoutPeriodsController.Delete))]
+        public void A_change_is_for_a_System_Admin_with_a_Premium_license(string name)
+        {
+            var action = typeof(BlackoutPeriodsController).GetMethod(name)!;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(action.GetCustomAttribute<RbacGuardAttribute>()?.Requirement, Is.EqualTo(RbacGuardRequirement.SystemAdmin));
+                Assert.That(action.GetCustomAttribute<LicenseGuardAttribute>()?.RequirePremium, Is.True);
+            }
         }
 
         [Test]
-        public void Create_HasSystemAdminRbacGuardAttribute()
+        public void Reading_the_calendar_is_open_without_a_right_or_Premium()
         {
-            var method = typeof(BlackoutPeriodsController).GetMethod(nameof(BlackoutPeriodsController.Create));
-            var attribute = method?.GetCustomAttributes(typeof(RbacGuardAttribute), inherit: true)
-                .Cast<RbacGuardAttribute>()
-                .SingleOrDefault();
+            var action = typeof(BlackoutPeriodsController).GetMethod(nameof(BlackoutPeriodsController.GetAll))!;
 
-            Assert.That(attribute, Is.Not.Null);
-            Assert.That(attribute!.Requirement, Is.EqualTo(RbacGuardRequirement.SystemAdmin));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(action.GetCustomAttribute<RbacGuardAttribute>(), Is.Null);
+                Assert.That(action.GetCustomAttribute<LicenseGuardAttribute>(), Is.Null);
+            }
         }
     }
 }

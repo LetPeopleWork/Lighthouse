@@ -654,6 +654,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             services.AddSingleton<ILighthouseClock>(new FakeLighthouseClock(Now));
             services.AddSingleton<TimeProvider>(new Microsoft.Extensions.Time.Testing.FakeTimeProvider(Now));
             services.AddScoped(_ => PortDoubles.PremiumLicence());
+            services.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.SetUpLicence>();
             services.AddScoped(_ => PortDoubles.SettingsAsSeeded());
             services.AddSingleton<Cache<string, object>>();
             services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();

@@ -10,10 +10,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
 
         BlackoutPeriod? GetById(int id);
 
-        Task<BlackoutPeriod> Create(BlackoutPeriodDto dto);
+        Task<CalendarWriteOutcome<BlackoutPeriod>> Create(BlackoutPeriodDto dto);
 
-        Task<BlackoutPeriod> Update(int id, BlackoutPeriodDto dto);
+        Task<CalendarWriteOutcome<BlackoutPeriod>> Update(int id, BlackoutPeriodDto dto);
 
-        Task Delete(int id);
+        Task<CalendarWriteOutcome<int>> Delete(int id);
     }
 }

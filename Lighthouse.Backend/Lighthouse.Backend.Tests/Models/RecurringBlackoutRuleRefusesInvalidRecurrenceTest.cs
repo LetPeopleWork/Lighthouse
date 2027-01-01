@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -25,7 +26,7 @@ namespace Lighthouse.Backend.Tests.Models
         {
             store = new Mock<IRecurringBlackoutRuleStore>();
             dispatcher = new Mock<IDomainEventDispatcher>();
-            service = new RecurringBlackoutRuleService(store.Object, dispatcher.Object);
+            service = new RecurringBlackoutRuleService(store.Object, dispatcher.Object, new SetUpLicence(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures())));
         }
 
         [TestCase(0, 2, "2026-04-10", WeekdayText, TestName = "BuildingARuleWithNoWeekday_IsRefusedWithTheWeekdayText")]
@@ -98,11 +99,12 @@ namespace Lighthouse.Backend.Tests.Models
         {
             var body = new RecurringBlackoutRuleDto { Weekdays = [DayOfWeek.Monday], IntervalWeeks = interval, Start = Monday, End = DateOnly.Parse(end), Description = "Invalid" };
 
-            var refusal = await Assert.ThrowsAsync<ArgumentException>(async () => await service.Update(99, body));
+            var outcome = await service.Update(99, body);
+            var refusal = outcome as CalendarWriteOutcome<RecurringBlackoutRuleDto>.NotAccepted;
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(refusal.Message, Is.EqualTo(expectedText), "A bad body is refused before the id is looked up, so the API answers 400 and not 404.");
+                Assert.That(refusal?.Sentence, Is.EqualTo(expectedText), "A bad body is refused before the id is looked up, so the API answers 400 and not 404.");
                 store.Verify(s => s.FindById(It.IsAny<int>()), Times.Never);
                 store.Verify(s => s.Save(), Times.Never);
                 dispatcher.Verify(d => d.PublishAsync(It.IsAny<BlackoutConfigurationChanged>(), It.IsAny<CancellationToken>()), Times.Never);

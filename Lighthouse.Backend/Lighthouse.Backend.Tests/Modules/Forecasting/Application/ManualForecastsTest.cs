@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using System.Globalization;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Forecast;
@@ -229,7 +230,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
                 forecastService.Object,
                 howManySimulation.Object,
                 forecastThroughput.Object,
-                new BlackoutPeriodService(periodStore, ruleStore, Mock.Of<IDomainEventDispatcher>()),
+                new BlackoutPeriodService(periodStore, ruleStore, Mock.Of<IDomainEventDispatcher>(), new SetUpLicence(Mock.Of<ILicenseService>())),
                 clock);
 
             return manualForecasts.Of(leafUnit, remainingItems, targetDay, ThroughputFilterMode.SkipFilter);

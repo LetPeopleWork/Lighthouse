@@ -164,11 +164,11 @@ namespace Lighthouse.Backend.Tests.Modules.Refinement.Application
 
             public BlackoutPeriod? GetById(int id) => null;
 
-            public Task<BlackoutPeriod> Create(BlackoutPeriodDto dto) => throw new NotSupportedException();
+            public Task<CalendarWriteOutcome<BlackoutPeriod>> Create(BlackoutPeriodDto dto) => throw new NotSupportedException();
 
-            public Task<BlackoutPeriod> Update(int id, BlackoutPeriodDto dto) => throw new NotSupportedException();
+            public Task<CalendarWriteOutcome<BlackoutPeriod>> Update(int id, BlackoutPeriodDto dto) => throw new NotSupportedException();
 
-            public Task Delete(int id) => throw new NotSupportedException();
+            public Task<CalendarWriteOutcome<int>> Delete(int id) => throw new NotSupportedException();
         }
     }
 }

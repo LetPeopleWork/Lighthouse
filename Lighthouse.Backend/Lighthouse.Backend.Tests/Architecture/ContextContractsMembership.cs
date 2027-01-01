@@ -146,6 +146,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             InPlace("UnitNames", "OrganisationSetup", ContractAdmission.Closure),
             InPlace("LevelAboveUnit", "OrganisationSetup", ContractAdmission.Closure),
             InPlace("UnitOwnedFields", "OrganisationSetup", ContractAdmission.Closure),
+            InPlace("CalendarWriteOutcome`1", "OrganisationSetup", ContractAdmission.Closure),
             InPlace("UnitsHeldOn", "OrganisationSetup", ContractAdmission.Closure),
             InPlace("ConnectionUnitCount", "OrganisationSetup", ContractAdmission.Closure),
             InPlace("Throughput", "FlowMetrics", ContractAdmission.Closure),

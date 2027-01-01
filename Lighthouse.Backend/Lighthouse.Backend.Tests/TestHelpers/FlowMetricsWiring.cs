@@ -1,3 +1,5 @@
+using Moq;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Cache;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.FlowMetrics.Application;
@@ -86,6 +88,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             services.TryAddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
             services.TryAddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();
             services.TryAddScoped<IBlackoutPeriodService, BlackoutPeriodService>();
+            services.TryAddScoped<SetUpLicence>();
+            services.TryAddScoped(_ => Mock.Of<ILicenseService>());
         }
 
         private static void AddTheAnswersOfForecasting(IServiceCollection services)

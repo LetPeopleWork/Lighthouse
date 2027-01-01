@@ -1,3 +1,5 @@
+using Moq;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.API;
@@ -304,6 +306,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.Refinement
             services.AddScoped<IOptionalFeatureStore, OptionalFeatureStore>();
             services.AddScoped<ISizingLogRepository, SizingLogRepository>();
             services.AddScoped<IRecurringBlackoutRuleService, RecurringBlackoutRuleService>();
+            services.AddScoped<SetUpLicence>();
+            services.AddScoped(_ => Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
             services.AddScoped<IForecastThroughput, ForecastThroughput>();
             services.AddMetricsServices();
 

@@ -24,6 +24,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] WhatTheOtherContextsReach =
         [
+            "OrganisationSetup:CalendarWriteOutcome`1",
             "OrganisationSetup:ConnectionMappingView",
             "OrganisationSetup:ConnectionUnitCount",
             "OrganisationSetup:IAppSettingService",

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Collections.Concurrent;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
@@ -402,6 +403,8 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
             services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
             services.AddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();
             services.AddScoped<IBlackoutPeriodService, BlackoutPeriodService>();
+            services.TryAddScoped<SetUpLicence>();
+            services.TryAddScoped(_ => Mock.Of<ILicenseService>());
             services.AddScoped<DeliveryMetricValuesProjector>();
             services.AddScoped<IFeatureWorkReader, FeatureWorkReader>();
             services.AddScoped(_ => ContentsOfADelivery.NoUpperItemOutlooks());

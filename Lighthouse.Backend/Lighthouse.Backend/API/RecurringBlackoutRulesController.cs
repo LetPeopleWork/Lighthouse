@@ -27,52 +27,18 @@ namespace Lighthouse.Backend.API
         [LicenseGuard(RequirePremium = true)]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<IActionResult> Create([FromBody] RecurringBlackoutRuleDto dto)
-        {
-            try
-            {
-                var created = await recurringBlackoutRuleService.Create(dto);
-                return CreatedAtAction(nameof(GetAll), new { id = created.Id }, created);
-            }
-            catch (ArgumentException ex)
-            {
-                return BadRequest(ex.Message);
-            }
-        }
+            => this.Answering(await recurringBlackoutRuleService.Create(dto), created => CreatedAtAction(nameof(GetAll), new { id = created.Id }, created));
 
         [HttpPut("{id:int}")]
         [LicenseGuard(RequirePremium = true)]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<IActionResult> Update(int id, [FromBody] RecurringBlackoutRuleDto dto)
-        {
-            try
-            {
-                var updated = await recurringBlackoutRuleService.Update(id, dto);
-                return Ok(updated);
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch (ArgumentException ex)
-            {
-                return BadRequest(ex.Message);
-            }
-        }
+            => this.Answering(await recurringBlackoutRuleService.Update(id, dto), updated => Ok(updated));
 
         [HttpDelete("{id:int}")]
         [LicenseGuard(RequirePremium = true)]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<IActionResult> Delete(int id)
-        {
-            try
-            {
-                await recurringBlackoutRuleService.Delete(id);
-                return NoContent();
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-        }
+            => this.Answering(await recurringBlackoutRuleService.Delete(id), _ => NoContent());
     }
 }

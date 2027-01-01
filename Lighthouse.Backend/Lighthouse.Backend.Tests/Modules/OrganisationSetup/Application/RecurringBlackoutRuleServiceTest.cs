@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Implementation;
@@ -24,7 +25,31 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         [Test]
         public void Constructor_NullRepository_Throws()
         {
-            Assert.Throws<ArgumentNullException>(() => new RecurringBlackoutRuleService(null!, dispatcherMock.Object));
+            Assert.Throws<ArgumentNullException>(() => new RecurringBlackoutRuleService(null!, dispatcherMock.Object, Licensed(premium: true)));
+        }
+
+        private static CalendarWriteOutcome<RecurringBlackoutRuleDto> Refused(string sentence)
+            => new CalendarWriteOutcome<RecurringBlackoutRuleDto>.NotAccepted(sentence);
+
+        [Test]
+        public async Task Without_Premium_no_change_is_stored_or_announced()
+        {
+            repositoryMock.Setup(r => r.FindById(1)).Returns(CreateRule(id: 1, start: new DateOnly(2026, 6, 1)));
+            repositoryMock.Setup(r => r.Exists(1)).Returns(true);
+            var subject = new RecurringBlackoutRuleService(repositoryMock.Object, dispatcherMock.Object, Licensed(premium: false));
+
+            var created = await subject.Create(ValidDto());
+            var updated = await subject.Update(1, ValidDto());
+            var deleted = await subject.Delete(1);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(created, Is.InstanceOf<CalendarWriteOutcome<RecurringBlackoutRuleDto>.NotPremium>());
+                Assert.That(updated, Is.InstanceOf<CalendarWriteOutcome<RecurringBlackoutRuleDto>.NotPremium>());
+                Assert.That(deleted, Is.InstanceOf<CalendarWriteOutcome<int>.NotPremium>());
+                repositoryMock.Verify(r => r.Save(), Times.Never);
+                VerifyBlackoutConfigurationChangedPublished(Times.Never());
+            }
         }
 
         private void VerifyBlackoutConfigurationChangedPublished(Times times)
@@ -67,24 +92,24 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
                 repositoryMock.Verify(r => r.Add(It.IsAny<RecurringBlackoutRule>()), Times.Once);
                 repositoryMock.Verify(r => r.Save(), Times.Once);
                 Assert.That(added!.Start, Is.EqualTo(dto.Start));
-                Assert.That(result.IntervalWeeks, Is.EqualTo(dto.IntervalWeeks));
+                Assert.That(Written(result).IntervalWeeks, Is.EqualTo(dto.IntervalWeeks));
                 VerifyBlackoutConfigurationChangedPublished(Times.Once());
             }
         }
 
         [TestCase(0, "Select at least one weekday for the rule to repeat on.", false)]
         [TestCase(1, "Repeat interval must be at least 1 week.", true)]
-        public void Create_InvalidDto_ThrowsArgumentExceptionAndDoesNotPersist(int weekdayCount, string expectedMessage, bool zeroInterval)
+        public async Task Create_InvalidDto_IsRefusedAndDoesNotPersist(int weekdayCount, string expectedMessage, bool zeroInterval)
         {
             var dto = ValidDto();
             dto.Weekdays = weekdayCount == 0 ? [] : [DayOfWeek.Monday];
             dto.IntervalWeeks = zeroInterval ? 0 : dto.IntervalWeeks;
 
-            var exception = Assert.Throws<ArgumentException>(() => CreateSubject().Create(dto).GetAwaiter().GetResult());
+            var outcome = await CreateSubject().Create(dto);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(exception!.Message, Is.EqualTo(expectedMessage));
+                Assert.That(outcome, Is.EqualTo(Refused(expectedMessage)));
                 repositoryMock.Verify(r => r.Add(It.IsAny<RecurringBlackoutRule>()), Times.Never);
                 repositoryMock.Verify(r => r.Save(), Times.Never);
                 VerifyBlackoutConfigurationChangedPublished(Times.Never());
@@ -92,15 +117,15 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         }
 
         [Test]
-        public void Create_EndBeforeStart_ThrowsArgumentException()
+        public async Task Create_EndBeforeStart_IsRefused()
         {
             var dto = ValidDto();
             dto.Start = new DateOnly(2026, 6, 10);
             dto.End = new DateOnly(2026, 6, 1);
 
-            var exception = Assert.Throws<ArgumentException>(() => CreateSubject().Create(dto).GetAwaiter().GetResult());
+            var outcome = await CreateSubject().Create(dto);
 
-            Assert.That(exception!.Message, Is.EqualTo("End date must be on or after the start date."));
+            Assert.That(outcome, Is.EqualTo(Refused("End date must be on or after the start date.")));
         }
 
         [Test]
@@ -117,7 +142,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             {
                 repositoryMock.Verify(r => r.Add(It.IsAny<RecurringBlackoutRule>()), Times.Once);
                 repositoryMock.Verify(r => r.Save(), Times.Once);
-                Assert.That(result.IntervalWeeks, Is.EqualTo(1));
+                Assert.That(Written(result).IntervalWeeks, Is.EqualTo(1));
             }
         }
 
@@ -144,22 +169,22 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
                 Assert.That(existing.Start, Is.EqualTo(new DateOnly(2026, 7, 1)));
                 Assert.That(existing.End, Is.EqualTo(new DateOnly(2026, 12, 1)));
                 Assert.That(existing.Description, Is.EqualTo("Updated rule"));
-                Assert.That(result.Id, Is.EqualTo(7));
+                Assert.That(Written(result).Id, Is.EqualTo(7));
                 VerifyBlackoutConfigurationChangedPublished(Times.Once());
             }
         }
 
         [Test]
-        public void Update_InvalidDto_ThrowsBeforeTouchingRepository()
+        public async Task Update_InvalidDto_IsRefusedBeforeTouchingRepository()
         {
             var dto = ValidDto();
             dto.Weekdays = [];
 
-            var exception = Assert.Throws<ArgumentException>(() => CreateSubject().Update(1, dto).GetAwaiter().GetResult());
+            var outcome = await CreateSubject().Update(1, dto);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(exception!.Message, Is.EqualTo("Select at least one weekday for the rule to repeat on."));
+                Assert.That(outcome, Is.EqualTo(Refused("Select at least one weekday for the rule to repeat on.")));
                 repositoryMock.Verify(r => r.FindById(It.IsAny<int>()), Times.Never);
                 repositoryMock.Verify(r => r.Save(), Times.Never);
                 VerifyBlackoutConfigurationChangedPublished(Times.Never());
@@ -167,16 +192,15 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         }
 
         [Test]
-        public void Update_UnknownId_ThrowsKeyNotFoundWithId()
+        public async Task Update_UnknownId_IsNotFoundWithId()
         {
             repositoryMock.Setup(r => r.FindById(42)).Returns((RecurringBlackoutRule?)null);
 
-            var exception = Assert.Throws<KeyNotFoundException>(() => CreateSubject().Update(42, ValidDto()).GetAwaiter().GetResult());
+            var outcome = await CreateSubject().Update(42, ValidDto());
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(exception!.Message, Does.Contain("42"));
-                Assert.That(exception.Message, Does.Contain("not found"));
+                Assert.That(outcome, Is.EqualTo(new CalendarWriteOutcome<RecurringBlackoutRuleDto>.NotFound("Recurring blackout rule with id 42 not found.")));
                 repositoryMock.Verify(r => r.Save(), Times.Never);
                 VerifyBlackoutConfigurationChangedPublished(Times.Never());
             }
@@ -198,16 +222,15 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         }
 
         [Test]
-        public void Delete_UnknownId_ThrowsKeyNotFoundWithId()
+        public async Task Delete_UnknownId_IsNotFoundWithId()
         {
             repositoryMock.Setup(r => r.Exists(55)).Returns(false);
 
-            var exception = Assert.Throws<KeyNotFoundException>(() => CreateSubject().Delete(55).GetAwaiter().GetResult());
+            var outcome = await CreateSubject().Delete(55);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(exception!.Message, Does.Contain("55"));
-                Assert.That(exception.Message, Does.Contain("not found"));
+                Assert.That(outcome, Is.EqualTo(new CalendarWriteOutcome<int>.NotFound("Recurring blackout rule with id 55 not found.")));
                 repositoryMock.Verify(r => r.Remove(It.IsAny<int>()), Times.Never);
                 repositoryMock.Verify(r => r.Save(), Times.Never);
                 VerifyBlackoutConfigurationChangedPublished(Times.Never());
@@ -216,13 +239,19 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
 
         private RecurringBlackoutRuleService CreateSubject()
         {
-            return new RecurringBlackoutRuleService(repositoryMock.Object, dispatcherMock.Object);
+            return new RecurringBlackoutRuleService(repositoryMock.Object, dispatcherMock.Object, Licensed(premium: true));
         }
+
+        private static SetUpLicence Licensed(bool premium)
+            => new(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures() == premium));
 
         private static RecurringBlackoutRule CreateRule(int id, DateOnly start)
         {
             return new RecurringBlackoutRule([DayOfWeek.Monday], 1, start, null, $"Rule {id}") { Id = id };
         }
+
+        private static RecurringBlackoutRuleDto Written(CalendarWriteOutcome<RecurringBlackoutRuleDto> outcome)
+            => ((CalendarWriteOutcome<RecurringBlackoutRuleDto>.Written)outcome).Entry;
 
         private static RecurringBlackoutRuleDto ValidDto()
         {

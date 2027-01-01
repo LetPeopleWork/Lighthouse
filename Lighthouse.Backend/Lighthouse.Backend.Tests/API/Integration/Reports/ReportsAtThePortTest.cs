@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.API.DTO.Reports;
 using Lighthouse.Backend.Data;
@@ -441,6 +442,8 @@ namespace Lighthouse.Backend.Tests.API.Integration.Reports
             services.AddScoped<IOptionalFeatureReader, OptionalFeatureReader>();
             services.AddScoped<IOptionalFeatureStore, OptionalFeatureStore>();
             services.AddScoped<IRecurringBlackoutRuleService, RecurringBlackoutRuleService>();
+            services.TryAddScoped<SetUpLicence>();
+            services.TryAddScoped(_ => Mock.Of<ILicenseService>());
             services.AddMetricsServices();
 
             services.AddScoped<ReportRepository>();
