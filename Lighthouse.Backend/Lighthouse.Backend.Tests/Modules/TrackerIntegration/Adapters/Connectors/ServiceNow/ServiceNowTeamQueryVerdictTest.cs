@@ -36,6 +36,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             {
                 Assert.That(result.IsValid, Is.False);
                 Assert.That(result.Code, Is.EqualTo("missing_query"));
+                Assert.That(result.TechnicalDetails, Is.EqualTo("No ServiceNow query was given, and asking the Table API without one returns the whole table."),
+                    "The pages show this line too, so it names no unit either.");
                 Assert.That(result.Message, Is.Not.Empty);
                 Assert.That(result.FieldName, Is.EqualTo("DataRetrievalValue"),
                     "The message has to point at the field on the settings page the flow coach must fix.");
@@ -127,6 +129,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             {
                 Assert.That(result.IsValid, Is.False);
                 Assert.That(result.Code, Is.EqualTo("missing_work_item_types"));
+                Assert.That(result.TechnicalDetails, Is.EqualTo("No work item types were given, and a ServiceNow read is always scoped to them."),
+                    "The pages show this line too, so it names no unit either.");
                 Assert.That(result.Message, Does.Contain("change_request").And.Contain("Change Request"),
                     "The name-versus-label correction is the single most likely mistake, so it belongs in the message rather than in the docs.");
                 Assert.That(result.FieldName, Is.EqualTo(KindsOfWorkField));
