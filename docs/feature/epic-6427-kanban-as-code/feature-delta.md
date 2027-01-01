@@ -113,6 +113,7 @@ Added by the maintainer on the same day:
 | D54 | (2027-01-01) `/ado-sync` is now called **`/board-sync`**. It changes the item in ADO first and then brings the card up to date with the backfill for that one item (D38). Older documents keep the old name. |
 | D55 | (2027-01-01) Keeping a repository locally is never an option of the https connection (adds to D48 and D49). Whoever wants it local uses a folder, Story #6983. |
 | D56 | (2027-01-01) **DISCUSS stays the place where an Epic is broken down** into Features, and nWave's design where a Feature is cut into slices. `/board-sync` holds each slice against the definition of value before it proposes a Story. The skill `break-down-work` is for teams without nWave, and for a quick look at an idea before DISCUSS. The skill `kanban-as-code` is linked, not copied. |
+| D57 | (2027-01-01) F2-S2 works on **every level**, not only on the second one. Its oracle has three levels with a parent across each. F2-S3 and F2-S4 are built one after the other and share one refactoring, review, mutation run and push, because both are small. |
 
 ## Not tried yet, to try at the end of the Epic
 
@@ -354,7 +355,7 @@ DESIGN: `f2-git-connector/design.md` and ADR-303.
 | Slice | What can be observed | Size |
 |---|---|---|
 | F2-S1 (walking skeleton) | The user adds a connection with a git URL and an optional token, picks a workflow, and a unit on the lowest level shows its cards with cycle time, throughput, age and WIP. | L |
-| F2-S2 | A unit on the level above shows the Epics, linked to their Features through `parent`, with forecasts. | M |
+| F2-S2 | A unit on any level above the lowest shows its cards, for example Epics, linked to the level below through `parent`, with forecasts. | M |
 | F2-S3 | The user sees which cards could not be read, and why. | S |
 | F2-S4 | For the same items, Lighthouse shows the same numbers from ADO and from the files. Each difference is explained. | M |
 | F2-S5 | A repository is downloaded once per connection, and choosing a workflow file and later refreshes fetch only what is new (D47). **Built right after F2-S1.** | M |
