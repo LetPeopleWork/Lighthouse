@@ -856,6 +856,945 @@ The app queries a field the committed schema lacks; the type build catches that
 ###### Obligations
 
 
+### S3
+
+##### Covers
+
+P5
+
+P9
+
+```text
+A signed-in person asks for the levels of an organisation with two and with three levels
+```
+
+```text
+The same levels, words, order and unit counts as today
+```
+
+```text
+Everyone reads the same level names
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+the schema names a level from built-in words that happen to equal the stored ones; levels read only for someone with a licence is seen, one read needing a role is seen
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+P9
+
+```text
+A signed-in person asks which connections map each level
+```
+
+```text
+The same connection names per level as today
+```
+
+```text
+An admin sees which level needs set-up
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+a connection with no stored mapping is counted differently, because both sides share one query
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Levels are read, added and removed before the start-up step, then read after it
+```
+
+```text
+Ordinary errors first, the levels afterwards
+```
+
+```text
+Pages fall back to built-in words
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+rename before the levels are built is not asked
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+A System Admin and a person without the right ask for the upgrade notes
+```
+
+```text
+All three lists as today for the admin, refused for the other
+```
+
+```text
+Only an admin sees the notes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+a unit whose connection is gone is not seeded, so its empty connection name is not seen
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+A person without the right adds, renames, removes and dismisses, with and without Premium
+```
+
+```text
+Refused for the right, nothing stored; the same request goes through for an admin with Premium
+```
+
+```text
+Nobody else changes the levels
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+a right asked after the input is judged, for input that is valid
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+An admin with Premium adds a named level
+```
+
+```text
+A third level with those four names
+```
+
+```text
+The new level is there
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P5
+
+```text
+An admin without Premium adds a second level, then a third
+```
+
+```text
+The second is added, the third refused with today's sentence and nothing stored
+```
+
+```text
+A third level needs Premium
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+An add is sent without names, then with them
+```
+
+```text
+The one without names is not taken
+```
+
+```text
+No level appears unnamed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+An add and a rename with blank names
+```
+
+```text
+Refused with today's sentence naming the fields, nothing stored
+```
+
+```text
+The admin learns which name is missing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+only two of the four fields are tried blank
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P5
+
+```text
+An admin renames a level with and without Premium
+```
+
+```text
+Renamed with it; without it refused as missing Premium, nothing stored
+```
+
+```text
+Renaming needs Premium
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+An admin renames a level that does not exist
+```
+
+```text
+Not found, today's sentence without a REST address, nothing stored
+```
+
+```text
+The admin learns the level is not there
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+any wording that keeps the phrase about renaming one of the levels
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+The empty top level of two and of three levels is removed without Premium
+```
+
+```text
+Exactly the top level is gone
+```
+
+```text
+An empty top level can be removed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Removal of the leaf level, a level below the top, an unknown one and one holding units
+```
+
+```text
+Each refused with today's sentence, nothing changed
+```
+
+```text
+Only the empty top level goes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Add, rename and removal that lose to another admin
+```
+
+```text
+Refused with today's sentence, nothing stored
+```
+
+```text
+A change on stale levels does nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+the other writer is simulated by a save that reports it was lost
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+P9
+
+```text
+An admin dismisses one type note
+```
+
+```text
+That line is gone, the others stay
+```
+
+```text
+A dismissed note does not come back
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+An admin dismisses a note that is not there
+```
+
+```text
+Not found with today's sentence, nothing stored
+```
+
+```text
+Nothing is hidden by mistake
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+an unknown connection is not asked
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The published REST description is read
+```
+
+```text
+The seven replaced level addresses are deprecated
+```
+
+```text
+Script writers learn the addresses are going
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/LevelsOverGraphQlTest\.cs
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+A page needs the levels
+```
+
+```text
+Read over GraphQL under the same query key, kept as long, none over REST
+```
+
+```text
+Pages name the levels as before
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+```text
+a second component outside useLevels still asking REST
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The levels cannot be read, then can
+```
+
+```text
+The failure look, then the levels after Try again
+```
+
+```text
+The page never looks like it has no levels
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The levels table is opened
+```
+
+```text
+Connection names or not set up yet per level, read over GraphQL
+```
+
+```text
+An admin sees what needs set-up
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+An admin renames a level, accepted and refused
+```
+
+```text
+New name shown after a re-read; could not save when refused
+```
+
+```text
+The admin sees whether it was saved
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+```text
+the words of the app are not read again after a rename
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P5
+
+```text
+An admin adds a level, accepted and refused
+```
+
+```text
+New level shown; the server's sentence when refused; levels read again both times
+```
+
+```text
+The admin sees why an add was refused
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+An admin removes the top level, accepted and refused, also without choosing a row
+```
+
+```text
+Row gone; could not save when refused; levels read again only when it holds units
+```
+
+```text
+The count shown is current after a refusal
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+A viewer and then an admin open the page
+```
+
+```text
+The viewer asks nothing; the admin sees all three kinds of note
+```
+
+```text
+Only an admin sees the notes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+```text
+the level number of a moved note is not involved
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The notes cannot be read, then can
+```
+
+```text
+The failure look, then the notes after Try again
+```
+
+```text
+A failed load is not taken for no notes
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+```text
+the levels test of the same title covers the levels box, this one the notes box
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+An admin dismisses a type line, accepted and refused
+```
+
+```text
+Line gone and notes read again; stays with could not save
+```
+
+```text
+The admin sees whether the dismissal held
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/levelsAndUpgradeNotes\.test\.ts
+
+```text
+none declared
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The frontend import rules are checked
+```
+
+```text
+Only index.ts is imported from outside a module; components and hooks import no module
+```
+
+```text
+No change the user sees
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/layerBoundaries\.enforcement\.test\.ts
+
+Lighthouse\.Frontend\/src\/layerBoundaries\.enforcement\.test\.ts
+
+```text
+the module is not used at all; the level rows see that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P9
+
+```text
+The set-up module boundaries are checked
+```
+
+```text
+Every boundary law of the module holds
+```
+
+```text
+No change the user sees
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetupModuleBoundariesArchUnitTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetupModuleBoundariesArchUnitTest\.cs
+
+```text
+the fields are not built yet; the level rows see that
+```
+
+###### Obligations
+
+
+##### Covers
+
+P9
+
+```text
+The committed schema is compared with the built one
+```
+
+```text
+Byte for byte equal, every field says how it checks access, no Team or Portfolio named
+```
+
+```text
+No change the user sees
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/CommittedGraphQlSchemaTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/CommittedGraphQlSchemaTest\.cs
+
+```text
+the fields are not built yet; the level rows see that
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows

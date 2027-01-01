@@ -395,6 +395,429 @@
 "stimulus": "F281",
 "user_result": "F276"
 }
+],
+"S3": [
+{
+"covers": [
+"P5",
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F287",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F285",
+"stimulus": "F284",
+"user_result": "F286"
+},
+{
+"covers": [
+"P5",
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F291",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F289",
+"stimulus": "F288",
+"user_result": "F290"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F295",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F293",
+"stimulus": "F292",
+"user_result": "F294"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F299",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F297",
+"stimulus": "F296",
+"user_result": "F298"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F303",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F301",
+"stimulus": "F300",
+"user_result": "F302"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F305",
+"stimulus": "F304",
+"user_result": "F306"
+},
+{
+"covers": [
+"P2",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F309",
+"stimulus": "F308",
+"user_result": "F310"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F312",
+"stimulus": "F311",
+"user_result": "F313"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F317",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F315",
+"stimulus": "F314",
+"user_result": "F316"
+},
+{
+"covers": [
+"P2",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F319",
+"stimulus": "F318",
+"user_result": "F320"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F324",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F322",
+"stimulus": "F321",
+"user_result": "F323"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F326",
+"stimulus": "F325",
+"user_result": "F327"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F329",
+"stimulus": "F328",
+"user_result": "F330"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F334",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F332",
+"stimulus": "F331",
+"user_result": "F333"
+},
+{
+"covers": [
+"P5",
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F336",
+"stimulus": "F335",
+"user_result": "F337"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F341",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F339",
+"stimulus": "F338",
+"user_result": "F340"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/LevelsOverGraphQlTest.cs"
+},
+"expected": "F343",
+"stimulus": "F342",
+"user_result": "F256"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F347",
+"test": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts"
+},
+"expected": "F345",
+"stimulus": "F344",
+"user_result": "F346"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts"
+},
+"expected": "F349",
+"stimulus": "F348",
+"user_result": "F350"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts"
+},
+"expected": "F352",
+"stimulus": "F351",
+"user_result": "F353"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F357",
+"test": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts"
+},
+"expected": "F355",
+"stimulus": "F354",
+"user_result": "F356"
+},
+{
+"covers": [
+"P2",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts"
+},
+"expected": "F359",
+"stimulus": "F358",
+"user_result": "F360"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts"
+},
+"expected": "F362",
+"stimulus": "F361",
+"user_result": "F363"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F366",
+"test": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts"
+},
+"expected": "F365",
+"stimulus": "F364",
+"user_result": "F298"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F370",
+"test": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts"
+},
+"expected": "F368",
+"stimulus": "F367",
+"user_result": "F369"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F307",
+"test": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/levelsAndUpgradeNotes.test.ts"
+},
+"expected": "F372",
+"stimulus": "F371",
+"user_result": "F373"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"still_passes_if": "F377",
+"test": "Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts",
+"test_path": "Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts"
+},
+"expected": "F375",
+"stimulus": "F374",
+"user_result": "F376"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T5"
+],
+"still_passes_if": "F380",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F379",
+"stimulus": "F378",
+"user_result": "F376"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T6"
+],
+"still_passes_if": "F380",
+"test": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs"
+},
+"expected": "F381",
+"stimulus": "F281",
+"user_result": "F376"
+}
 ]
 },
 "counters": {
@@ -402,7 +825,7 @@
 "C": 1,
 "D": 15,
 "E": 16,
-"F": 283,
+"F": 381,
 "K": 5,
 "P": 9,
 "S": 5,
@@ -7776,17 +8199,115 @@
 "F281": "The committed schema is compared with the built one",
 "F282": "Byte equal and every field says how access is checked",
 "F283": "The app queries a field the committed schema lacks; the type build catches that",
+"F284": "A signed-in person asks for the levels of an organisation with two and with three levels",
+"F285": "The same levels, words, order and unit counts as today",
+"F286": "Everyone reads the same level names",
+"F287": "the schema names a level from built-in words that happen to equal the stored ones; levels read only for someone with a licence is seen, one read needing a role is seen",
+"F288": "A signed-in person asks which connections map each level",
+"F289": "The same connection names per level as today",
 "F29": "When the units that read an item type cannot be loaded, the remove dialog says \"The <units> that read it couldn't be loaded.\" in the level's own word with Retry, and Remove stays disabled; a failed removal keeps \"Could not save. Try again.\"",
+"F290": "An admin sees which level needs set-up",
+"F291": "a connection with no stored mapping is counted differently, because both sides share one query",
+"F292": "Levels are read, added and removed before the start-up step, then read after it",
+"F293": "Ordinary errors first, the levels afterwards",
+"F294": "Pages fall back to built-in words",
+"F295": "rename before the levels are built is not asked",
+"F296": "A System Admin and a person without the right ask for the upgrade notes",
+"F297": "All three lists as today for the admin, refused for the other",
+"F298": "Only an admin sees the notes",
+"F299": "a unit whose connection is gone is not seeded, so its empty connection name is not seen",
 "F3": "Every page shows the organisation's own words, and the built-in ones when they cannot be read",
 "F30": "No formal model for the calendar, words, switches, freshness, level and mapping changes: this feature adds no state, protocol, concurrency or crash window; the existing version checks and their services are reused unchanged and are covered by examples at the service boundary.",
+"F300": "A person without the right adds, renames, removes and dismisses, with and without Premium",
+"F301": "Refused for the right, nothing stored; the same request goes through for an admin with Premium",
+"F302": "Nobody else changes the levels",
+"F303": "a right asked after the input is judged, for input that is valid",
+"F304": "An admin with Premium adds a named level",
+"F305": "A third level with those four names",
+"F306": "The new level is there",
+"F307": "none declared",
+"F308": "An admin without Premium adds a second level, then a third",
+"F309": "The second is added, the third refused with today's sentence and nothing stored",
 "F31": "Carriers: decisions and refusals are the outcome records of the OrganisationSetup Application services; effects stay in their stores and domain events; errors that are not expected go to the GraphQL errors list; no new per-process state.",
+"F310": "A third level needs Premium",
+"F311": "An add is sent without names, then with them",
+"F312": "The one without names is not taken",
+"F313": "No level appears unnamed",
+"F314": "An add and a rename with blank names",
+"F315": "Refused with today's sentence naming the fields, nothing stored",
+"F316": "The admin learns which name is missing",
+"F317": "only two of the four fields are tried blank",
+"F318": "An admin renames a level with and without Premium",
+"F319": "Renamed with it; without it refused as missing Premium, nothing stored",
 "F32": "Who may ask: terminology, optionalFeatures, levels, blackoutPeriods, recurringBlackoutRules, itemTypeProposals and connectionMapping are for any signed-in user; dataFreshness, upgradeNotes, mappingReaders, mappingCopyPreview and every change need System Admin.",
+"F320": "Renaming needs Premium",
+"F321": "An admin renames a level that does not exist",
+"F322": "Not found, today's sentence without a REST address, nothing stored",
+"F323": "The admin learns the level is not there",
+"F324": "any wording that keeps the phrase about renaming one of the levels",
+"F325": "The empty top level of two and of three levels is removed without Premium",
+"F326": "Exactly the top level is gone",
+"F327": "An empty top level can be removed",
+"F328": "Removal of the leaf level, a level below the top, an unknown one and one holding units",
+"F329": "Each refused with today's sentence, nothing changed",
 "F33": "Saving terminology, changing the calendar, renaming a level and refreshing every unit also need Premium; optional features, adding a level and mapping changes need Premium only where their service says so today.",
+"F330": "Only the empty top level goes",
+"F331": "Add, rename and removal that lose to another admin",
+"F332": "Refused with today's sentence, nothing stored",
+"F333": "A change on stale levels does nothing",
+"F334": "the other writer is simulated by a save that reports it was lost",
+"F335": "An admin dismisses one type note",
+"F336": "That line is gone, the others stay",
+"F337": "A dismissed note does not come back",
+"F338": "An admin dismisses a note that is not there",
+"F339": "Not found with today's sentence, nothing stored",
 "F34": "A freshness value is a whole number of at least 1 minute with no upper bound; a level name needs all four words non-blank with no length bound established; terminology values, item types and blackout descriptions have no bound established here and GraphQL adds none.",
+"F340": "Nothing is hidden by mistake",
+"F341": "an unknown connection is not asked",
+"F342": "The published REST description is read",
+"F343": "The seven replaced level addresses are deprecated",
+"F344": "A page needs the levels",
+"F345": "Read over GraphQL under the same query key, kept as long, none over REST",
+"F346": "Pages name the levels as before",
+"F347": "a second component outside useLevels still asking REST",
+"F348": "The levels cannot be read, then can",
+"F349": "The failure look, then the levels after Try again",
 "F35": "Every refusal sentence of today is kept word for word; a refused change stores nothing.",
+"F350": "The page never looks like it has no levels",
+"F351": "The levels table is opened",
+"F352": "Connection names or not set up yet per level, read over GraphQL",
+"F353": "An admin sees what needs set-up",
+"F354": "An admin renames a level, accepted and refused",
+"F355": "New name shown after a re-read; could not save when refused",
+"F356": "The admin sees whether it was saved",
+"F357": "the words of the app are not read again after a rename",
+"F358": "An admin adds a level, accepted and refused",
+"F359": "New level shown; the server's sentence when refused; levels read again both times",
 "F36": "Every test must be able to fail for a real defect; new tests start no web host and no container; no test starts a tracker call.",
+"F360": "The admin sees why an add was refused",
+"F361": "An admin removes the top level, accepted and refused, also without choosing a row",
+"F362": "Row gone; could not save when refused; levels read again only when it holds units",
+"F363": "The count shown is current after a refusal",
+"F364": "A viewer and then an admin open the page",
+"F365": "The viewer asks nothing; the admin sees all three kinds of note",
+"F366": "the level number of a moved note is not involved",
+"F367": "The notes cannot be read, then can",
+"F368": "The failure look, then the notes after Try again",
+"F369": "A failed load is not taken for no notes",
 "F37": "POST /api/graphql, and the screens that call it through the organisation module",
+"F370": "the levels test of the same title covers the levels box, this one the notes box",
+"F371": "An admin dismisses a type line, accepted and refused",
+"F372": "Line gone and notes read again; stays with could not save",
+"F373": "The admin sees whether the dismissal held",
+"F374": "The frontend import rules are checked",
+"F375": "Only index.ts is imported from outside a module; components and hooks import no module",
+"F376": "No change the user sees",
+"F377": "the module is not used at all; the level rows see that",
+"F378": "The set-up module boundaries are checked",
+"F379": "Every boundary law of the module holds",
 "F38": "OrganisationSetup stores",
+"F380": "the fields are not built yet; the level rows see that",
+"F381": "Byte for byte equal, every field says how it checks access, no Team or Portfolio named",
 "F39": "Licensing Contracts ILicenseService",
 "F4": "Changing words, the calendar and level names needs a System Admin and Premium, as today. A refusal says which of the two is missing",
 "F40": "GraphQl adapter -> OrganisationSetup Application -> Domain and Contracts; module operations -> askGraphQl; screens and hooks -> ApiServiceContext port -> module",
