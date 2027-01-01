@@ -7,8 +7,12 @@ import type {
 	FeatureMoveGate,
 	FeatureMoveTarget,
 } from "../../../models/FeatureOrdering";
+import type { ILevel } from "../../../models/Levels/Level";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
+import {
+	createMockApiServiceContext,
+	createMockLevelService,
+} from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import FeatureMoveMenu from "./FeatureMoveMenu";
 
@@ -38,9 +42,37 @@ vi.mock("../../../hooks/useRbac", () => ({
 	}),
 }));
 
-const renderInTheApp = (ui: ReactElement) =>
+const aLevel = (
+	level: number,
+	unitSingular: string,
+	unitPlural: string,
+): ILevel => ({
+	level,
+	ordinal: level,
+	unitSingular,
+	unitPlural,
+	itemSingular: "Item",
+	itemPlural: "Items",
+	unitCount: 1,
+});
+
+const TWO_LEVELS = [
+	aLevel(1, "Crew", "Crews"),
+	aLevel(2, "Programme", "Programmes"),
+];
+
+const THREE_LEVELS = [...TWO_LEVELS, aLevel(3, "Strategy", "Strategies")];
+
+const renderInTheApp = (
+	ui: ReactElement,
+	getLevels: () => Promise<ILevel[]> = () => new Promise<never>(() => {}),
+) =>
 	renderWithQueryClient(
-		<ApiServiceContext.Provider value={createMockApiServiceContext({})}>
+		<ApiServiceContext.Provider
+			value={createMockApiServiceContext({
+				levelService: { ...createMockLevelService(), getLevels },
+			})}
+		>
 			{ui}
 		</ApiServiceContext.Provider>,
 	);
@@ -69,6 +101,7 @@ const renderTheMenu = (
 	onMove: (target: FeatureMoveTarget) => Promise<void> = vi
 		.fn()
 		.mockResolvedValue(undefined),
+	getLevels?: () => Promise<ILevel[]>,
 ) => {
 	renderInTheApp(
 		<FeatureMoveMenu
@@ -77,6 +110,7 @@ const renderTheMenu = (
 			onMove={onMove}
 			visibleNeighbours={{ firstId: 1, previousId: 3, nextId: 9 }}
 		/>,
+		getLevels,
 	);
 
 	return { onMove };
@@ -261,29 +295,49 @@ describe("FeatureMoveMenu", () => {
 			).toBeInTheDocument();
 		});
 
-		it("explains that a Feature nobody owns is nobody's to place", async () => {
-			renderTheMenu(theServerSaysNo("orphan"));
-			await openTheMenu();
+		// Only the unit that holds an item says which level it is on, so without one the item can be on any of them.
+		it.each([
+			{ levels: TWO_LEVELS, place: "to no Programme" },
+			{ levels: THREE_LEVELS, place: "to no Programme or Strategy" },
+		])(
+			"explains that an item no unit holds belongs $place",
+			async ({ levels, place }) => {
+				renderTheMenu(
+					theServerSaysNo("orphan"),
+					theSearchIndex({ projects: [] }),
+					undefined,
+					async () => levels,
+				);
+				await openTheMenu();
 
-			expect(
-				await screen.findByText(/belongs to no Portfolio/),
-			).toBeInTheDocument();
-		});
+				expect(
+					await screen.findByText(
+						`Rebuild the search index belongs ${place}, so nobody can decide where it sits.`,
+					),
+				).toBeInTheDocument();
+			},
+		);
+
+		it.each([
+			{ item: "of a higher level", level: 3 },
+			{ item: "no unit holds", level: undefined },
+		])(
+			"says an item $item belongs nowhere while the levels are not read",
+			async ({ level }) => {
+				renderTheMenu(
+					theServerSaysNo("orphan"),
+					theSearchIndex({ level, projects: [] }),
+				);
+				await openTheMenu();
+
+				expect(
+					await screen.findByText(/belongs nowhere, so nobody can decide/),
+				).toBeInTheDocument();
+			},
+		);
 
 		// The named and unnamed refusals must not be the same sentence: one tells you who to ask, the
 		// other cannot, and a reader has to be able to tell those apart.
-		it("says an item of an unread higher level belongs nowhere", async () => {
-			renderTheMenu(
-				theServerSaysNo("orphan"),
-				theSearchIndex({ level: 3, projects: [] }),
-			);
-			await openTheMenu();
-
-			expect(
-				await screen.findByText(/belongs nowhere, so nobody can decide/),
-			).toBeInTheDocument();
-		});
-
 		it("separates the names of several units standing in the way", async () => {
 			renderTheMenu(theServerSaysNo("no-write", ["Apollo", "Gemini"]));
 			await openTheMenu();
