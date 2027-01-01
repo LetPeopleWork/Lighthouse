@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
     /// Reads work from a git repository that keeps one markdown file per item. It only reads: nothing is ever written to the
     /// repository.
     /// </summary>
-    public sealed class KanbanAsCodeConnector(ICardRepositoryReader repositories, ICryptoService cryptoService) : IKanbanAsCodeWorkTrackingConnector, IUnreadableItemSource
+    public sealed class KanbanAsCodeConnector(ICardRepositoryReader repositories, ICryptoService cryptoService) : IKanbanAsCodeWorkTrackingConnector, IFeatureSource, IUnreadableItemSource
     {
         public bool SupportsTransitionHistory(WorkTrackingSystemConnection connection) => true;
 
@@ -21,10 +21,19 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         public async Task<IEnumerable<WorkItem>> GetWorkItemsForTeam(TeamOnItsConnection team, CancellationToken cancellationToken)
             => (await ReadLeafItems(team, [], cancellationToken)).Items;
 
+        public async Task<List<Feature>> GetFeaturesForPortfolio(PortfolioOnItsConnection portfolio, CancellationToken cancellationToken)
+            => [.. (await ReadUpperItems(portfolio, [], cancellationToken)).Items];
+
         public async Task<LeafItemRead> ReadLeafItems(TeamOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken)
         {
             var (kept, unreadable) = await CardsFor(unit, storedIds, cancellationToken);
             return new LeafItemRead([.. kept.CardsToStore.Select(card => new WorkItem(CardItem.For(card, unit.Team), unit.Team))], kept.Ids, unreadable, kept.FilesInDoubt);
+        }
+
+        public async Task<UpperItemRead> ReadUpperItems(PortfolioOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken)
+        {
+            var (kept, unreadable) = await CardsFor(unit, storedIds, cancellationToken);
+            return new UpperItemRead([.. kept.CardsToStore.Select(card => new Feature(CardItem.For(card, unit.Portfolio)))], kept.Ids, unreadable, kept.FilesInDoubt);
         }
 
         public Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection) => VerdictOf(async () =>
@@ -36,9 +45,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         public Task<ConnectionValidationResult> ValidateTeamSettings(TeamOnItsConnection team) => VerdictOf(() => FolderOf(team, CancellationToken.None));
 
         public Task<ConnectionValidationResult> ValidatePortfolioSettings(PortfolioOnItsConnection portfolio)
-            => Task.FromResult(ConnectionValidationResult.Failure(
-                "level_not_supported",
-                "Kanban as Code can only be read by units on the lowest level so far. Choose another connection for this one."));
+            => VerdictOf(() => FolderOf(portfolio, CancellationToken.None));
 
         public async Task<IEnumerable<Board>> GetBoards(WorkTrackingSystemConnection workTrackingSystemConnection)
         {

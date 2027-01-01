@@ -151,13 +151,40 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        public async Task AUnitAboveTheLowestLevel_IsRefused()
+        public async Task AUnitAboveTheLowestLevel_ShowsACardWithItsFieldsAndItsMovesReadThroughItsOwnLists()
         {
-            var verdict = await connector.ValidatePortfolioSettings(new Portfolio { StoredOn = AConnection() }.OnItsConnection());
+            AFeatureBoardWith(
+                """
+                id: LH1-1
+                title: Reporting
+                type: Theme
+                labels: [web, reports]
+                parent: IN-7
+                order: 007
+                url: https://example.test/items/1
+                status: test
+                transitions:
+                  - { to: next, at: 2026-11-02T09:00:00Z }
+                  - { to: build, at: 2026-11-03T09:00:00Z }
+                  - { to: test, at: 2026-11-04T09:00:00Z }
+                """);
+            var unit = new Portfolio
+            {
+                StoredOn = AConnection(),
+                DataRetrievalValue = TheWorkflowPath,
+                ToDoStates = ["Next"],
+                DoingStates = ["Working"],
+                StateMappings = [new StateMapping { Name = "Working", States = ["Implementation", "Verification"] }],
+            };
 
-            Assert.That(
-                (verdict.IsValid, verdict.Code, verdict.Message),
-                Is.EqualTo((false, "level_not_supported", "Kanban as Code can only be read by units on the lowest level so far. Choose another connection for this one.")));
+            var item = (await connector.GetFeaturesForPortfolio(unit.OnItsConnection(), CancellationToken.None)).Single();
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That((item.ReferenceId, item.Name, item.Type, item.ParentReferenceId, item.Order, item.Url), Is.EqualTo(("LH1-1", "Reporting", "Theme", "IN-7", "007", "https://example.test/items/1")));
+            Assert.That(item.Tags, Is.EqualTo((string[])["web", "reports"]));
+            Assert.That((item.State, item.StateCategory, item.CreatedDate, item.StartedDate), Is.EqualTo(("Working", StateCategories.Doing, OnDay(2, 9), OnDay(3, 9))));
+            Assert.That(item.SyncedTransitions.Select(move => (move.ToState, move.TransitionedAt)), Is.EqualTo(new[] { ("Next", OnDay(2, 9)), ("Working", OnDay(3, 9)) }));
+            Assert.That(item.TransitionsAreItsWholeHistory, Is.True);
         }
 
         private static DateTime? OnDay(int day, int hour) => new DateTime(2026, 11, day, hour, 0, 0, DateTimeKind.Utc);

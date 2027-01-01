@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         private static readonly Dictionary<WorkTrackingSystems, int?> Expected = new()
         {
             [WorkTrackingSystems.ServiceNow] = 1,
-            [WorkTrackingSystems.KanbanAsCode] = 1,
+            [WorkTrackingSystems.KanbanAsCode] = null,
             [WorkTrackingSystems.Linear] = 2,
             [WorkTrackingSystems.Jira] = null,
             [WorkTrackingSystems.AzureDevOps] = null,

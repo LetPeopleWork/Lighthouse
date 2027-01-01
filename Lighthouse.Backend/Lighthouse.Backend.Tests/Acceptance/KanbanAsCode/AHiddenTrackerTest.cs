@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             ["LH1-1 | Export a report | Card | Backlog (ToDo) | started - | closed - | parent - | tags -"];
 
         [Test]
-        public async Task A_server_with_the_setting_on_offers_both_ways_to_reach_a_repository_for_the_lowest_level()
+        public async Task A_server_with_the_setting_on_offers_both_ways_to_reach_a_repository()
         {
             await GivenLighthouseRuns(withTheTrackerOffered: true);
 
@@ -43,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(WaysIn(offered?["signInMethods"]), Is.EqualTo(BothWays), "WHAT: GraphQL does not offer the tracker with its two ways in. WHY: the form is built from this answer. HOW: list the tracker with the confirmed names when the setting is on.");
-            Assert.That(offered?["highestPlace"]?.GetValue<int>(), Is.EqualTo(1), "WHAT: the tracker is offered for another level than the lowest. WHY: it reads no level above yet, so such a unit would fail at its first refresh. HOW: let it reach the lowest level only.");
+            Assert.That(offered?["highestPlace"], Is.Null, "WHAT: the tracker is not offered for every level. WHY: a card names its parent on every level, so a unit on any level can read its cards. HOW: let it reach every level.");
             Assert.That(WaysInOverRest(), Is.EqualTo(BothWays), "WHAT: REST offers something else than GraphQL. WHY: both answer the same question. HOW: ask one place which trackers are offered.");
         }
 

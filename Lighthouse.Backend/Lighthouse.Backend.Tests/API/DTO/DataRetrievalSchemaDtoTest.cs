@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
         [TestCase(WorkTrackingSystems.Jira, "jira.jql", "freetext", true, true)]
         [TestCase(WorkTrackingSystems.Csv, "csv.filedata", "file-upload", true, true)]
         [TestCase(WorkTrackingSystems.ServiceNow, "servicenow.query", "none", false, false)]
-        [TestCase(WorkTrackingSystems.KanbanAsCode, "kanbanascode.workflowfile", "none", false, false)]
+        [TestCase(WorkTrackingSystems.KanbanAsCode, "kanbanascode.workflowfile", "freetext", true, false)]
         public void ForPortfolio_ReturnsCorrectSchema(WorkTrackingSystems system, string expectedKey, string expectedInputKind, bool expectedIsRequired, bool expectedIsWorkItemTypesRequired)
         {
             var schema = DataRetrievalSchemaDto.ForPortfolio(system);

@@ -23,14 +23,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
             // Its tables carry no parent record that work could roll up over.
             WorkTrackingSystems.ServiceNow => new UpTo(LevelPosition.Leaf),
 
-            // A card can name its parent, but the cards of a level above the leaf units are not read yet.
-            WorkTrackingSystems.KanbanAsCode => new UpTo(LevelPosition.Leaf),
-
             // Issues and the projects above them; its initiatives are not read.
             WorkTrackingSystems.Linear => new UpTo(LevelPosition.RightAboveTheLeaf),
 
-            // Parent links, or the parent column of a file, reach any depth.
-            WorkTrackingSystems.Jira or WorkTrackingSystems.AzureDevOps or WorkTrackingSystems.Csv => new Every(),
+            // Parent links, the parent column of a file, or the parent a card names reach any depth.
+            WorkTrackingSystems.Jira or WorkTrackingSystems.AzureDevOps or WorkTrackingSystems.Csv or WorkTrackingSystems.KanbanAsCode => new Every(),
 
             _ => throw new ArgumentOutOfRangeException(
                 nameof(tracker),

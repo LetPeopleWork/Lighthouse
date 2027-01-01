@@ -6,8 +6,6 @@ namespace Lighthouse.Backend.API.DTO
     {
         private const string FreeTextInput = "freetext";
 
-        private const string WorkflowFileKey = "kanbanascode.workflowfile";
-
         public string Key { get; set; } = string.Empty;
 
         public string DisplayLabel { get; set; } = string.Empty;
@@ -84,15 +82,7 @@ namespace Lighthouse.Backend.API.DTO
                     Placeholder = "active=true^priority=1",
                     HelpText = "To get an encoded query, filter a list in ServiceNow, right-click the filter breadcrumb, and choose Copy query",
                 },
-                WorkTrackingSystems.KanbanAsCode => new DataRetrievalSchemaDto
-                {
-                    Key = WorkflowFileKey,
-                    DisplayLabel = "Workflow file",
-                    InputKind = FreeTextInput,
-                    IsRequired = true,
-                    IsWorkItemTypesRequired = false,
-                    Placeholder = "features/workflow.md",
-                },
+                WorkTrackingSystems.KanbanAsCode => TheWorkflowFile(),
                 _ => new DataRetrievalSchemaDto
                 {
                     Key = "query",
@@ -152,14 +142,7 @@ namespace Lighthouse.Backend.API.DTO
                     IsRequired = false,
                     IsWorkItemTypesRequired = false,
                 },
-                WorkTrackingSystems.KanbanAsCode => new DataRetrievalSchemaDto
-                {
-                    Key = WorkflowFileKey,
-                    DisplayLabel = "Not supported for Kanban as Code",
-                    InputKind = "none",
-                    IsRequired = false,
-                    IsWorkItemTypesRequired = false,
-                },
+                WorkTrackingSystems.KanbanAsCode => TheWorkflowFile(),
                 _ => new DataRetrievalSchemaDto
                 {
                     Key = "query",
@@ -170,5 +153,16 @@ namespace Lighthouse.Backend.API.DTO
                 },
             };
         }
+
+        /// <summary>A unit on any level reads the cards of one workflow file.</summary>
+        private static DataRetrievalSchemaDto TheWorkflowFile() => new()
+        {
+            Key = "kanbanascode.workflowfile",
+            DisplayLabel = "Workflow file",
+            InputKind = FreeTextInput,
+            IsRequired = true,
+            IsWorkItemTypesRequired = false,
+            Placeholder = "features/workflow.md",
+        };
     }
 }

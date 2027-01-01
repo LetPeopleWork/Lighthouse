@@ -238,6 +238,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "TrackerTemplate",
             "UnreadableCard",
             "UnreadableItem",
+            "UpperItemRead",
             "WorkflowFile",
             "WorkflowFiles",
             "WorkflowFileVerdict",

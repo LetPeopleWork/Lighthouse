@@ -20,6 +20,17 @@ const defaultSchema: IDataRetrievalSchema = {
 	wizardHint: null,
 };
 
+// A unit on any level reads the cards of one workflow file.
+const workflowFileSchema: IDataRetrievalSchema = {
+	key: "kanbanascode.workflowfile",
+	displayLabel: "Workflow file",
+	inputKind: "freetext",
+	isRequired: true,
+	isWorkItemTypesRequired: false,
+	wizardHint: null,
+	placeholder: "features/workflow.md",
+};
+
 const teamSchemas: Record<WorkTrackingSystemType, IDataRetrievalSchema> = {
 	AzureDevOps: {
 		key: "ado.wiql",
@@ -70,15 +81,7 @@ const teamSchemas: Record<WorkTrackingSystemType, IDataRetrievalSchema> = {
 		helpText:
 			"To get an encoded query, filter a list in ServiceNow, right-click the filter breadcrumb, and choose Copy query",
 	},
-	KanbanAsCode: {
-		key: "kanbanascode.workflowfile",
-		displayLabel: "Workflow file",
-		inputKind: "freetext",
-		isRequired: true,
-		isWorkItemTypesRequired: false,
-		wizardHint: null,
-		placeholder: "features/workflow.md",
-	},
+	KanbanAsCode: workflowFileSchema,
 };
 
 const portfolioSchemas: Record<WorkTrackingSystemType, IDataRetrievalSchema> = {
@@ -124,14 +127,7 @@ const portfolioSchemas: Record<WorkTrackingSystemType, IDataRetrievalSchema> = {
 		isWorkItemTypesRequired: false,
 		wizardHint: null,
 	},
-	KanbanAsCode: {
-		key: "kanbanascode.workflowfile",
-		displayLabel: "Not supported for Kanban as Code",
-		inputKind: "none",
-		isRequired: false,
-		isWorkItemTypesRequired: false,
-		wizardHint: null,
-	},
+	KanbanAsCode: workflowFileSchema,
 };
 
 export function getDefaultTeamSchema(

@@ -64,8 +64,7 @@ const dataRetrievalWizards: IDataRetrievalWizard[] = [
 		name: "Select Workflow",
 		noun: "Workflow",
 		applicableSystemTypes: ["KanbanAsCode"],
-		// So far only a unit on the lowest level can read cards.
-		applicableSettingsContexts: ["team"],
+		applicableSettingsContexts: ["team", "portfolio"],
 		component: BoardWizard,
 	},
 ];

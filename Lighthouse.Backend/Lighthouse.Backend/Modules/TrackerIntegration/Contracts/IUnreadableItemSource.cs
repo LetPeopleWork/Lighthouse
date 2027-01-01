@@ -9,9 +9,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
     public interface IUnreadableItemSource
     {
         /// <summary>
-        /// Reads everything a unit shows, once. <paramref name="storedIds"/> are the items the unit already holds: only with them
+        /// Reads everything a unit on the lowest level shows, once. <paramref name="storedIds"/> are the items the unit already holds: only with them
         /// can the answer say which of them must stay although they could not be read. It throws when the read is not complete.
         /// </summary>
         Task<LeafItemRead> ReadLeafItems(TeamOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken);
+
+        /// <summary>The same for a unit on any level above the lowest.</summary>
+        Task<UpperItemRead> ReadUpperItems(PortfolioOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken);
     }
 }

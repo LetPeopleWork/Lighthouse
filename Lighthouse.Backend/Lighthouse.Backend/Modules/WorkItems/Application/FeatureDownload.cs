@@ -32,8 +32,13 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             return workTrackingConnectorFactory.GetWorkTrackingConnector(portfolio.Connection.WorkTrackingSystem);
         }
 
-        private async Task<RemoteFeatureFetch> FetchEveryFeature(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio, CancellationToken stopping)
+        private async Task<RemoteFeatureFetch> FetchEveryFeature(IWorkTrackingConnector connector, PortfolioOnItsConnection portfolio, List<Feature> storedFeatures, CancellationToken stopping)
         {
+            if (connector is IUnreadableItemSource source)
+            {
+                return await FetchWhatCanBeRead(source, portfolio, storedFeatures, stopping);
+            }
+
             var recordsFromTracker = (await FeatureSourceFor(connector, portfolio).GetFeaturesForPortfolio(portfolio, stopping)).ToList();
             var actualFeatures = refreshFindings.DeduplicateByReferenceId(recordsFromTracker, portfolio.Portfolio.Name, feature => feature.ReferenceId);
 
@@ -41,6 +46,16 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                 actualFeatures,
                 actualFeatures.ConvertAll(feature => feature.ReferenceId),
                 SyncOutcome.FullSync(recordsFromTracker.Count));
+        }
+
+        /// <summary>The source itself says which stored items stay, because only it can tell a missing item from an unreadable one.</summary>
+        private async Task<RemoteFeatureFetch> FetchWhatCanBeRead(IUnreadableItemSource source, PortfolioOnItsConnection upperUnit, List<Feature> storedItems, CancellationToken stopping)
+        {
+            var read = await source.ReadUpperItems(upperUnit, storedItems.ConvertAll(item => item.ReferenceId), stopping);
+
+            refreshFindings.ReportWhatCouldNotBeRead(upperUnit.Portfolio.Name, read.Unreadable, read.InDoubt);
+
+            return new RemoteFeatureFetch([.. read.Items], [.. read.Kept], SyncOutcome.FullSync(read.Items.Count));
         }
 
         /// <summary>
@@ -62,7 +77,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             var fetch = mode == SyncMode.Delta && scan.Source is { } source
                 ? await FetchOnlyTheFeaturesThatMoved(source, portfolio, storedFeatures, scan.Stamps)
-                : await FetchEveryFeature(connector, portfolio, Stopping);
+                : await FetchEveryFeature(connector, portfolio, storedFeatures, Stopping);
 
             var placements = parentPlacement.PlaceWhatTheLinksLeftOpen(portfolio, ParentPlacementReport.Portfolio(portfolio.Portfolio.Name), ParentNarrowing.DoNotNarrow, fetch.Features);
             var findings = refreshFindings.ReportWhatTheSettingsLeftUnread($"Portfolio {portfolio.Portfolio.Name}", fetch.Outcome, fetch.Features, setting => RefreshFindingsReporter.TheSettingIsRead(portfolio.Portfolio, setting));

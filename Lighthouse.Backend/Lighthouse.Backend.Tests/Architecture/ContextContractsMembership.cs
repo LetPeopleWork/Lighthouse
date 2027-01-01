@@ -135,6 +135,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             InPlace("IUnreadableItemSource", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("LeafItemRead", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("UnreadableItem", "TrackerIntegration", ContractAdmission.Seed),
+            InPlace("UpperItemRead", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IConnectionCredentials", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("CredentialReentry", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IUnitStore", "OrganisationSetup", ContractAdmission.Seed),
