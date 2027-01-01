@@ -53,6 +53,8 @@ class Lighthouse:
         self.database = f"{self.folder}/lighthouse.db"
         self.process = None
         self.binaries = APP
+        # Settings a command wants the server, and only the server, to run with.
+        self.settings = {}
         # The server reads its settings, pages and demo data from the folder it runs in, and writes its logs there.
         self.run = f"{self.folder}/run"
         os.mkdir(self.run)
@@ -75,7 +77,7 @@ class Lighthouse:
             pass
         env = dict(os.environ, ASPNETCORE_ENVIRONMENT="Production", Database__Provider="sqlite",
                    Database__ConnectionString=f"Data Source={self.database}",
-                   Kestrel__Endpoints__Http__Url=URL, Encryption__KeyStorePath=f"{self.folder}/keys")
+                   Kestrel__Endpoints__Http__Url=URL, Encryption__KeyStorePath=f"{self.folder}/keys", **self.settings)
         if sign_in:
             env.update(Authentication__Enabled="true", Authentication__Authority="https://idp.example.test",
                        Authentication__ClientId="lighthouse", Authentication__ClientSecret=secrets.token_hex(8),
@@ -312,6 +314,23 @@ def in_a_browser(screen, key, scenario, env=None, **details):
     if seen.returncode:
         say(f"the browser stopped: {seen.stderr[-1500:]}")
     return seen.returncode
+
+
+def page_objects(app):
+    """The page objects of the E2E tests, compiled once into the throwaway folder."""
+    folder = f"{app.folder}/page-objects"
+    if not os.path.exists(folder):
+        compiled = subprocess.run(["node_modules/.bin/tsc", "--outDir", folder, "--sourceMap", "false"],
+                                  cwd=f"{REPO}/Lighthouse.EndToEndTests", capture_output=True, text=True)
+        if compiled.returncode:
+            raise SystemExit("compiling the page objects failed, and without them no page can be read. Fix the error below in "
+                             f"Lighthouse.EndToEndTests and run the topic again: {compiled.stdout[-1500:]} {compiled.stderr[-500:]}")
+    return folder
+
+
+def with_page_objects(app):
+    """What a browser script needs to find the page objects of the E2E tests."""
+    return {"EXAMINE_PAGES": page_objects(app), "NODE_PATH": f"{REPO}/Lighthouse.EndToEndTests/node_modules"}
 
 
 def export(revision, folder, *paths):

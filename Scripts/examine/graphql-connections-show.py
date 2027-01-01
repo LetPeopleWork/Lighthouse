@@ -24,13 +24,12 @@ made up. It prints what was sent and what came back, and judges nothing.
 """
 import json
 import os
-import subprocess
 import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from throwaway_lighthouse import MISSING, Prepared, ask, configure, in_a_browser, run_topic, say
+from throwaway_lighthouse import MISSING, Prepared, ask, configure, in_a_browser, run_topic, say, with_page_objects
 
 REPO = sys.argv[1]
 TOPIC = sys.argv[2] if len(sys.argv) > 2 else ""
@@ -137,7 +136,6 @@ class Instance:
         self.at = Prepared(app, reports=False)
         self.alex, self.sam = self.at.keys["Alex"], self.at.keys["Sam"]
         self.captured = f"{app.folder}/captured.txt"
-        self.pages = None
         self.server = ThreadingHTTPServer(("127.0.0.1", STAND_IN_PORT), Tracker)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         say("The instance: the product's own demo data for three levels, sign-in on, Alex is System Admin, Sam has no rights. "
@@ -243,14 +241,8 @@ class Instance:
         return rows
 
     def screen(self, *steps, person=None):
-        if not self.pages:
-            self.pages = f"{self.app.folder}/page-objects"
-            compiled = subprocess.run(["node_modules/.bin/tsc", "--outDir", self.pages, "--sourceMap", "false"],
-                                      cwd=f"{REPO}/Lighthouse.EndToEndTests", capture_output=True, text=True)
-            if compiled.returncode:
-                raise SystemExit(f"compiling the page objects of the E2E tests failed: {compiled.stdout[-1500:]}")
         in_a_browser("graphql-connections-screen.mjs", None, "steps", steps=steps, person=person or self.alex, captured=self.captured,
-                     env={"EXAMINE_PAGES": self.pages, "NODE_PATH": f"{REPO}/Lighthouse.EndToEndTests/node_modules"})
+                     env=with_page_objects(self.app))
 
     def search_for_secrets(self):
         with open(self.captured) as captured:

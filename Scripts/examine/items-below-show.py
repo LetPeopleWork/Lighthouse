@@ -20,7 +20,6 @@ import io
 import json
 import os
 import shutil
-import subprocess
 import sys
 import time
 
@@ -214,24 +213,12 @@ class Organization:
         """Goes through the steps in one browser. A step that finds nothing where there must be something ends the topic."""
         stopped = tl.in_a_browser("items-below-screen.mjs", None, "steps", steps=steps, people=people or {}, pictures=PICTURES,
                                   firstPicture=self.shown,
-                                  env={"EXAMINE_PAGES": page_objects(self.app), "NODE_PATH": f"{REPO}/Lighthouse.EndToEndTests/node_modules"})
+                                  env=tl.with_page_objects(self.app))
         if stopped:
             raise SystemExit("THE TOPIC WAS NOT FINISHED: a step in the browser could not be done; see the lines above. "
                              "What is printed is not everything the topic shows, so do not judge by it. "
                              "Run the topic again; if it stops at the same step, the page no longer matches its page object.")
         self.shown = len(os.listdir(PICTURES)) + 1
-
-
-def page_objects(app):
-    """The page objects of the E2E tests, compiled once into the throwaway folder."""
-    folder = f"{app.folder}/page-objects"
-    if not os.path.exists(folder):
-        compiled = subprocess.run(["node_modules/.bin/tsc", "--outDir", folder, "--sourceMap", "false"],
-                                  cwd=f"{REPO}/Lighthouse.EndToEndTests", capture_output=True, text=True)
-        if compiled.returncode:
-            raise SystemExit("compiling the page objects failed, and without them no page can be read. Fix the error below in "
-                             f"Lighthouse.EndToEndTests and run the topic again: {compiled.stdout[-1500:]} {compiled.stderr[-500:]}")
-    return folder
 
 
 def text(line):
