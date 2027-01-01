@@ -1,5 +1,6 @@
 // Works the connection pages of a running Lighthouse in a real browser, through the page objects of the E2E tests, and
-// prints what a person sees there. Started by graphql-connections-show.py, which also compiles those page objects.
+// prints what a person sees there, the units that read such a connection and their refresh history included. Started by
+// graphql-connections-show.py and card-repositories-show.py, which also compile those page objects.
 // Usage: node graphql-connections-screen.mjs <repository> <address> steps, with the compiled page objects in
 // EXAMINE_PAGES and the steps, the person's key and the file for the captured texts as JSON in EXAMINE_DETAILS
 import { appendFileSync } from "node:fs";
@@ -31,6 +32,11 @@ const { WorkTrackingSystemEditPage } = require(
 const { BoardWizard } = require(`${models}/common/BoardWizard.js`);
 
 const { BaseSettingsPage } = require(`${models}/common/BaseSettingsPage.js`);
+const { RefreshHistoryPage } = require(
+	`${models}/settings/SystemInfo/RefreshHistoryPage.js`,
+);
+const { LighthousePage } = require(`${models}/app/LighthousePage.js`);
+const { AddTeamWizard } = require(`${models}/teams/AddTeamWizard.js`);
 const { ConnectionMappingPage } = require(
 	`${models}/settings/Organization/ConnectionMappingPage.js`,
 );
@@ -39,7 +45,11 @@ const page = await open(details.person);
 const list = new SystemConnectionsPage(page);
 const edit = new WorkTrackingSystemEditPage(page);
 const create = new WorkTrackingSystemCreateWizard(page);
-const board = new BoardWizard(page, () => null, "Board");
+// What the tracker calls the thing a unit picks, such as a board or a workflow.
+const noun = details.noun ?? "Board";
+const board = new BoardWizard(page, () => null, noun);
+const newUnit = new AddTeamWizard(page);
+const history = new RefreshHistoryPage(page);
 const settings = new BaseSettingsPage(page, () => null);
 const mapping = new ConnectionMappingPage(page);
 
@@ -150,12 +160,128 @@ const unitSettings = async () => {
 	say(
 		`    ticked work item types: ${JSON.stringify(await settings.getWorkItemTypes())}`,
 	);
+	await statesOnThePage();
+};
+
+const whatTheTrackersAre = async () => {
+	await goTo(page, "/settings/system/connections/new");
+	say(
+		`  screen, the trackers offered for a new connection: ${JSON.stringify(await create.offeredTypes())}`,
+	);
+};
+
+/** The fields of the form for each way to sign in that the tracker offers. */
+const fieldsPerSignIn = async ({ type }) => {
+	await whatTheTrackersAre();
+	await create.selectWorkTrackingSystemType(type);
+	await settle(page);
+	const signIns = await create.offeredSignIns();
+	say(`  screen, ways to sign in: ${JSON.stringify(signIns)}`);
+	for (const signIn of signIns) {
+		await create.selectAuthenticationMethod(signIn);
+		await settle(page);
+		await look(`the empty form with "${signIn}" chosen`);
+	}
+};
+
+/** Presses "Next" on the filled-in form of a new connection, and prints only what the page then says. */
+const checkNewConnection = async ({ what, type, method, values }) => {
+	await goTo(page, "/settings/system/connections/new");
+	await create.selectWorkTrackingSystemType(type);
+	await settle(page);
+	await create.selectAuthenticationMethod(method);
+	for (const [label, value] of values) {
+		await create.setWorkTrackingSystemOption(label, value);
+	}
+	await create.goToNextStep();
+	await create.validatingButton
+		.waitFor({ state: "hidden", timeout: 120000 })
+		.catch(() => {});
+	await settle(page);
+	keep(await page.content());
+	const alerts = await page.getByRole("alert").allInnerTexts();
+	const goesOn = await create.connectionNameField.isVisible();
+	say(
+		`  screen, ${what}: ${goesOn ? "accepted, the form goes on to the name of the connection" : `the form stays and says ${JSON.stringify(alerts.map(oneLine))}`}`,
+	);
+};
+
+/** The app's own way of adding a unit on the lowest level, with everything filled in by the picker. */
+const createUnit = async ({ connection, tracker, choice, name }) => {
+	await goTo(page, "/levels/1/units/new");
+	await newUnit.selectWorkTrackingSystem(connection);
+	await settle(page);
+	await look("the form of a new unit, before anything is picked", true);
+	await settings.selectWizard(tracker, noun);
+	await settle(page);
+	say(
+		`  screen, ${noun.toLowerCase()}s offered: ${JSON.stringify(await board.offeredNames())}`,
+	);
+	await board.selectByName(choice);
+	await settle(page);
+	say(
+		`  screen, the picker with ${choice} chosen: ${oneLine(await board.dialog.innerText())}`,
+	);
+	await board.confirm();
+	await settle(page);
+	await look("the form after Confirm", true);
+	// A picker that fills in everything leads straight to the name.
+	if (await newUnit.nextButton.isVisible()) {
+		await statesOnThePage();
+		await newUnit.goToNextStep();
+		await settle(page);
+	}
+	await newUnit.setName(name);
+	await newUnit.create(() => null);
+	await settle(page);
+	await look("after pressing Create");
+};
+
+const statesOnThePage = async () => {
 	say(`    To Do states: ${JSON.stringify(await settings.getToDoStates())}`);
 	say(`    Doing states: ${JSON.stringify(await settings.getDoingStates())}`);
 	say(`    Done states: ${JSON.stringify(await settings.getDoneStates())}`);
 };
 
+/** What Refresh History says about one unit: the figures, and the cards that could not be read. */
+const refreshHistory = async ({ unit }) => {
+	await goTo(page, "/settings/system/refresh-history");
+	await history.showUnit(unit);
+	const text = await history.panel.innerText();
+	keep(text);
+	keep(await page.content());
+	const figures = ["Total Runs", "Success Rate", "Last Run"];
+	const shown = [];
+	for (const caption of figures) {
+		shown.push(oneLine(await history.figure(caption).innerText()));
+	}
+	say(`  screen, Refresh History of ${unit}: ${shown.join("; ")}`);
+	const unreadable = await history.unreadableCards.allInnerTexts();
+	say(
+		`    about cards that could not be read: ${unreadable.length ? unreadable.join(" ") : "(nothing)"}`,
+	);
+	say(
+		`    error messages on the page: ${JSON.stringify(await history.panel.getByRole("alert").allInnerTexts())}`,
+	);
+};
+
+/** What the Activity panel in the app's bar says: the connections, what is running, the newest problems. */
+const activity = async () => {
+	await goTo(page, "/");
+	const panel = await new LighthousePage(page).openTaskManager();
+	await settle(page);
+	const text = oneLine(await panel.innerText());
+	keep(text);
+	say(`  screen, the Activity panel: ${text.slice(0, 500)}`);
+};
+
 const steps = {
+	activity,
+	whatTheTrackersAre,
+	fieldsPerSignIn,
+	checkNewConnection,
+	createUnit,
+	refreshHistory,
 	createThroughForm,
 	everything: async ({ what }) => everything(what),
 	unitSettings,
@@ -233,12 +359,21 @@ const steps = {
 		await page.keyboard.press("Tab");
 	},
 	openBoards: async ({ tracker }) => {
-		await settings.selectWizard(tracker);
+		await settings.selectWizard(tracker, noun);
 		await settle(page);
+	},
+	pickerText: async () => {
+		const retry = (await board.retryButton.count()) > 0;
+		say(
+			`  screen, the picker: ${oneLine(await board.dialog.innerText())} (Retry offered: ${retry})`,
+		);
+		if (!retry) {
+			say(`    it offers: ${JSON.stringify(await board.offeredNames())}`);
+		}
 	},
 	offeredBoards: async () =>
 		say(
-			`  screen, boards offered: ${JSON.stringify(await board.offeredNames())}`,
+			`  screen, ${noun.toLowerCase()}s offered: ${JSON.stringify(await board.offeredNames())}`,
 		),
 	board: async ({ name }) => {
 		await board.selectByName(name);
@@ -271,6 +406,7 @@ for (const [what, given = {}] of details.steps) {
 			`  screen: the step ${what} ${JSON.stringify(given)} could not be done: ${stopped.message.split("\n")[0]}`,
 		);
 		await look("where it stopped");
+		process.exitCode = 1;
 		break;
 	}
 }

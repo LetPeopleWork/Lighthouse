@@ -235,6 +235,11 @@
       "name": "graphql-connections-show",
       "path": "Scripts/examine/bin/graphql-connections-show",
       "timeout": 1800
+    },
+    {
+      "name": "card-repositories-show",
+      "path": "Scripts/examine/bin/card-repositories-show",
+      "timeout": 1800
     }
   ],
   "build": "Scripts/examine/build-examine-commands"

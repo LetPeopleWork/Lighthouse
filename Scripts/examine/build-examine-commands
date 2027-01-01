@@ -2429,6 +2429,24 @@ python3 -B "$repo/Scripts/examine/graphql-connections-show.py" "$repo" "\${1:-}"
 EOF
 chmod +x "$out/graphql-connections-show"
 
+cat > "$out/card-repositories-show" <<EOF
+#!/usr/bin/env bash
+# Shows what a real Lighthouse does with a git repository that holds its items as cards (Kanban as Code). It starts its own
+# server with its own database and a git host with made-up cards, and removes them at the end.
+# Usage: card-repositories-show <topic>   (each topic takes one to five minutes; without a topic it says what each one shows)
+#   connect, refused, workflow, numbers, changes, failures, hidden, token, levels, unreadable, same-numbers, memory
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+export PATH="$node_bin:\$PATH"
+python3 -B "$repo/Scripts/examine/card-repositories-show.py" "$repo" "\${1:-}" 2>&1
+EOF
+chmod +x "$out/card-repositories-show"
+
 cat > "$out/graphql-flow-metrics-show" <<EOF
 #!/usr/bin/env bash
 # Asks a real Lighthouse with sign-in on for the flow metrics of units over GraphQL and prints what a caller gets back.
