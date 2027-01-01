@@ -497,14 +497,14 @@ describe("OverviewDashboard", () => {
 		expect(addPortfolioButton).toBeEnabled();
 	});
 
-	it("shows RBAC no-access guidance when enabled and no teams or portfolios are visible", async () => {
+	it("names every System Admin to contact when the reader has access to nothing", async () => {
 		const mockRbacService = createMockRbacService();
 		mockRbacService.getAuthorizationSummary = vi.fn().mockResolvedValue({
 			isRbacEnabled: true,
 			isSystemAdmin: false,
 			canCreateTeam: false,
 			canCreatePortfolio: false,
-			systemAdminDisplayNames: ["Admin User"],
+			systemAdminDisplayNames: ["Ada Admin", "Otto Owner"],
 		});
 
 		renderWithProviders(
@@ -514,8 +514,9 @@ describe("OverviewDashboard", () => {
 		);
 
 		await waitFor(() => {
-			expect(screen.getByTestId("rbac-no-access-alert")).toBeInTheDocument();
-			expect(screen.getByText(/Admin User/)).toBeInTheDocument();
+			expect(screen.getByTestId("rbac-no-access-alert")).toHaveTextContent(
+				"Contact Ada Admin, Otto Owner to request access.",
+			);
 		});
 	});
 

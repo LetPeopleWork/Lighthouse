@@ -367,3 +367,4 @@ Rigor `standard` for all five slices: Sonnet writes, Haiku reviews and examines.
   (the ServiceNow tables "project, portfolio and demand" keep their names).
   Other "'X' cannot be a refinement state: only To Do and Doing states can be chosen.", "That item is not in refinement.", "Excluded 3 items via the
   forecast filter" ("1 item"), "Without a license the CSV provider allows only 1. Use the licensed version for more."
+- S3: the overview's limit hint says the level's own word ("Free users can only create up to 3 teams"), with the sentence the create pages share.

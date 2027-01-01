@@ -79,3 +79,32 @@ Configs: `stryker.7034-s2.frontend.json` with `vitest.stryker.s2.mutation.ts`, `
 - `CreateUpperUnitWizard`: "Free users cannot create at this level" looks unreachable (see `resume.md`).
 - `useWords`: the check for a missing level ends in the same empty answer. `item` is proven by tests that this narrow run leaves out.
 - The neutral item words: the plural "items" and "has no default size" are not asserted by a test.
+
+## S3 (2027-01-01, on 5dcc15017; the kill round is in the commit that adds this section)
+
+Backend: N/A, because S3 changes no backend file.
+
+| Module | Score | Tested | Killed | Survived | No coverage |
+|---|---|---|---|---|---|
+| Shared components (`UpdateAllButton`, `OnboardingStepper`), after the kill round | **100 %** | 10 | 10 | 0 | 0 |
+| Level rules (`wordsOfLevel`) | **100 %** | 14 | 14 | 0 | 0 |
+| Reports | **90.0 %** | 10 | 9 | 1 | 0 |
+| Overview, after the kill round | **100 %** | 11 | 11 | 0 | 0 |
+| Settings pages | **100 %** | 16 | 16 | 0 | 0 |
+
+The first run scored 93.4 % (57 of 61) and took 6 min 12 s; shared components stood at 80 %.
+
+Config: `stryker.7034-s3.frontend.json` with `vitest.stryker.s3.mutation.ts`.
+
+### Closed by this pass
+
+- The label and the sentence of the onboarding step that adds a leaf unit.
+- Several System Admins are listed with a comma in the notice without access.
+
+### Accepted survivor
+
+- `useBulkCreation`: the tooltip of Create reports for a reader who may create is empty; a text there is not asserted.
+
+### Not mutated
+
+- `useWords` produced no mutant on the changed lines. `unitWords.enforcement.test.ts` is left out, because it reads the files Stryker has rewritten.

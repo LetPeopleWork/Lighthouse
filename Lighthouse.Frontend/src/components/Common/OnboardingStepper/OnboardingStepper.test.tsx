@@ -115,6 +115,14 @@ describe("OnboardingStepper", () => {
 			expect(screen.getByTestId("onboarding-cta")).toHaveTextContent(
 				"Add Squad",
 			);
+			expect(
+				screen.getByText("Add Squad", { selector: ".MuiStepLabel-label" }),
+			).toBeVisible();
+			expect(
+				screen.getByText(
+					"Configure a Squad to start tracking flow metrics and run manual forecasts.",
+				),
+			).toBeVisible();
 		});
 
 		it("asks for a unit on the level above, in its word, once a leaf unit exists", () => {
