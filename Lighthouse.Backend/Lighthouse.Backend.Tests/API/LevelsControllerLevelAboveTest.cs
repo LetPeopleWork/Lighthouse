@@ -76,6 +76,16 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task A_level_somebody_else_removed_first_is_answered_as_not_there_and_not_as_an_error()
+        {
+            levelAdministration.Setup(administration => administration.RemoveLevelAbove()).ReturnsAsync(new LevelWriteOutcome.NotFound());
+
+            var response = await Holding(Squads, Initiatives).RemoveLevel(2, CancellationToken.None);
+
+            ThenTheProblemIs(response.TheProblem(), "The level was not removed.", "There is no level above Squads to remove.");
+        }
+
+        [Test]
         public async Task Adding_a_level_before_the_levels_are_built_says_they_are_not_built_yet_and_nothing_is_tried()
         {
             var response = await NotBuiltYet().AddLevel(request: null, CancellationToken.None);
