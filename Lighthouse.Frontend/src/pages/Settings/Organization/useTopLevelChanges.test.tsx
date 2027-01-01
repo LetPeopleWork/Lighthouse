@@ -135,13 +135,7 @@ describe("useTopLevelChanges", () => {
 		],
 		[
 			"another refusal",
-			new ApiError(
-				409,
-				"changed",
-				undefined,
-				undefined,
-				"level-changed-meanwhile",
-			),
+			new ApiError(400, "changed", undefined, undefined, "NOT_ACCEPTED"),
 			0,
 		],
 		[

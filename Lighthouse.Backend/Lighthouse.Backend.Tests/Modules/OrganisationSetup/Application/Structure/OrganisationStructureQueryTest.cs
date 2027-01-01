@@ -281,7 +281,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Structu
                 [new UnitReadingNoTypes(LevelId.Team, 10, "Zed", 2), new UnitReadingNoTypes(LevelId.Team, 11, "Ann", 2), new UnitReadingNoTypes(LevelId.Team, 12, "Mid", 1)],
                 ConnectionMapping.From(2, new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = ["Epic"], [LevelId.Portfolio] = ["Epic"] }),
                 ConnectionMapping.From(1, new Dictionary<LevelId, IReadOnlyList<string>> { [LevelId.Team] = ["Epic", "Story"], [LevelId.Portfolio] = ["Epic", "Story"] }));
-            dismissalStore.Setup(store => store.All(It.IsAny<CancellationToken>())).ReturnsAsync(new[] { (1, "Epic") });
+            dismissalStore.Setup(store => store.All(It.IsAny<CancellationToken>())).ReturnsAsync(new[] { (1, "epic") });
 
             var notes = await Subject().UpgradeNotes(CancellationToken.None);
 

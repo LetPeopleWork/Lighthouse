@@ -190,13 +190,7 @@ describe("LevelsBox adding a level on top", () => {
 		levelService.addLevelOnTop = vi
 			.fn()
 			.mockRejectedValue(
-				new ApiError(
-					403,
-					NEEDS_PREMIUM,
-					undefined,
-					undefined,
-					"level-needs-premium",
-				),
+				new ApiError(403, NEEDS_PREMIUM, undefined, undefined, "NOT_PREMIUM"),
 			);
 		openTheLevelsBox(levelService);
 

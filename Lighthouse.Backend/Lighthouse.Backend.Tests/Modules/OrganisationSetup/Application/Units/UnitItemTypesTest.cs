@@ -63,6 +63,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Units
         {
             MappingIs(Filled("Story", "Bug"));
             var unit = Team("bug");
+            unit.NeedsItemTypes = true;
 
             var refusal = await Subject().NarrowToItsLevel(unit, CancellationToken.None);
 

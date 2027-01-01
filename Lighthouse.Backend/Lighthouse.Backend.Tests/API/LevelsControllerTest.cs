@@ -1,18 +1,18 @@
 using System.Reflection;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
-using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
-using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Tests.TestHelpers;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
+using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
-using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.API
 {
