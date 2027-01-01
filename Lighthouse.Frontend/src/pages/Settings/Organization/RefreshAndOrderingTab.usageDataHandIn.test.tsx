@@ -13,7 +13,6 @@ import { forgetWhatWasNoticed } from "../../../services/UsageData/usageDataBuffe
 import { useUsageDataEventDetector } from "../../../services/UsageData/usageDataEvents";
 import {
 	createMockApiServiceContext,
-	createMockBlackoutPeriodService,
 	createMockEncryptionService,
 	createMockLicensingService,
 	createMockOrganisationApi,
@@ -35,8 +34,6 @@ const TOKEN_STORAGE_KEY = "lighthouse:usagedata:consent";
 const mockOrganisationApi: IOrganisationApi = createMockOrganisationApi();
 
 const mockLicensingService = createMockLicensingService();
-
-const mockBlackoutPeriodService = createMockBlackoutPeriodService();
 
 const aBrowserThatAgreed: IUsageDataState = {
 	sending: true,
@@ -67,7 +64,6 @@ const renderTheSystemSettingsAsTheApplicationDoes = (
 	const context = createMockApiServiceContext({
 		organisationApi: mockOrganisationApi,
 		licensingService: mockLicensingService,
-		blackoutPeriodService: mockBlackoutPeriodService,
 		encryptionService: createMockEncryptionService(),
 		systemInfoService: createMockSystemInfoService(),
 		usageDataService,
@@ -143,7 +139,7 @@ describe("A behaviour setting switch, as this browser hands it in", () => {
 			isValid: true,
 			canUsePremiumFeatures: true,
 		});
-		mockBlackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
+		mockOrganisationApi.getBlackoutPeriods = vi.fn().mockResolvedValue([]);
 	});
 
 	afterEach(() => {

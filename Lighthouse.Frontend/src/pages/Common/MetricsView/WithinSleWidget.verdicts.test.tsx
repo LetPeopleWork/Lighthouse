@@ -25,7 +25,6 @@ import {
 } from "../../../tests/HeldMetricsService";
 import {
 	createMockApiServiceContext,
-	createMockBlackoutPeriodService,
 	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 
@@ -114,8 +113,7 @@ async function openTheFlowOverviewAnswering(info: IWithinSleInfo) {
 		`lighthouse:metrics:team:${team.id}:category`,
 		"flow-overview",
 	);
-	const blackoutPeriodService = createMockBlackoutPeriodService();
-	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
+	const organisationApi = createMockOrganisationApi();
 
 	render(
 		<ThemeProvider theme={createTheme()}>
@@ -127,8 +125,7 @@ async function openTheFlowOverviewAnswering(info: IWithinSleInfo) {
 				>
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
-							blackoutPeriodService,
-							organisationApi: createMockOrganisationApi(),
+							organisationApi,
 						})}
 					>
 						<BaseMetricsView

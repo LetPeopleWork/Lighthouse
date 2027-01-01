@@ -5,12 +5,14 @@ using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Lighthouse.Backend.API.Swagger;
 
 namespace Lighthouse.Backend.API
 {
     [Route("api/v1/blackout-periods")]
     [Route("api/latest/blackout-periods")]
     [ApiController]
+    [ReplacedByGraphQl]
     public class BlackoutPeriodsController(IBlackoutPeriodService blackoutPeriodService) : ControllerBase
     {
         private readonly IBlackoutPeriodService blackoutPeriodService = blackoutPeriodService ?? throw new ArgumentNullException(nameof(blackoutPeriodService));

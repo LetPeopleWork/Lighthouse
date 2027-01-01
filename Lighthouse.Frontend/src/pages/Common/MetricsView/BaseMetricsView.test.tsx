@@ -51,7 +51,6 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { BaseMetricsView } from "../../../tests/BaseMetricsViewOnService";
 import {
 	createMockApiServiceContext,
-	createMockBlackoutPeriodService,
 	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import { generateWorkItemMapForRunChart } from "../../../tests/TestDataProvider";
@@ -2165,9 +2164,6 @@ describe("BaseMetricsView component", () => {
 				},
 			]);
 
-			const blackoutPeriodService = createMockBlackoutPeriodService();
-			blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
-
 			const queryClient = new QueryClient({
 				defaultOptions: { queries: { retry: false } },
 			});
@@ -2178,7 +2174,6 @@ describe("BaseMetricsView component", () => {
 						<ApiServiceContext.Provider
 							value={createMockApiServiceContext({
 								organisationApi,
-								blackoutPeriodService,
 							})}
 						>
 							<TerminologyProvider>
@@ -2827,11 +2822,11 @@ describe("BaseMetricsView component", () => {
 	describe("category-scoped fetching (Bug #5571)", () => {
 		type TeamMock = ReturnType<typeof createMockMetricsService>;
 		type PortfolioMock = ReturnType<typeof createMockMetricsService>;
-		type BlackoutMock = ReturnType<typeof createMockBlackoutPeriodService>;
+		type BlackoutMock = ReturnType<typeof createMockOrganisationApi>;
 
 		const createBlackoutService = (): BlackoutMock => {
-			const service = createMockBlackoutPeriodService();
-			service.getAll = vi.fn().mockResolvedValue([]);
+			const service = createMockOrganisationApi();
+			service.getBlackoutPeriods = vi.fn().mockResolvedValue([]);
 			return service;
 		};
 
@@ -2881,7 +2876,7 @@ describe("BaseMetricsView component", () => {
 				<MemoryRouter>
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
-							blackoutPeriodService: blackout,
+							organisationApi: blackout,
 						})}
 					>
 						<BaseMetricsView
@@ -3007,7 +3002,7 @@ describe("BaseMetricsView component", () => {
 			"WIP over time": svc.getWorkInProgressOverTime,
 			"estimation vs cycle time": svc.getEstimationVsCycleTimeData,
 			"feature size estimation": svc.getFeatureSizeEstimation,
-			"blackout periods": blackout.getAll,
+			"blackout periods": blackout.getBlackoutPeriods,
 		});
 
 		const predictabilityFetches = (

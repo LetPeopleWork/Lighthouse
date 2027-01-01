@@ -76,8 +76,7 @@ const BlackoutSettings: React.FC<BlackoutSettingsProps> = ({
 	isPremium,
 	licenseUnknown,
 }) => {
-	const { blackoutPeriodService, recurringBlackoutRuleService } =
-		useContext(ApiServiceContext);
+	const { organisationApi } = useContext(ApiServiceContext);
 
 	const [periods, setPeriods] = useState<IBlackoutPeriod[]>([]);
 	const [rules, setRules] = useState<IRecurringBlackoutRule[]>([]);
@@ -105,14 +104,14 @@ const BlackoutSettings: React.FC<BlackoutSettingsProps> = ({
 	const [deleteRuleId, setDeleteRuleId] = useState<number | null>(null);
 
 	const fetchPeriods = useCallback(async () => {
-		const data = await blackoutPeriodService.getAll();
+		const data = await organisationApi.getBlackoutPeriods();
 		setPeriods(data);
-	}, [blackoutPeriodService]);
+	}, [organisationApi]);
 
 	const fetchRules = useCallback(async () => {
-		const data = await recurringBlackoutRuleService.getAll();
+		const data = await organisationApi.getRecurringBlackoutRules();
 		setRules(data);
-	}, [recurringBlackoutRuleService]);
+	}, [organisationApi]);
 
 	const fetchAll = useCallback(async () => {
 		setLoading(true);
@@ -178,9 +177,9 @@ const BlackoutSettings: React.FC<BlackoutSettingsProps> = ({
 				description: periodForm.description,
 			};
 			if (editingPeriod) {
-				await blackoutPeriodService.update(editingPeriod.id, payload);
+				await organisationApi.updateBlackoutPeriod(editingPeriod.id, payload);
 			} else {
-				await blackoutPeriodService.create(payload);
+				await organisationApi.createBlackoutPeriod(payload);
 			}
 			closePeriodDialog();
 			await fetchPeriods();
@@ -194,7 +193,7 @@ const BlackoutSettings: React.FC<BlackoutSettingsProps> = ({
 	const deletePeriod = async (id: number) => {
 		try {
 			setError(null);
-			await blackoutPeriodService.delete(id);
+			await organisationApi.deleteBlackoutPeriod(id);
 			setDeletePeriodId(null);
 			await fetchPeriods();
 		} catch {
@@ -260,9 +259,12 @@ const BlackoutSettings: React.FC<BlackoutSettingsProps> = ({
 				description: ruleForm.description,
 			};
 			if (editingRule) {
-				await recurringBlackoutRuleService.update(editingRule.id, payload);
+				await organisationApi.updateRecurringBlackoutRule(
+					editingRule.id,
+					payload,
+				);
 			} else {
-				await recurringBlackoutRuleService.create(payload);
+				await organisationApi.createRecurringBlackoutRule(payload);
 			}
 			closeRuleDialog();
 			await fetchRules();
@@ -278,7 +280,7 @@ const BlackoutSettings: React.FC<BlackoutSettingsProps> = ({
 	const deleteRule = async (id: number) => {
 		try {
 			setError(null);
-			await recurringBlackoutRuleService.delete(id);
+			await organisationApi.deleteRecurringBlackoutRule(id);
 			setDeleteRuleId(null);
 			await fetchRules();
 		} catch (error_) {

@@ -129,6 +129,8 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.Forecasting.Application.OutlookReason",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.SaveAdditionalFieldsField",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.SaveWriteBackMappingsField",
+            "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.BlackoutCalendarFields",
+            "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.ChangeBlackoutCalendarFields",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.DataFreshnessFields",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.OptionalFeatureFields",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.RefreshEveryUnitField",

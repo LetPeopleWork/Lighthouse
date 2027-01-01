@@ -23,7 +23,6 @@ import {
 } from "../../../tests/HeldMetricsService";
 import {
 	createMockApiServiceContext,
-	createMockBlackoutPeriodService,
 	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import {
@@ -316,8 +315,6 @@ function openTheDashboard(
 		`lighthouse:metrics:${owner}:${entity.id}:category`,
 		category,
 	);
-	const blackoutPeriodService = createMockBlackoutPeriodService();
-	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
 	const queryClient =
 		options.queryClient ??
 		new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -353,7 +350,6 @@ function openTheDashboard(
 				<QueryClientProvider client={queryClient}>
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
-							blackoutPeriodService,
 							organisationApi,
 						})}
 					>

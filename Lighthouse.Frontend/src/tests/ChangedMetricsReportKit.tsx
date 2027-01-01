@@ -77,6 +77,7 @@ type Changes = {
 const theDataOf = (stored: StoredReport | null, changes: Changes) => {
 	const { reports, reportCreation } = answers.list.data.unit;
 	return {
+		blackoutPeriods: [],
 		unit: {
 			...answers.templates.data.unit,
 			reportTemplates: offeringSettings(),

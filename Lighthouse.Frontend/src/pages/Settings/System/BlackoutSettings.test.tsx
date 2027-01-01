@@ -4,14 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
 import type { IRecurringBlackoutRule } from "../../../models/RecurringBlackoutRule";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IBlackoutPeriodService } from "../../../services/Api/BlackoutPeriodService";
-import type { IRecurringBlackoutRuleService } from "../../../services/Api/RecurringBlackoutRuleService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
-	createMockBlackoutPeriodService,
 	createMockOrganisationApi,
-	createMockRecurringBlackoutRuleService,
 } from "../../../tests/MockApiServiceProvider";
 import BlackoutSettings from "./BlackoutSettings";
 
@@ -39,14 +35,11 @@ const getMockRule = (
 });
 
 const renderComponent = (
-	periodService: IBlackoutPeriodService,
-	ruleService: IRecurringBlackoutRuleService,
+	organisationApi: ReturnType<typeof createMockOrganisationApi>,
 	isPremium = true,
 ) => {
 	const mockContext = createMockApiServiceContext({
-		blackoutPeriodService: periodService,
-		recurringBlackoutRuleService: ruleService,
-		organisationApi: createMockOrganisationApi(),
+		organisationApi,
 	});
 
 	const queryClient = new QueryClient({
@@ -74,10 +67,9 @@ describe("BlackoutSettings", () => {
 	});
 
 	it("shows a single empty-state row when both lists are empty", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
+		const organisationApi = createMockOrganisationApi();
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(
@@ -87,14 +79,15 @@ describe("BlackoutSettings", () => {
 	});
 
 	it("renders one-off periods and recurring rules in one merged table", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
-		periodService.getAll = vi
+		const organisationApi = createMockOrganisationApi();
+		organisationApi.getBlackoutPeriods = vi
 			.fn()
 			.mockResolvedValue([getMockPeriod({ description: "New Year" })]);
-		ruleService.getAll = vi.fn().mockResolvedValue([getMockRule()]);
+		organisationApi.getRecurringBlackoutRules = vi
+			.fn()
+			.mockResolvedValue([getMockRule()]);
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(screen.getByText("New Year")).toBeVisible();
@@ -112,12 +105,15 @@ describe("BlackoutSettings", () => {
 	});
 
 	it("disables both add buttons and hides row actions when not premium", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
-		periodService.getAll = vi.fn().mockResolvedValue([getMockPeriod()]);
-		ruleService.getAll = vi.fn().mockResolvedValue([getMockRule()]);
+		const organisationApi = createMockOrganisationApi();
+		organisationApi.getBlackoutPeriods = vi
+			.fn()
+			.mockResolvedValue([getMockPeriod()]);
+		organisationApi.getRecurringBlackoutRules = vi
+			.fn()
+			.mockResolvedValue([getMockRule()]);
 
-		renderComponent(periodService, ruleService, false);
+		renderComponent(organisationApi, false);
 
 		await waitFor(() => {
 			expect(screen.getByTestId("add-blackout-period-button")).toBeDisabled();
@@ -137,10 +133,9 @@ describe("BlackoutSettings", () => {
 	});
 
 	it("shows a single info alert about premium when not premium", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
+		const organisationApi = createMockOrganisationApi();
 
-		renderComponent(periodService, ruleService, false);
+		renderComponent(organisationApi, false);
 
 		await waitFor(() => {
 			expect(screen.getByText(/requires a premium license/)).toBeVisible();
@@ -148,9 +143,8 @@ describe("BlackoutSettings", () => {
 	});
 
 	it("creates a one-off blackout period through the add dialog", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
-		periodService.create = vi.fn().mockResolvedValue(
+		const organisationApi = createMockOrganisationApi();
+		organisationApi.createBlackoutPeriod = vi.fn().mockResolvedValue(
 			getMockPeriod({
 				id: 2,
 				start: "2026-04-10",
@@ -159,7 +153,7 @@ describe("BlackoutSettings", () => {
 			}),
 		);
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(
@@ -194,7 +188,7 @@ describe("BlackoutSettings", () => {
 		fireEvent.click(screen.getByTestId("save-blackout-period"));
 
 		await waitFor(() => {
-			expect(periodService.create).toHaveBeenCalledWith({
+			expect(organisationApi.createBlackoutPeriod).toHaveBeenCalledWith({
 				start: "2026-04-10",
 				end: "2026-04-15",
 				description: "Spring break",
@@ -203,10 +197,9 @@ describe("BlackoutSettings", () => {
 	});
 
 	it("requires both dates before creating a one-off period", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
+		const organisationApi = createMockOrganisationApi();
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(
@@ -228,21 +221,20 @@ describe("BlackoutSettings", () => {
 			).toBeVisible();
 		});
 
-		expect(periodService.create).not.toHaveBeenCalled();
+		expect(organisationApi.createBlackoutPeriod).not.toHaveBeenCalled();
 	});
 
 	it("refetches and renders the new period row after creating it", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
-		periodService.getAll = vi
+		const organisationApi = createMockOrganisationApi();
+		organisationApi.getBlackoutPeriods = vi
 			.fn()
 			.mockResolvedValueOnce([])
 			.mockResolvedValueOnce([
 				getMockPeriod({ id: 2, description: "Spring break" }),
 			]);
-		periodService.create = vi.fn().mockResolvedValue(undefined);
+		organisationApi.createBlackoutPeriod = vi.fn().mockResolvedValue(undefined);
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(
@@ -274,20 +266,19 @@ describe("BlackoutSettings", () => {
 			expect(screen.getByTestId("blackout-period-row-2")).toBeVisible();
 		});
 		expect(screen.getByText("Spring break")).toBeVisible();
-		expect(periodService.getAll).toHaveBeenCalledTimes(2);
+		expect(organisationApi.getBlackoutPeriods).toHaveBeenCalledTimes(2);
 	});
 
 	it("prefills the edit dialog and updates the period with its id", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
-		periodService.getAll = vi
+		const organisationApi = createMockOrganisationApi();
+		organisationApi.getBlackoutPeriods = vi
 			.fn()
 			.mockResolvedValue([
 				getMockPeriod({ id: 7, start: "2026-03-01", end: "2026-03-05" }),
 			]);
-		periodService.update = vi.fn().mockResolvedValue(undefined);
+		organisationApi.updateBlackoutPeriod = vi.fn().mockResolvedValue(undefined);
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(screen.getByTestId("edit-blackout-7")).toBeVisible();
@@ -315,21 +306,20 @@ describe("BlackoutSettings", () => {
 		fireEvent.click(screen.getByTestId("save-blackout-period"));
 
 		await waitFor(() => {
-			expect(periodService.update).toHaveBeenCalledWith(7, {
+			expect(organisationApi.updateBlackoutPeriod).toHaveBeenCalledWith(7, {
 				start: "2026-03-01",
 				end: "2026-03-10",
 				description: "New Year",
 			});
 		});
-		expect(periodService.create).not.toHaveBeenCalled();
+		expect(organisationApi.createBlackoutPeriod).not.toHaveBeenCalled();
 	});
 
 	it("shows the fallback message when a period save throws a non-Error", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
-		periodService.create = vi.fn().mockRejectedValue("boom");
+		const organisationApi = createMockOrganisationApi();
+		organisationApi.createBlackoutPeriod = vi.fn().mockRejectedValue("boom");
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(
@@ -363,10 +353,9 @@ describe("BlackoutSettings", () => {
 	});
 
 	it("validates the one-off period start is on or before end", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
+		const organisationApi = createMockOrganisationApi();
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(
@@ -402,16 +391,17 @@ describe("BlackoutSettings", () => {
 			).toBeVisible();
 		});
 
-		expect(periodService.create).not.toHaveBeenCalled();
+		expect(organisationApi.createBlackoutPeriod).not.toHaveBeenCalled();
 	});
 
 	it("deletes a one-off period after confirmation", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
-		periodService.getAll = vi.fn().mockResolvedValue([getMockPeriod()]);
-		periodService.delete = vi.fn().mockResolvedValue(undefined);
+		const organisationApi = createMockOrganisationApi();
+		organisationApi.getBlackoutPeriods = vi
+			.fn()
+			.mockResolvedValue([getMockPeriod()]);
+		organisationApi.deleteBlackoutPeriod = vi.fn().mockResolvedValue(undefined);
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(screen.getByText("New Year")).toBeVisible();
@@ -430,17 +420,18 @@ describe("BlackoutSettings", () => {
 		fireEvent.click(screen.getByTestId("confirm-delete-blackout"));
 
 		await waitFor(() => {
-			expect(periodService.delete).toHaveBeenCalledWith(1);
+			expect(organisationApi.deleteBlackoutPeriod).toHaveBeenCalledWith(1);
 		});
 	});
 
 	it("does not delete a one-off period when the dialog is cancelled", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
-		periodService.getAll = vi.fn().mockResolvedValue([getMockPeriod()]);
-		periodService.delete = vi.fn().mockResolvedValue(undefined);
+		const organisationApi = createMockOrganisationApi();
+		organisationApi.getBlackoutPeriods = vi
+			.fn()
+			.mockResolvedValue([getMockPeriod()]);
+		organisationApi.deleteBlackoutPeriod = vi.fn().mockResolvedValue(undefined);
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(screen.getByText("New Year")).toBeVisible();
@@ -465,15 +456,16 @@ describe("BlackoutSettings", () => {
 				),
 			).not.toBeInTheDocument();
 		});
-		expect(periodService.delete).not.toHaveBeenCalled();
+		expect(organisationApi.deleteBlackoutPeriod).not.toHaveBeenCalled();
 	});
 
 	it("creates a recurring rule with the toggled weekdays and null open end", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
-		ruleService.create = vi.fn().mockResolvedValue(undefined);
+		const organisationApi = createMockOrganisationApi();
+		organisationApi.createRecurringBlackoutRule = vi
+			.fn()
+			.mockResolvedValue(undefined);
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(
@@ -511,7 +503,7 @@ describe("BlackoutSettings", () => {
 		fireEvent.click(screen.getByTestId("save-recurring-blackout-rule"));
 
 		await waitFor(() => {
-			expect(ruleService.create).toHaveBeenCalledWith({
+			expect(organisationApi.createRecurringBlackoutRule).toHaveBeenCalledWith({
 				weekdays: ["Monday", "Friday"],
 				intervalWeeks: 3,
 				start: "2026-02-02",
@@ -522,10 +514,9 @@ describe("BlackoutSettings", () => {
 	});
 
 	it("validates the recurring rule end is on or after start", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
+		const organisationApi = createMockOrganisationApi();
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(
@@ -560,13 +551,12 @@ describe("BlackoutSettings", () => {
 				screen.getByText("Start date must be on or before end date."),
 			).toBeVisible();
 		});
-		expect(ruleService.create).not.toHaveBeenCalled();
+		expect(organisationApi.createRecurringBlackoutRule).not.toHaveBeenCalled();
 	});
 
 	it("prefills the recurring edit dialog and updates the rule with its id", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
-		ruleService.getAll = vi.fn().mockResolvedValue([
+		const organisationApi = createMockOrganisationApi();
+		organisationApi.getRecurringBlackoutRules = vi.fn().mockResolvedValue([
 			getMockRule({
 				id: 9,
 				weekdays: ["Monday"],
@@ -576,9 +566,11 @@ describe("BlackoutSettings", () => {
 				description: "Quarterly",
 			}),
 		]);
-		ruleService.update = vi.fn().mockResolvedValue(undefined);
+		organisationApi.updateRecurringBlackoutRule = vi
+			.fn()
+			.mockResolvedValue(undefined);
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(screen.getByTestId("edit-recurring-blackout-9")).toBeVisible();
@@ -613,22 +605,24 @@ describe("BlackoutSettings", () => {
 		fireEvent.click(screen.getByTestId("save-recurring-blackout-rule"));
 
 		await waitFor(() => {
-			expect(ruleService.update).toHaveBeenCalledWith(9, {
-				weekdays: ["Monday", "Tuesday"],
-				intervalWeeks: 2,
-				start: "2026-01-05",
-				end: "2026-12-31",
-				description: "Quarterly",
-			});
+			expect(organisationApi.updateRecurringBlackoutRule).toHaveBeenCalledWith(
+				9,
+				{
+					weekdays: ["Monday", "Tuesday"],
+					intervalWeeks: 2,
+					start: "2026-01-05",
+					end: "2026-12-31",
+					description: "Quarterly",
+				},
+			);
 		});
-		expect(ruleService.create).not.toHaveBeenCalled();
+		expect(organisationApi.createRecurringBlackoutRule).not.toHaveBeenCalled();
 	});
 
 	it("requires at least one weekday before creating a recurring rule", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
+		const organisationApi = createMockOrganisationApi();
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(
@@ -658,17 +652,16 @@ describe("BlackoutSettings", () => {
 			).toBeVisible();
 		});
 
-		expect(ruleService.create).not.toHaveBeenCalled();
+		expect(organisationApi.createRecurringBlackoutRule).not.toHaveBeenCalled();
 	});
 
 	it("surfaces the backend message when a recurring rule save fails", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
-		ruleService.create = vi
+		const organisationApi = createMockOrganisationApi();
+		organisationApi.createRecurringBlackoutRule = vi
 			.fn()
 			.mockRejectedValue(new Error("At least one weekday must be selected."));
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(
@@ -702,12 +695,15 @@ describe("BlackoutSettings", () => {
 	});
 
 	it("deletes a recurring rule after confirmation", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
-		ruleService.getAll = vi.fn().mockResolvedValue([getMockRule()]);
-		ruleService.delete = vi.fn().mockResolvedValue(undefined);
+		const organisationApi = createMockOrganisationApi();
+		organisationApi.getRecurringBlackoutRules = vi
+			.fn()
+			.mockResolvedValue([getMockRule()]);
+		organisationApi.deleteRecurringBlackoutRule = vi
+			.fn()
+			.mockResolvedValue(undefined);
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		await waitFor(() => {
 			expect(screen.getByTestId("recurring-blackout-row-1")).toBeVisible();
@@ -726,16 +722,19 @@ describe("BlackoutSettings", () => {
 		fireEvent.click(screen.getByTestId("confirm-delete-recurring-blackout"));
 
 		await waitFor(() => {
-			expect(ruleService.delete).toHaveBeenCalledWith(1);
+			expect(organisationApi.deleteRecurringBlackoutRule).toHaveBeenCalledWith(
+				1,
+			);
 		});
 	});
 
 	it("renders and dismisses the load-error alert when fetching fails", async () => {
-		const periodService = createMockBlackoutPeriodService();
-		const ruleService = createMockRecurringBlackoutRuleService();
-		periodService.getAll = vi.fn().mockRejectedValue(new Error("network down"));
+		const organisationApi = createMockOrganisationApi();
+		organisationApi.getBlackoutPeriods = vi
+			.fn()
+			.mockRejectedValue(new Error("network down"));
 
-		renderComponent(periodService, ruleService);
+		renderComponent(organisationApi);
 
 		const alert = await screen.findByText(
 			"Failed to load blackout periods or recurring rules",

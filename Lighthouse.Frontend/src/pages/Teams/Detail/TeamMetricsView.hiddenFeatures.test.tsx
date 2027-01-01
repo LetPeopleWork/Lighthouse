@@ -25,7 +25,6 @@ import {
 } from "../../../tests/HeldMetricsService";
 import {
 	createMockApiServiceContext,
-	createMockBlackoutPeriodService,
 	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import {
@@ -195,8 +194,6 @@ async function whenTheMetricsAreOpened(
 			value,
 		})),
 	);
-	const blackoutPeriodService = createMockBlackoutPeriodService();
-	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
 	const teamMetricsService = theTeamsMetrics();
 	flowMetricsComeFrom(teamMetricsService);
 	render(
@@ -208,7 +205,6 @@ async function whenTheMetricsAreOpened(
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
 					organisationApi,
-					blackoutPeriodService,
 				})}
 			>
 				<TerminologyProvider>

@@ -12,7 +12,7 @@ import {
 	queriesStateOf,
 } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
-import type { IBlackoutPeriodService } from "../../../../services/Api/BlackoutPeriodService";
+import type { IOrganisationApi } from "../../../organisation";
 import { blackoutPeriodsRead } from "../../reads/blackoutPeriodsRead";
 import { closedItemsRead } from "../../reads/closedItemsRead";
 import { cycleTimeOutliersRead } from "../../reads/cycleTimeOutliersRead";
@@ -25,9 +25,7 @@ import { closedCycleTimesOf } from "../itemLists";
 import type { ChartView } from "../standAloneChart";
 import { useChosenCycleTime } from "./useChosenCycleTime";
 
-export const cycleTimeScatterplotReads = (
-	blackoutPeriods: IBlackoutPeriodService,
-) =>
+export const cycleTimeScatterplotReads = (blackoutPeriods: IOrganisationApi) =>
 	[
 		closedItemsRead(),
 		cycleTimePercentilesRead(),
@@ -76,13 +74,13 @@ export function useCycleTimeScatterplot(
 	settings: CycleTimeScatterplotSettings,
 ): ChartView {
 	const { definitionId } = settings;
-	const { blackoutPeriodService } = useContext(ApiServiceContext);
+	const { organisationApi } = useContext(ApiServiceContext);
 	const terms = useRagTerms();
 	const closed = useMetricRead(closedItemsRead(), unit, range);
 	const percentiles = useMetricRead(cycleTimePercentilesRead(), unit, range);
 	// Without the blackout periods the chart marks none, which is still worth showing.
 	const blackouts = forgiven(
-		useMetricRead(blackoutPeriodsRead(blackoutPeriodService), unit, range),
+		useMetricRead(blackoutPeriodsRead(organisationApi), unit, range),
 		NO_BLACKOUTS,
 	);
 	const outliers = useMetricRead(

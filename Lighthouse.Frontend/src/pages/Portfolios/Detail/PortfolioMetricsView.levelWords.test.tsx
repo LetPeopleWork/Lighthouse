@@ -12,7 +12,6 @@ import { flowMetricsComeFrom } from "../../../tests/flowMetricsFromService";
 import { createHeldMetricsService } from "../../../tests/HeldMetricsService";
 import {
 	createMockApiServiceContext,
-	createMockBlackoutPeriodService,
 	createMockLevelService,
 	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
@@ -111,8 +110,6 @@ const openTheMetricsTab = (
 	levelService.getLevels = vi.fn().mockResolvedValue(RENAMED_LEVELS);
 	const organisationApi = createMockOrganisationApi();
 	organisationApi.getTerminology = vi.fn().mockResolvedValue(RENAMED_TERMS);
-	const blackoutPeriodService = createMockBlackoutPeriodService();
-	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
 	const held = createHeldMetricsService("portfolio");
 	flowMetricsComeFrom({
 		...held.service,
@@ -128,9 +125,8 @@ const openTheMetricsTab = (
 			>
 				<ApiServiceContext.Provider
 					value={createMockApiServiceContext({
-						blackoutPeriodService,
-						levelService,
 						organisationApi,
+						levelService,
 					})}
 				>
 					<TerminologyProvider>

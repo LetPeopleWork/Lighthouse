@@ -4,6 +4,7 @@ using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 
 namespace Lighthouse.Backend.API
@@ -11,6 +12,7 @@ namespace Lighthouse.Backend.API
     [Route("api/v1/recurring-blackout-rules")]
     [Route("api/latest/recurring-blackout-rules")]
     [ApiController]
+    [ReplacedByGraphQl]
     public class RecurringBlackoutRulesController(IRecurringBlackoutRuleService recurringBlackoutRuleService) : ControllerBase
     {
         private readonly IRecurringBlackoutRuleService recurringBlackoutRuleService = recurringBlackoutRuleService ?? throw new ArgumentNullException(nameof(recurringBlackoutRuleService));

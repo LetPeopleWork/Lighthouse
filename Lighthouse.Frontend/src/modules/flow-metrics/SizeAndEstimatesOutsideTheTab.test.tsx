@@ -12,6 +12,7 @@ import {
 	getApiServices,
 } from "../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../tests/actAndSettle";
+import { asksForBlackoutDays } from "../../tests/blackoutDaysAsked";
 import {
 	type Answers,
 	answerTo,
@@ -169,12 +170,12 @@ const theServerAnswers = (
 ) =>
 	server.mockImplementation(async (config: InternalAxiosRequestConfig) => {
 		const answered = async () => {
+			if (asksForBlackoutDays(config)) return { data: { blackoutPeriods: [] } };
 			if (isAQuestion(config)) {
 				const question = questionIn(config);
 				await reply(question);
 				return answerTo(question, answers(question.variables.level as number));
 			}
-			if (config.url?.endsWith("/blackout-periods")) return [];
 			if (config.url?.includes("/features")) return [];
 			const id = Number(
 				/\/(?:teams|portfolios|units)\/(\d+)/.exec(config.url ?? "")?.[1],

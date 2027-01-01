@@ -21,6 +21,7 @@ import {
 	getApiServices,
 } from "../../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../../tests/actAndSettle";
+import { asksForBlackoutDays } from "../../../tests/blackoutDaysAsked";
 import {
 	type Answers,
 	answerTo,
@@ -159,6 +160,8 @@ const theServerTakes = async (config: InternalAxiosRequestConfig) => {
 		headers: {},
 		config,
 	});
+	if (asksForBlackoutDays(config))
+		return respond({ data: { blackoutPeriods: [] } });
 	if (config.url?.endsWith("/graphql")) {
 		const question = {
 			...questionIn(config),
@@ -174,7 +177,6 @@ const theServerTakes = async (config: InternalAxiosRequestConfig) => {
 			),
 		);
 	}
-	if (config.url?.endsWith("/blackout-periods")) return respond([]);
 	if (config.url?.includes("/features")) return respond([]);
 	if (config.url?.includes("/metrics/")) {
 		restCalls.push(config.url);

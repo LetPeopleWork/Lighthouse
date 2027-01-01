@@ -26,10 +26,10 @@ export const KeptReads = ({
 	children,
 }: KeptReadsProps) => {
 	const [lastAnswers] = useState(() => new LastAnswers());
-	const { blackoutPeriodService } = useContext(ApiServiceContext);
+	const { organisationApi } = useContext(ApiServiceContext);
 	const reads = readsOfCategories(categories, unit, {
 		percentilesDefinitionId,
-		blackoutPeriodService,
+		organisationApi,
 	});
 	const kept = useQueries({
 		queries: reads.map((read) => read.live(unit, range)),

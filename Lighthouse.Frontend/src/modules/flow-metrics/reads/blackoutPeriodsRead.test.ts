@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import type { IBlackoutPeriodService } from "../../../services/Api/BlackoutPeriodService";
 import { january, leafUnit } from "../../../tests/flowMetricsHarness";
+import type { IOrganisationApi } from "../../organisation";
 import { blackoutPeriodsRead } from "./blackoutPeriodsRead";
 
-const service = (getAll: IBlackoutPeriodService["getAll"]) =>
-	({ getAll }) as IBlackoutPeriodService;
+const service = (getAll: IOrganisationApi["getBlackoutPeriods"]) =>
+	({ getBlackoutPeriods: getAll }) as unknown as IOrganisationApi;
 
 describe("The read of the blackout periods", () => {
 	// The older answer a chart dims is kept under the read itself.

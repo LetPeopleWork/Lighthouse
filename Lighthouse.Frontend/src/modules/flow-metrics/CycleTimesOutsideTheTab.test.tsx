@@ -20,6 +20,7 @@ import {
 	getApiServices,
 } from "../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../tests/actAndSettle";
+import { asksForBlackoutDays } from "../../tests/blackoutDaysAsked";
 import { lightTheme } from "../../utils/theme/appThemes";
 import sample from "./samples/cycle-times-answers.json";
 
@@ -264,14 +265,14 @@ const theServerAnswers = (
 ) =>
 	server.mockImplementation(async (config: InternalAxiosRequestConfig) => {
 		const answered = async () => {
+			if (asksForBlackoutDays(config))
+				return { data: { blackoutPeriods: await readBlackoutPeriods() } };
 			if (isAQuestion(config)) {
 				const question = questionIn(config);
 				const source = { unit: { flowMetrics: await reply(question) } };
 				const { document } = question;
 				return { data: askedOf(source, topFieldsOf(document), question) };
 			}
-			if (config.url?.endsWith("/blackout-periods"))
-				return readBlackoutPeriods();
 			return config.url?.endsWith("/settings") ? settings : unit;
 		};
 		return {
@@ -326,7 +327,7 @@ const theFrame = () =>
 
 const theQuestionsAsked = () =>
 	server.mock.calls
-		.filter(([config]) => isAQuestion(config))
+		.filter(([config]) => isAQuestion(config) && !asksForBlackoutDays(config))
 		.map(([config]) => questionIn(config));
 const partsAsked = () => [
 	...new Set(

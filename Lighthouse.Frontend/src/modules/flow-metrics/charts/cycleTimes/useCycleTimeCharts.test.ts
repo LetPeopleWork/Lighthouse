@@ -634,7 +634,7 @@ describe("The scatterplot whose blackout periods cannot be read", () => {
 		theServerAnswers();
 		const { result } = renderHook(() => scatterplot({}), {
 			wrapper: surroundings(undefined, {
-				blackoutPeriodService: { getAll: theServerIsGone } as never,
+				organisationApi: { getBlackoutPeriods: theServerIsGone } as never,
 			}),
 		});
 

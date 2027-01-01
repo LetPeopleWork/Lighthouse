@@ -21,11 +21,9 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
-	createMockBlackoutPeriodService,
 	createMockLicensingService,
 	createMockOrganisationApi,
 	createMockRbacService,
-	createMockRecurringBlackoutRuleService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import { settingsRoutes } from "../settingsRoutes";
@@ -200,8 +198,6 @@ const openSettingsAt = (address: string, instance: Instance) => {
 				rbacService,
 				organisationApi,
 				licensingService,
-				blackoutPeriodService: createMockBlackoutPeriodService(),
-				recurringBlackoutRuleService: createMockRecurringBlackoutRuleService(),
 			})}
 		>
 			<TerminologyProvider>

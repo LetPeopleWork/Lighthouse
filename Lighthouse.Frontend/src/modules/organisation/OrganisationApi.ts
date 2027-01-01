@@ -1,6 +1,20 @@
 import type { ILevelDataFreshness } from "../../models/AppSettings/DataFreshness";
+import type { IBlackoutPeriod } from "../../models/BlackoutPeriod";
 import type { IOptionalFeature } from "../../models/OptionalFeatures/OptionalFeature";
+import type { IRecurringBlackoutRule } from "../../models/RecurringBlackoutRule";
 import type { ITerminology } from "../../models/Terminology";
+import {
+	type BlackoutPeriodEntry,
+	createBlackoutPeriod,
+	createRecurringBlackoutRule,
+	deleteBlackoutPeriod,
+	deleteRecurringBlackoutRule,
+	type RecurringBlackoutRuleEntry,
+	readBlackoutPeriods,
+	readRecurringBlackoutRules,
+	updateBlackoutPeriod,
+	updateRecurringBlackoutRule,
+} from "./calendar/blackoutCalendarOperations";
 import {
 	readDataFreshness,
 	setDataFreshness,
@@ -23,6 +37,17 @@ export interface IOrganisationApi {
 	getDataFreshness(): Promise<ILevelDataFreshness[]>;
 	setDataFreshness(freshness: ILevelDataFreshness): Promise<void>;
 	refreshEveryUnit(): Promise<void>;
+	getBlackoutPeriods(): Promise<IBlackoutPeriod[]>;
+	createBlackoutPeriod(period: BlackoutPeriodEntry): Promise<void>;
+	updateBlackoutPeriod(id: number, period: BlackoutPeriodEntry): Promise<void>;
+	deleteBlackoutPeriod(id: number): Promise<void>;
+	getRecurringBlackoutRules(): Promise<IRecurringBlackoutRule[]>;
+	createRecurringBlackoutRule(rule: RecurringBlackoutRuleEntry): Promise<void>;
+	updateRecurringBlackoutRule(
+		id: number,
+		rule: RecurringBlackoutRuleEntry,
+	): Promise<void>;
+	deleteRecurringBlackoutRule(id: number): Promise<void>;
 }
 
 export class OrganisationApi implements IOrganisationApi {
@@ -52,5 +77,40 @@ export class OrganisationApi implements IOrganisationApi {
 
 	refreshEveryUnit(): Promise<void> {
 		return refreshEveryUnit();
+	}
+
+	getBlackoutPeriods(): Promise<IBlackoutPeriod[]> {
+		return readBlackoutPeriods();
+	}
+
+	createBlackoutPeriod(period: BlackoutPeriodEntry): Promise<void> {
+		return createBlackoutPeriod(period);
+	}
+
+	updateBlackoutPeriod(id: number, period: BlackoutPeriodEntry): Promise<void> {
+		return updateBlackoutPeriod(id, period);
+	}
+
+	deleteBlackoutPeriod(id: number): Promise<void> {
+		return deleteBlackoutPeriod(id);
+	}
+
+	getRecurringBlackoutRules(): Promise<IRecurringBlackoutRule[]> {
+		return readRecurringBlackoutRules();
+	}
+
+	createRecurringBlackoutRule(rule: RecurringBlackoutRuleEntry): Promise<void> {
+		return createRecurringBlackoutRule(rule);
+	}
+
+	updateRecurringBlackoutRule(
+		id: number,
+		rule: RecurringBlackoutRuleEntry,
+	): Promise<void> {
+		return updateRecurringBlackoutRule(id, rule);
+	}
+
+	deleteRecurringBlackoutRule(id: number): Promise<void> {
+		return deleteRecurringBlackoutRule(id);
 	}
 }

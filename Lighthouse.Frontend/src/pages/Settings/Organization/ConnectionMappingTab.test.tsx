@@ -16,12 +16,10 @@ import type { IConnectionMappingService } from "../../../services/Api/Connection
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
-	createMockBlackoutPeriodService,
 	createMockConnectionMappingService,
 	createMockLicensingService,
 	createMockOrganisationApi,
 	createMockRbacService,
-	createMockRecurringBlackoutRuleService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import { settingsRoutes } from "../settingsRoutes";
@@ -179,8 +177,6 @@ const openConnectionMapping = (
 					getLevels: vi.fn().mockResolvedValue(squadsAndInitiatives()),
 				},
 				licensingService: createMockLicensingService(),
-				blackoutPeriodService: createMockBlackoutPeriodService(),
-				recurringBlackoutRuleService: createMockRecurringBlackoutRuleService(),
 			})}
 		>
 			<TerminologyProvider>

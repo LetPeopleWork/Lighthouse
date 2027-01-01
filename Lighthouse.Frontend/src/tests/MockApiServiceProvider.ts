@@ -3,7 +3,6 @@ import type { IConnectionsApi } from "../modules/connections/ConnectionsApi";
 import type { IOrganisationApi } from "../modules/organisation";
 import type { IApiKeyService } from "../services/Api/ApiKeyService";
 import type { IApiServiceContext } from "../services/Api/ApiServiceContext";
-import type { IBlackoutPeriodService } from "../services/Api/BlackoutPeriodService";
 import type { IConnectionMappingService } from "../services/Api/ConnectionMappingService";
 import type { IDeliveryService } from "../services/Api/DeliveryService";
 import type { IEncryptionService } from "../services/Api/EncryptionService";
@@ -13,7 +12,6 @@ import type { ILicensingService } from "../services/Api/LicensingService";
 import type { ILogService } from "../services/Api/LogService";
 import type { IPortfolioService } from "../services/Api/PortfolioService";
 import type { IRbacService } from "../services/Api/RbacService";
-import type { IRecurringBlackoutRuleService } from "../services/Api/RecurringBlackoutRuleService";
 import type { ISuggestionService } from "../services/Api/SuggestionService";
 import type { ISurveyNudgeService } from "../services/Api/SurveyNudgeService";
 import type { ISystemInfoService } from "../services/Api/SystemInfoService";
@@ -90,7 +88,7 @@ export const createMockApiServiceContext = (
 		// renders is a section nothing covers.
 		logService: createMockLogService(),
 		portfolioService: null as unknown as IApiServiceContext["portfolioService"],
-		organisationApi: null as unknown as IApiServiceContext["organisationApi"],
+		organisationApi: createMockOrganisationApi(),
 		teamService: null as unknown as IApiServiceContext["teamService"],
 		unitService: unitServiceOverTheOldOnes(overrides),
 		versionService: null as unknown as IApiServiceContext["versionService"],
@@ -105,9 +103,6 @@ export const createMockApiServiceContext = (
 		deliveryService: createMockDeliveryService(),
 		systemInfoService: createMockSystemInfoService(),
 		surveyNudgeService: createMockSurveyNudgeService(),
-		blackoutPeriodService: createMockBlackoutPeriodService(),
-		recurringBlackoutRuleService:
-			null as unknown as IApiServiceContext["recurringBlackoutRuleService"],
 		databaseManagementService:
 			null as unknown as IApiServiceContext["databaseManagementService"],
 		encryptionService: createMockEncryptionService(),
@@ -276,6 +271,14 @@ export const createMockOrganisationApi = (): Mocked<IOrganisationApi> => ({
 	getDataFreshness: vi.fn().mockResolvedValue([]),
 	setDataFreshness: vi.fn(),
 	refreshEveryUnit: vi.fn(),
+	getBlackoutPeriods: vi.fn().mockResolvedValue([]),
+	createBlackoutPeriod: vi.fn(),
+	updateBlackoutPeriod: vi.fn(),
+	deleteBlackoutPeriod: vi.fn(),
+	getRecurringBlackoutRules: vi.fn().mockResolvedValue([]),
+	createRecurringBlackoutRule: vi.fn(),
+	updateRecurringBlackoutRule: vi.fn(),
+	deleteRecurringBlackoutRule: vi.fn(),
 });
 
 export const createMockSuggestionService = (): ISuggestionService => {
@@ -497,19 +500,6 @@ export const createMockSurveyNudgeService = (): ISurveyNudgeService => {
 		recordAction: vi.fn().mockResolvedValue(undefined),
 	};
 };
-
-const createMockCrudService = () => ({
-	getAll: vi.fn().mockResolvedValue([]),
-	create: vi.fn(),
-	update: vi.fn(),
-	delete: vi.fn(),
-});
-
-export const createMockBlackoutPeriodService = (): IBlackoutPeriodService =>
-	createMockCrudService();
-
-export const createMockRecurringBlackoutRuleService =
-	(): IRecurringBlackoutRuleService => createMockCrudService();
 
 export const createMockApiKeyService = (): IApiKeyService => {
 	return {

@@ -14,7 +14,6 @@ import { BaseMetricsView } from "../../../tests/BaseMetricsViewOnService";
 import { createHeldMetricsService } from "../../../tests/HeldMetricsService";
 import {
 	createMockApiServiceContext,
-	createMockBlackoutPeriodService,
 	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import { COULD_NOT_LOAD_MESSAGE } from "./WidgetShell";
@@ -211,8 +210,7 @@ function openPredictability(): void {
 		`lighthouse:metrics:team:${team.id}:category`,
 		"predictability",
 	);
-	const blackoutPeriodService = createMockBlackoutPeriodService();
-	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
+	const organisationApi = createMockOrganisationApi();
 
 	render(
 		<ThemeProvider theme={createTheme()}>
@@ -224,8 +222,7 @@ function openPredictability(): void {
 				>
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
-							blackoutPeriodService,
-							organisationApi: createMockOrganisationApi(),
+							organisationApi,
 						})}
 					>
 						<BaseMetricsView

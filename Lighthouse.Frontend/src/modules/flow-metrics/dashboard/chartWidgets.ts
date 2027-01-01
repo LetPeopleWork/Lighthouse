@@ -3,7 +3,7 @@ import {
 	getWidgetsForCategory,
 	type WidgetKey,
 } from "../../../pages/Common/MetricsView/categoryMetadata";
-import type { IBlackoutPeriodService } from "../../../services/Api/BlackoutPeriodService";
+import type { IOrganisationApi } from "../../organisation";
 import {
 	type AgingLines,
 	agingChartReads,
@@ -134,7 +134,7 @@ export type ChartWidgetExtras = AgingLines &
 export type AskingWith = {
 	/** The Cycle Time the percentiles are of, or null for the default one. */
 	readonly percentilesDefinitionId: number | null;
-	readonly blackoutPeriodService: IBlackoutPeriodService;
+	readonly organisationApi: IOrganisationApi;
 };
 
 export type ChartWidgetDefinition = {
@@ -191,8 +191,7 @@ export const chartWidgets = {
 	},
 	cycleScatter: {
 		useChart: useCycleTimeScatterplotWithChoices,
-		reads: ({ blackoutPeriodService }) =>
-			cycleTimeScatterplotReads(blackoutPeriodService),
+		reads: ({ organisationApi }) => cycleTimeScatterplotReads(organisationApi),
 	},
 	percentiles: {
 		useChart: useCycleTimePercentilesTile,

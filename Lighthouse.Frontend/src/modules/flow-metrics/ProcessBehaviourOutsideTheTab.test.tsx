@@ -20,6 +20,7 @@ import {
 	getApiServices,
 } from "../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../tests/actAndSettle";
+import { asksForBlackoutDays } from "../../tests/blackoutDaysAsked";
 import { turnColumn } from "../../tests/WorkItemsDialogTestKit";
 import { lightTheme } from "../../utils/theme/appThemes";
 import sample from "./samples/process-behaviour-answers.json";
@@ -236,13 +237,13 @@ const questionIn = (config: InternalAxiosRequestConfig): Question => {
 const theServerAnswers = (reply: Reply) =>
 	server.mockImplementation(async (config: InternalAxiosRequestConfig) => {
 		const answered = async () => {
+			if (asksForBlackoutDays(config)) return { data: { blackoutPeriods: [] } };
 			if (isAQuestion(config)) {
 				const question = questionIn(config);
 				const source = { unit: { flowMetrics: await reply(question) } };
 				const { document } = question;
 				return { data: askedOf(source, topFieldsOf(document), question) };
 			}
-			if (config.url?.endsWith("/blackout-periods")) return [];
 			// The unit that was asked for, as the server answers.
 			const id = Number(/\/units\/(\d+)/.exec(config.url ?? "")?.[1]);
 			return config.url?.endsWith("/settings")

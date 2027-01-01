@@ -66,6 +66,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
                 .AddTypeExtension<DataFreshnessFields>()
                 .AddTypeExtension<SetDataFreshnessField>()
                 .AddTypeExtension<RefreshEveryUnitField>()
+                .AddTypeExtension<BlackoutCalendarFields>()
+                .AddTypeExtension<ChangeBlackoutCalendarFields>()
                 .AddType<UnitType>()
                 .AddDataLoader<ConnectionUsageLoader>()
                 .AddTypeExtension<ConnectionUsageField>()

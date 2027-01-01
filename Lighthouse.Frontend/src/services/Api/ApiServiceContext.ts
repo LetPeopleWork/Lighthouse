@@ -16,10 +16,6 @@ import {
 import { ApiKeyService, type IApiKeyService } from "./ApiKeyService";
 import { AuthService, type IAuthService } from "./AuthService";
 import {
-	BlackoutPeriodService,
-	type IBlackoutPeriodService,
-} from "./BlackoutPeriodService";
-import {
 	ConnectionMappingService,
 	type IConnectionMappingService,
 } from "./ConnectionMappingService";
@@ -39,10 +35,6 @@ import { type ILicensingService, LicensingService } from "./LicensingService";
 import { type ILogService, LogService } from "./LogService";
 import { type IPortfolioService, PortfolioService } from "./PortfolioService";
 import { type IRbacService, RbacService } from "./RbacService";
-import {
-	type IRecurringBlackoutRuleService,
-	RecurringBlackoutRuleService,
-} from "./RecurringBlackoutRuleService";
 import {
 	type IRefinementService,
 	RefinementService,
@@ -84,8 +76,6 @@ export interface IApiServiceContext {
 	deliveryService: IDeliveryService;
 	systemInfoService: ISystemInfoService;
 	surveyNudgeService: ISurveyNudgeService;
-	blackoutPeriodService: IBlackoutPeriodService;
-	recurringBlackoutRuleService: IRecurringBlackoutRuleService;
 	databaseManagementService: IDatabaseManagementService;
 	encryptionService: IEncryptionService;
 	usageDataService: IUsageDataService;
@@ -115,8 +105,6 @@ const defaultServices: IApiServiceContext = {
 	deliveryService: new DeliveryService(),
 	systemInfoService: new SystemInfoService(),
 	surveyNudgeService: new SurveyNudgeService(),
-	blackoutPeriodService: new BlackoutPeriodService(),
-	recurringBlackoutRuleService: new RecurringBlackoutRuleService(),
 	databaseManagementService: new DatabaseManagementService(),
 	encryptionService: new EncryptionService(),
 	usageDataService: new UsageDataService(),

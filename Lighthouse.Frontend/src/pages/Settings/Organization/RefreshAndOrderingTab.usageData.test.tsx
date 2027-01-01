@@ -9,7 +9,6 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import {
 	createMockApiServiceContext,
-	createMockBlackoutPeriodService,
 	createMockEncryptionService,
 	createMockLicensingService,
 	createMockOrganisationApi,
@@ -45,9 +44,6 @@ const mockUpdateFeature = vi.fn();
 const mockGetLicenseStatus = vi.fn();
 const mockLicensingService: ILicensingService = createMockLicensingService();
 mockLicensingService.getLicenseStatus = mockGetLicenseStatus;
-
-const mockBlackoutPeriodService = createMockBlackoutPeriodService();
-mockBlackoutPeriodService.getAll = vi.fn();
 
 const theOrderingSetting = {
 	key: "FeatureOrdering",
@@ -87,7 +83,6 @@ const MockApiServiceProvider = ({
 			setOptionalFeature: mockUpdateFeature,
 		},
 		licensingService: mockLicensingService,
-		blackoutPeriodService: mockBlackoutPeriodService,
 		encryptionService: createMockEncryptionService(),
 		systemInfoService: createMockSystemInfoService(),
 	});
@@ -139,7 +134,6 @@ describe("Reporting a behaviour setting being switched", () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 
-		vi.mocked(mockBlackoutPeriodService.getAll).mockResolvedValue([]);
 		mockGetLicenseStatus.mockResolvedValue({
 			hasLicense: true,
 			isValid: true,

@@ -19,7 +19,7 @@ import { actAndSettle } from "../../../tests/actAndSettle";
 import { deferred } from "../../../tests/HeldMetricsService";
 import {
 	createMockApiServiceContext,
-	createMockBlackoutPeriodService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import { BaseMetricsView } from "./BaseMetricsView";
 import type { CategoryKey } from "./categoryMetadata";
@@ -186,15 +186,14 @@ function openTheTab(category: CategoryKey, level = 1) {
 		`lighthouse:metrics:${kind}:${entity.id}:category`,
 		category,
 	);
-	const blackoutPeriodService = createMockBlackoutPeriodService();
-	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
+	const organisationApi = createMockOrganisationApi();
 	// Handed over together, because the tab does not name the level among its properties until it asks by level.
 	const whichUnit = { entity, level };
 	render(
 		<MemoryRouter>
 			<QueryClientProvider client={new QueryClient()}>
 				<ApiServiceContext.Provider
-					value={createMockApiServiceContext({ blackoutPeriodService })}
+					value={createMockApiServiceContext({ organisationApi })}
 				>
 					<BaseMetricsView
 						{...whichUnit}
