@@ -2,10 +2,9 @@ import { Box, Container, Typography } from "@mui/material";
 import type React from "react";
 import SnackbarErrorHandler from "../../../components/Common/SnackbarErrorHandler/SnackbarErrorHandler";
 import { useRbac } from "../../../hooks/useRbac";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
+import { useWords } from "../../../hooks/useWords";
 import { WidgetBody } from "../../../pages/Common/MetricsView/WidgetShell";
 import { queryStatusOf } from "../../../pages/Common/MetricsView/widgetStatus";
-import { useTerminology } from "../../../services/TerminologyContext";
 import type { IReportAcrossOwners } from "../models/ReportsAcrossOwners";
 import ReportList from "../unit/ReportList";
 import type { ReportListActions } from "../unit/reportListActions";
@@ -33,7 +32,7 @@ const LIST_MIN_HEIGHT = 120;
 
 const ReportsPageContent: React.FC = () => {
 	const rbac = useRbac();
-	const { getTerm } = useTerminology();
+	const { everyUnit } = useWords();
 	const bulkCreation = useBulkCreation(rbac);
 	const { data, isFetching, isError, refetch } = useAllReports();
 	const status = queryStatusOf(isFetching, isError);
@@ -90,7 +89,7 @@ const ReportsPageContent: React.FC = () => {
 					{data !== undefined &&
 						(data.reports.length === 0 ? (
 							<Typography color="text.secondary">
-								{`Reports are created on a ${getTerm(TERMINOLOGY_KEYS.TEAM)}'s or ${getTerm(TERMINOLOGY_KEYS.PORTFOLIO)}'s Reports tab, or here with Create reports.`}
+								{`Reports are created on a ${everyUnit?.possessiveOr ?? "Unit's"} Reports tab, or here with Create reports.`}
 							</Typography>
 						) : (
 							<ReportList

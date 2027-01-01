@@ -20,8 +20,8 @@ const defaultProps = {
 	canCreateTeam: true,
 	canCreatePortfolio: true,
 	licenseCheckStatus: "ready" as const,
-	teamTerm: "Team",
-	portfolioTerm: "Portfolio",
+	leafUnit: { unitSingular: "Team", unitPlural: "Teams" },
+	levelAbove: { unitSingular: "Portfolio", unitPlural: "Portfolios" },
 	connectionTerm: "Connection",
 };
 
@@ -134,7 +134,7 @@ describe("OnboardingStepper", () => {
 					<OnboardingStepper
 						{...defaultProps}
 						hasConnections={true}
-						teamTerm="Squad"
+						leafUnit={{ unitSingular: "Squad", unitPlural: "Squads" }}
 					/>
 				</MemoryRouter>,
 			);
@@ -150,7 +150,7 @@ describe("OnboardingStepper", () => {
 						{...defaultProps}
 						hasConnections={true}
 						hasTeams={true}
-						portfolioTerm="Program"
+						levelAbove={{ unitSingular: "Program", unitPlural: "Programs" }}
 					/>
 				</MemoryRouter>,
 			);

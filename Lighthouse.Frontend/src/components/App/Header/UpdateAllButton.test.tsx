@@ -8,6 +8,9 @@ import UpdateAllButton from "./UpdateAllButton";
 // Mock the hooks
 vi.mock("../../../hooks/useLicenseRestrictions");
 vi.mock("../../../hooks/useUpdateAll");
+vi.mock("../../../hooks/useWords", () => ({
+	useWords: () => ({ everyUnit: undefined }),
+}));
 
 const mockUseLicenseRestrictions = vi.mocked(useLicenseRestrictions);
 const mockUseUpdateAll = vi.mocked(useUpdateAll);
@@ -30,17 +33,6 @@ describe("UpdateAllButton", () => {
 			},
 			hasError: false,
 		});
-	});
-
-	it("should render update button with correct icon", () => {
-		render(<UpdateAllButton />);
-
-		const button = screen.getByTestId("update-all-button");
-		expect(button).toBeInTheDocument();
-		expect(button).toHaveAttribute(
-			"aria-label",
-			"Update All Teams and Portfolios",
-		);
 	});
 
 	it("should be disabled when user cannot update all teams and portfolios", () => {

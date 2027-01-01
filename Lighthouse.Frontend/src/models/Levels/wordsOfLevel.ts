@@ -168,6 +168,14 @@ export interface UnitWordsOfEveryLevel {
 	readonly plural: string;
 	readonly singularOr: string;
 	readonly singularAnd: string;
+	/** "A's, B's or C's". */
+	readonly possessiveOr: string;
+	/** The plurals as they stand in the middle of a sentence. */
+	readonly lowerCase: {
+		readonly plurals: readonly string[];
+		readonly and: string;
+		readonly or: string;
+	};
 }
 
 /** None while the levels are not read, because no list of them would be known to be complete. */
@@ -179,9 +187,17 @@ export const unitWordsOfEveryLevel = (
 	}
 	const upward = inOrdinalOrder(levels);
 	const singulars = upward.map((level) => level.unitSingular);
+	const plurals = upward.map((level) => level.unitPlural);
+	const lowerCasePlurals = plurals.map((plural) => plural.toLowerCase());
 	return {
-		plural: listedWithAnd(upward.map((level) => level.unitPlural)),
+		plural: listedWithAnd(plurals),
 		singularOr: joinedWithOr(singulars),
 		singularAnd: listedWithAnd(singulars),
+		possessiveOr: joinedWithOr(singulars.map((singular) => `${singular}'s`)),
+		lowerCase: {
+			plurals: lowerCasePlurals,
+			and: listedWithAnd(lowerCasePlurals),
+			or: joinedWithOr(lowerCasePlurals),
+		},
 	};
 };

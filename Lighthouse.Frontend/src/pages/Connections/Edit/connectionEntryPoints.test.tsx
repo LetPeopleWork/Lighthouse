@@ -27,6 +27,7 @@ import {
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
+	createLevelServiceWithUnitWords,
 	createMockApiServiceContext,
 	createMockConnectionsApi,
 	createMockPortfolioService,
@@ -242,6 +243,10 @@ const anInstanceWhere = (
 		adminPortfolioIds: [],
 	});
 	return createMockApiServiceContext({
+		levelService: createLevelServiceWithUnitWords(
+			["Squad", "Squads"],
+			["Program", "Programs"],
+		),
 		terminologyService: theirTerminology(),
 		rbacService,
 		connectionMappingService: {
@@ -552,8 +557,8 @@ describe("the entry points on the other pages", () => {
 							canCreateTeam={true}
 							canCreatePortfolio={true}
 							licenseCheckStatus="ready"
-							teamTerm="Squad"
-							portfolioTerm="Program"
+							leafUnit={{ unitSingular: "Squad", unitPlural: "Squads" }}
+							levelAbove={{ unitSingular: "Program", unitPlural: "Programs" }}
 							connectionTerm="Data Source"
 						/>
 					}

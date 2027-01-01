@@ -7,6 +7,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { IAuthService } from "../../../services/Api/AuthService";
 import type { IRbacService } from "../../../services/Api/RbacService";
 import {
+	createLevelServiceWithUnitWords,
 	createMockApiServiceContext,
 	createMockLicensingService,
 } from "../../../tests/MockApiServiceProvider";
@@ -83,6 +84,10 @@ const openAccessSettings = () =>
 		>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
+					levelService: createLevelServiceWithUnitWords(
+						["Squad", "Squads"],
+						["Program", "Programs"],
+					),
 					rbacService: rbacService as unknown as IRbacService,
 					authService,
 					licensingService: createMockLicensingService(),

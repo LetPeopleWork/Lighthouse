@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { LicenseTooltip } from "../../../components/App/License/LicenseToolTip";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import type { RbacState } from "../../../hooks/useRbac";
-import { useTerminology } from "../../../services/TerminologyContext";
+import { useWords } from "../../../hooks/useWords";
 import BulkReportWizard from "./BulkReportWizard";
 import { notAdminOfAnyOwner, type OwnersStatus } from "./OwnerStep";
 import { useReportCreationOptions } from "./useReportCreationOptions";
@@ -34,7 +34,7 @@ export const useBulkCreation = (rbac: RbacState) => {
 	const [retrying, setRetrying] = useState(false);
 	const options = useReportCreationOptions(opening);
 	const { licenseStatus, status } = useLicenseRestrictions();
-	const { getTerm } = useTerminology();
+	const { everyUnit } = useWords();
 	const isPremium = licenseStatus?.canUsePremiumFeatures === true;
 	const lacksAdmin = !rbac.isLoading && !isAdminOfAny(rbac);
 	const open = () => {
@@ -59,7 +59,7 @@ export const useBulkCreation = (rbac: RbacState) => {
 	const button = (
 		<LicenseTooltip
 			canUseFeature={isPremium}
-			defaultTooltip={lacksAdmin ? notAdminOfAnyOwner(getTerm) : ""}
+			defaultTooltip={lacksAdmin ? notAdminOfAnyOwner(everyUnit) : ""}
 			checkStatus={licenseStatus ? "ready" : status}
 		>
 			<span>

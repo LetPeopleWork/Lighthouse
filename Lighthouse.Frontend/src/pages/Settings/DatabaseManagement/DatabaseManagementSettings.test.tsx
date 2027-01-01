@@ -10,6 +10,10 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import DatabaseManagementSettings from "./DatabaseManagementSettings";
 
+vi.mock("../../../hooks/useWords", () => ({
+	useWords: () => ({ everyUnit: undefined }),
+}));
+
 describe("DatabaseManagementSettings", () => {
 	const mockDatabaseManagementService = {
 		getStatus: vi.fn(),

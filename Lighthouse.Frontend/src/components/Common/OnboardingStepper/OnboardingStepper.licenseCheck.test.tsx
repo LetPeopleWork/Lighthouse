@@ -35,8 +35,8 @@ const aFailedCheckOnTheStep = (progress: {
 					canCreateTeam={false}
 					canCreatePortfolio={false}
 					licenseCheckStatus="failed"
-					teamTerm="Team"
-					portfolioTerm="Portfolio"
+					leafUnit={{ unitSingular: "Team", unitPlural: "Teams" }}
+					levelAbove={{ unitSingular: "Portfolio", unitPlural: "Portfolios" }}
 					connectionTerm="Connection"
 				/>
 			</MemoryRouter>

@@ -12,8 +12,7 @@ import {
 import type React from "react";
 import { Link as RouterLink } from "react-router";
 import { useWords } from "../../../hooks/useWords";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useTerminology } from "../../../services/TerminologyContext";
+import type { UnitWordsOfEveryLevel } from "../../../models/Levels/wordsOfLevel";
 import { isTauriEnv } from "../../../utils/tauri";
 import {
 	type IReportCreationOwner,
@@ -35,9 +34,10 @@ export const isOverTheCeiling = (pickedCount: number): boolean =>
 const settingsPathOf = (owner: IReportCreationOwner): string =>
 	`${ownerPathOf(ownerOfReport(owner))}/settings`;
 
-/** Said wherever the reader has no Team or Portfolio to create a report on. */
-export const notAdminOfAnyOwner = (getTerm: (key: string) => string): string =>
-	`You are not Admin of any ${getTerm(TERMINOLOGY_KEYS.TEAM)} or ${getTerm(TERMINOLOGY_KEYS.PORTFOLIO)}.`;
+/** Said wherever the reader has no unit to create a report on. */
+export const notAdminOfAnyOwner = (
+	everyUnit: UnitWordsOfEveryLevel | undefined,
+): string => `You are not Admin of any ${everyUnit?.singularOr ?? "Unit"}.`;
 
 /**
  * In a browser the owner's settings open in a new tab, so the wizard keeps what the reader has entered. The desktop
@@ -94,12 +94,6 @@ interface OwnerGroupProps {
 	onSelectAll: (owners: readonly IReportCreationOwner[]) => void;
 	disabled: boolean;
 }
-
-/** How the two kinds of owner are named together, in the reader's own terms. */
-const useOwnersName = (): string => {
-	const { getTerm } = useTerminology();
-	return `${getTerm(TERMINOLOGY_KEYS.TEAMS)} and ${getTerm(TERMINOLOGY_KEYS.PORTFOLIOS)}`;
-};
 
 const OwnerGroup: React.FC<Readonly<OwnerGroupProps>> = ({
 	heading,
@@ -211,9 +205,9 @@ const OwnerStep: React.FC<Readonly<OwnerStepProps>> = ({
 	stepCount,
 	...list
 }) => {
-	const { getTerm } = useTerminology();
+	const { everyUnit } = useWords();
 	const noOwners = list.groups.length === 0;
-	const ownersName = useOwnersName();
+	const ownersName = everyUnit?.plural ?? "Units";
 
 	return (
 		<Stack spacing={2}>
@@ -230,7 +224,7 @@ const OwnerStep: React.FC<Readonly<OwnerStepProps>> = ({
 				</Box>
 			)}
 			{ownersStatus === "ready" && noOwners && (
-				<Typography>{notAdminOfAnyOwner(getTerm)}</Typography>
+				<Typography>{notAdminOfAnyOwner(everyUnit)}</Typography>
 			)}
 			{ownersStatus === "ready" && !noOwners && <OwnerList {...list} />}
 		</Stack>

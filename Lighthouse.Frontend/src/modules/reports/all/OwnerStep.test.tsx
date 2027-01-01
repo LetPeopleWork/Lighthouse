@@ -16,8 +16,6 @@ import {
 	iconsBesideTheOwnerIn,
 	OCEAN_EXPLORER,
 	ONLY_ADMIN_OWNERS,
-	OWNERS_COULD_NOT_LOAD,
-	OWNERS_LOADING,
 	type Owner,
 	pickOwner,
 	QUARTER,
@@ -159,7 +157,7 @@ describe("Who gets the reports, one group per level", () => {
 		await toTheOwnerStep(user);
 
 		expect(
-			screen.getByRole("progressbar", { name: OWNERS_LOADING }),
+			screen.getByRole("progressbar", { name: "Loading your Units" }),
 		).toBeInTheDocument();
 		expect(
 			screen.queryAllByRole("group"),
@@ -179,7 +177,9 @@ describe("Who gets the reports, one group per level", () => {
 		});
 		await toTheOwnerStep(user);
 		expect(
-			await screen.findByText(OWNERS_COULD_NOT_LOAD, { exact: true }),
+			await screen.findByText("Your Units couldn't be loaded.", {
+				exact: true,
+			}),
 		).toBeInTheDocument();
 		expect(screen.queryAllByRole("group")).toEqual([]);
 

@@ -7,7 +7,9 @@ import {
 	itemWordsOfLevel,
 	leafItemWords,
 	leafUnitWords,
+	type UnitWordsOfEveryLevel,
 	unitNounOfLevel,
+	unitWordsOfEveryLevel,
 	unitWordsOfLevel,
 } from "../models/Levels/wordsOfLevel";
 import { useTerminology } from "../services/TerminologyContext";
@@ -24,6 +26,8 @@ export interface Words {
 	readonly unitNoun: (level: number | undefined) => LevelWords;
 	readonly itemNoun: (level: number | undefined) => ItemWords;
 	readonly leafUnit: LevelWords;
+	/** None while the levels are not read, so the text says what it shows then. */
+	readonly everyUnit: UnitWordsOfEveryLevel | undefined;
 }
 
 /** The way to the words of a unit and of its items. */
@@ -41,6 +45,7 @@ export const useWords = (): Words => {
 			unitNoun: (level) => unitNounOfLevel(...asked(level), getTerm),
 			itemNoun: (level) => itemNounOfLevel(...asked(level), getTerm),
 			leafUnit: leafUnitWords(answer, getTerm),
+			everyUnit: unitWordsOfEveryLevel(answer),
 		};
 	}, [answer, getTerm]);
 };

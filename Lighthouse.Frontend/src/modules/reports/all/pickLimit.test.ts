@@ -1,13 +1,25 @@
 import { describe, expect, it } from "vitest";
+import { unitWordsOfEveryLevel } from "../../../models/Levels/wordsOfLevel";
 import {
 	exportBlockedBecause,
 	removeBlockedBecause,
 	TOO_MANY_PICKED,
 } from "./pickLimit";
 
-const termOf = (key: string) => `the ${key}`;
+const aLevel = (level: number, unitSingular: string) => ({
+	level,
+	ordinal: level,
+	unitSingular,
+	unitPlural: `${unitSingular}s`,
+	itemSingular: "Goal",
+	itemPlural: "Goals",
+});
+const everyUnit = unitWordsOfEveryLevel([
+	aLevel(1, "Crew"),
+	aLevel(2, "Programme"),
+]);
 const removeWith = (picked: number, permissionsFailed = false, notAdmin = 0) =>
-	removeBlockedBecause(picked, permissionsFailed, notAdmin, termOf);
+	removeBlockedBecause(picked, permissionsFailed, notAdmin, everyUnit);
 
 describe("The most reports that may be picked", () => {
 	it("is stated as picking at most 50 reports", () => {
@@ -35,13 +47,13 @@ describe("The most reports that may be picked", () => {
 
 		it("says one of the picked reports is on an owner she is not Admin of", () => {
 			expect(removeWith(4, false, 1)).toBe(
-				"1 of the 4 selected reports is on a the team or the portfolio you are not Admin of.",
+				"1 of the 4 selected reports is on a Crew or Programme you are not Admin of.",
 			);
 		});
 
 		it("says several picked reports are on owners she is not Admin of", () => {
 			expect(removeWith(3, false, 2)).toBe(
-				"2 of the 3 selected reports are on a the team or the portfolio you are not Admin of.",
+				"2 of the 3 selected reports are on a Crew or Programme you are not Admin of.",
 			);
 		});
 	});

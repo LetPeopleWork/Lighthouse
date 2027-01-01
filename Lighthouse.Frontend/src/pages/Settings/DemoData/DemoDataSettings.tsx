@@ -22,6 +22,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import type React from "react";
 import { useContext, useEffect, useId, useState } from "react";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
+import { useWords } from "../../../hooks/useWords";
 import type { IDemoDataScenario } from "../../../models/DemoData/IDemoData";
 import { useForgetConnections } from "../../../modules/connections";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
@@ -39,6 +40,8 @@ const DemoDataSettings: React.FC = () => {
 	const theme = useTheme();
 	const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 	const { demoDataService } = useContext(ApiServiceContext);
+	const { everyUnit } = useWords();
+	const replacedData = everyUnit?.lowerCase.and ?? "data";
 	const { licenseStatus } = useLicenseRestrictions();
 	const forgetConfiguredConnections = useForgetConnections();
 
@@ -126,8 +129,7 @@ const DemoDataSettings: React.FC = () => {
 				sx={{ mb: 4 }}
 			>
 				<Typography variant="body1" sx={{ fontWeight: "medium", mb: 1 }}>
-					Important: Loading demo data will remove all existing teams and
-					projects!
+					{`Important: Loading demo data will remove all existing ${replacedData}!`}
 				</Typography>
 				<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
 					This action cannot be undone. Please make a backup of your current
@@ -259,8 +261,7 @@ const DemoDataSettings: React.FC = () => {
 				<DialogContent>
 					<Box id={dialogDescriptionId}>
 						<Typography variant="body1" sx={{ fontWeight: "medium", mb: 2 }}>
-							⚠️ This action will permanently delete all existing teams and
-							projects!
+							{`⚠️ This action will permanently delete all existing ${replacedData}!`}
 						</Typography>
 						<Typography variant="body2" sx={{ mb: 2 }}>
 							Loading this scenario will replace your current data with the

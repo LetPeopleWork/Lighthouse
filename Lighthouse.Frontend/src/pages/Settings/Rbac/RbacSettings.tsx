@@ -26,6 +26,7 @@ import Typography from "@mui/material/Typography";
 import type React from "react";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { useRefreshPermissions } from "../../../hooks/useRbac";
+import { useWords } from "../../../hooks/useWords";
 import {
 	type CreateRbacGroupMappingRequest,
 	type GroupMappingRole,
@@ -35,10 +36,8 @@ import {
 	type RbacStatus,
 	type RbacUser,
 } from "../../../models/Authorization/RbacModels";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
-import { useTerminology } from "../../../services/TerminologyContext";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import EveryoneSignedInSection from "./EveryoneSignedInSection";
@@ -94,7 +93,7 @@ type RulesLoad = "loading" | "failed" | "loaded";
 
 const RbacSettings: React.FC = () => {
 	const { rbacService, authService } = useContext(ApiServiceContext);
-	const { getTerm } = useTerminology();
+	const { everyUnit } = useWords();
 	const reportUsage = useUsageDataReporter();
 	const refreshPermissions = useRefreshPermissions();
 	const [status, setStatus] = useState<RbacStatus>();
@@ -252,7 +251,7 @@ const RbacSettings: React.FC = () => {
 
 	const appliesToLabelOf = (mapping: RbacGroupMapping): string =>
 		mapping.scopeType === "AllUnits"
-			? `All ${getTerm(TERMINOLOGY_KEYS.TEAMS)} and ${getTerm(TERMINOLOGY_KEYS.PORTFOLIOS)}`
+			? `All ${everyUnit?.plural ?? "Units"}`
 			: "Everything";
 
 	const renderAdminLabel = (user: RbacUser): React.ReactNode => {

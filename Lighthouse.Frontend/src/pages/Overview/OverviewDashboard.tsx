@@ -21,6 +21,7 @@ import {
 	useTeamsQuery,
 	useUnitListsChanged,
 } from "../../hooks/useUnitLists";
+import { useWords } from "../../hooks/useWords";
 import type { IFeatureOwner } from "../../models/IFeatureOwner";
 import { inOrdinalOrder } from "../../models/Levels/Level";
 import {
@@ -114,8 +115,8 @@ const OverviewDashboard: React.FC = () => {
 	const queryClient = useQueryClient();
 	const forgetConfiguredConnections = useForgetConnections();
 	const { getTerm } = useTerminology();
-	const teamTerm = getTerm(TERMINOLOGY_KEYS.TEAM);
-	const portfolioTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIO);
+	const { leafUnit, unitNoun, everyUnit } = useWords();
+	const levelAbove = unitNoun(LEVEL_ABOVE_THE_LEAF_UNITS);
 	const connectionTerm = getTerm(TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM);
 
 	const { unitService } = useContext(ApiServiceContext);
@@ -224,17 +225,18 @@ const OverviewDashboard: React.FC = () => {
 	const hasPortfolios = portfolios.length > 0;
 	const showRbacNoAccessAlert =
 		rbac.isRbacEnabled && portfolios.length === 0 && teams.length === 0;
-	const noAccessGuidance =
-		rbac.summary.systemAdminDisplayNames &&
-		rbac.summary.systemAdminDisplayNames.length > 0
-			? `You currently do not have access to any teams or portfolios. Contact ${rbac.summary.systemAdminDisplayNames.join(", ")} to request access.`
-			: "You currently do not have access to any teams or portfolios. Contact a System Admin to request access.";
+	const noAccessTo = everyUnit
+		? `any ${everyUnit.lowerCase.or}`
+		: "anything here";
+	const whoToContact =
+		rbac.summary.systemAdminDisplayNames?.join(", ") || "a System Admin";
+	const noAccessGuidance = `You currently do not have access to ${noAccessTo}. Contact ${whoToContact} to request access.`;
 
 	const addTeamButton = rbac.canCreateTeam && (
 		<Tooltip
 			title={
 				rbac.isSystemAdmin && !hasConnections
-					? `Create a ${connectionTerm} before adding a ${teamTerm}`
+					? `Create a ${connectionTerm} before adding a ${leafUnit.unitSingular}`
 					: ""
 			}
 		>
@@ -243,11 +245,11 @@ const OverviewDashboard: React.FC = () => {
 					canUseFeature={canCreateTeam}
 					checkStatus={licenseCheckStatus}
 					defaultTooltip=""
-					premiumExtraInfo={`Free users can only create up to ${maxTeamsWithoutPremium} teams`}
+					premiumExtraInfo={`Free users can only create up to ${maxTeamsWithoutPremium} ${leafUnit.unitPlural.toLowerCase()}`}
 				>
 					<span>
 						<ActionButton
-							buttonText={`Add ${teamTerm}`}
+							buttonText={`Add ${leafUnit.unitSingular}`}
 							startIcon={<AddIcon />}
 							onClickHandler={handleAddTeam}
 							buttonVariant="contained"
@@ -283,7 +285,7 @@ const OverviewDashboard: React.FC = () => {
 	const teamsTable = (
 		<DataOverviewTable
 			data={teams}
-			title={`${teamTerm}s`}
+			title={leafUnit.unitPlural}
 			api="teams"
 			addButton={addTeamButton}
 			onDelete={handleTeamDelete}
@@ -338,8 +340,8 @@ const OverviewDashboard: React.FC = () => {
 							canCreateTeam={canCreateTeam && rbac.canCreateTeam}
 							canCreatePortfolio={canCreatePortfolio && rbac.canCreatePortfolio}
 							licenseCheckStatus={licenseCheckStatus}
-							teamTerm={teamTerm}
-							portfolioTerm={portfolioTerm}
+							leafUnit={leafUnit}
+							levelAbove={levelAbove}
 							hasPortfolioLevel={hasLevelAbove}
 							levels={levels.answer}
 							isSystemAdmin={rbac.isSystemAdmin}
@@ -418,8 +420,8 @@ const OverviewDashboard: React.FC = () => {
 							{hasLevelAbove &&
 								upperLevelTable(
 									LEVEL_ABOVE_THE_LEAF_UNITS,
-									portfolioTerm,
-									`${portfolioTerm}s`,
+									levelAbove.unitSingular,
+									levelAbove.unitPlural,
 								)}
 							{teamsTable}
 						</>

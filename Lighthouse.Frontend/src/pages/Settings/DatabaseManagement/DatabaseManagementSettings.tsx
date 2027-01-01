@@ -28,11 +28,13 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { useWords } from "../../../hooks/useWords";
 import type {
 	IDatabaseCapabilityStatus,
 	IDatabaseOperationStatus,
 	IRestoreConfirmations,
 } from "../../../models/DatabaseManagement/DatabaseManagementTypes";
+import { joinedWithAnd } from "../../../models/Levels/joinedWords";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { formatLocalDate } from "../../../utils/date/localDate";
 import RestoreQuestionDialog from "./RestoreQuestionDialog";
@@ -56,6 +58,12 @@ const DatabaseManagementSettings: React.FC = () => {
 	const theme = useTheme();
 	const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 	const { databaseManagementService } = useContext(ApiServiceContext);
+	const { everyUnit } = useWords();
+	const deletedData = joinedWithAnd([
+		...(everyUnit?.lowerCase.plurals ?? []),
+		"forecasts",
+		"configuration",
+	]);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const dialogTitleId = useId();
@@ -446,9 +454,7 @@ const DatabaseManagementSettings: React.FC = () => {
 				</DialogTitle>
 				<DialogContent>
 					<Typography id={dialogDescriptionId} variant="body2">
-						This will permanently delete all data including teams, portfolios,
-						forecasts, and configuration. The application will restart to
-						recreate an empty database. This action cannot be undone.
+						{`This will permanently delete all data including ${deletedData}. The application will restart to recreate an empty database. This action cannot be undone.`}
 					</Typography>
 				</DialogContent>
 				<DialogActions>

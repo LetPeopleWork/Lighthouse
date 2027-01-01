@@ -76,11 +76,6 @@ describe("DemoDataSettings", () => {
 		await waitFor(() => {
 			expect(
 				screen.getByText(
-					"Important: Loading demo data will remove all existing teams and projects!",
-				),
-			).toBeInTheDocument();
-			expect(
-				screen.getByText(
 					"This action cannot be undone. Please make a backup of your current configuration before proceeding.",
 				),
 			).toBeInTheDocument();

@@ -17,6 +17,7 @@ import { useMemo, useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router";
 import type { LicenseCheckStatus } from "../../../hooks/useLicenseRestrictions";
 import type { ILevel } from "../../../models/Levels/Level";
+import type { LevelWords } from "../../../models/Levels/LevelWords";
 import {
 	LEVEL_ABOVE_THE_LEAF_UNITS,
 	TEAM_LEVEL,
@@ -57,8 +58,8 @@ interface OnboardingStepperProps {
 	canCreateTeam: boolean;
 	canCreatePortfolio: boolean;
 	licenseCheckStatus: LicenseCheckStatus;
-	teamTerm: string;
-	portfolioTerm: string;
+	leafUnit: LevelWords;
+	levelAbove: LevelWords;
 	connectionTerm: string;
 	/** False while the organisation works with Teams only, so no step asks for a Portfolio. */
 	hasPortfolioLevel?: boolean;
@@ -77,8 +78,8 @@ const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
 	canCreateTeam,
 	canCreatePortfolio,
 	licenseCheckStatus,
-	teamTerm,
-	portfolioTerm,
+	leafUnit,
+	levelAbove,
 	connectionTerm,
 	hasPortfolioLevel = true,
 	levels,
@@ -128,18 +129,18 @@ const OnboardingStepper: React.FC<OnboardingStepperProps> = ({
 			licenseGated: false,
 		},
 		{
-			label: `Add ${teamTerm}`,
-			description: `Configure a ${teamTerm} to start tracking flow metrics and run manual forecasts.`,
+			label: `Add ${leafUnit.unitSingular}`,
+			description: `Configure a ${leafUnit.unitSingular} to start tracking flow metrics and run manual forecasts.`,
 			action: () => navigate(newUnitAddress(TEAM_LEVEL)),
-			actionLabel: `Add ${teamTerm}`,
+			actionLabel: `Add ${leafUnit.unitSingular}`,
 			enabled: hasConnections && canCreateTeam,
 			licenseGated: true,
 		},
 		{
-			label: `Add ${portfolioTerm}`,
-			description: `Group ${teamTerm}s into a ${portfolioTerm} for Flight Level II metrics and continuous forecasting.`,
+			label: `Add ${levelAbove.unitSingular}`,
+			description: `Group ${leafUnit.unitPlural} into a ${levelAbove.unitSingular} for metrics and continuous forecasting on that level.`,
 			action: () => navigate(newUnitAddress(LEVEL_ABOVE_THE_LEAF_UNITS)),
-			actionLabel: `Add ${portfolioTerm}`,
+			actionLabel: `Add ${levelAbove.unitSingular}`,
 			enabled: hasTeams && canCreatePortfolio,
 			licenseGated: true,
 		},

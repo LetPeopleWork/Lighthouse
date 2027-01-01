@@ -46,6 +46,10 @@ const chooseABackup = async (user: ReturnType<typeof userEvent.setup>) => {
 const restore = (user: ReturnType<typeof userEvent.setup>) =>
 	user.click(screen.getByTestId("restore-button"));
 
+vi.mock("../../../hooks/useWords", () => ({
+	useWords: () => ({ everyUnit: undefined }),
+}));
+
 describe("DatabaseManagementSettings from one restore to the next", () => {
 	beforeEach(() => {
 		databaseManagementService.restoreBackup.mockReset();

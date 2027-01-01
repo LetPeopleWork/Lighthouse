@@ -33,6 +33,8 @@ describe("the unit words of every level", () => {
 			plural: "Crews",
 			singularOr: "Crew",
 			singularAnd: "Crew",
+			possessiveOr: "Crew's",
+			lowerCase: { plurals: ["crews"], and: "crews", or: "crews" },
 		});
 	});
 
@@ -41,6 +43,12 @@ describe("the unit words of every level", () => {
 			plural: "Crews, Programmes and Strategies",
 			singularOr: "Crew, Programme or Strategy",
 			singularAnd: "Crew, Programme and Strategy",
+			possessiveOr: "Crew's, Programme's or Strategy's",
+			lowerCase: {
+				plurals: ["crews", "programmes", "strategies"],
+				and: "crews, programmes and strategies",
+				or: "crews, programmes or strategies",
+			},
 		});
 	});
 

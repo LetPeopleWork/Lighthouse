@@ -541,3 +541,22 @@ export const createMockApiKeyService = (): IApiKeyService => {
 		deleteApiKey: vi.fn(),
 	};
 };
+
+/** The two lowest levels answering with the organisation's own unit words. */
+export const createLevelServiceWithUnitWords = (
+	leaf: readonly [string, string],
+	above: readonly [string, string],
+): ILevelService => {
+	const levelService = createMockLevelService();
+	levelService.getLevels = vi.fn().mockResolvedValue(
+		[leaf, above].map(([unitSingular, unitPlural], index) => ({
+			level: index + 1,
+			ordinal: index + 1,
+			unitSingular,
+			unitPlural,
+			itemSingular: "Item",
+			itemPlural: "Items",
+		})),
+	);
+	return levelService;
+};

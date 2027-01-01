@@ -4,8 +4,7 @@ import { useTheme } from "@mui/material/styles";
 import type React from "react";
 import { useLicenseRestrictions } from "../../../hooks/useLicenseRestrictions";
 import { useUpdateAll } from "../../../hooks/useUpdateAll";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useTerminology } from "../../../services/TerminologyContext";
+import { useWords } from "../../../hooks/useWords";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import { LicenseTooltip } from "../License/LicenseToolTip";
 
@@ -17,9 +16,11 @@ const UpdateAllButton: React.FC<UpdateAllButtonProps> = ({ className }) => {
 	const theme = useTheme();
 	const { handleUpdateAll, globalUpdateStatus } = useUpdateAll();
 	const { licenseStatus } = useLicenseRestrictions();
-	const { getTerm } = useTerminology();
-	const teamsTerm = getTerm(TERMINOLOGY_KEYS.TEAMS);
-	const portfoliosTerm = getTerm(TERMINOLOGY_KEYS.PORTFOLIOS);
+	const { everyUnit } = useWords();
+	const name = everyUnit ? `Update All ${everyUnit.plural}` : "Update All";
+	const premiumHint = everyUnit
+		? `Please obtain a premium license to update all ${everyUnit.lowerCase.and}.`
+		: "Please obtain a premium license to use Update All.";
 
 	const isDisabled =
 		!licenseStatus?.canUsePremiumFeatures ||
@@ -28,8 +29,8 @@ const UpdateAllButton: React.FC<UpdateAllButtonProps> = ({ className }) => {
 	return (
 		<LicenseTooltip
 			canUseFeature={licenseStatus?.canUsePremiumFeatures ?? false}
-			defaultTooltip={`Update All ${teamsTerm} and ${portfoliosTerm}`}
-			premiumExtraInfo="Please obtain a premium license to update all teams and portfolios."
+			defaultTooltip={name}
+			premiumExtraInfo={premiumHint}
 		>
 			<span>
 				<IconButton
@@ -37,7 +38,7 @@ const UpdateAllButton: React.FC<UpdateAllButtonProps> = ({ className }) => {
 					color="inherit"
 					onClick={() => fireAndForget(handleUpdateAll())}
 					disabled={isDisabled}
-					aria-label={`Update All ${teamsTerm} and ${portfoliosTerm}`}
+					aria-label={name}
 					data-testid="update-all-button"
 					className={className}
 				>

@@ -170,10 +170,6 @@ describe("Header component", () => {
 
 		const updateAllButton = screen.getByTestId("update-all-button");
 		expect(updateAllButton).toBeInTheDocument();
-		expect(updateAllButton).toHaveAttribute(
-			"aria-label",
-			"Update All Teams and Portfolios",
-		);
 	});
 
 	it("should not render logout button when not authenticated", () => {

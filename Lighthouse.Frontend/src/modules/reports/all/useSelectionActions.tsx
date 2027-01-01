@@ -3,7 +3,7 @@ import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import { Button, Tooltip } from "@mui/material";
 import { useState } from "react";
 import type { RbacState } from "../../../hooks/useRbac";
-import { useTerminology } from "../../../services/TerminologyContext";
+import { useWords } from "../../../hooks/useWords";
 import { isTauriOnMac } from "../../../utils/tauri";
 import type { IReportAcrossOwners } from "../models/ReportsAcrossOwners";
 import { PDF_EXPORT_UNAVAILABLE_ON_MAC } from "../unit/pdfExportCopy";
@@ -23,7 +23,7 @@ export const useSelectionRemoval = (
 	{ picked, clear }: RowPicks,
 	rbac: RbacState,
 ) => {
-	const { getTerm } = useTerminology();
+	const { everyUnit } = useWords();
 	const { mayEdit } = mayEditReportsOf(rbac);
 	// Held from the moment Remove is pressed, so the dialog keeps naming them while the list is read again.
 	const [confirming, setConfirming] = useState<IReportAcrossOwners[] | null>(
@@ -36,7 +36,7 @@ export const useSelectionRemoval = (
 		picked.length,
 		rbac.loadFailed,
 		notAdmin,
-		getTerm,
+		everyUnit,
 	);
 	const button = (
 		<Tooltip title={blockedBecause}>

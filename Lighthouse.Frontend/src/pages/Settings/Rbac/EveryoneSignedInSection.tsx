@@ -14,6 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 import type React from "react";
 import { useContext, useState } from "react";
 import { useRefreshPermissions } from "../../../hooks/useRbac";
+import { useWords } from "../../../hooks/useWords";
 import type { EveryoneSignedIn } from "../../../models/Authorization/RbacModels";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiError } from "../../../services/Api/ApiError";
@@ -40,6 +41,10 @@ const isConflict = (error: unknown): boolean =>
 const EveryoneSignedInSection: React.FC = () => {
 	const { rbacService } = useContext(ApiServiceContext);
 	const { getTerm } = useTerminology();
+	const { everyUnit } = useWords();
+	const whatCanBeRead = everyUnit
+		? `every ${everyUnit.singularAnd}`
+		: "everything";
 	const reportUsage = useUsageDataReporter();
 	const refreshPermissions = useRefreshPermissions();
 	const [confirming, setConfirming] = useState(false);
@@ -126,7 +131,7 @@ const EveryoneSignedInSection: React.FC = () => {
 					</DialogTitle>
 					<DialogContent>
 						<DialogContentText>
-							{`Everyone who can sign in, now and later, can read every ${getTerm(TERMINOLOGY_KEYS.TEAM)} and ${getTerm(TERMINOLOGY_KEYS.PORTFOLIO)}, and can vote and comment on ${getTerm(TERMINOLOGY_KEYS.REFINEMENT)}.`}
+							{`Everyone who can sign in, now and later, can read ${whatCanBeRead}, and can vote and comment on ${getTerm(TERMINOLOGY_KEYS.REFINEMENT)}.`}
 						</DialogContentText>
 					</DialogContent>
 					<DialogActions>
