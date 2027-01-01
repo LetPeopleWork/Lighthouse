@@ -25,10 +25,10 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             => [.. (await ReadUpperItems(portfolio, [], cancellationToken)).Items];
 
         public Task<ItemRead<WorkItem>> ReadLeafItems(TeamOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken)
-            => ReadItems(unit, storedIds, item => new WorkItem(item, unit.Team), cancellationToken);
+            => ReadItems(unit, storedIds, card => new WorkItem(CardItem.For(card, unit.Unit), unit.Team), cancellationToken);
 
         public Task<ItemRead<Feature>> ReadUpperItems(PortfolioOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken)
-            => ReadItems(unit, storedIds, item => new Feature(item), cancellationToken);
+            => ReadItems(unit, storedIds, card => new Feature(CardItem.For(card, unit.Unit), DependencySourceSelector.TheTrackersOwnLinksOnly(card.Dependencies)), cancellationToken);
 
         public Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection) => VerdictOf(async () =>
         {
@@ -63,12 +63,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                 => workflow.States.Where(state => state.Category == category).Select(state => state.Name);
         }
 
-        private async Task<ItemRead<TItem>> ReadItems<TItem>(UnitOnItsConnection unit, IReadOnlyCollection<string> storedIds, Func<WorkItemBase, TItem> onItsLevel, CancellationToken cancellationToken)
+        private async Task<ItemRead<TItem>> ReadItems<TItem>(UnitOnItsConnection unit, IReadOnlyCollection<string> storedIds, Func<Card, TItem> onItsLevel, CancellationToken cancellationToken)
         {
             var folder = await FolderOf(unit, cancellationToken);
             var kept = folder.KeptAmong(storedIds, [.. unit.Unit.AllStates]);
             return new ItemRead<TItem>(
-                [.. kept.CardsToStore.Select(card => onItsLevel(CardItem.For(card, unit.Unit)))],
+                [.. kept.CardsToStore.Select(onItsLevel)],
                 kept.Ids,
                 [.. folder.Unreadable.Select(card => new UnreadableItem(card.Name, card.Reason))],
                 kept.FilesInDoubt);

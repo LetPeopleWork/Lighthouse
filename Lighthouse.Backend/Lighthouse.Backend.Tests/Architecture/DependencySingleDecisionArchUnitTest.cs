@@ -68,6 +68,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "JiraWorkTrackingConnector.cs",
             "LinearWorkTrackingConnector.cs",
             "CsvWorkTrackingConnector.cs",
+            "KanbanAsCodeConnector.cs",
         ];
 
         private const string TheWordThatIsAlreadyTaken = "blocked";
