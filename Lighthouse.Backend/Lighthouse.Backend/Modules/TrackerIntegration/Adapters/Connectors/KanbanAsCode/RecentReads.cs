@@ -116,12 +116,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
 
         private void Keep(NewestCommit newest, CardRepositoryFiles files)
         {
-            var key = KeyOf(newest);
-            if (closing.IsCancellationRequested || kept.TryGetValue(key, out _))
+            if (closing.IsCancellationRequested)
             {
                 return;
             }
 
+            var key = KeyOf(newest);
             // The cache drops something old only when somebody uses it. The timer does it on time, and starts again at every use.
             var timer = clock.CreateTimer(_ => Drop(key), state: null, settings.KeptFor, Timeout.InfiniteTimeSpan);
             kept.Set(key, new KeptRead(files, timer), new MemoryCacheEntryOptions { Size = ReadAllowance.SizeOf(files) }

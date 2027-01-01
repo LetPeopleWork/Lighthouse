@@ -67,7 +67,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
 
             private ReadOnlySequence<byte> rest;
 
-            private long Position => answer.Length - rest.Length;
+            // The checksum at the end is no longer part of the rest when the objects are read.
+            private long Position => answer.Length - format.IdLength - rest.Length;
 
             public Dictionary<ObjectId, PackedObject> AllObjects()
             {

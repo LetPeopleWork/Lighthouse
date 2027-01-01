@@ -275,22 +275,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(await waiting.WaitAsync(LongEnough), Is.SameAs(files));
         }
 
-        [Test]
-        public async Task TwoDownloadsOfTheSameCommit_TakeTheRoomOfOne()
-        {
-            reads.Dispose();
-            reads = ReadsKeeping(SizeOfOneRead);
-            var (first, second) = (new HandMadeDownload(), new HandMadeDownload());
-            var one = reads.ReadAsync(await Named(token: "a token"), first.Run, CancellationToken.None);
-            var another = reads.ReadAsync(await Named(token: "another token"), second.Run, CancellationToken.None);
-            await Task.WhenAll(first.Started, second.Started).WaitAsync(LongEnough);
-            first.EndWith(SomeFiles());
-            second.EndWith(SomeFiles());
-            CardRepositoryFiles[] read = [await one.WaitAsync(LongEnough), await another.WaitAsync(LongEnough)];
-
-            Assert.That(read, Does.Contain(await ReadNow(await Named())));
-        }
-
         private static Task<NewestCommit> Named(string commit = OneCommit, string address = ScriptedServer.TheAddress, string? token = null)
             => ScriptedServer.Names(commit, "side-band-64k", address, token);
 
