@@ -506,6 +506,20 @@ fixes are in. The confirmation of O10 came after it.
 - O11 to O20, D16, D17 and part U came after the design review of 2026-12-30. The same kind of reviewer checked them on 2027-01-01 and rejected them twice: first for sketches without a
   slice, differences between the levels that were not listed, and part U without promises; then for one wrong line about estimation. It approved them after the fixes.
 
+## Host decisions for part A (AFK, 2027-01-01)
+
+Found by the architect while recording part A. None changes what a user sees.
+
+| # | Point | Decision |
+|---|---|---|
+| H1 | Switching an optional feature, which level may be removed, and which of two connections is missing when a mapping is copied are decided in controllers | The logic moves into the module first, in A-S1, A-S3 and A-S5; REST and GraphQL both use it |
+| H2 | Premium for words, calendar, level names and updating every unit is only a filter on the REST address | The services answer `NOT_PREMIUM` themselves (D2). Part A needs only the licence, `IUnitAllowance` comes with part B |
+| H3 | Some refusals name a REST address, such as "Read the levels with GET api/latest/levels" | REST keeps its sentence. GraphQL gives the reason from the enum and the same sentence without the address |
+| H4 | REST answers 503 while the levels are not built | GraphQL answers an ordinary error. The pages treat it as today: built-in words |
+| H5 | Deprecated marks: all in A-S5, or with each slice | With each slice, as the address table says. A service goes in the slice that removes its last caller |
+| H6 | "Compare GraphQL with REST" against "no web host in new tests" | The test calls the controller in process and compares the two answers |
+| H7 | The flow-metrics module reads blackout periods too | It imports them from the `index.ts` of the organisation module |
+
 ## Before DELIVER
 
 1. The maintainer accepted the sketches and the rigor of every part (2027-01-01). The rest of the design and its rigor are accepted (2026-12-30).
