@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [TestCase("http://git.example.test/moved/info/refs", NotFoundOrNoAccess, TestName = "A redirect to an address without encryption")]
-        [TestCase("https://git.example.test/sign-in?back=/info/refs", NotFoundOrNoAccess, TestName = "A redirect to a sign-in page")]
+        [TestCase("https://git.example.test/users/sign-in?back=/info/refs", NotFoundOrNoAccess, TestName = "A redirect to a sign-in page")]
         [TestCase("/cards/info/refs?again=1", NotFoundOrNoAccess, TestName = "A redirect to the same address")]
         [TestCase("/moved/info/refs", "The repository has another address now. Enter https://git.example.test/moved instead.", TestName = "A redirect to another path of the same server")]
         public void ARedirect_NamesTheNewAddressOnlyWhenItIsOneOfARepository(string location, string message)
