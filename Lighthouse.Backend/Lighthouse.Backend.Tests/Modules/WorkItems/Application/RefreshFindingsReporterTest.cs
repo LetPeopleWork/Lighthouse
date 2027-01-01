@@ -54,5 +54,18 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             Assert.That(logger.Warnings, endOfTheWarning is null ? Is.Empty : Has.Exactly(1).Items.And.All.EndsWith(endOfTheWarning));
         }
+
+        [Test]
+        public void Files_whose_ID_could_be_wrong_are_named_with_what_that_means_for_the_unit()
+        {
+            var logger = new RecordingLogger<RefreshFindingsReporter>();
+
+            new RefreshFindingsReporter(logger).ReportWhatCouldNotBeRead("Checkout", [], ["features/LH1-12-login.md", "features/login.md"]);
+
+            Assert.That(logger.Warnings, Is.EqualTo(new List<string>
+            {
+                "Checkout: no item is removed, because the ID in 2 files could be wrong: features/LH1-12-login.md, features/login.md",
+            }));
+        }
     }
 }
