@@ -115,6 +115,7 @@ Added by the maintainer on the same day:
 | D56 | (2027-01-01) **DISCUSS stays the place where an Epic is broken down** into Features, and nWave's design where a Feature is cut into slices. `/board-sync` holds each slice against the definition of value before it proposes a Story. The skill `break-down-work` is for teams without nWave, and for a quick look at an idea before DISCUSS. The skill `kanban-as-code` is linked, not copied. |
 | D57 | (2027-01-01) F2-S2 works on **every level**, not only on the second one. Its oracle has three levels with a parent across each. F2-S3 and F2-S4 are built one after the other and share one refactoring, review, mutation run and push, because both are small. |
 | D58 | (2027-01-01) No 5-minute review window after a slice, for every Story of this Epic. The summary is still posted, and the work goes straight on. |
+| D59 | (2027-01-01, decided in AFK mode) The list of writers into another context's table gets the row "CardItem -> WorkItem" next to "CardItem -> Feature". `CardItem` now builds the item of a unit on any level. It writes to no table, and the other trackers that read several levels have the same two rows. |
 
 ## Not tried yet, to try at the end of the Epic
 
