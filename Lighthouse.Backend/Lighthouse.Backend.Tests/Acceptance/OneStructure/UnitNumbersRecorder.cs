@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.Forecasting;
@@ -38,12 +39,9 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
-
-using Lighthouse.Backend.Modules.Licensing.Contracts;
-
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {

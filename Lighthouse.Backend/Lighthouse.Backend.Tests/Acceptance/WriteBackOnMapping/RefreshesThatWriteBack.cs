@@ -35,13 +35,12 @@ using Lighthouse.Backend.Tests.Acceptance.OneStructure;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using Serilog;
 using Serilog.Extensions.Logging;
-
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
 {

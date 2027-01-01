@@ -1,10 +1,9 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Moq;
-
-using Lighthouse.Backend.Modules.Licensing.Contracts;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
 {

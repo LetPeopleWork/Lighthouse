@@ -90,7 +90,7 @@ function openTheFlowOverview(owner: Owner): void {
 	);
 	const blackoutPeriodService = createMockBlackoutPeriodService();
 	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
-	const terminologyService = createMockOrganisationApi();
+	const organisationApi = createMockOrganisationApi();
 
 	render(
 		<ThemeProvider theme={createTheme()}>
@@ -103,7 +103,7 @@ function openTheFlowOverview(owner: Owner): void {
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
 							blackoutPeriodService,
-							organisationApi: terminologyService,
+							organisationApi,
 						})}
 					>
 						<BaseMetricsView

@@ -185,8 +185,8 @@ async function whenTheMetricsAreOpened(
 	terms: Record<string, string> = {},
 ): Promise<void> {
 	localStorage.setItem("lighthouse:metrics:team:1:category", "portfolio");
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi.fn().mockResolvedValue(
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getTerminology = vi.fn().mockResolvedValue(
 		Object.entries(terms).map(([term, value], id) => ({
 			id,
 			key: term,
@@ -207,7 +207,7 @@ async function whenTheMetricsAreOpened(
 		>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
-					organisationApi: terminologyService,
+					organisationApi,
 					blackoutPeriodService,
 				})}
 			>

@@ -133,7 +133,7 @@ export const theTermsAnswer = (
 		value,
 	}));
 
-export const aTerminologyServiceAnswering = (
+export const anOrganisationApiAnswering = (
 	answer: Promise<ITerminology[]>,
 ): IOrganisationApi => ({
 	...createMockOrganisationApi(),
@@ -168,7 +168,7 @@ export const aUnitServiceThatCannotReadTheName = (): IUnitService =>
 	aUnitServiceAnswering(() => Promise.reject(new Error("the network dropped")));
 
 /** The instance's terms cannot be read until the given read, which answers them; each failure is made when asked. */
-export const aTerminologyServiceThatCannotReadTheTerms = ({
+export const anOrganisationApiThatCannotReadTheTerms = ({
 	untilTheRead,
 }: {
 	readonly untilTheRead: number;
@@ -315,7 +315,7 @@ export const renderTheExportScene = (
 		unitService: scene.unitService ?? aUnitServiceAnswering(),
 		organisationApi:
 			scene.organisationApi ??
-			aTerminologyServiceAnswering(Promise.resolve(theTermsAnswer())),
+			anOrganisationApiAnswering(Promise.resolve(theTermsAnswer())),
 		...(scene.usageDataService === undefined
 			? {}
 			: { usageDataService: scene.usageDataService }),

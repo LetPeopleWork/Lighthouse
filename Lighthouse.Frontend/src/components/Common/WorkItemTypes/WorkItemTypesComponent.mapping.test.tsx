@@ -225,8 +225,8 @@ const theServices = ({
 	for (const answer of boards) {
 		getBoardInformation.mockResolvedValueOnce(answer);
 	}
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi.fn().mockResolvedValue(theWords());
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getTerminology = vi.fn().mockResolvedValue(theWords());
 	const suggestionService = createMockSuggestionService();
 	suggestionService.getWorkItemTypesForTeams = vi.fn().mockResolvedValue([]);
 	suggestionService.getWorkItemTypesForProjects = vi.fn().mockResolvedValue([]);
@@ -246,7 +246,7 @@ const theServices = ({
 	portfolioService.getPortfolios = vi.fn().mockResolvedValue([]);
 
 	const context: IApiServiceContext = createMockApiServiceContext({
-		organisationApi: terminologyService,
+		organisationApi,
 		suggestionService,
 		licensingService,
 		teamService,

@@ -27,16 +27,16 @@ const theVeto = {
 };
 
 const renderTheTab = () => {
-	const optionalFeatureService = createMockOrganisationApi();
-	optionalFeatureService.getOptionalFeatures = mockGetAllFeatures;
-	optionalFeatureService.setOptionalFeature = mockUpdateFeature;
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getOptionalFeatures = mockGetAllFeatures;
+	organisationApi.setOptionalFeature = mockUpdateFeature;
 	const licensingService = createMockLicensingService();
 	licensingService.getLicenseStatus = mockGetLicenseStatus;
 
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				organisationApi: optionalFeatureService,
+				organisationApi,
 				licensingService,
 			})}
 		>

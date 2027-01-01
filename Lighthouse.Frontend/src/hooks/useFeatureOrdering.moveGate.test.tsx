@@ -29,8 +29,8 @@ const renderTheGateOn = (instance: {
 	policy: FeatureOrderingPolicy;
 	premium: boolean;
 }) => {
-	const optionalFeatureService = createMockOrganisationApi();
-	optionalFeatureService.getOptionalFeatures = vi.fn().mockResolvedValue([
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getOptionalFeatures = vi.fn().mockResolvedValue([
 		{
 			key: "FeatureOrdering",
 			name: "Let Lighthouse own the order of your {{features}}",
@@ -58,7 +58,7 @@ const renderTheGateOn = (instance: {
 	portfolioService.getPortfolios = vi.fn().mockResolvedValue([]);
 
 	const apiContext = createMockApiServiceContext({
-		organisationApi: optionalFeatureService,
+		organisationApi,
 		licensingService,
 		teamService,
 		portfolioService,

@@ -92,8 +92,8 @@ const renderWithContext = (
 		...connectionsApiOverrides,
 	};
 
-	const mockTerminologyService = createMockOrganisationApi();
-	vi.mocked(mockTerminologyService.getTerminology).mockResolvedValue([
+	const mockOrganisationApi = createMockOrganisationApi();
+	vi.mocked(mockOrganisationApi.getTerminology).mockResolvedValue([
 		{
 			key: "workTrackingSystem",
 			defaultValue: "Work Tracking System",
@@ -104,7 +104,7 @@ const renderWithContext = (
 
 	const mockApiServiceContext = createMockApiServiceContext({
 		connectionsApi,
-		organisationApi: mockTerminologyService,
+		organisationApi: mockOrganisationApi,
 	});
 
 	return render(

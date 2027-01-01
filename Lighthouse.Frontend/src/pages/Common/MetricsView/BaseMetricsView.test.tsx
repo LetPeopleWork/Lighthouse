@@ -2154,8 +2154,8 @@ describe("BaseMetricsView component", () => {
 				.fn()
 				.mockResolvedValue(zenithPerStatePercentiles);
 
-			const terminologyService = createMockOrganisationApi();
-			terminologyService.getTerminology = vi.fn().mockResolvedValue([
+			const organisationApi = createMockOrganisationApi();
+			organisationApi.getTerminology = vi.fn().mockResolvedValue([
 				{
 					id: 1,
 					key: TERMINOLOGY_KEYS.WORK_ITEM_AGE,
@@ -2177,7 +2177,7 @@ describe("BaseMetricsView component", () => {
 					<QueryClientProvider client={queryClient}>
 						<ApiServiceContext.Provider
 							value={createMockApiServiceContext({
-								organisationApi: terminologyService,
+								organisationApi,
 								blackoutPeriodService,
 							})}
 						>

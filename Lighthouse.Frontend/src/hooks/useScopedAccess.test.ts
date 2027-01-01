@@ -126,7 +126,7 @@ const renderScopedAccess = async (
 		beforeTheScopeIsKnown?: boolean;
 	} = {},
 ) => {
-	const terminologyService = {
+	const organisationApi = {
 		...createMockOrganisationApi(),
 		getTerminology: vi.fn().mockResolvedValue(termsAnswer(terms)),
 	};
@@ -142,7 +142,7 @@ const renderScopedAccess = async (
 				{
 					value: createMockApiServiceContext({
 						rbacService,
-						organisationApi: terminologyService,
+						organisationApi,
 						// With no level read, the two lowest levels speak the Terminology.
 						levelService: { getLevels: vi.fn().mockResolvedValue([]) },
 					}),

@@ -35,8 +35,8 @@ const renderHeaderWhereFeaturesAreCalled = (featuresTerm: string) => {
 		},
 	];
 
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi.fn().mockResolvedValue(terminology);
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getTerminology = vi.fn().mockResolvedValue(terminology);
 
 	const levelService = createMockLevelService();
 	levelService.getLevels = vi.fn().mockResolvedValue([
@@ -72,7 +72,7 @@ const renderHeaderWhereFeaturesAreCalled = (featuresTerm: string) => {
 	const apiContext = createMockApiServiceContext({
 		levelService,
 		rbacService: createMockRbacService(),
-		organisationApi: terminologyService,
+		organisationApi,
 		updateSubscriptionService: createMockUpdateSubscriptionService(),
 	});
 

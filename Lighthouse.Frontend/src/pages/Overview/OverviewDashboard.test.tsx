@@ -134,7 +134,7 @@ const renderWithProviders = (
 			: mockPortfolioService.getPortfolios(),
 	) as unknown as typeof mockUnitService.listUnits;
 	const mockRbacService = createMockRbacService();
-	const mockTerminologyService = createMockOrganisationApi();
+	const mockOrganisationApi = createMockOrganisationApi();
 	const mockUpdateSubscriptionService = createMockUpdateSubscriptionService();
 	const mockConnectionList = createMockConnectionList();
 
@@ -236,7 +236,7 @@ const renderWithProviders = (
 		.fn()
 		.mockResolvedValue(mockPortfolios);
 	mockTeamService.getTeams = vi.fn().mockResolvedValue(mockTeams);
-	mockTerminologyService.getTerminology = vi.fn().mockResolvedValue([
+	mockOrganisationApi.getTerminology = vi.fn().mockResolvedValue([
 		{
 			id: 1,
 			key: "portfolio",
@@ -307,7 +307,7 @@ const renderWithProviders = (
 		teamService: mockTeamService,
 		unitService: mockUnitService,
 		rbacService: mockRbacService,
-		organisationApi: mockTerminologyService,
+		organisationApi: mockOrganisationApi,
 		updateSubscriptionService: mockUpdateSubscriptionService,
 		licensingService: {
 			getLicenseStatus: vi.fn().mockResolvedValue({

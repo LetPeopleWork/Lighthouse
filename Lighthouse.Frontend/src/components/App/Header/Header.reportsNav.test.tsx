@@ -29,8 +29,8 @@ const WhereTheReaderIs = () => (
 );
 
 const renderTheHeader = (rbacService = createMockRbacService()) => {
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi.fn().mockResolvedValue([]);
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getTerminology = vi.fn().mockResolvedValue([]);
 
 	return render(
 		<QueryClientProvider
@@ -41,7 +41,7 @@ const renderTheHeader = (rbacService = createMockRbacService()) => {
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
 					rbacService,
-					organisationApi: terminologyService,
+					organisationApi,
 					updateSubscriptionService: createMockUpdateSubscriptionService(),
 				})}
 			>

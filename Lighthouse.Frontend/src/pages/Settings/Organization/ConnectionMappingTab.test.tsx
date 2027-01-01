@@ -165,8 +165,8 @@ const openConnectionMapping = (
 		...createMockConnectionMappingService(),
 		...mappings,
 	};
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi.fn().mockResolvedValue(theWords());
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getTerminology = vi.fn().mockResolvedValue(theWords());
 
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
@@ -174,7 +174,7 @@ const openConnectionMapping = (
 				connectionsApi: connectionList,
 				rbacService,
 				connectionMappingService,
-				organisationApi: terminologyService,
+				organisationApi,
 				levelService: {
 					getLevels: vi.fn().mockResolvedValue(squadsAndInitiatives()),
 				},

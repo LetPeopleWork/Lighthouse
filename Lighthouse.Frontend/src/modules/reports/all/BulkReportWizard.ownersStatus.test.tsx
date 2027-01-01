@@ -15,7 +15,7 @@ import {
 } from "../../../tests/BulkReportsTestKit";
 import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
 import {
-	aTerminologyServiceAnswering,
+	anOrganisationApiAnswering,
 	theTermsAnswer,
 } from "../../../tests/ReportPrintTestKit";
 import { aReportsApi, defaultTerms } from "../../../tests/ReportsTestKit";
@@ -45,7 +45,7 @@ const withProviders = (ui: React.ReactNode, queryClient: QueryClient) => (
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
 				reportsApi: aReportsApi(),
-				organisationApi: aTerminologyServiceAnswering(
+				organisationApi: anOrganisationApiAnswering(
 					Promise.resolve(theTermsAnswer(defaultTerms)),
 				),
 			})}

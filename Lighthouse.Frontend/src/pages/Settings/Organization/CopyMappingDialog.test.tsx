@@ -131,8 +131,8 @@ const withTheApi = (
 	connections: IWorkTrackingSystemConnection[] = [],
 	getLevels = () => Promise.resolve(theWords()),
 ) => {
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi.fn().mockResolvedValue([]);
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getTerminology = vi.fn().mockResolvedValue([]);
 	const connectionList = createMockConnectionList();
 	connectionList.getConnections = vi.fn().mockResolvedValue(connections);
 	renderWithQueryClient(
@@ -140,7 +140,7 @@ const withTheApi = (
 			value={createMockApiServiceContext({
 				connectionsApi: connectionList,
 				connectionMappingService,
-				organisationApi: terminologyService,
+				organisationApi,
 				levelService: { getLevels: vi.fn(getLevels) },
 			})}
 		>

@@ -53,7 +53,7 @@ export const renderWithTerms = async (
 	terms: Record<string, string> = {},
 	services: Partial<IApiServiceContext> = {},
 ): Promise<RenderResult> => {
-	const terminologyService = {
+	const organisationApi = {
 		...createMockOrganisationApi(),
 		getTerminology: vi.fn().mockResolvedValue(theTermsAnswer(terms)),
 	};
@@ -65,7 +65,7 @@ export const renderWithTerms = async (
 		<QueryClientProvider client={queryClient}>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
-					organisationApi: terminologyService,
+					organisationApi,
 					...services,
 				})}
 			>

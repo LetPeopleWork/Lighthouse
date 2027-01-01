@@ -167,6 +167,17 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Startup
         }
 
         [Test]
+        public async Task SeedAsync_ASwitchItNeitherSeedsNorRetires_IsLeftAsItWas()
+        {
+            await Given(new OptionalFeature { Id = 0, Key = "NotTheSeedersOwn", Name = "Its name", Description = "Its words", Enabled = true, IsPreview = true, IsPremium = false });
+
+            await Seed();
+
+            var kept = Stored(context => context.OptionalFeatures.Single(feature => feature.Key == "NotTheSeedersOwn"));
+            Assert.That((kept.Name, kept.Description, kept.Enabled, kept.IsPreview, kept.IsPremium), Is.EqualTo(("Its name", "Its words", true, true, false)));
+        }
+
+        [Test]
         [TestCase("ManualOrder", true)]
         [TestCase("SourceOrder", false)]
         [TestCase(null, false)]
@@ -192,6 +203,8 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Startup
                 Assert.That(featureOrdering.Enabled, Is.EqualTo(expectedToBeOn));
                 Assert.That(featureOrdering.IsPremium, Is.True);
                 Assert.That(featureOrdering.IsPreview, Is.False);
+                Assert.That(Stored(context => context.AppSettings.SingleOrDefault(setting => setting.Key == AppSettingKeys.FeatureOrderingPolicy)?.Value), Is.EqualTo(storedPolicy),
+                    "The old choice stays stored. An upgrade that turns out wrong has no way back once it is deleted.");
             }
         }
 

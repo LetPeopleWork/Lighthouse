@@ -113,8 +113,8 @@ const openTheSetUp = (setup: Setup) => {
 			adminPortfolioIds: [],
 		}),
 	};
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi.fn().mockResolvedValue([
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getTerminology = vi.fn().mockResolvedValue([
 		{
 			key: "team",
 			defaultValue: "Team",
@@ -161,7 +161,7 @@ const openTheSetUp = (setup: Setup) => {
 					value={createMockApiServiceContext({
 						levelService,
 						rbacService,
-						organisationApi: terminologyService,
+						organisationApi,
 						portfolioService: {
 							...createMockPortfolioService(),
 							getPortfolios: vi.fn().mockResolvedValue(setup.portfolios),

@@ -190,15 +190,15 @@ describe("GeneralSettingsComponent", () => {
 	});
 
 	it("shows work tracking system selection when showWorkTrackingSystemSelection is true", () => {
-		const mockTerminologyService = createMockOrganisationApi();
-		mockTerminologyService.getTerminology = vi.fn().mockResolvedValue([
+		const mockOrganisationApi = createMockOrganisationApi();
+		mockOrganisationApi.getTerminology = vi.fn().mockResolvedValue([
 			{ key: "WORK_TRACKING_SYSTEM", value: "System" },
 			{ key: "WORK_TRACKING_SYSTEMS", value: "Systems" },
 		]);
 
 		const mockApiContext = createMockApiServiceContext({
 			connectionsApi: createMockConnectionList(),
-			organisationApi: mockTerminologyService,
+			organisationApi: mockOrganisationApi,
 		});
 
 		const queryClient = new QueryClient({
@@ -233,15 +233,15 @@ describe("GeneralSettingsComponent", () => {
 	it("calls onWorkTrackingSystemChange when switching work tracking systems", async () => {
 		const mockConnectionList = createMockConnectionList();
 
-		const mockTerminologyService = createMockOrganisationApi();
-		mockTerminologyService.getTerminology = vi.fn().mockResolvedValue([
+		const mockOrganisationApi = createMockOrganisationApi();
+		mockOrganisationApi.getTerminology = vi.fn().mockResolvedValue([
 			{ key: "WORK_TRACKING_SYSTEM", value: "System" },
 			{ key: "WORK_TRACKING_SYSTEMS", value: "Systems" },
 		]);
 
 		const mockApiContext = createMockApiServiceContext({
 			connectionsApi: mockConnectionList,
-			organisationApi: mockTerminologyService,
+			organisationApi: mockOrganisationApi,
 		});
 
 		const queryClient = new QueryClient({
@@ -284,15 +284,15 @@ describe("GeneralSettingsComponent", () => {
 	it("preserves dataRetrievalValue when no previous system was selected", async () => {
 		const mockConnectionList = createMockConnectionList();
 
-		const mockTerminologyService = createMockOrganisationApi();
-		mockTerminologyService.getTerminology = vi.fn().mockResolvedValue([
+		const mockOrganisationApi = createMockOrganisationApi();
+		mockOrganisationApi.getTerminology = vi.fn().mockResolvedValue([
 			{ key: "WORK_TRACKING_SYSTEM", value: "System" },
 			{ key: "WORK_TRACKING_SYSTEMS", value: "Systems" },
 		]);
 
 		const mockApiContext = createMockApiServiceContext({
 			connectionsApi: mockConnectionList,
-			organisationApi: mockTerminologyService,
+			organisationApi: mockOrganisationApi,
 		});
 
 		const queryClient = new QueryClient({
@@ -338,15 +338,15 @@ describe("GeneralSettingsComponent", () => {
 	});
 
 	it("shows wizard button when selected work tracking system is CSV", () => {
-		const mockTerminologyService = createMockOrganisationApi();
-		mockTerminologyService.getTerminology = vi.fn().mockResolvedValue([
+		const mockOrganisationApi = createMockOrganisationApi();
+		mockOrganisationApi.getTerminology = vi.fn().mockResolvedValue([
 			{ key: "WORK_TRACKING_SYSTEM", value: "System" },
 			{ key: "WORK_TRACKING_SYSTEMS", value: "Systems" },
 		]);
 
 		const mockApiContext = createMockApiServiceContext({
 			connectionsApi: createMockConnectionList(),
-			organisationApi: mockTerminologyService,
+			organisationApi: mockOrganisationApi,
 		});
 
 		const queryClient = new QueryClient({
@@ -393,15 +393,15 @@ describe("GeneralSettingsComponent", () => {
 	});
 
 	it("handles missing onWorkTrackingSystemChange callback gracefully", () => {
-		const mockTerminologyService = createMockOrganisationApi();
-		mockTerminologyService.getTerminology = vi.fn().mockResolvedValue([
+		const mockOrganisationApi = createMockOrganisationApi();
+		mockOrganisationApi.getTerminology = vi.fn().mockResolvedValue([
 			{ key: "WORK_TRACKING_SYSTEM", value: "System" },
 			{ key: "WORK_TRACKING_SYSTEMS", value: "Systems" },
 		]);
 
 		const mockApiContext = createMockApiServiceContext({
 			connectionsApi: createMockConnectionList(),
-			organisationApi: mockTerminologyService,
+			organisationApi: mockOrganisationApi,
 		});
 
 		const queryClient = new QueryClient({
@@ -440,15 +440,15 @@ describe("GeneralSettingsComponent", () => {
 		it("opens wizard button when CSV system is selected", async () => {
 			const mockConnectionList = createMockConnectionList();
 
-			const mockTerminologyService = createMockOrganisationApi();
-			mockTerminologyService.getTerminology = vi.fn().mockResolvedValue([
+			const mockOrganisationApi = createMockOrganisationApi();
+			mockOrganisationApi.getTerminology = vi.fn().mockResolvedValue([
 				{ key: "WORK_TRACKING_SYSTEM", value: "System" },
 				{ key: "WORK_TRACKING_SYSTEMS", value: "Systems" },
 			]);
 
 			const mockApiContext = createMockApiServiceContext({
 				connectionsApi: mockConnectionList,
-				organisationApi: mockTerminologyService,
+				organisationApi: mockOrganisationApi,
 			});
 
 			const queryClient = new QueryClient({
@@ -498,15 +498,15 @@ describe("GeneralSettingsComponent", () => {
 		it("wizard button is clickable and interactive", async () => {
 			const mockConnectionList = createMockConnectionList();
 
-			const mockTerminologyService = createMockOrganisationApi();
-			mockTerminologyService.getTerminology = vi.fn().mockResolvedValue([
+			const mockOrganisationApi = createMockOrganisationApi();
+			mockOrganisationApi.getTerminology = vi.fn().mockResolvedValue([
 				{ key: "WORK_TRACKING_SYSTEM", value: "System" },
 				{ key: "WORK_TRACKING_SYSTEMS", value: "Systems" },
 			]);
 
 			const mockApiContext = createMockApiServiceContext({
 				connectionsApi: mockConnectionList,
-				organisationApi: mockTerminologyService,
+				organisationApi: mockOrganisationApi,
 			});
 
 			const queryClient = new QueryClient({
@@ -560,15 +560,15 @@ describe("GeneralSettingsComponent", () => {
 		it("does not show wizard buttons when selected system has no wizards", () => {
 			const mockConnectionList = createMockConnectionList();
 
-			const mockTerminologyService = createMockOrganisationApi();
-			mockTerminologyService.getTerminology = vi.fn().mockResolvedValue([
+			const mockOrganisationApi = createMockOrganisationApi();
+			mockOrganisationApi.getTerminology = vi.fn().mockResolvedValue([
 				{ key: "WORK_TRACKING_SYSTEM", value: "System" },
 				{ key: "WORK_TRACKING_SYSTEMS", value: "Systems" },
 			]);
 
 			const mockApiContext = createMockApiServiceContext({
 				connectionsApi: mockConnectionList,
-				organisationApi: mockTerminologyService,
+				organisationApi: mockOrganisationApi,
 			});
 
 			const queryClient = new QueryClient({
@@ -607,15 +607,15 @@ describe("GeneralSettingsComponent", () => {
 		it("does not show wizard buttons when no work tracking system is selected", () => {
 			const mockConnectionList = createMockConnectionList();
 
-			const mockTerminologyService = createMockOrganisationApi();
-			mockTerminologyService.getTerminology = vi.fn().mockResolvedValue([
+			const mockOrganisationApi = createMockOrganisationApi();
+			mockOrganisationApi.getTerminology = vi.fn().mockResolvedValue([
 				{ key: "WORK_TRACKING_SYSTEM", value: "System" },
 				{ key: "WORK_TRACKING_SYSTEMS", value: "Systems" },
 			]);
 
 			const mockApiContext = createMockApiServiceContext({
 				connectionsApi: mockConnectionList,
-				organisationApi: mockTerminologyService,
+				organisationApi: mockOrganisationApi,
 			});
 
 			const queryClient = new QueryClient({
@@ -656,15 +656,15 @@ describe("GeneralSettingsComponent", () => {
 			// This allows wizards to be used even when the selection UI is hidden.
 			const mockConnectionList = createMockConnectionList();
 
-			const mockTerminologyService = createMockOrganisationApi();
-			mockTerminologyService.getTerminology = vi.fn().mockResolvedValue([
+			const mockOrganisationApi = createMockOrganisationApi();
+			mockOrganisationApi.getTerminology = vi.fn().mockResolvedValue([
 				{ key: "WORK_TRACKING_SYSTEM", value: "System" },
 				{ key: "WORK_TRACKING_SYSTEMS", value: "Systems" },
 			]);
 
 			const mockApiContext = createMockApiServiceContext({
 				connectionsApi: mockConnectionList,
-				organisationApi: mockTerminologyService,
+				organisationApi: mockOrganisationApi,
 			});
 
 			const queryClient = new QueryClient({
@@ -716,15 +716,15 @@ describe("GeneralSettingsComponent", () => {
 			// Currently only CSV has one wizard, but this validates the rendering logic
 			const mockConnectionList = createMockConnectionList();
 
-			const mockTerminologyService = createMockOrganisationApi();
-			mockTerminologyService.getTerminology = vi.fn().mockResolvedValue([
+			const mockOrganisationApi = createMockOrganisationApi();
+			mockOrganisationApi.getTerminology = vi.fn().mockResolvedValue([
 				{ key: "WORK_TRACKING_SYSTEM", value: "System" },
 				{ key: "WORK_TRACKING_SYSTEMS", value: "Systems" },
 			]);
 
 			const mockApiContext = createMockApiServiceContext({
 				connectionsApi: mockConnectionList,
-				organisationApi: mockTerminologyService,
+				organisationApi: mockOrganisationApi,
 			});
 
 			const queryClient = new QueryClient({
@@ -778,15 +778,15 @@ describe("GeneralSettingsComponent", () => {
 		it("updates all fields when CSV wizard completes with populated data", async () => {
 			const mockConnectionList = createMockConnectionList();
 
-			const mockTerminologyService = createMockOrganisationApi();
-			mockTerminologyService.getTerminology = vi.fn().mockResolvedValue([
+			const mockOrganisationApi = createMockOrganisationApi();
+			mockOrganisationApi.getTerminology = vi.fn().mockResolvedValue([
 				{ key: "WORK_TRACKING_SYSTEM", value: "System" },
 				{ key: "WORK_TRACKING_SYSTEMS", value: "Systems" },
 			]);
 
 			const mockApiContext = createMockApiServiceContext({
 				connectionsApi: mockConnectionList,
-				organisationApi: mockTerminologyService,
+				organisationApi: mockOrganisationApi,
 			});
 
 			const queryClient = new QueryClient({
@@ -1423,8 +1423,8 @@ describe("GeneralSettingsComponent", () => {
 
 		it("hands over a query written by the board wizard at once, without the field being focused or left", async () => {
 			rbac.isSystemAdmin = true;
-			const mockTerminologyService = createMockOrganisationApi();
-			mockTerminologyService.getTerminology = vi.fn().mockResolvedValue([
+			const mockOrganisationApi = createMockOrganisationApi();
+			mockOrganisationApi.getTerminology = vi.fn().mockResolvedValue([
 				{ key: "WORK_TRACKING_SYSTEM", value: "System" },
 				{ key: "WORK_TRACKING_SYSTEMS", value: "Systems" },
 			]);
@@ -1446,7 +1446,7 @@ describe("GeneralSettingsComponent", () => {
 				<QueryClientProvider client={queryClient}>
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
-							organisationApi: mockTerminologyService,
+							organisationApi: mockOrganisationApi,
 						})}
 					>
 						<TerminologyProvider>

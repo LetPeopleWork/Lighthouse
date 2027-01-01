@@ -165,8 +165,8 @@ const openStructureAndTerms = ({
 	permissions = () => Promise.resolve(aSystemAdmin),
 	words = theDefaultWords,
 }: Visit) => {
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi.fn().mockResolvedValue(
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getTerminology = vi.fn().mockResolvedValue(
 		Object.entries(words).map(([key, value], index) => ({
 			id: index + 1,
 			key,
@@ -188,7 +188,7 @@ const openStructureAndTerms = ({
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				organisationApi: terminologyService,
+				organisationApi,
 				licensingService,
 				rbacService,
 				levelService: {

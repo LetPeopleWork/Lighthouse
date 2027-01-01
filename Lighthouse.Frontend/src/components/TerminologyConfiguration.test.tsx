@@ -11,8 +11,8 @@ import {
 } from "../tests/MockApiServiceProvider";
 import { TerminologyConfiguration } from "./TerminologyConfiguration";
 
-// Mock the terminology service
-const mockTerminologyService = {
+// Mock the organisation port
+const mockOrganisationApi = {
 	...createMockOrganisationApi(),
 	getTerminology: vi.fn(),
 	saveTerminology: vi.fn(),
@@ -43,7 +43,7 @@ const mockPortfolioService = {
 
 // Mock the API service context
 const mockApiServiceContext = createMockApiServiceContext({
-	organisationApi: mockTerminologyService,
+	organisationApi: mockOrganisationApi,
 	licensingService: mockLicensingService,
 	teamService: mockTeamService,
 	portfolioService: mockPortfolioService,
@@ -95,7 +95,7 @@ describe("TerminologyConfiguration", () => {
 
 	it("should display loading state initially", () => {
 		// Return a promise that doesn't resolve immediately
-		mockTerminologyService.getTerminology.mockReturnValue(
+		mockOrganisationApi.getTerminology.mockReturnValue(
 			new Promise(() => {}), // Never resolves
 		);
 
@@ -117,7 +117,7 @@ describe("TerminologyConfiguration", () => {
 			},
 		];
 
-		mockTerminologyService.getTerminology.mockResolvedValue(
+		mockOrganisationApi.getTerminology.mockResolvedValue(
 			extendedMockTerminology,
 		);
 
@@ -134,7 +134,7 @@ describe("TerminologyConfiguration", () => {
 		expect(screen.getByDisplayValue("Tasks")).toBeInTheDocument();
 		expect(screen.getByDisplayValue("Custom Value")).toBeInTheDocument();
 
-		expect(mockTerminologyService.getTerminology).toHaveBeenCalled();
+		expect(mockOrganisationApi.getTerminology).toHaveBeenCalled();
 	});
 
 	it("should allow editing terminology values", async () => {
@@ -147,7 +147,7 @@ describe("TerminologyConfiguration", () => {
 			},
 		];
 
-		mockTerminologyService.getTerminology.mockResolvedValue(mockTerminology);
+		mockOrganisationApi.getTerminology.mockResolvedValue(mockTerminology);
 
 		renderWithProviders(<TerminologyConfiguration />);
 
@@ -171,8 +171,8 @@ describe("TerminologyConfiguration", () => {
 			},
 		];
 
-		mockTerminologyService.getTerminology.mockResolvedValue(mockTerminology);
-		mockTerminologyService.saveTerminology.mockResolvedValue(undefined);
+		mockOrganisationApi.getTerminology.mockResolvedValue(mockTerminology);
+		mockOrganisationApi.saveTerminology.mockResolvedValue(undefined);
 
 		renderWithProviders(<TerminologyConfiguration />);
 
@@ -189,7 +189,7 @@ describe("TerminologyConfiguration", () => {
 		fireEvent.click(saveButton);
 
 		await waitFor(() => {
-			expect(mockTerminologyService.saveTerminology).toHaveBeenCalledWith([
+			expect(mockOrganisationApi.saveTerminology).toHaveBeenCalledWith([
 				{
 					key: "workItem",
 					defaultValue: "Work Item",
@@ -210,8 +210,8 @@ describe("TerminologyConfiguration", () => {
 			},
 		];
 
-		mockTerminologyService.getTerminology.mockResolvedValue(mockTerminology);
-		mockTerminologyService.saveTerminology.mockResolvedValue(undefined);
+		mockOrganisationApi.getTerminology.mockResolvedValue(mockTerminology);
+		mockOrganisationApi.saveTerminology.mockResolvedValue(undefined);
 
 		renderWithProviders(<TerminologyConfiguration />);
 
@@ -232,7 +232,7 @@ describe("TerminologyConfiguration", () => {
 	});
 
 	it("should display error message when loading fails", async () => {
-		mockTerminologyService.getTerminology.mockRejectedValue(
+		mockOrganisationApi.getTerminology.mockRejectedValue(
 			new Error("Network error"),
 		);
 
@@ -255,8 +255,8 @@ describe("TerminologyConfiguration", () => {
 			},
 		];
 
-		mockTerminologyService.getTerminology.mockResolvedValue(mockTerminology);
-		mockTerminologyService.saveTerminology.mockRejectedValue(
+		mockOrganisationApi.getTerminology.mockResolvedValue(mockTerminology);
+		mockOrganisationApi.saveTerminology.mockRejectedValue(
 			new Error("Network error"),
 		);
 
@@ -289,7 +289,7 @@ describe("TerminologyConfiguration", () => {
 			},
 		];
 
-		mockTerminologyService.getTerminology.mockResolvedValue(mockTerminology);
+		mockOrganisationApi.getTerminology.mockResolvedValue(mockTerminology);
 
 		renderWithProviders(<TerminologyConfiguration onClose={mockOnClose} />);
 
@@ -308,7 +308,7 @@ describe("TerminologyConfiguration", () => {
 			const freeLicense: ILicenseStatus = createFreeLicense();
 
 			mockLicensingService.getLicenseStatus.mockResolvedValue(freeLicense);
-			mockTerminologyService.getTerminology.mockResolvedValue(mockTerminology);
+			mockOrganisationApi.getTerminology.mockResolvedValue(mockTerminology);
 
 			renderWithProviders(<TerminologyConfiguration />);
 
@@ -327,7 +327,7 @@ describe("TerminologyConfiguration", () => {
 			const freeLicense: ILicenseStatus = createFreeLicense();
 
 			mockLicensingService.getLicenseStatus.mockResolvedValue(freeLicense);
-			mockTerminologyService.getTerminology.mockResolvedValue(mockTerminology);
+			mockOrganisationApi.getTerminology.mockResolvedValue(mockTerminology);
 
 			renderWithProviders(<TerminologyConfiguration />);
 
@@ -347,7 +347,7 @@ describe("TerminologyConfiguration", () => {
 			const freeLicense: ILicenseStatus = createFreeLicense();
 
 			mockLicensingService.getLicenseStatus.mockResolvedValue(freeLicense);
-			mockTerminologyService.getTerminology.mockResolvedValue(mockTerminology);
+			mockOrganisationApi.getTerminology.mockResolvedValue(mockTerminology);
 
 			renderWithProviders(<TerminologyConfiguration />);
 
@@ -375,7 +375,7 @@ describe("TerminologyConfiguration", () => {
 			const premiumLicense: ILicenseStatus = createPremiumLicense();
 
 			mockLicensingService.getLicenseStatus.mockResolvedValue(premiumLicense);
-			mockTerminologyService.getTerminology.mockResolvedValue(mockTerminology);
+			mockOrganisationApi.getTerminology.mockResolvedValue(mockTerminology);
 
 			renderWithProviders(<TerminologyConfiguration />);
 
@@ -398,8 +398,8 @@ describe("TerminologyConfiguration", () => {
 			const premiumLicense: ILicenseStatus = createPremiumLicense();
 
 			mockLicensingService.getLicenseStatus.mockResolvedValue(premiumLicense);
-			mockTerminologyService.getTerminology.mockResolvedValue(mockTerminology);
-			mockTerminologyService.saveTerminology.mockResolvedValue(undefined);
+			mockOrganisationApi.getTerminology.mockResolvedValue(mockTerminology);
+			mockOrganisationApi.saveTerminology.mockResolvedValue(undefined);
 
 			renderWithProviders(<TerminologyConfiguration />);
 
@@ -418,7 +418,7 @@ describe("TerminologyConfiguration", () => {
 			fireEvent.click(saveButton);
 
 			await waitFor(() => {
-				expect(mockTerminologyService.saveTerminology).toHaveBeenCalledWith([
+				expect(mockOrganisationApi.saveTerminology).toHaveBeenCalledWith([
 					{
 						key: "workItem",
 						defaultValue: "Task",
@@ -437,7 +437,7 @@ describe("TerminologyConfiguration", () => {
 
 		it("should enable all fields when license status is null (graceful degradation)", async () => {
 			mockLicensingService.getLicenseStatus.mockResolvedValue(null);
-			mockTerminologyService.getTerminology.mockResolvedValue(mockTerminology);
+			mockOrganisationApi.getTerminology.mockResolvedValue(mockTerminology);
 
 			renderWithProviders(<TerminologyConfiguration />);
 
@@ -460,7 +460,7 @@ describe("TerminologyConfiguration", () => {
 			const freeLicense: ILicenseStatus = createFreeLicense();
 
 			mockLicensingService.getLicenseStatus.mockResolvedValue(freeLicense);
-			mockTerminologyService.getTerminology.mockResolvedValue(mockTerminology);
+			mockOrganisationApi.getTerminology.mockResolvedValue(mockTerminology);
 
 			renderWithProviders(<TerminologyConfiguration />);
 
@@ -477,7 +477,7 @@ describe("TerminologyConfiguration", () => {
 			const premiumLicense: ILicenseStatus = createPremiumLicense();
 
 			mockLicensingService.getLicenseStatus.mockResolvedValue(premiumLicense);
-			mockTerminologyService.getTerminology.mockResolvedValue(mockTerminology);
+			mockOrganisationApi.getTerminology.mockResolvedValue(mockTerminology);
 
 			renderWithProviders(<TerminologyConfiguration />);
 

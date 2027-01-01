@@ -5,7 +5,7 @@ import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../../services/TerminologyContext";
 import { createMockApiServiceContext } from "../../../../tests/MockApiServiceProvider";
 import {
-	aTerminologyServiceAnswering,
+	anOrganisationApiAnswering,
 	aUnitServiceAnswering,
 	BRANDING,
 	elementsPrintedAs,
@@ -48,7 +48,7 @@ const openThePrintPageOf = (address: string) => {
 	const services = createMockApiServiceContext({
 		reportsApi: aReportsApi({ getReport }),
 		unitService: aUnitServiceAnswering(),
-		organisationApi: aTerminologyServiceAnswering(
+		organisationApi: anOrganisationApiAnswering(
 			Promise.resolve(theTermsAnswer()),
 		),
 	});

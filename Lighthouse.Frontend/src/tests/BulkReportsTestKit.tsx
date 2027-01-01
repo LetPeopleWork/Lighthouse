@@ -39,7 +39,7 @@ import {
 	levelsFollowingTheTerms,
 } from "./MockApiServiceProvider";
 import {
-	aTerminologyServiceAnswering,
+	anOrganisationApiAnswering,
 	aUnitServiceAnswering,
 	theTermsAnswer,
 } from "./ReportPrintTestKit";
@@ -507,7 +507,7 @@ export const renderTheReportsPage = (
 						PortfolioSchema.parse({ id, name: nameOf(false, id) }),
 					),
 		),
-		organisationApi: aTerminologyServiceAnswering(
+		organisationApi: anOrganisationApiAnswering(
 			Promise.resolve(theTermsAnswer(scene.terms ?? defaultTerms)),
 		),
 		...(scene.usageDataService === undefined

@@ -54,18 +54,19 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Optiona
         [TearDown]
         public void TearDown() => harness.Dispose();
 
-        [Test]
-        public async Task Switching_one_leaves_the_others_and_logs_which_way_it_went()
+        [TestCase(true, "from False to True")]
+        [TestCase(false, "from False to False")]
+        public async Task Switching_one_leaves_the_others_and_logs_which_way_it_went(bool enabled, string whichWay)
         {
             using var scope = harness.NewScope();
 
-            await scope.ServiceProvider.GetRequiredService<OptionalFeatureSwitching>().Switch(Switched, true);
+            await scope.ServiceProvider.GetRequiredService<OptionalFeatureSwitching>().Switch(Switched, enabled);
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(IsOn(Switched), Is.True);
+                Assert.That(IsOn(Switched), Is.EqualTo(enabled));
                 Assert.That(IsOn(Neighbour), Is.False);
-                Assert.That(InformationLines(), Is.EqualTo(new[] { $"Optional feature {Switched} switched from False to True" }));
+                Assert.That(InformationLines(), Is.EqualTo(new[] { $"Optional feature {Switched} switched {whichWay}" }));
             }
         }
 

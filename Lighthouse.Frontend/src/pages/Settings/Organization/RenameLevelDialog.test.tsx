@@ -140,8 +140,8 @@ const openStructureAndTerms = ({
 		levelOneWords = SQUAD;
 	});
 
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi.fn(async () =>
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getTerminology = vi.fn(async () =>
 		terminologyAnswering(levelOneWords),
 	);
 	const licensingService = createMockLicensingService();
@@ -156,7 +156,7 @@ const openStructureAndTerms = ({
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				organisationApi: terminologyService,
+				organisationApi,
 				licensingService,
 				rbacService,
 				levelService: {

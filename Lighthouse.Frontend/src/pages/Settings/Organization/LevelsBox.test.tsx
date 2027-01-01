@@ -61,8 +61,8 @@ const neverAnswers = <T,>() => new Promise<T>(() => {});
 // ---------------------------------------------------------------------------------------------
 
 const openStructureAndTerms = (getLevels: ReturnType<typeof vi.fn>) => {
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getTerminology = vi
 		.fn()
 		.mockResolvedValue(theDefaultTeamWords);
 	const licensingService = createMockLicensingService();
@@ -75,7 +75,7 @@ const openStructureAndTerms = (getLevels: ReturnType<typeof vi.fn>) => {
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				organisationApi: terminologyService,
+				organisationApi,
 				licensingService,
 				levelService: { getLevels },
 			} as Parameters<typeof createMockApiServiceContext>[0])}

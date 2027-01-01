@@ -4,8 +4,8 @@ import { actAndSettle } from "../../../../tests/actAndSettle";
 import { deferred } from "../../../../tests/HeldMetricsService";
 import {
 	aMomentLater,
+	anOrganisationApiAnswering,
 	aPrintDialog,
-	aTerminologyServiceAnswering,
 	aUnitServiceAnswering,
 	forgetTheBrowser,
 	lightspeed,
@@ -66,16 +66,16 @@ describe("What the print page draws while it is still loading", () => {
 		aPrintDialog();
 		theFontsCannotLoad("fail outright");
 		const unitService = aUnitServiceAnswering();
-		const terminologyService = aTerminologyServiceAnswering(
+		const organisationApi = anOrganisationApiAnswering(
 			Promise.resolve(theTermsAnswer(defaultTerms)),
 		);
 		const { user } = openingThePrintPageDirectly({
 			unitService,
-			organisationApi: terminologyService,
+			organisationApi,
 		});
 		await screen.findByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED);
 		const { getUnit } = vi.mocked(unitService);
-		const { getTerminology } = vi.mocked(terminologyService);
+		const { getTerminology } = vi.mocked(organisationApi);
 		getUnit.mockClear();
 		getTerminology.mockClear();
 

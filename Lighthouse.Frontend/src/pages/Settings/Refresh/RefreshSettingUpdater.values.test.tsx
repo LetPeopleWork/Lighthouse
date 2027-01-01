@@ -11,18 +11,18 @@ import {
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import RefreshSettingUpdater from "./RefreshSettingUpdater";
 
-const settingsServiceAnswering = (
+const organisationApiAnswering = (
 	levels: ILevelDataFreshness[],
 ): IOrganisationApi => {
-	const settingsService = createMockOrganisationApi();
-	vi.mocked(settingsService.getDataFreshness).mockResolvedValue(levels);
-	vi.mocked(settingsService.setDataFreshness).mockResolvedValue();
-	return settingsService;
+	const organisationApi = createMockOrganisationApi();
+	vi.mocked(organisationApi.getDataFreshness).mockResolvedValue(levels);
+	vi.mocked(organisationApi.setDataFreshness).mockResolvedValue();
+	return organisationApi;
 };
 
-const shownWith = (settingsService: IOrganisationApi): ReactElement => (
+const shownWith = (organisationApi: IOrganisationApi): ReactElement => (
 	<ApiServiceContext.Provider
-		value={createMockApiServiceContext({ organisationApi: settingsService })}
+		value={createMockApiServiceContext({ organisationApi })}
 	>
 		<RefreshSettingUpdater />
 	</ApiServiceContext.Provider>
@@ -37,29 +37,29 @@ const typeAndLeave = async (field: HTMLElement, value: string) => {
 
 describe("The saved freshness values of the refresh settings", () => {
 	it("compares a later change with the value saved last, not with the one first loaded", async () => {
-		const settingsService = settingsServiceAnswering([
+		const organisationApi = organisationApiAnswering([
 			{ levelId: 1, maxAgeMinutes: 240 },
 		]);
-		renderWithQueryClient(shownWith(settingsService));
+		renderWithQueryClient(shownWith(organisationApi));
 
 		await typeAndLeave(await screen.findByDisplayValue("240"), "90");
 		await typeAndLeave(screen.getByDisplayValue("90"), "240");
 
-		expect(settingsService.setDataFreshness).toHaveBeenLastCalledWith({
+		expect(organisationApi.setDataFreshness).toHaveBeenLastCalledWith({
 			levelId: 1,
 			maxAgeMinutes: 240,
 		});
-		expect(settingsService.setDataFreshness).toHaveBeenCalledTimes(2);
+		expect(organisationApi.setDataFreshness).toHaveBeenCalledTimes(2);
 	});
 
 	it("shows the values of a new settings service in place of the old ones", async () => {
 		const { rerender } = renderWithQueryClient(
-			shownWith(settingsServiceAnswering([{ levelId: 1, maxAgeMinutes: 240 }])),
+			shownWith(organisationApiAnswering([{ levelId: 1, maxAgeMinutes: 240 }])),
 		);
 		await screen.findByDisplayValue("240");
 
 		rerender(
-			shownWith(settingsServiceAnswering([{ levelId: 1, maxAgeMinutes: 300 }])),
+			shownWith(organisationApiAnswering([{ levelId: 1, maxAgeMinutes: 300 }])),
 		);
 
 		expect(await screen.findByDisplayValue("300")).toBeInTheDocument();

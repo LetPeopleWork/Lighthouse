@@ -2,6 +2,7 @@ using System.Reflection;
 using Lighthouse.Backend.Factories;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.Forecasting;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
@@ -18,11 +19,6 @@ using Lighthouse.Backend.Services.Implementation.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
-
-using Lighthouse.Backend.Modules.Licensing.Contracts;
-
-using Microsoft.Extensions.DependencyInjection.Extensions;
-
 using Moq;
 
 namespace Lighthouse.Backend.Tests.Platform.DemoData
@@ -119,7 +115,6 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
             services.AddScoped<TerminologySeeder>();
             services.AddScoped<ITerminologyService, TerminologyService>();
             services.AddScoped<SetUpLicence>();
-            services.TryAddSingleton(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
             services.AddOrganisationStructure();
             services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
             services.AddSingleton(PortDoubles.PremiumLicence());

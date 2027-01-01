@@ -154,13 +154,13 @@ const openSettingsAt = (address: string, instance: Instance) => {
 	let stored = Array.isArray(instance.features)
 		? instance.features.map((setting) => ({ ...setting }))
 		: [];
-	const optionalFeatureService = createMockOrganisationApi();
-	optionalFeatureService.getOptionalFeatures = vi.fn(() =>
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getOptionalFeatures = vi.fn(() =>
 		Array.isArray(instance.features)
 			? Promise.resolve(stored.map((setting) => ({ ...setting })))
 			: theCallOutcome(instance.features),
 	);
-	optionalFeatureService.setOptionalFeature = vi.fn(
+	organisationApi.setOptionalFeature = vi.fn(
 		(key: string, enabled: boolean) => {
 			stored = stored.map((setting) =>
 				setting.key === key ? { ...setting, enabled } : setting,
@@ -174,8 +174,7 @@ const openSettingsAt = (address: string, instance: Instance) => {
 		theCallOutcome(instance.license),
 	);
 
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi.fn().mockResolvedValue([
+	organisationApi.getTerminology = vi.fn().mockResolvedValue([
 		{
 			key: "feature",
 			defaultValue: "Feature",
@@ -190,8 +189,7 @@ const openSettingsAt = (address: string, instance: Instance) => {
 		},
 	]);
 
-	const settingsService = createMockOrganisationApi();
-	settingsService.getDataFreshness = vi.fn().mockResolvedValue([
+	organisationApi.getDataFreshness = vi.fn().mockResolvedValue([
 		{ levelId: 1, maxAgeMinutes: 240 },
 		{ levelId: 2, maxAgeMinutes: 150 },
 	]);
@@ -200,11 +198,7 @@ const openSettingsAt = (address: string, instance: Instance) => {
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
 				rbacService,
-				organisationApi: {
-					...optionalFeatureService,
-					getTerminology: terminologyService.getTerminology,
-					getDataFreshness: settingsService.getDataFreshness,
-				},
+				organisationApi,
 				licensingService,
 				blackoutPeriodService: createMockBlackoutPeriodService(),
 				recurringBlackoutRuleService: createMockRecurringBlackoutRuleService(),
@@ -221,7 +215,7 @@ const openSettingsAt = (address: string, instance: Instance) => {
 		</ApiServiceContext.Provider>,
 	);
 
-	return { optionalFeatureService, licensingService };
+	return { organisationApi, licensingService };
 };
 
 const theTabNames = () =>
@@ -478,7 +472,7 @@ describe("Usage Data tab", () => {
 	});
 
 	it("keeps the new value when the person leaves the tab and comes back", async () => {
-		const { optionalFeatureService } = openSettingsAt(
+		const { organisationApi } = openSettingsAt(
 			"/settings/system/usage-data",
 			aHealthyInstance(),
 		);
@@ -487,7 +481,7 @@ describe("Usage Data tab", () => {
 
 		fireEvent.click(theSwitch);
 		await waitFor(() =>
-			expect(optionalFeatureService.setOptionalFeature).toHaveBeenCalledWith(
+			expect(organisationApi.setOptionalFeature).toHaveBeenCalledWith(
 				"UsageData",
 				true,
 			),

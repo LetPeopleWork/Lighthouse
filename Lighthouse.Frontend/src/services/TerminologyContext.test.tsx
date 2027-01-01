@@ -40,7 +40,7 @@ const EveryWordFor = ({ terms }: { readonly terms: readonly string[] }) => {
 };
 
 const renderInsideTheProvider = (children: React.ReactNode) => {
-	const terminologyService = {
+	const organisationApi = {
 		getTerminology: mockGetAllTerminology,
 	} as unknown as IOrganisationApi;
 
@@ -52,7 +52,7 @@ const renderInsideTheProvider = (children: React.ReactNode) => {
 		<QueryClientProvider client={queryClient}>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
-					organisationApi: terminologyService,
+					organisationApi,
 				})}
 			>
 				<TerminologyProvider>{children}</TerminologyProvider>

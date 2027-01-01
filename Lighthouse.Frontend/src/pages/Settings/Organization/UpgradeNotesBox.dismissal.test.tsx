@@ -60,15 +60,15 @@ const showTheBox = (
 	getUpgradeNotes: ReturnType<typeof vi.fn>,
 	dismissTypeOnBothLevels: ReturnType<typeof vi.fn>,
 ) => {
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi.fn().mockResolvedValue([]);
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getTerminology = vi.fn().mockResolvedValue([]);
 	const rbacService = createMockRbacService();
 	rbacService.getAuthorizationSummary = vi.fn().mockResolvedValue(aSystemAdmin);
 
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				organisationApi: terminologyService,
+				organisationApi,
 				rbacService,
 				levelService: {
 					getLevels: vi.fn().mockResolvedValue([]),

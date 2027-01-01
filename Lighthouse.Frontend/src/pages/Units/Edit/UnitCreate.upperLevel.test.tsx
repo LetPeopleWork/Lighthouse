@@ -164,8 +164,8 @@ const mountAt = (address: string, app: TheApp) => {
 		id: 8,
 	}));
 	const validateUnit = vi.fn().mockResolvedValue(true);
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi.fn().mockResolvedValue(theWords());
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getTerminology = vi.fn().mockResolvedValue(theWords());
 	const suggestionService = createMockSuggestionService();
 	suggestionService.getWorkItemTypesForTeams = vi.fn().mockResolvedValue([]);
 	suggestionService.getWorkItemTypesForProjects = vi.fn().mockResolvedValue([]);
@@ -183,7 +183,7 @@ const mountAt = (address: string, app: TheApp) => {
 	const portfolioService = createMockPortfolioService();
 
 	const context: IApiServiceContext = createMockApiServiceContext({
-		organisationApi: terminologyService,
+		organisationApi,
 		suggestionService,
 		licensingService,
 		updateSubscriptionService: createMockUpdateSubscriptionService(),

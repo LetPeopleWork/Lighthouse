@@ -6,9 +6,9 @@ import { actAndSettle } from "../../../../tests/actAndSettle";
 import { deferred } from "../../../../tests/HeldMetricsService";
 import {
 	aMomentLater,
+	anOrganisationApiAnswering,
+	anOrganisationApiThatCannotReadTheTerms,
 	aPrintDialog,
-	aTerminologyServiceAnswering,
-	aTerminologyServiceThatCannotReadTheTerms,
 	aUnitServiceThatCannotReadTheName,
 	BACK_TO_REPORT,
 	BACK_TO_REPORTS,
@@ -105,7 +105,7 @@ describe("The print page gets ready", () => {
 	it("is still preparing, and not ready, while the instance's terms have not arrived", async () => {
 		aPrintDialog();
 		openingThePrintPageDirectly({
-			organisationApi: aTerminologyServiceAnswering(deferred<never>().promise),
+			organisationApi: anOrganisationApiAnswering(deferred<never>().promise),
 		});
 
 		// The print route loads lazily, so the page may not be drawn yet when the render returns.
@@ -212,12 +212,12 @@ describe("A report the print page cannot read", () => {
 	it("says part of the page could not be loaded when the owner's name and the instance's terms cannot be read, and Retry reads both again and gets the page ready", async () => {
 		aPrintDialog();
 		const unitService = aUnitServiceThatCannotReadTheName();
-		const terminologyService = aTerminologyServiceThatCannotReadTheTerms({
+		const organisationApi = anOrganisationApiThatCannotReadTheTerms({
 			untilTheRead: 2,
 		});
 		const { user } = openingThePrintPageDirectly({
 			unitService,
-			organisationApi: terminologyService,
+			organisationApi,
 		});
 		expect(
 			await screen.findByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED),
@@ -226,7 +226,7 @@ describe("A report the print page cannot read", () => {
 		// The message is there from the first failure on, and Retry asks again only for what has failed by then.
 		await waitFor(() =>
 			expect(
-				[unitService.getUnit, terminologyService.getTerminology].map(
+				[unitService.getUnit, organisationApi.getTerminology].map(
 					(read) => vi.mocked(read).mock.settledResults.at(0)?.type,
 				),
 			).toEqual(["rejected", "rejected"]),
@@ -281,7 +281,7 @@ describe("What the print page prints", () => {
 	// A panel's title is the instance's term alone, as on screen.
 	it("prints the instance's own words for the owner and the metrics", async () => {
 		openingThePrintPageDirectly({
-			organisationApi: aTerminologyServiceAnswering(
+			organisationApi: anOrganisationApiAnswering(
 				Promise.resolve(
 					theTermsAnswer({
 						...defaultTerms,

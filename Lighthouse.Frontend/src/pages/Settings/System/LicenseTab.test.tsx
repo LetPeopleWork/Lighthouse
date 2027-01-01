@@ -473,8 +473,8 @@ describe("the ways into the License tab", () => {
 			additionalFieldDefinitions: [],
 			authenticationMethodKey: "jira.cloud",
 		});
-		const terminologyService = createMockOrganisationApi();
-		vi.mocked(terminologyService.getTerminology).mockResolvedValue([
+		const organisationApi = createMockOrganisationApi();
+		vi.mocked(organisationApi.getTerminology).mockResolvedValue([
 			{
 				key: "workTrackingSystem",
 				defaultValue: "Work Tracking System",
@@ -507,7 +507,7 @@ describe("the ways into the License tab", () => {
 				/>
 			),
 			extraServices: {
-				organisationApi: terminologyService,
+				organisationApi,
 				systemInfoService,
 				teamService: {
 					getTeams: vi.fn().mockResolvedValue([]),

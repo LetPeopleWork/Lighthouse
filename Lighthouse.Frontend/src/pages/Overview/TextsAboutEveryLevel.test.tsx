@@ -82,8 +82,8 @@ const readLevels = (structure: Structure): Promise<ILevel[]> => {
 const theServices = (structure: Structure) => {
 	const levelService = createMockLevelService();
 	levelService.getLevels = vi.fn(() => readLevels(structure));
-	const terminologyService = createMockOrganisationApi();
-	vi.mocked(terminologyService.getTerminology).mockResolvedValue(
+	const organisationApi = createMockOrganisationApi();
+	vi.mocked(organisationApi.getTerminology).mockResolvedValue(
 		Object.entries(THE_TERMS).map(([key, value], index) => ({
 			id: index + 1,
 			key,
@@ -108,7 +108,7 @@ const theServices = (structure: Structure) => {
 	return {
 		...createMockApiServiceContext({
 			levelService,
-			organisationApi: terminologyService,
+			organisationApi,
 			licensingService,
 			rbacService: createMockRbacService(),
 			updateSubscriptionService,

@@ -26,15 +26,15 @@ const theOrderingSettingWhen = (policy: FeatureOrderingPolicy) => ({
 });
 
 const renderTheHookOnAnInstanceWhere = (policy: FeatureOrderingPolicy) => {
-	const optionalFeatureService = createMockOrganisationApi();
-	optionalFeatureService.getOptionalFeatures = vi.fn().mockResolvedValue([
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getOptionalFeatures = vi.fn().mockResolvedValue([
 		// Another switch that is on: taking it for the ordering one would show.
 		{ ...theOrderingSettingWhen("ManualOrder"), key: "CompactLists" },
 		theOrderingSettingWhen(policy),
 	]);
 
 	const apiContext = createMockApiServiceContext({
-		organisationApi: optionalFeatureService,
+		organisationApi,
 	});
 
 	const wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -51,7 +51,7 @@ const renderTheHookOnAnInstanceWhere = (policy: FeatureOrderingPolicy) => {
 
 	return {
 		...renderHook(() => useFeatureOrdering(), { wrapper }),
-		optionalFeatureService,
+		organisationApi,
 	};
 };
 
@@ -93,13 +93,13 @@ describe("useFeatureOrdering", () => {
 	// An instance that cannot answer must read as following the tracker, which is what it did before
 	// anyone could choose. Guessing the other way would re-sequence every forecast on a failed request.
 	it("follows the tracker when the instance cannot say who owns the order", async () => {
-		const optionalFeatureService = createMockOrganisationApi();
-		optionalFeatureService.getOptionalFeatures = vi
+		const organisationApi = createMockOrganisationApi();
+		organisationApi.getOptionalFeatures = vi
 			.fn()
 			.mockRejectedValue(new Error("the instance is unreachable"));
 
 		const apiContext = createMockApiServiceContext({
-			organisationApi: optionalFeatureService,
+			organisationApi,
 		});
 
 		const wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -117,7 +117,7 @@ describe("useFeatureOrdering", () => {
 		const { result } = renderHook(() => useFeatureOrdering(), { wrapper });
 
 		await waitFor(() => {
-			expect(optionalFeatureService.getOptionalFeatures).toHaveBeenCalled();
+			expect(organisationApi.getOptionalFeatures).toHaveBeenCalled();
 		});
 		expect(result.current.policy).toBe("SourceOrder");
 		expect(result.current.positionColumnLabel).toBe("#");

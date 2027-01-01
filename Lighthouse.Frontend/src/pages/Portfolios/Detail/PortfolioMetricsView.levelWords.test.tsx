@@ -109,8 +109,8 @@ const openTheMetricsTab = (
 	);
 	const levelService = createMockLevelService();
 	levelService.getLevels = vi.fn().mockResolvedValue(RENAMED_LEVELS);
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi.fn().mockResolvedValue(RENAMED_TERMS);
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getTerminology = vi.fn().mockResolvedValue(RENAMED_TERMS);
 	const blackoutPeriodService = createMockBlackoutPeriodService();
 	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
 	const held = createHeldMetricsService("portfolio");
@@ -130,7 +130,7 @@ const openTheMetricsTab = (
 					value={createMockApiServiceContext({
 						blackoutPeriodService,
 						levelService,
-						organisationApi: terminologyService,
+						organisationApi,
 					})}
 				>
 					<TerminologyProvider>

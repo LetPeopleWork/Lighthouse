@@ -297,8 +297,8 @@ const renderWizard = (options: RenderOptions = {}) => {
 		deleteConnection = vi.fn().mockResolvedValue(undefined),
 	} = options;
 
-	const mockTerminologyService = createMockOrganisationApi();
-	vi.mocked(mockTerminologyService.getTerminology).mockResolvedValue([
+	const mockOrganisationApi = createMockOrganisationApi();
+	vi.mocked(mockOrganisationApi.getTerminology).mockResolvedValue([
 		{
 			key: "workTrackingSystem",
 			defaultValue: "Work Tracking System",
@@ -333,7 +333,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 	};
 
 	const mockApiServiceContext = createMockApiServiceContext({
-		organisationApi: mockTerminologyService,
+		organisationApi: mockOrganisationApi,
 		licensingService: createLicensingService(canUsePremiumFeatures),
 		systemInfoService: mockSystemInfoService,
 		teamService: mockTeamService,

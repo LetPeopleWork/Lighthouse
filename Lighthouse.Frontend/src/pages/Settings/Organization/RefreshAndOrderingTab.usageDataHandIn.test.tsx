@@ -32,8 +32,7 @@ import RefreshAndOrderingTab from "./RefreshAndOrderingTab";
 
 const TOKEN_STORAGE_KEY = "lighthouse:usagedata:consent";
 
-const mockOptionalFeatureService: IOrganisationApi =
-	createMockOrganisationApi();
+const mockOrganisationApi: IOrganisationApi = createMockOrganisationApi();
 
 const mockLicensingService = createMockLicensingService();
 
@@ -66,7 +65,7 @@ const renderTheSystemSettingsAsTheApplicationDoes = (
 	usageDataService: IUsageDataService,
 ) => {
 	const context = createMockApiServiceContext({
-		organisationApi: mockOptionalFeatureService,
+		organisationApi: mockOrganisationApi,
 		licensingService: mockLicensingService,
 		blackoutPeriodService: mockBlackoutPeriodService,
 		encryptionService: createMockEncryptionService(),
@@ -136,7 +135,7 @@ describe("A behaviour setting switch, as this browser hands it in", () => {
 		forgetWhatWasNoticed();
 		localStorage.setItem(TOKEN_STORAGE_KEY, "a-token-this-browser-holds");
 
-		mockOptionalFeatureService.setOptionalFeature = vi
+		mockOrganisationApi.setOptionalFeature = vi
 			.fn()
 			.mockResolvedValue(undefined);
 		mockLicensingService.getLicenseStatus = vi.fn().mockResolvedValue({
@@ -155,7 +154,7 @@ describe("A behaviour setting switch, as this browser hands it in", () => {
 	// the parts the server needs have to survive every step between the
 	// switch and the post, and nothing on the way is checked against them.
 	it("hands in which setting was switched and which way", async () => {
-		mockOptionalFeatureService.getOptionalFeatures = vi
+		mockOrganisationApi.getOptionalFeatures = vi
 			.fn()
 			.mockResolvedValue([theOrderingSetting]);
 		const usageDataService = aServerThatAnswers(

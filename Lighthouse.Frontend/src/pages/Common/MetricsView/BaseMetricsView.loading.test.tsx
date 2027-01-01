@@ -321,8 +321,8 @@ function openTheDashboard(
 	const queryClient =
 		options.queryClient ??
 		new QueryClient({ defaultOptions: { queries: { retry: false } } });
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi.fn().mockResolvedValue(
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getTerminology = vi.fn().mockResolvedValue(
 		Object.entries(options.terms ?? {}).map(([key, value], index) => ({
 			id: index + 1,
 			key,
@@ -354,7 +354,7 @@ function openTheDashboard(
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
 							blackoutPeriodService,
-							organisationApi: terminologyService,
+							organisationApi,
 						})}
 					>
 						{options.terms ? (

@@ -150,12 +150,6 @@ describe("EditUpperUnit", () => {
 		refreshUnit: MockedFunction<() => Promise<void>>;
 	};
 
-	let mockSettingsService: {
-		getDefaultProjectSettings: MockedFunction<
-			() => Promise<IPortfolioSettings>
-		>;
-	};
-
 	let mockConnectionList: {
 		getConnections: MockedFunction<() => Promise<unknown[]>>;
 	};
@@ -167,7 +161,6 @@ describe("EditUpperUnit", () => {
 	const renderEditUpperUnitWithContext = () => {
 		const mockApiServiceContext = {
 			unitService: mockUnitService,
-			organisationApi: mockSettingsService,
 			connectionsApi: mockConnectionList,
 			teamService: mockTeamService,
 			levelService: { getLevels: () => Promise.resolve(levels) },
@@ -229,10 +222,6 @@ describe("EditUpperUnit", () => {
 			refreshUnit: vi.fn(),
 		};
 
-		mockSettingsService = {
-			getDefaultProjectSettings: vi.fn(),
-		};
-
 		mockConnectionList = {
 			getConnections: vi.fn(),
 		};
@@ -242,39 +231,6 @@ describe("EditUpperUnit", () => {
 		};
 
 		// Default mock responses
-		mockSettingsService.getDefaultProjectSettings.mockResolvedValue({
-			id: 0,
-			name: "",
-			dataRetrievalValue: "",
-			workItemTypes: [],
-			defaultAmountOfWorkItemsPerFeature: 5,
-			toDoStates: [],
-			doingStates: [],
-			doneStates: [],
-			workTrackingSystemConnectionId: 1,
-			serviceLevelExpectationProbability: 70,
-			serviceLevelExpectationRange: 7,
-			systemWIPLimit: 6,
-			parentOverrideAdditionalFieldDefinitionId: null,
-			dependencyOverrideAdditionalFieldDefinitionId: null,
-			ignoreDependencies: false,
-			sizeEstimateAdditionalFieldDefinitionId: null,
-			featureOwnerAdditionalFieldDefinitionId: null,
-			stateMappings: [],
-			overrideRealChildCountStates: [],
-			usePercentileToCalculateDefaultAmountOfWorkItems: false,
-			defaultWorkItemPercentile: 85,
-			percentileHistoryInDays: 30,
-			doneItemsCutoffDays: 0,
-			processBehaviourChartBaselineStartDate: null,
-			processBehaviourChartBaselineEndDate: null,
-			estimationAdditionalFieldDefinitionId: null,
-			estimationUnit: null,
-			useNonNumericEstimation: false,
-			estimationCategoryValues: [],
-			stalenessThresholdDays: 0,
-			blockedStalenessThresholdDays: 0,
-		});
 		mockConnectionList.getConnections.mockResolvedValue([]);
 		mockTeamService.getTeams.mockResolvedValue([]);
 	});

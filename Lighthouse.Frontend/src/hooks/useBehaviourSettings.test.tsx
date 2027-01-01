@@ -38,9 +38,9 @@ const mockUpdateFeature = vi.fn();
 const mockGetLicenseStatus = vi.fn();
 
 const withProviders = ({ children }: { children: ReactNode }) => {
-	const optionalFeatureService = createMockOrganisationApi();
-	optionalFeatureService.getOptionalFeatures = mockGetAllFeatures;
-	optionalFeatureService.setOptionalFeature = mockUpdateFeature;
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getOptionalFeatures = mockGetAllFeatures;
+	organisationApi.setOptionalFeature = mockUpdateFeature;
 	const licensingService = createMockLicensingService();
 	licensingService.getLicenseStatus = mockGetLicenseStatus;
 	return (
@@ -51,7 +51,7 @@ const withProviders = ({ children }: { children: ReactNode }) => {
 		>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
-					organisationApi: optionalFeatureService,
+					organisationApi,
 					licensingService,
 				})}
 			>

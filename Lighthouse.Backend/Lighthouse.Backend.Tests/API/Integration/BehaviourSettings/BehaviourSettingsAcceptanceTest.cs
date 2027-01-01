@@ -17,12 +17,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
-using Serilog;
-using Serilog.Events;
-using Serilog.Extensions.Logging;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain;
 
 namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
@@ -35,15 +31,12 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
     /// of premium settings turns on, and the forecast runner because it is a background queue, so a scenario that
     /// waited on it would be timing against a thread rather than asserting a promise.
     /// <para>
-    /// The ordering seam, the rank seeder, the optional-feature seeder and both write paths stay
-    /// production. Substituting any of them would make "nothing moved" a statement about a double.
+    /// The optional-feature seeder and the write path stay production.
     /// </para>
     /// </summary>
     public abstract class BehaviourSettingsAcceptanceTest : IntegrationFixture
     {
         protected const string OrderOwnedByThisInstance = "ManualOrder";
-
-        protected const string OrderOwnedByTheTracker = "SourceOrder";
 
         /// <summary>
         /// A premium setting a scenario adds itself, to exercise the licence refusal. It is kept apart from
@@ -83,11 +76,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
         protected HttpClient Client = null!;
         protected Mock<ILicenseService> LicenseServiceMock = null!;
         protected Mock<IForecastUpdater> ForecastUpdaterMock = null!;
-        protected CapturedLogMessages CapturedLogs = null!;
-
-        // The memo keeps notes per owner id for as long as the host lives, and every scenario's fresh
-        // database numbers its owners from one again, so each scenario hands back the owners it seeded.
-        private readonly List<(int OwnerId, OwnerType OwnerType)> ownersSeeded = [];
 
         [OneTimeSetUp]
         public void StartTheHost()
@@ -96,10 +84,9 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
 
             RootFactory = new TestWebApplicationFactory<Program>();
 
-            // The forecast runner and the log sink are held by host singletons for the life of the host, so
-            // each scenario empties these in place instead of replacing them.
+            // The forecast runner is held by a host singleton for the life of the host, so each scenario empties
+            // it in place instead of replacing it.
             ForecastUpdaterMock = new Mock<IForecastUpdater>();
-            CapturedLogs = new CapturedLogMessages();
 
             var connectorMock = new Mock<IWorkTrackingConnector>();
             connectorMock
@@ -124,18 +111,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
 
                         services.RemoveAll<IForecastUpdater>();
                         services.AddSingleton(_ => ForecastUpdaterMock.Object);
-
-                        // Serilog is the pipeline, so an ILoggerProvider added here would be inert; replacing
-                        // the factory is what makes the instance's own log readable to a scenario.
-                        services.RemoveAll<ILoggerFactory>();
-                        services.AddSingleton<ILoggerFactory>(_ => new SerilogLoggerFactory(
-                            new LoggerConfiguration()
-                                .MinimumLevel.Verbose()
-                                .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Warning)
-                                .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
-                                .WriteTo.Sink(CapturedLogs)
-                                .CreateLogger(),
-                            dispose: true));
                     });
                 });
         }
@@ -145,8 +120,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
         {
             using var _ = FixtureSetupTimer.Measure(GetType().Name, FixtureSetupTimer.MeasurementKind.SetUp);
 
-            ownersSeeded.Clear();
-            CapturedLogs.Clear();
             ForecastUpdaterMock.Reset();
 
             LicenseServiceMock = new Mock<ILicenseService>();
@@ -172,8 +145,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
             }
             finally
             {
-                await SharedHostCleanup.ForgetOwners(Factory.Services, ownersSeeded);
-
                 using (var teardownScope = Factory.Services.CreateScope())
                 {
                     var dbContext = teardownScope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
@@ -203,68 +174,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
             {
                 seeder.Seed().GetAwaiter().GetResult();
             }
-        }
-
-        protected int SeedPortfolio(string name)
-        {
-            using var scope = Factory.Services.CreateScope();
-
-            var portfolio = new Portfolio
-            {
-                Name = name,
-                StoredOn = new WorkTrackingSystemConnection
-                {
-                    Name = $"Connection {Guid.NewGuid():N}",
-                    WorkTrackingSystem = WorkTrackingSystems.Jira,
-                },
-                DoneItemsCutoffDays = 365,
-                DataRetrievalValue = "project = TEST",
-                WorkItemTypes = ["Epic"],
-                ToDoStates = ["New"],
-                DoingStates = ["In Progress"],
-                DoneStates = ["Done"],
-            };
-
-            var portfolioRepository = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
-            portfolioRepository.Add(portfolio);
-            portfolioRepository.Save().GetAwaiter().GetResult();
-
-            ownersSeeded.Add((portfolio.Id, OwnerType.Portfolio));
-
-            return portfolio.Id;
-        }
-
-        /// <summary>
-        /// One Feature carrying the source-system order value verbatim. The place is left null wherever the
-        /// scenario is about what the seed produces - a scenario may not seed the places it then asserts.
-        /// </summary>
-        protected int SeedFeature(string name, string referenceId, string sourceOrder, int? manualRank, params int[] portfolioIds)
-        {
-            using var scope = Factory.Services.CreateScope();
-
-            var portfolioRepository = scope.ServiceProvider.GetRequiredService<IRepository<Portfolio>>();
-            var featureRepository = scope.ServiceProvider.GetRequiredService<IRepository<Feature>>();
-
-            var feature = new Feature
-            {
-                Name = name,
-                ReferenceId = referenceId,
-                Type = "Epic",
-                State = "New",
-                StateCategory = StateCategories.ToDo,
-                Order = sourceOrder,
-                ManualRank = manualRank,
-            };
-
-            foreach (var portfolioId in portfolioIds)
-            {
-                feature.UpperUnits.Add(portfolioRepository.GetById(portfolioId)!);
-            }
-
-            featureRepository.Add(feature);
-            featureRepository.Save().GetAwaiter().GetResult();
-
-            return feature.Id;
         }
 
         protected void SeedPremiumOptionalFeature(string key, string name, string description)
@@ -307,56 +216,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
             context.OptionalFeatures.Add(feature);
             context.SaveChanges();
         }
-
-        /// <summary>
-        /// Rewinds the instance to the shape it had before this story: the ordering choice living in the
-        /// app setting and no optional-feature row for it. Re-running the seeders afterwards is the
-        /// upgrade, and is the only moment the value can be carried across - the seeder never overwrites
-        /// the stored on/off of a key it already knows, so a release that migrates wrongly cannot be
-        /// repaired by a later seed.
-        /// </summary>
-        protected void SeedInstanceAsItWasBeforeTheUpgrade(string? storedPolicy)
-        {
-            using (var scope = Factory.Services.CreateScope())
-            {
-                var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-
-                var alreadyMigrated = context.OptionalFeatures
-                    .Where(f => f.Key == FeatureOrderingOptionalFeatureKey)
-                    .ToList();
-                context.OptionalFeatures.RemoveRange(alreadyMigrated);
-
-                var setting = context.AppSettings.FirstOrDefault(s => s.Key == AppSettingKeys.FeatureOrderingPolicy);
-
-                if (storedPolicy == null)
-                {
-                    if (setting != null)
-                    {
-                        context.AppSettings.Remove(setting);
-                    }
-                }
-                else if (setting == null)
-                {
-                    context.AppSettings.Add(new AppSetting { Key = AppSettingKeys.FeatureOrderingPolicy, Value = storedPolicy });
-                }
-                else
-                {
-                    setting.Value = storedPolicy;
-                }
-
-                context.SaveChanges();
-            }
-
-            RunEverySeeder();
-        }
-
-        /// <summary>
-        /// The key the ordering row is seeded under, spelled out rather than read off the production
-        /// constant. This literal is the wire identity a browser addresses the row by, and the frontend
-        /// suite names the same string; repointing this at a constant would let a rename pass both suites
-        /// and still break the settings page.
-        /// </summary>
-        protected const string FeatureOrderingOptionalFeatureKey = "FeatureOrdering";
 
         protected void TheInstanceIsNotLicensedForPremium()
         {
@@ -439,33 +298,11 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
             return (response.StatusCode, await response.Content.ReadAsStringAsync());
         }
 
-        /// <summary>
-        /// The read port aimed at one setting rather than at the whole list, which is how a caller asks
-        /// for the setting it names.
-        /// </summary>
-        protected async Task<(HttpStatusCode Status, string Body)> GetOptionalFeature(string key)
-        {
-            var response = await Client.GetAsync($"/api/latest/optionalfeatures/{key}");
-            return (response.StatusCode, await response.Content.ReadAsStringAsync());
-        }
-
-        protected async Task<(HttpStatusCode Status, string Body)> GetOrderingPolicy()
-        {
-            var response = await Client.GetAsync("/api/latest/appsettings/FeatureOrdering");
-            return (response.StatusCode, await response.Content.ReadAsStringAsync());
-        }
-
         protected async Task<(HttpStatusCode Status, string Body)> SetOrderingPolicyThroughTheAlias(string policy)
         {
             using var body = new StringContent($"{{\"policy\":\"{policy}\"}}", Encoding.UTF8, "application/json");
             var response = await Client.PutAsync("/api/latest/appsettings/FeatureOrdering", body);
 
-            return (response.StatusCode, await response.Content.ReadAsStringAsync());
-        }
-
-        protected async Task<(HttpStatusCode Status, string Body)> GetAllFeatures()
-        {
-            var response = await Client.GetAsync("/api/latest/features");
             return (response.StatusCode, await response.Content.ReadAsStringAsync());
         }
 
@@ -486,28 +323,6 @@ namespace Lighthouse.Backend.Tests.API.Integration.BehaviourSettings
             return stored == null
                 ? (false, false, false, false, string.Empty, string.Empty)
                 : (true, stored.Enabled, stored.IsPremium, stored.IsPreview, stored.Name, stored.Description);
-        }
-
-        protected string? ReadStoredAppSetting(string key)
-        {
-            using var scope = Factory.Services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-
-            return context.AppSettings.AsNoTracking().FirstOrDefault(s => s.Key == key)?.Value;
-        }
-
-        protected List<(string ReferenceId, int? ManualRank, string SourceOrder)> ReadStoredOrderingColumns()
-        {
-            using var scope = Factory.Services.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
-
-            return context.Features
-                .AsNoTracking()
-                .OrderBy(feature => feature.Id)
-                .Select(feature => new { feature.ReferenceId, feature.ManualRank, feature.Order })
-                .ToList()
-                .Select(row => (row.ReferenceId, row.ManualRank, row.Order))
-                .ToList();
         }
 
         // --- Parsing ---

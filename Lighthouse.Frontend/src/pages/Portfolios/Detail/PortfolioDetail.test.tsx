@@ -126,8 +126,7 @@ vi.mock(
 const mockPortfolioService: IPortfolioService = createMockPortfolioService();
 const mockTeamService: ITeamService = createMockTeamService();
 const mockLicensingService: ILicensingService = createMockLicensingService();
-const mockOptionalFeatureService: IOrganisationApi =
-	createMockOrganisationApi();
+const mockOrganisationApi: IOrganisationApi = createMockOrganisationApi();
 const mockUpdateSubscriptionService: IUpdateSubscriptionService =
 	createMockUpdateSubscriptionService();
 
@@ -164,7 +163,7 @@ const MockApiServiceProvider = ({
 		portfolioService: mockPortfolioService,
 		teamService: mockTeamService,
 		licensingService: mockLicensingService,
-		organisationApi: mockOptionalFeatureService,
+		organisationApi: mockOrganisationApi,
 		updateSubscriptionService: mockUpdateSubscriptionService,
 	});
 

@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
@@ -20,15 +21,11 @@ using Lighthouse.Backend.Tests.TestDoubles;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Moq;
 
 // The upgrade runs here on Postgres as well, in a container. The test tier guard knows a container fixture by this
 // namespace, so the fast loop leaves it out; the folder keeps it beside the other scenarios of the restructuring.
-using Lighthouse.Backend.Modules.Licensing.Contracts;
-
-using Microsoft.Extensions.DependencyInjection.Extensions;
-
-using Moq;
-
 namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructure
 {
     /// <summary>

@@ -111,10 +111,6 @@ const mockUnitService = {
 	refreshUnit: vi.fn().mockResolvedValue(undefined),
 };
 
-const mockSettingsService = {
-	getDefaultTeamSettings: vi.fn(),
-};
-
 const mockConnectionList = {
 	getConnections: vi.fn(),
 };
@@ -145,7 +141,6 @@ vi.mock("../../../hooks/useUnitLists", () => ({
 
 const renderEditTeamWithContext = () => {
 	const mockApiServiceContext = {
-		organisationApi: mockSettingsService,
 		teamService: mockTeamService,
 		unitService: mockUnitService,
 		connectionsApi: mockConnectionList,
@@ -171,28 +166,6 @@ describe("EditTeam", () => {
 		renderedForm.saveTeamSettings = undefined;
 		// Reset globalThis.location.search
 		globalThis.location.search = "";
-		mockSettingsService.getDefaultTeamSettings.mockResolvedValue({
-			id: 0,
-			name: "",
-			dataRetrievalValue: "",
-			workItemTypes: [],
-			toDoStates: [],
-			doingStates: [],
-			doneStates: [],
-			tags: [],
-			throughputHistory: 5,
-			featureWIP: 1,
-			parentOverrideAdditionalFieldDefinitionId: null,
-			useFixedDatesForThroughput: false,
-			throughputHistoryStartDate: new Date(),
-			throughputHistoryEndDate: new Date(),
-			workTrackingSystemConnectionId: 0,
-			serviceLevelExpectationProbability: 70,
-			serviceLevelExpectationRange: 7,
-			systemWIPLimit: 6,
-			processBehaviourChartBaselineStartDate: null,
-			processBehaviourChartBaselineEndDate: null,
-		});
 		mockConnectionList.getConnections.mockResolvedValue([]);
 		mockSuggestionService.getTags.mockResolvedValue([]);
 		mockSuggestionService.getWorkItemTypesForTeams.mockResolvedValue([]);

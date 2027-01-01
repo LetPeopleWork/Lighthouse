@@ -45,12 +45,10 @@ const initiatives = aLevel(2, "Epic", "Epics");
 const programs = aLevel(3, "Change", "Changes");
 
 const itemWordsWith = (levels: () => Promise<ILevel[]>) => {
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = vi
-		.fn()
-		.mockResolvedValue(configuredTerms);
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getTerminology = vi.fn().mockResolvedValue(configuredTerms);
 	const context: IApiServiceContext = createMockApiServiceContext({
-		organisationApi: terminologyService,
+		organisationApi,
 		levelService: { getLevels: vi.fn().mockImplementation(levels) },
 	});
 	const queryClient = new QueryClient({

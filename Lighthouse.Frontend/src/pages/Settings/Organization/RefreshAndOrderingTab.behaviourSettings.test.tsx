@@ -38,11 +38,10 @@ const theOrderingSettingAsSeeded = {
 };
 
 const renderTheTab = () => {
-	const optionalFeatureService = createMockOrganisationApi();
-	optionalFeatureService.getOptionalFeatures = mockGetAllFeatures;
-	optionalFeatureService.setOptionalFeature = mockUpdateFeature;
-	const terminologyService = createMockOrganisationApi();
-	terminologyService.getTerminology = mockGetAllTerminology;
+	const organisationApi = createMockOrganisationApi();
+	organisationApi.getOptionalFeatures = mockGetAllFeatures;
+	organisationApi.setOptionalFeature = mockUpdateFeature;
+	organisationApi.getTerminology = mockGetAllTerminology;
 	const licensingService = createMockLicensingService();
 	licensingService.getLicenseStatus = mockGetLicenseStatus;
 	const encryptionService = createMockEncryptionService();
@@ -51,10 +50,7 @@ const renderTheTab = () => {
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				organisationApi: {
-					...optionalFeatureService,
-					getTerminology: terminologyService.getTerminology,
-				},
+				organisationApi,
 				licensingService,
 				encryptionService,
 			})}

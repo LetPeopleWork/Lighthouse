@@ -28,8 +28,8 @@ describe("deleting a connection fails for a reason the server does not give", ()
 		connectionsApi.deleteConnection.mockRejectedValue(
 			new Error("network down"),
 		);
-		const terminologyService = createMockOrganisationApi();
-		vi.mocked(terminologyService.getTerminology).mockResolvedValue([
+		const organisationApi = createMockOrganisationApi();
+		vi.mocked(organisationApi.getTerminology).mockResolvedValue([
 			{
 				key: TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM,
 				defaultValue: "Work Tracking System",
@@ -42,7 +42,7 @@ describe("deleting a connection fails for a reason the server does not give", ()
 				<ApiServiceContext.Provider
 					value={createMockApiServiceContext({
 						connectionsApi,
-						organisationApi: terminologyService,
+						organisationApi,
 					})}
 				>
 					<TerminologyProvider>

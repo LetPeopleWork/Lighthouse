@@ -173,15 +173,13 @@ const visitTheDeliveriesOfAUnit = ({
 		);
 	}
 
-	const terminologyService = createMockOrganisationApi();
-	vi.mocked(terminologyService.getTerminology).mockResolvedValue(
-		THE_TERMINOLOGY,
-	);
+	const organisationApi = createMockOrganisationApi();
+	vi.mocked(organisationApi.getTerminology).mockResolvedValue(THE_TERMINOLOGY);
 
 	const context = createMockApiServiceContext({
 		deliveryService,
 		featureService,
-		organisationApi: terminologyService,
+		organisationApi,
 		levelService: theLevelsAnswering(levels),
 	});
 
