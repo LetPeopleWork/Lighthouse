@@ -53,6 +53,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
 
         public override string ToString() => address;
 
+        public bool HasTheTokenOf(CardRepositoryAddress other) => token == other.token;
+
         /// <summary>A request to a path below the address. It is the only place that hands out the token.</summary>
         internal HttpRequestMessage RequestTo(string path, HttpContent? content)
         {

@@ -34,6 +34,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         /// <summary>For a header that is kept after the text of its file is gone.</summary>
         public void TakeAHeader(CardHeader header) => Take(SizeOf(header));
 
+        /// <summary>What a whole read takes as long as it is kept.</summary>
+        public static long SizeOf(CardRepositoryFiles files) => files.MarkdownFiles.Sum(file => SizeOfAPath(file.Path.Length) + SizeOf(file.Header));
+
         private static long SizeOfAPath(int characters) => OneThing + SizeOfAText(characters);
 
         private static long SizeOfAText(int characters) => (long)characters * sizeof(char);

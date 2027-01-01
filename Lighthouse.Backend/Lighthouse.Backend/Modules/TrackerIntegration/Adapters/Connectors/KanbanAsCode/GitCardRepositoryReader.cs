@@ -3,10 +3,10 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards;
 namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode
 {
     /// <summary>
-    /// Asks for the newest commit of a branch and downloads its Markdown files. Everything happens in memory: nothing of a
-    /// repository is written to disk.
+    /// Asks for the newest commit of a branch, and downloads its Markdown files when they are not kept from an earlier read.
+    /// Everything happens in memory: nothing of a repository is written to disk.
     /// </summary>
-    internal sealed class GitCardRepositoryReader(IHttpClientFactory httpClients, CardRepositoryReadSettings settings, TimeProvider clock) : ICardRepositoryReader
+    internal sealed class GitCardRepositoryReader(IHttpClientFactory httpClients, CardRepositoryReadSettings settings, RecentReads recentReads, TimeProvider clock) : ICardRepositoryReader
     {
         public const string HttpClientName = "CardRepositories";
 
@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         {
             var allowance = new ReadAllowance(settings.MostBytes);
             var newest = await WithinTheTimeLimit(stop => AskForTheNewestCommitAsync(address, branch.Trim(), allowance, stop), cancellationToken);
-            return await WithinTheTimeLimit(stop => DownloadAsync(newest, allowance, stop), cancellationToken);
+            return await recentReads.ReadAsync(newest, closing => WithinTheTimeLimit(stop => DownloadAsync(newest, allowance, stop), closing), cancellationToken);
         }
 
         private async Task<NewestCommit> AskForTheNewestCommitAsync(CardRepositoryAddress address, string branch, ReadAllowance allowance, CancellationToken stop)

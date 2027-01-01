@@ -918,6 +918,7 @@ class, table or wire field. The glossary lists only terms that matter or drift.
 | Unreadable card | A card the rules refuse. It keeps its stored item and is never read as "gone" | `UnreadableCard`; `UnreadableItem` in `Contracts`, for Work Items | |
 | Known ID | The ID in a card's header, when nothing speaks against it. While one card has none, a refresh removes nothing, and that card is not stored | `CardFolder.KeptAmong`, `KeptItems` | |
 | Card repository | The git repository, at one branch, that a connection reads | `ICardRepositoryReader`, `CardRepositoryAddress`, `CardRepositoryFiles` (in `Adapters/Connectors/KanbanAsCode`) | |
+| Kept read | The paths and headers of the Markdown files of one commit, in memory until 10 minutes after the last use. It is found only with the server's answer which commit is the newest | `RecentReads`, `NewestCommit` (in `Adapters/Connectors/KanbanAsCode`) | |
 | Offered tracker | A tracker this server lets somebody connect. A tracker that is not offered still works where it is connected | `IOfferedTrackers` (in `Contracts`), `OfferedTrackers` (in `Application`) | |
 
 ### Work Items

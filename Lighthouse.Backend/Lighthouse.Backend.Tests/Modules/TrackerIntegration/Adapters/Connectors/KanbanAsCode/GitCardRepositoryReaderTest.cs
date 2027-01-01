@@ -131,6 +131,19 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             ThenNoSecretIsLogged();
         }
 
+        [Test]
+        public async Task AReadThatIsKept_IsGivenOnlyToAConnectionTheServerAdmitsInThisVeryRead()
+        {
+            using var host = StandInHost.OverHttps(request => TokenIn(request) == Token ? ServeTheRepositories(request) : Task.FromResult(StandInHost.Answer.Of(403)));
+            repositories.Add("backlog").Commit("LH1-1.md", "Text.");
+            var files = await Read($"{host.Address}/backlog", token: Token, trusted: [host]);
+
+            using var _ = Assert.EnterMultipleScope();
+            AssertRefused(() => Read($"{host.Address}/backlog", token: "another-token"), NotFoundOrNoAccess);
+            Assert.That(await Read($"{host.Address}/backlog", token: Token), Is.SameAs(files));
+            Assert.That(host.Requests.Count(request => request.Method == "GET"), Is.EqualTo(3), "Each read has to ask the server itself.");
+        }
+
         private static readonly TestCaseData[] AnswersThatEndARead =
         [
             new TestCaseData(401, NotFoundOrNoAccess),
@@ -261,6 +274,9 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             AssertRefused(() => Read($"{host.Address}/backlog", trusted: [host]), "The repository could not be read, because the server did not answer the way git expects.");
         }
+
+        private static string TokenIn(StandInHost.Request request)
+            => Encoding.UTF8.GetString(Convert.FromBase64String(request.Headers["Authorization"]["Basic ".Length..])).Split(':')[1];
 
         private static IEnumerable<string> PathsOf(CardRepositoryFiles files) => files.MarkdownFiles.Select(file => file.Path);
 

@@ -89,6 +89,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "PacketLine",
             "PacketLines",
             "ReadAllowance",
+            "RecentReads",
             "RepositoryFile",
             "RepositoryFolders",
         ];

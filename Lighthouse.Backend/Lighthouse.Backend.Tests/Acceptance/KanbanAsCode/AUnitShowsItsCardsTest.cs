@@ -30,7 +30,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         /// <summary>Why a repository can no longer be read as a whole.</summary>
         public enum WhatHappens
         {
-            TheHostRefuses,
             TheWorkflowFileIsGone,
             TheUnitNamesAFileThatIsNoMarkdown,
             TheWorkflowFileIsBroken,
@@ -108,7 +107,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
                 "WHAT: the unit holds other items than the one card left for it. WHY: work that no longer exists would age for ever and spoil the forecasts. HOW: after a complete read, remove what is gone and what is in a state the unit does not list, and nothing else.");
         }
 
-        [TestCase(WhatHappens.TheHostRefuses, "The repository was not found, or the token has no access to it.")]
         [TestCase(WhatHappens.TheWorkflowFileIsGone, "There is no file features/workflow.md on the default branch of this repository.")]
         [TestCase(WhatHappens.TheUnitNamesAFileThatIsNoMarkdown, "src/app.cs is not a workflow file. A workflow file is called workflow.md, and its header has `key` and `states`.")]
         [TestCase(WhatHappens.TheWorkflowFileIsBroken, "features/workflow.md cannot be used: state 'next' has no category.")]
@@ -150,9 +148,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         {
             switch (happens)
             {
-                case WhatHappens.TheHostRefuses:
-                    Repositories.RefusesEverything = true;
-                    break;
                 case WhatHappens.TheWorkflowFileIsGone:
                     repository.Remove(FeaturesFile);
                     break;

@@ -8,6 +8,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         {
             services.TryAddSingleton(TimeProvider.System);
             services.AddSingleton(CardRepositoryReadSettings.Default);
+            services.AddSingleton<RecentReads>();
             services.AddSingleton<ICardRepositoryReader, GitCardRepositoryReader>();
 
             // A redirect is never followed, because the token would go with it. The time limit is that of the whole read. The
