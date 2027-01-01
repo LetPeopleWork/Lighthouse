@@ -80,7 +80,7 @@ Configs: `stryker.7034-s2.frontend.json` with `vitest.stryker.s2.mutation.ts`, `
 - `useWords`: the check for a missing level ends in the same empty answer. `item` is proven by tests that this narrow run leaves out.
 - The neutral item words: the plural "items" and "has no default size" are not asserted by a test.
 
-## S3 (2027-01-01, on 5dcc15017; the kill round is in the commit that adds this section)
+## S3 (2027-01-01, on 83f93c8d7; the kill round is in the commit that adds this section)
 
 Backend: N/A, because S3 changes no backend file.
 
@@ -108,3 +108,24 @@ Config: `stryker.7034-s3.frontend.json` with `vitest.stryker.s3.mutation.ts`.
 ### Not mutated
 
 - `useWords` produced no mutant on the changed lines. `unitWords.enforcement.test.ts` is left out, because it reads the files Stryker has rewritten.
+
+## S4 (2027-01-01, on f7cd48961)
+
+Frontend: N/A, because S4 changes no frontend code, only one test's sample text.
+
+| Scope | Score | Tested | Killed | Survived | No coverage |
+|---|---|---|---|---|---|
+| The lines S4 changed, in the nine mutated files | **100 %** | 27 | 27 | 0 | 0 |
+| The nine whole files | 87.9 % | 290 | 255 | 12 | 23 |
+
+Config: `stryker.7034-s4.backend.json`. 3 min 57 s, no kill round.
+
+`ForecastFilterRuleService` stands at 61 % as a whole file (31 of 51). All its open mutants are in older code; its integration tests are left out of this
+run because they are slow. The other whole files are at 75 % or more, and no open mutant is on a line of S4.
+
+### Not mutated
+
+- The four connectors (800 to 4,000 lines each, one to four sentences changed) and `LeafUnitCollectionEndpoints` (one sentence). Every changed sentence
+  is pinned word for word by `RefusalsNameNoUnitTest`, `JiraBoardQueryAssemblyTest` or `TeamsControllerTest`.
+- Sentences held in a constant produce no mutant: `ConnectionInUsePolicy`, `ServiceNowBoardVerdict` and the two shared sentences of
+  `ConnectionValidationResult`. The same tests pin them.

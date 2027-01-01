@@ -1,0 +1,35 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/Helpers/RefinementSettingsValidator.cs",
+      "**/API/RefinementVotesController.cs",
+      "**/API/ReportsController.cs",
+      "**/Models/Validation/ConnectionValidationResult.cs",
+      "**/Modules/Forecasting/Application/ForecastFilterRuleService.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraReadException.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/ServiceNow/ServiceNowBoardVerdict.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/ServiceNow/ServiceNowTeamQueryVerdict.cs",
+      "**/Modules/TrackerIntegration/Application/ConnectionInUsePolicy.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.RefusalsNameNoUnitTest|FullyQualifiedName~.ConnectionInUseRefusalTest|FullyQualifiedName~.RefinementSettingsValidatorTest|FullyQualifiedName~.ReportsControllerTest|FullyQualifiedName~.RefinementVotesControllerTest|FullyQualifiedName~.ForecastFilterRuleServiceTest|FullyQualifiedName~.ForecastThroughputTest|FullyQualifiedName~.ServiceNowBoardVerdictTest|FullyQualifiedName~.ServiceNowTeamQueryVerdictTest|FullyQualifiedName~.JiraBoardOriginalNamesTest|FullyQualifiedName~.JiraBoardQueryAssemblyTest|FullyQualifiedName~.JiraBoardReadFailureTest|FullyQualifiedName~.JiraNamedDependencyLinkTest|FullyQualifiedName~.JiraRefreshOriginalNamesTest|FullyQualifiedName~.JiraOriginalNamesRefusedListTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
