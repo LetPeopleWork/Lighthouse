@@ -233,6 +233,20 @@ describe("The onboarding step above the leaf units words its level", () => {
 			);
 		},
 	);
+
+	it("names the two lowest levels at once while the levels load and there is no unit yet", async () => {
+		const services = theServices("loading");
+		show(
+			{ ...services, connectionsApi: createMockConnectionList() },
+			<OverviewDashboard />,
+		);
+
+		await waitFor(() => {
+			const panel = screen.getByTestId("onboarding-stepper");
+			expect(panel).toHaveTextContent("Add Party");
+			expect(panel).toHaveTextContent("Add Family");
+		});
+	});
 });
 
 describe("The access page names every level of the organisation", () => {

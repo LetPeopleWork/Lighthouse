@@ -429,13 +429,30 @@
 "expected": "F188",
 "stimulus": "F187",
 "user_result": "F189"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F38"
+],
+"still_passes_if": "F196",
+"test": "The onboarding step above the leaf units words its level > names the two lowest levels at once while the levels load and there is no unit yet",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
+},
+"expected": "F194",
+"stimulus": "F193",
+"user_result": "F195"
 }
 ]
 },
 "counters": {
 "D": 4,
 "E": 6,
-"F": 192,
+"F": 196,
 "K": 6,
 "L": 1,
 "P": 5,
@@ -1339,6 +1356,10 @@
 "F190": "The Reports page keeps Create reports disabled until roles arrive, and levels already read are not loading, so the public page cannot show this state",
 "F191": "Show update all as a premium and as a free user, with three levels, one level, levels not read and levels still loading",
 "F192": "Button, tooltip and hint name every level; one level names only it; levels not read or still loading give Update All",
+"F193": "Open the overview with a connection and no unit on any level, while the levels are still loading",
+"F194": "The onboarding panel is there and names the two lowest levels at once. This is a guard that passes today; it fails if the panel waits for the levels",
+"F195": "The first steps show without waiting",
+"F196": "the panel shows while loading but another part of the page waits for the levels",
 "F2": "Every text names units and items with the words of the level it speaks about, on every level",
 "F20": "D7: the agreed texts are built as sketched; wording the code forces to change follows the same style and is listed at the hold.",
 "F21": "D8: while the levels load or cannot be read, texts about the two lowest levels show their words at once, a text about a higher level leaves the unit word out, and a list says 'Update All'. No page waits and no wrong word shows. Only words change, no layout.",

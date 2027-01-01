@@ -859,6 +859,37 @@ The Reports page keeps Create reports disabled until roles arrive, and levels al
 
 crafter
 
+##### Covers
+
+P3
+
+```text
+Open the overview with a connection and no unit on any level, while the levels are still loading
+```
+
+```text
+The onboarding panel is there and names the two lowest levels at once. This is a guard that passes today; it fails if the panel waits for the levels
+```
+
+```text
+The first steps show without waiting
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
+
+The onboarding step above the leaf units words its level \> names the two lowest levels at once while the levels load and there is no unit yet
+
+```text
+the panel shows while loading but another part of the page waits for the levels
+```
+
+###### Obligations
+
+
 ## Expectations
 
 ### Rows
