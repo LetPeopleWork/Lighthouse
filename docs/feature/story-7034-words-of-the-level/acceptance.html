@@ -1459,6 +1459,116 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S5</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Change an Additional Field on a connection used by units on several levels, or on one level only
+</code></pre>
+
+<pre><code>The question counts each level in its own words, leaves out levels with none, and the body lists the same levels
+</code></pre>
+
+<pre><code>The reader sees how many units of each level will be updated
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/UpdateQuestionPerLevel.test.tsx</p>
+
+<p>counts each level apart for a connection used</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Change an Additional Field while the levels are not read yet
+</code></pre>
+
+<pre><code>The title is Update all? and the body says everything on this connection, at once
+</code></pre>
+
+<pre><code>No page waits and no wrong word shows
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/UpdateQuestionPerLevel.test.tsx</p>
+
+<p>names no unit while the levels are not read</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The server answers the units of three levels on a connection and a field is removed
+</code></pre>
+
+<pre><code>The question reads Update 3 Parties, 2 Families and 1 Strategy?
+</code></pre>
+
+<pre><code>What the server counted is what the question says
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/UpdateQuestionPerLevel.test.tsx</p>
+
+<p>counts what the server says uses the connection on each level</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>Ask the connections over GraphQL for the units per level, with units on three levels, on two, and on none
+</code></pre>
+
+<pre><code>Each connection answers its own counts per level, lowest first, only levels that have units, none for an unused one
+</code></pre>
+
+<pre><code>The counts the question shows are the counts of that connection
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/ConnectionUsagePerLevelOverGraphQlTest.cs</p>
+
+<p>Each_connection_answers_how_many_units_use_it_on_each_level_the_lowest_level_first</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

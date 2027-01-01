@@ -695,12 +695,66 @@
 "stimulus": "F240",
 "user_result": "F220"
 }
+],
+"S5": [
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "counts each level apart for a connection used",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/UpdateQuestionPerLevel.test.tsx"
+},
+"expected": "F243",
+"stimulus": "F242",
+"user_result": "F244"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "names no unit while the levels are not read",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/UpdateQuestionPerLevel.test.tsx"
+},
+"expected": "F246",
+"stimulus": "F245",
+"user_result": "F247"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "counts what the server says uses the connection on each level",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/UpdateQuestionPerLevel.test.tsx"
+},
+"expected": "F249",
+"stimulus": "F248",
+"user_result": "F250"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Each_connection_answers_how_many_units_use_it_on_each_level_the_lowest_level_first",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/ConnectionUsagePerLevelOverGraphQlTest.cs"
+},
+"expected": "F252",
+"stimulus": "F251",
+"user_result": "F253"
+}
 ]
 },
 "counters": {
 "D": 4,
 "E": 6,
-"F": 241,
+"F": 253,
 "K": 6,
 "L": 1,
 "P": 5,
@@ -1654,7 +1708,19 @@
 "F24": "the levels read and the Terminology read (frontend); IUnitReader (backend)",
 "F240": "Ask for a manual forecast with the forecast filter",
 "F241": "The summary reads: Excluded 3 items via the forecast filter.",
+"F242": "Change an Additional Field on a connection used by units on several levels, or on one level only",
+"F243": "The question counts each level in its own words, leaves out levels with none, and the body lists the same levels",
+"F244": "The reader sees how many units of each level will be updated",
+"F245": "Change an Additional Field while the levels are not read yet",
+"F246": "The title is Update all? and the body says everything on this connection, at once",
+"F247": "No page waits and no wrong word shows",
+"F248": "The server answers the units of three levels on a connection and a field is removed",
+"F249": "The question reads Update 3 Parties, 2 Families and 1 Strategy?",
 "F25": "pages and dialogs -> useWords -> pure word rules in models/Levels; controllers and GraphQL adapters -> application services -> Organisation set-up unit reads",
+"F250": "What the server counted is what the question says",
+"F251": "Ask the connections over GraphQL for the units per level, with units on three levels, on two, and on none",
+"F252": "Each connection answers its own counts per level, lowest first, only levels that have units, none for an unused one",
+"F253": "The counts the question shows are the counts of that connection",
 "F26": "Levels Team, Portfolio and Strategy, items of a Strategy called Goals. Open the Delivery dialog of a Strategy while its Goals cannot be loaded; open the Release tab with a Release whose Goals the Strategy does not track; open the Delivery timeline with a Team the Strategy does not list. Repeat the dialog with the Strategy level not read.",
 "F27": "\"Couldn't load this Strategy's Goals.\"; \"Work is tagged against this Release, but none of those Goals are tracked by this Strategy. Widen what the Strategy covers to bring them in.\"; \"A Team from outside this Strategy\"; with the level not read: \"Couldn't load the items.\"",
 "F28": "Any of these says Portfolio or Feature on a Strategy, or shows an empty unit word.",

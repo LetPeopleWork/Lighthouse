@@ -1457,6 +1457,128 @@ None.
 
 None.
 
+### S5
+
+##### Covers
+
+P2
+
+```text
+Change an Additional Field on a connection used by units on several levels, or on one level only
+```
+
+```text
+The question counts each level in its own words, leaves out levels with none, and the body lists the same levels
+```
+
+```text
+The reader sees how many units of each level will be updated
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/UpdateQuestionPerLevel\.test\.tsx
+
+counts each level apart for a connection used
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P3
+
+```text
+Change an Additional Field while the levels are not read yet
+```
+
+```text
+The title is Update all? and the body says everything on this connection, at once
+```
+
+```text
+No page waits and no wrong word shows
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/UpdateQuestionPerLevel\.test\.tsx
+
+names no unit while the levels are not read
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+The server answers the units of three levels on a connection and a field is removed
+```
+
+```text
+The question reads Update 3 Parties, 2 Families and 1 Strategy?
+```
+
+```text
+What the server counted is what the question says
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/UpdateQuestionPerLevel\.test\.tsx
+
+counts what the server says uses the connection on each level
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Ask the connections over GraphQL for the units per level, with units on three levels, on two, and on none
+```
+
+```text
+Each connection answers its own counts per level, lowest first, only levels that have units, none for an unused one
+```
+
+```text
+The counts the question shows are the counts of that connection
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/ConnectionUsagePerLevelOverGraphQlTest\.cs
+
+Each\_connection\_answers\_how\_many\_units\_use\_it\_on\_each\_level\_the\_lowest\_level\_first
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
