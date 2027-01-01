@@ -77,6 +77,18 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             AssertRefused(() => NewestCommit.AskAsync(server.Talk(), string.Empty, CancellationToken.None), NotUnderstood);
         }
 
+        [Test]
+        public void AListOfBranchesThatIsTooLarge_EndsTheReadAtTheLimit()
+        {
+            var answer = ScriptedServer.Line("# service=git-upload-pack") + "0000" + ScriptedServer.Line($"{One} HEAD\0side-band-64k") + ScriptedServer.Line($"{Two} refs/heads/main") + "0000";
+
+            Refusals.AssertItTakesExactly(answer.Length, allowance =>
+            {
+                using var server = new ScriptedServer().ThenSaysWhatIsThere(answer);
+                _ = NewestCommit.AskAsync(server.Talk(allowance), string.Empty, CancellationToken.None).GetAwaiter().GetResult();
+            });
+        }
+
         private static void AssertRefused(Func<Task> ask, string message) => Assert.That(ask, Throws.TypeOf<KanbanAsCodeReadException>().With.Message.EqualTo(message));
 
         private static async Task<NewestCommit> Ask(string branch, string offers, params string[] branches)

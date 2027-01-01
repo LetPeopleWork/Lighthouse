@@ -48,6 +48,15 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(await ReadNow(await Named(token: token)), Is.SameAs(files));
         }
 
+        [Test]
+        public async Task AnotherBranchWithTheSameCommit_IsNotDownloadedAgain()
+        {
+            using var server = new ScriptedServer().ThenNames("side-band-64k", $"{OneCommit} HEAD", $"{OneCommit} refs/heads/kanban");
+            var files = await ReadNow(await Named());
+
+            Assert.That(await ReadNow(await NewestCommit.AskAsync(server.Talk(), "kanban", CancellationToken.None)), Is.SameAs(files));
+        }
+
         [TestCase("https://git.example.test/cards", AnotherCommit)]
         [TestCase("https://git.example.test/other", OneCommit)]
         [TestCase("https://git.example.test:8443/cards", OneCommit)]
@@ -240,6 +249,20 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             await Task.WhenAll(repositories.Select(newest => reads.ReadAsync(newest, Download, CancellationToken.None))).WaitAsync(LongEnough);
 
             Assert.That(most, Is.EqualTo(2));
+        }
+
+        [Test]
+        public async Task AsManyFailuresAsThereArePlaces_StillLeaveRoomForTheNextDownload()
+        {
+            var newest = await Named();
+            for (var failure = 0; failure < 2; failure++)
+            {
+                Assert.That(
+                    () => reads.ReadAsync(newest, _ => throw KanbanAsCodeReadException.NotUnderstood(), CancellationToken.None).WaitAsync(LongEnough),
+                    Throws.TypeOf<KanbanAsCodeReadException>());
+            }
+
+            Assert.That(() => ReadNow(newest), Throws.Nothing);
         }
 
         [Test]
