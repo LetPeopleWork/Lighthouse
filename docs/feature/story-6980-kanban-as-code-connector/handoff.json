@@ -55,7 +55,8 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L1"
+"L1",
+"L1/F69"
 ],
 "test": "A_refresh_that_cannot_read_the_repository_as_a_whole_fails_and_changes_no_item",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsItsCardsTest.cs"
@@ -115,7 +116,8 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L5"
+"L5",
+"L5/F98"
 ],
 "test": "A_token_is_not_sent_to_an_address_without_encryption_and_is_repeated_nowhere",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AConnectionToACardRepositoryTest.cs"
@@ -131,13 +133,14 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L6"
+"L6",
+"L6/F103"
 ],
 "still_passes_if": "F475",
-"test": "A_server_with_the_setting_on_offers_both_ways_to_reach_a_repository_for_the_lowest_level",
+"test": "A_server_with_the_setting_on_offers_both_ways_to_reach_a_repository",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs"
 },
-"expected": "F473",
+"expected": "F826",
 "stimulus": "F472",
 "user_result": "F474"
 },
@@ -148,7 +151,9 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L6"
+"L6",
+"L6/F104",
+"L6/F370"
 ],
 "test": "A_server_without_the_setting_neither_offers_the_tracker_nor_lets_anyone_check_or_create_a_connection",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs"
@@ -164,7 +169,8 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L6"
+"L6",
+"L6/F368"
 ],
 "test": "A_stored_connection_can_still_be_checked_at_a_new_address_after_the_setting_was_switched_off",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs"
@@ -180,7 +186,8 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L6"
+"L6",
+"L6/F368"
 ],
 "test": "A_unit_still_shows_its_cards_after_the_setting_was_switched_off",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs"
@@ -222,7 +229,8 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L6"
+"L6",
+"L6/F369"
 ],
 "test": "still shows and saves a stored connection when the server no longer offers its tracker",
 "test_path": "Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.hiddenTracker.test.tsx"
@@ -238,7 +246,8 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L6"
+"L6",
+"L6/F368"
 ],
 "still_passes_if": "F475",
 "test": "A_stored_connection_still_tells_its_ways_in_and_can_be_edited_after_the_setting_was_switched_off",
@@ -247,6 +256,299 @@
 "expected": "F500",
 "stimulus": "F499",
 "user_result": "F501"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F356",
+"L1/F357",
+"L1/F358",
+"L1/F359"
+],
+"test": "AFileWhoseCardCouldBeAnotherItem_IsInDoubtAndEverythingStoredStays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CardFolderTest.cs"
+},
+"expected": "F828",
+"stimulus": "F827",
+"user_result": "F829"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F69"
+],
+"test": "AStoredItemLeavesOnlyWhenItsCardIsKnownToBeGone_AndTheSameRefreshAgainChangesNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatARefreshKeepsTest.cs"
+},
+"expected": "F831",
+"stimulus": "F830",
+"user_result": "F832"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F75",
+"L2/F76",
+"L2/F77"
+],
+"test": "EveryMarkdownFileInTheFolder_IsACardOrAnUnreadableOne_ExactlyOnce",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CardFolderTest.cs"
+},
+"expected": "F834",
+"stimulus": "F833",
+"user_result": "F835"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F91",
+"T4"
+],
+"test": "FilesTheCheckerAccepts_CanAllBeRead",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CheckerExampleFilesTest.cs"
+},
+"expected": "F837",
+"stimulus": "F836",
+"user_result": "F838"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F92",
+"T4"
+],
+"test": "FilesTheCheckerCallsAnError_AreRefusedAndNoOther",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CheckerExampleFilesTest.cs"
+},
+"expected": "F840",
+"stimulus": "F839",
+"user_result": "F841"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F95"
+],
+"test": "TheToken_GoesWithEveryRequestToTheAddressAndIsLoggedNowhere",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReaderTest.cs"
+},
+"expected": "F843",
+"stimulus": "F842",
+"user_result": "F844"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F96",
+"L5/F97"
+],
+"test": "ARedirectToAnotherServer_SendsNothingThere",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReaderTest.cs"
+},
+"expected": "F846",
+"stimulus": "F845",
+"user_result": "F847"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F365"
+],
+"test": "ARedirect_IsNotFollowedAndItsSecretsAreNotRepeated",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReaderTest.cs"
+},
+"expected": "F849",
+"stimulus": "F848",
+"user_result": "F850"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F366"
+],
+"test": "ARedirect_NamesTheNewAddressOnlyWhenItIsOneOfARepository",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitConversationTest.cs"
+},
+"expected": "F852",
+"stimulus": "F851",
+"user_result": "F853"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F99"
+],
+"test": "AnythingElse_IsRefusedWithoutRepeatingIt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryAddressTest.cs"
+},
+"expected": "F855",
+"stimulus": "F854",
+"user_result": "F856"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F100"
+],
+"test": "AServerThatRefuses_IsAskedOnceAndItsWordsAreNotRepeated",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReaderTest.cs"
+},
+"expected": "F858",
+"stimulus": "F857",
+"user_result": "F859"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L6/F105",
+"L6/F106"
+],
+"test": "ATrackerThatIsNotFinished_IsOfferedWhereTheSettingOrADevelopmentRunSaysSo",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/OfferedTrackersTest.cs"
+},
+"expected": "F861",
+"stimulus": "F860",
+"user_result": "F862"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "TheTrackerIntegrationDomain_ReachesOnlyTheSharedKernelAndTheBaseLibrary",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F864",
+"stimulus": "F863",
+"user_result": "F865"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "EveryEdgeFromOneContextIntoAnotherOutsideItsContracts_IsListed_AndEveryListedEdgeIsStillMade",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsArchUnitTest.cs"
+},
+"expected": "F867",
+"stimulus": "F866",
+"user_result": "F868"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "TheReaderOfCardRepositories_LivesInItsTrackerFolder_AndNothingOfItIsLeftUnderServices",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationConnectorsLayoutArchUnitTest.cs"
+},
+"expected": "F870",
+"stimulus": "F869",
+"user_result": "F871"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "TheTrackerIntegrationTypesInTheCompiledCode_AreExactlyTheTypesListed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembershipArchUnitTest.cs"
+},
+"expected": "F873",
+"stimulus": "F872",
+"user_result": "F874"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "The_committed_schema_is_the_schema_the_code_builds",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs"
+},
+"expected": "F876",
+"stimulus": "F875",
+"user_result": "F877"
 }
 ],
 "S2": [
@@ -566,6 +868,474 @@
 "expected": "F757",
 "stimulus": "F756",
 "user_result": "F758"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8",
+"L8/F528",
+"L8/F529",
+"L8/F530",
+"L8/F531"
+],
+"test": "WhatWasPacked_IsFoundByItsId",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PackedObjectsTest.cs"
+},
+"expected": "F879",
+"stimulus": "F878",
+"user_result": "F880"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L8",
+"L8/F532"
+],
+"test": "EveryByteOfAnOffsetAndALength_Counts",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/DeltaTest.cs"
+},
+"expected": "F882",
+"stimulus": "F881",
+"user_result": "F880"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9"
+],
+"test": "AnAnswerThatWasDamaged_IsRefused_OrGivesNothingElseUnderAnId",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PackedObjectsTest.cs"
+},
+"expected": "F884",
+"stimulus": "F883",
+"user_result": "F885"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9",
+"L9/F538",
+"L12",
+"L12/F699"
+],
+"test": "AnAnnouncedSize_IsCountedBeforeThereIsMemoryForIt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PackedObjectsTest.cs"
+},
+"expected": "F887",
+"stimulus": "F886",
+"user_result": "F888"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9",
+"L9/F539",
+"L9/F541",
+"L9/F542"
+],
+"test": "WhatGitWouldNotSend_IsRefused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PackedObjectsTest.cs"
+},
+"expected": "F890",
+"stimulus": "F889",
+"user_result": "F885"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L9",
+"L9/F540"
+],
+"test": "ChangesThatDoNotFit_AreRefused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/DeltaTest.cs"
+},
+"expected": "F890",
+"stimulus": "F891",
+"user_result": "F885"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10",
+"L10/F552",
+"L10/F553"
+],
+"test": "AReadIsKept_UntilTenMinutesAfterItsLastUse",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReadsTest.cs"
+},
+"expected": "F893",
+"stimulus": "F892",
+"user_result": "F739"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11",
+"L11/F556"
+],
+"test": "SomebodyWhoCancels_LeavesAtOnceAndChangesNothingForTheOthers",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReadsTest.cs"
+},
+"expected": "F895",
+"stimulus": "F894",
+"user_result": "F896"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11",
+"L11/F557"
+],
+"test": "ADownloadNobodyWaitsForAnyMore_GoesOnAndServesTheNextOne",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReadsTest.cs"
+},
+"expected": "F898",
+"stimulus": "F897",
+"user_result": "F739"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11",
+"L11/F558"
+],
+"test": "ADownloadThatFails_IsToldToEverybodyWhoWaits_AndTheNextReadStartsANewOne",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReadsTest.cs"
+},
+"expected": "F900",
+"stimulus": "F899",
+"user_result": "F901"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11",
+"L11/F694"
+],
+"test": "ReadsAtTheSameMomentWithTheSameToken_ShareOneDownload",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReadsTest.cs"
+},
+"expected": "F903",
+"stimulus": "F902",
+"user_result": "F739"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11",
+"L11/F695"
+],
+"test": "SomebodyWithAnotherToken_GetsADownloadAndAReasonOfTheirOwn",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReadsTest.cs"
+},
+"expected": "F905",
+"stimulus": "F904",
+"user_result": "F906"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11"
+],
+"test": "TwoDownloadsRunAtOnce_AndNeverMore",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReadsTest.cs"
+},
+"expected": "F908",
+"stimulus": "F907",
+"user_result": "F888"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L11",
+"L11/F561"
+],
+"test": "AReadThatDoesNotFit_IsUsedButNotKept",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReadsTest.cs"
+},
+"expected": "F910",
+"stimulus": "F909",
+"user_result": "F888"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12"
+],
+"test": "WhatArrives_IsCountedByteForByte",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitConversationTest.cs"
+},
+"expected": "F912",
+"stimulus": "F911",
+"user_result": "F888"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12",
+"L12/F698"
+],
+"test": "AnAnnouncedNumberOfObjects_TakesNoMemory",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PackedObjectsTest.cs"
+},
+"expected": "F914",
+"stimulus": "F913",
+"user_result": "F888"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12",
+"L12/F700"
+],
+"test": "Changes_TakeTheirOwnSizeAndTheSizeOfWhatTheyMake",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PackedObjectsTest.cs"
+},
+"expected": "F916",
+"stimulus": "F915",
+"user_result": "F888"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12",
+"L12/F700"
+],
+"test": "AHugeAnnouncedSize_IsRefusedBeforeItsMemoryIsTaken",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/DeltaTest.cs"
+},
+"expected": "F918",
+"stimulus": "F917",
+"user_result": "F888"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12",
+"L12/F701"
+],
+"test": "AFolderThatHoldsItselfUnderManyNames_EndsAtTheLimit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RepositoryFoldersTest.cs"
+},
+"expected": "F920",
+"stimulus": "F919",
+"user_result": "F888"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12",
+"L12/F702"
+],
+"test": "ALongName_IsCountedEachTimeItIsWalkedOver_AlsoWhenItIsNoMarkdownFile",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RepositoryFoldersTest.cs"
+},
+"expected": "F920",
+"stimulus": "F921",
+"user_result": "F888"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12",
+"L12/F703"
+],
+"test": "AChainOfFoldersWithLongNames_EndsBeforeItsPathsFillTheMemory",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RepositoryFoldersTest.cs"
+},
+"expected": "F923",
+"stimulus": "F922",
+"user_result": "F888"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12",
+"L12/F705"
+],
+"test": "AHeader_IsCountedWithEverythingThatIsKeptOfIt",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ReadAllowanceTest.cs"
+},
+"expected": "F925",
+"stimulus": "F924",
+"user_result": "F888"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12",
+"L12/F706"
+],
+"test": "AWholeRead_TakesThePathsAndTheHeadersOfAllItsFiles",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ReadAllowanceTest.cs"
+},
+"expected": "F927",
+"stimulus": "F926",
+"user_result": "F888"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12"
+],
+"test": "TheQuestion_IsCountedBeforeItIsWritten",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CommitDownloadTest.cs"
+},
+"expected": "F929",
+"stimulus": "F928",
+"user_result": "F888"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L12",
+"L12/F704"
+],
+"test": "AServerThatCanLeaveFilesOut_IsAskedForTheFoldersAndThenForTheMarkdownFilesOnly",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CommitDownloadTest.cs"
+},
+"expected": "F931",
+"stimulus": "F930",
+"user_result": "F888"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-acceptance-designer",
+"reason": "F934"
+},
+"expected": "F933",
+"stimulus": "F932",
+"user_result": "F739"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-acceptance-designer",
+"reason": "F938"
+},
+"expected": "F936",
+"stimulus": "F935",
+"user_result": "F937"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "nw-acceptance-designer",
+"reason": "F940"
+},
+"expected": "F920",
+"stimulus": "F939",
+"user_result": "F888"
 }
 ]
 },
@@ -574,7 +1344,7 @@
 "C": 6,
 "D": 12,
 "E": 16,
-"F": 825,
+"F": 940,
 "K": 10,
 "L": 12,
 "N": 25,
@@ -4637,7 +5407,6 @@
 "F47": "The message names the limit or that there was no answer; the stored items stay",
 "F470": "The token never leaves Lighthouse unencrypted.",
 "F472": "A server with Preview__KanbanAsCode on is asked for its trackers over GraphQL and over REST.",
-"F473": "Both name the tracker with the two confirmed ways in and their fields; GraphQL also says it reaches the lowest level only.",
 "F474": "An admin can choose Kanban as Code.",
 "F475": "The keys of the ways in and of the fields are others.",
 "F476": "A server without the setting is asked for its trackers, and somebody checks and creates a connection by the name of the tracker.",
@@ -4989,18 +5758,133 @@
 "F823": "A long list stays readable, and the user still sees how many cards are broken.",
 "F824": "A card in the middle of a long list is named wrongly.",
 "F825": "The description of the API follows the finding: one more kind, and a finding about cards names no setting.",
+"F826": "Both name the tracker with the two confirmed ways in and their fields; GraphQL also says it can be used on every level.",
+"F827": "Files whose card could be another stored item: a header without a usable ID, the ID of another stored item, one ID in two files, and an ID that begins another one.",
+"F828": "Each such file is named as one in doubt, and every stored item stays.",
+"F829": "A file that nobody can tell apart deletes nothing.",
 "F83": "back to to do and started again",
+"F830": "Made-up folders of cards change between up to three refreshes: cards are deleted, moved and broken, and sometimes the workflow file is gone.",
+"F831": "An item leaves only when its card is known to be gone or is in a state the unit does not list. A failed refresh changes nothing, and the same refresh again changes nothing.",
+"F832": "No stored work is lost by a refresh.",
+"F833": "Made-up folders with valid cards, two files with one ID, files without a header and files over 1 MB.",
+"F834": "The readable cards and the files reported as unreadable are together all Markdown files of the folder, each once.",
+"F835": "No card disappears without a word.",
+"F836": "Every example that the checker of the standard accepts is read.",
+"F837": "No file is refused.",
+"F838": "Cards that follow the standard are shown.",
+"F839": "Every example that the checker of the standard calls an error is read.",
 "F84": "done, doing, done",
+"F840": "Exactly the files named in its expected.txt are refused.",
+"F841": "Lighthouse and the checker say the same about a file.",
+"F842": "A repository is read over https with a token.",
+"F843": "Each of the three requests to the address of the connection holds the token, and no log line does, at any level.",
+"F844": "A private repository can be read, and its token stays secret.",
+"F845": "The server sends the reader on to another host, once at the first request and once at the second.",
+"F846": "The read is refused, and the other host gets no request.",
+"F847": "The token never reaches a server the admin did not enter.",
+"F848": "The server sends the reader on to an address with a user name, a password and a query.",
+"F849": "The refusal names only scheme, host, port and path of the new address, and no log line holds the secret.",
 "F85": "to do straight to done",
+"F850": "The admin learns the new address, and no secret is shown.",
+"F851": "The server sends the reader on to an address without encryption.",
+"F852": "The read ends and says that the repository was not found or the token has no access. The address is not offered.",
+"F853": "Nobody is led to an address without encryption.",
+"F854": "Somebody enters an address with a user name, or with a user name and a password.",
+"F855": "It is refused with: Enter the address without a user name or password. An access token has a field of its own.",
+"F856": "A secret in the address is neither used nor repeated.",
+"F857": "The server refuses the token and repeats it in its answer.",
+"F858": "The refusal says that the repository was not found or the token has no access, the server is asked once, and no log line holds the token.",
+"F859": "A refused token stays secret.",
 "F86": "two moves at the same time",
+"F860": "A server is asked which trackers it offers, with the setting on, off and missing, in development and elsewhere.",
+"F861": "Without the setting the tracker is offered in development and refused elsewhere.",
+"F862": "Only who switched it on, or develops it, sees the unfinished tracker.",
+"F863": "The compiled code of the Domain of Tracker integration is read.",
+"F864": "It reaches only the kernel and the base library.",
+"F865": "The rules for cards can change without touching the rest.",
+"F866": "The compiled code is read for every use of one context by another, those of Work Items and Organisation set-up included.",
+"F867": "Another context is reached only through its Contracts or along a listed edge.",
+"F868": "The tracker can change without breaking the screens that use it.",
+"F869": "The compiled code is searched for the connector and its helpers.",
 "F87": "remove moves",
+"F870": "All of them are in the folder of their tracker, and none is under the old services.",
+"F871": "Who repairs the tracker finds all of it in one place.",
+"F872": "The types of Tracker integration are read from the compiled code.",
+"F873": "They are exactly the listed ones.",
+"F874": "No part of the tracker is overlooked.",
+"F875": "The schema the code builds is compared with the committed file.",
+"F876": "Both are equal.",
+"F877": "The form in the browser and the server speak of the same fields.",
+"F878": "Made-up objects, empty and equal ones included, are packed whole or as changes to another object that stands before or after them, in chains of up to 12, in both formats of git.",
+"F879": "Each object is found under its ID with its own content.",
 "F88": "A reference that walks the moves from the end",
+"F880": "Cards arrive exactly as they were pushed.",
+"F881": "Changes copy parts of another object, one of them 65,536 bytes long, which git writes without a length.",
+"F882": "Each copy gives exactly the bytes meant.",
+"F883": "Made-up answers are cut, changed in one byte or padded.",
+"F884": "Each is refused in the same plain words, or still gives the right content under every ID.",
+"F885": "A damaged answer never becomes a wrong card.",
+"F886": "An object announces a size far above what a read may take.",
+"F887": "The read ends with the sentence about the size, and the memory for it is never taken.",
+"F888": "A very large or hostile repository cannot take the memory of the server.",
+"F889": "Answers in which an object is shorter or longer than announced, builds on itself, or builds on one that is not there.",
 "F89": "The first start is taken",
+"F890": "Each is refused in the same plain words.",
+"F891": "Changes copy from outside the other object, beginning inside, outside or far outside of it.",
+"F892": "A kept read is used after 9 minutes 59, again after another 9 minutes 59, and then after 10 minutes.",
+"F893": "The first two uses get the kept files, and the last one downloads again.",
+"F894": "Two wait for one download, and the one who started it cancels.",
+"F895": "That one leaves at once, and the other gets the files.",
+"F896": "Nobody loses a refresh because somebody else stopped.",
+"F897": "The only one who waits cancels, and then somebody else asks for the same commit.",
+"F898": "The next one gets the files of the first download, and no second one starts.",
+"F899": "Two wait for one download, and it fails. Then somebody asks again.",
 "F9": "The user sees which cards could not be read, and why",
 "F90": "M4: a card or workflow file the checker of kanban-as-code accepts is readable here, and one it calls an error is not.",
+"F900": "Both get its reason, and the next read downloads anew.",
+"F901": "A passing failure does not stay.",
+"F902": "Two with the same token read one commit at the same moment.",
+"F903": "Both get the same files, and only one download starts.",
+"F904": "Two with different tokens read one commit at the same moment, and the download of the first is refused.",
+"F905": "The first gets the refusal, and the second gets the files.",
+"F906": "Nobody is refused because of the token of somebody else.",
+"F907": "Twenty repositories are read at the same moment.",
+"F908": "At most two downloads run at once, and all twenty end.",
+"F909": "A read is exactly as large as the room for kept reads, or one byte larger.",
 "F91": "every folder under valid",
+"F910": "It is used both times, and kept only when it fits.",
+"F911": "A server answers the question for objects, and the read may take exactly as many bytes as arrive, or one less.",
+"F912": "With one byte less the read ends with the sentence about the size.",
+"F913": "A pack announces far more objects than it holds.",
+"F914": "It is refused, and no memory is taken for the announced number.",
+"F915": "An object comes as a list of changes.",
+"F916": "The size of the list and the size of its result are both counted.",
+"F917": "A list of changes announces a result of ten megabytes, and the read may take a thousand bytes.",
+"F918": "The read ends with the sentence about the size before the memory is taken.",
+"F919": "Sixty levels of folders each hold the next one under two names.",
 "F92": "every folder under invalid with its expected.txt",
+"F920": "The read ends with the sentence about the size.",
+"F921": "Two hundred folders hold the same file, which is no Markdown and has a very long name.",
+"F922": "A chain of 5,000 folders has names of 1,000 characters.",
+"F923": "The read ends with the sentence about the size, and takes no more memory than allowed.",
+"F924": "Files with a header, with a broken one and without one are counted.",
+"F925": "Each name and value of a header is counted with its characters.",
+"F926": "The size of a read with two files is worked out.",
+"F927": "It holds the path and the header of each file, two bytes for each character.",
+"F928": "The question for the objects of a commit is as long as the read may take, or one byte longer.",
+"F929": "When it is one byte too long, the read ends with the sentence about the size and nothing is sent.",
 "F93": "The shared example files are the list of rules; both sides read the same bytes",
+"F930": "A repository holds several Markdown files, and the server can leave files out.",
+"F931": "One question asks for all Markdown files, and the room taken for it holds a line for each of them.",
+"F932": "One connection reads a branch, and another one reads a second branch that points at the same commit.",
+"F933": "The second read uses the kept files.",
+"F934": "L10/F550: No test reads two branches that point at the same commit. The tests of kept reads name the commit without a branch, and the tests of branches read each branch once.",
+"F935": "Two downloads fail, and then a third one is asked for.",
+"F936": "The third download starts.",
+"F937": "Failed downloads never block the later ones.",
+"F938": "L11/F560: The waiting half is tested by TwoDownloadsRunAtOnce_AndNeverMore. The other half is not: the one test with a failed download leaves the second place free, so it would pass if a failure kept its place for ever.",
+"F939": "A server sends a list of branches that is larger than a read may take.",
+"F940": "L12/F697: The bytes of the objects are tested by WhatArrives_IsCountedByteForByte. No test lets a list of branches go over the limit.",
 "F95": "read with a token",
 "F96": "redirect to another host on the first request",
 "F97": "redirect on the second request",

@@ -125,6 +125,7 @@ None.
 ###### Obligations
 
 
+
 ##### Covers
 
 P3
@@ -247,6 +248,7 @@ None.
 ###### Obligations
 
 
+
 ##### Covers
 
 P4
@@ -256,7 +258,7 @@ A server with Preview__KanbanAsCode on is asked for its trackers over GraphQL an
 ```
 
 ```text
-Both name the tracker with the two confirmed ways in and their fields; GraphQL also says it reaches the lowest level only.
+Both name the tracker with the two confirmed ways in and their fields; GraphQL also says it can be used on every level.
 ```
 
 ```text
@@ -269,13 +271,14 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AHiddenTrackerTest\.cs
 
-A\_server\_with\_the\_setting\_on\_offers\_both\_ways\_to\_reach\_a\_repository\_for\_the\_lowest\_level
+A\_server\_with\_the\_setting\_on\_offers\_both\_ways\_to\_reach\_a\_repository
 
 ```text
 The keys of the ways in and of the fields are others.
 ```
 
 ###### Obligations
+
 
 
 ##### Covers
@@ -307,6 +310,8 @@ None.
 ###### Obligations
 
 
+
+
 ##### Covers
 
 P4
@@ -336,6 +341,7 @@ None.
 ###### Obligations
 
 
+
 ##### Covers
 
 P4
@@ -363,6 +369,7 @@ A\_unit\_still\_shows\_its\_cards\_after\_the\_setting\_was\_switched\_off
 None.
 
 ###### Obligations
+
 
 
 ##### Covers
@@ -454,6 +461,7 @@ None.
 ###### Obligations
 
 
+
 ##### Covers
 
 P4
@@ -481,6 +489,521 @@ A\_stored\_connection\_still\_tells\_its\_ways\_in\_and\_can\_be\_edited\_after\
 ```text
 The keys of the ways in and of the fields are others.
 ```
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+Files whose card could be another stored item: a header without a usable ID, the ID of another stored item, one ID in two files, and an ID that begins another one.
+```
+
+```text
+Each such file is named as one in doubt, and every stored item stays.
+```
+
+```text
+A file that nobody can tell apart deletes nothing.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Domain\/Cards\/CardFolderTest\.cs
+
+AFileWhoseCardCouldBeAnotherItem\_IsInDoubtAndEverythingStoredStays
+
+None.
+
+###### Obligations
+
+
+
+
+
+
+##### Covers
+
+P3
+
+```text
+Made-up folders of cards change between up to three refreshes: cards are deleted, moved and broken, and sometimes the workflow file is gone.
+```
+
+```text
+An item leaves only when its card is known to be gone or is in a state the unit does not list. A failed refresh changes nothing, and the same refresh again changes nothing.
+```
+
+```text
+No stored work is lost by a refresh.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WhatARefreshKeepsTest\.cs
+
+AStoredItemLeavesOnlyWhenItsCardIsKnownToBeGone\_AndTheSameRefreshAgainChangesNothing
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P3
+
+```text
+Made-up folders with valid cards, two files with one ID, files without a header and files over 1 MB.
+```
+
+```text
+The readable cards and the files reported as unreadable are together all Markdown files of the folder, each once.
+```
+
+```text
+No card disappears without a word.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Domain\/Cards\/CardFolderTest\.cs
+
+EveryMarkdownFileInTheFolder\_IsACardOrAnUnreadableOne\_ExactlyOnce
+
+None.
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P2
+
+```text
+Every example that the checker of the standard accepts is read.
+```
+
+```text
+No file is refused.
+```
+
+```text
+Cards that follow the standard are shown.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Domain\/Cards\/CheckerExampleFilesTest\.cs
+
+FilesTheCheckerAccepts\_CanAllBeRead
+
+None.
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P2
+
+```text
+Every example that the checker of the standard calls an error is read.
+```
+
+```text
+Exactly the files named in its expected.txt are refused.
+```
+
+```text
+Lighthouse and the checker say the same about a file.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Domain\/Cards\/CheckerExampleFilesTest\.cs
+
+FilesTheCheckerCallsAnError\_AreRefusedAndNoOther
+
+None.
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P5
+
+```text
+A repository is read over https with a token.
+```
+
+```text
+Each of the three requests to the address of the connection holds the token, and no log line does, at any level.
+```
+
+```text
+A private repository can be read, and its token stays secret.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitCardRepositoryReaderTest\.cs
+
+TheToken\_GoesWithEveryRequestToTheAddressAndIsLoggedNowhere
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+The server sends the reader on to another host, once at the first request and once at the second.
+```
+
+```text
+The read is refused, and the other host gets no request.
+```
+
+```text
+The token never reaches a server the admin did not enter.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitCardRepositoryReaderTest\.cs
+
+ARedirectToAnotherServer\_SendsNothingThere
+
+None.
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P5
+
+```text
+The server sends the reader on to an address with a user name, a password and a query.
+```
+
+```text
+The refusal names only scheme, host, port and path of the new address, and no log line holds the secret.
+```
+
+```text
+The admin learns the new address, and no secret is shown.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitCardRepositoryReaderTest\.cs
+
+ARedirect\_IsNotFollowedAndItsSecretsAreNotRepeated
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+The server sends the reader on to an address without encryption.
+```
+
+```text
+The read ends and says that the repository was not found or the token has no access. The address is not offered.
+```
+
+```text
+Nobody is led to an address without encryption.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitConversationTest\.cs
+
+ARedirect\_NamesTheNewAddressOnlyWhenItIsOneOfARepository
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+Somebody enters an address with a user name, or with a user name and a password.
+```
+
+```text
+It is refused with: Enter the address without a user name or password. An access token has a field of its own.
+```
+
+```text
+A secret in the address is neither used nor repeated.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryAddressTest\.cs
+
+AnythingElse\_IsRefusedWithoutRepeatingIt
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P5
+
+```text
+The server refuses the token and repeats it in its answer.
+```
+
+```text
+The refusal says that the repository was not found or the token has no access, the server is asked once, and no log line holds the token.
+```
+
+```text
+A refused token stays secret.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitCardRepositoryReaderTest\.cs
+
+AServerThatRefuses\_IsAskedOnceAndItsWordsAreNotRepeated
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P4
+
+```text
+A server is asked which trackers it offers, with the setting on, off and missing, in development and elsewhere.
+```
+
+```text
+Without the setting the tracker is offered in development and refused elsewhere.
+```
+
+```text
+Only who switched it on, or develops it, sees the unfinished tracker.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Application\/OfferedTrackersTest\.cs
+
+ATrackerThatIsNotFinished\_IsOfferedWhereTheSettingOrADevelopmentRunSaysSo
+
+None.
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P1
+
+```text
+The compiled code of the Domain of Tracker integration is read.
+```
+
+```text
+It reaches only the kernel and the base library.
+```
+
+```text
+The rules for cards can change without touching the rest.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TrackerIntegrationModuleBoundariesArchUnitTest\.cs
+
+TheTrackerIntegrationDomain\_ReachesOnlyTheSharedKernelAndTheBaseLibrary
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The compiled code is read for every use of one context by another, those of Work Items and Organisation set-up included.
+```
+
+```text
+Another context is reached only through its Contracts or along a listed edge.
+```
+
+```text
+The tracker can change without breaking the screens that use it.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsArchUnitTest\.cs
+
+EveryEdgeFromOneContextIntoAnotherOutsideItsContracts\_IsListed\_AndEveryListedEdgeIsStillMade
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The compiled code is searched for the connector and its helpers.
+```
+
+```text
+All of them are in the folder of their tracker, and none is under the old services.
+```
+
+```text
+Who repairs the tracker finds all of it in one place.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TrackerIntegrationConnectorsLayoutArchUnitTest\.cs
+
+TheReaderOfCardRepositories\_LivesInItsTrackerFolder\_AndNothingOfItIsLeftUnderServices
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The types of Tracker integration are read from the compiled code.
+```
+
+```text
+They are exactly the listed ones.
+```
+
+```text
+No part of the tracker is overlooked.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TrackerIntegrationMembershipArchUnitTest\.cs
+
+TheTrackerIntegrationTypesInTheCompiledCode\_AreExactlyTheTypesListed
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P1
+
+```text
+The schema the code builds is compared with the committed file.
+```
+
+```text
+Both are equal.
+```
+
+```text
+The form in the browser and the server speak of the same fields.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/CommittedGraphQlSchemaTest\.cs
+
+The\_committed\_schema\_is\_the\_schema\_the\_code\_builds
+
+None.
 
 ###### Obligations
 
@@ -1156,6 +1679,838 @@ None.
 ###### Obligations
 
 None.
+
+##### Covers
+
+P9
+
+```text
+Made-up objects, empty and equal ones included, are packed whole or as changes to another object that stands before or after them, in chains of up to 12, in both formats of git.
+```
+
+```text
+Each object is found under its ID with its own content.
+```
+
+```text
+Cards arrive exactly as they were pushed.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/PackedObjectsTest\.cs
+
+WhatWasPacked\_IsFoundByItsId
+
+None.
+
+###### Obligations
+
+
+
+
+
+
+##### Covers
+
+P9
+
+```text
+Changes copy parts of another object, one of them 65,536 bytes long, which git writes without a length.
+```
+
+```text
+Each copy gives exactly the bytes meant.
+```
+
+```text
+Cards arrive exactly as they were pushed.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/DeltaTest\.cs
+
+EveryByteOfAnOffsetAndALength\_Counts
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+Made-up answers are cut, changed in one byte or padded.
+```
+
+```text
+Each is refused in the same plain words, or still gives the right content under every ID.
+```
+
+```text
+A damaged answer never becomes a wrong card.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/PackedObjectsTest\.cs
+
+AnAnswerThatWasDamaged\_IsRefused\_OrGivesNothingElseUnderAnId
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P9
+
+```text
+An object announces a size far above what a read may take.
+```
+
+```text
+The read ends with the sentence about the size, and the memory for it is never taken.
+```
+
+```text
+A very large or hostile repository cannot take the memory of the server.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/PackedObjectsTest\.cs
+
+AnAnnouncedSize\_IsCountedBeforeThereIsMemoryForIt
+
+None.
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P9
+
+```text
+Answers in which an object is shorter or longer than announced, builds on itself, or builds on one that is not there.
+```
+
+```text
+Each is refused in the same plain words.
+```
+
+```text
+A damaged answer never becomes a wrong card.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/PackedObjectsTest\.cs
+
+WhatGitWouldNotSend\_IsRefused
+
+None.
+
+###### Obligations
+
+
+
+
+
+##### Covers
+
+P9
+
+```text
+Changes copy from outside the other object, beginning inside, outside or far outside of it.
+```
+
+```text
+Each is refused in the same plain words.
+```
+
+```text
+A damaged answer never becomes a wrong card.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/DeltaTest\.cs
+
+ChangesThatDoNotFit\_AreRefused
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+A kept read is used after 9 minutes 59, again after another 9 minutes 59, and then after 10 minutes.
+```
+
+```text
+The first two uses get the kept files, and the last one downloads again.
+```
+
+```text
+Further units of the same repository refresh almost at once.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReadsTest\.cs
+
+AReadIsKept\_UntilTenMinutesAfterItsLastUse
+
+None.
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P9
+
+```text
+Two wait for one download, and the one who started it cancels.
+```
+
+```text
+That one leaves at once, and the other gets the files.
+```
+
+```text
+Nobody loses a refresh because somebody else stopped.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReadsTest\.cs
+
+SomebodyWhoCancels\_LeavesAtOnceAndChangesNothingForTheOthers
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+The only one who waits cancels, and then somebody else asks for the same commit.
+```
+
+```text
+The next one gets the files of the first download, and no second one starts.
+```
+
+```text
+Further units of the same repository refresh almost at once.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReadsTest\.cs
+
+ADownloadNobodyWaitsForAnyMore\_GoesOnAndServesTheNextOne
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+Two wait for one download, and it fails. Then somebody asks again.
+```
+
+```text
+Both get its reason, and the next read downloads anew.
+```
+
+```text
+A passing failure does not stay.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReadsTest\.cs
+
+ADownloadThatFails\_IsToldToEverybodyWhoWaits\_AndTheNextReadStartsANewOne
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+Two with the same token read one commit at the same moment.
+```
+
+```text
+Both get the same files, and only one download starts.
+```
+
+```text
+Further units of the same repository refresh almost at once.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReadsTest\.cs
+
+ReadsAtTheSameMomentWithTheSameToken\_ShareOneDownload
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+Two with different tokens read one commit at the same moment, and the download of the first is refused.
+```
+
+```text
+The first gets the refusal, and the second gets the files.
+```
+
+```text
+Nobody is refused because of the token of somebody else.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReadsTest\.cs
+
+SomebodyWithAnotherToken\_GetsADownloadAndAReasonOfTheirOwn
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+Twenty repositories are read at the same moment.
+```
+
+```text
+At most two downloads run at once, and all twenty end.
+```
+
+```text
+A very large or hostile repository cannot take the memory of the server.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReadsTest\.cs
+
+TwoDownloadsRunAtOnce\_AndNeverMore
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P9
+
+```text
+A read is exactly as large as the room for kept reads, or one byte larger.
+```
+
+```text
+It is used both times, and kept only when it fits.
+```
+
+```text
+A very large or hostile repository cannot take the memory of the server.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReadsTest\.cs
+
+AReadThatDoesNotFit\_IsUsedButNotKept
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+A server answers the question for objects, and the read may take exactly as many bytes as arrive, or one less.
+```
+
+```text
+With one byte less the read ends with the sentence about the size.
+```
+
+```text
+A very large or hostile repository cannot take the memory of the server.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitConversationTest\.cs
+
+WhatArrives\_IsCountedByteForByte
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P9
+
+```text
+A pack announces far more objects than it holds.
+```
+
+```text
+It is refused, and no memory is taken for the announced number.
+```
+
+```text
+A very large or hostile repository cannot take the memory of the server.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/PackedObjectsTest\.cs
+
+AnAnnouncedNumberOfObjects\_TakesNoMemory
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+An object comes as a list of changes.
+```
+
+```text
+The size of the list and the size of its result are both counted.
+```
+
+```text
+A very large or hostile repository cannot take the memory of the server.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/PackedObjectsTest\.cs
+
+Changes\_TakeTheirOwnSizeAndTheSizeOfWhatTheyMake
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+A list of changes announces a result of ten megabytes, and the read may take a thousand bytes.
+```
+
+```text
+The read ends with the sentence about the size before the memory is taken.
+```
+
+```text
+A very large or hostile repository cannot take the memory of the server.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/DeltaTest\.cs
+
+AHugeAnnouncedSize\_IsRefusedBeforeItsMemoryIsTaken
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+Sixty levels of folders each hold the next one under two names.
+```
+
+```text
+The read ends with the sentence about the size.
+```
+
+```text
+A very large or hostile repository cannot take the memory of the server.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RepositoryFoldersTest\.cs
+
+AFolderThatHoldsItselfUnderManyNames\_EndsAtTheLimit
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+Two hundred folders hold the same file, which is no Markdown and has a very long name.
+```
+
+```text
+The read ends with the sentence about the size.
+```
+
+```text
+A very large or hostile repository cannot take the memory of the server.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RepositoryFoldersTest\.cs
+
+ALongName\_IsCountedEachTimeItIsWalkedOver\_AlsoWhenItIsNoMarkdownFile
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+A chain of 5,000 folders has names of 1,000 characters.
+```
+
+```text
+The read ends with the sentence about the size, and takes no more memory than allowed.
+```
+
+```text
+A very large or hostile repository cannot take the memory of the server.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RepositoryFoldersTest\.cs
+
+AChainOfFoldersWithLongNames\_EndsBeforeItsPathsFillTheMemory
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+Files with a header, with a broken one and without one are counted.
+```
+
+```text
+Each name and value of a header is counted with its characters.
+```
+
+```text
+A very large or hostile repository cannot take the memory of the server.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ReadAllowanceTest\.cs
+
+AHeader\_IsCountedWithEverythingThatIsKeptOfIt
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+The size of a read with two files is worked out.
+```
+
+```text
+It holds the path and the header of each file, two bytes for each character.
+```
+
+```text
+A very large or hostile repository cannot take the memory of the server.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ReadAllowanceTest\.cs
+
+AWholeRead\_TakesThePathsAndTheHeadersOfAllItsFiles
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+The question for the objects of a commit is as long as the read may take, or one byte longer.
+```
+
+```text
+When it is one byte too long, the read ends with the sentence about the size and nothing is sent.
+```
+
+```text
+A very large or hostile repository cannot take the memory of the server.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CommitDownloadTest\.cs
+
+TheQuestion\_IsCountedBeforeItIsWritten
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P9
+
+```text
+A repository holds several Markdown files, and the server can leave files out.
+```
+
+```text
+One question asks for all Markdown files, and the room taken for it holds a line for each of them.
+```
+
+```text
+A very large or hostile repository cannot take the memory of the server.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CommitDownloadTest\.cs
+
+AServerThatCanLeaveFilesOut\_IsAskedForTheFoldersAndThenForTheMarkdownFilesOnly
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+One connection reads a branch, and another one reads a second branch that points at the same commit.
+```
+
+```text
+The second read uses the kept files.
+```
+
+```text
+Further units of the same repository refresh almost at once.
+```
+
+##### Disposition
+
+NotTested
+
+```text
+L10/F550: No test reads two branches that point at the same commit. The tests of kept reads name the commit without a branch, and the tests of branches read each branch once.
+```
+
+nw\-acceptance\-designer
+
+##### Covers
+
+P9
+
+```text
+Two downloads fail, and then a third one is asked for.
+```
+
+```text
+The third download starts.
+```
+
+```text
+Failed downloads never block the later ones.
+```
+
+##### Disposition
+
+NotTested
+
+```text
+L11/F560: The waiting half is tested by TwoDownloadsRunAtOnce_AndNeverMore. The other half is not: the one test with a failed download leaves the second place free, so it would pass if a failure kept its place for ever.
+```
+
+nw\-acceptance\-designer
+
+##### Covers
+
+P9
+
+```text
+A server sends a list of branches that is larger than a read may take.
+```
+
+```text
+The read ends with the sentence about the size.
+```
+
+```text
+A very large or hostile repository cannot take the memory of the server.
+```
+
+##### Disposition
+
+NotTested
+
+```text
+L12/F697: The bytes of the objects are tested by WhatArrives_IsCountedByteForByte. No test lets a list of branches go over the limit.
+```
+
+nw\-acceptance\-designer
 
 ## Expectations
 
