@@ -26,7 +26,11 @@ const useTheList = (): AllowedCardFoldersState => {
 		staleTime: 0,
 		refetchOnWindowFocus: false,
 	});
-	if (isError && !isFetching) {
+	// An answer from an earlier visit may be out of date, so it is not shown while the list is asked again.
+	if (isFetching) {
+		return { status: "loading" };
+	}
+	if (isError) {
 		return {
 			status: "failed",
 			askAgain: () => {
@@ -34,7 +38,7 @@ const useTheList = (): AllowedCardFoldersState => {
 			},
 		};
 	}
-	return isError || data === undefined
+	return data === undefined
 		? { status: "loading" }
 		: { status: "ready", folders: data };
 };

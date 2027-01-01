@@ -161,6 +161,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
 
                 try
                 {
+                    // Whoever opens a pipe waits until somebody writes into it. Its length is 0, and an empty file need not be opened.
+                    if (new FileInfo(entry.FullName).Length == 0)
+                    {
+                        return RepositoryFile.From(path, 0, () => Stream.Null);
+                    }
+
                     // Others may go on writing and deleting the file while it is open here.
                     using var content = new FileStream(entry.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
                     return RepositoryFile.From(path, content.Length, () => content);

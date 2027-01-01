@@ -1,7 +1,7 @@
-import { Alert, Box, CircularProgress, Typography } from "@mui/material";
+import { Alert, Box, Typography } from "@mui/material";
 import type React from "react";
 import { useState } from "react";
-import CouldNotLoad from "../../../components/Common/CouldNotLoad/CouldNotLoad";
+import AllowedFoldersNotReady from "../../../components/Common/Connection/AllowedFoldersNotReady";
 import ItemListManager from "../../../components/Common/ItemListManager/ItemListManager";
 import { useAllowedCardFolders } from "../../../hooks/useAllowedCardFolders";
 import { useTrackers } from "../../../modules/connections";
@@ -48,16 +48,7 @@ const AllowedFolders: React.FC = () => {
 			<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
 				Each entry allows the folder and everything below it.
 			</Typography>
-			{list.status === "loading" && (
-				<CircularProgress aria-label="Loading the allowed folders" />
-			)}
-			{list.status === "failed" && (
-				<CouldNotLoad
-					message="Could not load the allowed folders."
-					buttonText="Retry"
-					onTryAgain={list.askAgain}
-				/>
-			)}
+			<AllowedFoldersNotReady list={list} />
 			{list.status === "ready" && (
 				<ItemListManager
 					title="Folder"

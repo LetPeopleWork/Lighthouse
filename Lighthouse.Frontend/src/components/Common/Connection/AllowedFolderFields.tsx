@@ -1,6 +1,5 @@
 import {
 	Box,
-	CircularProgress,
 	FormControl,
 	FormHelperText,
 	InputLabel,
@@ -18,7 +17,7 @@ import {
 	useAllowedCardFolders,
 } from "../../../hooks/useAllowedCardFolders";
 import { connectionsTabPath } from "../../../models/Settings/settingsAreas";
-import CouldNotLoad from "../CouldNotLoad/CouldNotLoad";
+import AllowedFoldersNotReady from "./AllowedFoldersNotReady";
 import {
 	type FolderInAllowedOne,
 	putTogether,
@@ -75,7 +74,7 @@ const AllowedFolderFields: React.FC<AllowedFolderFieldsProps> = ({
 				<FormControl
 					fullWidth
 					disabled={folders.length === 0}
-					error={shown === null && note !== undefined && path !== ""}
+					error={note !== undefined && path !== ""}
 				>
 					<InputLabel id={labelId}>Allowed folder</InputLabel>
 					<Select
@@ -90,11 +89,9 @@ const AllowedFolderFields: React.FC<AllowedFolderFieldsProps> = ({
 						}
 						endAdornment={
 							list.status === "loading" ? (
-								<CircularProgress
-									size={20}
-									sx={{ mr: 3 }}
-									aria-label="Loading the allowed folders"
-								/>
+								<Box sx={{ display: "flex", mr: 3 }}>
+									<AllowedFoldersNotReady list={list} spinnerSize={20} />
+								</Box>
 							) : undefined
 						}
 					>
@@ -119,13 +116,7 @@ const AllowedFolderFields: React.FC<AllowedFolderFieldsProps> = ({
 					Manage allowed folders
 				</Link>
 			</Box>
-			{list.status === "failed" && (
-				<CouldNotLoad
-					message="Could not load the allowed folders."
-					buttonText="Retry"
-					onTryAgain={list.askAgain}
-				/>
-			)}
+			{list.status === "failed" && <AllowedFoldersNotReady list={list} />}
 			<TextField
 				label="Folder inside it (optional)"
 				fullWidth

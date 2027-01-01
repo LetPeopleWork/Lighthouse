@@ -25,8 +25,8 @@ Story #6983. Decisions are in `../feature-delta.md` (D61 to D78), the choice of 
 
 | Piece | Where | New or changed |
 |---|---|---|
-| `ICardFolderReader`: folder → the path and header of every Markdown file; and "can this folder be read?" | TI `Adapters/Connectors/KanbanAsCode` | new driven port |
-| `CardFolderReader` | the same folder | new, the only class that touches the disk |
+| `ICardFolderReader`: folder → the path and header of every Markdown file; and "can this folder be read?" | TI `Application`, because the service for the allowed folders uses it too | new driven port |
+| `CardFolderReader` | TI `Adapters/Connectors/KanbanAsCode` | new, the only class that touches the disk |
 | `AllowedCardFolders`: list, add, remove, and "is this folder allowed?" | TI `Application` | new application service |
 | `IAllowedFolders`: reads and stores the list | OS `Contracts`, one row in `AppSettings` | new small contract. TI uses contracts of OS already. No migration |
 | One query and two changes (add, remove) | TI `Adapters/GraphQl` | new, for System Admins; `schema.graphql` changes |

@@ -125,19 +125,19 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         {
             var branch = ValueOf(connection, CardRepositoryOptionNames.Branch).Trim();
             var address = CardRepositoryAddress.From(ValueOf(connection, CardRepositoryOptionNames.Address), TokenOf(connection));
-            return WithItsWorkflows(await repositories.ReadAsync(address, branch, cancellationToken), branch);
+            return WithItsWorkflows((await repositories.ReadAsync(address, branch, cancellationToken)).MarkdownFiles, branch);
         }
 
         private async Task<(IReadOnlyList<CardFile> MarkdownFiles, WorkflowFiles Workflows)> ReadTheFolder(WorkTrackingSystemConnection connection, CancellationToken cancellationToken)
             => await allowedFolders.Judge(ValueOf(connection, CardRepositoryOptionNames.Folder), cancellationToken) switch
             {
-                AllowedFolderVerdict.Allowed allowed => WithItsWorkflows(new CardRepositoryFiles(await folders.ReadAsync(allowed.Folder, cancellationToken)), branch: null),
+                AllowedFolderVerdict.Allowed allowed => WithItsWorkflows(await folders.ReadAsync(allowed.Folder, cancellationToken), branch: null),
                 AllowedFolderVerdict.Refused refused => throw KanbanAsCodeReadException.FolderRefused(refused.Message),
                 var other => throw new UnreachableException($"No answer is written for {other}."),
             };
 
-        private static (IReadOnlyList<CardFile> MarkdownFiles, WorkflowFiles Workflows) WithItsWorkflows(CardRepositoryFiles files, string? branch)
-            => (files.MarkdownFiles, WorkflowFiles.From(files.MarkdownFiles, branch));
+        private static (IReadOnlyList<CardFile> MarkdownFiles, WorkflowFiles Workflows) WithItsWorkflows(IReadOnlyList<CardFile> markdownFiles, string? branch)
+            => (markdownFiles, WorkflowFiles.From(markdownFiles, branch));
 
         private static bool IsAFolder(WorkTrackingSystemConnection connection) => connection.AuthenticationMethodKey == AuthenticationMethodKeys.KanbanAsCodeFolder;
 
