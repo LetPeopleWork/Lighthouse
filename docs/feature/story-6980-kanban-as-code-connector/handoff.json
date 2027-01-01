@@ -778,8 +778,8 @@
 "test": "Each_item_whose_numbers_differ_has_a_reason",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/TheSameNumbersAsAzureDevOpsTest.cs"
 },
-"expected": "F954",
-"stimulus": "F953",
+"expected": "F958",
+"stimulus": "F957",
 "user_result": "F955"
 }
 ],
@@ -1396,7 +1396,7 @@
 "C": 6,
 "D": 12,
 "E": 16,
-"F": 956,
+"F": 958,
 "K": 10,
 "L": 12,
 "N": 25,
@@ -5939,10 +5939,10 @@
 "F950": "Both units show the same start and close days, Cycle Times, age, and Throughput and WIP for each day, and these are the days worked out by hand from the moves.",
 "F951": "The user sees the same numbers whichever of the two the unit reads.",
 "F952": "A start or close instant differs by less than a second, which no chart shows.",
-"F953": "Three items that the two sides cannot tell alike are read by both units: taken and put back within one second; removed by mistake and brought back; finished more than a year ago.",
-"F954": "Each differs exactly in the way its reason says: a card keeps whole seconds; only Azure DevOps has the state of a removed item; only Azure DevOps is asked for no more than the last 365 days of finished work.",
 "F955": "Where the numbers differ, the user can be told why.",
 "F956": "Another kind of item differs for a reason nobody has found yet.",
+"F957": "Three items that the two sides show differently are read by both units: taken and put back within one second; removed by mistake and brought back; finished more than a year ago. The cards are written the way cards copied from Azure DevOps are.",
+"F958": "Each differs exactly in the way its reason says: the times of these cards are written in whole seconds, although a card may hold fractions; the workflow of these cards has no state for removed items, although one may list it; only Azure DevOps is asked for no more than the last 365 days of finished work.",
 "F96": "redirect to another host on the first request",
 "F97": "redirect on the second request",
 "F98": "http with a token",

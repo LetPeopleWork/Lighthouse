@@ -1472,11 +1472,11 @@ A start or close instant differs by less than a second, which no chart shows.
 P8
 
 ```text
-Three items that the two sides cannot tell alike are read by both units: taken and put back within one second; removed by mistake and brought back; finished more than a year ago.
+Three items that the two sides show differently are read by both units: taken and put back within one second; removed by mistake and brought back; finished more than a year ago. The cards are written the way cards copied from Azure DevOps are.
 ```
 
 ```text
-Each differs exactly in the way its reason says: a card keeps whole seconds; only Azure DevOps has the state of a removed item; only Azure DevOps is asked for no more than the last 365 days of finished work.
+Each differs exactly in the way its reason says: the times of these cards are written in whole seconds, although a card may hold fractions; the workflow of these cards has no state for removed items, although one may list it; only Azure DevOps is asked for no more than the last 365 days of finished work.
 ```
 
 ```text
