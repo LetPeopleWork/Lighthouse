@@ -19,11 +19,11 @@ The library has no setting for less.
 2. `https` only; `http` is allowed without a token. Every other form is refused before the first request: `ssh`, `git`, `file`, plain paths, and an
    address with a user name or password in it, which would be stored unencrypted. Addresses inside the company network are allowed on purpose, because
    that is where many git servers are. Redirects are not followed, so the token has no second host to go to.
-3. **Nothing of a repository is written to disk.** The last read of a commit is kept in memory for 10 minutes after its last use: the paths and the headers, not the texts.
+3. **Nothing of a repository is written to disk.** The last read of a commit is kept in memory for 10 minutes after its last use: path and header of each Markdown file, no texts and no other paths.
    Every read asks the server for the newest commit first, with its own token. A kept read is found by the address and the commit the server named, so nothing old is
-   shown, and a connection without access gets nothing. Reads of one commit at the same moment share one download.
-4. A server that cannot leave files out, or does not hand out single files, sends the newest commit as a whole, or the whole branch. The limits are the same.
-5. One read stops after 60 seconds for the question and 60 for the download, or when it needs more than 200 MB of memory by our count. Two downloads run at once at the most, and
+   shown, and a connection without access gets nothing. Reads of one commit at the same moment with the same token share one download, so nobody is told a reason that belongs to somebody else's token.
+4. A server that cannot leave files out, or does not hand out single files, sends the newest commit as a whole, or the whole branch. The limits are the same. When a server refuses the caller (401, 403, 404, 429), the read ends and nothing larger is asked for.
+5. One read stops after 60 seconds for the question and 60 for the download, or when it needs more than 200 MB of memory by our count. Everything is counted before it is built, also every path with its full length. Two downloads run at once at the most, and
    kept reads take 50 MB together at the most.
 6. Every object is found by the ID computed from its content. Both ID formats of git are read, SHA-1 and SHA-256.
 7. Reading only. Writing to a repository needs a decision of its own.

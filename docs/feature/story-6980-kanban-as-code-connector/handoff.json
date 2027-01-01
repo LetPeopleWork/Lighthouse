@@ -255,10 +255,10 @@
 "C": 6,
 "D": 12,
 "E": 16,
-"F": 687,
-"K": 9,
-"L": 11,
-"N": 17,
+"F": 732,
+"K": 10,
+"L": 12,
+"N": 25,
 "P": 9,
 "S": 5,
 "T": 4,
@@ -356,7 +356,7 @@
 "boundaries": {
 "dependency_direction": "F516",
 "driven_ports": [
-"F515",
+"F692",
 "F44"
 ],
 "driving_port": "F42",
@@ -480,9 +480,9 @@
 "consumer": "RecentReads",
 "harm": "F581",
 "id": "C6",
-"owner": "CardFile",
-"proposition": "F580",
-"public_observation": "F583"
+"owner": "CardRepositoryFiles",
+"proposition": "F714",
+"public_observation": "F715"
 }
 ],
 "closure": [
@@ -526,7 +526,7 @@
 },
 {
 "axis": "Safety",
-"basis": "F614",
+"basis": "F720",
 "design": "Pass",
 "evidence": [
 "docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/recentReads.results.txt"
@@ -542,7 +542,7 @@
 },
 {
 "id": "K2",
-"text": "F509"
+"text": "F689"
 },
 {
 "id": "K3",
@@ -570,7 +570,11 @@
 },
 {
 "id": "K9",
-"text": "F512"
+"text": "F690"
+},
+{
+"id": "K10",
+"text": "F691"
 }
 ],
 "constructors": [
@@ -624,7 +628,7 @@
 "decisions": [
 {
 "id": "D1",
-"text": "F506"
+"text": "F688"
 },
 {
 "id": "D2",
@@ -898,18 +902,42 @@
 "kind": "Invariant",
 "layer": "Adapter",
 "owner": "RecentReads",
-"statement": "F555",
+"statement": "F693",
 "treatment": {
 "cases": [
 "F556",
 "F557",
 "F558",
-"F559",
+"F694",
+"F695",
 "F560",
 "F561"
 ],
 "kind": "Finite",
 "reason": "F562"
+}
+},
+{
+"id": "L12",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "ReadAllowance",
+"statement": "F696",
+"treatment": {
+"cases": [
+"F697",
+"F698",
+"F699",
+"F700",
+"F701",
+"F702",
+"F703",
+"F704",
+"F705",
+"F706"
+],
+"kind": "Finite",
+"reason": "F707"
 }
 }
 ],
@@ -1034,6 +1062,7 @@
 {
 "assumptions": [
 "F600",
+"F718",
 "F601",
 "F602"
 ],
@@ -1067,6 +1096,12 @@
 "name": "hasAccess",
 "site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ICardRepositoryReader.cs",
 "symbol": "model-only: whether the server admits the token of a reader"
+},
+{
+"kind": "State",
+"name": "tokens",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryAddress.cs",
+"symbol": "CardRepositoryAddress: its token"
 },
 {
 "kind": "Constant",
@@ -1134,50 +1169,57 @@
 "language": "Quint",
 "mutants": [
 {
+"description": "F719",
+"id": "N18",
+"kills": [
+"everyReasonIsOnesOwn"
+]
+},
+{
 "description": "F603",
-"id": "N11",
+"id": "N19",
 "kills": [
 "everyoneGetsWhatItsServerNamed"
 ]
 },
 {
 "description": "F604",
-"id": "N12",
+"id": "N20",
 "kills": [
 "everyoneGetsWhatItsServerNamed"
 ]
 },
 {
 "description": "F605",
-"id": "N13",
+"id": "N21",
 "kills": [
 "everyoneGetsWhatItsServerNamed"
 ]
 },
 {
 "description": "F606",
-"id": "N14",
+"id": "N22",
 "kills": [
 "nobodyFailsForSomebodyElse"
 ]
 },
 {
 "description": "F607",
-"id": "N15",
+"id": "N23",
 "kills": [
 "oneDownloadAtATime"
 ]
 },
 {
 "description": "F608",
-"id": "N16",
+"id": "N24",
 "kills": [
 "onlyWholeReadsAreKept"
 ]
 },
 {
 "description": "F609",
-"id": "N17",
+"id": "N25",
 "kills": [
 "nobodyIsForgotten"
 ]
@@ -1203,7 +1245,7 @@
 "kind": "Invariant",
 "name": "oneDownloadAtATime",
 "site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
-"statement": "F591",
+"statement": "F716",
 "symbol": "RecentReads"
 },
 {
@@ -1211,6 +1253,13 @@
 "name": "onlyWholeReadsAreKept",
 "site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
 "statement": "F592",
+"symbol": "RecentReads"
+},
+{
+"kind": "Invariant",
+"name": "everyReasonIsOnesOwn",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+"statement": "F717",
 "symbol": "RecentReads"
 },
 {
@@ -1285,6 +1334,16 @@
 "cause": "F573",
 "counterexample": "F574",
 "statement": "F572"
+},
+{
+"cause": "F709",
+"counterexample": "F710",
+"statement": "F708"
+},
+{
+"cause": "F712",
+"counterexample": "F713",
+"statement": "F711"
 }
 ],
 "risks": [
@@ -1406,16 +1465,16 @@
 "owner": "ReadAllowance",
 "preserved": "F624",
 "residue": "F627",
-"source": "F623"
+"source": "F721"
 },
 {
-"allowed": "F630",
-"forbidden": "F631",
+"allowed": "F722",
+"forbidden": "F723",
 "id": "Y14",
 "kind": "Stressor",
 "owner": "RecentReads",
 "preserved": "F629",
-"residue": "F632",
+"residue": "F724",
 "source": "F628"
 },
 {
@@ -3080,12 +3139,12 @@
 ]
 },
 "public_oracle": {
-"expected": "F675",
-"falsifier": "F676",
+"expected": "F730",
+"falsifier": "F731",
 "promises": [
 "P9"
 ],
-"stimulus": "F674"
+"stimulus": "F729"
 },
 "records": {
 "impact": [
@@ -3129,7 +3188,7 @@
 "decision": "Changed",
 "kind": "source",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RepositoryFolders.cs",
-"reason": "F654"
+"reason": "F725"
 },
 {
 "decision": "Changed",
@@ -3159,7 +3218,7 @@
 "decision": "Changed",
 "kind": "source",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitConversation.cs",
-"reason": "F659"
+"reason": "F726"
 },
 {
 "decision": "Changed",
@@ -3171,7 +3230,7 @@
 "decision": "Migrated",
 "kind": "source",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryFiles.cs",
-"reason": "F661"
+"reason": "F727"
 },
 {
 "decision": "Migrated",
@@ -3286,6 +3345,24 @@
 "kind": "test",
 "locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AConnectionToACardRepositoryTest.cs",
 "reason": "F685"
+},
+{
+"decision": "Migrated",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFiles.cs",
+"reason": "F728"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/WorkflowFilesTest.cs",
+"reason": "F732"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CheckerExampleFilesTest.cs",
+"reason": "F732"
 }
 ],
 "reuse": [
@@ -3328,7 +3405,7 @@
 {
 "decision": "CreateNew",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RepositoryFolders.cs",
-"reason": "F654",
+"reason": "F725",
 "symbol": "RepositoryFolders"
 },
 {
@@ -3358,7 +3435,7 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitConversation.cs:9",
-"reason": "F659",
+"reason": "F726",
 "symbol": "GitConversation"
 },
 {
@@ -3370,7 +3447,7 @@
 {
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryFiles.cs:4",
-"reason": "F661",
+"reason": "F727",
 "symbol": "CardRepositoryFiles"
 },
 {
@@ -3462,6 +3539,12 @@
 "locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:920",
 "reason": "F681",
 "symbol": "Card repository"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFiles.cs:7",
+"reason": "F728",
+"symbol": "WorkflowFiles"
 }
 ]
 },
@@ -3485,7 +3568,9 @@
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/CardRepository.cs",
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CardTexts.cs",
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembership.cs",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationConnectorsLayoutArchUnitTest.cs"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationConnectorsLayoutArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/WorkflowFilesTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CheckerExampleFilesTest.cs"
 ],
 "targets": [
 {
@@ -3521,7 +3606,7 @@
 {
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RepositoryFolders.cs",
-"reason": "F654"
+"reason": "F725"
 },
 {
 "change": "Create",
@@ -3546,7 +3631,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitConversation.cs",
-"reason": "F659"
+"reason": "F726"
 },
 {
 "change": "Extend",
@@ -3556,7 +3641,7 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryFiles.cs",
-"reason": "F661"
+"reason": "F727"
 },
 {
 "change": "Extend",
@@ -3632,6 +3717,11 @@
 "change": "Extend",
 "path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
 "reason": "F673"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFiles.cs",
+"reason": "F728"
 }
 ],
 "verification": [
@@ -4153,16 +4243,12 @@
 "F501": "Who already uses the tracker can still edit the connection.",
 "F503": "The maintainer, 2027-01-01",
 "F505": "Choosing a workflow file and refreshing a unit of a large repository download the file list and the Markdown files only, and show the same cards as before",
-"F506": "KanbanAsCodeConnector in TrackerIntegration.Adapters.Connectors.KanbanAsCode serves IWorkTrackingConnector, IBoardInformationProvider and IUnreadableItemSource. It asks the driven port ICardRepositoryReader for all paths and the headers of the Markdown files in the newest commit, and hands them to the pure model in Domain/Cards. S2 adds IFeatureSource.",
 "F507": "Lighthouse reads git with a reader of its own over .NET HttpClient and protocol version 0, as ADR-303 says: the newest commit, then the file names, then only the Markdown files. No git library, no git program, no redirects, and nothing of a repository is ever written to disk.",
 "F508": "Checker per claim. M1, which items a refresh may remove: Quint, keptItems.qnt. M7 and M8, who gets a kept read or a shared download: Quint, recentReads.qnt, because several readers change shared state in many orders. Time and the two limits are not in that model; RecentReadsTest covers them with a clock it moves. No model for unpacking, card parsing and dates: pure functions without shared state, a protocol or a crash window; seeded property tests cover them.",
-"F509": "The first question to a server ends after 60 seconds and the download after 60 more. One read needs at most 200 MB, counted together: bytes received, the announced size of every object, 200 bytes more for every object and path, and what is kept of each header. Two downloads at once in one process, and 50 MB for all kept reads. One card may have at most 1 MB, and its header at most 10,000 values with every YAML alias counted as often as it is used.",
 "F510": "The sketches in docs/feature/epic-6427-kanban-as-code/f2-git-connector/design.md are confirmed (D41). There is no box for a local copy, and S5 changes nothing on the screen.",
 "F511": "Untried: the own reader against Azure DevOps, real tokens on GitHub, GitLab, Bitbucket and Azure DevOps, and a real server without filter. Windows, macOS and the single-file build run the tests in CI.",
-"F512": "Nothing of a repository reaches the disk. The last read of a commit is kept in memory for 10 minutes after its last use, and every read asks the server for the newest commit first.",
 "F513": "The Markdown files are CardFile, path and header, instead of RepositoryFile with the whole text",
 "F514": "No longer calls CardHeaderReader itself; the only consumer",
-"F515": "ICardRepositoryReader: address, branch and token to all paths and the headers of the Markdown files in the newest commit, or a refusal",
 "F516": "Adapters reach Application, Contracts and Domain of Tracker integration; Domain/Cards reaches the kernel and the base library only; Work Items and Organisation set-up reach Tracker integration through Contracts only. No type of the git protocol leaves the KanbanAsCode connector folder",
 "F517": "The host is silent, slow, down, or the read needs more than the limit",
 "F518": "The server cannot leave files out, or refuses single files",
@@ -4205,11 +4291,9 @@
 "F552": "9 minutes 59 and 10 minutes after the last use",
 "F553": "a use that starts the 10 minutes again",
 "F554": "The model covers the orders; these are the distinct situations of the key and the time",
-"F555": "M8: nobody fails because somebody else cancelled; one commit of one address is not downloaded twice at the same moment; a failed download is not kept; the third download waits for a place. Tested in RecentReadsTest.",
 "F556": "the one who started cancels and another gets the files",
 "F557": "all cancel and the next one gets the finished download",
 "F558": "the download fails for all who wait, and the next read starts a new one",
-"F559": "two readers at once cause one download",
 "F56": "What the connection check answers for an address, a branch and a token",
 "F560": "a third download waits, and its place comes back after a failure",
 "F561": "a read that does not fit into 50 MB is used and not kept",
@@ -4233,10 +4317,8 @@
 "F578": "After a first read the server refuses, and the second read is refused although the first is kept; a server that names the commit of another address gets its own download",
 "F579": "Code inside the same assembly could use reflection; the constructor is private, so no ordinary call can",
 "F58": "The items of a unit after a refresh, with state, started and closed",
-"F580": "What is kept holds no text below a header",
 "F581": "The kept reads fill the memory",
 "F582": "the unpacked text of one Markdown file",
-"F583": "CardHeader.Readable has no member for the text, only whether there is some",
 "F584": "A long text inside the header itself is kept; the 50 MB count it",
 "F585": "A download that goes on, for 60 seconds at most, after everybody who waited has cancelled",
 "F586": "How a real token behaves on GitLab, Bitbucket and Azure DevOps, and how Azure DevOps and a real server without filter answer the own reader",
@@ -4245,7 +4327,6 @@
 "F589": "Whoever gets files gets those of the commit its own server named for this very read, with access",
 "F59": "a removed card from a card in a state the unit does not list",
 "F590": "Nobody fails because somebody else gave up",
-"F591": "One commit of one address is not downloaded twice at the same moment",
 "F592": "A download that did not end well is not kept",
 "F593": "Nobody waits for a download that is not running",
 "F594": "At any moment",
@@ -4271,7 +4352,6 @@
 "F611": "A throwaway program with the same steps read repositories on GitHub, GitLab, Codeberg, Bitbucket and Gitea, and with the git program in both ID formats, with and without filter",
 "F612": "No liveness claim in the models. The question and the download have a limit of 60 seconds each from the clock of the process, waiting for a place has one resource and no second one, and unpacking is without recursion and ends with the counted size",
 "F613": "Kept reads and shared downloads",
-"F614": "Five invariants hold in the model up to 6 steps; each of the seven mutants fails; joining and sharing are shown to happen",
 "F615": "The repository stays small: very much Markdown, or a large one on a server without filter",
 "F616": "the memory fills",
 "F617": "a branch of its own for the cards",
@@ -4280,16 +4360,12 @@
 "F620": "this connection cannot be read on such a server",
 "F621": "fewer cards without a message",
 "F622": "version 2 would have to be added to NewestCommit and CommitDownload",
-"F623": "The server is honest: it announces huge sizes, sends millions of tiny objects, long chains, or folders that contain themselves",
 "F624": "the other connections and the process",
 "F625": "the read ends with the sentence about the size",
 "F626": "memory is taken before it is counted, or the stack runs out",
 "F627": "two such reads at once take about 400 MB until they end",
 "F628": "A download that others wait for ends well: it fails, or its own token is withdrawn in the middle",
 "F629": "the stored items of all",
-"F630": "all who wait get the same reason once",
-"F631": "the failure is kept",
-"F632": "the next read starts a new download with its own token",
 "F633": "Second set, operator: many large repositories, so the 50 MB are full (walkthrough, not executed)",
 "F634": "every read",
 "F635": "a read that does not fit is not kept and is downloaded again next time",
@@ -4312,14 +4388,11 @@
 "F651": "SHA-1 or SHA-256: name, length of an ID, checksum. Only the library knew it",
 "F652": "Unpacks one answer with ZLibDecoder and finds objects by the ID it computes. Nothing in .NET reads packs",
 "F653": "Builds an object from another one and a list of changes. Nothing in .NET does this",
-"F654": "Walks the folders of a commit without recursion: all paths, and the IDs of the Markdown files",
 "F655": "Decides what to ask next, by what the server offers and refuses, and ends when a wanted file is missing",
 "F656": "One count for everything a read takes, before memory is taken. The limit of GitConversation counts received bytes only",
 "F657": "Kept reads and running downloads, over an own MemoryCache. Cache<TKey, TValue> has no size limit and drops old entries only on use; HybridCache would also write to a shared cache",
 "F658": "The steps of a read in their order, without the library and the temporary folder; at most two downloads at once",
-"F659": "Asynchronous, and counts in ReadAllowance; token, redirects and meanings of a status stay",
 "F660": "The file is deleted with the library it connects",
-"F661": "Holds CardFile instead of RepositoryFile",
 "F662": "ReadAsync keeps its shape; its description names headers instead of texts",
 "F663": "The temporary folder goes; the time a read is kept and the size of all kept reads come",
 "F664": "Registers RecentReads once for the process",
@@ -4332,9 +4405,6 @@
 "F671": "Follows the removed package",
 "F672": "The paragraph about libgit2 goes",
 "F673": "The glossary of Tracker integration gets Kept read",
-"F674": "A git server on this machine holds two workflow files, their cards, and a picture larger than all cards together. Choose a workflow file for a unit and refresh it; refresh a second unit of the same connection; push a changed card and refresh; do the same against a server without filter; take the access away and refresh again within 10 minutes.",
-"F675": "Both units show their cards. What the server sent for choosing and refreshing stays far below the size of the picture. The second unit causes one short question and no download. After the push there is one new download, and the changed card is shown. The server without filter gives the same cards. Without access the refresh fails with the message about a missing repository, and the stored items stay.",
-"F676": "The picture is sent; the second unit downloads again; the old card is shown after the push; a card is missing on the server without filter; the kept cards are shown without access.",
 "F677": "split-now: no file, because every production file this slice changes holds one type, or one type with its variants or private parts. The move: CardRepositoryFiles holds CardFile (new file CardFile.cs), the path with its header, instead of RepositoryFile; GitCardRepositoryReader calls CardHeaderReader instead of KanbanAsCodeConnector; CardHeader.Readable says whether there is text below the header instead of holding it, and WorkflowFile asks that. It makes keeping a read small by its type. Per file: GitCardRepositoryReader.cs, GitConversation.cs, CardRepositoryFiles.cs, CardRepositoryReadSettings.cs, CardRepositoryReaderRegistration.cs, KanbanAsCodeReadException.cs, KanbanAsCodeConnector.cs, WorkflowFile.cs and ICardRepositoryReader.cs: not-applicable, one type each. CardHeader.cs: sum-type, the variants stay together. CardHeaderReader.cs: not-applicable, its three other types are private parts of it. GitOverHttp.cs: not-applicable, the file is deleted. In the tests AConnectionToACardRepositoryTest.cs: split-now, CardRepositoriesAtThePortTest, GitHost and CardRepository go to files of their own, by the acceptance designer.",
 "F678": "A unit shows the same cards, workflow files and refusals, and a workflow file without text below its header is still no workflow file.",
 "F679": "The package goes with its reference; the reader of our own takes its place",
@@ -4346,9 +4416,54 @@
 "F685": "A repository in SHA-256 can be connected instead of being refused; the approval of this file is renewed",
 "F686": "Only the cards of a repository are downloaded, so a repository that also holds code, pictures or a long history is read quickly; units that read the same repository within a few minutes share one download, and a newer commit is always noticed",
 "F687": "I wonder whether we should cache it for 5-15 min, if we have several units that need the same git repo. [...] of course it shoudl be checked if something is newer",
+"F688": "KanbanAsCodeConnector in TrackerIntegration.Adapters.Connectors.KanbanAsCode serves IWorkTrackingConnector, IBoardInformationProvider and IUnreadableItemSource. It asks the driven port ICardRepositoryReader for the Markdown files of the newest commit, each with its path and header, and hands them to the pure model in Domain/Cards. S2 adds IFeatureSource.",
+"F689": "The first question to a server ends after 60 seconds and the download after 60 more. One read needs at most 200 MB by one count that only grows, and everything is counted before it is built: bytes as they arrive, the announced size of every object, of a list of changes and of its result, 200 bytes for every object, for every folder entry walked over and for every path, two bytes for each character of every full path, the question for the files, and what is kept of each header. Two downloads at once in one process, and 50 MB for all kept reads, counted as 200 bytes, full path and header for each Markdown file. One card may have at most 1 MB, and its header at most 10,000 values with every YAML alias counted as often as it is used.",
 "F69": "a failure with stored items",
+"F690": "Nothing of a repository reaches the disk. Kept in memory is path and header of each Markdown file of a commit, no text and no other path, for 10 minutes after the last use. Every read asks the server for the newest commit first.",
+"F691": "401, 403, 404, 429 and every 5xx end a read. Only an ERR line of git or another 4xx leads to the one larger request.",
+"F692": "ICardRepositoryReader: address, branch and token to the Markdown files of the newest commit, each with path and header, or a refusal",
+"F693": "M8: nobody fails because somebody else cancelled, or gets a reason that belongs to another token; one commit of one address is not downloaded twice at the same moment with the same token; a failed download is not kept; the third download waits for a place. Tested in RecentReadsTest.",
+"F694": "two readers with the same token cause one download",
+"F695": "two tokens: the download of the first is refused, and the second reader gets the files",
+"F696": "M9: nothing is built before it is counted, and the read ends with the sentence about the size as soon as the count is over the limit. Tested in ReadAllowanceTest, PackedObjectsTest and RepositoryFoldersTest.",
+"F697": "bytes that arrive, also as a list of branches",
+"F698": "an announced number of objects far above the real one",
+"F699": "an announced object",
 "F7": "The access token is sent only to the host the user named, never without encryption, and never appears in a log or a message",
 "F70": "remove cards, then refreshes",
+"F700": "an announced list of changes, and its announced result",
+"F701": "a folder that contains itself under many names",
+"F702": "entries that are no Markdown, walked over many times",
+"F703": "a chain of 5,000 folders with names of 1,000 characters",
+"F704": "the question for very many files",
+"F705": "headers that are kept",
+"F706": "the size of a kept read with long paths",
+"F707": "The list of everything the reader builds is closed; each case is one row of the table in design.md",
+"F708": "Everybody who waits for one commit may share one download",
+"F709": "The reason of a failure can belong to the token of the one who started it",
+"F710": "The host refuses the token of the starter in the middle, and a reader whose own token is fine is told it has no access; mutant sharedAcrossTokens",
+"F711": "A fixed charge for each path limits the memory of all paths",
+"F712": "A path holds the names of all folders above it",
+"F713": "5,000 folders in each other with names of 1,000 characters: about 5 MB of objects, and paths of 12.5 billion characters",
+"F714": "What is kept holds no text below a header, and no path of another file",
+"F715": "CardRepositoryFiles holds CardFile only, and CardHeader.Readable has no member for the text, only whether there is some",
+"F716": "One commit of one address is not downloaded twice at the same moment with the same token",
+"F717": "A reason that belongs to a token is told only to a reader with that token",
+"F718": "The first two readers have one token or two; the third uses a hostile server",
+"F719": "sharedAcrossTokens: a running download is joined by readers with another token",
+"F720": "Six invariants hold in the model up to 6 steps; each of the eight mutants fails; joining, sharing and two downloads with two tokens are shown to happen",
+"F721": "The server is honest: it announces huge sizes, sends millions of tiny objects, long chains, a deep chain of folders with long names, or folders that contain themselves",
+"F722": "all who wait have the same token and get the same reason once",
+"F723": "the failure is kept, or somebody with another token gets that reason",
+"F724": "two connections with two tokens download twice when they read at the same moment",
+"F725": "Walks the folders of a commit without recursion and counts each entry and each full path before it is built: path and ID of every Markdown file",
+"F726": "Asynchronous, and counts in ReadAllowance; 429 gets the sentence for errors of a server; the token, redirects and other meanings of a status stay",
+"F727": "Holds CardFile instead of RepositoryFile, and no longer the paths of all other files",
+"F728": "No longer takes all paths. A typed path that does not end in .md is always answered with \"is not a workflow file\"",
+"F729": "A git server on this machine holds two workflow files, their cards, and a picture larger than all cards together. Choose a workflow file for a unit and refresh it; refresh a second unit of the same connection; push a changed card and refresh; take the access away and refresh again within 10 minutes. Then do the first step against a second server without filter, at another address, for which nothing is kept.",
+"F730": "Both units show their cards. What the server sent for choosing and refreshing stays far below the size of the picture. The second unit causes one short question and no download. After the push there is one new download, and the changed card is shown. Without access the refresh fails with the message about a missing repository, and the stored items stay. The second server sends more than the size of the picture, and the same cards appear.",
+"F731": "The first server sends the picture; the second unit downloads again; the old card is shown after the push; the kept cards are shown without access; the second server is not asked for a download, or a card is missing there.",
+"F732": "Calls WorkflowFiles.From without the list of all paths",
 "F74": "A folder of files, each valid or broken in one named way",
 "F75": "two files with one ID",
 "F76": "a file without a header",

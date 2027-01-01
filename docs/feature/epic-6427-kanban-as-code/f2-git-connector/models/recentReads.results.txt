@@ -6,7 +6,9 @@ The broken versions, each one change to recentReads.qnt:
   everyoneStarts           nobody looks whether a download is running
   aBrokenOneIsKept         a download that failed is kept
   onlyTheStarterIsTold     the others who wait get no answer
-nobodyEverJoins and twoNeverGetTheSameFiles must fail: they show that joining a download and getting the same files happen.
+  sharedAcrossTokens       a running download is joined by readers with another token
+nobodyEverJoins, twoNeverGetTheSameFiles and twoTokensNeverDownloadAtOnce must fail: they show that joining a download, getting the same
+files, and two downloads of one commit with two tokens happen.
 
 quint 0.33.1
 $ quint typecheck recentReads.qnt
@@ -21,97 +23,36 @@ An example execution:
   kept: Set(),
   newest: 1,
   readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 1]
 {
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
-  newest: 1,
+  newest: 2,
   readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 2]
 {
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
   newest: 2,
-  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  readers:
+    Map(
+      1 -> Away,
+      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 3]
-{
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> false),
-  kept: Set(),
-  newest: 2,
-  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
-}
-
-[State 4]
-{
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
-  kept: Set(),
-  newest: 2,
-  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
-}
-
-[State 5]
-{
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> false),
-  kept: Set(),
-  newest: 2,
-  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
-}
-
-[State 6]
-{
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> false),
-  kept: Set(),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Away,
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Away
-    ),
-  running: Set()
-}
-
-[State 7]
-{
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
-  kept: Set(),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Away,
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Away
-    ),
-  running: Set()
-}
-
-[State 8]
-{
-  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
-  kept: Set(),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Away,
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Away
-    ),
-  running: Set()
-}
-
-[State 9]
 {
   hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
   kept: Set(),
@@ -122,10 +63,11 @@ An example execution:
       2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
-[State 10]
+[State 4]
 {
   hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
   kept: Set(),
@@ -136,12 +78,13 @@ An example execution:
       2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
-[State 11]
+[State 5]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> false),
   kept: Set(),
   newest: 2,
   readers:
@@ -150,28 +93,136 @@ An example execution:
       2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
-[State 12]
+[State 6]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> false),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      1 -> Away,
+      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
       3 -> Away
     ),
-  running: Set()
+  running:
+    Set(
+      {
+        files: { commit: 2, server: 1 },
+        key: { commit: 2, server: 1 },
+        starter: 2,
+        token: 1
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
-[ok] No violation found (2467ms at 8107 traces/second).
+[State 7]
+{
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Away,
+      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Failed({ token: 3, why: "refused" })
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 2, server: 1 },
+        key: { commit: 2, server: 1 },
+        starter: 2,
+        token: 1
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 8]
+{
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Away,
+      2 -> Failed({ token: 0, why: "broken" }),
+      3 -> Failed({ token: 3, why: "refused" })
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 9]
+{
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Away,
+      2 -> Failed({ token: 1, why: "refused" }),
+      3 -> Failed({ token: 3, why: "refused" })
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 10]
+{
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Failed({ token: 1, why: "refused" }),
+      2 -> Failed({ token: 1, why: "refused" }),
+      3 -> Failed({ token: 3, why: "refused" })
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 11]
+{
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Failed({ token: 1, why: "refused" }),
+      2 -> Failed({ token: 1, why: "refused" }),
+      3 -> Failed({ token: 3, why: "refused" })
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 12]
+{
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Failed({ token: 1, why: "refused" }),
+      2 -> Failed({ token: 1, why: "refused" }),
+      3 -> Failed({ token: 3, why: "refused" })
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[ok] No violation found (2755ms at 7260 traces/second).
 Trace length statistics: max=13, min=13, average=13.00
 You may increase --max-samples and --max-steps.
 Use --verbosity to produce more (or less) output.
-Use --seed=0x25008b --backend=rust to reproduce.
+Use --seed=0x28f680 --backend=rust to reproduce.
 exit=0
 
 $ quint run recentReads.qnt --invariant=nobodyEverJoins --max-steps=8 --max-samples=20000 --seed=7
@@ -183,7 +234,8 @@ An example execution:
   kept: Set(),
   newest: 1,
   readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 1]
@@ -192,26 +244,23 @@ An example execution:
   kept: Set(),
   newest: 2,
   readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 2]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
   kept: Set(),
   newest: 2,
-  readers:
-    Map(
-      1 -> Away,
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Away
-    ),
-  running: Set()
+  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 3]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
   kept: Set(),
   newest: 2,
   readers:
@@ -220,60 +269,19 @@ An example execution:
       2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 4]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
   kept: Set(),
   newest: 2,
   readers:
     Map(
       1 -> Away,
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Away
-    ),
-  running: Set()
-}
-
-[State 5]
-{
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
-  kept: Set(),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Away
-    ),
-  running: Set()
-}
-
-[State 6]
-{
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
-  kept: Set(),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Away
-    ),
-  running: Set()
-}
-
-[State 7]
-{
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
-  kept: Set(),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
       3 -> Away
     ),
   running:
@@ -281,14 +289,85 @@ An example execution:
       {
         files: { commit: 2, server: 1 },
         key: { commit: 2, server: 1 },
-        starter: 1
+        starter: 2,
+        token: 1
       }
-    )
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 5]
+{
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Away
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 2, server: 1 },
+        key: { commit: 2, server: 1 },
+        starter: 2,
+        token: 1
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 6]
+{
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Away
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 2, server: 1 },
+        key: { commit: 2, server: 1 },
+        starter: 2,
+        token: 1
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 7]
+{
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Away
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 2, server: 1 },
+        key: { commit: 2, server: 1 },
+        starter: 2,
+        token: 1
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 8]
 {
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
   kept: Set(),
   newest: 2,
   readers:
@@ -302,14 +381,16 @@ An example execution:
       {
         files: { commit: 2, server: 1 },
         key: { commit: 2, server: 1 },
-        starter: 1
+        starter: 2,
+        token: 1
       }
-    )
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
-[violation] Found an issue (30ms at 5933 traces/second).
+[violation] Found an issue (19ms at 1474 traces/second).
 Use --verbosity=3 to show executions.
-Use --seed=0x37c6 --backend=rust to reproduce.
+Use --seed=0x978 --backend=rust to reproduce.
 error: Invariant violated
 exit=1
 
@@ -322,7 +403,8 @@ An example execution:
   kept: Set(),
   newest: 1,
   readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 1]
@@ -332,11 +414,12 @@ An example execution:
   newest: 1,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      2 -> Away,
+      1 -> Away,
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 2]
@@ -350,46 +433,19 @@ An example execution:
       2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 3]
 {
   hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
-  newest: 2,
+  newest: 1,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      1 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
       2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      3 -> Away
-    ),
-  running: Set()
-}
-
-[State 4]
-{
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
-  kept: Set(),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      3 -> Away
-    ),
-  running: Set()
-}
-
-[State 5]
-{
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
-  kept: Set(),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      2 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
       3 -> Away
     ),
   running:
@@ -397,16 +453,18 @@ An example execution:
       {
         files: { commit: 1, server: 1 },
         key: { commit: 1, server: 1 },
-        starter: 2
+        starter: 1,
+        token: 1
       }
-    )
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
-[State 6]
+[State 4]
 {
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
-  newest: 2,
+  newest: 1,
   readers:
     Map(
       1 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
@@ -418,12 +476,37 @@ An example execution:
       {
         files: { commit: 1, server: 1 },
         key: { commit: 1, server: 1 },
-        starter: 2
+        starter: 1,
+        token: 1
       }
-    )
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
-[State 7]
+[State 5]
+{
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 1,
+  readers:
+    Map(
+      1 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Away
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 1,
+        token: 1
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 6]
 {
   hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
   kept:
@@ -434,7 +517,7 @@ An example execution:
         whole: true
       }
     ),
-  newest: 2,
+  newest: 1,
   readers:
     Map(
       1 ->
@@ -449,12 +532,13 @@ An example execution:
         }),
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
-[violation] Found an issue (43ms at 7349 traces/second).
+[violation] Found an issue (80ms at 10713 traces/second).
 Use --verbosity=3 to show executions.
-Use --seed=0x6336 --backend=rust to reproduce.
+Use --seed=0x12b91 --backend=rust to reproduce.
 error: Invariant violated
 exit=1
 
@@ -467,7 +551,8 @@ An example execution:
   kept: Set(),
   newest: 1,
   readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 1]
@@ -477,11 +562,12 @@ An example execution:
   newest: 1,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      2 -> Away,
+      1 -> Away,
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 2]
@@ -491,81 +577,95 @@ An example execution:
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      2 -> Away,
+      1 -> Away,
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 3]
 {
-  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      2 -> Away,
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 4]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      2 -> Away,
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 5]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> true),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      2 -> Away,
-      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 6]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> true),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
       3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 7]
 {
-  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> true),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
       3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
     ),
-  running: Set()
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 2,
+        token: 2
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 8]
@@ -575,8 +675,46 @@ An example execution:
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 2,
+        token: 2
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 9]
+{
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Failed({ token: 0, why: "broken" }),
+      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 10]
+{
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Failed({ token: 0, why: "broken" }),
       3 -> Waiting({ admitted: true, named: { commit: 2, server: 2 } })
     ),
   running:
@@ -584,12 +722,14 @@ An example execution:
       {
         files: { commit: 2, server: 2 },
         key: { commit: 2, server: 1 },
-        starter: 3
+        starter: 3,
+        token: 3
       }
-    )
+    ),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
-[State 9]
+[State 11]
 {
   hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
   kept:
@@ -603,20 +743,21 @@ An example execution:
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Failed({ token: 0, why: "broken" }),
       3 ->
         Got({
           answer: { admitted: true, named: { commit: 2, server: 2 } },
           files: { commit: 2, server: 2 }
         })
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
-[State 10]
+[State 12]
 {
-  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
   kept:
     Set(
       {
@@ -628,49 +769,25 @@ An example execution:
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 ->
-        Got({
-          answer: { admitted: true, named: { commit: 2, server: 2 } },
-          files: { commit: 2, server: 2 }
-        })
-    ),
-  running: Set()
-}
-
-[State 11]
-{
-  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
-  kept:
-    Set(
-      {
-        files: { commit: 2, server: 2 },
-        key: { commit: 2, server: 1 },
-        whole: true
-      }
-    ),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      2 ->
+      1 ->
         Got({
           answer: { admitted: true, named: { commit: 2, server: 1 } },
           files: { commit: 2, server: 2 }
         }),
+      2 -> Failed({ token: 0, why: "broken" }),
       3 ->
         Got({
           answer: { admitted: true, named: { commit: 2, server: 2 } },
           files: { commit: 2, server: 2 }
         })
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
-[violation] Found an issue (33ms at 5152 traces/second).
+[violation] Found an issue (26ms at 3308 traces/second).
 Use --verbosity=3 to show executions.
-Use --seed=0x5016 --backend=rust to reproduce.
+Use --seed=0x2c93 --backend=rust to reproduce.
 error: Invariant violated
 exit=1
 
@@ -683,7 +800,8 @@ An example execution:
   kept: Set(),
   newest: 1,
   readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 1]
@@ -693,11 +811,12 @@ An example execution:
   newest: 1,
   readers:
     Map(
-      1 -> Away,
-      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Away,
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 2]
@@ -707,11 +826,12 @@ An example execution:
   newest: 2,
   readers:
     Map(
-      1 -> Away,
-      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Away,
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 3]
@@ -721,101 +841,135 @@ An example execution:
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 4]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 5]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> true),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Away
     ),
-  running:
-    Set(
-      {
-        files: { commit: 2, server: 1 },
-        key: { commit: 1, server: 1 },
-        starter: 1
-      }
-    )
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 6]
 {
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> true),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 7]
+{
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
       3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
     ),
   running:
     Set(
       {
-        files: { commit: 2, server: 1 },
+        files: { commit: 1, server: 1 },
         key: { commit: 1, server: 1 },
-        starter: 1
-      }
-    )
-}
-
-[State 7]
-{
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
-  kept:
-    Set(
-      {
-        files: { commit: 2, server: 1 },
-        key: { commit: 1, server: 1 },
-        whole: true
+        starter: 1,
+        token: 1
       }
     ),
-  newest: 2,
-  readers:
-    Map(
-      1 ->
-        Got({
-          answer: { admitted: true, named: { commit: 2, server: 1 } },
-          files: { commit: 2, server: 1 }
-        }),
-      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
-    ),
-  running: Set()
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 8]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 1,
+        token: 1
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 9]
+{
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 1,
+        token: 1
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 10]
+{
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
   kept:
     Set(
       {
-        files: { commit: 2, server: 1 },
+        files: { commit: 1, server: 1 },
         key: { commit: 1, server: 1 },
         whole: true
       }
@@ -825,22 +979,23 @@ An example execution:
     Map(
       1 ->
         Got({
-          answer: { admitted: true, named: { commit: 2, server: 1 } },
-          files: { commit: 2, server: 1 }
+          answer: { admitted: true, named: { commit: 1, server: 1 } },
+          files: { commit: 1, server: 1 }
         }),
-      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
       3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
-[State 9]
+[State 11]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
   kept:
     Set(
       {
-        files: { commit: 2, server: 1 },
+        files: { commit: 1, server: 1 },
         key: { commit: 1, server: 1 },
         whole: true
       }
@@ -848,41 +1003,25 @@ An example execution:
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
-    ),
-  running: Set()
-}
-
-[State 10]
-{
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
-  kept:
-    Set(
-      {
-        files: { commit: 2, server: 1 },
-        key: { commit: 1, server: 1 },
-        whole: true
-      }
-    ),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 ->
+      1 ->
         Got({
           answer: { admitted: true, named: { commit: 1, server: 1 } },
-          files: { commit: 2, server: 1 }
+          files: { commit: 1, server: 1 }
+        }),
+      2 ->
+        Got({
+          answer: { admitted: true, named: { commit: 2, server: 1 } },
+          files: { commit: 1, server: 1 }
         }),
       3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
-[violation] Found an issue (22ms at 318 traces/second).
+[violation] Found an issue (22ms at 1909 traces/second).
 Use --verbosity=3 to show executions.
-Use --seed=0x2e0 --backend=rust to reproduce.
+Use --seed=0x1585 --backend=rust to reproduce.
 error: Invariant violated
 exit=1
 
@@ -895,7 +1034,8 @@ An example execution:
   kept: Set(),
   newest: 1,
   readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 1]
@@ -904,147 +1044,161 @@ An example execution:
   kept: Set(),
   newest: 2,
   readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 2]
 {
-  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
   newest: 2,
-  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  readers:
+    Map(
+      1 -> Away,
+      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 3]
 {
-  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
   kept: Set(),
   newest: 2,
   readers:
     Map(
       1 -> Away,
-      2 -> Away,
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 4]
 {
-  hasAccess: Map(1 -> false, 2 -> false, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
   kept: Set(),
   newest: 2,
   readers:
     Map(
       1 -> Away,
-      2 -> Away,
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
-    ),
-  running: Set()
-}
-
-[State 5]
-{
-  hasAccess: Map(1 -> false, 2 -> false, 3 -> true),
-  kept: Set(),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Away,
-      2 -> Away,
-      3 -> Waiting({ admitted: true, named: { commit: 1, server: 2 } })
-    ),
-  running:
-    Set(
-      {
-        files: { commit: 1, server: 2 },
-        key: { commit: 1, server: 2 },
-        starter: 3
-      }
-    )
-}
-
-[State 6]
-{
-  hasAccess: Map(1 -> false, 2 -> false, 3 -> true),
-  kept:
-    Set(
-      {
-        files: { commit: 1, server: 2 },
-        key: { commit: 1, server: 2 },
-        whole: true
-      }
-    ),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Away,
-      2 -> Away,
-      3 ->
-        Got({
-          answer: { admitted: true, named: { commit: 1, server: 2 } },
-          files: { commit: 1, server: 2 }
-        })
-    ),
-  running: Set()
-}
-
-[State 7]
-{
-  hasAccess: Map(1 -> false, 2 -> false, 3 -> true),
-  kept:
-    Set(
-      {
-        files: { commit: 1, server: 2 },
-        key: { commit: 1, server: 2 },
-        whole: true
-      }
-    ),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Told({ admitted: false, named: { commit: 2, server: 1 } }),
-      2 -> Away,
-      3 ->
-        Got({
-          answer: { admitted: true, named: { commit: 1, server: 2 } },
-          files: { commit: 1, server: 2 }
-        })
-    ),
-  running: Set()
-}
-
-[State 8]
-{
-  hasAccess: Map(1 -> false, 2 -> false, 3 -> true),
-  kept:
-    Set(
-      {
-        files: { commit: 1, server: 2 },
-        key: { commit: 1, server: 2 },
-        whole: true
-      }
-    ),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Waiting({ admitted: false, named: { commit: 2, server: 1 } }),
-      2 -> Away,
-      3 ->
-        Got({
-          answer: { admitted: true, named: { commit: 1, server: 2 } },
-          files: { commit: 1, server: 2 }
-        })
+      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Away
     ),
   running:
     Set(
       {
         files: { commit: 2, server: 1 },
         key: { commit: 2, server: 1 },
-        starter: 1
+        starter: 2,
+        token: 2
       }
-    )
+    ),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 5]
+{
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
+  kept:
+    Set(
+      {
+        files: { commit: 2, server: 1 },
+        key: { commit: 2, server: 1 },
+        whole: true
+      }
+    ),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Away,
+      2 ->
+        Got({
+          answer: { admitted: true, named: { commit: 2, server: 1 } },
+          files: { commit: 2, server: 1 }
+        }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 6]
+{
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
+  kept:
+    Set(
+      {
+        files: { commit: 2, server: 1 },
+        key: { commit: 2, server: 1 },
+        whole: true
+      }
+    ),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Away,
+      2 ->
+        Got({
+          answer: { admitted: true, named: { commit: 2, server: 1 } },
+          files: { commit: 2, server: 1 }
+        }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 7]
+{
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
+  kept:
+    Set(
+      {
+        files: { commit: 2, server: 1 },
+        key: { commit: 2, server: 1 },
+        whole: true
+      }
+    ),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Away,
+      2 ->
+        Got({
+          answer: { admitted: true, named: { commit: 2, server: 1 } },
+          files: { commit: 2, server: 1 }
+        }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 8]
+{
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
+  kept:
+    Set(
+      {
+        files: { commit: 2, server: 1 },
+        key: { commit: 2, server: 1 },
+        whole: true
+      }
+    ),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Away,
+      2 -> Told({ admitted: false, named: { commit: 2, server: 1 } }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
 [State 9]
@@ -1053,10 +1207,27 @@ An example execution:
   kept:
     Set(
       {
-        files: { commit: 1, server: 2 },
-        key: { commit: 1, server: 2 },
+        files: { commit: 2, server: 1 },
+        key: { commit: 2, server: 1 },
         whole: true
-      },
+      }
+    ),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Away,
+      2 -> Told({ admitted: false, named: { commit: 2, server: 1 } }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 10]
+{
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> false),
+  kept:
+    Set(
       {
         files: { commit: 2, server: 1 },
         key: { commit: 2, server: 1 },
@@ -1066,24 +1237,43 @@ An example execution:
   newest: 2,
   readers:
     Map(
-      1 ->
+      1 -> Away,
+      2 -> Told({ admitted: false, named: { commit: 2, server: 1 } }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 11]
+{
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> false),
+  kept:
+    Set(
+      {
+        files: { commit: 2, server: 1 },
+        key: { commit: 2, server: 1 },
+        whole: true
+      }
+    ),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Away,
+      2 ->
         Got({
           answer: { admitted: false, named: { commit: 2, server: 1 } },
           files: { commit: 2, server: 1 }
         }),
-      2 -> Away,
-      3 ->
-        Got({
-          answer: { admitted: true, named: { commit: 1, server: 2 } },
-          files: { commit: 1, server: 2 }
-        })
+      3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
-[violation] Found an issue (24ms at 2292 traces/second).
+[violation] Found an issue (23ms at 1609 traces/second).
 Use --verbosity=3 to show executions.
-Use --seed=0x19a2 --backend=rust to reproduce.
+Use --seed=0x12e6 --backend=rust to reproduce.
 error: Invariant violated
 exit=1
 
@@ -1096,77 +1286,78 @@ An example execution:
   kept: Set(),
   newest: 1,
   readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 1]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
   kept: Set(),
-  newest: 2,
+  newest: 1,
   readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 2]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
   kept: Set(),
   newest: 2,
-  readers:
-    Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Away,
-      3 -> Away
-    ),
-  running: Set()
+  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 3]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
   kept: Set(),
   newest: 2,
-  readers:
-    Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Away
-    ),
-  running: Set()
+  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 4]
 {
-  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
   kept: Set(),
   newest: 2,
-  readers:
-    Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Away
-    ),
-  running: Set()
+  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 5]
 {
-  hasAccess: Map(1 -> false, 2 -> false, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
   kept: Set(),
   newest: 2,
-  readers:
-    Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Away
-    ),
-  running: Set()
+  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 6]
 {
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Away,
+      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 7]
+{
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
   kept: Set(),
   newest: 2,
   readers:
@@ -1175,12 +1366,28 @@ An example execution:
       2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
-[State 7]
+[State 8]
 {
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 9]
+{
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> false),
   kept: Set(),
   newest: 2,
   readers:
@@ -1194,91 +1401,77 @@ An example execution:
       {
         files: { commit: 2, server: 1 },
         key: { commit: 2, server: 1 },
-        starter: 2
+        starter: 2,
+        token: 1
       }
-    )
-}
-
-[State 8]
-{
-  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
-  kept: Set(),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Away
     ),
-  running:
-    Set(
-      {
-        files: { commit: 2, server: 1 },
-        key: { commit: 2, server: 1 },
-        starter: 2
-      }
-    )
-}
-
-[State 9]
-{
-  hasAccess: Map(1 -> false, 2 -> false, 3 -> true),
-  kept: Set(),
-  newest: 2,
-  readers:
-    Map(
-      1 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Away
-    ),
-  running:
-    Set(
-      {
-        files: { commit: 2, server: 1 },
-        key: { commit: 2, server: 1 },
-        starter: 2
-      }
-    )
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 10]
 {
-  hasAccess: Map(1 -> false, 2 -> false, 3 -> true),
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> false),
   kept: Set(),
   newest: 2,
   readers:
     Map(
       1 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
       2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+      3 -> Away
     ),
   running:
     Set(
       {
         files: { commit: 2, server: 1 },
         key: { commit: 2, server: 1 },
-        starter: 2
+        starter: 2,
+        token: 1
       }
-    )
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 11]
 {
-  hasAccess: Map(1 -> false, 2 -> false, 3 -> true),
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> false),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Failed("stopped by somebody else"),
-      2 -> GaveUp,
-      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+      1 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Failed({ token: 3, why: "refused" })
     ),
-  running: Set()
+  running:
+    Set(
+      {
+        files: { commit: 2, server: 1 },
+        key: { commit: 2, server: 1 },
+        starter: 2,
+        token: 1
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
-[violation] Found an issue (21ms at 762 traces/second).
+[State 12]
+{
+  hasAccess: Map(1 -> false, 2 -> false, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Failed({ token: 0, why: "stopped by somebody else" }),
+      2 -> GaveUp,
+      3 -> Failed({ token: 3, why: "refused" })
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[violation] Found an issue (77ms at 7883 traces/second).
 Use --verbosity=3 to show executions.
-Use --seed=0x71f --backend=rust to reproduce.
+Use --seed=0x13d9a --backend=rust to reproduce.
 error: Invariant violated
 exit=1
 
@@ -1291,145 +1484,273 @@ An example execution:
   kept: Set(),
   newest: 1,
   readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 1]
 {
   hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
-  newest: 2,
-  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  newest: 1,
+  readers:
+    Map(
+      1 -> Away,
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 2]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
   kept: Set(),
-  newest: 2,
+  newest: 1,
   readers:
     Map(
       1 -> Away,
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 3]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
   kept: Set(),
-  newest: 2,
+  newest: 1,
   readers:
     Map(
-      1 -> Away,
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 4]
 {
   hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
   kept: Set(),
-  newest: 2,
+  newest: 1,
   readers:
     Map(
-      1 -> Away,
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Failed({ token: 3, why: "refused" })
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 5]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Away,
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Failed({ token: 3, why: "refused" })
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 6]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Away,
-      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Failed({ token: 3, why: "refused" })
     ),
   running:
     Set(
       {
-        files: { commit: 2, server: 1 },
-        key: { commit: 2, server: 1 },
-        starter: 2
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 2,
+        token: 1
       }
-    )
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 7]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> false),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Failed({ token: 3, why: "refused" })
     ),
   running:
     Set(
       {
-        files: { commit: 2, server: 1 },
-        key: { commit: 2, server: 1 },
-        starter: 2
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 2,
+        token: 1
       }
-    )
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 8]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Failed({ token: 3, why: "refused" })
     ),
   running:
     Set(
       {
-        files: { commit: 2, server: 1 },
-        key: { commit: 2, server: 1 },
-        starter: 1
-      },
-      {
-        files: { commit: 2, server: 1 },
-        key: { commit: 2, server: 1 },
-        starter: 2
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 2,
+        token: 1
       }
-    )
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
-[violation] Found an issue (22ms at 2136 traces/second).
+[State 9]
+{
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 2,
+        token: 1
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 10]
+{
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Waiting({ admitted: true, named: { commit: 2, server: 2 } })
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 2,
+        token: 1
+      },
+      {
+        files: { commit: 2, server: 2 },
+        key: { commit: 2, server: 2 },
+        starter: 3,
+        token: 3
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 11]
+{
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> GaveUp
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 2,
+        token: 1
+      },
+      {
+        files: { commit: 2, server: 2 },
+        key: { commit: 2, server: 2 },
+        starter: 3,
+        token: 3
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 12]
+{
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> GaveUp
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 1,
+        token: 1
+      },
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 2,
+        token: 1
+      },
+      {
+        files: { commit: 2, server: 2 },
+        key: { commit: 2, server: 2 },
+        starter: 3,
+        token: 3
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[violation] Found an issue (19ms at 579 traces/second).
 Use --verbosity=3 to show executions.
-Use --seed=0x15d6 --backend=rust to reproduce.
+Use --seed=0x549 --backend=rust to reproduce.
 error: Invariant violated
 exit=1
 
@@ -1442,86 +1763,125 @@ An example execution:
   kept: Set(),
   newest: 1,
   readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 1]
 {
-  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
   newest: 1,
-  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Away,
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 2]
 {
-  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
-  newest: 1,
+  newest: 2,
   readers:
     Map(
-      1 -> Away,
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
       2 -> Away,
-      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+      3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 3]
 {
-  hasAccess: Map(1 -> true, 2 -> false, 3 -> true),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Away,
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
       2 -> Away,
-      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 4]
 {
-  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Away,
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
       2 -> Away,
-      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+      3 -> Waiting({ admitted: true, named: { commit: 1, server: 2 } })
     ),
-  running: Set()
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 2 },
+        key: { commit: 1, server: 2 },
+        starter: 3,
+        token: 3
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 5]
 {
-  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Away,
-      2 -> Failed("refused"),
-      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Away,
+      3 -> Waiting({ admitted: true, named: { commit: 1, server: 2 } })
     ),
-  running: Set()
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 2 },
+        key: { commit: 1, server: 2 },
+        starter: 3,
+        token: 3
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 6]
 {
-  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
-  kept: Set(),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
+  kept:
+    Set(
+      {
+        files: { commit: 1, server: 2 },
+        key: { commit: 1, server: 2 },
+        whole: true
+      }
+    ),
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Failed("refused"),
-      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Away,
+      3 ->
+        Got({
+          answer: { admitted: true, named: { commit: 1, server: 2 } },
+          files: { commit: 1, server: 2 }
+        })
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 7]
@@ -1531,32 +1891,35 @@ An example execution:
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Failed("refused"),
-      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Away,
+      3 ->
+        Got({
+          answer: { admitted: true, named: { commit: 1, server: 2 } },
+          files: { commit: 1, server: 2 }
+        })
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 8]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Failed("refused"),
-      3 -> Waiting({ admitted: true, named: { commit: 2, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Away,
+      3 ->
+        Got({
+          answer: { admitted: true, named: { commit: 1, server: 2 } },
+          files: { commit: 1, server: 2 }
+        })
     ),
-  running:
-    Set(
-      {
-        files: { commit: 2, server: 2 },
-        key: { commit: 2, server: 2 },
-        starter: 3
-      }
-    )
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 9]
@@ -1566,8 +1929,23 @@ An example execution:
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Failed("refused"),
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Away,
+      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 10]
+{
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Away,
       3 -> Waiting({ admitted: true, named: { commit: 2, server: 2 } })
     ),
   running:
@@ -1575,14 +1953,39 @@ An example execution:
       {
         files: { commit: 2, server: 2 },
         key: { commit: 2, server: 2 },
-        starter: 3
+        starter: 3,
+        token: 3
       }
-    )
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
-[State 10]
+[State 11]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Away,
+      3 -> Waiting({ admitted: true, named: { commit: 2, server: 2 } })
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 2, server: 2 },
+        key: { commit: 2, server: 2 },
+        starter: 3,
+        token: 3
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 12]
+{
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
   kept:
     Set(
       {
@@ -1594,14 +1997,15 @@ An example execution:
   newest: 2,
   readers:
     Map(
-      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Failed("refused"),
-      3 -> Failed("broken")
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Away,
+      3 -> Failed({ token: 3, why: "broken" })
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
-[violation] Found an issue (19ms at 53 traces/second).
+[violation] Found an issue (18ms at 56 traces/second).
 Use --verbosity=3 to show executions.
 Use --seed=0x7 --backend=rust to reproduce.
 error: Invariant violated
@@ -1616,58 +2020,68 @@ An example execution:
   kept: Set(),
   newest: 1,
   readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 1]
 {
   hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
-  newest: 2,
-  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
-  running: Set()
+  newest: 1,
+  readers:
+    Map(
+      1 -> Away,
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 2]
 {
   hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
-  newest: 2,
+  newest: 1,
   readers:
     Map(
-      1 -> Away,
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
       3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 3]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
   kept: Set(),
-  newest: 2,
+  newest: 1,
   readers:
     Map(
-      1 -> Away,
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 4]
 {
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
-  newest: 2,
+  newest: 1,
   readers:
     Map(
-      1 -> Away,
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 5]
@@ -1677,11 +2091,12 @@ An example execution:
   newest: 2,
   readers:
     Map(
-      1 -> Away,
-      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Away
     ),
-  running: Set()
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 6]
@@ -1691,21 +2106,147 @@ An example execution:
   newest: 2,
   readers:
     Map(
-      1 -> Away,
-      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      1 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Away
     ),
   running:
     Set(
       {
-        files: { commit: 2, server: 1 },
-        key: { commit: 2, server: 1 },
-        starter: 2
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 1,
+        token: 1
       }
-    )
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
 }
 
 [State 7]
+{
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Away
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 1,
+        token: 1
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 8]
+{
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Away
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 1,
+        token: 1
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 9]
+{
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Away
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 1,
+        token: 1
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[State 10]
+{
+  hasAccess: Map(1 -> true, 2 -> false, 3 -> false),
+  kept:
+    Set(
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        whole: true
+      }
+    ),
+  newest: 2,
+  readers:
+    Map(
+      1 ->
+        Got({
+          answer: { admitted: true, named: { commit: 1, server: 1 } },
+          files: { commit: 1, server: 1 }
+        }),
+      2 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 1, 3 -> 3)
+}
+
+[violation] Found an issue (63ms at 7254 traces/second).
+Use --verbosity=3 to show executions.
+Use --seed=0xef25 --backend=rust to reproduce.
+error: Invariant violated
+exit=1
+
+$ quint run sharedAcrossTokens.qnt --invariant=everyReasonIsOnesOwn --max-steps=12 --max-samples=20000 --seed=7
+An example execution:
+
+[State 0]
+{
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 1,
+  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 1]
+{
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 2]
 {
   hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
@@ -1713,73 +2254,277 @@ An example execution:
   readers:
     Map(
       1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      2 -> Away,
+      3 -> Away
     ),
-  running:
-    Set(
-      {
-        files: { commit: 2, server: 1 },
-        key: { commit: 2, server: 1 },
-        starter: 2
-      }
-    )
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
-[State 8]
+[State 3]
 {
   hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
   kept: Set(),
   newest: 2,
   readers:
     Map(
-      1 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 4]
+{
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 5]
+{
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 2, server: 1 } }),
       2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      3 -> Away
     ),
   running:
     Set(
       {
         files: { commit: 2, server: 1 },
         key: { commit: 2, server: 1 },
-        starter: 2
-      }
-    )
-}
-
-[State 9]
-{
-  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
-  kept:
-    Set(
-      {
-        files: { commit: 2, server: 1 },
-        key: { commit: 2, server: 1 },
-        whole: true
+        starter: 2,
+        token: 2
       }
     ),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 6]
+{
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
+  kept: Set(),
   newest: 2,
   readers:
     Map(
       1 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
-      2 ->
-        Got({
-          answer: { admitted: true, named: { commit: 2, server: 1 } },
-          files: { commit: 2, server: 1 }
-        }),
-      3 -> Told({ admitted: true, named: { commit: 1, server: 2 } })
+      2 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
+      3 -> Away
     ),
-  running: Set()
+  running:
+    Set(
+      {
+        files: { commit: 2, server: 1 },
+        key: { commit: 2, server: 1 },
+        starter: 2,
+        token: 2
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
 }
 
-[violation] Found an issue (22ms at 2136 traces/second).
+[State 7]
+{
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Waiting({ admitted: true, named: { commit: 2, server: 1 } }),
+      2 -> GaveUp,
+      3 -> Away
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 2, server: 1 },
+        key: { commit: 2, server: 1 },
+        starter: 2,
+        token: 2
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 8]
+{
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> false),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(1 -> Failed({ token: 2, why: "broken" }), 2 -> GaveUp, 3 -> Away),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[violation] Found an issue (53ms at 6396 traces/second).
 Use --verbosity=3 to show executions.
-Use --seed=0x15d6 --backend=rust to reproduce.
+Use --seed=0xb13f --backend=rust to reproduce.
+error: Invariant violated
+exit=1
+
+$ quint run recentReads.qnt --invariant=twoTokensNeverDownloadAtOnce --max-steps=8 --max-samples=20000 --seed=7
+An example execution:
+
+[State 0]
+{
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 1,
+  readers: Map(1 -> Away, 2 -> Away, 3 -> Away),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 1]
+{
+  hasAccess: Map(1 -> true, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 1,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Away,
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 2]
+{
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 1,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Away,
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 3]
+{
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 1,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 4]
+{
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Away
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 5]
+{
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+    ),
+  running: Set(),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 6]
+{
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Told({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 2,
+        token: 2
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[State 7]
+{
+  hasAccess: Map(1 -> false, 2 -> true, 3 -> true),
+  kept: Set(),
+  newest: 2,
+  readers:
+    Map(
+      1 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      2 -> Waiting({ admitted: true, named: { commit: 1, server: 1 } }),
+      3 -> Told({ admitted: true, named: { commit: 2, server: 2 } })
+    ),
+  running:
+    Set(
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 1,
+        token: 1
+      },
+      {
+        files: { commit: 1, server: 1 },
+        key: { commit: 1, server: 1 },
+        starter: 2,
+        token: 2
+      }
+    ),
+  tokens: Map(1 -> 1, 2 -> 2, 3 -> 3)
+}
+
+[violation] Found an issue (42ms at 8095 traces/second).
+Use --verbosity=3 to show executions.
+Use --seed=0x76b4 --backend=rust to reproduce.
 error: Invariant violated
 exit=1
 
 $ quint verify recentReads.qnt --invariant=allRules --max-steps=6 --server-endpoint 127.0.0.1:8822
-[ok] No violation found (36357ms).
+[ok] No violation found (74315ms).
 You may increase --max-steps.
 Use --verbosity to produce more (or less) output.
 exit=0

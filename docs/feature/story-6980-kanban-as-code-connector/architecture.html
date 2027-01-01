@@ -164,7 +164,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>D1</h4>
 
-<pre><code>KanbanAsCodeConnector in TrackerIntegration.Adapters.Connectors.KanbanAsCode serves IWorkTrackingConnector, IBoardInformationProvider and IUnreadableItemSource. It asks the driven port ICardRepositoryReader for all paths and the headers of the Markdown files in the newest commit, and hands them to the pure model in Domain/Cards. S2 adds IFeatureSource.
+<pre><code>KanbanAsCodeConnector in TrackerIntegration.Adapters.Connectors.KanbanAsCode serves IWorkTrackingConnector, IBoardInformationProvider and IUnreadableItemSource. It asks the driven port ICardRepositoryReader for the Markdown files of the newest commit, each with its path and header, and hands them to the pure model in Domain/Cards. S2 adds IFeatureSource.
 </code></pre>
 
 <h4>D2</h4>
@@ -231,7 +231,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>K2</h4>
 
-<pre><code>The first question to a server ends after 60 seconds and the download after 60 more. One read needs at most 200 MB, counted together: bytes received, the announced size of every object, 200 bytes more for every object and path, and what is kept of each header. Two downloads at once in one process, and 50 MB for all kept reads. One card may have at most 1 MB, and its header at most 10,000 values with every YAML alias counted as often as it is used.
+<pre><code>The first question to a server ends after 60 seconds and the download after 60 more. One read needs at most 200 MB by one count that only grows, and everything is counted before it is built: bytes as they arrive, the announced size of every object, of a list of changes and of its result, 200 bytes for every object, for every folder entry walked over and for every path, two bytes for each character of every full path, the question for the files, and what is kept of each header. Two downloads at once in one process, and 50 MB for all kept reads, counted as 200 bytes, full path and header for each Markdown file. One card may have at most 1 MB, and its header at most 10,000 values with every YAML alias counted as often as it is used.
 </code></pre>
 
 <h4>K3</h4>
@@ -266,7 +266,12 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>K9</h4>
 
-<pre><code>Nothing of a repository reaches the disk. The last read of a commit is kept in memory for 10 minutes after its last use, and every read asks the server for the newest commit first.
+<pre><code>Nothing of a repository reaches the disk. Kept in memory is path and header of each Markdown file of a commit, no text and no other path, for 10 minutes after the last use. Every read asks the server for the newest commit first.
+</code></pre>
+
+<h4>K10</h4>
+
+<pre><code>401, 403, 404, 429 and every 5xx end a read. Only an ERR line of git or another 4xx leads to the one larger request.
 </code></pre>
 
 <h3>Reuse</h3>
@@ -400,7 +405,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>Driven ports</h4>
 
-<pre><code>ICardRepositoryReader: address, branch and token to all paths and the headers of the Markdown files in the newest commit, or a refusal
+<pre><code>ICardRepositoryReader: address, branch and token to the Markdown files of the newest commit, each with path and header, or a refusal
 </code></pre>
 
 <pre><code>IConnectionStore and the item stores, unchanged
@@ -1015,7 +1020,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>L11</h4>
 
-<pre><code>M8: nobody fails because somebody else cancelled; one commit of one address is not downloaded twice at the same moment; a failed download is not kept; the third download waits for a place. Tested in RecentReadsTest.
+<pre><code>M8: nobody fails because somebody else cancelled, or gets a reason that belongs to another token; one commit of one address is not downloaded twice at the same moment with the same token; a failed download is not kept; the third download waits for a place. Tested in RecentReadsTest.
 </code></pre>
 
 <p>Invariant</p>
@@ -1039,7 +1044,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>the download fails for all who wait, and the next read starts a new one
 </code></pre>
 
-<pre><code>two readers at once cause one download
+<pre><code>two readers with the same token cause one download
+</code></pre>
+
+<pre><code>two tokens: the download of the first is refused, and the second reader gets the files
 </code></pre>
 
 <pre><code>a third download waits, and its place comes back after a failure
@@ -1056,6 +1064,60 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/recentReads.qnt</p>
 
 <p>docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/recentReads.results.txt</p>
+
+<h4>L12</h4>
+
+<pre><code>M9: nothing is built before it is counted, and the read ends with the sentence about the size as soon as the count is over the limit. Tested in ReadAllowanceTest, PackedObjectsTest and RepositoryFoldersTest.
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>ReadAllowance</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>bytes that arrive, also as a list of branches
+</code></pre>
+
+<pre><code>an announced number of objects far above the real one
+</code></pre>
+
+<pre><code>an announced object
+</code></pre>
+
+<pre><code>an announced list of changes, and its announced result
+</code></pre>
+
+<pre><code>a folder that contains itself under many names
+</code></pre>
+
+<pre><code>entries that are no Markdown, walked over many times
+</code></pre>
+
+<pre><code>a chain of 5,000 folders with names of 1,000 characters
+</code></pre>
+
+<pre><code>the question for very many files
+</code></pre>
+
+<pre><code>headers that are kept
+</code></pre>
+
+<pre><code>the size of a kept read with long paths
+</code></pre>
+
+<pre><code>The list of everything the reader builds is closed; each case is one row of the table in design.md
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
 
 <h3>Refuted</h3>
 
@@ -1129,6 +1191,24 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 </code></pre>
 
 <pre><code>An empty file: the decoder answers that the room is too small; with room for one byte it answers done
+</code></pre>
+
+<pre><code>Everybody who waits for one commit may share one download
+</code></pre>
+
+<pre><code>The reason of a failure can belong to the token of the one who started it
+</code></pre>
+
+<pre><code>The host refuses the token of the starter in the middle, and a reader whose own token is fine is told it has no access; mutant sharedAcrossTokens
+</code></pre>
+
+<pre><code>A fixed charge for each path limits the memory of all paths
+</code></pre>
+
+<pre><code>A path holds the names of all folders above it
+</code></pre>
+
+<pre><code>5,000 folders in each other with names of 1,000 characters: about 5 MB of objects, and paths of 12.5 billion characters
 </code></pre>
 
 <h3>Claims</h3>
@@ -1250,13 +1330,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h4>C6</h4>
 
-<pre><code>What is kept holds no text below a header
+<pre><code>What is kept holds no text below a header, and no path of another file
 </code></pre>
 
 <pre><code>The kept reads fill the memory
 </code></pre>
 
-<p>CardFile</p>
+<p>CardRepositoryFiles</p>
 
 <pre><code>the unpacked text of one Markdown file
 </code></pre>
@@ -1265,7 +1345,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>RecentReads</p>
 
-<pre><code>CardHeader.Readable has no member for the text, only whether there is some
+<pre><code>CardRepositoryFiles holds CardFile only, and CardHeader.Readable has no member for the text, only whether there is some
 </code></pre>
 
 <pre><code>A long text inside the header itself is kept; the 50 MB count it
@@ -1534,7 +1614,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Invariant</p>
 
-<pre><code>One commit of one address is not downloaded twice at the same moment
+<pre><code>One commit of one address is not downloaded twice at the same moment with the same token
 </code></pre>
 
 <p>RecentReads</p>
@@ -1546,6 +1626,17 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>Invariant</p>
 
 <pre><code>A download that did not end well is not kept
+</code></pre>
+
+<p>RecentReads</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs</p>
+
+<p>everyReasonIsOnesOwn</p>
+
+<p>Invariant</p>
+
+<pre><code>A reason that belongs to a token is told only to a reader with that token
 </code></pre>
 
 <p>RecentReads</p>
@@ -1612,6 +1703,16 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>model-only: whether the server admits the token of a reader</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ICardRepositoryReader.cs</p>
+
+<p>None.</p>
+
+<p>State</p>
+
+<p>tokens</p>
+
+<p>CardRepositoryAddress: its token</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryAddress.cs</p>
 
 <p>None.</p>
 
@@ -1718,6 +1819,9 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>Three readers and two commits stand for any number, because the rules compare one reader with one other
 </code></pre>
 
+<pre><code>The first two readers have one token or two; the third uses a hostile server
+</code></pre>
+
 <pre><code>Looking, joining and starting are one step under one lock; so are keeping a finished download and answering those who wait
 </code></pre>
 
@@ -1726,7 +1830,16 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Mutants</h5>
 
-<h6>N11</h6>
+<h6>N18</h6>
+
+<pre><code>sharedAcrossTokens: a running download is joined by readers with another token
+</code></pre>
+
+<h6>Kills</h6>
+
+<p>everyReasonIsOnesOwn</p>
+
+<h6>N19</h6>
 
 <pre><code>noServerInTheKey: a kept read is found by the commit alone
 </code></pre>
@@ -1735,7 +1848,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>everyoneGetsWhatItsServerNamed</p>
 
-<h6>N12</h6>
+<h6>N20</h6>
 
 <pre><code>noCommitInTheKey: a kept read is found by the server alone
 </code></pre>
@@ -1744,7 +1857,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>everyoneGetsWhatItsServerNamed</p>
 
-<h6>N13</h6>
+<h6>N21</h6>
 
 <pre><code>asksAfterwards: a reader without access is let through when something is kept
 </code></pre>
@@ -1753,7 +1866,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>everyoneGetsWhatItsServerNamed</p>
 
-<h6>N14</h6>
+<h6>N22</h6>
 
 <pre><code>theStarterTakesAllWithIt: the one who started the download gives up, and the download stops for everybody
 </code></pre>
@@ -1762,7 +1875,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>nobodyFailsForSomebodyElse</p>
 
-<h6>N15</h6>
+<h6>N23</h6>
 
 <pre><code>everyoneStarts: nobody looks whether a download is running
 </code></pre>
@@ -1771,7 +1884,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>oneDownloadAtATime</p>
 
-<h6>N16</h6>
+<h6>N24</h6>
 
 <pre><code>aBrokenOneIsKept: a download that failed is kept
 </code></pre>
@@ -1780,7 +1893,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>onlyWholeReadsAreKept</p>
 
-<h6>N17</h6>
+<h6>N25</h6>
 
 <pre><code>onlyTheStarterIsTold: the others who wait get no answer
 </code></pre>
@@ -1880,7 +1993,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>DesignedNotBuilt</p>
 
-<pre><code>Five invariants hold in the model up to 6 steps; each of the seven mutants fails; joining and sharing are shown to happen
+<pre><code>Six invariants hold in the model up to 6 steps; each of the eight mutants fails; joining, sharing and two downloads with two tokens are shown to happen
 </code></pre>
 
 <h5>Evidence</h5>
@@ -2124,7 +2237,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Stressor</p>
 
-<pre><code>The server is honest: it announces huge sizes, sends millions of tiny objects, long chains, or folders that contain themselves
+<pre><code>The server is honest: it announces huge sizes, sends millions of tiny objects, long chains, a deep chain of folders with long names, or folders that contain themselves
 </code></pre>
 
 <pre><code>the other connections and the process
@@ -2151,13 +2264,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>the stored items of all
 </code></pre>
 
-<pre><code>all who wait get the same reason once
+<pre><code>all who wait have the same token and get the same reason once
 </code></pre>
 
-<pre><code>the failure is kept
+<pre><code>the failure is kept, or somebody with another token gets that reason
 </code></pre>
 
-<pre><code>the next read starts a new download with its own token
+<pre><code>two connections with two tokens download twice when they read at the same moment
 </code></pre>
 
 <p>RecentReads</p>
@@ -4974,7 +5087,7 @@ pnpm --dir Lighthouse.Frontend test src/pages/Settings/SystemInfo
 
 <p>Create</p>
 
-<pre><code>Walks the folders of a commit without recursion: all paths, and the IDs of the Markdown files
+<pre><code>Walks the folders of a commit without recursion and counts each entry and each full path before it is built: path and ID of every Markdown file
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CommitDownload.cs</p>
@@ -5009,7 +5122,7 @@ pnpm --dir Lighthouse.Frontend test src/pages/Settings/SystemInfo
 
 <p>Extend</p>
 
-<pre><code>Asynchronous, and counts in ReadAllowance; token, redirects and meanings of a status stay
+<pre><code>Asynchronous, and counts in ReadAllowance; 429 gets the sentence for errors of a server; the token, redirects and other meanings of a status stay
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitOverHttp.cs</p>
@@ -5023,7 +5136,7 @@ pnpm --dir Lighthouse.Frontend test src/pages/Settings/SystemInfo
 
 <p>Extend</p>
 
-<pre><code>Holds CardFile instead of RepositoryFile
+<pre><code>Holds CardFile instead of RepositoryFile, and no longer the paths of all other files
 </code></pre>
 
 <p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ICardRepositoryReader.cs</p>
@@ -5131,6 +5244,13 @@ pnpm --dir Lighthouse.Frontend test src/pages/Settings/SystemInfo
 <pre><code>The glossary of Tracker integration gets Kept read
 </code></pre>
 
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFiles.cs</p>
+
+<p>Extend</p>
+
+<pre><code>No longer takes all paths. A typed path that does not end in .md is always answered with &quot;is not a workflow file&quot;
+</code></pre>
+
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/OnlyTheCardsAreDownloadedTest.cs</p>
 
 <h4>Verification</h4>
@@ -5181,19 +5301,23 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationConnectorsLayoutArchUnitTest.cs</p>
 
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/WorkflowFilesTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CheckerExampleFilesTest.cs</p>
+
 <p>None.</p>
 
 <p>None.</p>
 
 <h4>Public oracle</h4>
 
-<pre><code>A git server on this machine holds two workflow files, their cards, and a picture larger than all cards together. Choose a workflow file for a unit and refresh it; refresh a second unit of the same connection; push a changed card and refresh; do the same against a server without filter; take the access away and refresh again within 10 minutes.
+<pre><code>A git server on this machine holds two workflow files, their cards, and a picture larger than all cards together. Choose a workflow file for a unit and refresh it; refresh a second unit of the same connection; push a changed card and refresh; take the access away and refresh again within 10 minutes. Then do the first step against a second server without filter, at another address, for which nothing is kept.
 </code></pre>
 
-<pre><code>Both units show their cards. What the server sent for choosing and refreshing stays far below the size of the picture. The second unit causes one short question and no download. After the push there is one new download, and the changed card is shown. The server without filter gives the same cards. Without access the refresh fails with the message about a missing repository, and the stored items stay.
+<pre><code>Both units show their cards. What the server sent for choosing and refreshing stays far below the size of the picture. The second unit causes one short question and no download. After the push there is one new download, and the changed card is shown. Without access the refresh fails with the message about a missing repository, and the stored items stay. The second server sends more than the size of the picture, and the same cards appear.
 </code></pre>
 
-<pre><code>The picture is sent; the second unit downloads again; the old card is shown after the push; a card is missing on the server without filter; the kept cards are shown without access.
+<pre><code>The first server sends the picture; the second unit downloads again; the old card is shown after the push; the kept cards are shown without access; the second server is not asked for a download, or a card is missing there.
 </code></pre>
 
 <h5>Promises</h5>
@@ -5287,7 +5411,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 
 <p>CreateNew</p>
 
-<pre><code>Walks the folders of a commit without recursion: all paths, and the IDs of the Markdown files
+<pre><code>Walks the folders of a commit without recursion and counts each entry and each full path before it is built: path and ID of every Markdown file
 </code></pre>
 
 <p>CommitDownload</p>
@@ -5332,7 +5456,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 
 <p>Extend</p>
 
-<pre><code>Asynchronous, and counts in ReadAllowance; token, redirects and meanings of a status stay
+<pre><code>Asynchronous, and counts in ReadAllowance; 429 gets the sentence for errors of a server; the token, redirects and other meanings of a status stay
 </code></pre>
 
 <p>GitOverHttp</p>
@@ -5350,7 +5474,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 
 <p>Extend</p>
 
-<pre><code>Holds CardFile instead of RepositoryFile
+<pre><code>Holds CardFile instead of RepositoryFile, and no longer the paths of all other files
 </code></pre>
 
 <p>ICardRepositoryReader</p>
@@ -5488,6 +5612,15 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <pre><code>Kept read joins the glossary beside it
 </code></pre>
 
+<p>WorkflowFiles</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFiles.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>No longer takes all paths. A typed path that does not end in .md is always answered with &quot;is not a workflow file&quot;
+</code></pre>
+
 <h5>Impact</h5>
 
 <p>source</p>
@@ -5550,7 +5683,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 
 <p>Changed</p>
 
-<pre><code>Walks the folders of a commit without recursion: all paths, and the IDs of the Markdown files
+<pre><code>Walks the folders of a commit without recursion and counts each entry and each full path before it is built: path and ID of every Markdown file
 </code></pre>
 
 <p>source</p>
@@ -5595,7 +5728,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 
 <p>Changed</p>
 
-<pre><code>Asynchronous, and counts in ReadAllowance; token, redirects and meanings of a status stay
+<pre><code>Asynchronous, and counts in ReadAllowance; 429 gets the sentence for errors of a server; the token, redirects and other meanings of a status stay
 </code></pre>
 
 <p>source</p>
@@ -5613,7 +5746,7 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 
 <p>Migrated</p>
 
-<pre><code>Holds CardFile instead of RepositoryFile
+<pre><code>Holds CardFile instead of RepositoryFile, and no longer the paths of all other files
 </code></pre>
 
 <p>source</p>
@@ -5785,6 +5918,33 @@ dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQua
 <p>Migrated</p>
 
 <pre><code>A repository in SHA-256 can be connected instead of being refused; the approval of this file is renewed
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFiles.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>No longer takes all paths. A typed path that does not end in .md is always answered with &quot;is not a workflow file&quot;
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/WorkflowFilesTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>Calls WorkflowFiles.From without the list of all paths
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CheckerExampleFilesTest.cs</p>
+
+<p>Migrated</p>
+
+<pre><code>Calls WorkflowFiles.From without the list of all paths
 </code></pre>
 
 <h5>Agreement</h5>

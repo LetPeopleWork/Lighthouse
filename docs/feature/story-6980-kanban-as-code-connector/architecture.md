@@ -11,7 +11,7 @@ object_oriented
 #### D1
 
 ```text
-KanbanAsCodeConnector in TrackerIntegration.Adapters.Connectors.KanbanAsCode serves IWorkTrackingConnector, IBoardInformationProvider and IUnreadableItemSource. It asks the driven port ICardRepositoryReader for all paths and the headers of the Markdown files in the newest commit, and hands them to the pure model in Domain/Cards. S2 adds IFeatureSource.
+KanbanAsCodeConnector in TrackerIntegration.Adapters.Connectors.KanbanAsCode serves IWorkTrackingConnector, IBoardInformationProvider and IUnreadableItemSource. It asks the driven port ICardRepositoryReader for the Markdown files of the newest commit, each with its path and header, and hands them to the pure model in Domain/Cards. S2 adds IFeatureSource.
 ```
 
 #### D2
@@ -91,7 +91,7 @@ The user reaches a repository by https; http is accepted only without a token; s
 #### K2
 
 ```text
-The first question to a server ends after 60 seconds and the download after 60 more. One read needs at most 200 MB, counted together: bytes received, the announced size of every object, 200 bytes more for every object and path, and what is kept of each header. Two downloads at once in one process, and 50 MB for all kept reads. One card may have at most 1 MB, and its header at most 10,000 values with every YAML alias counted as often as it is used.
+The first question to a server ends after 60 seconds and the download after 60 more. One read needs at most 200 MB by one count that only grows, and everything is counted before it is built: bytes as they arrive, the announced size of every object, of a list of changes and of its result, 200 bytes for every object, for every folder entry walked over and for every path, two bytes for each character of every full path, the question for the files, and what is kept of each header. Two downloads at once in one process, and 50 MB for all kept reads, counted as 200 bytes, full path and header for each Markdown file. One card may have at most 1 MB, and its header at most 10,000 values with every YAML alias counted as often as it is used.
 ```
 
 #### K3
@@ -133,7 +133,13 @@ New tests start no web host and no container; they run at the service port or as
 #### K9
 
 ```text
-Nothing of a repository reaches the disk. The last read of a commit is kept in memory for 10 minutes after its last use, and every read asks the server for the newest commit first.
+Nothing of a repository reaches the disk. Kept in memory is path and header of each Markdown file of a commit, no text and no other path, for 10 minutes after the last use. Every read asks the server for the newest commit first.
+```
+
+#### K10
+
+```text
+401, 403, 404, 429 and every 5xx end a read. Only an ERR line of git or another 4xx leads to the one larger request.
 ```
 
 ### Reuse
@@ -279,7 +285,7 @@ ConnectionChanges, ConnectionCheck, ConnectionBoards and the unit refresh (LeafU
 #### Driven ports
 
 ```text
-ICardRepositoryReader: address, branch and token to all paths and the headers of the Markdown files in the newest commit, or a refusal
+ICardRepositoryReader: address, branch and token to the Markdown files of the newest commit, each with path and header, or a refusal
 ```
 
 ```text
@@ -1003,7 +1009,7 @@ docs\/feature\/epic\-6427\-kanban\-as\-code\/f2\-git\-connector\/models\/recentR
 #### L11
 
 ```text
-M8: nobody fails because somebody else cancelled; one commit of one address is not downloaded twice at the same moment; a failed download is not kept; the third download waits for a place. Tested in RecentReadsTest.
+M8: nobody fails because somebody else cancelled, or gets a reason that belongs to another token; one commit of one address is not downloaded twice at the same moment with the same token; a failed download is not kept; the third download waits for a place. Tested in RecentReadsTest.
 ```
 
 Invariant
@@ -1031,7 +1037,11 @@ the download fails for all who wait, and the next read starts a new one
 ```
 
 ```text
-two readers at once cause one download
+two readers with the same token cause one download
+```
+
+```text
+two tokens: the download of the first is refused, and the second reader gets the files
 ```
 
 ```text
@@ -1051,6 +1061,72 @@ The model covers the orders; the code is tested with a download the test ends by
 docs\/feature\/epic\-6427\-kanban\-as\-code\/f2\-git\-connector\/models\/recentReads\.qnt
 
 docs\/feature\/epic\-6427\-kanban\-as\-code\/f2\-git\-connector\/models\/recentReads\.results\.txt
+
+#### L12
+
+```text
+M9: nothing is built before it is counted, and the read ends with the sentence about the size as soon as the count is over the limit. Tested in ReadAllowanceTest, PackedObjectsTest and RepositoryFoldersTest.
+```
+
+Invariant
+
+Adapter
+
+ReadAllowance
+
+##### Treatment
+
+Finite
+
+###### Cases
+
+```text
+bytes that arrive, also as a list of branches
+```
+
+```text
+an announced number of objects far above the real one
+```
+
+```text
+an announced object
+```
+
+```text
+an announced list of changes, and its announced result
+```
+
+```text
+a folder that contains itself under many names
+```
+
+```text
+entries that are no Markdown, walked over many times
+```
+
+```text
+a chain of 5,000 folders with names of 1,000 characters
+```
+
+```text
+the question for very many files
+```
+
+```text
+headers that are kept
+```
+
+```text
+the size of a kept read with long paths
+```
+
+```text
+The list of everything the reader builds is closed; each case is one row of the table in design.md
+```
+
+##### Evidence
+
+None.
 
 ### Refuted
 
@@ -1148,6 +1224,30 @@ An empty object leaves it no room to reach the end
 
 ```text
 An empty file: the decoder answers that the room is too small; with room for one byte it answers done
+```
+
+```text
+Everybody who waits for one commit may share one download
+```
+
+```text
+The reason of a failure can belong to the token of the one who started it
+```
+
+```text
+The host refuses the token of the starter in the middle, and a reader whose own token is fine is told it has no access; mutant sharedAcrossTokens
+```
+
+```text
+A fixed charge for each path limits the memory of all paths
+```
+
+```text
+A path holds the names of all folders above it
+```
+
+```text
+5,000 folders in each other with names of 1,000 characters: about 5 MB of objects, and paths of 12.5 billion characters
 ```
 
 ### Claims
@@ -1295,14 +1395,14 @@ Code inside the same assembly could use reflection; the constructor is private, 
 #### C6
 
 ```text
-What is kept holds no text below a header
+What is kept holds no text below a header, and no path of another file
 ```
 
 ```text
 The kept reads fill the memory
 ```
 
-CardFile
+CardRepositoryFiles
 
 ```text
 the unpacked text of one Markdown file
@@ -1313,7 +1413,7 @@ CardHeaderReader\.Read
 RecentReads
 
 ```text
-CardHeader.Readable has no member for the text, only whether there is some
+CardRepositoryFiles holds CardFile only, and CardHeader.Readable has no member for the text, only whether there is some
 ```
 
 ```text
@@ -1609,7 +1709,7 @@ oneDownloadAtATime
 Invariant
 
 ```text
-One commit of one address is not downloaded twice at the same moment
+One commit of one address is not downloaded twice at the same moment with the same token
 ```
 
 RecentReads
@@ -1622,6 +1722,18 @@ Invariant
 
 ```text
 A download that did not end well is not kept
+```
+
+RecentReads
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReads\.cs
+
+everyReasonIsOnesOwn
+
+Invariant
+
+```text
+A reason that belongs to a token is told only to a reader with that token
 ```
 
 RecentReads
@@ -1689,6 +1801,16 @@ hasAccess
 model\-only\: whether the server admits the token of a reader
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ICardRepositoryReader\.cs
+
+None.
+
+State
+
+tokens
+
+CardRepositoryAddress\: its token
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryAddress\.cs
 
 None.
 
@@ -1805,6 +1927,10 @@ Three readers and two commits stand for any number, because the rules compare on
 ```
 
 ```text
+The first two readers have one token or two; the third uses a hostile server
+```
+
+```text
 Looking, joining and starting are one step under one lock; so are keeping a finished download and answering those who wait
 ```
 
@@ -1814,7 +1940,17 @@ The 10 minutes and both limits are left out: an entry may go at any moment, and 
 
 ##### Mutants
 
-###### N11
+###### N18
+
+```text
+sharedAcrossTokens: a running download is joined by readers with another token
+```
+
+###### Kills
+
+everyReasonIsOnesOwn
+
+###### N19
 
 ```text
 noServerInTheKey: a kept read is found by the commit alone
@@ -1824,7 +1960,7 @@ noServerInTheKey: a kept read is found by the commit alone
 
 everyoneGetsWhatItsServerNamed
 
-###### N12
+###### N20
 
 ```text
 noCommitInTheKey: a kept read is found by the server alone
@@ -1834,7 +1970,7 @@ noCommitInTheKey: a kept read is found by the server alone
 
 everyoneGetsWhatItsServerNamed
 
-###### N13
+###### N21
 
 ```text
 asksAfterwards: a reader without access is let through when something is kept
@@ -1844,7 +1980,7 @@ asksAfterwards: a reader without access is let through when something is kept
 
 everyoneGetsWhatItsServerNamed
 
-###### N14
+###### N22
 
 ```text
 theStarterTakesAllWithIt: the one who started the download gives up, and the download stops for everybody
@@ -1854,7 +1990,7 @@ theStarterTakesAllWithIt: the one who started the download gives up, and the dow
 
 nobodyFailsForSomebodyElse
 
-###### N15
+###### N23
 
 ```text
 everyoneStarts: nobody looks whether a download is running
@@ -1864,7 +2000,7 @@ everyoneStarts: nobody looks whether a download is running
 
 oneDownloadAtATime
 
-###### N16
+###### N24
 
 ```text
 aBrokenOneIsKept: a download that failed is kept
@@ -1874,7 +2010,7 @@ aBrokenOneIsKept: a download that failed is kept
 
 onlyWholeReadsAreKept
 
-###### N17
+###### N25
 
 ```text
 onlyTheStarterIsTold: the others who wait get no answer
@@ -1987,7 +2123,7 @@ Pass
 DesignedNotBuilt
 
 ```text
-Five invariants hold in the model up to 6 steps; each of the seven mutants fails; joining and sharing are shown to happen
+Six invariants hold in the model up to 6 steps; each of the eight mutants fails; joining, sharing and two downloads with two tokens are shown to happen
 ```
 
 ##### Evidence
@@ -2287,7 +2423,7 @@ CommitDownload
 Stressor
 
 ```text
-The server is honest: it announces huge sizes, sends millions of tiny objects, long chains, or folders that contain themselves
+The server is honest: it announces huge sizes, sends millions of tiny objects, long chains, a deep chain of folders with long names, or folders that contain themselves
 ```
 
 ```text
@@ -2321,15 +2457,15 @@ the stored items of all
 ```
 
 ```text
-all who wait get the same reason once
+all who wait have the same token and get the same reason once
 ```
 
 ```text
-the failure is kept
+the failure is kept, or somebody with another token gets that reason
 ```
 
 ```text
-the next read starts a new download with its own token
+two connections with two tokens download twice when they read at the same moment
 ```
 
 RecentReads
@@ -5458,7 +5594,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\
 Create
 
 ```text
-Walks the folders of a commit without recursion: all paths, and the IDs of the Markdown files
+Walks the folders of a commit without recursion and counts each entry and each full path before it is built: path and ID of every Markdown file
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CommitDownload\.cs
@@ -5498,7 +5634,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\
 Extend
 
 ```text
-Asynchronous, and counts in ReadAllowance; token, redirects and meanings of a status stay
+Asynchronous, and counts in ReadAllowance; 429 gets the sentence for errors of a server; the token, redirects and other meanings of a status stay
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitOverHttp\.cs
@@ -5514,7 +5650,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\
 Extend
 
 ```text
-Holds CardFile instead of RepositoryFile
+Holds CardFile instead of RepositoryFile, and no longer the paths of all other files
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ICardRepositoryReader\.cs
@@ -5637,6 +5773,14 @@ Extend
 The glossary of Tracker integration gets Kept read
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/Cards\/WorkflowFiles\.cs
+
+Extend
+
+```text
+No longer takes all paths. A typed path that does not end in .md is always answered with "is not a workflow file"
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/OnlyTheCardsAreDownloadedTest\.cs
 
 #### Verification
@@ -5688,6 +5832,10 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TrackerIntegratio
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TrackerIntegrationConnectorsLayoutArchUnitTest\.cs
 
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Domain\/Cards\/WorkflowFilesTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Domain\/Cards\/CheckerExampleFilesTest\.cs
+
 None.
 
 None.
@@ -5695,15 +5843,15 @@ None.
 #### Public oracle
 
 ```text
-A git server on this machine holds two workflow files, their cards, and a picture larger than all cards together. Choose a workflow file for a unit and refresh it; refresh a second unit of the same connection; push a changed card and refresh; do the same against a server without filter; take the access away and refresh again within 10 minutes.
+A git server on this machine holds two workflow files, their cards, and a picture larger than all cards together. Choose a workflow file for a unit and refresh it; refresh a second unit of the same connection; push a changed card and refresh; take the access away and refresh again within 10 minutes. Then do the first step against a second server without filter, at another address, for which nothing is kept.
 ```
 
 ```text
-Both units show their cards. What the server sent for choosing and refreshing stays far below the size of the picture. The second unit causes one short question and no download. After the push there is one new download, and the changed card is shown. The server without filter gives the same cards. Without access the refresh fails with the message about a missing repository, and the stored items stay.
+Both units show their cards. What the server sent for choosing and refreshing stays far below the size of the picture. The second unit causes one short question and no download. After the push there is one new download, and the changed card is shown. Without access the refresh fails with the message about a missing repository, and the stored items stay. The second server sends more than the size of the picture, and the same cards appear.
 ```
 
 ```text
-The picture is sent; the second unit downloads again; the old card is shown after the push; a card is missing on the server without filter; the kept cards are shown without access.
+The first server sends the picture; the second unit downloads again; the old card is shown after the push; the kept cards are shown without access; the second server is not asked for a download, or a card is missing there.
 ```
 
 ##### Promises
@@ -5807,7 +5955,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\
 CreateNew
 
 ```text
-Walks the folders of a commit without recursion: all paths, and the IDs of the Markdown files
+Walks the folders of a commit without recursion and counts each entry and each full path before it is built: path and ID of every Markdown file
 ```
 
 CommitDownload
@@ -5857,7 +6005,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\
 Extend
 
 ```text
-Asynchronous, and counts in ReadAllowance; token, redirects and meanings of a status stay
+Asynchronous, and counts in ReadAllowance; 429 gets the sentence for errors of a server; the token, redirects and other meanings of a status stay
 ```
 
 GitOverHttp
@@ -5877,7 +6025,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\
 Extend
 
 ```text
-Holds CardFile instead of RepositoryFile
+Holds CardFile instead of RepositoryFile, and no longer the paths of all other files
 ```
 
 ICardRepositoryReader
@@ -6030,6 +6178,16 @@ Extend
 Kept read joins the glossary beside it
 ```
 
+WorkflowFiles
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/Cards\/WorkflowFiles\.cs\:7
+
+Extend
+
+```text
+No longer takes all paths. A typed path that does not end in .md is always answered with "is not a workflow file"
+```
+
 ##### Impact
 
 source
@@ -6099,7 +6257,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\
 Changed
 
 ```text
-Walks the folders of a commit without recursion: all paths, and the IDs of the Markdown files
+Walks the folders of a commit without recursion and counts each entry and each full path before it is built: path and ID of every Markdown file
 ```
 
 source
@@ -6149,7 +6307,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\
 Changed
 
 ```text
-Asynchronous, and counts in ReadAllowance; token, redirects and meanings of a status stay
+Asynchronous, and counts in ReadAllowance; 429 gets the sentence for errors of a server; the token, redirects and other meanings of a status stay
 ```
 
 source
@@ -6169,7 +6327,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\
 Migrated
 
 ```text
-Holds CardFile instead of RepositoryFile
+Holds CardFile instead of RepositoryFile, and no longer the paths of all other files
 ```
 
 source
@@ -6360,6 +6518,36 @@ Migrated
 
 ```text
 A repository in SHA-256 can be connected instead of being refused; the approval of this file is renewed
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/Cards\/WorkflowFiles\.cs
+
+Migrated
+
+```text
+No longer takes all paths. A typed path that does not end in .md is always answered with "is not a workflow file"
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Domain\/Cards\/WorkflowFilesTest\.cs
+
+Migrated
+
+```text
+Calls WorkflowFiles.From without the list of all paths
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Domain\/Cards\/CheckerExampleFilesTest\.cs
+
+Migrated
+
+```text
+Calls WorkflowFiles.From without the list of all paths
 ```
 
 ##### Agreement

@@ -35,7 +35,7 @@ TI is `Modules/TrackerIntegration`, OS is `Modules/OrganisationSetup`, both in `
 | Piece | Where | New or changed |
 |---|---|---|
 | `KanbanAsCodeConnector` | TI `Adapters/Connectors/KanbanAsCode` | new |
-| `ICardRepositoryReader`: address, branch, token → all paths and the headers of the Markdown files in the newest commit | the same folder | new driven port, so tests need no network |
+| `ICardRepositoryReader`: address, branch, token → the Markdown files of the newest commit, each with its path and header | the same folder | new driven port, so tests need no network |
 | `GitCardRepositoryReader` and the parts of the git reader | the same folder | new, see "Reading the repository" |
 | `CardHeaderReader` (YAML) | the same folder | new. YamlDotNet may not be used in `Domain`, which knows only the kernel and .NET |
 | `Card`, `CardMove`, `CardState`, `WorkflowFile`, `CardFolder` | TI `Domain/Cards` | new, pure. `CardFolder` holds all cards of one read and says which stored items stay |
@@ -78,7 +78,7 @@ to disk**, not even for a moment.
  3. Is somebody reading it right now?    yes → wait for that download
  4. The folders and file names           without the files
  5. The Markdown files                   in one request
- 6. Keep the paths and the headers       10 minutes after the last use, in memory
+ 6. Keep the paths and headers of those  10 minutes after the last use, in memory
 ```
 
 | Part | Its one job | |
@@ -90,7 +90,7 @@ to disk**, not even for a moment.
 | `ObjectFormat` | SHA-1 or SHA-256: the name, the length of an ID, the checksum | new |
 | `PackedObjects` | unpacks an answer and finds an object by its ID | new |
 | `Delta` | builds an object from another one and a list of changes | new |
-| `RepositoryFolders` | walks the folders of a commit: all paths, and the IDs of the Markdown files | new |
+| `RepositoryFolders` | walks the folders of a commit: path and ID of every Markdown file | new |
 | `CommitDownload` | which question comes next (the table "What a server can do") | new |
 | `ReadAllowance` | counts what a read takes, and ends it at the limit | new |
 | `RecentReads` | the kept reads and the downloads that are running | new |
@@ -98,10 +98,15 @@ to disk**, not even for a moment.
 
 None of these types leaves the folder of the connector. The port answers `CardRepositoryFiles`, as before.
 
-**The port changes in one place.** `ReadAsync` stays as it is. The Markdown files in its answer are now `CardFile`, the path with the header, and no longer
-`RepositoryFile`, the path with the whole text. The reader calls `CardHeaderReader` for each file as soon as it is unpacked, and the text is gone.
+**The answer of the port gets smaller.** `ReadAsync` stays as it is. `CardRepositoryFiles` now holds `CardFile`, the path with the header, and no longer
+`RepositoryFile`, the path with the whole text. Its list of all paths in the repository goes. The reader calls `CardHeaderReader` for one file after the other.
+The unpacked objects stay until the download ends, because others can build on them; after that no text of a file is left.
 Nobody uses the text below a header, with one exception: a workflow file must have some. So `CardHeader.Readable` says only whether there is text below.
 What is kept is then small because of its type, not because somebody remembers to cut it. `RepositoryFile` stays as what `CardHeaderReader` takes.
+
+**Why no other paths.** They had one use: somebody types the path of a workflow file by hand, and the message says whether the file is missing or is no workflow file.
+For a path that does not end in `.md` the second sentence is true either way ("src/app.cs is not a workflow file. A workflow file is called workflow.md, ..."), so `WorkflowFiles` now always says that one.
+For `.md` files both messages stay as they are. Every Markdown file is kept, also one without a header, because such a file in a folder with cards is reported as unreadable.
 
 ### What a server can do
 
@@ -110,14 +115,29 @@ A server says at step 1 what it can do. We use git's older protocol (version 0),
 | The server | What happens |
 |---|---|
 | can leave files out (`filter`) and send only the newest commit (`shallow`) | steps 4 and 5. All five hosts of the trial do this |
+| has `filter` but no `shallow` | step 4 brings the folders of the whole history, still without files; step 5 as above |
 | has no `filter`, or sends the files although we did not want them | the newest commit comes as a whole. Nothing is missing then, so there is no step 5 |
-| has `filter`, but refuses the request for single files, or the filter itself | the newest commit is asked for as a whole |
-| has no `shallow` either | the whole branch with its history |
+| has `filter`, but refuses the request for single files, or the filter itself | the newest commit is asked for as a whole, or the whole branch without `shallow` |
+| has neither `filter` nor `shallow` | the whole branch with its history |
 | cannot send data and messages in one answer (`side-band-64k`), or does not answer like git | "The repository could not be read, because the server did not answer the way git expects." |
 
-There is one rule behind the second row: only Markdown files that did not come yet are asked for. A refusal is an `ERR` line of git or a 4xx status.
+There is one rule behind the third row: step 5 asks only for Markdown files that did not come yet.
+
+**When a smaller request is refused, and when the read ends.** An `ERR` line of git or a 4xx status means "not this request", and the larger one is sent once.
+Four statuses are about the caller and not about the request: 401, 403, 404 and 429 end the read, and nothing larger is sent. So does every 5xx, and a broken connection.
 What a server does not offer is never asked for. Azure DevOps does not say that it allows single files, yet it sends them; so we ask, and do not go by what it says.
 The limits are the same for all rows.
+
+**The format of an answer, in short.** Everything comes in lines of git, four hexadecimal digits with the length and then the content; `0000` ends a part.
+
+| Part | What is in it, in this order |
+|---|---|
+| Step 1 | `# service=git-upload-pack`, `0000`, then one line per branch or tag: ID and name. The first also holds, after a zero byte, what the server can do. `0000` |
+| Our question | one `want` line for each ID, `deepen 1` and `filter blob:none` where they apply, `0000`, `done` |
+| Start of the answer | only if we sent `deepen`: any number of `shallow <ID>` lines, then `0000`. Then always one line `NAK`, because we never say what we already have |
+| Objects | lines whose first byte is the channel: 1 is data, 2 is progress and is skipped, 3 is an error and ends the read. `0000` ends it |
+
+An `ERR` line can stand in the place of any line. Anything else is "did not answer the way git expects".
 
 **All Markdown files, not only the cards.** Asking first for the workflow files and then only for the folders they name would save much in a repository
 like Lighthouse (2,810 Markdown files, 18 MB to download, 54 MB of text). It costs one more round trip for everybody, and the port would have to know what a workflow file is.
@@ -130,6 +150,7 @@ Since a read is now kept, the download happens once per push and not once per un
   Tried with 20,000 made-up objects with other bytes behind them: no wrong end.
 - **Every object is looked up by the ID we compute from its content**, never by one the server wrote next to it. An object that was changed on the way is therefore "not there".
   The checksum at the end of an answer is checked too. A file that is missing ends the read; it is never left out.
+- **Before** a list of changes is unpacked, its announced size is counted, and before its result is built, the size the list announces for the result. Both must come out exactly.
 - **Objects that build on others:** both kinds git knows, by position and by ID, also when the other one comes later. They are worked off from a list, without recursion,
   so a long chain cannot exhaust the stack.
 - **Folders** are worked off from a list as well. Submodules are left out. A symbolic link is read as the short text it is in git, and never followed.
@@ -148,10 +169,10 @@ Several units often read the same repository, so the last read of a commit is ke
 | Why the address, when a commit ID is unique? | Somebody could set up a server that names the commit of a repository they may not see, and would get its cards |
 | Why not the token or the branch? | The server has just judged both |
 | Is something old ever shown? | No. After a push the server names another commit |
-| What is kept? | All paths, and the headers of the Markdown files. 1,269 made-up cards with ten moves each took about 10 MB |
+| What is kept? | Path and header of each Markdown file, and nothing else. 1,269 made-up cards with ten moves each took about 10 MB |
 | The limit? | 50 MB for all kept reads together. A read that does not fit is used and not kept, so the next one downloads again. Nothing fails. Room comes back as soon as another one is dropped |
 
-**Reads at the same moment share one download.** Looking for a kept read, joining a download and starting one is a single step under one lock.
+**Reads at the same moment with the same token share one download.** Looking for a kept read, joining a download and starting one is a single step under one lock.
 A finished download is kept and taken off the list in one step too, so nobody can slip through in between.
 
 | What happens | The one who started it | The others |
@@ -159,6 +180,11 @@ A finished download is kept and taken off the list in one step too, so nobody ca
 | Somebody cancels | stops waiting at once | nothing changes for them |
 | All of them cancel | | the download goes on to its end, for 60 seconds at most, and is kept for the next one |
 | The download fails | gets the reason | get the same reason. Nothing is kept, and the next read starts a new one |
+| Somebody has another token | | that reader starts its own download. What is kept afterwards is for both |
+
+**Why only with the same token.** "The token has no access" or "too many requests" can be true for one token only. So nobody waits for a download with somebody else's token, and every reason somebody
+gets is about their own. Units of one connection always share. Two connections to one repository download twice only if they read at the same moment, and the limit of two downloads holds for them too.
+The token is compared in memory as long as the download runs, and never written to a log. The other way, to let a reader who got somebody else's reason try again on its own, needs a second round and a rule for when it stops.
 
 The download belongs to nobody who waits: it has its own HTTP client, its own time limit and no cancellation from outside. Lighthouse ends it when it stops.
 This is simpler than counting who still waits, and somebody who cancels and tries again meets the download that is already running.
@@ -180,13 +206,27 @@ and a test can move it. Tried: the entry goes at the minute, without anybody ask
 | Limit | Value | When it is reached |
 |---|---|---|
 | Time | 60 seconds for the first question, 60 for the download. Waiting for a free place does not count | "Reading the repository was not finished after 60 seconds, so Lighthouse stopped. ..." |
-| Size of one read | 200 MB, counted together: every byte received, the announced size of every object, 200 bytes more for every object and every path, and what is kept of each header | "Reading the repository needs more than 200 MB, so Lighthouse stopped. ..." |
+| Size of one read | 200 MB, counted together: everything in the table below | "Reading the repository needs more than 200 MB, so Lighthouse stopped. ..." |
 | Downloads at once | two in one Lighthouse process | the next one waits |
 | Kept reads | 50 MB together | see above |
 | One card | 1 MB, and 10,000 values in its header | the card is reported as unreadable |
 
-An announced size is counted **before** memory is taken for it, so a small answer cannot ask for a large block. The same count ends an answer with millions of tiny objects, a
-chain of changes that grows, and a folder that contains itself many times under different names. There is no extra limit for chains or depth, because nothing there is recursive.
+**Everything is counted before it is built**, so a small answer cannot ask for much memory. There is one count, it only grows, and the read ends as soon as it is over the limit.
+
+| What the reader builds | What is counted, and when |
+|---|---|
+| Bytes of an answer, also the list of branches and tags | as they arrive, in pieces of at most 64 KB. They are kept in such pieces, never in one block that doubles |
+| One line of git | nothing more: it has at most 65,520 bytes. Of the branches and tags only the wanted ID is kept |
+| The list of objects | nothing is reserved for the number an answer announces. 200 bytes for each object when it begins |
+| An object | its announced size, before the memory for it is taken |
+| An object made from changes | the announced size of the changes, then the announced size of the result, each before its memory is taken. The object it builds on is there already and is not copied |
+| An entry in a folder | 200 bytes each time it is walked over, also for a file that is no Markdown. This ends a folder that contains itself under many names |
+| A path | 200 bytes, and two bytes for each character of the **full** path, before it is put together. The same for the path of a folder on the way, so a deep chain of long names ends here |
+| Our question for the files | its length, 50 or 74 bytes for each ID, before it is written |
+| Text and header of a file | the text needs nothing that lasts: one file at a time, and none over 1 MB. A header is limited before it is built (10,000 values, 1 MB of text), so at most about 15 MB exist for a moment, copies included, before what is kept of it is counted |
+
+What a kept read weighs against the 50 MB is the last part of the same count: for each Markdown file 200 bytes, its full path and its header.
+There is no extra limit for chains or depth, because nothing there is recursive.
 
 The number stays 200 MB, but it counts something else than in F2-S1, where it was the download. Lighthouse's own repository, 192 MB to fetch until now, needs about 80 MB by this count.
 A server without `filter` can send less than before: a commit whose files are about 100 MB packed or unpacked is the end there.
@@ -198,7 +238,7 @@ Connection checks and workflow pickers come on top, and two downloads at once ar
 | | Memory |
 |---|---|
 | A repository with about 1,300 cards | a few MB while reading, about 10 MB kept |
-| Lighthouse's own repository | about 170 MB while reading, about 5 MB kept |
+| Lighthouse's own repository | about 170 MB while reading, about 1 MB kept |
 | The worst case, two hostile servers and everything kept full | about 450 MB |
 
 Each instance of Lighthouse has its own kept reads and limits.
@@ -209,6 +249,7 @@ Each instance of Lighthouse has its own kept reads and limits.
 |---|---|
 | 200 and git's own content type | go on |
 | 401, 403, 404 | "The repository was not found, or the token has no access to it." |
+| 429, too many requests | "The server ... answered with the error 429. Try again later." Until now it was the sentence above, which is wrong here |
 | Redirect to another address that ends like the one asked for (`/info/refs`) | refused, and the message names the address to enter: scheme, host and path only. A user name, a query and a fragment are cut off, because the host chose that text and it could hold a secret. An address that is not `https` is not named; the answer is then the one for 401. GitLab redirects like this when `.git` is missing. |
 | Any other redirect | the same as 401. Azure DevOps sends a caller without a token to its sign-in page. |
 | 200 with something else | "This address is not a git repository." |
@@ -216,13 +257,14 @@ Each instance of Lighthouse has its own kept reads and limits.
 | The connection breaks off | "The server ... could not be reached, or the connection to it broke off. ..." |
 | No commit, or the branch is missing | refused, and the message names the branch |
 
-**What changes against F2-S1 for somebody who uses it:** the SHA-256 message is gone, and so is the one about a folder for temporary files; the sentence about the size is a new one.
+**What changes against F2-S1 for somebody who uses it:** the SHA-256 message is gone, and so is the one about a folder for temporary files; the sentence about the size is a new one;
+"too many requests" gets the sentence for errors of a server; and a typed path that does not end in `.md` always "is not a workflow file", also when nothing is there.
 All other messages and rules stay: the token, redirects, silent servers, and a cancelled refresh that ends at once.
 
 **The token (P5).** It is put on requests to the configured address and on no other. Redirects are never followed, so there is no second host.
 With a token only `https` is accepted; this is checked before the first request. Messages are ours: they carry the
 host and never the token, a header or the words of a server. An address with a user name or password in it is refused.
-The token is not part of what a kept read is found by, and is not kept with it.
+The token is not part of what a kept read is found by, and is not kept with it. Only a running download knows its token.
 
 **Not tried:** the own reader against Azure DevOps, a real token on any host, and real servers without `filter`. Windows, macOS and the single-file build have no native
 part any more; CI runs the tests on them.
@@ -328,7 +370,8 @@ and was started again. With a rule of its own this tracker would show other numb
 | DE10 | A git reader of our own, behind the unchanged `ReadAsync`. | Only so can we ask for the cards alone. The library fetches everything and has no setting for it (D50). |
 | DE11 | The last read of a commit is kept for 10 minutes after its last use, in memory, and the server is asked first every time. | Several units often read the same repository. Nothing old is shown, and a connection without access gets nothing. |
 | DE12 | A download belongs to nobody who waits for it. | Nobody fails because somebody else cancelled. |
-| DE13 | The port hands out headers, not texts. | Nobody uses the text, and it is most of the memory. |
+| DE13 | The port hands out path and header of each Markdown file: no texts, and no other paths. | Nobody uses the text, and it is most of the memory. The other paths served one message only. |
+| DE14 | A running download is shared only between readers with the same token. | A reason such as "no access" may be true for one token only. |
 | DE4 | A state the unit does not list does not exist for it, without a warning. A stored item whose card moves there is removed. This includes a renamed state, until the unit's lists are changed. | The same rule as for every tracker (D46). The cards carry their full history, so the dates come back with them. |
 | DE5 | Every refresh reads all cards. | Reading them is quick: 0.3 seconds for 1,269 cards. What takes time is the download, and that is needed once per push. |
 | DE8 | The features and their parents of one refresh are read from the same commit. | Otherwise a parent could be missing for one refresh. |
@@ -413,8 +456,9 @@ Unit set-up, the existing picker with its own noun:
 | M4 | A card the checker accepts is readable here, and one it calls an error is not | one shared set of example files, used by both, in `CheckerExampleFilesTest` |
 | M5 | Unpacking gives back exactly the objects that were packed, whole or as changes to another one, in both formats | property test `PackedObjectsTest` |
 | M6 | An answer that is cut, changed or padded is refused, or gives the same files; it never gives others, and never a crash | property test `PackedObjectsTest` |
+| M9 | Nothing is built before it is counted | `ReadAllowanceTest`, `PackedObjectsTest` and `RepositoryFoldersTest`, one row per row of the table in "Limits". One is a chain of 5,000 folders with names of 1,000 characters: refused before the paths are built |
 | M7 | Whoever gets files gets those of the commit its own server named in this very read | the model `models/recentReads.qnt`, `RecentReadsTest`, and a test at the reader with a server that refuses after the first read |
-| M8 | Nobody fails because somebody else cancelled; one commit is not downloaded twice at the same moment; a failed download is not kept | the same model and `RecentReadsTest` |
+| M8 | Nobody fails because somebody else cancelled, or gets a reason that belongs to another token; one commit is not downloaded twice at the same moment with the same token; a failed download is not kept | the same model and `RecentReadsTest` |
 
 M1 holds in code because `LeafItemSync` removes what is not in `LeafItemDownload.RemoteFetch.StillOnTheTracker`. Today that set holds only what
 was downloaded. For this tracker it is what `CardFolder` says stays. A failure throws, so the sync never runs.
@@ -423,8 +467,8 @@ The model says which items one refresh may remove, also when a header or a file 
 wrong versions fails; the run is in `models/keptItems.results.txt`.
 
 **A second, small model for the kept reads.** Readers now share a download and a kept read, and push, cancel and lose access at any moment. That is few rules and many orders, which a test
-with a clock covers badly and a model well. `models/recentReads.qnt` has three readers, two servers (one of them hostile) and two commits. Its five rules hold in every order of up to
-6 steps and in 20,000 random runs of 12. Each of seven wrong versions fails, such as a key without the address, or a download that ends with the one who started it
+with a clock covers badly and a model well. `models/recentReads.qnt` has three readers, two of them with the same token or with two, two servers (one of them hostile) and two commits. Its six rules hold in every order of up to
+6 steps and in 20,000 random runs of 12. Each of eight wrong versions fails, such as a key without the address, a download that ends with the one who started it, or one that is shared across tokens
 (`models/recentReads.results.txt`). It does not cover time, the two limits, or whether the code really takes one lock; `RecentReadsTest` does, with a clock it moves by hand.
 It makes no claim that a read ends: the time limit does that, and a test shows it. Unpacking has no model. It is a pure function, and the property tests cover it.
 
@@ -505,13 +549,13 @@ About 25 files. One slice with one oracle, built in two dispatches. Every step i
 
 **The oracle** is `OnlyTheCardsAreDownloadedTest`, at the service port with the small git server of F2-S1. The repository also holds a picture that is larger than all cards together.
 It looks at what the server was asked and how many bytes it sent: choosing a workflow file and refreshing stays far below the size of the picture; a second unit causes one short question and no download;
-after a push there is one new download and the changed card; a server without `filter` gives the same cards; and after the server takes the access away the refresh fails, although the read is still kept.
+after a push there is one new download and the changed card; a second git server without `filter`, at another address and therefore without a kept read, sends the picture too and gives the same cards; and after the server takes the access away the refresh fails, although the read is still kept.
 
 | Dispatch | Step | Result |
 |---|---|---|
 | A | 1. Prefactoring: the answer of the port holds `CardFile`, and `CardHeader.Readable` says only whether there is text below the header | nothing changes for a user |
-| A | 2. `PacketLines`, `ObjectFormat`, `Delta`, `PackedObjects`, `RepositoryFolders`, `ReadAllowance`, all without network, with M5 and M6 | not connected yet |
-| B | 3. `NewestCommit`, `CommitDownload`, the asynchronous `GitConversation`, and the reader on top. LibGit2Sharp, `GitOverHttp`, the temporary folder and the two messages go | only the cards are downloaded |
+| A | 2. `PacketLines`, `ObjectFormat`, `Delta`, `PackedObjects`, `RepositoryFolders`, `ReadAllowance`, all without network, with M5, M6 and M9 | not connected yet |
+| B | 3. `NewestCommit`, `CommitDownload`, the asynchronous `GitConversation`, and the reader on top. LibGit2Sharp, `GitOverHttp`, the temporary folder, the two messages and the list of all paths go | only the cards are downloaded |
 | B | 4. `RecentReads` and the two downloads at once, with M7 and M8 | the oracle is green |
 
 Step 3 also removes the package from `Lighthouse.Backend.csproj`, the four `packages.lock.json` files follow, and `NOTICE` loses the paragraph about libgit2 with its sentence "One of them has a license ...".
@@ -590,7 +634,7 @@ F2-S1 adds these to the glossary of Tracker integration:
 | Known ID | The ID in a card's header, when nothing speaks against it. While one card has none, a refresh removes nothing. |
 | Offered tracker | A tracker this server lets somebody connect. A tracker that is not offered still works where it is connected. |
 
-F2-S5 adds one word with its step 4: **Kept read**, the paths and headers of one commit, in memory until 10 minutes after the last use, and found only with the server's answer.
+F2-S5 adds one word with its step 4: **Kept read**, the paths and headers of the Markdown files of one commit, in memory until 10 minutes after the last use, and found only with the server's answer.
 Nothing in the two documents becomes wrong: neither names the library.
 
 F2-S1 also changes: the capability row (`IUnreadableItemSource`), the level-reach row, "address of a connection", the context map's row for trackers
