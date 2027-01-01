@@ -1182,6 +1182,12 @@ Extend
 
 None.
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Models\/Validation\/ConnectionValidationResult\.cs
+
+Extend
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WordsOfTheLevel\/RefusalsNameNoUnitTest\.cs
 
 #### Verification
