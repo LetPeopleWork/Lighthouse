@@ -185,6 +185,50 @@ describe("the sentence a parent source that matched nothing reads as", () => {
 	});
 });
 
+describe("the sentence cards that could not be read get", () => {
+	const unreadable = (cards: string[]) =>
+		({
+			kind: "CardsCouldNotBeRead" as RefreshFindingKind,
+			named: "",
+			seen: cards,
+		}) as RefreshFinding;
+
+	const withoutATitle = (count: number) =>
+		unreadable(
+			Array.from(
+				{ length: count },
+				(_, index) => `LH1-${index + 1} (no title)`,
+			),
+		);
+
+	it.each([
+		[
+			"one card",
+			["LH1-40 (no title)"],
+			"1 card could not be read: LH1-40 (no title).",
+		],
+		[
+			"two cards",
+			["LH1-12 (status differs from its last move)", "LH1-40 (no title)"],
+			"2 cards could not be read: LH1-12 (status differs from its last move), LH1-40 (no title).",
+		],
+	])("names %s with the reason, and no setting", (_, cards, sentence) => {
+		expect(sentenceFor(unreadable(cards))).toBe(sentence);
+	});
+
+	it.each([
+		[20, "LH1-19 (no title), LH1-20 (no title)."],
+		[23, "LH1-19 (no title), LH1-20 (no title) and 3 more."],
+	])("counts all %i cards and names at most 20", (count, end) => {
+		const sentence = sentenceFor(withoutATitle(count)) ?? "no sentence";
+
+		expect(sentence.split(" LH1-1 ")[0]).toBe(
+			`${count} cards could not be read:`,
+		);
+		expect(sentence.slice(-end.length)).toBe(end);
+	});
+});
+
 describe("the date a refresh finding is shown as of", () => {
 	it.each([
 		["01", "Jan"],
@@ -210,7 +254,7 @@ describe("the date a refresh finding is shown as of", () => {
 	});
 });
 
-describe("the findings a Portfolio's refresh history shows", () => {
+describe("the findings a unit's refresh history shows", () => {
 	const aRow = (
 		id: number,
 		findings: RefreshFinding[] | undefined,
