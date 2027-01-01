@@ -80,3 +80,25 @@ One wrong number without effect was corrected: positions in a pack were too high
 - **Required by the base class and never read:** `GitConversation` 93 to 97.
 - **Cannot be reached:** `CardHeaderReader` 131 and the connector, 83 and 111.
 - **Proven by an acceptance scenario:** the connector, 51 to 67 and 103, and `KanbanAsCodeReadException` 66.
+
+## S2 (2027-01-01, on 53aee023b)
+
+| Module | Score | Mutants | Killed | Survived | No coverage | Time |
+|---|---|---|---|---|---|---|
+| Tracker integration (`CardItem`, `KanbanAsCodeConnector`, `LevelReach`, `CardFolder`) | **87.1 %** | 85 | 74 | 2 | 9 | 2 min, both rows |
+| Work items (`FeatureDownload`, `LeafItemDownload`, `RefreshFindingsReporter`) | **90.9 %** | 110 | 100 | 4 | 6 | |
+| Frontend, changed lines (the field and the picker) | **86.7 %** | 15 | 13 | 2 | 0 | 1.5 min |
+
+Configs: `stryker.6980-S2.backend.json`, `stryker.6980-S2.frontend.json` with `vitest.stryker.6980-S2.mutation.ts`. Whole backend files are mutated, so the
+scores include older code.
+
+Of the lines this slice wrote, one mutant survived: leaving out the warning in `FeatureDownload` 56. The acceptance scenario of the levels above kills it,
+and this run leaves the acceptance scenarios out; the slice review saw the same break turn two tests red. Before the run, the warning about files whose ID
+could be wrong got a test of its own, because the review had found none.
+
+### Accepted
+
+- **Older code outside this slice:** the failed identity scan in both downloads, and a fetch that is skipped when nothing moved. Jira and Azure DevOps use them, not this tracker.
+- **Killed only by the acceptance scenarios:** the boards and states in `KanbanAsCodeConnector` 47, 54 and 63, as under S1, and `LevelReach` 43 and 51.
+- **Cannot be reached or told apart:** the "no answer is written for" lines, `CardFolder` 83, `RefreshFindingsReporter` 65, and the words of an error for a tracker nobody declared.
+- **Frontend:** two IDs nobody reads, as under S1.
