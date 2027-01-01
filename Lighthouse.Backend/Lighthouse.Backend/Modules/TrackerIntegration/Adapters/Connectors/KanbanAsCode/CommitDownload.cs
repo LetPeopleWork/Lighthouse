@@ -66,7 +66,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             }
 
             // The first line also says how the answer has to look. An older server does not know that there are two formats.
-            // Azure DevOps refuses a client that does not know several answers. We never say what we have, so one comes anyway.
+            // Azure DevOps refuses a client that cannot read several answers. We can offer it safely: servers answer once for each
+            // commit the client already has, and we never name one.
             var form = (newest.CanAnswerMoreThanOnce ? $" {NewestCommit.SeveralAnswers}" : string.Empty)
                 + $" {NewestCommit.DataAndMessagesApart}"
                 + (withFiles ? string.Empty : $" {NewestCommit.WithoutFiles}")
