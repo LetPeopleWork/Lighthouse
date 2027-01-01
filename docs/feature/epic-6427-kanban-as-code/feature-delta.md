@@ -8,10 +8,11 @@ Epic is a deliberate small bet that also produces a working demo.
 
 This repo is public. Do not write customer, partner or reporter names into this file.
 
-## Where we stand (2026-12-31)
+## Where we stand (2027-01-01)
 
-DISCUSS, DESIGN and DEVOPS are done for F1 to F3; F4 is an outline and has left this Epic (D35). The documents are on `main`.
-The maintainer started DELIVER on 2026-12-31. F1 (Story #6979) was built the same day as a proof of concept (D37): the backfill, the checker and a skill are on `main` of `kanban-as-code`, and the cards are in `lighthouse-backlog`. The checker runs in CI and as a pre-commit hook there. Not built: the repair skill (D32). F2 (Story #6980) is in progress on the full route: its design was brought up to date on 2026-12-31, and F2-S1 is next. The F1 design was reviewed again on 2026-12-28 and corrected; the F2 and F3 fixes were not reviewed again.
+F1 (Story #6979), F2 (Story #6980) and F3 (Story #6981) are delivered and their Stories are closed. F4 has left this Epic (D35).
+**F5 (Story #6983), the last Story, has its DISCUSS, DESIGN and DEVOPS, and is in DELIVER since 2027-01-01.** After it come the two lists
+"Not tried yet" and "To discuss at the end of the Epic".
 
 ## The request, unchanged
 
@@ -117,6 +118,24 @@ Added by the maintainer on the same day:
 | D58 | (2027-01-01) No 5-minute review window after a slice, for every Story of this Epic. The summary is still posted, and the work goes straight on. |
 | D59 | (2027-01-01, decided in AFK mode) The list of writers into another context's table gets the row "CardItem -> WorkItem" next to "CardItem -> Feature". `CardItem` now builds the item of a unit on any level. It writes to no table, and the other trackers that read several levels have the same two rows. |
 | D60 | (2027-01-01) The *Closed Items Cutoff* of a unit does not limit which cards are read, as with Linear, CSV and ServiceNow. It stays like this, and no item is made for it. |
+| D61 | (2027-01-01, changed the same evening) **F5 reads only allowed folders, in every kind of installation, Standalone included. A System Admin sets them in the app, and they are stored in the database.** It is not a setting of the server: a Standalone user could hardly set one. In a company Lighthouse mostly runs in Docker, where it reaches only mounted folders anyway, and otherwise the list stays empty. This replaces the proposal in D48. |
+| D62 | (2027-01-01) The user keeps the folder up to date. Lighthouse only reads it. This holds for now: writing back (D5) may change it later. |
+| D63 | Replaced by D74: there is no branch. |
+| D64 | Replaced by D74. |
+| D65 | Replaced by D74: every layout works. |
+| D66 | (2027-01-01, proposed) A folder of another user is no problem as long as Lighthouse may read it. This settles the last open point of D48. |
+| D67 | (2027-01-01) "Folder" is always offered in the connection form. While no folder is allowed, the message leads to the place where a System Admin allows one, as a link. This answers Q20. |
+| D68 | (2027-01-01) Lighthouse does not say how old a folder is. Users take care of updates. This answers Q21. Since D74 there is no commit to name. |
+| D69 | (2027-01-01) The allowed folders are a list, entered as full paths, without a folder browser. Each entry allows that folder and everything below it. Saving a new entry checks that the folder exists and can be read. |
+| D70 | (2027-01-01) In the connection, the user picks one of the allowed folders and may add the rest of the path, for example `/storage/repos` and `lighthouse-backlog`. The check of the connection makes sure that the folder and a workflow file are there. |
+| D71 | (2027-01-01) It stays one connector. Only the reading differs; the card handling is exactly the same. |
+| D72 | (2027-01-01) Only new entries of the allowed folders are checked when the list is saved, so a drive that is offline does not block other changes. Removing a folder that a connection uses is possible without a warning: its next refresh fails with a message, and its last data stays. While no folder is allowed, the choice in the connection is empty and a link leads to the setting (refines D67). |
+| D73 | Replaced by D75. |
+| D74 | (2027-01-01) **A folder is read as plain files, without git (ADR-309).** Any folder works, changes count before they are committed, and the connection has no branch. This replaces "the last commit, not unsaved work" in the Story. |
+| D75 | (2027-01-01, proposed) F5 is one slice again, because the forms of a git repository on disk no longer matter. |
+| D76 | (2027-01-01) Items that go and come back, because files were missing for a moment, are accepted. Lighthouse does nothing about it: what happens in the folder is the user's business. |
+| D77 | (2027-01-01) DELIVER of F5 runs in AFK mode: profile `thorough`, one slice, mutation testing at the end, a push to `main` when all checks are green, and CI is watched. The messages of the design are confirmed. |
+| D78 | (2027-01-01) The sketches of F5 (the list of allowed folders, and the two fields of the connection) are confirmed as in the design. The tracker is called **"Kanban as Code (Folder or git)"** (changes D26, answers Q22). |
 
 ## Not tried yet, to try at the end of the Epic
 
@@ -131,6 +150,7 @@ The maintainer creates throwaway repositories on Azure DevOps, GitHub and GitLab
 | macOS, through CI | the native library must be signed |
 | The single-file Standalone build on all three systems | the native library must be found inside the one file |
 | The container image with a read-only disk, with the final code | the trial used a small program |
+| F5: a mounted folder in Docker, a network drive, Standalone on macOS | rights, slow or hanging drives, and macOS asking for permission |
 
 Carried over from today's rules: **only the maintainer moves an Epic.** Nothing in this Epic changes that.
 
@@ -141,6 +161,9 @@ Carried over from today's rules: **only the maintainer moves an Epic.** Nothing 
   types, or may it; and what does a unit without a choice show? Proposal: all cards. That needs a new
   rule: in the connection mapping a tracker either has no item types (Linear, and this one in F2) or needs at least one per level. With types,
   cards without a type need a name to choose, such as `Card`, and units that exist by then need their level filled in once.
+
+- **Switching trackers off (an idea of the maintainer, 2027-01-01, not for F5).** A company that only uses Jira does not need Azure DevOps, Linear or Kanban as Code in the
+  list. A System Admin could switch trackers off in the app, as Azure DevOps does it with its features.
 
 ## Tried by the maintainer (2026-12-31)
 
@@ -400,6 +423,29 @@ Files that use ADO today: `.claude/commands/` `board-sync.md`, `afk.md`, `contin
 `release-notes.md`; the skills `feature-checklists` and `sleepy-time`; and `CLAUDE.md`. `release.md` and the skill
 `guided-review` also need a check, because they lead to ADO items.
 
+### F5. Cards in a folder (Story #6983)
+
+DESIGN: `f5-repository-in-a-folder/design.md` and ADR-309.
+
+*A Lighthouse user whose cards are in a folder Lighthouse can reach gets the same metrics and forecasts without a git host.* Depends on F2. Size M, one nwdes feature with one slice.
+
+The request is the text of Story #6983, changed by D61 and D74. What it promises:
+
+| # | Promise |
+|---|---|
+| F5-P1 | The connection accepts a folder instead of a URL, without a token and without a branch. |
+| F5-P2 | The cards are shown as they are in the folder, also when they are not committed or there is no git at all. |
+| F5-P3 | A System Admin allows folders in the app and picks one of them in the connection, with a path inside it if needed. |
+| F5-P4 | A folder that is missing, not readable or not allowed is named as the problem, when it is entered and at a refresh. The last good data stays. |
+| F5-P5 | It works in Standalone, in Docker with a mounted folder, and on a server. |
+
+| Slice | What can be observed | Size |
+|---|---|---|
+| F5-S1 (walking skeleton) | A System Admin allows a folder and connects it, and a unit shows its cards. Every reason why a folder cannot be read is named. | M |
+
+Sad paths found while exploring, **proposed**: a file that is a link or cannot be opened (its item stays); a folder below that cannot be listed (the refresh fails); a drive that is gone or hangs; an allowed folder that is removed while a connection uses it.
+A model was not explored: a read keeps no state, see the design.
+
 ## Journey
 
 1. The maintainer runs the backfill. Cards appear in the private repo. If ADO refuses access, nothing is written and the
@@ -483,6 +529,9 @@ Known gap that we do not solve here: the standard says whether a card is blocked
 | Q10 | Where does the generic skill live? | In `kanban-as-code/skills/`, which exists for this | Maintainer | F3-S1 |
 | Q13 | Answered: see D28. | | | |
 | Q11 | Who moves the card when CI turns green: the agent session, or a CI job with access to the card repo? | The session, as today; a CI job would need a token to the private repo inside a public one | Maintainer | F3 DESIGN |
+| Q20 | Answered: see D67. | | | |
+| Q21 | Answered: see D68. | | | |
+| Q22 | Answered: see D78. | | | |
 
 ## DISCUSS checklist
 
@@ -493,7 +542,20 @@ Known gap that we do not solve here: the standard says whether a card is blocked
 | Website marketing surface | F2 is worth a line once released, and the Kanban as Code site lists a Lighthouse integration as planned. Not before v1 of the standard (D33). |
 | Context map | F2 touches **Tracker integration**, and Work Items for one new kind of refresh finding, as a new driven adapter behind the connector port. New terms there: *card*, translated to a Work Item or a Feature at the boundary, and *workflow file*, which supplies the states. No new domain events. UI surface: the existing connection page. Update ADR-270 with F2. F1, F3, F4: N/A, because they are outside the app. |
 
+**F5 (2027-01-01):**
+
+| Item | Answer |
+|---|---|
+| RBAC impact | No new role or scope. System Admins create connections, as today. The list of allowed folders is for System Admins too, as the connections are (D61). |
+| Lighthouse-Clients CLI / MCP | N/A, because the clients are being retired, and no existing route or DTO changes. |
+| Website marketing surface | N/A until v1 of the standard (D33). |
+| Context map | Tracker integration, and Organisation setup for the stored list. No new context, edge or event. New words: *Allowed folder* and *Card folder on disk*. UI surface: Settings › System › Connections, and the existing connection page. |
+
 ## Improvement items before this Epic
+
+**F5 (2027-01-01), judged from the titles of the open items:** none before, none during. #6966 and #6977 touch neighbouring code only.
+
+**F2 (2026-12-24):**
 
 Judged from the ADO descriptions only, not from the briefs. **Before:** none. **During:** #6967 (tracker connections move
 to GraphQL) covers the connection page that F2 extends; whichever comes second follows the first. **Unrelated:** #6378,
