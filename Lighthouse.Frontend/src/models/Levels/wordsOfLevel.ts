@@ -1,5 +1,6 @@
 import { TEAM_LEVEL } from "../Mapping/UnitLevel";
 import { TERMINOLOGY_KEYS } from "../TerminologyKeys";
+import type { IUnitsOnLevel } from "../WorkTracking/WorkTrackingSystemConnection";
 import type { ItemWords } from "./ItemWords";
 import { joinedWithOr, listedWithAnd } from "./joinedWords";
 import {
@@ -177,31 +178,30 @@ export interface CountedUnits {
  */
 export const countedUnitsPerLevel = (
 	levels: readonly ILevel[] | undefined,
-	perLevel: readonly { level: number; unitCount: number }[],
+	perLevel: readonly IUnitsOnLevel[],
 	getTerm: TermReader,
 ): CountedUnits | undefined => {
 	if (levels === undefined) {
 		return undefined;
 	}
-	const counted = perLevel.flatMap(({ level, unitCount }) =>
-		unitCount > 0
-			? [{ unitCount, words: unitWordsOfLevel(levels, level, getTerm) }]
-			: [],
-	);
-	const named = counted.flatMap(({ unitCount, words }) =>
-		words === undefined ? [] : [{ unitCount, words }],
-	);
-	if (named.length < counted.length) {
-		return undefined;
+	const counts: string[] = [];
+	const singulars: string[] = [];
+	for (const { level, unitCount } of perLevel) {
+		if (unitCount === 0) {
+			continue;
+		}
+		const words = unitWordsOfLevel(levels, level, getTerm);
+		if (words === undefined) {
+			return undefined;
+		}
+		counts.push(
+			`${unitCount} ${unitCount === 1 ? words.unitSingular : words.unitPlural}`,
+		);
+		singulars.push(words.unitSingular);
 	}
 	return {
-		counts: listedWithAnd(
-			named.map(
-				({ unitCount, words }) =>
-					`${unitCount} ${unitCount === 1 ? words.unitSingular : words.unitPlural}`,
-			),
-		),
-		singulars: listedWithAnd(named.map(({ words }) => words.unitSingular)),
+		counts: listedWithAnd(counts),
+		singulars: listedWithAnd(singulars),
 	};
 };
 

@@ -15,6 +15,7 @@ import {
 	unitWordsOfEveryLevel,
 	unitWordsOfLevel,
 } from "../models/Levels/wordsOfLevel";
+import type { IUnitsOnLevel } from "../models/WorkTracking/WorkTrackingSystemConnection";
 import { useTerminology } from "../services/TerminologyContext";
 import { useLevels } from "./useLevels";
 
@@ -30,7 +31,7 @@ export interface Words {
 	readonly itemNoun: (level: number | undefined) => ItemWords;
 	readonly leafUnit: LevelWords;
 	readonly countedUnits: (
-		perLevel: readonly { level: number; unitCount: number }[],
+		perLevel: readonly IUnitsOnLevel[],
 	) => CountedUnits | undefined;
 	/** None while the levels are not read, so the text says what it shows then. */
 	readonly everyUnit: UnitWordsOfEveryLevel | undefined;

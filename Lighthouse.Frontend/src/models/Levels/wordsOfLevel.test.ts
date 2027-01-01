@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ILevel } from "./Level";
 import {
+	countedUnitsPerLevel,
 	itemNounOfLevel,
 	itemWordsOfLevel,
 	unitNounOfEveryLevel,
@@ -116,5 +117,18 @@ describe("the noun for a text that cannot leave it out", () => {
 			{ unitSingular: "term:portfolio", unitPlural: "term:portfolios" },
 			{ itemSingular: "term:feature", itemPlural: "term:features" },
 		]);
+	});
+});
+
+describe("the units counted level by level", () => {
+	it("are not named when a counted level is not among the levels read", () => {
+		const counted = [
+			{ level: 1, unitCount: 3 },
+			{ level: 3, unitCount: 1 },
+		];
+
+		expect(
+			countedUnitsPerLevel([CREW, PROGRAMME], counted, theTermItself),
+		).toBeUndefined();
 	});
 });
