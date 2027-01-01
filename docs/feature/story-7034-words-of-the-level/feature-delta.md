@@ -125,7 +125,7 @@ Levels in the examples: Team, Portfolio, Strategy. The unit shown is a Strategy,
 | S2 | Members | Failed to load strategy members. |
 | S2 | Limit | Free users can only update up to 1 strategy |
 | S2 | Not available | This Strategy is unavailable or you no longer have access. Contact a System Admin if you need access restored. |
-| S2 | Moving an item | Goal X belongs to no Strategy, so nobody can decide where it sits. |
+| S2 | Moving an item | Goal X belongs to no Portfolio or Strategy, so nobody can decide where it sits. (Changed by the maintainer on 2027-01-01.) |
 | S3 | Update all | Update All Teams, Portfolios and Strategies |
 | S3 | Its Premium hint | Please obtain a premium license to update all teams, portfolios and strategies. |
 | S3 | Question before an update | Update 3 Teams, 2 Portfolios and 1 Strategy? (levels with 0 are left out) |
@@ -380,5 +380,5 @@ Rigor `standard` for all five slices: Sonnet writes, Haiku reviews and examines.
 - S2, corrected on 2027-01-01 after the examine command showed it: a Goal that no Strategy holds read "belongs to no Portfolio". Only the unit that
   holds an item says which level it is on, so without one the level is not known, and the Features page lists items of every level. The text now
   lists the upper levels (D3): "Goal X belongs to no Portfolio or Strategy, so nobody can decide where it sits." With two levels it reads "belongs to no
-  Portfolio" as before, and while the levels are not read "belongs nowhere". The agreed sketch "Goal X belongs to no Strategy" cannot be shown,
-  because the server never sends a level for such an item. For the maintainer to confirm at the hold.
+  Portfolio" as before, and while the levels are not read "belongs nowhere". The first agreed text "Goal X belongs to no Strategy" cannot be shown,
+  because the server never sends a level for such an item. Decided by the maintainer on 2027-01-01: list the upper levels, as built.
