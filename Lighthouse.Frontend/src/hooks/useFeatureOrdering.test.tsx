@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type React from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { FeatureOrderingPolicy } from "../models/FeatureOrdering";
@@ -59,9 +59,9 @@ describe("useFeatureOrdering", () => {
 	it("reports the tracker owning the order before anybody has chosen", async () => {
 		const { result } = renderTheHookOnAnInstanceWhere("SourceOrder");
 
-		await waitFor(() => {
-			expect(result.current.policy).toBe("SourceOrder");
-		});
+		await act(() => result.current.refresh());
+
+		expect(result.current.policy).toBe("SourceOrder");
 	});
 
 	it("reports this instance owning the order once it has been handed over", async () => {

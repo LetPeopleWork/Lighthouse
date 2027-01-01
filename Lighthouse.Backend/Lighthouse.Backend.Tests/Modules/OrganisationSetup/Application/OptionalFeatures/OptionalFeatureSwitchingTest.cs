@@ -1,6 +1,7 @@
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.OptionalFeatures;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
@@ -68,6 +69,16 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Optiona
                 Assert.That(IsOn(Neighbour), Is.False);
                 Assert.That(InformationLines(), Is.EqualTo(new[] { $"Optional feature {Switched} switched {whichWay}" }));
             }
+        }
+
+        [Test]
+        public async Task A_switch_nobody_knows_is_refused_naming_it_and_where_the_keys_are_listed()
+        {
+            using var scope = harness.NewScope();
+
+            var answer = await new SetOptionalFeatureField().SetOptionalFeature("NarrowLists", true, scope.ServiceProvider.GetRequiredService<OptionalFeatureSwitching>());
+
+            Assert.That(answer.Refusal?.Message, Does.Contain("NarrowLists").And.Contain("optionalFeatures"));
         }
 
         [Test]

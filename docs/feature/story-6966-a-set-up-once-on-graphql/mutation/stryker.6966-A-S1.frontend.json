@@ -1,0 +1,67 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6966-A-S1.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 2,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": true,
+	"incrementalFile": "reports/mutation/stryker-incremental-6966-A-S1.json",
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/modules/organisation/OrganisationApi.ts",
+		"src/modules/organisation/freshness/dataFreshnessOperations.ts",
+		"src/modules/organisation/index.ts",
+		"src/modules/organisation/refresh/refreshEveryUnitOperation.ts",
+		"src/modules/organisation/refusedChange.ts",
+		"src/modules/organisation/switches/optionalFeatureOperations.ts",
+		"src/modules/organisation/words/terminologyOperations.ts",
+		"src/services/TerminologyContext.tsx:55-55",
+		"src/services/TerminologyContext.tsx:65-65",
+		"src/hooks/useBehaviourSettings.ts:34-34",
+		"src/hooks/useBehaviourSettings.ts:40-40",
+		"src/hooks/useBehaviourSettings.ts:58-58",
+		"src/hooks/useBehaviourSettings.ts:78-78",
+		"src/hooks/useFeatureOrdering.ts:45-45",
+		"src/hooks/useFeatureOrdering.ts:51-52",
+		"src/hooks/useFeatureOrdering.ts:59-59",
+		"src/hooks/useUpdateAll.ts:19-19",
+		"src/hooks/useUpdateAll.ts:60-60",
+		"src/hooks/useUpdateAll.ts:67-67",
+		"src/components/TerminologyConfiguration.tsx:30-30",
+		"src/components/TerminologyConfiguration.tsx:46-46",
+		"src/components/TerminologyConfiguration.tsx:54-54",
+		"src/components/TerminologyConfiguration.tsx:67-67",
+		"src/pages/Settings/Refresh/RefreshSettingUpdater.tsx:16-16",
+		"src/pages/Settings/Refresh/RefreshSettingUpdater.tsx:25-25",
+		"src/pages/Settings/Refresh/RefreshSettingUpdater.tsx:36-36",
+		"src/pages/Settings/Refresh/RefreshSettingUpdater.tsx:40-40"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6966-A-S1-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6966-A-S1"
+}

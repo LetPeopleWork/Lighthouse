@@ -1,0 +1,44 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/AppSettingsController.cs",
+      "**/API/LevelsController.cs",
+      "**/API/OptionalFeaturesController.cs",
+      "**/API/TerminologyController.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/DataFreshnessFields.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/OptionalFeatureFields.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/RefreshEveryUnitField.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/SaveTerminologyField.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/SetDataFreshnessField.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/SetOptionalFeatureField.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/TerminologyFields.cs",
+      "**/Modules/OrganisationSetup/Application/OptionalFeatures/OptionalFeatureSwitching.cs",
+      "**/Modules/OrganisationSetup/Application/Units/EveryUnitRefresh.cs",
+      "**/Modules/OrganisationSetup/Application/SetUpLicence.cs",
+      "**/Modules/OrganisationSetup/Application/Structure/LevelFreshnessService.cs",
+      "**/Modules/OrganisationSetup/Application/TerminologyService.cs",
+      "**/Modules/OrganisationSetup/Application/TerminologyUpdateOutcome.cs",
+      "**/Modules/OrganisationSetup/Contracts/FreshnessSaveOutcome.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.WordsSwitchesAndFreshnessOverGraphQlTest|FullyQualifiedName~.OptionalFeatureSwitchingTest|FullyQualifiedName~.LevelFreshnessServiceTest|FullyQualifiedName~.TerminologyServiceTest|FullyQualifiedName~.TerminologyServiceWithLevelsTest|FullyQualifiedName~.OptionalFeaturesControllerTest|FullyQualifiedName~.AppSettingsControllerTest|FullyQualifiedName~.AppSettingsControllerDataFreshnessTest|FullyQualifiedName~.TerminologyControllerTest|FullyQualifiedName~.LevelsControllerTest|FullyQualifiedName~.LevelsControllerAddAnywhereTest|FullyQualifiedName~.LevelsControllerLevelAboveTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
