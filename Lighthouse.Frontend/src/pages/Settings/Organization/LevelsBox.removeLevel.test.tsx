@@ -6,9 +6,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import Header from "../../../components/App/Header/Header";
 import { pageFreshQueryKey } from "../../../hooks/pageFreshQueryKey";
 import type { ILevel } from "../../../models/Levels/Level";
+import type { ILevelsApi } from "../../../modules/organisation";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { ILevelService } from "../../../services/Api/LevelService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
@@ -80,7 +80,7 @@ const aLevelServiceAnswering = (levels: Levels) => {
 
 /** The Levels box as a System Admin (or a viewer) on the free tier sees it. */
 const openTheLevelsBox = (
-	levelService: ILevelService,
+	levelService: ILevelsApi,
 	permissions: object = aSystemAdmin,
 ) => {
 	const rbacService = createMockRbacService();
@@ -290,7 +290,7 @@ describe("LevelsBox removing the top level and adding one on top", () => {
 					"Delete the 1 Portfolios first to remove this level.",
 					undefined,
 					undefined,
-					"level-holds-units",
+					"LEVEL_HOLDS_UNITS",
 				),
 			);
 		openTheLevelsBox(levelService);

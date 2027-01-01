@@ -1,7 +1,6 @@
 import axios from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConnectionMappingService } from "./ConnectionMappingService";
-import { LevelService } from "./LevelService";
 
 vi.mock("axios");
 const mockedAxios = vi.mocked(axios, true);
@@ -14,19 +13,6 @@ const call = (service: object, method: string, ...args: unknown[]) =>
 	(service as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>)[
 		method
 	](...args);
-
-const names = {
-	unitSingular: "Squad",
-	unitPlural: "Squads",
-	itemSingular: "Task",
-	itemPlural: "Tasks",
-};
-
-const aLevel = (level: unknown, ordinal: number) => ({
-	level,
-	ordinal,
-	...names,
-});
 
 const aMapping = (teamLevel: unknown, portfolioLevel: unknown) => ({
 	connectionId: 4,
@@ -58,23 +44,7 @@ const aCopyPreview = (teamLevel: unknown, portfolioLevel: unknown) => ({
 	alreadyTheSame: false,
 });
 
-const someUpgradeNotes = (level: unknown) => ({
-	needsItemTypes: [
-		{ level, unitId: 7, unitName: "Roadmap Crew", connectionName: "Jira" },
-	],
-	typesOnBothLevels: [
-		{ connectionId: 3, connectionName: "Jira", type: "Epic" },
-	],
-	movedItems: [],
-});
-
 const reads = [
-	{
-		what: "the levels",
-		read: () => call(new LevelService(), "getLevels"),
-		withNumbers: [aLevel(1, 1), aLevel(2, 2)],
-		withWords: [aLevel("Team", 1), aLevel("Portfolio", 2)],
-	},
 	{
 		what: "a connection's mapping",
 		read: () => call(new ConnectionMappingService(), "getMapping", 4),
@@ -86,12 +56,6 @@ const reads = [
 		read: () => call(new ConnectionMappingService(), "getCopyPreview", 4, 5),
 		withNumbers: aCopyPreview(1, 2),
 		withWords: aCopyPreview("Team", "Portfolio"),
-	},
-	{
-		what: "the upgrade notes",
-		read: () => call(new LevelService(), "getUpgradeNotes"),
-		withNumbers: someUpgradeNotes(1),
-		withWords: someUpgradeNotes("Team"),
 	},
 ];
 
@@ -121,12 +85,4 @@ describe("Level numbers on the wire", () => {
 			await expect(read()).rejects.toThrow(SERVICE_UNEXPECTED_ANSWER);
 		},
 	);
-
-	it("removes level 2 at the address of its number", async () => {
-		mockedAxios.delete.mockResolvedValueOnce({ data: undefined });
-
-		await new LevelService().removeLevelAbove();
-
-		expect(mockedAxios.delete).toHaveBeenCalledWith("/levels/2");
-	});
 });

@@ -32,6 +32,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             typeof(LevelRecord).FullName!,
             typeof(PlannedLevel).FullName!,
             typeof(LevelDto).FullName!,
+            typeof(Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.LevelAnswer).FullName!,
             typeof(LevelReach.UpTo).FullName!,
             typeof(OrganisationStructureStore).FullName!,
             typeof(OrganisationStructureQuery).FullName!,

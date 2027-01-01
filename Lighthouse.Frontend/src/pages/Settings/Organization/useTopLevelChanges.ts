@@ -14,7 +14,7 @@ import { useTerminology } from "../../../services/TerminologyContext";
 import { useUsageDataReporter } from "../../../services/UsageData/usageDataReporter";
 import { fireAndForget } from "../../../utils/fireAndForget";
 
-const LEVEL_HOLDS_UNITS = "level-holds-units";
+const LEVEL_HOLDS_UNITS = "LEVEL_HOLDS_UNITS";
 
 /** How a System Admin removes the level above from its row; undefined for anybody else. */
 export interface LevelRemoval {

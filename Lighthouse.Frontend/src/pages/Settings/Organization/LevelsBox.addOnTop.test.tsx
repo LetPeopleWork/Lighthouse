@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ILevel } from "../../../models/Levels/Level";
 import type { ILevelNames } from "../../../models/Levels/LevelNames";
+import type { ILevelsApi } from "../../../modules/organisation";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { ILevelService } from "../../../services/Api/LevelService";
 import {
 	createMockApiServiceContext,
 	createMockLevelService,
@@ -84,7 +84,7 @@ const aLevelServiceAnswering = (levels: readonly ILevel[]) => {
 };
 
 /** The Levels box as a System Admin sees it, on Premium or without it. */
-const openTheLevelsBox = (levelService: ILevelService, isPremium: boolean) => {
+const openTheLevelsBox = (levelService: ILevelsApi, isPremium: boolean) => {
 	const rbacService = createMockRbacService();
 	rbacService.getAuthorizationSummary = vi
 		.fn()

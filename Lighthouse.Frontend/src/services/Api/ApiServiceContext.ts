@@ -5,6 +5,10 @@ import {
 	type IConnectionsApi,
 } from "../../modules/connections/ConnectionsApi";
 import {
+	type ILevelsApi,
+	LevelsApi,
+} from "../../modules/organisation/LevelsApi";
+import {
 	type IOrganisationApi,
 	OrganisationApi,
 } from "../../modules/organisation/OrganisationApi";
@@ -30,7 +34,6 @@ import {
 	type IEncryptionService,
 } from "./EncryptionService";
 import { FeatureService, type IFeatureService } from "./FeatureService";
-import { type ILevelService, LevelService } from "./LevelService";
 import { type ILicensingService, LicensingService } from "./LicensingService";
 import { type ILogService, LogService } from "./LogService";
 import { type IPortfolioService, PortfolioService } from "./PortfolioService";
@@ -69,7 +72,7 @@ export interface IApiServiceContext {
 	suggestionService: ISuggestionService;
 	featureService: IFeatureService;
 	licensingService: ILicensingService;
-	levelService: ILevelService;
+	levelService: ILevelsApi;
 	connectionMappingService: IConnectionMappingService;
 	rbacService: IRbacService;
 	demoDataService: IDemoDataService;
@@ -98,7 +101,7 @@ const defaultServices: IApiServiceContext = {
 	suggestionService: new SuggestionService(),
 	featureService: new FeatureService(),
 	licensingService: new LicensingService(),
-	levelService: new LevelService(),
+	levelService: new LevelsApi(),
 	connectionMappingService: new ConnectionMappingService(),
 	rbacService: new RbacService(),
 	demoDataService: new DemoDataService(),

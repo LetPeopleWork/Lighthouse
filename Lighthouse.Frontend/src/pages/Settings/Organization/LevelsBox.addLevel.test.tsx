@@ -3,9 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ILevel } from "../../../models/Levels/Level";
 import type { ILevelNames } from "../../../models/Levels/LevelNames";
+import type { ILevelsApi } from "../../../modules/organisation";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { ILevelService } from "../../../services/Api/LevelService";
 import {
 	createMockApiServiceContext,
 	createMockLevelService,
@@ -91,7 +91,7 @@ const aLevelServiceAnswering = (levels: readonly ILevel[]) => {
 
 /** The Levels box as a Premium System Admin (or a viewer) sees it. */
 const openTheLevelsBox = (
-	levelService: ILevelService,
+	levelService: ILevelsApi,
 	permissions: object = aSystemAdmin,
 ) => {
 	const rbacService = createMockRbacService();

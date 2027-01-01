@@ -7,10 +7,12 @@ import { Feature } from "../../../models/Feature";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import type { IConnectionsApi } from "../../../modules/connections/ConnectionsApi";
-import type { IOrganisationApi } from "../../../modules/organisation";
+import type {
+	ILevelsApi,
+	IOrganisationApi,
+} from "../../../modules/organisation";
 import type { IApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { ILevelService } from "../../../services/Api/LevelService";
 import type { ILicensingService } from "../../../services/Api/LicensingService";
 import type { IPortfolioService } from "../../../services/Api/PortfolioService";
 import type { ITeamService } from "../../../services/Api/TeamService";
@@ -155,7 +157,7 @@ const MockApiServiceProvider = ({
 	children: React.ReactNode;
 	connectionList?: IConnectionsApi;
 	connectionsApi?: IApiServiceContext["connectionsApi"];
-	levelService?: Partial<ILevelService>;
+	levelService?: Partial<ILevelsApi>;
 }) => {
 	const mockContext = createMockApiServiceContext({
 		connectionsApi: connectionsApi ?? connectionList,

@@ -15,6 +15,8 @@ type Query {
   dataFreshness: [LevelFreshness!]! @cost(weight: "10")
   blackoutPeriods: [BlackoutPeriod!]! @cost(weight: "10")
   recurringBlackoutRules: [RecurringBlackoutRule!]! @cost(weight: "10")
+  levels: [Level!]! @cost(weight: "10")
+  upgradeNotes: UpgradeNotes! @cost(weight: "10")
   reports: [ReportSummary!]! @cost(weight: "10")
   reportCreationOptions: ReportCreationOptions! @cost(weight: "10")
 }
@@ -34,6 +36,22 @@ type Mutation {
   setDataFreshness(level: Int!, maxAgeMinutes: Int!): SetUpPayload!
     @cost(weight: "10")
   refreshEveryUnit: SetUpPayload! @cost(weight: "10")
+  addLevel(
+    unitSingular: String!
+    unitPlural: String!
+    itemSingular: String!
+    itemPlural: String!
+  ): SetUpPayload! @cost(weight: "10")
+  renameLevel(
+    level: Int!
+    unitSingular: String!
+    unitPlural: String!
+    itemSingular: String!
+    itemPlural: String!
+  ): SetUpPayload! @cost(weight: "10")
+  removeLevel(level: Int!): SetUpPayload! @cost(weight: "10")
+  dismissUpgradeNote(connectionId: Int!, type: String!): SetUpPayload!
+    @cost(weight: "10")
   createBlackoutPeriod(start: LocalDate!, end: LocalDate!, description: String!): SetUpPayload!
     @cost(weight: "10")
   editBlackoutPeriod(
@@ -515,6 +533,17 @@ type ItemsPerDay {
   blackoutDays: [Int!]!
 }
 
+type Level {
+  level: Int!
+  ordinal: Int!
+  unitSingular: String!
+  unitPlural: String!
+  itemSingular: String!
+  itemPlural: String!
+  unitCount: Int!
+  mappedOn: [String!]! @cost(weight: "10")
+}
+
 type LevelFreshness {
   level: Int!
   maxAgeMinutes: Int!
@@ -591,6 +620,14 @@ type MetricTotal {
   total: Int!
   dailyAverage: Float!
   comparison: MetricComparison!
+}
+
+type MovedItem {
+  referenceId: String!
+  itemName: String!
+  lostByName: String!
+  holderName: String!
+  leftDeliveries: [String!]!
 }
 
 type NamedCycleTime {
@@ -1043,6 +1080,12 @@ type TrackerTemplate {
   options: [TrackerOption!]!
 }
 
+type TypeOnBothLevels {
+  connectionId: Int!
+  connectionName: String!
+  type: String!
+}
+
 type Unit {
   level: Int!
   number: Int!
@@ -1072,12 +1115,25 @@ type Unit {
   reportTemplates: ReportTemplates! @cost(weight: "10")
 }
 
+type UnitReadingNoTypes {
+  level: Int!
+  unitId: Int!
+  unitName: String!
+  connectionName: String
+}
+
 type UnitReports {
   reports: [ReportSummary!]!
 }
 
 type UpdateForecastsPayload {
   requested: Int!
+}
+
+type UpgradeNotes {
+  needsItemTypes: [UnitReadingNoTypes!]!
+  typesOnBothLevels: [TypeOnBothLevels!]!
+  movedItems: [MovedItem!]!
 }
 
 type WithinSleOfDay {
@@ -1479,6 +1535,7 @@ enum SetUpRefusalReason {
   NOT_PREMIUM
   NOT_FOUND
   NOT_ACCEPTED
+  LEVEL_HOLDS_UNITS
 }
 
 enum SpecialCauseType {

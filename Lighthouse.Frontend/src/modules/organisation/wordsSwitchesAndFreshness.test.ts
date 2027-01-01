@@ -79,6 +79,9 @@ const answerTo = ({ query }: Sent) => {
 			: null;
 		return { data: { [change]: { refusal } } };
 	}
+	if (/\blevels\b/.test(query)) {
+		return { data: { levels: [squads] } };
+	}
 	if (readsFail) {
 		return { errors: [{ message: "Unexpected Execution Error" }] };
 	}
@@ -101,7 +104,6 @@ const restAnswers: Record<string, unknown> = {
 		isValid: true,
 		canUsePremiumFeatures: true,
 	},
-	"/levels": [squads],
 };
 
 beforeEach(() => {

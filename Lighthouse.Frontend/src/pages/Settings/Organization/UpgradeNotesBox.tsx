@@ -22,8 +22,8 @@ import {
 } from "../../../models/Levels/wordsOfLevel";
 import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { unitAddress } from "../../../models/Units/unitAddress";
+import type { IUpgradeNotesApi } from "../../../modules/organisation";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IUpgradeNotesService } from "../../../services/Api/LevelService";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { fireAndForget } from "../../../utils/fireAndForget";
 import { movedItemSentence } from "./movedItemSentence";
@@ -81,7 +81,7 @@ type Dismissal = "idle" | "saving" | "failed" | "done";
 
 const TypeOnBothLevelsLine: React.FC<{
 	note: ITypeOnBothLevelsNote;
-	notesService: IUpgradeNotesService;
+	notesService: IUpgradeNotesApi;
 	onDismissed: () => void;
 }> = ({ note, notesService, onDismissed }) => {
 	const { leafUnit, unit, item, leafItem } = useWordsOfTheTwoLevels();
@@ -156,7 +156,7 @@ const CouldNotLoadTheNotes: React.FC<{ onTryAgain: () => void }> = ({
 
 // Asked only once the permissions say a System Admin is looking, so nobody else ever asks for the notes.
 const UpgradeNotesOfASystemAdmin: React.FC<{
-	notesService: IUpgradeNotesService;
+	notesService: IUpgradeNotesApi;
 }> = ({ notesService }) => {
 	const notes = usePageFreshQuery(UPGRADE_NOTES, () =>
 		notesService.getUpgradeNotes(),

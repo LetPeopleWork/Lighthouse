@@ -31,7 +31,7 @@ namespace Lighthouse.Backend.API
 
         internal const string LevelChangedMeanwhileCode = "level-changed-meanwhile";
 
-        internal const string LevelsChangedMeanwhileDetail = "Someone changed the levels meanwhile. Load them again and retry.";
+        internal const string LevelsChangedMeanwhileDetail = LevelSentences.ChangedMeanwhile;
 
         internal const string LevelHoldsUnitsCode = "level-holds-units";
 
@@ -53,6 +53,7 @@ namespace Lighthouse.Backend.API
 
         [SignedInOnly("The levels of the organisation's structure in its own words, the same for everybody and not specific to any Team or Portfolio.")]
         [HttpGet]
+        [ReplacedByGraphQl]
         public async Task<ActionResult<IReadOnlyList<LevelDto>>> GetLevels(CancellationToken cancellationToken)
         {
             var levels = await levelChanges.Held(cancellationToken);
@@ -61,10 +62,12 @@ namespace Lighthouse.Backend.API
 
         [SignedInOnly("Which connections map each level, so any signed-in user sees which level still needs setting up; connection names are already readable to every signed-in user.")]
         [HttpGet("mapped-on")]
+        [ReplacedByGraphQl]
         public async Task<ActionResult<IReadOnlyList<LevelMappedOnDto>>> GetLevelsMappedOn(CancellationToken cancellationToken)
             => Ok((await structureQuery.ConnectionsMappingEachLevel(cancellationToken)).Select(LevelMappedOnDto.From).ToList());
 
         [HttpDelete("{level:int}")]
+        [ReplacedByGraphQl]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<ActionResult> RemoveLevel(int level, CancellationToken cancellationToken)
         {
@@ -77,22 +80,22 @@ namespace Lighthouse.Backend.API
                     StatusCodes.Status400BadRequest,
                     LeafLevelCannotBeRemovedCode,
                     $"Level {level} cannot be removed.",
-                    "The level where the work is done cannot be removed."),
+                    LevelSentences.LeafLevelStays),
                 LevelWriteOutcome.NothingToRemoveAbove nothing => this.RefusedWithCode(
                     StatusCodes.Status404NotFound,
                     LevelNotFoundCode,
                     "The level was not removed.",
-                    $"There is no level above {nothing.LeafUnitPlural} to remove."),
+                    LevelSentences.NothingToRemoveAbove(nothing.LeafUnitPlural)),
                 LevelWriteOutcome.NotTheTopLevel => this.RefusedWithCode(
                     StatusCodes.Status404NotFound,
                     LevelNotFoundCode,
                     "The level was not removed.",
-                    $"Level {level} has a level above it. Only the top level can be removed, once it holds no unit."),
+                    LevelSentences.NotTheTopLevel(level)),
                 LevelWriteOutcome.StillHoldsUnits holding => this.RefusedWithCode(
                     StatusCodes.Status409Conflict,
                     LevelHoldsUnitsCode,
                     $"Level {level} still holds units.",
-                    $"Delete the {holding.Count} {holding.UnitPlural} first to remove this level."),
+                    LevelSentences.StillHoldsUnits(holding)),
                 LevelWriteOutcome.ChangedMeanwhile => LevelsChangedMeanwhile(),
                 _ => throw new InvalidOperationException($"Removing level {level} answered {outcome}, which a removal never answers."),
             };
@@ -102,6 +105,7 @@ namespace Lighthouse.Backend.API
         // adds a named level on top, ignoring any level the client names below it, and the service refuses a third
         // level without Premium.
         [HttpPost]
+        [ReplacedByGraphQl]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<ActionResult<LevelDto>> AddLevel([FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] LevelAddRequest? request, CancellationToken cancellationToken)
         {
@@ -120,18 +124,19 @@ namespace Lighthouse.Backend.API
                     StatusCodes.Status409Conflict,
                     LevelExistsCode,
                     "The level was not added.",
-                    $"The level above {existing.LeafUnitPlural} exists already."),
+                    LevelSentences.LevelAboveExists(existing.LeafUnitPlural)),
                 LevelWriteOutcome.NeedsPremium => this.RefusedWithCode(
                     StatusCodes.Status403Forbidden,
                     LevelNeedsPremiumCode,
                     "The level was not added.",
-                    "More than two levels need a Premium license. Add a Premium license under Settings, then add the level again."),
+                    LevelSentences.ThirdLevelNeedsPremium),
                 LevelWriteOutcome.ChangedMeanwhile => LevelsChangedMeanwhile(),
                 _ => throw new InvalidOperationException($"Adding a level answered {outcome}, which an add never answers."),
             };
         }
 
         [HttpPut("{level:int}/names")]
+        [ReplacedByGraphQl]
         [LicenseGuard(RequirePremium = true)]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<ActionResult> RenameLevel(int level, [FromBody] LevelRenameRequest request)
@@ -150,7 +155,7 @@ namespace Lighthouse.Backend.API
                     StatusCodes.Status409Conflict,
                     LevelChangedMeanwhileCode,
                     $"Level {level} was not renamed, because the levels changed after they were read.",
-                    "Someone else changed the levels at the same time. Read the levels again under Organization, Structure & terms, and rename the level from what is shown there."),
+                    LevelSentences.RenameChangedMeanwhile),
                 _ => throw new InvalidOperationException($"Renaming level {level} answered {outcome}, which a rename never answers."),
             };
         }
@@ -181,7 +186,7 @@ namespace Lighthouse.Backend.API
                 StatusCodes.Status400BadRequest,
                 LevelNameMissingCode,
                 $"{levelNamed} needs all four names; {missing} {(fields.Count == 1 ? "is" : "are")} empty.",
-                $"Give {missing} a name that is not blank and {tryAgain} again.");
+                LevelSentences.NamesMissing(fields, tryAgain));
         }
 
         private ObjectResult LevelsChangedMeanwhile()
@@ -193,11 +198,13 @@ namespace Lighthouse.Backend.API
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [HttpGet("upgrade-notes")]
+        [ReplacedByGraphQl]
         public async Task<ActionResult<UpgradeNotesDto>> GetUpgradeNotes(CancellationToken cancellationToken)
             => Ok(UpgradeNotesDto.From(await structureQuery.UpgradeNotes(cancellationToken)));
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [HttpPost("upgrade-notes/dismissals")]
+        [ReplacedByGraphQl]
         public async Task<ActionResult> DismissTypeOnBothLevels([FromBody] UpgradeNoteDismissalRequest request)
         {
             var outcome = await upgradeNoteDismissal.DismissTypeOnBothLevels(request.ConnectionId, request.Type);
@@ -208,7 +215,7 @@ namespace Lighthouse.Backend.API
                     StatusCodes.Status400BadRequest,
                     UpgradeNoteNotFoundCode,
                     $"Type {request.Type} is not on both levels of connection {request.ConnectionId}, so there is no such upgrade note to dismiss.",
-                    "Read the upgrade notes again under Organization, Structure & terms, and dismiss a type line that is shown there."),
+                    LevelSentences.NoSuchUpgradeNote),
             };
         }
     }

@@ -129,7 +129,7 @@ describe("useTopLevelChanges", () => {
 				"holds units",
 				undefined,
 				undefined,
-				"level-holds-units",
+				"LEVEL_HOLDS_UNITS",
 			),
 			1,
 		],
@@ -146,7 +146,7 @@ describe("useTopLevelChanges", () => {
 		],
 		[
 			"a failure that is no refusal of the server",
-			Object.assign(new Error("offline"), { problemCode: "level-holds-units" }),
+			Object.assign(new Error("offline"), { problemCode: "LEVEL_HOLDS_UNITS" }),
 			0,
 		],
 	])(

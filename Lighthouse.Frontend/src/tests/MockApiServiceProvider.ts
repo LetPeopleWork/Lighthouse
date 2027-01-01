@@ -1,13 +1,12 @@
 import { type Mocked, vi } from "vitest";
 import type { IConnectionsApi } from "../modules/connections/ConnectionsApi";
-import type { IOrganisationApi } from "../modules/organisation";
+import type { ILevelsApi, IOrganisationApi } from "../modules/organisation";
 import type { IApiKeyService } from "../services/Api/ApiKeyService";
 import type { IApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IConnectionMappingService } from "../services/Api/ConnectionMappingService";
 import type { IDeliveryService } from "../services/Api/DeliveryService";
 import type { IEncryptionService } from "../services/Api/EncryptionService";
 import type { IFeatureService } from "../services/Api/FeatureService";
-import type { ILevelService } from "../services/Api/LevelService";
 import type { ILicensingService } from "../services/Api/LicensingService";
 import type { ILogService } from "../services/Api/LogService";
 import type { IPortfolioService } from "../services/Api/PortfolioService";
@@ -24,7 +23,7 @@ import type { IUpdateSubscriptionService } from "../services/UpdateSubscriptionS
 type MockApiServiceOverrides = Partial<
 	Omit<IApiServiceContext, "levelService" | "connectionMappingService">
 > & {
-	levelService?: Partial<ILevelService>;
+	levelService?: Partial<ILevelsApi>;
 	connectionMappingService?: Partial<IConnectionMappingService>;
 };
 
@@ -207,12 +206,12 @@ export const createMockConnectionMappingService =
 // The two levels a fresh install holds, in their seeded words, so a test that forgets to override this
 // gets the structure every installation starts with.
 /** A structure whose levels name no units of their own, so every unit is called by the instance's Team and Portfolio terms. */
-export const levelsFollowingTheTerms = (): ILevelService => ({
+export const levelsFollowingTheTerms = (): ILevelsApi => ({
 	...createMockLevelService(),
 	getLevels: vi.fn().mockResolvedValue([]),
 });
 
-export const createMockLevelService = (): ILevelService => {
+export const createMockLevelService = (): ILevelsApi => {
 	return {
 		getLevels: vi.fn().mockResolvedValue([
 			{
@@ -513,7 +512,7 @@ export const createMockApiKeyService = (): IApiKeyService => {
 export const createLevelServiceWithUnitWords = (
 	leaf: readonly [string, string],
 	above: readonly [string, string],
-): ILevelService => {
+): ILevelsApi => {
 	const levelService = createMockLevelService();
 	levelService.getLevels = vi.fn().mockResolvedValue(
 		[leaf, above].map(([unitSingular, unitPlural], index) => ({

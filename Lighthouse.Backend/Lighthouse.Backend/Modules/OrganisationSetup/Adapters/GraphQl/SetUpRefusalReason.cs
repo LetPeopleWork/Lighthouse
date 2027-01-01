@@ -5,5 +5,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
         NotPremium,
         NotFound,
         NotAccepted,
+        LevelHoldsUnits,
     }
 }

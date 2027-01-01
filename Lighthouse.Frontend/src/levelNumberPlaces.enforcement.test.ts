@@ -8,7 +8,8 @@ const frontendRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /** Where the level right above the Teams may be named, each with the reason it is tied to that place. */
 const PLACES_TIED_TO_THE_LEVEL_ABOVE_THE_TEAMS: Record<string, string> = {
 	"src/models/Mapping/UnitLevel.ts": "defines the constant",
-	"src/services/Api/LevelService.ts": "the default when a caller omits a level",
+	"src/modules/organisation/LevelsApi.ts":
+		"the default when a caller omits a level",
 	"src/App.tsx": "the legacy /portfolios route",
 	"src/modules/reports/unit/print/reportPrintRoutes.tsx":
 		"the legacy /print/portfolios report route",
