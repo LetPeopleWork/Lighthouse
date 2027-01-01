@@ -1,6 +1,6 @@
 # Design F2: Lighthouse reads Kanban as Code cards from git
 
-Story #6980. Decisions are in `../feature-delta.md`, the git choice is ADR-303. Status: proposed, 2026-12-24; checked against the code
+Story #6980. Decisions are in `../feature-delta.md`, the git choice is ADR-303. Status: accepted and built; proposed on 2026-12-24, checked against the code
 and corrected on 2026-12-31, after Story #6967 moved the connections to GraphQL. Revised on 2027-01-01 for F2-S5: a git reader of our own
 (D50) instead of a library. It describes F2 as it is after S5.
 **Paradigm:** object-oriented, as in the backend. **Contexts:** Tracker integration, plus one finding kind in Work Items.
