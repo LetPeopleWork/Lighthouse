@@ -1220,7 +1220,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P5</p>
 
-<pre><code>An Azure DevOps check finds nothing
+<pre><code>An Azure DevOps check of a unit on the lowest level finds nothing
 </code></pre>
 
 <pre><code>No items were found for this configuration.
@@ -1231,12 +1231,233 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Disposition</h5>
 
-<p>NotTested</p>
+<p>Tested</p>
 
-<pre><code>The connector builds its own client, so only a real Azure DevOps server can answer with nothing; live connector tests may not be run.
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WordsOfTheLevel/RefusalsNameNoUnitTest.cs</p>
+
+<p>Say_that_no_items_were_found_when_Azure_DevOps_holds_none_for_a_leaf_unit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>An Azure DevOps check of a unit on a higher level finds nothing
 </code></pre>
 
-<p>crafter</p>
+<pre><code>No items were found for this configuration.
+</code></pre>
+
+<pre><code>The same sentence on every level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WordsOfTheLevel/RefusalsNameNoUnitTest.cs</p>
+
+<p>Say_that_no_items_were_found_when_Azure_DevOps_holds_none_for_an_upper_unit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>An Azure DevOps check of a unit on the lowest level fails unexpectedly
+</code></pre>
+
+<pre><code>Validation failed due to an unexpected error.
+</code></pre>
+
+<pre><code>The same sentence on every level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WordsOfTheLevel/RefusalsNameNoUnitTest.cs</p>
+
+<p>Say_that_validation_failed_when_Azure_DevOps_cannot_be_asked_for_a_leaf_unit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>An Azure DevOps check of a unit on a higher level fails unexpectedly
+</code></pre>
+
+<pre><code>Validation failed due to an unexpected error.
+</code></pre>
+
+<pre><code>The same sentence on every level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WordsOfTheLevel/RefusalsNameNoUnitTest.cs</p>
+
+<p>Say_that_validation_failed_when_Azure_DevOps_cannot_be_asked_for_an_upper_unit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A Jira check of a unit on the lowest level finds nothing
+</code></pre>
+
+<pre><code>No items were found for this configuration.
+</code></pre>
+
+<pre><code>The same sentence on every level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraBoardQueryAssemblyTest.cs</p>
+
+<p>ValidateTeamSettings_JiraAnswersWithNothing_StillReportsNoWorkItemsFound</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A Jira check of a unit on the lowest level cannot reach Jira
+</code></pre>
+
+<pre><code>Validation failed due to an unexpected error.
+</code></pre>
+
+<pre><code>The same sentence on every level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraBoardQueryAssemblyTest.cs</p>
+
+<p>ValidateTeamSettings_JiraCouldNotBeReached_KeepsTheUnexpectedErrorWording</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Vote on an item that is not in refinement
+</code></pre>
+
+<pre><code>That item is not in refinement.
+</code></pre>
+
+<pre><code>The refusal names no unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/RefinementVotesControllerTest.cs</p>
+
+<p>AVoteOnAWorkItemOutOfRefinementIsAConflictThatNamesWhy</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Ask for a backtest with the forecast filter
+</code></pre>
+
+<pre><code>The summary reads: Excluded 4 items via the forecast filter.
+</code></pre>
+
+<pre><code>The summary names no unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs</p>
+
+<p>A_backtest_from_too_little_data_gives_the_same_figures_as_before</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Ask for a manual forecast with the forecast filter
+</code></pre>
+
+<pre><code>The summary reads: Excluded 3 items via the forecast filter.
+</code></pre>
+
+<pre><code>The summary names no unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs</p>
+
+<p>A_manual_forecast_gives_the_figures_REST_gave</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 

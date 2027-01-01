@@ -2,7 +2,6 @@ using System.Net;
 using System.Text;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Validation;
-using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.AzureDevOps;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Linear;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.ServiceNow;
@@ -49,7 +48,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WordsOfTheLevel
         [Test]
         public async Task Say_that_no_items_were_found_when_Linear_holds_none_for_a_leaf_unit()
         {
-            var linear = ALinearThatAnswers(Json(
+            var linear = ALinearThatAnswers(() => Json(
                 "{\"data\":{\"teams\":{\"nodes\":[{\"id\":\"team-1\",\"name\":\"Demo\"}],\"pageInfo\":{\"hasNextPage\":false}},"
                 + "\"team\":{\"id\":\"team-1\",\"name\":\"Demo\",\"issues\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false}}}}}"));
 
@@ -61,7 +60,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WordsOfTheLevel
         [Test]
         public async Task Say_that_no_items_were_found_when_Linear_holds_none_for_an_upper_unit()
         {
-            var linear = ALinearThatAnswers(Json("{\"data\":{\"projects\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false}}}}"));
+            var linear = ALinearThatAnswers(() => Json("{\"data\":{\"projects\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false}}}}"));
 
             var result = await linear.ValidatePortfolioSettings(AnUpperUnitOnLinear().OnItsConnection());
 
@@ -71,7 +70,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WordsOfTheLevel
         [Test]
         public async Task Say_that_validation_failed_when_Linear_cannot_answer_for_a_leaf_unit()
         {
-            var linear = ALinearThatAnswers(new HttpResponseMessage(HttpStatusCode.InternalServerError));
+            var linear = ALinearThatAnswers(() => new HttpResponseMessage(HttpStatusCode.InternalServerError));
 
             var result = await linear.ValidateTeamSettings(ALeafUnitOnLinear().OnItsConnection());
 
@@ -81,7 +80,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WordsOfTheLevel
         [Test]
         public async Task Say_that_validation_failed_when_Linear_cannot_answer_for_an_upper_unit()
         {
-            var linear = ALinearThatAnswers(new HttpResponseMessage(HttpStatusCode.InternalServerError));
+            var linear = ALinearThatAnswers(() => new HttpResponseMessage(HttpStatusCode.InternalServerError));
 
             var result = await linear.ValidatePortfolioSettings(AnUpperUnitOnLinear().OnItsConnection());
 
@@ -89,12 +88,32 @@ namespace Lighthouse.Backend.Tests.Acceptance.WordsOfTheLevel
         }
 
         [Test]
+        public async Task Say_that_no_items_were_found_when_Azure_DevOps_holds_none_for_a_leaf_unit()
+        {
+            var (azureDevOps, leafUnit, _) = AzureDevOpsOrganisation.AnAzureDevOpsThatHolds();
+
+            var result = await azureDevOps.ValidateTeamSettings(leafUnit.OnItsConnection());
+
+            ThenItSays(result, NothingFound);
+        }
+
+        [Test]
+        public async Task Say_that_no_items_were_found_when_Azure_DevOps_holds_none_for_an_upper_unit()
+        {
+            var (azureDevOps, upperUnit, _) = AzureDevOpsOrganisation.AnAzureDevOpsPortfolioThatHolds();
+
+            var result = await azureDevOps.ValidatePortfolioSettings(upperUnit.OnItsConnection());
+
+            ThenItSays(result, NothingFound);
+        }
+
+        [Test]
         public async Task Say_that_validation_failed_when_Azure_DevOps_cannot_be_asked_for_a_leaf_unit()
         {
-            var leafUnit = new Team { Name = "Leaf", DataRetrievalValue = "[System.TeamProject] = 'Demo'", StoredOn = AnAzureDevOpsNothingListensOn() };
-            leafUnit.WorkItemTypes.Add("Story");
+            var (azureDevOps, leafUnit, organisation) = AzureDevOpsOrganisation.AnAzureDevOpsThatHolds();
+            organisation.RejectTheQuery = true;
 
-            var result = await AnAzureDevOps().ValidateTeamSettings(leafUnit.OnItsConnection());
+            var result = await azureDevOps.ValidateTeamSettings(leafUnit.OnItsConnection());
 
             ThenItSays(result, ValidationFailed);
         }
@@ -102,20 +121,23 @@ namespace Lighthouse.Backend.Tests.Acceptance.WordsOfTheLevel
         [Test]
         public async Task Say_that_validation_failed_when_Azure_DevOps_cannot_be_asked_for_an_upper_unit()
         {
-            var upperUnit = new Portfolio { Name = "Upper", DataRetrievalValue = "[System.TeamProject] = 'Demo'", StoredOn = AnAzureDevOpsNothingListensOn() };
-            upperUnit.WorkItemTypes.Add("Epic");
+            var (azureDevOps, upperUnit, organisation) = AzureDevOpsOrganisation.AnAzureDevOpsPortfolioThatHolds();
+            organisation.RejectTheQuery = true;
 
-            var result = await AnAzureDevOps().ValidatePortfolioSettings(upperUnit.OnItsConnection());
+            var result = await azureDevOps.ValidatePortfolioSettings(upperUnit.OnItsConnection());
 
             ThenItSays(result, ValidationFailed);
         }
 
         [Test]
-        public void Tell_how_to_go_on_without_naming_a_unit_when_Jira_hides_the_filter_behind_a_board()
+        public async Task Tell_how_to_go_on_without_naming_a_unit_when_Jira_hides_the_filter_behind_a_board()
         {
-            var result = JiraReadException.BoardFilterRefused("10001", HttpStatusCode.Forbidden).Verdict;
+            var jira = JiraConnectorTestSetup.AConnectorOver(AJiraWhoseBoardFilterIsHidden());
+            var connection = JiraConnectorTestSetup.ATeamOnJiraCloud().StoredOn;
 
-            ThenItSays(result,
+            var refusal = await Assert.ThrowsAsync<JiraReadException>(async () => await jira.GetBoardInformation(connection, "42"));
+
+            ThenItSays(refusal!.Verdict,
                 "Lighthouse could not read the filter behind this board. Jira answered 403 (Forbidden). The account this connection signs in with may not have permission to see that saved filter - a board stays visible even when the filter behind it is shared with a smaller group. Ask a Jira administrator to share filter 10001 with that account, or configure a JQL query instead of a board.");
         }
 
@@ -222,6 +244,23 @@ namespace Lighthouse.Backend.Tests.Acceptance.WordsOfTheLevel
             });
         }
 
+        private static HttpMessageHandler AJiraWhoseBoardFilterIsHidden()
+        {
+            return AHandler(request =>
+            {
+                var path = request.RequestUri?.AbsolutePath ?? string.Empty;
+
+                if (path.Contains("/filter/", StringComparison.Ordinal))
+                {
+                    return new HttpResponseMessage(HttpStatusCode.Forbidden);
+                }
+
+                return Json(path.EndsWith("/configuration", StringComparison.Ordinal)
+                    ? "{\"columnConfig\":{\"columns\":[]},\"filter\":{\"id\":\"10001\"}}"
+                    : "{}");
+            });
+        }
+
         private static HttpMessageHandler AHandler(Func<HttpRequestMessage, HttpResponseMessage> answer)
         {
             var handler = new Mock<HttpMessageHandler>();
@@ -232,12 +271,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.WordsOfTheLevel
             return handler.Object;
         }
 
-        private static LinearWorkTrackingConnector ALinearThatAnswers(HttpResponseMessage response)
+        private static LinearWorkTrackingConnector ALinearThatAnswers(Func<HttpResponseMessage> answer)
         {
             return new LinearWorkTrackingConnector(
                 Mock.Of<ILogger<LinearWorkTrackingConnector>>(),
                 new FakeCryptoService(),
-                AHandler(_ => response));
+                AHandler(_ => answer()));
         }
 
         private static Team ALeafUnitOnLinear()
@@ -254,32 +293,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.WordsOfTheLevel
         {
             var connection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.Linear, Name = "Linear" };
             connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = LinearWorkTrackingOptionNames.ApiKey, Value = "made-up-key", IsSecret = true });
-
-            return connection;
-        }
-
-        private static AzureDevOpsWorkTrackingConnector AnAzureDevOps()
-        {
-            return new AzureDevOpsWorkTrackingConnector(
-                Mock.Of<ILogger<AzureDevOpsWorkTrackingConnector>>(),
-                TestAuthStrategyFactory.CreateRealFactory(new FakeCryptoService()),
-                TimeProvider.System);
-        }
-
-        // A token is never sent over plain http, so the check fails before anything leaves the machine.
-        private static WorkTrackingSystemConnection AnAzureDevOpsNothingListensOn()
-        {
-            var connection = new WorkTrackingSystemConnection
-            {
-                Name = "Plain http",
-                WorkTrackingSystem = WorkTrackingSystems.AzureDevOps,
-                AuthenticationMethodKey = AuthenticationMethodKeys.AzureDevOpsPat,
-            };
-            connection.Options.AddRange([
-                new WorkTrackingSystemConnectionOption { Key = AzureDevOpsWorkTrackingOptionNames.Url, Value = "http://127.0.0.1:1/", IsSecret = false },
-                new WorkTrackingSystemConnectionOption { Key = AzureDevOpsWorkTrackingOptionNames.PersonalAccessToken, Value = "made-up-token", IsSecret = true },
-                new WorkTrackingSystemConnectionOption { Key = AzureDevOpsWorkTrackingOptionNames.RequestTimeoutInSeconds, Value = "5", IsSecret = false },
-            ]);
 
             return connection;
         }

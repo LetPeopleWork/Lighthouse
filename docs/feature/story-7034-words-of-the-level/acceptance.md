@@ -1192,7 +1192,7 @@ None.
 P5
 
 ```text
-An Azure DevOps check finds nothing
+An Azure DevOps check of a unit on the lowest level finds nothing
 ```
 
 ```text
@@ -1205,13 +1205,257 @@ The same sentence on every level
 
 ##### Disposition
 
-NotTested
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WordsOfTheLevel\/RefusalsNameNoUnitTest\.cs
+
+Say\_that\_no\_items\_were\_found\_when\_Azure\_DevOps\_holds\_none\_for\_a\_leaf\_unit
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
 
 ```text
-The connector builds its own client, so only a real Azure DevOps server can answer with nothing; live connector tests may not be run.
+An Azure DevOps check of a unit on a higher level finds nothing
 ```
 
-crafter
+```text
+No items were found for this configuration.
+```
+
+```text
+The same sentence on every level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WordsOfTheLevel\/RefusalsNameNoUnitTest\.cs
+
+Say\_that\_no\_items\_were\_found\_when\_Azure\_DevOps\_holds\_none\_for\_an\_upper\_unit
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+An Azure DevOps check of a unit on the lowest level fails unexpectedly
+```
+
+```text
+Validation failed due to an unexpected error.
+```
+
+```text
+The same sentence on every level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WordsOfTheLevel\/RefusalsNameNoUnitTest\.cs
+
+Say\_that\_validation\_failed\_when\_Azure\_DevOps\_cannot\_be\_asked\_for\_a\_leaf\_unit
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+An Azure DevOps check of a unit on a higher level fails unexpectedly
+```
+
+```text
+Validation failed due to an unexpected error.
+```
+
+```text
+The same sentence on every level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WordsOfTheLevel\/RefusalsNameNoUnitTest\.cs
+
+Say\_that\_validation\_failed\_when\_Azure\_DevOps\_cannot\_be\_asked\_for\_an\_upper\_unit
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+A Jira check of a unit on the lowest level finds nothing
+```
+
+```text
+No items were found for this configuration.
+```
+
+```text
+The same sentence on every level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/Jira\/JiraBoardQueryAssemblyTest\.cs
+
+ValidateTeamSettings\_JiraAnswersWithNothing\_StillReportsNoWorkItemsFound
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+A Jira check of a unit on the lowest level cannot reach Jira
+```
+
+```text
+Validation failed due to an unexpected error.
+```
+
+```text
+The same sentence on every level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/Jira\/JiraBoardQueryAssemblyTest\.cs
+
+ValidateTeamSettings\_JiraCouldNotBeReached\_KeepsTheUnexpectedErrorWording
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Vote on an item that is not in refinement
+```
+
+```text
+That item is not in refinement.
+```
+
+```text
+The refusal names no unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/RefinementVotesControllerTest\.cs
+
+AVoteOnAWorkItemOutOfRefinementIsAConflictThatNamesWhy
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Ask for a backtest with the forecast filter
+```
+
+```text
+The summary reads: Excluded 4 items via the forecast filter.
+```
+
+```text
+The summary names no unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/BacktestAndRealityCheckOverGraphQlTest\.cs
+
+A\_backtest\_from\_too\_little\_data\_gives\_the\_same\_figures\_as\_before
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Ask for a manual forecast with the forecast filter
+```
+
+```text
+The summary reads: Excluded 3 items via the forecast filter.
+```
+
+```text
+The summary names no unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/ManualAndNewItemForecastsOverGraphQlTest\.cs
+
+A\_manual\_forecast\_gives\_the\_figures\_REST\_gave
+
+None.
+
+###### Obligations
+
+None.
 
 ## Expectations
 
