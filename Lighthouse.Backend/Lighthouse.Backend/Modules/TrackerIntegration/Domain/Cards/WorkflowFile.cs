@@ -40,11 +40,13 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
         /// Judges one file. Cards are only read from the connected repository and branch, so a file that keeps them elsewhere
         /// is refused rather than shown half.
         /// </summary>
+        /// <param name="file">The file to judge.</param>
+        /// <param name="branch">The branch of the connection: empty for the default branch, null for a folder, which has none.</param>
         public static WorkflowFileVerdict From(CardFile file, string? branch) => file switch
         {
             { Name: not FileName } => NotAWorkflowFile(file.Path),
             { Header: CardHeader.Unreadable unreadable } => CannotBeUsed(file.Path, unreadable.Reason),
-            { Header: CardHeader.Readable readable } when IsAWorkflow(readable.Fields) => From(file.Path, readable, branch ?? throw new NotImplementedException("A folder has no branch, and this is not judged yet.")),
+            { Header: CardHeader.Readable readable } when IsAWorkflow(readable.Fields) => From(file.Path, readable, branch),
             _ => NotAWorkflowFile(file.Path),
         };
 
@@ -64,7 +66,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
 
         private static bool IsAWorkflow(HeaderValue.Fields header) => header.TextOf("key") is not null && header.ValueOf("states") is not null;
 
-        private static WorkflowFileVerdict From(string path, CardHeader.Readable readable, string branch)
+        private static WorkflowFileVerdict From(string path, CardHeader.Readable readable, string? branch)
         {
             List<string> problems = [];
             var states = StatesIn(readable.Fields, problems);

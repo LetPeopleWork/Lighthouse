@@ -88,6 +88,12 @@ const replyOf = ({ method, url = "", data }: InternalAxiosRequestConfig) => {
 		asked.push(`delete connection ${JSON.stringify(variables)}`);
 		return deleteReplies;
 	}
+	if (/\bquery Trackers\b/.test(query)) {
+		return { status: 200, body: { data: { trackers: [] } } };
+	}
+	if (/\bquery AllowedCardFolders\b/.test(query)) {
+		return { status: 200, body: { data: { allowedCardFolders: [] } } };
+	}
 	asked.push("list");
 	return listReplies;
 };

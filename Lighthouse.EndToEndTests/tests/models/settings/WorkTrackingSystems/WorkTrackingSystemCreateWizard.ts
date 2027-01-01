@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { LighthousePage } from "../../app/LighthousePage";
 import type { OverviewPage } from "../../overview/OverviewPage";
+import { AllowedFolderFields } from "./AllowedFolderFields";
 
 export class WorkTrackingSystemCreateWizard {
 	page: Page;
@@ -17,6 +18,11 @@ export class WorkTrackingSystemCreateWizard {
 
 	async setWorkTrackingSystemOption(optionName: string, optionValue: string) {
 		await this.page.getByLabel(optionName, { exact: true }).fill(optionValue);
+	}
+
+	/** Shown in place of the other fields when the connection reads a folder. */
+	get folderFields(): AllowedFolderFields {
+		return new AllowedFolderFields(this.page);
 	}
 
 	async setConnectionName(name: string): Promise<void> {

@@ -160,6 +160,15 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                             new AuthenticationMethodOption { Key = CardRepositoryOptionNames.Branch, DisplayName = "Branch (optional)", IsSecret = false, IsOptional = true },
                             new AuthenticationMethodOption { Key = CardRepositoryOptionNames.AccessToken, DisplayName = "Access token", IsSecret = true }
                         ]
+                    },
+                    new AuthenticationMethod
+                    {
+                        Key = AuthenticationMethodKeys.KanbanAsCodeFolder,
+                        DisplayName = "Folder",
+                        Options =
+                        [
+                            new AuthenticationMethodOption { Key = CardRepositoryOptionNames.Folder, DisplayName = "Folder", IsSecret = false, IsAddress = true }
+                        ]
                     }
                 ]
             }

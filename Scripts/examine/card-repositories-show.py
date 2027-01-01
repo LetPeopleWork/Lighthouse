@@ -39,7 +39,7 @@ TOPIC = sys.argv[2] if len(sys.argv) > 2 else ""
 tl.configure(REPO, 5321, "card-repositories-show")
 HOST_PORT = 5322  # and the two after it
 
-NAME = "Kanban as Code (git Repo)"
+NAME = "Kanban as Code (Folder or git)"
 NO_SIGN_IN, WITH_TOKEN = "HTTPS, no sign-in", "HTTPS with access token"
 URL, BRANCH, TOKEN = "Repository URL", "Branch (optional)", "Access token"
 STORIES, FEATURES, GOALS = "stories/workflow.md", "features/workflow.md", "goals/workflow.md"

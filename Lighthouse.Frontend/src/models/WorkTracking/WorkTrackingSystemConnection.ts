@@ -16,6 +16,7 @@ export const AuthenticationMethodKeys = {
 	ServiceNowBasic: "servicenow.basic",
 	KanbanAsCodeOpen: "kanbanascode.open",
 	KanbanAsCodeToken: "kanbanascode.token",
+	KanbanAsCodeFolder: "kanbanascode.folder",
 	None: "none",
 } as const;
 

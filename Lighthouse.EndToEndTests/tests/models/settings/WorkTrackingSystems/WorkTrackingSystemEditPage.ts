@@ -1,12 +1,18 @@
 import type { Locator, Page } from "@playwright/test";
 import { LighthousePage } from "../../app/LighthousePage";
 import type { OverviewPage } from "../../overview/OverviewPage";
+import { AllowedFolderFields } from "./AllowedFolderFields";
 
 export class WorkTrackingSystemEditPage {
 	page: Page;
 
 	constructor(page: Page) {
 		this.page = page;
+	}
+
+	/** Shown in place of the other fields when the connection reads a folder. */
+	get folderFields(): AllowedFolderFields {
+		return new AllowedFolderFields(this.page);
 	}
 
 	async setConnectionName(name: string): Promise<void> {

@@ -103,6 +103,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
                 .AddTypeExtension<ConnectionBoardFields>()
                 .AddTypeExtension<ConnectionChoiceFields>()
                 .AddTypeExtension<DeleteConnectionField>()
+                .AddTypeExtension<AllowedCardFoldersField>()
+                .AddTypeExtension<AllowedCardFolderChangeFields>()
                 .AddTypeExtension<TrackerFields>()
                 .AddTypeExtension<CheckConnectionField>()
                 .AddTypeExtension<TrackerSignInFields>()

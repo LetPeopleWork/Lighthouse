@@ -6,7 +6,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
     /// Counts what one read takes, and ends it when that is too much. Whoever builds something takes its size here first,
     /// because a small answer can announce a huge one.
     /// </summary>
-    internal sealed class ReadAllowance(long mostBytes)
+    /// <param name="mostBytes">What the whole read may take.</param>
+    /// <param name="refusal">What to say when it takes more. Without one, the sentence about a repository is used.</param>
+    internal sealed class ReadAllowance(long mostBytes, Func<KanbanAsCodeReadException>? refusal = null)
     {
         // A small object costs more memory than its own bytes: its ID, its place in a list and what .NET adds to each.
         private const int OneThing = 200;
@@ -20,7 +22,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         {
             if (bytes > mostBytes - taken)
             {
-                throw KanbanAsCodeReadException.TooLarge(mostBytes);
+                throw refusal?.Invoke() ?? KanbanAsCodeReadException.TooLarge(mostBytes);
             }
 
             taken += bytes;

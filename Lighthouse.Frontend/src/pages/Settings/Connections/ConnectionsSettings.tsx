@@ -37,6 +37,7 @@ import {
 } from "../../../modules/connections";
 import { useTerminology } from "../../../services/TerminologyContext";
 import { reportFailedNavigation } from "../../../utils/navigation";
+import AllowedFolders from "./AllowedFolders";
 import { useConnectionDeletion } from "./useConnectionDeletion";
 
 type ConnectionRow = ListedConnection & GridValidRowModel;
@@ -292,6 +293,7 @@ const ConnectionsSettings: React.FC = () => {
 	return (
 		<>
 			<ConnectionsSection onChanged={forgetConnections} onDelete={ask} />
+			<AllowedFolders />
 
 			{/* Beside the list, so that it stays open while the list loads again. */}
 			{question && (

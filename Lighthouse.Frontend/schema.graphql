@@ -7,6 +7,7 @@ type Query {
   connections: [Connection!]! @cost(weight: "10")
   connection(id: Int!): Connection @cost(weight: "10")
   connectionChoices: [ConnectionChoice!]! @cost(weight: "10")
+  allowedCardFolders: [String!]! @cost(weight: "10")
   trackers: [TrackerTemplate!]!
   connectionHealth: [ConnectionHealth!]! @cost(weight: "10")
   unit(level: Int!, number: Int!): Unit @cost(weight: "10")
@@ -23,6 +24,10 @@ type Query {
 
 type Mutation {
   deleteConnection(id: Int!): DeleteConnectionPayload! @cost(weight: "10")
+  addAllowedCardFolder(folder: String!): AllowedCardFoldersPayload!
+    @cost(weight: "10")
+  removeAllowedCardFolder(folder: String!): AllowedCardFoldersPayload!
+    @cost(weight: "10")
   checkConnection(connection: ConnectionToCheck!): ConnectionVerdict!
     @cost(weight: "10")
   startTrackerSignIn(connectionId: Int!): TrackerSignInPayload!
@@ -122,6 +127,15 @@ type AdditionalFieldsPayload {
   fields: [AdditionalField!]
   version: UUID
   refusal: ConnectionRefusal
+}
+
+type AllowedCardFolderRefusal {
+  message: String!
+}
+
+type AllowedCardFoldersPayload {
+  folders: [String!]!
+  refusal: AllowedCardFolderRefusal
 }
 
 type Backtest {

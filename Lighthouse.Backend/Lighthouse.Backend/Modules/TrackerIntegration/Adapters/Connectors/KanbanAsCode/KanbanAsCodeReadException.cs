@@ -5,12 +5,14 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode
 {
     /// <summary>
-    /// A card repository could not be read. It is thrown rather than answering fewer files, because a refresh removes what it does
+    /// A card repository or a folder with cards could not be read. It is thrown rather than answering fewer files, because a refresh removes what it does
     /// not find. Every message is written here: what a server says may hold a secret, so it is never repeated.
     /// </summary>
     public sealed class KanbanAsCodeReadException : WorkTrackingReadException
     {
         private const string TheWayOut = "If the cards share the repository with other files, keep them on a branch of their own and name that branch in the connection.";
+
+        private const string TheSmallerFolder = "Choose the folder that holds only the cards.";
 
         // The box of the unit's form in which its workflow file is entered.
         private const string PathField = "DataRetrievalValue";
@@ -62,11 +64,22 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         public static KanbanAsCodeReadException NoSuchBranch(string branch)
             => new("no_such_branch", $"There is no branch '{branch}' in this repository.");
 
-        public static KanbanAsCodeReadException NoWorkflowFile()
-            => new("no_workflow_file", "No workflow file found in this repository.");
+        /// <param name="sentence">Why the folder on this machine may not or cannot be read.</param>
+        public static KanbanAsCodeReadException FolderRefused(string sentence) => new("folder_not_readable", sentence);
 
-        public static KanbanAsCodeReadException NoPathEntered()
-            => new("no_workflow_file_chosen", "Enter the path of a workflow file in the repository, for example features/workflow.md.", PathField);
+        public static KanbanAsCodeReadException FolderTookTooLong()
+            => new("too_slow", $"Reading the folder took too long, so Lighthouse stopped. {TheSmallerFolder}");
+
+        public static KanbanAsCodeReadException FolderTooLarge()
+            => new("too_large", $"Reading the folder needs too much memory, so Lighthouse stopped. {TheSmallerFolder}");
+
+        /// <param name="place">What the connection reads: a repository or a folder.</param>
+        public static KanbanAsCodeReadException NoWorkflowFile(string place)
+            => new("no_workflow_file", $"No workflow file found in this {place}.");
+
+        /// <param name="place">What the connection reads: a repository or a folder.</param>
+        public static KanbanAsCodeReadException NoPathEntered(string place)
+            => new("no_workflow_file_chosen", $"Enter the path of a workflow file in the {place}, for example features/workflow.md.", PathField);
 
         public static KanbanAsCodeReadException WorkflowFileRefused(string reason) => new("workflow_file_refused", reason);
 

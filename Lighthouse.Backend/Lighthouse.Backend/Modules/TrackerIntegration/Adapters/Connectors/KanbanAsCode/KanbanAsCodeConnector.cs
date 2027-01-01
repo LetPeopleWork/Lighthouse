@@ -9,8 +9,8 @@ using Lighthouse.Backend.Platform.Encryption;
 namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode
 {
     /// <summary>
-    /// Reads work from a git repository that keeps one markdown file per item. It only reads: nothing is ever written to the
-    /// repository.
+    /// Reads work from a git repository or a folder that keeps one markdown file per item. It only reads: nothing is ever
+    /// written there.
     /// </summary>
     public sealed class KanbanAsCodeConnector(ICardRepositoryReader repositories, ICardFolderReader folders, AllowedCardFolders allowedFolders, ICryptoService cryptoService) : IKanbanAsCodeWorkTrackingConnector, IFeatureSource, IUnreadableItemSource
     {
@@ -33,7 +33,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         public Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection) => VerdictOf(async () =>
         {
             var (_, workflows) = await Read(connection, CancellationToken.None);
-            _ = UsableIn(workflows);
+            _ = UsableIn(workflows, connection);
         });
 
         public Task<ConnectionValidationResult> ValidateTeamSettings(TeamOnItsConnection team) => VerdictOf(() => FolderOf(team, CancellationToken.None));
@@ -44,7 +44,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         public async Task<IEnumerable<Board>> GetBoards(WorkTrackingSystemConnection workTrackingSystemConnection)
         {
             var (_, workflows) = await Read(workTrackingSystemConnection, CancellationToken.None);
-            return UsableIn(workflows).Select(file => new Board { Id = file.Path, Name = $"{file.Path} ({file.Key})" });
+            return UsableIn(workflows, workTrackingSystemConnection).Select(file => new Board { Id = file.Path, Name = $"{file.Path} ({file.Key})" });
         }
 
         public async Task<BoardInformation> GetBoardInformation(WorkTrackingSystemConnection workTrackingSystemConnection, string boardId)
@@ -78,7 +78,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         {
             if (string.IsNullOrWhiteSpace(unit.Unit.DataRetrievalValue))
             {
-                throw KanbanAsCodeReadException.NoPathEntered();
+                throw KanbanAsCodeReadException.NoPathEntered(PlaceOf(unit.Connection));
             }
 
             var (markdownFiles, workflows) = await Read(unit.Connection, cancellationToken);
@@ -104,11 +104,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             }
         }
 
-        private static IReadOnlyList<WorkflowFile> UsableIn(WorkflowFiles workflows) => workflows switch
+        private static IReadOnlyList<WorkflowFile> UsableIn(WorkflowFiles workflows, WorkTrackingSystemConnection connection) => workflows switch
         {
             { Usable.Count: > 0 } => workflows.Usable,
             { Mistakes.Count: > 0 } => throw KanbanAsCodeReadException.WorkflowFileRefused(string.Join(" ", workflows.Mistakes)),
-            _ => throw KanbanAsCodeReadException.NoWorkflowFile(),
+            _ => throw KanbanAsCodeReadException.NoWorkflowFile(PlaceOf(connection)),
         };
 
         private static WorkflowFile TheFileAt(string path, WorkflowFiles workflows) => workflows.At(path) switch
@@ -118,18 +118,30 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             var other => throw new UnreachableException($"No answer is written for {other}."),
         };
 
-        private async Task<(IReadOnlyList<CardFile> MarkdownFiles, WorkflowFiles Workflows)> Read(WorkTrackingSystemConnection connection, CancellationToken cancellationToken)
-        {
-            if (connection.AuthenticationMethodKey == AuthenticationMethodKeys.KanbanAsCodeFolder)
-            {
-                throw new NotImplementedException($"A folder is neither judged by {allowedFolders} nor read by {folders} yet.");
-            }
+        private Task<(IReadOnlyList<CardFile> MarkdownFiles, WorkflowFiles Workflows)> Read(WorkTrackingSystemConnection connection, CancellationToken cancellationToken)
+            => IsAFolder(connection) ? ReadTheFolder(connection, cancellationToken) : ReadTheRepository(connection, cancellationToken);
 
+        private async Task<(IReadOnlyList<CardFile> MarkdownFiles, WorkflowFiles Workflows)> ReadTheRepository(WorkTrackingSystemConnection connection, CancellationToken cancellationToken)
+        {
             var branch = ValueOf(connection, CardRepositoryOptionNames.Branch).Trim();
             var address = CardRepositoryAddress.From(ValueOf(connection, CardRepositoryOptionNames.Address), TokenOf(connection));
-            var files = await repositories.ReadAsync(address, branch, cancellationToken);
-            return (files.MarkdownFiles, WorkflowFiles.From(files.MarkdownFiles, branch));
+            return WithItsWorkflows(await repositories.ReadAsync(address, branch, cancellationToken), branch);
         }
+
+        private async Task<(IReadOnlyList<CardFile> MarkdownFiles, WorkflowFiles Workflows)> ReadTheFolder(WorkTrackingSystemConnection connection, CancellationToken cancellationToken)
+            => await allowedFolders.Judge(ValueOf(connection, CardRepositoryOptionNames.Folder), cancellationToken) switch
+            {
+                AllowedFolderVerdict.Allowed allowed => WithItsWorkflows(new CardRepositoryFiles(await folders.ReadAsync(allowed.Folder, cancellationToken)), branch: null),
+                AllowedFolderVerdict.Refused refused => throw KanbanAsCodeReadException.FolderRefused(refused.Message),
+                var other => throw new UnreachableException($"No answer is written for {other}."),
+            };
+
+        private static (IReadOnlyList<CardFile> MarkdownFiles, WorkflowFiles Workflows) WithItsWorkflows(CardRepositoryFiles files, string? branch)
+            => (files.MarkdownFiles, WorkflowFiles.From(files.MarkdownFiles, branch));
+
+        private static bool IsAFolder(WorkTrackingSystemConnection connection) => connection.AuthenticationMethodKey == AuthenticationMethodKeys.KanbanAsCodeFolder;
+
+        private static string PlaceOf(WorkTrackingSystemConnection connection) => IsAFolder(connection) ? "folder" : "repository";
 
         // A token left over from another way to sign in must not travel with a connection that says it has none.
         private string? TokenOf(WorkTrackingSystemConnection connection)

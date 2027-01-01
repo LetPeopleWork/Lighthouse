@@ -40,7 +40,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
         }
 
         private static string NameOf(WorkTrackingSystems tracker)
-            => tracker == WorkTrackingSystems.KanbanAsCode ? "Kanban as Code (git Repo)" : tracker.ToString();
+            => tracker == WorkTrackingSystems.KanbanAsCode ? "Kanban as Code (Folder or git)" : tracker.ToString();
 
         public WorkTrackingSystemConnection CreateDemoConnection(AdditionalFieldDefinition estimationField)
         {
@@ -335,6 +335,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
                     Key = CardRepositoryOptionNames.AccessToken,
                     Value = string.Empty,
                     IsSecret = true,
+                    IsOptional = false,
+                },
+
+                new WorkTrackingSystemConnectionOption
+                {
+                    Key = CardRepositoryOptionNames.Folder,
+                    Value = string.Empty,
+                    IsSecret = false,
                     IsOptional = false,
                 }
             ];

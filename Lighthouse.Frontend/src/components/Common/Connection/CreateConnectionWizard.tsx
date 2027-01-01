@@ -34,6 +34,8 @@ import ActionButton from "../ActionButton/ActionButton";
 import AuthMethodDropdown from "../Connections/AuthMethodDropdown";
 import CouldNotLoad from "../CouldNotLoad/CouldNotLoad";
 import LoadingAnimation from "../LoadingAnimation/LoadingAnimation";
+import AllowedFolderFields from "./AllowedFolderFields";
+import { isFolderField } from "./allowedFolderPath";
 import {
 	CONNECTION_COPY,
 	type ConnectionStage,
@@ -503,19 +505,29 @@ const CreateConnectionWizard: React.FC<CreateConnectionWizardProps> = ({
 				{showSecretHandlingNotice && <SecretHandlingNotice />}
 
 				{showSchemaAuthFields &&
-					authOptions.map((option) => (
-						<TextField
-							key={option.key}
-							label={nameOfField(selectedAuthMethod, option.key)}
-							placeholder={placeholderOf(option.key)}
-							type={option.isSecret ? "password" : "text"}
-							fullWidth
-							value={option.value}
-							onChange={(e) =>
-								handleAuthOptionChange(option.key, e.target.value)
-							}
-						/>
-					))}
+					authOptions.map((option) =>
+						isFolderField(option.key) ? (
+							<AllowedFolderFields
+								key={option.key}
+								path={option.value}
+								onPathChange={(path) =>
+									handleAuthOptionChange(option.key, path)
+								}
+							/>
+						) : (
+							<TextField
+								key={option.key}
+								label={nameOfField(selectedAuthMethod, option.key)}
+								placeholder={placeholderOf(option.key)}
+								type={option.isSecret ? "password" : "text"}
+								fullWidth
+								value={option.value}
+								onChange={(e) =>
+									handleAuthOptionChange(option.key, e.target.value)
+								}
+							/>
+						),
+					)}
 
 				{showOAuthFields && (
 					<TextField

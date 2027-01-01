@@ -14,6 +14,8 @@ import { useRef, useState } from "react";
 
 interface ItemListManagerProps {
 	title: string;
+	/** What the input asks for, where "New" and the title do not say enough. */
+	inputLabel?: string;
 	items: string[];
 	onAddItem: (item: string) => void;
 	onRemoveItem: (item: string) => void;
@@ -28,6 +30,7 @@ interface ItemListManagerProps {
 
 const ItemListManager: React.FC<ItemListManagerProps> = ({
 	title,
+	inputLabel = `New ${title}`,
 	items,
 	onAddItem,
 	onRemoveItem,
@@ -179,7 +182,7 @@ const ItemListManager: React.FC<ItemListManagerProps> = ({
 							renderInput={(params) => (
 								<TextField
 									{...params}
-									label={`New ${title}`}
+									label={inputLabel}
 									disabled={disabled}
 									fullWidth
 									margin="normal"
@@ -227,7 +230,7 @@ const ItemListManager: React.FC<ItemListManagerProps> = ({
 				) : (
 					<>
 						<TextField
-							label={`New ${title}`}
+							label={inputLabel}
 							disabled={disabled}
 							fullWidth
 							margin="normal"

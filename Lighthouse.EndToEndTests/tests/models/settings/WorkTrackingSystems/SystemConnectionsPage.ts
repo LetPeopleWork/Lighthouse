@@ -18,6 +18,38 @@ export class SystemConnectionsPage {
 		return this.panel.getByRole("row");
 	}
 
+	/** The folders Lighthouse may read, below the connections. */
+	get allowedFolders(): Locator {
+		return this.page.getByTestId("allowed-folders");
+	}
+
+	get newAllowedFolder(): Locator {
+		return this.allowedFolders.getByRole("textbox", {
+			name: "Full path of a folder, for example /storage/repos",
+		});
+	}
+
+	get allowedFolderEntries(): Locator {
+		return this.allowedFolders.getByRole("button");
+	}
+
+	/** Why the last folder was not accepted. */
+	get allowedFolderRefusal(): Locator {
+		return this.allowedFolders.getByRole("alert");
+	}
+
+	async allowFolder(folder: string): Promise<void> {
+		await this.newAllowedFolder.fill(folder);
+		await this.newAllowedFolder.press("Enter");
+	}
+
+	/** With the keyboard, because the icon that removes an entry has no name of its own. */
+	async removeAllowedFolder(folder: string): Promise<void> {
+		await this.allowedFolderEntries
+			.filter({ has: this.page.getByText(folder, { exact: true }) })
+			.press("Delete");
+	}
+
 	get deleteDialog(): Locator {
 		return this.page.getByRole("dialog");
 	}

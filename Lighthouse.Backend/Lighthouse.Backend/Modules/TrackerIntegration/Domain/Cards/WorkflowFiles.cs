@@ -8,11 +8,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
     {
         private readonly HashSet<string> paths;
 
-        private readonly string branch;
+        private readonly string? branch;
 
         private readonly Dictionary<string, WorkflowFileVerdict> verdicts;
 
-        private WorkflowFiles(IEnumerable<string> paths, string branch, Dictionary<string, WorkflowFileVerdict> verdicts)
+        private WorkflowFiles(IEnumerable<string> paths, string? branch, Dictionary<string, WorkflowFileVerdict> verdicts)
         {
             this.paths = new HashSet<string>(paths, StringComparer.Ordinal);
             this.branch = branch;
@@ -32,8 +32,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
         public IReadOnlyList<string> Mistakes { get; }
 
         /// <summary>
-        /// Takes every Markdown file of the repository, together with the branch of the connection, which is empty for the
-        /// default branch.
+        /// Takes every Markdown file of the repository or folder, together with the branch of the connection, which is empty for
+        /// the default branch and null for a folder.
         /// </summary>
         public static WorkflowFiles From(IReadOnlyCollection<CardFile> markdownFiles, string? branch)
         {
@@ -51,8 +51,10 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
                 }
             }
 
-            return new WorkflowFiles(markdownFiles.Select(file => file.Path), branch ?? throw new NotImplementedException("A folder has no branch, and its sentences are not written yet."), verdicts);
+            return new WorkflowFiles(markdownFiles.Select(file => file.Path), branch, verdicts);
         }
+
+        private string WhereItWasLookedFor => branch is null ? "in this folder" : $"on {CardSources.NameOf(branch)} of this repository";
 
         /// <summary>The path a person entered, without spaces around it and without a <c>/</c> at its start.</summary>
         public static string PathIn(string entered) => entered.Trim().TrimStart('/');
@@ -72,8 +74,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
                 return WorkflowFile.NotAWorkflowFile(path);
             }
 
-            var read = branch.Length == 0 ? "the default branch" : $"the branch {Quoted.Text(branch)}";
-            return new WorkflowFileVerdict.Refused($"There is no file {path} on {read} of this repository.");
+            return new WorkflowFileVerdict.Refused($"There is no file {path} {WhereItWasLookedFor}.");
         }
     }
 }

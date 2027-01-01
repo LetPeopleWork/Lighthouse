@@ -5,7 +5,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
     {
         private const string FolderWithoutSources = "cards";
 
-        public static IReadOnlyList<string> FoldersOf(HeaderValue? sources, string folderOfTheWorkflow, string branch, List<string> problems)
+        public static IReadOnlyList<string> FoldersOf(HeaderValue? sources, string folderOfTheWorkflow, string? branch, List<string> problems)
         {
             if (sources is null)
             {
@@ -22,27 +22,30 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
             foreach (var source in entries.Values.Cast<HeaderValue.Fields>())
             {
                 CheckThatItIsConnected(source, branch, problems);
-                folders.AddRange(FoldersOf(source, folderOfTheWorkflow, problems));
+                folders.AddRange(FoldersOf(source, folderOfTheWorkflow, branch is null ? "the connected folder" : "the repository", problems));
             }
 
             return [.. folders.Distinct(StringComparer.Ordinal)];
         }
 
-        private static void CheckThatItIsConnected(HeaderValue.Fields source, string branch, List<string> problems)
+        /// <summary>What a sentence calls the branch that is read.</summary>
+        public static string NameOf(string branch) => branch.Length == 0 ? "the default branch" : $"the branch {Quoted.Text(branch)}";
+
+        private static void CheckThatItIsConnected(HeaderValue.Fields source, string? branch, List<string> problems)
         {
             if (source.ValueOf("repo") is { } repository)
             {
-                problems.Add($"it keeps cards in the repository {Quoted.Text(repository.AsTyped)}, and Lighthouse reads only the connected one, without `repo`");
+                problems.Add($"it keeps cards in the repository {Quoted.Text(repository.AsTyped)}, and Lighthouse reads only {(branch is null ? "the connected folder" : "the connected one")}, without `repo`");
             }
 
-            if (source.ValueOf("branch")?.AsTyped is { } named && named != branch)
+            // A folder has no branch, so a branch the file names says nothing there.
+            if (branch is not null && source.ValueOf("branch")?.AsTyped is { } named && named != branch)
             {
-                var read = branch.Length == 0 ? "the default branch" : $"the branch {Quoted.Text(branch)}";
-                problems.Add($"it keeps cards on the branch {Quoted.Text(named)}, and the connection reads {read}");
+                problems.Add($"it keeps cards on the branch {Quoted.Text(named)}, and the connection reads {NameOf(branch)}");
             }
         }
 
-        private static List<string> FoldersOf(HeaderValue.Fields source, string folderOfTheWorkflow, List<string> problems)
+        private static List<string> FoldersOf(HeaderValue.Fields source, string folderOfTheWorkflow, string place, List<string> problems)
         {
             if (!source.Values.TryGetValue("paths", out var paths))
             {
@@ -64,14 +67,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
                 }
                 else
                 {
-                    problems.Add($"the folder {Quoted.Text(written)} is outside the repository");
+                    problems.Add($"the folder {Quoted.Text(written)} is outside {place}");
                 }
             }
 
             return folders;
         }
 
-        /// <summary>The folder a path means when it starts at the workflow file, or nothing when it leaves the repository.</summary>
+        /// <summary>The folder a path means when it starts at the workflow file, or nothing when it leaves the repository or the connected folder.</summary>
         private static string? Below(string start, string path)
         {
             if (path.StartsWith('/'))

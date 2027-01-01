@@ -6,6 +6,8 @@ import type {
 	WorkItemRights,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import type { IWorkTrackingSystemOption } from "../../../models/WorkTracking/WorkTrackingSystemOption";
+import AllowedFolderFields from "./AllowedFolderFields";
+import { isFolderField } from "./allowedFolderPath";
 import {
 	describeGrantedRights,
 	fieldOfAddressNote,
@@ -50,6 +52,16 @@ const ConnectionAuthSection: React.FC<ConnectionAuthSectionProps> = ({
 			</Typography>
 			<Grid container spacing={2}>
 				{authOptions.map((option) => {
+					if (isFolderField(option.key)) {
+						return (
+							<Grid size={{ xs: 12 }} key={option.key}>
+								<AllowedFolderFields
+									path={option.value}
+									onPathChange={(path) => onOptionChange(option, path)}
+								/>
+							</Grid>
+						);
+					}
 					const locked =
 						lockOAuthField && !isAddressField(selectedAuthMethod, option.key);
 					return (
