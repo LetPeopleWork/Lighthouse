@@ -1,6 +1,11 @@
 {
   "commands": [
     {
+      "name": "words-of-levels-show",
+      "path": "Scripts/examine/bin/words-of-levels-show",
+      "timeout": 1800
+    },
+    {
       "name": "architecture-rules",
       "path": "Scripts/examine/bin/architecture-rules",
       "timeout": 1800

@@ -30,6 +30,14 @@ export class RbacSettingsPage {
 		await this.rbacStatusIndicator.waitFor({ state: "visible" });
 	}
 
+	/** Turns on that everyone signed in can view everything, up to its question, and leaves that open. */
+	async openEveryoneSignedInQuestion(): Promise<void> {
+		await this.page
+			.getByRole("switch", { name: "Everyone signed in can view everything" })
+			.click();
+		await this.page.getByRole("dialog").waitFor();
+	}
+
 	// -------------------------------------------------------------------------
 	// Bootstrap
 	// -------------------------------------------------------------------------

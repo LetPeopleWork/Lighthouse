@@ -2544,6 +2544,24 @@ python3 -B "$repo/Scripts/examine/items-below-show.py" "$repo" "\${1:-}" 2>&1
 EOF
 chmod +x "$out/items-below-show"
 
+cat > "$out/words-of-levels-show" <<EOF
+#!/usr/bin/env bash
+# Shows the texts that name a level, on a Lighthouse whose levels are Team, Portfolio and Strategy. It starts its own
+# server with its own database, prints what a person sees, judges nothing, and removes the server at the end.
+# Usage: words-of-levels-show <topic>   (each topic takes up to three minutes)
+#   one-unit, several-levels, one-level, slow-and-failing, check, refusals
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+export PATH="$node_bin:\$PATH"
+python3 -B "$repo/Scripts/examine/words-of-levels-show.py" "$repo" "\${1:-}" 2>&1
+EOF
+chmod +x "$out/words-of-levels-show"
+
 cat > "$out/report-sections-show" <<EOF
 #!/usr/bin/env bash
 # Works with the sections of Then & Now reports on a real Lighthouse (the numbers each shows, their order, and the notes

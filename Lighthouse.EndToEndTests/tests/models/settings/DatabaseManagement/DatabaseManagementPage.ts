@@ -144,6 +144,12 @@ export class DatabaseManagementPage {
 		return this.restoreCompleted.isVisible();
 	}
 
+	/** Opens the question before all data is deleted, and leaves it open. */
+	async openClearDialog(): Promise<void> {
+		await this.page.getByTestId("clear-button").click();
+		await this.page.getByTestId("confirm-clear-button").waitFor();
+	}
+
 	async clearDatabase(): Promise<void> {
 		await this.page.getByTestId("clear-button").click();
 		await this.page.getByTestId("confirm-clear-button").click();
