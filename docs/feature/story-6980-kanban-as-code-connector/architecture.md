@@ -2674,14 +2674,6 @@ Create
 One answer with items and unreadable cards; IIncrementalSource answers another question, what moved
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/LeafItemRead\.cs
-
-Create
-
-```text
-The answer of one read
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/UnreadableItem\.cs
 
 Create
@@ -3122,6 +3114,14 @@ Extend
 Asks for the sign-in methods
 ```
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/ItemRead\.cs
+
+Create
+
+```text
+The answer of one complete read: the items, which stored ones stay, which could not be read and which files are in doubt. No existing type holds these together.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AUnitShowsItsCardsTest\.cs
 
 #### Verification
@@ -3271,16 +3271,6 @@ CreateNew
 
 ```text
 One answer with items and unreadable cards; IIncrementalSource answers another question, what moved
-```
-
-LeafItemRead
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/LeafItemRead\.cs
-
-CreateNew
-
-```text
-The answer of one read
 ```
 
 UnreadableItem
@@ -3833,6 +3823,16 @@ Extend
 Asks for the sign-in methods
 ```
 
+ItemRead
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/ItemRead\.cs\:8
+
+CreateNew
+
+```text
+The answer of one complete read: the items, which stored ones stay, which could not be read and which files are in doubt. No existing type holds these together.
+```
+
 ##### Impact
 
 source
@@ -3893,16 +3893,6 @@ Changed
 
 ```text
 One answer with items and unreadable cards; IIncrementalSource answers another question, what moved
-```
-
-source
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/LeafItemRead\.cs
-
-Changed
-
-```text
-The answer of one read
 ```
 
 source
@@ -4695,6 +4685,16 @@ UnchangedCompatible
 Offers the stored connections by their own highestPlace and does not read the list of trackers
 ```
 
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/ItemRead\.cs
+
+Changed
+
+```text
+The answer of one complete read: the items, which stored ones stay, which could not be read and which files are in doubt. No existing type holds these together.
+```
+
 ##### Agreement
 
 None.
@@ -4783,14 +4783,6 @@ Extend
 The same answer for a level above
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/UpperItemRead\.cs
-
-Create
-
-```text
-The answer of one read of a level above
-```
-
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/FeatureDownload\.cs
 
 Extend
@@ -4821,6 +4813,46 @@ Extend
 
 ```text
 The same answer as the backend gives, for the settings page before the connection is read.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/ItemRead\.cs
+
+Extend
+
+```text
+One answer for a unit on any level; only the kind of item differs, so the type takes it as a parameter.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/Cards\/CardFolder\.cs
+
+Extend
+
+```text
+A card that cannot be read keeps the item the unit holds and gives the unit no item it does not hold yet.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardItem\.cs
+
+Extend
+
+```text
+The same fields, states and dates for a unit on any level, in one place.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/RefreshFindingsReporter\.cs
+
+Extend
+
+```text
+The warning about what could not be read is the same on every level, so both downloads use this one.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/LeafItemDownload\.cs
+
+Extend
+
+```text
+Hands the warning to the shared reporter; what it stores is unchanged.
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/ALevelAboveShowsItsCardsTest\.cs
@@ -4909,16 +4941,6 @@ CreateNew
 The same answer for a level above. The file is made in S1
 ```
 
-UpperItemRead
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/UpperItemRead\.cs
-
-CreateNew
-
-```text
-The answer of one read of a level above
-```
-
 FeatureDownload
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/FeatureDownload\.cs\:8
@@ -4959,6 +4981,56 @@ Extend
 The same answer as the backend gives, for the settings page before the connection is read.
 ```
 
+ItemRead
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/ItemRead\.cs\:8
+
+Extend
+
+```text
+One answer for a unit on any level; only the kind of item differs, so the type takes it as a parameter.
+```
+
+CardFolder
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/Cards\/CardFolder\.cs\:7
+
+Extend
+
+```text
+A card that cannot be read keeps the item the unit holds and gives the unit no item it does not hold yet.
+```
+
+CardItem
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardItem\.cs\:9
+
+Extend
+
+```text
+The same fields, states and dates for a unit on any level, in one place.
+```
+
+RefreshFindingsReporter
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/RefreshFindingsReporter\.cs\:6
+
+Extend
+
+```text
+The warning about what could not be read is the same on every level, so both downloads use this one.
+```
+
+LeafItemDownload
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/LeafItemDownload\.cs\:8
+
+Extend
+
+```text
+Hands the warning to the shared reporter; what it stores is unchanged.
+```
+
 ##### Impact
 
 source
@@ -4989,16 +5061,6 @@ Changed
 
 ```text
 The same answer for a level above
-```
-
-source
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/UpperItemRead\.cs
-
-Changed
-
-```text
-The answer of one read of a level above
 ```
 
 source
@@ -5039,6 +5101,56 @@ Changed
 
 ```text
 The same answer as the backend gives, for the settings page before the connection is read.
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/ItemRead\.cs
+
+Changed
+
+```text
+One answer for a unit on any level; only the kind of item differs, so the type takes it as a parameter.
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/Cards\/CardFolder\.cs
+
+Changed
+
+```text
+A card that cannot be read keeps the item the unit holds and gives the unit no item it does not hold yet.
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardItem\.cs
+
+Changed
+
+```text
+The same fields, states and dates for a unit on any level, in one place.
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/RefreshFindingsReporter\.cs
+
+Changed
+
+```text
+The warning about what could not be read is the same on every level, so both downloads use this one.
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/WorkItems\/Application\/LeafItemDownload\.cs
+
+Changed
+
+```text
+Hands the warning to the shared reporter; what it stores is unchanged.
 ```
 
 ##### Agreement

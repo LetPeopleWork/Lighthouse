@@ -502,7 +502,7 @@
 "C": 6,
 "D": 12,
 "E": 16,
-"F": 798,
+"F": 804,
 "K": 10,
 "L": 12,
 "N": 25,
@@ -1863,12 +1863,6 @@
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/LeafItemRead.cs",
-"reason": "F241"
-},
-{
-"decision": "Changed",
-"kind": "source",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/UnreadableItem.cs",
 "reason": "F242"
 },
@@ -2339,6 +2333,12 @@
 "kind": "source",
 "locator": "Lighthouse.Frontend/src/hooks/useCreateWizard.ts",
 "reason": "F441"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/ItemRead.cs",
+"reason": "F799"
 }
 ],
 "reuse": [
@@ -2377,12 +2377,6 @@
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IUnreadableItemSource.cs",
 "reason": "F240",
 "symbol": "IUnreadableItemSource"
-},
-{
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/LeafItemRead.cs",
-"reason": "F241",
-"symbol": "LeafItemRead"
 },
 {
 "decision": "CreateNew",
@@ -2713,6 +2707,12 @@
 "locator": "Lighthouse.Frontend/src/modules/connections/reads/connectionQuery.ts:3",
 "reason": "F426",
 "symbol": "connectionQuery"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/ItemRead.cs:8",
+"reason": "F799",
+"symbol": "ItemRead"
 }
 ]
 },
@@ -2757,11 +2757,6 @@
 "change": "Create",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/IUnreadableItemSource.cs",
 "reason": "F240"
-},
-{
-"change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/LeafItemRead.cs",
-"reason": "F241"
 },
 {
 "change": "Create",
@@ -3037,6 +3032,11 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/modules/connections/reads/connectionQuery.ts",
 "reason": "F426"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/ItemRead.cs",
+"reason": "F799"
 }
 ],
 "verification": [
@@ -3078,12 +3078,6 @@
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/UpperItemRead.cs",
-"reason": "F206"
-},
-{
-"decision": "Changed",
-"kind": "source",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureDownload.cs",
 "reason": "F207"
 },
@@ -3104,6 +3098,36 @@
 "kind": "source",
 "locator": "Lighthouse.Frontend/src/models/Common/DataRetrievalSchemaDefaults.ts",
 "reason": "F795"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/ItemRead.cs",
+"reason": "F800"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardFolder.cs",
+"reason": "F801"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardItem.cs",
+"reason": "F802"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshFindingsReporter.cs",
+"reason": "F803"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/LeafItemDownload.cs",
+"reason": "F804"
 }
 ],
 "laws": [
@@ -3164,12 +3188,6 @@
 "symbol": "IUnreadableItemSource"
 },
 {
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/UpperItemRead.cs",
-"reason": "F206",
-"symbol": "UpperItemRead"
-},
-{
 "decision": "Extend",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureDownload.cs:8",
 "reason": "F207",
@@ -3192,6 +3210,36 @@
 "locator": "Lighthouse.Frontend/src/models/Common/DataRetrievalSchemaDefaults.ts:84",
 "reason": "F795",
 "symbol": "portfolioSchemas"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/ItemRead.cs:8",
+"reason": "F800",
+"symbol": "ItemRead"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardFolder.cs:7",
+"reason": "F801",
+"symbol": "CardFolder"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardItem.cs:9",
+"reason": "F802",
+"symbol": "CardItem"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshFindingsReporter.cs:6",
+"reason": "F803",
+"symbol": "RefreshFindingsReporter"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/LeafItemDownload.cs:8",
+"reason": "F804",
+"symbol": "LeafItemDownload"
 }
 ]
 },
@@ -3217,11 +3265,6 @@
 "reason": "F205"
 },
 {
-"change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/UpperItemRead.cs",
-"reason": "F206"
-},
-{
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/FeatureDownload.cs",
 "reason": "F207"
@@ -3240,6 +3283,31 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/models/Common/DataRetrievalSchemaDefaults.ts",
 "reason": "F795"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/ItemRead.cs",
+"reason": "F800"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardFolder.cs",
+"reason": "F801"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardItem.cs",
+"reason": "F802"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/RefreshFindingsReporter.cs",
+"reason": "F803"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/WorkItems/Application/LeafItemDownload.cs",
+"reason": "F804"
 }
 ],
 "verification": [
@@ -4222,7 +4290,6 @@
 "F203": "Reads the level above and the parents from the same commit",
 "F204": "Every place",
 "F205": "The same answer for a level above",
-"F206": "The answer of one read of a level above",
 "F207": "Keeps unreadable cards, as LeafItemDownload",
 "F208": "The picker on a level above",
 "F209": "Let a unit above read the workflow file of its level from the same repository, with cards below that name their parent, and refresh both.",
@@ -4247,7 +4314,6 @@
 "F239": "Reads the setting and the environment",
 "F24": "ConnectionMapping.UsesItemTypes is false for the tracker, as for Linear: every card of the workflow file counts. LevelReach is the leaf place in S1 and every place from S2.",
 "F240": "One answer with items and unreadable cards; IIncrementalSource answers another question, what moved",
-"F241": "The answer of one read",
 "F242": "An ID if there is one, and the reason",
 "F243": "Names of address, branch and token, beside the names of CSV",
 "F244": "Refuses an invalid card",
@@ -4804,8 +4870,14 @@
 "F796": "Built: the reference to LibGit2Sharp is removed from this list; the other packages stay.",
 "F797": "Built: the entries of LibGit2Sharp are removed from this list; nothing else in it changed for it.",
 "F798": "Built: the paragraph about libgit2 is removed with the library; the other notices stay.",
+"F799": "The answer of one complete read: the items, which stored ones stay, which could not be read and which files are in doubt. No existing type holds these together.",
 "F8": "A unit on a level above shows its cards linked to the cards below through their parent, with forecasts",
 "F80": "A broken file is skipped without a report",
+"F800": "One answer for a unit on any level; only the kind of item differs, so the type takes it as a parameter.",
+"F801": "A card that cannot be read keeps the item the unit holds and gives the unit no item it does not hold yet.",
+"F802": "The same fields, states and dates for a unit on any level, in one place.",
+"F803": "The warning about what could not be read is the same on every level, so both downloads use this one.",
+"F804": "Hands the warning to the shared reporter; what it stores is unchanged.",
 "F82": "Moves in time order over five states and any split of the states into to do, doing and done",
 "F83": "back to to do and started again",
 "F84": "done, doing, done",
