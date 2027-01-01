@@ -1,6 +1,5 @@
 import { graphql } from "../../../generated";
 import type { ITerminology } from "../../../models/Terminology";
-import { ApiError } from "../../../services/Api/ApiError";
 import { askGraphQl } from "../../../services/Api/askGraphQl";
 import { failWhenRefused } from "../refusedChange";
 
@@ -27,16 +26,9 @@ const saveTerminologyMutation = graphql(`
 	}
 `);
 
-export const readTerminology = async (): Promise<ITerminology[]> => {
-	const { terminology } = await askGraphQl(terminologyQuery, {});
-	if (!Array.isArray(terminology)) {
-		throw new ApiError(
-			"INVALID_RESPONSE",
-			"Received an unexpected response from the server.",
-		);
-	}
-	return [...terminology];
-};
+export const readTerminology = async (): Promise<ITerminology[]> => [
+	...(await askGraphQl(terminologyQuery, {})).terminology,
+];
 
 export const saveTerminology = async (
 	terms: readonly ITerminology[],
