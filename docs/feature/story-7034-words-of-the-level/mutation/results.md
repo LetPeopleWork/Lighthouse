@@ -129,3 +129,27 @@ run because they are slow. The other whole files are at 75 % or more, and no ope
   is pinned word for word by `RefusalsNameNoUnitTest`, `JiraBoardQueryAssemblyTest` or `TeamsControllerTest`.
 - Sentences held in a constant produce no mutant: `ConnectionInUsePolicy`, `ServiceNowBoardVerdict` and the two shared sentences of
   `ConnectionValidationResult`. The same tests pin them.
+
+## S5 (2027-01-01, frontend on e6459cf82, backend on 5b80fc862)
+
+| Scope | Score | Tested | Killed | Survived | No coverage |
+|---|---|---|---|---|---|
+| Frontend: the lines S5 and the later fix to the move menu changed | **100 %** | 62 | 62 | 0 | 0 |
+| Backend: the lines S5 changed, in the seven mutated files | **100 %** | 8 | 8 | 0 | 0 |
+| Backend: the seven whole files | 62.5 % | 64 | 40 | 10 | 14 |
+
+Configs: `stryker.7034-s5.frontend.json` with `vitest.stryker.s5.mutation.ts`, `stryker.7034-s5.backend.json` (3 min 47 s). The first frontend run scored
+89.6 % (43 of 48) in 5 min. The second run reported one survivor, the empty usage in `ConnectionAdditionalFields`, out of its incremental file: the
+code it depends on had changed in another file. Broken by hand, five tests of that page fail, so it counts as killed.
+
+All open backend mutants are in older code of files S5 only touches: the connection DTO, the two repositories and the follower counts. Many are
+"no coverage" because this run selects only the tests of S5.
+
+### Closed by this pass
+
+- A connection is used when the server names any level for it. The second check on the count was not needed and is gone.
+- No unit is named while the levels are not read, even when only leaf units are counted.
+
+### Not mutated
+
+- `unitWords.enforcement.test.ts` is left out, because it reads the files Stryker has rewritten.
