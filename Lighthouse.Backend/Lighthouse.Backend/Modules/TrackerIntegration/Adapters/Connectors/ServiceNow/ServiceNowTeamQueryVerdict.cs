@@ -46,9 +46,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
             return ConnectionValidationResult.Failure(
                 "missing_work_item_types",
                 "No work item types are named, so nothing would be read. Enter them as work item types, using the system names ServiceNow stores — 'change_request', not 'Change Request'.",
-                // Stryker disable once String: a support-log restatement of the message above, which is
-                // what the flow coach acts on. Nothing branches on this line.
-                "The team named no work item types, and a ServiceNow read is always scoped to them.",
+                "No work item types were given, and a ServiceNow read is always scoped to them.",
                 KindsOfWorkFieldName);
         }
 
@@ -220,10 +218,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
             return ConnectionValidationResult.Failure(
                 "missing_query",
                 "No ServiceNow query is set. Enter the encoded query that selects the records, for example 'assignment_group.name=Service Desk^active=true'.",
-                // Stryker disable once String: a support-log restatement of the message above, which is
-                // what the flow coach acts on and what ATeamThatHasNotSaidWhichWorkIsTheirs_IsAskedForAQuery
-                // asserts. Nothing branches on this line.
-                "The team carries no ServiceNow query, and asking the Table API without one returns the whole table.",
+                "No ServiceNow query was given, and asking the Table API without one returns the whole table.",
                 QueryFieldName);
         }
 
