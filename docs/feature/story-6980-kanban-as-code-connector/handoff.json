@@ -574,7 +574,7 @@
 "C": 6,
 "D": 12,
 "E": 16,
-"F": 824,
+"F": 825,
 "K": 10,
 "L": 12,
 "N": 25,
@@ -3435,6 +3435,12 @@
 "kind": "source",
 "locator": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshFindingSentences.ts",
 "reason": "F53"
+},
+{
+"decision": "Changed",
+"kind": "schema",
+"locator": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F825"
 }
 ],
 "not_applicable": [
@@ -3479,6 +3485,12 @@
 "locator": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshFindingSentences.ts:75",
 "reason": "F53",
 "symbol": "ParentSourceMatchedNothing"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/openapi/v1.json:19585",
+"reason": "F825",
+"symbol": "RefreshFinding"
 }
 ]
 },
@@ -3515,6 +3527,11 @@
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshFindingSentences.ts",
 "reason": "F53"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F825"
 }
 ],
 "verification": [
@@ -4971,6 +4988,7 @@
 "F822": "All cards are counted. 20 are all named; of 23, 20 are named and the sentence ends with: and 3 more.",
 "F823": "A long list stays readable, and the user still sees how many cards are broken.",
 "F824": "A card in the middle of a long list is named wrongly.",
+"F825": "The description of the API follows the finding: one more kind, and a finding about cards names no setting.",
 "F83": "back to to do and started again",
 "F84": "done, doing, done",
 "F85": "to do straight to done",

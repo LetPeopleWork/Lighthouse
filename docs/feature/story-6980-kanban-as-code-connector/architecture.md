@@ -5335,6 +5335,14 @@ Extend
 The sentence of the sketch
 ```
 
+Lighthouse\.Backend\/openapi\/v1\.json
+
+Extend
+
+```text
+The description of the API follows the finding: one more kind, and a finding about cards names no setting.
+```
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/TheRefreshHistoryNamesUnreadableCardsTest\.cs
 
 #### Verification
@@ -5446,6 +5454,16 @@ Extend
 The sentence of the sketch
 ```
 
+RefreshFinding
+
+Lighthouse\.Backend\/openapi\/v1\.json\:19585
+
+Extend
+
+```text
+The description of the API follows the finding: one more kind, and a finding about cards names no setting.
+```
+
 ##### Impact
 
 source
@@ -5506,6 +5524,16 @@ Changed
 
 ```text
 The sentence of the sketch
+```
+
+schema
+
+Lighthouse\.Backend\/openapi\/v1\.json
+
+Changed
+
+```text
+The description of the API follows the finding: one more kind, and a finding about cards names no setting.
 ```
 
 ##### Agreement
