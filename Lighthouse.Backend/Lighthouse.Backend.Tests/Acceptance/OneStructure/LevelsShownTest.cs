@@ -12,6 +12,12 @@ using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 
+using Lighthouse.Backend.Modules.Licensing.Contracts;
+
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+using Moq;
+
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
     /// <summary>
@@ -38,6 +44,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             services.AddScoped<ITerminologyStore, TerminologyStore>();
             services.AddScoped<TerminologySeeder>();
             services.AddScoped<ITerminologyService, TerminologyService>();
+            services.AddScoped<SetUpLicence>();
+            services.TryAddSingleton(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
             services.AddOrganisationStructure();
         });
 

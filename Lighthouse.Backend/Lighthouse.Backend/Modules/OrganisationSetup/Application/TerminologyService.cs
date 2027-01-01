@@ -13,7 +13,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
     /// The structure store is optional only because some compositions register Terminology without the levels; there,
     /// and before the upgrade has built the levels, the eight words are Terminology's own rows, as before the upgrade.
     /// </remarks>
-    public class TerminologyService(ITerminologyStore store, IOrganisationStructureStore? structureStore = null) : ITerminologyService
+    public class TerminologyService(ITerminologyStore store, SetUpLicence license, IOrganisationStructureStore? structureStore = null) : ITerminologyService
     {
         public IEnumerable<TerminologyEntry> GetAll()
         {
@@ -26,6 +26,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
         public async Task<TerminologyUpdateOutcome> UpdateTerminology(IEnumerable<TerminologyEntry> terminology)
         {
+            if (!license.CoversPremiumChanges())
+            {
+                return new TerminologyUpdateOutcome.NotPremium();
+            }
+
             var entries = terminology.ToList();
             var structure = structureStore is null ? null : await structureStore.Load(CancellationToken.None);
             var keysNamingALevel = structure is null ? [] : entries.Select(entry => entry.Key).Where(TerminologyWords.NamesALevel).ToList();

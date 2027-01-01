@@ -1,7 +1,7 @@
-﻿using Lighthouse.Backend.Models.OptionalFeatures;
+﻿using System.Diagnostics;
+using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models.Authorization;
-using Lighthouse.Backend.Modules.Licensing.Application;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Microsoft.AspNetCore.Mvc;
@@ -12,11 +12,11 @@ namespace Lighthouse.Backend.API
     [Route("api/v1/[controller]")]
     [Route("api/latest/[controller]")]
     [ApiController]
+#pragma warning disable S6960 // Reading and switching are the two halves of the one settings resource this address serves.
     public class OptionalFeaturesController(
         IOptionalFeatureReader reader,
-        ILicenseService licenseService,
-        OptionalFeatureApplierRegistry applierRegistry,
-        ILogger<OptionalFeaturesController> logger) : ControllerBase
+        OptionalFeatureSwitching switching) : ControllerBase
+#pragma warning restore S6960
     {
         [SignedInOnly("Optional features decide what the interface shows to everybody; only a System Admin may switch them.")]
         [HttpGet]
@@ -44,31 +44,15 @@ namespace Lighthouse.Backend.API
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         public async Task<ActionResult<OptionalFeature>> UpdateOptionalFeature(string featureKey, [FromBody] OptionalFeature updatedFeature)
         {
-            // By key, not by Id: the store keys these rows by their key, so nothing generates the number
-            // and every row carries zero. Choosing a row by it matches all of them the moment there is
-            // more than one.
-            var feature = reader.FindByKey(featureKey);
+            var outcome = await switching.Switch(featureKey, updatedFeature.Enabled);
 
-            if (feature == null)
+            return outcome switch
             {
-                return NotFound();
-            }
-
-            if (feature.IsPremium && !licenseService.CanUsePremiumFeatures())
-            {
-                // Deliberately the same words the licence attribute answers with. This check needs the row
-                // being written, which an attribute cannot see, and a caller must not meet two different
-                // refusals for the one setting.
-                return StatusCode(StatusCodes.Status403Forbidden, "Access Denied: Premium Features Required");
-            }
-
-            var wasEnabled = feature.Enabled;
-
-            await applierRegistry.ApplierFor(feature.Key).ApplyAsync(feature, updatedFeature.Enabled);
-
-            logger.LogInformation("Optional feature {FeatureKey} switched from {WasEnabled} to {Enabled}", feature.Key, wasEnabled, feature.Enabled);
-
-            return Ok(feature);
+                OptionalFeatureSwitchOutcome.Switched switched => Ok(switched.Feature),
+                OptionalFeatureSwitchOutcome.NotFound => NotFound(),
+                OptionalFeatureSwitchOutcome.NotPremium => StatusCode(StatusCodes.Status403Forbidden, ILicenseService.PremiumRequired),
+                _ => throw new UnreachableException($"No answer is written for {outcome.GetType().Name}."),
+            };
         }
     }
 }

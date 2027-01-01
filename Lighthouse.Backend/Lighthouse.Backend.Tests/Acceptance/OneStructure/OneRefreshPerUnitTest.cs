@@ -35,6 +35,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
     /// <summary>
@@ -342,6 +344,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
                 services.AddScoped<ITerminologyStore, TerminologyStore>();
                 services.AddScoped<TerminologySeeder>();
                 services.AddScoped<ITerminologyService, TerminologyService>();
+                services.AddScoped<SetUpLicence>();
+                services.TryAddSingleton(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
                 services.AddScoped<IRuleEvaluator<Feature>, RuleEvaluator<Feature>>();
                 services.AddScoped<IRuleFieldProvider<Feature>, FeatureFieldProvider>();
                 services.AddScoped(_ => new Mock<IOAuthCredentialReader>().Object);

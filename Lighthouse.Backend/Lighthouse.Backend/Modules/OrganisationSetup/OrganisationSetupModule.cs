@@ -29,6 +29,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             serviceCollection.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.DefaultOptionalFeatureApplier>();
             serviceCollection.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.IOptionalFeatureApplier, Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.FeatureOrderingApplier>();
             serviceCollection.AddScoped<Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures.OptionalFeatureApplierRegistry>();
+            serviceCollection.AddScoped<SetUpLicence>();
+            serviceCollection.AddScoped<OptionalFeatureSwitching>();
+            serviceCollection.AddScoped<EveryUnitRefresh>();
             serviceCollection.AddScoped<IFeatureRankingService, FeatureRankingService>();
             serviceCollection.AddScoped<ITerminologyService, TerminologyService>();
             serviceCollection.AddScoped<ITerminologyStore, TerminologyStore>();

@@ -4,6 +4,8 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Moq;
 
+using Lighthouse.Backend.Modules.Licensing.Contracts;
+
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
 {
     /// <summary>Once the levels exist, the eight words that name them are read from the levels, and Terminology refuses to change them.</summary>
@@ -41,7 +43,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             rows.Add(new TerminologyEntry { Id = 0, Key = "wip", Value = "Load", DefaultValue = "WIP" });
             rows[0].Value = " ";
 
-            var answered = new TerminologyService(store.Object, structureStore.Object).GetAll().ToList();
+            var answered = new TerminologyService(store.Object, new SetUpLicence(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures())), structureStore.Object).GetAll().ToList();
 
             using (Assert.EnterMultipleScope())
             {
@@ -59,7 +61,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         {
             TheLevelsAre(null);
 
-            var answered = new TerminologyService(store.Object, structureStore.Object).GetAll().ToList();
+            var answered = new TerminologyService(store.Object, new SetUpLicence(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures())), structureStore.Object).GetAll().ToList();
 
             Assert.That(answered.Select(entry => entry.Value), Is.EqualTo(TheEightKeys.Select(key => $"Row {key}")));
         }
@@ -69,7 +71,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         {
             TheLevelsAre(Levels());
 
-            var outcome = await new TerminologyService(store.Object, structureStore.Object).UpdateTerminology(
+            var outcome = await new TerminologyService(store.Object, new SetUpLicence(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures())), structureStore.Object).UpdateTerminology(
                 [new TerminologyEntry { Key = "features", Value = "Outcomes" }, new TerminologyEntry { Key = "wip", Value = "Load" }, new TerminologyEntry { Key = "team", Value = "Squad" }]);
 
             using (Assert.EnterMultipleScope())
@@ -87,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
         {
             TheLevelsAre(null);
 
-            var outcome = await new TerminologyService(store.Object, structureStore.Object).UpdateTerminology([new TerminologyEntry { Key = "team", Value = "Squad" }]);
+            var outcome = await new TerminologyService(store.Object, new SetUpLicence(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures())), structureStore.Object).UpdateTerminology([new TerminologyEntry { Key = "team", Value = "Squad" }]);
 
             using (Assert.EnterMultipleScope())
             {

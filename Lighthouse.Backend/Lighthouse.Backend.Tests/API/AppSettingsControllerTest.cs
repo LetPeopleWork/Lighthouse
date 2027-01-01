@@ -30,7 +30,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             levelFreshnessSettingsMock
                 .Setup(x => x.Save(LevelId.Team, 0, It.IsAny<CancellationToken>()))
-                .ReturnsAsync("At least 1 minute");
+                .ReturnsAsync(new FreshnessSaveOutcome.ValueRefused("At least 1 minute"));
             var subject = CreateSubject();
 
             var result = await subject.UpdateDataFreshness(new DataFreshnessDto { LevelId = 1, MaxAgeMinutes = 0 }, CancellationToken.None);
@@ -48,11 +48,25 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task A_freshness_value_for_a_missing_level_is_answered_with_400_and_where_the_levels_are_listed()
+        {
+            levelFreshnessSettingsMock
+                .Setup(x => x.Save(LevelId.FromNumber(3), 60, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new FreshnessSaveOutcome.LevelNotFound(LevelId.FromNumber(3)));
+            var subject = CreateSubject();
+
+            var result = await subject.UpdateDataFreshness(new DataFreshnessDto { LevelId = 3, MaxAgeMinutes = 60 }, CancellationToken.None);
+
+            Assert.That((result as BadRequestObjectResult)?.Value, Is.EqualTo("There is no level 3. Save the value for one of the levels the organisation has, as GET api/latest/appsettings/DataFreshness lists them."),
+                "REST names the address that lists the levels. A client needs it to send a level that exists.");
+        }
+
+        [Test]
         public async Task A_freshness_value_the_level_stores_is_answered_with_200()
         {
             levelFreshnessSettingsMock
                 .Setup(x => x.Save(LevelId.Team, 90, It.IsAny<CancellationToken>()))
-                .ReturnsAsync((string?)null);
+                .ReturnsAsync(new FreshnessSaveOutcome.Saved());
             var subject = CreateSubject();
 
             var result = await subject.UpdateDataFreshness(new DataFreshnessDto { LevelId = 1, MaxAgeMinutes = 90 }, CancellationToken.None);

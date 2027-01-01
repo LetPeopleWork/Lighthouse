@@ -18,23 +18,23 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure
             return levels.ToDictionary(level => level.Id, level => FreshnessOf(level).MaxAgeMinutes);
         }
 
-        public async Task<string?> Save(LevelId level, int maxAgeMinutes, CancellationToken cancellationToken)
+        public async Task<FreshnessSaveOutcome> Save(LevelId level, int maxAgeMinutes, CancellationToken cancellationToken)
         {
             if (DataFreshness.Create(maxAgeMinutes) is not FreshnessCreation.Created created)
             {
-                return DataFreshness.BelowOneMinute;
+                return new FreshnessSaveOutcome.ValueRefused(DataFreshness.BelowOneMinute);
             }
 
             var structure = await store.Load(cancellationToken);
             if (structure is null || structure.SetFreshness(level, created.Freshness) is FreshnessOutcome.LevelNotFound)
             {
-                return $"There is no level {level}. Save the value for one of the levels the organisation has, as GET api/latest/appsettings/DataFreshness lists them.";
+                return new FreshnessSaveOutcome.LevelNotFound(level);
             }
 
             await store.Save(structure, cancellationToken);
             loaded = structure;
             await domainEvents.PublishAsync(new LevelFreshnessChanged(level), cancellationToken);
-            return null;
+            return new FreshnessSaveOutcome.Saved();
         }
 
         public async Task<int> For(UnitId unit, CancellationToken cancellationToken)

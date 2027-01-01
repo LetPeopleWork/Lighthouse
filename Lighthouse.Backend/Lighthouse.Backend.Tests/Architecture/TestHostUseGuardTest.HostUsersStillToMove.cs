@@ -13,8 +13,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.ArchivedDeliveryReadStabilityIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.ArchivedDeliveryWriteRefusalIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.BehaviourSettings.Slice01PremiumRefusalTest",
-            "Lighthouse.Backend.Tests.API.Integration.BehaviourSettings.Slice02OneListOfSwitchesTest",
-            "Lighthouse.Backend.Tests.API.Integration.BehaviourSettings.Story6084HistoryFillAlwaysOnTest",
             "Lighthouse.Backend.Tests.API.Integration.BlackoutPeriodsControllerAuthorizationTests",
             "Lighthouse.Backend.Tests.API.Integration.BlockedItems.Slice02FeatureBlockedCaptureTest",
             "Lighthouse.Backend.Tests.API.Integration.BlockedItems.Slice05PredefinedFieldTest",

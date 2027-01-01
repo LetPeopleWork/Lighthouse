@@ -41,6 +41,8 @@ using Moq;
 using Serilog;
 using Serilog.Extensions.Logging;
 
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
 namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
 {
     /// <summary>
@@ -414,6 +416,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.WriteBackOnMapping
             services.AddScoped<ITerminologyStore, TerminologyStore>();
             services.AddScoped<TerminologySeeder>();
             services.AddScoped<ITerminologyService, TerminologyService>();
+            services.AddScoped<SetUpLicence>();
+            services.TryAddSingleton(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
             services.AddScoped<IRuleEvaluator<Feature>, RuleEvaluator<Feature>>();
             services.AddScoped<IRuleFieldProvider<Feature>, FeatureFieldProvider>();
             services.AddScoped(_ => Mock.Of<IOAuthCredentialReader>());

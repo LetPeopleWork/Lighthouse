@@ -23,6 +23,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 // The upgrade runs here on Postgres as well, in a container. The test tier guard knows a container fixture by this
 // namespace, so the fast loop leaves it out; the folder keeps it beside the other scenarios of the restructuring.
+using Lighthouse.Backend.Modules.Licensing.Contracts;
+
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+using Moq;
+
 namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructure
 {
     /// <summary>
@@ -341,6 +347,8 @@ namespace Lighthouse.Backend.Tests.Integration.Containers.Acceptance.OneStructur
                 services.AddScoped<ITerminologyStore, TerminologyStore>();
                 services.AddScoped<TerminologySeeder>();
                 services.AddScoped<ITerminologyService, TerminologyService>();
+                services.AddScoped<SetUpLicence>();
+                services.TryAddSingleton(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
                 services.AddScoped<IRepository<WorkTrackingSystemConnection>, WorkTrackingSystemConnectionRepository>();
                 services.AddScoped<IConnectionReader, ConnectionReader>();
                 services.AddScoped<IConnectionStore, ConnectionStore>();

@@ -118,6 +118,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.WorkItems.Application.Refresh.UnitRefreshEligibility",
             "Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure.LevelAddBack",
             "Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections.ConnectionLicence",
+            "Lighthouse.Backend.Modules.OrganisationSetup.Application.SetUpLicence",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.SaveWriteBackMappingsField",
             "Lighthouse.Backend.Modules.TrackerIntegration.Adapters.GraphQl.TrackerSignInFields",
         ];

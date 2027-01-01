@@ -2,6 +2,7 @@ using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -38,10 +39,11 @@ namespace Lighthouse.Backend.API
                 TerminologyUpdateOutcome.KeysNameALevel refused => this.RefusedWithCode(
                     StatusCodes.Status400BadRequest,
                     KeyOnLevelCode,
-                    $"The words {string.Join(", ", refused.Keys)} name a level, so Terminology does not change them; nothing of the request was saved.",
+                    refused.Sentence,
                     $"Remove {string.Join(", ", refused.Keys)} from the request and send it again. Rename a level with PUT api/latest/levels/{{level}}/names, "
                     + "or under Organization, Structure & terms."),
                 TerminologyUpdateOutcome.Updated => Ok(),
+                TerminologyUpdateOutcome.NotPremium => StatusCode(StatusCodes.Status403Forbidden, ILicenseService.PremiumRequired),
                 _ => throw new InvalidOperationException($"Updating Terminology answered {outcome}, which an update never answers."),
             };
         }

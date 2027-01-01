@@ -7,7 +7,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
     {
         Task<IReadOnlyDictionary<LevelId, int>> All(CancellationToken cancellationToken);
 
-        /// <returns>Why the value was refused, or null when it was stored.</returns>
-        Task<string?> Save(LevelId level, int maxAgeMinutes, CancellationToken cancellationToken);
+        Task<FreshnessSaveOutcome> Save(LevelId level, int maxAgeMinutes, CancellationToken cancellationToken);
     }
 }

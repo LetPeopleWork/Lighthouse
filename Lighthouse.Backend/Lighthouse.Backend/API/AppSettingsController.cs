@@ -1,4 +1,5 @@
-﻿using Lighthouse.Backend.API.DTO;
+﻿using System.Diagnostics;
+using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -38,8 +39,14 @@ namespace Lighthouse.Backend.API
         [RbacGuard]
         public async Task<ActionResult> UpdateDataFreshness(DataFreshnessDto freshness, CancellationToken cancellationToken)
         {
-            var refusal = await levelFreshnessSettings.Save(LevelId.FromNumber(freshness.LevelId), freshness.MaxAgeMinutes, cancellationToken);
-            return refusal is null ? Ok() : BadRequest(refusal);
+            var outcome = await levelFreshnessSettings.Save(LevelId.FromNumber(freshness.LevelId), freshness.MaxAgeMinutes, cancellationToken);
+            return outcome switch
+            {
+                FreshnessSaveOutcome.Saved => Ok(),
+                FreshnessSaveOutcome.ValueRefused refused => BadRequest(refused.Sentence),
+                FreshnessSaveOutcome.LevelNotFound notFound => BadRequest($"{notFound.Sentence}, as GET api/latest/appsettings/DataFreshness lists them."),
+                _ => throw new UnreachableException($"No answer is written for {outcome.GetType().Name}."),
+            };
         }
 
 

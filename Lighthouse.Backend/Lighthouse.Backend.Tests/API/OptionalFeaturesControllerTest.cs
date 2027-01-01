@@ -11,6 +11,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
 
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+
 namespace Lighthouse.Backend.Tests.API
 {
     public class OptionalFeaturesControllerTest
@@ -182,7 +184,9 @@ namespace Lighthouse.Backend.Tests.API
             // for real is what proves the controller reaches an applier at all rather than a stand-in.
             var registry = new OptionalFeatureApplierRegistry([], new DefaultOptionalFeatureApplier(storeMock.Object));
 
-            return new OptionalFeaturesController(readerMock.Object, licenseServiceMock.Object, registry, NullLogger<OptionalFeaturesController>.Instance);
+            var switching = new OptionalFeatureSwitching(readerMock.Object, new SetUpLicence(licenseServiceMock.Object), registry, NullLogger<OptionalFeatureSwitching>.Instance);
+
+            return new OptionalFeaturesController(readerMock.Object, switching);
         }
     }
 }

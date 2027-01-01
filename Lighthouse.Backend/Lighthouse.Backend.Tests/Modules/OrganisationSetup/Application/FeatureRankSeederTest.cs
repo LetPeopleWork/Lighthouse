@@ -46,6 +46,21 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             Assert.That(placed, Is.EqualTo(TheTrackersSequence).AsCollection);
         }
 
+        [Test]
+        public async Task SeedMissingRanks_KeepsAPlaceAlreadyChosen()
+        {
+            using var scope = harness.NewScope();
+            var context = scope.ServiceProvider.GetRequiredService<LighthouseAppContext>();
+            context.Features.Add(new Feature { ReferenceId = "F0", Name = "Moved to the top by hand", Order = "99", ManualRank = 1 });
+            await context.SaveChangesAsync();
+            var subject = CreateSubjectWhereThisInstanceOwnsTheOrder(scope.ServiceProvider.GetRequiredService<IManualFeatureOrder>());
+
+            await subject.SeedMissingRanks();
+
+            var kept = await context.Features.AsNoTracking().SingleAsync(feature => feature.ReferenceId == "F0");
+            Assert.That(kept.ManualRank, Is.EqualTo(1));
+        }
+
         private async Task GivenFeaturesAddedBackToFront()
         {
             using var scope = harness.NewScope();

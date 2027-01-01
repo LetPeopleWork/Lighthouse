@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Modules.Licensing.Adapters.Http
 
             if (RequirePremium)
             {
-                context.Result = new ObjectResult("Access Denied: Premium Features Required")
+                context.Result = new ObjectResult(ILicenseService.PremiumRequired)
                 {
                     StatusCode = StatusCodes.Status403Forbidden,
                 };

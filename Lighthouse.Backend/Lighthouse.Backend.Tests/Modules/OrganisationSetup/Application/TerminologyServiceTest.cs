@@ -3,6 +3,8 @@ using Moq;
 using System.Linq;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 
+using Lighthouse.Backend.Modules.Licensing.Contracts;
+
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
 {
     [TestFixture]
@@ -24,7 +26,7 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
             storeMock.Setup(store => store.FindByKey(It.IsAny<string>()))
                 .Returns((string key) => terminologyEntries.SingleOrDefault(entry => entry.Key == key));
 
-            terminologyService = new TerminologyService(storeMock.Object);
+            terminologyService = new TerminologyService(storeMock.Object, new SetUpLicence(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures())));
         }
 
         [Test]

@@ -19,6 +19,8 @@ using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
 namespace Lighthouse.Backend.Tests.Platform.DemoData
 {
     /// <summary>
@@ -143,6 +145,8 @@ namespace Lighthouse.Backend.Tests.Platform.DemoData
             services.AddScoped<ITerminologyStore, TerminologyStore>();
             services.AddScoped<TerminologySeeder>();
             services.AddScoped<ITerminologyService, TerminologyService>();
+            services.AddScoped<SetUpLicence>();
+            services.TryAddSingleton(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
             services.AddOrganisationStructure();
             services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
             services.AddSingleton(premium ? PortDoubles.PremiumLicence() : Mock.Of<ILicenseService>());

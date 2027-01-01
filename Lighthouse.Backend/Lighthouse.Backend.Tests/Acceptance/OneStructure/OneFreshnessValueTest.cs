@@ -295,7 +295,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
             {
                 teamsAskedBeforeTheLastSave = teams.Asked;
                 using var scope = harness.NewScope();
-                return await scope.ServiceProvider.GetRequiredService<ILevelFreshnessSettings>().Save(level, minutes, CancellationToken.None);
+                var outcome = await scope.ServiceProvider.GetRequiredService<ILevelFreshnessSettings>().Save(level, minutes, CancellationToken.None);
+                return outcome switch
+                {
+                    FreshnessSaveOutcome.Saved => null,
+                    FreshnessSaveOutcome.ValueRefused refused => refused.Sentence,
+                    _ => outcome.ToString(),
+                };
             }
 
             public async Task WhenTheAdminAddsALevelOnTop()

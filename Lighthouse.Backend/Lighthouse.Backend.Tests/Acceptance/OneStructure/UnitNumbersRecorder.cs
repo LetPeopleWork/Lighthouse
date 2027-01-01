@@ -41,6 +41,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 
+using Lighthouse.Backend.Modules.Licensing.Contracts;
+
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
 namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 {
     /// <summary>The installations whose numbers are recorded.</summary>
@@ -272,6 +276,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.OneStructure
 
             services.AddScoped<TerminologySeeder>();
             services.AddScoped<ITerminologyService, TerminologyService>();
+            services.AddScoped<SetUpLicence>();
+            services.TryAddSingleton(Mock.Of<ILicenseService>(licence => licence.CanUsePremiumFeatures()));
             services.AddScoped<IWorkTrackingSystemFactory, WorkTrackingSystemFactory>();
             services.AddScoped<IDemoDataFactory, DemoDataFactory>();
             services.AddDemoData();
