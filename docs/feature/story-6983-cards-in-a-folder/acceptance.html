@@ -690,13 +690,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P4</p>
 
-<pre><code>A folder below the chosen one cannot be listed.
+<pre><code>A folder below the chosen one may not be read.
 </code></pre>
 
-<pre><code>The whole read ends with a reason that names the folder.
+<pre><code>The whole read ends with the confirmed sentence about the missing right, which names that folder.
 </code></pre>
 
-<pre><code>Cards that could not be seen are not taken for deleted ones.
+<pre><code>The reason names the folder to repair, and cards that could not be seen are not taken for deleted ones.
 </code></pre>
 
 <h5>Disposition</h5>
@@ -705,7 +705,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs</p>
 
-<p>AFolderBelowThatCannotBeListed_EndsTheRead</p>
+<p>AFolderBelowThatCannotBeListed_EndsTheReadAndIsNamed</p>
 
 <p>None.</p>
 
@@ -1505,6 +1505,33 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h6>Obligations</h6>
 
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Two allowed folders lie inside each other. The outer one is chosen, and a path is typed that passes the name of the inner one.
+</code></pre>
+
+<pre><code>The outer folder stays chosen, and the full path is the outer one with what was typed.
+</code></pre>
+
+<pre><code>Typing a path never switches the chosen folder.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.test.tsx</p>
+
+<p>stays with the chosen allowed folder while the typed path passes another one</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h2>Expectations</h2>
 

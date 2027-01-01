@@ -596,15 +596,15 @@ None.
 P4
 
 ```text
-A folder below the chosen one cannot be listed.
+A folder below the chosen one may not be read.
 ```
 
 ```text
-The whole read ends with a reason that names the folder.
+The whole read ends with the confirmed sentence about the missing right, which names that folder.
 ```
 
 ```text
-Cards that could not be seen are not taken for deleted ones.
+The reason names the folder to repair, and cards that could not be seen are not taken for deleted ones.
 ```
 
 ##### Disposition
@@ -613,7 +613,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardFolderReaderTest\.cs
 
-AFolderBelowThatCannotBeListed\_EndsTheRead
+AFolderBelowThatCannotBeListed\_EndsTheReadAndIsNamed
 
 None.
 
@@ -1500,6 +1500,36 @@ None.
 
 ###### Obligations
 
+
+##### Covers
+
+P3
+
+```text
+Two allowed folders lie inside each other. The outer one is chosen, and a path is typed that passes the name of the inner one.
+```
+
+```text
+The outer folder stays chosen, and the full path is the outer one with what was typed.
+```
+
+```text
+Typing a path never switches the chosen folder.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/AllowedFolderFields\.test\.tsx
+
+stays with the chosen allowed folder while the typed path passes another one
+
+None.
+
+###### Obligations
+
+None.
 
 ## Expectations
 

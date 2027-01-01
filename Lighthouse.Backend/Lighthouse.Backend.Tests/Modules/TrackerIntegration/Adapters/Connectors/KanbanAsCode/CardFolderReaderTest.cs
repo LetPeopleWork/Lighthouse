@@ -106,13 +106,13 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        public void AFolderBelowThatCannotBeListed_EndsTheRead()
+        public void AFolderBelowThatCannotBeListed_EndsTheReadAndIsNamed()
         {
             disk.Write("workflow.md", AText).Write("cards/LH1-1.md", AText).TakeTheRightAway("cards");
 
             Assert.That(
                 () => Reader().ReadAsync(disk.At(), CancellationToken.None),
-                Throws.InstanceOf<WorkTrackingReadException>().With.Message.Contains(disk.At()));
+                Throws.InstanceOf<WorkTrackingReadException>().With.Message.EqualTo($"Lighthouse has no right to read the folder '{disk.At("cards")}'."));
         }
 
         [Test]

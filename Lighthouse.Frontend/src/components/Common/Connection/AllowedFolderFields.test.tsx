@@ -85,6 +85,23 @@ it("makes one path of the chosen allowed folder and what is typed behind it", as
 	thenTheSettingsAreLinked();
 });
 
+it("stays with the chosen allowed folder while the typed path passes another one", async () => {
+	const { user, onPathChange } = renderFields("", async () => [
+		"/storage",
+		"/storage/repos",
+	]);
+
+	await user.click(await theOpenChoice());
+	await user.click(screen.getByRole("option", { name: "/storage" }));
+	await user.type(
+		screen.getByRole("textbox", { name: /^Folder inside it/ }),
+		"repositories",
+	);
+
+	expect(onPathChange).toHaveBeenLastCalledWith("/storage/repositories");
+	expect(await allowedFolder()).toHaveTextContent(/^\/storage$/);
+});
+
 it("locks the choice while the list is on its way, and judges nothing before it is there", async () => {
 	let answer: (folders: string[]) => void = () => undefined;
 	renderFields(

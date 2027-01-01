@@ -317,12 +317,12 @@
 "obligations": [
 "L3/F108"
 ],
-"test": "AFolderBelowThatCannotBeListed_EndsTheRead",
+"test": "AFolderBelowThatCannotBeListed_EndsTheReadAndIsNamed",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs"
 },
-"expected": "F312",
-"stimulus": "F311",
-"user_result": "F313"
+"expected": "F398",
+"stimulus": "F397",
+"user_result": "F399"
 },
 {
 "covers": [
@@ -733,6 +733,19 @@
 "expected": "F395",
 "stimulus": "F394",
 "user_result": "F396"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "stays with the chosen allowed folder while the typed path passes another one",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.test.tsx"
+},
+"expected": "F401",
+"stimulus": "F400",
+"user_result": "F402"
 }
 ]
 },
@@ -741,7 +754,7 @@
 "C": 1,
 "D": 15,
 "E": 8,
-"F": 396,
+"F": 402,
 "K": 8,
 "L": 6,
 "P": 6,
@@ -2450,9 +2463,6 @@
 "F309": "It counts as not there.",
 "F31": "The constructor of KanbanAsCodeConnector becomes (ICardRepositoryReader repositories, ICardFolderReader folders, AllowedCardFolders allowedFolders, ICryptoService cryptoService). The way in of the connection, kanbanascode.folder, decides which reader is asked. Every read, also the check of a connection, the workflow picker and a refresh, asks AllowedCardFolders.Judge first.",
 "F310": "A card that was deleted does not stay as unreadable.",
-"F311": "A folder below the chosen one cannot be listed.",
-"F312": "The whole read ends with a reason that names the folder.",
-"F313": "Cards that could not be seen are not taken for deleted ones.",
 "F314": "Reading takes longer than allowed.",
 "F315": "The read stops with the confirmed sentence.",
 "F316": "A folder that is far too large says what to do.",
@@ -2544,8 +2554,14 @@
 "F394": "The committed schema is compared with the one the code builds.",
 "F395": "Both texts are equal.",
 "F396": "The pages ask only for what the server answers.",
+"F397": "A folder below the chosen one may not be read.",
+"F398": "The whole read ends with the confirmed sentence about the missing right, which names that folder.",
+"F399": "The reason names the folder to repair, and cards that could not be seen are not taken for deleted ones.",
 "F4": "A unit shows the cards as the files in the folder are now, also when they are not committed or when the folder has no git at all, with the same card handling as over https.",
 "F40": "Tests: the oracle and every backend test run at the service port or below, with temporary folders; no web host and no container. Rows with links are skipped with a message where the system gives no right to make one. CreateConnectionWizard.test.tsx is not extended.",
+"F400": "Two allowed folders lie inside each other. The outer one is chosen, and a path is typed that passes the name of the inner one.",
+"F401": "The outer folder stays chosen, and the full path is the outer one with what was typed.",
+"F402": "Typing a path never switches the chosen folder.",
 "F41": "No formal model and no model checker: a read keeps no state, and what a refresh keeps is modelled in F2 (docs/feature/epic-6427-kanban-as-code/f2-git-connector/models) and does not change. The rules F5-M1 to F5-M5 are proved by tests. The maintainer accepted the design with this reason.",
 "F42": "The tracker stays off in published builds (Preview:KanbanAsCode, D33): no docs page, screenshot, release note, website line or usage-data event in this slice.",
 "F43": "Lighthouse only reads. Nothing is written into the folder, and nothing is kept in memory between reads. Files are opened so that others can go on writing and deleting them.",
