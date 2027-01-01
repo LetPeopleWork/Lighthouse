@@ -113,7 +113,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(workItems.ToList(), Has.Count.GreaterThan(1));
+                Assert.That(workItems.Select(wi => wi.State), Is.All.EqualTo("Done"));
                 var workItem = workItems.Single(wi => wi.ReferenceId == "lig-5");
                 
                 Assert.That(workItem.Name, Is.EqualTo("Customize settings"));
