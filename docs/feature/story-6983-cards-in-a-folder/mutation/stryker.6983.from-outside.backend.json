@@ -1,0 +1,39 @@
+{
+  "allowed-slow-classes": [
+    "AUnitShowsTheCardsOfAFolderTest",
+    "CardRepositoriesAtThePortTest",
+    "CreatingCheckingAndEditingConnectionsOverGraphQlTest"
+  ],
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/OrganisationSetup/Application/AllowedFolders.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReader.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnector.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeReadException.cs",
+      "**/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFolderChangeFields.cs",
+      "**/Modules/TrackerIntegration/Application/AllowedCardFolders.cs",
+      "**/Modules/TrackerIntegration/Application/AuthenticationMethodSchema.cs",
+      "**/Modules/TrackerIntegration/Domain/Cards/CardSources.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.AUnitShowsTheCardsOfAFolderTest|FullyQualifiedName~.CardRepositoriesAtThePortTest|FullyQualifiedName~.CreatingCheckingAndEditingConnectionsOverGraphQlTest|FullyQualifiedName~.AllowedFoldersTest|FullyQualifiedName~.AllowedCardFoldersTest|FullyQualifiedName~.CardFolderReaderTest|FullyQualifiedName~.CardFolderReaderLimitsTest|FullyQualifiedName~.KanbanAsCodeConnectorTest|FullyQualifiedName~.KanbanAsCodeReadExceptionTest|FullyQualifiedName~.ReadAllowanceTest|FullyQualifiedName~.GitCardRepositoryReaderTest|FullyQualifiedName~.AuthenticationMethodSchemaTest|FullyQualifiedName~.WorkTrackingSystemFactoryTest|FullyQualifiedName~.CardSourcesTest|FullyQualifiedName~.CardTest|FullyQualifiedName~.CardDatesTest|FullyQualifiedName~.CardFolderTest|FullyQualifiedName~.CardFolderOrderTest|FullyQualifiedName~.WorkflowFileTest|FullyQualifiedName~.WorkflowFilesTest|FullyQualifiedName~.CheckerExampleFilesTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Dogfood",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}

@@ -9,6 +9,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
     [TestFixture]
     public class CardFolderReaderLimitsTest
     {
+        private const string AText = "---\nid: LH1-1\n---\n";
+
         private FolderOnDisk disk = null!;
 
         [SetUp]
@@ -59,6 +61,58 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             Assert.That(access, Is.EqualTo(new FolderAccess.NotReached()));
         }
+
+        /// <summary>A folder full of other files would otherwise grow without a limit, as no card is kept of them.</summary>
+        [Test]
+        public void TheWholePathOfAFileThatIsNoCard_CountsTowardsTheMemory()
+        {
+            disk.Write($"a/{new string('x', 200)}.txt", AText);
+
+            Assert.That(() => Reader(mostBytes: 600).ReadAsync(disk.At(), CancellationToken.None), Throws.InstanceOf<WorkTrackingReadException>());
+        }
+
+        [Test]
+        public void TheHeaderOfACard_CountsTowardsTheMemory()
+        {
+            disk.Write("LH1-1.md", $"---\nid: LH1-1\ntitle: {new string('x', 2000)}\n---\n");
+
+            Assert.That(() => Reader(mostBytes: 1000).ReadAsync(disk.At(), CancellationToken.None), Throws.InstanceOf<WorkTrackingReadException>());
+        }
+
+        /// <summary>A disk lists its files in any order. Which of two cards with one ID counts must not change with it.</summary>
+        [Test]
+        public async Task TheFiles_ComeInTheOrderOfTheirPaths()
+        {
+            disk.Write("b.md", AText).Write("c/a.md", AText).Write("a.md", AText).Write("Z.md", AText);
+
+            var files = await Reader(TimeSpan.FromMinutes(1)).ReadAsync(disk.At(), CancellationToken.None);
+
+            Assert.That(files.Select(file => file.Path), Is.EqualTo((string[])["Z.md", "a.md", "b.md", "c/a.md"]));
+        }
+
+        [Test]
+        public async Task AFileThatCannotBeRead_SaysWhy()
+        {
+            disk.Write("outside/LH1-9.md", AText).Write("cards/LH1-1.md", AText).AddLink("cards/LH1-2.md", "outside/LH1-9.md");
+            disk.MakeUnopenable("cards/LH1-1.md");
+
+            var files = await Reader(TimeSpan.FromMinutes(1)).ReadAsync(disk.At("cards"), CancellationToken.None);
+
+            Assert.That(files.Select(file => (file.Header as CardHeader.Unreadable)?.Reason), Is.EqualTo((string[])["Lighthouse could not open it", "a link, which Lighthouse does not follow"]));
+        }
+
+        [Test]
+        public async Task AFileAnotherProgramReads_IsReadAllTheSame()
+        {
+            disk.Write("LH1-1.md", AText);
+            await using var other = new FileStream(disk.At("LH1-1.md"), FileMode.Open, FileAccess.Read, FileShare.Read);
+
+            var files = await Reader(TimeSpan.FromMinutes(1)).ReadAsync(disk.At(), CancellationToken.None);
+
+            Assert.That(files.Single().Header, Is.InstanceOf<CardHeader.Readable>());
+        }
+
+        private static CardFolderReader Reader(long mostBytes) => new(CardRepositoryReadSettings.Default with { MostBytes = mostBytes }, TimeProvider.System);
 
         private static CardFolderReader Reader(TimeSpan longestTime) => new(CardRepositoryReadSettings.Default with { LongestTime = longestTime }, TimeProvider.System);
 
