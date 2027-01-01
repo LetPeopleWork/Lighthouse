@@ -94,6 +94,9 @@ bash .claude/scripts/update-card.sh <id> [<id> ...]
 - Never edit a card of an ADO item by hand, and never move one to make the two agree: the next run takes ADO's answer.
 - Where the two repositories are not checked out next to Lighthouse, it says so and there is nothing to do.
 - An Epic that the maintainer moved on the board reaches its card with the next run for one of its Stories.
+- To read the board from the cards, or for a card without an ADO item, use the skill `kanban-as-code`. It is not copied here: link
+  `kanban-as-code/skills/kanban-as-code` into `~/.claude/skills/`. Its steps for moving and creating cards do not apply to the cards
+  of ADO items.
 
 ## Triggers (apply proactively, not just on slash invocation)
 
@@ -152,15 +155,19 @@ Inputs: the current slice list (from `docs/feature/<name>/discuss/` or the equiv
 Steps:
 
 1. Re-pull the Epic's children via the WIQL in Op 1.
-2. Build a mapping `slice ↔ story`:
+2. Hold every slice against the definition of value of a Feature, in `features/workflow.md` of `lighthouse-backlog`: can a user, or the
+   maintainer for internal work, see and judge it on its own? Name each slice that does not pass, for example one that is only a
+   technical layer, and propose to join or cut it before any Story is created. It is a guideline: a slice may stay for a good
+   reason, and the reason is said. Without that repository, use the sentence above. DISCUSS stays the one place where an Epic is broken down.
+3. Build a mapping `slice ↔ story`:
    - Exact-title match first.
    - Then ask the user to disambiguate any near-matches with `AskUserQuestion` (single-select per pair: "this slice matches story X" / "create a new story" / "skip"). Don't fuzzy-map silently.
-3. Compute three lists:
+4. Compute three lists:
    - **To create**: slices with no matching Story. Each gets a Story (or Bug, if the slice is explicitly a regression fix — ask if unclear) with the slice's title and the slice's summary as description, parented to the Epic.
    - **To remove**: existing Stories that don't map to any slice **and are still `New`** (haven't been started). Active/Resolved/Done stories are *never* auto-removed — flag them and ask.
    - **To re-title / re-describe**: matched stories whose title/description has drifted from the slice. Show the diff, confirm before overwriting.
-4. For each list, run `AskUserQuestion` once with a multi-select so the user can drop entries. Do not loop one question per item.
-5. Execute the approved batch — loop sequentially, one CLI call per item:
+5. For each list, run `AskUserQuestion` once with a multi-select so the user can drop entries. Do not loop one question per item.
+6. Execute the approved batch — loop sequentially, one CLI call per item:
    - Create:
      ```bash
      new_id=$(az boards work-item create --type "User Story" \
@@ -177,7 +184,7 @@ Steps:
      ```bash
      az boards work-item update --id <story-id> --title "<new>" --description "<new>"
      ```
-6. Final report: `+N created / ~M updated / -K removed`. Include the new Story IDs so subsequent ops can reference them.
+7. Final report: `+N created / ~M updated / -K removed`. Include the new Story IDs so subsequent ops can reference them.
 
 ## Op 3 — Activate a Story (before starting work)
 

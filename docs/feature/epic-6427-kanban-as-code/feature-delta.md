@@ -112,6 +112,7 @@ Added by the maintainer on the same day:
 | D53 | (2027-01-01) **There is no `card` command.** An agent edits the card with the steps of the skill `kanban-as-code`, and the checker finds mistakes. This replaces DF1 and the command in the F3 design. |
 | D54 | (2027-01-01) `/ado-sync` is now called **`/board-sync`**. It changes the item in ADO first and then brings the card up to date with the backfill for that one item (D38). Older documents keep the old name. |
 | D55 | (2027-01-01) Keeping a repository locally is never an option of the https connection (adds to D48 and D49). Whoever wants it local uses a folder, Story #6983. |
+| D56 | (2027-01-01) **DISCUSS stays the place where an Epic is broken down** into Features, and nWave's design where a Feature is cut into slices. `/board-sync` holds each slice against the definition of value before it proposes a Story. The skill `break-down-work` is for teams without nWave, and for a quick look at an idea before DISCUSS. The skill `kanban-as-code` is linked, not copied. |
 
 ## Not tried yet, to try at the end of the Epic
 
