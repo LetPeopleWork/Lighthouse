@@ -256,11 +256,13 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Outcome</p>
 
-<p>A large repository can be kept as a local copy, so that later refreshes fetch only what is new</p>
+<p>Only the cards of a repository are downloaded, so a repository that also holds code, pictures or a long history is read quickly; units that read the same repository within a few minutes share one download, and a newer commit is always noticed</p>
 
 <h4>Amendment</h4>
 
-<p>None.</p>
+<p>The maintainer, 2027-01-01</p>
+
+<p>I wonder whether we should cache it for 5-15 min, if we have several units that need the same git repo. [...] of course it shoudl be checked if something is newer</p>
 
 <h2>Scope</h2>
 
@@ -350,7 +352,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h3>S5</h3>
 
-<p>With the local copy switched on, a second refresh of a large repository fetches only what is new</p>
+<p>Choosing a workflow file and refreshing a unit of a large repository download the file list and the Markdown files only, and show the same cards as before</p>
 
 <h4>Promises</h4>
 

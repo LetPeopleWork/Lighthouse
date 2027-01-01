@@ -189,7 +189,7 @@ manual check in `lighthouse-backlog`. PyYAML and the HTML library are the only d
 | F1-S2 | Adds the command, the hook, the CI and the skill around those rules. The checker names what is wrong with a broken card or workflow file. A commit in `lighthouse-backlog` is refused for it, CI fails for it, and an agent can repair it with the skill | M |
 | F1-S3 | All items are exported, with a report of what was left out. It deletes nothing yet | M |
 | F1-S4 | Repeated runs change only what changed in ADO, deletions included (DD5); a run with nothing to do makes no commit. The backfill refuses to run when ADO is no longer the source of truth (DD13) | S |
-| F1-S5 | Cards show the comments, images and attachments of their ADO item, without a link that needs ADO: links to ADO files in the text point to the downloaded copy. It starts by measuring the total size, because every refresh in Lighthouse downloads these files too (ADR-303). Above 50 MB we decide again. | M |
+| F1-S5 | Cards show the comments, images and attachments of their ADO item, without a link that needs ADO: links to ADO files in the text point to the downloaded copy. It starts by measuring the total size. (Since F2-S5 Lighthouse no longer downloads these files, see ADR-303.) Above 50 MB we decide again. | M |
 
 ## Decided by the maintainer (2026-12-24)
 

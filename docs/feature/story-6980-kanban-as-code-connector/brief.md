@@ -127,12 +127,18 @@ None.
 Outcome
 
 ```text
-A large repository can be kept as a local copy, so that later refreshes fetch only what is new
+Only the cards of a repository are downloaded, so a repository that also holds code, pictures or a long history is read quickly; units that read the same repository within a few minutes share one download, and a newer commit is always noticed
 ```
 
 #### Amendment
 
-None.
+```text
+The maintainer, 2027-01-01
+```
+
+```text
+I wonder whether we should cache it for 5-15 min, if we have several units that need the same git repo. [...] of course it shoudl be checked if something is newer
+```
 
 ## Scope
 
@@ -231,7 +237,7 @@ None.
 ### S5
 
 ```text
-With the local copy switched on, a second refresh of a large repository fetches only what is new
+Choosing a workflow file and refreshing a unit of a large repository download the file list and the Markdown files only, and show the same cards as before
 ```
 
 #### Promises

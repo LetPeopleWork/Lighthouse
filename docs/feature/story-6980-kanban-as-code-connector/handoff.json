@@ -251,18 +251,18 @@
 ]
 },
 "counters": {
-"B": 7,
-"C": 4,
+"B": 10,
+"C": 6,
 "D": 12,
 "E": 16,
-"F": 501,
-"K": 8,
-"L": 7,
-"N": 10,
+"F": 687,
+"K": 9,
+"L": 11,
+"N": 17,
 "P": 9,
 "S": 5,
 "T": 4,
-"Y": 11
+"Y": 17
 },
 "design": {
 "paradigm": "object_oriented",
@@ -323,6 +323,20 @@
 "locator": "Lighthouse.Frontend/src/modules/connections/reads/connectionQuery.ts",
 "party": "Consumer",
 "reason": "F348"
+},
+{
+"contract": "Answer of ICardRepositoryReader",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReader.cs",
+"party": "Producer",
+"reason": "F513"
+},
+{
+"contract": "Answer of ICardRepositoryReader",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnector.cs",
+"party": "Consumer",
+"reason": "F514"
 }
 ],
 "architectural_tests": [
@@ -340,15 +354,15 @@
 }
 ],
 "boundaries": {
-"dependency_direction": "F45",
+"dependency_direction": "F516",
 "driven_ports": [
-"F43",
+"F515",
 "F44"
 ],
 "driving_port": "F42",
 "failures": [
 {
-"condition": "F46",
+"condition": "F517",
 "id": "B1",
 "observation": "F47",
 "outcome": "Refusal"
@@ -363,12 +377,6 @@
 "condition": "F50",
 "id": "B3",
 "observation": "F349",
-"outcome": "Refusal"
-},
-{
-"condition": "F52",
-"id": "B4",
-"observation": "F53",
 "outcome": "Refusal"
 },
 {
@@ -387,6 +395,24 @@
 "condition": "F352",
 "id": "B7",
 "observation": "F353",
+"outcome": "Refusal"
+},
+{
+"condition": "F518",
+"id": "B8",
+"observation": "F519",
+"outcome": "Retry"
+},
+{
+"condition": "F520",
+"id": "B9",
+"observation": "F521",
+"outcome": "Refusal"
+},
+{
+"condition": "F522",
+"id": "B10",
+"observation": "F523",
 "outcome": "Refusal"
 }
 ]
@@ -410,7 +436,7 @@
 "consumer": "GitCardRepositoryReader",
 "harm": "F127",
 "id": "C2",
-"owner": "GitOverHttp",
+"owner": "GitConversation",
 "proposition": "F126",
 "public_observation": "F129"
 },
@@ -435,6 +461,28 @@
 "owner": "CardFolder",
 "proposition": "F380",
 "public_observation": "F383"
+},
+{
+"admitted_input": "F577",
+"bypass": "F579",
+"constructor": "NewestCommit",
+"consumer": "GitCardRepositoryReader",
+"harm": "F576",
+"id": "C5",
+"owner": "RecentReads",
+"proposition": "F575",
+"public_observation": "F578"
+},
+{
+"admitted_input": "F582",
+"bypass": "F584",
+"constructor": "CardHeaderReader.Read",
+"consumer": "RecentReads",
+"harm": "F581",
+"id": "C6",
+"owner": "CardFile",
+"proposition": "F580",
+"public_observation": "F583"
 }
 ],
 "closure": [
@@ -450,14 +498,14 @@
 },
 {
 "axis": "Safety",
-"basis": "F156",
+"basis": "F610",
 "design": "Pass",
-"runtime": "DesignedNotBuilt",
+"runtime": "Observed",
 "subject": "F155"
 },
 {
 "axis": "Inhabitation",
-"basis": "F158",
+"basis": "F611",
 "design": "Pass",
 "runtime": "DesignedNotBuilt",
 "subject": "F157"
@@ -471,10 +519,20 @@
 },
 {
 "axis": "Liveness",
-"basis": "F162",
+"basis": "F612",
 "design": "Pass",
 "runtime": "DesignedNotBuilt",
 "subject": "F161"
+},
+{
+"axis": "Safety",
+"basis": "F614",
+"design": "Pass",
+"evidence": [
+"docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/recentReads.results.txt"
+],
+"runtime": "DesignedNotBuilt",
+"subject": "F613"
 }
 ],
 "constraints": [
@@ -484,7 +542,7 @@
 },
 {
 "id": "K2",
-"text": "F345"
+"text": "F509"
 },
 {
 "id": "K3",
@@ -492,11 +550,11 @@
 },
 {
 "id": "K4",
-"text": "F31"
+"text": "F510"
 },
 {
 "id": "K5",
-"text": "F346"
+"text": "F511"
 },
 {
 "id": "K6",
@@ -509,6 +567,10 @@
 {
 "id": "K8",
 "text": "F35"
+},
+{
+"id": "K9",
+"text": "F512"
 }
 ],
 "constructors": [
@@ -527,6 +589,14 @@
 {
 "name": "CardFolder.From",
 "signature": "files with their names, WorkflowFile -> CardFolder(cards, unreadable cards), which answers the items that stay for the stored IDs and the listed states"
+},
+{
+"name": "NewestCommit",
+"signature": "address, branch, the answer of its server in this read -> NewestCommit(address, commit, what the server offers) or a refusal"
+},
+{
+"name": "PackedObjects.From",
+"signature": "bytes of one answer, ObjectFormat, ReadAllowance -> objects by the ID computed from their content, or a refusal"
 }
 ],
 "contract_tests": [
@@ -554,11 +624,11 @@
 "decisions": [
 {
 "id": "D1",
-"text": "F17"
+"text": "F506"
 },
 {
 "id": "D2",
-"text": "F338"
+"text": "F507"
 },
 {
 "id": "D3",
@@ -594,7 +664,7 @@
 },
 {
 "id": "D11",
-"text": "F27"
+"text": "F508"
 },
 {
 "id": "D12",
@@ -706,7 +776,7 @@
 "id": "L5",
 "kind": "Invariant",
 "layer": "Adapter",
-"owner": "GitOverHttp",
+"owner": "GitConversation",
 "statement": "F364",
 "treatment": {
 "cases": [
@@ -741,6 +811,105 @@
 ],
 "kind": "Finite",
 "reason": "F108"
+}
+},
+{
+"id": "L8",
+"kind": "RoundTrip",
+"layer": "Adapter",
+"owner": "PackedObjects",
+"statement": "F526",
+"treatment": {
+"falsifier": "F535",
+"generator": {
+"depth_bound": "chains of up to 12",
+"domain": "F527",
+"must_include": [
+"F528",
+"F529",
+"F530",
+"F531",
+"F532"
+],
+"seed_policy": "fixed seeds, printed on failure",
+"shrinking": "F533",
+"size_bound": "0 to 30 objects of 0 to 70,000 bytes, 200 cases"
+},
+"independent_observation": "F534",
+"kind": "Broad"
+}
+},
+{
+"id": "L9",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "PackedObjects",
+"statement": "F536",
+"treatment": {
+"falsifier": "F545",
+"generator": {
+"depth_bound": "one change for each pack",
+"domain": "F537",
+"must_include": [
+"F538",
+"F539",
+"F540",
+"F541",
+"F542"
+],
+"seed_policy": "fixed seeds, printed on failure",
+"shrinking": "F543",
+"size_bound": "200 cases"
+},
+"independent_observation": "F544",
+"kind": "Broad"
+}
+},
+{
+"evidence": [
+"docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/recentReads.qnt",
+"docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/recentReads.results.txt"
+],
+"id": "L10",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "RecentReads",
+"statement": "F546",
+"treatment": {
+"cases": [
+"F547",
+"F548",
+"F549",
+"F550",
+"F551",
+"F552",
+"F553"
+],
+"kind": "Finite",
+"reason": "F554"
+}
+},
+{
+"evidence": [
+"docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/recentReads.qnt",
+"docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/recentReads.results.txt"
+],
+"id": "L11",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "RecentReads",
+"statement": "F555",
+"treatment": {
+"cases": [
+"F556",
+"F557",
+"F558",
+"F559",
+"F560",
+"F561"
+],
+"kind": "Finite",
+"reason": "F562"
 }
 }
 ],
@@ -861,6 +1030,197 @@
 "symbol": "LeafItemSync.RemoveItemsThatLeftTheQuery"
 }
 ]
+},
+{
+"assumptions": [
+"F600",
+"F601",
+"F602"
+],
+"atoms": [
+{
+"kind": "State",
+"name": "readers",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReader.cs",
+"symbol": "GitCardRepositoryReader"
+},
+{
+"kind": "State",
+"name": "running",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+"symbol": "RecentReads: the downloads that are running"
+},
+{
+"kind": "State",
+"name": "kept",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+"symbol": "RecentReads: the MemoryCache"
+},
+{
+"kind": "State",
+"name": "newest",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ICardRepositoryReader.cs",
+"symbol": "model-only: the newest commit on server 1"
+},
+{
+"kind": "State",
+"name": "hasAccess",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ICardRepositoryReader.cs",
+"symbol": "model-only: whether the server admits the token of a reader"
+},
+{
+"kind": "Constant",
+"name": "keyOf",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/NewestCommit.cs",
+"symbol": "NewestCommit: address and commit"
+},
+{
+"atomicity": "F594",
+"kind": "Action",
+"name": "somebodyPushes",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ICardRepositoryReader.cs",
+"symbol": "model-only: a push to the card repository"
+},
+{
+"atomicity": "F594",
+"kind": "Action",
+"name": "accessChanges",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ICardRepositoryReader.cs",
+"symbol": "model-only: the host gives or takes access"
+},
+{
+"atomicity": "F595",
+"kind": "Action",
+"name": "asks",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/NewestCommit.cs",
+"symbol": "NewestCommit"
+},
+{
+"atomicity": "F596",
+"kind": "Action",
+"name": "takesJoinsOrStarts",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+"symbol": "RecentReads"
+},
+{
+"atomicity": "F597",
+"kind": "Action",
+"name": "givesUp",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+"symbol": "RecentReads"
+},
+{
+"atomicity": "F598",
+"kind": "Action",
+"name": "downloadEnds",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+"symbol": "RecentReads"
+},
+{
+"atomicity": "F599",
+"kind": "Action",
+"name": "downloadFails",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+"symbol": "RecentReads"
+},
+{
+"atomicity": "F594",
+"kind": "Action",
+"name": "isDropped",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+"symbol": "RecentReads: the end of an entry"
+}
+],
+"language": "Quint",
+"mutants": [
+{
+"description": "F603",
+"id": "N11",
+"kills": [
+"everyoneGetsWhatItsServerNamed"
+]
+},
+{
+"description": "F604",
+"id": "N12",
+"kills": [
+"everyoneGetsWhatItsServerNamed"
+]
+},
+{
+"description": "F605",
+"id": "N13",
+"kills": [
+"everyoneGetsWhatItsServerNamed"
+]
+},
+{
+"description": "F606",
+"id": "N14",
+"kills": [
+"nobodyFailsForSomebodyElse"
+]
+},
+{
+"description": "F607",
+"id": "N15",
+"kills": [
+"oneDownloadAtATime"
+]
+},
+{
+"description": "F608",
+"id": "N16",
+"kills": [
+"onlyWholeReadsAreKept"
+]
+},
+{
+"description": "F609",
+"id": "N17",
+"kills": [
+"nobodyIsForgotten"
+]
+}
+],
+"path": "docs/feature/epic-6427-kanban-as-code/f2-git-connector/models/recentReads.qnt",
+"properties": [
+{
+"kind": "Invariant",
+"name": "everyoneGetsWhatItsServerNamed",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/NewestCommit.cs",
+"statement": "F589",
+"symbol": "NewestCommit"
+},
+{
+"kind": "Invariant",
+"name": "nobodyFailsForSomebodyElse",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+"statement": "F590",
+"symbol": "RecentReads"
+},
+{
+"kind": "Invariant",
+"name": "oneDownloadAtATime",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+"statement": "F591",
+"symbol": "RecentReads"
+},
+{
+"kind": "Invariant",
+"name": "onlyWholeReadsAreKept",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+"statement": "F592",
+"symbol": "RecentReads"
+},
+{
+"kind": "Invariant",
+"name": "nobodyIsForgotten",
+"site": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+"statement": "F593",
+"symbol": "RecentReads"
+}
+]
 }
 ],
 "observations": [
@@ -880,17 +1240,12 @@
 "result_type": "list of Tracker"
 },
 {
-"cannot_distinguish": "F63",
-"description": "F62",
+"cannot_distinguish": "F525",
+"description": "F524",
 "result_type": "request log of a stand-in host"
 }
 ],
 "refuted": [
-{
-"cause": "F110",
-"counterexample": "F111",
-"statement": "F109"
-},
 {
 "cause": "F113",
 "counterexample": "F114",
@@ -910,6 +1265,26 @@
 "cause": "F375",
 "counterexample": "F376",
 "statement": "F374"
+},
+{
+"cause": "F564",
+"counterexample": "F565",
+"statement": "F563"
+},
+{
+"cause": "F567",
+"counterexample": "F568",
+"statement": "F566"
+},
+{
+"cause": "F570",
+"counterexample": "F571",
+"statement": "F569"
+},
+{
+"cause": "F573",
+"counterexample": "F574",
+"statement": "F572"
 }
 ],
 "risks": [
@@ -935,13 +1310,13 @@
 },
 {
 "allowed": "F175",
-"forbidden": "F176",
+"forbidden": "F616",
 "id": "Y3",
 "kind": "Stressor",
-"owner": "GitCardRepositoryReader",
+"owner": "ReadAllowance",
 "preserved": "F174",
-"residue": "F177",
-"source": "F173"
+"residue": "F617",
+"source": "F615"
 },
 {
 "allowed": "F180",
@@ -952,16 +1327,6 @@
 "preserved": "F179",
 "residue": "F182",
 "source": "F178"
-},
-{
-"allowed": "F185",
-"forbidden": "F186",
-"id": "Y5",
-"kind": "SinglePointOfFailure",
-"owner": "S1 crafter",
-"preserved": "F184",
-"residue": "F187",
-"source": "F183"
 },
 {
 "allowed": "F190",
@@ -1008,7 +1373,7 @@
 "forbidden": "F414",
 "id": "Y10",
 "kind": "Stressor",
-"owner": "GitOverHttp",
+"owner": "GitConversation",
 "preserved": "F412",
 "residue": "F415",
 "source": "F411"
@@ -1022,6 +1387,66 @@
 "preserved": "F164",
 "residue": "F419",
 "source": "F416"
+},
+{
+"allowed": "F620",
+"forbidden": "F621",
+"id": "Y12",
+"kind": "SinglePointOfFailure",
+"owner": "CommitDownload",
+"preserved": "F619",
+"residue": "F622",
+"source": "F618"
+},
+{
+"allowed": "F625",
+"forbidden": "F626",
+"id": "Y13",
+"kind": "Stressor",
+"owner": "ReadAllowance",
+"preserved": "F624",
+"residue": "F627",
+"source": "F623"
+},
+{
+"allowed": "F630",
+"forbidden": "F631",
+"id": "Y14",
+"kind": "Stressor",
+"owner": "RecentReads",
+"preserved": "F629",
+"residue": "F632",
+"source": "F628"
+},
+{
+"allowed": "F635",
+"forbidden": "F636",
+"id": "Y15",
+"kind": "Stressor",
+"owner": "RecentReads",
+"preserved": "F634",
+"residue": "F637",
+"source": "F633"
+},
+{
+"allowed": "F640",
+"forbidden": "F641",
+"id": "Y16",
+"kind": "Stressor",
+"owner": "RecentReads",
+"preserved": "F639",
+"residue": "F642",
+"source": "F638"
+},
+{
+"allowed": "F645",
+"forbidden": "F646",
+"id": "Y17",
+"kind": "Bypass",
+"owner": "RecentReads",
+"preserved": "F644",
+"residue": "F647",
+"source": "F643"
 }
 ],
 "states": [
@@ -1041,19 +1466,29 @@
 "state": "F138"
 },
 {
-"kind": "Excluded",
-"owner": "GitOverHttp",
-"state": "F139"
+"kind": "Admitted",
+"owner": "RecentReads",
+"state": "F585"
 },
 {
 "kind": "Unknown",
-"owner": "S1 crafter, through CI and a trial of the maintainer",
-"state": "F140"
+"owner": "trial of the maintainer at the end of the Epic",
+"state": "F586"
 },
 {
 "kind": "Admitted",
 "owner": "CardFolder",
 "state": "F385"
+},
+{
+"kind": "Excluded",
+"owner": "NewestCommit",
+"state": "F587"
+},
+{
+"kind": "Excluded",
+"owner": "CommitDownload",
+"state": "F588"
 }
 ]
 },
@@ -1927,9 +2362,9 @@
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.tsx:90",
+"locator": "Lighthouse.Frontend/src/pages/Connections/Edit/EditConnection.tsx:82",
 "reason": "F288",
-"symbol": "usageDataWorkTrackingSystemFor"
+"symbol": "reportUsage"
 },
 {
 "decision": "Extend",
@@ -2635,133 +3070,573 @@
 ]
 },
 "S5": {
-"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALocalCopyFetchesOnlyWhatIsNewTest.cs",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/OnlyTheCardsAreDownloadedTest.cs",
+"prefactoring": {
+"existing_oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnectorTest.cs",
+"move": "F677",
+"preserved": "F678",
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~KanbanAsCode|FullyQualifiedName~Domain.Cards)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+]
+},
 "public_oracle": {
-"expected": "F230",
-"falsifier": "F231",
+"expected": "F675",
+"falsifier": "F676",
 "promises": [
 "P9"
 ],
-"stimulus": "F229"
+"stimulus": "F674"
 },
 "records": {
 "impact": [
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/CardRepositoryOptionNames.cs",
-"reason": "F223"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFile.cs",
+"reason": "F648"
 },
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodSchema.cs",
-"reason": "F224"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/NewestCommit.cs",
+"reason": "F649"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PacketLines.cs",
+"reason": "F650"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ObjectFormat.cs",
+"reason": "F651"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PackedObjects.cs",
+"reason": "F652"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/Delta.cs",
+"reason": "F653"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RepositoryFolders.cs",
+"reason": "F654"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CommitDownload.cs",
+"reason": "F655"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ReadAllowance.cs",
+"reason": "F656"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+"reason": "F657"
 },
 {
 "decision": "Changed",
 "kind": "source",
 "locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReader.cs",
-"reason": "F225"
+"reason": "F658"
 },
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryCopies.cs",
-"reason": "F226"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitConversation.cs",
+"reason": "F659"
 },
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionRemoval.cs",
-"reason": "F227"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitOverHttp.cs",
+"reason": "F660"
+},
+{
+"decision": "Migrated",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryFiles.cs",
+"reason": "F661"
+},
+{
+"decision": "Migrated",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ICardRepositoryReader.cs",
+"reason": "F662"
 },
 {
 "decision": "Changed",
 "kind": "source",
-"locator": "Lighthouse.Frontend/src/components/Common/Connection/ConnectionAuthSection.tsx",
-"reason": "F228"
-}
-],
-"not_applicable": [
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryReadSettings.cs",
+"reason": "F663"
+},
 {
-"analysis": "prefactoring",
-"reason": "F234"
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryReaderRegistration.cs",
+"reason": "F664"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardHeaderReader.cs",
+"reason": "F665"
+},
+{
+"decision": "Migrated",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnector.cs",
+"reason": "F666"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeReadException.cs",
+"reason": "F667"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardHeader.cs",
+"reason": "F668"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFile.cs",
+"reason": "F669"
+},
+{
+"decision": "Changed",
+"kind": "build",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj",
+"reason": "F670"
+},
+{
+"decision": "Changed",
+"kind": "build",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/packages.lock.json",
+"reason": "F671"
+},
+{
+"decision": "Changed",
+"kind": "build",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/packages.lock.json",
+"reason": "F671"
+},
+{
+"decision": "Changed",
+"kind": "build",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/packages.lock.json",
+"reason": "F671"
+},
+{
+"decision": "Changed",
+"kind": "build",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/packages.lock.json",
+"reason": "F671"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "NOTICE",
+"reason": "F672"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F673"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RepositoryFile.cs",
+"reason": "F682"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/Card.cs",
+"reason": "F683"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositorySizeLimitTest.cs",
+"reason": "F684"
+},
+{
+"decision": "Migrated",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AConnectionToACardRepositoryTest.cs",
+"reason": "F685"
 }
 ],
 "reuse": [
 {
 "decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/CardRepositoryOptionNames.cs",
-"reason": "F232",
-"symbol": "CardRepositoryOptionNames"
-},
-{
-"decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodSchema.cs:14",
-"reason": "F224",
-"symbol": "AuthenticationMethodSchema"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFile.cs",
+"reason": "F648",
+"symbol": "CardFile"
 },
 {
 "decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReader.cs",
-"reason": "F233",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/NewestCommit.cs",
+"reason": "F649",
+"symbol": "NewestCommit"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PacketLines.cs",
+"reason": "F650",
+"symbol": "PacketLines"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ObjectFormat.cs",
+"reason": "F651",
+"symbol": "ObjectFormat"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PackedObjects.cs",
+"reason": "F652",
+"symbol": "PackedObjects"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/Delta.cs",
+"reason": "F653",
+"symbol": "Delta"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RepositoryFolders.cs",
+"reason": "F654",
+"symbol": "RepositoryFolders"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CommitDownload.cs",
+"reason": "F655",
+"symbol": "CommitDownload"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ReadAllowance.cs",
+"reason": "F656",
+"symbol": "ReadAllowance"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+"reason": "F657",
+"symbol": "RecentReads"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReader.cs:10",
+"reason": "F658",
 "symbol": "GitCardRepositoryReader"
 },
 {
-"decision": "CreateNew",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryCopies.cs",
-"reason": "F226",
-"symbol": "CardRepositoryCopies"
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitConversation.cs:9",
+"reason": "F659",
+"symbol": "GitConversation"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitOverHttp.cs:10",
+"reason": "F660",
+"symbol": "GitOverHttp"
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionRemoval.cs:6",
-"reason": "F227",
-"symbol": "ConnectionRemoval"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryFiles.cs:4",
+"reason": "F661",
+"symbol": "CardRepositoryFiles"
 },
 {
 "decision": "Extend",
-"locator": "Lighthouse.Frontend/src/components/Common/Connection/ConnectionAuthSection.tsx:32",
-"reason": "F228",
-"symbol": "ConnectionAuthSection"
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ICardRepositoryReader.cs:4",
+"reason": "F662",
+"symbol": "ICardRepositoryReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryReadSettings.cs:4",
+"reason": "F663",
+"symbol": "CardRepositoryReadSettings"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryReaderRegistration.cs:3",
+"reason": "F664",
+"symbol": "CardRepositoryReaderRegistration"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardHeaderReader.cs:13",
+"reason": "F665",
+"symbol": "CardHeaderReader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnector.cs:15",
+"reason": "F666",
+"symbol": "KanbanAsCodeConnector"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeReadException.cs:11",
+"reason": "F667",
+"symbol": "KanbanAsCodeReadException"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardHeader.cs:4",
+"reason": "F668",
+"symbol": "CardHeader"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFile.cs:10",
+"reason": "F669",
+"symbol": "WorkflowFile"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj:38",
+"reason": "F670",
+"symbol": "LibGit2Sharp"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/packages.lock.json:70",
+"reason": "F679",
+"symbol": "LibGit2Sharp"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/packages.lock.json:677",
+"reason": "F679",
+"symbol": "LibGit2Sharp"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/packages.lock.json:513",
+"reason": "F679",
+"symbol": "LibGit2Sharp"
+},
+{
+"decision": "Replace",
+"locator": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/packages.lock.json:510",
+"reason": "F679",
+"symbol": "LibGit2Sharp"
+},
+{
+"decision": "Replace",
+"locator": "NOTICE:103",
+"reason": "F680",
+"symbol": "libgit2"
+},
+{
+"decision": "Extend",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md:920",
+"reason": "F681",
+"symbol": "Card repository"
 }
 ]
 },
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/OnlyTheCardsAreDownloadedTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PackedObjectsTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PackWriter.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RepositoryFoldersTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ReadAllowanceTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CommitDownloadTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReadsTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReaderTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitConversationTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardHeaderReaderTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnectorTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RepositoryInMemory.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/StandInHost.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AConnectionToACardRepositoryTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/CardRepositoriesAtThePortTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/GitHost.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/CardRepository.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/CardTexts.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembership.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationConnectorsLayoutArchUnitTest.cs"
+],
 "targets": [
 {
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/CardRepositoryOptionNames.cs",
-"reason": "F223"
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFile.cs",
+"reason": "F648"
 },
 {
-"change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodSchema.cs",
-"reason": "F224"
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/NewestCommit.cs",
+"reason": "F649"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PacketLines.cs",
+"reason": "F650"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ObjectFormat.cs",
+"reason": "F651"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PackedObjects.cs",
+"reason": "F652"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/Delta.cs",
+"reason": "F653"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RepositoryFolders.cs",
+"reason": "F654"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CommitDownload.cs",
+"reason": "F655"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ReadAllowance.cs",
+"reason": "F656"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+"reason": "F657"
 },
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReader.cs",
-"reason": "F225"
-},
-{
-"change": "Create",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryCopies.cs",
-"reason": "F226"
+"reason": "F658"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ConnectionRemoval.cs",
-"reason": "F227"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitConversation.cs",
+"reason": "F659"
 },
 {
 "change": "Extend",
-"path": "Lighthouse.Frontend/src/components/Common/Connection/ConnectionAuthSection.tsx",
-"reason": "F228"
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitOverHttp.cs",
+"reason": "F660"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryFiles.cs",
+"reason": "F661"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ICardRepositoryReader.cs",
+"reason": "F662"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryReadSettings.cs",
+"reason": "F663"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryReaderRegistration.cs",
+"reason": "F664"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardHeaderReader.cs",
+"reason": "F665"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnector.cs",
+"reason": "F666"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeReadException.cs",
+"reason": "F667"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardHeader.cs",
+"reason": "F668"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFile.cs",
+"reason": "F669"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Lighthouse.Backend.csproj",
+"reason": "F670"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/packages.lock.json",
+"reason": "F671"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/packages.lock.json",
+"reason": "F671"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Postgres/packages.lock.json",
+"reason": "F671"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Migrations.Sqlite/packages.lock.json",
+"reason": "F671"
+},
+{
+"change": "Extend",
+"path": "NOTICE",
+"reason": "F672"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F673"
 }
 ],
 "verification": [
-"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~ALocalCopyFetchesOnlyWhatIsNewTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~OnlyTheCardsAreDownloadedTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~KanbanAsCode|FullyQualifiedName~Domain.Cards|FullyQualifiedName~TrackerIntegrationMembershipArchUnitTest|FullyQualifiedName~TrackerIntegrationConnectorsLayoutArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\""
 ]
 }
 }
@@ -2911,10 +3786,6 @@
 "F105": "setting missing in development",
 "F106": "setting missing elsewhere",
 "F108": "Two yes or no inputs",
-"F109": "A thread of its own that may be left behind is needed for a server that goes silent",
-"F11": "A large repository can be kept as a local copy, so that later refreshes fetch only what is new",
-"F110": "The library was thought to have only its own network code",
-"F111": "With RpcSmartSubtransport over HttpClient, a server silent from the start and one silent in the middle of the pack both ended after the 5 seconds given, and no thread stayed",
 "F112": "Every redirect means that the repository moved",
 "F113": "A host may redirect to its sign-in page",
 "F114": "Azure DevOps answers a caller without a token with 302 to a sign-in address on another host",
@@ -2938,9 +3809,7 @@
 "F136": "A complete read with unreadable cards",
 "F137": "A stored connection of a tracker that is no longer offered",
 "F138": "A read with no cards at all counted as \"everything is gone\"",
-"F139": "A network conversation that outlives its read",
 "F14": "The refresh history names each card that could not be read and why",
-"F140": "How a real token behaves on GitLab, Bitbucket and Azure DevOps, and how the library behaves on Windows, macOS and in the single-file build",
 "F141": "No item is removed whose card was not seen to be gone or in a state that is not listed",
 "F142": "A failed read changes no stored item",
 "F143": "When every card can be told apart, the item of a card that is gone is removed",
@@ -2951,14 +3820,10 @@
 "F15": "The numbers of one unit read from Azure DevOps and from the cards are the same, or each difference is explained",
 "F153": "Items a refresh may remove",
 "F155": "The token stays with its host",
-"F156": "Redirects are never followed, so there is no second host; tried on Linux against a stand-in host",
 "F157": "A unit shows its cards",
-"F158": "An open repository, one with a token and our public one on GitHub were read through the planned transport on Linux",
 "F159": "From the connection form to the items of a unit",
-"F16": "With the local copy switched on, a second refresh of a large repository fetches only what is new",
 "F160": "Form -> ConnectionChanges.Create -> IConnectionStore; picker -> ConnectionBoards -> KanbanAsCodeConnector; refresh -> LeafItemDownload -> IUnreadableItemSource -> KanbanAsCodeConnector; each start exists today",
 "F161": "A read ends",
-"F162": "No liveness claim in the model: a read is one attempt under one deadline and waits for no other actor. The deadline ended both silent servers in the trial",
 "F163": "The host answers and in time: it is silent, slow or down",
 "F164": "the last good items",
 "F165": "the refresh is shown as failed with the reason",
@@ -2966,24 +3831,15 @@
 "F167": "the next refresh tries again",
 "F168": "People write valid cards: a header is broken or an ID is used twice",
 "F169": "the stored item and its place in a Delivery",
-"F17": "KanbanAsCodeConnector in TrackerIntegration.Adapters.Connectors.KanbanAsCode serves IWorkTrackingConnector, IBoardInformationProvider and IUnreadableItemSource. It asks the driven port ICardRepositoryReader for the text files of the newest commit and hands them to the pure model in Domain/Cards. S2 adds IFeatureSource.",
 "F171": "the item disappears",
 "F172": "S3 names the cards in the refresh history; until then only the log does",
-"F173": "The repository stays small: attachments or code make it large",
 "F174": "the other connections",
 "F175": "the read is refused and names the limit",
-"F176": "the disk fills",
-"F177": "a branch of its own for the cards; S5 for a local copy",
 "F178": "The standard stays as it is: a rule changes before v1",
 "F179": "connections of other trackers",
 "F180": "cards are reported as unreadable until Lighthouse follows",
 "F181": "cards are read with the wrong meaning",
 "F182": "the tracker is hidden and the example files show the difference",
-"F183": "One native library reads every repository",
-"F184": "every other tracker",
-"F185": "this tracker cannot be used on a platform where the library does not load",
-"F186": "the server does not start",
-"F187": "the library is loaded at the first read, not at start; CI covers the shipped platforms",
 "F188": "A new list of trackers is added that does not ask IOfferedTrackers",
 "F189": "creating stays refused",
 "F190": "the tracker is named in one more list",
@@ -3021,18 +3877,6 @@
 "F220": "\"2 cards could not be read:\" with each ID and its reason, for a leaf unit and a level above; no entry when every card is readable.",
 "F221": "A card that is missing from the sentence; a sentence that names a setting; an old entry without the new kind that no longer opens.",
 "F222": "RefreshFinding.cs holds the record and its two enums. No move is made here: Jira, Azure DevOps and the reporter build the record, and splitting the file does not make the new kind easier; the other files hold one type each",
-"F223": "The option",
-"F224": "The option in both ways in",
-"F225": "Reads from the copy when there is one",
-"F226": "The copies in the data folder: one refresh at a time, thrown away when the address or branch changes",
-"F227": "The copy goes with the connection",
-"F228": "The box of the sketch",
-"F229": "With the local copy on, refresh twice with one new commit in between; then damage the copy, change the branch, and delete the connection.",
-"F230": "The second refresh asks the host only for the new commit and shows the new card; a damaged copy is fetched again; after a change of branch and after deleting, no old copy is left. The token is in no file of the copy.",
-"F231": "The second refresh downloads everything again; an item of the old branch stays; a token in the copy.",
-"F232": "The option. The file is made in S1",
-"F233": "Reads from the copy when there is one. The file is made in S1",
-"F234": "GitCardRepositoryReader and the option names were written in S1 with one type per file; the other files get one entry each",
 "F235": "The new tracker, last because the number is stored",
 "F236": "The schema value and its two switches",
 "F237": "Leaf place only in S1",
@@ -3070,7 +3914,6 @@
 "F267": "Refuses to create a tracker that is not offered",
 "F268": "The refusal as a named outcome",
 "F269": "Says the refusal",
-"F27": "Checker per claim. M1, which items a refresh may remove: Quint. No model for the network read: it shares no state with another read, is one attempt without a retry, and leaves nothing behind. No model for card parsing and dates: pure functions without shared state, a protocol or a crash window; seeded property tests cover them.",
 "F270": "Keeps unreadable cards on the tracker",
 "F271": "LibGit2Sharp and YamlDotNet",
 "F272": "Names the native git library and its license",
@@ -3110,7 +3953,6 @@
 "F307": "On a unit of the lowest level the user picks a workflow file in 'Select Workflow' (with the usual spinner while loading), sees its states grouped as To do, Doing and Done, confirms, and the unit has exactly those states.",
 "F308": "Does not see what happens when the workflow file is edited after it was picked.",
 "F309": "After a refresh that unit shows the repository's cards, and cycle time, throughput, work item age and WIP match what the cards' own state moves and dates give by hand.",
-"F31": "The sketches in docs/feature/epic-6427-kanban-as-code/f2-git-connector/design.md are confirmed (D41). The keep-a-local-copy box of the sketch appears with S5.",
 "F310": "A small hand-made repository does not show every history shape, such as reopened cards or moves on day boundaries in other time zones.",
 "F311": "A card deleted from the repository is gone from Lighthouse after the next successful refresh, and all other items stay unchanged.",
 "F312": "Does not see renamed or moved cards beyond what one deletion shows.",
@@ -3140,7 +3982,6 @@
 "F335": "One or two such states are tried; renamed states and long stays outside the unit are not seen.",
 "F336": "With Preview__KanbanAsCode off, an existing connection can still be opened, checked and edited in the app, showing its sign-in fields (access, repository address, branch, access token), and the saved change holds.",
 "F337": "Editing through the API and every combination of fields are not seen.",
-"F338": "All network traffic of a read goes through .NET HttpClient, as ADR-303 says: GitOverHttp is an RpcSmartSubtransport of LibGit2Sharp under a scheme of its own. Each read has one deadline of 60 seconds, a limit of 200 MB, no redirects and its own temporary folder, which is always deleted.",
 "F339": "Domain/Cards owns the rules of a card and a workflow file: Card, CardMove, CardState, WorkflowFile. CardFolder holds all cards of one read and decides which stored items stay. A constructor refuses with the reason. Domain may not reach YamlDotNet, so CardHeaderReader in the adapter turns the header into text values and refuses repeated keys.",
 "F34": "New names say unit and level, never Team or Portfolio; existing port members keep their names.",
 "F340": "IUnreadableItemSource in TrackerIntegration.Contracts answers one read: the items, what could not be read with its reason, and which stored items stay. LeafItemDownload hands in the stored IDs and passes the answer on. An ID is known when the header gives one with the key of the workflow, the file name names no other stored item, and, for an ID in two files, the file name confirms it. While one ID is in doubt, nothing is removed. A file name alone never gives an ID. Other connectors stay as they are.",
@@ -3148,8 +3989,6 @@
 "F342": "IOfferedTrackers in TrackerIntegration.Contracts is the one place that reads Preview__KanbanAsCode and IPlatformService.IsDevEnvironment. The two lists of trackers, ConnectionChanges.Create and the check of a connection that is not stored yet ask it; the last two answer \"Kanban as Code is not available on this server.\" and send no request. Reading, checking, editing and refreshing a stored connection never ask it. The edit page takes the sign-in methods from the stored connection (signIn.methods), not from the list of trackers. A unit chooses among stored connections by their own highestPlace, as today.",
 "F343": "S1 is built in three crafter dispatches with six steps, prefactoring first; the steps are listed in docs/feature/epic-6427-kanban-as-code/f2-git-connector/design.md. It stays one slice with one oracle. The oracle is written before dispatch A and compiles against the code of today: a real throwaway git repository behind a small loopback server, the tracker named by its text. It is committed red, locally, and turns green by step 6; nothing is pushed before that. A test that names a new type is written at the start of its step and is green at its end.",
 "F344": "A unit names its workflow file by its path from the root of the repository. The data retrieval schema is a required free text field labelled \"Workflow file\" with the placeholder features/workflow.md. The path is typed, with the states entered by hand, or taken from the picker, which fills in both. A path that names no file, or a file that is not a workflow file, gets a plain message at validation and at refresh, never \"no cards\".",
-"F345": "A read ends after 60 seconds or 200 MB. One card may have at most 1 MB, and its header at most 10,000 values with every YAML alias counted as often as it is used. With a local copy (S5) the first fetch may take 10 minutes and 5 GB.",
-"F346": "The library was tried on Linux only (D42). Windows, macOS and the single-file build are observed in CI after step 6 of S1; real tokens on GitHub, GitLab, Bitbucket and Azure DevOps are untried.",
 "F347": "Gets the field methods; the others stay",
 "F348": "The edit page asks for the methods; the list of connections does not",
 "F349": "The message names scheme, host and path of an https address, without user name, query and fragment; any other target gets the message of a missing repository; no request goes there",
@@ -3242,7 +4081,6 @@
 "F427": "With the setting on, create a connection to a card repository, ask for its workflow files, let a leaf unit read one and refresh it. Type a path that does not exist and one of a file that is no workflow file. Then, each followed by a refresh: break a card, take the ID from another, give a card the ID of another one, empty the folder, make the host silent, refuse access and redirect. Delete a card and move one to a state the unit does not list. Switch the setting off, list the trackers, check and create one more, and open, check and refresh the stored one.",
 "F428": "The written-out items with state, started, closed, age and cycle time, and the metrics the leaf unit answers from them. Each wrong path gets its own plain message. After each break the stored items are the same, and a failed refresh names the reason. The host behind the redirect saw no request, and no log line holds the token. The deleted card and the one in the unlisted state leave the unit. With the setting off the lists leave the tracker out, checking and creating a new connection are refused, and the stored connection answers its sign-in methods, checks and refreshes.",
 "F429": "An item that disappears after a broken card, a wrong ID or a failed read; \"no cards\" for a wrong path; a request with a token at the second host; a read that lasts longer than its limit; the tracker in a list while the setting is off; a stored connection without its sign-in methods.",
-"F43": "ICardRepositoryReader: address, branch and token to the text files of the newest commit, or a refusal",
 "F430": "Per file. Tracker.cs: split now, TrackerNames moves to TrackerNames.cs. CreateWizardShell.tsx and GeneralSettingsComponent.tsx: the noun of the picker moves to the entry in DataRetrievalWizardRegistry.ts. TrackerFields.cs and WorkTrackingSystemConnectionsController.cs: the list of trackers moves behind IOfferedTrackers, which first answers all of them. AdditionalFieldsEditor.tsx: the rule which trackers have additional fields moves to connectionFormRules.ts. No move: ConnectionChangeOutcome.cs and LevelReach.cs hold variants of one sum type, LeafItemDownload.cs a record nested in its class, and every other backend file this slice extends one type. WorkTrackingSystemConnection.ts holds several types and is not split: about every screen imports it, and one more tracker does not get easier.",
 "F431": "Runs over every tracker; the new one supports none",
 "F432": "Counts the trackers in the list; expects the offered ones, and the methods on a connection",
@@ -3262,7 +4100,6 @@
 "F445": "The order of the offered files changes.",
 "F448": "The unit shows its cards with correct dates.",
 "F449": "Other fields of an item change.",
-"F45": "Adapters reach Application, Contracts and Domain of Tracker integration; Domain/Cards reaches the kernel and the base library only; Work Items and Organisation set-up reach Tracker integration through Contracts only",
 "F450": "After a refresh one card is deleted and one moves to a state the unit does not list; the unit is refreshed again.",
 "F451": "Both items are gone and the third is unchanged.",
 "F452": "Work that no longer exists disappears.",
@@ -3271,7 +4108,6 @@
 "F457": "One card gets a wrong status, or a header nobody can read, while another card is deleted and a third moves on; the unit is refreshed.",
 "F458": "The item of the unreadable card stays and the third card is updated. The deleted card leaves the unit in the first case and stays in the second, because an ID is in doubt.",
 "F459": "A typing error deletes nothing.",
-"F46": "The host is silent, slow, down, or sends more than the limit",
 "F461": "Both checks succeed.",
 "F462": "The admin can connect the repository.",
 "F463": "The sentence of a successful check changes.",
@@ -3315,20 +4151,201 @@
 "F50": "The repository moved",
 "F500": "The connection answers both ways in with their fields, and the new branch is stored.",
 "F501": "Who already uses the tracker can still edit the connection.",
-"F52": "The repository uses the SHA-256 format",
+"F503": "The maintainer, 2027-01-01",
+"F505": "Choosing a workflow file and refreshing a unit of a large repository download the file list and the Markdown files only, and show the same cards as before",
+"F506": "KanbanAsCodeConnector in TrackerIntegration.Adapters.Connectors.KanbanAsCode serves IWorkTrackingConnector, IBoardInformationProvider and IUnreadableItemSource. It asks the driven port ICardRepositoryReader for all paths and the headers of the Markdown files in the newest commit, and hands them to the pure model in Domain/Cards. S2 adds IFeatureSource.",
+"F507": "Lighthouse reads git with a reader of its own over .NET HttpClient and protocol version 0, as ADR-303 says: the newest commit, then the file names, then only the Markdown files. No git library, no git program, no redirects, and nothing of a repository is ever written to disk.",
+"F508": "Checker per claim. M1, which items a refresh may remove: Quint, keptItems.qnt. M7 and M8, who gets a kept read or a shared download: Quint, recentReads.qnt, because several readers change shared state in many orders. Time and the two limits are not in that model; RecentReadsTest covers them with a clock it moves. No model for unpacking, card parsing and dates: pure functions without shared state, a protocol or a crash window; seeded property tests cover them.",
+"F509": "The first question to a server ends after 60 seconds and the download after 60 more. One read needs at most 200 MB, counted together: bytes received, the announced size of every object, 200 bytes more for every object and path, and what is kept of each header. Two downloads at once in one process, and 50 MB for all kept reads. One card may have at most 1 MB, and its header at most 10,000 values with every YAML alias counted as often as it is used.",
+"F510": "The sketches in docs/feature/epic-6427-kanban-as-code/f2-git-connector/design.md are confirmed (D41). There is no box for a local copy, and S5 changes nothing on the screen.",
+"F511": "Untried: the own reader against Azure DevOps, real tokens on GitHub, GitLab, Bitbucket and Azure DevOps, and a real server without filter. Windows, macOS and the single-file build run the tests in CI.",
+"F512": "Nothing of a repository reaches the disk. The last read of a commit is kept in memory for 10 minutes after its last use, and every read asks the server for the newest commit first.",
+"F513": "The Markdown files are CardFile, path and header, instead of RepositoryFile with the whole text",
+"F514": "No longer calls CardHeaderReader itself; the only consumer",
+"F515": "ICardRepositoryReader: address, branch and token to all paths and the headers of the Markdown files in the newest commit, or a refusal",
+"F516": "Adapters reach Application, Contracts and Domain of Tracker integration; Domain/Cards reaches the kernel and the base library only; Work Items and Organisation set-up reach Tracker integration through Contracts only. No type of the git protocol leaves the KanbanAsCode connector folder",
+"F517": "The host is silent, slow, down, or the read needs more than the limit",
+"F518": "The server cannot leave files out, or refuses single files",
+"F519": "The newest commit, or the whole branch, is asked for once; the same cards appear",
+"F520": "An answer is cut, changed or padded, or a wanted file is not in it",
+"F521": "The sentence that the server did not answer the way git expects; the stored items stay",
+"F522": "A server refuses a connection while a read of that repository is kept",
+"F523": "The message of a missing repository, never the kept cards",
+"F524": "What the host receives and sends: requests, their address, whether they carry a token, and the bytes of each answer",
+"F525": "a kept read from a download of another reader that ran at the same moment",
+"F526": "M5: unpacking gives back exactly the objects that were packed, whole or as changes to another object that stands before or after them, in SHA-1 and SHA-256. Tested in PackedObjectsTest.",
+"F527": "Packs of made-up commits, folders and files, each whole or as changes to another one by position or by ID, in any order and both formats",
+"F528": "an empty object",
+"F529": "a chain of changes",
 "F53": "The sentence of the sketch",
+"F530": "an object that comes before the one it builds on",
+"F531": "two equal objects",
+"F532": "a copy of 65,536 bytes",
+"F533": "remove objects, then shorten their content",
+"F534": "The made-up objects themselves, packed by a small writer in the tests, not by the code under test",
+"F535": "The end of an object is found by its checksum bytes; an object that comes before its base is lost",
+"F536": "M6: a pack that was cut, changed in one byte or padded is refused, never answers other content under an ID, and never ends in another exception than the refusal. Nothing is allocated beyond the allowance. Tested in PackedObjectsTest.",
+"F537": "The packs of M5 with one cut, one changed byte, or a wrong announced size or count, with the checksum at the end made right again",
+"F538": "an announced size above the allowance",
+"F539": "an announced size one too small and one too large",
 "F54": "The workflow file or its cards folder is broken, gone or empty",
+"F540": "a copy from outside the other object",
+"F541": "an object that builds on itself",
+"F542": "a missing base",
+"F543": "remove objects",
+"F544": "The IDs of the objects that were packed, computed by the test",
+"F545": "The announced size is allocated before it is counted; an IndexOutOfRangeException leaves the reader",
+"F546": "M7: whoever gets files gets those of the commit its own server named in this very read, with access. Tested in RecentReadsTest and at the reader.",
+"F547": "same address and commit",
+"F548": "same commit at another address",
+"F549": "another commit at the same address",
 "F55": "The message names the file and the reason; the stored items stay",
+"F550": "another branch with the same commit",
+"F551": "a refusal after a kept read",
+"F552": "9 minutes 59 and 10 minutes after the last use",
+"F553": "a use that starts the 10 minutes again",
+"F554": "The model covers the orders; these are the distinct situations of the key and the time",
+"F555": "M8: nobody fails because somebody else cancelled; one commit of one address is not downloaded twice at the same moment; a failed download is not kept; the third download waits for a place. Tested in RecentReadsTest.",
+"F556": "the one who started cancels and another gets the files",
+"F557": "all cancel and the next one gets the finished download",
+"F558": "the download fails for all who wait, and the next read starts a new one",
+"F559": "two readers at once cause one download",
 "F56": "What the connection check answers for an address, a branch and a token",
+"F560": "a third download waits, and its place comes back after a failure",
+"F561": "a read that does not fit into 50 MB is used and not kept",
+"F562": "The model covers the orders; the code is tested with a download the test ends by hand and a clock it moves",
+"F563": "The end of a compressed object can be found by searching for its checksum",
+"F564": "The four bytes can also stand inside the data",
+"F565": "An object whose compressed bytes contain its own checksum earlier; ZLibDecoder answers the bytes it used instead",
+"F566": "A commit ID alone is enough to find a kept read",
+"F567": "A server chooses what it names",
+"F568": "A server set up by somebody names the commit of a repository they may not see and gets its cards; mutant noServerInTheKey",
+"F569": "A shared download may end with the reader who started it",
 "F57": "a wrong token from a missing repository; the host answers the same",
+"F570": "The others wait for it as well",
+"F571": "One refresh is cancelled and a connection check that joined it fails; mutant theStarterTakesAllWithIt",
+"F572": "The decoder can be given room for exactly the announced size",
+"F573": "An empty object leaves it no room to reach the end",
+"F574": "An empty file: the decoder answers that the room is too small; with room for one byte it answers done",
+"F575": "A kept read reaches only a reader whose own server named that commit in this very read",
+"F576": "Somebody sees cards without access, or old cards",
+"F577": "a NewestCommit",
+"F578": "After a first read the server refuses, and the second read is refused although the first is kept; a server that names the commit of another address gets its own download",
+"F579": "Code inside the same assembly could use reflection; the constructor is private, so no ordinary call can",
 "F58": "The items of a unit after a refresh, with state, started and closed",
+"F580": "What is kept holds no text below a header",
+"F581": "The kept reads fill the memory",
+"F582": "the unpacked text of one Markdown file",
+"F583": "CardHeader.Readable has no member for the text, only whether there is some",
+"F584": "A long text inside the header itself is kept; the 50 MB count it",
+"F585": "A download that goes on, for 60 seconds at most, after everybody who waited has cancelled",
+"F586": "How a real token behaves on GitLab, Bitbucket and Azure DevOps, and how Azure DevOps and a real server without filter answer the own reader",
+"F587": "A kept read handed out without an answer of the server in the same read",
+"F588": "A read that leaves out a wanted file without a refusal",
+"F589": "Whoever gets files gets those of the commit its own server named for this very read, with access",
 "F59": "a removed card from a card in a state the unit does not list",
+"F590": "Nobody fails because somebody else gave up",
+"F591": "One commit of one address is not downloaded twice at the same moment",
+"F592": "A download that did not end well is not kept",
+"F593": "Nobody waits for a download that is not running",
+"F594": "At any moment",
+"F595": "One answer of the server decides both access and commit",
+"F596": "One step under the lock",
+"F597": "Only the waiting of this reader ends",
+"F598": "Keeping it and taking it off the running ones is one step under the lock",
+"F599": "Taking it off the running ones is one step under the lock; nothing is kept",
 "F6": "The tracker is only offered when the server setting Preview__KanbanAsCode is on; connections that exist keep working when it is switched off again",
 "F60": "The trackers a server offers",
+"F600": "Three readers and two commits stand for any number, because the rules compare one reader with one other",
+"F601": "Looking, joining and starting are one step under one lock; so are keeping a finished download and answering those who wait",
+"F602": "The 10 minutes and both limits are left out: an entry may go at any moment, and a limit only decides whether something is downloaded again or later",
+"F603": "noServerInTheKey: a kept read is found by the commit alone",
+"F604": "noCommitInTheKey: a kept read is found by the server alone",
+"F605": "asksAfterwards: a reader without access is let through when something is kept",
+"F606": "theStarterTakesAllWithIt: the one who started the download gives up, and the download stops for everybody",
+"F607": "everyoneStarts: nobody looks whether a download is running",
+"F608": "aBrokenOneIsKept: a download that failed is kept",
+"F609": "onlyTheStarterIsTold: the others who wait get no answer",
 "F61": "a tracker that is hidden from one that does not exist",
-"F62": "What the host receives: requests, their address and whether they carry a token",
-"F63": "two reads of the same commit",
+"F610": "Redirects are never followed, so there is no second host; S1 tests it against a stand-in host, and S5 keeps those tests",
+"F611": "A throwaway program with the same steps read repositories on GitHub, GitLab, Codeberg, Bitbucket and Gitea, and with the git program in both ID formats, with and without filter",
+"F612": "No liveness claim in the models. The question and the download have a limit of 60 seconds each from the clock of the process, waiting for a place has one resource and no second one, and unpacking is without recursion and ends with the counted size",
+"F613": "Kept reads and shared downloads",
+"F614": "Five invariants hold in the model up to 6 steps; each of the seven mutants fails; joining and sharing are shown to happen",
+"F615": "The repository stays small: very much Markdown, or a large one on a server without filter",
+"F616": "the memory fills",
+"F617": "a branch of its own for the cards",
+"F618": "Every server speaks protocol version 0",
+"F619": "every other tracker and the stored items",
+"F620": "this connection cannot be read on such a server",
+"F621": "fewer cards without a message",
+"F622": "version 2 would have to be added to NewestCommit and CommitDownload",
+"F623": "The server is honest: it announces huge sizes, sends millions of tiny objects, long chains, or folders that contain themselves",
+"F624": "the other connections and the process",
+"F625": "the read ends with the sentence about the size",
+"F626": "memory is taken before it is counted, or the stack runs out",
+"F627": "two such reads at once take about 400 MB until they end",
+"F628": "A download that others wait for ends well: it fails, or its own token is withdrawn in the middle",
+"F629": "the stored items of all",
+"F630": "all who wait get the same reason once",
+"F631": "the failure is kept",
+"F632": "the next read starts a new download with its own token",
+"F633": "Second set, operator: many large repositories, so the 50 MB are full (walkthrough, not executed)",
+"F634": "every read",
+"F635": "a read that does not fit is not kept and is downloaded again next time",
+"F636": "a read fails because nothing fits",
+"F637": "slower refreshes, as without kept reads",
+"F638": "Second set, operator: several instances behind one address (walkthrough, not executed)",
+"F639": "right numbers on each",
 "F64": "Two reads are equal when they lead to the same items with the same ID, title, type, state, created, started and closed time, moves, parent and tags. The order of files and the commit do not matter.",
+"F640": "each instance downloads for itself",
+"F641": "one instance shows an older commit than its server names",
+"F642": "one download per instance and push",
+"F643": "Somebody writes the text of a repository to disk or to a shared cache later",
+"F644": "nothing on disk",
+"F645": "none",
+"F646": "a file with cards",
+"F647": "RecentReads holds its own MemoryCache and offers no other store; the review checks it",
+"F648": "The path and the header of one Markdown file. RepositoryFile holds the whole text, so it cannot be what is kept",
+"F649": "Address, commit and what the server offers, made only from its answer. Nothing today carries that proof",
+"F650": "The line format of git, read and written. Only the library knew it",
+"F651": "SHA-1 or SHA-256: name, length of an ID, checksum. Only the library knew it",
+"F652": "Unpacks one answer with ZLibDecoder and finds objects by the ID it computes. Nothing in .NET reads packs",
+"F653": "Builds an object from another one and a list of changes. Nothing in .NET does this",
+"F654": "Walks the folders of a commit without recursion: all paths, and the IDs of the Markdown files",
+"F655": "Decides what to ask next, by what the server offers and refuses, and ends when a wanted file is missing",
+"F656": "One count for everything a read takes, before memory is taken. The limit of GitConversation counts received bytes only",
+"F657": "Kept reads and running downloads, over an own MemoryCache. Cache<TKey, TValue> has no size limit and drops old entries only on use; HybridCache would also write to a shared cache",
+"F658": "The steps of a read in their order, without the library and the temporary folder; at most two downloads at once",
+"F659": "Asynchronous, and counts in ReadAllowance; token, redirects and meanings of a status stay",
+"F660": "The file is deleted with the library it connects",
+"F661": "Holds CardFile instead of RepositoryFile",
+"F662": "ReadAsync keeps its shape; its description names headers instead of texts",
+"F663": "The temporary folder goes; the time a read is kept and the size of all kept reads come",
+"F664": "Registers RecentReads once for the process",
+"F665": "Says whether there is text below the header, and no longer returns it",
+"F666": "Takes headers from the port instead of reading them itself",
+"F667": "The sentence about the size changes; those about SHA-256 and the temporary folder go",
+"F668": "Readable says whether there is text below",
+"F669": "Asks whether there is text below, as before",
+"F670": "The package goes. IncludeNativeLibrariesForSelfExtract stays, SQLite needs it",
+"F671": "Follows the removed package",
+"F672": "The paragraph about libgit2 goes",
+"F673": "The glossary of Tracker integration gets Kept read",
+"F674": "A git server on this machine holds two workflow files, their cards, and a picture larger than all cards together. Choose a workflow file for a unit and refresh it; refresh a second unit of the same connection; push a changed card and refresh; do the same against a server without filter; take the access away and refresh again within 10 minutes.",
+"F675": "Both units show their cards. What the server sent for choosing and refreshing stays far below the size of the picture. The second unit causes one short question and no download. After the push there is one new download, and the changed card is shown. The server without filter gives the same cards. Without access the refresh fails with the message about a missing repository, and the stored items stay.",
+"F676": "The picture is sent; the second unit downloads again; the old card is shown after the push; a card is missing on the server without filter; the kept cards are shown without access.",
+"F677": "split-now: no file, because every production file this slice changes holds one type, or one type with its variants or private parts. The move: CardRepositoryFiles holds CardFile (new file CardFile.cs), the path with its header, instead of RepositoryFile; GitCardRepositoryReader calls CardHeaderReader instead of KanbanAsCodeConnector; CardHeader.Readable says whether there is text below the header instead of holding it, and WorkflowFile asks that. It makes keeping a read small by its type. Per file: GitCardRepositoryReader.cs, GitConversation.cs, CardRepositoryFiles.cs, CardRepositoryReadSettings.cs, CardRepositoryReaderRegistration.cs, KanbanAsCodeReadException.cs, KanbanAsCodeConnector.cs, WorkflowFile.cs and ICardRepositoryReader.cs: not-applicable, one type each. CardHeader.cs: sum-type, the variants stay together. CardHeaderReader.cs: not-applicable, its three other types are private parts of it. GitOverHttp.cs: not-applicable, the file is deleted. In the tests AConnectionToACardRepositoryTest.cs: split-now, CardRepositoriesAtThePortTest, GitHost and CardRepository go to files of their own, by the acceptance designer.",
+"F678": "A unit shows the same cards, workflow files and refusals, and a workflow file without text below its header is still no workflow file.",
+"F679": "The package goes with its reference; the reader of our own takes its place",
+"F680": "The paragraph goes, because the library is no longer shipped",
+"F681": "Kept read joins the glossary beside it",
+"F682": "Stays what CardHeaderReader takes",
+"F683": "Uses the fields of a header only",
+"F684": "Becomes ReadAllowanceTest and a row in RepositoryFoldersTest, without git",
+"F685": "A repository in SHA-256 can be connected instead of being refused; the approval of this file is renewed",
+"F686": "Only the cards of a repository are downloaded, so a repository that also holds code, pictures or a long history is read quickly; units that read the same repository within a few minutes share one download, and a newer commit is always noticed",
+"F687": "I wonder whether we should cache it for 5-15 min, if we have several units that need the same git repo. [...] of course it shoudl be checked if something is newer",
 "F69": "a failure with stored items",
 "F7": "The access token is sent only to the host the user named, never without encryption, and never appears in a log or a message",
 "F70": "remove cards, then refreshes",
@@ -3406,9 +4423,13 @@
 "text": "F10"
 },
 {
+"amendment": {
+"authority": "F503",
+"reason": "F687"
+},
 "id": "P9",
 "kind": "Outcome",
-"text": "F11"
+"text": "F686"
 }
 ],
 "slices": [
@@ -3446,7 +4467,7 @@
 },
 {
 "id": "S5",
-"observation": "F16",
+"observation": "F505",
 "promises": [
 "P9"
 ]

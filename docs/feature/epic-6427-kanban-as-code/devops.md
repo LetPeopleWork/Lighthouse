@@ -16,17 +16,16 @@ The backfill runs by hand on the maintainer's machine with their own ADO sign-in
 
 | Risk | Check |
 |---|---|
-| The git library brings native files. They must be inside the single-file Standalone build, and signed on macOS. | F2-S1 starts with it, on Windows, macOS and Linux |
-| The image and the Standalone build get bigger | pack only the platforms we ship; note the size before and after |
-| License of the native git library | read its text and name it in `NOTICE` in F2-S1 |
+| None from git since F2-S5: the reader is our own .NET code, without native files (D50, ADR-303) | CI runs its tests on Windows, macOS and Linux |
+| `NOTICE` still names the git library of F2-S1 | its paragraph goes with the library in F2-S5 |
 
 ## Running it
 
 | Situation | What the user has | Who acts |
 |---|---|---|
 | Git host down, token expired, repository moved | the last good data; the refresh is shown as failed, with the reason | whoever manages the connection |
-| Local copy damaged or missing | it is downloaded again | nobody |
-| Disk full because of a local copy | the refresh fails and names the disk; other connections go on | the operator |
+| Lighthouse restarts | the first read downloads the cards again; the cards kept in memory are gone | nobody |
+| Memory | at most about 450 MB in the worst case, two downloads at once and all kept reads full; a few MB for a normal card repository | nobody |
 
 Going back to an older Lighthouse version: it does not know the new tracker, so the connection has to be removed first. The
 release notes of that version say so.

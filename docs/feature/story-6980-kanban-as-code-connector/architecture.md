@@ -11,13 +11,13 @@ object_oriented
 #### D1
 
 ```text
-KanbanAsCodeConnector in TrackerIntegration.Adapters.Connectors.KanbanAsCode serves IWorkTrackingConnector, IBoardInformationProvider and IUnreadableItemSource. It asks the driven port ICardRepositoryReader for the text files of the newest commit and hands them to the pure model in Domain/Cards. S2 adds IFeatureSource.
+KanbanAsCodeConnector in TrackerIntegration.Adapters.Connectors.KanbanAsCode serves IWorkTrackingConnector, IBoardInformationProvider and IUnreadableItemSource. It asks the driven port ICardRepositoryReader for all paths and the headers of the Markdown files in the newest commit, and hands them to the pure model in Domain/Cards. S2 adds IFeatureSource.
 ```
 
 #### D2
 
 ```text
-All network traffic of a read goes through .NET HttpClient, as ADR-303 says: GitOverHttp is an RpcSmartSubtransport of LibGit2Sharp under a scheme of its own. Each read has one deadline of 60 seconds, a limit of 200 MB, no redirects and its own temporary folder, which is always deleted.
+Lighthouse reads git with a reader of its own over .NET HttpClient and protocol version 0, as ADR-303 says: the newest commit, then the file names, then only the Markdown files. No git library, no git program, no redirects, and nothing of a repository is ever written to disk.
 ```
 
 #### D3
@@ -71,7 +71,7 @@ Layers and observations. Domain: a file is a card or an unreadable card with a r
 #### D11
 
 ```text
-Checker per claim. M1, which items a refresh may remove: Quint. No model for the network read: it shares no state with another read, is one attempt without a retry, and leaves nothing behind. No model for card parsing and dates: pure functions without shared state, a protocol or a crash window; seeded property tests cover them.
+Checker per claim. M1, which items a refresh may remove: Quint, keptItems.qnt. M7 and M8, who gets a kept read or a shared download: Quint, recentReads.qnt, because several readers change shared state in many orders. Time and the two limits are not in that model; RecentReadsTest covers them with a clock it moves. No model for unpacking, card parsing and dates: pure functions without shared state, a protocol or a crash window; seeded property tests cover them.
 ```
 
 #### D12
@@ -91,7 +91,7 @@ The user reaches a repository by https; http is accepted only without a token; s
 #### K2
 
 ```text
-A read ends after 60 seconds or 200 MB. One card may have at most 1 MB, and its header at most 10,000 values with every YAML alias counted as often as it is used. With a local copy (S5) the first fetch may take 10 minutes and 5 GB.
+The first question to a server ends after 60 seconds and the download after 60 more. One read needs at most 200 MB, counted together: bytes received, the announced size of every object, 200 bytes more for every object and path, and what is kept of each header. Two downloads at once in one process, and 50 MB for all kept reads. One card may have at most 1 MB, and its header at most 10,000 values with every YAML alias counted as often as it is used.
 ```
 
 #### K3
@@ -103,13 +103,13 @@ The tracker is off in every published build and on in a local development run (D
 #### K4
 
 ```text
-The sketches in docs/feature/epic-6427-kanban-as-code/f2-git-connector/design.md are confirmed (D41). The keep-a-local-copy box of the sketch appears with S5.
+The sketches in docs/feature/epic-6427-kanban-as-code/f2-git-connector/design.md are confirmed (D41). There is no box for a local copy, and S5 changes nothing on the screen.
 ```
 
 #### K5
 
 ```text
-The library was tried on Linux only (D42). Windows, macOS and the single-file build are observed in CI after step 6 of S1; real tokens on GitHub, GitLab, Bitbucket and Azure DevOps are untried.
+Untried: the own reader against Azure DevOps, real tokens on GitHub, GitLab, Bitbucket and Azure DevOps, and a real server without filter. Windows, macOS and the single-file build run the tests in CI.
 ```
 
 #### K6
@@ -128,6 +128,12 @@ New names say unit and level, never Team or Portfolio; existing port members kee
 
 ```text
 New tests start no web host and no container; they run at the service port or as unit tests. No PBT library is present: generators are seeded, print the seed and shrink by removing cards and moves.
+```
+
+#### K9
+
+```text
+Nothing of a repository reaches the disk. The last read of a commit is kept in memory for 10 minutes after its last use, and every read asks the server for the newest commit first.
 ```
 
 ### Reuse
@@ -236,6 +242,30 @@ Migrated
 The edit page asks for the methods; the list of connections does not
 ```
 
+Answer of ICardRepositoryReader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitCardRepositoryReader\.cs
+
+Producer
+
+Migrated
+
+```text
+The Markdown files are CardFile, path and header, instead of RepositoryFile with the whole text
+```
+
+Answer of ICardRepositoryReader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/KanbanAsCodeConnector\.cs
+
+Consumer
+
+Migrated
+
+```text
+No longer calls CardHeaderReader itself; the only consumer
+```
+
 ### Not applicable
 
 None.
@@ -249,7 +279,7 @@ ConnectionChanges, ConnectionCheck, ConnectionBoards and the unit refresh (LeafU
 #### Driven ports
 
 ```text
-ICardRepositoryReader: address, branch and token to the text files of the newest commit, or a refusal
+ICardRepositoryReader: address, branch and token to all paths and the headers of the Markdown files in the newest commit, or a refusal
 ```
 
 ```text
@@ -257,7 +287,7 @@ IConnectionStore and the item stores, unchanged
 ```
 
 ```text
-Adapters reach Application, Contracts and Domain of Tracker integration; Domain/Cards reaches the kernel and the base library only; Work Items and Organisation set-up reach Tracker integration through Contracts only
+Adapters reach Application, Contracts and Domain of Tracker integration; Domain/Cards reaches the kernel and the base library only; Work Items and Organisation set-up reach Tracker integration through Contracts only. No type of the git protocol leaves the KanbanAsCode connector folder
 ```
 
 #### Failures
@@ -265,7 +295,7 @@ Adapters reach Application, Contracts and Domain of Tracker integration; Domain/
 ##### B1
 
 ```text
-The host is silent, slow, down, or sends more than the limit
+The host is silent, slow, down, or the read needs more than the limit
 ```
 
 Refusal
@@ -296,18 +326,6 @@ Refusal
 
 ```text
 The message names scheme, host and path of an https address, without user name, query and fragment; any other target gets the message of a missing repository; no request goes there
-```
-
-##### B4
-
-```text
-The repository uses the SHA-256 format
-```
-
-Refusal
-
-```text
-The sentence of the sketch
 ```
 
 ##### B5
@@ -346,6 +364,42 @@ Refusal
 "Kanban as Code is not available on this server."; no request is sent
 ```
 
+##### B8
+
+```text
+The server cannot leave files out, or refuses single files
+```
+
+Retry
+
+```text
+The newest commit, or the whole branch, is asked for once; the same cards appear
+```
+
+##### B9
+
+```text
+An answer is cut, changed or padded, or a wanted file is not in it
+```
+
+Refusal
+
+```text
+The sentence that the server did not answer the way git expects; the stored items stay
+```
+
+##### B10
+
+```text
+A server refuses a connection while a read of that repository is kept
+```
+
+Refusal
+
+```text
+The message of a missing repository, never the kept cards
+```
+
 ### Observations
 
 ```text
@@ -379,13 +433,13 @@ a tracker that is hidden from one that does not exist
 ```
 
 ```text
-What the host receives: requests, their address and whether they carry a token
+What the host receives and sends: requests, their address, whether they carry a token, and the bytes of each answer
 ```
 
 request log of a stand\-in host
 
 ```text
-two reads of the same commit
+a kept read from a download of another reader that ran at the same moment
 ```
 
 ### Equality
@@ -413,6 +467,14 @@ text\, has a token \-\> CardRepositoryAddress or a refusal
 CardFolder\.From
 
 files with their names\, WorkflowFile \-\> CardFolder\(cards\, unreadable cards\)\, which answers the items that stay for the stored IDs and the listed states
+
+NewestCommit
+
+address\, branch\, the answer of its server in this read \-\> NewestCommit\(address\, commit\, what the server offers\) or a refusal
+
+PackedObjects\.From
+
+bytes of one answer\, ObjectFormat\, ReadAllowance \-\> objects by the ID computed from their content\, or a refusal
 
 ### Laws
 
@@ -648,7 +710,7 @@ Invariant
 
 Adapter
 
-GitOverHttp
+GitConversation
 
 ##### Treatment
 
@@ -750,19 +812,247 @@ Two yes or no inputs
 
 None.
 
+#### L8
+
+```text
+M5: unpacking gives back exactly the objects that were packed, whole or as changes to another object that stands before or after them, in SHA-1 and SHA-256. Tested in PackedObjectsTest.
+```
+
+RoundTrip
+
+Adapter
+
+PackedObjects
+
+##### Treatment
+
+Broad
+
+###### Generator
+
+```text
+Packs of made-up commits, folders and files, each whole or as changes to another one by position or by ID, in any order and both formats
+```
+
+0 to 30 objects of 0 to 70\,000 bytes\, 200 cases
+
+fixed seeds\, printed on failure
+
+###### Must include
+
+```text
+an empty object
+```
+
+```text
+a chain of changes
+```
+
+```text
+an object that comes before the one it builds on
+```
+
+```text
+two equal objects
+```
+
+```text
+a copy of 65,536 bytes
+```
+
+chains of up to 12
+
+```text
+remove objects, then shorten their content
+```
+
+```text
+The made-up objects themselves, packed by a small writer in the tests, not by the code under test
+```
+
+```text
+The end of an object is found by its checksum bytes; an object that comes before its base is lost
+```
+
+##### Evidence
+
+None.
+
+#### L9
+
+```text
+M6: a pack that was cut, changed in one byte or padded is refused, never answers other content under an ID, and never ends in another exception than the refusal. Nothing is allocated beyond the allowance. Tested in PackedObjectsTest.
+```
+
+Invariant
+
+Adapter
+
+PackedObjects
+
+##### Treatment
+
+Broad
+
+###### Generator
+
+```text
+The packs of M5 with one cut, one changed byte, or a wrong announced size or count, with the checksum at the end made right again
+```
+
+200 cases
+
+fixed seeds\, printed on failure
+
+###### Must include
+
+```text
+an announced size above the allowance
+```
+
+```text
+an announced size one too small and one too large
+```
+
+```text
+a copy from outside the other object
+```
+
+```text
+an object that builds on itself
+```
+
+```text
+a missing base
+```
+
+one change for each pack
+
+```text
+remove objects
+```
+
+```text
+The IDs of the objects that were packed, computed by the test
+```
+
+```text
+The announced size is allocated before it is counted; an IndexOutOfRangeException leaves the reader
+```
+
+##### Evidence
+
+None.
+
+#### L10
+
+```text
+M7: whoever gets files gets those of the commit its own server named in this very read, with access. Tested in RecentReadsTest and at the reader.
+```
+
+Invariant
+
+Adapter
+
+RecentReads
+
+##### Treatment
+
+Finite
+
+###### Cases
+
+```text
+same address and commit
+```
+
+```text
+same commit at another address
+```
+
+```text
+another commit at the same address
+```
+
+```text
+another branch with the same commit
+```
+
+```text
+a refusal after a kept read
+```
+
+```text
+9 minutes 59 and 10 minutes after the last use
+```
+
+```text
+a use that starts the 10 minutes again
+```
+
+```text
+The model covers the orders; these are the distinct situations of the key and the time
+```
+
+##### Evidence
+
+docs\/feature\/epic\-6427\-kanban\-as\-code\/f2\-git\-connector\/models\/recentReads\.qnt
+
+docs\/feature\/epic\-6427\-kanban\-as\-code\/f2\-git\-connector\/models\/recentReads\.results\.txt
+
+#### L11
+
+```text
+M8: nobody fails because somebody else cancelled; one commit of one address is not downloaded twice at the same moment; a failed download is not kept; the third download waits for a place. Tested in RecentReadsTest.
+```
+
+Invariant
+
+Adapter
+
+RecentReads
+
+##### Treatment
+
+Finite
+
+###### Cases
+
+```text
+the one who started cancels and another gets the files
+```
+
+```text
+all cancel and the next one gets the finished download
+```
+
+```text
+the download fails for all who wait, and the next read starts a new one
+```
+
+```text
+two readers at once cause one download
+```
+
+```text
+a third download waits, and its place comes back after a failure
+```
+
+```text
+a read that does not fit into 50 MB is used and not kept
+```
+
+```text
+The model covers the orders; the code is tested with a download the test ends by hand and a clock it moves
+```
+
+##### Evidence
+
+docs\/feature\/epic\-6427\-kanban\-as\-code\/f2\-git\-connector\/models\/recentReads\.qnt
+
+docs\/feature\/epic\-6427\-kanban\-as\-code\/f2\-git\-connector\/models\/recentReads\.results\.txt
+
 ### Refuted
-
-```text
-A thread of its own that may be left behind is needed for a server that goes silent
-```
-
-```text
-The library was thought to have only its own network code
-```
-
-```text
-With RpcSmartSubtransport over HttpClient, a server silent from the start and one silent in the middle of the pack both ended after the 5 seconds given, and no thread stayed
-```
 
 ```text
 Every redirect means that the repository moved
@@ -812,6 +1102,54 @@ The edit page takes the sign-in methods of a stored connection from it
 EditConnection.tsx with withItsSignIns: a tracker that is not in the list has no methods, so the form shows no access choice and no sign-in fields
 ```
 
+```text
+The end of a compressed object can be found by searching for its checksum
+```
+
+```text
+The four bytes can also stand inside the data
+```
+
+```text
+An object whose compressed bytes contain its own checksum earlier; ZLibDecoder answers the bytes it used instead
+```
+
+```text
+A commit ID alone is enough to find a kept read
+```
+
+```text
+A server chooses what it names
+```
+
+```text
+A server set up by somebody names the commit of a repository they may not see and gets its cards; mutant noServerInTheKey
+```
+
+```text
+A shared download may end with the reader who started it
+```
+
+```text
+The others wait for it as well
+```
+
+```text
+One refresh is cancelled and a connection check that joined it fails; mutant theStarterTakesAllWithIt
+```
+
+```text
+The decoder can be given room for exactly the announced size
+```
+
+```text
+An empty object leaves it no room to reach the end
+```
+
+```text
+An empty file: the decoder answers that the room is too small; with room for one byte it answers done
+```
+
 ### Claims
 
 #### C1
@@ -852,7 +1190,7 @@ A token never leaves for another host
 Somebody else gets access to the repository
 ```
 
-GitOverHttp
+GitConversation
 
 ```text
 a CardRepositoryAddress and a token
@@ -926,6 +1264,62 @@ After a refresh with a card in doubt every stored item is still there
 A card with another valid ID that no other file has, and a file name that does not show the old one, looks like a deleted and a new card; the old item is removed
 ```
 
+#### C5
+
+```text
+A kept read reaches only a reader whose own server named that commit in this very read
+```
+
+```text
+Somebody sees cards without access, or old cards
+```
+
+RecentReads
+
+```text
+a NewestCommit
+```
+
+NewestCommit
+
+GitCardRepositoryReader
+
+```text
+After a first read the server refuses, and the second read is refused although the first is kept; a server that names the commit of another address gets its own download
+```
+
+```text
+Code inside the same assembly could use reflection; the constructor is private, so no ordinary call can
+```
+
+#### C6
+
+```text
+What is kept holds no text below a header
+```
+
+```text
+The kept reads fill the memory
+```
+
+CardFile
+
+```text
+the unpacked text of one Markdown file
+```
+
+CardHeaderReader\.Read
+
+RecentReads
+
+```text
+CardHeader.Readable has no member for the text, only whether there is some
+```
+
+```text
+A long text inside the header itself is kept; the 50 MB count it
+```
+
 ### States
 
 Admitted
@@ -952,21 +1346,21 @@ A read with no cards at all counted as "everything is gone"
 
 WorkflowFile
 
-Excluded
+Admitted
 
 ```text
-A network conversation that outlives its read
+A download that goes on, for 60 seconds at most, after everybody who waited has cancelled
 ```
 
-GitOverHttp
+RecentReads
 
 Unknown
 
 ```text
-How a real token behaves on GitLab, Bitbucket and Azure DevOps, and how the library behaves on Windows, macOS and in the single-file build
+How a real token behaves on GitLab, Bitbucket and Azure DevOps, and how Azure DevOps and a real server without filter answer the own reader
 ```
 
-S1 crafter\, through CI and a trial of the maintainer
+trial of the maintainer at the end of the Epic
 
 Admitted
 
@@ -975,6 +1369,22 @@ A card whose ID is in doubt; it stops every removal of that refresh
 ```
 
 CardFolder
+
+Excluded
+
+```text
+A kept read handed out without an answer of the server in the same read
+```
+
+NewestCommit
+
+Excluded
+
+```text
+A read that leaves out a wanted file without a refusal
+```
+
+CommitDownload
 
 ### Models
 
@@ -1164,6 +1574,316 @@ keepall: everything stored is always kept
 
 aGoneCardLosesItsItem
 
+Quint
+
+docs\/feature\/epic\-6427\-kanban\-as\-code\/f2\-git\-connector\/models\/recentReads\.qnt
+
+##### Properties
+
+everyoneGetsWhatItsServerNamed
+
+Invariant
+
+```text
+Whoever gets files gets those of the commit its own server named for this very read, with access
+```
+
+NewestCommit
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/NewestCommit\.cs
+
+nobodyFailsForSomebodyElse
+
+Invariant
+
+```text
+Nobody fails because somebody else gave up
+```
+
+RecentReads
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReads\.cs
+
+oneDownloadAtATime
+
+Invariant
+
+```text
+One commit of one address is not downloaded twice at the same moment
+```
+
+RecentReads
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReads\.cs
+
+onlyWholeReadsAreKept
+
+Invariant
+
+```text
+A download that did not end well is not kept
+```
+
+RecentReads
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReads\.cs
+
+nobodyIsForgotten
+
+Invariant
+
+```text
+Nobody waits for a download that is not running
+```
+
+RecentReads
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReads\.cs
+
+##### Atoms
+
+State
+
+readers
+
+GitCardRepositoryReader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitCardRepositoryReader\.cs
+
+None.
+
+State
+
+running
+
+RecentReads\: the downloads that are running
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReads\.cs
+
+None.
+
+State
+
+kept
+
+RecentReads\: the MemoryCache
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReads\.cs
+
+None.
+
+State
+
+newest
+
+model\-only\: the newest commit on server 1
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ICardRepositoryReader\.cs
+
+None.
+
+State
+
+hasAccess
+
+model\-only\: whether the server admits the token of a reader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ICardRepositoryReader\.cs
+
+None.
+
+Constant
+
+keyOf
+
+NewestCommit\: address and commit
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/NewestCommit\.cs
+
+None.
+
+Action
+
+somebodyPushes
+
+model\-only\: a push to the card repository
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ICardRepositoryReader\.cs
+
+```text
+At any moment
+```
+
+Action
+
+accessChanges
+
+model\-only\: the host gives or takes access
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ICardRepositoryReader\.cs
+
+```text
+At any moment
+```
+
+Action
+
+asks
+
+NewestCommit
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/NewestCommit\.cs
+
+```text
+One answer of the server decides both access and commit
+```
+
+Action
+
+takesJoinsOrStarts
+
+RecentReads
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReads\.cs
+
+```text
+One step under the lock
+```
+
+Action
+
+givesUp
+
+RecentReads
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReads\.cs
+
+```text
+Only the waiting of this reader ends
+```
+
+Action
+
+downloadEnds
+
+RecentReads
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReads\.cs
+
+```text
+Keeping it and taking it off the running ones is one step under the lock
+```
+
+Action
+
+downloadFails
+
+RecentReads
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReads\.cs
+
+```text
+Taking it off the running ones is one step under the lock; nothing is kept
+```
+
+Action
+
+isDropped
+
+RecentReads\: the end of an entry
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReads\.cs
+
+```text
+At any moment
+```
+
+##### Assumptions
+
+```text
+Three readers and two commits stand for any number, because the rules compare one reader with one other
+```
+
+```text
+Looking, joining and starting are one step under one lock; so are keeping a finished download and answering those who wait
+```
+
+```text
+The 10 minutes and both limits are left out: an entry may go at any moment, and a limit only decides whether something is downloaded again or later
+```
+
+##### Mutants
+
+###### N11
+
+```text
+noServerInTheKey: a kept read is found by the commit alone
+```
+
+###### Kills
+
+everyoneGetsWhatItsServerNamed
+
+###### N12
+
+```text
+noCommitInTheKey: a kept read is found by the server alone
+```
+
+###### Kills
+
+everyoneGetsWhatItsServerNamed
+
+###### N13
+
+```text
+asksAfterwards: a reader without access is let through when something is kept
+```
+
+###### Kills
+
+everyoneGetsWhatItsServerNamed
+
+###### N14
+
+```text
+theStarterTakesAllWithIt: the one who started the download gives up, and the download stops for everybody
+```
+
+###### Kills
+
+nobodyFailsForSomebodyElse
+
+###### N15
+
+```text
+everyoneStarts: nobody looks whether a download is running
+```
+
+###### Kills
+
+oneDownloadAtATime
+
+###### N16
+
+```text
+aBrokenOneIsKept: a download that failed is kept
+```
+
+###### Kills
+
+onlyWholeReadsAreKept
+
+###### N17
+
+```text
+onlyTheStarterIsTold: the others who wait get no answer
+```
+
+###### Kills
+
+nobodyIsForgotten
+
 ### Closure
 
 ```text
@@ -1192,10 +1912,10 @@ Safety
 
 Pass
 
-DesignedNotBuilt
+Observed
 
 ```text
-Redirects are never followed, so there is no second host; tried on Linux against a stand-in host
+Redirects are never followed, so there is no second host; S1 tests it against a stand-in host, and S5 keeps those tests
 ```
 
 ##### Evidence
@@ -1213,7 +1933,7 @@ Pass
 DesignedNotBuilt
 
 ```text
-An open repository, one with a token and our public one on GitHub were read through the planned transport on Linux
+A throwaway program with the same steps read repositories on GitHub, GitLab, Codeberg, Bitbucket and Gitea, and with the git program in both ID formats, with and without filter
 ```
 
 ##### Evidence
@@ -1249,12 +1969,30 @@ Pass
 DesignedNotBuilt
 
 ```text
-No liveness claim in the model: a read is one attempt under one deadline and waits for no other actor. The deadline ended both silent servers in the trial
+No liveness claim in the models. The question and the download have a limit of 60 seconds each from the clock of the process, waiting for a place has one resource and no second one, and unpacking is without recursion and ends with the counted size
 ```
 
 ##### Evidence
 
 None.
+
+```text
+Kept reads and shared downloads
+```
+
+Safety
+
+Pass
+
+DesignedNotBuilt
+
+```text
+Five invariants hold in the model up to 6 steps; each of the seven mutants fails; joining and sharing are shown to happen
+```
+
+##### Evidence
+
+docs\/feature\/epic\-6427\-kanban\-as\-code\/f2\-git\-connector\/models\/recentReads\.results\.txt
 
 ### Risks
 
@@ -1315,7 +2053,7 @@ CardFolder
 Stressor
 
 ```text
-The repository stays small: attachments or code make it large
+The repository stays small: very much Markdown, or a large one on a server without filter
 ```
 
 ```text
@@ -1327,14 +2065,14 @@ the read is refused and names the limit
 ```
 
 ```text
-the disk fills
+the memory fills
 ```
 
 ```text
-a branch of its own for the cards; S5 for a local copy
+a branch of its own for the cards
 ```
 
-GitCardRepositoryReader
+ReadAllowance
 
 #### Y4
 
@@ -1361,32 +2099,6 @@ the tracker is hidden and the example files show the difference
 ```
 
 Card
-
-#### Y5
-
-SinglePointOfFailure
-
-```text
-One native library reads every repository
-```
-
-```text
-every other tracker
-```
-
-```text
-this tracker cannot be used on a platform where the library does not load
-```
-
-```text
-the server does not start
-```
-
-```text
-the library is loaded at the first read, not at start; CI covers the shipped platforms
-```
-
-S1 crafter
 
 #### Y6
 
@@ -1516,7 +2228,7 @@ the query in a message or log
 a secret in the path itself would be shown
 ```
 
-GitOverHttp
+GitConversation
 
 #### Y11
 
@@ -1543,6 +2255,162 @@ the unit needs the new path
 ```
 
 KanbanAsCodeConnector
+
+#### Y12
+
+SinglePointOfFailure
+
+```text
+Every server speaks protocol version 0
+```
+
+```text
+every other tracker and the stored items
+```
+
+```text
+this connection cannot be read on such a server
+```
+
+```text
+fewer cards without a message
+```
+
+```text
+version 2 would have to be added to NewestCommit and CommitDownload
+```
+
+CommitDownload
+
+#### Y13
+
+Stressor
+
+```text
+The server is honest: it announces huge sizes, sends millions of tiny objects, long chains, or folders that contain themselves
+```
+
+```text
+the other connections and the process
+```
+
+```text
+the read ends with the sentence about the size
+```
+
+```text
+memory is taken before it is counted, or the stack runs out
+```
+
+```text
+two such reads at once take about 400 MB until they end
+```
+
+ReadAllowance
+
+#### Y14
+
+Stressor
+
+```text
+A download that others wait for ends well: it fails, or its own token is withdrawn in the middle
+```
+
+```text
+the stored items of all
+```
+
+```text
+all who wait get the same reason once
+```
+
+```text
+the failure is kept
+```
+
+```text
+the next read starts a new download with its own token
+```
+
+RecentReads
+
+#### Y15
+
+Stressor
+
+```text
+Second set, operator: many large repositories, so the 50 MB are full (walkthrough, not executed)
+```
+
+```text
+every read
+```
+
+```text
+a read that does not fit is not kept and is downloaded again next time
+```
+
+```text
+a read fails because nothing fits
+```
+
+```text
+slower refreshes, as without kept reads
+```
+
+RecentReads
+
+#### Y16
+
+Stressor
+
+```text
+Second set, operator: several instances behind one address (walkthrough, not executed)
+```
+
+```text
+right numbers on each
+```
+
+```text
+each instance downloads for itself
+```
+
+```text
+one instance shows an older commit than its server names
+```
+
+```text
+one download per instance and push
+```
+
+RecentReads
+
+#### Y17
+
+Bypass
+
+```text
+Somebody writes the text of a repository to disk or to a shared cache later
+```
+
+```text
+nothing on disk
+```
+
+```text
+none
+```
+
+```text
+a file with cards
+```
+
+```text
+RecentReads holds its own MemoryCache and offers no other store; the review checks it
+```
+
+RecentReads
 
 ### Architectural tests
 
@@ -2749,9 +3617,9 @@ Extend
 Says nothing for this tracker
 ```
 
-usageDataWorkTrackingSystemFor
+reportUsage
 
-Lighthouse\.Frontend\/src\/pages\/Connections\/Edit\/EditConnection\.tsx\:90
+Lighthouse\.Frontend\/src\/pages\/Connections\/Edit\/EditConnection\.tsx\:82
 
 Extend
 
@@ -4537,20 +5405,84 @@ None.
 
 #### Targets
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/CardRepositoryOptionNames\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardFile\.cs
 
-Extend
+Create
 
 ```text
-The option
+The path and the header of one Markdown file. RepositoryFile holds the whole text, so it cannot be what is kept
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Application\/AuthenticationMethodSchema\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/NewestCommit\.cs
 
-Extend
+Create
 
 ```text
-The option in both ways in
+Address, commit and what the server offers, made only from its answer. Nothing today carries that proof
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/PacketLines\.cs
+
+Create
+
+```text
+The line format of git, read and written. Only the library knew it
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ObjectFormat\.cs
+
+Create
+
+```text
+SHA-1 or SHA-256: name, length of an ID, checksum. Only the library knew it
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/PackedObjects\.cs
+
+Create
+
+```text
+Unpacks one answer with ZLibDecoder and finds objects by the ID it computes. Nothing in .NET reads packs
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/Delta\.cs
+
+Create
+
+```text
+Builds an object from another one and a list of changes. Nothing in .NET does this
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RepositoryFolders\.cs
+
+Create
+
+```text
+Walks the folders of a commit without recursion: all paths, and the IDs of the Markdown files
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CommitDownload\.cs
+
+Create
+
+```text
+Decides what to ask next, by what the server offers and refuses, and ends when a wanted file is missing
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ReadAllowance\.cs
+
+Create
+
+```text
+One count for everything a read takes, before memory is taken. The limit of GitConversation counts received bytes only
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReads\.cs
+
+Create
+
+```text
+Kept reads and running downloads, over an own MemoryCache. Cache<TKey, TValue> has no size limit and drops old entries only on use; HybridCache would also write to a shared cache
 ```
 
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitCardRepositoryReader\.cs
@@ -4558,44 +5490,203 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\
 Extend
 
 ```text
-Reads from the copy when there is one
+The steps of a read in their order, without the library and the temporary folder; at most two downloads at once
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryCopies\.cs
-
-Create
-
-```text
-The copies in the data folder: one refresh at a time, thrown away when the address or branch changes
-```
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Application\/ConnectionRemoval\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitConversation\.cs
 
 Extend
 
 ```text
-The copy goes with the connection
+Asynchronous, and counts in ReadAllowance; token, redirects and meanings of a status stay
 ```
 
-Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ConnectionAuthSection\.tsx
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitOverHttp\.cs
 
 Extend
 
 ```text
-The box of the sketch
+The file is deleted with the library it connects
 ```
 
-Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/ALocalCopyFetchesOnlyWhatIsNewTest\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryFiles\.cs
+
+Extend
+
+```text
+Holds CardFile instead of RepositoryFile
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ICardRepositoryReader\.cs
+
+Extend
+
+```text
+ReadAsync keeps its shape; its description names headers instead of texts
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryReadSettings\.cs
+
+Extend
+
+```text
+The temporary folder goes; the time a read is kept and the size of all kept reads come
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryReaderRegistration\.cs
+
+Extend
+
+```text
+Registers RecentReads once for the process
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardHeaderReader\.cs
+
+Extend
+
+```text
+Says whether there is text below the header, and no longer returns it
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/KanbanAsCodeConnector\.cs
+
+Extend
+
+```text
+Takes headers from the port instead of reading them itself
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/KanbanAsCodeReadException\.cs
+
+Extend
+
+```text
+The sentence about the size changes; those about SHA-256 and the temporary folder go
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/Cards\/CardHeader\.cs
+
+Extend
+
+```text
+Readable says whether there is text below
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/Cards\/WorkflowFile\.cs
+
+Extend
+
+```text
+Asks whether there is text below, as before
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Lighthouse\.Backend\.csproj
+
+Extend
+
+```text
+The package goes. IncludeNativeLibrariesForSelfExtract stays, SQLite needs it
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/packages\.lock\.json
+
+Extend
+
+```text
+Follows the removed package
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/packages\.lock\.json
+
+Extend
+
+```text
+Follows the removed package
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/packages\.lock\.json
+
+Extend
+
+```text
+Follows the removed package
+```
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/packages\.lock\.json
+
+Extend
+
+```text
+Follows the removed package
+```
+
+NOTICE
+
+Extend
+
+```text
+The paragraph about libgit2 goes
+```
+
+docs\/product\/architecture\/adr\-270\-bounded\-contexts\-context\-map\-and\-module\-layout\.md
+
+Extend
+
+```text
+The glossary of Tracker integration gets Kept read
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/OnlyTheCardsAreDownloadedTest\.cs
 
 #### Verification
 
 ```text
-dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifiedName~ALocalCopyFetchesOnlyWhatIsNewTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifiedName~OnlyTheCardsAreDownloadedTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifiedName~KanbanAsCode|FullyQualifiedName~Domain.Cards|FullyQualifiedName~TrackerIntegrationMembershipArchUnitTest|FullyQualifiedName~TrackerIntegrationConnectorsLayoutArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
 ```
 
 #### Supports
 
-None.
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/OnlyTheCardsAreDownloadedTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/PackedObjectsTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/PackWriter\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RepositoryFoldersTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ReadAllowanceTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CommitDownloadTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReadsTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitCardRepositoryReaderTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitConversationTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardHeaderReaderTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/KanbanAsCodeConnectorTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RepositoryInMemory\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/StandInHost\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AConnectionToACardRepositoryTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/CardRepositoriesAtThePortTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/GitHost\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/CardRepository\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Domain\/Cards\/CardTexts\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TrackerIntegrationMembership\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/TrackerIntegrationConnectorsLayoutArchUnitTest\.cs
 
 None.
 
@@ -4604,15 +5695,15 @@ None.
 #### Public oracle
 
 ```text
-With the local copy on, refresh twice with one new commit in between; then damage the copy, change the branch, and delete the connection.
+A git server on this machine holds two workflow files, their cards, and a picture larger than all cards together. Choose a workflow file for a unit and refresh it; refresh a second unit of the same connection; push a changed card and refresh; do the same against a server without filter; take the access away and refresh again within 10 minutes.
 ```
 
 ```text
-The second refresh asks the host only for the new commit and shows the new card; a damaged copy is fetched again; after a change of branch and after deleting, no old copy is left. The token is in no file of the copy.
+Both units show their cards. What the server sent for choosing and refreshing stays far below the size of the picture. The second unit causes one short question and no download. After the push there is one new download, and the changed card is shown. The server without filter gives the same cards. Without access the refresh fails with the message about a missing repository, and the stored items stay.
 ```
 
 ```text
-The second refresh downloads everything again; an item of the old branch stays; a token in the copy.
+The picture is sent; the second unit downloads again; the old card is shown after the push; a card is missing on the server without filter; the kept cards are shown without access.
 ```
 
 ##### Promises
@@ -4621,7 +5712,21 @@ P9
 
 #### Prefactoring
 
-None.
+```text
+split-now: no file, because every production file this slice changes holds one type, or one type with its variants or private parts. The move: CardRepositoryFiles holds CardFile (new file CardFile.cs), the path with its header, instead of RepositoryFile; GitCardRepositoryReader calls CardHeaderReader instead of KanbanAsCodeConnector; CardHeader.Readable says whether there is text below the header instead of holding it, and WorkflowFile asks that. It makes keeping a read small by its type. Per file: GitCardRepositoryReader.cs, GitConversation.cs, CardRepositoryFiles.cs, CardRepositoryReadSettings.cs, CardRepositoryReaderRegistration.cs, KanbanAsCodeReadException.cs, KanbanAsCodeConnector.cs, WorkflowFile.cs and ICardRepositoryReader.cs: not-applicable, one type each. CardHeader.cs: sum-type, the variants stay together. CardHeaderReader.cs: not-applicable, its three other types are private parts of it. GitOverHttp.cs: not-applicable, the file is deleted. In the tests AConnectionToACardRepositoryTest.cs: split-now, CardRepositoriesAtThePortTest, GitHost and CardRepository go to files of their own, by the acceptance designer.
+```
+
+```text
+A unit shows the same cards, workflow files and refusals, and a workflow file without text below its header is still no workflow file.
+```
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/KanbanAsCodeConnectorTest\.cs
+
+##### Verification
+
+```text
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter "(FullyQualifiedName~KanbanAsCode|FullyQualifiedName~Domain.Cards)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+```
 
 #### Records
 
@@ -4635,86 +5740,396 @@ None.
 
 ##### Reuse
 
-CardRepositoryOptionNames
+CardFile
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/CardRepositoryOptionNames\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardFile\.cs
 
 CreateNew
 
 ```text
-The option. The file is made in S1
+The path and the header of one Markdown file. RepositoryFile holds the whole text, so it cannot be what is kept
 ```
 
-AuthenticationMethodSchema
+NewestCommit
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Application\/AuthenticationMethodSchema\.cs\:14
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/NewestCommit\.cs
 
-Extend
+CreateNew
 
 ```text
-The option in both ways in
+Address, commit and what the server offers, made only from its answer. Nothing today carries that proof
+```
+
+PacketLines
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/PacketLines\.cs
+
+CreateNew
+
+```text
+The line format of git, read and written. Only the library knew it
+```
+
+ObjectFormat
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ObjectFormat\.cs
+
+CreateNew
+
+```text
+SHA-1 or SHA-256: name, length of an ID, checksum. Only the library knew it
+```
+
+PackedObjects
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/PackedObjects\.cs
+
+CreateNew
+
+```text
+Unpacks one answer with ZLibDecoder and finds objects by the ID it computes. Nothing in .NET reads packs
+```
+
+Delta
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/Delta\.cs
+
+CreateNew
+
+```text
+Builds an object from another one and a list of changes. Nothing in .NET does this
+```
+
+RepositoryFolders
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RepositoryFolders\.cs
+
+CreateNew
+
+```text
+Walks the folders of a commit without recursion: all paths, and the IDs of the Markdown files
+```
+
+CommitDownload
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CommitDownload\.cs
+
+CreateNew
+
+```text
+Decides what to ask next, by what the server offers and refuses, and ends when a wanted file is missing
+```
+
+ReadAllowance
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ReadAllowance\.cs
+
+CreateNew
+
+```text
+One count for everything a read takes, before memory is taken. The limit of GitConversation counts received bytes only
+```
+
+RecentReads
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReads\.cs
+
+CreateNew
+
+```text
+Kept reads and running downloads, over an own MemoryCache. Cache<TKey, TValue> has no size limit and drops old entries only on use; HybridCache would also write to a shared cache
 ```
 
 GitCardRepositoryReader
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitCardRepositoryReader\.cs
-
-CreateNew
-
-```text
-Reads from the copy when there is one. The file is made in S1
-```
-
-CardRepositoryCopies
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryCopies\.cs
-
-CreateNew
-
-```text
-The copies in the data folder: one refresh at a time, thrown away when the address or branch changes
-```
-
-ConnectionRemoval
-
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Application\/ConnectionRemoval\.cs\:6
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitCardRepositoryReader\.cs\:10
 
 Extend
 
 ```text
-The copy goes with the connection
+The steps of a read in their order, without the library and the temporary folder; at most two downloads at once
 ```
 
-ConnectionAuthSection
+GitConversation
 
-Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ConnectionAuthSection\.tsx\:32
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitConversation\.cs\:9
 
 Extend
 
 ```text
-The box of the sketch
+Asynchronous, and counts in ReadAllowance; token, redirects and meanings of a status stay
+```
+
+GitOverHttp
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitOverHttp\.cs\:10
+
+Replace
+
+```text
+The file is deleted with the library it connects
+```
+
+CardRepositoryFiles
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryFiles\.cs\:4
+
+Extend
+
+```text
+Holds CardFile instead of RepositoryFile
+```
+
+ICardRepositoryReader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ICardRepositoryReader\.cs\:4
+
+Extend
+
+```text
+ReadAsync keeps its shape; its description names headers instead of texts
+```
+
+CardRepositoryReadSettings
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryReadSettings\.cs\:4
+
+Extend
+
+```text
+The temporary folder goes; the time a read is kept and the size of all kept reads come
+```
+
+CardRepositoryReaderRegistration
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryReaderRegistration\.cs\:3
+
+Extend
+
+```text
+Registers RecentReads once for the process
+```
+
+CardHeaderReader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardHeaderReader\.cs\:13
+
+Extend
+
+```text
+Says whether there is text below the header, and no longer returns it
+```
+
+KanbanAsCodeConnector
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/KanbanAsCodeConnector\.cs\:15
+
+Extend
+
+```text
+Takes headers from the port instead of reading them itself
+```
+
+KanbanAsCodeReadException
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/KanbanAsCodeReadException\.cs\:11
+
+Extend
+
+```text
+The sentence about the size changes; those about SHA-256 and the temporary folder go
+```
+
+CardHeader
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/Cards\/CardHeader\.cs\:4
+
+Extend
+
+```text
+Readable says whether there is text below
+```
+
+WorkflowFile
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/Cards\/WorkflowFile\.cs\:10
+
+Extend
+
+```text
+Asks whether there is text below, as before
+```
+
+LibGit2Sharp
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Lighthouse\.Backend\.csproj\:38
+
+Replace
+
+```text
+The package goes. IncludeNativeLibrariesForSelfExtract stays, SQLite needs it
+```
+
+LibGit2Sharp
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/packages\.lock\.json\:70
+
+Replace
+
+```text
+The package goes with its reference; the reader of our own takes its place
+```
+
+LibGit2Sharp
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/packages\.lock\.json\:677
+
+Replace
+
+```text
+The package goes with its reference; the reader of our own takes its place
+```
+
+LibGit2Sharp
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/packages\.lock\.json\:513
+
+Replace
+
+```text
+The package goes with its reference; the reader of our own takes its place
+```
+
+LibGit2Sharp
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/packages\.lock\.json\:510
+
+Replace
+
+```text
+The package goes with its reference; the reader of our own takes its place
+```
+
+libgit2
+
+NOTICE\:103
+
+Replace
+
+```text
+The paragraph goes, because the library is no longer shipped
+```
+
+Card repository
+
+docs\/product\/architecture\/adr\-270\-bounded\-contexts\-context\-map\-and\-module\-layout\.md\:920
+
+Extend
+
+```text
+Kept read joins the glossary beside it
 ```
 
 ##### Impact
 
 source
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Contracts\/CardRepositoryOptionNames\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardFile\.cs
 
 Changed
 
 ```text
-The option
+The path and the header of one Markdown file. RepositoryFile holds the whole text, so it cannot be what is kept
 ```
 
 source
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Application\/AuthenticationMethodSchema\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/NewestCommit\.cs
 
 Changed
 
 ```text
-The option in both ways in
+Address, commit and what the server offers, made only from its answer. Nothing today carries that proof
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/PacketLines\.cs
+
+Changed
+
+```text
+The line format of git, read and written. Only the library knew it
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ObjectFormat\.cs
+
+Changed
+
+```text
+SHA-1 or SHA-256: name, length of an ID, checksum. Only the library knew it
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/PackedObjects\.cs
+
+Changed
+
+```text
+Unpacks one answer with ZLibDecoder and finds objects by the ID it computes. Nothing in .NET reads packs
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/Delta\.cs
+
+Changed
+
+```text
+Builds an object from another one and a list of changes. Nothing in .NET does this
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RepositoryFolders\.cs
+
+Changed
+
+```text
+Walks the folders of a commit without recursion: all paths, and the IDs of the Markdown files
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CommitDownload\.cs
+
+Changed
+
+```text
+Decides what to ask next, by what the server offers and refuses, and ends when a wanted file is missing
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ReadAllowance\.cs
+
+Changed
+
+```text
+One count for everything a read takes, before memory is taken. The limit of GitConversation counts received bytes only
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReads\.cs
+
+Changed
+
+```text
+Kept reads and running downloads, over an own MemoryCache. Cache<TKey, TValue> has no size limit and drops old entries only on use; HybridCache would also write to a shared cache
 ```
 
 source
@@ -4724,37 +6139,227 @@ Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\
 Changed
 
 ```text
-Reads from the copy when there is one
+The steps of a read in their order, without the library and the temporary folder; at most two downloads at once
 ```
 
 source
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryCopies\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitConversation\.cs
 
 Changed
 
 ```text
-The copies in the data folder: one refresh at a time, thrown away when the address or branch changes
+Asynchronous, and counts in ReadAllowance; token, redirects and meanings of a status stay
 ```
 
 source
 
-Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Application\/ConnectionRemoval\.cs
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/GitOverHttp\.cs
 
 Changed
 
 ```text
-The copy goes with the connection
+The file is deleted with the library it connects
 ```
 
 source
 
-Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ConnectionAuthSection\.tsx
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryFiles\.cs
+
+Migrated
+
+```text
+Holds CardFile instead of RepositoryFile
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/ICardRepositoryReader\.cs
+
+Migrated
+
+```text
+ReadAsync keeps its shape; its description names headers instead of texts
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryReadSettings\.cs
 
 Changed
 
 ```text
-The box of the sketch
+The temporary folder goes; the time a read is kept and the size of all kept reads come
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositoryReaderRegistration\.cs
+
+Changed
+
+```text
+Registers RecentReads once for the process
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardHeaderReader\.cs
+
+Changed
+
+```text
+Says whether there is text below the header, and no longer returns it
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/KanbanAsCodeConnector\.cs
+
+Migrated
+
+```text
+Takes headers from the port instead of reading them itself
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/KanbanAsCodeReadException\.cs
+
+Changed
+
+```text
+The sentence about the size changes; those about SHA-256 and the temporary folder go
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/Cards\/CardHeader\.cs
+
+Changed
+
+```text
+Readable says whether there is text below
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/Cards\/WorkflowFile\.cs
+
+Changed
+
+```text
+Asks whether there is text below, as before
+```
+
+build
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Lighthouse\.Backend\.csproj
+
+Changed
+
+```text
+The package goes. IncludeNativeLibrariesForSelfExtract stays, SQLite needs it
+```
+
+build
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/packages\.lock\.json
+
+Changed
+
+```text
+Follows the removed package
+```
+
+build
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/packages\.lock\.json
+
+Changed
+
+```text
+Follows the removed package
+```
+
+build
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Postgres\/packages\.lock\.json
+
+Changed
+
+```text
+Follows the removed package
+```
+
+build
+
+Lighthouse\.Backend\/Lighthouse\.Migrations\.Sqlite\/packages\.lock\.json
+
+Changed
+
+```text
+Follows the removed package
+```
+
+documentation
+
+NOTICE
+
+Changed
+
+```text
+The paragraph about libgit2 goes
+```
+
+documentation
+
+docs\/product\/architecture\/adr\-270\-bounded\-contexts\-context\-map\-and\-module\-layout\.md
+
+Changed
+
+```text
+The glossary of Tracker integration gets Kept read
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RepositoryFile\.cs
+
+UnchangedCompatible
+
+```text
+Stays what CardHeaderReader takes
+```
+
+source
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Domain\/Cards\/Card\.cs
+
+UnchangedCompatible
+
+```text
+Uses the fields of a header only
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/CardRepositorySizeLimitTest\.cs
+
+Migrated
+
+```text
+Becomes ReadAllowanceTest and a row in RepositoryFoldersTest, without git
+```
+
+test
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AConnectionToACardRepositoryTest\.cs
+
+Migrated
+
+```text
+A repository in SHA-256 can be connected instead of being refused; the approval of this file is renewed
 ```
 
 ##### Agreement
@@ -4763,11 +6368,7 @@ None.
 
 ##### Not applicable
 
-prefactoring
-
-```text
-GitCardRepositoryReader and the option names were written in S1 with one type per file; the other files get one entry each
-```
+None.
 
 ##### Boundaries
 
