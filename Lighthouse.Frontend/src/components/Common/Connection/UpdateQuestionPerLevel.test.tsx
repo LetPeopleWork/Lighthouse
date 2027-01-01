@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { InternalAxiosRequestConfig } from "axios";
 import { describe, expect, it, vi } from "vitest";
 import type { ILevel } from "../../../models/Levels/Level";
@@ -73,21 +74,25 @@ const theBody = (everyone: string) =>
 
 type PerLevel = { level: number; unitCount: number }[];
 
-const askAbout = (
-	perLevel: PerLevel,
-	getLevels: () => Promise<ILevel[]> = async () => THREE_LEVELS,
-) =>
-	renderWithQueryClient(
-		<ApiServiceContext.Provider value={servicesWith(getLevels)}>
-			<UpdateQuestion
-				open
-				why={{ because: "fields", perLevel } as WhyUpdate}
-				onUpdate={async () => {}}
-				onSaveOnly={async () => {}}
-				onCancel={() => {}}
-			/>
-		</ApiServiceContext.Provider>,
+const askAbout = (perLevel: PerLevel, getLevels: () => Promise<ILevel[]>) => {
+	const queries = new QueryClient({
+		defaultOptions: { queries: { retry: false } },
+	});
+	render(
+		<QueryClientProvider client={queries}>
+			<ApiServiceContext.Provider value={servicesWith(getLevels)}>
+				<UpdateQuestion
+					open
+					why={{ because: "fields", perLevel } as WhyUpdate}
+					onUpdate={async () => {}}
+					onSaveOnly={async () => {}}
+					onCancel={() => {}}
+				/>
+			</ApiServiceContext.Provider>
+		</QueryClientProvider>,
 	);
+	return queries;
+};
 
 const theQuestionReads = async (title: string, everyone: string) => {
 	await waitFor(() =>
@@ -102,6 +107,7 @@ describe("The question before an update, after an Additional Field changed", () 
 	it.each([
 		{
 			used: "on three levels",
+			levels: THREE_LEVELS,
 			perLevel: [
 				{ level: 1, unitCount: 3 },
 				{ level: 2, unitCount: 2 },
@@ -112,6 +118,7 @@ describe("The question before an update, after an Additional Field changed", () 
 		},
 		{
 			used: "with none on the middle level",
+			levels: THREE_LEVELS,
 			perLevel: [
 				{ level: 1, unitCount: 1 },
 				{ level: 2, unitCount: 0 },
@@ -122,33 +129,60 @@ describe("The question before an update, after an Additional Field changed", () 
 		},
 		{
 			used: "on the highest level only",
+			levels: THREE_LEVELS,
 			perLevel: [{ level: 3, unitCount: 2 }],
 			title: "Update 2 Strategies?",
 			everyone: "each Strategy",
 		},
+		{
+			used: "in an organisation with one level",
+			levels: THREE_LEVELS.slice(0, 1),
+			perLevel: [{ level: 1, unitCount: 2 }],
+			title: "Update 2 Parties?",
+			everyone: "each Party",
+		},
 	])(
 		"counts each level apart for a connection used $used",
-		async ({ perLevel, title, everyone }) => {
-			askAbout(perLevel);
+		async ({ levels, perLevel, title, everyone }) => {
+			askAbout(perLevel, async () => levels);
 
 			await theQuestionReads(title, everyone);
 		},
 	);
 
-	it("names no unit while the levels are not read", () => {
-		askAbout(
-			[
-				{ level: 1, unitCount: 3 },
-				{ level: 3, unitCount: 1 },
-			],
-			() => new Promise<never>(() => {}),
-		);
+	it.each([
+		{
+			levelsAre: "still loading",
+			answer: () => new Promise<never>(() => {}),
+			stillAsking: 1,
+		},
+		{
+			levelsAre: "impossible to read",
+			answer: () => Promise.reject(new Error("The levels could not be read")),
+			stillAsking: 0,
+		},
+	])(
+		"names no unit while the levels are $levelsAre",
+		async ({ answer, stillAsking }) => {
+			const getLevels = vi.fn(answer);
+			const queries = askAbout(
+				[
+					{ level: 1, unitCount: 3 },
+					{ level: 3, unitCount: 1 },
+				],
+				getLevels,
+			);
 
-		expect(screen.getByRole("dialog")).toHaveAccessibleName("Update all?");
-		expect(screen.getByRole("dialog")).toHaveAccessibleDescription(
-			theBody("everything"),
-		);
-	});
+			// No page waits for a word.
+			expect(screen.getByRole("dialog")).toHaveAccessibleName("Update all?");
+			// A failed read has to have arrived, or it looks like one still on its way.
+			await waitFor(() => {
+				expect(getLevels).toHaveBeenCalled();
+				expect(queries.isFetching()).toBe(stillAsking);
+			});
+			await theQuestionReads("Update all?", "everything");
+		},
+	);
 
 	it("counts what the server says uses the connection on each level", async () => {
 		const usedBy = {

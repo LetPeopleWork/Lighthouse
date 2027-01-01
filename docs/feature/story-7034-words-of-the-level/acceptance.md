@@ -1464,11 +1464,11 @@ None.
 P2
 
 ```text
-Change an Additional Field on a connection used by units on several levels, or on one level only
+Change an Additional Field on a connection used by units on several levels, on one of them, or in an organisation with one level
 ```
 
 ```text
-The question counts each level in its own words, leaves out levels with none, and the body lists the same levels
+The question counts each level in its own words, leaves out levels with none, the body lists the same levels, and an organisation with one level reads only that level's words
 ```
 
 ```text
@@ -1494,11 +1494,11 @@ None.
 P3
 
 ```text
-Change an Additional Field while the levels are not read yet
+Change an Additional Field while the levels are still loading, or when they cannot be read
 ```
 
 ```text
-The title is Update all? and the body says everything on this connection, at once
+The title is Update all? and the body says everything on this connection, at once and after a failed read
 ```
 
 ```text
@@ -1511,7 +1511,7 @@ Tested
 
 Lighthouse\.Frontend\/src\/components\/Common\/Connection\/UpdateQuestionPerLevel\.test\.tsx
 
-names no unit while the levels are not read
+names no unit while the levels are
 
 None.
 

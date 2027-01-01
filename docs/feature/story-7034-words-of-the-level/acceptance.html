@@ -1465,10 +1465,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P2</p>
 
-<pre><code>Change an Additional Field on a connection used by units on several levels, or on one level only
+<pre><code>Change an Additional Field on a connection used by units on several levels, on one of them, or in an organisation with one level
 </code></pre>
 
-<pre><code>The question counts each level in its own words, leaves out levels with none, and the body lists the same levels
+<pre><code>The question counts each level in its own words, leaves out levels with none, the body lists the same levels, and an organisation with one level reads only that level&#x27;s words
 </code></pre>
 
 <pre><code>The reader sees how many units of each level will be updated
@@ -1492,10 +1492,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P3</p>
 
-<pre><code>Change an Additional Field while the levels are not read yet
+<pre><code>Change an Additional Field while the levels are still loading, or when they cannot be read
 </code></pre>
 
-<pre><code>The title is Update all? and the body says everything on this connection, at once
+<pre><code>The title is Update all? and the body says everything on this connection, at once and after a failed read
 </code></pre>
 
 <pre><code>No page waits and no wrong word shows
@@ -1507,7 +1507,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>Lighthouse.Frontend/src/components/Common/Connection/UpdateQuestionPerLevel.test.tsx</p>
 
-<p>names no unit while the levels are not read</p>
+<p>names no unit while the levels are</p>
 
 <p>None.</p>
 
