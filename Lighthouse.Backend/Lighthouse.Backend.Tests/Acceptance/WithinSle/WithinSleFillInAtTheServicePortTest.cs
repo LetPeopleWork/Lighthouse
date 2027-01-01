@@ -457,6 +457,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.WithinSle
                 services.AddScoped<IWorkItemStateTransitionRepository, WorkItemStateTransitionRepository>();
                 services.AddScoped<IBlackoutPeriodStore, BlackoutPeriodStore>();
                 services.AddScoped<IRecurringBlackoutRuleStore, RecurringBlackoutRuleStore>();
+                services.AddScoped<SetUpLicence>();
                 services.AddScoped<IBlackoutPeriodService, BlackoutPeriodService>();
                 services.AddScoped<IRecurringBlackoutRuleService, RecurringBlackoutRuleService>();
                 services.AddScoped<IRuleEvaluator<WorkItem>, RuleEvaluator<WorkItem>>();
