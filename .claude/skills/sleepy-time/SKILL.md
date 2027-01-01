@@ -30,7 +30,7 @@ Finish the current slice or feature the normal way. Do not cut corners.
    changes, on a throwaway instance with the premium licence loaded and CI's environment (OAuth stub, base URL).
 3. `git fetch`. Rebase only this run's own unpushed commits, under the AFK rule; after a rebase, rebuild and run the
    tests it affects. A non-trivial conflict is a stop.
-4. Push, move the Story to Resolved (`/ado-sync`), and start the silent CI watch (`/clean-ci` Step 3).
+4. Push, move the Story to Resolved (`/board-sync`), and start the silent CI watch (`/clean-ci` Step 3).
 
 ## 3. Start the next work while CI runs
 

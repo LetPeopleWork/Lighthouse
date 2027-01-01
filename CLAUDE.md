@@ -42,9 +42,9 @@ each with the reason it cannot be automated. **Before writing or changing code, 
 stack you are touching and apply it.** When CI or Sonar catches something new, `/clean-ci` turns it into an
 automated check first and writes a ledger rule only as a last resort.
 
-## ADO Work-Item Sync
+## Board Sync
 
-Source of truth for "what's in flight" is the Azure DevOps board at `dev.azure.com/letpeoplework` (project `Lighthouse`). The `/ado-sync` slash command encodes the full sync workflow (Epic → child Stories/Bugs, Story/Bug state auto-transitions, Epic states left to the maintainer, pause-before-push, confirm-before-create/remove/Release-Notes-tag) — apply its rules proactively, not only when invoked.
+Source of truth for "what's in flight" is the Azure DevOps board at `dev.azure.com/letpeoplework` (project `Lighthouse`). The `/board-sync` slash command encodes the full sync workflow (Epic → child Stories/Bugs, Story/Bug state auto-transitions, Epic states left to the maintainer, pause-before-push, confirm-before-create/remove/Release-Notes-tag) — apply its rules proactively, not only when invoked. The same items are also kept as Kanban as Code cards in the private repository `lighthouse-backlog`; the cards follow ADO, and the command says how.
 
 ## Wave Sequence
 
@@ -136,7 +136,7 @@ and EXAMINE carry the TDD discipline, so no reviewer may approve a slice whose R
 Two standing principles worth keeping visible here because they're easy to skip silently:
 
 - **Use the project's command or skill for a step it covers, and improve it there.** Mutation testing runs
-  through `/mutation-testing`, CI through `/clean-ci`, tracker moves through `/ado-sync`, tests through the
+  through `/mutation-testing`, CI through `/clean-ci`, tracker moves through `/board-sync`, tests through the
   `test-writing` skill. Never re-improvise a step from an old config or from memory. What a run teaches
   about the step goes into that command or skill file, version-controlled, in the same session; memory
   is not the place for how-to.

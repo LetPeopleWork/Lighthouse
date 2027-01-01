@@ -42,7 +42,7 @@ If `$ARGUMENTS` names a tag, use it. Otherwise use the latest. Report to the use
 
 ## Step 2 — pull the ADO release-notes items
 
-All ADO access is via the **`az` CLI** (`azure-devops` extension) through `Bash` — **not** the ADO MCP server, which is not in use here (do not assume `mcp__azure-devops__*` tools exist). See `.claude/commands/ado-sync.md` for the full cookbook.
+All ADO access is via the **`az` CLI** (`azure-devops` extension) through `Bash` — **not** the ADO MCP server, which is not in use here (do not assume `mcp__azure-devops__*` tools exist). See `.claude/commands/board-sync.md` for the full cookbook.
 
 Preflight once (silently): `az devops configure -l` should show `organization = https://dev.azure.com/letpeoplework` and `project = Lighthouse`; if not, `az devops configure -d organization=https://dev.azure.com/letpeoplework project=Lighthouse`. If `az account show` fails, stop and ask the user to run `az login` themselves — never attempt an interactive login from a tool call.
 

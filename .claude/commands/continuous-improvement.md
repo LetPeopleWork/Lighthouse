@@ -88,7 +88,7 @@ decisions name (6264: the bounded-context and layout ADR from S01, with its cont
 
 Then collect three sources and reconcile them:
 
-1. **ADO** — the tagged Epics (query above), then one WIQL over their children (`/ado-sync` has the
+1. **ADO** — the tagged Epics (query above), then one WIQL over their children (`/board-sync` has the
    `az boards` cookbook): `SELECT [System.Id], [System.Title], [System.State], [System.Parent] FROM
    WorkItems WHERE [System.TeamProject] = 'Lighthouse' AND [System.Parent] IN (<epic-ids>)`. WIQL cannot
    sort by `[System.Parent]`; order by `[System.Id]`. Then a second WIQL for **orphans**: Stories and Bugs
@@ -168,7 +168,7 @@ For `status`, stop here.
    - **Checklist**: the rules in *What makes improvement work different* plus the Epic's own per-Story
      checklist, as unticked boxes, ticked through DELIVER. This is the one thing that is copied, because
      it is ticked per item.
-2. **ADO**: activate the item (`/ado-sync` Op 3). Never move the Epic.
+2. **ADO**: activate the item (`/board-sync` Op 3). Never move the Epic.
 3. Commit the workspace locally (`docs(<scope>): story <ado-id> workspace — pick-up`).
 
 ## 4. Run the item's waves
@@ -198,13 +198,13 @@ workspace. Everything in CLAUDE.md applies; the points that matter most for impr
 1. After DESIGN's summary, before DEVOPS: they review the slices.
 2. At DELIVER start: rigor profile.
 3. After the last slice: they review the delivered slices before close-out.
-4. Before any push (`/ado-sync` Op 4). Never push without their go; never rebase on your own.
+4. Before any push (`/board-sync` Op 4). Never push without their go; never rebase on your own.
 
 A run may end at any hold. The next `/continuous-improvement` finds the item in flight and resumes it.
 
 ## 5. Close out and feed back
 
-After push and green CI: `/ado-sync` Op 5 (item Closed, Epic roll-up reported, Epic state untouched),
+After push and green CI: `/board-sync` Op 5 (item Closed, Epic roll-up reported, Epic state untouched),
 then the finalize checklist of the `feature-checklists` skill (mutation results recorded, evolution
 record written, workspace committed).
 
@@ -221,7 +221,7 @@ it the first time:
 ```
 
 When a lesson changes another item (a new dependency, an item absorbed, a scope moved), show the edit
-to that brief and the ADO change (`/ado-sync` Op 2: create, retitle or Remove) and apply them only on
+to that brief and the ADO change (`/board-sync` Op 2: create, retitle or Remove) and apply them only on
 the maintainer's yes. Commit the log and brief edits as
 `docs(<scope>): improvement log — <catalogue-id> closed`.
 

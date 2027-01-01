@@ -40,4 +40,4 @@ delivered, the commits, and anything knowingly left open.
 | Release notes | Always "N/A; written at /release". |
 
 Then commit the evolution record and the workspace as `docs(<scope>): finalize <feature>`, move the Stories
-the ADO way (`/ado-sync`), and push only through the normal gates.
+the ADO way (`/board-sync`), and push only through the normal gates.

@@ -111,7 +111,7 @@ are reviewed is complete.
 5. **DELIVER** (`nw-deliver`, the nwdes route in CLAUDE.md): feature and slices recorded in nwdes (≤ 5)
    → per slice: oracle approved with its RED observed → craft to GREEN → plain `git commit` with hooks on.
    No lane unless the run works on several features at once. **When a slice starts** (before its first
-   dispatch), move its Story to Active (`/ado-sync`) and check the state took. Stop after the last slice; the
+   dispatch), move its Story to Active (`/board-sync`) and check the state took. Stop after the last slice; the
    whole-candidate review and EXAMINE belong to step 6. **Do not** push outside the push rules below.
    **At the end of every slice** (its GREEN commit is in), before the next slice starts:
    1. **Refactor** the slice's code (L1–L6, `nw-refactor`), scoped to what the slice touched. This includes
@@ -157,7 +157,7 @@ are reviewed is complete.
          break (`bash Scripts/setup-git-hooks.sh` installs the tool it needs). A deliberate break needs the trailer
          `API-Breaking-Change: <reason>` in a commit of that push. Making a member of a shared save-and-answer DTO
          optional counts as one, because the answer becomes nullable too (Story 6924).
-      3. Push, move the slice's Story to Resolved (`/ado-sync`), and start watching the CI run in the
+      3. Push, move the slice's Story to Resolved (`/board-sync`), and start watching the CI run in the
          background by invoking `/clean-ci` and following its Step 3: a silent 5-minute cron check
          (`ci-poll-round.sh <id> --once`) that speaks only when the run has an answer. Never
          `Monitor` rounds for CI (they spam the chat), never a home-made watcher. **Never use
@@ -273,7 +273,7 @@ Stop only when continuing would mean guessing something that is the maintainer's
   that returns CLARIFICATION_NEEDED on a product question.
 - A **gate still red after one revision cycle** (two for DISTILL's review), or the same failure twice.
 - **Outward or irreversible action needed**: a push not covered by `push: "per-slice"`, a force/rebase, creating/removing/closing tracker
-  items beyond the `/ado-sync` auto-transition rules (Active on start, Resolved on push, Closed on CI green), touching shared infrastructure.
+  items beyond the `/board-sync` auto-transition rules (Active on start, Resolved on push, Closed on CI green), touching shared infrastructure.
 - **Trunk moved underneath you** in a way that needs a rebase or merge — report, never resolve it
   yourself. The one exception is the second of this run's own lanes (see "Hard rules").
 - Missing environment: credentials, a service that will not start, a tool that is not installed.
@@ -288,7 +288,7 @@ answer arrives, record it and resume from `position` — still in AFK mode.
 ## Hard rules for the whole run
 
 - **A step that has a project command or skill runs through it**: mutation testing through
-  `/mutation-testing`, CI through `/clean-ci`, tracker moves through `/ado-sync`, test writing through the
+  `/mutation-testing`, CI through `/clean-ci`, tracker moves through `/board-sync`, test writing through the
   `test-writing` skill. When a run teaches something about the step, the lesson goes into that command or
   skill file in the same session and is committed with the run's other docs, not into memory.
 

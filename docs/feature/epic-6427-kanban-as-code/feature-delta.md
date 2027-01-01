@@ -108,6 +108,10 @@ Added by the maintainer on the same day:
 | D49 | (2027-01-01) **With https, nothing of a repository is ever written to disk, and the last read stays in memory for a short time**, 10 minutes after its last use, because several units often read the same repository. Every read first asks the server for the newest commit, with the connection's own token, and uses what is kept only if nothing changed. Kept are only the path and the header of each Markdown file, never the text below a header. This replaces the local copy of D27 and D47. |
 | D50 | (2027-01-01) **Lighthouse reads git with a reader of its own.** It asks for the newest commit, then for the file list, then only for the Markdown files. LibGit2Sharp goes away, and the `git` program is not needed. F2-S5 delivers this and is still built right after F2-S1. Writing to a repository (D5) is not part of it: it is a later problem with a decision of its own. |
 | D51 | (2027-01-01) Messages that change with F2-S5, all confirmed: repositories in git's SHA-256 format are read, so their refusal goes away (this changes D40); "Reading the repository needs more than 200 MB, so Lighthouse stopped. ..." replaces the sentence about a repository larger than 200 MB; the message about a temporary folder goes away; a server that gets too many requests is named with its error 429 and "Try again later."; a typed path that does not end in `.md` is always "not a workflow file". F2-S5 changes no screen. |
+| D52 | (2027-01-01) `kanban-as-code` names **neither Lighthouse nor nWave** (extends D44). What belongs to nWave or to our board lives in the Lighthouse repository. |
+| D53 | (2027-01-01) **There is no `card` command.** An agent edits the card with the steps of the skill `kanban-as-code`, and the checker finds mistakes. This replaces DF1 and the command in the F3 design. |
+| D54 | (2027-01-01) `/ado-sync` is now called **`/board-sync`**. It changes the item in ADO first and then brings the card up to date with the backfill for that one item (D38). Older documents keep the old name. |
+| D55 | (2027-01-01) Keeping a repository locally is never an option of the https connection (adds to D48 and D49). Whoever wants it local uses a folder, Story #6983. |
 
 ## Not tried yet, to try at the end of the Epic
 
@@ -365,7 +369,7 @@ DESIGN: `f3-nwave-moves-cards/design.md`.
 | Slice | What can be observed | Size |
 |---|---|---|
 | F3-S1 (walking skeleton) | With the generic skill, an agent creates a card and moves it. The card is valid and pushed. This is shown on a sample board that has nothing to do with Lighthouse. | M |
-| F3-S2 | Starting an nwdes feature moves its card to Implementation, pushing moves it to Verification, and green CI moves it to Done. | M |
+| F3-S2 | Starting a Story moves its card to Implementation, pushing moves it to Verification, and green CI moves it to Done, each time after the move in ADO (D54). | M |
 | F3-S3 | An agent asked to break an Epic down reads the definition of value and proposes Features that fit it. | S |
 
 Until F4, ADO is the driver and nWave keeps both up to date (D38). The next backfill brings a card back in line with ADO, so
@@ -387,7 +391,7 @@ Outline: `f4-switch/design.md`.
 F4-S1 to S3 are built and tried against exported cards. The real switch happens in F4-S4, in one go, so that ADO and the
 cards are never both the source of truth.
 
-Files that use ADO today: `.claude/commands/` `ado-sync.md`, `afk.md`, `continuous-improvement.md` and
+Files that use ADO today: `.claude/commands/` `board-sync.md`, `afk.md`, `continuous-improvement.md` and
 `release-notes.md`; the skills `feature-checklists` and `sleepy-time`; and `CLAUDE.md`. `release.md` and the skill
 `guided-review` also need a check, because they lead to ADO items.
 

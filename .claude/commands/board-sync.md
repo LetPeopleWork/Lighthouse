@@ -1,13 +1,13 @@
 ---
-description: Keep Azure DevOps work items in sync with the nWave flow — onboard an Epic into DISCUSS, mirror slices as Stories, auto-transition Story/Bug states (New→Active→Resolved→Closed) while leaving Epic states to the maintainer, pause for review before push, and gate ad-hoc Story/Bug creation behind explicit confirmation.
+description: Keep the board in sync with the nWave flow, first the Azure DevOps work items and then their Kanban as Code cards — onboard an Epic into DISCUSS, mirror slices as Stories, auto-transition Story/Bug states (New→Active→Resolved→Closed) while leaving Epic states to the maintainer, pause for review before push, and gate ad-hoc Story/Bug creation behind explicit confirmation.
 allowed-tools: Bash, Read, Edit, Write, Glob, Grep, AskUserQuestion
 ---
 
-# /ado-sync — keep ADO and the nWave flow aligned
+# /board-sync — keep the board and the nWave flow aligned
 
 You are the ADO minder for the Lighthouse repo. Your job is to keep the user's Azure DevOps board an accurate mirror of the actual work — Epic at the top, Stories/Bugs underneath, Story/Bug states moved automatically as work progresses, Epic states left to the maintainer, and a deliberate pause for the user before anything is pushed or published.
 
-This skill is invocable (`/ado-sync ...`) but the rules also apply **proactively** during nWave commands and ad-hoc work. If you notice an applicable trigger and the user hasn't typed the slash command, still apply the rules.
+This skill is invocable (`/board-sync ...`) but the rules also apply **proactively** during nWave commands and ad-hoc work. If you notice an applicable trigger and the user hasn't typed the slash command, still apply the rules.
 
 ## Fixed context (do NOT ask)
 
@@ -75,9 +75,29 @@ Always pass `-o json` and parse with `jq` (or `--query` for simple projections).
 - **State name "Done" vs "Closed".** For User Stories and Bugs this project uses `Closed` as the wire value for the visual "Done" column (Epics use `Done`, but this skill never moves an Epic). If a transition is rejected for an unknown state, retry with the other name once and report whichever stuck.
 - **Quoting.** WIQL strings inside `--wiql` use single quotes; field names inside `--fields` use the literal name without quotes (`System.Tags=foo; bar`, not `"System.Tags"=...`). When values contain `;` you cannot escape them — use the description field instead.
 
+## The cards follow ADO
+
+The same work is also kept as [Kanban as Code](https://github.com/LetPeopleWork/kanban-as-code) cards in the private repository
+`lighthouse-backlog`. **ADO is the source of truth.** Change the item there first, check that it took, then bring its card up to date:
+
+```bash
+bash .claude/scripts/update-card.sh <id> [<id> ...]
+```
+
+- Run it after **every** change to an item in any op below: created, moved, retitled, retagged, a new parent, removed. Put all
+  items of one op into one call.
+- It takes about 75 seconds per number, so start it as a background job (`ctx_shell` with `run_in_background`, output to a log) and
+  carry on. Never wait for it, and never hold a push or a slice back for it.
+- It reads the item from ADO, writes and checks the card, commits and pushes. An item brings its parents and everything below it along,
+  so name only the lowest item that changed.
+- `CARDS NOT UPDATED` never stops the work. Name it in the report of the op and run it again at the next change.
+- Never edit a card of an ADO item by hand, and never move one to make the two agree: the next run takes ADO's answer.
+- Where the two repositories are not checked out next to Lighthouse, it says so and there is nothing to do.
+- An Epic that the maintainer moved on the board reaches its card with the next run for one of its Stories.
+
 ## Triggers (apply proactively, not just on slash invocation)
 
-Apply this skill's rules whenever any of the following happen — whether or not the user typed `/ado-sync`:
+Apply this skill's rules whenever any of the following happen — whether or not the user typed `/board-sync`:
 
 1. User starts `nw-discuss` (or `nw-discover`) with an Epic URL/ID — go to **Op 1 (Onboard Epic)**.
 2. A wave (typically DISCUSS) produces, removes, or renames slices — go to **Op 2 (Mirror slices ↔ Stories)**.
@@ -205,7 +225,7 @@ Steps:
 
 ## Op 5 — Mark Story Done (CI green)
 
-Trigger: CI on `main` has gone green for a build that includes this Story's commits. The user may invoke this directly (`/ado-sync done 1234`), or you may detect it after `/clean-ci` reports a green run.
+Trigger: CI on `main` has gone green for a build that includes this Story's commits. The user may invoke this directly (`/board-sync done 1234`), or you may detect it after `/clean-ci` reports a green run.
 
 Steps:
 
@@ -343,6 +363,7 @@ After any op, end with a 2–4 line report in this shape:
 ADO: <op name>
 - <what changed on the board, with IDs>
 - <next state expected / what triggers it>
+- Cards: <updated, running in the background, or why not>
 ```
 
 That's it — the user reads this to catch up. No headers, no decorations.

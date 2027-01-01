@@ -4,7 +4,7 @@ Story #6982. Not part of Epic #6427 any more (D35): the maintainer starts it onc
 
 | Uses ADO today | Becomes | Slice |
 |---|---|---|
-| `ado-sync.md` | our triggers from F3, plus "what is on the board" from `card list`; the file goes away | S1 |
+| `board-sync.md` and `scripts/update-card.sh` | the command stays and works on the cards directly, with the skill `kanban-as-code`; the script goes away | S1 |
 | `afk.md`, skills `sleepy-time`, `guided-review`, `feature-checklists` | the same steps with cards | S1 |
 | `release-notes.md`, `release.md` | reads done cards with the label `Release Notes` and the reporter field | S2 |
 | `continuous-improvement.md` | reads Epics with the label `Continuous Improvement`, in card order | S3 |
