@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             await GivenLighthouseRuns(withTheTrackerOffered: true);
             repository = Repositories.Add("backlog")
                 .Commit(FeaturesFile, CardRepository.FeaturesWorkflow)
-                .Commit("epics/workflow.md", "---\nkey: EP\nstates:\n  - { id: open, name: Open, category: doing }\nsle: { days: 30, probability: 85 }\n---\n\nOne at a time.\n")
+                .Commit(EpicsFile, CardRepository.AWorkflow("EP", "{ id: open, name: Open, category: doing }"))
                 .Commit("epics/cards/EP-7.md", CardRepository.ACard("EP-7", "Reporting", "open", ["open 2026-08-01T08:00:00Z"]))
                 .Commit("docs/workflow.md", "How we work together, in prose.\n")
                 .CommitCard("LH1-1", "Export a report", "implementation",

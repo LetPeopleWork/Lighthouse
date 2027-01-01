@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.API.DTO;
@@ -6,30 +5,16 @@ using Lighthouse.Backend.API.Helpers;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Validation;
-using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.Forecasting.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Modules.Promises;
-using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth;
-using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
-using Lighthouse.Backend.Modules.WorkItems;
-using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
-using Lighthouse.Backend.Platform.Host;
-using Lighthouse.Backend.Platform.UpdateQueue;
-using Lighthouse.Backend.Services.Implementation;
-using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
-using Lighthouse.Backend.Services.Implementation.Repositories;
-using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
-using Lighthouse.Backend.Services.Interfaces.Update;
-using Lighthouse.Backend.Tests.Acceptance.OneStructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -45,8 +30,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
     [TestFixture]
     public class ALevelAboveShowsItsCardsTest : CardRepositoriesAtThePortTest
     {
-        private const string EpicsFile = "epics/workflow.md";
-
         private const string InitiativesFile = "initiatives/workflow.md";
 
         private const string BrokenFile = "initiatives/broken/workflow.md";
@@ -58,10 +41,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         private const string Search = "EP-2 | Search | Planned (ToDo) | started - | closed - | parent IN-1 | 1 of 1 cards left | forecast";
 
         private const string Login = "EP-3 | Login | Closed (Done) | started 2026-08-03 08:00 | closed 2026-09-22 17:00 | parent IN-1 | 0 of 1 cards left | no forecast";
-
-        private static readonly UnitId LowestUnit = UnitId.ForTeam(41);
-
-        private static readonly UnitId MiddleUnit = new(LevelId.Portfolio, 51);
 
         private static readonly string[] TheEpics = [Reporting, Search, Login];
 
@@ -80,16 +59,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         [SetUp]
         public async Task GivenThreeLevelsWhoseCardsAreInOneRepository()
         {
-            var queue = new QueueThatRunsAtOnce();
-            await GivenLighthouseRuns(withTheTrackerOffered: true, services => RegisterEveryLevel(services, queue));
-            queue.RunIn(TheHarness.NewScope);
+            await GivenLighthouseRunsWithEveryLevel(RegisterTheFormOfAUnit);
             await GivenThreeLevels();
 
             repository = Repositories.Add("backlog")
-                .Commit(InitiativesFile, AWorkflow("IN", "{ id: planned, name: Planned, category: todo }", "{ id: running, name: Running, category: doing }"))
+                .Commit(InitiativesFile, CardRepository.AWorkflow("IN", "{ id: planned, name: Planned, category: todo }", "{ id: running, name: Running, category: doing }"))
                 .Commit("initiatives/cards/IN-1.md", CardRepository.ACard("IN-1", "Grow abroad", "running", ["planned 2026-07-01T08:00:00Z", "running 2026-08-03T08:00:00Z"]))
                 .Commit("initiatives/cards/IN-2.md", CardRepository.ACard("IN-2", "Cut costs", "planned", ["planned 2026-07-01T08:00:00Z"]))
-                .Commit(EpicsFile, AWorkflow("EP", "{ id: planned, name: Planned, category: todo }", "{ id: open, name: Open, category: doing }", "{ id: closed, name: Closed, category: done }"))
+                .Commit(EpicsFile, CardRepository.AWorkflow("EP", "{ id: planned, name: Planned, category: todo }", "{ id: open, name: Open, category: doing }", "{ id: closed, name: Closed, category: done }"))
                 .Commit("epics/cards/EP-1.md", CardRepository.ACard("EP-1", "Reporting", "open", ["planned 2026-08-01T08:00:00Z", "open 2026-08-10T08:00:00Z"], "parent: IN-1"))
                 .Commit("epics/cards/EP-2.md", CardRepository.ACard("EP-2", "Search", "planned", ["planned 2026-08-02T08:00:00Z"], "parent: IN-1"))
                 .Commit("epics/cards/EP-3.md", CardRepository.ACard("EP-3", "Login", "closed", ["open 2026-08-03T08:00:00Z", "closed 2026-09-22T17:00:00Z"], "parent: IN-1"))
@@ -106,9 +83,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         public async Task A_unit_on_the_middle_level_shows_its_cards_with_what_is_left_below_each_and_a_forecast()
         {
             await GivenTheLowestUnitIsRefreshed();
-            await GivenTheMiddleUnit();
+            await GivenAUnitOnTheSecondLevelReading(connection);
 
-            var failure = WhenItIsRefreshed(MiddleUnit);
+            var failure = WhenItIsRefreshed(UnitOnTheSecondLevel);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(failure, Is.Null, "WHAT: the refresh of a unit above the lowest level failed. WHY: its cards are in the repository like those of the lowest level. HOW: read the workflow file the unit names, whatever level the unit is on.");
@@ -140,9 +117,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
                 .CommitCard("LH1-6", "Lost feature", "next", ["next 2026-09-12T08:00:00Z"], "parent: EP-9")
                 .Commit("epics/cards/EP-4.md", CardRepository.ACard("EP-4", "Lost epic", "planned", ["planned 2026-08-02T08:00:00Z"], "parent: IN-9"));
             await GivenTheLowestUnitIsRefreshed();
-            await GivenTheMiddleUnit();
+            await GivenAUnitOnTheSecondLevelReading(connection);
 
-            var failure = WhenItIsRefreshed(MiddleUnit);
+            var failure = WhenItIsRefreshed(UnitOnTheSecondLevel);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(failure, Is.Null, "WHAT: a parent that is not there stops the refresh. WHY: the card above may be written later or be deleted, and the other cards are fine. HOW: keep the parent as the card says it, and look for no file.");
@@ -161,7 +138,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
                 .Commit("epics/cards/EP-1.md", CardRepository.ACard("EP-1", "Reporting", "closed", ["open 2026-08-10T08:00:00Z"], "parent: IN-1"))
                 .Remove("epics/cards/EP-2.md");
 
-            WhenItIsRefreshed(MiddleUnit);
+            WhenItIsRefreshed(UnitOnTheSecondLevel);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(await TheItemsOfTheMiddleUnit(), Is.EqualTo(TheEpicsWithoutSearch),
@@ -189,7 +166,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         [TestCase(ThirdPlace, BrokenFile, BrokenFile + " cannot be used: state 'planned' has no category.", TestName = "A unit on the third level is refused when its workflow file has a mistake")]
         public async Task A_unit_on_a_level_above_is_refused_when_its_workflow_file_cannot_be_used(int place, string file, string reason)
         {
-            repository.Commit(BrokenFile, AWorkflow("IN", "{ id: planned, name: Planned }"));
+            repository.Commit(BrokenFile, CardRepository.AWorkflow("IN", "{ id: planned, name: Planned }"));
 
             var setUp = await WhenAUnitIsSetUp(place, file);
 
@@ -213,26 +190,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
         private async Task GivenTheLowestUnitIsRefreshed()
         {
-            await GivenAUnitReading(connection, number: LowestUnit.Number);
+            await GivenAUnitReading(connection);
             Assert.That(WhenItIsRefreshed(LowestUnit), Is.Null, "The refresh of the lowest level, which sets the scene, failed.");
         }
 
-        private Task GivenTheMiddleUnit() => Seed(context => context.Add(new Portfolio
-        {
-            Id = MiddleUnit.Number,
-            Name = "Product",
-            WorkTrackingSystemConnectionId = connection,
-            DataRetrievalValue = EpicsFile,
-            WorkItemTypes = [],
-            ToDoStates = ["Planned"],
-            DoingStates = ["Open"],
-            DoneStates = ["Closed"],
-        }));
-
         private async Task GivenTheMiddleUnitIsRefreshed()
         {
-            await GivenTheMiddleUnit();
-            Assert.That(WhenItIsRefreshed(MiddleUnit), Is.Null, "WHAT: the first refresh of the middle level failed. WHY: the scenario goes on from its cards. HOW: read the workflow file the unit names, whatever level the unit is on.");
+            await GivenAUnitOnTheSecondLevelReading(connection);
+            Assert.That(WhenItIsRefreshed(UnitOnTheSecondLevel), Is.Null, "WHAT: the first refresh of the middle level failed. WHY: the scenario goes on from its cards. HOW: read the workflow file the unit names, whatever level the unit is on.");
         }
 
         // --- When ---
@@ -300,7 +265,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         private async Task<string[]> TheItemsOfTheMiddleUnit()
         {
             using var scope = TheHarness.NewScope();
-            var items = ItemsHeldBy(MiddleUnit, scope);
+            var items = ItemsHeldBy(UnitOnTheSecondLevel, scope);
             var forecasts = await scope.ServiceProvider.GetRequiredService<IItemForecastReader>().ForecastsOf([.. items.Select(item => item.Id)], ForecastParts.Completion);
 
             return [.. items.Select(item =>
@@ -335,35 +300,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
         private static string AsItsCardSays(Feature item) => $"{item.ReferenceId} | {item.Name} | {item.State} ({item.StateCategory}) | started {Instant(item.StartedDate)} | closed {Instant(item.ClosedDate)}";
 
-        private static string AWorkflow(string key, params string[] states)
-            => $"---\nkey: {key}\nstates:\n{string.Join('\n', states.Select(state => $"  - {state}"))}\nsle: {{ days: 30, probability: 85 }}\n---\n\nOne at a time.\n";
-
-        // --- Every level as the product builds it; the clock and the draws of a forecast are pinned ---
-
-        private static void RegisterEveryLevel(IServiceCollection services, QueueThatRunsAtOnce queue)
+        private static void RegisterTheFormOfAUnit(IServiceCollection services)
         {
             services.AddMvcCore();
             services.AddOptionalFeatureAndTerminologySeeding();
-            services.AddOrganisationStructure();
-            services.AddWorkItems();
-            services.AddForecasting();
-            services.AddPromises();
-            services.AddLeafCapacity();
-            services.AddForecastFingerprint();
-            UpgradeFixture.RegisterTheForecastingInstallation(services, new DateOnly(2026, 10, 2));
-
-            // The installation above brings trackers of its own; here the repository is read.
-            services.AddScoped<IWorkTrackingConnectorFactory, WorkTrackingConnectorFactory>();
             services.AddScoped<ITerminologyStore, TerminologyStore>();
             services.AddScoped<OwnerSettingRefusals>();
             services.AddScoped<IRuleEvaluator<Feature>, RuleEvaluator<Feature>>();
             services.AddScoped<IRuleFieldProvider<Feature>, FeatureFieldProvider>();
             services.AddScoped(_ => Mock.Of<IConnectionHealthCheck>());
-            services.AddSingleton<IOrphanedFeatureCleanupService, OrphanedFeatureCleanupService>();
-            services.AddSingleton<TeamUpdater>();
-            services.AddSingleton<UpperUnitUpdater>();
-            services.AddSingleton<IUpdateQueueService>(queue);
-            services.AddSingleton<IUpdateStatusStore>(provider => new InProcessUpdateStatusStore(new ConcurrentDictionary<UpdateKey, UpdateStatus>(), provider.GetRequiredService<ILighthouseClock>()));
         }
 
         private sealed record SetUpUnit(string Check, string Creation, int? Number);

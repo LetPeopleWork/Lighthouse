@@ -77,6 +77,10 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             return string.Join('\n', ["---", $"id: {id}", $"title: {title}", $"status: {status}", .. moreFields, "transitions:", .. transitions, "---", "", "What we want and why.", ""]);
         }
 
+        /// <summary>The workflow file of another level than that of the features. Each state is written as in the file.</summary>
+        public static string AWorkflow(string key, params string[] states)
+            => $"---\nkey: {key}\nstates:\n{string.Join('\n', states.Select(state => $"  - {state}"))}\nsle: {{ days: 30, probability: 85 }}\n---\n\nOne at a time.\n";
+
         private bool BranchExists(string branch)
             => Encoding.UTF8.GetString(Git("branch", "--list", branch)).Length > 0;
 

@@ -1,25 +1,9 @@
-using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Models;
-using Lighthouse.Backend.Modules.Forecasting;
-using Lighthouse.Backend.Modules.OrganisationSetup;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Modules.Promises;
-using Lighthouse.Backend.Modules.TrackerIntegration.Application;
-using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
-using Lighthouse.Backend.Modules.WorkItems;
-using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
-using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
-using Lighthouse.Backend.Platform.Host;
-using Lighthouse.Backend.Platform.UpdateQueue;
-using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
-using Lighthouse.Backend.Services.Interfaces;
-using Lighthouse.Backend.Services.Interfaces.Update;
-using Lighthouse.Backend.Tests.Acceptance.OneStructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -32,13 +16,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
     [TestFixture]
     public class TheRefreshHistoryNamesUnreadableCardsTest : CardRepositoriesAtThePortTest
     {
-        private const string EpicsFile = "epics/workflow.md";
-
         private const string ALaterMoveIsMissing = "status differs from its last move";
-
-        private static readonly UnitId LowestUnit = UnitId.ForTeam(41);
-
-        private static readonly UnitId UnitAbove = new(LevelId.Portfolio, 51);
 
         private static readonly string[] BothCardsOfEachUnit =
         [
@@ -53,12 +31,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         private CardRepository repository = null!;
 
         [SetUp]
-        public async Task GivenLighthouseRunsWithEveryLevel()
-        {
-            var queue = new QueueThatRunsAtOnce();
-            await GivenLighthouseRuns(withTheTrackerOffered: true, services => RegisterEveryLevel(services, queue));
-            queue.RunIn(TheHarness.NewScope);
-        }
+        public Task StartLighthouse() => GivenLighthouseRunsWithEveryLevel();
 
         [Test]
         public async Task The_refresh_history_names_each_card_that_could_not_be_read_with_its_reason_on_every_level()
@@ -102,7 +75,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         private async Task GivenAUnitOnTwoLevelsWithTwoBrokenCardsEach()
         {
             repository = Repositories.Add("backlog")
-                .Commit(EpicsFile, "---\nkey: EP\nstates:\n  - { id: planned, name: Planned, category: todo }\n  - { id: open, name: Open, category: doing }\nsle: { days: 30, probability: 85 }\n---\n\nOne at a time.\n")
+                .Commit(EpicsFile, CardRepository.AWorkflow("EP", "{ id: planned, name: Planned, category: todo }", "{ id: open, name: Open, category: doing }"))
                 .Commit("epics/cards/EP-1.md", CardRepository.ACard("EP-1", "Reporting", "planned", ["planned 2026-08-01T08:00:00Z"]))
                 .Commit("epics/cards/EP-3.md", CardRepository.ACard("EP-3", "", "planned", ["planned 2026-08-01T08:00:00Z"]))
                 .Commit("epics/cards/EP-7.md", CardRepository.ACard("EP-7", "Search", "open", ["planned 2026-08-02T08:00:00Z"]))
@@ -111,18 +84,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
                 .CommitCard("LH1-12", "Share a report", "done", ["backlog 2026-09-02T08:00:00Z"])
                 .CommitCard("LH1-40", "", "next", ["next 2026-09-03T08:00:00Z"]);
             var connection = await GivenAConnectionTo(repository);
-            await GivenAUnitReading(connection, number: LowestUnit.Number);
-            await Seed(context => context.Add(new Portfolio
-            {
-                Id = UnitAbove.Number,
-                Name = "Product",
-                WorkTrackingSystemConnectionId = connection,
-                DataRetrievalValue = EpicsFile,
-                WorkItemTypes = [],
-                ToDoStates = ["Planned"],
-                DoingStates = ["Open"],
-                DoneStates = ["Closed"],
-            }));
+            await GivenAUnitReading(connection);
+            await GivenAUnitOnTheSecondLevelReading(connection);
         }
 
         private void GivenTheCardsAreRepaired()
@@ -137,7 +100,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             await Seed(context => context.Add(new RefreshLog
             {
                 Type = RefreshType.Portfolio,
-                EntityId = UnitAbove.Number,
+                EntityId = UnitOnTheSecondLevel.Number,
                 EntityName = "Product",
                 Mode = SyncMode.Full,
                 ExecutedAt = new DateTime(2026, 9, 1, 9, 0, 0, DateTimeKind.Utc),
@@ -153,7 +116,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             using var scope = TheHarness.NewScope();
             var refresh = scope.ServiceProvider.GetRequiredService<IUnitRefresh>();
             refresh.TriggerUpdate(LowestUnit);
-            refresh.TriggerUpdate(UnitAbove);
+            refresh.TriggerUpdate(UnitOnTheSecondLevel);
         }
 
         /// <summary>The rows the refresh history answers, as the browser gets them.</summary>
@@ -176,26 +139,5 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
         private static string AsOneLine(JsonNode? finding)
             => $"{finding!["kind"]}, {finding["setting"]?.ToString() ?? "no setting"}, {string.Join(", ", finding["seen"]!.AsArray())}";
-
-        // --- Every level as the product builds it; the clock and the draws of a forecast are pinned ---
-
-        private static void RegisterEveryLevel(IServiceCollection services, QueueThatRunsAtOnce queue)
-        {
-            services.AddOrganisationStructure();
-            services.AddWorkItems();
-            services.AddForecasting();
-            services.AddPromises();
-            services.AddLeafCapacity();
-            services.AddForecastFingerprint();
-            UpgradeFixture.RegisterTheForecastingInstallation(services, new DateOnly(2026, 10, 2));
-
-            // The installation above brings trackers of its own; here the repository is read.
-            services.AddScoped<IWorkTrackingConnectorFactory, WorkTrackingConnectorFactory>();
-            services.AddSingleton<IOrphanedFeatureCleanupService, OrphanedFeatureCleanupService>();
-            services.AddSingleton<TeamUpdater>();
-            services.AddSingleton<UpperUnitUpdater>();
-            services.AddSingleton<IUpdateQueueService>(queue);
-            services.AddSingleton<IUpdateStatusStore>(provider => new InProcessUpdateStatusStore(new ConcurrentDictionary<UpdateKey, UpdateStatus>(), provider.GetRequiredService<ILighthouseClock>()));
-        }
     }
 }

@@ -1,12 +1,17 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text.Json.Nodes;
 using Lighthouse.Backend.Data;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.AppSettings;
+using Lighthouse.Backend.Modules.Forecasting;
 using Lighthouse.Backend.Modules.Forecasting.Application.WriteBack;
 using Lighthouse.Backend.Modules.OrganisationSetup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.Promises;
 using Lighthouse.Backend.Modules.TrackerIntegration;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems;
 using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
 using Lighthouse.Backend.Modules.WorkItems.Application;
@@ -22,6 +27,7 @@ using Lighthouse.Backend.Services.Interfaces;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Lighthouse.Backend.Services.Interfaces.Update;
 using Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl;
+using Lighthouse.Backend.Tests.Acceptance.OneStructure;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,6 +45,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         protected const string TheTracker = "KANBAN_AS_CODE";
 
         protected const string FeaturesFile = "features/workflow.md";
+
+        protected const string EpicsFile = "epics/workflow.md";
+
+        private const int TheUsualUnit = 41;
+
+        protected static readonly UnitId LowestUnit = UnitId.ForTeam(TheUsualUnit);
+
+        protected static readonly UnitId UnitOnTheSecondLevel = new(LevelId.Portfolio, 51);
 
         private const string TrackersQuestion =
             "query Trackers { trackers { tracker highestPlace signInMethods { key displayName options { key displayName isSecret isOptional isAddress } } } }";
@@ -83,6 +97,19 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             });
         }
 
+        /// <summary>With units on every level and their forecasts. A refresh runs as soon as it is asked for.</summary>
+        protected async Task GivenLighthouseRunsWithEveryLevel(Action<IServiceCollection>? whatElseItRuns = null)
+        {
+            var queue = new QueueThatRunsAtOnce();
+            await GivenLighthouseRuns(withTheTrackerOffered: true, services =>
+            {
+                // First, because what fills a new database runs in the order it is registered, and the levels need the terms.
+                whatElseItRuns?.Invoke(services);
+                RegisterTheRefreshOnEveryLevel(services, queue);
+            });
+            queue.RunIn(TheHarness.NewScope);
+        }
+
         protected async Task<int> GivenAConnectionTo(CardRepository repository, string branch = "")
         {
             var answer = await WhenANewConnectionIsCreated(await TheWayIn(withToken: false), repository.Address, branch);
@@ -91,7 +118,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             return id!.Value;
         }
 
-        protected async Task<int> GivenAUnitReading(int connection, string workflowFile = FeaturesFile, int number = 41)
+        protected async Task<int> GivenAUnitReading(int connection, string workflowFile = FeaturesFile, int number = TheUsualUnit)
         {
             await Seed(context => context.Add(new Team
             {
@@ -106,6 +133,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             }));
             return number;
         }
+
+        protected Task GivenAUnitOnTheSecondLevelReading(int connection) => Seed(context => context.Add(new Portfolio
+        {
+            Id = UnitOnTheSecondLevel.Number,
+            Name = "Product",
+            WorkTrackingSystemConnectionId = connection,
+            DataRetrievalValue = EpicsFile,
+            WorkItemTypes = [],
+            ToDoStates = ["Planned"],
+            DoingStates = ["Open"],
+            DoneStates = ["Closed"],
+        }));
 
         protected async Task GivenTheUnitWasRefreshed(int unit)
         {
@@ -240,6 +279,26 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             services.AddScoped(_ => SettingsAsSeeded());
             services.AddScoped(_ => NothingToWriteBack());
             services.AddScoped(_ => NothingStagedToWriteBack());
+        }
+
+        /// <summary>The clock and the draws of a forecast are pinned.</summary>
+        private static void RegisterTheRefreshOnEveryLevel(IServiceCollection services, QueueThatRunsAtOnce queue)
+        {
+            services.AddOrganisationStructure();
+            services.AddWorkItems();
+            services.AddForecasting();
+            services.AddPromises();
+            services.AddLeafCapacity();
+            services.AddForecastFingerprint();
+            UpgradeFixture.RegisterTheForecastingInstallation(services, new DateOnly(2026, 10, 2));
+
+            // The installation above brings trackers of its own; here the repository is read.
+            services.AddScoped<IWorkTrackingConnectorFactory, WorkTrackingConnectorFactory>();
+            services.AddSingleton<IOrphanedFeatureCleanupService, OrphanedFeatureCleanupService>();
+            services.AddSingleton<TeamUpdater>();
+            services.AddSingleton<UpperUnitUpdater>();
+            services.AddSingleton<IUpdateQueueService>(queue);
+            services.AddSingleton<IUpdateStatusStore>(provider => new InProcessUpdateStatusStore(new ConcurrentDictionary<UpdateKey, UpdateStatus>(), provider.GetRequiredService<ILighthouseClock>()));
         }
 
         private static IAppSettingService SettingsAsSeeded()
