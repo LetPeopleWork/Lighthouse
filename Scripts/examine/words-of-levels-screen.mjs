@@ -91,6 +91,17 @@ const notThere = async () => {
 	}
 };
 
+const unitPage = async () => {
+	const page = await pageOf();
+	for (const level of [3, 2, 1]) {
+		await attempt(`page of a unit, level ${level}`, async () => {
+			await visit(page, unitPath(level));
+			await page.waitForTimeout(1500);
+			tell(page, `page of a unit, level ${level}, every line that names a unit or an item`, await mainLines(page));
+		});
+	}
+};
+
 const delivery = async () => {
 	for (const level of [3, 2]) {
 		await attempt(`Delivery dialog, level ${level}`, async () => {
@@ -324,6 +335,7 @@ const deleteAll = async () => {
 	await attempt("delete all data", async () => {
 		await visit(page, "/");
 		await new SettingsPage(page).goToDatabaseManagement();
+		await settle(page);
 		await new DatabaseManagementPage(page).openClearDialog();
 		tell(page, "delete all data, the question", await dialogLines(page));
 	});
@@ -363,7 +375,7 @@ const question = async () => {
 };
 
 const PLACES = {
-	notThere, delivery, timeline, members, limits, activity, moving,
+	notThere, unitPage, delivery, timeline, members, limits, activity, moving,
 	updateAll, noAccess, accessSettings, reports, onboarding, deleteAll, demoData, question,
 };
 

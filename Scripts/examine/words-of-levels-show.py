@@ -17,8 +17,10 @@ import re
 import signal
 import subprocess
 import sys
+import threading
 import time
 import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import throwaway_lighthouse as tl
 from throwaway_lighthouse import PEOPLE, a_first_key, ask, create_key, must, say
@@ -138,7 +140,13 @@ def usage_in_the_database(app):
         say(f"  {row[0]}: level {row[1]}: {row[2]}")
 
 
+def say_the_levels(heading, key=None):
+    say(heading + ": " + ", ".join(f"level {held['level']} {held['unitSingular']}/{held['unitPlural']} with "
+                                   f"{held['itemSingular']}/{held['itemPlural']}" for held in call("/levels", key=key)))
+
+
 def onboarding_while_empty(instance):
+    say_the_levels("  The installation has these levels at this moment, and no others")
     instance.units = {}
     look(instance, ["onboarding"])
 
@@ -158,7 +166,7 @@ def one_unit(app):
     instance = Instance(app)
     instance.describe()
     say(NO_TEAM_DELIVERIES)
-    look(instance, ["notThere", "delivery", "timeline", "members", "activity"])
+    look(instance, ["notThere", "unitPage", "delivery", "timeline", "members", "activity"])
     instance.give_sam({3: "PortfolioAdmin", 2: "PortfolioAdmin", 1: "TeamAdmin"})
     call("/appsettings/FeatureOrdering", "PUT", {"policy": "ManualOrder"}, key=instance.keys["Alex"])
     instance.give_sam({3: "Viewer", 2: "Viewer"}, which=1)
@@ -183,6 +191,17 @@ def look_at_the_question(instance):
     look(instance, ["question"], connection="Examined connection")
 
 
+def look_at_the_question_with_a_level_at_zero(instance):
+    other = instance.app.sql('SELECT "Id" FROM "WorkTrackingSystemConnections" WHERE "Name"<>? LIMIT 1',
+                             ("Examined connection",))[0][0]
+    instance.app.sql('UPDATE "Units" SET "WorkTrackingSystemConnectionId"=? WHERE "LevelId"=3', (other,))
+    instance.app.sql('UPDATE "Units" SET "WorkTrackingSystemConnectionId"=? WHERE "LevelId"=2 AND "Id"=?',
+                     (other, instance.units[2][0]["id"]))
+    say("\nEvery unit of level 3 and one of level 2 were moved to another connection in the database.")
+    usage_in_the_database(instance.app)
+    look(instance, ["question"], connection="Examined connection")
+
+
 def delete_units(instance, levels):
     for level in levels:
         for unit in instance.units[level]:
@@ -195,12 +214,14 @@ def several_levels(app):
     instance.describe()
     look(instance, SEVERAL)
     look_at_the_question(instance)
+    look_at_the_question_with_a_level_at_zero(instance)
     say("\nSam is given one unit to read, and no unit to change:")
     instance.give_sam({3: "Viewer"})
     look(instance, ["reports"])
     say("\nThe units of level 3 and level 2 are deleted, so that the third Get Started step is the one still open:")
     delete_units(instance, (3, 2))
     time.sleep(5)
+    say_the_levels("  The installation still has these levels", instance.keys["Alex"])
     look(instance, ["onboarding"])
     say("\nThe same installation without a licence and without sign-in:")
     app.stop()
@@ -328,12 +349,62 @@ def refused(what, path, method="POST", body=None, headers=None):
     say(f"\n{what}\n  {method} {API}{path}\n  status {answer['status']}: {text[:600]}")
 
 
+class JiraWithoutItems(BaseHTTPRequestHandler):
+    """Stands in for a Jira Data Center that accepts every query and finds nothing."""
+
+    def answer(self):
+        self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        found = {"issues": [], "total": 0, "startAt": 0, "maxResults": 10, "deploymentType": "Server", "version": "9.12.0"}
+        listing = self.path.split("?")[0].rstrip("/").endswith("/field")
+        body = json.dumps([] if listing else found).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    do_GET = do_POST = answer
+
+    def log_message(self, *_):
+        pass
+
+
+# Types a new Jira connection lists on each level.
+ITEM_TYPES = {1: ["Story", "Bug"], 2: ["Epic"], 3: ["Initiative"]}
+
+
+def validations(units, jira):
+    stand_in = ThreadingHTTPServer(("127.0.0.1", 0), JiraWithoutItems)
+    threading.Thread(target=stand_in.serve_forever, daemon=True).start()
+    for option in jira["options"]:
+        if "url" in option["key"].lower():
+            option["value"] = f"http://127.0.0.1:{stand_in.server_port}"
+    connection = call("/worktrackingsystemconnections", "POST", jira, "creating the Jira connection")["id"]
+    checks = []
+    for level, path in ((1, "/teams"), (2, "/portfolios"), (3, "/levels/3/units")):
+        number = units[level][0]["id"]
+        setting = call(f"{path}/{number}/settings")
+        types = ITEM_TYPES[level]
+        setting.update(workTrackingSystemConnectionId=connection, dataRetrievalValue="project = EXAMINED", workItemTypes=types,
+                       estimationSource="Own", estimationAdditionalFieldDefinitionId=None)
+        checks.append((level, f"{path}/validate", setting))
+    for level, path, setting in checks:
+        refused(f"Validating a unit of level {level} whose query finds nothing", path, body=setting)
+        refused(f"Validating a unit of level {level} whose Estimation Field the connection does not have", path,
+                body={**setting, "estimationAdditionalFieldDefinitionId": 987654})
+    stand_in.shutdown()
+    stand_in.server_close()
+    for level, path, setting in checks:
+        refused(f"Validating a unit of level {level} while its tracker does not answer", path, body=setting)
+
+
 def refusals(app):
     app.start(sign_in=False)
     tl.import_licence()
     load_demo()
     rename_levels()
-    team = units_per_level()[1][0]["id"]
+    units = units_per_level()
+    team = units[1][0]["id"]
     connection = call(f"/teams/{team}/settings")["workTrackingSystemConnectionId"]
     refused("Deleting a connection that units use", f"/worktrackingsystemconnections/{connection}", "DELETE")
     owners = [{"ownerLevel": 1, "ownerId": team + number} for number in range(51)]
@@ -361,6 +432,7 @@ def refusals(app):
         option["value"] = "http://127.0.0.1:1" if "url" in option["key"].lower() else "examined@example.test"
     jira.update(name="Examined connection", authenticationMethodKey=method["key"])
     refused("Validating a Jira connection whose address nothing answers", "/worktrackingsystemconnections/validate", body=jira)
+    validations(units, jira)
     app.stop()
     app.sql('DELETE FROM "LicenseInformation"')
     app.start(sign_in=False)
