@@ -14,10 +14,10 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
     public class JiraOriginalNamesRefusedListTest
     {
         private const string StatusSentence =
-            "Lighthouse could not read the list of statuses on this Jira instance, so it cannot tell which state each work item is in.";
+            "Lighthouse could not read the list of statuses on this Jira instance, so it cannot tell which state each item is in.";
 
         private const string TypeSentence =
-            "Lighthouse could not read the list of work item types on this Jira instance, so it cannot tell which type each work item is.";
+            "Lighthouse could not read the list of work item types on this Jira instance, so it cannot tell which type each item is.";
 
         private const string ServiceUnavailableBody = "{\"message\":\"Service is down\"}";
 
@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             Assert.That(
                 stopped!.Verdict.Message,
-                Is.EqualTo($"{Sentence(statusList)} Jira answered {code} ({status}). Nothing was changed; the Team keeps the work items from its last refresh."));
+                Is.EqualTo($"{Sentence(statusList)} Jira answered {code} ({status}). Nothing was changed; the items from the last refresh are kept."));
         }
 
         [TestCase(true, HttpStatusCode.ServiceUnavailable, ServiceUnavailableBody, 503, "ServiceUnavailable")]
@@ -76,10 +76,10 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var stopped = await Assert.ThrowsAsync<JiraReadException>(() => RunningAgainst(instance, owner));
 
-            var keptStateSentence = owner == "Team" ? " Nothing was changed; the Team keeps the work items from its last refresh." : string.Empty;
+            var keptStateSentence = owner == "Team" ? " Nothing was changed; the items from the last refresh are kept." : string.Empty;
             var sentence = statusList
-                ? "Jira reported a status (id 777) that is not in its list of statuses on this Jira instance, so Lighthouse cannot tell which state each work item is in."
-                : "Jira reported a work item type (id 777) that is not in its list of work item types on this Jira instance, so Lighthouse cannot tell which type each work item is.";
+                ? "Jira reported a status (id 777) that is not in its list of statuses on this Jira instance, so Lighthouse cannot tell which state each item is in."
+                : "Jira reported a work item type (id 777) that is not in its list of work item types on this Jira instance, so Lighthouse cannot tell which type each item is.";
 
             using (Assert.EnterMultipleScope())
             {

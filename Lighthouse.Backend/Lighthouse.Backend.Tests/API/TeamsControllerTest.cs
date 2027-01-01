@@ -717,7 +717,7 @@ namespace Lighthouse.Backend.Tests.API
 
             var response = await subject.CreateTeam(new TeamSettingDto { Name = "Second", ThroughputHistory = 30, WorkTrackingSystemConnectionId = 1 });
 
-            Assert.That(((ObjectResult)response.Result!).Value!.ToString(), Does.Contain("Only 1 Team with the CSV Provider is allowed"));
+            Assert.That(((ObjectResult)response.Result!).Value!.ToString(), Does.Contain("Without a license the CSV provider allows only 1. Use the licensed version for more."));
         }
 
         [Test]

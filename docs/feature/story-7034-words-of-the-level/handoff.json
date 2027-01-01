@@ -446,12 +446,157 @@
 "stimulus": "F193",
 "user_result": "F195"
 }
+],
+"S4": [
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Say_that_no_items_were_found_when_Jira_holds_none_for_an_upper_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WordsOfTheLevel/RefusalsNameNoUnitTest.cs"
+},
+"expected": "F205",
+"stimulus": "F204",
+"user_result": "F206"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Say_that_validation_failed_when_Linear_cannot_answer_for_an_upper_unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WordsOfTheLevel/RefusalsNameNoUnitTest.cs"
+},
+"expected": "F208",
+"stimulus": "F207",
+"user_result": "F206"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Refuse_with_the_in_use_text_and_remove_nothing_when_a_unit_uses_the_connection",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs"
+},
+"expected": "F210",
+"stimulus": "F209",
+"user_result": "F211"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_run_over_the_ceiling_is_refused_naming_the_ceiling",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/ReportsControllerTest.cs"
+},
+"expected": "F213",
+"stimulus": "F212",
+"user_result": "F211"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "CreateTeam_ASecondCsvLeafUnitWithoutPremium_SaysThatOnlyOneIsAllowed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs"
+},
+"expected": "F215",
+"stimulus": "F214",
+"user_result": "F211"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_state_outside_To_Do_and_Doing_is_refused_by_name",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/RefinementSettingsValidatorTest.cs"
+},
+"expected": "F217",
+"stimulus": "F216",
+"user_result": "F211"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Items_the_rules_match_are_left_out_and_the_summary_counts_them",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastFilterRuleServiceTest.cs"
+},
+"expected": "F219",
+"stimulus": "F218",
+"user_result": "F220"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "An_id_the_list_still_lacks_after_one_more_read_stops_the_refresh_naming_the_id",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraOriginalNamesRefusedListTest.cs"
+},
+"expected": "F222",
+"stimulus": "F221",
+"user_result": "F211"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Tell_how_to_go_on_without_naming_a_unit_when_Jira_hides_the_filter_behind_a_board",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WordsOfTheLevel/RefusalsNameNoUnitTest.cs"
+},
+"expected": "F224",
+"stimulus": "F223",
+"user_result": "F211"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Say_that_ServiceNow_cannot_feed_an_upper_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WordsOfTheLevel/RefusalsNameNoUnitTest.cs"
+},
+"expected": "F226",
+"stimulus": "F225",
+"user_result": "F227"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "crafter",
+"reason": "F229"
+},
+"expected": "F205",
+"stimulus": "F228",
+"user_result": "F206"
+}
 ]
 },
 "counters": {
 "D": 4,
 "E": 6,
-"F": 203,
+"F": 229,
 "K": 6,
 "L": 1,
 "P": 5,
@@ -1357,8 +1502,34 @@
 "F201": "The rule label and the question name every level; levels not read say All Units and everything. The one-level row was added after GREEN and proven by a break in production.",
 "F202": "Open demo data and ask to load a scenario, with three levels, one level and levels not read",
 "F203": "Both warnings list every level, or say all existing data. The one-level row was added after GREEN and proven by a break in production.",
+"F204": "A connection check finds nothing",
+"F205": "No items were found for this configuration.",
+"F206": "The same sentence on every level",
+"F207": "A connection check fails unexpectedly",
+"F208": "Validation failed due to an unexpected error.",
+"F209": "Delete a connection that is in use",
 "F21": "D8: while the levels load or cannot be read, texts about the two lowest levels show their words at once, a text about a higher level leaves the unit word out, and a list says 'Update All'. No page waits and no wrong word shows. Only words change, no layout.",
+"F210": "Cannot delete this connection because it is still in use.",
+"F211": "The refusal names no unit",
+"F212": "Run reports over the limit",
+"F213": "A run is too large: pick at most 50, the number coming from the code.",
+"F214": "Add a second CSV unit without a license",
+"F215": "Without a license the CSV provider allows only 1. Use the licensed version for more.",
+"F216": "Save a refinement state or rule that is not allowed",
+"F217": "The refusal speaks of To Do and Doing states and of sending an item to discussion.",
+"F218": "Forecast with the forecast filter",
+"F219": "Excluded 3 items via the forecast filter, singular for one item.",
 "F22": "A file that breaks the word check and is not moved by a slice stays on the list; a slice removes the entries of the files it moves and lowers the pinned number.",
+"F220": "The summary names no unit",
+"F221": "Jira cannot give its status or type list",
+"F222": "The sentence speaks of each item and of the items from the last refresh.",
+"F223": "Jira hides the filter behind a board",
+"F224": "The sentence ends: or configure a JQL query instead of a board.",
+"F225": "ServiceNow refuses a query, a kind of work, a board or an upper level",
+"F226": "Each agreed sentence names no unit.",
+"F227": "The refusal reads right on every level",
+"F228": "An Azure DevOps check finds nothing",
+"F229": "The connector builds its own client, so only a real Azure DevOps server can answer with nothing; live connector tests may not be run.",
 "F23": "React pages and dialogs through useWords; GET /update/tasks; the GraphQL connections query; validation and refusal answers of the backend",
 "F24": "the levels read and the Terminology read (frontend); IUnitReader (backend)",
 "F25": "pages and dialogs -> useWords -> pure word rules in models/Levels; controllers and GraphQL adapters -> application services -> Organisation set-up unit reads",

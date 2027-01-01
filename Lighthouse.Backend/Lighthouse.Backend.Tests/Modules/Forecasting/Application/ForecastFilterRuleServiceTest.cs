@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             var filtered = Subject().Filter(FinishedOnDays([bug, story], [anotherBug]), BugsAreLeftOut, ThroughputFilterMode.RespectTeamSetting);
 
-            Assert.That(filtered, Is.EqualTo(new FilteredThroughput(FinishedOnDays([story], []), true, "Excluded 2 work items via team forecast filter")));
+            Assert.That(filtered, Is.EqualTo(new FilteredThroughput(FinishedOnDays([story], []), true, "Excluded 2 items via the forecast filter")));
         }
 
         [Test]
@@ -59,7 +59,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             var filtered = Subject().Filter(FinishedOnDays([AnItem(1, "Bug"), story]), BugsAreLeftOut, ThroughputFilterMode.RespectTeamSetting);
 
-            Assert.That(filtered.ExcludedSummary, Is.EqualTo("Excluded 1 work item via team forecast filter"));
+            Assert.That(filtered.ExcludedSummary, Is.EqualTo("Excluded 1 item via the forecast filter"));
         }
 
         [Test]
@@ -69,7 +69,7 @@ namespace Lighthouse.Backend.Tests.Modules.Forecasting.Application
 
             var filtered = Subject().Filter(throughput, BugsAreLeftOut, ThroughputFilterMode.RespectTeamSetting);
 
-            Assert.That(filtered, Is.EqualTo(new FilteredThroughput(throughput, true, "Excluded 0 work items via team forecast filter")));
+            Assert.That(filtered, Is.EqualTo(new FilteredThroughput(throughput, true, "Excluded 0 items via the forecast filter")));
         }
 
         [Test]

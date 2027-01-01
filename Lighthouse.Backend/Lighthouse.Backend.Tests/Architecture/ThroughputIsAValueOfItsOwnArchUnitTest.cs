@@ -253,7 +253,7 @@ namespace Lighthouse.Backend.Tests.Architecture
         }
 
         [TestCase("Filter excluded all throughput")]
-        [TestCase("via team forecast filter")]
+        [TestCase("via the forecast filter")]
         public void WhatTheForecastFilterDid_IsSaidInOnePlaceInForecasting(string sentence)
         {
             var speakers = ProductionModule.Value.Types
@@ -643,7 +643,7 @@ namespace Lighthouse.Backend.Tests.Architecture
                     new[] { chart.Average, chart.UpperNaturalProcessLimit, chart.LowerNaturalProcessLimit },
                     Is.EqualTo(averageAndLimits),
                     "The average or a limit of the chart changed." + why);
-                Assert.That(numbers.Completion.ExcludedSummary, Is.EqualTo("Excluded 2 work items via team forecast filter"), "What the forecast says it left out changed, so every stored forecast is computed again." + why);
+                Assert.That(numbers.Completion.ExcludedSummary, Is.EqualTo("Excluded 2 items via the forecast filter"), "What the forecast says it left out changed, so every stored forecast is computed again." + why);
                 Assert.That(TheFourPercentiles.Select(numbers.Completion.GetProbability), Is.EqualTo(completion), "The forecast without the Bugs changed." + why);
                 Assert.That(TheFourPercentiles.Select(numbers.Creation.GetProbability).ToArray(), Is.EqualTo(creation), "The prediction of created items changed." + why);
             }

@@ -944,6 +944,300 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A connection check finds nothing
+</code></pre>
+
+<pre><code>No items were found for this configuration.
+</code></pre>
+
+<pre><code>The same sentence on every level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WordsOfTheLevel/RefusalsNameNoUnitTest.cs</p>
+
+<p>Say_that_no_items_were_found_when_Jira_holds_none_for_an_upper_unit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A connection check fails unexpectedly
+</code></pre>
+
+<pre><code>Validation failed due to an unexpected error.
+</code></pre>
+
+<pre><code>The same sentence on every level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WordsOfTheLevel/RefusalsNameNoUnitTest.cs</p>
+
+<p>Say_that_validation_failed_when_Linear_cannot_answer_for_an_upper_unit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Delete a connection that is in use
+</code></pre>
+
+<pre><code>Cannot delete this connection because it is still in use.
+</code></pre>
+
+<pre><code>The refusal names no unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ConnectionInUseRefusalTest.cs</p>
+
+<p>Refuse_with_the_in_use_text_and_remove_nothing_when_a_unit_uses_the_connection</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Run reports over the limit
+</code></pre>
+
+<pre><code>A run is too large: pick at most 50, the number coming from the code.
+</code></pre>
+
+<pre><code>The refusal names no unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/ReportsControllerTest.cs</p>
+
+<p>A_run_over_the_ceiling_is_refused_naming_the_ceiling</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Add a second CSV unit without a license
+</code></pre>
+
+<pre><code>Without a license the CSV provider allows only 1. Use the licensed version for more.
+</code></pre>
+
+<pre><code>The refusal names no unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamsControllerTest.cs</p>
+
+<p>CreateTeam_ASecondCsvLeafUnitWithoutPremium_SaysThatOnlyOneIsAllowed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Save a refinement state or rule that is not allowed
+</code></pre>
+
+<pre><code>The refusal speaks of To Do and Doing states and of sending an item to discussion.
+</code></pre>
+
+<pre><code>The refusal names no unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/RefinementSettingsValidatorTest.cs</p>
+
+<p>A_state_outside_To_Do_and_Doing_is_refused_by_name</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Forecast with the forecast filter
+</code></pre>
+
+<pre><code>Excluded 3 items via the forecast filter, singular for one item.
+</code></pre>
+
+<pre><code>The summary names no unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/Forecasting/Application/ForecastFilterRuleServiceTest.cs</p>
+
+<p>Items_the_rules_match_are_left_out_and_the_summary_counts_them</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Jira cannot give its status or type list
+</code></pre>
+
+<pre><code>The sentence speaks of each item and of the items from the last refresh.
+</code></pre>
+
+<pre><code>The refusal names no unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraOriginalNamesRefusedListTest.cs</p>
+
+<p>An_id_the_list_still_lacks_after_one_more_read_stops_the_refresh_naming_the_id</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>Jira hides the filter behind a board
+</code></pre>
+
+<pre><code>The sentence ends: or configure a JQL query instead of a board.
+</code></pre>
+
+<pre><code>The refusal names no unit
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WordsOfTheLevel/RefusalsNameNoUnitTest.cs</p>
+
+<p>Tell_how_to_go_on_without_naming_a_unit_when_Jira_hides_the_filter_behind_a_board</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>ServiceNow refuses a query, a kind of work, a board or an upper level
+</code></pre>
+
+<pre><code>Each agreed sentence names no unit.
+</code></pre>
+
+<pre><code>The refusal reads right on every level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/WordsOfTheLevel/RefusalsNameNoUnitTest.cs</p>
+
+<p>Say_that_ServiceNow_cannot_feed_an_upper_level</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>An Azure DevOps check finds nothing
+</code></pre>
+
+<pre><code>No items were found for this configuration.
+</code></pre>
+
+<pre><code>The same sentence on every level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>NotTested</p>
+
+<pre><code>The connector builds its own client, so only a real Azure DevOps server can answer with nothing; live connector tests may not be run.
+</code></pre>
+
+<p>crafter</p>
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

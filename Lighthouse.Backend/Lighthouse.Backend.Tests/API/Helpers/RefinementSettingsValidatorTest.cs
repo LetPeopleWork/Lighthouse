@@ -61,7 +61,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
 
             Assert.That(errors, Is.EqualTo(new List<string>
             {
-                $"'{chosen}' cannot be a refinement state: only the Team's To Do and Doing states can be chosen.",
+                $"'{chosen}' cannot be a refinement state: only To Do and Doing states can be chosen.",
             }));
         }
 
@@ -125,7 +125,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
 
             Assert.That(errors, Is.EqualTo(new List<string>
             {
-                $"'{Done}' cannot be a refinement state: only the Team's To Do and Doing states can be chosen.",
+                $"'{Done}' cannot be a refinement state: only To Do and Doing states can be chosen.",
             }));
         }
 
@@ -145,10 +145,10 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             => new() { States = [new RefinementStateSetting { State = Backlog }], Readiness = new ReadinessSetting { MinYes = minYes, MinVoters = minVoters } };
 
         private static string NoRuleRefused(int threshold)
-            => $"'{threshold}' cannot be the No votes that send a Work Item to discussion: a discussion rule needs at least 1 vote.";
+            => $"'{threshold}' cannot be the No votes that send an item to discussion: a discussion rule needs at least 1 vote.";
 
         private static string YesIfRuleRefused(int threshold)
-            => $"'{threshold}' cannot be the \"Yes, if…\" votes that send a Work Item to discussion: a discussion rule needs at least 1 vote.";
+            => $"'{threshold}' cannot be the \"Yes, if…\" votes that send an item to discussion: a discussion rule needs at least 1 vote.";
 
         [TestCase(1, 1)]
         [TestCase(1, 5)]
@@ -480,7 +480,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
 
             Assert.That(errors, Is.EqualTo(new List<string>
             {
-                $"'{Done}' cannot be a refinement state: only the Team's To Do and Doing states can be chosen.",
+                $"'{Done}' cannot be a refinement state: only To Do and Doing states can be chosen.",
                 "'0' cannot be the Yes votes readiness needs: at least one Yes is needed.",
                 "'-1' cannot be the voters readiness needs: never fewer than the 0 Yes votes.",
                 NoRuleRefused(0),

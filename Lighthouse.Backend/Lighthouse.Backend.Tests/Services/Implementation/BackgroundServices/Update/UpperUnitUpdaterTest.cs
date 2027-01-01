@@ -1002,7 +1002,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 Assert.That(
                     ReadReason(loggerMock),
                     Is.EqualTo("The work tracking system could not be read for this refresh: Lighthouse could not read the list of work item types on this Jira instance, "
-                        + "so it cannot tell which type each work item is. Jira answered 403 (Forbidden)."));
+                        + "so it cannot tell which type each item is. Jira answered 403 (Forbidden)."));
                 Assert.That(recordedRefresh?.Success, Is.False);
             }
         }
@@ -1023,7 +1023,7 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
                 Assert.That(
                     ReadReason(loggerMock),
                     Is.EqualTo("The work tracking system could not be read for this refresh: Lighthouse could not read the list of statuses on this Jira instance, "
-                        + "so it cannot tell which state each work item is in. Jira answered 503 (ServiceUnavailable)."));
+                        + "so it cannot tell which state each item is in. Jira answered 503 (ServiceUnavailable)."));
                 Assert.That(recordedRefresh?.Success, Is.False);
             }
         }
@@ -1043,8 +1043,8 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.BackgroundServices.Up
             CreateSubject().TriggerUpdate(project.Id);
 
             var expected = statusId
-                ? "Jira reported a status (id 777) that is not in its list of statuses on this Jira instance, so Lighthouse cannot tell which state each work item is in."
-                : "Jira reported a work item type (id 99999) that is not in its list of work item types on this Jira instance, so Lighthouse cannot tell which type each work item is.";
+                ? "Jira reported a status (id 777) that is not in its list of statuses on this Jira instance, so Lighthouse cannot tell which state each item is in."
+                : "Jira reported a work item type (id 99999) that is not in its list of work item types on this Jira instance, so Lighthouse cannot tell which type each item is.";
 
             Assert.That(ReadReason(loggerMock), Is.EqualTo("The work tracking system could not be read for this refresh: " + expected));
         }

@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.API
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(DetailOf(answer), Is.EqualTo($"A run holds at most {ReportBulkRun.MostPerRun} Teams and Portfolios."));
+                Assert.That(DetailOf(answer), Is.EqualTo($"A run is too large: pick at most {ReportBulkRun.MostPerRun}."));
                 bulkCommands.VerifyNoOtherCalls();
             }
         }

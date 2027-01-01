@@ -885,6 +885,334 @@ the panel shows while loading but another part of the page waits for the levels
 ###### Obligations
 
 
+### S4
+
+##### Covers
+
+P5
+
+```text
+A connection check finds nothing
+```
+
+```text
+No items were found for this configuration.
+```
+
+```text
+The same sentence on every level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WordsOfTheLevel\/RefusalsNameNoUnitTest\.cs
+
+Say\_that\_no\_items\_were\_found\_when\_Jira\_holds\_none\_for\_an\_upper\_unit
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+A connection check fails unexpectedly
+```
+
+```text
+Validation failed due to an unexpected error.
+```
+
+```text
+The same sentence on every level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WordsOfTheLevel\/RefusalsNameNoUnitTest\.cs
+
+Say\_that\_validation\_failed\_when\_Linear\_cannot\_answer\_for\_an\_upper\_unit
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Delete a connection that is in use
+```
+
+```text
+Cannot delete this connection because it is still in use.
+```
+
+```text
+The refusal names no unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ConnectionInUseRefusalTest\.cs
+
+Refuse\_with\_the\_in\_use\_text\_and\_remove\_nothing\_when\_a\_unit\_uses\_the\_connection
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Run reports over the limit
+```
+
+```text
+A run is too large: pick at most 50, the number coming from the code.
+```
+
+```text
+The refusal names no unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/ReportsControllerTest\.cs
+
+A\_run\_over\_the\_ceiling\_is\_refused\_naming\_the\_ceiling
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Add a second CSV unit without a license
+```
+
+```text
+Without a license the CSV provider allows only 1. Use the licensed version for more.
+```
+
+```text
+The refusal names no unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/TeamsControllerTest\.cs
+
+CreateTeam\_ASecondCsvLeafUnitWithoutPremium\_SaysThatOnlyOneIsAllowed
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Save a refinement state or rule that is not allowed
+```
+
+```text
+The refusal speaks of To Do and Doing states and of sending an item to discussion.
+```
+
+```text
+The refusal names no unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Helpers\/RefinementSettingsValidatorTest\.cs
+
+A\_state\_outside\_To\_Do\_and\_Doing\_is\_refused\_by\_name
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Forecast with the forecast filter
+```
+
+```text
+Excluded 3 items via the forecast filter, singular for one item.
+```
+
+```text
+The summary names no unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/Forecasting\/Application\/ForecastFilterRuleServiceTest\.cs
+
+Items\_the\_rules\_match\_are\_left\_out\_and\_the\_summary\_counts\_them
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Jira cannot give its status or type list
+```
+
+```text
+The sentence speaks of each item and of the items from the last refresh.
+```
+
+```text
+The refusal names no unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/Jira\/JiraOriginalNamesRefusedListTest\.cs
+
+An\_id\_the\_list\_still\_lacks\_after\_one\_more\_read\_stops\_the\_refresh\_naming\_the\_id
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+Jira hides the filter behind a board
+```
+
+```text
+The sentence ends: or configure a JQL query instead of a board.
+```
+
+```text
+The refusal names no unit
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WordsOfTheLevel\/RefusalsNameNoUnitTest\.cs
+
+Tell\_how\_to\_go\_on\_without\_naming\_a\_unit\_when\_Jira\_hides\_the\_filter\_behind\_a\_board
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+ServiceNow refuses a query, a kind of work, a board or an upper level
+```
+
+```text
+Each agreed sentence names no unit.
+```
+
+```text
+The refusal reads right on every level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WordsOfTheLevel\/RefusalsNameNoUnitTest\.cs
+
+Say\_that\_ServiceNow\_cannot\_feed\_an\_upper\_level
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P5
+
+```text
+An Azure DevOps check finds nothing
+```
+
+```text
+No items were found for this configuration.
+```
+
+```text
+The same sentence on every level
+```
+
+##### Disposition
+
+NotTested
+
+```text
+The connector builds its own client, so only a real Azure DevOps server can answer with nothing; live connector tests may not be run.
+```
+
+crafter
+
 ## Expectations
 
 ### Rows

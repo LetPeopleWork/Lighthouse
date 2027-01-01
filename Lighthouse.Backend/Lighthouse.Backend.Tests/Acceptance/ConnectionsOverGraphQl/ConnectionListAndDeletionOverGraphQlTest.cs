@@ -9,7 +9,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
     [TestFixture]
     public class ConnectionListAndDeletionOverGraphQlTest : ConnectionsAtThePortTest
     {
-        private const string StillInUse = "Cannot delete this connection because it is currently used by one or more teams or portfolios.";
+        private const string StillInUse = "Cannot delete this connection because it is still in use.";
 
         private static readonly int[] TheUsedAndTheUnusedOne = [21, 22];
 

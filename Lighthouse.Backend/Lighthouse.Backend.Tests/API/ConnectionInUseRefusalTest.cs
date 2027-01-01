@@ -16,7 +16,7 @@ namespace Lighthouse.Backend.Tests.API
     {
         private const string PolicyTypeName = "Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionInUsePolicy";
 
-        private const string InUseText = "Cannot delete this connection because it is currently used by one or more teams or portfolios.";
+        private const string InUseText = "Cannot delete this connection because it is still in use.";
 
         private const int KnownConnectionId = 12;
 
@@ -54,7 +54,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task Refuse_with_the_in_use_text_and_remove_nothing_when_a_team_or_portfolio_uses_the_connection()
+        public async Task Refuse_with_the_in_use_text_and_remove_nothing_when_a_unit_uses_the_connection()
         {
             units.Setup(u => u.AnyOnConnection(KnownConnectionId)).Returns(true);
 
@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task Remove_the_connection_once_and_save_once_when_no_team_or_portfolio_uses_it()
+        public async Task Remove_the_connection_once_and_save_once_when_no_unit_uses_it()
         {
             units.Setup(u => u.AnyOnConnection(KnownConnectionId)).Returns(false);
 
@@ -94,7 +94,7 @@ namespace Lighthouse.Backend.Tests.API
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(refusal, Is.EqualTo(expectedRefusal), "The policy must answer the in-use text exactly when a team or portfolio uses the connection, and nothing otherwise.");
+                Assert.That(refusal, Is.EqualTo(expectedRefusal), "The policy must answer the in-use text exactly when a unit uses the connection, and nothing otherwise.");
                 units.Verify(u => u.AnyOnConnection(KnownConnectionId), Times.Once());
             }
         }
