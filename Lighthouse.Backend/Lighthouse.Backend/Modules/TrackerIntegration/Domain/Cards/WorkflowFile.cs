@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
             var states = StatesIn(readable.Fields, problems);
             CheckTheWipLimits(readable.Fields, states, problems);
             var folders = CardSources.FoldersOf(readable.Fields.ValueOf("sources"), CardFile.FolderOf(path), branch, problems);
-            if (string.IsNullOrWhiteSpace(readable.Body))
+            if (!readable.HasTextBelow)
             {
                 problems.Add("its text does not say how WIP is controlled and what the policies are");
             }

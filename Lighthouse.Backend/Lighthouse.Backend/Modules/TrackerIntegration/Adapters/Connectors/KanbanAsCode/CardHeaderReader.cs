@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             try
             {
                 return new Reading(text[TheOpeningLine.Length..(closing.Index + 1)]).TheOnlyDocument() is HeaderValue.Fields fields
-                    ? new CardHeader.Readable(fields, text[(closing.Index + closing.Length)..])
+                    ? new CardHeader.Readable(fields, HasTextBelow: !text.AsSpan(closing.Index + closing.Length).IsWhiteSpace())
                     : new CardHeader.Missing();
             }
             catch (YamlException mistake)

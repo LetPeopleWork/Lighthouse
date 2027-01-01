@@ -92,7 +92,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         private CardRepositoryFiles FilesIn(Commit commit, CancellationToken stop)
         {
             List<string> paths = [];
-            List<RepositoryFile> markdownFiles = [];
+            List<CardFile> markdownFiles = [];
             long bytes = 0;
             Stack<(string Path, Tree Tree)> folders = new([(string.Empty, commit.Tree)]);
             while (folders.TryPop(out var folder))
@@ -112,7 +112,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                             if (path.EndsWith(CardFile.Extension, StringComparison.Ordinal))
                             {
                                 bytes += Math.Min(blob.Size, RepositoryFile.LargestInBytes);
-                                markdownFiles.Add(RepositoryFile.From(path, blob.Size, blob.GetContentStream));
+                                markdownFiles.Add(CardHeaderReader.Read(RepositoryFile.From(path, blob.Size, blob.GetContentStream)));
                             }
 
                             break;

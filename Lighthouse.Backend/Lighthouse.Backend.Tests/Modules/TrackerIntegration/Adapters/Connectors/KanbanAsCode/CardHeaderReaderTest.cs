@@ -15,9 +15,14 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             var header = HeaderOf("---\nid: LH1-1\ntitle: Export a report\n---\nThe text.\n".Replace("\n", lineEnd, StringComparison.Ordinal)) as CardHeader.Readable;
 
-            using var _ = Assert.EnterMultipleScope();
             Assert.That(header?.Fields.TextOf("title"), Is.EqualTo("Export a report"));
-            Assert.That(header?.Body, Is.EqualTo("The text.\n"));
+        }
+
+        [TestCase("\n \t\n", false)]
+        [TestCase("\nTwo items per person.\n", true)]
+        public void OfTheTextBelowTheHeader_OnlyWhetherThereIsAny_IsTold(string below, bool isThere)
+        {
+            Assert.That(HeaderOf($"---\nid: LH1-1\n---\n{below}"), Is.TypeOf<CardHeader.Readable>().With.Property(nameof(CardHeader.Readable.HasTextBelow)).EqualTo(isThere));
         }
 
         private static IEnumerable<TestCaseData> Mistakes()

@@ -1,6 +1,6 @@
 namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode
 {
-    /// <summary>Reads the files of a card repository as they are in the newest commit of one branch.</summary>
+    /// <summary>Reads the headers of the markdown files of a card repository as they are in the newest commit of one branch.</summary>
     public interface ICardRepositoryReader
     {
         /// <param name="address">Where the repository is, and the token for it.</param>

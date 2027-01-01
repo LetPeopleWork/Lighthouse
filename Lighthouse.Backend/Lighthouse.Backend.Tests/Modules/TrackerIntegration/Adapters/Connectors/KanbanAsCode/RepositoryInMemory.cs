@@ -1,5 +1,5 @@
-using System.Text;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode;
+using Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards;
 
 namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode
 {
@@ -26,13 +26,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public Task<CardRepositoryFiles> ReadAsync(CardRepositoryAddress address, string branch, CancellationToken cancellationToken)
         {
             AskedAt = address;
-            return Task.FromResult(new CardRepositoryFiles([.. files.Keys], [.. files.Where(file => file.Key.EndsWith(".md", StringComparison.Ordinal)).Select(file => FileOf(file.Key, file.Value))]));
-        }
-
-        private static RepositoryFile FileOf(string path, string text)
-        {
-            var bytes = Encoding.UTF8.GetBytes(text);
-            return RepositoryFile.From(path, bytes.Length, () => new MemoryStream(bytes));
+            return Task.FromResult(new CardRepositoryFiles([.. files.Keys], [.. files.Where(file => file.Key.EndsWith(".md", StringComparison.Ordinal)).Select(file => CardTexts.FileAt(file.Key, file.Value))]));
         }
     }
 }

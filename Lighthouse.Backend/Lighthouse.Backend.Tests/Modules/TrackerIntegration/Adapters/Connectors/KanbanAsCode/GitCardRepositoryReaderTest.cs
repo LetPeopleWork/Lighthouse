@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Text;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode;
+using Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards;
 using Lighthouse.Backend.Tests.Acceptance.KanbanAsCode;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
@@ -53,8 +54,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task TheFilesOfTheNewestCommit_AreRead()
         {
             var repository = repositories.Add("backlog")
-                .Commit("cards/LH1-1.md", "old text")
-                .Commit("cards/LH1-1.md", "new text\n")
+                .Commit("cards/LH1-1.md", "---\ntitle: Old\n---\n")
+                .Commit("cards/LH1-1.md", "---\ntitle: New\n---\n")
                 .Commit("src/deep/down/code.cs", "// not a card")
                 .Commit("notes/much.md", new string('x', RepositoryFile.LargestInBytes + 1));
 
@@ -63,8 +64,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using var _ = Assert.EnterMultipleScope();
             Assert.That(files.Paths, Is.EquivalentTo((string[])["cards/LH1-1.md", "src/deep/down/code.cs", "notes/much.md"]));
             Assert.That(files.MarkdownFiles.Select(file => file.Path), Is.EquivalentTo((string[])["cards/LH1-1.md", "notes/much.md"]));
-            Assert.That(files.MarkdownFiles.OfType<RepositoryFile.WithText>().Select(file => file.Text), Is.EqualTo((string[])["new text\n"]));
-            Assert.That(files.MarkdownFiles.OfType<RepositoryFile.WithoutText>().Select(file => file.Reason), Is.EqualTo((string[])["larger than 1 MB"]));
+            Assert.That(files.MarkdownFiles.Select(file => file.Header).OfType<CardHeader.Readable>().Select(header => header.Fields.TextOf("title")), Is.EqualTo((string[])["New"]));
+            Assert.That(files.MarkdownFiles.Select(file => file.Header).OfType<CardHeader.Unreadable>().Select(header => header.Reason), Is.EqualTo((string[])["larger than 1 MB"]));
         }
 
         [TestCase("", "trunk.md")]

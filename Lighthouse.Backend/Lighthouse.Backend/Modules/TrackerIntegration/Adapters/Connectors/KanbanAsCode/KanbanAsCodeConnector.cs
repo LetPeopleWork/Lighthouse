@@ -76,8 +76,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
 
             var (markdownFiles, workflows) = await Read(unit.Connection, cancellationToken);
             var workflow = TheFileAt(unit.Team.DataRetrievalValue, workflows);
-            var files = markdownFiles.Where(file => workflow.HasCardAt(file.Path)).Select(CardHeaderReader.Read);
-            return CardFolder.From(files, workflow) switch
+            return CardFolder.From(markdownFiles.Where(file => workflow.HasCardAt(file.Path)), workflow) switch
             {
                 CardFolderVerdict.Read read => read.Folder,
                 CardFolderVerdict.Refused refused => throw KanbanAsCodeReadException.ChosenFileRefused(refused.Message),
@@ -112,12 +111,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             var other => throw new UnreachableException($"No answer is written for {other}."),
         };
 
-        private async Task<(IReadOnlyList<RepositoryFile> MarkdownFiles, WorkflowFiles Workflows)> Read(WorkTrackingSystemConnection connection, CancellationToken cancellationToken)
+        private async Task<(IReadOnlyList<CardFile> MarkdownFiles, WorkflowFiles Workflows)> Read(WorkTrackingSystemConnection connection, CancellationToken cancellationToken)
         {
             var branch = ValueOf(connection, CardRepositoryOptionNames.Branch).Trim();
             var address = CardRepositoryAddress.From(ValueOf(connection, CardRepositoryOptionNames.Address), TokenOf(connection));
             var files = await repositories.ReadAsync(address, branch, cancellationToken);
-            var candidates = files.MarkdownFiles.Where(file => CardFile.NameOf(file.Path) == WorkflowFile.FileName).Select(CardHeaderReader.Read);
+            var candidates = files.MarkdownFiles.Where(file => file.Name == WorkflowFile.FileName);
             return (files.MarkdownFiles, WorkflowFiles.From(files.Paths, candidates, branch));
         }
 
