@@ -19587,8 +19587,7 @@
           "hadANextSource",
           "kind",
           "named",
-          "seen",
-          "setting"
+          "seen"
         ],
         "type": "object",
         "properties": {
@@ -19616,7 +19615,8 @@
               {
                 "$ref": "#/components/schemas/RefreshFindingSetting"
               }
-            ]
+            ],
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -19628,7 +19628,8 @@
           "RelationTypeHasNoDirection",
           "RelationTypeNamedWithoutItsEnd",
           "RelationTypeCannotBeReadHere",
-          "ParentSourceMatchedNothing"
+          "ParentSourceMatchedNothing",
+          "CardsCouldNotBeRead"
         ],
         "type": "string"
       },

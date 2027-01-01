@@ -53,9 +53,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         {
             var read = await source.ReadUpperItems(upperUnit, storedItems.ConvertAll(item => item.ReferenceId), Stopping);
 
-            refreshFindings.ReportWhatCouldNotBeRead(upperUnit.Portfolio.Name, read.Unreadable, read.InDoubt);
+            var findings = refreshFindings.ReportWhatCouldNotBeRead(upperUnit.Portfolio.Name, read.Unreadable, read.InDoubt);
 
-            return new RemoteFeatureFetch([.. read.Items], [.. read.Kept], SyncOutcome.FullSync(read.Items.Count));
+            return new RemoteFeatureFetch([.. read.Items], [.. read.Kept], SyncOutcome.FullSync(read.Items.Count) with { Findings = findings });
         }
 
         /// <summary>
@@ -82,7 +82,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             var placements = parentPlacement.PlaceWhatTheLinksLeftOpen(portfolio, ParentPlacementReport.Portfolio(portfolio.Portfolio.Name), ParentNarrowing.DoNotNarrow, fetch.Features);
             var findings = refreshFindings.ReportWhatTheSettingsLeftUnread($"Portfolio {portfolio.Portfolio.Name}", fetch.Outcome, fetch.Features, setting => RefreshFindingsReporter.TheSettingIsRead(portfolio.Portfolio, setting));
 
-            return fetch with { Outcome = ParentPlacementPolicy.CountingThePlacements(fetch.Outcome, placements) with { Findings = findings } };
+            return fetch with { Outcome = ParentPlacementPolicy.CountingThePlacements(fetch.Outcome, placements) with { Findings = [.. fetch.Outcome.Findings, .. findings] } };
         }
 
         /// <summary>The scan for the portfolio: the same Feature query, asking only for identity plus the remote change stamp.</summary>

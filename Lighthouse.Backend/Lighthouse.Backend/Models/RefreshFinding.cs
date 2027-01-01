@@ -3,16 +3,18 @@ using System.Text.Json.Serialization;
 namespace Lighthouse.Backend.Models
 {
     /// <summary>
-    /// Something a refresh noticed about how a setting is configured that an administrator has to fix in
-    /// the tracker or in Lighthouse, because the refresh read less than the setting asked for. The tracker's
-    /// own words travel literally, so the screen can build the sentence in whatever terms the reader uses.
+    /// Something a refresh noticed that an administrator has to fix in the tracker or in Lighthouse, because the
+    /// refresh read less than it was asked for. The tracker's own words travel literally, so the screen can build
+    /// the sentence in whatever terms the reader uses.
+    /// <paramref name="Setting"/> is the setting that is configured wrongly. It is null, and left out of the JSON,
+    /// when no setting is wrong, as for cards that could not be read: those are in <paramref name="Seen"/>, each with its reason.
     /// <paramref name="HadANextSource"/> says whether an entry of a parent source list had another entry after
     /// it in the run that raised the finding. It is kept here because the list may have changed by the time
     /// the finding is read, and it defaults to false so that a finding stored without it claims nothing.
     /// </summary>
     public sealed record RefreshFinding(
         RefreshFindingKind Kind,
-        RefreshFindingSetting Setting,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RefreshFindingSetting? Setting,
         string Named,
         IReadOnlyList<string> Seen,
         bool HadANextSource = false);
@@ -27,6 +29,7 @@ namespace Lighthouse.Backend.Models
         RelationTypeNamedWithoutItsEnd,
         RelationTypeCannotBeReadHere,
         ParentSourceMatchedNothing,
+        CardsCouldNotBeRead,
     }
 
     [JsonConverter(typeof(JsonStringEnumConverter<RefreshFindingSetting>))]

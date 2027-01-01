@@ -24,7 +24,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
             var findings = records
                 .SelectMany(record => record.RefreshFindings)
-                .Where(finding => theSettingIsRead(finding.Setting))
+                .Where(finding => finding.Setting is { } setting && theSettingIsRead(setting))
                 .DistinctBy(finding => (finding.Kind, finding.Setting, finding.Named))
                 .ToList();
 
@@ -65,16 +65,18 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             return groupedByReferenceId.Select(group => group.First()).ToList();
         }
 
-        /// <summary>Every refresh says it again until it is put right, because what is stored of these items is out of date as long as they cannot be read.</summary>
-        public void ReportWhatCouldNotBeRead(string unitName, IReadOnlyList<UnreadableItem> unreadable, IReadOnlyList<string> inDoubt)
+        /// <summary>Every refresh says it again until it is put right, because what is stored of these items is out of date as long as they cannot be read. The finding holds every one of them, because the screen counts them.</summary>
+        public List<RefreshFinding> ReportWhatCouldNotBeRead(string unitName, IReadOnlyList<UnreadableItem> unreadable, IReadOnlyList<string> inDoubt)
         {
-            if (unreadable.Count > 0)
+            List<string> withTheirReason = [.. unreadable.Select(item => $"{item.Name} ({item.Reason})")];
+
+            if (withTheirReason.Count > 0)
             {
                 logger.LogWarning(
                     "{UnitName}: {UnreadableCount} items cannot be read, so what is stored of them stays as it is: {UnreadableItems}",
                     unitName,
-                    unreadable.Count,
-                    Named([.. unreadable.Select(item => $"{item.Name} ({item.Reason})")]));
+                    withTheirReason.Count,
+                    Named(withTheirReason));
             }
 
             if (inDoubt.Count > 0)
@@ -85,6 +87,8 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
                     inDoubt.Count,
                     Named(inDoubt));
             }
+
+            return withTheirReason.Count == 0 ? [] : [new RefreshFinding(RefreshFindingKind.CardsCouldNotBeRead, Setting: null, Named: string.Empty, withTheirReason)];
         }
 
         private static string Named(IReadOnlyList<string> names)
@@ -181,9 +185,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
 
         // The settings are named after the screen's labels, so spacing the words is the label. The one exception is
         // the parent field, whose wire name is older than its screen label.
-        private static string TheNameAnAdministratorKnows(RefreshFindingSetting setting)
+        private static string TheNameAnAdministratorKnows(RefreshFindingSetting? setting)
             => setting == RefreshFindingSetting.ParentOverrideField
                 ? "Parent sources list"
-                : string.Concat(setting.ToString().Select((letter, at) => at > 0 && char.IsUpper(letter) ? $" {letter}" : $"{letter}"));
+                : string.Concat($"{setting}".Select((letter, at) => at > 0 && char.IsUpper(letter) ? $" {letter}" : $"{letter}"));
     }
 }

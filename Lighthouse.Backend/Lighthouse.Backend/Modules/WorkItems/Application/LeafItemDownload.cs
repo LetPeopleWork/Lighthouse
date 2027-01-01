@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             var placements = parentPlacement.PlaceWhatTheLinksLeftOpen(team, ParentPlacementReport.Team(team.Team.Name), ParentNarrowing.Narrow, fetch.WorkItems);
             var findings = refreshFindings.ReportWhatTheSettingsLeftUnread($"Team {team.Team.Name}", fetch.Outcome, fetch.WorkItems, _ => true);
 
-            return fetch with { Outcome = ParentPlacementPolicy.CountingThePlacements(fetch.Outcome, placements) with { Findings = findings } };
+            return fetch with { Outcome = ParentPlacementPolicy.CountingThePlacements(fetch.Outcome, placements) with { Findings = [.. fetch.Outcome.Findings, .. findings] } };
         }
 
         /// <summary>
@@ -112,9 +112,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         {
             var read = await source.ReadLeafItems(team, storedWorkItems.ConvertAll(item => item.ReferenceId), Stopping);
 
-            refreshFindings.ReportWhatCouldNotBeRead(team.Team.Name, read.Unreadable, read.InDoubt);
+            var findings = refreshFindings.ReportWhatCouldNotBeRead(team.Team.Name, read.Unreadable, read.InDoubt);
 
-            return new RemoteFetch([.. read.Items], [.. read.Kept], SyncOutcome.FullSync(read.Items.Count));
+            return new RemoteFetch([.. read.Items], [.. read.Kept], SyncOutcome.FullSync(read.Items.Count) with { Findings = findings });
         }
 
         /// <summary>The download: full payloads for the records whose stamp moved, and for nothing else.</summary>

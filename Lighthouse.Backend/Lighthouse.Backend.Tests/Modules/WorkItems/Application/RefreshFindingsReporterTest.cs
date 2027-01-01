@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Tests.TestHelpers;
@@ -50,22 +51,43 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
         {
             var logger = new RecordingLogger<RefreshFindingsReporter>();
 
-            new RefreshFindingsReporter(logger).ReportWhatCouldNotBeRead("Checkout", [.. Enumerable.Range(1, unreadable).Select(number => new UnreadableItem($"LH1-{number}", "no title"))], []);
+            new RefreshFindingsReporter(logger).ReportWhatCouldNotBeRead("Checkout", ItemsWithoutATitle(unreadable), []);
 
             Assert.That(logger.Warnings, endOfTheWarning is null ? Is.Empty : Has.Exactly(1).Items.And.All.EndsWith(endOfTheWarning));
         }
 
+        // The warning above is shortened, but the screen counts what the finding holds.
         [Test]
-        public void Files_whose_ID_could_be_wrong_are_named_with_what_that_means_for_the_unit()
+        public void One_finding_holds_every_item_that_cannot_be_read_with_its_reason_and_names_no_setting()
+        {
+            var findings = new RefreshFindingsReporter(new RecordingLogger<RefreshFindingsReporter>()).ReportWhatCouldNotBeRead("Checkout", ItemsWithoutATitle(23), []);
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(findings.Select(finding => (finding.Kind, finding.Setting, finding.Named)),
+                    Is.EqualTo(new List<(RefreshFindingKind, RefreshFindingSetting?, string)> { (RefreshFindingKind.CardsCouldNotBeRead, null, string.Empty) }));
+                Assert.That(findings.SelectMany(finding => finding.Seen), Is.EqualTo(Enumerable.Range(1, 23).Select(number => $"LH1-{number} (no title)")));
+            }
+        }
+
+        [Test]
+        public void Files_whose_ID_could_be_wrong_are_named_only_in_the_log_with_what_that_means_for_the_unit()
         {
             var logger = new RecordingLogger<RefreshFindingsReporter>();
 
-            new RefreshFindingsReporter(logger).ReportWhatCouldNotBeRead("Checkout", [], ["features/LH1-12-login.md", "features/login.md"]);
+            var findings = new RefreshFindingsReporter(logger).ReportWhatCouldNotBeRead("Checkout", [], ["features/LH1-12-login.md", "features/login.md"]);
 
-            Assert.That(logger.Warnings, Is.EqualTo(new List<string>
+            using (Assert.EnterMultipleScope())
             {
-                "Checkout: no item is removed, because the ID in 2 files could be wrong: features/LH1-12-login.md, features/login.md",
-            }));
+                Assert.That(logger.Warnings, Is.EqualTo(new List<string>
+                {
+                    "Checkout: no item is removed, because the ID in 2 files could be wrong: features/LH1-12-login.md, features/login.md",
+                }));
+                Assert.That(findings, Is.Empty);
+            }
         }
+
+        private static List<UnreadableItem> ItemsWithoutATitle(int count)
+            => [.. Enumerable.Range(1, count).Select(number => new UnreadableItem($"LH1-{number}", "no title"))];
     }
 }
