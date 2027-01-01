@@ -386,7 +386,7 @@ def topic_refused(at):
               form("an address where nothing listens", "https://cards.localhost:1/shop"),
               form("a host name that does not exist", "https://cards.invalid/shop"),
               form("text that is no address", "my repository"),
-              form("a user name and password in the address", f"https://somebody:something@cards.localhost:{HOST_PORT}/shop"))
+              form("a user name and password in the address", f"https://somebody:{host.token}@cards.localhost:{HOST_PORT}/shop"))
     host.forget_requests()
     at.screen(form("an http address with a token", host.repositories["private-shop"].http_address, token=host.token))
     at.show_requests("For the http address with a token, the git host was asked")
