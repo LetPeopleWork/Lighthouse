@@ -130,7 +130,7 @@ run because they are slow. The other whole files are at 75 % or more, and no ope
 - Sentences held in a constant produce no mutant: `ConnectionInUsePolicy`, `ServiceNowBoardVerdict` and the two shared sentences of
   `ConnectionValidationResult`. The same tests pin them.
 
-## S5 (2027-01-01, frontend on e6459cf82, backend on 5b80fc862)
+## S5 (2027-01-01, frontend on fbb97f5ba, backend on 2f8b28642)
 
 | Scope | Score | Tested | Killed | Survived | No coverage |
 |---|---|---|---|---|---|
