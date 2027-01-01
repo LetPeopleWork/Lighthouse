@@ -2928,4 +2928,202 @@ None.
 
 ## Examination
 
+### E1
+
+met
+
+#### Observations
+
+```text
+connect topic (card-repositories-show connect, own git host): app offers 'Kanban as Code (git Repo)' with ways 'HTTPS, no sign-in' / 'HTTPS with access token'; three connections made in the app (open+empty branch, open+branch kanban, private+token), each checked on Next, saved, reopened with fields kept and token field empty. Empty branch offers stories/workflow.md (SHOP), branch kanban offers boards/workflow.md (BOARD), token repo offers SHOP. Token sent only to private-shop.
+```
+
+### E2
+
+unmet
+
+#### Observations
+
+```text
+refused topic: plain messages on the form for not found / no token / wrong token / 403 ('The repository was not found, or the token has no access to it.'), 'No workflow file found in this repository.', "stories/workflow.md cannot be used: state 'next' has no category.", "There is no branch 'release' in this repository.", server unreachable, 429, 500, not an address, credentials in address, token over http (0 requests to host). A SHA-256 repository is ACCEPTED, not refused. Picker shows the same sentences with Retry. Typed paths: each wrong path gets its own sentence.
+```
+
+expectation_defect
+
+#### Waiver
+
+None.
+
+### E3
+
+unmet
+
+#### Observations
+
+```text
+workflow topic: Select Workflow offers features (FEAT) and stories (SHOP) workflows, not the prose docs/workflow.md; chosen one lists To Do Backlog,Next,Parked / Doing Build,Review / Done Done; after Confirm and Create the unit settings hold exactly these states (screen and REST). 8 cards loaded. No capture of the picker while loading, so no spinner was seen. Right after Create the metrics page header read 'Last Updated on 1/1/1, 12:34:08 AM' with 2 spinners.
+```
+
+observation_gap
+
+#### Waiver
+
+None.
+
+### E4
+
+met
+
+#### Observations
+
+```text
+numbers topic: for 8 cards, started/closed/cycle time/age in the app equal the hand calculation card by card (incl. reopened, sent back to to-do and restarted); throughput 3, WIP 3, total age 29 on API and Flow Overview screen. Unit holds SHOP-8 closed 400 days ago although its Closed Items Cutoff is 365 days.
+```
+
+```text
+workflow topic: Select Workflow offers features (FEAT) and stories (SHOP) workflows, not the prose docs/workflow.md; chosen one lists To Do Backlog,Next,Parked / Doing Build,Review / Done Done; after Confirm and Create the unit settings hold exactly these states (screen and REST). 8 cards loaded. No capture of the picker while loading, so no spinner was seen. Right after Create the metrics page header read 'Last Updated on 1/1/1, 12:34:08 AM' with 2 spinners.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+changes topic: deleting SHOP-2 removes only SHOP-2. SHOP-6 moved to unlisted state Parked leaves the unit (WIP 3->2, age 29->19). After listing Parked as To Do it returns with all 4 moves and no start date. Moved back to Review it shows started 2027-01-01 (last start), age 1.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+failures topic: after a commit that deleted SHOP-2 and added SHOP-9, refreshes with host stopped, 403, 500, cut-off transfer and broken workflow file each FAILED with items and numbers unchanged; reason shown in Activity panel and log. Refresh History screen of the unit: Total Runs 6, Success Rate 17%, no error text. Repaired: 8 items, SHOP-2 gone, SHOP-9 new.
+```
+
+```text
+token topic (log level Verbose): http address with token refused, 0 requests; redirect to another https host: only the configured host asked, message names the new address; redirect to http: only one request to configured https host, message says repository not found or token has no access; address change without re-entering the token refused, 0 requests. Token in plain and Base64 found 0 times in all API answers and pages, logs, server output and database files.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+hidden topic: setting on offers the tracker (app, GraphQL, REST). Restarted without it: tracker absent from all three lists; check and create refused with 'Kanban as Code is not available on this server.' (0 requests to git host). Stored connection (a no-sign-in one) tests HEALTHY, edit form shows Access, Repository URL, Branch (no access token field, this connection has none), rename saved and kept across a restart; its unit picker works and refresh adds SHOP-9.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+hidden topic: setting on offers the tracker (app, GraphQL, REST). Restarted without it: tracker absent from all three lists; check and create refused with 'Kanban as Code is not available on this server.' (0 requests to git host). Stored connection (a no-sign-in one) tests HEALTHY, edit form shows Access, Repository URL, Branch (no access token field, this connection has none), rename saved and kept across a restart; its unit picker works and refresh adds SHOP-9.
+```
+
+### E9
+
+met
+
+#### Observations
+
+```text
+token topic (log level Verbose): http address with token refused, 0 requests; redirect to another https host: only the configured host asked, message names the new address; redirect to http: only one request to configured https host, message says repository not found or token has no access; address change without re-entering the token refused, 0 requests. Token in plain and Base64 found 0 times in all API answers and pages, logs, server output and database files.
+```
+
+```text
+refused topic: plain messages on the form for not found / no token / wrong token / 403 ('The repository was not found, or the token has no access to it.'), 'No workflow file found in this repository.', "stories/workflow.md cannot be used: state 'next' has no category.", "There is no branch 'release' in this repository.", server unreachable, 429, 500, not an address, credentials in address, token over http (0 requests to host). A SHA-256 repository is ACCEPTED, not refused. Picker shows the same sentences with Retry. Typed paths: each wrong path gets its own sentence.
+```
+
+### E10
+
+met
+
+#### Observations
+
+```text
+token topic (log level Verbose): http address with token refused, 0 requests; redirect to another https host: only the configured host asked, message names the new address; redirect to http: only one request to configured https host, message says repository not found or token has no access; address change without re-entering the token refused, 0 requests. Token in plain and Base64 found 0 times in all API answers and pages, logs, server output and database files.
+```
+
+### E11
+
+met
+
+#### Observations
+
+```text
+levels topic: three levels from one repository; Features show parent GOAL-1, progress 2/5, 28/28, 0/1 and forecasts 01-04, 01-01, 01-05 equal to the hand calculation incl. waiting order; GOAL-1 1 of 3, forecast 01-05; same on screen.
+```
+
+### E12
+
+met
+
+#### Observations
+
+```text
+unreadable topic: Refresh History says '4 cards could not be read: ...' then '7 cards could not be read: ...' naming each ID/file with its reason; stored SHOP-3 and SHOP-5 kept, other cards load and change; with a header-less file present a deleted SHOP-1 is kept, and leaves after the file is removed. No sentence when all readable. Only a lowest-level unit was tried.
+```
+
+### E13
+
+met
+
+#### Observations
+
+```text
+same-numbers topic: eight items as cards and as a CSV file with hand-written dates give identical items, throughput, WIP, ages, cycle times, percentiles and daily WIP (difference: none). No Azure DevOps history was compared.
+```
+
+```text
+numbers topic: for 8 cards, started/closed/cycle time/age in the app equal the hand calculation card by card (incl. reopened, sent back to to-do and restarted); throughput 3, WIP 3, total age 29 on API and Flow Overview screen. Unit holds SHOP-8 closed 400 days ago although its Closed Items Cutoff is 365 days.
+```
+
+### E14
+
+unmet
+
+#### Observations
+
+```text
+memory topic (300 cards + 5,000,000 byte picture): first refresh 35,349 bytes; unchanged refresh and second unit one 431-byte question, no download; after a new card one new download of 35,149 bytes (file list and all Markdown again) and 301 items; no picture, card body or other file on disk. Connection form offers no 'Keep a local copy' choice. A server without filter was not tried.
+```
+
+expectation_defect
+
+#### Waiver
+
+None.
+
+### E15
+
+met
+
+#### Observations
+
+```text
+changes topic: deleting SHOP-2 removes only SHOP-2. SHOP-6 moved to unlisted state Parked leaves the unit (WIP 3->2, age 29->19). After listing Parked as To Do it returns with all 4 moves and no start date. Moved back to Review it shows started 2027-01-01 (last start), age 1.
+```
+
+### E16
+
+unmet
+
+#### Observations
+
+```text
+hidden topic: setting on offers the tracker (app, GraphQL, REST). Restarted without it: tracker absent from all three lists; check and create refused with 'Kanban as Code is not available on this server.' (0 requests to git host). Stored connection (a no-sign-in one) tests HEALTHY, edit form shows Access, Repository URL, Branch (no access token field, this connection has none), rename saved and kept across a restart; its unit picker works and refresh adds SHOP-9.
+```
+
+observation_gap
+
+#### Waiver
+
 None.
