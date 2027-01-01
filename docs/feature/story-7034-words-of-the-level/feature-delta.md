@@ -344,3 +344,11 @@ Rigor `standard` for all five slices: Sonnet writes, Haiku reviews and examines.
   `wordsOfLevel.ts` and not through `useWords()`. The host kept it: the entry point is those rules and the hook together, and the words of level 2
   are its Terminology rows. The slice review therefore stays formally rejected; both of its visible findings (two waits for the levels) are fixed.
 - The maintainer skipped the 5-minute review windows for this Story (2026-12-31).
+- S3, texts about every level while the levels are not read, fixed by the host under D8 before the oracle: button and tooltip "Update All", its hint
+  "Please obtain a premium license to use Update All."; overview "You currently do not have access to anything here. Contact ..."; access "...
+  can read everything, and can vote and comment on Refinement." and "All Units"; reports "You are not Admin of any Unit.", "Loading your Units",
+  "Your Units couldn't be loaded.", "Reports are created on a Unit's Reports tab, or here with Create reports.", "... on a Unit you are not Admin
+  of."; delete all data "... all data including forecasts and configuration."; demo data "... will remove all existing data!" and "... will
+  permanently delete all existing data!".
+- S3: the onboarding steps name only the two lowest levels, so their words show at once. Whether the third step exists depends on the number of
+  levels, so that question still waits for them; no word does.
