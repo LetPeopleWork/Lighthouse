@@ -543,6 +543,369 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A signed-in person without any role and without Premium asks for the blackout days and the recurring rules
+</code></pre>
+
+<pre><code>Both lists are the same as over REST, earliest first, with the rule summary
+</code></pre>
+
+<pre><code>Everyone signed in sees the calendar
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/BlackoutCalendarOverGraphQlTest.cs</p>
+
+<p>BlackoutCalendarOverGraphQlTest</p>
+
+<pre><code>A request without any sign-in is answered too, or rules that start the same day come in another order than over REST
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A signed-in person with no role tries each of the six calendar changes, with and without Premium
+</code></pre>
+
+<pre><code>Not allowed, nothing stored, nothing announced
+</code></pre>
+
+<pre><code>Only a System Admin changes the calendar
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/BlackoutCalendarOverGraphQlTest.cs</p>
+
+<p>Someone_without_the_right_changes_nothing_with_or_without_Premium</p>
+
+<pre><code>Some role below System Admin other than no role at all is let through
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A System Admin without Premium tries each of the six calendar changes
+</code></pre>
+
+<pre><code>Refused as missing Premium with the sentence of today, nothing stored or announced
+</code></pre>
+
+<pre><code>The admin learns Premium is missing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/BlackoutCalendarOverGraphQlTest.cs</p>
+
+<p>Without_Premium_a_System_Admin_changes_nothing_and_is_told_why</p>
+
+<pre><code>The REST address loses its own Premium check
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A System Admin with Premium adds, edits and deletes a blackout period and a recurring rule
+</code></pre>
+
+<pre><code>Each change is what REST then answers and is announced exactly once
+</code></pre>
+
+<pre><code>Forecasts and charts follow the change
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/BlackoutCalendarOverGraphQlTest.cs</p>
+
+<p>BlackoutCalendarOverGraphQlTest</p>
+
+<pre><code>A handler of the announcement is broken, or a create answers nothing about what it made
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A System Admin with Premium sends dates in the wrong order, no weekday, an interval of zero weeks, or changes an entry that does not exist
+</code></pre>
+
+<pre><code>Refused as not accepted or not found with the sentence of today, nothing stored or announced
+</code></pre>
+
+<pre><code>The admin reads what to change
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/BlackoutCalendarOverGraphQlTest.cs</p>
+
+<p>BlackoutCalendarOverGraphQlTest</p>
+
+<pre><code>An edit of an unknown entry that also has wrong dates answers another of the two sentences
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P9</p>
+
+<pre><code>The published REST document is read
+</code></pre>
+
+<pre><code>The eight calendar operations are marked deprecated
+</code></pre>
+
+<pre><code>Script writers learn the addresses are going
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/BlackoutCalendarOverGraphQlTest.cs</p>
+
+<p>The_published_API_marks_a_replaced_address_deprecated</p>
+
+<pre><code>The marked action answers differently than before; the existing controller tests watch that
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An admin opens the calendar in Settings, with the server answering and with it failing
+</code></pre>
+
+<pre><code>Entries are listed on the named day without any REST call; a failure shows the could-not-load message
+</code></pre>
+
+<pre><code>Settings shows the calendar or says it could not
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/organisation/blackoutCalendar.test.ts</p>
+
+<p>lists the days and rules the server holds; says the calendar could not be loaded</p>
+
+<pre><code>A day is shifted only in a time zone west of UTC, or only one of the two lists fails and its message is lost
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An admin adds, edits and deletes a period and a rule in Settings
+</code></pre>
+
+<pre><code>Exactly one change is sent with the entered days and weekdays, and the list is read again
+</code></pre>
+
+<pre><code>The list shows what the server holds
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/organisation/blackoutCalendar.test.ts</p>
+
+<p>sends each change and lists what the server then holds</p>
+
+<pre><code>The list is read again for only one of periods and rules when both changed
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The server refuses each of the six changes made in Settings
+</code></pre>
+
+<pre><code>The failure message of today is shown and no success follows
+</code></pre>
+
+<pre><code>The admin sees the change was not made
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/organisation/blackoutCalendar.test.ts</p>
+
+<p>says each change was not made when the server refuses it</p>
+
+<pre><code>A refusal is turned into another error status while its sentence is kept
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A unit&#x27;s charts are opened
+</code></pre>
+
+<pre><code>The blackout days they hold are the ones the server answers, without the REST address
+</code></pre>
+
+<pre><code>Charts mark the days of the calendar
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/organisation/blackoutCalendar.test.ts</p>
+
+<p>gives the charts of a unit the blackout days of the server</p>
+
+<pre><code>The chart itself fails to draw the days it holds, which the existing chart tests watch
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The layer check runs
+</code></pre>
+
+<pre><code>No code outside a frontend module reaches past its entry
+</code></pre>
+
+<pre><code>No visible change
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts</p>
+
+<p>layerBoundaries</p>
+
+<pre><code>A crossing already on the allowed list is added to
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The module boundary check runs
+</code></pre>
+
+<pre><code>OrganisationSetup keeps its boundaries
+</code></pre>
+
+<pre><code>No visible change
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs</p>
+
+<p>OrganisationSetupModuleBoundariesArchUnitTest</p>
+
+<pre><code>A boundary the existing law does not name is crossed
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The committed schema is compared with the built one
+</code></pre>
+
+<pre><code>Byte equal and every field says how access is checked
+</code></pre>
+
+<pre><code>No visible change
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<p>CommittedGraphQlSchemaTest</p>
+
+<pre><code>The app queries a field the committed schema lacks; the type build catches that
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h2>Expectations</h2>
 
 <h3>Rows</h3>

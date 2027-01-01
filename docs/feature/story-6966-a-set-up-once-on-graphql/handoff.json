@@ -202,6 +202,199 @@
 "stimulus": "F223",
 "user_result": "F220"
 }
+],
+"S2": [
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F237",
+"test": "BlackoutCalendarOverGraphQlTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/BlackoutCalendarOverGraphQlTest.cs"
+},
+"expected": "F235",
+"stimulus": "F234",
+"user_result": "F236"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F241",
+"test": "Someone_without_the_right_changes_nothing_with_or_without_Premium",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/BlackoutCalendarOverGraphQlTest.cs"
+},
+"expected": "F239",
+"stimulus": "F238",
+"user_result": "F240"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F245",
+"test": "Without_Premium_a_System_Admin_changes_nothing_and_is_told_why",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/BlackoutCalendarOverGraphQlTest.cs"
+},
+"expected": "F243",
+"stimulus": "F242",
+"user_result": "F244"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F249",
+"test": "BlackoutCalendarOverGraphQlTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/BlackoutCalendarOverGraphQlTest.cs"
+},
+"expected": "F247",
+"stimulus": "F246",
+"user_result": "F248"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F253",
+"test": "BlackoutCalendarOverGraphQlTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/BlackoutCalendarOverGraphQlTest.cs"
+},
+"expected": "F251",
+"stimulus": "F250",
+"user_result": "F252"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F257",
+"test": "The_published_API_marks_a_replaced_address_deprecated",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/BlackoutCalendarOverGraphQlTest.cs"
+},
+"expected": "F255",
+"stimulus": "F254",
+"user_result": "F256"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F261",
+"test": "lists the days and rules the server holds; says the calendar could not be loaded",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/blackoutCalendar.test.ts"
+},
+"expected": "F259",
+"stimulus": "F258",
+"user_result": "F260"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F265",
+"test": "sends each change and lists what the server then holds",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/blackoutCalendar.test.ts"
+},
+"expected": "F263",
+"stimulus": "F262",
+"user_result": "F264"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F269",
+"test": "says each change was not made when the server refuses it",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/blackoutCalendar.test.ts"
+},
+"expected": "F267",
+"stimulus": "F266",
+"user_result": "F268"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F273",
+"test": "gives the charts of a unit the blackout days of the server",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/blackoutCalendar.test.ts"
+},
+"expected": "F271",
+"stimulus": "F270",
+"user_result": "F272"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"still_passes_if": "F277",
+"test": "layerBoundaries",
+"test_path": "Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts"
+},
+"expected": "F275",
+"stimulus": "F274",
+"user_result": "F276"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"still_passes_if": "F280",
+"test": "OrganisationSetupModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F279",
+"stimulus": "F278",
+"user_result": "F276"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"still_passes_if": "F283",
+"test": "CommittedGraphQlSchemaTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs"
+},
+"expected": "F282",
+"stimulus": "F281",
+"user_result": "F276"
+}
 ]
 },
 "counters": {
@@ -209,7 +402,7 @@
 "C": 1,
 "D": 15,
 "E": 16,
-"F": 233,
+"F": 283,
 "K": 5,
 "P": 9,
 "S": 5,
@@ -7528,11 +7721,61 @@
 "F231": "The order change is announced once; the app orders by the switch in both states; an accepted switch stays, a refused one returns",
 "F232": "System Admin without Premium saves a word; anyone without the right changes anything, with and without Premium",
 "F233": "Refusal NOT_PREMIUM with today's sentence for the System Admin; not allowed for a missing right whatever the licence; nothing stored, no unit asked",
+"F234": "A signed-in person without any role and without Premium asks for the blackout days and the recurring rules",
+"F235": "Both lists are the same as over REST, earliest first, with the rule summary",
+"F236": "Everyone signed in sees the calendar",
+"F237": "A request without any sign-in is answered too, or rules that start the same day come in another order than over REST",
+"F238": "A signed-in person with no role tries each of the six calendar changes, with and without Premium",
+"F239": "Not allowed, nothing stored, nothing announced",
 "F24": "Suggestions for item types and appsettings/FeatureOrdering get no GraphQL field; FeatureOrdering is only marked deprecated and feature ordering is reached as an optional feature.",
+"F240": "Only a System Admin changes the calendar",
+"F241": "Some role below System Admin other than no role at all is let through",
+"F242": "A System Admin without Premium tries each of the six calendar changes",
+"F243": "Refused as missing Premium with the sentence of today, nothing stored or announced",
+"F244": "The admin learns Premium is missing",
+"F245": "The REST address loses its own Premium check",
+"F246": "A System Admin with Premium adds, edits and deletes a blackout period and a recurring rule",
+"F247": "Each change is what REST then answers and is announced exactly once",
+"F248": "Forecasts and charts follow the change",
+"F249": "A handler of the announcement is broken, or a create answers nothing about what it made",
 "F25": "Screens follow usesItemTypes from the server, never the name of a tracker.",
+"F250": "A System Admin with Premium sends dates in the wrong order, no weekday, an interval of zero weeks, or changes an entry that does not exist",
+"F251": "Refused as not accepted or not found with the sentence of today, nothing stored or announced",
+"F252": "The admin reads what to change",
+"F253": "An edit of an unknown entry that also has wrong dates answers another of the two sentences",
+"F254": "The published REST document is read",
+"F255": "The eight calendar operations are marked deprecated",
+"F256": "Script writers learn the addresses are going",
+"F257": "The marked action answers differently than before; the existing controller tests watch that",
+"F258": "An admin opens the calendar in Settings, with the server answering and with it failing",
+"F259": "Entries are listed on the named day without any REST call; a failure shows the could-not-load message",
 "F26": "New names say leaf unit and non-leaf unit; nothing new is named after Team or Portfolio; no mass rename; no service or type for a single level.",
+"F260": "Settings shows the calendar or says it could not",
+"F261": "A day is shifted only in a time zone west of UTC, or only one of the two lists fails and its message is lost",
+"F262": "An admin adds, edits and deletes a period and a rule in Settings",
+"F263": "Exactly one change is sent with the entered days and weekdays, and the list is read again",
+"F264": "The list shows what the server holds",
+"F265": "The list is read again for only one of periods and rules when both changed",
+"F266": "The server refuses each of the six changes made in Settings",
+"F267": "The failure message of today is shown and no success follows",
+"F268": "The admin sees the change was not made",
+"F269": "A refusal is turned into another error status while its sentence is kept",
 "F27": "The schema names ...ForUpperUnits of the connection types are renamed to ...ForNonLeafUnits.",
+"F270": "A unit's charts are opened",
+"F271": "The blackout days they hold are the ones the server answers, without the REST address",
+"F272": "Charts mark the days of the calendar",
+"F273": "The chart itself fails to draw the days it holds, which the existing chart tests watch",
+"F274": "The layer check runs",
+"F275": "No code outside a frontend module reaches past its entry",
+"F276": "No visible change",
+"F277": "A crossing already on the allowed list is added to",
+"F278": "The module boundary check runs",
+"F279": "OrganisationSetup keeps its boundaries",
 "F28": "Each slice marks the REST addresses it replaces deprecated and deletes a hand-written service once no caller of it is left.",
+"F280": "A boundary the existing law does not name is crossed",
+"F281": "The committed schema is compared with the built one",
+"F282": "Byte equal and every field says how access is checked",
+"F283": "The app queries a field the committed schema lacks; the type build catches that",
 "F29": "When the units that read an item type cannot be loaded, the remove dialog says \"The <units> that read it couldn't be loaded.\" in the level's own word with Retry, and Remove stays disabled; a failed removal keeps \"Could not save. Try again.\"",
 "F3": "Every page shows the organisation's own words, and the built-in ones when they cannot be read",
 "F30": "No formal model for the calendar, words, switches, freshness, level and mapping changes: this feature adds no state, protocol, concurrency or crash window; the existing version checks and their services are reused unchanged and are covered by examples at the service boundary.",

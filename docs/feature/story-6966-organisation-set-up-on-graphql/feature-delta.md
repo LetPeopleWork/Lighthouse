@@ -521,6 +521,7 @@ Found by the architect while recording part A. None changes what a user sees.
 | H7 | The flow-metrics module reads blackout periods too | It imports them from the `index.ts` of the organisation module |
 | H8 | The design names no fields and no reasons for S1 | A change answers `refusal { reason message }`, as connections do. The reasons are `NOT_PREMIUM`, `NOT_FOUND` (a switch or a level that does not exist) and `NOT_ACCEPTED` (a value the rules refuse; the message says which). Later slices add a reason only when a page must react to it differently. The field names are the ones in the approved tests |
 | H9 | nWave's review rule lets a crafter add no unit test beyond the approved ones, while our test rules want the rules of a deleted host test proven by a cheap one | Our test rules win. A reviewer judges such a test by whether it can fail and repeats nothing. The review of A-S1 stays recorded as rejected on this one point; its other findings are fixed or withdrawn |
+| H10 | The design names no arguments for the blackout changes of A-S2 | `createBlackoutPeriod`, `editBlackoutPeriod`, `deleteBlackoutPeriod` and the same three for `RecurringBlackoutRule`, with flat arguments. Dates are `LocalDate`, weekdays an enum. The period dialog keeps its fixed sentence and the rule dialog the server's, as today |
 
 ## Before DELIVER
 
