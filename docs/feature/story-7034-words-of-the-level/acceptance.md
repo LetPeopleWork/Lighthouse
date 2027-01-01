@@ -535,7 +535,7 @@ Show update all as a premium and as a free user, with three levels, one level, l
 ```
 
 ```text
-Button, tooltip and hint name every level; one level names only it; levels not read or still loading give Update All
+Button, tooltip and hint name every level; one level names only it; levels not read or still loading give Update All. The one-level row was added after GREEN and proven by a break in production.
 ```
 
 ```text
@@ -550,9 +550,7 @@ Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
 
 Update all names every level of the organisation
 
-```text
-the hint at one level is built apart from the button and names a second level
-```
+None.
 
 ###### Obligations
 
@@ -566,11 +564,11 @@ P2
 P3
 
 ```text
-Open the overview with no access, with three levels and with levels not read
+Open the overview with no access, with three levels, one level and levels not read
 ```
 
 ```text
-The notice lists every level in lower case; levels not read say anything here
+The notice lists every level in lower case; levels not read say anything here. The one-level row was added after GREEN and proven by a break in production.
 ```
 
 ```text
@@ -585,11 +583,10 @@ Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
 
 The overview without access names every level of the organisation
 
-```text
-at one level the notice is a typed sentence of its own
-```
+None.
 
 ###### Obligations
+
 
 
 
@@ -634,11 +631,11 @@ P2
 P3
 
 ```text
-Open the access page and turn on view-all, with three levels and with levels not read
+Open the access page and turn on view-all, with three levels, one level and levels not read
 ```
 
 ```text
-The rule label and the question name every level; levels not read say All Units and everything
+The rule label and the question name every level; levels not read say All Units and everything. The one-level row was added after GREEN and proven by a break in production.
 ```
 
 ```text
@@ -653,11 +650,10 @@ Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
 
 The access page names every level of the organisation
 
-```text
-at one level the label is built apart and names a second level
-```
+None.
 
 ###### Obligations
+
 
 
 
@@ -806,11 +802,11 @@ P2
 P3
 
 ```text
-Open demo data and ask to load a scenario, with three levels and levels not read
+Open demo data and ask to load a scenario, with three levels, one level and levels not read
 ```
 
 ```text
-Both warnings list every level, or say all existing data
+Both warnings list every level, or say all existing data. The one-level row was added after GREEN and proven by a break in production.
 ```
 
 ```text
@@ -825,11 +821,10 @@ Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
 
 The warnings before demo data replaces everything name every level of the organisation
 
-```text
-at one level the warning is typed apart
-```
+None.
 
 ###### Obligations
+
 
 
 

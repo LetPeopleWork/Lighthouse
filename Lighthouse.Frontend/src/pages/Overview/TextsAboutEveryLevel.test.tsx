@@ -172,6 +172,7 @@ describe("Update all names every level of the organisation", () => {
 
 	it.each([
 		["three", "update all parties, families and strategies"],
+		["one", "update all parties"],
 		["unread", "use Update All"],
 	] as const)(
 		"in its Premium hint, with levels %s",
@@ -191,6 +192,7 @@ describe("Update all names every level of the organisation", () => {
 describe("The overview without access names every level of the organisation", () => {
 	it.each([
 		["three", "any parties, families or strategies"],
+		["one", "any parties"],
 		["unread", "anything here"],
 	] as const)("with levels %s", async (structure, what) => {
 		const services = theServices(structure);
@@ -256,6 +258,7 @@ describe("The access page names every level of the organisation", () => {
 			"every Party, Family and Strategy",
 			"All Parties, Families and Strategies",
 		],
+		["one", "every Party", "All Parties"],
 		["unread", "everything", "All Units"],
 	] as const)("with levels %s", async (structure, whatCanBeRead, allOfThem) => {
 		const services = theServices(structure);
@@ -451,6 +454,7 @@ describe("The warning before all data is deleted names every level of the organi
 describe("The warnings before demo data replaces everything name every level of the organisation", () => {
 	it.each([
 		["three", "parties, families and strategies"],
+		["one", "parties"],
 		["unread", "data"],
 	] as const)("with levels %s", async (structure, everything) => {
 		const services = theServices(structure);

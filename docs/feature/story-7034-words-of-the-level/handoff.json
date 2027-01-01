@@ -255,11 +255,10 @@
 "L1/F39",
 "L1/F40"
 ],
-"still_passes_if": "F154",
 "test": "Update all names every level of the organisation",
 "test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
 },
-"expected": "F192",
+"expected": "F197",
 "stimulus": "F191",
 "user_result": "F153"
 },
@@ -272,14 +271,14 @@
 "kind": "Tested",
 "obligations": [
 "L1/F38",
-"L1/F39"
+"L1/F39",
+"L1/F40"
 ],
-"still_passes_if": "F158",
 "test": "The overview without access names every level of the organisation",
 "test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
 },
-"expected": "F156",
-"stimulus": "F155",
+"expected": "F199",
+"stimulus": "F198",
 "user_result": "F157"
 },
 {
@@ -310,14 +309,14 @@
 "kind": "Tested",
 "obligations": [
 "L1/F38",
-"L1/F39"
+"L1/F39",
+"L1/F40"
 ],
-"still_passes_if": "F166",
 "test": "The access page names every level of the organisation",
 "test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
 },
-"expected": "F164",
-"stimulus": "F163",
+"expected": "F201",
+"stimulus": "F200",
 "user_result": "F165"
 },
 {
@@ -407,14 +406,14 @@
 "kind": "Tested",
 "obligations": [
 "L1/F38",
-"L1/F39"
+"L1/F39",
+"L1/F40"
 ],
-"still_passes_if": "F186",
 "test": "The warnings before demo data replaces everything name every level of the organisation",
 "test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
 },
-"expected": "F184",
-"stimulus": "F183",
+"expected": "F203",
+"stimulus": "F202",
 "user_result": "F185"
 },
 {
@@ -452,7 +451,7 @@
 "counters": {
 "D": 4,
 "E": 6,
-"F": 196,
+"F": 203,
 "K": 6,
 "L": 1,
 "P": 5,
@@ -1313,20 +1312,13 @@
 "F15": "Unit words of a level are the level's own; levels 1 and 2 fall back to the Terminology; a higher level that is not read has no words. Item words follow the same rule. Words of every level: plural joined with 'and', singular with 'or' or 'and', leaf unit first, none while the levels are not read; one level gives just that level. Counted units read '3 Teams, 2 Portfolios and 1 Strategy', levels with 0 left out. Ids 1 and 2 are places 1 and 2.",
 "F150": "The note names the unit that kept the item.",
 "F153": "The reader knows update all covers every level",
-"F154": "the hint at one level is built apart from the button and names a second level",
-"F155": "Open the overview with no access, with three levels and with levels not read",
-"F156": "The notice lists every level in lower case; levels not read say anything here",
 "F157": "The reader learns what they cannot see",
-"F158": "at one level the notice is a typed sentence of its own",
 "F159": "Open the overview with a lowest-level unit and none above, with three levels and with levels not read",
 "F16": "useLevelItemWords stays as a thin adapter over the pure rules for untouched callers, which keep the Feature term while a higher level is not read; a touched caller moves to useWords. useSizeWords and ItemSizeWord stay as part of the entry point; useDeliveryItemWords stays as the Delivery's loading and failure state and asks useWords; useItemWordsOfUnit, levelsSentence and freeLimitSentence stay.",
 "F160": "Step 3 uses the level's own plural and the agreed wording",
 "F161": "The next step reads correctly",
 "F162": "step 3 waits for the levels while they load; the step is hidden then by recorded decision",
-"F163": "Open the access page and turn on view-all, with three levels and with levels not read",
-"F164": "The rule label and the question name every level; levels not read say All Units and everything",
 "F165": "The reader knows how far the access reaches",
-"F166": "at one level the label is built apart and names a second level",
 "F167": "Open Reports with no report and no unit of the reader's own, with three levels, one level and levels not read",
 "F168": "Empty text and the held-back Create reason name every level; one level only it; levels not read say Unit",
 "F169": "The reader knows where reports are made and why they cannot",
@@ -1345,23 +1337,26 @@
 "F180": "The warning lists every level, only the one level, or no unit word",
 "F181": "The reader knows what will be deleted",
 "F182": "the list is capitalised only for other plurals than the ones given",
-"F183": "Open demo data and ask to load a scenario, with three levels and levels not read",
-"F184": "Both warnings list every level, or say all existing data",
 "F185": "The reader knows what will be replaced",
-"F186": "at one level the warning is typed apart",
 "F187": "Owners still loading after three levels were read",
 "F188": "The label names every level",
 "F189": "The reader knows what is loading",
 "F19": "D6: texts about a tracker's own thing ('Linear Team'), API key scope names, demo names and phrases such as 'valuable for your team' stay.",
 "F190": "The Reports page keeps Create reports disabled until roles arrive, and levels already read are not loading, so the public page cannot show this state",
 "F191": "Show update all as a premium and as a free user, with three levels, one level, levels not read and levels still loading",
-"F192": "Button, tooltip and hint name every level; one level names only it; levels not read or still loading give Update All",
 "F193": "Open the overview with a connection and no unit on any level, while the levels are still loading",
 "F194": "The onboarding panel is there and names the two lowest levels at once. This is a guard that passes today; it fails if the panel waits for the levels",
 "F195": "The first steps show without waiting",
 "F196": "the panel shows while loading but another part of the page waits for the levels",
+"F197": "Button, tooltip and hint name every level; one level names only it; levels not read or still loading give Update All. The one-level row was added after GREEN and proven by a break in production.",
+"F198": "Open the overview with no access, with three levels, one level and levels not read",
+"F199": "The notice lists every level in lower case; levels not read say anything here. The one-level row was added after GREEN and proven by a break in production.",
 "F2": "Every text names units and items with the words of the level it speaks about, on every level",
 "F20": "D7: the agreed texts are built as sketched; wording the code forces to change follows the same style and is listed at the hold.",
+"F200": "Open the access page and turn on view-all, with three levels, one level and levels not read",
+"F201": "The rule label and the question name every level; levels not read say All Units and everything. The one-level row was added after GREEN and proven by a break in production.",
+"F202": "Open demo data and ask to load a scenario, with three levels, one level and levels not read",
+"F203": "Both warnings list every level, or say all existing data. The one-level row was added after GREEN and proven by a break in production.",
 "F21": "D8: while the levels load or cannot be read, texts about the two lowest levels show their words at once, a text about a higher level leaves the unit word out, and a list says 'Update All'. No page waits and no wrong word shows. Only words change, no layout.",
 "F22": "A file that breaks the word check and is not moved by a slice stays on the list; a slice removes the entries of the files it moves and lowers the pinned number.",
 "F23": "React pages and dialogs through useWords; GET /update/tasks; the GraphQL connections query; validation and refusal answers of the backend",
