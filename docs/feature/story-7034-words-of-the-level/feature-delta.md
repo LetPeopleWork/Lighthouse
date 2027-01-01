@@ -373,3 +373,6 @@ Rigor `standard` for all five slices: Sonnet writes, Haiku reviews and examines.
   update instead." With one level: "once each Team on this connection". While the levels are not read: title "Update all?", body "... only fill in once
   everything on this connection has been updated. ...".
 - S5: `levels` on `ConnectionUsage` holds only levels that have units on the connection, lowest first, and nothing for a connection nobody uses.
+- S5, shape: `WhyUpdate` for changed fields carries `perLevel: { level: number; unitCount: number }[]` in place of the two counts, and
+  `UpdateQuestion` is the place where the sentences are asked for. One row enters through the Additional Fields page, so the counts are proven from
+  the GraphQL answer to the title; the sentences themselves are asked at the component, which needs no page around it.
