@@ -1,0 +1,48 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6966-A-S3.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 2,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": true,
+	"incrementalFile": "reports/mutation/stryker-incremental-6966-A-S3.json",
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/modules/organisation/levels/levelOperations.ts",
+		"src/modules/organisation/levels/upgradeNoteOperations.ts",
+		"src/modules/organisation/LevelsApi.ts",
+		"src/modules/organisation/refusedChange.ts:9-9",
+		"src/pages/Settings/Organization/UpgradeNotesBox.tsx:25-25",
+		"src/pages/Settings/Organization/UpgradeNotesBox.tsx:84-84",
+		"src/pages/Settings/Organization/UpgradeNotesBox.tsx:159-159",
+		"src/pages/Settings/Organization/useTopLevelChanges.ts:17-17"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6966-A-S3-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6966-A-S3"
+}
