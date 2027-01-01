@@ -93,12 +93,18 @@ const notThere = async () => {
 
 const unitPage = async () => {
 	const page = await pageOf();
+	// A Team's first tab lists the items of the level above that the Team works on; its own items are on the other tabs.
+	const tabs = { 3: [""], 2: [""], 1: ["", "forecasts", "metrics", "settings"] };
 	for (const level of [3, 2, 1]) {
-		await attempt(`page of a unit, level ${level}`, async () => {
-			await visit(page, unitPath(level));
-			await page.waitForTimeout(1500);
-			tell(page, `page of a unit, level ${level}, every line that names a unit or an item`, await mainLines(page));
-		});
+		for (const tab of tabs[level]) {
+			await attempt(`page of a unit, level ${level}, tab ${tab || "first"}`, async () => {
+				await visit(page, unitPath(level, tab));
+				await page.waitForTimeout(2500);
+				const open = await page.locator('[role="tab"][aria-selected="true"]').allInnerTexts();
+				const lines = new Set(await mainLines(page));
+				tell(page, `page of a unit, level ${level}, open tab ${JSON.stringify(open.map(oneLine))}, every line that names a unit or an item`, [...lines]);
+			});
+		}
 	}
 };
 

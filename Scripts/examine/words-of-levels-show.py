@@ -369,8 +369,33 @@ class JiraWithoutItems(BaseHTTPRequestHandler):
         pass
 
 
-# Types a new Jira connection lists on each level.
+# Types a new Jira connection lists on levels 1 and 2; it lists none on level 3, so validations() maps one there.
 ITEM_TYPES = {1: ["Story", "Bug"], 2: ["Epic"], 3: ["Initiative"]}
+
+
+def map_types(connection, level, types):
+    for kind in types:
+        version = call(f"/connection-mappings/{connection}")["version"]
+        call(f"/connection-mappings/{connection}/levels/{level}/types", "POST", {"type": kind, "version": version})
+        say(f"\nThe type '{kind}' was put on level {level} of the connection.")
+
+
+def service_now(units, supported):
+    offered = next(each for each in supported if each["workTrackingSystem"] == "ServiceNow")
+    for option in offered["options"]:
+        option["value"] = "http://127.0.0.1:1" if "url" in option["key"].lower() else "examiner"
+    offered.update(name="Examined ServiceNow", authenticationMethodKey=offered["availableAuthenticationMethods"][0]["key"])
+    connection = call("/worktrackingsystemconnections", "POST", offered, "creating the ServiceNow connection")["id"]
+    setting = call(f"/teams/{units[1][0]['id']}/settings")
+    setting.update(workTrackingSystemConnectionId=connection, estimationSource="Own",
+                   estimationAdditionalFieldDefinitionId=None, workItemTypes=[], dataRetrievalValue="")
+    refused("Validating a unit of level 1 on ServiceNow that has no query", "/teams/validate", body=setting)
+    refused("Validating a unit of level 1 on ServiceNow that names no item types", "/teams/validate",
+            body={**setting, "dataRetrievalValue": "active=true"})
+    upper = call(f"/portfolios/{units[2][0]['id']}/settings")
+    upper.update(workTrackingSystemConnectionId=connection, estimationSource="Own",
+                 estimationAdditionalFieldDefinitionId=None, workItemTypes=[], dataRetrievalValue="active=true")
+    refused("Validating a unit of level 2 on ServiceNow", "/portfolios/validate", body=upper)
 
 
 def validations(units, jira):
@@ -380,6 +405,7 @@ def validations(units, jira):
         if "url" in option["key"].lower():
             option["value"] = f"http://127.0.0.1:{stand_in.server_port}"
     connection = call("/worktrackingsystemconnections", "POST", jira, "creating the Jira connection")["id"]
+    map_types(connection, 3, ITEM_TYPES[3])
     checks = []
     for level, path in ((1, "/teams"), (2, "/portfolios"), (3, "/levels/3/units")):
         number = units[level][0]["id"]
@@ -433,6 +459,7 @@ def refusals(app):
     jira.update(name="Examined connection", authenticationMethodKey=method["key"])
     refused("Validating a Jira connection whose address nothing answers", "/worktrackingsystemconnections/validate", body=jira)
     validations(units, jira)
+    service_now(units, supported)
     app.stop()
     app.sql('DELETE FROM "LicenseInformation"')
     app.start(sign_in=False)
