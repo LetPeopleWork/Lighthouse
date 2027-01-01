@@ -11,6 +11,7 @@ import {
 } from "../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../tests/actAndSettle";
 import { deferred } from "../../tests/HeldMetricsService";
+import { asksForLevels } from "../../tests/levelsAsked";
 import { dayOfRun } from "../../utils/date/dayOfRun";
 import sample from "./samples/throughput-and-arrivals-answers.json";
 
@@ -121,6 +122,7 @@ const unit = {
 const theServerAnswers = (reply: Reply) =>
 	server.mockImplementation(async (config: InternalAxiosRequestConfig) => {
 		const answered = async () => {
+			if (asksForLevels(config)) return { data: { levels: [] } };
 			if (config.url?.endsWith("/graphql")) {
 				const throughput = await reply(JSON.parse(config.data));
 				return { data: { unit: { flowMetrics: { throughput } } } };
@@ -327,7 +329,7 @@ describe("The throughput chart outside the Metrics tab", () => {
 });
 
 function theQuestionsAsked() {
-	return server.mock.calls.filter(([config]) =>
-		config.url?.endsWith("/graphql"),
+	return server.mock.calls.filter(
+		([config]) => config.url?.endsWith("/graphql") && !asksForLevels(config),
 	);
 }

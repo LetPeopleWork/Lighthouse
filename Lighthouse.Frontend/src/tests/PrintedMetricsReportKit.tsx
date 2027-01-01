@@ -221,9 +221,6 @@ const restAnswerTo = (url: string, figures: Figures): unknown => {
 		return { id, name, doingStates: ["In Progress", "Review"] };
 	}
 	if (/\/levels\/\d+\/units\/\d+$/.test(url)) return theUnit;
-	if (url.endsWith("/levels")) {
-		return [level(1, "Team", "Work Item"), level(2, "Portfolio", "Feature")];
-	}
 	if (url.includes("/features/references")) {
 		return [theParentNamed(PARENT_NAME[figures])];
 	}
@@ -271,6 +268,7 @@ export const aServerWith = (
 			terminology: [],
 			optionalFeatures: [],
 			blackoutPeriods: [],
+			levels: [level(1, "Team", "Work Item"), level(2, "Portfolio", "Feature")],
 			reports: reports.map(summaryOf),
 			unit: {
 				...CHECKOUT,

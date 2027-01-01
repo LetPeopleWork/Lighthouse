@@ -74,10 +74,23 @@ type Changes = {
 	readonly deleteReport: () => object;
 };
 
+const LEVELS = [
+	{
+		level: 1,
+		ordinal: 1,
+		unitSingular: "Team",
+		unitPlural: "Teams",
+		itemSingular: "Work Item",
+		itemPlural: "Work Items",
+		unitCount: 1,
+	},
+];
+
 const theDataOf = (stored: StoredReport | null, changes: Changes) => {
 	const { reports, reportCreation } = answers.list.data.unit;
 	return {
 		blackoutPeriods: [],
+		levels: LEVELS,
 		unit: {
 			...answers.templates.data.unit,
 			reportTemplates: offeringSettings(),
@@ -107,19 +120,6 @@ const restAnswerTo = (url: string): unknown => {
 	if (url.includes("/units/")) return neverAnswered();
 	if (url.includes("/authorization/")) {
 		return { isRbacEnabled: false, isSystemAdmin: true };
-	}
-	if (url.endsWith("/levels")) {
-		return [
-			{
-				level: 1,
-				ordinal: 1,
-				unitSingular: "Team",
-				unitPlural: "Teams",
-				itemSingular: "Work Item",
-				itemPlural: "Work Items",
-				unitCount: 1,
-			},
-		];
 	}
 	return [];
 };

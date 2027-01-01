@@ -21,6 +21,7 @@ import {
 } from "../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../tests/actAndSettle";
 import { asksForBlackoutDays } from "../../tests/blackoutDaysAsked";
+import { asksForLevels } from "../../tests/levelsAsked";
 import { turnColumn } from "../../tests/WorkItemsDialogTestKit";
 import { lightTheme } from "../../utils/theme/appThemes";
 import sample from "./samples/process-behaviour-answers.json";
@@ -237,6 +238,7 @@ const questionIn = (config: InternalAxiosRequestConfig): Question => {
 const theServerAnswers = (reply: Reply) =>
 	server.mockImplementation(async (config: InternalAxiosRequestConfig) => {
 		const answered = async () => {
+			if (asksForLevels(config)) return { data: { levels: [] } };
 			if (asksForBlackoutDays(config)) return { data: { blackoutPeriods: [] } };
 			if (isAQuestion(config)) {
 				const question = questionIn(config);
@@ -280,7 +282,7 @@ const openTheChart = (unit = LEAF_UNIT, metric = "THROUGHPUT") => {
 
 const questions = () =>
 	server.mock.calls
-		.filter(([config]) => isAQuestion(config))
+		.filter(([config]) => isAQuestion(config) && !asksForLevels(config))
 		.map(([config]) => questionIn(config));
 const asked = () => [...new Set(questions().flatMap(metricsAsked))];
 

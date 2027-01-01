@@ -12,6 +12,7 @@ import {
 } from "../../services/Api/ApiServiceContext";
 import { actAndSettle } from "../../tests/actAndSettle";
 import { deferred } from "../../tests/HeldMetricsService";
+import { asksForLevels } from "../../tests/levelsAsked";
 import { lightTheme } from "../../utils/theme/appThemes";
 import sample from "./samples/work-in-progress-answers.json";
 
@@ -109,6 +110,7 @@ const settings = { id: 7, name: "Checkout" };
 const theServerAnswers = (reply: Reply) =>
 	server.mockImplementation(async (config: InternalAxiosRequestConfig) => {
 		const answered = async () => {
+			if (asksForLevels(config)) return { data: { levels: [] } };
 			if (config.url?.endsWith("/graphql")) {
 				const workInProgress = await reply();
 				return { data: { unit: { flowMetrics: { workInProgress } } } };
@@ -152,7 +154,9 @@ const theFrame = () =>
 		.closest<HTMLElement>("[data-testid^='widget-shell-body-']");
 
 const theQuestionsAsked = () =>
-	server.mock.calls.filter(([config]) => config.url?.endsWith("/graphql"));
+	server.mock.calls.filter(
+		([config]) => config.url?.endsWith("/graphql") && !asksForLevels(config),
+	);
 
 const askedAbout = () =>
 	theQuestionsAsked().map(([config]) => JSON.parse(config.data).variables);

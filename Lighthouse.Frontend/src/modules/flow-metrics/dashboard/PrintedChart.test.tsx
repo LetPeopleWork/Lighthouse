@@ -13,6 +13,7 @@ import {
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { asTheServerResolves } from "../../../tests/asTheServerResolves";
 import {
+	LEVELS,
 	theServerAnswers,
 	theTitlesAmong,
 } from "../../../tests/MetricsReportKit";
@@ -115,7 +116,7 @@ const theUnitAnswers = (replaced: Values = {}) => {
 			schema,
 			source: query,
 			variableValues: variables,
-			rootValue: { unit, blackoutPeriods: [] },
+			rootValue: { unit, blackoutPeriods: [], levels: LEVELS },
 		});
 		return {
 			data: structuredClone(data),

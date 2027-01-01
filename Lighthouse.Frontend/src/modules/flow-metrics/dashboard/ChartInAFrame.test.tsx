@@ -21,6 +21,7 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { asTheServerResolves } from "../../../tests/asTheServerResolves";
 import { deferred } from "../../../tests/HeldMetricsService";
 import {
+	LEVELS,
 	theServerAnswers,
 	theTitlesAmong,
 } from "../../../tests/MetricsReportKit";
@@ -106,7 +107,7 @@ const theUnitAnswers = (
 			schema,
 			source: query,
 			variableValues: variables,
-			rootValue: { unit },
+			rootValue: { unit, levels: LEVELS },
 		});
 		return {
 			data: structuredClone(data),

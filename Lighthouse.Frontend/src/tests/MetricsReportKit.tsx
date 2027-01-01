@@ -82,7 +82,7 @@ const level = (place: number, unit: string, item: string) => ({
 	itemPlural: `${item}s`,
 	unitCount: 1,
 });
-const LEVELS = [
+export const LEVELS = [
 	level(1, "Team", "Work Item"),
 	level(2, "Portfolio", "Feature"),
 	level(3, "Division", "Initiative"),
@@ -143,6 +143,7 @@ const NEW_REPORT_ID = 21;
 
 const theDataOf = ({ report, full = [], renamed = {} }: ServerOfAReport) => ({
 	blackoutPeriods: [],
+	levels: LEVELS,
 	unit: ({ level, number }: { level: number; number: number }) => ({
 		level,
 		number,
@@ -207,7 +208,6 @@ const restAnswerTo = async (url: string, server: ServerOfAReport) => {
 			? { id: unit.id, name: unit.name, doingStates: ["In Progress", "Review"] }
 			: unit;
 	}
-	if (url.endsWith("/levels")) return LEVELS;
 	if (url.includes("/authorization/")) {
 		return { isRbacEnabled: false, isSystemAdmin: true };
 	}
