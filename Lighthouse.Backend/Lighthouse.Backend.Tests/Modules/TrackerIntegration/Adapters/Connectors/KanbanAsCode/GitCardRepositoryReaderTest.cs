@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Text;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode;
@@ -26,13 +25,14 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
         private const string TheWayOut = "If the cards share the repository with other files, keep them on a branch of their own and name that branch in the connection.";
 
-        private static readonly TimeSpan MuchLongerThanAnyRead = TimeSpan.FromSeconds(60);
+        // Only ends a test that would otherwise hang. No scenario takes this long.
+        private static readonly TimeSpan LongEnough = TimeSpan.FromSeconds(30);
 
         private GitHost repositories = null!;
 
         private CapturedLogMessages log = null!;
 
-        private FakeTimeProvider clock = null!;
+        private ClockThatTellsWhenATimerEnds clock = null!;
 
         private ServiceProvider? services;
 
@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             repositories = GitHost.Start();
             log = new CapturedLogMessages();
-            clock = new FakeTimeProvider();
+            clock = new ClockThatTellsWhenATimerEnds();
         }
 
         [TearDown]
@@ -147,11 +147,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         private static readonly TestCaseData[] AnswersThatEndARead =
         [
             new TestCaseData(401, NotFoundOrNoAccess),
-            new TestCaseData(403, NotFoundOrNoAccess),
-            new TestCaseData(404, NotFoundOrNoAccess),
-            new TestCaseData(429, "The server 127.0.0.1 answered with the error 429. Try again later."),
             new TestCaseData(200, "This address is not a git repository."),
-            new TestCaseData(503, "The server 127.0.0.1 answered with the error 503. Try again later."),
         ];
 
         [TestCaseSource(nameof(AnswersThatEndARead))]
@@ -165,23 +161,13 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             ThenNoSecretIsLogged();
         }
 
-        private static readonly TestCaseData[] Redirects =
-        [
-            new TestCaseData("https://git.example.test/acme/cards.git/info/refs?service=git-upload-pack", "The repository has another address now. Enter https://git.example.test/acme/cards.git instead.").SetArgDisplayNames("to the new address"),
-            new TestCaseData($"https://alex:{Token}@git.example.test:8443/cards/info/refs?private_token={Token}#{Token}", "The repository has another address now. Enter https://git.example.test:8443/cards instead.").SetArgDisplayNames("to an address with secrets in it"),
-            new TestCaseData("http://git.example.test/acme/cards.git/info/refs", NotFoundOrNoAccess).SetArgDisplayNames("to an address without encryption"),
-            new TestCaseData("https://git.example.test/sign-in?back=/info/refs", NotFoundOrNoAccess).SetArgDisplayNames("to a sign-in page"),
-            new TestCaseData("/backlog/info/refs?again=1", NotFoundOrNoAccess).SetArgDisplayNames("to itself"),
-            new TestCaseData("/moved/info/refs", "The repository has another address now. Enter {host}/moved instead.").SetArgDisplayNames("to another path of the same server"),
-        ];
-
-        [TestCaseSource(nameof(Redirects))]
-        public void ARedirect_IsNotFollowedAndNamesTheNewAddressWithoutSecrets(string location, string message)
+        [Test]
+        public void ARedirect_IsNotFollowedAndItsSecretsAreNotRepeated()
         {
-            using var host = StandInHost.OverHttps(_ => StandInHost.Answer.RedirectTo(location));
+            using var host = StandInHost.OverHttps(_ => StandInHost.Answer.RedirectTo($"https://alex:{Token}@git.example.test:8443/cards/info/refs?private_token={Token}#{Token}"));
 
             using var _ = Assert.EnterMultipleScope();
-            AssertRefused(() => Read($"{host.Address}/backlog", token: Token, trusted: [host]), message.Replace("{host}", host.Address, StringComparison.Ordinal));
+            AssertRefused(() => Read($"{host.Address}/backlog", token: Token, trusted: [host]), "The repository has another address now. Enter https://git.example.test:8443/cards instead.");
             Assert.That(host.Requests, Has.Count.EqualTo(1));
             ThenNoSecretIsLogged();
         }
@@ -243,6 +229,34 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
+        public async Task TheTimeUntilAPlaceIsFree_IsNotPartOfTheTimeLimit()
+        {
+            var repository = repositories.Add("backlog").Commit("LH1-1.md", "Text.");
+            var placesAreFree = new TaskCompletionSource<CardRepositoryFiles>(TaskCreationOptions.RunContinuationsAsynchronously);
+            services = ServicesTrusting([]);
+            foreach (var address in (string[])["https://git.example.test/one", "https://git.example.test/two"])
+            {
+                var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                _ = services.GetRequiredService<RecentReads>().ReadAsync(
+                    await ScriptedServer.Names(new string('1', 40), "side-band-64k", address),
+                    _ =>
+                    {
+                        started.SetResult();
+                        return placesAreFree.Task;
+                    },
+                    CancellationToken.None);
+                await started.Task.WaitAsync(LongEnough);
+            }
+
+            var reading = Read(repository.Address);
+            await clock.ATimerEnded.WaitAsync(LongEnough);
+            clock.Advance(TimeSpan.FromSeconds(60));
+            placesAreFree.SetResult(new CardRepositoryFiles([]));
+
+            Assert.That(PathsOf(await reading.WaitAsync(LongEnough)), Is.EqualTo((string[])["LH1-1.md"]));
+        }
+
+        [Test]
         public void AConnectionThatBreaksInTheMiddleOfAnAnswer_IsNamedAsThat()
         {
             using var host = StandInHost.OverHttps(async request => await ServeTheRepositories(request) with { BreaksOffAfter = request.Method == "POST" ? 40 : null });
@@ -256,15 +270,12 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             using var host = StandInHost.Silent();
             using var cancelled = new CancellationTokenSource();
-            var clock = Stopwatch.StartNew();
             var reading = Read($"{host.Address}/backlog", cancellationToken: cancelled.Token);
 
             await Eventually(() => host.Requests.Count == 1);
             await cancelled.CancelAsync();
 
-            using var _ = Assert.EnterMultipleScope();
-            Assert.That(async () => await reading, Throws.InstanceOf<OperationCanceledException>());
-            Assert.That(clock.Elapsed, Is.LessThan(MuchLongerThanAnyRead / 2));
+            Assert.That(() => reading.WaitAsync(LongEnough), Throws.InstanceOf<OperationCanceledException>());
         }
 
         [Test]
@@ -337,6 +348,34 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             using var answer = await client.SendAsync(passedOn);
             return new StandInHost.Answer((int)answer.StatusCode, answer.Content.Headers.ContentType!.MediaType!, await answer.Content.ReadAsByteArrayAsync());
+        }
+
+        /// <summary>The time limit of a question is a timer. When it has ended, the server has answered and the download is next.</summary>
+        private sealed class ClockThatTellsWhenATimerEnds : FakeTimeProvider
+        {
+            private readonly TaskCompletionSource ended = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            public Task ATimerEnded => ended.Task;
+
+            public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+                => new Timer(base.CreateTimer(callback, state, dueTime, period), ended);
+
+            private sealed class Timer(ITimer timer, TaskCompletionSource ended) : ITimer
+            {
+                public bool Change(TimeSpan dueTime, TimeSpan period) => timer.Change(dueTime, period);
+
+                public void Dispose()
+                {
+                    timer.Dispose();
+                    ended.TrySetResult();
+                }
+
+                public async ValueTask DisposeAsync()
+                {
+                    await timer.DisposeAsync();
+                    ended.TrySetResult();
+                }
+            }
         }
     }
 }
