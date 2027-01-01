@@ -130,6 +130,8 @@ It is used when the chosen way in has the field `Folder`, in both places that sh
 No class that starts a web host is in this area, and F5 adds none: the oracle runs at the service port with temporary folders. `AuthenticationMethodSchemaTest`, `CommittedGraphQlSchemaTest` and `TrackerIntegrationMembership` change, and for `IAllowedFolders` also `OrganisationSetupModuleBoundariesArchUnitTest`, `OrganisationSetupPublishesItsContractsArchUnitTest` and `ContextContractsMembership`.
 Frontend: the rules go into `.test.ts` files, with one component test each for the list and for the two fields. `CreateConnectionWizard.test.tsx` (27 tests, 10 s) is not extended: that the wizard shows the two fields gets a small file of its own. Links need a right on Windows that CI may not give; there these rows are skipped with a message.
 
+**Tests on top of the approved ones:** `CardFolderReaderLimitsTest` and `useAllowedCardFolders.test.tsx` were added for findings of the slice review. Our test rules win over nWave's rule against that: such a test is judged by whether it can fail and repeats nothing. Tests of the mutation round come the same way.
+
 ## Slice
 
 One slice, size M. **F5-S1:** a System Admin allows a folder, picks it in a connection with a path inside it, chooses a workflow, and a unit shows its cards, also changes that are not committed. Every reason why a folder cannot be read is named.
