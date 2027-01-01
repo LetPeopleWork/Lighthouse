@@ -32,12 +32,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
         public IReadOnlyList<string> Mistakes { get; }
 
         /// <summary>
-        /// Takes the paths of every file in the repository and the files called <c>workflow.md</c>, together with the branch of
-        /// the connection, which is empty for the default branch.
+        /// Takes every Markdown file of the repository, together with the branch of the connection, which is empty for the
+        /// default branch.
         /// </summary>
-        public static WorkflowFiles From(IReadOnlyCollection<string> paths, IEnumerable<CardFile> files, string branch)
+        public static WorkflowFiles From(IReadOnlyCollection<CardFile> markdownFiles, string branch)
         {
-            var verdicts = files.ToDictionary(file => file.Path, file => WorkflowFile.From(file, branch), StringComparer.Ordinal);
+            var verdicts = markdownFiles.Where(file => file.Name == WorkflowFile.FileName).ToDictionary(file => file.Path, file => WorkflowFile.From(file, branch), StringComparer.Ordinal);
             foreach (var sameKey in verdicts.Values.OfType<WorkflowFileVerdict.Usable>()
                 .Select(verdict => verdict.File)
                 .GroupBy(file => file.Key, StringComparer.Ordinal)
@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
                 }
             }
 
-            return new WorkflowFiles(paths, branch, verdicts);
+            return new WorkflowFiles(markdownFiles.Select(file => file.Path), branch, verdicts);
         }
 
         /// <summary>The path a person entered, without spaces around it and without a <c>/</c> at its start.</summary>
@@ -66,7 +66,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
                 return verdict;
             }
 
-            if (paths.Contains(path))
+            // Only Markdown files are known, and a path that does not end like one names no workflow file, whether it is there or not.
+            if (paths.Contains(path) || !path.EndsWith(CardFile.Extension, StringComparison.Ordinal))
             {
                 return WorkflowFile.NotAWorkflowFile(path);
             }

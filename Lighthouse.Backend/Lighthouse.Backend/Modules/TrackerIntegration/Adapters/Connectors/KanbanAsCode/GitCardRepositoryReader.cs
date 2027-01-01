@@ -91,7 +91,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         // A small repository can hold the same folder thousands of times, so what is read counts against the limit as well.
         private CardRepositoryFiles FilesIn(Commit commit, CancellationToken stop)
         {
-            List<string> paths = [];
             List<CardFile> markdownFiles = [];
             long bytes = 0;
             Stack<(string Path, Tree Tree)> folders = new([(string.Empty, commit.Tree)]);
@@ -107,14 +106,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                         case Tree tree:
                             folders.Push(($"{path}/", tree));
                             break;
-                        case Blob blob:
-                            paths.Add(path);
-                            if (path.EndsWith(CardFile.Extension, StringComparison.Ordinal))
-                            {
-                                bytes += Math.Min(blob.Size, RepositoryFile.LargestInBytes);
-                                markdownFiles.Add(CardHeaderReader.Read(RepositoryFile.From(path, blob.Size, blob.GetContentStream)));
-                            }
-
+                        case Blob blob when path.EndsWith(CardFile.Extension, StringComparison.Ordinal):
+                            bytes += Math.Min(blob.Size, RepositoryFile.LargestInBytes);
+                            markdownFiles.Add(CardHeaderReader.Read(RepositoryFile.From(path, blob.Size, blob.GetContentStream)));
                             break;
                     }
 
@@ -125,7 +119,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                 }
             }
 
-            return new CardRepositoryFiles(paths, markdownFiles);
+            return new CardRepositoryFiles(markdownFiles);
         }
 
         private void Delete(string folder)

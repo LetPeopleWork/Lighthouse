@@ -54,5 +54,17 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             Refusals.AssertItTakesExactly(9, allowance => Delta.Apply("abcdef"u8, changes, allowance));
         }
+
+        [Test]
+        public void AHugeAnnouncedSize_IsRefusedBeforeItsMemoryIsTaken()
+        {
+            const int TheLimit = 1_000;
+            byte[] tenMegabytesAnnounced = [6, 0x80, 0xad, 0xe2, 0x04, 0x90, 6];
+            var before = GC.GetAllocatedBytesForCurrentThread();
+
+            Refusals.AssertTooLarge(TheLimit, () => Delta.Apply("abcdef"u8, tenMegabytesAnnounced, new ReadAllowance(TheLimit)));
+
+            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.LessThan(1_000_000));
+        }
     }
 }

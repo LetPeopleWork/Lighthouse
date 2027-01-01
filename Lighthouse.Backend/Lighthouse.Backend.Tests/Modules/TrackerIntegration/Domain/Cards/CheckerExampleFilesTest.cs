@@ -41,7 +41,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
             var candidates = files.Where(file => file.Name == WorkflowFile.FileName).ToList();
             Assert.That(candidates, Is.Not.Empty, "An example without a workflow file shows nothing.");
 
-            var workflows = WorkflowFiles.From([.. files.Select(file => file.Path)], candidates, branch: string.Empty);
+            var workflows = WorkflowFiles.From(files, branch: string.Empty);
             var refused = candidates
                 .Select(file => (file.Path, Verdict: workflows.At(file.Path) as WorkflowFileVerdict.Refused))
                 .Where(file => file.Verdict is not null)

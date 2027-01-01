@@ -26,7 +26,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public Task<CardRepositoryFiles> ReadAsync(CardRepositoryAddress address, string branch, CancellationToken cancellationToken)
         {
             AskedAt = address;
-            return Task.FromResult(new CardRepositoryFiles([.. files.Keys], [.. files.Where(file => file.Key.EndsWith(".md", StringComparison.Ordinal)).Select(file => CardTexts.FileAt(file.Key, file.Value))]));
+            return Task.FromResult(new CardRepositoryFiles([.. files.Where(file => file.Key.EndsWith(".md", StringComparison.Ordinal)).Select(file => CardTexts.FileAt(file.Key, file.Value))]));
         }
     }
 }

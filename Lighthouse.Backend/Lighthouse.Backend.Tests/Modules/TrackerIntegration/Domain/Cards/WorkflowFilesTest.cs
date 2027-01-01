@@ -16,6 +16,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
         [TestCase("features/Workflow.md", "", "There is no file features/Workflow.md on the default branch of this repository.")]
         [TestCase("old/workflow.md", "kanban", "There is no file old/workflow.md on the branch 'kanban' of this repository.")]
         [TestCase("README.md", "", "README.md is not a workflow file. A workflow file is called workflow.md, and its header has `key` and `states`.")]
+        [TestCase("src/app.cs", "", "src/app.cs is not a workflow file. A workflow file is called workflow.md, and its header has `key` and `states`.")]
         public void APathThatNamesNoWorkflowFile_IsRefusedWithThePlainReason(string entered, string branch, string message)
         {
             Assert.That(MessageAt(TheFiles(branch), entered), Is.EqualTo(message));
@@ -32,7 +33,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
                 WorkflowFileAt("d/workflow.md", $"key: PORT\n{States}"),
             ];
 
-            var workflows = WorkflowFiles.From([.. files.Select(file => file.Path)], files, branch: string.Empty);
+            var workflows = WorkflowFiles.From(files, branch: string.Empty);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That(workflows.Usable.Select(file => file.Path), Is.EqualTo((string[])["d/workflow.md"]));
@@ -50,7 +51,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
                 WorkflowFileAt("broken/workflow.md", "key: BR\nstates: [{ id: next }]"),
             ];
 
-            var workflows = WorkflowFiles.From([.. files.Select(file => file.Path)], files, branch: string.Empty);
+            var workflows = WorkflowFiles.From(files, branch: string.Empty);
 
             Assert.That(workflows.Usable.Select(file => file.Path), Is.EqualTo((string[])["features/workflow.md", "stories/workflow.md"]));
         }
@@ -65,7 +66,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
                 WorkflowFileAt("features/workflow.md", "key: LH1\nstates: next"),
             ];
 
-            var workflows = WorkflowFiles.From([.. files.Select(file => file.Path)], files, branch: string.Empty);
+            var workflows = WorkflowFiles.From(files, branch: string.Empty);
 
             Assert.That(
                 workflows.Mistakes,
@@ -73,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
         }
 
         private static WorkflowFiles TheFiles(string branch = "")
-            => WorkflowFiles.From(["README.md", "features/workflow.md"], [WorkflowFileAt("features/workflow.md")], branch);
+            => WorkflowFiles.From([FileAt("README.md", "Welcome."), WorkflowFileAt("features/workflow.md")], branch);
 
         private static string? MessageAt(WorkflowFiles workflows, string entered) => (workflows.At(entered) as WorkflowFileVerdict.Refused)?.Message;
     }

@@ -116,8 +116,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             var branch = ValueOf(connection, CardRepositoryOptionNames.Branch).Trim();
             var address = CardRepositoryAddress.From(ValueOf(connection, CardRepositoryOptionNames.Address), TokenOf(connection));
             var files = await repositories.ReadAsync(address, branch, cancellationToken);
-            var candidates = files.MarkdownFiles.Where(file => file.Name == WorkflowFile.FileName);
-            return (files.MarkdownFiles, WorkflowFiles.From(files.Paths, candidates, branch));
+            return (files.MarkdownFiles, WorkflowFiles.From(files.MarkdownFiles, branch));
         }
 
         // A token left over from another way to sign in must not travel with a connection that says it has none.

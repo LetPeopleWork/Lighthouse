@@ -62,7 +62,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var files = await Read(repository.Address);
 
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(files.Paths, Is.EquivalentTo((string[])["cards/LH1-1.md", "src/deep/down/code.cs", "notes/much.md"]));
             Assert.That(files.MarkdownFiles.Select(file => file.Path), Is.EquivalentTo((string[])["cards/LH1-1.md", "notes/much.md"]));
             Assert.That(files.MarkdownFiles.Select(file => file.Header).OfType<CardHeader.Readable>().Select(header => header.Fields.TextOf("title")), Is.EqualTo((string[])["New"]));
             Assert.That(files.MarkdownFiles.Select(file => file.Header).OfType<CardHeader.Unreadable>().Select(header => header.Reason), Is.EqualTo((string[])["larger than 1 MB"]));
@@ -80,7 +79,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             repository.Commit("team.md", "On team/cards.");
             repository.SwitchTo("trunk");
 
-            Assert.That((await Read(repository.Address, branch)).Paths, Is.EqualTo((string[])[.. files]));
+            Assert.That(PathsOf(await Read(repository.Address, branch)), Is.EquivalentTo((string[])[.. files]));
         }
 
         [TestCase("missing")]
@@ -115,7 +114,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var read = await Task.WhenAll(addresses.Select(address => Read(address)));
 
-            Assert.That(read.Select(files => files.Paths.Single()), Is.EqualTo(Enumerable.Range(1, 6).Select(number => $"card-{number}.md")));
+            Assert.That(read.Select(files => files.MarkdownFiles.Single().Path), Is.EqualTo(Enumerable.Range(1, 6).Select(number => $"card-{number}.md")));
         }
 
         [Test]
@@ -128,7 +127,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var expected = $"Basic {Convert.ToBase64String(Encoding.UTF8.GetBytes($"x-access-token:{Token}"))}";
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(files.Paths, Is.EqualTo((string[])["LH1-1.md"]));
+            Assert.That(PathsOf(files), Is.EqualTo((string[])["LH1-1.md"]));
             Assert.That(host.Requests.Select(request => request.Headers.GetValueOrDefault("Authorization")), Is.EqualTo((string[])[expected, expected]));
             ThenNoSecretIsLogged();
         }
@@ -290,6 +289,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 File.Delete(aFile);
             }
         }
+
+        private static IEnumerable<string> PathsOf(CardRepositoryFiles files) => files.MarkdownFiles.Select(file => file.Path);
 
         private static void AssertRefused(Func<Task> read, string message)
             => Assert.That(read, Throws.TypeOf<KanbanAsCodeReadException>().With.Message.EqualTo(message));
