@@ -1,0 +1,74 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6966-A-S2.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 2,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": true,
+	"incrementalFile": "reports/mutation/stryker-incremental-6966-A-S2.json",
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/modules/organisation/calendar/blackoutCalendarOperations.ts",
+		"src/modules/organisation/OrganisationApi.ts:2-2",
+		"src/modules/organisation/OrganisationApi.ts:4-4",
+		"src/modules/organisation/OrganisationApi.ts:6-17",
+		"src/modules/organisation/OrganisationApi.ts:40-50",
+		"src/modules/organisation/OrganisationApi.ts:81-115",
+		"src/modules/flow-metrics/charts/cycleTimes/useCycleTimeScatterplot.tsx:15-15",
+		"src/modules/flow-metrics/charts/cycleTimes/useCycleTimeScatterplot.tsx:28-28",
+		"src/modules/flow-metrics/charts/cycleTimes/useCycleTimeScatterplot.tsx:33-33",
+		"src/modules/flow-metrics/charts/cycleTimes/useCycleTimeScatterplot.tsx:77-77",
+		"src/modules/flow-metrics/charts/cycleTimes/useCycleTimeScatterplot.tsx:83-83",
+		"src/modules/flow-metrics/dashboard/KeptReads.tsx:29-29",
+		"src/modules/flow-metrics/dashboard/KeptReads.tsx:32-32",
+		"src/modules/flow-metrics/dashboard/chartWidgets.ts:6-6",
+		"src/modules/flow-metrics/dashboard/chartWidgets.ts:137-137",
+		"src/modules/flow-metrics/dashboard/chartWidgets.ts:194-194",
+		"src/modules/flow-metrics/reads/blackoutPeriodsRead.ts:2-2",
+		"src/modules/flow-metrics/reads/blackoutPeriodsRead.ts:5-5",
+		"src/modules/flow-metrics/reads/blackoutPeriodsRead.ts:7-7",
+		"src/modules/flow-metrics/reads/blackoutPeriodsRead.ts:9-9",
+		"src/modules/flow-metrics/reads/blackoutPeriodsRead.ts:11-11",
+		"src/modules/flow-metrics/reads/blackoutPeriodsRead.ts:16-16",
+		"src/modules/flow-metrics/reads/blackoutPeriodsRead.ts:19-19",
+		"src/pages/Settings/System/BlackoutSettings.tsx:79-79",
+		"src/pages/Settings/System/BlackoutSettings.tsx:107-107",
+		"src/pages/Settings/System/BlackoutSettings.tsx:109-109",
+		"src/pages/Settings/System/BlackoutSettings.tsx:112-112",
+		"src/pages/Settings/System/BlackoutSettings.tsx:114-114",
+		"src/pages/Settings/System/BlackoutSettings.tsx:180-180",
+		"src/pages/Settings/System/BlackoutSettings.tsx:182-182",
+		"src/pages/Settings/System/BlackoutSettings.tsx:196-196",
+		"src/pages/Settings/System/BlackoutSettings.tsx:262-265",
+		"src/pages/Settings/System/BlackoutSettings.tsx:267-267",
+		"src/pages/Settings/System/BlackoutSettings.tsx:283-283"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6966-A-S2-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6966-A-S2"
+}

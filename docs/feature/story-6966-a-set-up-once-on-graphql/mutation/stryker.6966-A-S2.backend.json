@@ -1,0 +1,36 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/API/BlackoutPeriodsController.cs",
+      "**/API/RecurringBlackoutRulesController.cs",
+      "**/API/CalendarWriteAnswers.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/BlackoutCalendarFields.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/BlackoutPeriodAnswer.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/ChangeBlackoutCalendarFields.cs",
+      "**/Modules/OrganisationSetup/Adapters/GraphQl/RecurringBlackoutRuleAnswer.cs",
+      "**/Modules/OrganisationSetup/Application/BlackoutPeriodService.cs",
+      "**/Modules/OrganisationSetup/Application/CalendarChangeAnnouncement.cs",
+      "**/Modules/OrganisationSetup/Application/RecurringBlackoutRuleService.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.BlackoutCalendarOverGraphQlTest|FullyQualifiedName~.BlackoutPeriodServiceTest|FullyQualifiedName~.RecurringBlackoutRuleServiceTest|FullyQualifiedName~.BlackoutPeriodsControllerTest|FullyQualifiedName~.RecurringBlackoutRulesControllerTest|FullyQualifiedName~.BlackoutForecastShiftDeliveryDtoTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
