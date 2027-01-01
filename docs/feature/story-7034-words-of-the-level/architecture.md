@@ -954,6 +954,24 @@ Extend
 
 None.
 
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/useBulkCreation\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/hooks\/useWords\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/models\/Levels\/wordsOfLevel\.ts
+
+Extend
+
+None.
+
 Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
 
 #### Verification
@@ -1158,6 +1176,12 @@ Extend
 
 None.
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/TrackerIntegration\/Adapters\/Connectors\/Jira\/JiraReadException\.cs
+
+Extend
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WordsOfTheLevel\/RefusalsNameNoUnitTest\.cs
 
 #### Verification
@@ -1185,6 +1209,12 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/Integration\/ForecastFilte
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/ConnectionListAndDeletionOverGraphQlTest\.cs
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ThroughputIsAValueOfItsOwnArchUnitTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/Jira\/JiraOriginalNamesRefusedListTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/TeamUpdaterTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/UpperUnitUpdaterTest\.cs
 
 None.
 

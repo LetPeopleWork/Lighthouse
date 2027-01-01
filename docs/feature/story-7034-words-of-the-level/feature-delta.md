@@ -352,3 +352,18 @@ Rigor `standard` for all five slices: Sonnet writes, Haiku reviews and examines.
   permanently delete all existing data!".
 - S3: the onboarding steps name only the two lowest levels, so their words show at once. Whether the third step exists depends on the number of
   levels, so that question still waits for them; no word does.
+- S4, found by the second search and added to the slice: `JiraReadException.cs` (the texts a refused Jira list shows after a refresh), three more
+  ServiceNow verdicts ("this team would sync ...", "this team genuinely is the entire table"). Left as they are: "Linear team" and its wizard (D6), the
+  CSV column "Owning Team" (the name of a setting), the descriptions on the Terminology page ("Plural form of 'Team'" explains that very term), access
+  notes, API descriptions, logs, support details next to a verdict, and refusals only a developer can cause ("Team 5 does not exist.").
+- S4, exact wording fixed by the host, all without an agreed sketch:
+  Jira "..., so it cannot tell which state each item is in.", "... which type each item is.", "Nothing was changed; the items from the last refresh
+  are kept.", "..., or configure a JQL query instead of a board."
+  ServiceNow "No work item types are named, so nothing would be read. Enter them ...", "No ServiceNow query is set. Enter the encoded query that
+  selects the records, for example ...", "Nothing of that kind would be synced, and nothing would say so.", "Until one of those changes, the sync
+  would run as though that kind of work did not exist.", "... or the query genuinely selects the entire table.", "This ServiceNow board can no longer be
+  used. ...", "ServiceNow cannot feed this level, and that is not planned. ServiceNow's ITSM tables carry no parent record that Lighthouse could
+  forecast over: ... Rather than show you a forecast it cannot compute, Lighthouse declines. Use another work tracking system for this level."
+  (the ServiceNow tables "project, portfolio and demand" keep their names).
+  Other "'X' cannot be a refinement state: only To Do and Doing states can be chosen.", "That item is not in refinement.", "Excluded 3 items via the
+  forecast filter" ("1 item"), "Without a license the CSV provider allows only 1. Use the licensed version for more."

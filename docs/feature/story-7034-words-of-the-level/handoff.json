@@ -241,12 +241,162 @@
 "stimulus": "F148",
 "user_result": "F150"
 }
+],
+"S3": [
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F154",
+"test": "Update all names every level of the organisation",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
+},
+"expected": "F152",
+"stimulus": "F151",
+"user_result": "F153"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F158",
+"test": "The overview without access names every level of the organisation",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
+},
+"expected": "F156",
+"stimulus": "F155",
+"user_result": "F157"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F162",
+"test": "The onboarding step above the leaf units words its level",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
+},
+"expected": "F160",
+"stimulus": "F159",
+"user_result": "F161"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F166",
+"test": "The access page names every level of the organisation",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
+},
+"expected": "F164",
+"stimulus": "F163",
+"user_result": "F165"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F170",
+"test": "The reports pages name every level of the organisation > with no report and no unit of the reader's own; names only the one level there is",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
+},
+"expected": "F168",
+"stimulus": "F167",
+"user_result": "F169"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F174",
+"test": "The reports pages name every level of the organisation > when Remove is held back",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
+},
+"expected": "F172",
+"stimulus": "F171",
+"user_result": "F173"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F178",
+"test": "The reports pages name every level of the organisation > when the owners cannot be loaded; while the owners are on their way",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
+},
+"expected": "F176",
+"stimulus": "F175",
+"user_result": "F177"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F182",
+"test": "The warning before all data is deleted names every level of the organisation",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
+},
+"expected": "F180",
+"stimulus": "F179",
+"user_result": "F181"
+},
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F186",
+"test": "The warnings before demo data replaces everything name every level of the organisation",
+"test_path": "Lighthouse.Frontend/src/pages/Overview/TextsAboutEveryLevel.test.tsx"
+},
+"expected": "F184",
+"stimulus": "F183",
+"user_result": "F185"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "NotTested",
+"owner": "crafter",
+"reason": "F190"
+},
+"expected": "F188",
+"stimulus": "F187",
+"user_result": "F189"
+}
 ]
 },
 "counters": {
 "D": 4,
 "E": 6,
-"F": 150,
+"F": 190,
 "K": 6,
 "L": 1,
 "P": 5,
@@ -779,6 +929,18 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Frontend/src/unitWords.offenders.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/reports/all/useBulkCreation.tsx"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/hooks/useWords.ts"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/Levels/wordsOfLevel.ts"
 }
 ],
 "verification": [
@@ -819,7 +981,10 @@
 "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterBacktestIntegrationTest.cs",
 "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/ForecastFilterTeamForecastIntegrationTest.cs",
 "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/ConnectionListAndDeletionOverGraphQlTest.cs",
-"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs"
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ThroughputIsAValueOfItsOwnArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraOriginalNamesRefusedListTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/UpperUnitUpdaterTest.cs"
 ],
 "targets": [
 {
@@ -869,6 +1034,10 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Modules/Forecasting/Application/ForecastFilterRuleService.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraReadException.cs"
 }
 ],
 "verification": [
@@ -1087,10 +1256,50 @@
 "F149": "The line uses the organisation's word for the unit of the second level; guard, green before and after.",
 "F15": "Unit words of a level are the level's own; levels 1 and 2 fall back to the Terminology; a higher level that is not read has no words. Item words follow the same rule. Words of every level: plural joined with 'and', singular with 'or' or 'and', leaf unit first, none while the levels are not read; one level gives just that level. Counted units read '3 Teams, 2 Portfolios and 1 Strategy', levels with 0 left out. Ids 1 and 2 are places 1 and 2.",
 "F150": "The note names the unit that kept the item.",
+"F151": "Show update all as a premium and as a free user, with three levels, one level and levels not read",
+"F152": "Button, tooltip and hint name every level; one level names only it; levels not read give Update All",
+"F153": "The reader knows update all covers every level",
+"F154": "the hint at one level is built apart from the button and names a second level",
+"F155": "Open the overview with no access, with three levels and with levels not read",
+"F156": "The notice lists every level in lower case; levels not read say anything here",
+"F157": "The reader learns what they cannot see",
+"F158": "at one level the notice is a typed sentence of its own",
+"F159": "Open the overview with a lowest-level unit and none above, with three levels and with levels not read",
 "F16": "useLevelItemWords stays as a thin adapter over the pure rules for untouched callers, which keep the Feature term while a higher level is not read; a touched caller moves to useWords. useSizeWords and ItemSizeWord stay as part of the entry point; useDeliveryItemWords stays as the Delivery's loading and failure state and asks useWords; useItemWordsOfUnit, levelsSentence and freeLimitSentence stay.",
+"F160": "Step 3 uses the level's own plural and the agreed wording",
+"F161": "The next step reads correctly",
+"F162": "step 3 waits for the levels while they load; the step is hidden then by recorded decision",
+"F163": "Open the access page and turn on view-all, with three levels and with levels not read",
+"F164": "The rule label and the question name every level; levels not read say All Units and everything",
+"F165": "The reader knows how far the access reaches",
+"F166": "at one level the label is built apart and names a second level",
+"F167": "Open Reports with no report and no unit of the reader's own, with three levels, one level and levels not read",
+"F168": "Empty text and the held-back Create reason name every level; one level only it; levels not read say Unit",
+"F169": "The reader knows where reports are made and why they cannot",
 "F17": "D3: a text about several levels lists every level in the organisation's own words; with one level it names just that level.",
+"F170": "the empty text at one level names a second level",
+"F171": "Pick a report on a unit the reader does not run, with three levels and levels not read",
+"F172": "The Remove reason names every level; levels not read say Unit",
+"F173": "The reader knows why Remove is held back",
+"F174": "at one level the reason is typed apart",
+"F175": "Walk to the owner step while roles cannot be loaded, with three levels and levels not read, and while levels are on their way",
+"F176": "Loading and failure texts name every level, or say Units while levels are not read",
+"F177": "The reader knows what is loading or failed",
+"F178": "the loading label keeps two levels once three are read",
+"F179": "Ask to clear the database, with three levels, one level and levels not read",
 "F18": "D4: a backend text a user reads needs no unit word; logs, API documentation and developer errors stay.",
+"F180": "The warning lists every level, only the one level, or no unit word",
+"F181": "The reader knows what will be deleted",
+"F182": "the list is capitalised only for other plurals than the ones given",
+"F183": "Open demo data and ask to load a scenario, with three levels and levels not read",
+"F184": "Both warnings list every level, or say all existing data",
+"F185": "The reader knows what will be replaced",
+"F186": "at one level the warning is typed apart",
+"F187": "Owners still loading after three levels were read",
+"F188": "The label names every level",
+"F189": "The reader knows what is loading",
 "F19": "D6: texts about a tracker's own thing ('Linear Team'), API key scope names, demo names and phrases such as 'valuable for your team' stay.",
+"F190": "The Reports page keeps Create reports disabled until roles arrive, and levels already read are not loading, so the public page cannot show this state",
 "F2": "Every text names units and items with the words of the level it speaks about, on every level",
 "F20": "D7: the agreed texts are built as sketched; wording the code forces to change follows the same style and is listed at the hold.",
 "F21": "D8: while the levels load or cannot be read, texts about the two lowest levels show their words at once, a text about a higher level leaves the unit word out, and a list says 'Update All'. No page waits and no wrong word shows. Only words change, no layout.",

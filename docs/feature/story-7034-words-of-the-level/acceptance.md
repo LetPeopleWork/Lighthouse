@@ -522,6 +522,340 @@ None.
 
 None.
 
+### S3
+
+##### Covers
+
+P2
+
+P3
+
+```text
+Show update all as a premium and as a free user, with three levels, one level and levels not read
+```
+
+```text
+Button, tooltip and hint name every level; one level names only it; levels not read give Update All
+```
+
+```text
+The reader knows update all covers every level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
+
+Update all names every level of the organisation
+
+```text
+the hint at one level is built apart from the button and names a second level
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P3
+
+```text
+Open the overview with no access, with three levels and with levels not read
+```
+
+```text
+The notice lists every level in lower case; levels not read say anything here
+```
+
+```text
+The reader learns what they cannot see
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
+
+The overview without access names every level of the organisation
+
+```text
+at one level the notice is a typed sentence of its own
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P3
+
+```text
+Open the overview with a lowest-level unit and none above, with three levels and with levels not read
+```
+
+```text
+Step 3 uses the level's own plural and the agreed wording
+```
+
+```text
+The next step reads correctly
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
+
+The onboarding step above the leaf units words its level
+
+```text
+step 3 waits for the levels while they load; the step is hidden then by recorded decision
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P3
+
+```text
+Open the access page and turn on view-all, with three levels and with levels not read
+```
+
+```text
+The rule label and the question name every level; levels not read say All Units and everything
+```
+
+```text
+The reader knows how far the access reaches
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
+
+The access page names every level of the organisation
+
+```text
+at one level the label is built apart and names a second level
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P3
+
+```text
+Open Reports with no report and no unit of the reader's own, with three levels, one level and levels not read
+```
+
+```text
+Empty text and the held-back Create reason name every level; one level only it; levels not read say Unit
+```
+
+```text
+The reader knows where reports are made and why they cannot
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
+
+The reports pages name every level of the organisation \> with no report and no unit of the reader\'s own\; names only the one level there is
+
+```text
+the empty text at one level names a second level
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P3
+
+```text
+Pick a report on a unit the reader does not run, with three levels and levels not read
+```
+
+```text
+The Remove reason names every level; levels not read say Unit
+```
+
+```text
+The reader knows why Remove is held back
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
+
+The reports pages name every level of the organisation \> when Remove is held back
+
+```text
+at one level the reason is typed apart
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P3
+
+```text
+Walk to the owner step while roles cannot be loaded, with three levels and levels not read, and while levels are on their way
+```
+
+```text
+Loading and failure texts name every level, or say Units while levels are not read
+```
+
+```text
+The reader knows what is loading or failed
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
+
+The reports pages name every level of the organisation \> when the owners cannot be loaded\; while the owners are on their way
+
+```text
+the loading label keeps two levels once three are read
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P3
+
+```text
+Ask to clear the database, with three levels, one level and levels not read
+```
+
+```text
+The warning lists every level, only the one level, or no unit word
+```
+
+```text
+The reader knows what will be deleted
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
+
+The warning before all data is deleted names every level of the organisation
+
+```text
+the list is capitalised only for other plurals than the ones given
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+P3
+
+```text
+Open demo data and ask to load a scenario, with three levels and levels not read
+```
+
+```text
+Both warnings list every level, or say all existing data
+```
+
+```text
+The reader knows what will be replaced
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
+
+The warnings before demo data replaces everything name every level of the organisation
+
+```text
+at one level the warning is typed apart
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Owners still loading after three levels were read
+```
+
+```text
+The label names every level
+```
+
+```text
+The reader knows what is loading
+```
+
+##### Disposition
+
+NotTested
+
+```text
+The Reports page keeps Create reports disabled until roles arrive, and levels already read are not loading, so the public page cannot show this state
+```
+
+crafter
+
 ## Expectations
 
 ### Rows
