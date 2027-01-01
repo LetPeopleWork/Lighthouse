@@ -35,6 +35,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
     {
         private const int MaxChunkSize = 200;
 
+        // Azure DevOps refuses to answer more revisions at once, and answers no more than this when not told a number.
+        private const int MostRevisionsPerRequest = 200;
+
         private static readonly string[] TheChangeStampOnly = [AzureDevOpsFieldNames.ChangedDate];
 
         private static readonly string[] TheChangeStampAndTheParent = [AzureDevOpsFieldNames.ChangedDate, AzureDevOpsFieldNames.Parent];
@@ -1292,7 +1295,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
         /// to know is to download every revision it has. Four separate questions are answered off this one
         /// list - started, closed, last re-entry into To Do, and the transitions to sync - and asking the
         /// tracker separately for each got four identical answers at four times the price, on every item of
-        /// every refresh.
+        /// every refresh. It is also the only place that reads revisions: one request answers only the first
+        /// part of a long history and does not say that more follows, so whatever needs the history comes here.
         /// </summary>
         private async Task<List<AdoWorkItem>> RevisionsOfWorkItem(
             UnitOnItsConnection workItemQueryOwner, int? workItemId, CancellationToken cancellationToken)
@@ -1303,11 +1307,22 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
             }
 
             var witClient = await GetWorkItemTrackingHttpClientAsync(workItemQueryOwner.Connection);
+            var revisions = new List<AdoWorkItem>();
+            List<AdoWorkItem> page;
 
-            return await ExecuteWithThrottle(
-                witClient.BaseAddress!.ToString(),
-                () => witClient.GetRevisionsAsync(workItemId.Value, cancellationToken: cancellationToken),
-                cancellationToken);
+            do
+            {
+                var alreadyRead = revisions.Count;
+                page = await ExecuteWithThrottle(
+                    witClient.BaseAddress!.ToString(),
+                    () => witClient.GetRevisionsAsync(workItemId.Value, top: MostRevisionsPerRequest, skip: alreadyRead, cancellationToken: cancellationToken),
+                    cancellationToken);
+
+                revisions.AddRange(page);
+            }
+            while (page.Count == MostRevisionsPerRequest);
+
+            return revisions;
         }
 
         private static IReadOnlyList<WorkItemStateTransition> SyncedTransitionsFrom(
@@ -1336,17 +1351,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
 
                 previousState = result.state;
             }
-        }
-
-        internal static async Task<IReadOnlyList<WorkItemStateTransition>> GetAllStateTransitionsThrottled(
-            WorkItemTrackingHttpClient witClient, int workItemId, CancellationToken cancellationToken)
-        {
-            var revisions = await ExecuteWithThrottle(
-                witClient.BaseAddress!.ToString(),
-                () => witClient.GetRevisionsAsync(workItemId, cancellationToken: cancellationToken),
-                cancellationToken);
-
-            return StateTransitionsIn(revisions);
         }
 
         /// <summary>

@@ -47,7 +47,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("FetchFingerprintParentSourcesTest", "Domain"),
             ("FetchFingerprintPinnedDigestTest", "Domain"),
             ("FetchFingerprintAcrossTheConnectionDefaultsUpgradeTest", "Domain"),
-            ("JiraReadingVersionFingerprintTest", "Domain"),
+            ("ReadingVersionFingerprintTest", "Domain"),
             ("SyncModeResolverTest", "Domain"),
             ("DependencyCycleDetectorTest", "Domain"),
             ("DependencyHonourPolicyTest", "Domain"),

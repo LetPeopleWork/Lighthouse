@@ -21,7 +21,7 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
         /// <summary>
         /// The registered properties that live on the connection rather than on a Team or Portfolio, and so
         /// change for every owner on the connection at once. <see cref="ForConnection"/> renders these, plus the
-        /// Jira reading version for a Jira connection.
+        /// reading version of a tracker that has one.
         /// Declared first because static initialisers run top to bottom and the full list below includes it.
         /// </summary>
         public static IReadOnlyCollection<string> ConnectionScopedProperties { get; } =
@@ -121,13 +121,16 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
         /// <remarks>
         /// Rendered, not digested, and joined with the same separator <see cref="For"/> uses between its
         /// properties: <see cref="For"/> splices this answer in where the two properties used to sit, so a
-        /// fingerprint already stored keeps matching after an upgrade. A Jira connection is the one deliberate
-        /// exception: its reading version changes every Jira fingerprint once, so each Jira owner is re-read.
+        /// fingerprint already stored keeps matching after an upgrade. A tracker with a reading version is the
+        /// deliberate exception: a new version changes each fingerprint on that tracker once, so each owner is re-read.
         /// </remarks>
         public static string ForConnection(WorkTrackingSystemConnection? connection)
-            => connection?.WorkTrackingSystem == WorkTrackingSystems.Jira
-                ? string.Join(BetweenProperties, RenderedWithoutReadingVersion(connection), JiraReadingVersion)
-                : RenderedWithoutReadingVersion(connection);
+            => connection?.WorkTrackingSystem switch
+            {
+                WorkTrackingSystems.Jira => string.Join(BetweenProperties, RenderedWithoutReadingVersion(connection), JiraReadingVersion),
+                WorkTrackingSystems.AzureDevOps => string.Join(BetweenProperties, RenderedWithoutReadingVersion(connection), AzureDevOpsReadingVersion),
+                _ => RenderedWithoutReadingVersion(connection),
+            };
 
         private static string RenderedWithoutReadingVersion(WorkTrackingSystemConnection? connection)
             => string.Join(
@@ -142,6 +145,13 @@ namespace Lighthouse.Backend.Modules.WorkItems.Domain
         /// only to force such a re-read again.
         /// </summary>
         private const string JiraReadingVersion = "parent-sources-2";
+
+        /// <summary>
+        /// Only the first 200 revisions of an item used to be read, so an item with a longer history is stored with
+        /// wrong dates and missing moves, and nothing stored tells which ones. The marker gives every Azure DevOps
+        /// owner one full refresh. Raise it only to force such a re-read again.
+        /// </summary>
+        private const string AzureDevOpsReadingVersion = "whole-history-1";
 
         private const string Absent = "-";
 

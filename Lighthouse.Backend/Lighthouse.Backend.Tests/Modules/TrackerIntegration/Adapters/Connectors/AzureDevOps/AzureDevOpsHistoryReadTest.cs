@@ -82,6 +82,40 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             }
         }
 
+        [TestCase(MostRevisionsPerRequest, 2)]
+        [TestCase(2 * MostRevisionsPerRequest + 1, 3)]
+        public async Task GetWorkItemsForTeam_AnItemChangedMoreOftenThanOneRequestAnswers_IsDatedByItsWholeHistory(int revisions, int requests)
+        {
+            var (subject, team, ado) = AnAzureDevOpsThatHolds(TheOnlyItem);
+            ado.StateOfEveryItem = "Closed";
+            ado.StateHistoryOfEveryItem = EditedInNewUntilItsLastTwoRevisions(revisions);
+
+            var workItem = (await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None)).Single();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(workItem.StartedDate, Is.EqualTo(WhenItStarted));
+                Assert.That(workItem.ClosedDate, Is.EqualTo(WhenItClosed));
+                Assert.That(workItem.SyncedTransitions.Select(move => (move.FromState, move.ToState, move.TransitionedAt)), Is.EqualTo(new[]
+                {
+                    ("New", "Active", WhenItStarted),
+                    ("Active", "Closed", WhenItClosed),
+                }), "An edit that keeps the state is not a move, and no page may be lost, repeated or read out of order.");
+                Assert.That(ado.RevisionReads, Has.Count.EqualTo(requests));
+            }
+        }
+
         private static readonly int[] TheOnlyItem = [1];
+
+        private static readonly DateTime WhenItStarted = new(2026, 8, 3, 9, 0, 0, DateTimeKind.Utc);
+
+        private static readonly DateTime WhenItClosed = new(2026, 8, 5, 14, 30, 0, DateTimeKind.Utc);
+
+        private static List<(string State, DateTime ChangedDate)> EditedInNewUntilItsLastTwoRevisions(int revisions) =>
+        [
+            .. Enumerable.Range(0, revisions - 2).Select(edit => ("New", new DateTime(2026, 7, 1, 8, 0, 0, DateTimeKind.Utc).AddMinutes(edit))),
+            ("Active", WhenItStarted),
+            ("Closed", WhenItClosed),
+        ];
     }
 }

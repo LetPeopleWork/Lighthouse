@@ -3,12 +3,9 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.AzureDev
 using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
-using Microsoft.TeamFoundation.WorkItemTracking.WebApi;
 using Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models;
-using Microsoft.VisualStudio.Services.Common;
 using Moq;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application;
-using AdoWorkItem = Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models.WorkItem;
 
 namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.AzureDevOps
 {
@@ -1092,91 +1089,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
             Assert.That(ado.WiqlQueries, Has.Some.Contains($"[{AzureDevOpsFieldNames.ClosedDate}] >= '{expectedCutoffDay}'"));
-        }
-    }
-
-    public class AzureDevOpsStateTransitionParserTest
-    {
-        [Test]
-        public async Task GetAllStateTransitions_RevisionsWithThreeStateChanges_ReturnsAllTransitions()
-        {
-            var newDate = new DateTime(2025, 4, 24, 8, 0, 0, DateTimeKind.Utc);
-            var activeDate = new DateTime(2025, 4, 24, 9, 0, 0, DateTimeKind.Utc);
-            var resolvedDate = new DateTime(2025, 4, 24, 10, 0, 0, DateTimeKind.Utc);
-            var closedDate = new DateTime(2025, 4, 24, 11, 0, 0, DateTimeKind.Utc);
-
-            var witClient = CreateWitClientReturningRevisions(
-                CreateRevision("New", newDate),
-                CreateRevision("Active", activeDate),
-                CreateRevision("Resolved", resolvedDate),
-                CreateRevision("Closed", closedDate));
-
-            var transitions = await AzureDevOpsWorkTrackingConnector.GetAllStateTransitionsThrottled(witClient, 42, CancellationToken.None);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(transitions.Select(t => (t.FromState, t.ToState)), Is.EqualTo(new[]
-                {
-                    ("New", "Active"),
-                    ("Active", "Resolved"),
-                    ("Resolved", "Closed"),
-                }));
-
-                Assert.That(transitions[^1].ToState, Is.EqualTo("Closed"));
-                Assert.That(transitions[^1].TransitionedAt.Date, Is.EqualTo(closedDate.Date));
-            }
-        }
-
-        [Test]
-        public async Task GetAllStateTransitions_RevisionsThatResavedTheSameState_CountsOneMove()
-        {
-            var witClient = CreateWitClientReturningRevisions(
-                CreateRevision("New", new DateTime(2025, 4, 24, 8, 0, 0, DateTimeKind.Utc)),
-                CreateRevision("Active", new DateTime(2025, 4, 24, 9, 0, 0, DateTimeKind.Utc)),
-                CreateRevision("Active", new DateTime(2025, 4, 24, 10, 0, 0, DateTimeKind.Utc)),
-                CreateRevision("Active", new DateTime(2025, 4, 24, 11, 0, 0, DateTimeKind.Utc)));
-
-            var transitions = await AzureDevOpsWorkTrackingConnector.GetAllStateTransitionsThrottled(witClient, 42, CancellationToken.None);
-
-            Assert.That(transitions.Select(t => (t.FromState, t.ToState)), Is.EqualTo(new[] { ("New", "Active") }),
-                "Editing a field writes a revision without moving the item. Counting those as moves gives an "
-                + "item a transition history it never had, and every duration measured between two of them.");
-        }
-
-        [Test]
-        public async Task GetAllStateTransitions_TrackerDatesThatCarryNoZone_ComeBackAsInstants()
-        {
-            var witClient = CreateWitClientReturningRevisions(
-                CreateRevision("New", new DateTime(2025, 4, 24, 8, 0, 0, DateTimeKind.Unspecified)),
-                CreateRevision("Active", new DateTime(2025, 4, 24, 9, 0, 0, DateTimeKind.Unspecified)));
-
-            var transitions = await AzureDevOpsWorkTrackingConnector.GetAllStateTransitionsThrottled(witClient, 42, CancellationToken.None);
-
-            Assert.That(transitions[0].TransitionedAt.Kind, Is.EqualTo(DateTimeKind.Utc),
-                "A transition stored without a zone is reduced to a calendar day in whatever zone the host "
-                + "runs in, which is how a duration lands a day out on one machine and not another.");
-        }
-
-        private static WorkItemTrackingHttpClient CreateWitClientReturningRevisions(params AdoWorkItem[] revisions)
-        {
-            var witClientMock = new Mock<WorkItemTrackingHttpClient>(new Uri("https://dev.azure.com/lighthouse-test"), new VssCredentials());
-            witClientMock
-                .Setup(c => c.GetRevisionsAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<WorkItemExpand?>(), It.IsAny<object>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(revisions.ToList());
-
-            return witClientMock.Object;
-        }
-
-        private static AdoWorkItem CreateRevision(string state, DateTime changedDate)
-        {
-            return new AdoWorkItem
-            {
-                Fields = new Dictionary<string, object>
-                {
-                    [AzureDevOpsFieldNames.State] = state,
-                    [AzureDevOpsFieldNames.ChangedDate] = changedDate,
-                },
-            };
         }
     }
 }

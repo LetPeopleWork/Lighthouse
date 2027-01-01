@@ -28,8 +28,8 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
     /// <summary>
     /// An Azure DevOps organisation that holds a fixed set of ids: every WIQL answers with all of them,
-    /// every payload read answers for the ids it was given, and every revision read answers with the same
-    /// three state changes. What is worth asserting is not what comes back but what was asked for, so every
+    /// every payload read answers for the ids it was given, and every revision read answers with one page of
+    /// the same history. What is worth asserting is not what comes back but what was asked for, so every
     /// request is recorded.
     ///
     /// Each round trip can also be told to fail, because the whole-query fetch has to tell "the query
@@ -44,6 +44,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
     internal sealed class AzureDevOpsOrganisation
     {
         internal const string TheTeamsFilter = "[System.TeamProject] = 'TestProject'";
+
+        /// <summary>What the real service gives for one request, whether or not the request names a number.</summary>
+        internal const int MostRevisionsPerRequest = 200;
 
         internal static readonly DateTime WhenTheTrackerSaysItLastChanged = new(2026, 8, 5, 14, 30, 0, DateTimeKind.Utc);
 
@@ -109,12 +112,12 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
             clientMock
                 .Setup(client => client.GetRevisionsAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<WorkItemExpand?>(), It.IsAny<object>(), It.IsAny<CancellationToken>()))
-                .Returns((int id, int? _, int? _, WorkItemExpand? _, object _, CancellationToken cancellationToken) =>
+                .Returns((int id, int? top, int? skip, WorkItemExpand? _, object _, CancellationToken cancellationToken) =>
                 {
                     RevisionReads.Add(id);
                     cancellationToken.ThrowIfCancellationRequested();
                     OnRequest?.Invoke();
-                    return Task.FromResult(TheRevisionsOf(id));
+                    return Task.FromResult(OnePageOf(TheRevisionsOf(id), top, skip));
                 });
 
             Client = clientMock.Object;
@@ -383,6 +386,11 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         [
             .. StateHistoryOfEveryItem.Select(entry => ARevision(id, entry.State, DateTime.SpecifyKind(entry.ChangedDate, DateTimeKind.Unspecified))),
         ];
+
+        private static List<AdoWorkItem> OnePageOf(List<AdoWorkItem> revisions, int? top, int? skip)
+            => top > MostRevisionsPerRequest
+                ? throw new VssServiceException($"The value {top} of $top is above the {MostRevisionsPerRequest} the service allows.")
+                : [.. revisions.Skip(skip ?? 0).Take(top ?? MostRevisionsPerRequest)];
 
         private static AdoWorkItem ARevision(int id, string state, DateTime changedDate) => new()
         {

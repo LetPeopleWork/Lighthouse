@@ -17,7 +17,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
     /// silent, and batching must not quietly drop that. Neither the acceptance scenarios (which stop at
     /// <c>IWorkTrackingConnector</c>) nor the live fixture (which has no second identity to watch a
     /// notification arrive) can see the flag — so it is asserted where it is actually passed, by
-    /// intercepting the SDK client. Precedent: <c>GetAllStateTransitionsThrottled</c>.
+    /// intercepting the SDK client.
     /// </summary>
     [TestFixture]
     [Category("epic-5500-quiet-writeback")]

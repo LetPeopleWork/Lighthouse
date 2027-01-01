@@ -35,12 +35,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         /// </summary>
         private static readonly int[] ATeamWorthOfItems = [.. Enumerable.Range(1, 50)];
 
-        /// <summary>
-        /// Two per item: one to date the move into Doing, one to rebuild the synced transitions. An item
-        /// that is done costs four, so this is the floor rather than the figure.
-        /// </summary>
-        private const int WhatReadingEveryItemsHistoryCosts = 100;
-
         private const int TheRevisionReadTheCancelArrivesOn = 3;
 
         [Test]
@@ -126,8 +120,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
         /// <summary>
         /// The batch loop is not where an Azure DevOps refresh spends its time. Rebuilding one item's state
-        /// transitions costs a revision read per item - up to four for an item that is done - so a team of
-        /// any size pays far more round trips here than in the ten batch reads that fetched it. A cancel
+        /// transitions costs at least one revision read per item, so a team of any size pays far more round
+        /// trips here than in the batch reads that fetched it. A cancel
         /// the conversion ignores is a Cancel button that stops almost none of the work.
         /// </summary>
         [Test]
@@ -153,12 +147,37 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 Assert.That(
                     ado.RevisionReads,
                     Has.Count.GreaterThan(0)
-                        .And.Count.LessThan(WhatReadingEveryItemsHistoryCosts / 2),
+                        .And.Count.LessThan(ATeamWorthOfItems.Length),
                     "Both ends carry a claim. Above: the walk reached the history phase before it stopped, so "
                     + "a refresh that died in the batch reads cannot pass this wearing the same number. Below: "
                     + "a conversion that ignores the token reads every item's history anyway, which is the bulk "
                     + "of the refresh an operator just cancelled. The upper bound is loose on purpose - the walk "
                     + "is eight items wide, so reads already in flight when the cancel lands still finish.");
+            }
+        }
+
+        [Test]
+        public void GetWorkItemsForTeam_CancelledWhileItReadsALongHistory_AsksForNoFurtherPage()
+        {
+            using var stopOnTheFirstPage = new CancellationTokenSource();
+
+            var (subject, team, ado) = AnAzureDevOpsThatHolds(1);
+            ado.StateHistoryOfEveryItem = [.. Enumerable.Repeat(("New", WhenTheTrackerSaysItLastChanged), 2 * MostRevisionsPerRequest)];
+            ado.OnRequest = () =>
+            {
+                if (ado.RevisionReads.Count == 1)
+                {
+                    stopOnTheFirstPage.Cancel();
+                }
+            };
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(
+                    async () => await subject.GetWorkItemsForTeam(team.OnItsConnection(), stopOnTheFirstPage.Token),
+                    Throws.InstanceOf<OperationCanceledException>());
+
+                Assert.That(ado.RevisionReads, Has.Count.EqualTo(1));
             }
         }
 
