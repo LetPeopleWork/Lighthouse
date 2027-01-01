@@ -18,7 +18,16 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
         public IReadOnlyList<WorkTrackingSystems> All { get; } = [.. Enum.GetValues<WorkTrackingSystems>().Where(tracker => IsOffered(tracker, configuration, platform))];
 
         public string? RefusalOf(WorkTrackingSystems tracker)
-            => All.Contains(tracker) ? null : $"{Hidden[tracker].Name} is not available on this server.";
+        {
+            if (All.Contains(tracker))
+            {
+                return null;
+            }
+
+            return Hidden.TryGetValue(tracker, out var hidden)
+                ? $"{hidden.Name} is not available on this server."
+                : $"There is no tracker {tracker}. Use one of these: {string.Join(", ", All)}.";
+        }
 
         private static bool IsOffered(WorkTrackingSystems tracker, IConfiguration configuration, IPlatformService platform)
             => !Hidden.TryGetValue(tracker, out var hidden) || platform.IsDevEnvironment || configuration.GetValue<bool>(hidden.Setting);

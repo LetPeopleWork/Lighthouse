@@ -27,5 +27,13 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
             Assert.That(trackers.RefusalOf(WorkTrackingSystems.KanbanAsCode), Is.EqualTo(offered ? null : "Kanban as Code is not available on this server."));
             Assert.That(FinishedTrackers.Select(trackers.RefusalOf), Is.All.Null);
         }
+
+        [Test]
+        public void ANumberThatIsNoTracker_IsRefusedWithTheTrackersToChooseFrom()
+        {
+            var trackers = new OfferedTrackers(new ConfigurationBuilder().Build(), Mock.Of<IPlatformService>());
+
+            Assert.That(trackers.RefusalOf((WorkTrackingSystems)99), Is.EqualTo("There is no tracker 99. Use one of these: AzureDevOps, Jira, Linear, Csv, ServiceNow."));
+        }
     }
 }
