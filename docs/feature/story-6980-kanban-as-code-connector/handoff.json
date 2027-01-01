@@ -1396,7 +1396,7 @@
 "C": 6,
 "D": 12,
 "E": 20,
-"F": 1006,
+"F": 1031,
 "K": 10,
 "L": 12,
 "N": 25,
@@ -5022,18 +5022,41 @@
 "verdict": "met"
 },
 "E16": {
+"observations": [
+"F1008"
+],
+"verdict": "met"
+},
+"E17": {
+"observations": [
+"F1009"
+],
+"verdict": "met"
+},
+"E18": {
 "class": "observation_gap",
 "observations": [
-"F966"
+"F1010"
 ],
 "verdict": "unmet"
 },
-"E3": {
-"class": "observation_gap",
+"E19": {
 "observations": [
-"F961"
+"F1011"
 ],
-"verdict": "unmet"
+"verdict": "met"
+},
+"E20": {
+"observations": [
+"F1012"
+],
+"verdict": "met"
+},
+"E3": {
+"observations": [
+"F1007"
+],
+"verdict": "met"
 },
 "E4": {
 "observations": [
@@ -5224,7 +5247,15 @@
 ],
 "text": "F1005"
 }
-]
+],
+"waivers": {
+"E18": {
+"by": "F1028",
+"coverage": "F1031",
+"reason": "F1030",
+"waived_at": "F1029"
+}
+}
 },
 "facts": {
 "F1": "As a Lighthouse user who keeps work as cards in git, I connect the repository and see the same metrics and forecasts as with any other tracker. Works with any git URL, with an optional token. A unit on the lowest level shows its cards with cycle time, throughput, age and WIP. Units on higher levels show their items, linked through the parent. I see which cards could not be read, and why. For our own items, Lighthouse shows the same numbers from ADO and from the cards, or the difference is explained. Read-only.",
@@ -5237,8 +5268,33 @@
 "F1004": "How long the share lasts, reads that run at the same moment, and several connections with different tokens are only partly seen.",
 "F1005": "A newer commit is always noticed: a refresh made right after a push, also within minutes of an earlier read, shows the new, changed and deleted cards of that commit.",
 "F1006": "Force-pushed or rewound branches, and hosts that report a new commit late, are not seen.",
+"F1007": "R2 workflow topic: 1.1 s after opening Select Workflow (host holds answers 8 s) a spinner, no list, Confirm disabled; then the list. Chosen file shows To Do Backlog,Next,Parked / Doing Build,Review / Done Done; unit settings hold exactly these (screen and REST).",
+"F1008": "R2 hidden topic: setting off: tracker absent in app, GraphQL, REST; check and create refused. Connection without token and connection with token test HEALTHY and open in the app; the token one shows Access, Repository URL, Branch, Access token (empty); name and branch changed and saved without re-entering the token, held after reopening, token STORED, test HEALTHY (check made over GraphQL; host saw the token). Unit picker and refresh work.",
+"F1009": "R2 refused topic: plain cause on the form for not found/no or wrong token/403, no workflow file, broken workflow file with name and reason, missing branch, unreachable, 429, 500, bad address, token over http; picker shows the same with Retry. A SHA-256 repository is accepted, offers stories/workflow.md and its unit holds all 8 cards with the expected dates.",
 "F101": "A closed list of answers a host can give",
+"F1010": "R2 memory topic refresh: repository with 5 MB picture and 65 MB history (301 commits): first refresh after restart 35,482 bytes, all 300 cards. No byte count of choosing a workflow file on this repository was shown; no topic opens the picker against a repository with large files or long history.",
+"F1011": "R2 memory topic sharing: unchanged refresh and a second unit's refresh each one 431-byte question, no download, 300 cards. A connection with a wrong token at the address just read with the right one: check refused, test UNREACHABLE, picker refused, refresh FAILED, no cards.",
+"F1012": "R2 memory topic newer commit: 1.8 s after a commit adding SHOP-301, changing SHOP-2 and deleting SHOP-3, a refresh shows all three changes (one new download of 35,392 bytes).",
+"F1013": "Gap: E18 choosing a workflow file in a large repository",
+"F1014": "Only the refresh was measured on the repository with large files and long history",
+"F1015": "memory topic opens Select Workflow against that repository after a restart and prints the bytes, or the owner waives",
+"F1016": "card-repositories-show memory",
+"F1017": "A user sets it and still sees older finished items (decision D60, not said in the app)",
+"F1018": "Hide the field or say it is not used",
+"F1019": "unit Settings",
+"F1020": "Designed so, but the user checks the token although the server redirects away from https",
+"F1021": "Say the server redirects to an address without https",
+"F1022": "Refresh History shows failed reads only as a lower success rate",
+"F1023": "The reason is only in the Activity panel and log",
+"F1024": "Not exercised: silent host and read time limit, emptied cards folder, git server without filter, unreadable card or missing parent on a level above",
+"F1025": "Slice stimuli name them, no topic does them",
+"F1026": "Add to the command or rely on host tests",
+"F1027": "After Create the header reads Last Updated on 1/1/1; one reason repeats the unknown state twice; connection list shows type KanbanAsCode",
+"F1028": "Benjamin Huser-Berta",
+"F1029": "2027-01-01T16:03:50Z",
 "F103": "setting on",
+"F1030": "The maintainer waived the missing measurement on 2027-01-01, asked with the options to waive it or to measure it first: the download size for picking a workflow file on a very large repository was not measured",
+"F1031": "The refresh of the same repository was measured: about 35 KB with a picture of 5 MB and 65 MB of history, all 300 cards shown. The picker reads the repository with the same code.",
 "F104": "setting off",
 "F105": "setting missing in development",
 "F106": "setting missing elsewhere",
@@ -6067,34 +6123,15 @@
 "F968": "unreadable topic: Refresh History says '4 cards could not be read: ...' then '7 cards could not be read: ...' naming each ID/file with its reason; stored SHOP-3 and SHOP-5 kept, other cards load and change; with a header-less file present a deleted SHOP-1 is kept, and leaves after the file is removed. No sentence when all readable. Only a lowest-level unit was tried.",
 "F969": "same-numbers topic: eight items as cards and as a CSV file with hand-written dates give identical items, throughput, WIP, ages, cycle times, percentiles and daily WIP (difference: none). No Azure DevOps history was compared.",
 "F97": "redirect on the second request",
-"F971": "E2 and E14 are out of date",
-"F972": "feature-delta D47/D49/D51/D55: SHA-256 repositories are now read and there is no 'Keep a local copy' checkbox; the product does exactly that. E14 also asks that only new data is fetched; after a new commit all Markdown is fetched again, as D49 describes",
-"F973": "Correct or remove the two rows; P9 then needs a row of its own",
-"F974": "docs/feature/epic-6427-kanban-as-code/feature-delta.md",
-"F975": "Gaps: E3 loading spinner and E16 access token field with the setting off were not captured",
-"F976": "No declared topic shows the picker while loading, or a token connection with the setting off",
-"F977": "Add both captures to card-repositories-show, or the owner waives",
-"F978": "card-repositories-show workflow, hidden",
-"F979": "Not exercised: silent host and read time limit, emptied cards folder, git server without filter, unreadable card and missing parent on a level above",
 "F98": "http with a token",
-"F980": "Named in slice stimuli S1, S2, S3, S5 but no declared topic does them",
-"F981": "Add them to the command or rely on the host's tests",
 "F982": "card-repositories-show",
 "F983": "Closed Items Cutoff is offered on a card unit and has no effect",
-"F984": "A user sets it and still sees older finished items; Azure DevOps would leave them out (D60 decision, not explained in the app)",
-"F985": "Hide the field or say it is not used, as for Work Item Types",
-"F986": "unit Settings, Closed Items Cutoff",
 "F987": "Redirect to http is reported as not found or no access",
-"F988": "User checks the token although the address moved; the https redirect case names the new address",
-"F989": "Say that the server redirects to an address without https",
 "F99": "user name in the address",
 "F990": "connection check, refresh",
-"F991": "Refresh History shows a lower success rate for failed reads but no reason",
-"F992": "Reason is only in the Activity panel and log",
 "F993": "Show the reason in the history if wanted",
 "F994": "unit Refresh History",
 "F995": "Minor wording",
-"F996": "Right after Create the header reads Last Updated on 1/1/1; one unreadable reason repeats itself (unknown state orbit, a move to the unknown state orbit); connection list shows type KanbanAsCode",
 "F997": "Polish",
 "F998": "metrics header, refresh history, connection list",
 "F999": "When a repository cannot be used, the connection check or the workflow picker says why in plain words that name the cause: the repository is not found or the token has no access, the named branch does not exist, the server cannot be reached or answers with an error, there is no workflow file, or a workflow file cannot be used (with its name and the reason). No generic or technical error takes their place. A repository in git's SHA-256 format is not a reason for refusal: it is read."
@@ -6102,46 +6139,40 @@
 "outside": {
 "notes": [
 {
-"how": "F973",
-"locator": "F974",
-"what": "F971",
-"why": "F972"
+"how": "F1015",
+"locator": "F1016",
+"what": "F1013",
+"why": "F1014"
 },
 {
-"how": "F977",
-"locator": "F978",
-"what": "F975",
-"why": "F976"
-},
-{
-"how": "F981",
-"locator": "F982",
-"what": "F979",
-"why": "F980"
-},
-{
-"how": "F985",
-"locator": "F986",
+"how": "F1018",
+"locator": "F1019",
 "what": "F983",
-"why": "F984"
+"why": "F1017"
 },
 {
-"how": "F989",
+"how": "F1021",
 "locator": "F990",
 "what": "F987",
-"why": "F988"
+"why": "F1020"
 },
 {
 "how": "F993",
 "locator": "F994",
-"what": "F991",
-"why": "F992"
+"what": "F1022",
+"why": "F1023"
+},
+{
+"how": "F1026",
+"locator": "F982",
+"what": "F1024",
+"why": "F1025"
 },
 {
 "how": "F997",
 "locator": "F998",
 "what": "F995",
-"why": "F996"
+"why": "F1027"
 }
 ]
 },

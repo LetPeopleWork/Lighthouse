@@ -2960,7 +2960,23 @@ None.
 
 ### Waivers
 
-None.
+#### E18
+
+```text
+Benjamin Huser-Berta
+```
+
+```text
+2027-01-01T16:03:50Z
+```
+
+```text
+The maintainer waived the missing measurement on 2027-01-01, asked with the options to waive it or to measure it first: the download size for picking a workflow file on a very large repository was not measured
+```
+
+```text
+The refresh of the same repository was measured: about 35 KB with a picture of 5 MB and 65 MB of history, all 300 cards shown. The picker reads the repository with the same code.
+```
 
 ## Charter
 
@@ -2980,19 +2996,13 @@ connect topic (card-repositories-show connect, own git host): app offers 'Kanban
 
 ### E3
 
-unmet
+met
 
 #### Observations
 
 ```text
-workflow topic: Select Workflow offers features (FEAT) and stories (SHOP) workflows, not the prose docs/workflow.md; chosen one lists To Do Backlog,Next,Parked / Doing Build,Review / Done Done; after Confirm and Create the unit settings hold exactly these states (screen and REST). 8 cards loaded. No capture of the picker while loading, so no spinner was seen. Right after Create the metrics page header read 'Last Updated on 1/1/1, 12:34:08 AM' with 2 spinners.
+R2 workflow topic: 1.1 s after opening Select Workflow (host holds answers 8 s) a spinner, no list, Confirm disabled; then the list. Chosen file shows To Do Backlog,Next,Parked / Doing Build,Review / Done Done; unit settings hold exactly these (screen and REST).
 ```
-
-observation_gap
-
-#### Waiver
-
-None.
 
 ### E4
 
@@ -3122,12 +3132,32 @@ changes topic: deleting SHOP-2 removes only SHOP-2. SHOP-6 moved to unlisted sta
 
 ### E16
 
+met
+
+#### Observations
+
+```text
+R2 hidden topic: setting off: tracker absent in app, GraphQL, REST; check and create refused. Connection without token and connection with token test HEALTHY and open in the app; the token one shows Access, Repository URL, Branch, Access token (empty); name and branch changed and saved without re-entering the token, held after reopening, token STORED, test HEALTHY (check made over GraphQL; host saw the token). Unit picker and refresh work.
+```
+
+### E17
+
+met
+
+#### Observations
+
+```text
+R2 refused topic: plain cause on the form for not found/no or wrong token/403, no workflow file, broken workflow file with name and reason, missing branch, unreachable, 429, 500, bad address, token over http; picker shows the same with Retry. A SHA-256 repository is accepted, offers stories/workflow.md and its unit holds all 8 cards with the expected dates.
+```
+
+### E18
+
 unmet
 
 #### Observations
 
 ```text
-hidden topic: setting on offers the tracker (app, GraphQL, REST). Restarted without it: tracker absent from all three lists; check and create refused with 'Kanban as Code is not available on this server.' (0 requests to git host). Stored connection (a no-sign-in one) tests HEALTHY, edit form shows Access, Repository URL, Branch (no access token field, this connection has none), rename saved and kept across a restart; its unit picker works and refresh adds SHOP-9.
+R2 memory topic refresh: repository with 5 MB picture and 65 MB history (301 commits): first refresh after restart 35,482 bytes, all 300 cards. No byte count of choosing a workflow file on this repository was shown; no topic opens the picker against a repository with large files or long history.
 ```
 
 observation_gap
@@ -3135,3 +3165,23 @@ observation_gap
 #### Waiver
 
 None.
+
+### E19
+
+met
+
+#### Observations
+
+```text
+R2 memory topic sharing: unchanged refresh and a second unit's refresh each one 431-byte question, no download, 300 cards. A connection with a wrong token at the address just read with the right one: check refused, test UNREACHABLE, picker refused, refresh FAILED, no cards.
+```
+
+### E20
+
+met
+
+#### Observations
+
+```text
+R2 memory topic newer commit: 1.8 s after a commit adding SHOP-301, changing SHOP-2 and deleting SHOP-3, a refresh shows all three changes (one new download of 35,392 bytes).
+```
