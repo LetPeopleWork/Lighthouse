@@ -23,6 +23,8 @@ S4 `thorough` (crafter and designer `opus`, reviewers `sonnet`), S5 `standard` (
 
 - A service that gets a new constructor argument breaks the tests that build their own service list. Find them with
   `git grep -n "NameOfTheService>" -- '*.cs'` and run each.
+- Every new class that adds a field to the schema goes on the list in `AccessModuleBoundariesArchUnitTest`
+  (`OtherOutsideTypesReachingTheApplication`). S3 forgot it, and only the full backend run showed it.
 - Marking REST addresses as replaced raises `OtherDeprecatedOperations` in `MetricsRoutesAreDeprecatedTest` by their number.
 - Agents stop at 40 turns. Ask the crafter to hand back after the behaviour-free move, commit it, then send them on.
 - Give the slice reviewer the table of deleted host tests from the start.

@@ -23,6 +23,7 @@ TESTS BEYOND THE ORACLE (host decision H9): when a host-starting test is deleted
 TWO TRAPS THE FULL RUN OF S2 FOUND (crafters): (1) when a service gets a new constructor argument, several tests build their own service list; find them all with `git grep -n "NameOfTheService>" -- '*.cs'` and run each one. (2) marking REST addresses as replaced raises the constant OtherDeprecatedOperations in API/Swagger/MetricsRoutesAreDeprecatedTest.cs by exactly the number of newly marked operations; run that class. Quote every glob (zsh), and search with git grep, never with a bare grep -r over the checkout.
 
 (3) moving a read from REST to GraphQL breaks the tests that fake the network at the axios adapter, in other modules too (the kits in src/tests and the ...OutsideTheTab tests): search src for the old address, and say so in the hand-back so that the host runs pnpm test --changed before the review.
+(4) every new class that adds a field to the schema goes on the list OtherOutsideTypesReachingTheApplication in Architecture/AccessModuleBoundariesArchUnitTest.cs; run that class.
 
 ## Oracle review
 
