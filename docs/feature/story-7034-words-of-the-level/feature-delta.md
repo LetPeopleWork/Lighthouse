@@ -390,3 +390,9 @@ Rigor `standard` for all five slices: Sonnet writes, Haiku reviews and examines.
 - S4, left as it is: refusals that speak about a level and read its own word from the organisation, such as "Initiative is not on the Strategy level
   of Jira. Pick item types from the ones that connection lists for the Strategy level, ...". They are right on every level, but D4 read strictly
   asks for no such word at all.
+- S4, corrected on 2027-01-01: "support details next to a verdict" were left as they are, but the pages show them next to a failed validation. Two
+  of them named a unit: "No ServiceNow query was given, and asking the Table API without one returns the whole table." and "No work item types were
+  given, and a ServiceNow read is always scoped to them." replace "The team carries ..." and "The team named ...". "Team" stays in the Linear
+  details, where it is Linear's own word (D6).
+- EXAMINE, second round: "FEATURES" on a Team's page was taken for a wrong item word. It is right: a Team's first tab lists the Features the Team
+  works on (`docs/teams/detail.md`). The examine command names the open tab now and shows the tabs with the Team's own Work Items.

@@ -142,6 +142,11 @@ and after it, each on a clean tree:
 
 The old form of all three titles and of the detail is among the 26 failures, so each of the four sentences is pinned word for word.
 
+### The detail of two ServiceNow refusals (2027-01-01, after the second EXAMINE)
+
+The same kind of change, two sentences. The 116 tests of these refusals ran before and after it, each on a clean tree: on 66f35bc2d ("the detail of
+two ServiceNow refusals names no unit, still failing") 2 failed, one per sentence; on 3eb90edb9 (the fix) all passed.
+
 ## S5 (2027-01-01, frontend on fbb97f5ba, backend on 2f8b28642)
 
 | Scope | Score | Tested | Killed | Survived | No coverage |
