@@ -12,8 +12,6 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         ParentPlacementPolicy parentPlacement,
         RefreshFindingsReporter refreshFindings)
     {
-        private const int MostNamedInOneLogLine = 20;
-
         /// <summary>
         /// Whether the refresh this call belongs to has been told to stop. Read from the ambient context the
         /// update queue sets and handed to the connector explicitly: the pipeline is where the ambient
@@ -114,31 +112,9 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
         {
             var read = await source.ReadLeafItems(team, storedWorkItems.ConvertAll(item => item.ReferenceId), Stopping);
 
-            if (read.Unreadable.Count > 0)
-            {
-                logger.LogWarning(
-                    "{UnitName}: {UnreadableCount} items cannot be read, so what is stored of them stays as it is: {UnreadableItems}",
-                    team.Team.Name,
-                    read.Unreadable.Count,
-                    Named([.. read.Unreadable.Select(item => $"{item.Name} ({item.Reason})")]));
-            }
-
-            if (read.InDoubt.Count > 0)
-            {
-                logger.LogWarning(
-                    "{UnitName}: no item is removed, because the ID in {DoubtfulCount} files could be wrong: {DoubtfulFiles}",
-                    team.Team.Name,
-                    read.InDoubt.Count,
-                    Named(read.InDoubt));
-            }
+            refreshFindings.ReportWhatCouldNotBeRead(team.Team.Name, read.Unreadable, read.InDoubt);
 
             return new RemoteFetch([.. read.Items], [.. read.Kept], SyncOutcome.FullSync(read.Items.Count));
-        }
-
-        private static string Named(IReadOnlyList<string> names)
-        {
-            var shown = string.Join(", ", names.Take(MostNamedInOneLogLine));
-            return names.Count > MostNamedInOneLogLine ? $"{shown} and {names.Count - MostNamedInOneLogLine} more" : shown;
         }
 
         /// <summary>The download: full payloads for the records whose stamp moved, and for nothing else.</summary>

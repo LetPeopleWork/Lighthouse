@@ -23,13 +23,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
 
         public async Task<LeafItemRead> ReadLeafItems(TeamOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken)
         {
-            var folder = await FolderOf(unit, cancellationToken);
-            var kept = folder.KeptAmong(storedIds, [.. unit.Team.AllStates]);
-            return new LeafItemRead(
-                [.. kept.CardsToStore.Select(card => CardItem.For(card, unit.Team))],
-                kept.Ids,
-                [.. folder.Unreadable.Select(card => new UnreadableItem(card.Name, card.Reason))],
-                kept.FilesInDoubt);
+            var (kept, unreadable) = await CardsFor(unit, storedIds, cancellationToken);
+            return new LeafItemRead([.. kept.CardsToStore.Select(card => new WorkItem(CardItem.For(card, unit.Team), unit.Team))], kept.Ids, unreadable, kept.FilesInDoubt);
         }
 
         public Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection) => VerdictOf(async () =>
@@ -67,15 +62,21 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                 => workflow.States.Where(state => state.Category == category).Select(state => state.Name);
         }
 
-        private async Task<CardFolder> FolderOf(TeamOnItsConnection unit, CancellationToken cancellationToken)
+        private async Task<(KeptItems Kept, IReadOnlyList<UnreadableItem> Unreadable)> CardsFor(UnitOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken)
         {
-            if (string.IsNullOrWhiteSpace(unit.Team.DataRetrievalValue))
+            var folder = await FolderOf(unit, cancellationToken);
+            return (folder.KeptAmong(storedIds, [.. unit.Unit.AllStates]), [.. folder.Unreadable.Select(card => new UnreadableItem(card.Name, card.Reason))]);
+        }
+
+        private async Task<CardFolder> FolderOf(UnitOnItsConnection unit, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(unit.Unit.DataRetrievalValue))
             {
                 throw KanbanAsCodeReadException.NoPathEntered();
             }
 
             var (markdownFiles, workflows) = await Read(unit.Connection, cancellationToken);
-            var workflow = TheFileAt(unit.Team.DataRetrievalValue, workflows);
+            var workflow = TheFileAt(unit.Unit.DataRetrievalValue, workflows);
             return CardFolder.From(markdownFiles.Where(file => workflow.HasCardAt(file.Path)), workflow) switch
             {
                 CardFolderVerdict.Read read => read.Folder,

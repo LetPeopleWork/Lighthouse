@@ -1,9 +1,12 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 
 namespace Lighthouse.Backend.Modules.WorkItems.Application
 {
     public class RefreshFindingsReporter(ILogger<RefreshFindingsReporter> logger)
     {
+        private const int MostNamedInOneLogLine = 20;
+
         /// <summary>
         /// Every record read through a misconfigured setting shows the same misconfiguration, so it is
         /// reported once per kind, setting and name for the whole refresh, never once per record. The name
@@ -60,6 +63,34 @@ namespace Lighthouse.Backend.Modules.WorkItems.Application
             }
 
             return groupedByReferenceId.Select(group => group.First()).ToList();
+        }
+
+        /// <summary>Every refresh says it again until it is put right, because what is stored of these items is out of date as long as they cannot be read.</summary>
+        public void ReportWhatCouldNotBeRead(string unitName, IReadOnlyList<UnreadableItem> unreadable, IReadOnlyList<string> inDoubt)
+        {
+            if (unreadable.Count > 0)
+            {
+                logger.LogWarning(
+                    "{UnitName}: {UnreadableCount} items cannot be read, so what is stored of them stays as it is: {UnreadableItems}",
+                    unitName,
+                    unreadable.Count,
+                    Named([.. unreadable.Select(item => $"{item.Name} ({item.Reason})")]));
+            }
+
+            if (inDoubt.Count > 0)
+            {
+                logger.LogWarning(
+                    "{UnitName}: no item is removed, because the ID in {DoubtfulCount} files could be wrong: {DoubtfulFiles}",
+                    unitName,
+                    inDoubt.Count,
+                    Named(inDoubt));
+            }
+        }
+
+        private static string Named(IReadOnlyList<string> names)
+        {
+            var shown = string.Join(", ", names.Take(MostNamedInOneLogLine));
+            return names.Count > MostNamedInOneLogLine ? $"{shown} and {names.Count - MostNamedInOneLogLine} more" : shown;
         }
 
         private void WarnAbout(string owner, RefreshFinding finding)

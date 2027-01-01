@@ -1,3 +1,4 @@
+using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Tests.TestHelpers;
 
@@ -5,7 +6,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
     /// <summary>
     /// A tracker that pages an unordered query can send the same record twice. The refresh keeps the first copy of each,
-    /// and tells the operator how many copies it dropped and which reference ids they had.
+    /// and tells the operator how many copies it dropped and which reference ids they had. It also names the items that are
+    /// there but cannot be read.
     /// </summary>
     [TestFixture]
     public class RefreshFindingsReporterTest
@@ -40,6 +42,17 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                 Assert.That(kept, Is.EqualTo(new List<string> { "A", "B" }));
                 Assert.That(logger.Warnings, Is.Empty);
             }
+        }
+
+        [TestCase(0, null)]
+        [TestCase(20, "LH1-19 (no title), LH1-20 (no title)")]
+        public void Items_that_cannot_be_read_are_named_in_one_warning_up_to_twenty(int unreadable, string? endOfTheWarning)
+        {
+            var logger = new RecordingLogger<RefreshFindingsReporter>();
+
+            new RefreshFindingsReporter(logger).ReportWhatCouldNotBeRead("Checkout", [.. Enumerable.Range(1, unreadable).Select(number => new UnreadableItem($"LH1-{number}", "no title"))], []);
+
+            Assert.That(logger.Warnings, endOfTheWarning is null ? Is.Empty : Has.Exactly(1).Items.And.All.EndsWith(endOfTheWarning));
         }
     }
 }
