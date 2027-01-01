@@ -9,6 +9,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
     /// </summary>
     internal sealed class PacketLines(Stream answer)
     {
+        public const int LengthOfAnEnd = DigitsOfTheLength;
+
         private const int DigitsOfTheLength = 4;
 
         private const int LongestLine = 65_520;
@@ -19,8 +21,10 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
 
         private readonly byte[] line = new byte[LongestLine];
 
-        public static void Write(Stream question, string text)
-            => question.Write(Encoding.ASCII.GetBytes($"{DigitsOfTheLength + text.Length + 1:x4}{text}\n"));
+        /// <summary>How many bytes a text takes as one line.</summary>
+        public static int LengthOf(string text) => DigitsOfTheLength + text.Length + 1;
+
+        public static void Write(Stream question, string text) => question.Write(Encoding.ASCII.GetBytes($"{LengthOf(text):x4}{text}\n"));
 
         public static void WriteEnd(Stream question) => question.Write("0000"u8);
 

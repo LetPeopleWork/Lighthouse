@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode;
+using Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards;
 
 namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode
 {
@@ -30,5 +31,13 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
         [Test]
         public void APath_TakesTwoBytesForEachCharacterAsWell() => Refusals.AssertItTakesExactly(2_200, allowance => allowance.TakeAPath(characters: 1_000));
+
+        [TestCase("---\nid: LH1\nlabels: [a, bc]\n---\nThe text costs nothing.\n", 100 + (100 + 4) + (100 + 6) + (100 + 12) + 100 + (100 + 2) + (100 + 4), TestName = "A header takes 100 bytes for each name and value, and two for each of their characters")]
+        [TestCase("---\nid: LH1\nid: LH2\n---\n", 2 * 32, TestName = "A header that cannot be read takes its reason")]
+        [TestCase("No header.", 0, TestName = "A file without a header takes nothing for it")]
+        public void AHeader_IsCountedWithEverythingThatIsKeptOfIt(string text, int bytes)
+        {
+            Refusals.AssertItTakesExactly(bytes, allowance => allowance.TakeAHeader(CardTexts.FileAt("cards/LH1-1.md", text).Header));
+        }
     }
 }

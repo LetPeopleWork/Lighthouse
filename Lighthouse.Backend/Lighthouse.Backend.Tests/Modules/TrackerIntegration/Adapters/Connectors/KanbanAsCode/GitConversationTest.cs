@@ -1,9 +1,9 @@
-using System.Net;
+using System.Text;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode;
 
 namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode
 {
-    /// <summary>Where the limits of one conversation lie exactly. No server is asked: the answers are made here.</summary>
+    /// <summary>What each status means, and that everything that arrives is counted. The answers are made here.</summary>
     [TestFixture]
     public class GitConversationTest
     {
@@ -11,36 +11,93 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
         [TestCase(300, "The repository has another address now. Enter https://git.example.test/moved instead.")]
         [TestCase(400, NotFoundOrNoAccess)]
+        [TestCase(429, "The server git.example.test answered with the error 429. Try again later.")]
         [TestCase(500, "The server git.example.test answered with the error 500. Try again later.")]
-        public void EachStatus_IsRefusedAsWhatItMeans(int status, string message)
+        public void EachStatusOfTheFirstAnswer_IsRefusedAsWhatItMeans(int status, string message)
         {
-            using var answer = new HttpResponseMessage((HttpStatusCode)status);
-            answer.Headers.Location = new Uri("https://git.example.test/moved/info/refs");
-            using var http = ClientThatGets(() => answer);
+            using var server = new ScriptedServer().ThenAnswersWith(status, new Uri("https://git.example.test/moved/info/refs"));
 
-            Assert.That(() => ConversationOver(http).AskWhatIsThere(), Throws.TypeOf<KanbanAsCodeReadException>().With.Message.EqualTo(message));
+            Assert.That(() => server.Talk().AskWhatIsThereAsync(_ => Task.FromResult("read"), CancellationToken.None), Throws.TypeOf<KanbanAsCodeReadException>().With.Message.EqualTo(message));
+        }
+
+        [TestCase(400)]
+        [TestCase(402)]
+        [TestCase(422)]
+        [TestCase(499)]
+        public async Task ARefusalOfTheQuestion_IsNoEndOfTheRead(int status)
+        {
+            using var server = new ScriptedServer().ThenAnswersWith(status);
+
+            Assert.That(await server.Talk().AskForObjectsAsync([], _ => Task.FromResult<string?>("read"), CancellationToken.None), Is.Null);
+        }
+
+        [TestCase(401)]
+        [TestCase(403)]
+        [TestCase(404)]
+        [TestCase(429)]
+        [TestCase(500)]
+        public void ARefusalOfTheOneWhoAsks_EndsTheRead(int status)
+        {
+            using var server = new ScriptedServer().ThenAnswersWith(status);
+
+            Assert.That(() => server.Talk().AskForObjectsAsync([], _ => Task.FromResult<string?>("read"), CancellationToken.None), Throws.TypeOf<KanbanAsCodeReadException>());
         }
 
         [Test]
-        public void AnAnswerOfExactlyTheLimit_IsReadAndOneByteMoreIsNot()
+        public void WhatArrives_IsCountedByteForByte()
         {
-            using var http = new HttpClient();
-            using var answer = new HttpResponseMessage { Content = new ByteArrayContent(new byte[11]) };
-            var conversation = ConversationOver(http, mostBytes: 10);
+            const string Answer = "0008NAK\n";
 
-            using var _ = Assert.EnterMultipleScope();
-            Assert.That(conversation.Read(answer, new byte[10]), Is.EqualTo(10));
-            Assert.That(() => conversation.Read(answer, new byte[10]), Throws.TypeOf<KanbanAsCodeReadException>().With.Message.StartsWith("The repository is larger than "));
+            Refusals.AssertItTakesExactly(Answer.Length, allowance =>
+            {
+                using var server = new ScriptedServer().ThenSaysAsTheResult(Answer);
+                _ = server.Talk(allowance).AskForObjectsAsync<PacketLine>([], async lines => await lines.NextAsync(CancellationToken.None), CancellationToken.None).GetAwaiter().GetResult();
+            });
         }
 
-        private static GitConversation ConversationOver(HttpClient http, long mostBytes = 1_000)
-            => new(http, CardRepositoryAddress.From("https://git.example.test/cards", token: null), mostBytes, CancellationToken.None);
-
-        private static HttpClient ClientThatGets(Func<HttpResponseMessage> answer) => new(new Answering(answer));
-
-        private sealed class Answering(Func<HttpResponseMessage> answer) : HttpMessageHandler
+        [Test]
+        public void AServerThatSendsNothingButProgressForEver_IsLeftAtTheLimit()
         {
-            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => Task.FromResult(answer());
+            using var server = new ScriptedServer().ThenStreams(new EndlessProgress());
+
+            Assert.That(
+                () => server.Talk(new ReadAllowance(1_000_000)).AskForObjectsAsync<object>([], async lines => await lines.ObjectsAsync(CancellationToken.None), CancellationToken.None),
+                Throws.TypeOf<KanbanAsCodeReadException>().With.Message.StartsWith("Reading the repository needs more than 1 MB, so Lighthouse stopped."));
+        }
+
+        private sealed class EndlessProgress : Stream
+        {
+            private static readonly byte[] Progress = Encoding.ASCII.GetBytes("000e\u0002Counting\n");
+
+            private long sent;
+
+            public override bool CanRead => true;
+
+            public override bool CanSeek => false;
+
+            public override bool CanWrite => false;
+
+            public override long Length => throw new NotSupportedException();
+
+            public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+            public override int Read(byte[] buffer, int offset, int count)
+            {
+                for (var at = 0; at < count; at++)
+                {
+                    buffer[offset + at] = Progress[sent++ % Progress.Length];
+                }
+
+                return count;
+            }
+
+            public override void Flush() => throw new NotSupportedException();
+
+            public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+            public override void SetLength(long value) => throw new NotSupportedException();
+
+            public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
         }
     }
 }

@@ -8,6 +8,7 @@ using Lighthouse.Backend.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Time.Testing;
 using Serilog;
 
 namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode
@@ -31,29 +32,35 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
         private CapturedLogMessages log = null!;
 
-        private string temporaryFolder = null!;
+        private FakeTimeProvider clock = null!;
+
+        private ServiceProvider? services;
 
         [SetUp]
         public void StartTheGitHost()
         {
             repositories = GitHost.Start();
             log = new CapturedLogMessages();
-            temporaryFolder = Directory.CreateTempSubdirectory("card-reader-test-").FullName;
+            clock = new FakeTimeProvider();
         }
 
         [TearDown]
-        public void NothingIsLeftBehind()
+        public async Task StopEverything()
         {
+            if (services is not null)
+            {
+                await services.DisposeAsync();
+                services = null;
+            }
+
             repositories.Dispose();
-            var left = Directory.GetFileSystemEntries(temporaryFolder);
-            Directory.Delete(temporaryFolder, recursive: true);
-            Assert.That(left, Is.Empty, "However a read ends, its temporary folder must be deleted.");
         }
 
-        [Test]
-        public async Task TheFilesOfTheNewestCommit_AreRead()
+        [TestCase("sha1")]
+        [TestCase("sha256")]
+        public async Task TheFilesOfTheNewestCommit_AreReadInBothFormatsOfGit(string format)
         {
-            var repository = repositories.Add("backlog")
+            var repository = repositories.Add("backlog", format: format)
                 .Commit("cards/LH1-1.md", "---\ntitle: Old\n---\n")
                 .Commit("cards/LH1-1.md", "---\ntitle: New\n---\n")
                 .Commit("src/deep/down/code.cs", "// not a card")
@@ -100,14 +107,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        public void ARepositoryInTheNewerFormat_IsRefusedWithWhatToDo()
-        {
-            var repository = repositories.Add("backlog", format: "sha256").Commit("README.md", "Text.");
-
-            AssertRefused(() => Read(repository.Address), "This repository uses git's SHA-256 format, which Lighthouse cannot read yet. Use a repository in the SHA-1 format.");
-        }
-
-        [Test]
         public async Task ReadsSideBySide_EachGetTheirOwnRepository()
         {
             var addresses = Enumerable.Range(1, 6).Select(number => repositories.Add($"backlog-{number}").Commit($"card-{number}.md", "Text.").Address).ToList();
@@ -128,7 +127,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var expected = $"Basic {Convert.ToBase64String(Encoding.UTF8.GetBytes($"x-access-token:{Token}"))}";
             using var _ = Assert.EnterMultipleScope();
             Assert.That(PathsOf(files), Is.EqualTo((string[])["LH1-1.md"]));
-            Assert.That(host.Requests.Select(request => request.Headers.GetValueOrDefault("Authorization")), Is.EqualTo((string[])[expected, expected]));
+            Assert.That(host.Requests.Select(request => request.Headers.GetValueOrDefault("Authorization")), Is.EqualTo((string[])[expected, expected, expected]));
             ThenNoSecretIsLogged();
         }
 
@@ -137,6 +136,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             new TestCaseData(401, NotFoundOrNoAccess),
             new TestCaseData(403, NotFoundOrNoAccess),
             new TestCaseData(404, NotFoundOrNoAccess),
+            new TestCaseData(429, "The server 127.0.0.1 answered with the error 429. Try again later."),
             new TestCaseData(200, "This address is not a git repository."),
             new TestCaseData(503, "The server 127.0.0.1 answered with the error 503. Try again later."),
         ];
@@ -204,22 +204,29 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        public void AServerThatStaysSilent_IsLeftAtTheTimeLimit()
+        public async Task AServerThatStaysSilent_IsLeftAtTheTimeLimit()
         {
             using var host = StandInHost.Silent();
+            var reading = Read($"{host.Address}/backlog");
 
-            AssertRefused(() => Read($"{host.Address}/backlog", longest: TimeSpan.FromSeconds(0.5)), $"Reading the repository was not finished after 0.5 seconds, so Lighthouse stopped. {TheWayOut}");
+            await Eventually(() => host.Requests.Count == 1);
+            clock.Advance(TimeSpan.FromSeconds(60));
+
+            AssertRefused(() => reading, $"Reading the repository was not finished after 60 seconds, so Lighthouse stopped. {TheWayOut}");
         }
 
         [Test]
-        public void AServerThatStopsInTheMiddle_IsLeftAtTheTimeLimit()
+        public async Task AServerThatStopsInTheMiddleOfTheDownload_IsLeftAfterTheSameTimeAgain()
         {
             using var host = StandInHost.OverHttps(async request => await ServeTheRepositories(request) with { StopsAfter = request.Method == "POST" ? 40 : null });
             repositories.Add("backlog").Commit("LH1-1.md", "Text.");
 
-            using var _ = Assert.EnterMultipleScope();
-            AssertRefused(() => Read($"{host.Address}/backlog", trusted: [host], longest: TimeSpan.FromSeconds(2)), $"Reading the repository was not finished after 2 seconds, so Lighthouse stopped. {TheWayOut}");
-            Assert.That(host.Requests, Has.Count.EqualTo(2));
+            var reading = Read($"{host.Address}/backlog", trusted: [host]);
+
+            await Eventually(() => host.Requests.Count == 2);
+            clock.Advance(TimeSpan.FromSeconds(60));
+
+            AssertRefused(() => reading, $"Reading the repository was not finished after 60 seconds, so Lighthouse stopped. {TheWayOut}");
         }
 
         [Test]
@@ -248,46 +255,11 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        public void ADownloadAboveTheLimit_IsStopped()
-        {
-            var bytes = new byte[300_000];
-            new Random(1).NextBytes(bytes);
-            var repository = repositories.Add("backlog").Commit("noise.txt", Convert.ToBase64String(bytes));
-
-            AssertRefused(() => Read(repository.Address, mostBytes: 200_000), $"The repository is larger than 0.2 MB, so Lighthouse stopped. {TheWayOut}");
-        }
-
-        [Test]
-        public void ASmallDownloadThatHoldsFarMoreThanTheLimit_IsStoppedToo()
-        {
-            var repository = repositories.Add("backlog").Commit("a.md", new string('x', 900_000)).Commit("b.md", new string('x', 900_000));
-
-            AssertRefused(() => Read(repository.Address, mostBytes: 1_000_000), $"The repository is larger than 1 MB, so Lighthouse stopped. {TheWayOut}");
-        }
-
-        [Test]
         public void AnAnswerThatIsNotGit_IsRefusedInPlainWords()
         {
             using var host = StandInHost.OverHttps(_ => new StandInHost.Answer(200, "application/x-git-upload-pack-advertisement", Encoding.UTF8.GetBytes($"Not git at all: {Token}")));
 
             AssertRefused(() => Read($"{host.Address}/backlog", trusted: [host]), "The repository could not be read, because the server did not answer the way git expects.");
-        }
-
-        [Test]
-        public void AServerWithoutAPlaceForTemporaryFiles_SaysSoAndLogsTheFolder()
-        {
-            var repository = repositories.Add("backlog").Commit("LH1-1.md", "Text.");
-            var aFile = Path.GetTempFileName();
-            try
-            {
-                using var _ = Assert.EnterMultipleScope();
-                AssertRefused(() => Read(repository.Address, readIn: aFile), "The server cannot write to its folder for temporary files, which Lighthouse needs to read a repository. The log of Lighthouse names the folder.");
-                Assert.That(log.WarningsAsWritten, Has.One.Contains(aFile));
-            }
-            finally
-            {
-                File.Delete(aFile);
-            }
         }
 
         private static IEnumerable<string> PathsOf(CardRepositoryFiles files) => files.MarkdownFiles.Select(file => file.Path);
@@ -302,7 +274,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 await Task.Delay(10);
             }
 
-            Assert.That(happened(), Is.True, "The server never got a request.");
+            Assert.That(happened(), Is.True, "The server never got the request.");
         }
 
         private void ThenNoSecretIsLogged()
@@ -311,31 +283,29 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             log.AssertNothingLoggedMatching(Convert.ToBase64String(Encoding.UTF8.GetBytes($"x-access-token:{Token}")));
         }
 
-        private async Task<CardRepositoryFiles> Read(
-            string address,
-            string branch = "",
-            string? token = null,
-            StandInHost[]? trusted = null,
-            TimeSpan? longest = null,
-            long mostBytes = 200_000_000,
-            string? readIn = null,
-            CancellationToken cancellationToken = default)
+        private Task<CardRepositoryFiles> Read(string address, string branch = "", string? token = null, StandInHost[]? trusted = null, CancellationToken cancellationToken = default)
         {
-            var services = new ServiceCollection();
-            services.AddLogging(logging => logging
+            services ??= ServicesTrusting(trusted ?? []);
+            return services.GetRequiredService<ICardRepositoryReader>().ReadAsync(CardRepositoryAddress.From(address, token), branch, cancellationToken);
+        }
+
+        private ServiceProvider ServicesTrusting(StandInHost[] hosts)
+        {
+            var collection = new ServiceCollection();
+            collection.AddLogging(logging => logging
                 .SetMinimumLevel(LogLevel.Trace)
                 .AddSerilog(new LoggerConfiguration().MinimumLevel.Verbose().WriteTo.Sink(log).CreateLogger(), dispose: true));
-            services.AddCardRepositoryReader();
-            services.AddSingleton(new CardRepositoryReadSettings(longest ?? MuchLongerThanAnyRead, mostBytes, readIn ?? temporaryFolder));
-            if (trusted is not null)
+            collection.AddCardRepositoryReader();
+            collection.AddSingleton<TimeProvider>(clock);
+            if (hosts.Length > 0)
             {
-                services.Configure<HttpClientFactoryOptions>(GitCardRepositoryReader.HttpClientName, options => options.HttpMessageHandlerBuilderActions.Add(
-                    handler => ((SocketsHttpHandler)handler.PrimaryHandler).SslOptions.RemoteCertificateValidationCallback = (_, shown, _, _) => Array.Exists(trusted, host => host.Made(shown))));
+                collection.Configure<HttpClientFactoryOptions>(GitCardRepositoryReader.HttpClientName, options => options.HttpMessageHandlerBuilderActions.Add(
+                    handler => ((SocketsHttpHandler)handler.PrimaryHandler).SslOptions.RemoteCertificateValidationCallback = (_, shown, _, _) => Array.Exists(hosts, host => host.Made(shown))));
             }
 
-            await using var provider = services.BuildServiceProvider();
+            var provider = collection.BuildServiceProvider();
             provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<GitCardRepositoryReaderTest>>().LogTrace("The test hears every line, this one too.");
-            return await provider.GetRequiredService<ICardRepositoryReader>().ReadAsync(CardRepositoryAddress.From(address, token), branch, cancellationToken);
+            return provider;
         }
 
         /// <summary>Hands a request on to the real git repositories.</summary>

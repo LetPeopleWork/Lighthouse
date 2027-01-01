@@ -6,7 +6,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
 {
     /// <summary>
     /// A card repository could not be read. It is thrown rather than answering fewer files, because a refresh removes what it does
-    /// not find. Every message is written here: what a server or the git library says may hold a secret, so it is never repeated.
+    /// not find. Every message is written here: what a server says may hold a secret, so it is never repeated.
     /// </summary>
     public sealed class KanbanAsCodeReadException : WorkTrackingReadException
     {
@@ -54,10 +54,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             => new("too_slow", $"Reading the repository was not finished after {limit.TotalSeconds.ToString("0.#", CultureInfo.InvariantCulture)} seconds, so Lighthouse stopped. {TheWayOut}");
 
         public static KanbanAsCodeReadException TooLarge(long limitInBytes)
-            => new("too_large", $"The repository is larger than {(limitInBytes / 1_000_000d).ToString("0.#", CultureInfo.InvariantCulture)} MB, so Lighthouse stopped. {TheWayOut}");
-
-        public static KanbanAsCodeReadException NewerFormat()
-            => new("sha256_repository", "This repository uses git's SHA-256 format, which Lighthouse cannot read yet. Use a repository in the SHA-1 format.");
+            => new("too_large", $"Reading the repository needs more than {(limitInBytes / 1_000_000d).ToString("0.#", CultureInfo.InvariantCulture)} MB, so Lighthouse stopped. {TheWayOut}");
 
         public static KanbanAsCodeReadException NoCommit()
             => new("no_commit", "The default branch of this repository has no commit yet.");
@@ -75,9 +72,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
 
         /// <summary>The file a unit names cannot be used, which is put right in the unit's form or in the file.</summary>
         public static KanbanAsCodeReadException ChosenFileRefused(string reason) => new("workflow_file_refused", reason, PathField);
-
-        public static KanbanAsCodeReadException NoTemporaryFolder()
-            => new("no_temporary_folder", "The server cannot write to its folder for temporary files, which Lighthouse needs to read a repository. The log of Lighthouse names the folder.");
 
         public static KanbanAsCodeReadException NotUnderstood()
             => new("not_understood", "The repository could not be read, because the server did not answer the way git expects.");

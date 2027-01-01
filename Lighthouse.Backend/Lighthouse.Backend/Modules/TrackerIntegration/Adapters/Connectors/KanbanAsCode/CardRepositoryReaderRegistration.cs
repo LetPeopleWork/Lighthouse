@@ -1,9 +1,12 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
 namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode
 {
     public static class CardRepositoryReaderRegistration
     {
         public static IServiceCollection AddCardRepositoryReader(this IServiceCollection services)
         {
+            services.TryAddSingleton(TimeProvider.System);
             services.AddSingleton(CardRepositoryReadSettings.Default);
             services.AddSingleton<ICardRepositoryReader, GitCardRepositoryReader>();
 
