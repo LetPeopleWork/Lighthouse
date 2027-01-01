@@ -2616,26 +2616,6 @@ None.
 
 None.
 
-#### E2
-
-##### Promises
-
-P1
-
-```text
-When a repository cannot be used, the connection check or the workflow picker says why in the confirmed plain words: not found or no access; no workflow file; SHA-256 format; invalid workflow file with its name and the reason. A missing branch or unreachable address also gets a readable reason, never a generic or technical error.
-```
-
-```text
-Wording that real hosts would provoke, and failure causes nobody listed, are not seen.
-```
-
-None.
-
-None.
-
-None.
-
 #### E3
 
 ##### Promises
@@ -2858,26 +2838,6 @@ None.
 
 None.
 
-#### E14
-
-##### Promises
-
-P9
-
-```text
-With 'Keep a local copy' ticked, a first refresh shows the same items and numbers as without it, and later refreshes show new and changed cards while the git server sees only the new data being fetched.
-```
-
-```text
-Gain in time or size on a truly large repository, and disk use over long periods, are not seen.
-```
-
-None.
-
-None.
-
-None.
-
 #### E15
 
 ##### Promises
@@ -2918,6 +2878,86 @@ yes
 
 None.
 
+#### E17
+
+##### Promises
+
+P1
+
+```text
+When a repository cannot be used, the connection check or the workflow picker says why in plain words that name the cause: the repository is not found or the token has no access, the named branch does not exist, the server cannot be reached or answers with an error, there is no workflow file, or a workflow file cannot be used (with its name and the reason). No generic or technical error takes their place. A repository in git's SHA-256 format is not a reason for refusal: it is read.
+```
+
+```text
+Only causes produced on a local git server are seen; what real hosts answer, and causes nobody listed, are not.
+```
+
+None.
+
+None.
+
+None.
+
+#### E18
+
+##### Promises
+
+P9
+
+```text
+Choosing a workflow file and refreshing a unit download the cards and not the rest of the repository: when a repository also holds large other files or a long history, what the git server sends stays far below their size, and all cards still appear.
+```
+
+```text
+A server that cannot send the file list without the files, and the speed on a truly large repository, are not seen.
+```
+
+None.
+
+None.
+
+None.
+
+#### E19
+
+##### Promises
+
+P9
+
+```text
+When several units read the same repository within a few minutes, they share one download: after the first read, a further unit shows its cards while the git server sees no second download of the unchanged cards. A connection that the server refuses gets no cards from what another read fetched.
+```
+
+```text
+How long the share lasts, reads that run at the same moment, and several connections with different tokens are only partly seen.
+```
+
+None.
+
+None.
+
+None.
+
+#### E20
+
+##### Promises
+
+P9
+
+```text
+A newer commit is always noticed: a refresh made right after a push, also within minutes of an earlier read, shows the new, changed and deleted cards of that commit.
+```
+
+```text
+Force-pushed or rewound branches, and hosts that report a new commit late, are not seen.
+```
+
+None.
+
+None.
+
+None.
+
 ### Waivers
 
 None.
@@ -2937,22 +2977,6 @@ met
 ```text
 connect topic (card-repositories-show connect, own git host): app offers 'Kanban as Code (git Repo)' with ways 'HTTPS, no sign-in' / 'HTTPS with access token'; three connections made in the app (open+empty branch, open+branch kanban, private+token), each checked on Next, saved, reopened with fields kept and token field empty. Empty branch offers stories/workflow.md (SHOP), branch kanban offers boards/workflow.md (BOARD), token repo offers SHOP. Token sent only to private-shop.
 ```
-
-### E2
-
-unmet
-
-#### Observations
-
-```text
-refused topic: plain messages on the form for not found / no token / wrong token / 403 ('The repository was not found, or the token has no access to it.'), 'No workflow file found in this repository.', "stories/workflow.md cannot be used: state 'next' has no category.", "There is no branch 'release' in this repository.", server unreachable, 429, 500, not an address, credentials in address, token over http (0 requests to host). A SHA-256 repository is ACCEPTED, not refused. Picker shows the same sentences with Retry. Typed paths: each wrong path gets its own sentence.
-```
-
-expectation_defect
-
-#### Waiver
-
-None.
 
 ### E3
 
@@ -3085,22 +3109,6 @@ same-numbers topic: eight items as cards and as a CSV file with hand-written dat
 ```text
 numbers topic: for 8 cards, started/closed/cycle time/age in the app equal the hand calculation card by card (incl. reopened, sent back to to-do and restarted); throughput 3, WIP 3, total age 29 on API and Flow Overview screen. Unit holds SHOP-8 closed 400 days ago although its Closed Items Cutoff is 365 days.
 ```
-
-### E14
-
-unmet
-
-#### Observations
-
-```text
-memory topic (300 cards + 5,000,000 byte picture): first refresh 35,349 bytes; unchanged refresh and second unit one 431-byte question, no download; after a new card one new download of 35,149 bytes (file list and all Markdown again) and 301 items; no picture, card body or other file on disk. Connection form offers no 'Keep a local copy' choice. A server without filter was not tried.
-```
-
-expectation_defect
-
-#### Waiver
-
-None.
 
 ### E15
 

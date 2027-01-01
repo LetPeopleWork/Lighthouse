@@ -1395,8 +1395,8 @@
 "B": 10,
 "C": 6,
 "D": 12,
-"E": 16,
-"F": 998,
+"E": 20,
+"F": 1006,
 "K": 10,
 "L": 12,
 "N": 25,
@@ -5015,13 +5015,6 @@
 ],
 "verdict": "met"
 },
-"E14": {
-"class": "expectation_defect",
-"observations": [
-"F970"
-],
-"verdict": "unmet"
-},
 "E15": {
 "observations": [
 "F963"
@@ -5032,13 +5025,6 @@
 "class": "observation_gap",
 "observations": [
 "F966"
-],
-"verdict": "unmet"
-},
-"E2": {
-"class": "expectation_defect",
-"observations": [
-"F960"
 ],
 "verdict": "unmet"
 },
@@ -5098,14 +5084,6 @@
 "P1"
 ],
 "text": "F303"
-},
-{
-"id": "E2",
-"lacuna": "F306",
-"promises": [
-"P1"
-],
-"text": "F305"
 },
 {
 "id": "E3",
@@ -5198,14 +5176,6 @@
 "text": "F327"
 },
 {
-"id": "E14",
-"lacuna": "F330",
-"promises": [
-"P9"
-],
-"text": "F329"
-},
-{
 "id": "E15",
 "lacuna": "F335",
 "promises": [
@@ -5221,6 +5191,38 @@
 "P4"
 ],
 "text": "F336"
+},
+{
+"id": "E17",
+"lacuna": "F1000",
+"promises": [
+"P1"
+],
+"text": "F999"
+},
+{
+"id": "E18",
+"lacuna": "F1002",
+"promises": [
+"P9"
+],
+"text": "F1001"
+},
+{
+"id": "E19",
+"lacuna": "F1004",
+"promises": [
+"P9"
+],
+"text": "F1003"
+},
+{
+"id": "E20",
+"lacuna": "F1006",
+"promises": [
+"P9"
+],
+"text": "F1005"
 }
 ]
 },
@@ -5228,6 +5230,13 @@
 "F1": "As a Lighthouse user who keeps work as cards in git, I connect the repository and see the same metrics and forecasts as with any other tracker. Works with any git URL, with an optional token. A unit on the lowest level shows its cards with cycle time, throughput, age and WIP. Units on higher levels show their items, linked through the parent. I see which cards could not be read, and why. For our own items, Lighthouse shows the same numbers from ADO and from the cards, or the difference is explained. Read-only.",
 "F10": "For the same items Lighthouse shows the same numbers from Azure DevOps and from the cards, or the difference is explained",
 "F100": "refused token, with the log read",
+"F1000": "Only causes produced on a local git server are seen; what real hosts answer, and causes nobody listed, are not.",
+"F1001": "Choosing a workflow file and refreshing a unit download the cards and not the rest of the repository: when a repository also holds large other files or a long history, what the git server sends stays far below their size, and all cards still appear.",
+"F1002": "A server that cannot send the file list without the files, and the speed on a truly large repository, are not seen.",
+"F1003": "When several units read the same repository within a few minutes, they share one download: after the first read, a further unit shows its cards while the git server sees no second download of the unchanged cards. A connection that the server refuses gets no cards from what another read fetched.",
+"F1004": "How long the share lasts, reads that run at the same moment, and several connections with different tokens are only partly seen.",
+"F1005": "A newer commit is always noticed: a refresh made right after a push, also within minutes of an earlier read, shows the new, changed and deleted cards of that commit.",
+"F1006": "Force-pushed or rewound branches, and hosts that report a new commit late, are not seen.",
 "F101": "A closed list of answers a host can give",
 "F103": "setting on",
 "F104": "setting off",
@@ -5394,8 +5403,6 @@
 "F302": "Not extended while the tracker is hidden",
 "F303": "A System Admin picks 'Kanban as Code (git Repo)' like any other tracker, enters name, https repository address, optional branch and optional access token, validates and saves. A repository that needs a token and one that needs none both connect; an empty branch reads the default branch and a named branch reads that branch.",
 "F304": "Real GitHub, GitLab and Azure DevOps hosts and tokens are not tried; only a git server on the same machine.",
-"F305": "When a repository cannot be used, the connection check or the workflow picker says why in the confirmed plain words: not found or no access; no workflow file; SHA-256 format; invalid workflow file with its name and the reason. A missing branch or unreachable address also gets a readable reason, never a generic or technical error.",
-"F306": "Wording that real hosts would provoke, and failure causes nobody listed, are not seen.",
 "F307": "On a unit of the lowest level the user picks a workflow file in 'Select Workflow' (with the usual spinner while loading), sees its states grouped as To do, Doing and Done, confirms, and the unit has exactly those states.",
 "F308": "Does not see what happens when the workflow file is edited after it was picked.",
 "F309": "After a refresh that unit shows the repository's cards, and cycle time, throughput, work item age and WIP match what the cards' own state moves and dates give by hand.",
@@ -5418,9 +5425,7 @@
 "F326": "Only the kinds of broken card the examiner makes are seen.",
 "F327": "For the same items with the same dates, the cards give the same cycle time, throughput, age and WIP as another source of those items in Lighthouse, and any difference from Azure DevOps is explained in a place the user can read.",
 "F328": "No live Azure DevOps comparison is made; the maintainer does that at the end of the Epic.",
-"F329": "With 'Keep a local copy' ticked, a first refresh shows the same items and numbers as without it, and later refreshes show new and changed cards while the git server sees only the new data being fetched.",
 "F33": "kanban-as-code never names Lighthouse (D44). Lighthouse holds a copy of the example files with the commit it came from.",
-"F330": "Gain in time or size on a truly large repository, and disk use over long periods, are not seen.",
 "F331": "A refresh never removes a stored item unless a complete and valid read of the repository shows that its card is gone, or that its card is in a state the unit does not list",
 "F332": "The maintainer, 2026-12-31",
 "F333": "yes, removed from unit, like other trackers",
@@ -6062,7 +6067,6 @@
 "F968": "unreadable topic: Refresh History says '4 cards could not be read: ...' then '7 cards could not be read: ...' naming each ID/file with its reason; stored SHOP-3 and SHOP-5 kept, other cards load and change; with a header-less file present a deleted SHOP-1 is kept, and leaves after the file is removed. No sentence when all readable. Only a lowest-level unit was tried.",
 "F969": "same-numbers topic: eight items as cards and as a CSV file with hand-written dates give identical items, throughput, WIP, ages, cycle times, percentiles and daily WIP (difference: none). No Azure DevOps history was compared.",
 "F97": "redirect on the second request",
-"F970": "memory topic (300 cards + 5,000,000 byte picture): first refresh 35,349 bytes; unchanged refresh and second unit one 431-byte question, no download; after a new card one new download of 35,149 bytes (file list and all Markdown again) and 301 items; no picture, card body or other file on disk. Connection form offers no 'Keep a local copy' choice. A server without filter was not tried.",
 "F971": "E2 and E14 are out of date",
 "F972": "feature-delta D47/D49/D51/D55: SHA-256 repositories are now read and there is no 'Keep a local copy' checkbox; the product does exactly that. E14 also asks that only new data is fetched; after a new commit all Markdown is fetched again, as D49 describes",
 "F973": "Correct or remove the two rows; P9 then needs a row of its own",
@@ -6092,7 +6096,8 @@
 "F995": "Minor wording",
 "F996": "Right after Create the header reads Last Updated on 1/1/1; one unreadable reason repeats itself (unknown state orbit, a move to the unknown state orbit); connection list shows type KanbanAsCode",
 "F997": "Polish",
-"F998": "metrics header, refresh history, connection list"
+"F998": "metrics header, refresh history, connection list",
+"F999": "When a repository cannot be used, the connection check or the workflow picker says why in plain words that name the cause: the repository is not found or the token has no access, the named branch does not exist, the server cannot be reached or answers with an error, there is no workflow file, or a workflow file cannot be used (with its name and the reason). No generic or technical error takes their place. A repository in git's SHA-256 format is not a reason for refusal: it is read."
 },
 "outside": {
 "notes": [
