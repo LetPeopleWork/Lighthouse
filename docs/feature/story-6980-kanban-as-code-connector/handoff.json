@@ -248,6 +248,131 @@
 "stimulus": "F499",
 "user_result": "F501"
 }
+],
+"S5": [
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F736",
+"test": "A_unit_is_set_up_and_refreshed_without_downloading_the_picture",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/OnlyTheCardsAreDownloadedTest.cs"
+},
+"expected": "F734",
+"stimulus": "F733",
+"user_result": "F735"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10",
+"L10/F547"
+],
+"still_passes_if": "F740",
+"test": "A_second_unit_of_the_same_repository_asks_only_whether_there_is_a_newer_commit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/OnlyTheCardsAreDownloadedTest.cs"
+},
+"expected": "F738",
+"stimulus": "F737",
+"user_result": "F739"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10",
+"L10/F549"
+],
+"test": "A_changed_card_is_shown_after_the_push_with_one_new_download",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/OnlyTheCardsAreDownloadedTest.cs"
+},
+"expected": "F742",
+"stimulus": "F741",
+"user_result": "F743"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10",
+"L10/F551"
+],
+"test": "Cards_that_are_still_kept_are_not_used_once_the_server_refuses_access",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/OnlyTheCardsAreDownloadedTest.cs"
+},
+"expected": "F745",
+"stimulus": "F744",
+"user_result": "F746"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L10",
+"L10/F548"
+],
+"still_passes_if": "F750",
+"test": "A_server_that_cannot_leave_files_out_is_asked_for_everything_and_the_same_cards_appear",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/OnlyTheCardsAreDownloadedTest.cs"
+},
+"expected": "F748",
+"stimulus": "F747",
+"user_result": "F749"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_repository_with_cards_can_be_connected",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AConnectionToACardRepositoryTest.cs"
+},
+"expected": "F480",
+"stimulus": "F751",
+"user_result": "F752"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_repository_that_cannot_be_used_is_refused_with_the_reason_in_plain_words",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AConnectionToACardRepositoryTest.cs"
+},
+"expected": "F754",
+"stimulus": "F753",
+"user_result": "F755"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_refresh_that_cannot_read_the_repository_as_a_whole_fails_and_changes_no_item",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsItsCardsTest.cs"
+},
+"expected": "F757",
+"stimulus": "F756",
+"user_result": "F758"
+}
 ]
 },
 "counters": {
@@ -255,7 +380,7 @@
 "C": 6,
 "D": 12,
 "E": 16,
-"F": 732,
+"F": 758,
 "K": 10,
 "L": 12,
 "N": 25,
@@ -4464,8 +4589,34 @@
 "F730": "Both units show their cards. What the server sent for choosing and refreshing stays far below the size of the picture. The second unit causes one short question and no download. After the push there is one new download, and the changed card is shown. Without access the refresh fails with the message about a missing repository, and the stored items stay. The second server sends more than the size of the picture, and the same cards appear.",
 "F731": "The first server sends the picture; the second unit downloads again; the old card is shown after the push; the kept cards are shown without access; the second server is not asked for a download, or a card is missing there.",
 "F732": "Calls WorkflowFiles.From without the list of all paths",
+"F733": "A repository holds a workflow file, two cards and a picture of 300 kB. A workflow file is chosen for a unit, and the unit is refreshed.",
+"F734": "The unit shows both cards. Everything the git server sent together is less than a tenth of the picture.",
+"F735": "Cards that share a repository with large files are read quickly.",
+"F736": "The history of the folders is downloaded as well, without files. The download step has its own tests for what it asks.",
+"F737": "One unit was refreshed. A second unit of the same connection is refreshed.",
+"F738": "The second unit shows both cards. The git server got one question about the newest commit and no download.",
+"F739": "Further units of the same repository refresh almost at once.",
 "F74": "A folder of files, each valid or broken in one named way",
+"F740": "The read is kept longer than 10 minutes, or units that read at the same moment download twice. Tests of the kept reads move a clock and end a download by hand.",
+"F741": "A unit was refreshed. A card is moved to done and pushed, and the unit is refreshed again.",
+"F742": "The unit shows the card as done, and the git server was asked for as many downloads as for the first commit.",
+"F743": "A pushed change is there at the next refresh, never an old card.",
+"F744": "A unit was refreshed twice, and the second time nothing was downloaded, so its cards are still kept. The server then refuses access, and the unit is refreshed again.",
+"F745": "The refresh fails and says that the repository was not found or the token has no access. The stored items stay as they were.",
+"F746": "Who loses access to a repository gets no more cards from it, and is told why.",
+"F747": "A unit was refreshed from one server. A second server, at another address, holds the same commit but cannot leave files out. A unit that reads it is refreshed.",
+"F748": "The second unit shows the same cards, and the second server sent more than the size of the picture.",
+"F749": "Cards on an older git server can be read too.",
 "F75": "two files with one ID",
+"F750": "The whole history is downloaded instead of the newest commit. The download step has its own tests for what it asks.",
+"F751": "A connection to a repository in git's SHA-256 format, with a workflow file and a card, is checked.",
+"F752": "A repository in the newer format of git can be connected like any other.",
+"F753": "A connection is checked while the server answers that it gets too many requests.",
+"F754": "The check is refused with: The server 127.0.0.1 answered with the error 429. Try again later.",
+"F755": "The admin knows to wait, and does not look for a mistake in the address or the token.",
+"F756": "The unit names the file src/app.cs, which is not there, and is refreshed.",
+"F757": "The refresh fails, the items stay, and the log says that src/app.cs is not a workflow file and how one is called.",
+"F758": "Who types a wrong path learns what kind of file is needed.",
 "F76": "a file without a header",
 "F77": "a file over 1 MB",
 "F78": "remove files, then header lines",

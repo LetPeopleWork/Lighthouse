@@ -485,6 +485,254 @@ The keys of the ways in and of the fields are others.
 ###### Obligations
 
 
+### S5
+
+##### Covers
+
+P9
+
+```text
+A repository holds a workflow file, two cards and a picture of 300 kB. A workflow file is chosen for a unit, and the unit is refreshed.
+```
+
+```text
+The unit shows both cards. Everything the git server sent together is less than a tenth of the picture.
+```
+
+```text
+Cards that share a repository with large files are read quickly.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/OnlyTheCardsAreDownloadedTest\.cs
+
+A\_unit\_is\_set\_up\_and\_refreshed\_without\_downloading\_the\_picture
+
+```text
+The history of the folders is downloaded as well, without files. The download step has its own tests for what it asks.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+One unit was refreshed. A second unit of the same connection is refreshed.
+```
+
+```text
+The second unit shows both cards. The git server got one question about the newest commit and no download.
+```
+
+```text
+Further units of the same repository refresh almost at once.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/OnlyTheCardsAreDownloadedTest\.cs
+
+A\_second\_unit\_of\_the\_same\_repository\_asks\_only\_whether\_there\_is\_a\_newer\_commit
+
+```text
+The read is kept longer than 10 minutes, or units that read at the same moment download twice. Tests of the kept reads move a clock and end a download by hand.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+A unit was refreshed. A card is moved to done and pushed, and the unit is refreshed again.
+```
+
+```text
+The unit shows the card as done, and the git server was asked for as many downloads as for the first commit.
+```
+
+```text
+A pushed change is there at the next refresh, never an old card.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/OnlyTheCardsAreDownloadedTest\.cs
+
+A\_changed\_card\_is\_shown\_after\_the\_push\_with\_one\_new\_download
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+A unit was refreshed twice, and the second time nothing was downloaded, so its cards are still kept. The server then refuses access, and the unit is refreshed again.
+```
+
+```text
+The refresh fails and says that the repository was not found or the token has no access. The stored items stay as they were.
+```
+
+```text
+Who loses access to a repository gets no more cards from it, and is told why.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/OnlyTheCardsAreDownloadedTest\.cs
+
+Cards\_that\_are\_still\_kept\_are\_not\_used\_once\_the\_server\_refuses\_access
+
+None.
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+A unit was refreshed from one server. A second server, at another address, holds the same commit but cannot leave files out. A unit that reads it is refreshed.
+```
+
+```text
+The second unit shows the same cards, and the second server sent more than the size of the picture.
+```
+
+```text
+Cards on an older git server can be read too.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/OnlyTheCardsAreDownloadedTest\.cs
+
+A\_server\_that\_cannot\_leave\_files\_out\_is\_asked\_for\_everything\_and\_the\_same\_cards\_appear
+
+```text
+The whole history is downloaded instead of the newest commit. The download step has its own tests for what it asks.
+```
+
+###### Obligations
+
+
+
+##### Covers
+
+P9
+
+```text
+A connection to a repository in git's SHA-256 format, with a workflow file and a card, is checked.
+```
+
+```text
+The check succeeds.
+```
+
+```text
+A repository in the newer format of git can be connected like any other.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AConnectionToACardRepositoryTest\.cs
+
+A\_repository\_with\_cards\_can\_be\_connected
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+A connection is checked while the server answers that it gets too many requests.
+```
+
+```text
+The check is refused with: The server 127.0.0.1 answered with the error 429. Try again later.
+```
+
+```text
+The admin knows to wait, and does not look for a mistake in the address or the token.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AConnectionToACardRepositoryTest\.cs
+
+A\_repository\_that\_cannot\_be\_used\_is\_refused\_with\_the\_reason\_in\_plain\_words
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+The unit names the file src/app.cs, which is not there, and is refreshed.
+```
+
+```text
+The refresh fails, the items stay, and the log says that src/app.cs is not a workflow file and how one is called.
+```
+
+```text
+Who types a wrong path learns what kind of file is needed.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/AUnitShowsItsCardsTest\.cs
+
+A\_refresh\_that\_cannot\_read\_the\_repository\_as\_a\_whole\_fails\_and\_changes\_no\_item
+
+None.
+
+###### Obligations
+
+None.
+
 ## Expectations
 
 ### Rows
