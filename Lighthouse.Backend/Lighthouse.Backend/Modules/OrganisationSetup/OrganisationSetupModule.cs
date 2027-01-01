@@ -1,14 +1,14 @@
 using HotChocolate.Execution.Configuration;
 using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
+using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.LevelDefaults;
-using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Mapping;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.OptionalFeatures;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
-using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence;
-using Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Startup;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Platform.Seeding;
 

@@ -1,5 +1,6 @@
-using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Lighthouse.Backend.API.Filters;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Units;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Lighthouse.Backend.API.Helpers
@@ -53,7 +54,7 @@ namespace Lighthouse.Backend.API.Helpers
                 StatusCodes.Status409Conflict,
                 LevelsController.LevelChangedMeanwhileCode,
                 "Levels changed meanwhile",
-                LevelsController.LevelsChangedMeanwhileDetail);
+                LevelSentences.ChangedMeanwhile);
 
         /// <summary>The answer a save gets that someone else's change overtook, the same a stale unit token gets.</summary>
         public static ObjectResult SavedByAnotherMeanwhile(this ControllerBase controller)

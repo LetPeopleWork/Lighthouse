@@ -1,5 +1,6 @@
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.API.Swagger;
+using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
@@ -10,7 +11,6 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.API
 {
@@ -30,8 +30,6 @@ namespace Lighthouse.Backend.API
         internal const string LevelNotFoundCode = "level-not-found";
 
         internal const string LevelChangedMeanwhileCode = "level-changed-meanwhile";
-
-        internal const string LevelsChangedMeanwhileDetail = LevelSentences.ChangedMeanwhile;
 
         internal const string LevelHoldsUnitsCode = "level-holds-units";
 
@@ -194,7 +192,7 @@ namespace Lighthouse.Backend.API
                 StatusCodes.Status409Conflict,
                 LevelChangedMeanwhileCode,
                 "The levels were not changed.",
-                LevelsChangedMeanwhileDetail);
+                LevelSentences.ChangedMeanwhile);
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [HttpGet("upgrade-notes")]

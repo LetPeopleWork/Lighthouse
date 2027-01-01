@@ -10,10 +10,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
         protected override async Task<IReadOnlyDictionary<int, IReadOnlyList<string>>> LoadBatchAsync(IReadOnlyList<int> keys, CancellationToken cancellationToken)
         {
             await using var scope = scopes.CreateAsyncScope();
-            var mapped = (await scope.ServiceProvider.GetRequiredService<IOrganisationStructureQuery>().ConnectionsMappingEachLevel(cancellationToken))
+            return (await scope.ServiceProvider.GetRequiredService<IOrganisationStructureQuery>().ConnectionsMappingEachLevel(cancellationToken))
                 .ToDictionary(level => level.Level.ToNumber(), level => level.ConnectionNames);
-
-            return keys.ToDictionary(level => level, level => mapped.GetValueOrDefault(level) ?? []);
         }
     }
 }
