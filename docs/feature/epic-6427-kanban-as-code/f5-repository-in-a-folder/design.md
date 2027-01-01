@@ -18,7 +18,7 @@ Story #6983. Decisions are in `../feature-delta.md` (D61 to D78), the choice of 
  Organisation      ▼
  setup) →       CardFolderReader (new): the files on disk
  AppSettings
-                   both give CardRepositoryFiles
+                   both give the Markdown files
                                 │
                 Card, WorkflowFile, CardFolder (the card handling, one and the same)
 ```

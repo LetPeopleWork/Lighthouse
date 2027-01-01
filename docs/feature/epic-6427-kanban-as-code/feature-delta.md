@@ -136,7 +136,7 @@ Added by the maintainer on the same day:
 | D76 | (2027-01-01) Items that go and come back, because files were missing for a moment, are accepted. Lighthouse does nothing about it: what happens in the folder is the user's business. |
 | D77 | (2027-01-01) DELIVER of F5 runs in AFK mode: profile `thorough`, one slice, mutation testing at the end, a push to `main` when all checks are green, and CI is watched. The messages of the design are confirmed. |
 | D78 | (2027-01-01) The sketches of F5 (the list of allowed folders, and the two fields of the connection) are confirmed as in the design. The tracker is called **"Kanban as Code (Folder or git)"** (changes D26, answers Q22). |
-| D79 | (2027-01-01) F5 is also checked in Docker before the push, with an image built from the finished code: a card folder mounted read-only, from the set-up to a refresh; a folder the container's user may not read; and a path that exists only outside the container. Each must work or give its message. |
+| D79 | (2027-01-01) F5 is also checked in Docker before the push, with an image built from the finished code: a card folder mounted read-only, from the set-up to a refresh; a folder the container's user may not read; and a path that exists only outside the container. Each must work or give its message. **Done 2027-01-01** with the image of `b050d3784`, user 1654, no git inside: each of them worked or gave its message, a new file on the host was there after the next refresh, a right taken away failed the refresh and kept the items, and no file changed. |
 
 ## Not tried yet, to try at the end of the Epic
 
