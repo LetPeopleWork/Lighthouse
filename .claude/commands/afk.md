@@ -168,7 +168,11 @@ are reviewed is complete.
          Story, and any Bug the push fixed, to Closed at once. Red → diagnose it the `/clean-ci` way
          between two steps (not in the middle of one), fix it as its own commit, and push the fix with
          its gates green. A CI failure still red after one fix is a stop.
-   5. **Review window — 5 minutes.** Post a slice summary (what the slice delivered, its commits, the
+   5. **Review window — 5 minutes, only for a feature that changes what a user can do.** Skip it, and say so in the
+      slice's status update, for work that improves the system without that: `/continuous-improvement` items, moves and
+      splits, and Stories that carry existing screens to another API (the GraphQL Epics), also when a small visible fix
+      rides along. Write `"review_window": "none"` into the marker on entry for such work. The maintainer has asked for
+      this three times. Otherwise: post a slice summary (what the slice delivered, its commits, the
       refactor and review outcome, anything worth a look) ending with: *"Review window open for 5 min:
       say **hold** to pause before the next slice; otherwise I carry on at HH:MM."* Schedule the
       wake-up with a **one-shot `CronCreate`** (`recurring: false`, pinned to that HH:MM, prompt
