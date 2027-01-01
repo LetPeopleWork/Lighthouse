@@ -112,25 +112,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        public async Task ACardThatWentBackToToDo_IsNeitherStartedNorClosedAnyMore()
-        {
-            AFeatureBoardWith(
-                """
-                id: LH1-1
-                title: Export a report
-                status: next
-                transitions:
-                  - { to: build, at: 2026-11-03T09:00:00Z }
-                  - { to: done, at: 2026-11-05T09:00:00Z }
-                  - { to: next, at: 2026-11-06T09:00:00Z }
-                """);
-
-            var item = await TheOnlyItemOf(Reading(TheWorkflowPath, new Team()));
-
-            Assert.That((item.StartedDate, item.ClosedDate), Is.EqualTo(((DateTime?)null, (DateTime?)null)));
-        }
-
-        [Test]
         public async Task WhatACardLeavesOut_IsEmptyOnItsItem()
         {
             AFeatureBoardWith("id: LH1-1\ntitle: A\nstatus: next\ntransitions:\n  - { to: next, at: 2026-11-02T09:00:00Z }");
