@@ -81,6 +81,9 @@ const replyOf = ({ method, url = "", data }: InternalAxiosRequestConfig) => {
 	if (!url.endsWith("/graphql")) return { status: 200, body: [] };
 
 	const { query, variables } = JSON.parse(data);
+	if (/\bquery Terminology\b/.test(query)) {
+		return { status: 200, body: { data: { terminology: [] } } };
+	}
 	if (/\bdeleteConnection\b/.test(query)) {
 		asked.push(`delete connection ${JSON.stringify(variables)}`);
 		return deleteReplies;

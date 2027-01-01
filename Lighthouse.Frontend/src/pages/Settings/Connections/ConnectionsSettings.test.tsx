@@ -29,11 +29,11 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockConnectionsApi,
+	createMockOrganisationApi,
 	createMockPortfolioService,
 	createMockRbacService,
 	createMockSystemInfoService,
 	createMockTeamService,
-	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import EditConnectionPage from "../../Connections/Edit/EditConnection";
@@ -242,17 +242,15 @@ const renderTheApp = ({
 		canCreateTeam: access.isSystemAdmin,
 		canCreatePortfolio: access.isSystemAdmin,
 	});
-	const terminologyService = createMockTerminologyService();
-	vi.mocked(terminologyService.getAllTerminology).mockResolvedValue([
+	const terminologyService = createMockOrganisationApi();
+	vi.mocked(terminologyService.getTerminology).mockResolvedValue([
 		{
-			id: 1,
 			key: TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM,
 			defaultValue: "Work Tracking System",
 			description: "",
 			value: THEIR_WORD,
 		},
 		{
-			id: 2,
 			key: TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEMS,
 			defaultValue: "Work Tracking Systems",
 			description: "",
@@ -283,7 +281,7 @@ const renderTheApp = ({
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
 					rbacService,
-					terminologyService,
+					organisationApi: terminologyService,
 					connectionsApi,
 					portfolioService,
 					teamService,

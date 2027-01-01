@@ -5,7 +5,6 @@ import type React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { ILicensingService } from "../../../services/Api/LicensingService";
-import type { IOptionalFeatureService } from "../../../services/Api/OptionalFeatureService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { actAndSettle } from "../../../tests/actAndSettle";
 import {
@@ -13,10 +12,8 @@ import {
 	createMockBlackoutPeriodService,
 	createMockEncryptionService,
 	createMockLicensingService,
-	createMockOptionalFeatureService,
-	createMockSettingsService,
+	createMockOrganisationApi,
 	createMockSystemInfoService,
-	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
 import UsageDataTab from "../System/UsageDataTab";
 import RefreshAndOrderingTab from "./RefreshAndOrderingTab";
@@ -44,10 +41,6 @@ vi.mock(
 
 const mockGetAllFeatures = vi.fn();
 const mockUpdateFeature = vi.fn();
-const mockOptionalFeatureService: IOptionalFeatureService =
-	createMockOptionalFeatureService();
-mockOptionalFeatureService.getAllFeatures = mockGetAllFeatures;
-mockOptionalFeatureService.updateFeature = mockUpdateFeature;
 
 const mockGetLicenseStatus = vi.fn();
 const mockLicensingService: ILicensingService = createMockLicensingService();
@@ -57,7 +50,6 @@ const mockBlackoutPeriodService = createMockBlackoutPeriodService();
 mockBlackoutPeriodService.getAll = vi.fn();
 
 const theOrderingSetting = {
-	id: 0,
 	key: "FeatureOrdering",
 	name: "Let Lighthouse own the order of your {{features}}",
 	description:
@@ -68,7 +60,6 @@ const theOrderingSetting = {
 };
 
 const theVeto = {
-	id: 0,
 	key: "UsageData",
 	name: "Never send usage data",
 	description:
@@ -90,9 +81,11 @@ const MockApiServiceProvider = ({
 	children: React.ReactNode;
 }) => {
 	const mockContext = createMockApiServiceContext({
-		settingsService: createMockSettingsService(),
-		optionalFeatureService: mockOptionalFeatureService,
-		terminologyService: createMockTerminologyService(),
+		organisationApi: {
+			...createMockOrganisationApi(),
+			getOptionalFeatures: mockGetAllFeatures,
+			setOptionalFeature: mockUpdateFeature,
+		},
 		licensingService: mockLicensingService,
 		blackoutPeriodService: mockBlackoutPeriodService,
 		encryptionService: createMockEncryptionService(),

@@ -11,8 +11,8 @@ import {
 import {
 	createMockApiServiceContext,
 	createMockLicensingService,
+	createMockOrganisationApi,
 	createMockRbacService,
-	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import TerminologyTab from "./TerminologyTab";
@@ -140,8 +140,8 @@ const openStructureAndTerms = ({
 		levelOneWords = SQUAD;
 	});
 
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = vi.fn(async () =>
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = vi.fn(async () =>
 		terminologyAnswering(levelOneWords),
 	);
 	const licensingService = createMockLicensingService();
@@ -156,7 +156,7 @@ const openStructureAndTerms = ({
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				terminologyService,
+				organisationApi: terminologyService,
 				licensingService,
 				rbacService,
 				levelService: {

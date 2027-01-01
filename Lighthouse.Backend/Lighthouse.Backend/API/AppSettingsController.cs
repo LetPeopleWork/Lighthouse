@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using Lighthouse.Backend.API.DTO;
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
@@ -13,6 +14,7 @@ namespace Lighthouse.Backend.API
     [Route("api/v1/[controller]")]
     [Route("api/latest/[controller]")]
     [ApiController]
+    [ReplacedByGraphQl]
 #pragma warning disable S6960 // The freshness values and the Feature ordering are the two settings the Refresh and ordering tab edits, so one controller serves that tab.
     public class AppSettingsController : ControllerBase
 #pragma warning restore S6960

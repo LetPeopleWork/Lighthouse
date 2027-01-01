@@ -14,7 +14,7 @@ import type { FeatureWarningTerms } from "../utils/features/featureWarningSenten
 import {
 	createMockApiServiceContext,
 	createMockFeatureService,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "./MockApiServiceProvider";
 
 /** The words the instance ships with, as `TerminologySeeder` seeds them. */
@@ -223,9 +223,9 @@ export const renderAFeatureList = async (
 	});
 	const services = createMockApiServiceContext({
 		featureService,
-		terminologyService: {
-			...createMockTerminologyService(),
-			getAllTerminology: vi.fn().mockResolvedValue(theTermsAnswer(terms)),
+		organisationApi: {
+			...createMockOrganisationApi(),
+			getTerminology: vi.fn().mockResolvedValue(theTermsAnswer(terms)),
 		},
 		levelService: {
 			getLevels: vi.fn().mockResolvedValue(levels),

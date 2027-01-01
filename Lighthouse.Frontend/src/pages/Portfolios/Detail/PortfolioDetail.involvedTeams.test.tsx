@@ -7,7 +7,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import {
 	createMockApiServiceContext,
 	createMockLicensingService,
-	createMockOptionalFeatureService,
+	createMockOrganisationApi,
 	createMockPortfolioService,
 	createMockTeamService,
 	createMockUnitService,
@@ -129,7 +129,7 @@ const renderWithUnitService = () => {
 				portfolioService: createMockPortfolioService(),
 				teamService: createMockTeamService(),
 				licensingService: createMockLicensingService(),
-				optionalFeatureService: createMockOptionalFeatureService(),
+				organisationApi: createMockOrganisationApi(),
 			})}
 		>
 			<MemoryRouter initialEntries={["/levels/2/units/2"]}>

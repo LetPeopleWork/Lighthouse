@@ -13,7 +13,7 @@ const RefreshSettingUpdater: React.FC = () => {
 	const [isLoading, setIsLoading] = useState<boolean>(true);
 	const [hasError, setHasError] = useState<boolean>(false);
 
-	const { settingsService } = useContext(ApiServiceContext);
+	const { organisationApi } = useContext(ApiServiceContext);
 	const { unitNoun: wordsOf } = useWords();
 
 	useEffect(() => {
@@ -22,7 +22,7 @@ const RefreshSettingUpdater: React.FC = () => {
 			setHasError(false);
 
 			try {
-				setLevels(await settingsService.getDataFreshness());
+				setLevels(await organisationApi.getDataFreshness());
 			} catch {
 				setHasError(true);
 			} finally {
@@ -33,11 +33,11 @@ const RefreshSettingUpdater: React.FC = () => {
 		fetchData().catch((error) => {
 			console.error("Error fetching the data freshness:", error);
 		});
-	}, [settingsService]);
+	}, [organisationApi]);
 
 	const save = async (levelId: number, maxAgeMinutes: number) => {
 		try {
-			await settingsService.updateDataFreshness({ levelId, maxAgeMinutes });
+			await organisationApi.setDataFreshness({ levelId, maxAgeMinutes });
 			setLevels((current) =>
 				current.map((level) =>
 					level.levelId === levelId ? { levelId, maxAgeMinutes } : level,

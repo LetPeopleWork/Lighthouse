@@ -12,8 +12,8 @@ import type { IRbacService } from "../services/Api/RbacService";
 import { TerminologyProvider } from "../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
+	createMockOrganisationApi,
 	createMockRbacService,
-	createMockTerminologyService,
 } from "../tests/MockApiServiceProvider";
 import {
 	type ScopedAccess,
@@ -127,8 +127,8 @@ const renderScopedAccess = async (
 	} = {},
 ) => {
 	const terminologyService = {
-		...createMockTerminologyService(),
-		getAllTerminology: vi.fn().mockResolvedValue(termsAnswer(terms)),
+		...createMockOrganisationApi(),
+		getTerminology: vi.fn().mockResolvedValue(termsAnswer(terms)),
 	};
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false } },
@@ -142,7 +142,7 @@ const renderScopedAccess = async (
 				{
 					value: createMockApiServiceContext({
 						rbacService,
-						terminologyService,
+						organisationApi: terminologyService,
 						// With no level read, the two lowest levels speak the Terminology.
 						levelService: { getLevels: vi.fn().mockResolvedValue([]) },
 					}),

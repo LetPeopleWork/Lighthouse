@@ -20,8 +20,8 @@ import { inSequence } from "../../../tests/inSequence";
 import {
 	createMockApiServiceContext,
 	createMockConnectionsApi,
+	createMockOrganisationApi,
 	createMockSystemInfoService,
-	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
 import ModifyConnectionSettings from "./ModifyConnectionSettings";
 import { SECRET_HANDLING_NOTICE_TEST_ID } from "./SecretHandlingNotice";
@@ -284,10 +284,9 @@ const renderComponent = (
 ) => {
 	const props = { ...defaultProps, ...propsOverride };
 
-	const mockTerminologyService = createMockTerminologyService();
-	vi.mocked(mockTerminologyService.getAllTerminology).mockResolvedValue([
+	const mockTerminologyService = createMockOrganisationApi();
+	vi.mocked(mockTerminologyService.getTerminology).mockResolvedValue([
 		{
-			id: 1,
 			key: "workTrackingSystem",
 			defaultValue: "Work Tracking System",
 			description: "",
@@ -308,7 +307,7 @@ const renderComponent = (
 	});
 
 	const mockApiServiceContext = createMockApiServiceContext({
-		terminologyService: mockTerminologyService,
+		organisationApi: mockTerminologyService,
 		licensingService: createLicensingService(
 			contextOverrides.canUsePremiumFeatures ?? true,
 		),

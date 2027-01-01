@@ -52,7 +52,7 @@ export function TerminologyProvider({
 }: {
 	readonly children: React.ReactNode;
 }) {
-	const { terminologyService } = useContext(ApiServiceContext);
+	const { organisationApi } = useContext(ApiServiceContext);
 	const queryClient = useQueryClient();
 
 	const {
@@ -62,7 +62,7 @@ export function TerminologyProvider({
 		refetch,
 	} = useQuery({
 		queryKey: ["terminology-database"],
-		queryFn: () => terminologyService.getAllTerminology(),
+		queryFn: () => organisationApi.getTerminology(),
 		staleTime: 1000 * 60 * 5, // 5 minutes - refresh more frequently for configurable data
 		gcTime: 1000 * 60 * 60 * 24, // 24 hours cache time
 		retry: false, // Disable retries to prevent hanging in loading state on errors

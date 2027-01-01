@@ -11,7 +11,7 @@ import {
 import { TerminologyProvider } from "../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "../tests/MockApiServiceProvider";
 import { useLevelItemWords } from "./useLevelItemWords";
 
@@ -45,12 +45,12 @@ const initiatives = aLevel(2, "Epic", "Epics");
 const programs = aLevel(3, "Change", "Changes");
 
 const itemWordsWith = (levels: () => Promise<ILevel[]>) => {
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = vi
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = vi
 		.fn()
 		.mockResolvedValue(configuredTerms);
 	const context: IApiServiceContext = createMockApiServiceContext({
-		terminologyService,
+		organisationApi: terminologyService,
 		levelService: { getLevels: vi.fn().mockImplementation(levels) },
 	});
 	const queryClient = new QueryClient({

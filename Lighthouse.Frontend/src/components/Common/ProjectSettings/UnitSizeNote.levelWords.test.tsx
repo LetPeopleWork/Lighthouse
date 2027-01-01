@@ -7,7 +7,7 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockLevelService,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 	createMockUnitService,
 } from "../../../tests/MockApiServiceProvider";
 import UnitSizeNote from "./UnitSizeNote";
@@ -62,7 +62,7 @@ describe("The unit size note of a unit above the level right above the Teams", (
 					value={createMockApiServiceContext({
 						levelService,
 						unitService,
-						terminologyService: createMockTerminologyService(),
+						organisationApi: createMockOrganisationApi(),
 					})}
 				>
 					<TerminologyProvider>

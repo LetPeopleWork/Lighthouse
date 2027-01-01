@@ -31,9 +31,9 @@ import type { ITeamService } from "../../../services/Api/TeamService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
+	createMockOrganisationApi,
 	createMockRbacService,
 	createMockSystemInfoService,
-	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import { settingsRoutes } from "../settingsRoutes";
@@ -473,10 +473,9 @@ describe("the ways into the License tab", () => {
 			additionalFieldDefinitions: [],
 			authenticationMethodKey: "jira.cloud",
 		});
-		const terminologyService = createMockTerminologyService();
-		vi.mocked(terminologyService.getAllTerminology).mockResolvedValue([
+		const terminologyService = createMockOrganisationApi();
+		vi.mocked(terminologyService.getTerminology).mockResolvedValue([
 			{
-				id: 1,
 				key: "workTrackingSystem",
 				defaultValue: "Work Tracking System",
 				description: "",
@@ -508,7 +507,7 @@ describe("the ways into the License tab", () => {
 				/>
 			),
 			extraServices: {
-				terminologyService,
+				organisationApi: terminologyService,
 				systemInfoService,
 				teamService: {
 					getTeams: vi.fn().mockResolvedValue([]),

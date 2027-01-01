@@ -42,21 +42,21 @@ const refused = (
 export const useFeatureOrdering = (): FeatureOrderingState => {
 	const [policy, setPolicy] = useState<FeatureOrderingPolicy>("SourceOrder");
 
-	const { optionalFeatureService } = useContext(ApiServiceContext);
+	const { organisationApi } = useContext(ApiServiceContext);
 	const { licenseStatus } = useLicenseRestrictions();
 	const canUsePremiumFeatures = licenseStatus?.canUsePremiumFeatures ?? false;
 
 	const refresh = useCallback(async () => {
 		try {
-			const setting =
-				await optionalFeatureService.getFeatureByKey(ORDERING_SETTING_KEY);
+			const switches = await organisationApi.getOptionalFeatures();
+			const setting = switches.find(({ key }) => key === ORDERING_SETTING_KEY);
 			setPolicy(setting?.enabled === true ? "ManualOrder" : "SourceOrder");
 		} catch {
 			// An instance that cannot answer follows the tracker, which is what it did before anyone
 			// could choose. Failing the other way would silently re-sequence every forecast.
 			setPolicy("SourceOrder");
 		}
-	}, [optionalFeatureService]);
+	}, [organisationApi]);
 
 	useEffect(() => {
 		refresh().catch((error) => {

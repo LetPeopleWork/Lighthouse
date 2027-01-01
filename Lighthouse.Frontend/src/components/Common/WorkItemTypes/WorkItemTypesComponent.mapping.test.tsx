@@ -24,10 +24,10 @@ import {
 	createMockApiServiceContext,
 	createMockConnectionsApi,
 	createMockLicensingService,
+	createMockOrganisationApi,
 	createMockPortfolioService,
 	createMockSuggestionService,
 	createMockTeamService,
-	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
 import { pastTheAutosaveDelay } from "../../../tests/pastTheAutosaveDelay";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
@@ -225,8 +225,8 @@ const theServices = ({
 	for (const answer of boards) {
 		getBoardInformation.mockResolvedValueOnce(answer);
 	}
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = vi.fn().mockResolvedValue(theWords());
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = vi.fn().mockResolvedValue(theWords());
 	const suggestionService = createMockSuggestionService();
 	suggestionService.getWorkItemTypesForTeams = vi.fn().mockResolvedValue([]);
 	suggestionService.getWorkItemTypesForProjects = vi.fn().mockResolvedValue([]);
@@ -246,7 +246,7 @@ const theServices = ({
 	portfolioService.getPortfolios = vi.fn().mockResolvedValue([]);
 
 	const context: IApiServiceContext = createMockApiServiceContext({
-		terminologyService,
+		organisationApi: terminologyService,
 		suggestionService,
 		licensingService,
 		teamService,

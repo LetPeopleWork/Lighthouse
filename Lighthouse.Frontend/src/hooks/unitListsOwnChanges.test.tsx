@@ -17,10 +17,10 @@ import { TerminologyProvider } from "../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockLicensingService,
+	createMockOrganisationApi,
 	createMockPortfolioService,
 	createMockRbacService,
 	createMockTeamService,
-	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
 } from "../tests/MockApiServiceProvider";
 import { createMockConnectionList } from "../tests/mockConnectionList";
@@ -131,7 +131,7 @@ class OwnChangeScenario {
 		portfolioService: this.portfolioService,
 		licensingService: this.licensingService,
 		rbacService: createMockRbacService(),
-		terminologyService: createMockTerminologyService(),
+		organisationApi: createMockOrganisationApi(),
 		connectionsApi: this.connectionList,
 		reportsApi: aReportsApi({
 			getReports: vi.fn().mockResolvedValue(aReportList([])),

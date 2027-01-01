@@ -3,9 +3,9 @@ import { render, screen, waitFor } from "@testing-library/react";
 import type React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TERMINOLOGY_KEYS } from "../models/TerminologyKeys";
+import type { IOrganisationApi } from "../modules/organisation";
 import { createMockApiServiceContext } from "../tests/MockApiServiceProvider";
 import { ApiServiceContext } from "./Api/ApiServiceContext";
-import type { ITerminologyService } from "./Api/TerminologyService";
 import {
 	TerminologyOverride,
 	TerminologyProvider,
@@ -41,8 +41,8 @@ const EveryWordFor = ({ terms }: { readonly terms: readonly string[] }) => {
 
 const renderInsideTheProvider = (children: React.ReactNode) => {
 	const terminologyService = {
-		getAllTerminology: mockGetAllTerminology,
-	} as unknown as ITerminologyService;
+		getTerminology: mockGetAllTerminology,
+	} as unknown as IOrganisationApi;
 
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -51,7 +51,9 @@ const renderInsideTheProvider = (children: React.ReactNode) => {
 	render(
 		<QueryClientProvider client={queryClient}>
 			<ApiServiceContext.Provider
-				value={createMockApiServiceContext({ terminologyService })}
+				value={createMockApiServiceContext({
+					organisationApi: terminologyService,
+				})}
 			>
 				<TerminologyProvider>{children}</TerminologyProvider>
 			</ApiServiceContext.Provider>
@@ -128,7 +130,6 @@ describe("TerminologyContext", () => {
 	it("prints the instance's own word once its list arrives", async () => {
 		mockGetAllTerminology.mockResolvedValue([
 			{
-				id: 1,
 				key: "features",
 				defaultValue: "Features",
 				description: "Term used for multiple features",

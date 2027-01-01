@@ -268,6 +268,8 @@ export const aServerWith = (
 		const notes = [aNote(1, "Two people were away.")];
 		if (figures === "of now") notes.unshift(aNote(2, "The backlog is empty."));
 		return {
+			terminology: [],
+			optionalFeatures: [],
 			reports: reports.map(summaryOf),
 			unit: {
 				...CHECKOUT,

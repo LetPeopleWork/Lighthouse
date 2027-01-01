@@ -45,7 +45,7 @@ const withProviders = (ui: React.ReactNode, queryClient: QueryClient) => (
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
 				reportsApi: aReportsApi(),
-				terminologyService: aTerminologyServiceAnswering(
+				organisationApi: aTerminologyServiceAnswering(
 					Promise.resolve(theTermsAnswer(defaultTerms)),
 				),
 			})}

@@ -3,7 +3,6 @@ import { z } from "zod";
 export interface IOptionalFeature {
 	name: string;
 	key: string;
-	id: number;
 	description: string;
 	enabled: boolean;
 	isPremium: boolean;
@@ -13,7 +12,6 @@ export interface IOptionalFeature {
 export const OptionalFeatureSchema = z.object({
 	name: z.string(),
 	key: z.string(),
-	id: z.number(),
 	description: z.string(),
 	enabled: z.boolean(),
 	isPremium: z.boolean(),

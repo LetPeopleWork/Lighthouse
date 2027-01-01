@@ -6,7 +6,7 @@ import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 	createMockUnitService,
 } from "../../../../tests/MockApiServiceProvider";
 import { aReportsApi } from "../../../../tests/ReportsTestKit";
@@ -109,9 +109,9 @@ describe("Retry after the words of a report could not be read", () => {
 				<MemoryRouter initialEntries={["/print/levels/2/units/7/reports/3"]}>
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
-							terminologyService: {
-								...createMockTerminologyService(),
-								getAllTerminology: asked.terms,
+							organisationApi: {
+								...createMockOrganisationApi(),
+								getTerminology: asked.terms,
 							},
 							levelService: { getLevels: asked.levels },
 						})}

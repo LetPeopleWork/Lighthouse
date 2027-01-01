@@ -2,27 +2,27 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { vi } from "vitest";
 import type { ILevelDataFreshness } from "../../../models/AppSettings/DataFreshness";
+import type { IOrganisationApi } from "../../../modules/organisation";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { ISettingsService } from "../../../services/Api/SettingsService";
 import {
 	createMockApiServiceContext,
-	createMockSettingsService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import RefreshSettingUpdater from "./RefreshSettingUpdater";
 
 const settingsServiceAnswering = (
 	levels: ILevelDataFreshness[],
-): ISettingsService => {
-	const settingsService = createMockSettingsService();
+): IOrganisationApi => {
+	const settingsService = createMockOrganisationApi();
 	vi.mocked(settingsService.getDataFreshness).mockResolvedValue(levels);
-	vi.mocked(settingsService.updateDataFreshness).mockResolvedValue();
+	vi.mocked(settingsService.setDataFreshness).mockResolvedValue();
 	return settingsService;
 };
 
-const shownWith = (settingsService: ISettingsService): ReactElement => (
+const shownWith = (settingsService: IOrganisationApi): ReactElement => (
 	<ApiServiceContext.Provider
-		value={createMockApiServiceContext({ settingsService })}
+		value={createMockApiServiceContext({ organisationApi: settingsService })}
 	>
 		<RefreshSettingUpdater />
 	</ApiServiceContext.Provider>
@@ -45,11 +45,11 @@ describe("The saved freshness values of the refresh settings", () => {
 		await typeAndLeave(await screen.findByDisplayValue("240"), "90");
 		await typeAndLeave(screen.getByDisplayValue("90"), "240");
 
-		expect(settingsService.updateDataFreshness).toHaveBeenLastCalledWith({
+		expect(settingsService.setDataFreshness).toHaveBeenLastCalledWith({
 			levelId: 1,
 			maxAgeMinutes: 240,
 		});
-		expect(settingsService.updateDataFreshness).toHaveBeenCalledTimes(2);
+		expect(settingsService.setDataFreshness).toHaveBeenCalledTimes(2);
 	});
 
 	it("shows the values of a new settings service in place of the old ones", async () => {

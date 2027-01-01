@@ -23,7 +23,7 @@ import {
 import {
 	createMockApiServiceContext,
 	createMockDeliveryService,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import UpperUnitFeatureList from "./UpperUnitFeatureList";
 
@@ -256,9 +256,9 @@ describe("A Delivery without a date says why in the instance's words", () => {
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
 							deliveryService,
-							terminologyService: {
-								...createMockTerminologyService(),
-								getAllTerminology: vi.fn().mockResolvedValue(
+							organisationApi: {
+								...createMockOrganisationApi(),
+								getTerminology: vi.fn().mockResolvedValue(
 									Object.entries(TermsOfTheTenant).map(
 										([key, value], index) => ({
 											id: index + 1,

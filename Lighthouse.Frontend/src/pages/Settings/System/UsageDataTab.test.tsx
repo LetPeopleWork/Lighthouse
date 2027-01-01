@@ -6,7 +6,7 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockLicensingService,
-	createMockOptionalFeatureService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import UsageDataTab from "./UsageDataTab";
@@ -27,16 +27,16 @@ const theVeto = {
 };
 
 const renderTheTab = () => {
-	const optionalFeatureService = createMockOptionalFeatureService();
-	optionalFeatureService.getAllFeatures = mockGetAllFeatures;
-	optionalFeatureService.updateFeature = mockUpdateFeature;
+	const optionalFeatureService = createMockOrganisationApi();
+	optionalFeatureService.getOptionalFeatures = mockGetAllFeatures;
+	optionalFeatureService.setOptionalFeature = mockUpdateFeature;
 	const licensingService = createMockLicensingService();
 	licensingService.getLicenseStatus = mockGetLicenseStatus;
 
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				optionalFeatureService,
+				organisationApi: optionalFeatureService,
 				licensingService,
 			})}
 		>
@@ -93,9 +93,7 @@ describe("Usage Data tab", () => {
 		await userEvent.click(await theSwitch());
 
 		await waitFor(async () => expect(await theSwitch()).toBeChecked());
-		expect(mockUpdateFeature).toHaveBeenCalledWith(
-			expect.objectContaining({ key: "UsageData", enabled: true }),
-		);
+		expect(mockUpdateFeature).toHaveBeenCalledWith("UsageData", true);
 	});
 
 	it("puts the switch back when the write is refused", async () => {

@@ -16,10 +16,9 @@ import {
 import {
 	createMockApiServiceContext,
 	createMockLicensingService,
-	createMockOptionalFeatureService,
+	createMockOrganisationApi,
 	createMockPortfolioService,
 	createMockTeamService,
-	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient as render } from "../../../tests/renderWithQueryClient";
@@ -67,11 +66,10 @@ const openTheItemsTabOfAUnitOnLevel = (
 		portfolioService,
 		teamService: createMockTeamService(),
 		licensingService: createMockLicensingService(),
-		optionalFeatureService: createMockOptionalFeatureService(),
 		updateSubscriptionService: createMockUpdateSubscriptionService(),
-		terminologyService: {
-			...createMockTerminologyService(),
-			getAllTerminology: vi.fn().mockResolvedValue(termsAnswer),
+		organisationApi: {
+			...createMockOrganisationApi(),
+			getTerminology: vi.fn().mockResolvedValue(termsAnswer),
 		},
 		featureService: aFeatureServiceAnswering(Promise.resolve(aList(rows))),
 		levelService: { getLevels: vi.fn().mockImplementation(levels) },

@@ -48,7 +48,7 @@ const openThePrintPageOf = (address: string) => {
 	const services = createMockApiServiceContext({
 		reportsApi: aReportsApi({ getReport }),
 		unitService: aUnitServiceAnswering(),
-		terminologyService: aTerminologyServiceAnswering(
+		organisationApi: aTerminologyServiceAnswering(
 			Promise.resolve(theTermsAnswer()),
 		),
 	});

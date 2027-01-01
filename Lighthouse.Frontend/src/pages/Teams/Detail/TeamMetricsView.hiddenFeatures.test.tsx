@@ -26,7 +26,7 @@ import {
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import {
 	day,
@@ -185,8 +185,8 @@ async function whenTheMetricsAreOpened(
 	terms: Record<string, string> = {},
 ): Promise<void> {
 	localStorage.setItem("lighthouse:metrics:team:1:category", "portfolio");
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = vi.fn().mockResolvedValue(
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = vi.fn().mockResolvedValue(
 		Object.entries(terms).map(([term, value], id) => ({
 			id,
 			key: term,
@@ -207,7 +207,7 @@ async function whenTheMetricsAreOpened(
 		>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
-					terminologyService,
+					organisationApi: terminologyService,
 					blackoutPeriodService,
 				})}
 			>

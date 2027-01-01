@@ -11,6 +11,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Lighthouse.Backend.Models;
 
+using Lighthouse.Backend.API.Swagger;
+
 namespace Lighthouse.Backend.API
 {
     [Route("api/v1/[controller]")]
@@ -179,6 +181,7 @@ namespace Lighthouse.Backend.API
 
         /// <summary>Queues a refresh of every unit of every level, the leaf units first and then one level up at a time.</summary>
         [HttpPost("refresh")]
+        [ReplacedByGraphQl]
         [LicenseGuard(RequirePremium = true)]
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]

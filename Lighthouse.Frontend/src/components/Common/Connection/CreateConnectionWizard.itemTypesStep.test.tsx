@@ -25,8 +25,8 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockLevelService,
+	createMockOrganisationApi,
 	createMockSystemInfoService,
-	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
 import CreateConnectionWizard from "./CreateConnectionWizard";
 
@@ -129,10 +129,9 @@ const renderWizard = (
 		isValid: true,
 		canUsePremiumFeatures: true,
 	};
-	const terminology = createMockTerminologyService();
-	vi.mocked(terminology.getAllTerminology).mockResolvedValue([
+	const terminology = createMockOrganisationApi();
+	vi.mocked(terminology.getTerminology).mockResolvedValue([
 		{
-			id: 1,
 			key: "workTrackingSystem",
 			defaultValue: "Work Tracking System",
 			description: "",
@@ -151,7 +150,7 @@ const renderWizard = (
 		baseUrl: undefined,
 	});
 	const context = createMockApiServiceContext({
-		terminologyService: terminology,
+		organisationApi: terminology,
 		systemInfoService: systemInfo,
 		levelService,
 		connectionMappingService:

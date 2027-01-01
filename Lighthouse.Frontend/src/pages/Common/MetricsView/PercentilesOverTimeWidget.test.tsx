@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PercentilesOverTimeSnapshot } from "../../../models/Metrics/PercentilesOverTimeSnapshot";
-import { OptionalFeatureService } from "../../../services/Api/OptionalFeatureService";
+import { OrganisationApi } from "../../../modules/organisation/OrganisationApi";
 import { PercentilesOverTimeOnService as PercentilesOverTimeWidget } from "../../../tests/overTimeWidgetsOnService";
 import { certainColor, riskyColor } from "../../../utils/theme/colors";
 import { PERCENTILES_OVER_TIME_EMPTY_COPY } from "./PercentilesOverTimeWidget";
@@ -412,13 +412,9 @@ describe("PercentilesOverTimeWidget", () => {
 	// that is true either way, so it has no reason to ask, and asking would make removing the
 	// switch later a frontend change too.
 	it("never asks whether this instance fills in past days", async () => {
-		const getAllFeatures = vi.spyOn(
-			OptionalFeatureService.prototype,
-			"getAllFeatures",
-		);
-		const getFeatureByKey = vi.spyOn(
-			OptionalFeatureService.prototype,
-			"getFeatureByKey",
+		const getOptionalFeatures = vi.spyOn(
+			OrganisationApi.prototype,
+			"getOptionalFeatures",
 		);
 		const getPercentilesOverTime = vi.fn().mockResolvedValue([]);
 		render(
@@ -432,10 +428,8 @@ describe("PercentilesOverTimeWidget", () => {
 
 		await screen.findByTestId("percentiles-over-time-empty");
 		expect(getPercentilesOverTime).toHaveBeenCalled();
-		expect(getAllFeatures).not.toHaveBeenCalled();
-		expect(getFeatureByKey).not.toHaveBeenCalled();
-		getAllFeatures.mockRestore();
-		getFeatureByKey.mockRestore();
+		expect(getOptionalFeatures).not.toHaveBeenCalled();
+		getOptionalFeatures.mockRestore();
 	});
 
 	it("offers the Age tab first while keeping 30 days as the default selection", async () => {

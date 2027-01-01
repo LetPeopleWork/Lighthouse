@@ -8,8 +8,8 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
+	createMockOrganisationApi,
 	createMockRbacService,
-	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import UpgradeNotesBox from "./UpgradeNotesBox";
@@ -60,15 +60,15 @@ const showTheBox = (
 	getUpgradeNotes: ReturnType<typeof vi.fn>,
 	dismissTypeOnBothLevels: ReturnType<typeof vi.fn>,
 ) => {
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = vi.fn().mockResolvedValue([]);
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = vi.fn().mockResolvedValue([]);
 	const rbacService = createMockRbacService();
 	rbacService.getAuthorizationSummary = vi.fn().mockResolvedValue(aSystemAdmin);
 
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				terminologyService,
+				organisationApi: terminologyService,
 				rbacService,
 				levelService: {
 					getLevels: vi.fn().mockResolvedValue([]),

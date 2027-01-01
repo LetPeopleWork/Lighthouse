@@ -3,6 +3,7 @@ using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using Lighthouse.Backend.Modules.Licensing.Contracts;
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,6 +15,7 @@ namespace Lighthouse.Backend.API
     [Route("api/latest/[controller]")]
     [ApiController]
     [Authorize]
+    [ReplacedByGraphQl]
     public class TerminologyController(ITerminologyService terminologyService) : ControllerBase
     {
         internal const string KeyOnLevelCode = "terminology-key-on-level";

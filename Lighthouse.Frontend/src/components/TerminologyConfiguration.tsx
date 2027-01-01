@@ -27,7 +27,7 @@ interface TerminologyConfigurationProps {
 export const TerminologyConfiguration: React.FC<
 	TerminologyConfigurationProps
 > = ({ onClose }) => {
-	const { terminologyService } = useContext(ApiServiceContext);
+	const { organisationApi } = useContext(ApiServiceContext);
 	const { refetchTerminology } = useTerminology();
 	const { licenseStatus } = useLicenseRestrictions();
 	const [terminology, setTerminology] = useState<ITerminology[]>([]);
@@ -43,7 +43,7 @@ export const TerminologyConfiguration: React.FC<
 		try {
 			setLoading(true);
 			setError(null);
-			const data = await terminologyService.getAllTerminology();
+			const data = await organisationApi.getTerminology();
 			setTerminology(data.filter((term) => !term.namesALevel));
 		} catch (error) {
 			setError("Failed to load terminology configuration");
@@ -51,7 +51,7 @@ export const TerminologyConfiguration: React.FC<
 		} finally {
 			setLoading(false);
 		}
-	}, [terminologyService]);
+	}, [organisationApi]);
 
 	useEffect(() => {
 		loadTerminology().catch((error) => {
@@ -64,7 +64,7 @@ export const TerminologyConfiguration: React.FC<
 			setSaving(true);
 			setError(null);
 			setSuccess(null);
-			await terminologyService.updateTerminology(terminology);
+			await organisationApi.saveTerminology(terminology);
 			setSuccess("Terminology configuration updated successfully");
 
 			// Invalidate terminology context cache to fetch latest data

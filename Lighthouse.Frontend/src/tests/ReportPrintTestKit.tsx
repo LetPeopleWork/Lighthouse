@@ -29,6 +29,7 @@ import { TEAM_LEVEL } from "../models/Mapping/UnitLevel";
 import { Portfolio, PortfolioSchema } from "../models/Portfolio/Portfolio";
 import { Team, TeamSchema } from "../models/Team/Team";
 import type { ITerminology } from "../models/Terminology";
+import type { IOrganisationApi } from "../modules/organisation";
 import type { IReportOwner } from "../modules/reports/models/Report";
 import {
 	type PrintPageStandIns,
@@ -41,7 +42,6 @@ import {
 	reportsPathOf,
 } from "../modules/reports/unit/reportOwner";
 import { ApiServiceContext } from "../services/Api/ApiServiceContext";
-import type { ITerminologyService } from "../services/Api/TerminologyService";
 import type { IUnitService } from "../services/Api/UnitService";
 import type { IUsageDataService } from "../services/Api/UsageDataService";
 import { TerminologyProvider } from "../services/TerminologyContext";
@@ -49,8 +49,8 @@ import { deferred } from "./HeldMetricsService";
 import { inSequence } from "./inSequence";
 import {
 	createMockApiServiceContext,
+	createMockOrganisationApi,
 	createMockRbacService,
-	createMockTerminologyService,
 	createMockUnitService,
 	levelsFollowingTheTerms,
 } from "./MockApiServiceProvider";
@@ -135,9 +135,9 @@ export const theTermsAnswer = (
 
 export const aTerminologyServiceAnswering = (
 	answer: Promise<ITerminology[]>,
-): ITerminologyService => ({
-	...createMockTerminologyService(),
-	getAllTerminology: vi.fn().mockReturnValue(answer),
+): IOrganisationApi => ({
+	...createMockOrganisationApi(),
+	getTerminology: vi.fn().mockReturnValue(answer),
 });
 
 export const lightspeed = (): Team =>
@@ -172,11 +172,11 @@ export const aTerminologyServiceThatCannotReadTheTerms = ({
 	untilTheRead,
 }: {
 	readonly untilTheRead: number;
-}): ITerminologyService => {
+}): IOrganisationApi => {
 	let reads = 0;
 	return {
-		...createMockTerminologyService(),
-		getAllTerminology: vi.fn(() => {
+		...createMockOrganisationApi(),
+		getTerminology: vi.fn(() => {
 			reads += 1;
 			return reads >= untilTheRead
 				? Promise.resolve(theTermsAnswer())
@@ -268,7 +268,7 @@ export interface ExportScene {
 	readonly strict?: boolean;
 	readonly viewer?: Viewer;
 	readonly unitService?: IUnitService;
-	readonly terminologyService?: ITerminologyService;
+	readonly organisationApi?: IOrganisationApi;
 	/** With a usage data service the real consent is in place; without one the page sees no answer about this browser. */
 	readonly usageDataService?: IUsageDataService;
 	/** False leaves the print pages out, for scenarios about the Reports pages alone. */
@@ -313,8 +313,8 @@ export const renderTheExportScene = (
 		reportsApi: scene.reportsApi,
 		rbacService,
 		unitService: scene.unitService ?? aUnitServiceAnswering(),
-		terminologyService:
-			scene.terminologyService ??
+		organisationApi:
+			scene.organisationApi ??
 			aTerminologyServiceAnswering(Promise.resolve(theTermsAnswer())),
 		...(scene.usageDataService === undefined
 			? {}

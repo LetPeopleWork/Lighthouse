@@ -24,7 +24,7 @@ import {
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import {
 	type CategoryKey,
@@ -321,8 +321,8 @@ function openTheDashboard(
 	const queryClient =
 		options.queryClient ??
 		new QueryClient({ defaultOptions: { queries: { retry: false } } });
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = vi.fn().mockResolvedValue(
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = vi.fn().mockResolvedValue(
 		Object.entries(options.terms ?? {}).map(([key, value], index) => ({
 			id: index + 1,
 			key,
@@ -354,7 +354,7 @@ function openTheDashboard(
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
 							blackoutPeriodService,
-							terminologyService,
+							organisationApi: terminologyService,
 						})}
 					>
 						{options.terms ? (

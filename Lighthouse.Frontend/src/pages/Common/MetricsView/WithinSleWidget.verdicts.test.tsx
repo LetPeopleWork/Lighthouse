@@ -26,7 +26,7 @@ import {
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 
 const { reportUsage } = vi.hoisted(() => ({ reportUsage: vi.fn() }));
@@ -128,7 +128,7 @@ async function openTheFlowOverviewAnswering(info: IWithinSleInfo) {
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
 							blackoutPeriodService,
-							terminologyService: createMockTerminologyService(),
+							organisationApi: createMockOrganisationApi(),
 						})}
 					>
 						<BaseMetricsView

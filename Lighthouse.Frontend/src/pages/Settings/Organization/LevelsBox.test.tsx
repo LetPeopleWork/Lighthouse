@@ -7,7 +7,7 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockLicensingService,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import TerminologyTab from "./TerminologyTab";
@@ -61,8 +61,8 @@ const neverAnswers = <T,>() => new Promise<T>(() => {});
 // ---------------------------------------------------------------------------------------------
 
 const openStructureAndTerms = (getLevels: ReturnType<typeof vi.fn>) => {
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = vi
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = vi
 		.fn()
 		.mockResolvedValue(theDefaultTeamWords);
 	const licensingService = createMockLicensingService();
@@ -75,7 +75,7 @@ const openStructureAndTerms = (getLevels: ReturnType<typeof vi.fn>) => {
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				terminologyService,
+				organisationApi: terminologyService,
 				licensingService,
 				levelService: { getLevels },
 			} as Parameters<typeof createMockApiServiceContext>[0])}

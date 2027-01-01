@@ -19,11 +19,9 @@ import {
 	createMockBlackoutPeriodService,
 	createMockConnectionMappingService,
 	createMockLicensingService,
-	createMockOptionalFeatureService,
+	createMockOrganisationApi,
 	createMockRbacService,
 	createMockRecurringBlackoutRuleService,
-	createMockSettingsService,
-	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import { settingsRoutes } from "../settingsRoutes";
@@ -167,8 +165,8 @@ const openConnectionMapping = (
 		...createMockConnectionMappingService(),
 		...mappings,
 	};
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = vi.fn().mockResolvedValue(theWords());
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = vi.fn().mockResolvedValue(theWords());
 
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
@@ -176,13 +174,11 @@ const openConnectionMapping = (
 				connectionsApi: connectionList,
 				rbacService,
 				connectionMappingService,
-				terminologyService,
+				organisationApi: terminologyService,
 				levelService: {
 					getLevels: vi.fn().mockResolvedValue(squadsAndInitiatives()),
 				},
 				licensingService: createMockLicensingService(),
-				optionalFeatureService: createMockOptionalFeatureService(),
-				settingsService: createMockSettingsService(),
 				blackoutPeriodService: createMockBlackoutPeriodService(),
 				recurringBlackoutRuleService: createMockRecurringBlackoutRuleService(),
 			})}

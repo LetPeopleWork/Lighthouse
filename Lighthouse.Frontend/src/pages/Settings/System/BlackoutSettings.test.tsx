@@ -10,8 +10,8 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
+	createMockOrganisationApi,
 	createMockRecurringBlackoutRuleService,
-	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
 import BlackoutSettings from "./BlackoutSettings";
 
@@ -46,7 +46,7 @@ const renderComponent = (
 	const mockContext = createMockApiServiceContext({
 		blackoutPeriodService: periodService,
 		recurringBlackoutRuleService: ruleService,
-		terminologyService: createMockTerminologyService(),
+		organisationApi: createMockOrganisationApi(),
 	});
 
 	const queryClient = new QueryClient({

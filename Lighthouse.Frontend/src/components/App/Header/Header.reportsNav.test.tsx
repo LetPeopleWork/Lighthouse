@@ -7,8 +7,8 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
+	createMockOrganisationApi,
 	createMockRbacService,
-	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import Header from "./Header";
@@ -29,8 +29,8 @@ const WhereTheReaderIs = () => (
 );
 
 const renderTheHeader = (rbacService = createMockRbacService()) => {
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = vi.fn().mockResolvedValue([]);
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = vi.fn().mockResolvedValue([]);
 
 	return render(
 		<QueryClientProvider
@@ -41,7 +41,7 @@ const renderTheHeader = (rbacService = createMockRbacService()) => {
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
 					rbacService,
-					terminologyService,
+					organisationApi: terminologyService,
 					updateSubscriptionService: createMockUpdateSubscriptionService(),
 				})}
 			>

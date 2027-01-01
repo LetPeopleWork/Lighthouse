@@ -507,7 +507,7 @@ export const renderTheReportsPage = (
 						PortfolioSchema.parse({ id, name: nameOf(false, id) }),
 					),
 		),
-		terminologyService: aTerminologyServiceAnswering(
+		organisationApi: aTerminologyServiceAnswering(
 			Promise.resolve(theTermsAnswer(scene.terms ?? defaultTerms)),
 		),
 		...(scene.usageDataService === undefined

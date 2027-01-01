@@ -105,9 +105,7 @@ describe("The print page gets ready", () => {
 	it("is still preparing, and not ready, while the instance's terms have not arrived", async () => {
 		aPrintDialog();
 		openingThePrintPageDirectly({
-			terminologyService: aTerminologyServiceAnswering(
-				deferred<never>().promise,
-			),
+			organisationApi: aTerminologyServiceAnswering(deferred<never>().promise),
 		});
 
 		// The print route loads lazily, so the page may not be drawn yet when the render returns.
@@ -219,7 +217,7 @@ describe("A report the print page cannot read", () => {
 		});
 		const { user } = openingThePrintPageDirectly({
 			unitService,
-			terminologyService,
+			organisationApi: terminologyService,
 		});
 		expect(
 			await screen.findByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED),
@@ -228,7 +226,7 @@ describe("A report the print page cannot read", () => {
 		// The message is there from the first failure on, and Retry asks again only for what has failed by then.
 		await waitFor(() =>
 			expect(
-				[unitService.getUnit, terminologyService.getAllTerminology].map(
+				[unitService.getUnit, terminologyService.getTerminology].map(
 					(read) => vi.mocked(read).mock.settledResults.at(0)?.type,
 				),
 			).toEqual(["rejected", "rejected"]),
@@ -283,7 +281,7 @@ describe("What the print page prints", () => {
 	// A panel's title is the instance's term alone, as on screen.
 	it("prints the instance's own words for the owner and the metrics", async () => {
 		openingThePrintPageDirectly({
-			terminologyService: aTerminologyServiceAnswering(
+			organisationApi: aTerminologyServiceAnswering(
 				Promise.resolve(
 					theTermsAnswer({
 						...defaultTerms,

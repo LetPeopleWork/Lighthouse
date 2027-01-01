@@ -59,6 +59,13 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
         public static IRequestExecutorBuilder AddOrganisationSetupToSchema(this IRequestExecutorBuilder schema)
             => schema
                 .AddTypeExtension<UnitQuery>()
+                .AddTypeExtension<TerminologyFields>()
+                .AddTypeExtension<SaveTerminologyField>()
+                .AddTypeExtension<OptionalFeatureFields>()
+                .AddTypeExtension<SetOptionalFeatureField>()
+                .AddTypeExtension<DataFreshnessFields>()
+                .AddTypeExtension<SetDataFreshnessField>()
+                .AddTypeExtension<RefreshEveryUnitField>()
                 .AddType<UnitType>()
                 .AddDataLoader<ConnectionUsageLoader>()
                 .AddTypeExtension<ConnectionUsageField>()

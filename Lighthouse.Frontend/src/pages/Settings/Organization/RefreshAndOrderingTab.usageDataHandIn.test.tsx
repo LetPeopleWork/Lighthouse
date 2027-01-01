@@ -5,8 +5,8 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UsageDataConsentProvider } from "../../../hooks/useUsageDataConsent";
 import type { IUsageDataState } from "../../../models/UsageData/UsageData";
+import type { IOrganisationApi } from "../../../modules/organisation";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IOptionalFeatureService } from "../../../services/Api/OptionalFeatureService";
 import type { IUsageDataService } from "../../../services/Api/UsageDataService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import { forgetWhatWasNoticed } from "../../../services/UsageData/usageDataBuffer";
@@ -16,10 +16,8 @@ import {
 	createMockBlackoutPeriodService,
 	createMockEncryptionService,
 	createMockLicensingService,
-	createMockOptionalFeatureService,
-	createMockSettingsService,
+	createMockOrganisationApi,
 	createMockSystemInfoService,
-	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
 import RefreshAndOrderingTab from "./RefreshAndOrderingTab";
 
@@ -34,8 +32,8 @@ import RefreshAndOrderingTab from "./RefreshAndOrderingTab";
 
 const TOKEN_STORAGE_KEY = "lighthouse:usagedata:consent";
 
-const mockOptionalFeatureService: IOptionalFeatureService =
-	createMockOptionalFeatureService();
+const mockOptionalFeatureService: IOrganisationApi =
+	createMockOrganisationApi();
 
 const mockLicensingService = createMockLicensingService();
 
@@ -50,7 +48,6 @@ const aBrowserThatAgreed: IUsageDataState = {
 };
 
 const theOrderingSetting = {
-	id: 0,
 	key: "FeatureOrdering",
 	name: "Let Lighthouse own the order of your {{features}}",
 	description:
@@ -69,9 +66,7 @@ const renderTheSystemSettingsAsTheApplicationDoes = (
 	usageDataService: IUsageDataService,
 ) => {
 	const context = createMockApiServiceContext({
-		settingsService: createMockSettingsService(),
-		optionalFeatureService: mockOptionalFeatureService,
-		terminologyService: createMockTerminologyService(),
+		organisationApi: mockOptionalFeatureService,
 		licensingService: mockLicensingService,
 		blackoutPeriodService: mockBlackoutPeriodService,
 		encryptionService: createMockEncryptionService(),
@@ -141,7 +136,7 @@ describe("A behaviour setting switch, as this browser hands it in", () => {
 		forgetWhatWasNoticed();
 		localStorage.setItem(TOKEN_STORAGE_KEY, "a-token-this-browser-holds");
 
-		mockOptionalFeatureService.updateFeature = vi
+		mockOptionalFeatureService.setOptionalFeature = vi
 			.fn()
 			.mockResolvedValue(undefined);
 		mockLicensingService.getLicenseStatus = vi.fn().mockResolvedValue({
@@ -160,7 +155,7 @@ describe("A behaviour setting switch, as this browser hands it in", () => {
 	// the parts the server needs have to survive every step between the
 	// switch and the post, and nothing on the way is checked against them.
 	it("hands in which setting was switched and which way", async () => {
-		mockOptionalFeatureService.getAllFeatures = vi
+		mockOptionalFeatureService.getOptionalFeatures = vi
 			.fn()
 			.mockResolvedValue([theOrderingSetting]);
 		const usageDataService = aServerThatAnswers(

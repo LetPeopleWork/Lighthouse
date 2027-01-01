@@ -20,8 +20,8 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockConnectionsApi,
+	createMockOrganisationApi,
 	createMockSystemInfoService,
-	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
 import CreateConnectionWizard from "./CreateConnectionWizard";
 import { SECRET_HANDLING_NOTICE_TEST_ID } from "./SecretHandlingNotice";
@@ -297,10 +297,9 @@ const renderWizard = (options: RenderOptions = {}) => {
 		deleteConnection = vi.fn().mockResolvedValue(undefined),
 	} = options;
 
-	const mockTerminologyService = createMockTerminologyService();
-	vi.mocked(mockTerminologyService.getAllTerminology).mockResolvedValue([
+	const mockTerminologyService = createMockOrganisationApi();
+	vi.mocked(mockTerminologyService.getTerminology).mockResolvedValue([
 		{
-			id: 1,
 			key: "workTrackingSystem",
 			defaultValue: "Work Tracking System",
 			description: "",
@@ -334,7 +333,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 	};
 
 	const mockApiServiceContext = createMockApiServiceContext({
-		terminologyService: mockTerminologyService,
+		organisationApi: mockTerminologyService,
 		licensingService: createLicensingService(canUsePremiumFeatures),
 		systemInfoService: mockSystemInfoService,
 		teamService: mockTeamService,

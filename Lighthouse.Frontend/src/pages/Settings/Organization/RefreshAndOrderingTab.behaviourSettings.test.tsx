@@ -7,9 +7,7 @@ import {
 	createMockApiServiceContext,
 	createMockEncryptionService,
 	createMockLicensingService,
-	createMockOptionalFeatureService,
-	createMockSettingsService,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import RefreshAndOrderingTab from "./RefreshAndOrderingTab";
@@ -30,7 +28,6 @@ const mockGetKeyState = vi.fn();
  * decides that word and only the browser knows what it decided.
  */
 const theOrderingSettingAsSeeded = {
-	id: 0,
 	key: "FeatureOrdering",
 	name: "Let Lighthouse own the order of your {{features}}",
 	description:
@@ -41,11 +38,11 @@ const theOrderingSettingAsSeeded = {
 };
 
 const renderTheTab = () => {
-	const optionalFeatureService = createMockOptionalFeatureService();
-	optionalFeatureService.getAllFeatures = mockGetAllFeatures;
-	optionalFeatureService.updateFeature = mockUpdateFeature;
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = mockGetAllTerminology;
+	const optionalFeatureService = createMockOrganisationApi();
+	optionalFeatureService.getOptionalFeatures = mockGetAllFeatures;
+	optionalFeatureService.setOptionalFeature = mockUpdateFeature;
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = mockGetAllTerminology;
 	const licensingService = createMockLicensingService();
 	licensingService.getLicenseStatus = mockGetLicenseStatus;
 	const encryptionService = createMockEncryptionService();
@@ -54,9 +51,10 @@ const renderTheTab = () => {
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				settingsService: createMockSettingsService(),
-				optionalFeatureService,
-				terminologyService,
+				organisationApi: {
+					...optionalFeatureService,
+					getTerminology: terminologyService.getTerminology,
+				},
 				licensingService,
 				encryptionService,
 			})}
@@ -71,14 +69,12 @@ const renderTheTab = () => {
 const givenTheInstanceCallsFeatures = (word: string, plural: string) => {
 	mockGetAllTerminology.mockResolvedValue([
 		{
-			id: 1,
 			key: "feature",
 			defaultValue: "Feature",
 			description: "Term used for a single feature",
 			value: word,
 		},
 		{
-			id: 2,
 			key: "features",
 			defaultValue: "Features",
 			description: "Term used for multiple features",

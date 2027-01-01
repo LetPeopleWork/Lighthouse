@@ -52,7 +52,7 @@ import { BaseMetricsView } from "../../../tests/BaseMetricsViewOnService";
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import { generateWorkItemMapForRunChart } from "../../../tests/TestDataProvider";
 import type { AgeBandColumnDescriptor } from "../../../utils/charts/paceBands";
@@ -2154,8 +2154,8 @@ describe("BaseMetricsView component", () => {
 				.fn()
 				.mockResolvedValue(zenithPerStatePercentiles);
 
-			const terminologyService = createMockTerminologyService();
-			terminologyService.getAllTerminology = vi.fn().mockResolvedValue([
+			const terminologyService = createMockOrganisationApi();
+			terminologyService.getTerminology = vi.fn().mockResolvedValue([
 				{
 					id: 1,
 					key: TERMINOLOGY_KEYS.WORK_ITEM_AGE,
@@ -2177,7 +2177,7 @@ describe("BaseMetricsView component", () => {
 					<QueryClientProvider client={queryClient}>
 						<ApiServiceContext.Provider
 							value={createMockApiServiceContext({
-								terminologyService,
+								organisationApi: terminologyService,
 								blackoutPeriodService,
 							})}
 						>

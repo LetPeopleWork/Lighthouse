@@ -167,7 +167,7 @@ describe("EditUpperUnit", () => {
 	const renderEditUpperUnitWithContext = () => {
 		const mockApiServiceContext = {
 			unitService: mockUnitService,
-			settingsService: mockSettingsService,
+			organisationApi: mockSettingsService,
 			connectionsApi: mockConnectionList,
 			teamService: mockTeamService,
 			levelService: { getLevels: () => Promise.resolve(levels) },

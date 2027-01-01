@@ -7,7 +7,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import {
 	createMockApiServiceContext,
 	createMockLicensingService,
-	createMockOptionalFeatureService,
+	createMockOrganisationApi,
 	createMockPortfolioService,
 	createMockTeamService,
 	createMockUpdateSubscriptionService,
@@ -50,7 +50,7 @@ describe("the settings tab of an upper unit", () => {
 			portfolioService,
 			teamService: createMockTeamService(),
 			licensingService: createMockLicensingService(),
-			optionalFeatureService: createMockOptionalFeatureService(),
+			organisationApi: createMockOrganisationApi(),
 			updateSubscriptionService: createMockUpdateSubscriptionService(),
 		});
 		services.unitService.validateUnit = vi.fn().mockResolvedValue(true);

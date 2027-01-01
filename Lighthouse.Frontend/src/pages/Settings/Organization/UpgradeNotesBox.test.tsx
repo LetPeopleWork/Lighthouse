@@ -8,8 +8,8 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockLicensingService,
+	createMockOrganisationApi,
 	createMockRbacService,
-	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import TerminologyTab from "./TerminologyTab";
@@ -165,8 +165,8 @@ const openStructureAndTerms = ({
 	permissions = () => Promise.resolve(aSystemAdmin),
 	words = theDefaultWords,
 }: Visit) => {
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = vi.fn().mockResolvedValue(
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = vi.fn().mockResolvedValue(
 		Object.entries(words).map(([key, value], index) => ({
 			id: index + 1,
 			key,
@@ -188,7 +188,7 @@ const openStructureAndTerms = ({
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				terminologyService,
+				organisationApi: terminologyService,
 				licensingService,
 				rbacService,
 				levelService: {

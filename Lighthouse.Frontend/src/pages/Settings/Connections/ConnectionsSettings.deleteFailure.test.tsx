@@ -8,7 +8,7 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockConnectionsApi,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import ConnectionsSettings from "./ConnectionsSettings";
 
@@ -28,10 +28,9 @@ describe("deleting a connection fails for a reason the server does not give", ()
 		connectionsApi.deleteConnection.mockRejectedValue(
 			new Error("network down"),
 		);
-		const terminologyService = createMockTerminologyService();
-		vi.mocked(terminologyService.getAllTerminology).mockResolvedValue([
+		const terminologyService = createMockOrganisationApi();
+		vi.mocked(terminologyService.getTerminology).mockResolvedValue([
 			{
-				id: 1,
 				key: TERMINOLOGY_KEYS.WORK_TRACKING_SYSTEM,
 				defaultValue: "Work Tracking System",
 				description: "",
@@ -43,7 +42,7 @@ describe("deleting a connection fails for a reason the server does not give", ()
 				<ApiServiceContext.Provider
 					value={createMockApiServiceContext({
 						connectionsApi,
-						terminologyService,
+						organisationApi: terminologyService,
 					})}
 				>
 					<TerminologyProvider>

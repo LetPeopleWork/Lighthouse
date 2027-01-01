@@ -141,7 +141,7 @@ const optionsForSeveralUnits = () => {
 /** The number the server gives the report a test creates. */
 const NEW_REPORT_ID = 21;
 
-const theDataOf = ({ report, full = [] }: ServerOfAReport) => ({
+const theDataOf = ({ report, full = [], renamed = {} }: ServerOfAReport) => ({
 	unit: ({ level, number }: { level: number; number: number }) => ({
 		level,
 		number,
@@ -169,6 +169,14 @@ const theDataOf = ({ report, full = [] }: ServerOfAReport) => ({
 		},
 		reportTemplates: reportTemplatesOn(level === 1 ? "leaf" : "upper"),
 	}),
+	terminology: Object.entries(renamed).map(([key, value]) => ({
+		key,
+		defaultValue: key,
+		description: "",
+		value,
+		namesALevel: false,
+	})),
+	optionalFeatures: [],
 	reports: [],
 	reportCreationOptions: optionsForSeveralUnits,
 	createReport: { report: { id: NEW_REPORT_ID }, refusal: null },
@@ -199,15 +207,6 @@ const restAnswerTo = async (url: string, server: ServerOfAReport) => {
 			: unit;
 	}
 	if (url.endsWith("/levels")) return LEVELS;
-	if (url.includes("/terminology")) {
-		return Object.entries(server.renamed ?? {}).map(([key, value], index) => ({
-			id: index + 1,
-			key,
-			defaultValue: key,
-			description: "",
-			value,
-		}));
-	}
 	if (url.includes("/authorization/")) {
 		return { isRbacEnabled: false, isSystemAdmin: true };
 	}

@@ -1,5 +1,6 @@
 import { type Mocked, vi } from "vitest";
 import type { IConnectionsApi } from "../modules/connections/ConnectionsApi";
+import type { IOrganisationApi } from "../modules/organisation";
 import type { IApiKeyService } from "../services/Api/ApiKeyService";
 import type { IApiServiceContext } from "../services/Api/ApiServiceContext";
 import type { IBlackoutPeriodService } from "../services/Api/BlackoutPeriodService";
@@ -10,16 +11,13 @@ import type { IFeatureService } from "../services/Api/FeatureService";
 import type { ILevelService } from "../services/Api/LevelService";
 import type { ILicensingService } from "../services/Api/LicensingService";
 import type { ILogService } from "../services/Api/LogService";
-import type { IOptionalFeatureService } from "../services/Api/OptionalFeatureService";
 import type { IPortfolioService } from "../services/Api/PortfolioService";
 import type { IRbacService } from "../services/Api/RbacService";
 import type { IRecurringBlackoutRuleService } from "../services/Api/RecurringBlackoutRuleService";
-import type { ISettingsService } from "../services/Api/SettingsService";
 import type { ISuggestionService } from "../services/Api/SuggestionService";
 import type { ISurveyNudgeService } from "../services/Api/SurveyNudgeService";
 import type { ISystemInfoService } from "../services/Api/SystemInfoService";
 import type { ITeamService } from "../services/Api/TeamService";
-import type { ITerminologyService } from "../services/Api/TerminologyService";
 import type { IUnitService } from "../services/Api/UnitService";
 import type { IUsageDataService } from "../services/Api/UsageDataService";
 import type { IVersionService } from "../services/Api/VersionService";
@@ -92,19 +90,15 @@ export const createMockApiServiceContext = (
 		// renders is a section nothing covers.
 		logService: createMockLogService(),
 		portfolioService: null as unknown as IApiServiceContext["portfolioService"],
-		settingsService: null as unknown as IApiServiceContext["settingsService"],
+		organisationApi: null as unknown as IApiServiceContext["organisationApi"],
 		teamService: null as unknown as IApiServiceContext["teamService"],
 		unitService: unitServiceOverTheOldOnes(overrides),
 		versionService: null as unknown as IApiServiceContext["versionService"],
-		optionalFeatureService:
-			null as unknown as IApiServiceContext["optionalFeatureService"],
 		updateSubscriptionService:
 			null as unknown as IApiServiceContext["updateSubscriptionService"],
 		suggestionService:
 			null as unknown as IApiServiceContext["suggestionService"],
 		featureService: null as unknown as IApiServiceContext["featureService"],
-		terminologyService:
-			null as unknown as IApiServiceContext["terminologyService"],
 		licensingService: null as unknown as IApiServiceContext["licensingService"],
 		rbacService: createMockRbacService(),
 		demoDataService: null as unknown as IApiServiceContext["demoDataService"],
@@ -258,31 +252,31 @@ export const createMockLevelService = (): ILevelService => {
 		renameLevel: vi.fn().mockResolvedValue(undefined),
 		removeLevelAbove: vi.fn().mockResolvedValue(undefined),
 		addLevelOnTop: vi.fn().mockResolvedValue(undefined),
-		refreshEveryLevel: vi.fn(),
 	};
 };
 
-export const createMockTerminologyService = (): ITerminologyService => {
-	return {
-		getAllTerminology: vi.fn().mockResolvedValue([
-			{
-				id: 1,
-				key: "portfolio",
-				defaultValue: "Portfolio",
-				description: "Term used for individual portfolios",
-				value: "Portfolio",
-			},
-			{
-				id: 2,
-				key: "portfolios",
-				defaultValue: "Portfolios",
-				description: "Term used for multiple portfolios",
-				value: "Portfolios",
-			},
-		]),
-		updateTerminology: vi.fn(),
-	};
-};
+export const createMockOrganisationApi = (): Mocked<IOrganisationApi> => ({
+	getTerminology: vi.fn().mockResolvedValue([
+		{
+			key: "portfolio",
+			defaultValue: "Portfolio",
+			description: "Term used for individual portfolios",
+			value: "Portfolio",
+		},
+		{
+			key: "portfolios",
+			defaultValue: "Portfolios",
+			description: "Term used for multiple portfolios",
+			value: "Portfolios",
+		},
+	]),
+	saveTerminology: vi.fn(),
+	getOptionalFeatures: vi.fn().mockResolvedValue([]),
+	setOptionalFeature: vi.fn(),
+	getDataFreshness: vi.fn().mockResolvedValue([]),
+	setDataFreshness: vi.fn(),
+	refreshEveryUnit: vi.fn(),
+});
 
 export const createMockSuggestionService = (): ISuggestionService => {
 	return {
@@ -291,15 +285,6 @@ export const createMockSuggestionService = (): ISuggestionService => {
 		getWorkItemTypesForProjects: vi.fn(),
 		getStatesForTeams: vi.fn(),
 		getStatesForProjects: vi.fn(),
-	};
-};
-
-export const createMockSettingsService = (): ISettingsService => {
-	return {
-		getDataFreshness: vi.fn().mockResolvedValue([]),
-		updateDataFreshness: vi.fn(),
-		getFeatureOrdering: vi.fn(),
-		updateFeatureOrdering: vi.fn(),
 	};
 };
 
@@ -394,14 +379,6 @@ export const createMockUpdateSubscriptionService =
 			unsubscribeFromTeamUpdates: vi.fn().mockResolvedValue(undefined),
 		};
 	};
-
-export const createMockOptionalFeatureService = (): IOptionalFeatureService => {
-	return {
-		getAllFeatures: vi.fn(),
-		getFeatureByKey: vi.fn(),
-		updateFeature: vi.fn(),
-	};
-};
 
 export const createMockLogService = (): ILogService => {
 	return {

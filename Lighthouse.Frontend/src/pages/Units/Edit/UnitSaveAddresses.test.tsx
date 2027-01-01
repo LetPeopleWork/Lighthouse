@@ -97,7 +97,7 @@ const services = {
 		saveUnit: vi.fn(async () => saved),
 		refreshUnit: vi.fn(async () => undefined),
 	},
-	settingsService: { getDefaultTeamSettings: vi.fn() },
+	organisationApi: { getDefaultTeamSettings: vi.fn() },
 	connectionsApi: { getConnections: vi.fn(async () => []) },
 	suggestionService: {},
 } as unknown as IApiServiceContext;

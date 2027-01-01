@@ -6,7 +6,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 	createMockUnitService,
 } from "../../../tests/MockApiServiceProvider";
 import UnitSizeNote from "./UnitSizeNote";
@@ -42,7 +42,7 @@ const theNoteOpenedOn = (
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
 					unitService,
-					terminologyService: createMockTerminologyService(),
+					organisationApi: createMockOrganisationApi(),
 				})}
 			>
 				<TerminologyProvider>

@@ -16,7 +16,7 @@ import {
 	createMockDeliveryService,
 	createMockFeatureService,
 	createMockLevelService,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "../../../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../../../tests/renderWithQueryClient";
 import UpperUnitDeliveryView from "../../UpperUnitDeliveryView";
@@ -173,15 +173,15 @@ const visitTheDeliveriesOfAUnit = ({
 		);
 	}
 
-	const terminologyService = createMockTerminologyService();
-	vi.mocked(terminologyService.getAllTerminology).mockResolvedValue(
+	const terminologyService = createMockOrganisationApi();
+	vi.mocked(terminologyService.getTerminology).mockResolvedValue(
 		THE_TERMINOLOGY,
 	);
 
 	const context = createMockApiServiceContext({
 		deliveryService,
 		featureService,
-		terminologyService,
+		organisationApi: terminologyService,
 		levelService: theLevelsAnswering(levels),
 	});
 

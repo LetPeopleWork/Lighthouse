@@ -9,7 +9,7 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockLevelService,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import { useTopLevelChanges } from "./useTopLevelChanges";
@@ -41,14 +41,14 @@ const theChanges = () => {
 	const invalidate = vi.spyOn(queryClient, "invalidateQueries");
 	const levelService = createMockLevelService();
 	levelService.addLevelOnTop = vi.fn().mockResolvedValue(undefined);
-	const terminologyService = createMockTerminologyService();
+	const terminologyService = createMockOrganisationApi();
 	const askForTheLevelsAgain = vi.fn();
 	const wrapper = ({ children }: { children: React.ReactNode }) => (
 		<QueryClientProvider client={queryClient}>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
 					levelService,
-					terminologyService,
+					organisationApi: terminologyService,
 					updateSubscriptionService: createMockUpdateSubscriptionService(),
 				})}
 			>
@@ -90,7 +90,7 @@ describe("useTopLevelChanges", () => {
 	it("reads the words and the levels again after the level above is removed", async () => {
 		const { result, terminologyService, askForTheLevelsAgain } = theChanges();
 		await vi.waitFor(() =>
-			expect(terminologyService.getAllTerminology).toHaveBeenCalledTimes(1),
+			expect(terminologyService.getTerminology).toHaveBeenCalledTimes(1),
 		);
 
 		await act(() => result.current.removeTheLevel());
@@ -98,7 +98,7 @@ describe("useTopLevelChanges", () => {
 		expect(askForTheLevelsAgain).toHaveBeenCalledTimes(1);
 		await vi.waitFor(() =>
 			expect(
-				vi.mocked(terminologyService.getAllTerminology).mock.calls.length,
+				vi.mocked(terminologyService.getTerminology).mock.calls.length,
 			).toBeGreaterThan(1),
 		);
 	});
@@ -166,7 +166,7 @@ describe("useTopLevelChanges", () => {
 	it("reads the words and the levels again after a level is added on top", async () => {
 		const { result, terminologyService, askForTheLevelsAgain } = theChanges();
 		await vi.waitFor(() =>
-			expect(terminologyService.getAllTerminology).toHaveBeenCalledTimes(1),
+			expect(terminologyService.getTerminology).toHaveBeenCalledTimes(1),
 		);
 
 		await act(() => result.current.addANamedLevel(solutions));
@@ -174,7 +174,7 @@ describe("useTopLevelChanges", () => {
 		expect(askForTheLevelsAgain).toHaveBeenCalledTimes(1);
 		await vi.waitFor(() =>
 			expect(
-				vi.mocked(terminologyService.getAllTerminology).mock.calls.length,
+				vi.mocked(terminologyService.getTerminology).mock.calls.length,
 			).toBeGreaterThan(1),
 		);
 	});

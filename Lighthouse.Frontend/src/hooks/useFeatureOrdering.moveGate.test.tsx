@@ -11,7 +11,7 @@ import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import {
 	createMockApiServiceContext,
 	createMockLicensingService,
-	createMockOptionalFeatureService,
+	createMockOrganisationApi,
 	createMockPortfolioService,
 	createMockTeamService,
 } from "../tests/MockApiServiceProvider";
@@ -29,16 +29,17 @@ const renderTheGateOn = (instance: {
 	policy: FeatureOrderingPolicy;
 	premium: boolean;
 }) => {
-	const optionalFeatureService = createMockOptionalFeatureService();
-	optionalFeatureService.getFeatureByKey = vi.fn().mockResolvedValue({
-		id: 0,
-		key: "FeatureOrdering",
-		name: "Let Lighthouse own the order of your {{features}}",
-		description: "Turn this on to arrange your {{features}} yourself.",
-		enabled: instance.policy === "ManualOrder",
-		isPremium: true,
-		isPreview: false,
-	});
+	const optionalFeatureService = createMockOrganisationApi();
+	optionalFeatureService.getOptionalFeatures = vi.fn().mockResolvedValue([
+		{
+			key: "FeatureOrdering",
+			name: "Let Lighthouse own the order of your {{features}}",
+			description: "Turn this on to arrange your {{features}} yourself.",
+			enabled: instance.policy === "ManualOrder",
+			isPremium: true,
+			isPreview: false,
+		},
+	]);
 
 	const licensingService = createMockLicensingService();
 	licensingService.getLicenseStatus = vi.fn().mockResolvedValue({
@@ -57,7 +58,7 @@ const renderTheGateOn = (instance: {
 	portfolioService.getPortfolios = vi.fn().mockResolvedValue([]);
 
 	const apiContext = createMockApiServiceContext({
-		optionalFeatureService,
+		organisationApi: optionalFeatureService,
 		licensingService,
 		teamService,
 		portfolioService,

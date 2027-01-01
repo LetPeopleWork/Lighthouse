@@ -26,10 +26,10 @@ import { actAndSettle } from "../../tests/actAndSettle";
 import { deferred } from "../../tests/HeldMetricsService";
 import {
 	createMockApiServiceContext,
+	createMockOrganisationApi,
 	createMockPortfolioService,
 	createMockRbacService,
 	createMockTeamService,
-	createMockTerminologyService,
 	createMockUnitService,
 	createMockUpdateSubscriptionService,
 } from "../../tests/MockApiServiceProvider";
@@ -134,7 +134,7 @@ const renderWithProviders = (
 			: mockPortfolioService.getPortfolios(),
 	) as unknown as typeof mockUnitService.listUnits;
 	const mockRbacService = createMockRbacService();
-	const mockTerminologyService = createMockTerminologyService();
+	const mockTerminologyService = createMockOrganisationApi();
 	const mockUpdateSubscriptionService = createMockUpdateSubscriptionService();
 	const mockConnectionList = createMockConnectionList();
 
@@ -236,7 +236,7 @@ const renderWithProviders = (
 		.fn()
 		.mockResolvedValue(mockPortfolios);
 	mockTeamService.getTeams = vi.fn().mockResolvedValue(mockTeams);
-	mockTerminologyService.getAllTerminology = vi.fn().mockResolvedValue([
+	mockTerminologyService.getTerminology = vi.fn().mockResolvedValue([
 		{
 			id: 1,
 			key: "portfolio",
@@ -307,7 +307,7 @@ const renderWithProviders = (
 		teamService: mockTeamService,
 		unitService: mockUnitService,
 		rbacService: mockRbacService,
-		terminologyService: mockTerminologyService,
+		organisationApi: mockTerminologyService,
 		updateSubscriptionService: mockUpdateSubscriptionService,
 		licensingService: {
 			getLicenseStatus: vi.fn().mockResolvedValue({

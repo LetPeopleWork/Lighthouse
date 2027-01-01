@@ -3,7 +3,7 @@ import { LineChart } from "@mui/x-charts";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProcessBehaviorSnapshot } from "../../../models/Metrics/ProcessBehaviorSnapshot";
-import { OptionalFeatureService } from "../../../services/Api/OptionalFeatureService";
+import { OrganisationApi } from "../../../modules/organisation/OrganisationApi";
 import { inSequence } from "../../../tests/inSequence";
 import { PbcOverTimeOnService as PbcOverTimeWidget } from "../../../tests/overTimeWidgetsOnService";
 import PbcOverTimeChart, {
@@ -301,23 +301,17 @@ describe("PbcOverTimeWidget", () => {
 	// that is true either way, so it has no reason to ask, and asking would make removing the
 	// switch later a frontend change too.
 	it("never asks whether this instance fills in past days", async () => {
-		const getAllFeatures = vi.spyOn(
-			OptionalFeatureService.prototype,
-			"getAllFeatures",
-		);
-		const getFeatureByKey = vi.spyOn(
-			OptionalFeatureService.prototype,
-			"getFeatureByKey",
+		const getOptionalFeatures = vi.spyOn(
+			OrganisationApi.prototype,
+			"getOptionalFeatures",
 		);
 		const getProcessBehaviorOverTime = vi.fn().mockResolvedValue([]);
 		renderWidget(getProcessBehaviorOverTime, RANGE_START, RANGE_END);
 
 		await screen.findByTestId("pbc-over-time-empty");
 		expect(getProcessBehaviorOverTime).toHaveBeenCalled();
-		expect(getAllFeatures).not.toHaveBeenCalled();
-		expect(getFeatureByKey).not.toHaveBeenCalled();
-		getAllFeatures.mockRestore();
-		getFeatureByKey.mockRestore();
+		expect(getOptionalFeatures).not.toHaveBeenCalled();
+		getOptionalFeatures.mockRestore();
 	});
 
 	it("shows neither the chart nor the empty state while the series is loading", async () => {

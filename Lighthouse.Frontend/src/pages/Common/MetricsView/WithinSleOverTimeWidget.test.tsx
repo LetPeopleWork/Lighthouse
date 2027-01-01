@@ -15,7 +15,7 @@ import { createHeldMetricsService } from "../../../tests/HeldMetricsService";
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import { COULD_NOT_LOAD_MESSAGE } from "./WidgetShell";
 
@@ -225,7 +225,7 @@ function openPredictability(): void {
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
 							blackoutPeriodService,
-							terminologyService: createMockTerminologyService(),
+							organisationApi: createMockOrganisationApi(),
 						})}
 					>
 						<BaseMetricsView

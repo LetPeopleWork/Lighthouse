@@ -19,7 +19,7 @@ import {
 import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import { COULD_NOT_LOAD_MESSAGE } from "./WidgetShell";
 
@@ -90,7 +90,7 @@ function openTheFlowOverview(owner: Owner): void {
 	);
 	const blackoutPeriodService = createMockBlackoutPeriodService();
 	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
-	const terminologyService = createMockTerminologyService();
+	const terminologyService = createMockOrganisationApi();
 
 	render(
 		<ThemeProvider theme={createTheme()}>
@@ -103,7 +103,7 @@ function openTheFlowOverview(owner: Owner): void {
 					<ApiServiceContext.Provider
 						value={createMockApiServiceContext({
 							blackoutPeriodService,
-							terminologyService,
+							organisationApi: terminologyService,
 						})}
 					>
 						<BaseMetricsView

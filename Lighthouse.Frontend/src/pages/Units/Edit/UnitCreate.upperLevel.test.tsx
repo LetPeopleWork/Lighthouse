@@ -20,11 +20,10 @@ import {
 	createMockConnectionsApi,
 	createMockFeatureService,
 	createMockLicensingService,
-	createMockOptionalFeatureService,
+	createMockOrganisationApi,
 	createMockPortfolioService,
 	createMockSuggestionService,
 	createMockTeamService,
-	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
@@ -165,8 +164,8 @@ const mountAt = (address: string, app: TheApp) => {
 		id: 8,
 	}));
 	const validateUnit = vi.fn().mockResolvedValue(true);
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = vi.fn().mockResolvedValue(theWords());
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = vi.fn().mockResolvedValue(theWords());
 	const suggestionService = createMockSuggestionService();
 	suggestionService.getWorkItemTypesForTeams = vi.fn().mockResolvedValue([]);
 	suggestionService.getWorkItemTypesForProjects = vi.fn().mockResolvedValue([]);
@@ -184,12 +183,11 @@ const mountAt = (address: string, app: TheApp) => {
 	const portfolioService = createMockPortfolioService();
 
 	const context: IApiServiceContext = createMockApiServiceContext({
-		terminologyService,
+		organisationApi: terminologyService,
 		suggestionService,
 		licensingService,
 		updateSubscriptionService: createMockUpdateSubscriptionService(),
 		featureService: createMockFeatureService(),
-		optionalFeatureService: createMockOptionalFeatureService(),
 		teamService,
 		portfolioService,
 		unitService: {

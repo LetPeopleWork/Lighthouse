@@ -30,10 +30,10 @@ import {
 	createLevelServiceWithUnitWords,
 	createMockApiServiceContext,
 	createMockConnectionsApi,
+	createMockOrganisationApi,
 	createMockPortfolioService,
 	createMockRbacService,
 	createMockTeamService,
-	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import OverviewDashboard from "../../Overview/OverviewDashboard";
@@ -89,8 +89,8 @@ const TheirWords = [
 ] as const;
 
 const theirTerminology = () => {
-	const terminology = createMockTerminologyService();
-	vi.mocked(terminology.getAllTerminology).mockResolvedValue(
+	const terminology = createMockOrganisationApi();
+	vi.mocked(terminology.getTerminology).mockResolvedValue(
 		TheirWords.map(([key, defaultValue, value], index) => ({
 			id: index + 1,
 			key,
@@ -247,7 +247,7 @@ const anInstanceWhere = (
 			["Squad", "Squads"],
 			["Program", "Programs"],
 		),
-		terminologyService: theirTerminology(),
+		organisationApi: theirTerminology(),
 		rbacService,
 		connectionMappingService: {
 			getProposals: vi.fn().mockResolvedValue([{ level: 1, types: ["Story"] }]),

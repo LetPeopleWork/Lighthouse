@@ -9,8 +9,8 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockLevelService,
+	createMockOrganisationApi,
 	createMockRbacService,
-	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import Header from "./Header";
@@ -28,7 +28,6 @@ vi.mock("../../../hooks/useUpdateAll", () => ({
 const renderHeaderWhereFeaturesAreCalled = (featuresTerm: string) => {
 	const terminology: ITerminology[] = [
 		{
-			id: 1,
 			key: TERMINOLOGY_KEYS.FEATURES,
 			defaultValue: "Features",
 			value: featuresTerm,
@@ -36,8 +35,8 @@ const renderHeaderWhereFeaturesAreCalled = (featuresTerm: string) => {
 		},
 	];
 
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = vi.fn().mockResolvedValue(terminology);
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = vi.fn().mockResolvedValue(terminology);
 
 	const levelService = createMockLevelService();
 	levelService.getLevels = vi.fn().mockResolvedValue([
@@ -73,7 +72,7 @@ const renderHeaderWhereFeaturesAreCalled = (featuresTerm: string) => {
 	const apiContext = createMockApiServiceContext({
 		levelService,
 		rbacService: createMockRbacService(),
-		terminologyService,
+		organisationApi: terminologyService,
 		updateSubscriptionService: createMockUpdateSubscriptionService(),
 	});
 

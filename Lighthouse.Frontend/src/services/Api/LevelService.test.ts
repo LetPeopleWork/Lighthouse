@@ -97,14 +97,6 @@ describe("LevelService", () => {
 
 		expect(mockedAxios.post).toHaveBeenCalledWith("/levels", names);
 	});
-
-	it("refreshes every level with one request", async () => {
-		mockedAxios.post.mockResolvedValueOnce({ data: undefined });
-
-		await levelService.refreshEveryLevel();
-
-		expect(mockedAxios.post).toHaveBeenCalledExactlyOnceWith("/levels/refresh");
-	});
 });
 
 const roadmapCrewReadsNoTypes = {

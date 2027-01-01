@@ -23,11 +23,9 @@ import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
 	createMockLicensingService,
-	createMockOptionalFeatureService,
+	createMockOrganisationApi,
 	createMockRbacService,
 	createMockRecurringBlackoutRuleService,
-	createMockSettingsService,
-	createMockTerminologyService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import { settingsRoutes } from "../settingsRoutes";
@@ -66,7 +64,6 @@ interface Instance {
 
 /** Both rows carry id 0, the identity the seeder really writes, so only the key tells them apart. */
 const theUsageDataSetting: IOptionalFeature = {
-	id: 0,
 	key: "UsageData",
 	name: "Never send usage data",
 	description:
@@ -77,7 +74,6 @@ const theUsageDataSetting: IOptionalFeature = {
 };
 
 const theOrderingSetting: IOptionalFeature = {
-	id: 0,
 	key: "FeatureOrdering",
 	name: "Let Lighthouse own the order of your {{features}}",
 	description:
@@ -158,37 +154,35 @@ const openSettingsAt = (address: string, instance: Instance) => {
 	let stored = Array.isArray(instance.features)
 		? instance.features.map((setting) => ({ ...setting }))
 		: [];
-	const optionalFeatureService = createMockOptionalFeatureService();
-	optionalFeatureService.getAllFeatures = vi.fn(() =>
+	const optionalFeatureService = createMockOrganisationApi();
+	optionalFeatureService.getOptionalFeatures = vi.fn(() =>
 		Array.isArray(instance.features)
 			? Promise.resolve(stored.map((setting) => ({ ...setting })))
 			: theCallOutcome(instance.features),
 	);
-	optionalFeatureService.updateFeature = vi.fn((written: IOptionalFeature) => {
-		stored = stored.map((setting) =>
-			setting.key === written.key
-				? { ...setting, enabled: written.enabled }
-				: setting,
-		);
-		return Promise.resolve();
-	});
+	optionalFeatureService.setOptionalFeature = vi.fn(
+		(key: string, enabled: boolean) => {
+			stored = stored.map((setting) =>
+				setting.key === key ? { ...setting, enabled } : setting,
+			);
+			return Promise.resolve();
+		},
+	);
 
 	const licensingService = createMockLicensingService();
 	licensingService.getLicenseStatus = vi.fn(() =>
 		theCallOutcome(instance.license),
 	);
 
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = vi.fn().mockResolvedValue([
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = vi.fn().mockResolvedValue([
 		{
-			id: 1,
 			key: "feature",
 			defaultValue: "Feature",
 			description: "Term used for a single feature",
 			value: "Initiative",
 		},
 		{
-			id: 2,
 			key: "features",
 			defaultValue: "Features",
 			description: "Term used for multiple features",
@@ -196,7 +190,7 @@ const openSettingsAt = (address: string, instance: Instance) => {
 		},
 	]);
 
-	const settingsService = createMockSettingsService();
+	const settingsService = createMockOrganisationApi();
 	settingsService.getDataFreshness = vi.fn().mockResolvedValue([
 		{ levelId: 1, maxAgeMinutes: 240 },
 		{ levelId: 2, maxAgeMinutes: 150 },
@@ -206,10 +200,12 @@ const openSettingsAt = (address: string, instance: Instance) => {
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
 				rbacService,
-				optionalFeatureService,
+				organisationApi: {
+					...optionalFeatureService,
+					getTerminology: terminologyService.getTerminology,
+					getDataFreshness: settingsService.getDataFreshness,
+				},
 				licensingService,
-				terminologyService,
-				settingsService,
 				blackoutPeriodService: createMockBlackoutPeriodService(),
 				recurringBlackoutRuleService: createMockRecurringBlackoutRuleService(),
 			})}
@@ -491,8 +487,9 @@ describe("Usage Data tab", () => {
 
 		fireEvent.click(theSwitch);
 		await waitFor(() =>
-			expect(optionalFeatureService.updateFeature).toHaveBeenCalledWith(
-				expect.objectContaining({ key: "UsageData", enabled: true }),
+			expect(optionalFeatureService.setOptionalFeature).toHaveBeenCalledWith(
+				"UsageData",
+				true,
 			),
 		);
 

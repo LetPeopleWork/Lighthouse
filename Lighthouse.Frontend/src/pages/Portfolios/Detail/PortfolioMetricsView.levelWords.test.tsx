@@ -14,7 +14,7 @@ import {
 	createMockApiServiceContext,
 	createMockBlackoutPeriodService,
 	createMockLevelService,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import PortfolioMetricsView from "./PortfolioMetricsView";
 
@@ -60,14 +60,12 @@ const RENAMED_LEVELS: ILevel[] = [
 
 const RENAMED_TERMS: ITerminology[] = [
 	{
-		id: 1,
 		key: TERMINOLOGY_KEYS.FEATURE,
 		defaultValue: "Feature",
 		value: "Epic",
 		description: "",
 	},
 	{
-		id: 2,
 		key: TERMINOLOGY_KEYS.FEATURES,
 		defaultValue: "Features",
 		value: "Epics",
@@ -111,10 +109,8 @@ const openTheMetricsTab = (
 	);
 	const levelService = createMockLevelService();
 	levelService.getLevels = vi.fn().mockResolvedValue(RENAMED_LEVELS);
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = vi
-		.fn()
-		.mockResolvedValue(RENAMED_TERMS);
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = vi.fn().mockResolvedValue(RENAMED_TERMS);
 	const blackoutPeriodService = createMockBlackoutPeriodService();
 	blackoutPeriodService.getAll = vi.fn().mockResolvedValue([]);
 	const held = createHeldMetricsService("portfolio");
@@ -134,7 +130,7 @@ const openTheMetricsTab = (
 					value={createMockApiServiceContext({
 						blackoutPeriodService,
 						levelService,
-						terminologyService,
+						organisationApi: terminologyService,
 					})}
 				>
 					<TerminologyProvider>

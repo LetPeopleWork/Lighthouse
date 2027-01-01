@@ -7,8 +7,8 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockLevelService,
+	createMockOrganisationApi,
 	createMockRbacService,
-	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import Header from "./Header";
@@ -40,7 +40,7 @@ describe("Header with the Teams only", () => {
 		const apiContext = createMockApiServiceContext({
 			levelService,
 			rbacService: createMockRbacService(),
-			terminologyService: createMockTerminologyService(),
+			organisationApi: createMockOrganisationApi(),
 			updateSubscriptionService: createMockUpdateSubscriptionService(),
 		});
 		render(

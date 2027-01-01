@@ -14,7 +14,7 @@ import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "./MockApiServiceProvider";
 
 const DOCS = "https://docs.lighthouse.letpeople.work";
@@ -54,8 +54,8 @@ export const renderWithTerms = async (
 	services: Partial<IApiServiceContext> = {},
 ): Promise<RenderResult> => {
 	const terminologyService = {
-		...createMockTerminologyService(),
-		getAllTerminology: vi.fn().mockResolvedValue(theTermsAnswer(terms)),
+		...createMockOrganisationApi(),
+		getTerminology: vi.fn().mockResolvedValue(theTermsAnswer(terms)),
 	};
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -65,7 +65,7 @@ export const renderWithTerms = async (
 		<QueryClientProvider client={queryClient}>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
-					terminologyService,
+					organisationApi: terminologyService,
 					...services,
 				})}
 			>

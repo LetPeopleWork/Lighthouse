@@ -7,7 +7,7 @@ import { ApiServiceContext } from "../services/Api/ApiServiceContext";
 import {
 	createMockApiServiceContext,
 	createMockLicensingService,
-	createMockOptionalFeatureService,
+	createMockOrganisationApi,
 } from "../tests/MockApiServiceProvider";
 import { useBehaviourSettings } from "./useBehaviourSettings";
 
@@ -21,7 +21,6 @@ vi.mock("../services/UsageData/usageDataReporter", async (importOriginal) => ({
 
 /** Both rows carry id 0, the identity the seeder really writes, so only the key tells them apart. */
 const aSetting = (key: string, isPremium: boolean): IOptionalFeature => ({
-	id: 0,
 	key,
 	name: key,
 	description: "",
@@ -39,9 +38,9 @@ const mockUpdateFeature = vi.fn();
 const mockGetLicenseStatus = vi.fn();
 
 const withProviders = ({ children }: { children: ReactNode }) => {
-	const optionalFeatureService = createMockOptionalFeatureService();
-	optionalFeatureService.getAllFeatures = mockGetAllFeatures;
-	optionalFeatureService.updateFeature = mockUpdateFeature;
+	const optionalFeatureService = createMockOrganisationApi();
+	optionalFeatureService.getOptionalFeatures = mockGetAllFeatures;
+	optionalFeatureService.setOptionalFeature = mockUpdateFeature;
 	const licensingService = createMockLicensingService();
 	licensingService.getLicenseStatus = mockGetLicenseStatus;
 	return (
@@ -52,7 +51,7 @@ const withProviders = ({ children }: { children: ReactNode }) => {
 		>
 			<ApiServiceContext.Provider
 				value={createMockApiServiceContext({
-					optionalFeatureService,
+					organisationApi: optionalFeatureService,
 					licensingService,
 				})}
 			>

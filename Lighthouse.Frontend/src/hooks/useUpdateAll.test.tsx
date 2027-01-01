@@ -11,8 +11,8 @@ const mockGlobalUpdateStatus = {
 };
 
 // Mock services
-const mockLevelService = {
-	refreshEveryLevel: vi.fn(),
+const mockOrganisationApi = {
+	refreshEveryUnit: vi.fn(),
 };
 
 const mockUpdateSubscriptionService = {
@@ -29,7 +29,7 @@ const mockUpdateSubscriptionService = {
 };
 
 const mockApiServiceContext: IApiServiceContext = {
-	levelService: mockLevelService,
+	organisationApi: mockOrganisationApi,
 	updateSubscriptionService: mockUpdateSubscriptionService,
 } as unknown as IApiServiceContext;
 
@@ -42,7 +42,7 @@ const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 describe("useUpdateAll", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		mockLevelService.refreshEveryLevel.mockResolvedValue(undefined);
+		mockOrganisationApi.refreshEveryUnit.mockResolvedValue(undefined);
 		mockUpdateSubscriptionService.getGlobalUpdateStatus.mockResolvedValue(
 			mockGlobalUpdateStatus,
 		);
@@ -91,7 +91,7 @@ describe("useUpdateAll", () => {
 		await updatePromise;
 
 		// One request covers every level
-		expect(mockLevelService.refreshEveryLevel).toHaveBeenCalledOnce();
+		expect(mockOrganisationApi.refreshEveryUnit).toHaveBeenCalledOnce();
 		await waitFor(() => {
 			expect(result.current.globalUpdateStatus).toEqual({
 				hasActiveUpdates: true,
@@ -104,7 +104,7 @@ describe("useUpdateAll", () => {
 		const consoleErrorSpy = vi
 			.spyOn(console, "error")
 			.mockImplementation(() => {});
-		mockLevelService.refreshEveryLevel.mockRejectedValueOnce(
+		mockOrganisationApi.refreshEveryUnit.mockRejectedValueOnce(
 			new Error("Update failed"),
 		);
 		const { result } = renderHook(() => useUpdateAll(), {
@@ -147,7 +147,7 @@ describe("useUpdateAll", () => {
 		const consoleErrorSpy = vi
 			.spyOn(console, "error")
 			.mockImplementation(() => {});
-		mockLevelService.refreshEveryLevel.mockRejectedValue(
+		mockOrganisationApi.refreshEveryUnit.mockRejectedValue(
 			new Error("Update error"),
 		);
 

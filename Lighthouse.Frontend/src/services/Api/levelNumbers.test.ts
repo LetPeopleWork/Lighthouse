@@ -2,7 +2,6 @@ import axios from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConnectionMappingService } from "./ConnectionMappingService";
 import { LevelService } from "./LevelService";
-import { SettingsService } from "./SettingsService";
 
 vi.mock("axios");
 const mockedAxios = vi.mocked(axios, true);
@@ -69,11 +68,6 @@ const someUpgradeNotes = (level: unknown) => ({
 	movedItems: [],
 });
 
-const someFreshness = (first: unknown, second: unknown) => [
-	{ levelId: first, maxAgeMinutes: 240 },
-	{ levelId: second, maxAgeMinutes: 150 },
-];
-
 const reads = [
 	{
 		what: "the levels",
@@ -98,12 +92,6 @@ const reads = [
 		read: () => call(new LevelService(), "getUpgradeNotes"),
 		withNumbers: someUpgradeNotes(1),
 		withWords: someUpgradeNotes("Team"),
-	},
-	{
-		what: "the data freshness of the levels",
-		read: () => call(new SettingsService(), "getDataFreshness"),
-		withNumbers: someFreshness(1, 2),
-		withWords: someFreshness("Team", "Portfolio"),
 	},
 ];
 

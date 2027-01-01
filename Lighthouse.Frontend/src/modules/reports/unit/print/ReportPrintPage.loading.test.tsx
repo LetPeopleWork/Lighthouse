@@ -71,19 +71,19 @@ describe("What the print page draws while it is still loading", () => {
 		);
 		const { user } = openingThePrintPageDirectly({
 			unitService,
-			terminologyService,
+			organisationApi: terminologyService,
 		});
 		await screen.findByText(PART_OF_THE_PAGE_COULD_NOT_BE_LOADED);
 		const { getUnit } = vi.mocked(unitService);
-		const { getAllTerminology } = vi.mocked(terminologyService);
+		const { getTerminology } = vi.mocked(terminologyService);
 		getUnit.mockClear();
-		getAllTerminology.mockClear();
+		getTerminology.mockClear();
 
 		theFontsHaveLoaded();
 		await user.click(screen.getByRole("button", { name: "Retry" }));
 
 		await thePrintPageIsReady();
 		expect(getUnit).not.toHaveBeenCalled();
-		expect(getAllTerminology).not.toHaveBeenCalled();
+		expect(getTerminology).not.toHaveBeenCalled();
 	});
 });

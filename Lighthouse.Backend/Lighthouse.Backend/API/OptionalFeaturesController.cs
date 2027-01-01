@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Models.OptionalFeatures;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Models.Authorization;
@@ -12,6 +13,7 @@ namespace Lighthouse.Backend.API
     [Route("api/v1/[controller]")]
     [Route("api/latest/[controller]")]
     [ApiController]
+    [ReplacedByGraphQl]
 #pragma warning disable S6960 // Reading and switching are the two halves of the one settings resource this address serves.
     public class OptionalFeaturesController(
         IOptionalFeatureReader reader,

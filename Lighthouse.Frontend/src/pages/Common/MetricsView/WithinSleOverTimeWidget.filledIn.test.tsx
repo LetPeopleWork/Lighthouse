@@ -6,10 +6,13 @@ import type {
 	IWithinSleOverTime,
 	WithinSleDayOrigin,
 } from "../../../models/Metrics/WithinSleOverTime";
+import type { IOrganisationApi } from "../../../modules/organisation";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { ITerminologyService } from "../../../services/Api/TerminologyService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
-import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
+import {
+	createMockApiServiceContext,
+	createMockOrganisationApi,
+} from "../../../tests/MockApiServiceProvider";
 import { WithinSleOverTimeOnService as WithinSleOverTimeWidget } from "../../../tests/overTimeWidgetsOnService";
 
 vi.mock(
@@ -49,17 +52,17 @@ const answerWith = (days: IWithinSleDay[]): IWithinSleOverTime => ({
 });
 
 // The instance calls its SLE a "Delivery Promise", so the note must use that word rather than "SLE".
-const renamedSle: ITerminologyService = {
-	getAllTerminology: vi.fn().mockResolvedValue([
+const renamedSle: IOrganisationApi = {
+	...createMockOrganisationApi(),
+	getTerminology: vi.fn().mockResolvedValue([
 		{
-			id: 1,
 			key: "sle",
 			defaultValue: "SLE",
 			description: "Service Level Expectation, short",
 			value: "Delivery Promise",
 		},
 	]),
-	updateTerminology: vi.fn(),
+	saveTerminology: vi.fn(),
 };
 
 function drawTheChart(answer: IWithinSleOverTime): void {
@@ -74,7 +77,7 @@ function drawTheChart(answer: IWithinSleOverTime): void {
 			}
 		>
 			<ApiServiceContext.Provider
-				value={createMockApiServiceContext({ terminologyService: renamedSle })}
+				value={createMockApiServiceContext({ organisationApi: renamedSle })}
 			>
 				<TerminologyProvider>
 					<WithinSleOverTimeWidget

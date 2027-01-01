@@ -15,10 +15,10 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockLevelService,
+	createMockOrganisationApi,
 	createMockPortfolioService,
 	createMockRbacService,
 	createMockTeamService,
-	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import { createMockConnectionList } from "../../../tests/mockConnectionList";
@@ -113,31 +113,27 @@ const openTheSetUp = (setup: Setup) => {
 			adminPortfolioIds: [],
 		}),
 	};
-	const terminologyService = createMockTerminologyService();
-	terminologyService.getAllTerminology = vi.fn().mockResolvedValue([
+	const terminologyService = createMockOrganisationApi();
+	terminologyService.getTerminology = vi.fn().mockResolvedValue([
 		{
-			id: 1,
 			key: "team",
 			defaultValue: "Team",
 			description: "",
 			value: "Squad",
 		},
 		{
-			id: 2,
 			key: "teams",
 			defaultValue: "Teams",
 			description: "",
 			value: "Squads",
 		},
 		{
-			id: 3,
 			key: "portfolio",
 			defaultValue: "Portfolio",
 			description: "",
 			value: "Portfolio",
 		},
 		{
-			id: 4,
 			key: "portfolios",
 			defaultValue: "Portfolios",
 			description: "",
@@ -165,7 +161,7 @@ const openTheSetUp = (setup: Setup) => {
 					value={createMockApiServiceContext({
 						levelService,
 						rbacService,
-						terminologyService,
+						organisationApi: terminologyService,
 						portfolioService: {
 							...createMockPortfolioService(),
 							getPortfolios: vi.fn().mockResolvedValue(setup.portfolios),

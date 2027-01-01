@@ -7,11 +7,11 @@ import { Feature } from "../../../models/Feature";
 import { Portfolio } from "../../../models/Portfolio/Portfolio";
 import type { ITeamSettings } from "../../../models/Team/TeamSettings";
 import type { IConnectionsApi } from "../../../modules/connections/ConnectionsApi";
+import type { IOrganisationApi } from "../../../modules/organisation";
 import type { IApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import type { ILevelService } from "../../../services/Api/LevelService";
 import type { ILicensingService } from "../../../services/Api/LicensingService";
-import type { IOptionalFeatureService } from "../../../services/Api/OptionalFeatureService";
 import type { IPortfolioService } from "../../../services/Api/PortfolioService";
 import type { ITeamService } from "../../../services/Api/TeamService";
 import type {
@@ -22,7 +22,7 @@ import {
 	createMockApiServiceContext,
 	createMockLevelService,
 	createMockLicensingService,
-	createMockOptionalFeatureService,
+	createMockOrganisationApi,
 	createMockPortfolioService,
 	createMockRbacService,
 	createMockTeamService,
@@ -126,8 +126,8 @@ vi.mock(
 const mockPortfolioService: IPortfolioService = createMockPortfolioService();
 const mockTeamService: ITeamService = createMockTeamService();
 const mockLicensingService: ILicensingService = createMockLicensingService();
-const mockOptionalFeatureService: IOptionalFeatureService =
-	createMockOptionalFeatureService();
+const mockOptionalFeatureService: IOrganisationApi =
+	createMockOrganisationApi();
 const mockUpdateSubscriptionService: IUpdateSubscriptionService =
 	createMockUpdateSubscriptionService();
 
@@ -164,7 +164,7 @@ const MockApiServiceProvider = ({
 		portfolioService: mockPortfolioService,
 		teamService: mockTeamService,
 		licensingService: mockLicensingService,
-		optionalFeatureService: mockOptionalFeatureService,
+		organisationApi: mockOptionalFeatureService,
 		updateSubscriptionService: mockUpdateSubscriptionService,
 	});
 

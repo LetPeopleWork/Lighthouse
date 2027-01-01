@@ -4,6 +4,10 @@ import {
 	ConnectionsApi,
 	type IConnectionsApi,
 } from "../../modules/connections/ConnectionsApi";
+import {
+	type IOrganisationApi,
+	OrganisationApi,
+} from "../../modules/organisation/OrganisationApi";
 import { type IReportsApi, ReportsApi } from "../../modules/reports/ReportsApi";
 import {
 	type IUpdateSubscriptionService,
@@ -33,10 +37,6 @@ import { FeatureService, type IFeatureService } from "./FeatureService";
 import { type ILevelService, LevelService } from "./LevelService";
 import { type ILicensingService, LicensingService } from "./LicensingService";
 import { type ILogService, LogService } from "./LogService";
-import {
-	type IOptionalFeatureService,
-	OptionalFeatureService,
-} from "./OptionalFeatureService";
 import { type IPortfolioService, PortfolioService } from "./PortfolioService";
 import { type IRbacService, RbacService } from "./RbacService";
 import {
@@ -47,7 +47,6 @@ import {
 	type IRefinementService,
 	RefinementService,
 } from "./RefinementService";
-import { type ISettingsService, SettingsService } from "./SettingsService";
 import { type ISizingLogService, SizingLogService } from "./SizingLogService";
 import {
 	type ISuggestionService,
@@ -62,10 +61,6 @@ import {
 	SystemInfoService,
 } from "./SystemInfoService";
 import { type ITeamService, TeamService } from "./TeamService";
-import {
-	type ITerminologyService,
-	TerminologyService,
-} from "./TerminologyService";
 import { type IUnitService, UnitService } from "./UnitService";
 import { type IUsageDataService, UsageDataService } from "./UsageDataService";
 import { type IVersionService, VersionService } from "./VersionService";
@@ -75,15 +70,12 @@ export interface IApiServiceContext {
 	apiKeyService: IApiKeyService;
 	logService: ILogService;
 	portfolioService: IPortfolioService;
-	settingsService: ISettingsService;
 	teamService: ITeamService;
 	unitService: IUnitService;
 	versionService: IVersionService;
-	optionalFeatureService: IOptionalFeatureService;
 	updateSubscriptionService: IUpdateSubscriptionService;
 	suggestionService: ISuggestionService;
 	featureService: IFeatureService;
-	terminologyService: ITerminologyService;
 	licensingService: ILicensingService;
 	levelService: ILevelService;
 	connectionMappingService: IConnectionMappingService;
@@ -101,6 +93,7 @@ export interface IApiServiceContext {
 	sizingLogService: ISizingLogService;
 	reportsApi: IReportsApi;
 	connectionsApi: IConnectionsApi;
+	organisationApi: IOrganisationApi;
 }
 
 const defaultServices: IApiServiceContext = {
@@ -108,15 +101,12 @@ const defaultServices: IApiServiceContext = {
 	apiKeyService: new ApiKeyService(),
 	logService: new LogService(),
 	portfolioService: new PortfolioService(),
-	settingsService: new SettingsService(),
 	teamService: new TeamService(),
 	unitService: new UnitService(),
 	versionService: new VersionService(),
-	optionalFeatureService: new OptionalFeatureService(),
 	updateSubscriptionService: new UpdateSubscriptionService(),
 	suggestionService: new SuggestionService(),
 	featureService: new FeatureService(),
-	terminologyService: new TerminologyService(),
 	licensingService: new LicensingService(),
 	levelService: new LevelService(),
 	connectionMappingService: new ConnectionMappingService(),
@@ -134,6 +124,7 @@ const defaultServices: IApiServiceContext = {
 	sizingLogService: new SizingLogService(),
 	reportsApi: new ReportsApi(),
 	connectionsApi: new ConnectionsApi(),
+	organisationApi: new OrganisationApi(),
 };
 
 export function getApiServices(): IApiServiceContext {

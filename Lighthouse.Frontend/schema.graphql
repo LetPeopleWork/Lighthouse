@@ -10,6 +10,9 @@ type Query {
   trackers: [TrackerTemplate!]!
   connectionHealth: [ConnectionHealth!]! @cost(weight: "10")
   unit(level: Int!, number: Int!): Unit @cost(weight: "10")
+  terminology: [Term!]! @cost(weight: "10")
+  optionalFeatures: [OptionalFeature!]! @cost(weight: "10")
+  dataFreshness: [LevelFreshness!]! @cost(weight: "10")
   reports: [ReportSummary!]! @cost(weight: "10")
   reportCreationOptions: ReportCreationOptions! @cost(weight: "10")
 }
@@ -23,6 +26,12 @@ type Mutation {
   endTrackerSignIn(connectionId: Int!): EndTrackerSignInPayload!
     @cost(weight: "10")
   testConnection(id: Int!): ConnectionHealth! @cost(weight: "10")
+  saveTerminology(terms: [TermInput!]!): SetUpPayload! @cost(weight: "10")
+  setOptionalFeature(key: String!, enabled: Boolean!): SetUpPayload!
+    @cost(weight: "10")
+  setDataFreshness(level: Int!, maxAgeMinutes: Int!): SetUpPayload!
+    @cost(weight: "10")
+  refreshEveryUnit: SetUpPayload! @cost(weight: "10")
   createConnection(connection: NewConnection!): ConnectionPayload!
     @cost(weight: "10")
   editConnection(id: Int!, edit: ConnectionEdit!): ConnectionPayload!
@@ -472,6 +481,11 @@ type ItemsPerDay {
   blackoutDays: [Int!]!
 }
 
+type LevelFreshness {
+  level: Int!
+  maxAgeMinutes: Int!
+}
+
 type LimitsOfDay {
   recordedAt: LocalDate!
   unpl: Int!
@@ -558,6 +572,15 @@ type NewItemForecast {
 type OccurrenceCount {
   value: Int!
   count: Int!
+}
+
+type OptionalFeature {
+  key: String!
+  name: String!
+  description: String!
+  enabled: Boolean!
+  isPremium: Boolean!
+  isPreview: Boolean!
 }
 
 type OutlookReason {
@@ -848,6 +871,15 @@ type ReportWindow {
   lengthDays: Int!
 }
 
+type SetUpPayload {
+  refusal: SetUpRefusal
+}
+
+type SetUpRefusal {
+  reason: SetUpRefusalReason!
+  message: String!
+}
+
 type SignInMethod {
   key: String!
   displayName: String!
@@ -892,6 +924,14 @@ type StaleReason {
 type StateAgePercentiles {
   state: String!
   percentiles: [PercentileValue!]!
+}
+
+type Term {
+  key: String!
+  value: String!
+  defaultValue: String!
+  description: String!
+  namesALevel: Boolean!
 }
 
 type ThenAndNow {
@@ -1181,6 +1221,11 @@ input ReportSectionInput {
   metricSettings: ReportMetricSettingsInput
 }
 
+input TermInput {
+  key: String!
+  value: String!
+}
+
 input UnitKey {
   level: Int!
   number: Int!
@@ -1374,6 +1419,12 @@ enum ReportRefusalReason {
   UNKNOWN_COLUMN
   ORDER_BY_COLUMN_NOT_SHOWN
   COUNT_OUT_OF_BOUNDS
+}
+
+enum SetUpRefusalReason {
+  NOT_PREMIUM
+  NOT_FOUND
+  NOT_ACCEPTED
 }
 
 enum SpecialCauseType {

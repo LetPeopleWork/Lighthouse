@@ -146,7 +146,7 @@ describe("When Export PDF cannot make the PDF", () => {
 	// The snackbar goes when Retry is chosen, and a keyboard reader would otherwise be left at the top of the page.
 	it(`prints from a fresh frame when Retry asks again for the instance's terms, and gives the keyboard focus back to Export PDF`, async () => {
 		const { user } = await exportingFromTheReport({
-			terminologyService: aTerminologyServiceThatCannotReadTheTerms({
+			organisationApi: aTerminologyServiceThatCannotReadTheTerms({
 				untilTheRead: 3,
 			}),
 		});

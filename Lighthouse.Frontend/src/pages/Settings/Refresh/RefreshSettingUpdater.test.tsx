@@ -2,11 +2,11 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import { vi } from "vitest";
 import type { ILevelDataFreshness } from "../../../models/AppSettings/DataFreshness";
 import type { ILevel } from "../../../models/Levels/Level";
+import type { IOrganisationApi } from "../../../modules/organisation";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { ISettingsService } from "../../../services/Api/SettingsService";
 import {
 	createMockApiServiceContext,
-	createMockSettingsService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import RefreshSettingUpdater from "./RefreshSettingUpdater";
@@ -45,27 +45,27 @@ const freshnessOfEachLevel: ILevelDataFreshness[] = [
 
 const givenTheSettingsServiceAnswers = (
 	answer: () => Promise<ILevelDataFreshness[]>,
-): ISettingsService => {
-	const settingsService = createMockSettingsService();
+): IOrganisationApi => {
+	const settingsService = createMockOrganisationApi();
 	vi.mocked(settingsService.getDataFreshness).mockImplementation(answer);
-	vi.mocked(settingsService.updateDataFreshness).mockResolvedValue();
+	vi.mocked(settingsService.setDataFreshness).mockResolvedValue();
 	return settingsService;
 };
 
 const givenTheSavedValues = () =>
 	givenTheSettingsServiceAnswers(() => Promise.resolve(freshnessOfEachLevel));
 
-const givenSavingFails = (settingsService: ISettingsService) => {
-	vi.mocked(settingsService.updateDataFreshness).mockRejectedValue(
+const givenSavingFails = (settingsService: IOrganisationApi) => {
+	vi.mocked(settingsService.setDataFreshness).mockRejectedValue(
 		new Error("the server is away"),
 	);
 };
 
-const whenTheRefreshSettingsAreShown = (settingsService: ISettingsService) => {
+const whenTheRefreshSettingsAreShown = (settingsService: IOrganisationApi) => {
 	renderWithQueryClient(
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
-				settingsService,
+				organisationApi: settingsService,
 				levelService: { getLevels: vi.fn().mockResolvedValue(namedLevels) },
 			})}
 		>
@@ -140,7 +140,7 @@ describe("The refresh settings of the organisation", () => {
 		await pastTheSaveWindow();
 
 		expect(screen.getByText("At least 1 minute")).toBeInTheDocument();
-		expect(settingsService.updateDataFreshness).not.toHaveBeenCalled();
+		expect(settingsService.setDataFreshness).not.toHaveBeenCalled();
 	});
 
 	it("saves a valid value for its level once the admin has changed it", async () => {
@@ -152,11 +152,11 @@ describe("The refresh settings of the organisation", () => {
 		leave(teamsValue);
 		await pastTheSaveWindow();
 
-		expect(settingsService.updateDataFreshness).toHaveBeenCalledWith({
+		expect(settingsService.setDataFreshness).toHaveBeenCalledWith({
 			levelId: 1,
 			maxAgeMinutes: 90,
 		});
-		expect(settingsService.updateDataFreshness).not.toHaveBeenCalledWith(
+		expect(settingsService.setDataFreshness).not.toHaveBeenCalledWith(
 			expect.objectContaining({ levelId: 2 }),
 		);
 	});
@@ -170,7 +170,7 @@ describe("The refresh settings of the organisation", () => {
 		await pastTheSaveWindow();
 
 		expect(screen.getByDisplayValue("90")).toBeInTheDocument();
-		expect(settingsService.updateDataFreshness).not.toHaveBeenCalled();
+		expect(settingsService.setDataFreshness).not.toHaveBeenCalled();
 	});
 
 	it("sends nothing when the admin leaves the field with the value it already had", async () => {
@@ -184,7 +184,7 @@ describe("The refresh settings of the organisation", () => {
 		await pastTheSaveWindow();
 
 		expect(screen.getByDisplayValue("240")).toBeInTheDocument();
-		expect(settingsService.updateDataFreshness).not.toHaveBeenCalled();
+		expect(settingsService.setDataFreshness).not.toHaveBeenCalled();
 	});
 
 	it("still saves a valid change on one level while another level holds a value below 1 minute", async () => {
@@ -200,8 +200,8 @@ describe("The refresh settings of the organisation", () => {
 		await pastTheSaveWindow();
 
 		expect(screen.getAllByText("At least 1 minute")).toHaveLength(1);
-		expect(settingsService.updateDataFreshness).toHaveBeenCalledTimes(1);
-		expect(settingsService.updateDataFreshness).toHaveBeenCalledWith({
+		expect(settingsService.setDataFreshness).toHaveBeenCalledTimes(1);
+		expect(settingsService.setDataFreshness).toHaveBeenCalledWith({
 			levelId: 2,
 			maxAgeMinutes: 120,
 		});
@@ -217,7 +217,7 @@ describe("The refresh settings of the organisation", () => {
 		leave(teamsValue);
 		await pastTheSaveWindow();
 
-		expect(settingsService.updateDataFreshness).toHaveBeenCalledWith({
+		expect(settingsService.setDataFreshness).toHaveBeenCalledWith({
 			levelId: 1,
 			maxAgeMinutes: 90,
 		});

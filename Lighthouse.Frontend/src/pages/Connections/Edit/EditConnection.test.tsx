@@ -9,7 +9,7 @@ import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
 	createMockConnectionsApi,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import EditConnectionPage from "./EditConnection";
 
@@ -92,10 +92,9 @@ const renderWithContext = (
 		...connectionsApiOverrides,
 	};
 
-	const mockTerminologyService = createMockTerminologyService();
-	vi.mocked(mockTerminologyService.getAllTerminology).mockResolvedValue([
+	const mockTerminologyService = createMockOrganisationApi();
+	vi.mocked(mockTerminologyService.getTerminology).mockResolvedValue([
 		{
-			id: 1,
 			key: "workTrackingSystem",
 			defaultValue: "Work Tracking System",
 			description: "",
@@ -105,7 +104,7 @@ const renderWithContext = (
 
 	const mockApiServiceContext = createMockApiServiceContext({
 		connectionsApi,
-		terminologyService: mockTerminologyService,
+		organisationApi: mockTerminologyService,
 	});
 
 	return render(

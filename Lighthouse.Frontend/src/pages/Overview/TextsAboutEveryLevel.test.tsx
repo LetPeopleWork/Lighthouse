@@ -23,8 +23,8 @@ import {
 	createMockApiServiceContext,
 	createMockLevelService,
 	createMockLicensingService,
+	createMockOrganisationApi,
 	createMockRbacService,
-	createMockTerminologyService,
 	createMockUnitService,
 	createMockUpdateSubscriptionService,
 } from "../../tests/MockApiServiceProvider";
@@ -82,8 +82,8 @@ const readLevels = (structure: Structure): Promise<ILevel[]> => {
 const theServices = (structure: Structure) => {
 	const levelService = createMockLevelService();
 	levelService.getLevels = vi.fn(() => readLevels(structure));
-	const terminologyService = createMockTerminologyService();
-	vi.mocked(terminologyService.getAllTerminology).mockResolvedValue(
+	const terminologyService = createMockOrganisationApi();
+	vi.mocked(terminologyService.getTerminology).mockResolvedValue(
 		Object.entries(THE_TERMS).map(([key, value], index) => ({
 			id: index + 1,
 			key,
@@ -108,7 +108,7 @@ const theServices = (structure: Structure) => {
 	return {
 		...createMockApiServiceContext({
 			levelService,
-			terminologyService,
+			organisationApi: terminologyService,
 			licensingService,
 			rbacService: createMockRbacService(),
 			updateSubscriptionService,

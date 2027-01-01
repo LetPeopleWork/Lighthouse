@@ -70,7 +70,7 @@ const editTheUnitOnLevel = async (level: string) => {
 	address.params = { id: "7", level };
 	const context = {
 		unitService: {},
-		settingsService: {},
+		organisationApi: {},
 		teamService: { getTeams: vi.fn() },
 		levelService: { getLevels: vi.fn().mockResolvedValue(levels) },
 		connectionsApi: {

@@ -10,7 +10,10 @@ import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
 import { ApiError } from "../../../services/Api/ApiError";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
-import { createMockApiServiceContext } from "../../../tests/MockApiServiceProvider";
+import {
+	createMockApiServiceContext,
+	createMockOrganisationApi,
+} from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import { LevelDefaultsBlock } from "./LevelDefaultsBlock";
 
@@ -66,7 +69,6 @@ const onSaved = vi.fn();
 
 const theirWordForFeatures = [
 	{
-		id: 1,
 		key: TERMINOLOGY_KEYS.FEATURES,
 		defaultValue: "Features",
 		value: "Epics",
@@ -181,9 +183,10 @@ describe("Editing a level's defaults", () => {
 				value={createMockApiServiceContext({
 					connectionMappingService: { saveLevelDefaults },
 					levelService: { getLevels: vi.fn().mockResolvedValue(theLevels) },
-					terminologyService: {
-						getAllTerminology: vi.fn().mockResolvedValue(theirWordForFeatures),
-						updateTerminology: vi.fn(),
+					organisationApi: {
+						...createMockOrganisationApi(),
+						getTerminology: vi.fn().mockResolvedValue(theirWordForFeatures),
+						saveTerminology: vi.fn(),
 					},
 				})}
 			>

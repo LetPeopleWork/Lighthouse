@@ -31,13 +31,13 @@ export type BehaviourSettingsState =
 export const useBehaviourSettings = (
 	keys: readonly string[],
 ): BehaviourSettingsState => {
-	const { optionalFeatureService } = useContext(ApiServiceContext);
+	const { organisationApi } = useContext(ApiServiceContext);
 	const queryClient = useQueryClient();
 	const reportUsage = useUsageDataReporter();
 
 	const features = useQuery({
 		queryKey: OPTIONAL_FEATURES_KEY,
-		queryFn: async () => (await optionalFeatureService.getAllFeatures()) ?? [],
+		queryFn: () => organisationApi.getOptionalFeatures(),
 	});
 	const license = useLicenseStatusQuery();
 
@@ -55,7 +55,7 @@ export const useBehaviourSettings = (
 			);
 
 			try {
-				await optionalFeatureService.updateFeature({ ...toggled, enabled });
+				await organisationApi.setOptionalFeature(toggled.key, enabled);
 			} catch {
 				queryClient.setQueryData(OPTIONAL_FEATURES_KEY, before);
 				await queryClient.invalidateQueries({
@@ -75,7 +75,7 @@ export const useBehaviourSettings = (
 				});
 			}
 		},
-		[optionalFeatureService, queryClient, reportUsage],
+		[organisationApi, queryClient, reportUsage],
 	);
 
 	if (features.isError) return { status: "failed" };

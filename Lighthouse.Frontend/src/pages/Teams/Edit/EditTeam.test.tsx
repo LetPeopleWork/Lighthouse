@@ -145,7 +145,7 @@ vi.mock("../../../hooks/useUnitLists", () => ({
 
 const renderEditTeamWithContext = () => {
 	const mockApiServiceContext = {
-		settingsService: mockSettingsService,
+		organisationApi: mockSettingsService,
 		teamService: mockTeamService,
 		unitService: mockUnitService,
 		connectionsApi: mockConnectionList,

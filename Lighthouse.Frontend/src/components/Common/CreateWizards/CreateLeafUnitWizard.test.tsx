@@ -19,7 +19,7 @@ import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
-	createMockTerminologyService,
+	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 // ---------- mock wizard registry ----------
 import { getWizardsForSystem } from "../../DataRetrievalWizards";
@@ -228,10 +228,9 @@ const renderWizard = (options: RenderOptions = {}) => {
 
 	const getConnections = vi.fn().mockResolvedValue(connections);
 
-	const mockTerminologyService = createMockTerminologyService();
-	vi.mocked(mockTerminologyService.getAllTerminology).mockResolvedValue([
+	const mockTerminologyService = createMockOrganisationApi();
+	vi.mocked(mockTerminologyService.getTerminology).mockResolvedValue([
 		{
-			id: 1,
 			key: "workTrackingSystem",
 			defaultValue: "Work Tracking System",
 			description: "",
@@ -240,7 +239,7 @@ const renderWizard = (options: RenderOptions = {}) => {
 	]);
 
 	const mockApiServiceContext = createMockApiServiceContext({
-		terminologyService: mockTerminologyService,
+		organisationApi: mockTerminologyService,
 		connectionMappingService: aMappingListing(1, ["User Story", "Bug"]),
 	});
 

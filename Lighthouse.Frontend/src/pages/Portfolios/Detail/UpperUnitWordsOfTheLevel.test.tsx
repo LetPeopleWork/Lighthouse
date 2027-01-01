@@ -32,11 +32,10 @@ import {
 	createMockApiServiceContext,
 	createMockLevelService,
 	createMockLicensingService,
-	createMockOptionalFeatureService,
+	createMockOrganisationApi,
 	createMockPortfolioService,
 	createMockRbacService,
 	createMockTeamService,
-	createMockTerminologyService,
 	createMockUpdateSubscriptionService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
@@ -99,19 +98,18 @@ const theServices = (levels: LevelsAnswer = "read") => {
 		failed: () => Promise.reject(new Error("The levels could not be read")),
 	};
 	vi.mocked(levelService.getLevels).mockImplementation(answers[levels]);
-	const terminologyService = createMockTerminologyService();
-	vi.mocked(terminologyService.getAllTerminology).mockResolvedValue(
+	const terminologyService = createMockOrganisationApi();
+	vi.mocked(terminologyService.getTerminology).mockResolvedValue(
 		THE_TERMINOLOGY,
 	);
 	const rbacService = createMockRbacService();
 	const services = createMockApiServiceContext({
 		levelService,
-		terminologyService,
+		organisationApi: terminologyService,
 		rbacService,
 		portfolioService: createMockPortfolioService(),
 		teamService: createMockTeamService(),
 		licensingService: createMockLicensingService(),
-		optionalFeatureService: createMockOptionalFeatureService(),
 		updateSubscriptionService: createMockUpdateSubscriptionService(),
 		featureService: aFeatureServiceAnswering(Promise.resolve(aList([]))),
 	});
