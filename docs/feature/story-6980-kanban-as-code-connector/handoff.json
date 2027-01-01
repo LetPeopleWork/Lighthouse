@@ -371,6 +371,78 @@
 "user_result": "F792"
 }
 ],
+"S3": [
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F808",
+"test": "The_refresh_history_names_each_card_that_could_not_be_read_with_its_reason_on_every_level",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/TheRefreshHistoryNamesUnreadableCardsTest.cs"
+},
+"expected": "F806",
+"stimulus": "F805",
+"user_result": "F807"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F812",
+"test": "Once_the_cards_are_repaired_the_refresh_history_says_nothing_about_them",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/TheRefreshHistoryNamesUnreadableCardsTest.cs"
+},
+"expected": "F810",
+"stimulus": "F809",
+"user_result": "F811"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F816",
+"test": "A_finding_about_a_setting_that_an_older_release_stored_is_still_told_in_full",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/TheRefreshHistoryNamesUnreadableCardsTest.cs"
+},
+"expected": "F814",
+"stimulus": "F813",
+"user_result": "F815"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F820",
+"test": "the sentence cards that could not be read get > names %s with the reason, and no setting",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshFindingSentences.test.ts"
+},
+"expected": "F818",
+"stimulus": "F817",
+"user_result": "F819"
+},
+{
+"covers": [
+"P7"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F824",
+"test": "the sentence cards that could not be read get > counts all %i cards and names at most 20",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshFindingSentences.test.ts"
+},
+"expected": "F822",
+"stimulus": "F821",
+"user_result": "F823"
+}
+],
 "S5": [
 {
 "covers": [
@@ -502,7 +574,7 @@
 "C": 6,
 "D": 12,
 "E": 16,
-"F": 804,
+"F": 824,
 "K": 10,
 "L": 12,
 "N": 25,
@@ -4878,7 +4950,27 @@
 "F802": "The same fields, states and dates for a unit on any level, in one place.",
 "F803": "The warning about what could not be read is the same on every level, so both downloads use this one.",
 "F804": "Hands the warning to the shared reporter; what it stores is unchanged.",
+"F805": "A unit on the lowest level and a unit above it each have one readable card, one whose status differs from its last move and one without a title. Both are refreshed and the refresh history is opened.",
+"F806": "For each unit one finding of the kind for unreadable cards, without a setting, with the ID and the reason of both broken cards and not the readable one.",
+"F807": "The user sees which cards could not be read, and why, on either level.",
+"F808": "A unit on the third level or higher is left out, although it is refreshed the same way.",
+"F809": "The refresh history names the broken cards of both units. The cards are repaired and both units are refreshed again.",
+"F810": "The newest refresh of each unit has no finding.",
+"F811": "Nobody looks for a mistake that is no longer there.",
+"F812": "The finding of a unit stays when a later refresh of it fails.",
+"F813": "The refresh history holds a finding about a setting, stored by an older release. It is opened.",
+"F814": "The finding is answered with its kind, its setting and its names as before.",
+"F815": "An old entry of the refresh history still opens and reads the same.",
+"F816": "Another kind of stored finding is lost.",
+"F817": "A finding names one card, or two.",
+"F818": "1 card could not be read: LH1-40 (no title). And: 2 cards could not be read: LH1-12 (status differs from its last move), LH1-40 (no title).",
+"F819": "The user reads one plain sentence that names every card with its reason, and no setting.",
 "F82": "Moves in time order over five states and any split of the states into to do, doing and done",
+"F820": "The sentence is right but is not shown for a unit, which the existing tests of the refresh history cover.",
+"F821": "A finding names 20 cards, or 23.",
+"F822": "All cards are counted. 20 are all named; of 23, 20 are named and the sentence ends with: and 3 more.",
+"F823": "A long list stays readable, and the user still sees how many cards are broken.",
+"F824": "A card in the middle of a long list is named wrongly.",
 "F83": "back to to do and started again",
 "F84": "done, doing, done",
 "F85": "to do straight to done",

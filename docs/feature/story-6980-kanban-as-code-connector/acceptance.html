@@ -815,6 +815,148 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S3</h3>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A unit on the lowest level and a unit above it each have one readable card, one whose status differs from its last move and one without a title. Both are refreshed and the refresh history is opened.
+</code></pre>
+
+<pre><code>For each unit one finding of the kind for unreadable cards, without a setting, with the ID and the reason of both broken cards and not the readable one.
+</code></pre>
+
+<pre><code>The user sees which cards could not be read, and why, on either level.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/TheRefreshHistoryNamesUnreadableCardsTest.cs</p>
+
+<p>The_refresh_history_names_each_card_that_could_not_be_read_with_its_reason_on_every_level</p>
+
+<pre><code>A unit on the third level or higher is left out, although it is refreshed the same way.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The refresh history names the broken cards of both units. The cards are repaired and both units are refreshed again.
+</code></pre>
+
+<pre><code>The newest refresh of each unit has no finding.
+</code></pre>
+
+<pre><code>Nobody looks for a mistake that is no longer there.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/TheRefreshHistoryNamesUnreadableCardsTest.cs</p>
+
+<p>Once_the_cards_are_repaired_the_refresh_history_says_nothing_about_them</p>
+
+<pre><code>The finding of a unit stays when a later refresh of it fails.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>The refresh history holds a finding about a setting, stored by an older release. It is opened.
+</code></pre>
+
+<pre><code>The finding is answered with its kind, its setting and its names as before.
+</code></pre>
+
+<pre><code>An old entry of the refresh history still opens and reads the same.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/TheRefreshHistoryNamesUnreadableCardsTest.cs</p>
+
+<p>A_finding_about_a_setting_that_an_older_release_stored_is_still_told_in_full</p>
+
+<pre><code>Another kind of stored finding is lost.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A finding names one card, or two.
+</code></pre>
+
+<pre><code>1 card could not be read: LH1-40 (no title). And: 2 cards could not be read: LH1-12 (status differs from its last move), LH1-40 (no title).
+</code></pre>
+
+<pre><code>The user reads one plain sentence that names every card with its reason, and no setting.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshFindingSentences.test.ts</p>
+
+<p>the sentence cards that could not be read get &gt; names %s with the reason, and no setting</p>
+
+<pre><code>The sentence is right but is not shown for a unit, which the existing tests of the refresh history cover.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P7</p>
+
+<pre><code>A finding names 20 cards, or 23.
+</code></pre>
+
+<pre><code>All cards are counted. 20 are all named; of 23, 20 are named and the sentence ends with: and 3 more.
+</code></pre>
+
+<pre><code>A long list stays readable, and the user still sees how many cards are broken.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/SystemInfo/refreshFindingSentences.test.ts</p>
+
+<p>the sentence cards that could not be read get &gt; counts all %i cards and names at most 20</p>
+
+<pre><code>A card in the middle of a long list is named wrongly.
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
 <h3>S5</h3>
 
 <h5>Covers</h5>

@@ -747,6 +747,168 @@ The picker looks different
 
 None.
 
+### S3
+
+##### Covers
+
+P7
+
+```text
+A unit on the lowest level and a unit above it each have one readable card, one whose status differs from its last move and one without a title. Both are refreshed and the refresh history is opened.
+```
+
+```text
+For each unit one finding of the kind for unreadable cards, without a setting, with the ID and the reason of both broken cards and not the readable one.
+```
+
+```text
+The user sees which cards could not be read, and why, on either level.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/TheRefreshHistoryNamesUnreadableCardsTest\.cs
+
+The\_refresh\_history\_names\_each\_card\_that\_could\_not\_be\_read\_with\_its\_reason\_on\_every\_level
+
+```text
+A unit on the third level or higher is left out, although it is refreshed the same way.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+The refresh history names the broken cards of both units. The cards are repaired and both units are refreshed again.
+```
+
+```text
+The newest refresh of each unit has no finding.
+```
+
+```text
+Nobody looks for a mistake that is no longer there.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/TheRefreshHistoryNamesUnreadableCardsTest\.cs
+
+Once\_the\_cards\_are\_repaired\_the\_refresh\_history\_says\_nothing\_about\_them
+
+```text
+The finding of a unit stays when a later refresh of it fails.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+The refresh history holds a finding about a setting, stored by an older release. It is opened.
+```
+
+```text
+The finding is answered with its kind, its setting and its names as before.
+```
+
+```text
+An old entry of the refresh history still opens and reads the same.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/TheRefreshHistoryNamesUnreadableCardsTest\.cs
+
+A\_finding\_about\_a\_setting\_that\_an\_older\_release\_stored\_is\_still\_told\_in\_full
+
+```text
+Another kind of stored finding is lost.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+A finding names one card, or two.
+```
+
+```text
+1 card could not be read: LH1-40 (no title). And: 2 cards could not be read: LH1-12 (status differs from its last move), LH1-40 (no title).
+```
+
+```text
+The user reads one plain sentence that names every card with its reason, and no setting.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/refreshFindingSentences\.test\.ts
+
+the sentence cards that could not be read get \> names \%s with the reason\, and no setting
+
+```text
+The sentence is right but is not shown for a unit, which the existing tests of the refresh history cover.
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P7
+
+```text
+A finding names 20 cards, or 23.
+```
+
+```text
+All cards are counted. 20 are all named; of 23, 20 are named and the sentence ends with: and 3 more.
+```
+
+```text
+A long list stays readable, and the user still sees how many cards are broken.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/refreshFindingSentences\.test\.ts
+
+the sentence cards that could not be read get \> counts all \%i cards and names at most 20
+
+```text
+A card in the middle of a long list is named wrongly.
+```
+
+###### Obligations
+
+None.
+
 ### S5
 
 ##### Covers
