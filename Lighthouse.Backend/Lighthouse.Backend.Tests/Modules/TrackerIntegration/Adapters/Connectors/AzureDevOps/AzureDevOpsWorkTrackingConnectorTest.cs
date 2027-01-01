@@ -422,7 +422,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         // The one item here with a long history, about 2,900 revisions: only the real service shows that it
-        // answers the requests for the later parts of one. Every other test reads items with a short history.
+        // accepts the requests for the later parts of one. Its state last changed in the first part, so this does
+        // not show that the later answers hold anything. Every other test reads items with a short history.
         [Test]
         public async Task GetFeaturesForPortfolio_ReturnsCorrectFeatureProperties()
         {
@@ -447,7 +448,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        [TestCase("380", 0)]
         [TestCase("371", 2)]
         public async Task GetFeaturesForPortfolio_ReadsEstimatedSizeCorrect(string workItemId, int expectedEstimatedSize)
         {

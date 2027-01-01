@@ -50,12 +50,22 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(feature.Tags, Is.EqualTo(TheTwoTags));
         }
 
+        [Test]
+        public async Task GetFeaturesForPortfolio_WhoseOwnerNamesNoFieldForThem_HasNoOwnerAndNoSize()
+        {
+            var (subject, portfolio, _) = AnAzureDevOpsPortfolioThatHolds(TheOnlyFeature);
+
+            var feature = await TheFeatureReadBy(subject, portfolio);
+
+            Assert.That((feature.OwningTeam, feature.EstimatedSize), Is.EqualTo((string.Empty, 0)));
+        }
+
         [TestCase(2.5, 2)]
         [TestCase("Large", 0)]
         public async Task GetFeaturesForPortfolio_ReadsTheSizeFromTheFieldItsOwnerNames(object whatTheFieldHolds, int expectedSize)
         {
             var (subject, portfolio, ado) = AnAzureDevOpsPortfolioThatHolds(TheOnlyFeature);
-            portfolio.OwnSizeEstimateField(AFieldNamedBy(TheField, portfolio, ado, whatTheFieldHolds));
+            portfolio.OwnSizeEstimateField(TheIdOfAFieldNamedBy(TheField, portfolio, ado, whatTheFieldHolds));
 
             var feature = await TheFeatureReadBy(subject, portfolio);
 
@@ -67,14 +77,14 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task GetFeaturesForPortfolio_ReadsTheOwnerFromAFieldNamedInAnotherCase(string reference)
         {
             var (subject, portfolio, ado) = AnAzureDevOpsPortfolioThatHolds(TheOnlyFeature);
-            portfolio.OwnFeatureOwnerField(AFieldNamedBy(reference, portfolio, ado, "Team Phoenix"));
+            portfolio.OwnFeatureOwnerField(TheIdOfAFieldNamedBy(reference, portfolio, ado, "Team Phoenix"));
 
             var feature = await TheFeatureReadBy(subject, portfolio);
 
             Assert.That(feature.OwningTeam, Is.EqualTo("Team Phoenix"));
         }
 
-        private static int AFieldNamedBy(string reference, Portfolio portfolio, AzureDevOpsOrganisation ado, object whatItHolds)
+        private static int TheIdOfAFieldNamedBy(string reference, Portfolio portfolio, AzureDevOpsOrganisation ado, object whatItHolds)
         {
             ado.FieldsTheOrganisationHolds.Add(new WorkItemField2 { Name = TheNameItIsDisplayedUnder, ReferenceName = TheField });
             ado.FurtherFieldsOfEveryItem[TheField] = whatItHolds;

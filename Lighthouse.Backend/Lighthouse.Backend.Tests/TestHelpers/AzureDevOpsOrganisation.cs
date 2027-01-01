@@ -150,7 +150,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             ("Active", new DateTime(2026, 8, 5, 14, 30, 0, DateTimeKind.Unspecified)),
         ];
 
-        /// <summary>What every item holds beside the fields each one has. Answered only to a read that asks for it, as the real service does.</summary>
+        /// <summary>What every item holds beside the fields each one has. Answered only to a read whose field list names it; a read without a field list gets none of it, where the real service would answer with every field.</summary>
         public Dictionary<string, object> FurtherFieldsOfEveryItem { get; } = [];
 
         /// <summary>A payload read that answers for none of the ids it was given - a rejected batch.</summary>
