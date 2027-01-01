@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode;
 using Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode;
 using Lighthouse.Backend.Tests.TestHelpers;
 using static Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards.CardTexts;
@@ -6,12 +7,15 @@ using static Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards.Ca
 namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 {
     /// <summary>
-    /// The cards LH1-1, LH1-2 and so on, each with what happens to it between two refreshes. It writes their files and says which
-    /// items a unit holds afterwards when it lists every state but Backlog, on whatever level the unit is.
+    /// The cards LH1-1, LH1-2 and so on, each with what happens to it between two refreshes, beside LH1-98 that stays as it is. It
+    /// writes their files and says which items a unit holds afterwards when it lists every state but Backlog, on whatever level
+    /// the unit is.
     /// </summary>
-    internal sealed record CardsThatChange(IReadOnlyList<CardsThatChange.Change> Changes)
+    internal sealed record CardsThatChange(IReadOnlyList<CardsThatChange.Change> Changes, bool AndThenTheWorkflowFileIsGone = false)
     {
-        private static readonly Change[] ChangesThatHideAnId = [Change.HeaderCannotBeRead, Change.IdIsMistyped];
+        private const string NeverTouched = "LH1-98";
+
+        private static readonly Change[] ChangesThatHideAnId = [Change.HeaderCannotBeRead, Change.IdIsMistyped, Change.HasTheIdOfAnotherItem];
 
         /// <summary>What happened to one card since the refresh before.</summary>
         internal enum Change
@@ -24,6 +28,8 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             StatusIsNotItsLastMove,
             HeaderCannotBeRead,
             IdIsMistyped,
+            HasTheIdOfAnotherItem,
+            IsInTwoFiles,
         }
 
         /// <summary>A unit that reads the files: how it refreshes and which items it holds.</summary>
@@ -60,6 +66,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
 
             // A folder without any card is refused as a whole, so one card is never touched. No unit shows it.
             Files.Add("features/cards/LH1-99.md", ACardText("LH1-99", "backlog"));
+            Files.Add($"features/cards/{NeverTouched}.md", ACardText(NeverTouched, "next"));
             foreach (var (_, id) in ChangedCards().Where(card => card.Change != Change.Added))
             {
                 Files.Add($"features/cards/{id}.md", ACardText(id, "next"));
@@ -81,18 +88,26 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
                     Change.StatusIsNotItsLastMove => Files.Add(path, ACardText(id, "next").Replace("status: next", "status: done", StringComparison.Ordinal)),
                     Change.HeaderCannotBeRead => Files.Add(path, $"---\nid: [{id}\ntitle: Export a report\n---\n"),
                     Change.IdIsMistyped => Files.Add(path, ACardText($"{id}0", "next")),
+                    Change.HasTheIdOfAnotherItem => Files.Add(path, ACardText(NeverTouched, "build")),
+                    Change.IsInTwoFiles => Files.Add(path, ACardText(id, "next")).Add($"features/cards/{id}-copy.md", ACardText(id, "build")),
                     _ => throw new ArgumentOutOfRangeException(nameof(change), change, "This test does not know the change."),
                 };
             }
+
+            if (AndThenTheWorkflowFileIsGone)
+            {
+                Files.Remove(TheWorkflowPath);
+            }
         }
 
-        public override string ToString() => string.Join(Environment.NewLine, Changes.Select((change, index) => $"LH1-{index + 1}: {change}"));
+        public override string ToString()
+            => string.Join(Environment.NewLine, [.. Changes.Select((change, index) => $"LH1-{index + 1}: {change}"), AndThenTheWorkflowFileIsGone ? "then the workflow file is gone" : "the workflow file stays"]);
 
         private static CardsThatChange Some(Random random)
-            => new([.. Enumerable.Range(0, random.Next(1, 6)).Select(_ => (Change)random.Next(Enum.GetValues<Change>().Length))]);
+            => new([.. Enumerable.Range(0, random.Next(0, 9)).Select(_ => (Change)random.Next(Enum.GetValues<Change>().Length))], random.Next(8) == 0);
 
         private static IEnumerable<CardsThatChange> OneChangeLess(CardsThatChange cards)
-            => cards.Changes.Select((_, left) => new CardsThatChange([.. cards.Changes.Where((_, index) => index != left)])).Where(fewer => fewer.Changes.Count > 0);
+            => cards.Changes.Select((_, left) => new CardsThatChange([.. cards.Changes.Where((_, index) => index != left)], cards.AndThenTheWorkflowFileIsGone));
 
         private static string? WhatIsWrongWith(UnitReadingThem unit, CardsThatChange cards)
         {
@@ -100,9 +115,9 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             unit.Refresh();
             cards.MakeTheChanges();
 
-            unit.Refresh();
+            cards.RefreshAfterTheChanges(unit);
             var once = TheItemsOf(unit);
-            unit.Refresh();
+            cards.RefreshAfterTheChanges(unit);
             var twice = TheItemsOf(unit);
 
             var expected = cards.TheItemsAfterwards();
@@ -114,11 +129,24 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             };
         }
 
+        private void RefreshAfterTheChanges(UnitReadingThem unit)
+        {
+            if (AndThenTheWorkflowFileIsGone)
+            {
+                Assert.That(unit.Refresh, Throws.InstanceOf<KanbanAsCodeReadException>(), "A refresh without the workflow file has to fail.");
+                return;
+            }
+
+            unit.Refresh();
+        }
+
         private string TheItemsAfterwards()
         {
             var nothingMayLeave = Changes.Any(ChangesThatHideAnId.Contains);
-            var items = ChangedCards().Select(card => (card.Id, State: card.Change switch
+            var items = ChangedCards().Append((Change: Change.None, Id: NeverTouched)).Select(card => (card.Id, State: card.Change switch
             {
+                Change.Added when AndThenTheWorkflowFileIsGone => null,
+                _ when AndThenTheWorkflowFileIsGone => "Next",
                 Change.Started => "Implementation",
                 Change.Deleted or Change.LeftTheListedStates => nothingMayLeave ? "Next" : null,
                 _ => "Next",
