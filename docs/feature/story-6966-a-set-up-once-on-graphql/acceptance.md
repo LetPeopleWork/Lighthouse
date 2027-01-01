@@ -2,7 +2,444 @@
 
 ## Slices
 
+### S1
+
+##### Covers
+
+P1
+
+```text
+A signed-in user without a role reads the organisation's words
+```
+
+```text
+Same words and fields as over REST, the stored own word included
+```
+
+```text
+Every page shows the organisation's words
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/WordsSwitchesAndFreshnessOverGraphQlTest\.cs
+
+A\_signed\_in\_reader\_is\_told\_the\_same\_words\_as\_over\_REST
+
+```text
+Anonymous callers are answered: sign-in is enforced at the address, not observable at the schema
+```
+
+###### Obligations
+
 None.
+
+##### Covers
+
+P1
+
+```text
+The app shows a word, and the words cannot be read
+```
+
+```text
+Own word shown and kept under the same key for the same time; built-in word when the read fails
+```
+
+```text
+Own words, or the built-in ones
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/wordsSwitchesAndFreshness\.test\.ts
+
+shows the organisation\'s own words\, kept as long as before\; shows the built\-in words when the organisation\'s words cannot be read
+
+```text
+The words are also re-read on window focus or mount
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+System Admin with Premium saves a word, over the schema and in Settings
+```
+
+```text
+Word stored and answered by REST; Settings says saved, or not saved when refused
+```
+
+```text
+A changed word is used
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/WordsSwitchesAndFreshnessOverGraphQlTest\.cs
+
+A\_System\_Admin\_with\_Premium\_changes\_a\_word\_that\_REST\_then\_answers\; frontend\: saves a changed word\, says a word was not saved when the change is refused
+
+```text
+Settings sends the change but does not re-read the words afterwards
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+System Admin without Premium saves a word; anyone without the right changes anything
+```
+
+```text
+Refusal NOT_PREMIUM with today's sentence, or not allowed for a missing right; nothing stored, no unit asked
+```
+
+```text
+The refusal says which of the two is missing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/WordsSwitchesAndFreshnessOverGraphQlTest\.cs
+
+Without\_Premium\_no\_word\_is\_changed\_and\_the\_answer\_says\_Premium\_is\_missing\; Someone\_without\_the\_right\_changes\_nothing\_and\_is\_not\_asked\_for\_Premium
+
+```text
+The right is asked after a lookup that changes nothing
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+System Admin saves a word that names a level
+```
+
+```text
+Refused as NOT_ACCEPTED with today's sentence without the REST address; no word of the request stored
+```
+
+```text
+Level words are only changed by renaming the level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/WordsSwitchesAndFreshnessOverGraphQlTest\.cs
+
+A\_word\_that\_names\_a\_level\_is\_refused\_and\_nothing\_of\_the\_request\_is\_stored
+
+None.
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Read and change switches with and without Premium
+```
+
+```text
+Switches as over REST; allowed ones stored; Premium one without Premium refused as NOT_PREMIUM and unchanged; unknown key refused in the answer as NOT_FOUND
+```
+
+```text
+Switches keep their Premium rule
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/WordsSwitchesAndFreshnessOverGraphQlTest\.cs
+
+A\_signed\_in\_reader\_is\_told\_the\_same\_switches\_as\_over\_REST\; A\_switch\_the\_licence\_allows\_is\_switched\_and\_REST\_then\_answers\_it\; A\_Premium\_switch\_without\_Premium\_stays\_as\_it\_is\; A\_switch\_that\_does\_not\_exist\_is\_refused
+
+```text
+The refusal of an unknown switch carries any sentence: the design declares none
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Switch who orders the Features; read that switch in the app; switch a switch off in the app
+```
+
+```text
+The order change is announced once; the app orders by the switch; an accepted switch stays, a refused one returns
+```
+
+```text
+Forecasts follow the chosen order and the switch shows the truth
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/WordsSwitchesAndFreshnessOverGraphQlTest\.cs
+
+Switching\_who\_orders\_the\_Features\_has\_them\_forecast\_again\; frontend\: orders the Features as the switch says\, a switch turned off
+
+```text
+The app restores a refused switch only by re-reading it
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+System Admin reads and saves the freshness of one level; a viewer reads it
+```
+
+```text
+As over REST; only that level changes, 1 minute accepted without Premium; viewer refused; below 1 refused as NOT_ACCEPTED and a missing level as NOT_FOUND with today's sentence, nothing stored
+```
+
+```text
+Each level keeps its own freshness
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/WordsSwitchesAndFreshnessOverGraphQlTest\.cs
+
+A\_System\_Admin\_is\_told\_the\_freshness\_of\_every\_level\_as\_over\_REST\; Someone\_without\_the\_right\_is\_not\_told\_the\_freshness\; The\_freshness\_of\_one\_level\_is\_saved\_and\_the\_other\_keeps\_its\_own\; A\_freshness\_that\_cannot\_be\_kept\_is\_refused\_with\_the\_sentence\_of\_today
+
+```text
+The app reads the level number from another member
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P4
+
+```text
+Change a level's freshness on the settings page
+```
+
+```text
+New value stays when accepted and returns to the stored one when refused
+```
+
+```text
+The page never shows an unsaved value as saved
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/modules\/organisation\/wordsSwitchesAndFreshness\.test\.ts
+
+a changed freshness
+
+```text
+The page re-reads all levels after a save
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P2
+
+```text
+Update every unit, with and without Premium, over the schema and in the app
+```
+
+```text
+Each unit asked once, leaf units first; without Premium NOT_PREMIUM and none asked; the app shows a failure when refused
+```
+
+```text
+One click updates everything, or says it did not
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/WordsSwitchesAndFreshnessOverGraphQlTest\.cs
+
+Updating\_every\_unit\_asks\_for\_each\_once\_and\_the\_leaf\_units\_first\; Without\_Premium\_no\_unit\_is\_updated\_and\_the\_answer\_says\_Premium\_is\_missing\; frontend\: updating every unit
+
+```text
+Two leaf units are asked in either order
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P9
+
+```text
+Read the published API description
+```
+
+```text
+Each replaced address is published and marked deprecated
+```
+
+```text
+Script writers see what is going
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/WordsSwitchesAndFreshnessOverGraphQlTest\.cs
+
+The\_published\_API\_marks\_a\_replaced\_address\_deprecated
+
+```text
+A marked address answers differently; the existing controller tests guard that
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P1
+
+```text
+Check who imports the frontend module
+```
+
+```text
+Only its entry is imported from outside; components and hooks import no module
+```
+
+```text
+No change for the user
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/layerBoundaries\.enforcement\.test\.ts
+
+layerBoundaries
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P9
+
+```text
+Check the module boundaries of organisation set-up
+```
+
+```text
+Boundaries hold
+```
+
+```text
+No change for the user
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetupModuleBoundariesArchUnitTest\.cs
+
+OrganisationSetupModuleBoundariesArchUnitTest
+
+None.
+
+###### Obligations
+
+
+##### Covers
+
+P9
+
+```text
+Compare the committed schema with the built one
+```
+
+```text
+Equal, every field says how it checks access, no Team or Portfolio name
+```
+
+```text
+No change for the user
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/GraphQl\/CommittedGraphQlSchemaTest\.cs
+
+CommittedGraphQlSchemaTest
+
+None.
+
+###### Obligations
+
 
 ## Expectations
 

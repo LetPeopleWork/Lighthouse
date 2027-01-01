@@ -1,10 +1,215 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F177",
+"test": "A_signed_in_reader_is_told_the_same_words_as_over_REST",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/WordsSwitchesAndFreshnessOverGraphQlTest.cs"
+},
+"expected": "F175",
+"stimulus": "F174",
+"user_result": "F176"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F181",
+"test": "shows the organisation's own words, kept as long as before; shows the built-in words when the organisation's words cannot be read",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/wordsSwitchesAndFreshness.test.ts"
+},
+"expected": "F179",
+"stimulus": "F178",
+"user_result": "F180"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F185",
+"test": "A_System_Admin_with_Premium_changes_a_word_that_REST_then_answers; frontend: saves a changed word, says a word was not saved when the change is refused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/WordsSwitchesAndFreshnessOverGraphQlTest.cs"
+},
+"expected": "F183",
+"stimulus": "F182",
+"user_result": "F184"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F189",
+"test": "Without_Premium_no_word_is_changed_and_the_answer_says_Premium_is_missing; Someone_without_the_right_changes_nothing_and_is_not_asked_for_Premium",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/WordsSwitchesAndFreshnessOverGraphQlTest.cs"
+},
+"expected": "F187",
+"stimulus": "F186",
+"user_result": "F188"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_word_that_names_a_level_is_refused_and_nothing_of_the_request_is_stored",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/WordsSwitchesAndFreshnessOverGraphQlTest.cs"
+},
+"expected": "F225",
+"stimulus": "F190",
+"user_result": "F192"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F227",
+"test": "A_signed_in_reader_is_told_the_same_switches_as_over_REST; A_switch_the_licence_allows_is_switched_and_REST_then_answers_it; A_Premium_switch_without_Premium_stays_as_it_is; A_switch_that_does_not_exist_is_refused",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/WordsSwitchesAndFreshnessOverGraphQlTest.cs"
+},
+"expected": "F226",
+"stimulus": "F194",
+"user_result": "F196"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F201",
+"test": "Switching_who_orders_the_Features_has_them_forecast_again; frontend: orders the Features as the switch says, a switch turned off",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/WordsSwitchesAndFreshnessOverGraphQlTest.cs"
+},
+"expected": "F199",
+"stimulus": "F198",
+"user_result": "F200"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F229",
+"test": "A_System_Admin_is_told_the_freshness_of_every_level_as_over_REST; Someone_without_the_right_is_not_told_the_freshness; The_freshness_of_one_level_is_saved_and_the_other_keeps_its_own; A_freshness_that_cannot_be_kept_is_refused_with_the_sentence_of_today",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/WordsSwitchesAndFreshnessOverGraphQlTest.cs"
+},
+"expected": "F228",
+"stimulus": "F202",
+"user_result": "F204"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F209",
+"test": "a changed freshness",
+"test_path": "Lighthouse.Frontend/src/modules/organisation/wordsSwitchesAndFreshness.test.ts"
+},
+"expected": "F207",
+"stimulus": "F206",
+"user_result": "F208"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F213",
+"test": "Updating_every_unit_asks_for_each_once_and_the_leaf_units_first; Without_Premium_no_unit_is_updated_and_the_answer_says_Premium_is_missing; frontend: updating every unit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/WordsSwitchesAndFreshnessOverGraphQlTest.cs"
+},
+"expected": "F211",
+"stimulus": "F210",
+"user_result": "F212"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F217",
+"test": "The_published_API_marks_a_replaced_address_deprecated",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/WordsSwitchesAndFreshnessOverGraphQlTest.cs"
+},
+"expected": "F215",
+"stimulus": "F214",
+"user_result": "F216"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T13"
+],
+"test": "layerBoundaries",
+"test_path": "Lighthouse.Frontend/src/layerBoundaries.enforcement.test.ts"
+},
+"expected": "F219",
+"stimulus": "F218",
+"user_result": "F220"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T14"
+],
+"test": "OrganisationSetupModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F222",
+"stimulus": "F221",
+"user_result": "F220"
+},
+{
+"covers": [
+"P9"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T15"
+],
+"test": "CommittedGraphQlSchemaTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs"
+},
+"expected": "F224",
+"stimulus": "F223",
+"user_result": "F220"
+}
+]
+},
 "counters": {
 "B": 4,
 "C": 1,
 "D": 15,
 "E": 16,
-"F": 173,
+"F": 229,
 "K": 5,
 "P": 9,
 "S": 5,
@@ -7266,12 +7471,62 @@
 "F171": "Before and after answers are compared only for the calls that are made, and clients that depend on a rare field or error case are not exercised.",
 "F172": "In the published API description, each REST address of this part that now has a replacement is marked deprecated, and an address without a replacement is not marked.",
 "F173": "A mark shows that an address is flagged, not that the replacement offers everything the old address did; that depends on which replacements the examiner can try.",
+"F174": "A signed-in user without a role reads the organisation's words",
+"F175": "Same words and fields as over REST, the stored own word included",
+"F176": "Every page shows the organisation's words",
+"F177": "Anonymous callers are answered: sign-in is enforced at the address, not observable at the schema",
+"F178": "The app shows a word, and the words cannot be read",
+"F179": "Own word shown and kept under the same key for the same time; built-in word when the read fails",
 "F18": "src/modules/organisation is used only through its index.ts; ApiServiceContext alone names its API port by file.",
+"F180": "Own words, or the built-in ones",
+"F181": "The words are also re-read on window focus or mount",
+"F182": "System Admin with Premium saves a word, over the schema and in Settings",
+"F183": "Word stored and answered by REST; Settings says saved, or not saved when refused",
+"F184": "A changed word is used",
+"F185": "Settings sends the change but does not re-read the words afterwards",
+"F186": "System Admin without Premium saves a word; anyone without the right changes anything",
+"F187": "Refusal NOT_PREMIUM with today's sentence, or not allowed for a missing right; nothing stored, no unit asked",
+"F188": "The refusal says which of the two is missing",
+"F189": "The right is asked after a lookup that changes nothing",
 "F19": "The frontend module holds the API port, operations and mapping; shared hooks stay in src/hooks and use the port through ApiServiceContext; view types stay in src/models; components and hooks import no module.",
+"F190": "System Admin saves a word that names a level",
+"F192": "Level words are only changed by renaming the level",
+"F194": "Read and change switches with and without Premium",
+"F196": "Switches keep their Premium rule",
+"F198": "Switch who orders the Features; read that switch in the app; switch a switch off in the app",
+"F199": "The order change is announced once; the app orders by the switch; an accepted switch stays, a refused one returns",
 "F2": "What an organisation sets up once is read and changed over GraphQL by the app, with the rules, rights and sentences of today",
 "F20": "A right is asked with [NeedsRight] before anything is looked up; Premium is a refusal reason in the payload, decided in Application through Licensing's Contracts (ILicenseService); the unit-limit port IUnitAllowance is not part of this feature.",
+"F200": "Forecasts follow the chosen order and the switch shows the truth",
+"F201": "The app restores a refused switch only by re-reading it",
+"F202": "System Admin reads and saves the freshness of one level; a viewer reads it",
+"F204": "Each level keeps its own freshness",
+"F206": "Change a level's freshness on the settings page",
+"F207": "New value stays when accepted and returns to the stored one when refused",
+"F208": "The page never shows an unsaved value as saved",
+"F209": "The page re-reads all levels after a save",
 "F21": "Rules that REST controllers or their filters hold today move into OrganisationSetup Application with a named outcome before the GraphQL field uses them.",
+"F210": "Update every unit, with and without Premium, over the schema and in the app",
+"F211": "Each unit asked once, leaf units first; without Premium NOT_PREMIUM and none asked; the app shows a failure when refused",
+"F212": "One click updates everything, or says it did not",
+"F213": "Two leaf units are asked in either order",
+"F214": "Read the published API description",
+"F215": "Each replaced address is published and marked deprecated",
+"F216": "Script writers see what is going",
+"F217": "A marked address answers differently; the existing controller tests guard that",
+"F218": "Check who imports the frontend module",
+"F219": "Only its entry is imported from outside; components and hooks import no module",
 "F22": "Keys of terminology and optional features are strings; levels are numbers; closed sets are enums; an expected refusal is a payload with an enum reason and the sentence of today.",
+"F220": "No change for the user",
+"F221": "Check the module boundaries of organisation set-up",
+"F222": "Boundaries hold",
+"F223": "Compare the committed schema with the built one",
+"F224": "Equal, every field says how it checks access, no Team or Portfolio name",
+"F225": "Refused as NOT_ACCEPTED with today's sentence without the REST address; no word of the request stored",
+"F226": "Switches as over REST; allowed ones stored; Premium one without Premium refused as NOT_PREMIUM and unchanged; unknown key refused in the answer as NOT_FOUND",
+"F227": "The refusal of an unknown switch carries any sentence: the design declares none",
+"F228": "As over REST; only that level changes, 1 minute accepted without Premium; viewer refused; below 1 refused as NOT_ACCEPTED and a missing level as NOT_FOUND with today's sentence, nothing stored",
+"F229": "The app reads the level number from another member",
 "F23": "The query keys of words, levels and unit lists and how long they are kept do not change.",
 "F24": "Suggestions for item types and appsettings/FeatureOrdering get no GraphQL field; FeatureOrdering is only marked deprecated and feature ordering is reached as an optional feature.",
 "F25": "Screens follow usesItemTypes from the server, never the name of a tracker.",

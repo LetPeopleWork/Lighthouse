@@ -519,6 +519,7 @@ Found by the architect while recording part A. None changes what a user sees.
 | H5 | Deprecated marks: all in A-S5, or with each slice | With each slice, as the address table says. A service goes in the slice that removes its last caller |
 | H6 | "Compare GraphQL with REST" against "no web host in new tests" | The test calls the controller in process and compares the two answers |
 | H7 | The flow-metrics module reads blackout periods too | It imports them from the `index.ts` of the organisation module |
+| H8 | The design names no fields and no reasons for S1 | A change answers `refusal { reason message }`, as connections do. The reasons are `NOT_PREMIUM`, `NOT_FOUND` (a switch or a level that does not exist) and `NOT_ACCEPTED` (a value the rules refuse; the message says which). Later slices add a reason only when a page must react to it differently. The field names are the ones in the approved tests |
 
 ## Before DELIVER
 
