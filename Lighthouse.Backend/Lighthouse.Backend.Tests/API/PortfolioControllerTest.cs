@@ -714,7 +714,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That((result.Result as ObjectResult)?.StatusCode, Is.EqualTo(400));
                 Assert.That(problem?.Extensions["code"], Is.EqualTo("portfolio-setting-source-unknown"));
-                Assert.That(problem?.Title, Is.EqualTo("The Portfolio names a source this version of Lighthouse does not know."));
+                Assert.That(problem?.Title, Is.EqualTo("These settings name a source this version of Lighthouse does not know."));
                 Assert.That(problem?.Detail, Is.EqualTo("The source of the Parent sources must be one of: ConnectionDefault, Own. Nothing was saved."));
             }
 
@@ -734,8 +734,8 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That((result.Result as ObjectResult)?.StatusCode, Is.EqualTo(400));
                 Assert.That(problem?.Extensions["code"], Is.EqualTo("portfolio-field-not-on-connection"));
-                Assert.That(problem?.Title, Is.EqualTo("The Portfolio names a field its connection does not have."));
-                Assert.That(problem?.Detail, Is.EqualTo("One of the Parent sources is not an Additional Field of this Portfolio's connection. Nothing was saved."));
+                Assert.That(problem?.Title, Is.EqualTo("These settings name a field the connection does not have."));
+                Assert.That(problem?.Detail, Is.EqualTo("One of the Parent sources is not an Additional Field of the chosen connection. Nothing was saved."));
             }
 
             VerifyPortfolioSaved(Times.Never());
@@ -753,43 +753,8 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task UpdatePortfolio_NamingAParentOverrideSourceThisVersionDoesNotKnow_IsRefusedInTheWordsThisInstanceUses()
+        public async Task UpdatePortfolio_NamingADependencyFieldSourceThisVersionDoesNotKnow_IsRefused()
         {
-            GivenThisInstanceCalls("Squad", "Squads", "Program", "Programs");
-            unitReaderMock.Setup(x => x.FindUpperUnit(1)).Returns(new Portfolio { Id = 1, StoredOn = new WorkTrackingSystemConnection() });
-            var dto = new PortfolioSettingDto { Id = 1, DoneItemsCutoffDays = 180, ParentOverrideSource = (SettingSource)7 };
-
-            var result = await CreateSubject().AnsweringWithProblemDetails().UpdatePortfolio(1, dto);
-
-            var problem = result.Result.TheProblem();
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(problem?.Extensions["code"], Is.EqualTo("portfolio-setting-source-unknown"));
-                Assert.That(problem?.Title, Is.EqualTo("The Program names a source this version of Lighthouse does not know."));
-            }
-        }
-
-        [Test]
-        public async Task UpdatePortfolio_OwningAParentOverrideFieldItsConnectionDoesNotHave_IsRefusedInTheWordsThisInstanceUses()
-        {
-            GivenThisInstanceCalls("Squad", "Squads", "Program", "Programs");
-            unitReaderMock.Setup(x => x.FindUpperUnit(1)).Returns(new Portfolio { Id = 1, WorkTrackingSystemConnectionId = 1, StoredOn = AConnectionHoldingCausedBy() });
-            var dto = new PortfolioSettingDto { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, ParentOverrideSource = SettingSource.Own, ParentOverrideAdditionalFieldDefinitionId = 9 };
-
-            var result = await CreateSubject().AnsweringWithProblemDetails().UpdatePortfolio(1, dto);
-
-            var problem = result.Result.TheProblem();
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(problem?.Title, Is.EqualTo("The Program names a field its connection does not have."));
-                Assert.That(problem?.Detail, Is.EqualTo("One of the Parent sources is not an Additional Field of this Program's connection. Nothing was saved."));
-            }
-        }
-
-        [Test]
-        public async Task UpdatePortfolio_NamingADependencyFieldSourceThisVersionDoesNotKnow_IsRefusedInTheWordsThisInstanceUses()
-        {
-            GivenThisInstanceCalls("Squad", "Squads", "Program", "Programs");
             unitReaderMock.Setup(x => x.FindUpperUnit(1)).Returns(new Portfolio { Id = 1, StoredOn = new WorkTrackingSystemConnection() });
             var dto = new PortfolioSettingDto { Id = 1, DoneItemsCutoffDays = 180, DependencyFieldSource = (SettingSource)7 };
 
@@ -800,7 +765,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That((result.Result as ObjectResult)?.StatusCode, Is.EqualTo(400));
                 Assert.That(problem?.Extensions["code"], Is.EqualTo("portfolio-setting-source-unknown"));
-                Assert.That(problem?.Title, Is.EqualTo("The Program names a source this version of Lighthouse does not know."));
+                Assert.That(problem?.Title, Is.EqualTo("These settings name a source this version of Lighthouse does not know."));
                 Assert.That(problem?.Detail, Is.EqualTo("The Dependency Field source must be one of: ConnectionDefault, Own. Nothing was saved."));
             }
 
@@ -808,9 +773,8 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task UpdatePortfolio_OwningADependencyFieldItsConnectionDoesNotHave_IsRefusedInTheWordsThisInstanceUses()
+        public async Task UpdatePortfolio_OwningADependencyFieldItsConnectionDoesNotHave_IsRefused()
         {
-            GivenThisInstanceCalls("Squad", "Squads", "Program", "Programs");
             unitReaderMock.Setup(x => x.FindUpperUnit(1)).Returns(new Portfolio { Id = 1, WorkTrackingSystemConnectionId = 1, StoredOn = AConnectionHoldingCausedBy() });
             var dto = new PortfolioSettingDto { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, DependencyFieldSource = SettingSource.Own, DependencyOverrideAdditionalFieldDefinitionId = 9 };
 
@@ -821,8 +785,8 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That((result.Result as ObjectResult)?.StatusCode, Is.EqualTo(400));
                 Assert.That(problem?.Extensions["code"], Is.EqualTo("portfolio-field-not-on-connection"));
-                Assert.That(problem?.Title, Is.EqualTo("The Program names a field its connection does not have."));
-                Assert.That(problem?.Detail, Is.EqualTo("The Dependency Field is not an Additional Field of this Program's connection. Nothing was saved."));
+                Assert.That(problem?.Title, Is.EqualTo("These settings name a field the connection does not have."));
+                Assert.That(problem?.Detail, Is.EqualTo("The Dependency Field is not an Additional Field of the chosen connection. Nothing was saved."));
             }
 
             VerifyPortfolioSaved(Times.Never());
@@ -840,9 +804,8 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task UpdatePortfolio_OwningASizeEstimateFieldItsConnectionDoesNotHave_IsRefusedInTheWordsThisInstanceUses()
+        public async Task UpdatePortfolio_OwningASizeEstimateFieldItsConnectionDoesNotHave_IsRefused()
         {
-            GivenThisInstanceCalls("Squad", "Squads", "Program", "Programs");
             unitReaderMock.Setup(x => x.FindUpperUnit(1)).Returns(new Portfolio { Id = 1, WorkTrackingSystemConnectionId = 1, StoredOn = AConnectionHoldingCausedBy() });
             var dto = new PortfolioSettingDto { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, SizeEstimateSource = SettingSource.Own, SizeEstimateAdditionalFieldDefinitionId = 9 };
 
@@ -852,7 +815,7 @@ namespace Lighthouse.Backend.Tests.API
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(problem?.Extensions["code"], Is.EqualTo("portfolio-field-not-on-connection"));
-                Assert.That(problem?.Detail, Is.EqualTo("The Size Estimate Field is not an Additional Field of this Program's connection. Nothing was saved."));
+                Assert.That(problem?.Detail, Is.EqualTo("The Size Estimate Field is not an Additional Field of the chosen connection. Nothing was saved."));
             }
 
             VerifyPortfolioSaved(Times.Never());
@@ -882,7 +845,7 @@ namespace Lighthouse.Backend.Tests.API
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(problem?.Extensions["code"], Is.EqualTo("portfolio-field-not-on-connection"));
-                Assert.That(problem?.Detail, Is.EqualTo("The Epic Owner Field is not an Additional Field of this Program's connection. Nothing was saved."));
+                Assert.That(problem?.Detail, Is.EqualTo("The Epic Owner Field is not an Additional Field of the chosen connection. Nothing was saved."));
             }
 
             VerifyPortfolioSaved(Times.Never());

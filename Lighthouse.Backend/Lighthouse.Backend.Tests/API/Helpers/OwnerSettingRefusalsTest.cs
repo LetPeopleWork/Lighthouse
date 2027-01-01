@@ -107,7 +107,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(problem.Extensions["code"], Is.EqualTo("team-parent-sources-refused"));
-                Assert.That(problem.Title, Is.EqualTo("The Team names parent sources that cannot be kept."));
+                Assert.That(problem.Title, Is.EqualTo("These settings name parent sources that cannot be kept."));
                 Assert.That(problem.Detail, Is.EqualTo(why + "." + NothingWasSaved));
             }
         }
@@ -124,7 +124,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
         }
 
         [Test]
-        public void A_portfolios_refusal_carries_its_own_code_and_noun()
+        public void A_portfolios_refusal_carries_its_own_code()
         {
             var portfolio = new Portfolio { WorkTrackingSystemConnectionId = TheConnection, StoredOn = AConnection(TheConnection) };
             var save = new PortfolioSettingDto { WorkTrackingSystemConnectionId = TheConnection, ParentSources = [], ParentOverrideSource = SettingSource.Own };
@@ -134,7 +134,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(problem.Extensions["code"], Is.EqualTo("portfolio-parent-sources-refused"));
-                Assert.That(problem.Title, Is.EqualTo("The Portfolio names parent sources that cannot be kept."));
+                Assert.That(problem.Title, Is.EqualTo("These settings name parent sources that cannot be kept."));
             }
         }
 
@@ -154,8 +154,8 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(problem.Extensions["code"], Is.EqualTo("team-field-not-on-connection"));
-                Assert.That(problem.Title, Is.EqualTo("The Team names a field its connection does not have."));
-                Assert.That(problem.Detail, Is.EqualTo("One of the Parent sources is not an Additional Field of this Team's connection." + NothingWasSaved));
+                Assert.That(problem.Title, Is.EqualTo("These settings name a field the connection does not have."));
+                Assert.That(problem.Detail, Is.EqualTo("One of the Parent sources is not an Additional Field of the chosen connection." + NothingWasSaved));
             }
         }
 
@@ -170,7 +170,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(problem.Extensions["code"], Is.EqualTo("team-setting-source-unknown"));
-                Assert.That(problem.Title, Is.EqualTo("The Team names a source this version of Lighthouse does not know."));
+                Assert.That(problem.Title, Is.EqualTo("These settings name a source this version of Lighthouse does not know."));
                 Assert.That(problem.Detail, Does.StartWith("The source of the Parent sources must be one of: "));
             }
         }
@@ -209,7 +209,7 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(problem.Extensions["code"], Is.EqualTo(code));
-                Assert.That(problem.Title, Is.EqualTo($"The {(kind == SettingsOwnerKind.Team ? "Team" : "Portfolio")} names a source this version of Lighthouse does not know."));
+                Assert.That(problem.Title, Is.EqualTo("These settings name a source this version of Lighthouse does not know."));
                 Assert.That(problem.Detail, Is.EqualTo(TheEstimationSourceWords));
             }
         }
@@ -256,8 +256,8 @@ namespace Lighthouse.Backend.Tests.API.Helpers
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(problem.Extensions["code"], Is.EqualTo(code));
-                Assert.That(problem.Title, Is.EqualTo($"The {(kind == SettingsOwnerKind.Team ? "Team" : "Portfolio")} names a field its connection does not have."));
-                Assert.That(problem.Detail, Is.EqualTo($"The Estimation Field is not an Additional Field of this {(kind == SettingsOwnerKind.Team ? "Team" : "Portfolio")}'s connection." + NothingWasSaved));
+                Assert.That(problem.Title, Is.EqualTo("These settings name a field the connection does not have."));
+                Assert.That(problem.Detail, Is.EqualTo("The Estimation Field is not an Additional Field of the chosen connection." + NothingWasSaved));
             }
         }
 

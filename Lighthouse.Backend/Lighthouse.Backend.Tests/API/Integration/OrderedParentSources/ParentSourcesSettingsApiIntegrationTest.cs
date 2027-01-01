@@ -205,7 +205,7 @@ namespace Lighthouse.Backend.Tests.API.Integration.OrderedParentSources
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
-                Assert.That(body, Does.Contain("is not an Additional Field of this"));
+                Assert.That(body, Does.Contain("is not an Additional Field of the chosen connection"));
                 Assert.That(afterwards.ToJsonString(), Is.EqualTo(FieldThenOwnParent),
                     "Every entry is judged, not only the first, so a later one can refuse the save too.");
             }

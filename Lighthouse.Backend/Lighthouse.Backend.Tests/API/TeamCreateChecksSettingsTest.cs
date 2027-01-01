@@ -38,7 +38,7 @@ namespace Lighthouse.Backend.Tests.API
 
         private const string ReadyStageText = "'Ready when' rule is invalid: unknown field key, unsupported operator, value exceeds maximum length, or rule count exceeds the allowed maximum.";
 
-        private const string ParentFieldText = "One of the Parent sources is not an Additional Field of this Team's connection. Nothing was saved.";
+        private const string ParentFieldText = "One of the Parent sources is not an Additional Field of the chosen connection. Nothing was saved.";
 
         private const string CycleTimeText = "End state must come after the start state in the workflow";
 

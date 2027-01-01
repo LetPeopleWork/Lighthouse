@@ -1108,7 +1108,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That(refusal?.StatusCode, Is.EqualTo(400));
                 Assert.That(problem?.Extensions["code"], Is.EqualTo("team-setting-source-unknown"));
-                Assert.That(problem?.Title, Is.EqualTo("The Team names a source this version of Lighthouse does not know."));
+                Assert.That(problem?.Title, Is.EqualTo("These settings name a source this version of Lighthouse does not know."));
                 Assert.That(problem?.Detail, Is.EqualTo("The source of the Parent sources must be one of: ConnectionDefault, Own. Nothing was saved."));
             }
 
@@ -1134,7 +1134,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That(refusal?.StatusCode, Is.EqualTo(400));
                 Assert.That(problem?.Extensions["code"], Is.EqualTo("team-setting-source-unknown"));
-                Assert.That(problem?.Title, Is.EqualTo("The Team names a source this version of Lighthouse does not know."));
+                Assert.That(problem?.Title, Is.EqualTo("These settings name a source this version of Lighthouse does not know."));
                 Assert.That(problem?.Detail, Is.EqualTo("The Estimation Field source must be one of: ConnectionDefault, Own. Nothing was saved."));
                 Assert.That(storedTeam.WorkTrackingSystemConnectionId, Is.EqualTo(1));
             }
@@ -1161,42 +1161,12 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That(refusal?.StatusCode, Is.EqualTo(400));
                 Assert.That(problem?.Extensions["code"], Is.EqualTo("team-field-not-on-connection"));
-                Assert.That(problem?.Title, Is.EqualTo("The Team names a field its connection does not have."));
-                Assert.That(problem?.Detail, Is.EqualTo("One of the Parent sources is not an Additional Field of this Team's connection. Nothing was saved."));
+                Assert.That(problem?.Title, Is.EqualTo("These settings name a field the connection does not have."));
+                Assert.That(problem?.Detail, Is.EqualTo("One of the Parent sources is not an Additional Field of the chosen connection. Nothing was saved."));
             }
 
             VerifyTeamSaved(Times.Never());
         }
-
-        [Test]
-        public async Task UpdateTeam_OwningAParentOverrideFieldItsConnectionDoesNotHave_IsRefusedInTheWordsThisInstanceUses()
-        {
-            GivenThisInstanceCalls("Squad", "Squads", "Program", "Programs");
-            var connection = new WorkTrackingSystemConnection { Id = 1, Name = "Jira" };
-            unitReaderMock.Setup(x => x.FindTeam(1)).Returns(new Team { Id = 1, DoneItemsCutoffDays = 180, WorkTrackingSystemConnectionId = 1, StoredOn = connection });
-            var dto = AValidTeamSave();
-            dto.ParentOverrideSource = SettingSource.Own;
-            dto.ParentOverrideAdditionalFieldDefinitionId = 9;
-
-            var result = await CreateSubject().AnsweringWithProblemDetails().UpdateTeam(1, dto);
-
-            var problem = (result.Result as ObjectResult)?.Value as ProblemDetails;
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(problem?.Extensions["code"], Is.EqualTo("team-field-not-on-connection"));
-                Assert.That(problem?.Title, Is.EqualTo("The Squad names a field its connection does not have."));
-                Assert.That(problem?.Detail, Is.EqualTo("One of the Parent sources is not an Additional Field of this Squad's connection. Nothing was saved."));
-            }
-        }
-
-        private void GivenThisInstanceCalls(string team, string teams, string portfolio, string portfolios)
-            => terminologyServiceMock.Setup(x => x.GetAll()).Returns(
-            [
-                new TerminologyEntry { Id = 1, Key = "team", DefaultValue = "Team", Value = team },
-                new TerminologyEntry { Id = 2, Key = "teams", DefaultValue = "Teams", Value = teams },
-                new TerminologyEntry { Id = 3, Key = "portfolio", DefaultValue = "Portfolio", Value = portfolio },
-                new TerminologyEntry { Id = 4, Key = "portfolios", DefaultValue = "Portfolios", Value = portfolios },
-            ]);
 
         [Test]
         public async Task UpdateTeam_MovingToAnotherConnectionWhileOwningAFieldOfTheOldOne_IsRefused()
@@ -1232,7 +1202,7 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That(refusal?.StatusCode, Is.EqualTo(400));
                 Assert.That(problem?.Extensions["code"], Is.EqualTo("team-field-not-on-connection"));
-                Assert.That(problem?.Detail, Is.EqualTo("The Estimation Field is not an Additional Field of this Team's connection. Nothing was saved."));
+                Assert.That(problem?.Detail, Is.EqualTo("The Estimation Field is not an Additional Field of the chosen connection. Nothing was saved."));
             }
 
             VerifyTeamSaved(Times.Never());

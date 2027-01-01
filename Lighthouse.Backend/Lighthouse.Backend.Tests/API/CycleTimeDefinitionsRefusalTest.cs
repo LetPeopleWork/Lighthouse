@@ -46,7 +46,7 @@ namespace Lighthouse.Backend.Tests.API
         private const string EndAfterStart = "End state must come after the start state in the workflow";
         private const string NameRequired = "A cycle time name is required.";
         private const string DuplicateLeadTime = "Duplicate cycle time name 'Lead Time'.";
-        private const string ParentSourceRefused = "One of the Parent sources is not an Additional Field of this Team's connection. Nothing was saved.";
+        private const string ParentSourceRefused = "One of the Parent sources is not an Additional Field of the chosen connection. Nothing was saved.";
         private const string StalenessRefused = "Staleness threshold must be between 0 and 365 days.";
         private const string DuplicateGroupA = "Duplicate state mapping name 'Group A'.";
 
