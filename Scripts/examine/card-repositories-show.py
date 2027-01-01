@@ -12,7 +12,7 @@ Usage: card-repositories-show <topic>
                 refresh history before and after each
   hidden        the setting Preview__KanbanAsCode switched off and on again
   token         which requests carry the access token, redirects, and a search for the token in everything that was written
-  levels        units on the second and third level read the same repository: items, parents, progress and forecast
+  levels        units on the second and third level read the same repository: items, parents, what waits for what, progress and forecast
   unreadable    cards with mistakes in them: the refresh history, the other cards, the items stored before
   same-numbers  the same items once as cards and once as a CSV file, the numbers of both side by side
   memory        how much each refresh downloads, and a search of the disk for anything of the repository
@@ -674,9 +674,9 @@ def topic_levels(at):
     files[GOALS] = workflow("GOAL", "idea, Idea, todo", "running, Running, doing", "reached, Reached, done")
     files["goals/cards/GOAL-1.md"] = card("GOAL-1", "Sell online", moves(("running", 40)))
     files[FEATURES] = workflow("FEAT", "planned, Planned, todo", "open, Open, doing", "closed, Closed, done")
-    files["features/cards/FEAT-1.md"] = card("FEAT-1", "Checkout", moves(("planned", 30), ("open", 20)), parent="GOAL-1", order=1)
+    files["features/cards/FEAT-1.md"] = card("FEAT-1", "Checkout", moves(("planned", 30), ("open", 20)), parent="GOAL-1", order=2)
     files["features/cards/FEAT-2.md"] = card("FEAT-2", "Catalogue", moves(("planned", 60), ("open", 50), ("closed", 0)), parent="GOAL-1", order=3)
-    files["features/cards/FEAT-3.md"] = card("FEAT-3", "Gift cards", moves(("planned", 30)), parent="GOAL-1", order=2)
+    files["features/cards/FEAT-3.md"] = card("FEAT-3", "Gift cards", moves(("planned", 30)), parent="GOAL-1", order=1, dependencies="[FEAT-1, FEAT-2]")
     files[STORIES] = workflow("SHOP", *STORY_STATES)
 
     def add(number, title, steps, parent):
@@ -692,7 +692,8 @@ def topic_levels(at):
     host.add("shop", files)
     say("One repository with three workflow files, one per level:")
     say("  goals/workflow.md: GOAL-1 'Sell online', in progress")
-    say("  features/workflow.md, every card names GOAL-1 as its parent: FEAT-1 'Checkout' in progress, FEAT-2 'Catalogue' closed, FEAT-3 'Gift cards' planned")
+    say("  features/workflow.md, every card names GOAL-1 as its parent: FEAT-1 'Checkout' in progress, FEAT-2 'Catalogue' closed, FEAT-3 'Gift cards' planned. "
+        "FEAT-3 comes first in the order, but its card says 'dependencies: [FEAT-1, FEAT-2]': it waits for those two")
     say("  stories/workflow.md: 30 finished cards, one per day for the last 30 days, two of them name FEAT-1 and 28 name FEAT-2; "
         "SHOP-1 (in progress), SHOP-2 and SHOP-3 (to do) name FEAT-1; SHOP-4 (to do) names FEAT-3")
     connection = at.connect(f"{host.https}/shop")
@@ -703,18 +704,21 @@ def topic_levels(at):
     for unit, level in ((team, 1), (product, 2), (program, top), (product, 2), (program, top)):
         at.refresh(unit, level)
     say(f"\nBy hand. The unit on the lowest level finished exactly one card on each of the last 30 days and works on one Feature at a time, so each day finishes one more card.\n"
-        f"  FEAT-1: 5 cards, 2 finished, 3 left. It comes first, so its last card is the 3rd from now.\n"
-        f"  FEAT-3: 1 card, none finished, 1 left. It comes after FEAT-1, so its card is the 4th from now.\n"
+        f"  FEAT-1: 5 cards, 2 finished, 3 left. FEAT-3 comes before it but waits for it, so its last card is the 3rd from now.\n"
+        f"  FEAT-3: 1 card, none finished, 1 left. It waits for FEAT-1, and FEAT-2 is finished already, so its card is the 4th from now.\n"
+        f"  Without the waiting it would be the other way round: FEAT-3 done with the 1st card from now, FEAT-1 with the 4th.\n"
         f"  FEAT-2: 28 cards, all finished.\n"
         f"  GOAL-1: 5 + 28 + 1 = 34 cards, 30 finished, 4 left: done with the 4th card from now. Counted in the items one level below it: 3, of which 1 is finished.\n"
         f"  The days after today are {', '.join(f'{number}: {day_ago(-number)}' for number in range(1, 6))}.")
-    say("\n== The units above, over REST: each item, its parent, its progress and its forecast")
+    say("\n== The units above, over REST: each item, its parent, what it waits for, its progress and its forecast")
     for unit, level in ((product, 2), (program, top)):
         say(f"  {at.names[(level, unit)]} (level {level}):")
         listed = json.loads(at.rest(f"/api/latest/levels/{level}/units/{unit}/items")["body"])
         for item in sorted(listed["features"], key=lambda one: one["referenceId"]):
             forecast = ", ".join(f"{one['probability']:g}% {one['expectedDate'][:10]}" for one in item["forecasts"]) or "none"
-            say(f"    {item['referenceId']} {item['name']} | {item['state']} | parent {item['parentWorkItemReference'] or '-'} | finished {item['progressDone']} of {item['progressTotal']} | forecast {forecast}")
+            waits = ", ".join(f"{one['referenceId']} {one['name']}" + (" (placed below it in the order)" if one["blockerPositionedBelow"] else "")
+                              + (f" (not taken into account: {one['notHonouredReason']})" if one["notHonouredReason"] else "") for one in item["dependsOn"]) or "nothing"
+            say(f"    {item['referenceId']} {item['name']} | {item['state']} | parent {item['parentWorkItemReference'] or '-'} | waits for {waits} | finished {item['progressDone']} of {item['progressTotal']} | forecast {forecast}")
     say("\n== The same on the screen")
     at.lists("Shop", "Online business")
 
