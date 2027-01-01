@@ -176,6 +176,29 @@ and ssh for the other two. The large repository is `Lighthouse` itself, on GitHu
   Docker image? today it is not; and on Windows, in Standalone?) or own code for this one request. The maintainer decides.
 - The times in the app (7 to 31 s) are longer than any row here. Where the rest goes is not measured yet; do that first.
 
+### Where the app's seconds go, and a reader of our own (2027-01-01)
+
+Measured from Linux against public repositories over https, without a token. "App today" is the reader of F2-S1 (LibGit2Sharp). "Own reader" is a
+throwaway program of about 200 lines: it asks for the newest commit, then for the file list without the files, then for the Markdown files only.
+It uses no git library and no `git` program.
+
+| Repository | App today | Own reader |
+|---|---|---|
+| `kanban-as-code` on GitHub (38 files) | 0.6 to 0.7 s, 90 kB | 0.6 to 0.7 s, 18 kB |
+| `Lighthouse` on GitHub (14,726 files, 2,810 of them Markdown) | 26.0 s, 192 MB | 5.4 s, 18 MB |
+| a GitLab repository (2,158 files) | not tried | 1.1 s |
+| a Codeberg (Forgejo) repository (309 files) | not tried | 0.5 s |
+| a Bitbucket repository (1,961 files) | not tried | 1.3 s |
+| a Gitea repository (3,011 files, 2,650 of them Markdown) | not tried | 2.8 s |
+
+- **The app downloads everything, and that is the time.** Of the 26 seconds, about 12 are spent waiting for the network. Most of the rest passes
+  while the library works through the 192 MB it receives. Our own part, reading the files from the commit, takes 0.6 seconds.
+- **Every file came back complete** on all five hosts; each one is checked against its id.
+- All five hosts say that they offer the file list without the files. Azure DevOps says so too, over ssh.
+- "Is there anything new?" is one request and took 0.2 to 1.1 seconds.
+- Not tried: the own reader against Azure DevOps, with a token, or against a server that does not offer the file list alone. The 7 to 31 seconds of
+  `lighthouse-backlog` were not measured again, because it is private and the trial used no credentials.
+
 ## What the backfill has to handle (counted 2026-12-24)
 
 | Type | Cards | Open | Notes |
