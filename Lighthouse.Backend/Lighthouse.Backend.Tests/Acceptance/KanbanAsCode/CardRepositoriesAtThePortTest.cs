@@ -204,7 +204,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             return query(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>());
         }
 
-        private static string Instant(DateTime? moment) => moment?.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "-";
+        protected static string Instant(DateTime? moment) => moment?.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "-";
 
         private static string OrDash(string? text) => string.IsNullOrEmpty(text) ? "-" : text;
 

@@ -49,13 +49,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
         private const string InitiativesFile = "initiatives/workflow.md";
 
+        private const string BrokenFile = "initiatives/broken/workflow.md";
+
         private const int ThirdPlace = 3;
 
-        private const string Reporting = "EP-1 | Reporting | Open (Doing) | parent IN-1 | 2 of 3 cards left | forecast";
+        private const string Reporting = "EP-1 | Reporting | Open (Doing) | started 2026-08-10 08:00 | closed - | parent IN-1 | 2 of 3 cards left | forecast";
 
-        private const string Search = "EP-2 | Search | Planned (ToDo) | parent IN-1 | 1 of 1 cards left | forecast";
+        private const string Search = "EP-2 | Search | Planned (ToDo) | started - | closed - | parent IN-1 | 1 of 1 cards left | forecast";
 
-        private const string Login = "EP-3 | Login | Closed (Done) | parent IN-1 | 0 of 1 cards left | no forecast";
+        private const string Login = "EP-3 | Login | Closed (Done) | started 2026-08-03 08:00 | closed 2026-09-22 17:00 | parent IN-1 | 0 of 1 cards left | no forecast";
 
         private static readonly UnitId LowestUnit = UnitId.ForTeam(41);
 
@@ -67,8 +69,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
         private static readonly string[] TheInitiatives =
         [
-            "IN-1 | Grow abroad | Running (Doing) | EP-1, EP-2, EP-3 below, 1 done | 5 cards on the lowest level | forecast",
-            "IN-2 | Cut costs | Planned (ToDo) | nothing below, 0 done | 0 cards on the lowest level | no forecast",
+            "IN-1 | Grow abroad | Running (Doing) | started 2026-08-03 08:00 | closed - | EP-1, EP-2, EP-3 below, 1 done | 5 cards on the lowest level | forecast",
+            "IN-2 | Cut costs | Planned (ToDo) | started - | closed - | nothing below, 0 done | 0 cards on the lowest level | no forecast",
         ];
 
         private CardRepository repository = null!;
@@ -111,7 +113,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             using var _ = Assert.EnterMultipleScope();
             Assert.That(failure, Is.Null, "WHAT: the refresh of a unit above the lowest level failed. WHY: its cards are in the repository like those of the lowest level. HOW: read the workflow file the unit names, whatever level the unit is on.");
             Assert.That(await TheItemsOfTheMiddleUnit(), Is.EqualTo(TheEpics),
-                "WHAT: the unit does not show its cards with the work below them. WHY: what is left below a card is what its forecast is worked out from. HOW: store each card with its parent, count the cards below that name it, and forecast the rest.");
+                "WHAT: the unit does not show its cards with the work below them. WHY: what is left below a card is what its forecast is worked out from. HOW: store each card with its parent and the dates its moves give, count the cards below that name it, and forecast the rest.");
         }
 
         [Test]
@@ -128,7 +130,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             using var _ = Assert.EnterMultipleScope();
             Assert.That(failure, Is.Null, "WHAT: the refresh of a unit on the third level failed. WHY: no level is special. HOW: read the workflow file the unit names, whatever level the unit is on.");
             Assert.That(await TheItemsOfTheTopUnit(topUnit), Is.EqualTo(TheInitiatives),
-                "WHAT: the top level does not show its cards with those of the level below. WHY: a card names its parent on every level, so the work of the lowest level counts all the way up. HOW: store the parent of a card on every level, and work out a card from the level right below it.");
+                "WHAT: the top level does not show its cards with those of the level below. WHY: a card names its parent on every level, so the work of the lowest level counts all the way up. HOW: store the parent of a card and the dates its moves give on every level, and work out a card from the level right below it.");
         }
 
         [Test]
@@ -146,7 +148,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             Assert.That(failure, Is.Null, "WHAT: a parent that is not there stops the refresh. WHY: the card above may be written later or be deleted, and the other cards are fine. HOW: keep the parent as the card says it, and look for no file.");
             Assert.That(ItemsOf(LowestUnit.Number), Has.One.StartsWith("LH1-6 |").And.One.Contains("| parent EP-9 |"),
                 "WHAT: a card of the lowest level is missing because its parent is. WHY: it is still work of its unit. HOW: store it like any other card.");
-            Assert.That(await TheItemsOfTheMiddleUnit(), Is.EqualTo([.. TheEpics, "EP-4 | Lost epic | Planned (ToDo) | parent IN-9 | 0 of 0 cards left | no forecast"]),
+            Assert.That(await TheItemsOfTheMiddleUnit(), Is.EqualTo([.. TheEpics, "EP-4 | Lost epic | Planned (ToDo) | started - | closed - | parent IN-9 | 0 of 0 cards left | no forecast"]),
                 "WHAT: a card without its parent is missing, or is counted below another card. WHY: it belongs to its own unit and to nothing else. HOW: store it with the parent it names, and count a card only below the one it names.");
         }
 
@@ -181,6 +183,18 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
                 "WHAT: the check before saving refuses the unit. WHY: its workflow file and its cards can be read. HOW: check the file the unit names, as for a unit on the lowest level.");
             Assert.That(setUp.Creation, Is.EqualTo("created, asks for freetext"),
                 "WHAT: the unit is not created, or its settings have no field for the workflow file. WHY: without the field nobody can see or change which file the unit reads. HOW: accept the connection on every level, and ask for the workflow file there too.");
+        }
+
+        [TestCase(2, "epics/missing/workflow.md", "There is no file epics/missing/workflow.md on the default branch of this repository.", TestName = "A unit on the second level is refused when its workflow file is not there")]
+        [TestCase(ThirdPlace, BrokenFile, BrokenFile + " cannot be used: state 'planned' has no category.", TestName = "A unit on the third level is refused when its workflow file has a mistake")]
+        public async Task A_unit_on_a_level_above_is_refused_when_its_workflow_file_cannot_be_used(int place, string file, string reason)
+        {
+            repository.Commit(BrokenFile, AWorkflow("IN", "{ id: planned, name: Planned }"));
+
+            var setUp = await WhenAUnitIsSetUp(place, file);
+
+            Assert.That(setUp.Check, Is.EqualTo($"refused: {reason}"),
+                "WHAT: the check before saving does not say what is wrong with the workflow file. WHY: the unit would be saved and every refresh of it would fail. HOW: read the file the unit names, and answer with the same reason as on the lowest level.");
         }
 
         // --- Given ---
@@ -319,7 +333,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         private static List<Feature> ItemsHeldBy(UnitId unit, IServiceScope scope)
             => [.. scope.ServiceProvider.GetRequiredService<IFeatureListReader>().FeaturesOfUpperUnit(unit.Number).OrderBy(item => item.ReferenceId, StringComparer.Ordinal)];
 
-        private static string AsItsCardSays(Feature item) => $"{item.ReferenceId} | {item.Name} | {item.State} ({item.StateCategory})";
+        private static string AsItsCardSays(Feature item) => $"{item.ReferenceId} | {item.Name} | {item.State} ({item.StateCategory}) | started {Instant(item.StartedDate)} | closed {Instant(item.ClosedDate)}";
 
         private static string AWorkflow(string key, params string[] states)
             => $"---\nkey: {key}\nstates:\n{string.Join('\n', states.Select(state => $"  - {state}"))}\nsle: {{ days: 30, probability: 85 }}\n---\n\nOne at a time.\n";

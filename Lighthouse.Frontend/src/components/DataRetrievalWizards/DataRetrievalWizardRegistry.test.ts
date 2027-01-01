@@ -26,13 +26,7 @@ it.each([
 		onlyTheLowestLevel,
 		BoardWizard,
 	],
-	[
-		"KanbanAsCode",
-		"Select Workflow",
-		"Workflow",
-		onlyTheLowestLevel,
-		BoardWizard,
-	],
+	["KanbanAsCode", "Select Workflow", "Workflow", everyLevel, BoardWizard],
 ] as const)(
 	"%s has one picker, %s, that picks a %s on %j",
 	(tracker, name, noun, contexts, component) => {
