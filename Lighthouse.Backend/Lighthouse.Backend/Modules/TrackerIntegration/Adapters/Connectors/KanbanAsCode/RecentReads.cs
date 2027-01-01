@@ -12,13 +12,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         private const int MostDownloadsAtOnce = 2;
 
         // Looking for a kept read, joining a download and starting one are a single step, and so are keeping a download and taking
-        // it off the list. Otherwise somebody could slip through in between and download the same commit again.
+        // it out of the running ones. Otherwise somebody could slip through in between and download the same commit again.
         private readonly Lock gate = new();
 
         // What does not fit is not kept. Nothing else is dropped for it.
         private readonly MemoryCache kept = new(new MemoryCacheOptions { SizeLimit = settings.MostBytesKept, CompactionPercentage = 0 });
 
-        private readonly List<Download> running = [];
+        // A reason such as "the token has no access" can be true for one token only, so only reads with the same token share one.
+        private readonly Dictionary<(CardRepositoryAddress AddressAndToken, ObjectId Commit), Task<CardRepositoryFiles>> downloads = [];
 
         // Holds nothing that has to be given back, and a download that is just ending may still use it.
         private readonly SemaphoreSlim places = new(MostDownloadsAtOnce);
@@ -33,7 +34,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         /// <param name="cancellationToken">Stops waiting. A download that runs goes on and is kept for the next one.</param>
         public async Task<CardRepositoryFiles> ReadAsync(NewestCommit newest, Func<CancellationToken, Task<CardRepositoryFiles>> download, CancellationToken cancellationToken)
         {
-            Download joined;
+            Task<CardRepositoryFiles>? running;
             lock (gate)
             {
                 if (KeptOf(newest) is { } files)
@@ -41,10 +42,14 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                     return files;
                 }
 
-                joined = RunningFor(newest) ?? Start(newest, download);
+                if (!downloads.TryGetValue((newest.Address, newest.Id), out running))
+                {
+                    running = Task.Run(() => RunAsync(newest, download), CancellationToken.None);
+                    downloads.Add((newest.Address, newest.Id), running);
+                }
             }
 
-            return await joined.Files.WaitAsync(cancellationToken);
+            return await running.WaitAsync(cancellationToken);
         }
 
         public void Dispose()
@@ -75,22 +80,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             return read.Files;
         }
 
-        // A reason such as "the token has no access" can be true for one token only, so nobody waits for a download with another one.
-        private Download? RunningFor(NewestCommit newest)
-            => running.Find(download => KeyOf(download.Newest) == KeyOf(newest) && download.Newest.Address.HasTheTokenOf(newest.Address));
-
-        private Download Start(NewestCommit newest, Func<CancellationToken, Task<CardRepositoryFiles>> download)
-        {
-            var started = new Download(newest);
-            started.Files = Task.Run(() => RunAsync(started, download), CancellationToken.None);
-
-            // When everybody has stopped waiting, nobody else looks at the reason of a failure.
-            _ = started.Files.ContinueWith(ended => _ = ended.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
-            running.Add(started);
-            return started;
-        }
-
-        private async Task<CardRepositoryFiles> RunAsync(Download started, Func<CancellationToken, Task<CardRepositoryFiles>> download)
+        private async Task<CardRepositoryFiles> RunAsync(NewestCommit newest, Func<CancellationToken, Task<CardRepositoryFiles>> download)
         {
             CardRepositoryFiles? files = null;
             try
@@ -102,10 +92,10 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             {
                 lock (gate)
                 {
-                    running.Remove(started);
+                    downloads.Remove((newest.Address, newest.Id));
                     if (files is not null)
                     {
-                        Keep(started.Newest, files);
+                        Keep(newest, files);
                     }
                 }
             }
@@ -156,12 +146,5 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         private sealed record Key(string Address, ObjectId Commit);
 
         private sealed record KeptRead(CardRepositoryFiles Files, ITimer Timer);
-
-        private sealed class Download(NewestCommit newest)
-        {
-            public NewestCommit Newest => newest;
-
-            public Task<CardRepositoryFiles> Files { get; set; } = null!;
-        }
     }
 }

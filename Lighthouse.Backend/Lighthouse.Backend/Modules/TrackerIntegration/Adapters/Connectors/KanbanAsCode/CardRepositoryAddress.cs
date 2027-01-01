@@ -7,7 +7,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
     /// Where a card repository is, together with the token for it. A token exists only beside an https address, so no later step
     /// can send one in the open. This is not a record, because a record prints everything it holds.
     /// </summary>
-    public sealed class CardRepositoryAddress
+    public sealed class CardRepositoryAddress : IEquatable<CardRepositoryAddress>
     {
         private const string UserNameBesideAToken = "x-access-token";
 
@@ -53,7 +53,12 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
 
         public override string ToString() => address;
 
-        public bool HasTheTokenOf(CardRepositoryAddress other) => token == other.token;
+        /// <summary>Two are equal only when the token is the same too.</summary>
+        public bool Equals(CardRepositoryAddress? other) => other is not null && address == other.address && token == other.token;
+
+        public override bool Equals(object? obj) => Equals(obj as CardRepositoryAddress);
+
+        public override int GetHashCode() => HashCode.Combine(address, token);
 
         /// <summary>A request to a path below the address. It is the only place that hands out the token.</summary>
         internal HttpRequestMessage RequestTo(string path, HttpContent? content)
