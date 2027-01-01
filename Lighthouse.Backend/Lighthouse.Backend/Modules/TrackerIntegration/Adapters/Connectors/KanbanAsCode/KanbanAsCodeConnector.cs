@@ -24,17 +24,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         public async Task<List<Feature>> GetFeaturesForPortfolio(PortfolioOnItsConnection portfolio, CancellationToken cancellationToken)
             => [.. (await ReadUpperItems(portfolio, [], cancellationToken)).Items];
 
-        public async Task<LeafItemRead> ReadLeafItems(TeamOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken)
-        {
-            var (kept, unreadable) = await CardsFor(unit, storedIds, cancellationToken);
-            return new LeafItemRead([.. kept.CardsToStore.Select(card => new WorkItem(CardItem.For(card, unit.Team), unit.Team))], kept.Ids, unreadable, kept.FilesInDoubt);
-        }
+        public Task<ItemRead<WorkItem>> ReadLeafItems(TeamOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken)
+            => ReadItems(unit, storedIds, item => new WorkItem(item, unit.Team), cancellationToken);
 
-        public async Task<UpperItemRead> ReadUpperItems(PortfolioOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken)
-        {
-            var (kept, unreadable) = await CardsFor(unit, storedIds, cancellationToken);
-            return new UpperItemRead([.. kept.CardsToStore.Select(card => new Feature(CardItem.For(card, unit.Portfolio)))], kept.Ids, unreadable, kept.FilesInDoubt);
-        }
+        public Task<ItemRead<Feature>> ReadUpperItems(PortfolioOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken)
+            => ReadItems(unit, storedIds, item => new Feature(item), cancellationToken);
 
         public Task<ConnectionValidationResult> ValidateConnection(WorkTrackingSystemConnection connection) => VerdictOf(async () =>
         {
@@ -69,10 +63,15 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                 => workflow.States.Where(state => state.Category == category).Select(state => state.Name);
         }
 
-        private async Task<(KeptItems Kept, IReadOnlyList<UnreadableItem> Unreadable)> CardsFor(UnitOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken)
+        private async Task<ItemRead<TItem>> ReadItems<TItem>(UnitOnItsConnection unit, IReadOnlyCollection<string> storedIds, Func<WorkItemBase, TItem> onItsLevel, CancellationToken cancellationToken)
         {
             var folder = await FolderOf(unit, cancellationToken);
-            return (folder.KeptAmong(storedIds, [.. unit.Unit.AllStates]), [.. folder.Unreadable.Select(card => new UnreadableItem(card.Name, card.Reason))]);
+            var kept = folder.KeptAmong(storedIds, [.. unit.Unit.AllStates]);
+            return new ItemRead<TItem>(
+                [.. kept.CardsToStore.Select(card => onItsLevel(CardItem.For(card, unit.Unit)))],
+                kept.Ids,
+                [.. folder.Unreadable.Select(card => new UnreadableItem(card.Name, card.Reason))],
+                kept.FilesInDoubt);
         }
 
         private async Task<CardFolder> FolderOf(UnitOnItsConnection unit, CancellationToken cancellationToken)

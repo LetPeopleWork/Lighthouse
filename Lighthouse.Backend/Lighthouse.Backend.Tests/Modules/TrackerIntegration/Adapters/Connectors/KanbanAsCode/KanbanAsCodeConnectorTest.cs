@@ -70,13 +70,15 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 .Add("README.md", "Welcome.")
                 .Add("empty/workflow.md", WithHeader($"key: EM\n{States}", Policies));
 
-            var verdict = await connector.ValidateTeamSettings(AUnitReading(path));
+            var verdict = await connector.ValidateTeamSettings(Reading(path, new Team()).OnItsConnection());
 
             Assert.That((verdict.IsValid, verdict.IsValid ? null : verdict.Message, verdict.FieldName), Is.EqualTo((refusal is null, refusal, refusal is null ? null : "DataRetrievalValue")));
         }
 
-        [Test]
-        public async Task ACard_ArrivesWithItsFieldsAndWithItsStatesAndDatesReadThroughTheListsOfTheUnit()
+        private static readonly Unit[] AUnitOnEachKindOfLevel = [new Team(), new Portfolio()];
+
+        [TestCaseSource(nameof(AUnitOnEachKindOfLevel))]
+        public async Task ACard_ArrivesWithItsFieldsAndWithItsStatesAndDatesReadThroughTheListsOfTheUnit(Unit unit)
         {
             AFeatureBoardWith(
                 """
@@ -94,11 +96,11 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                   - { to: test, at: 2026-11-04T09:00:00Z }
                   - { to: done, at: 2026-11-05T09:00:00Z }
                 """);
-            var unit = AUnitReading(TheWorkflowPath);
-            unit.Team.StateMappings = [new StateMapping { Name = "Working", States = ["Implementation", "Verification"] }];
-            unit.Team.DoingStates = ["Working"];
+            Reading(TheWorkflowPath, unit);
+            unit.StateMappings = [new StateMapping { Name = "Working", States = ["Implementation", "Verification"] }];
+            unit.DoingStates = ["Working"];
 
-            var item = (await connector.GetWorkItemsForTeam(unit, CancellationToken.None)).Single();
+            var item = await TheOnlyItemOf(unit);
 
             using var _ = Assert.EnterMultipleScope();
             Assert.That((item.ReferenceId, item.Name, item.Type, item.ParentReferenceId, item.Order, item.Url), Is.EqualTo(("LH1-1", "Export a report", "Bug", "EP-7", "007", "https://example.test/items/1")));
@@ -123,7 +125,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                   - { to: next, at: 2026-11-06T09:00:00Z }
                 """);
 
-            var item = (await connector.GetWorkItemsForTeam(AUnitReading(TheWorkflowPath), CancellationToken.None)).Single();
+            var item = await TheOnlyItemOf(Reading(TheWorkflowPath, new Team()));
 
             Assert.That((item.StartedDate, item.ClosedDate), Is.EqualTo(((DateTime?)null, (DateTime?)null)));
         }
@@ -133,7 +135,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             AFeatureBoardWith("id: LH1-1\ntitle: A\nstatus: next\ntransitions:\n  - { to: next, at: 2026-11-02T09:00:00Z }");
 
-            var item = (await connector.GetWorkItemsForTeam(AUnitReading(TheWorkflowPath), CancellationToken.None)).Single();
+            var item = await TheOnlyItemOf(Reading(TheWorkflowPath, new Team()));
 
             Assert.That((item.Order, item.ParentReferenceId), Is.EqualTo((string.Empty, string.Empty)));
         }
@@ -142,7 +144,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public async Task AMoveBetweenTwoRefreshes_IsKeptOnlyAsTheCardTellsIt()
         {
             AFeatureBoardWith("id: LH1-1\ntitle: A\nstatus: done\ntransitions:\n  - { to: next, at: 2026-11-02T09:00:00Z }\n  - { to: done, at: 2026-11-05T09:00:00Z }");
-            var item = (await connector.GetWorkItemsForTeam(AUnitReading(TheWorkflowPath), CancellationToken.None)).Single();
+            var item = (await connector.GetWorkItemsForTeam(Reading(TheWorkflowPath, new Team()).OnItsConnection(), CancellationToken.None)).Single();
             var timeOfTheRefresh = new DateTime(2026, 11, 20, 0, 0, 0, DateTimeKind.Utc);
 
             var kept = WorkItemTransitionWriter.WithSyncDeltaTransition(connector, AConnection(), item, [.. item.SyncedTransitions], "Next", timeOfTheRefresh);
@@ -150,58 +152,29 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(kept.Select(move => (move.ToState, move.TransitionedAt)), Is.EqualTo(new[] { ("Next", OnDay(2, 9)), ("Done", OnDay(5, 9)) }));
         }
 
-        [Test]
-        public async Task AUnitAboveTheLowestLevel_ShowsACardWithItsFieldsAndItsMovesReadThroughItsOwnLists()
-        {
-            AFeatureBoardWith(
-                """
-                id: LH1-1
-                title: Reporting
-                type: Theme
-                labels: [web, reports]
-                parent: IN-7
-                order: 007
-                url: https://example.test/items/1
-                status: test
-                transitions:
-                  - { to: next, at: 2026-11-02T09:00:00Z }
-                  - { to: build, at: 2026-11-03T09:00:00Z }
-                  - { to: test, at: 2026-11-04T09:00:00Z }
-                """);
-            var unit = new Portfolio
-            {
-                StoredOn = AConnection(),
-                DataRetrievalValue = TheWorkflowPath,
-                ToDoStates = ["Next"],
-                DoingStates = ["Working"],
-                StateMappings = [new StateMapping { Name = "Working", States = ["Implementation", "Verification"] }],
-            };
-
-            var item = (await connector.GetFeaturesForPortfolio(unit.OnItsConnection(), CancellationToken.None)).Single();
-
-            using var _ = Assert.EnterMultipleScope();
-            Assert.That((item.ReferenceId, item.Name, item.Type, item.ParentReferenceId, item.Order, item.Url), Is.EqualTo(("LH1-1", "Reporting", "Theme", "IN-7", "007", "https://example.test/items/1")));
-            Assert.That(item.Tags, Is.EqualTo((string[])["web", "reports"]));
-            Assert.That((item.State, item.StateCategory, item.CreatedDate, item.StartedDate), Is.EqualTo(("Working", StateCategories.Doing, OnDay(2, 9), OnDay(3, 9))));
-            Assert.That(item.SyncedTransitions.Select(move => (move.ToState, move.TransitionedAt)), Is.EqualTo(new[] { ("Next", OnDay(2, 9)), ("Working", OnDay(3, 9)) }));
-            Assert.That(item.TransitionsAreItsWholeHistory, Is.True);
-        }
-
         private static DateTime? OnDay(int day, int hour) => new DateTime(2026, 11, day, hour, 0, 0, DateTimeKind.Utc);
 
         private RepositoryInMemory AFeatureBoardWith(string cardHeader)
             => repository.Add(TheWorkflowPath, WithHeader($"key: LH1\n{States}", Policies)).Add("features/cards/LH1-1.md", WithHeader(cardHeader));
 
-        private static TeamOnItsConnection AUnitReading(string path)
-            => new Team
-            {
-                Name = "Checkout",
-                StoredOn = AConnection(),
-                DataRetrievalValue = path,
-                ToDoStates = ["Next"],
-                DoingStates = ["Implementation", "Verification"],
-                DoneStates = ["Done"],
-            }.OnItsConnection();
+        private async Task<WorkItemBase> TheOnlyItemOf(Unit unit) => unit switch
+        {
+            Team leafUnit => (await connector.GetWorkItemsForTeam(leafUnit.OnItsConnection(), CancellationToken.None)).Single(),
+            Portfolio upperUnit => (await connector.GetFeaturesForPortfolio(upperUnit.OnItsConnection(), CancellationToken.None)).Single(),
+            _ => throw new ArgumentOutOfRangeException(nameof(unit), unit, "This test does not know the kind of unit."),
+        };
+
+        private static TUnit Reading<TUnit>(string path, TUnit unit)
+            where TUnit : Unit
+        {
+            unit.Name = "Checkout";
+            unit.StoredOn = AConnection();
+            unit.DataRetrievalValue = path;
+            unit.ToDoStates = ["Next"];
+            unit.DoingStates = ["Implementation", "Verification"];
+            unit.DoneStates = ["Done"];
+            return unit;
+        }
 
         private static WorkTrackingSystemConnection AConnection(string way = AuthenticationMethodKeys.KanbanAsCodeOpen)
         {

@@ -1,5 +1,3 @@
-using Lighthouse.Backend.Models;
-
 namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
 {
     /// <summary>
@@ -7,8 +5,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
     /// not among them is gone. <paramref name="InDoubt"/> names the sources that could belong to any stored item; while there is
     /// one, every stored item is kept.
     /// </summary>
-    public sealed record LeafItemRead(
-        IReadOnlyList<WorkItem> Items,
+    public sealed record ItemRead<TItem>(
+        IReadOnlyList<TItem> Items,
         IReadOnlySet<string> Kept,
         IReadOnlyList<UnreadableItem> Unreadable,
         IReadOnlyList<string> InDoubt);

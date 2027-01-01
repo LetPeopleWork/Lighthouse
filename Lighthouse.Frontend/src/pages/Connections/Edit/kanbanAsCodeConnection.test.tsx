@@ -51,7 +51,7 @@ const token = {
 const theTracker = {
 	tracker: "KANBAN_AS_CODE",
 	name: "Kanban as Code (git Repo)",
-	highestPlace: 1,
+	highestPlace: null,
 	signInMethods: [
 		{
 			key: "open",
@@ -73,7 +73,7 @@ const theChoice = {
 	id: 7,
 	name: "Lighthouse backlog",
 	tracker: "KANBAN_AS_CODE",
-	highestPlace: 1,
+	highestPlace: null,
 	additionalFields: [],
 	defaults: {
 		parentSourcesForLeafUnits: null,

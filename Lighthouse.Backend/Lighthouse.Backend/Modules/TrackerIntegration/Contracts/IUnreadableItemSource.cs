@@ -12,9 +12,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
         /// Reads everything a unit on the lowest level shows, once. <paramref name="storedIds"/> are the items the unit already holds: only with them
         /// can the answer say which of them must stay although they could not be read. It throws when the read is not complete.
         /// </summary>
-        Task<LeafItemRead> ReadLeafItems(TeamOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken);
+        Task<ItemRead<WorkItem>> ReadLeafItems(TeamOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken);
 
         /// <summary>The same for a unit on any level above the lowest.</summary>
-        Task<UpperItemRead> ReadUpperItems(PortfolioOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken);
+        Task<ItemRead<Feature>> ReadUpperItems(PortfolioOnItsConnection unit, IReadOnlyCollection<string> storedIds, CancellationToken cancellationToken);
     }
 }
