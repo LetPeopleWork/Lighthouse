@@ -114,6 +114,7 @@ Added by the maintainer on the same day:
 | D55 | (2027-01-01) Keeping a repository locally is never an option of the https connection (adds to D48 and D49). Whoever wants it local uses a folder, Story #6983. |
 | D56 | (2027-01-01) **DISCUSS stays the place where an Epic is broken down** into Features, and nWave's design where a Feature is cut into slices. `/board-sync` holds each slice against the definition of value before it proposes a Story. The skill `break-down-work` is for teams without nWave, and for a quick look at an idea before DISCUSS. The skill `kanban-as-code` is linked, not copied. |
 | D57 | (2027-01-01) F2-S2 works on **every level**, not only on the second one. Its oracle has three levels with a parent across each. F2-S3 and F2-S4 are built one after the other and share one refactoring, review, mutation run and push, because both are small. |
+| D58 | (2027-01-01) No 5-minute review window after a slice, for every Story of this Epic. The summary is still posted, and the work goes straight on. |
 
 ## Not tried yet, to try at the end of the Epic
 
