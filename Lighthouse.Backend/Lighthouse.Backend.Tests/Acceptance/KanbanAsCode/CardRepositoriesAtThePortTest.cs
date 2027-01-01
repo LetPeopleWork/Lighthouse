@@ -62,7 +62,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
         // --- Given ---
 
-        protected Task GivenLighthouseRuns(bool withTheTrackerOffered)
+        /// <param name="withTheTrackerOffered">Whether the installation offers Kanban as Code.</param>
+        /// <param name="whatElseItRuns">What a scenario needs beyond the refresh of a unit on the lowest level.</param>
+        protected Task GivenLighthouseRuns(bool withTheTrackerOffered, Action<IServiceCollection>? whatElseItRuns = null)
         {
             var settings = new ConfigurationBuilder()
                 .AddInMemoryCollection(new Dictionary<string, string?> { ["Preview:KanbanAsCode"] = withTheTrackerOffered ? "true" : null })
@@ -76,6 +78,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
                 services.AddTrackerIntegration(settings);
                 services.AddOrganisationSetup();
                 RegisterTheRefreshOfAUnit(services);
+                whatElseItRuns?.Invoke(services);
                 KeepEveryLineLogged(services);
             });
         }
