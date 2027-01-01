@@ -46,6 +46,15 @@ namespace Lighthouse.Backend.Tests.Acceptance.OrganisationSetUpOverGraphQl
 
         private static readonly string[] LevelTwoSetApart = ["1: 240", "2: 90"];
 
+        // Each would go through for a System Admin with Premium: it differs from what is stored, and what it names exists.
+        private static readonly string[] EveryChange =
+        [
+            "mutation M { saveTerminology(terms: [{ key: \"blocked\", value: \"Impeded\" }]) { refusal { reason message } } }",
+            "mutation M { setOptionalFeature(key: \"CompactLists\", enabled: true) { refusal { reason message } } }",
+            "mutation M { setDataFreshness(level: 1, maxAgeMinutes: 30) { refusal { reason message } } }",
+            RefreshEverything,
+        ];
+
         private readonly List<UnitId> refreshesAskedFor = [];
 
         private readonly List<FeatureOrderingPolicy> orderingChangesAnnounced = [];
@@ -116,13 +125,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.OrganisationSetUpOverGraphQl
 
         // --- Who may change ---
 
-        [TestCase("mutation M { saveTerminology(terms: [{ key: \"blocked\", value: \"Impeded\" }]) { refusal { reason message } } }")]
-        [TestCase("mutation M { setOptionalFeature(key: \"CompactLists\", enabled: true) { refusal { reason message } } }")]
-        [TestCase("mutation M { setDataFreshness(level: 1, maxAgeMinutes: 30) { refusal { reason message } } }")]
-        [TestCase(RefreshEverything)]
-        public async Task Someone_without_the_right_changes_nothing_and_is_not_asked_for_Premium(string change)
+        [Test]
+        public async Task Someone_without_the_right_changes_nothing_with_or_without_Premium(
+            [ValueSource(nameof(EveryChange))] string change, [Values] bool premium)
         {
-            await GivenTheOrganisationIsSetUp(premium: false);
+            await GivenTheOrganisationIsSetUp(premium);
             await GivenAFreeSwitch(enabled: false);
             await GivenAUnit(1, 1);
 

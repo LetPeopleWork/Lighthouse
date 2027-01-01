@@ -105,11 +105,11 @@ None.
 P2
 
 ```text
-System Admin without Premium saves a word; anyone without the right changes anything
+System Admin without Premium saves a word; anyone without the right changes anything, with and without Premium
 ```
 
 ```text
-Refusal NOT_PREMIUM with today's sentence, or not allowed for a missing right; nothing stored, no unit asked
+Refusal NOT_PREMIUM with today's sentence for the System Admin; not allowed for a missing right whatever the licence; nothing stored, no unit asked
 ```
 
 ```text
@@ -122,7 +122,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/WordsSwitchesAndFreshnessOverGraphQlTest\.cs
 
-Without\_Premium\_no\_word\_is\_changed\_and\_the\_answer\_says\_Premium\_is\_missing\; Someone\_without\_the\_right\_changes\_nothing\_and\_is\_not\_asked\_for\_Premium
+Without\_Premium\_no\_word\_is\_changed\_and\_the\_answer\_says\_Premium\_is\_missing\; Someone\_without\_the\_right\_changes\_nothing\_with\_or\_without\_Premium
 
 ```text
 The right is asked after a lookup that changes nothing

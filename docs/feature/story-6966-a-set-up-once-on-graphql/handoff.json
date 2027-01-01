@@ -50,11 +50,11 @@
 "disposition": {
 "kind": "Tested",
 "still_passes_if": "F189",
-"test": "Without_Premium_no_word_is_changed_and_the_answer_says_Premium_is_missing; Someone_without_the_right_changes_nothing_and_is_not_asked_for_Premium",
+"test": "Without_Premium_no_word_is_changed_and_the_answer_says_Premium_is_missing; Someone_without_the_right_changes_nothing_with_or_without_Premium",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/OrganisationSetUpOverGraphQl/WordsSwitchesAndFreshnessOverGraphQlTest.cs"
 },
-"expected": "F187",
-"stimulus": "F186",
+"expected": "F233",
+"stimulus": "F232",
 "user_result": "F188"
 },
 {
@@ -209,7 +209,7 @@
 "C": 1,
 "D": 15,
 "E": 16,
-"F": 231,
+"F": 233,
 "K": 5,
 "P": 9,
 "S": 5,
@@ -7484,8 +7484,6 @@
 "F183": "Word stored and answered by REST; Settings says saved, or not saved when refused",
 "F184": "A changed word is used",
 "F185": "Settings sends the change but does not re-read the words afterwards",
-"F186": "System Admin without Premium saves a word; anyone without the right changes anything",
-"F187": "Refusal NOT_PREMIUM with today's sentence, or not allowed for a missing right; nothing stored, no unit asked",
 "F188": "The refusal says which of the two is missing",
 "F189": "The right is asked after a lookup that changes nothing",
 "F19": "The frontend module holds the API port, operations and mapping; shared hooks stay in src/hooks and use the port through ApiServiceContext; view types stay in src/models; components and hooks import no module.",
@@ -7528,6 +7526,8 @@
 "F23": "The query keys of words, levels and unit lists and how long they are kept do not change.",
 "F230": "Switch who orders the Features; read that switch in the app when it is on and then off; switch a switch off in the app",
 "F231": "The order change is announced once; the app orders by the switch in both states; an accepted switch stays, a refused one returns",
+"F232": "System Admin without Premium saves a word; anyone without the right changes anything, with and without Premium",
+"F233": "Refusal NOT_PREMIUM with today's sentence for the System Admin; not allowed for a missing right whatever the licence; nothing stored, no unit asked",
 "F24": "Suggestions for item types and appsettings/FeatureOrdering get no GraphQL field; FeatureOrdering is only marked deprecated and feature ordering is reached as an optional feature.",
 "F25": "Screens follow usesItemTypes from the server, never the name of a tracker.",
 "F26": "New names say leaf unit and non-leaf unit; nothing new is named after Team or Portfolio; no mass rename; no service or type for a single level.",
