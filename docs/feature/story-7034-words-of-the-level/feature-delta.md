@@ -268,7 +268,8 @@ S3 is split: the question before an update changes an API, the rest of S3 is fro
 
 Notes per slice:
 
-- S2, moving an item: the word is that of the item's `level`. An item no unit holds has none; it is treated as level 2 (not verified, see below).
+- S2, moving an item: the word is that of the item's `level`. An item no unit holds has none; the text then lists every upper
+  level (corrected on 2027-01-01, see the end of this file).
 - S2, moved item of the upgrade: the upgrade knew only two levels, so the word of level 2 is right; only the read moves to the entry point.
 - S3, "Teams and Portfolios read it as before" (`UpgradeNotesBox`) is about the two levels a type is mapped on, not about all levels. D3 does not
   apply; it keeps the words of levels 1 and 2 (S2 file).
@@ -376,3 +377,8 @@ Rigor `standard` for all five slices: Sonnet writes, Haiku reviews and examines.
 - S5, shape: `WhyUpdate` for changed fields carries `perLevel: { level: number; unitCount: number }[]` in place of the two counts, and
   `UpdateQuestion` is the place where the sentences are asked for. One row enters through the Additional Fields page, so the counts are proven from
   the GraphQL answer to the title; the sentences themselves are asked at the component, which needs no page around it.
+- S2, corrected on 2027-01-01 after the examine command showed it: a Goal that no Strategy holds read "belongs to no Portfolio". Only the unit that
+  holds an item says which level it is on, so without one the level is not known, and the Features page lists items of every level. The text now
+  lists the upper levels (D3): "Goal X belongs to no Portfolio or Strategy, so nobody can decide where it sits." With two levels it reads "belongs to no
+  Portfolio" as before, and while the levels are not read "belongs nowhere". The agreed sketch "Goal X belongs to no Strategy" cannot be shown,
+  because the server never sends a level for such an item. For the maintainer to confirm at the hold.

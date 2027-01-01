@@ -1,6 +1,9 @@
 import { useMemo } from "react";
 import type { ItemWords } from "../models/Levels/ItemWords";
-import { PLACE_RIGHT_ABOVE_THE_LEAF_UNITS } from "../models/Levels/Level";
+import {
+	LEAF_UNITS_PLACE,
+	PLACE_RIGHT_ABOVE_THE_LEAF_UNITS,
+} from "../models/Levels/Level";
 import type { LevelWords } from "../models/Levels/LevelWords";
 import {
 	type CountedUnits,
@@ -35,6 +38,8 @@ export interface Words {
 	) => CountedUnits | undefined;
 	/** None while the levels are not read, so the text says what it shows then. */
 	readonly everyUnit: UnitWordsOfEveryLevel | undefined;
+	/** As `everyUnit`, without the leaf unit. */
+	readonly everyUpperUnit: UnitWordsOfEveryLevel | undefined;
 	/** As `everyUnit`, with a neutral noun where that has none. */
 	readonly everyUnitNoun: UnitWordsOfEveryLevel;
 }
@@ -57,6 +62,9 @@ export const useWords = (): Words => {
 			countedUnits: (perLevel) =>
 				countedUnitsPerLevel(answer, perLevel, getTerm),
 			everyUnit: unitWordsOfEveryLevel(answer),
+			everyUpperUnit: unitWordsOfEveryLevel(
+				answer?.filter((each) => each.ordinal > LEAF_UNITS_PLACE),
+			),
 			everyUnitNoun: unitNounOfEveryLevel(answer),
 		};
 	}, [answer, getTerm]);

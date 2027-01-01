@@ -567,12 +567,12 @@ describe("why an item cannot be moved", () => {
 			levels: "read" as const,
 			sentence: nobody("Strategy"),
 		},
-		// An item no unit holds has no level; it is taken for one of the second level.
+		// Only the unit that holds an item says which level it is on, so without one the item can be on any of them.
 		{
 			level: undefined,
 			reason: "orphan" as const,
 			levels: "read" as const,
-			sentence: nobody("Programme"),
+			sentence: nobody("Programme or Strategy"),
 		},
 		{
 			level: 3,

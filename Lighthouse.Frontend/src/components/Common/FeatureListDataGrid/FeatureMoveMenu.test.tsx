@@ -61,8 +61,6 @@ const TWO_LEVELS = [
 	aLevel(2, "Programme", "Programmes"),
 ];
 
-const THREE_LEVELS = [...TWO_LEVELS, aLevel(3, "Strategy", "Strategies")];
-
 const renderInTheApp = (
 	ui: ReactElement,
 	getLevels: () => Promise<ILevel[]> = () => new Promise<never>(() => {}),
@@ -295,28 +293,21 @@ describe("FeatureMoveMenu", () => {
 			).toBeInTheDocument();
 		});
 
-		// Only the unit that holds an item says which level it is on, so without one the item can be on any of them.
-		it.each([
-			{ levels: TWO_LEVELS, place: "to no Programme" },
-			{ levels: THREE_LEVELS, place: "to no Programme or Strategy" },
-		])(
-			"explains that an item no unit holds belongs $place",
-			async ({ levels, place }) => {
-				renderTheMenu(
-					theServerSaysNo("orphan"),
-					theSearchIndex({ projects: [] }),
-					undefined,
-					async () => levels,
-				);
-				await openTheMenu();
+		it("explains that an item no unit holds belongs to no unit of the one level above the leaf units", async () => {
+			renderTheMenu(
+				theServerSaysNo("orphan"),
+				theSearchIndex({ projects: [] }),
+				undefined,
+				async () => TWO_LEVELS,
+			);
+			await openTheMenu();
 
-				expect(
-					await screen.findByText(
-						`Rebuild the search index belongs ${place}, so nobody can decide where it sits.`,
-					),
-				).toBeInTheDocument();
-			},
-		);
+			expect(
+				await screen.findByText(
+					"Rebuild the search index belongs to no Programme, so nobody can decide where it sits.",
+				),
+			).toBeInTheDocument();
+		});
 
 		it.each([
 			{ item: "of a higher level", level: 3 },

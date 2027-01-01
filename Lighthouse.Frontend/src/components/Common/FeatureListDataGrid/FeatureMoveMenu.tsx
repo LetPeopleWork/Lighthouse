@@ -53,7 +53,7 @@ const FeatureMoveMenu: React.FC<FeatureMoveMenuProps> = ({
 	onMove,
 	visibleNeighbours,
 }) => {
-	const { unit, itemNoun } = useWords();
+	const { unit, everyUpperUnit, itemNoun } = useWords();
 
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 	const [announcement, setAnnouncement] = useState("");
@@ -67,13 +67,17 @@ const FeatureMoveMenu: React.FC<FeatureMoveMenuProps> = ({
 		return null;
 	}
 
-	// An item no unit holds is only listed on a leaf unit's page, so it sits right above it.
 	const level = feature.level ?? LEVEL_ABOVE_THE_LEAF_UNITS;
 	const refusal = gate.enabled
 		? null
 		: refusalText(gate, feature.name, {
 				item: itemNoun(level).itemSingular,
 				unit: unit(level)?.unitSingular,
+				// Only the unit that holds an item says which level it is on, so without one it can be on any of them.
+				missingUnit:
+					feature.level === undefined
+						? everyUpperUnit?.singularOr
+						: unit(level)?.unitSingular,
 			});
 
 	const gestures: Gesture[] = [
@@ -163,15 +167,19 @@ const FeatureMoveMenu: React.FC<FeatureMoveMenuProps> = ({
 const refusalText = (
 	gate: Exclude<FeatureMoveGate, { enabled: true }>,
 	name: string,
-	words: Readonly<{ item: string; unit: string | undefined }>,
+	words: Readonly<{
+		item: string;
+		unit: string | undefined;
+		missingUnit: string | undefined;
+	}>,
 ): string => {
 	if (gate.reason === "sorted") {
 		return `Sorting by a column decides this list's order, so up and down have no meaning here. Sort by position to move ${name}.`;
 	}
 
 	if (gate.reason === "orphan") {
-		const nowhere = words.unit ? `to no ${words.unit}` : "nowhere";
-		return `${name} belongs ${nowhere}, so nobody can decide where it sits.`;
+		const place = words.missingUnit ? `to no ${words.missingUnit}` : "nowhere";
+		return `${name} belongs ${place}, so nobody can decide where it sits.`;
 	}
 
 	if (gate.blockingPortfolios.length > 0) {
