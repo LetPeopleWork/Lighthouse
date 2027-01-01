@@ -13,6 +13,7 @@ using Lighthouse.Backend.Modules.OrganisationSetup.Application.Structure;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Application.ConnectionHealth;
 using Lighthouse.Backend.Modules.WorkItems.Application;
+using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
 using Lighthouse.Backend.Modules.WorkItems.Contracts;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Microsoft.AspNetCore.Http;
@@ -50,6 +51,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         [
             "IN-1 | Grow abroad | Running (Doing) | started 2026-08-03 08:00 | closed - | EP-1, EP-2, EP-3 below, 1 done | 5 cards on the lowest level | forecast",
             "IN-2 | Cut costs | Planned (ToDo) | started - | closed - | nothing below, 0 done | 0 cards on the lowest level | no forecast",
+        ];
+
+        private static readonly string[] OnlyReportingWaits =
+        [
+            "EP-1 waits for EP-2 Search (TrackerLink), EP-3 Login (TrackerLink)",
+            "EP-2 waits for nothing",
+            "EP-3 waits for nothing",
         ];
 
         private CardRepository repository = null!;
@@ -127,6 +135,20 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
                 "WHAT: a card of the lowest level is missing because its parent is. WHY: it is still work of its unit. HOW: store it like any other card.");
             Assert.That(await TheItemsOfTheMiddleUnit(), Is.EqualTo([.. TheEpics, "EP-4 | Lost epic | Planned (ToDo) | started - | closed - | parent IN-9 | 0 of 0 cards left | no forecast"]),
                 "WHAT: a card without its parent is missing, or is counted below another card. WHY: it belongs to its own unit and to nothing else. HOW: store it with the parent it names, and count a card only below the one it names.");
+        }
+
+        [Test]
+        public async Task An_item_waits_for_every_card_its_card_names_as_a_dependency()
+        {
+            repository.Commit("epics/cards/EP-1.md", CardRepository.ACard("EP-1", "Reporting", "open", ["planned 2026-08-01T08:00:00Z", "open 2026-08-10T08:00:00Z"], "parent: IN-1", "dependencies: [EP-2, EP-3]"));
+            await GivenAUnitOnTheSecondLevelReading(connection);
+
+            var failure = WhenItIsRefreshed(UnitOnTheSecondLevel);
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(failure, Is.Null, "WHAT: the refresh failed. WHY: a card may name the cards it waits for. HOW: read the dependencies of a card like its other fields.");
+            Assert.That(await WhatTheItemsOfTheMiddleUnitWaitFor(), Is.EqualTo(OnlyReportingWaits),
+                "WHAT: an item does not wait for exactly the cards its card names. WHY: whoever plans sees no dependency, and the forecast does not wait for the other items. HOW: hand the dependencies of a card on with its item, as links of the tracker itself, like those of any other tracker.");
         }
 
         [Test]
@@ -273,6 +295,21 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
                 var left = item.FeatureWork.Sum(work => work.RemainingWorkItems);
                 var isForecast = left > 0 && forecasts[item.Id].CanBeForecast(item.FeatureWork) && forecasts[item.Id].Completion().GetProbability(85) > 0;
                 return $"{AsItsCardSays(item)} | parent {item.ParentReferenceId} | {left} of {item.FeatureWork.Sum(work => work.TotalWorkItems)} cards left | {(isForecast ? "forecast" : "no forecast")}";
+            })];
+        }
+
+        /// <summary>One line per item of the unit: what it waits for, as every list of items shows it to Alex.</summary>
+        private async Task<string[]> WhatTheItemsOfTheMiddleUnitWaitFor()
+        {
+            using var scope = TheHarness.NewScope();
+            var items = ItemsHeldBy(UnitOnTheSecondLevel, scope);
+            var dependencies = await scope.ServiceProvider.GetRequiredService<FeatureDependencyRendering>()
+                .WhatTheseFeaturesWaitOn(Alex, items, new Dictionary<int, int>(), everyFeatureIsLoaded: false, CancellationToken.None);
+
+            return [.. items.Select(item =>
+            {
+                var waitsFor = dependencies.Of(item).Select(other => $"{other.ReferenceId} {other.Name} ({other.Source})").Order(StringComparer.Ordinal).DefaultIfEmpty("nothing");
+                return $"{item.ReferenceId} waits for {string.Join(", ", waitsFor)}";
             })];
         }
 
