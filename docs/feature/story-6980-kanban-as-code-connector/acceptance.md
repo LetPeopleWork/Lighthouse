@@ -496,11 +496,11 @@ A unit on the second of three levels reads its workflow file after the lowest le
 ```
 
 ```text
-Its three cards with state, parent, cards left below each and a forecast where work is left
+Its three cards with state, when work on each started and ended, parent, cards left below each and a forecast where work is left
 ```
 
 ```text
-The unit shows its cards with their remaining work and a forecast
+The unit shows its cards with their history, their remaining work and a forecast
 ```
 
 ##### Disposition
@@ -528,7 +528,7 @@ A person sets up a unit on the third level and refreshes it after the two levels
 ```
 
 ```text
-Its cards with the cards of the middle level below them, how many are done, the cards on the lowest level and a forecast
+Its cards with when work on each started, the cards of the middle level below them, how many are done, the cards on the lowest level and a forecast
 ```
 
 ```text
@@ -682,6 +682,70 @@ The wording of a log line changes
 
 
 
+
+##### Covers
+
+P6
+
+```text
+A unit on the second level names a workflow file that is not there, and one on the third level names a file with a mistake
+```
+
+```text
+The check before saving refuses each with the reason a unit on the lowest level gets
+```
+
+```text
+A person sees what is wrong with the workflow file before the unit is saved
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/ALevelAboveShowsItsCardsTest\.cs
+
+A\_unit\_on\_a\_level\_above\_is\_refused\_when\_its\_workflow\_file\_cannot\_be\_used
+
+```text
+The check of a file that can be used takes longer
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+A person fills in the settings of a unit above the lowest level on a connection to a card repository
+```
+
+```text
+The picker for the workflow file is offered there, as on the lowest level
+```
+
+```text
+A person picks the workflow file on every level instead of typing it
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Frontend\/src\/components\/DataRetrievalWizards\/DataRetrievalWizardRegistry\.test\.ts
+
+KanbanAsCode has one picker\, Select Workflow\, that picks a Workflow on \[\"team\"\,\"portfolio\"\]
+
+```text
+The picker looks different
+```
+
+###### Obligations
+
+None.
 
 ### S5
 

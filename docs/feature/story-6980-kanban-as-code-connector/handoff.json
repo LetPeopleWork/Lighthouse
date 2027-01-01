@@ -260,9 +260,9 @@
 "test": "A_unit_on_the_middle_level_shows_its_cards_with_what_is_left_below_each_and_a_forecast",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALevelAboveShowsItsCardsTest.cs"
 },
-"expected": "F760",
+"expected": "F783",
 "stimulus": "F759",
-"user_result": "F761"
+"user_result": "F784"
 },
 {
 "covers": [
@@ -274,7 +274,7 @@
 "test": "A_unit_on_the_top_level_shows_its_cards_with_the_cards_of_the_middle_level_below_them",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALevelAboveShowsItsCardsTest.cs"
 },
-"expected": "F764",
+"expected": "F785",
 "stimulus": "F763",
 "user_result": "F765"
 },
@@ -341,6 +341,34 @@
 "expected": "F780",
 "stimulus": "F779",
 "user_result": "F781"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F789",
+"test": "A_unit_on_a_level_above_is_refused_when_its_workflow_file_cannot_be_used",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALevelAboveShowsItsCardsTest.cs"
+},
+"expected": "F787",
+"stimulus": "F786",
+"user_result": "F788"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F793",
+"test": "KanbanAsCode has one picker, Select Workflow, that picks a Workflow on [\"team\",\"portfolio\"]",
+"test_path": "Lighthouse.Frontend/src/components/DataRetrievalWizards/DataRetrievalWizardRegistry.test.ts"
+},
+"expected": "F791",
+"stimulus": "F790",
+"user_result": "F792"
 }
 ],
 "S5": [
@@ -474,7 +502,7 @@
 "C": 6,
 "D": 12,
 "E": 16,
-"F": 782,
+"F": 793,
 "K": 10,
 "L": 12,
 "N": 25,
@@ -4713,11 +4741,8 @@
 "F758": "Who types a wrong path learns what kind of file is needed.",
 "F759": "A unit on the second of three levels reads its workflow file after the lowest level was refreshed",
 "F76": "a file without a header",
-"F760": "Its three cards with state, parent, cards left below each and a forecast where work is left",
-"F761": "The unit shows its cards with their remaining work and a forecast",
 "F762": "Which type carries the answer of the read changes",
 "F763": "A person sets up a unit on the third level and refreshes it after the two levels below",
-"F764": "Its cards with the cards of the middle level below them, how many are done, the cards on the lowest level and a forecast",
 "F765": "A level further up shows its cards, and the work of the lowest level counts all the way up",
 "F766": "The set-up refuses a unit on another tracker's connection",
 "F767": "A card on the lowest level and one on the middle level name a parent that no file holds",
@@ -4738,7 +4763,18 @@
 "F780": "A stored item leaves only when every ID is known and its card is gone or in an unlisted state; a failed read changes nothing",
 "F781": "No item of a level above loses its history through a mistake in a file",
 "F782": "The wording of a log line changes",
+"F783": "Its three cards with state, when work on each started and ended, parent, cards left below each and a forecast where work is left",
+"F784": "The unit shows its cards with their history, their remaining work and a forecast",
+"F785": "Its cards with when work on each started, the cards of the middle level below them, how many are done, the cards on the lowest level and a forecast",
+"F786": "A unit on the second level names a workflow file that is not there, and one on the third level names a file with a mistake",
+"F787": "The check before saving refuses each with the reason a unit on the lowest level gets",
+"F788": "A person sees what is wrong with the workflow file before the unit is saved",
+"F789": "The check of a file that can be used takes longer",
 "F79": "The number and names of the generated files",
+"F790": "A person fills in the settings of a unit above the lowest level on a connection to a card repository",
+"F791": "The picker for the workflow file is offered there, as on the lowest level",
+"F792": "A person picks the workflow file on every level instead of typing it",
+"F793": "The picker looks different",
 "F8": "A unit on a level above shows its cards linked to the cards below through their parent, with forecasts",
 "F80": "A broken file is skipped without a report",
 "F82": "Moves in time order over five states and any split of the states into to do, doing and done",

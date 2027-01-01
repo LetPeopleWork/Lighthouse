@@ -594,10 +594,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>A unit on the second of three levels reads its workflow file after the lowest level was refreshed
 </code></pre>
 
-<pre><code>Its three cards with state, parent, cards left below each and a forecast where work is left
+<pre><code>Its three cards with state, when work on each started and ended, parent, cards left below each and a forecast where work is left
 </code></pre>
 
-<pre><code>The unit shows its cards with their remaining work and a forecast
+<pre><code>The unit shows its cards with their history, their remaining work and a forecast
 </code></pre>
 
 <h5>Disposition</h5>
@@ -622,7 +622,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <pre><code>A person sets up a unit on the third level and refreshes it after the two levels below
 </code></pre>
 
-<pre><code>Its cards with the cards of the middle level below them, how many are done, the cards on the lowest level and a forecast
+<pre><code>Its cards with when work on each started, the cards of the middle level below them, how many are done, the cards on the lowest level and a forecast
 </code></pre>
 
 <pre><code>A level further up shows its cards, and the work of the lowest level counts all the way up
@@ -758,6 +758,62 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 
 
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A unit on the second level names a workflow file that is not there, and one on the third level names a file with a mistake
+</code></pre>
+
+<pre><code>The check before saving refuses each with the reason a unit on the lowest level gets
+</code></pre>
+
+<pre><code>A person sees what is wrong with the workflow file before the unit is saved
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALevelAboveShowsItsCardsTest.cs</p>
+
+<p>A_unit_on_a_level_above_is_refused_when_its_workflow_file_cannot_be_used</p>
+
+<pre><code>The check of a file that can be used takes longer
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A person fills in the settings of a unit above the lowest level on a connection to a card repository
+</code></pre>
+
+<pre><code>The picker for the workflow file is offered there, as on the lowest level
+</code></pre>
+
+<pre><code>A person picks the workflow file on every level instead of typing it
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/DataRetrievalWizards/DataRetrievalWizardRegistry.test.ts</p>
+
+<p>KanbanAsCode has one picker, Select Workflow, that picks a Workflow on [&quot;team&quot;,&quot;portfolio&quot;]</p>
+
+<pre><code>The picker looks different
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
 
 <h3>S5</h3>
 
