@@ -121,14 +121,22 @@ describe("the noun for a text that cannot leave it out", () => {
 });
 
 describe("the units counted level by level", () => {
-	it("are not named when a counted level is not among the levels read", () => {
-		const counted = [
-			{ level: 1, unitCount: 3 },
-			{ level: 3, unitCount: 1 },
-		];
+	it.each([
+		{
+			because: "a counted level is not among the levels read",
+			levels: [CREW, PROGRAMME],
+			countedLevels: [1, 3],
+		},
+		{
+			because: "the levels are not read, even on the leaf units alone",
+			levels: undefined,
+			countedLevels: [1],
+		},
+	])("are not named when $because", ({ levels, countedLevels }) => {
+		const perLevel = countedLevels.map((level) => ({ level, unitCount: 3 }));
 
 		expect(
-			countedUnitsPerLevel([CREW, PROGRAMME], counted, theTermItself),
+			countedUnitsPerLevel(levels, perLevel, theTermItself),
 		).toBeUndefined();
 	});
 });

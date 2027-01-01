@@ -17,8 +17,7 @@ export const fieldsChangedSince = (
 	current: IAdditionalFieldDefinition[],
 ): boolean => whatTheFieldsLoad(loaded) !== whatTheFieldsLoad(current);
 
-const isUsed = (usage: IConnectionUsage): boolean =>
-	usage.levels.some((onLevel) => onLevel.unitCount > 0);
+const isUsed = (usage: IConnectionUsage): boolean => usage.levels.length > 0;
 
 // A changed Additional Field fills in only once everyone on the connection has been updated.
 export const whyUpdate = (

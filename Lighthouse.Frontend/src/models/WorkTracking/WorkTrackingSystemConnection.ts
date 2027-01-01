@@ -54,7 +54,7 @@ export interface IUnitsOnLevel {
 	unitCount: number;
 }
 
-/** How many units of each level read through a connection, the lowest level first. Absent means nobody does. */
+/** How many units read through a connection, for each level that has any, the lowest first. Absent means nobody does. */
 export interface IConnectionUsage {
 	levels: readonly IUnitsOnLevel[];
 }
