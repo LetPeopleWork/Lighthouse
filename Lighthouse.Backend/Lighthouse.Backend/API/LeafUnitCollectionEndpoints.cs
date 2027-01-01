@@ -122,7 +122,7 @@ namespace Lighthouse.Backend.API
                 {
                     return StatusCode(StatusCodes.Status403Forbidden, new
                     {
-                        Message = "Only 1 Team with the CSV Provider is allowed - Use the licensed version to get unlimited Teams."
+                        Message = "Without a license the CSV provider allows only 1. Use the licensed version for more."
                     });
                 }
             }

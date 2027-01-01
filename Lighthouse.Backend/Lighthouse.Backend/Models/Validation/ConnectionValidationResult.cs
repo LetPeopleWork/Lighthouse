@@ -4,6 +4,10 @@ namespace Lighthouse.Backend.Models.Validation
 {
     public class ConnectionValidationResult
     {
+        public const string NoItemsFoundMessage = "No items were found for this configuration.";
+
+        public const string UnexpectedErrorMessage = "Validation failed due to an unexpected error.";
+
         [JsonPropertyName("isValid")]
         public bool IsValid { get; set; }
 

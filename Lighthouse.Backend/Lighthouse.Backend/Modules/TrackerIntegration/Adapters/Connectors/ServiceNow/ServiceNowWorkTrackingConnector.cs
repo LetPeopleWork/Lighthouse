@@ -922,17 +922,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
         {
             return Task.FromResult(ConnectionValidationResult.Failure(
                 "portfolio_not_supported",
-                // Stryker disable String: the refusal code above is what callers branch on and what
-                // PointingAPortfolioAtServiceNow_IsRefusedWithAnActionableReason asserts. The five lines
-                // below are one concatenated explanation, so blanking any single fragment still leaves a
-                // non-empty message; catching it would mean pinning the copy word for word, which turns
-                // every wording change into a test change while protecting no behaviour.
-                "Portfolios are not supported for ServiceNow, and are not planned. ServiceNow's ITSM tables carry " +
-                "no parent record that Lighthouse could forecast a portfolio over: parent references sit empty in " +
+                "ServiceNow cannot feed this level, and that is not planned. ServiceNow's ITSM tables carry " +
+                "no parent record that Lighthouse could forecast over: parent references sit empty in " +
                 "practice, and the project, portfolio and demand tables are not exposed to reporting credentials. " +
-                "Rather than show you a portfolio forecast it cannot compute, Lighthouse declines. Point this " +
-                "portfolio at another work tracking system."));
-            // Stryker restore String
+                "Rather than show you a forecast it cannot compute, Lighthouse declines. Use another work " +
+                "tracking system for this level."));
         }
 
         /// <summary>

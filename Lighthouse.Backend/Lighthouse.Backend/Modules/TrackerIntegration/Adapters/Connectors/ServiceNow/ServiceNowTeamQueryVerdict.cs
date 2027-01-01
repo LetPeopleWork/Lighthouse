@@ -45,7 +45,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
         {
             return ConnectionValidationResult.Failure(
                 "missing_work_item_types",
-                "This team has not said which kinds of work are its own, so it would read nothing. Enter them as work item types, using the system names ServiceNow stores — 'change_request', not 'Change Request'.",
+                "No work item types are named, so nothing would be read. Enter them as work item types, using the system names ServiceNow stores — 'change_request', not 'Change Request'.",
                 // Stryker disable once String: a support-log restatement of the message above, which is
                 // what the flow coach acts on. Nothing branches on this line.
                 "The team named no work item types, and a ServiceNow read is always scoped to them.",
@@ -181,7 +181,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
         {
             return ConnectionValidationResult.Failure(
                 "class_is_not_a_kind_of_work",
-                $"'{recordClass}' is a real table on this instance and holds records, but none of them are work: nothing of that kind sits under '{table}', which is where Lighthouse reads every ServiceNow record from. This team would sync nothing of that kind and say nothing about it. Name kinds of work instead — 'incident', 'change_request', 'problem', 'sc_task' and their siblings all qualify; a table like 'sys_user' or 'cmdb_ci' does not.",
+                $"'{recordClass}' is a real table on this instance and holds records, but none of them are work: nothing of that kind sits under '{table}', which is where Lighthouse reads every ServiceNow record from. Nothing of that kind would be synced, and nothing would say so. Name kinds of work instead — 'incident', 'change_request', 'problem', 'sc_task' and their siblings all qualify; a table like 'sys_user' or 'cmdb_ci' does not.",
                 // Stryker disable once String: what to name instead is in the message above, which is
                 // what the flow coach acts on. This repeats the counts for a support log.
                 $"'{table}' reported no records of the kind '{recordClass}' in X-Total-Count, while '{recordClass}' itself holds some.",
@@ -195,7 +195,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
         {
             return ConnectionValidationResult.Failure(
                 "class_records_not_visible",
-                $"ServiceNow says it holds records of the kind '{recordClass}', but this account was shown none of them. Either it lacks read access to '{recordClass}' — grant the matching per-table role — or every one of those records is hidden from it by a record-level rule. Until one of those changes, this team would sync as though that kind of work did not exist.",
+                $"ServiceNow says it holds records of the kind '{recordClass}', but this account was shown none of them. Either it lacks read access to '{recordClass}' — grant the matching per-table role — or every one of those records is hidden from it by a record-level rule. Until one of those changes, the sync would run as though that kind of work did not exist.",
                 // Stryker disable once String: both causes and the role to grant are named in the
                 // message above, which is the half a flow coach acts on. This repeats the two counts
                 // for a support log.
@@ -219,7 +219,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
         {
             return ConnectionValidationResult.Failure(
                 "missing_query",
-                "This team has not said which ServiceNow records are theirs. Enter the encoded query that selects them, for example 'assignment_group.name=Service Desk^active=true'.",
+                "No ServiceNow query is set. Enter the encoded query that selects the records, for example 'assignment_group.name=Service Desk^active=true'.",
                 // Stryker disable once String: a support-log restatement of the message above, which is
                 // what the flow coach acts on and what ATeamThatHasNotSaidWhichWorkIsTheirs_IsAskedForAQuery
                 // asserts. Nothing branches on this line.
@@ -288,7 +288,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
         {
             return ConnectionValidationResult.Failure(
                 "query_matches_whole_table",
-                $"This query selects every record in '{table}'. ServiceNow drops a query term naming a field the table does not have and answers with the whole table in silence, so either a field name is misspelled or this team genuinely is the entire table. Check the field names before saving.",
+                $"This query selects every record in '{table}'. ServiceNow drops a query term naming a field the table does not have and answers with the whole table in silence, so either a field name is misspelled or the query genuinely selects the entire table. Check the field names before saving.",
                 $"The query matched {matchedCount} rows, and '{table}' holds {matchedCount} rows with no query at all.",
                 QueryFieldName);
         }

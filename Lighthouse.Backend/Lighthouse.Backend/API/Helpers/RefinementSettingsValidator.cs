@@ -74,7 +74,7 @@ namespace Lighthouse.Backend.API.Helpers
             return refinement.States
                 .Select(chosen => chosen.State.Trim())
                 .Where(state => !alreadyChosen.Contains(state) && !candidates.Contains(state))
-                .Select(state => $"'{state}' cannot be a refinement state: only the Team's To Do and Doing states can be chosen.")
+                .Select(state => $"'{state}' cannot be a refinement state: only To Do and Doing states can be chosen.")
                 .ToList();
         }
 
@@ -103,12 +103,12 @@ namespace Lighthouse.Backend.API.Helpers
 
             if (readiness.DiscussWhen.No < 1)
             {
-                errors.Add($"'{readiness.DiscussWhen.No}' cannot be the No votes that send a Work Item to discussion: {DiscussionRuleNeedsAVote}");
+                errors.Add($"'{readiness.DiscussWhen.No}' cannot be the No votes that send an item to discussion: {DiscussionRuleNeedsAVote}");
             }
 
             if (readiness.DiscussWhen.YesIf < 1)
             {
-                errors.Add($"'{readiness.DiscussWhen.YesIf}' cannot be the \"Yes, if…\" votes that send a Work Item to discussion: {DiscussionRuleNeedsAVote}");
+                errors.Add($"'{readiness.DiscussWhen.YesIf}' cannot be the \"Yes, if…\" votes that send an item to discussion: {DiscussionRuleNeedsAVote}");
             }
 
             return errors;

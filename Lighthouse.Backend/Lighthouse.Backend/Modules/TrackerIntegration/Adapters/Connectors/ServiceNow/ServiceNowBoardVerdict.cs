@@ -23,7 +23,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Serv
         // from a deactivated board from one that stopped being shared. What they share is that the
         // board is no longer a query, which is the part worth saying.
         private const string BoardCannotBecomeAQueryMessage =
-            "This ServiceNow board can no longer be turned into a team. Lighthouse can only use a board that is " +
+            "This ServiceNow board can no longer be used. Lighthouse can only use a board that is " +
             "active and carries both a table and a filter, and this one no longer does — its table or its filter " +
             "was cleared, it was deactivated, or it stopped being shared with the account this connection signs " +
             "in with. Set a table and a filter on it in ServiceNow, or pick another board.";

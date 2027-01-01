@@ -154,7 +154,7 @@ namespace Lighthouse.Backend.API
                 SizingOutcome.Recorded or SizingOutcome.NothingTakenBack => RowAsItNowStands(teamId, workItemReference, voterKey, madeReady: false),
                 SizingOutcome.RecordedAndMadeReady => RowAsItNowStands(teamId, workItemReference, voterKey, madeReady: true),
                 SizingOutcome.TeamNotFound => NotFound(),
-                SizingOutcome.WorkItemNotInRefinement => Refused(StatusCodes.Status409Conflict, "That Work Item is not in refinement.", SizingRefusal.WorkItemNotInRefinement),
+                SizingOutcome.WorkItemNotInRefinement => Refused(StatusCodes.Status409Conflict, "That item is not in refinement.", SizingRefusal.WorkItemNotInRefinement),
                 SizingOutcome.CommentMissing => Refused(StatusCodes.Status400BadRequest, "A comment needs some text.", SizingRefusal.CommentRequired),
                 SizingOutcome.CommentTooLong => Refused(StatusCodes.Status400BadRequest, $"A comment is at most {SizingLogEntry.LongestComment} characters.", SizingRefusal.CommentTooLong),
                 _ => throw new System.Diagnostics.UnreachableException($"No such sizing outcome: {outcome}"),

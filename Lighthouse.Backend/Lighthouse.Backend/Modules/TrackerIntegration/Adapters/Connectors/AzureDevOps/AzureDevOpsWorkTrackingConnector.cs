@@ -328,7 +328,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
                 {
                     return ConnectionValidationResult.Failure(
                         "no_work_items_found",
-                        "No work items were found for this team configuration.",
+                        ConnectionValidationResult.NoItemsFoundMessage,
                         "Check your query, selected work item types, and mapped states.",
                         "DataRetrievalValue");
                 }
@@ -344,7 +344,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
                 logger.LogInformation(exception, "Error during Validation of Team Settings for Team {TeamName}", team.Team.Name);
                 return ConnectionValidationResult.Failure(
                     "validation_failed",
-                    "Team validation failed due to an unexpected error.",
+                    ConnectionValidationResult.UnexpectedErrorMessage,
                     exception.Message);
             }
         }
@@ -366,7 +366,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
                 {
                     return ConnectionValidationResult.Failure(
                         "no_features_found",
-                        "No portfolio features were found for this configuration.",
+                        ConnectionValidationResult.NoItemsFoundMessage,
                         "Check your query, selected work item types, and mapped states.",
                         "DataRetrievalValue");
                 }
@@ -382,7 +382,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Azur
                 logger.LogInformation(exception, "Error during Validation of Project Settings for Project {ProjectName}", portfolio.Portfolio.Name);
                 return ConnectionValidationResult.Failure(
                     "validation_failed",
-                    "Portfolio validation failed due to an unexpected error.",
+                    ConnectionValidationResult.UnexpectedErrorMessage,
                     exception.Message);
             }
         }

@@ -49,7 +49,7 @@ namespace Lighthouse.Backend.API
 
             if (asked.Count > ReportBulkRun.MostPerRun)
             {
-                return ValidationProblem($"A run holds at most {ReportBulkRun.MostPerRun} Teams and Portfolios.");
+                return ValidationProblem($"A run is too large: pick at most {ReportBulkRun.MostPerRun}.");
             }
 
             var outcomes = await bulkCommands.CreateForEach(asked, newReport, new ReportOwnerWriteAccess(rbacAdministrationService, User));

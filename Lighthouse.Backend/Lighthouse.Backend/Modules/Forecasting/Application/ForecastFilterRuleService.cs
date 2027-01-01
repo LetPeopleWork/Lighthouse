@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Modules.Forecasting.Application
         }
 
         private static string ExcludedSummaryOf(int excludedCount)
-            => $"Excluded {excludedCount} work item{(excludedCount == 1 ? string.Empty : "s")} via team forecast filter";
+            => $"Excluded {excludedCount} item{(excludedCount == 1 ? string.Empty : "s")} via the forecast filter";
 
         public IEnumerable<WorkItem> Filter(IEnumerable<WorkItem> items, WorkItemRuleSet ruleSet)
         {

@@ -178,7 +178,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
                 {
                     return ConnectionValidationResult.Failure(
                         "no_features_found",
-                        "No portfolio features were found for this configuration.",
+                        ConnectionValidationResult.NoItemsFoundMessage,
                         "No Linear projects were returned for the current workspace settings.");
                 }
 
@@ -189,7 +189,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
                 logger.LogError(ex, "Error during Validation of Project Settings for Project {ProjectName}", portfolio.Portfolio.Name);
                 return ConnectionValidationResult.Failure(
                     "validation_failed",
-                    "Portfolio validation failed due to an unexpected error.",
+                    ConnectionValidationResult.UnexpectedErrorMessage,
                     ex.Message);
             }
         }
@@ -233,7 +233,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
                 {
                     return ConnectionValidationResult.Failure(
                         "no_work_items_found",
-                        "No work items were found for this team configuration.",
+                        ConnectionValidationResult.NoItemsFoundMessage,
                         "Check selected states and team data in Linear.");
                 }
 
@@ -244,7 +244,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Line
                 logger.LogError(ex, "Error during Validation of Team Settings for Team {TeamName}. The configured team name may be invalid — please reconfigure via the team wizard.", team.Team.Name);
                 return ConnectionValidationResult.Failure(
                     "validation_failed",
-                    "Team validation failed due to an unexpected error.",
+                    ConnectionValidationResult.UnexpectedErrorMessage,
                     ex.Message);
             }
         }
