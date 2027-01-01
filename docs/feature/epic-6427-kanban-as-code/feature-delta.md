@@ -11,8 +11,8 @@ This repo is public. Do not write customer, partner or reporter names into this 
 ## Where we stand (2027-01-01)
 
 F1 (Story #6979), F2 (Story #6980) and F3 (Story #6981) are delivered and their Stories are closed. F4 has left this Epic (D35).
-**F5 (Story #6983), the last Story, has its DISCUSS, DESIGN and DEVOPS, and is in DELIVER since 2027-01-01.** After it come the two lists
-"Not tried yet" and "To discuss at the end of the Epic".
+**F5 (Story #6983), the last Story, is built, examined and finalized since 2027-01-01** (`docs/evolution/story-6983-cards-in-a-folder/evolution.md`).
+What is left of the Epic are the two lists "Not tried yet" and "To discuss at the end of the Epic".
 
 ## The request, unchanged
 
@@ -151,7 +151,7 @@ The maintainer creates throwaway repositories on Azure DevOps, GitHub and GitLab
 | macOS, through CI | the native library must be signed |
 | The single-file Standalone build on all three systems | the native library must be found inside the one file |
 | The container image with a read-only disk, with the final code | the trial used a small program |
-| F5: a mounted folder in Docker, a network drive, Standalone on macOS | rights, slow or hanging drives, and macOS asking for permission |
+| F5: a network drive, Windows, Standalone on all three systems (Docker is done, see D79) | slow or hanging drives, links and rights on Windows, and macOS asking for permission |
 
 Carried over from today's rules: **only the maintainer moves an Epic.** Nothing in this Epic changes that.
 
