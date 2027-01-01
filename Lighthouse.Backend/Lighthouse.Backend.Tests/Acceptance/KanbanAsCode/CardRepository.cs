@@ -42,6 +42,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
         public string Address { get; }
 
+        public string NewestCommit => Encoding.UTF8.GetString(Git("rev-parse", "HEAD")).Trim();
+
         /// <summary>A workflow file with one card, enough for a connection.</summary>
         public CardRepository CommitABoardOfFeatures()
             => Commit("features/workflow.md", FeaturesWorkflow)
@@ -51,11 +53,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         public CardRepository CommitCard(string id, string title, string status, string[] moves, params string[] moreFields)
             => Commit($"features/cards/{id}.md", ACard(id, title, status, moves, moreFields));
 
-        public CardRepository Commit(string path, string content)
+        public CardRepository Commit(string path, string content) => Commit(path, Encoding.UTF8.GetBytes(content.ReplaceLineEndings("\n")));
+
+        public CardRepository Commit(string path, byte[] content)
         {
             var file = Path.Combine([directory, .. path.Split('/')]);
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            File.WriteAllText(file, content.ReplaceLineEndings("\n"));
+            File.WriteAllBytes(file, content);
             return CommitAll($"Write {path}");
         }
 

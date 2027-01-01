@@ -12,11 +12,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         [SetUp]
         public Task GivenTheTrackerIsOffered() => GivenLighthouseRuns(withTheTrackerOffered: true);
 
-        [TestCase("trunk", "", TestName = "A repository with cards on its default branch can be connected without naming a branch")]
-        [TestCase("kanban", "kanban", TestName = "A repository with cards on a branch of their own can be connected by naming the branch")]
-        public async Task A_repository_with_cards_can_be_connected(string cardsAreOn, string branchEntered)
+        [TestCase("trunk", "", "sha1", TestName = "A repository with cards on its default branch can be connected without naming a branch")]
+        [TestCase("kanban", "kanban", "sha1", TestName = "A repository with cards on a branch of their own can be connected by naming the branch")]
+        [TestCase("trunk", "", "sha256", TestName = "A repository with cards in git's SHA-256 format can be connected")]
+        public async Task A_repository_with_cards_can_be_connected(string cardsAreOn, string branchEntered, string format)
         {
-            var repository = Repositories.Add("backlog", defaultBranch: "trunk");
+            var repository = Repositories.Add("backlog", defaultBranch: "trunk", format);
             repository.Commit("README.md", "Only code here.");
             repository.SwitchTo(cardsAreOn);
             repository.CommitABoardOfFeatures();
@@ -25,7 +26,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             var verdict = await WhenANewConnectionIsChecked(await TheWayIn(withToken: false), repository.Address, branchEntered);
 
             Assert.That(verdict.Code, Is.EqualTo("valid"),
-                $"WHAT: the check refused a repository that can be read: {verdict.Message}. WHY: an admin can only go on when the check succeeds, and an empty branch means the default one. HOW: read the entered branch, or the default branch when none is entered, and look for a workflow file.");
+                $"WHAT: the check refused a repository that can be read: {verdict.Message}. WHY: an admin can only go on when the check succeeds, and an empty branch means the default one. HOW: read the entered branch, or the default branch when none is entered, in both formats of git, and look for a workflow file.");
         }
 
         private static IEnumerable<TestCaseData> RepositoriesThatCannotBeUsed()
@@ -36,8 +37,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
                 .SetArgDisplayNames("a web page");
             yield return new TestCaseData((Func<GitHost, string>)(host => host.Add("code").Commit("README.md", "Only code here.").Address), "No workflow file found in this repository.")
                 .SetArgDisplayNames("no workflow file");
-            yield return new TestCaseData((Func<GitHost, string>)(host => host.Add("modern", format: "sha256").CommitABoardOfFeatures().Address), "This repository uses git's SHA-256 format, which Lighthouse cannot read yet. Use a repository in the SHA-1 format.")
-                .SetArgDisplayNames("SHA-256 format");
+            yield return new TestCaseData((Func<GitHost, string>)(host => host.AddWithTooManyRequests("busy")), "The server 127.0.0.1 answered with the error 429. Try again later.")
+                .SetArgDisplayNames("too many requests");
         }
 
         [TestCaseSource(nameof(RepositoriesThatCannotBeUsed))]

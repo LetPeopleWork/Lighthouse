@@ -43,6 +43,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         private const string TrackersQuestion =
             "query Trackers { trackers { tracker highestPlace signInMethods { key displayName options { key displayName isSecret isOptional isAddress } } } }";
 
+        private const string BoardsQuestion =
+            "query Boards($id: Int!, $board: String!) { connection(id: $id) { boards { boards { id name } refusal { message } } board(id: $board) { board { dataRetrievalValue workItemTypes toDoStates doingStates doneStates } refusal { message } } } }";
+
         private const string CheckConnection =
             "mutation CheckConnection($connection: ConnectionToCheck!) { checkConnection(connection: $connection) { code message technicalDetails field } }";
 
@@ -85,13 +88,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             return id!.Value;
         }
 
-        protected async Task<int> GivenAUnitReading(int connection, string workflowFile = FeaturesFile)
+        protected async Task<int> GivenAUnitReading(int connection, string workflowFile = FeaturesFile, int number = 41)
         {
-            const int Number = 41;
             await Seed(context => context.Add(new Team
             {
-                Id = Number,
-                Name = "Checkout",
+                Id = number,
+                Name = $"Checkout {number}",
                 WorkTrackingSystemConnectionId = connection,
                 DataRetrievalValue = workflowFile,
                 WorkItemTypes = [],
@@ -99,7 +101,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
                 DoingStates = ["Implementation", "Verification"],
                 DoneStates = ["Done"],
             }));
-            return Number;
+            return number;
         }
 
         protected async Task GivenTheUnitWasRefreshed(int unit)
@@ -119,6 +121,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         // --- When ---
 
         protected Task<string> WhenTheTrackersAreAsked() => WhenAsked(Alex, TrackersQuestion);
+
+        /// <summary>What the form of a unit asks: every workflow file of the repository, and what the chosen one fills in.</summary>
+        protected async Task<(string Answer, JsonNode? Read)> WhenAWorkflowFileIsChosen(int connection, string file = FeaturesFile)
+        {
+            var answer = await WhenAsked(Alex, BoardsQuestion, new Dictionary<string, object?> { ["id"] = connection, ["board"] = file });
+            return (answer, JsonNode.Parse(answer)?["data"]?["connection"]);
+        }
 
         protected async Task<Verdict> WhenANewConnectionIsChecked(WayIn way, string address, string branch = "", string token = "")
             => VerdictIn(await WhenAsked(Alex, CheckConnection, TheConnection(new() { ["tracker"] = TheTracker, ["signInMethod"] = way.Key, ["options"] = way.FilledIn(address, branch, token) })));

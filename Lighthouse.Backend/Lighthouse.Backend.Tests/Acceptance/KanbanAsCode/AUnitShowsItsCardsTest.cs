@@ -1,4 +1,4 @@
-using System.Text.Json.Nodes;
+using Lighthouse.Backend.Models;
 
 namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 {
@@ -10,9 +10,6 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
     [TestFixture]
     public class AUnitShowsItsCardsTest : CardRepositoriesAtThePortTest
     {
-        private const string BoardsQuestion =
-            "query Boards($id: Int!, $board: String!) { connection(id: $id) { boards { boards { id name } refusal { message } } board(id: $board) { board { dataRetrievalValue workItemTypes toDoStates doingStates doneStates } refusal { message } } } }";
-
         private const string ExportStarted = "LH1-1 | Export a report | bug | Implementation (Doing) | started 2026-09-21 12:30 | closed - | parent EP-7 | tags reports;pdf";
 
         private const string SearchDone = "LH1-2 | Search by name | Card | Done (Done) | started 2026-09-08 09:00 | closed 2026-09-15 16:00 | parent - | tags -";
@@ -35,6 +32,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         {
             TheHostRefuses,
             TheWorkflowFileIsGone,
+            TheUnitNamesAFileThatIsNoMarkdown,
             TheWorkflowFileIsBroken,
             TheCardsFolderIsGone,
         }
@@ -68,9 +66,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         {
             var connection = await GivenAConnectionTo(repository);
 
-            var answer = await WhenAsked(Alex, BoardsQuestion, new Dictionary<string, object?> { ["id"] = connection, ["board"] = FeaturesFile });
+            var (answer, read) = await WhenAWorkflowFileIsChosen(connection);
 
-            var read = JsonNode.Parse(answer)?["data"]?["connection"];
             var offered = read?["boards"]?["boards"]?.AsArray().Select(board => $"{board!["id"]} = {board["name"]}") ?? [answer];
             using var _ = Assert.EnterMultipleScope();
             Assert.That(offered, Is.EquivalentTo(BothWorkflowFiles),
@@ -113,13 +110,14 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
         [TestCase(WhatHappens.TheHostRefuses, "The repository was not found, or the token has no access to it.")]
         [TestCase(WhatHappens.TheWorkflowFileIsGone, "There is no file features/workflow.md on the default branch of this repository.")]
+        [TestCase(WhatHappens.TheUnitNamesAFileThatIsNoMarkdown, "src/app.cs is not a workflow file. A workflow file is called workflow.md, and its header has `key` and `states`.")]
         [TestCase(WhatHappens.TheWorkflowFileIsBroken, "features/workflow.md cannot be used: state 'next' has no category.")]
         [TestCase(WhatHappens.TheCardsFolderIsGone, "No cards were found in 'features/cards', the folder named in features/workflow.md.")]
         public async Task A_refresh_that_cannot_read_the_repository_as_a_whole_fails_and_changes_no_item(WhatHappens happens, string reason)
         {
             var unit = await GivenAUnitReading(await GivenAConnectionTo(repository));
             await GivenTheUnitWasRefreshed(unit);
-            GivenThisHappens(happens);
+            await GivenThisHappens(happens, unit);
 
             var refresh = await WhenTheUnitIsRefreshed(unit);
 
@@ -148,7 +146,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
                 "WHAT: one card with a mistake changed the wrong items. WHY: a typing error must not delete an item with its history, nor stop the other cards. HOW: keep the item of a card that cannot be read, and remove nothing while the ID of any card is not known.");
         }
 
-        private void GivenThisHappens(WhatHappens happens)
+        private async Task GivenThisHappens(WhatHappens happens, int unit)
         {
             switch (happens)
             {
@@ -157,6 +155,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
                     break;
                 case WhatHappens.TheWorkflowFileIsGone:
                     repository.Remove(FeaturesFile);
+                    break;
+                case WhatHappens.TheUnitNamesAFileThatIsNoMarkdown:
+                    await Seed(context => context.Set<Team>().Single(one => one.Id == unit).DataRetrievalValue = "src/app.cs");
                     break;
                 case WhatHappens.TheWorkflowFileIsBroken:
                     repository.Commit(FeaturesFile, CardRepository.FeaturesWorkflow.Replace("name: Next, category: todo", "name: Next", StringComparison.Ordinal));
