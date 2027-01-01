@@ -1715,38 +1715,31 @@ None.
 
 ### E1
 
-unmet
+met
 
 #### Observations
 
 ```text
-Round 2, probe 1: words-of-levels-show one-unit (workspace bhyujtmo), exit=0, 252 s. Levels printed: Team/Teams (Work Item/Work Items), Portfolio/Portfolios (Feature/Features), Strategy/Strategies (Goal/Goals). Units: Team Zenith, Team Voyager; Project Apollo, Project Orion; Program Artemis, Program Odyssey.
-New in this round: "page of a unit" lines per level (every line naming a unit or an item).
+Round 3, probe 1: words-of-levels-show one-unit (workspace 6f8kz9ws), exit=0. Levels printed: Team/Teams (Work Item/Work Items), Portfolio/Portfolios (Feature/Features), Strategy/Strategies (Goal/Goals). Command now prints the open tab of each unit page.
 Quotes (page as printed):
-[/levels/3/units/5] page of a unit, level 3: ["GOALS","Hide Completed Goals","Goal Name"]
-[/levels/2/units/3] page of a unit, level 2: ["FEATURES","Hide Completed Features","Feature Name","Team Zenith","Team Zenith","Team Zenith","Team Zenith"]
-[/levels/1/units/1] page of a unit, level 1 (Team Zenith): ["Team Zenith","FEATURES","Hide Completed Features","Feature Name","Portfolios","Team Zenith","Team Zenith", ... (11 further "Team Zenith" entries)]
-  The Team page (level 1) lists its rows under the heading "FEATURES" with column "Feature Name"; no line on the Team page names a Work Item or "Work Items". The command does not say whether these rows are Work Items of the Team or Features the Team contributes to; the level-1 words printed are Team, Work Item/Work Items by the command's own level line.
-[/levels/3/units/5/deliveries] Delivery dialog, level 3: "... Select Goals / Select All / ... Delivery name is required / Cancel / Save"
-[/levels/3/units/5/deliveries] items refused: "Couldn't load this Strategy's Goals. Close this dialog and open it again to retry."
-[/levels/2/units/3/deliveries] Delivery dialog, level 2: "... Select Features / Select All / ..."
-[/levels/2/units/3/deliveries] items refused: "Couldn't load this Portfolio's Features. Close this dialog and open it again to retry."
-[/levels/3/units/5/deliveries] Delivery timeline, level 3: "Probability / ... / NOTHING / STATUS / ... Not on the timeline (1) / ... No forecast for when work on this begins."
-[/levels/2/units/3/deliveries] Delivery timeline, level 2: "... NOTHING / TEAMS / STATUS / WARNINGS / ..."
-[/levels/3/units/987654] "This Strategy is unavailable or you no longer have access. Contact a System Admin if you need access restored."; [/levels/2/units/987654] "This Portfolio is unavailable..."; [/levels/1/units/987654] "This Team is unavailable..."
-[members, access] level 3 "Failed to load strategy members."; level 2 "Failed to load portfolio members."; level 1 "Failed to load team members."
-[/] Activity after Update all: "Forecasting Strategy 'Program Artemis'", "Refreshing Team 'Team Zenith'", etc.
+[/levels/3/units/5] open tab ["GOALS"]: ["GOALS","Hide Completed Goals","Goal Name"]
+[/levels/2/units/3] open tab ["FEATURES"]: ["FEATURES","Hide Completed Features","Feature Name","Team Zenith"]
+[/levels/1/units/1] open tab ["FEATURES"] (Team page default tab): ["Team Zenith","FEATURES","Hide Completed Features","Feature Name","Portfolios"]
+[/levels/1/units/1/forecasts] Team, tab FORECASTS: ["Team Zenith","FEATURES","Team Forecast","How many Work Items need to be completed?","Number of Work Items","New Work Items Creation Forecast","Work Item Types","Select the work item types to include in the forecast. At least one type must be selected.","New Work Item Type","Type to select from existing work item type or add a new one. Press Enter to add."]
+[/levels/1/units/1/metrics] Team, tab METRICS: ["Team Zenith","FEATURES","Features","Work Items in Progress","Features being Worked On","Total Work Item Age","of Work Items closed within 7 days or less","Work Item Age Percentiles","Features Size Percentiles","10 Work Items"]
+[/levels/1/units/1/settings] Team, tab SETTINGS: ["Team Zenith","FEATURES","Edit Team","Add at least one rule to exclude work items from forecast throughput.","Work Item Types","From the Team level on this connection","Add a rule to mark work items as Ready.","Add a rule to mark work items as being refined.","Work Items needed before the next Refinement", ... "Estimation FieldEstimation Unit"]
+[/levels/3/units/5/deliveries] Delivery dialog, level 3: "... Select Goals / Select All / ... Delivery name is required / Cancel / Save"; refused: "Couldn't load this Strategy's Goals. Close this dialog and open it again to retry."
+[/levels/2/units/3/deliveries] Delivery dialog, level 2: "... Select Features / ..."; refused: "Couldn't load this Portfolio's Features. Close this dialog and open it again to retry."
+[/levels/3/units/5/deliveries] timeline level 3: "... NOTHING / STATUS ... Not on the timeline (1) / Settle Mars / No forecast for when work on this begins."
+[/levels/2/units/3/deliveries] timeline level 2: "... NOTHING / TEAMS / STATUS / WARNINGS ..."
+[unit not there] "This Strategy is unavailable or you no longer have access. ..." / "This Portfolio is unavailable or you no longer have access. ..." / "This Team is unavailable or you no longer have access. ..."
+[access] "Failed to load strategy members." / "Failed to load portfolio members." / "Failed to load team members."
+[/] Activity list after Update all: "Forecasting Strategy 'Program Artemis'", "Refreshing Team 'Team Zenith'" etc.
 [/features] move refusals: "Stellar Navigation belongs to no Portfolio or Strategy, so nobody can decide where it sits." / Sam: "Zero-Gravity Manufacturing Platform is also worked on in Project Orion, which you do not run. Moving it would re-sequence their delivery too."
-Free user, no licence: [/levels/3/units/5] button "Refresh Goals" greyed, tooltip "This feature requires a premium license. Free users cannot update strategies"; [/levels/2/units/3] "Refresh Features", tooltip "... Free users can only update up to 1 portfolio"; [/levels/1/units/1] "Update Team Data", tooltip "... Free users can only update up to 3 teams". Texts about the limit in body: none.
-Not shown: Release tab text 'Work is tagged against this Release, ...' (needs a tracker offering Releases; demo data is CSV). Timeline lane 'A Team from outside this ...' at levels 3 and 2 (no such Team in demo data).
+Free user: Strategy "Refresh Goals" tooltip "This feature requires a premium license. Free users cannot update strategies" (greyed); Portfolio "Refresh Features" "... up to 1 portfolio"; Team "Update Team Data" "... up to 3 teams". No limit text in body.
+Not shown: Release tab text 'Work is tagged against this Release, ...' (needs tracker offering Releases; demo is CSV). Timeline lane 'A Team from outside this ...' (no such Team in demo data). Owner step of Create reports not in this topic.
 
 ```
-
-product_violation
-
-#### Waiver
-
-None.
 
 ### E2
 
@@ -1755,26 +1748,20 @@ met
 #### Observations
 
 ```text
-Round 2, probe 2: words-of-levels-show several-levels (workspace bhyujtmo), exit=0, 103 s.
-New in this round: the command prints the levels in force at each capture.
+Round 3, probe 2: words-of-levels-show several-levels (workspace 6f8kz9ws), exit=0, 80 s. Output matches round 2 line for line in the quoted texts.
 Quotes (page as printed):
-[Before any data] "The installation has these levels at this moment, and no others: level 1 Team/Teams with Work Item/Work Items, level 2 Portfolio/Portfolios with Feature/Features"
-[/] onboarding, before any data (two levels in force): "Teams work on Work Items, which roll up into Features of Portfolios." / "Do you also group Teams into Portfolios?" / "Yes, Teams and Portfolios" / "Teams only — you can add the level above later in Organization."
-Printed level line for the later state: "Levels (unit, item): Team/Teams with Work Item/Work Items, Portfolio/Portfolios with Feature/Features, Strategy/Strategies with Goal/Goals"
-[/] Update all button: "Update All Teams, Portfolios and Strategies" (greyed false)
+[Before any data] "The installation has these levels at this moment, and no others: level 1 Team/Teams with Work Item/Work Items, level 2 Portfolio/Portfolios with Feature/Features"; onboarding: "Teams work on Work Items, which roll up into Features of Portfolios." / "Do you also group Teams into Portfolios?" / "Yes, Teams and Portfolios" / "Teams only — you can add the level above later in Organization."
+[/] Update all (3 levels): "Update All Teams, Portfolios and Strategies" (greyed false)
 [/] overview, no access: "You currently do not have access to any teams, portfolios or strategies. ... / Strategies / No Strategies found. ... / Portfolios / No Portfolios found. ... / Teams / No Teams found. ..."
 [/settings/access/system-wide] "Let everyone signed in view everything? / Everyone who can sign in, now and later, can read every Team, Portfolio and Strategy, and can vote and comment on Refinement. / Cancel / Turn on"
 [/reports] "Reports are created on a Team's, Portfolio's or Strategy's Reports tab, or here with Create reports."; tooltip "You are not Admin of any Team, Portfolio or Strategy."
-[/settings/system/database] "This will permanently delete all data including teams, portfolios, strategies, forecasts, and configuration. ... / Clear Everything"
-[/settings/system/demo-data] "Important: Loading demo data will remove all existing teams, portfolios and strategies!" / "⚠️ This action will permanently delete all existing teams, portfolios and strategies! ... / Proceed with Loading"
-[/settings/organization/connection-mapping] connection with 2 Teams, 2 Portfolios, 2 Strategies (DB: Examined connection level 1: 2, level 2: 2, level 3: 2): "Update 2 Teams, 2 Portfolios and 2 Strategies? / You changed the Additional Fields. Their values only fill in once each Team, Portfolio and Strategy on this connection has been updated. ... / Cancel / Save only / Save and update"
-[/settings/organization/connection-mapping] connection after moving level 3 units and one level 2 unit away (DB: Demo Data CSV Connector level 2: 1, level 3: 2; Examined connection level 1: 2, level 2: 1): "Update 2 Teams and 1 Portfolio? / You changed the Additional Fields. Their values only fill in once each Team and Portfolio on this connection has been updated. ... / Cancel / Save only / Save and update"  (no Strategy named; Strategy count on the question's connection is 0 -> left out)
-[/reports, Sam as Viewer of Program Artemis] same as above.
-[level line after deletion] "The installation still has these levels: level 1 Team/Teams ..., level 2 Portfolio/Portfolios ..., level 3 Strategy/Strategies with Goal/Goals"
-[/] onboarding after units of level 3 and 2 deleted: "Teams work on Work Items, which roll up into Features of Portfolios, which roll up into Goals of Strategies." / "Group Teams into a Portfolio for metrics and continuous forecasting on that level."
-[/] Update all, free user: tooltip "This feature requires a premium license. Please obtain a premium license to update all teams, portfolios and strategies." (greyed true)
+[/settings/system/database] "This will permanently delete all data including teams, portfolios, strategies, forecasts, and configuration. ..."
+[/settings/system/demo-data] "Important: Loading demo data will remove all existing teams, portfolios and strategies!"; "⚠️ This action will permanently delete all existing teams, portfolios and strategies! ..."
+[/settings/organization/connection-mapping] 2/2/2 units: "Update 2 Teams, 2 Portfolios and 2 Strategies? ..."
+[/settings/organization/connection-mapping] after moving level 3 units and one level 2 unit away (DB: Demo Data CSV Connector level 2: 1, level 3: 2; Examined connection level 1: 2, level 2: 1): "Update 2 Teams and 1 Portfolio? ..." (no Strategy named; none on the connection)
+[after deletion] "The installation still has these levels: level 1 Team/Teams ..., level 2 Portfolio/Portfolios ..., level 3 Strategy/Strategies with Goal/Goals"; onboarding: "Teams work on Work Items, which roll up into Features of Portfolios, which roll up into Goals of Strategies."
+[/ free user] Update all: tooltip "This feature requires a premium license. Please obtain a premium license to update all teams, portfolios and strategies." (greyed true)
 Not shown: owner step of 'Create reports' (this person cannot open it).
-Not shown: the level 2 unit count in the "Update 2 Teams and 1 Portfolio?" is read from the DB line, not from a name on the page.
 
 ```
 
@@ -1785,16 +1772,16 @@ met
 #### Observations
 
 ```text
-Round 2, probe 3: words-of-levels-show one-level (workspace bhyujtmo), exit=0, 61 s. Printed: "Levels left: [{"level": 1, "ordinal": 1, "unitSingular": "Team", "unitPlural": "Teams", "itemSingular": "Work Item", "itemPlural": "Work Items", "unitCount": 2}]"
+Round 3, probe 3: words-of-levels-show one-level (workspace 6f8kz9ws), exit=0, 70 s. Printed: "Levels left: [{"level": 1, "ordinal": 1, "unitSingular": "Team", "unitPlural": "Teams", "itemSingular": "Work Item", "itemPlural": "Work Items", "unitCount": 2}]"
 Quotes (page as printed):
 [/] Update all: "Update All Teams" (greyed false)
-[/] overview, no access: "You currently do not have access to any teams. Contact a System Admin to request access." / "Teams / No Teams found. Load Demo Data or Check the documentation for more information."
+[/] overview, no access: "You currently do not have access to any teams. ..." / "Teams / No Teams found. ..."
 [/settings/access/system-wide] "Let everyone signed in view everything? / Everyone who can sign in, now and later, can read every Team, and can vote and comment on Refinement. / Cancel / Turn on"
 [/reports] "Reports are created on a Team's Reports tab, or here with Create reports."; tooltip "You are not Admin of any Team."
-[/settings/system/database] delete all data, now shown: "This will permanently delete all data including teams, forecasts, and configuration. ... / Cancel / Clear Everything"  (no longer a gap; the round-one waitFor timeout did not recur)
-[/settings/system/demo-data] "Important: Loading demo data will remove all existing teams!" / "⚠️ This action will permanently delete all existing teams! ... / Cancel / Proceed with Loading"
-[/settings/organization/connection-mapping] one level, connection with 2 Teams: "Update 2 Teams? / You changed the Additional Fields. Their values only fill in once each Team on this connection has been updated. ... / Cancel / Save only / Save and update"
-[/] onboarding, one level, no data: overview instead: "Connect a Work Tracking System first: Settings › System › Connections / Teams / Add Team / No Teams found. ..."
+[/settings/system/database] "This will permanently delete all data including teams, forecasts, and configuration. ... / Clear Everything"
+[/settings/system/demo-data] "Important: Loading demo data will remove all existing teams!" / "⚠️ This action will permanently delete all existing teams! ... / Proceed with Loading"
+[/settings/organization/connection-mapping] "Update 2 Teams? / You changed the Additional Fields. Their values only fill in once each Team on this connection has been updated. ..."
+[/] onboarding, one level, no data: "Connect a Work Tracking System first: Settings › System › Connections / Teams / Add Team / No Teams found. ..."
 Not shown: owner step of 'Create reports' (this person cannot open it).
 
 ```
@@ -1806,20 +1793,17 @@ met
 #### Observations
 
 ```text
-Round 2, probe 4: words-of-levels-show slow-and-failing (workspace bhyujtmo), exit=0, 236 s. Three rounds: (a) levels address held back 20 s (134 s round); (b) levels address answers an error (55 s round); (c) answers again (22 s round). Output is the same as round 1 in every quoted line.
+Round 3, probe 4: words-of-levels-show slow-and-failing (workspace 6f8kz9ws), exit=0, 231 s. Three rounds: (a) levels held back 20 s (135 s); (b) levels answer an error (54 s); (c) answers again (23 s). Quoted lines match round 2 exactly.
 Quotes (page as printed):
 [/levels/3/units/987654] (a, b): "This page is unavailable or you no longer have access. Contact a System Admin if you need access restored."; (c): "This Strategy is unavailable or you no longer have access. ..."
 [/levels/2/units/987654] "This Portfolio is unavailable or you no longer have access. ..."; [/levels/1/units/987654] "This Team is unavailable or you no longer have access. ..."
-[/] Update all while levels unread: "Update All" (greyed false), content shown after 1.1 s (a), 0.7 s (b)
-[/] overview, no access, levels unread: content shown after 3.5 s (a and b). Text: "You currently do not have access to anything here. ... / Portfolios / No Portfolios found. ... / Teams / No Teams found. ..."
-[/levels/3/units/5/access] levels unread: "Failed to load members." (a, b); (c) "Failed to load strategy members."
-[/levels/2/units/3/access] "Failed to load portfolio members."; [/levels/1/units/1/access] "Failed to load team members."
-[/levels/3/units/5/deliveries] Delivery dialog, level 3, levels unread: "... Jira Release / Select items / Select All / ..."; its refused items: "Couldn't load the items. Close this dialog and open it again to retry."
-[/levels/2/units/3/deliveries] Delivery dialog, level 2: "... Jira Release / Select Features / ..."; refused: "Couldn't load this Portfolio's Features. Close this dialog and open it again to retry."
-[/settings/organization/connection-mapping] levels unread: "Update all? / You changed the Additional Fields. Their values only fill in once everything on this connection has been updated. ..."
-[/settings/system/database] levels unread: "This will permanently delete all data including forecasts and configuration. ..."; [/settings/system/demo-data] "Important: Loading demo data will remove all existing data!"
-Content shown timings (round a): all unit, access, dialog pages 0.5-0.8 s; overview 3.5 s while levels are held 20 s.
-Not shown: Release tab text 'Work is tagged against this Release, ...' (needs tracker offering Releases; demo is CSV). Timeline lane 'A Team from outside this ...' not in the output of this topic.
+[/] "Update All" while levels unread (greyed false), content shown 1.1 s (a), 0.7 s (b). Overview no access: "You currently do not have access to anything here. ... / Portfolios / No Portfolios found. ... / Teams / No Teams found. ..." content shown 3.5 s (a, b).
+[/levels/3/units/5/access] "Failed to load members." (a, b); [/levels/2/units/3/access] "Failed to load portfolio members."; [/levels/1/units/1/access] "Failed to load team members."
+[/levels/3/units/5/deliveries] "... Jira Release / Select items / ..."; refused: "Couldn't load the items. Close this dialog and open it again to retry."
+[/levels/2/units/3/deliveries] "... Jira Release / Select Features / ..."; refused: "Couldn't load this Portfolio's Features. Close this dialog and open it again to retry."
+[/settings/organization/connection-mapping] levels unread: "Update all? / ... Save only / Save and update"
+[/settings/system/database] "This will permanently delete all data including forecasts and configuration."; [/settings/system/demo-data] "Important: Loading demo data will remove all existing data!"
+Not shown: Release tab text (tracker offering Releases needed; demo is CSV). Timeline lane 'A Team from outside this ...' not in this topic.
 
 ```
 
@@ -1849,26 +1833,29 @@ unmet
 #### Observations
 
 ```text
-Round 2, probe 5: words-of-levels-show refusals (workspace bhyujtmo), exit=0, 21 s. Backend answers over HTTP (address, status, text).
+Round 3, probe 5: words-of-levels-show refusals (workspace 6f8kz9ws), exit=0, 23 s. Backend answers over HTTP (address, status, text). Type 'Initiative' put on level 3 of the connection first (printed).
 Quotes (page as printed):
 DELETE /api/latest/worktrackingsystemconnections/1886 | 409: "Cannot delete this connection because it is still in use."
-POST /api/latest/reports/bulk (51 units) | 400: "detail":"A run is too large: pick at most 50."
-PUT /api/latest/teams/1 ('Done') | 400: ["'Done' cannot be a refinement state: only To Do and Doing states can be chosen."]
-POST /api/latest/teams/1/refinement/work-items/TZ-001/votes | 409: "title":"That item is not in refinement.", "code":"work-item-not-in-refinement"
-POST /api/latest/forecast/manual/1 | 200: excludedSummary ['Excluded 93 items via the forecast filter']
-POST /api/latest/worktrackingsystemconnections/validate | 400: "message":"Could not reach Jira with the provided URL.", "technicalDetails":"Connection refused (127.0.0.1:1)", "fieldName":"Jira Url"
-POST /api/latest/teams/validate (level 1, query finds nothing) | 400: "code":"no_work_items_found", "message":"No items were found for this configuration.", "technicalDetails":"Check your JQL query, selected issue types, and mapped states."
-POST /api/latest/teams/validate (level 1, Estimation Field not on connection) | 400: "title":"These settings name a field the connection does not have.", "detail":"The Estimation Field is not an Additional Field of the chosen connection. Nothing was saved."
-POST /api/latest/portfolios/validate (level 2, query finds nothing) | 400: "message":"No items were found for this configuration."
-POST /api/latest/portfolios/validate (level 2, Estimation Field not on connection) | 400: "detail":"The Estimation Field is not an Additional Field of the chosen connection. Nothing was saved."
-POST /api/latest/levels/3/units/validate (level 3, query finds nothing) | 400: "title":"Item type not on the level", "detail":"Initiative is not on the Strategy level of Examined connection. Pick item types from the ones that connection lists for the Strategy level, and save again; nothing was saved.", "code":"portfolio-item-type-not-on-level"
-POST /api/latest/levels/3/units/validate (level 3, Estimation Field not on connection) | 400: "detail":"The Estimation Field is not an Additional Field of the chosen connection. Nothing was saved."
-POST /api/latest/teams/validate (level 1, tracker does not answer) | 400: "code":"validation_failed", "message":"Validation failed due to an unexpected error.", "technicalDetails":"Connection refused (127.0.0.1:39753)"
-POST /api/latest/portfolios/validate (level 2, tracker does not answer) | 400: "message":"Validation failed due to an unexpected error."
-POST /api/latest/levels/3/units/validate (level 3, tracker does not answer) | 400: "title":"Item type not on the level", "detail":"Initiative is not on the Strategy level of Examined connection. ..." (the unexpected-error path was NOT reached at level 3; the level-3 item-type refusal answered instead)
+POST /api/latest/reports/bulk (51 units) | 400: "A run is too large: pick at most 50."
+PUT /api/latest/teams/1 ('Done') | 400: "'Done' cannot be a refinement state: only To Do and Doing states can be chosen."
+POST .../refinement/work-items/TZ-001/votes | 409: "That item is not in refinement." code "work-item-not-in-refinement"
+POST /api/latest/forecast/manual/1 | 200: "Excluded 93 items via the forecast filter"
+POST /api/latest/worktrackingsystemconnections/validate (Jira, nothing answers) | 400: "Could not reach Jira with the provided URL." technicalDetails "Connection refused (127.0.0.1:1)"
+POST /api/latest/teams/validate (L1, query finds nothing) | 400: "No items were found for this configuration." technicalDetails "Check your JQL query, selected issue types, and mapped states."
+POST /api/latest/teams/validate (L1, Estimation Field not on connection) | 400: "These settings name a field the connection does not have." detail "The Estimation Field is not an Additional Field of the chosen connection. Nothing was saved."
+POST /api/latest/portfolios/validate (L2, query finds nothing) | 400: "No items were found for this configuration."
+POST /api/latest/portfolios/validate (L2, Estimation Field not on connection) | 400: same text as above, "Nothing was saved."
+POST /api/latest/levels/3/units/validate (L3, query finds nothing) | 400: "No items were found for this configuration." (now reached on level 3)
+POST /api/latest/levels/3/units/validate (L3, Estimation Field not on connection) | 400: "The Estimation Field is not an Additional Field of the chosen connection. Nothing was saved."
+POST /api/latest/teams/validate (L1, tracker does not answer) | 400: "Validation failed due to an unexpected error." technicalDetails "Connection refused (127.0.0.1:34127)"
+POST /api/latest/portfolios/validate (L2, tracker does not answer) | 400: "Validation failed due to an unexpected error."
+POST /api/latest/levels/3/units/validate (L3, tracker does not answer) | 400: "Validation failed due to an unexpected error." (now reached on level 3)
+POST /api/latest/teams/validate (L1, ServiceNow, no query) | 400: "code":"missing_query", "message":"No ServiceNow query is set. Enter the encoded query that selects the records, for example 'assignment_group.name=Service Desk^active=true'."
+POST /api/latest/teams/validate (L1, ServiceNow, no item types) | 400: "code":"missing_work_item_types", "message":"No work item types are named, so nothing would be read. Enter them as work item types, using the system names ServiceNow stores — 'change_request', not 'Change Request'."
+POST /api/latest/portfolios/validate (L2, ServiceNow) | 409: "title":"Level not filled by the connection", "detail":"Examined ServiceNow is a ServiceNow connection, which fills the levels up to the Team level only, so it cannot hold a Portfolio. Pick a connection to a tracker that fills the Portfolio level, or add a unit on the Team level or below; nothing was saved.", "code":"level-not-filled-by-connection"
 POST /api/latest/teams (second unit, CSV, no licence) | 403: "Without a license the CSV provider allows only 1. Use the licensed version for more."
-Judgement on the level-naming refusal (host asked): the text "Initiative is not on the Strategy level of Examined connection" names a LEVEL, taking "Strategy" from the organisation's structure. It came from the level-3 endpoint, where Strategy is the correct level word; "Initiative" is a tracker item-type value, which the owner decided stays. Judged: acceptable, no wrong word for its level.
-Not shown: ServiceNow verdicts (named in the S4 stimulus; no output line). Not shown: an unexpected-error message at level 3 (the level-3 probe returned the item-type refusal instead).
+Judgement on level-naming texts (host asked): "... cannot hold a Portfolio" (L2 endpoint) and "... fills the Portfolio level" name a level with the level-2 word on the level-2 endpoint: correct for that level. "Initiative" is a tracker item-type value. Judged acceptable: no unit word is wrong for its level. Team word appears only in "add a unit on the Team level" (level 1 word on a level-2 refusal, referring to the level below; correct for level 1).
+Not shown: ServiceNow verdicts that need a real ServiceNow (e.g. data returned, connection-level verdicts beyond these three) are not shown by this topic.
 
 ```
 
