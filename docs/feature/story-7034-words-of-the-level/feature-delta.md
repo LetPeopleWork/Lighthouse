@@ -396,3 +396,6 @@ Rigor `standard` for all five slices: Sonnet writes, Haiku reviews and examines.
   details, where it is Linear's own word (D6).
 - EXAMINE, second round: "FEATURES" on a Team's page was taken for a wrong item word. It is right: a Team's first tab lists the Features the Team
   works on (`docs/teams/detail.md`). The examine command names the open tab now and shows the tabs with the Team's own Work Items.
+- EXAMINE, third and last round (2027-01-01): five expectations are met. E6 (no backend message shows a unit word) stays an observation gap, because
+  the answers that need a real ServiceNow or another live tracker cannot be shown. **Waived by the maintainer on 2027-01-01**; the backend tests
+  cover the messages they trigger.

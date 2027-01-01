@@ -1705,7 +1705,23 @@ None.
 
 ### Waivers
 
-None.
+#### E6
+
+```text
+Benjamin Huser-Berta (maintainer)
+```
+
+```text
+2027-01-01T15:53:02Z
+```
+
+```text
+Waived by the maintainer on 2027-01-01 after the third and last examination: the answers that need a real ServiceNow or another live tracker cannot be shown by the examine command. No examination showed this row failing on the final version.
+```
+
+```text
+The backend tests cover the messages they trigger, including the refused settings and the ServiceNow query refusals. A rare message that no test triggers could still be missed.
+```
 
 ## Charter
 

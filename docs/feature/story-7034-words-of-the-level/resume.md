@@ -1,12 +1,13 @@
 # Resume notes: Story 7034
 
-Written on 2026-12-31. The worktree of that day is gone; everything needed is in this folder and on `main`.
+Written on 2026-12-31, updated on 2027-01-01.
 
 ## Where it stands
 
-- S1 and S2 are on `main`. S3, S4 and S5 are open.
-- Start again with `/afk story-7034-words-of-the-level`, at "DELIVER S3".
-- `nwdes` runs from the top of the checkout, without a lane. S3 to S5 have no oracle yet.
+- All five slices are built, reviewed and mutation tested. The whole-candidate review accepted the candidate, and the EXAMINE ended with one waived
+  observation gap (E6).
+- S1 to S4 were pushed one by one. S5 and the later corrections go out in one last push.
+- Open after that push: the finalize checklist, on the maintainer's word.
 
 ## Answers the maintainer gave for this run
 
@@ -18,18 +19,6 @@ Written on 2026-12-31. The worktree of that day is gone; everything needed is in
 | Priority of other sessions | none, first come |
 | Rigor | `standard`: Sonnet designs and builds, Haiku reviews and examines |
 | Story in ADO | 7034 stays Active until the last slice is pushed, then Resolved; Closed on green CI |
-
-## Open slices
-
-| Slice | Oracle to write | Files |
-|---|---|---|
-| S3 | `src/pages/Overview/TextsAboutEveryLevel.test.tsx` | "7. Slices" in `feature-delta.md`; also `OverviewDashboard.tsx`, which waits for the levels against D8 |
-| S4 | `Lighthouse.Backend.Tests/Acceptance/WordsOfTheLevel/RefusalsNameNoUnitTest.cs` | "7. Slices"; search the connectors and `API` for backend texts again first |
-| S5 | `src/components/Common/Connection/UpdateQuestionPerLevel.test.tsx`, support `Acceptance/ConnectionsOverGraphQl/ConnectionUsagePerLevelOverGraphQlTest.cs` | "7. Slices"; GraphQL `ConnectionUsage.levels { level unitCount }`, `schema.graphql` written again |
-
-After S5: refactor pass, whole-candidate review, an examine command declared in `.nwave/examine.json` (built beside the last slice, on the E2E page
-objects), EXAMINE, mutation testing on files changed since their slice's run, then hold with the list under "For the hold" and "Host decisions while
-building". Update `docs/product/architecture/brief.md` ("Frontend word rule", still marked as designed only) and `ARCHITECTURE.md` section 12.
 
 ## Approved oracle files
 
@@ -59,3 +48,8 @@ They stay byte for byte as approved until the whole-candidate review has closed:
 - Mutation testing: `mutation/results.md` names the configs. The Vitest copies go into `Lighthouse.Frontend/` before a run.
 - `src/levelNumberPlaces.enforcement.test.ts` lists every file that may name the level right above the leaf units. A changed-files run does not pick
   it up, so run it whenever a slice uses `LEVEL_ABOVE_THE_LEAF_UNITS`.
+- Review evidence counts only when it names its commit: run every check on a clean tree and print the commit into the log. Commit a failing test on
+  its own before the fix, so that its red run has a commit too.
+- A test file added after the oracle's approval is named as an extend target of the slice, never as a new support: that changes the approval.
+- The examine command prints which tab of a page is open. Without it the examiner took a Team's list of Features for a wrong word.
+- Let the examine command show as many refusals as it can. Doing so found three wrong texts that no search of the code had found.

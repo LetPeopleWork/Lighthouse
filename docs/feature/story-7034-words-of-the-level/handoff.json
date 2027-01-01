@@ -754,7 +754,7 @@
 "counters": {
 "D": 4,
 "E": 6,
-"F": 295,
+"F": 299,
 "K": 6,
 "L": 1,
 "P": 5,
@@ -2029,7 +2029,15 @@
 ],
 "text": "F85"
 }
-]
+],
+"waivers": {
+"E6": {
+"by": "F296",
+"coverage": "F299",
+"reason": "F298",
+"waived_at": "F297"
+}
+}
 },
 "facts": {
 "F1": "Each text uses the word of the level it speaks about. Where a text is about several levels, it is worded so that it holds for all of them. One entry point gives the words of a unit, and a check fails when code goes around it; the files that do so today are on a list that may only shrink.",
@@ -2199,6 +2207,10 @@
 "F293": "Owner question answered by public docs: docs/teams/detail.md says the Features tab lists features from the portfolios the team is involved in; Team Work Items show under Work Items on Forecasts, Metrics, Settings",
 "F294": "Judged met for E1; owner may reword E1 if its items means own Work Items only",
 "F295": "docs/teams/detail.md, section Features: 'all the features from the various portfolios the team is involved in'; probe one-unit page /levels/1/units/1 open tab FEATURES",
+"F296": "Benjamin Huser-Berta (maintainer)",
+"F297": "2027-01-01T15:53:02Z",
+"F298": "Waived by the maintainer on 2027-01-01 after the third and last examination: the answers that need a real ServiceNow or another live tracker cannot be shown by the examine command. No examination showed this row failing on the final version.",
+"F299": "The backend tests cover the messages they trigger, including the refused settings and the ServiceNow query refusals. A rare message that no test triggers could still be missed.",
 "F3": "A text about one unit names it, and its items, with the words of that unit's level, on every level.",
 "F30": "The frozen-levels notice and the trackers-to-add sentence read as before.",
 "F31": "The dialog gets no level today: UpperUnitDeliveryView hands it to DeliveryModals and on to DeliveryCreateModal, which takes unit and item words from useWords (the Team word of the timeline is the unit word of level 1). No TerminologyOverride wraps the Delivery view. With a higher level not read the dialog says \"Couldn't load the items.\".",
