@@ -15,13 +15,13 @@ export const removeBlockedBecause = (
 	picked: number,
 	permissionsFailed: boolean,
 	notAdmin: number,
-	everyUnit: UnitWordsOfEveryLevel | undefined,
+	everyUnit: UnitWordsOfEveryLevel,
 ): string => {
 	if (picked > MOST_PER_BULK_RUN) return TOO_MANY_PICKED;
 	if (permissionsFailed)
 		return "Your permissions couldn't be loaded. Reload the page to try again.";
 	if (notAdmin === 0) return "";
-	return `${notAdmin} of the ${picked} selected reports ${notAdmin === 1 ? "is" : "are"} on a ${everyUnit?.singularOr ?? "Unit"} you are not Admin of.`;
+	return `${notAdmin} of the ${picked} selected reports ${notAdmin === 1 ? "is" : "are"} on a ${everyUnit.singularOr} you are not Admin of.`;
 };
 
 /** Why Export PDF is held back, or "" when it is not; too many picked comes before picks no PDF can be made of. */

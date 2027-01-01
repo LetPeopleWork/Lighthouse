@@ -178,17 +178,10 @@ export interface UnitWordsOfEveryLevel {
 	};
 }
 
-/** None while the levels are not read, because no list of them would be known to be complete. */
-export const unitWordsOfEveryLevel = (
-	levels: readonly ILevel[] | undefined,
-): UnitWordsOfEveryLevel | undefined => {
-	if (levels === undefined) {
-		return undefined;
-	}
-	const upward = inOrdinalOrder(levels);
-	const singulars = upward.map((level) => level.unitSingular);
-	const plurals = upward.map((level) => level.unitPlural);
+const listsOf = (units: readonly LevelWords[]): UnitWordsOfEveryLevel => {
+	const plurals = units.map((unit) => unit.unitPlural);
 	const lowerCasePlurals = plurals.map((plural) => plural.toLowerCase());
+	const singulars = units.map((unit) => unit.unitSingular);
 	return {
 		plural: listedWithAnd(plurals),
 		singularOr: joinedWithOr(singulars),
@@ -201,3 +194,15 @@ export const unitWordsOfEveryLevel = (
 		},
 	};
 };
+
+/** None while the levels are not read, because no list of them would be known to be complete. */
+export const unitWordsOfEveryLevel = (
+	levels: readonly ILevel[] | undefined,
+): UnitWordsOfEveryLevel | undefined =>
+	levels === undefined ? undefined : listsOf(inOrdinalOrder(levels));
+
+/** The words of every level for a text that cannot leave the noun out. */
+export const unitNounOfEveryLevel = (
+	levels: readonly ILevel[] | undefined,
+): UnitWordsOfEveryLevel =>
+	unitWordsOfEveryLevel(levels) ?? listsOf([UNNAMED_UNIT_WORDS]);

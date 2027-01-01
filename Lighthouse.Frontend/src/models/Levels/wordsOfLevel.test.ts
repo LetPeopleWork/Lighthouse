@@ -3,6 +3,7 @@ import type { ILevel } from "./Level";
 import {
 	itemNounOfLevel,
 	itemWordsOfLevel,
+	unitNounOfEveryLevel,
 	unitNounOfLevel,
 	unitWordsOfEveryLevel,
 	unitWordsOfLevel,
@@ -54,6 +55,15 @@ describe("the unit words of every level", () => {
 
 	it("has none while the levels are not read", () => {
 		expect(unitWordsOfEveryLevel(undefined)).toBeUndefined();
+	});
+
+	it("says Unit where a text cannot leave the noun out and the levels are not read", () => {
+		expect(unitNounOfEveryLevel(undefined)).toMatchObject({
+			plural: "Units",
+			singularOr: "Unit",
+			possessiveOr: "Unit's",
+		});
+		expect(unitNounOfEveryLevel([CREW]).plural).toBe("Crews");
 	});
 });
 

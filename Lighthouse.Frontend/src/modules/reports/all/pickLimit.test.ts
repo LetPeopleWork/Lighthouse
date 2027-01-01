@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { unitWordsOfEveryLevel } from "../../../models/Levels/wordsOfLevel";
+import { unitNounOfEveryLevel } from "../../../models/Levels/wordsOfLevel";
 import {
 	exportBlockedBecause,
 	removeBlockedBecause,
@@ -14,7 +14,7 @@ const aLevel = (level: number, unitSingular: string) => ({
 	itemSingular: "Goal",
 	itemPlural: "Goals",
 });
-const everyUnit = unitWordsOfEveryLevel([
+const everyUnit = unitNounOfEveryLevel([
 	aLevel(1, "Crew"),
 	aLevel(2, "Programme"),
 ]);

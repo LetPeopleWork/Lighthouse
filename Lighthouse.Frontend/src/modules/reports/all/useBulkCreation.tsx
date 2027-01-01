@@ -34,7 +34,7 @@ export const useBulkCreation = (rbac: RbacState) => {
 	const [retrying, setRetrying] = useState(false);
 	const options = useReportCreationOptions(opening);
 	const { licenseStatus, status } = useLicenseRestrictions();
-	const { everyUnit } = useWords();
+	const { everyUnitNoun } = useWords();
 	const isPremium = licenseStatus?.canUsePremiumFeatures === true;
 	const lacksAdmin = !rbac.isLoading && !isAdminOfAny(rbac);
 	const open = () => {
@@ -59,7 +59,7 @@ export const useBulkCreation = (rbac: RbacState) => {
 	const button = (
 		<LicenseTooltip
 			canUseFeature={isPremium}
-			defaultTooltip={lacksAdmin ? notAdminOfAnyOwner(everyUnit) : ""}
+			defaultTooltip={lacksAdmin ? notAdminOfAnyOwner(everyUnitNoun) : ""}
 			checkStatus={licenseStatus ? "ready" : status}
 		>
 			<span>

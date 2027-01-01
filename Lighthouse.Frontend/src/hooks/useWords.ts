@@ -8,6 +8,7 @@ import {
 	leafItemWords,
 	leafUnitWords,
 	type UnitWordsOfEveryLevel,
+	unitNounOfEveryLevel,
 	unitNounOfLevel,
 	unitWordsOfEveryLevel,
 	unitWordsOfLevel,
@@ -28,6 +29,8 @@ export interface Words {
 	readonly leafUnit: LevelWords;
 	/** None while the levels are not read, so the text says what it shows then. */
 	readonly everyUnit: UnitWordsOfEveryLevel | undefined;
+	/** As `everyUnit`, with a neutral noun where that has none. */
+	readonly everyUnitNoun: UnitWordsOfEveryLevel;
 }
 
 /** The way to the words of a unit and of its items. */
@@ -46,6 +49,7 @@ export const useWords = (): Words => {
 			itemNoun: (level) => itemNounOfLevel(...asked(level), getTerm),
 			leafUnit: leafUnitWords(answer, getTerm),
 			everyUnit: unitWordsOfEveryLevel(answer),
+			everyUnitNoun: unitNounOfEveryLevel(answer),
 		};
 	}, [answer, getTerm]);
 };

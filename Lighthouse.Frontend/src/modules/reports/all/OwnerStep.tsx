@@ -35,9 +35,8 @@ const settingsPathOf = (owner: IReportCreationOwner): string =>
 	`${ownerPathOf(ownerOfReport(owner))}/settings`;
 
 /** Said wherever the reader has no unit to create a report on. */
-export const notAdminOfAnyOwner = (
-	everyUnit: UnitWordsOfEveryLevel | undefined,
-): string => `You are not Admin of any ${everyUnit?.singularOr ?? "Unit"}.`;
+export const notAdminOfAnyOwner = (everyUnit: UnitWordsOfEveryLevel): string =>
+	`You are not Admin of any ${everyUnit.singularOr}.`;
 
 /**
  * In a browser the owner's settings open in a new tab, so the wizard keeps what the reader has entered. The desktop
@@ -205,9 +204,9 @@ const OwnerStep: React.FC<Readonly<OwnerStepProps>> = ({
 	stepCount,
 	...list
 }) => {
-	const { everyUnit } = useWords();
+	const { everyUnitNoun } = useWords();
 	const noOwners = list.groups.length === 0;
-	const ownersName = everyUnit?.plural ?? "Units";
+	const ownersName = everyUnitNoun.plural;
 
 	return (
 		<Stack spacing={2}>
@@ -224,7 +223,7 @@ const OwnerStep: React.FC<Readonly<OwnerStepProps>> = ({
 				</Box>
 			)}
 			{ownersStatus === "ready" && noOwners && (
-				<Typography>{notAdminOfAnyOwner(everyUnit)}</Typography>
+				<Typography>{notAdminOfAnyOwner(everyUnitNoun)}</Typography>
 			)}
 			{ownersStatus === "ready" && !noOwners && <OwnerList {...list} />}
 		</Stack>

@@ -93,7 +93,7 @@ type RulesLoad = "loading" | "failed" | "loaded";
 
 const RbacSettings: React.FC = () => {
 	const { rbacService, authService } = useContext(ApiServiceContext);
-	const { everyUnit } = useWords();
+	const { everyUnitNoun } = useWords();
 	const reportUsage = useUsageDataReporter();
 	const refreshPermissions = useRefreshPermissions();
 	const [status, setStatus] = useState<RbacStatus>();
@@ -251,7 +251,7 @@ const RbacSettings: React.FC = () => {
 
 	const appliesToLabelOf = (mapping: RbacGroupMapping): string =>
 		mapping.scopeType === "AllUnits"
-			? `All ${everyUnit?.plural ?? "Units"}`
+			? `All ${everyUnitNoun.plural}`
 			: "Everything";
 
 	const renderAdminLabel = (user: RbacUser): React.ReactNode => {

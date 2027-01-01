@@ -32,7 +32,7 @@ const LIST_MIN_HEIGHT = 120;
 
 const ReportsPageContent: React.FC = () => {
 	const rbac = useRbac();
-	const { everyUnit } = useWords();
+	const { everyUnitNoun } = useWords();
 	const bulkCreation = useBulkCreation(rbac);
 	const { data, isFetching, isError, refetch } = useAllReports();
 	const status = queryStatusOf(isFetching, isError);
@@ -89,7 +89,7 @@ const ReportsPageContent: React.FC = () => {
 					{data !== undefined &&
 						(data.reports.length === 0 ? (
 							<Typography color="text.secondary">
-								{`Reports are created on a ${everyUnit?.possessiveOr ?? "Unit's"} Reports tab, or here with Create reports.`}
+								{`Reports are created on a ${everyUnitNoun.possessiveOr} Reports tab, or here with Create reports.`}
 							</Typography>
 						) : (
 							<ReportList

@@ -23,6 +23,7 @@ import {
 } from "../../hooks/useUnitLists";
 import { useWords } from "../../hooks/useWords";
 import type { IFeatureOwner } from "../../models/IFeatureOwner";
+import { freeLimitSentence } from "../../models/Levels/freeLimitSentence";
 import { inOrdinalOrder } from "../../models/Levels/Level";
 import {
 	LEVEL_ABOVE_THE_LEAF_UNITS,
@@ -245,7 +246,7 @@ const OverviewDashboard: React.FC = () => {
 					canUseFeature={canCreateTeam}
 					checkStatus={licenseCheckStatus}
 					defaultTooltip=""
-					premiumExtraInfo={`Free users can only create up to ${maxTeamsWithoutPremium} ${leafUnit.unitPlural.toLowerCase()}`}
+					premiumExtraInfo={freeLimitSentence(maxTeamsWithoutPremium, leafUnit)}
 				>
 					<span>
 						<ActionButton

@@ -102,33 +102,7 @@ describe("OnboardingStepper", () => {
 			);
 		});
 
-		it("shows Add Team CTA when connections exist but no teams", () => {
-			render(
-				<MemoryRouter>
-					<OnboardingStepper {...defaultProps} hasConnections={true} />
-				</MemoryRouter>,
-			);
-			expect(screen.getByTestId("onboarding-cta")).toHaveTextContent(
-				"Add Team",
-			);
-		});
-
-		it("shows Add Portfolio CTA when connections and teams exist but no portfolios", () => {
-			render(
-				<MemoryRouter>
-					<OnboardingStepper
-						{...defaultProps}
-						hasConnections={true}
-						hasTeams={true}
-					/>
-				</MemoryRouter>,
-			);
-			expect(screen.getByTestId("onboarding-cta")).toHaveTextContent(
-				"Add Portfolio",
-			);
-		});
-
-		it("uses custom teamTerm in CTA label", () => {
+		it("asks for a leaf unit, in its word, once a connection exists", () => {
 			render(
 				<MemoryRouter>
 					<OnboardingStepper
@@ -143,14 +117,14 @@ describe("OnboardingStepper", () => {
 			);
 		});
 
-		it("uses custom portfolioTerm in CTA label", () => {
+		it("asks for a unit on the level above, in its word, once a leaf unit exists", () => {
 			render(
 				<MemoryRouter>
 					<OnboardingStepper
 						{...defaultProps}
 						hasConnections={true}
-						hasTeams={true}
 						levelAbove={{ unitSingular: "Program", unitPlural: "Programs" }}
+						hasTeams={true}
 					/>
 				</MemoryRouter>,
 			);
