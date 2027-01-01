@@ -40,3 +40,43 @@ The table still counts it as open.
 - **Wording and order inside a message** in the cards module and in `KanbanAsCodeReadException` 54 (how many digits a time limit shows) and 69 (an acceptance row asserts that sentence).
 - **Frontend:** the styling in `BoardInformationDisplay` 131 and 134, a key nobody reads (`DataRetrievalSchemaDefaults` 74, 128), and
   `WorkTrackingSystemConnection` 227 and 228, which no screen uses for this tracker.
+
+## S5 (2027-01-01, on 2762cd9ee)
+
+| Module | Score | Mutants | Killed | Survived | No coverage | Time |
+|---|---|---|---|---|---|---|
+| Tracker integration: the git reader (13 files) | **90.09 %** | 464 | 418 | 41 | 5 | 10 min |
+| Tracker integration: reading the cards (8 files) | **92.83 %** | 265 | 246 | 12 | 7 | 4 min |
+
+Configs: `stryker.6980-S5-reader` and `-cards.backend.json`. No frontend file changed in this slice, so there is no frontend run. The scores are those
+of the only run: the tests added afterwards were each shown to fail under their own mutation by hand, and Stryker did not run again.
+
+Files below 80 %: `GitCardRepositoryReader` (6 of 8, one gap closed below) and `KanbanAsCodeConnector` (19 of 26, see "Killed only by the acceptance
+scenarios" under S1; the lines are the same).
+
+### Closed afterwards
+
+- The reader sets a size limit at all, and the kept headers count against it.
+- The size of a kept read is the sum over all its files. The limit of 50 MB for everything that is kept rests on it.
+- The connection to the server is given back after a read, also after one that ended early; a stopped read ends.
+- The answers 502 and 503.
+- Damaged data: a number that is too long, an object whose base is missing, a skipped byte in a list of changes, a tag among the objects.
+- A name that is not UTF-8 counts with the length in which it is written. A line that arrives in two pieces is put together.
+- A download that ends after the store is closed is not kept.
+- Two addresses are the same only with the same token.
+
+### Removed instead of tested
+
+A `Dispose` that the answer already does, clearing a store that is thrown away, a second look for a kept read, and a number format without effect.
+One wrong number without effect was corrected: positions in a pack were too high by the length of the checksum.
+
+### Accepted survivors
+
+- **The result is the same:** `CommitDownload` 34, `Delta` 49, 65, 69 and 83, `PackedObjects` 156, 162 and 163, `PacketLines` 90, `ObjectId` 20,
+  `RepositoryFolders` 61 and 106.
+- **The same refusal comes from one step later:** `PackedObjects` 96, 175, 176 and 190, `RepositoryFolders` 71, `GitConversation` 69.
+- **Only for data that git does not write:** `Delta` 80 and `PackedObjects` 184. A tag is never looked up, so its name in `PackedObjects` 251 does not matter.
+- **Timing and clean-up:** `GitCardRepositoryReader` 34 and `RecentReads` 66 and 69.
+- **Required by the base class and never read:** `GitConversation` 93 to 97.
+- **Cannot be reached:** `CardHeaderReader` 131 and the connector, 83 and 111.
+- **Proven by an acceptance scenario:** the connector, 51 to 67 and 103, and `KanbanAsCodeReadException` 66.

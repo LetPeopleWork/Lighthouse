@@ -42,7 +42,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         [TestCase(new byte[] { 6, 3, 0x91, 0 }, TestName = "A copy that is cut")]
         [TestCase(new byte[] { 6, 0x83 }, TestName = "A size that is cut")]
         [TestCase(new byte[] { }, TestName = "No changes at all")]
-        [TestCase(new byte[] { 6, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff }, TestName = "A size that is no number any more")]
+        [TestCase(new byte[] { 6, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x7f }, TestName = "A size that is no number any more")]
+        [TestCase(new byte[] { 6, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff }, TestName = "A size that is still not complete after nine bytes")]
         public void ChangesThatDoNotFit_AreRefused(byte[] changes)
         {
             Refusals.AssertNotUnderstood(() => Delta.Apply("abcdef"u8, changes, Enough));
