@@ -687,3 +687,22 @@ or read the files as they lie in the folder, without git and with unsaved work.
 
 A local repository is read at its last **commit**, not with unsaved work, so that it shows the same as after a push.
 `IPlatformService.IsStandalone` already tells the two kinds of installation apart.
+
+## Our cards compared with the real board (2027-01-01)
+
+Done once by hand, read-only, on all items of our Azure DevOps project. The automatic test with made-up data is
+`TheSameNumbersAsAzureDevOpsTest`.
+
+| Level | Items | Same start and finish |
+|---|---|---|
+| Initiatives | 4 | 4 |
+| Epics | 123 | 121 |
+| Features and bugs | 1,137 | 1,137 |
+
+- Every item that is not deleted or Removed has exactly one card, and no card is without an item.
+- The two Epics finish earlier as a card: the card counts from the board column *Released*, Azure DevOps from the state *Closed*.
+  `mapping.yaml` wants it so.
+- Seven Epics are in another to-do step, because the cards follow the board column and not the state. The category is the same.
+- Three cards have no parent, because their parent was deleted in Azure DevOps.
+- 29 items have more than 200 changes. Until `fix(azuredevops): the whole history of an item is read`, Lighthouse read only the
+  first 200 of them.
