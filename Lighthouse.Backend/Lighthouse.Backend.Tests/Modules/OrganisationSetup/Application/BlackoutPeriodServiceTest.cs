@@ -1,11 +1,11 @@
-using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
-using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Platform.DomainEvents;
+using Lighthouse.Backend.Services.Implementation;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
 using Moq;
-using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 
 namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
 {
@@ -139,25 +139,6 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application
                     materializedWeekendDays.All(bp => bp.Start.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday),
                     Is.True);
             }
-        }
-
-        [Test]
-        public void GetById_ExistingId_ReturnsPeriod()
-        {
-            blackoutPeriods.Add(new BlackoutPeriod(new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 5), string.Empty) { Id = 42 });
-
-            var result = subject.GetById(42);
-
-            Assert.That(result, Is.Not.Null);
-            Assert.That(result!.Id, Is.EqualTo(42));
-        }
-
-        [Test]
-        public void GetById_NonExistingId_ReturnsNull()
-        {
-            var result = subject.GetById(999);
-
-            Assert.That(result, Is.Null);
         }
 
         [Test]

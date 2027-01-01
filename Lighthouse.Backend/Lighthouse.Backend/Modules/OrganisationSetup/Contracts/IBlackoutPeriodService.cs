@@ -8,8 +8,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Contracts
 
         IReadOnlyList<BlackoutPeriod> GetEffectiveBlackoutDays(DateTime windowStart, DateTime windowEnd);
 
-        BlackoutPeriod? GetById(int id);
-
         Task<CalendarWriteOutcome<BlackoutPeriod>> Create(BlackoutPeriodDto dto);
 
         Task<CalendarWriteOutcome<BlackoutPeriod>> Update(int id, BlackoutPeriodDto dto);

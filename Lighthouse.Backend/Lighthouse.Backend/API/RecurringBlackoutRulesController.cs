@@ -1,11 +1,11 @@
-using Lighthouse.Backend.Modules.Access.Adapters.Http;
+using Lighthouse.Backend.API.Swagger;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
+using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 using Lighthouse.Backend.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Lighthouse.Backend.API.Swagger;
-using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 
 namespace Lighthouse.Backend.API
 {

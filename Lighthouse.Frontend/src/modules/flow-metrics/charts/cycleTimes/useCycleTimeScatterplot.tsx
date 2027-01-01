@@ -25,12 +25,12 @@ import { closedCycleTimesOf } from "../itemLists";
 import type { ChartView } from "../standAloneChart";
 import { useChosenCycleTime } from "./useChosenCycleTime";
 
-export const cycleTimeScatterplotReads = (blackoutPeriods: IOrganisationApi) =>
+export const cycleTimeScatterplotReads = (organisationApi: IOrganisationApi) =>
 	[
 		closedItemsRead(),
 		cycleTimePercentilesRead(),
 		cycleTimeOutliersRead(),
-		blackoutPeriodsRead(blackoutPeriods),
+		blackoutPeriodsRead(organisationApi),
 	] as const;
 
 const NO_PERCENTILES: IPercentileValue[] = [];

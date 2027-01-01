@@ -39,9 +39,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             }
 
             repository.Add(entry);
-            await repository.Save();
-
-            await domainEventDispatcher.PublishAsync(new BlackoutConfigurationChanged());
+            await domainEventDispatcher.AnnounceCalendarChange(repository.Save);
 
             return new CalendarWriteOutcome<RecurringBlackoutRuleDto>.Written(new RecurringBlackoutRuleDto(entry));
         }
@@ -71,9 +69,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
             existing.Become(replacement);
 
-            await repository.Save();
-
-            await domainEventDispatcher.PublishAsync(new BlackoutConfigurationChanged());
+            await domainEventDispatcher.AnnounceCalendarChange(repository.Save);
 
             return new CalendarWriteOutcome<RecurringBlackoutRuleDto>.Written(new RecurringBlackoutRuleDto(existing));
         }
@@ -91,9 +87,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             }
 
             repository.Remove(id);
-            await repository.Save();
-
-            await domainEventDispatcher.PublishAsync(new BlackoutConfigurationChanged());
+            await domainEventDispatcher.AnnounceCalendarChange(repository.Save);
 
             return new CalendarWriteOutcome<int>.Written(id);
         }

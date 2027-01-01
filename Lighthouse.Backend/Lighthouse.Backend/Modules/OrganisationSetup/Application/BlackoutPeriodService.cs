@@ -36,11 +36,6 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             return oneOffPeriods.Concat(materializedRecurringDays).ToList();
         }
 
-        public BlackoutPeriod? GetById(int id)
-        {
-            return repository.FindById(id);
-        }
-
         public async Task<CalendarWriteOutcome<BlackoutPeriod>> Create(BlackoutPeriodDto dto)
         {
             if (!licence.CoversPremiumChanges())
@@ -59,9 +54,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             }
 
             repository.Add(entry);
-            await repository.Save();
-
-            await domainEventDispatcher.PublishAsync(new BlackoutConfigurationChanged());
+            await domainEventDispatcher.AnnounceCalendarChange(repository.Save);
 
             return new CalendarWriteOutcome<BlackoutPeriod>.Written(entry);
         }
@@ -91,9 +84,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
 
             existing.Become(replacement);
 
-            await repository.Save();
-
-            await domainEventDispatcher.PublishAsync(new BlackoutConfigurationChanged());
+            await domainEventDispatcher.AnnounceCalendarChange(repository.Save);
 
             return new CalendarWriteOutcome<BlackoutPeriod>.Written(existing);
         }
@@ -111,9 +102,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application
             }
 
             repository.Remove(id);
-            await repository.Save();
-
-            await domainEventDispatcher.PublishAsync(new BlackoutConfigurationChanged());
+            await domainEventDispatcher.AnnounceCalendarChange(repository.Save);
 
             return new CalendarWriteOutcome<int>.Written(id);
         }
