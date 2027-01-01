@@ -40,7 +40,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
         }
 
         /// <summary>
-        /// The stored items that stay: those whose card is here, unless it is readable and in a state the unit does not list. A
+        /// The stored items that stay: those whose card is here, unless it is readable and in a state the unit does not list. An
+        /// unreadable card keeps only an item the unit has already, because nobody knows whether the unit would list a new one. A
         /// wrong ID looks exactly like a deleted card, so while one file is in doubt nothing is removed. A card in doubt is not
         /// stored either: it could overwrite the item its wrong ID belongs to, and under a new ID the next refresh would take the
         /// wrong ID for a known one.
@@ -53,7 +54,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
                 .Where(card => !filesInDoubt.Contains(card.File.Path))
                 .ToList();
             var kept = cardsToStore.Select(card => card.Id)
-                .Concat(Unreadable.Select(card => card.Id).OfType<string>())
+                .Concat(Unreadable.Select(card => card.Id).OfType<string>().Intersect(storedIds, StringComparer.Ordinal))
                 .Concat(filesInDoubt.Count > 0 ? storedIds : [])
                 .ToHashSet(StringComparer.Ordinal);
             return new KeptItems(kept, filesInDoubt, cardsToStore);

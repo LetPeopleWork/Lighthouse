@@ -103,6 +103,14 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
         }
 
         [Test]
+        public void ACardThatCannotBeRead_GivesTheUnitNoItemItDoesNotHoldYet()
+        {
+            var folder = TheFolderOf(ACard("LH1-1", "LH1-1.md", "review"), ACard("LH1-2", "LH1-2.md", "next"));
+
+            Assert.That(folder.KeptAmong(["LH1-2"], ["next"]).Ids, Is.EquivalentTo((string[])["LH1-2"]));
+        }
+
+        [Test]
         public void CardsWithTheSameId_AreAllUnreadableAndNameEachOther()
         {
             var folder = TheFolderOf(ACard("LH1-1", "LH1-1.md"), ACard("LH1-1", "LH1-1-copy.md"), ACard("LH1-2", "LH1-2.md"));
