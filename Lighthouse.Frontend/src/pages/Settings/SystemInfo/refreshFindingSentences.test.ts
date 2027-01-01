@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type {
 	RefreshFinding,
-	RefreshFindingKind,
 	RefreshFindingSetting,
 	RefreshLog,
+	SettingFinding,
+	SettingFindingKind,
 } from "../../../models/SystemInfo/RefreshLog";
 import {
 	asOfLabelFor,
@@ -11,14 +12,14 @@ import {
 	sentenceFor,
 } from "./refreshFindingSentences";
 
-const bothWays = (named: string, seen: string[]): RefreshFinding => ({
+const bothWays = (named: string, seen: string[]): SettingFinding => ({
 	kind: "NamedLinkPointsBothWays",
 	setting: "DependencyField",
 	named,
 	seen,
 });
 
-const matchedNothing = (seen: string[]): RefreshFinding => ({
+const matchedNothing = (seen: string[]): SettingFinding => ({
 	kind: "NamedLinkMatchedNothing",
 	setting: "DependencyField",
 	named: "depends on",
@@ -42,7 +43,7 @@ describe("the sentence a refresh finding reads as", () => {
 		expect(
 			sentenceFor({
 				...bothWays("Blocks", []),
-				kind: "SomeLaterKind" as RefreshFindingKind,
+				kind: "SomeLaterKind" as SettingFindingKind,
 			}),
 		).toBeNull();
 	});
@@ -186,12 +187,10 @@ describe("the sentence a parent source that matched nothing reads as", () => {
 });
 
 describe("the sentence cards that could not be read get", () => {
-	const unreadable = (cards: string[]) =>
-		({
-			kind: "CardsCouldNotBeRead" as RefreshFindingKind,
-			named: "",
-			seen: cards,
-		}) as RefreshFinding;
+	const unreadable = (cards: string[]): RefreshFinding => ({
+		kind: "CardsCouldNotBeRead",
+		seen: cards,
+	});
 
 	const withoutATitle = (count: number) =>
 		unreadable(
@@ -301,7 +300,7 @@ describe("the findings a unit's refresh history shows", () => {
 	it("leave out a finding this browser cannot word", () => {
 		const unknown: RefreshFinding = {
 			...matchedNothing([]),
-			kind: "SomeLaterKind" as RefreshFindingKind,
+			kind: "SomeLaterKind" as SettingFindingKind,
 		};
 
 		expect(
@@ -315,7 +314,7 @@ describe("the findings a unit's refresh history shows", () => {
 	it("are none, with no label, when only findings this browser cannot word were recorded", () => {
 		const unknown: RefreshFinding = {
 			...matchedNothing([]),
-			kind: "SomeLaterKind" as RefreshFindingKind,
+			kind: "SomeLaterKind" as SettingFindingKind,
 		};
 
 		expect(findingsShownFor([aRow(1, [unknown])], "Epic")).toEqual({

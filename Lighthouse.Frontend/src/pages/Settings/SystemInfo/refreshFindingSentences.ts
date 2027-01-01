@@ -1,6 +1,7 @@
 import type {
 	RefreshFinding,
 	RefreshLog,
+	SettingFinding,
 } from "../../../models/SystemInfo/RefreshLog";
 import { isValidDate } from "../../../utils/date/isValidDate";
 
@@ -21,7 +22,7 @@ const twoDistinctEnds = (seen: readonly string[]) =>
 
 // A type whose two ends share one phrase has no end to name instead, so advising one would repeat
 // the very name that failed.
-const pointsBothWays = (settingSubject: string, finding: RefreshFinding) => {
+const pointsBothWays = (settingSubject: string, finding: SettingFinding) => {
 	const statement = `${settingSubject} names "${finding.named}", which points both ways.`;
 	if (!twoDistinctEnds(finding.seen)) {
 		return statement;
@@ -31,7 +32,7 @@ const pointsBothWays = (settingSubject: string, finding: RefreshFinding) => {
 
 const matchedNothing = (
 	settingSubject: string,
-	finding: RefreshFinding,
+	finding: SettingFinding,
 	featureTerm: string,
 ) => {
 	const statement = `${settingSubject} names "${finding.named}", and no ${featureTerm} carries that link.`;
@@ -43,22 +44,22 @@ const matchedNothing = (
 
 type FindingSentence = (
 	settingSubject: string,
-	finding: RefreshFinding,
+	finding: SettingFinding,
 	featureTerm: string,
 ) => string;
 
 const cannotBeReadHere = (settingSubject: string) =>
 	`${settingSubject} points at an Azure DevOps relation type, which only the Dependency Field reads.`;
 
-const hasNoDirection = (settingSubject: string, finding: RefreshFinding) =>
+const hasNoDirection = (settingSubject: string, finding: SettingFinding) =>
 	`${settingSubject} names "${finding.named}", which has no direction. Name a relation type with two ends, such as "System.LinkTypes.Dependency-Reverse".`;
 
-const namedWithoutItsEnd = (settingSubject: string, finding: RefreshFinding) =>
+const namedWithoutItsEnd = (settingSubject: string, finding: SettingFinding) =>
 	`${settingSubject} names "${finding.named}" without its end. Name one end: "${finding.named}-Forward" or "${finding.named}-Reverse".`;
 
 const parentSourceMatchedNothing = (
 	_settingSubject: string,
-	finding: RefreshFinding,
+	finding: SettingFinding,
 ) => {
 	const statement = `Parent source "${finding.named}" matched no field and no link type.`;
 	return finding.hadANextSource
@@ -94,7 +95,7 @@ export const sentenceFor = (
 	if (finding.kind === "CardsCouldNotBeRead") {
 		return cardsCouldNotBeRead(finding.seen);
 	}
-	const settingSubject = SETTING_SUBJECTS[finding.setting ?? ""];
+	const settingSubject = SETTING_SUBJECTS[finding.setting];
 	const sentence = SENTENCES[finding.kind];
 	if (settingSubject === undefined || sentence === undefined) {
 		return null;

@@ -1,11 +1,10 @@
-export type RefreshFindingKind =
+export type SettingFindingKind =
 	| "NamedLinkMatchedNothing"
 	| "NamedLinkPointsBothWays"
 	| "RelationTypeHasNoDirection"
 	| "RelationTypeNamedWithoutItsEnd"
 	| "RelationTypeCannotBeReadHere"
-	| "ParentSourceMatchedNothing"
-	| "CardsCouldNotBeRead";
+	| "ParentSourceMatchedNothing";
 
 export type RefreshFindingSetting =
 	| "ParentOverrideField"
@@ -14,19 +13,25 @@ export type RefreshFindingSetting =
 	| "FeatureOwnerField"
 	| "EstimationField";
 
-// Something the latest full download of an entity had to say: about a link or relation type one of its
-// settings names (which setting, what it named, and what was seen instead), or about the cards it could
-// not read, which are then in `seen`, each with its reason.
-export interface RefreshFinding {
-	kind: RefreshFindingKind;
-	// Missing when no setting is wrong.
-	setting?: RefreshFindingSetting;
+// What the latest full download of an entity had to say about a link or relation type one of its
+// settings names: which setting, what it named, and what was seen instead.
+export interface SettingFinding {
+	kind: SettingFindingKind;
+	setting: RefreshFindingSetting;
 	named: string;
 	seen: string[];
 	// Whether a parent source had another source after it in the run that raised the finding. Optional because
 	// a finding stored before this was recorded has none, and then nothing is claimed about what came next.
 	hadANextSource?: boolean;
 }
+
+// The cards the latest full download could not read, each with its reason. No setting is wrong.
+export interface UnreadableCardsFinding {
+	kind: "CardsCouldNotBeRead";
+	seen: string[];
+}
+
+export type RefreshFinding = SettingFinding | UnreadableCardsFinding;
 
 export interface RefreshLog {
 	id: number;
