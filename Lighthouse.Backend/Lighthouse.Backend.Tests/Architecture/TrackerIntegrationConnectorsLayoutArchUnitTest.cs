@@ -81,6 +81,11 @@ namespace Lighthouse.Backend.Tests.Architecture
             "ICardRepositoryReader",
             "KanbanAsCodeConnector",
             "KanbanAsCodeReadException",
+            "ObjectFormat",
+            "ObjectId",
+            "PacketLine",
+            "PacketLines",
+            "ReadAllowance",
             "RepositoryFile",
         ];
 
