@@ -12,18 +12,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
     [Category("AdoIntegration")]
     public class AzureDevOpsWorkTrackingConnectorTest : IntegrationFixture
     {
-        [Test]
-        public async Task GetWorkItemsForTeam_GetsAllItemsThatMatchQuery()
-        {
-            var subject = CreateSubject();
-            var team = CreateTeam($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [System.Title] CONTAINS 'Unparented' AND [System.State] <> 'Closed'");
-
-            team.ResetUpdateTime();
-
-            var matchingItems = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
-
-            Assert.That(matchingItems.Count(), Is.EqualTo(2));
-        }
+        private static readonly string[] EveryItemOfTheDummyProject = ["391", "392", "393"];
 
         [Test]
         [TestCase(0, 2)]
@@ -45,7 +34,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        [TestCase("377", "", null)]
+        [TestCase("375", "", null)]
         [TestCase("365", "371", null)]
         [TestCase("375", "279", "Custom.RemoteFeatureID")]
         [TestCase("365", "", "Custom.RemoteFeatureID")]
@@ -72,7 +61,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        [TestCase("377", "", null)]
         [TestCase("365", "371", null)]
         [TestCase("375", "279", "Custom.RemoteFeatureID")]
         [TestCase("375", "279", "RemoteFeatureID")]
@@ -104,23 +92,18 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         [Test]
         public async Task GetWorkItemsForTeam_OrCaseInWorkItemQuery_HandlesCorrectly()
         {
+            const string aFeature = "369";
+
             var subject = CreateSubject();
-            var team = CreateTeam($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' OR [{AzureDevOpsFieldNames.TeamProject}] = 'DummyProject'");
-            team.DoneStates.Clear();
-            team.DoneStates.Add("Closed");
-            team.UseFixedDatesForThroughput = true;
-            team.ThroughputHistoryStartDate = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-            team.ThroughputHistoryEndDate = new DateTime(2025, 4, 1, 0, 0, 0, DateTimeKind.Utc);
-            
+            var team = CreateTeam($"[{AzureDevOpsFieldNames.Id}] = '{aFeature}' OR [{AzureDevOpsFieldNames.TeamProject}] = 'DummyProject'");
+
             var startDate = new DateTime(2022, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-            team.DoneItemsCutoffDays =  (DateTime.UtcNow - startDate).Days;
-            
+            team.DoneItemsCutoffDays = (DateTime.UtcNow - startDate).Days;
+
             var result = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
 
-            // This runs against a live, mutable Azure DevOps project whose item count drifts over time
-            // (and write-back fixtures create transient scratch items in parallel). Assert the OR-case
-            // query returns at least the known baseline rather than pinning an exact, fragile count.
-            Assert.That(result.Count(), Is.GreaterThanOrEqualTo(22));
+            Assert.That(result.Select(item => item.ReferenceId), Is.EquivalentTo(EveryItemOfTheDummyProject),
+                "The work item types hold for both halves of the query, so the Feature its first half names stays out.");
         }
 
         [Test]
@@ -144,26 +127,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
                 Assert.That(workItem.ClosedDate.HasValue, Is.True);
                 Assert.That(workItem.ClosedDate, Is.EqualTo(new DateTime(2025, 4, 24, 8, 6, 34, 677, DateTimeKind.Utc)));
-            }
-        }
-
-        [Test]
-        public async Task SetStartedDate_IgnoresStateTransitionWithinStateCategory()
-        {
-            var subject = CreateSubject();
-            var team = CreateTeam($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.Id}] = '396'");
-
-            var result = await subject.GetWorkItemsForTeam(team.OnItsConnection(), CancellationToken.None);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(result.Count(), Is.EqualTo(1));
-                var workItem = result.Single();
-
-                Assert.That(workItem.StartedDate.HasValue, Is.True);
-                Assert.That(workItem.StartedDate, Is.EqualTo(new DateTime(2025, 4, 24, 8, 8, 10, 647, DateTimeKind.Utc)));
-
-                Assert.That(workItem.ClosedDate.HasValue, Is.False);
             }
         }
 
@@ -243,7 +206,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        public async Task SetStartedDate_ItemMovedFromDoingToToDoBackToDoing_UsesSecondTransitionToDoing()
+        public async Task SetStartedDate_ItemMovedBackToToDoAndLaterWithinDoing_UsesSecondTransitionToDoing()
         {
             var subject = CreateSubject();
             var team = CreateTeam($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.Id}] = '396'");
@@ -365,17 +328,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        public async Task GetFeaturesForPortfolio_TagExists_ReturnsCorrectNumberOfItems()
-        {
-            var subject = CreateSubject();
-            var portfolio = CreatePortfolio($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.Tags}] CONTAINS 'Release1'");
-
-            var itemsByTag = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
-
-            Assert.That(itemsByTag, Has.Count.EqualTo(1));
-        }
-
-        [Test]
         public async Task GetFeaturesForPortfolio_TagExists_WorkItemTypeDoesNotMatch_ReturnsNoItems()
         {
             var subject = CreateSubject();
@@ -403,34 +355,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        public async Task GetFeaturesForPortfolio_AreaPathExists_ReturnsCorrectNumberOfItems()
-        {
-            var subject = CreateSubject();
-            var portfolio = CreatePortfolio($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.AreaPath}] UNDER 'CMFTTestTeamProject\\SomeReleeaseThatIsUsingAreaPaths'");
-
-            portfolio.WorkItemTypes.Clear();
-            portfolio.WorkItemTypes.Add("User Story");
-
-            var itemsByTag = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
-
-            Assert.That(itemsByTag, Has.Count.EqualTo(1));
-        }
-
-        [Test]
-        public async Task GetFeaturesForPortfolio_AreaPathExists_WorkItemTypeDoesNotMatch_ReturnsNoItems()
-        {
-            var subject = CreateSubject();
-            var portfolio = CreatePortfolio($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.AreaPath}] UNDER 'CMFTTestTeamProject\\SomeReleeaseThatIsUsingAreaPaths'");
-
-            portfolio.WorkItemTypes.Clear();
-            portfolio.WorkItemTypes.Add("Bug");
-
-            var itemsByTag = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
-
-            Assert.That(itemsByTag, Is.Empty);
-        }
-
-        [Test]
         public async Task GetFeaturesForPortfolioByTag_ItemIsOpen_ReturnsItem()
         {
             var subject = CreateSubject();
@@ -455,20 +379,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             
             var startDate = new DateTime(2022, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             portfolio.DoneItemsCutoffDays =  (DateTime.UtcNow - startDate).Days;
-
-            var actualItems = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
-
-            Assert.That(actualItems, Has.Count.EqualTo(1));
-        }
-
-        [Test]
-        public async Task GetFeaturesForPortfolioByAreaPath_ItemIsOpen_ReturnsItem()
-        {
-            var subject = CreateSubject();
-            var portfolio = CreatePortfolio($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.AreaPath}] UNDER 'CMFTTestTeamProject\\SomeReleeaseThatIsUsingAreaPaths'");
-
-            portfolio.WorkItemTypes.Clear();
-            portfolio.WorkItemTypes.Add("User Story");
 
             var actualItems = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
 
@@ -511,6 +421,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(actualItems, Has.Count.EqualTo(expectedItems));
         }
 
+        // The one item here with a long history, about 2,900 revisions: only the real service shows that it
+        // answers the requests for the later parts of one. Every other test reads items with a short history.
         [Test]
         public async Task GetFeaturesForPortfolio_ReturnsCorrectFeatureProperties()
         {
@@ -529,82 +441,21 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 Assert.That(feature.State, Is.EqualTo("Resolved"));
                 Assert.That(feature.StateCategory, Is.EqualTo(StateCategories.Doing));
                 Assert.That(feature.Url, Is.EqualTo("https://dev.azure.com/huserben/e7b3c1df-8d70-4943-98a7-ef00c7a0c523/_workitems/edit/366"));
+                Assert.That(feature.StartedDate, Is.EqualTo(new DateTime(2024, 2, 16, 10, 9, 34, 63, DateTimeKind.Utc)));
+                Assert.That(feature.ClosedDate, Is.Null);
             }
         }
 
         [Test]
-        public async Task GetFeaturesForPortfolio_ReturnsCorrectStartedDateBasedOnStateMapping()
-        {
-            var subject = CreateSubject();
-            var portfolio = CreatePortfolio($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.Id}] = '370'");
-
-            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
-            var feature = features.Single(f => f.ReferenceId == "370");
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(feature.StartedDate.HasValue, Is.True);
-                Assert.That(feature.StartedDate?.Date, Is.EqualTo(new DateTime(2024, 2, 16, 0, 0, 0, DateTimeKind.Utc)));
-
-                Assert.That(feature.ClosedDate.HasValue, Is.False);
-            }
-        }
-
-        [Test]
-        public async Task GetFeaturesForPortfolio_ReturnsCorrectClosedDateBasedOnStateMapping()
-        {
-            var subject = CreateSubject();
-            var portfolio = CreatePortfolio($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.Id}] = '370'");
-            portfolio.DoingStates.Remove("Resolved");
-            portfolio.DoneStates.Add("Resolved");
-
-            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
-            var feature = features.Single(f => f.ReferenceId == "370");
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(feature.ClosedDate.HasValue, Is.True);
-                Assert.That(feature.ClosedDate?.Date, Is.EqualTo(new DateTime(2024, 2, 16, 0, 0, 0, DateTimeKind.Utc)));
-            }
-        }
-
-        [Test]
-        public async Task GetFeaturesForPortfolio_ClosedDateButNoStartedDate_SetsStartedDateToClosedDate()
-        {
-            var subject = CreateSubject();
-            var portfolio = CreatePortfolio($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.Id}] = '370'");
-            portfolio.DoingStates.Remove("Resolved");
-            portfolio.DoneStates.Add("Resolved");
-
-            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
-            var feature = features.Single(f => f.ReferenceId == "370");
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(feature.StartedDate, Is.EqualTo(feature.ClosedDate));
-            }
-        }
-
-        [Test]
-        [TestCase("", "370", 0)]
-        [TestCase("Microsoft.VSTS.Scheduling.Size", "370", 12)]
-        [TestCase("Microsoft.VSTS.Scheduling.Size", "380", 0)]
-        [TestCase("Microsoft.VSTS.Scheduling.Size", "371", 2)]
-        public async Task GetFeaturesForPortfolio_ReadsEstimatedSizeCorrect(string fieldName, string workItemId, int expectedEstimatedSize)
+        [TestCase("380", 0)]
+        [TestCase("371", 2)]
+        public async Task GetFeaturesForPortfolio_ReadsEstimatedSizeCorrect(string workItemId, int expectedEstimatedSize)
         {
             var subject = CreateSubject();
 
-            var additionalFieldDefs = new List<AdditionalFieldDefinition>();
-            int? sizeFieldId = null;
-            if (!string.IsNullOrEmpty(fieldName))
-            {
-                var sizeField = new AdditionalFieldDefinition { Id = 1, DisplayName = "Size", Reference = fieldName };
-                additionalFieldDefs.Add(sizeField);
-                sizeFieldId = sizeField.Id;
-            }
-
-            var portfolio = CreatePortfolioWithAdditionalFields($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.Id}] = '{workItemId}'", additionalFieldDefs);
-            portfolio.OwnSizeEstimateField(sizeFieldId);
+            var sizeField = new AdditionalFieldDefinition { Id = 1, DisplayName = "Size", Reference = "Microsoft.VSTS.Scheduling.Size" };
+            var portfolio = CreatePortfolioWithAdditionalFields($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.Id}] = '{workItemId}'", [sizeField]);
+            portfolio.OwnSizeEstimateField(sizeField.Id);
 
             var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
             var feature = features.Single(f => f.ReferenceId == workItemId);
@@ -613,49 +464,22 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
-        [TestCase("", "370", "")]
-        [TestCase("Microsoft.VSTS.Scheduling.Size", "370", "12")]
-        [TestCase("Size", "370", "12")]
-        [TestCase("size", "370", "12")]
-        [TestCase("System.AreaPath", "370", "CMFTTestTeamProject")]
-        [TestCase("System.Tags", "370", "Release1; TagTest")]
-        public async Task GetFeaturesForPortfolio_ReadsFeatureOwnerFieldCorrect(string fieldName, string workItemId, string expectedFeatureOwnerFieldValue)
+        [TestCase("System.AreaPath", "CMFTTestTeamProject")]
+        [TestCase("System.State", "Active", Description = "Every read asks for the state anyway, so this one names the field twice")]
+        public async Task GetFeaturesForPortfolio_ReadsFeatureOwnerFieldCorrect(string fieldName, string expectedFeatureOwnerFieldValue)
         {
+            const string workItemId = "371";
+
             var subject = CreateSubject();
 
-            var additionalFieldDefs = new List<AdditionalFieldDefinition>();
-            int? ownerFieldId = null;
-            if (!string.IsNullOrEmpty(fieldName))
-            {
-                var ownerField = new AdditionalFieldDefinition { Id = 2, DisplayName = "Owner", Reference = fieldName };
-                additionalFieldDefs.Add(ownerField);
-                ownerFieldId = ownerField.Id;
-            }
-
-            var portfolio = CreatePortfolioWithAdditionalFields($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.Id}] = '{workItemId}'", additionalFieldDefs);
-            portfolio.OwnFeatureOwnerField(ownerFieldId);
+            var ownerField = new AdditionalFieldDefinition { Id = 2, DisplayName = "Owner", Reference = fieldName };
+            var portfolio = CreatePortfolioWithAdditionalFields($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.Id}] = '{workItemId}'", [ownerField]);
+            portfolio.OwnFeatureOwnerField(ownerField.Id);
 
             var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
             var feature = features.Single(f => f.ReferenceId == workItemId);
 
             Assert.That(feature.OwningTeam, Is.EqualTo(expectedFeatureOwnerFieldValue));
-        }
-
-        [Test]
-        public async Task GetFeaturesForPortfolio_GetsCorrectTags()
-        {
-            var subject = CreateSubject();
-            var portfolio = CreatePortfolio($"[{AzureDevOpsFieldNames.TeamProject}] = 'CMFTTestTeamProject' AND [{AzureDevOpsFieldNames.Id}] = '370'");
-
-            var features = await subject.GetFeaturesForPortfolio(portfolio.OnItsConnection(), CancellationToken.None);
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(features, Has.Count.EqualTo(1));
-                Assert.That(features.Single().Tags, Has.Count.EqualTo(2));
-                Assert.That(features.Single().Tags, Contains.Item("Release1"));
-                Assert.That(features.Single().Tags, Contains.Item("TagTest"));
-            }
         }
 
         [Test]

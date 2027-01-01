@@ -81,6 +81,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             ("AzureDevOpsBoardReadFailureTest", "Adapters/Connectors/AzureDevOps"),
             ("AzureDevOpsCancellationGranularityTest", "Adapters/Connectors/AzureDevOps"),
             ("AzureDevOpsDependencyRelationTest", "Adapters/Connectors/AzureDevOps"),
+            ("AzureDevOpsFeatureReadTest", "Adapters/Connectors/AzureDevOps"),
             ("AzureDevOpsFetchRefusalTest", "Adapters/Connectors/AzureDevOps"),
             ("AzureDevOpsHistoryReadTest", "Adapters/Connectors/AzureDevOps"),
             ("AzureDevOpsIncrementalSyncTest", "Adapters/Connectors/AzureDevOps"),

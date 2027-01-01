@@ -91,7 +91,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
 
                     return Task.FromResult(AnswerPayloadReadsWithNothing
                         ? []
-                        : askedFor.ConvertAll(AnItem));
+                        : askedFor.ConvertAll(id => AnItem(id, fields?.ToList() ?? [])));
                 });
 
             clientMock
@@ -149,6 +149,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             ("New", new DateTime(2026, 7, 1, 8, 0, 0, DateTimeKind.Unspecified)),
             ("Active", new DateTime(2026, 8, 5, 14, 30, 0, DateTimeKind.Unspecified)),
         ];
+
+        /// <summary>What every item holds beside the fields each one has. Answered only to a read that asks for it, as the real service does.</summary>
+        public Dictionary<string, object> FurtherFieldsOfEveryItem { get; } = [];
 
         /// <summary>A payload read that answers for none of the ids it was given - a rejected batch.</summary>
         public bool AnswerPayloadReadsWithNothing { get; set; }
@@ -354,7 +357,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             return named;
         }
 
-        private AdoWorkItem AnItem(int id)
+        private AdoWorkItem AnItem(int id, List<string> askedFor)
         {
             var fields = new Dictionary<string, object>
             {
@@ -369,6 +372,11 @@ namespace Lighthouse.Backend.Tests.TestHelpers
             if (ChangedDate.HasValue)
             {
                 fields[AzureDevOpsFieldNames.ChangedDate] = ChangedDate.Value;
+            }
+
+            foreach (var (reference, value) in FurtherFieldsOfEveryItem.Where(field => askedFor.Contains(field.Key)))
+            {
+                fields[reference] = value;
             }
 
             var item = new AdoWorkItem { Id = id, Fields = fields, Links = new ReferenceLinks() };
