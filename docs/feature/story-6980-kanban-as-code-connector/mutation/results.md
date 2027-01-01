@@ -102,3 +102,22 @@ could be wrong got a test of its own, because the review had found none.
 - **Killed only by the acceptance scenarios:** the boards and states in `KanbanAsCodeConnector` 47, 54 and 63, as under S1, and `LevelReach` 43 and 51.
 - **Cannot be reached or told apart:** the "no answer is written for" lines, `CardFolder` 83, `RefreshFindingsReporter` 65, and the words of an error for a tracker nobody declared.
 - **Frontend:** two IDs nobody reads, as under S1.
+
+## S3 and S4 (2027-01-01, on the code of c6b0f7190 plus one comment)
+
+| Module | Score | Mutants | Killed | Survived | No coverage | Time |
+|---|---|---|---|---|---|---|
+| Work items (`FeatureDownload`, `LeafItemDownload`, `RefreshFindingsReporter`) | **92.1 %** | 114 | 105 | 3 | 6 | 5 min with the build |
+| Git reader (`NewestCommit`, `CommitDownload`), changed for repositories in Azure DevOps | **98.7 %** | 76 | 75 | 1 | 0 | 4 min with the build |
+| Frontend (`refreshFindingSentences.ts`, whole file) | **97.5 %** | 122 | 119 | 3 | 0 | 1 min |
+
+Configs: `stryker.6980-S3.backend.json`, `stryker.6980-S3-reader.backend.json`, `stryker.6980-S3.frontend.json` with `vitest.stryker.6980-S3.mutation.ts`.
+S4 changed no product code: it only compares the cards with Azure DevOps, so it has no run of its own. The three changed records in `Models` hold no
+logic to mutate.
+
+No mutant survived on a line that S3 or the repository fix wrote, so no test was added.
+
+### Accepted
+
+- **Older code outside this slice:** the same lines as under S2 in both downloads and in `RefreshFindingsReporter` 65, and `CommitDownload` 34 as under S5.
+- **Frontend, the result is the same:** a missing date, a missing row and an empty list give no sentence and no label either way (lines 125, 142 and 148).
