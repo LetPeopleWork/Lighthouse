@@ -193,10 +193,11 @@ The test environment requires 4 dedicated Keycloak users with configurable group
 
 A chart may leave out outliers: Work Items whose value on that chart is more than 5 times the median of the chart's own items, where "median" is Lighthouse's own 50th percentile, computed in the frontend with the backend's convention. The rule is one pure function in `src/utils/charts/outliers.ts` that takes a list and a value accessor, so a second chart adopts it without touching the first. The Cycle Time scatterplot filters outliers out of its series, fits its axis to the rest, shows percentile and SLE lines above the axis as edge markers, and opens the list of the outliers from an amber header chip whose accessible name also names the lines above the axis. Percentiles, the SLE share, RAG, tiles, forecasts and View Data never receive the partition and still count every item. No API, DTO, RBAC or client change. See [ADR-282](./adr-282-outlier-is-a-per-chart-median-multiple.md).
 
-### Frontend word rule: levels (Story 7034, designed, not yet built)
+### Frontend word rule: levels (Story 7034)
 
 A text gets the word of a level from one entry point (`useWords`, pure rules in `models/Levels`), never from the Team, Portfolio, Work Item or
-Feature term and never typed in. A level above the second that is not read gives no word. `src/unitWords.enforcement.test.ts` will check this,
+Feature term and never typed in. A text about several levels lists them all, the leaf unit first. While the levels are not read, the two lowest
+levels show the Terminology's words and a higher level gives no word, so no page waits for one. `src/unitWords.enforcement.test.ts` checks this,
 with a list of files still to move that only shrinks.
 
 ### ADR References

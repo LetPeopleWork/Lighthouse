@@ -1350,6 +1350,12 @@ None.
 
 #### Targets
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Contracts\/ConnectionUnitCount\.cs
+
+Create
+
+None.
+
 Lighthouse\.Backend\/Lighthouse\.Backend\/Modules\/OrganisationSetup\/Application\/Connections\/IWorkTrackingSystemConnectionUsage\.cs
 
 Extend
@@ -1434,6 +1440,36 @@ Extend
 
 None.
 
+Lighthouse\.Backend\/Lighthouse\.Backend\/API\/DTO\/WorkTrackingSystemConnectionDto\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/PortfolioRepository\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Backend\/Lighthouse\.Backend\/Services\/Implementation\/Repositories\/TeamRepository\.cs
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/hooks\/useWords\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/models\/Levels\/wordsOfLevel\.ts
+
+Extend
+
+None.
+
 Lighthouse\.Frontend\/src\/components\/Common\/Connection\/UpdateQuestionPerLevel\.test\.tsx
 
 #### Verification
@@ -1446,6 +1482,66 @@ dotnet test Lighthouse.Backend/Lighthouse.sln --filter "(FullyQualifiedName~Conn
 #### Supports
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ConnectionsOverGraphQl\/ConnectionUsagePerLevelOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/WorkTrackingSystemConnectionsControllerTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/ContextContractsMembership\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetupModuleBoundariesArchUnitTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Architecture\/OrganisationSetupPublishesItsContractsArchUnitTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Adapters\/Persistence\/UnitReaderTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/OrganisationSetup\/Application\/Connections\/WorkTrackingSystemConnectionUsageTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/Repositories\/UnitReadsByConnectionTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/TestHelpers\/UnitRepositoryDoubles\.cs
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/CreateConnectionWizard\.draftVersion\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/ModifyConnectionSettings\.signInRights\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/UpdateQuestion\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/UpdateQuestionPerLevel\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/useConnectionSave\.test\.ts
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connection\/whatASaveAsks\.test\.ts
+
+Lighthouse\.Frontend\/src\/components\/Common\/Connections\/WriteConsentAlert\.test\.tsx
+
+Lighthouse\.Frontend\/src\/models\/Levels\/wordsOfLevel\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/connections\/boardsAndChoices\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/connections\/connectionList\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/connections\/fieldsAndMappings\.test\.ts
+
+Lighthouse\.Frontend\/src\/pages\/Connections\/Edit\/EditConnection\.couldNotLoad\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Connections\/Edit\/connectionEntryPoints\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Connections\/ConnectionsSettings\.deleteFailure\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Connections\/ConnectionsSettings\.inUse\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Connections\/ConnectionsSettings\.list\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Connections\/ConnectionsSettings\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Connections\/useConnectionDeletion\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionAdditionalFields\.guards\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionAdditionalFields\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionWriteBack\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/CopyMappingDialog\.test\.tsx
 
 None.
 
