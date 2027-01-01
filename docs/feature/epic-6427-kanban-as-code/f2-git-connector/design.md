@@ -83,7 +83,7 @@ to disk**, not even for a moment.
 
 | Part | Its one job | |
 |---|---|---|
-| `GitCardRepositoryReader` | the port: steps 1 to 6 in their order, the time limit, at most two downloads at once | changed |
+| `GitCardRepositoryReader` | the port: steps 1 to 6 in their order, and the time limit | changed |
 | `GitConversation` | requests over HTTP: the token, redirects, what each status means. It now works asynchronously, without a thread of its own | changed |
 | `NewestCommit` | address, commit and what the server can do. Only the server's own answer makes one | new |
 | `PacketLines` | git's line format: reads and writes it, and tells a refusal of the server from data | new |
@@ -93,7 +93,7 @@ to disk**, not even for a moment.
 | `RepositoryFolders` | walks the folders of a commit: path and ID of every Markdown file | new |
 | `CommitDownload` | which question comes next (the table "What a server can do") | new |
 | `ReadAllowance` | counts what a read takes, and ends it at the limit | new |
-| `RecentReads` | the kept reads and the downloads that are running | new |
+| `RecentReads` | the kept reads and the downloads that are running, at most two at once | new |
 | `GitOverHttp` | | deleted, with the library |
 
 None of these types leaves the folder of the connector. The port answers `CardRepositoryFiles`, as before.

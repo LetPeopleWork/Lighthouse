@@ -1,0 +1,39 @@
+{
+  "stryker-config": {
+    "project": "Lighthouse.Backend.csproj",
+    "solution": "../Lighthouse.sln",
+    "test-projects": [
+      "Lighthouse.Backend.Tests.csproj"
+    ],
+    "mutate": [
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CommitDownload.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/Delta.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReader.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitConversation.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/NewestCommit.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ObjectFormat.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ObjectId.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PackedObjects.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PacketLine.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/PacketLines.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ReadAllowance.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReads.cs",
+      "**/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RepositoryFolders.cs"
+    ],
+    "thresholds": {
+      "high": 80,
+      "low": 70,
+      "break": 0
+    },
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(FullyQualifiedName~.CommitDownloadTest|FullyQualifiedName~.DeltaTest|FullyQualifiedName~.GitCardRepositoryReaderTest|FullyQualifiedName~.GitConversationTest|FullyQualifiedName~.NewestCommitTest|FullyQualifiedName~.ObjectFormatTest|FullyQualifiedName~.PackedObjectsTest|FullyQualifiedName~.PacketLinesTest|FullyQualifiedName~.ReadAllowanceTest|FullyQualifiedName~.RecentReadsTest|FullyQualifiedName~.RepositoryFoldersTest)&FullyQualifiedName!~API.Integration&FullyQualifiedName!~Dogfood",
+    "reporters": [
+      "progress",
+      "json",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 30000,
+    "verbosity": "info"
+  }
+}
