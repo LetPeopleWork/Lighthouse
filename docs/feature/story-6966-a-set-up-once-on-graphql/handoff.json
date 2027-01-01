@@ -3,7 +3,8 @@
 "B": 4,
 "C": 1,
 "D": 15,
-"F": 141,
+"E": 16,
+"F": 173,
 "K": 5,
 "P": 9,
 "S": 5,
@@ -7049,6 +7050,138 @@
 }
 }
 },
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F143",
+"promises": [
+"P1"
+],
+"text": "F142"
+},
+{
+"id": "E2",
+"lacuna": "F145",
+"promises": [
+"P1"
+],
+"text": "F144"
+},
+{
+"id": "E3",
+"lacuna": "F147",
+"promises": [
+"P2"
+],
+"text": "F146"
+},
+{
+"id": "E4",
+"lacuna": "F149",
+"promises": [
+"P3"
+],
+"text": "F148"
+},
+{
+"id": "E5",
+"lacuna": "F151",
+"promises": [
+"P3"
+],
+"text": "F150"
+},
+{
+"id": "E6",
+"lacuna": "F153",
+"promises": [
+"P4"
+],
+"text": "F152"
+},
+{
+"id": "E7",
+"lacuna": "F155",
+"promises": [
+"P4"
+],
+"text": "F154"
+},
+{
+"id": "E8",
+"lacuna": "F157",
+"promises": [
+"P5"
+],
+"text": "F156"
+},
+{
+"id": "E9",
+"lacuna": "F159",
+"promises": [
+"P5"
+],
+"text": "F158"
+},
+{
+"id": "E10",
+"lacuna": "F161",
+"promises": [
+"P6"
+],
+"text": "F160"
+},
+{
+"id": "E11",
+"lacuna": "F163",
+"promises": [
+"P6"
+],
+"text": "F162"
+},
+{
+"id": "E12",
+"lacuna": "F165",
+"promises": [
+"P6"
+],
+"text": "F164"
+},
+{
+"id": "E13",
+"lacuna": "F167",
+"promises": [
+"P7"
+],
+"text": "F166"
+},
+{
+"id": "E14",
+"lacuna": "F169",
+"promises": [
+"P8"
+],
+"text": "F168"
+},
+{
+"id": "E15",
+"lacuna": "F171",
+"promises": [
+"P9"
+],
+"text": "F170"
+},
+{
+"id": "E16",
+"lacuna": "F173",
+"promises": [
+"P9"
+],
+"text": "F172"
+}
+]
+},
 "facts": {
 "F1": "Organisation setup moves to GraphQL. Levels, units and their settings. Also: terminology, blackout periods and their recurring rules, app settings (data freshness, Feature ordering), optional features, connection mappings, and the suggestions for item types and states. The module's frontend code lives in its own folder and uses the generated types; its hand-written API models and REST service go away. The frontend module is used only through its index.ts from the start. Its queries and mutations, with its own schema types and real enums, live in the backend module. Its non-HTTP logic leaves the controllers and DTOs first. Its REST endpoints are marked deprecated. This feature is part A of the Story: what is set up once (words, switches, data freshness, calendar, levels, item types and defaults per connection).",
 "F10": "A mapping can be previewed and copied from another connection of the same kind",
@@ -7098,9 +7231,41 @@
 "F14": "Levels and the notes after an upgrade are read and changed over GraphQL, and every page names its levels from there",
 "F140": "Existing owner that follows the change",
 "F141": "Waits for the GraphQL call instead of the REST address",
+"F142": "When a System Admin with Premium changes a word under Settings, every signed-in person, admin or not, sees that word wherever the app used the old one (navigation, unit pages, Settings, dialogs, charts) after opening or reloading a page. Words that were not changed keep their value.",
+"F143": "Only the pages that are visited are seen. A page left open in another browser before a reload is not judged, and no rare dialog or tooltip is guaranteed to be reached.",
+"F144": "When the words of the organisation cannot be read, each page still opens and stays usable with the built-in words. No page is blank, blocked by an error, or shows an empty label or an internal name in place of a word.",
+"F145": "Only a forced failure of the read is seen, not every way a network or server can fail, and not a very slow answer.",
+"F146": "Trying to change a word, the calendar (a blackout day or a recurring rule) or a level name, a System Admin without Premium is refused and told that Premium is missing, and a person with Premium who is not a System Admin is refused and told that the System Admin right is missing. This holds in the app (control absent, disabled or refused with that reason) and in the public answer, the sentences are those of today, and nothing changes.",
+"F147": "A person who misses both may be told only one of the two. Sentences are compared with what the app or the REST address says now, so a sentence that was already unclear is not noticed.",
+"F148": "Every signed-in person, including one with no admin right and one without Premium, can read the blackout days and recurring rules. A person who is not signed in cannot. Only people who could change them before can add, change or remove them; such a change is still there after a reload, and everyone else is refused with nothing changed.",
+"F149": "Not every role and membership combination is tried, and a date edge such as a time-zone day shift shows only if the chosen dates expose it.",
 "F15": "The item types and the defaults of a connection's levels are read and changed over GraphQL, in Settings and when a connection is created",
+"F150": "After a blackout day or a recurring rule is added, changed or removed, the charts and forecasts that show or skip those days reflect the change as they did before: the days are marked and counted the same way, without needing a new sign-in.",
+"F151": "Only the charts and forecasts on the demo data are seen, and exact forecast numbers vary by chance, so only the marking and clear effects of the days are judged.",
+"F152": "Settings shows data freshness for each level under the name of that level. A System Admin who changes it for one level sees the new value after a reload, the other levels keep their values, a person who may not change it cannot, and the units can still be refreshed from the same place.",
+"F153": "That data is really refreshed at the chosen rhythm is not seen, and a refresh that needs a real tracker can only be seen to start or to report its refusal.",
+"F154": "Each switch in Settings, including Feature ordering, shows its true state and keeps a change after a reload. A switch that needed Premium still cannot be turned on without it, and the person is told so, while free switches work without Premium.",
+"F155": "What a switch does elsewhere in the product after it is turned on is seen only for effects that show at once.",
+"F156": "A System Admin can add a level, rename a level and remove the top level when it is empty. Every page that names levels (navigation, overview, unit pages, Settings) then shows the current levels and names for everyone after a reload.",
+"F157": "Only visited pages are seen. Notes shown after an upgrade can be seen only if the running app has one to show.",
+"F158": "Removing a level that is not the top one, removing a top level that still holds units, adding a third level without Premium, and any level change by a person without the right are each refused with a reason the person can read, and the levels stay as they were.",
+"F159": "Only the level set-ups that can be built from the demo data are tried, and two admins changing levels at the same moment is not seen.",
 "F16": "A connection's mapping is previewed and copied over GraphQL, and the app no longer calls the REST addresses of this part",
+"F160": "A System Admin can add an item type to a level of a connection and remove one. Before a removal is confirmed the dialog names the units that will stop reading that type; cancelling changes nothing, confirming removes it, and the result is still there after a reload, also for a connection that was just created.",
+"F161": "Type suggestions and reading items of the new type from a real tracker are not seen. A unit that reads the type in a way the demo data does not have is not tried.",
+"F162": "When someone else changed the item types of a level after the admin opened them, the change by that admin is refused with a message that says so, and the change of the other person is kept, not overwritten.",
+"F163": "Only one order of the two changes is tried, not two saves arriving at the same instant.",
+"F164": "When the units that read a type cannot be loaded, the removal dialog says so, offers Retry and does not allow the removal. After a successful Retry it lists the units and the removal becomes possible.",
+"F165": "Only a forced load failure is seen. A slow load is not timed, and other dialogs on the same screen are not judged.",
+"F166": "Saving the defaults of a level with several invalid entries and some valid changes saves nothing at all, and the admin is shown every reason against the save together, not only the first one. A fully valid save stores every change and shows it after a reload.",
+"F167": "Only the reasons the examiner can provoke are seen. A failure half-way through storing cannot be produced from outside.",
+"F168": "From a connection, a System Admin can preview the mapping of another connection of the same kind, which changes nothing, and then copy it, after which the connection shows what the preview announced, also after a reload. A connection of another kind is not offered and cannot be copied from.",
+"F169": "Only connections that can be set up without a live tracker are tried, so a mapping that depends on values of a real tracker is not seen.",
 "F17": "GraphQL adapters live in Modules/OrganisationSetup/Adapters/GraphQl on the one schema; schema types are their own types; REST keeps its guards and answers and is only marked deprecated.",
+"F170": "Each REST address of the words, switches, data freshness, calendar, levels, item types, defaults and mapping still answers a caller as before, with the same data, the same refusals for the same people with and without Premium, and it agrees with what the app shows after a change made in the app.",
+"F171": "Before and after answers are compared only for the calls that are made, and clients that depend on a rare field or error case are not exercised.",
+"F172": "In the published API description, each REST address of this part that now has a replacement is marked deprecated, and an address without a replacement is not marked.",
+"F173": "A mark shows that an address is flagged, not that the replacement offers everything the old address did; that depends on which replacements the examiner can try.",
 "F18": "src/modules/organisation is used only through its index.ts; ApiServiceContext alone names its API port by file.",
 "F19": "The frontend module holds the API port, operations and mapping; shared hooks stay in src/hooks and use the port through ApiServiceContext; view types stay in src/models; components and hooks import no module.",
 "F2": "What an organisation sets up once is read and changed over GraphQL by the app, with the rules, rights and sentences of today",
