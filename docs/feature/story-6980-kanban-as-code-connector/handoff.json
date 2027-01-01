@@ -249,6 +249,100 @@
 "user_result": "F501"
 }
 ],
+"S2": [
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F762",
+"test": "A_unit_on_the_middle_level_shows_its_cards_with_what_is_left_below_each_and_a_forecast",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALevelAboveShowsItsCardsTest.cs"
+},
+"expected": "F760",
+"stimulus": "F759",
+"user_result": "F761"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F766",
+"test": "A_unit_on_the_top_level_shows_its_cards_with_the_cards_of_the_middle_level_below_them",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALevelAboveShowsItsCardsTest.cs"
+},
+"expected": "F764",
+"stimulus": "F763",
+"user_result": "F765"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F770",
+"test": "A_card_whose_parent_is_not_there_counts_for_its_own_unit_only",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALevelAboveShowsItsCardsTest.cs"
+},
+"expected": "F768",
+"stimulus": "F767",
+"user_result": "F769"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F774",
+"test": "An_item_of_a_level_above_stays_while_its_card_cannot_be_read_and_leaves_when_its_card_is_gone",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALevelAboveShowsItsCardsTest.cs"
+},
+"expected": "F772",
+"stimulus": "F771",
+"user_result": "F773"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"still_passes_if": "F778",
+"test": "The_connection_is_offered_for_a_unit_on_every_level_above",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALevelAboveShowsItsCardsTest.cs"
+},
+"expected": "F776",
+"stimulus": "F775",
+"user_result": "F777"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L7",
+"L7/F356",
+"L7/F357",
+"L7/F358",
+"L7/F359",
+"L7/F69"
+],
+"still_passes_if": "F782",
+"test": "AnItemOfALevelAboveLeavesOnlyWhenItsCardIsKnownToBeGone_AndTheSameRefreshAgainChangesNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatALevelAboveKeepsTest.cs"
+},
+"expected": "F780",
+"stimulus": "F779",
+"user_result": "F781"
+}
+],
 "S5": [
 {
 "covers": [
@@ -380,7 +474,7 @@
 "C": 6,
 "D": 12,
 "E": 16,
-"F": 758,
+"F": 782,
 "K": 10,
 "L": 12,
 "N": 25,
@@ -4617,9 +4711,33 @@
 "F756": "The unit names the file src/app.cs, which is not there, and is refreshed.",
 "F757": "The refresh fails, the items stay, and the log says that src/app.cs is not a workflow file and how one is called.",
 "F758": "Who types a wrong path learns what kind of file is needed.",
+"F759": "A unit on the second of three levels reads its workflow file after the lowest level was refreshed",
 "F76": "a file without a header",
+"F760": "Its three cards with state, parent, cards left below each and a forecast where work is left",
+"F761": "The unit shows its cards with their remaining work and a forecast",
+"F762": "Which type carries the answer of the read changes",
+"F763": "A person sets up a unit on the third level and refreshes it after the two levels below",
+"F764": "Its cards with the cards of the middle level below them, how many are done, the cards on the lowest level and a forecast",
+"F765": "A level further up shows its cards, and the work of the lowest level counts all the way up",
+"F766": "The set-up refuses a unit on another tracker's connection",
+"F767": "A card on the lowest level and one on the middle level name a parent that no file holds",
+"F768": "Both are shown in their own unit, nothing else counts them and no refresh fails",
+"F769": "A missing parent breaks nothing",
 "F77": "a file over 1 MB",
+"F770": "The parent is added later",
+"F771": "One card of a stored item no longer matches its last move and another card is deleted",
+"F772": "The first item stays as it was with its work and is named in the log, the second leaves",
+"F773": "A typing mistake loses nothing, and deleted work does not stay open",
+"F774": "The log line says more than the ID and the reason",
+"F775": "The connection is listed, and a unit on the second and on the third level is checked and created with it",
+"F776": "Offered for every place, check accepted, unit created, and its settings ask for the workflow file",
+"F777": "A person can choose the connection for a unit on any level",
+"F778": "The label of the field changes",
+"F779": "200 made-up sets of 0 to 8 cards change between refreshes, and the refresh is run twice",
 "F78": "remove files, then header lines",
+"F780": "A stored item leaves only when every ID is known and its card is gone or in an unlisted state; a failed read changes nothing",
+"F781": "No item of a level above loses its history through a mistake in a file",
+"F782": "The wording of a log line changes",
 "F79": "The number and names of the generated files",
 "F8": "A unit on a level above shows its cards linked to the cards below through their parent, with forecasts",
 "F80": "A broken file is skipped without a report",

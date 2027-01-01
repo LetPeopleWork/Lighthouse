@@ -585,6 +585,180 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+<h3>S2</h3>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A unit on the second of three levels reads its workflow file after the lowest level was refreshed
+</code></pre>
+
+<pre><code>Its three cards with state, parent, cards left below each and a forecast where work is left
+</code></pre>
+
+<pre><code>The unit shows its cards with their remaining work and a forecast
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALevelAboveShowsItsCardsTest.cs</p>
+
+<p>A_unit_on_the_middle_level_shows_its_cards_with_what_is_left_below_each_and_a_forecast</p>
+
+<pre><code>Which type carries the answer of the read changes
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A person sets up a unit on the third level and refreshes it after the two levels below
+</code></pre>
+
+<pre><code>Its cards with the cards of the middle level below them, how many are done, the cards on the lowest level and a forecast
+</code></pre>
+
+<pre><code>A level further up shows its cards, and the work of the lowest level counts all the way up
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALevelAboveShowsItsCardsTest.cs</p>
+
+<p>A_unit_on_the_top_level_shows_its_cards_with_the_cards_of_the_middle_level_below_them</p>
+
+<pre><code>The set-up refuses a unit on another tracker&#x27;s connection
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>A card on the lowest level and one on the middle level name a parent that no file holds
+</code></pre>
+
+<pre><code>Both are shown in their own unit, nothing else counts them and no refresh fails
+</code></pre>
+
+<pre><code>A missing parent breaks nothing
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALevelAboveShowsItsCardsTest.cs</p>
+
+<p>A_card_whose_parent_is_not_there_counts_for_its_own_unit_only</p>
+
+<pre><code>The parent is added later
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>One card of a stored item no longer matches its last move and another card is deleted
+</code></pre>
+
+<pre><code>The first item stays as it was with its work and is named in the log, the second leaves
+</code></pre>
+
+<pre><code>A typing mistake loses nothing, and deleted work does not stay open
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALevelAboveShowsItsCardsTest.cs</p>
+
+<p>An_item_of_a_level_above_stays_while_its_card_cannot_be_read_and_leaves_when_its_card_is_gone</p>
+
+<pre><code>The log line says more than the ID and the reason
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The connection is listed, and a unit on the second and on the third level is checked and created with it
+</code></pre>
+
+<pre><code>Offered for every place, check accepted, unit created, and its settings ask for the workflow file
+</code></pre>
+
+<pre><code>A person can choose the connection for a unit on any level
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/ALevelAboveShowsItsCardsTest.cs</p>
+
+<p>The_connection_is_offered_for_a_unit_on_every_level_above</p>
+
+<pre><code>The label of the field changes
+</code></pre>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>200 made-up sets of 0 to 8 cards change between refreshes, and the refresh is run twice
+</code></pre>
+
+<pre><code>A stored item leaves only when every ID is known and its card is gone or in an unlisted state; a failed read changes nothing
+</code></pre>
+
+<pre><code>No item of a level above loses its history through a mistake in a file
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatALevelAboveKeepsTest.cs</p>
+
+<p>AnItemOfALevelAboveLeavesOnlyWhenItsCardIsKnownToBeGone_AndTheSameRefreshAgainChangesNothing</p>
+
+<pre><code>The wording of a log line changes
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
 <h3>S5</h3>
 
 <h5>Covers</h5>

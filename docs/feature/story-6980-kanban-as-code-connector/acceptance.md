@@ -485,6 +485,204 @@ The keys of the ways in and of the fields are others.
 ###### Obligations
 
 
+### S2
+
+##### Covers
+
+P6
+
+```text
+A unit on the second of three levels reads its workflow file after the lowest level was refreshed
+```
+
+```text
+Its three cards with state, parent, cards left below each and a forecast where work is left
+```
+
+```text
+The unit shows its cards with their remaining work and a forecast
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/ALevelAboveShowsItsCardsTest\.cs
+
+A\_unit\_on\_the\_middle\_level\_shows\_its\_cards\_with\_what\_is\_left\_below\_each\_and\_a\_forecast
+
+```text
+Which type carries the answer of the read changes
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+A person sets up a unit on the third level and refreshes it after the two levels below
+```
+
+```text
+Its cards with the cards of the middle level below them, how many are done, the cards on the lowest level and a forecast
+```
+
+```text
+A level further up shows its cards, and the work of the lowest level counts all the way up
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/ALevelAboveShowsItsCardsTest\.cs
+
+A\_unit\_on\_the\_top\_level\_shows\_its\_cards\_with\_the\_cards\_of\_the\_middle\_level\_below\_them
+
+```text
+The set-up refuses a unit on another tracker's connection
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+A card on the lowest level and one on the middle level name a parent that no file holds
+```
+
+```text
+Both are shown in their own unit, nothing else counts them and no refresh fails
+```
+
+```text
+A missing parent breaks nothing
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/ALevelAboveShowsItsCardsTest\.cs
+
+A\_card\_whose\_parent\_is\_not\_there\_counts\_for\_its\_own\_unit\_only
+
+```text
+The parent is added later
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+One card of a stored item no longer matches its last move and another card is deleted
+```
+
+```text
+The first item stays as it was with its work and is named in the log, the second leaves
+```
+
+```text
+A typing mistake loses nothing, and deleted work does not stay open
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/ALevelAboveShowsItsCardsTest\.cs
+
+An\_item\_of\_a\_level\_above\_stays\_while\_its\_card\_cannot\_be\_read\_and\_leaves\_when\_its\_card\_is\_gone
+
+```text
+The log line says more than the ID and the reason
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+The connection is listed, and a unit on the second and on the third level is checked and created with it
+```
+
+```text
+Offered for every place, check accepted, unit created, and its settings ask for the workflow file
+```
+
+```text
+A person can choose the connection for a unit on any level
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/ALevelAboveShowsItsCardsTest\.cs
+
+The\_connection\_is\_offered\_for\_a\_unit\_on\_every\_level\_above
+
+```text
+The label of the field changes
+```
+
+###### Obligations
+
+None.
+
+##### Covers
+
+P6
+
+```text
+200 made-up sets of 0 to 8 cards change between refreshes, and the refresh is run twice
+```
+
+```text
+A stored item leaves only when every ID is known and its card is gone or in an unlisted state; a failed read changes nothing
+```
+
+```text
+No item of a level above loses its history through a mistake in a file
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/WorkItems\/Application\/WhatALevelAboveKeepsTest\.cs
+
+AnItemOfALevelAboveLeavesOnlyWhenItsCardIsKnownToBeGone\_AndTheSameRefreshAgainChangesNothing
+
+```text
+The wording of a log line changes
+```
+
+###### Obligations
+
+
+
+
+
+
+
 ### S5
 
 ##### Covers
