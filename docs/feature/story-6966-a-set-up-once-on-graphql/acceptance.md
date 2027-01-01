@@ -199,11 +199,11 @@ None.
 P4
 
 ```text
-Switch who orders the Features; read that switch in the app; switch a switch off in the app
+Switch who orders the Features; read that switch in the app when it is on and then off; switch a switch off in the app
 ```
 
 ```text
-The order change is announced once; the app orders by the switch; an accepted switch stays, a refused one returns
+The order change is announced once; the app orders by the switch in both states; an accepted switch stays, a refused one returns
 ```
 
 ```text
@@ -216,7 +216,7 @@ Tested
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/OrganisationSetUpOverGraphQl\/WordsSwitchesAndFreshnessOverGraphQlTest\.cs
 
-Switching\_who\_orders\_the\_Features\_has\_them\_forecast\_again\; frontend\: orders the Features as the switch says\, a switch turned off
+Switching\_who\_orders\_the\_Features\_has\_them\_forecast\_again\; frontend\: orders the Features as the switch says\, on and then off\; a switch turned off
 
 ```text
 The app restores a refused switch only by re-reading it

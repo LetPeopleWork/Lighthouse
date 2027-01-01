@@ -66,6 +66,7 @@ const squads = {
 const asked: Sent[] = [];
 let readsFail = false;
 let refused = false;
+let orderingOn = true;
 
 const answerTo = ({ query }: Sent) => {
 	const change =
@@ -85,7 +86,7 @@ const answerTo = ({ query }: Sent) => {
 		data: {
 			...(/\bterminology\b/.test(query) && { terminology: [blocked] }),
 			...(/\boptionalFeatures\b/.test(query) && {
-				optionalFeatures: [ordering],
+				optionalFeatures: [{ ...ordering, enabled: orderingOn }],
 			}),
 			...(/\bdataFreshness\b/.test(query) && {
 				dataFreshness: [{ level: 1, maxAgeMinutes: 240 }],
@@ -107,6 +108,7 @@ beforeEach(() => {
 	asked.length = 0;
 	readsFail = false;
 	refused = false;
+	orderingOn = true;
 	server.mockImplementation((config: InternalAxiosRequestConfig) => {
 		const answer = {
 			status: 200,
@@ -256,13 +258,15 @@ it.each([
 	await waitFor(() => expect(shown().settings[0]?.enabled).toBe(stillOn));
 });
 
-it("orders the Features as the switch says", async () => {
+it("orders the Features as the switch says, on and then off", async () => {
 	const { wrapper } = theApp();
 
 	const { result } = renderHook(() => useFeatureOrdering(), { wrapper });
 
 	await waitFor(() => expect(result.current.policy).toBe("ManualOrder"));
-	expect(sentFor("optionalFeatures")).not.toHaveLength(0);
+	orderingOn = false;
+	await act(() => result.current.refresh());
+	expect(result.current.policy).toBe("SourceOrder");
 });
 
 it.each([
