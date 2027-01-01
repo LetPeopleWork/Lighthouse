@@ -1705,4 +1705,106 @@ None.
 
 ## Examination
 
-None.
+### E1
+
+met
+
+#### Observations
+
+```text
+probe card-folders-show connect: tracker 'Kanban as Code (Folder or git)' offered with sign-in 'Folder'; folder form has only 'Allowed folder' and 'Folder inside it (optional)', no token/branch/URL; with no folder allowed says 'No folder is allowed yet.' + 'Manage allowed folders' link, Next greyed. Picked repos + 'shop', Next check passed, Create saved 'Shop cards'; after reload edit form shows Folder/repos/shop; rename keeps folder; stored = repos/shop; offers workflow file stories/workflow.md (SHOP). HTTPS forms still have Repository URL, Branch (optional), Access token. After repos/shop itself was also allowed, edit form shows Allowed folder=repos/shop and inside='' (same place, different split). While allowed list loads or fails, fields disabled, spinner or 'Could not load the allowed folders.', Save still pressable.
+```
+
+```text
+probe card-folders-show who (sign-in on): System Admin Alex adds/removes folders in app, connects, edit form keeps folder+path. User with no rights and a unit admin: list/add/remove/check via GraphQL refused 'You are not allowed to do this.', same answer for existing and missing folder, section not on page, REST connections 403, connectionChoices carries no path; signed out 401. List unchanged afterwards.
+```
+
+### E2
+
+met
+
+#### Observations
+
+```text
+probe card-folders-show follow (app only after start: allow folder, connect, new unit, pick workflow): unit Checkout shows SHOP-1..8 with states/dates. Without commits: edit SHOP-5 -> next refresh shows new title, Done, closed today, numbers move; add SHOP-9 -> appears; delete SHOP-2 file -> gone; 2nd workflow file appears in picker. Folder that never had git shows the same 8 items with same states/dates/throughput as the git one. Right after Create the unit page header read 'Last Updated on 1/1/1, 12:34:08 AM'.
+```
+
+```text
+probe card-folders-show failures, one card unreadable (chmod on SHOP-3.md, SHOP-2.md deleted earlier, SHOP-7 retitled, SHOP-9 added): refresh succeeded with 9 items, SHOP-3 kept, SHOP-7/9 updated, history says '1 card could not be read: SHOP-3.md (Lighthouse could not open it).', but deleted SHOP-2 still shown (not mentioned); it disappears after repair.
+```
+
+### E3
+
+met
+
+#### Observations
+
+```text
+probe card-folders-show same-cards: the same 22 files in a folder without git and over https (branch kanban named in sources) give 11 identical items, no stored value differs of 18, identical throughput/cycle times/ages, identical 'could not be read' lists (status differs, no title, no transitions, repeated ID, over 1 MB, not UTF-8, no header); .SHOP-24.md (hidden file) is read as a card in both. After deleting SHOP-2 while some files do not say which card they are, SHOP-2 stays in both (not mentioned in history); once every remaining file names its card, SHOP-2 goes in both (10 items).
+```
+
+### E4
+
+met
+
+#### Observations
+
+```text
+probe card-folders-show allow (release-like instance, Premium, Preview__KanbanAsCode=true, Linux, non-root): System Admin adds folders under Settings>System>Connections, list persists across restart; duplicates (trailing slash, ..) not added twice; spaces/quotes trimmed; removing asks nothing. Refused with message, not added: relative or ~ or C: -> 'Enter the full path of the folder, for example /storage/repos.'; missing -> 'There is no folder <p>. If Lighthouse runs in Docker, enter the path inside the container.'; a file -> same 'There is no folder <p>'; unreadable -> 'Lighthouse has no right to read the folder <p>.'; 300-char name -> 'could not be read. Check that its drive is connected.'. List loading shows spinner; load error shows 'Could not load the allowed folders.' + Retry.
+```
+
+```text
+probe card-folders-show connect: tracker 'Kanban as Code (Folder or git)' offered with sign-in 'Folder'; folder form has only 'Allowed folder' and 'Folder inside it (optional)', no token/branch/URL; with no folder allowed says 'No folder is allowed yet.' + 'Manage allowed folders' link, Next greyed. Picked repos + 'shop', Next check passed, Create saved 'Shop cards'; after reload edit form shows Folder/repos/shop; rename keeps folder; stored = repos/shop; offers workflow file stories/workflow.md (SHOP). HTTPS forms still have Repository URL, Branch (optional), Access token. After repos/shop itself was also allowed, edit form shows Allowed folder=repos/shop and inside='' (same place, different split). While allowed list loads or fails, fields disabled, spinner or 'Could not load the allowed folders.', Save still pressable.
+```
+
+```text
+probe card-folders-show who (sign-in on): System Admin Alex adds/removes folders in app, connects, edit form keeps folder+path. User with no rights and a unit admin: list/add/remove/check via GraphQL refused 'You are not allowed to do this.', same answer for existing and missing folder, section not on page, REST connections 403, connectionChoices carries no path; signed out 401. List unchanged afterwards.
+```
+
+### E5
+
+met
+
+#### Observations
+
+```text
+probe card-folders-show refused: in the new-connection form Next stays on the form with: missing folder / file -> 'There is no folder ...'; no read right (also a subfolder) -> 'no right to read'; link and folder behind link -> 'is a link. Allow the folder it leads to instead.'; '..' to private or repos-old (same beginning) -> 'may not read ... A System Admin can allow it under Settings > System > Connections.'; no/bad workflow -> reason; too large -> 'needs too much memory'; 300-char name -> 'could not be read. Check that its drive is connected.'; good folder accepted. A folder with a pipe file (hang) was accepted by the form. API check refuses relative, empty, /, parent, sibling. API create WITHOUT check saved a connection to the not-allowed folder (no refusal).
+```
+
+```text
+probe card-folders-show allow (release-like instance, Premium, Preview__KanbanAsCode=true, Linux, non-root): System Admin adds folders under Settings>System>Connections, list persists across restart; duplicates (trailing slash, ..) not added twice; spaces/quotes trimmed; removing asks nothing. Refused with message, not added: relative or ~ or C: -> 'Enter the full path of the folder, for example /storage/repos.'; missing -> 'There is no folder <p>. If Lighthouse runs in Docker, enter the path inside the container.'; a file -> same 'There is no folder <p>'; unreadable -> 'Lighthouse has no right to read the folder <p>.'; 300-char name -> 'could not be read. Check that its drive is connected.'. List loading shows spinner; load error shows 'Could not load the allowed folders.' + Retry.
+```
+
+### E6
+
+met
+
+#### Observations
+
+```text
+probe card-folders-show failures (after good refresh, then SHOP-2 file deleted and SHOP-9 added): folder gone, whole allowed folder gone, no read right on folder or on stories/cards, link in its place, removed from allowed list, folder empty: each refresh FAILED, items and all numbers identical to before; reason named in server log and in the Activity panel under the connection (There is no folder ... / no right to read ... / is a link ... / may not read ... / No workflow file found). Refresh History screen itself shows no error text. Workflow file gone while another exists, and all cards gone: FAILED, data kept, but Activity panel shows no reason at all (only 'Error processing update task for Checkout'); reason only in log. Everything repaired: refresh succeeds and shows the changes.
+```
+
+### E7
+
+met
+
+#### Observations
+
+```text
+probe card-folders-show outside: links to outside folders/files among cards and beside them bring nothing in; history reports linked card files 'a link, which Lighthouse does not follow'; SHOP-1 replaced by link keeps old SHOP-1; path behind link or '..' out refused; allowed folder that is itself a link is accepted and read. Removing allowed folder: next refresh fails with 'may not read', data kept, connection form shows 'This folder is no longer allowed.'; allowed again -> refresh ok. OUTSIDE-MARKER-4711 found 0 times in answers, pages, server output, logs, database (control title found).
+```
+
+```text
+probe card-folders-show untouched: 87 files/folders (incl. read-only, uncommitted, link, git files) unchanged in content, size, rights, owner, times, inode after allow, check, connect, picker, two refreshes (control: one changed letter was detected). Whole folder made read-only (as Docker ':ro') still refreshes with 9 items and stays unchanged.
+```
+
+### E8
+
+met
+
+#### Observations
+
+```text
+probe card-folders-show follow (app only after start: allow folder, connect, new unit, pick workflow): unit Checkout shows SHOP-1..8 with states/dates. Without commits: edit SHOP-5 -> next refresh shows new title, Done, closed today, numbers move; add SHOP-9 -> appears; delete SHOP-2 file -> gone; 2nd workflow file appears in picker. Folder that never had git shows the same 8 items with same states/dates/throughput as the git one. Right after Create the unit page header read 'Last Updated on 1/1/1, 12:34:08 AM'.
+```
