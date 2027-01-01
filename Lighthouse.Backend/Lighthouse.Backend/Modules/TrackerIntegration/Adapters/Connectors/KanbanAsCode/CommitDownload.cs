@@ -66,7 +66,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             }
 
             // The first line also says how the answer has to look. An older server does not know that there are two formats.
-            var form = $" {NewestCommit.DataAndMessagesApart}"
+            // Azure DevOps refuses a client that does not know several answers. We never say what we have, so one comes anyway.
+            var form = (newest.CanAnswerMoreThanOnce ? $" {NewestCommit.SeveralAnswers}" : string.Empty)
+                + $" {NewestCommit.DataAndMessagesApart}"
                 + (withFiles ? string.Empty : $" {NewestCommit.WithoutFiles}")
                 + (newest.Format == ObjectFormat.Sha1 ? string.Empty : $" object-format={newest.Format.Name}");
             var length = ((long)wanted.Count * PacketLines.LengthOf(Want(newest.Id))) + form.Length

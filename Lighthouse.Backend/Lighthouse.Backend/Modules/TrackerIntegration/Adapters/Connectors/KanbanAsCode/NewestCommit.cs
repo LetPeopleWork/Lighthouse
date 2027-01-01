@@ -14,6 +14,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
         /// <summary>What git calls leaving something out of an answer.</summary>
         public const string WithoutFiles = "filter";
 
+        /// <summary>What git calls answering more than once to what the client already has.</summary>
+        public const string SeveralAnswers = "multi_ack";
+
         private const string TheService = "# service=git-upload-pack";
 
         private const string DefaultBranch = "HEAD";
@@ -44,6 +47,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
 
         /// <summary>Whether the server can send the commit without the ones before it.</summary>
         public bool CanComeWithoutHistory => offers.Contains("shallow");
+
+        /// <summary>Whether the server can answer more than once.</summary>
+        public bool CanAnswerMoreThanOnce => offers.Contains(SeveralAnswers);
 
         /// <param name="conversation">The conversation with the server of one connection.</param>
         /// <param name="branch">The branch, empty for the default one.</param>

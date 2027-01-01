@@ -38,6 +38,22 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             ]));
         }
 
+        // Azure DevOps offers exactly this, and answers 400 to a question that does not say multi_ack.
+        [Test]
+        public async Task AServerThatOffersSeveralAnswers_IsToldThatWeUnderstandThem()
+        {
+            var made = new Made();
+            server.ThenSends(made.OnlyFolders, made.HistoryEnds + "0008NAK\n").ThenSends(made.OnlyMarkdownFiles);
+
+            await AssertTheMarkdownFilesCome(made, "multi_ack thin-pack side-band side-band-64k no-progress multi_ack_detailed no-done shallow allow-tip-sha1-in-want filter symref=HEAD:refs/heads/main");
+
+            Assert.That(server.Questions, Is.EqualTo((string[])
+            [
+                Want(made.Commit, " multi_ack side-band-64k filter") + "000ddeepen 1\n0015filter blob:none\n" + TheEnd,
+                Want(made.Card, " multi_ack side-band-64k") + Want(made.Workflow) + TheEnd,
+            ]));
+        }
+
         [Test]
         public async Task AServerThatCannotLeaveTheHistoryOut_SendsTheFoldersOfAllOfIt()
         {

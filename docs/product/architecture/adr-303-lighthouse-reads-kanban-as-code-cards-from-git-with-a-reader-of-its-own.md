@@ -53,7 +53,11 @@ Every file came back complete.
 **From the trials of the library, still true:** with all traffic in .NET's HTTP client, a server that goes silent is stopped at the limit, a redirect sends nothing to the new address, and a wrong token gets one
 answer, 401. A private repository without a token and a missing one give the same answer.
 
-**Not tried yet:** the own reader against Azure DevOps (over ssh and with the `git` program it hands out the file names and single files, though it does not say so), real tokens on any host, and a real server without `filter`.
+**The own reader on GitHub and Azure DevOps, 2027-01-01:** one private repository with about 1,270 cards, kept on both hosts, and on each a token that may only read code. Both gave the same files, titles and states;
+the first read took 7 to 12 seconds on GitHub and 3 on Azure DevOps, a read of what is kept under one second. Azure DevOps refuses a client that does not say `multi_ack`, so the reader says it to every server that offers it.
+A missing and a wrong token give the same message on both.
+
+**Not tried yet:** the own reader with a real token on GitLab and Bitbucket, and a real server without `filter`.
 
 ## Rejected
 

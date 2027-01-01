@@ -133,7 +133,7 @@ The limits are the same for all rows.
 | Part | What is in it, in this order |
 |---|---|
 | Step 1 | `# service=git-upload-pack`, `0000`, then one line per branch or tag: ID and name. The first also holds, after a zero byte, what the server can do. `0000` |
-| Our question | one `want` line for each ID, `deepen 1` and `filter blob:none` where they apply, `0000`, `done` |
+| Our question | one `want` line for each ID, the first with what we understand (`multi_ack` where it is offered, because Azure DevOps refuses a client without it), `deepen 1` and `filter blob:none` where they apply, `0000`, `done` |
 | Start of the answer | only if we sent `deepen`: any number of `shallow <ID>` lines, then `0000`. Then always one line `NAK`, because we never say what we already have |
 | Objects | lines whose first byte is the channel: 1 is data, 2 is progress and is skipped, 3 is an error and ends the read. `0000` ends it |
 
@@ -266,7 +266,7 @@ With a token only `https` is accepted; this is checked before the first request.
 host and never the token, a header or the words of a server. An address with a user name or password in it is refused.
 The token is not part of what a kept read is found by, and is not kept with it. Only a running download knows its token.
 
-**Not tried:** the own reader against Azure DevOps, a real token on any host, and real servers without `filter`. Windows, macOS and the single-file build have no native
+**Tried on 2027-01-01:** a private repository with a read-only token on GitHub and on Azure DevOps (numbers in ADR-303). **Not tried:** a real token on GitLab and Bitbucket, and real servers without `filter`. Windows, macOS and the single-file build have no native
 part any more; CI runs the tests on them.
 
 ## What the user sets up
