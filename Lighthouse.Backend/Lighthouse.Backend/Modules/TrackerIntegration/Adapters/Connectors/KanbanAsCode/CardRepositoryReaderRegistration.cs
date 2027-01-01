@@ -11,8 +11,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             services.AddSingleton<RecentReads>();
             services.AddSingleton<ICardRepositoryReader, GitCardRepositoryReader>();
 
-            // A redirect is never followed, because the token would go with it. The time limit is that of the whole read. The
-            // client writes no log of its own, so no header can end up in one.
+            // A redirect is never followed, because the token would go with it. The reader limits the
+            // time of each step, so the client does not. It writes no log of its own, so no header can end up in one.
             services.AddHttpClient(GitCardRepositoryReader.HttpClientName, client => client.Timeout = Timeout.InfiniteTimeSpan)
                 .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false })
                 .RemoveAllLoggers();

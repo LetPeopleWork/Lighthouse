@@ -62,7 +62,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             closing.Cancel();
             lock (gate)
             {
-                kept.Clear();
                 kept.Dispose();
             }
 

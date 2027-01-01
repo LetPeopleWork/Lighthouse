@@ -51,10 +51,10 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             => new("certificate_not_trusted", $"No secure connection to {host} is possible, because Lighthouse does not trust its certificate.");
 
         public static KanbanAsCodeReadException TookTooLong(TimeSpan limit)
-            => new("too_slow", $"Reading the repository was not finished after {limit.TotalSeconds.ToString("0.#", CultureInfo.InvariantCulture)} seconds, so Lighthouse stopped. {TheWayOut}");
+            => new("too_slow", $"Reading the repository was not finished after {limit.TotalSeconds.ToString(CultureInfo.InvariantCulture)} seconds, so Lighthouse stopped. {TheWayOut}");
 
         public static KanbanAsCodeReadException TooLarge(long limitInBytes)
-            => new("too_large", $"Reading the repository needs more than {(limitInBytes / 1_000_000d).ToString("0.#", CultureInfo.InvariantCulture)} MB, so Lighthouse stopped. {TheWayOut}");
+            => new("too_large", $"Reading the repository needs more than {(limitInBytes / 1_000_000d).ToString(CultureInfo.InvariantCulture)} MB, so Lighthouse stopped. {TheWayOut}");
 
         public static KanbanAsCodeReadException NoCommit()
             => new("no_commit", "The default branch of this repository has no commit yet.");

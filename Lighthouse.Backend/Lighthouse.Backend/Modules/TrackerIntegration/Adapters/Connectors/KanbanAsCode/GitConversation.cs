@@ -87,7 +87,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             return newAddress == address.ToString() ? null : newAddress;
         }
 
-        /// <summary>Passes on what arrives and counts it on the way.</summary>
+        /// <summary>Passes on what arrives and counts it on the way. The answer it comes from closes it.</summary>
         private sealed class CountedStream(Stream arriving, ReadAllowance allowance) : Stream
         {
             public override bool CanRead => true;
@@ -123,16 +123,6 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
             public override void SetLength(long value) => throw new NotSupportedException();
 
             public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-            protected override void Dispose(bool disposing)
-            {
-                if (disposing)
-                {
-                    arriving.Dispose();
-                }
-
-                base.Dispose(disposing);
-            }
         }
     }
 }
