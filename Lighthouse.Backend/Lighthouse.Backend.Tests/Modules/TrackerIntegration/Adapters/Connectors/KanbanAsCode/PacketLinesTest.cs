@@ -101,6 +101,17 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
+        public async Task ALineThatNoLongerFitsIntoAPiece_GoesOnInTheNext()
+        {
+            var (first, second) = (new string('a', 40_000), new string('b', 40_000));
+            const string Start = "9c45\u0001";
+
+            var objects = await AnswerOf($"{Start}{first}{Start}{second}0000", atOnce: 4_096).ObjectsAsync(CancellationToken.None);
+
+            Assert.That(Encoding.ASCII.GetString(objects!.Value), Is.EqualTo(first + second));
+        }
+
+        [Test]
         public void AQuestion_IsWrittenInTheSameLines()
         {
             using var question = new MemoryStream();

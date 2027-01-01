@@ -39,5 +39,14 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         {
             Refusals.AssertItTakesExactly(bytes, allowance => allowance.TakeAHeader(CardTexts.FileAt("cards/LH1-1.md", text).Header));
         }
+
+        [Test]
+        public void AWholeRead_TakesThePathsAndTheHeadersOfAllItsFiles()
+        {
+            var read = new CardRepositoryFiles([CardTexts.FileAt("a.md", "---\nid: LH1\n---\n"), CardTexts.FileAt("bc.md", "No header.")]);
+            const int TheHeader = 100 + (100 + 4) + (100 + 6);
+
+            Assert.That(ReadAllowance.SizeOf(read), Is.EqualTo(200 + 8 + TheHeader + 200 + 10));
+        }
     }
 }

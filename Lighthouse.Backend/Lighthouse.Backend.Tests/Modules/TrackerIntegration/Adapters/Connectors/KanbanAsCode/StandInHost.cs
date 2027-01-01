@@ -21,6 +21,8 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
         private readonly ConcurrentQueue<Request> requests = new();
 
+        private readonly SemaphoreSlim asked = new(0);
+
         private readonly Func<Request, Task<Answer>> answerTo;
 
         private readonly X509Certificate2? certificate;
@@ -45,6 +47,17 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public static StandInHost Silent() => new(_ => new TaskCompletionSource<Answer>().Task, certificate: null);
 
         public bool Made(X509Certificate? shown) => shown is not null && shown.GetCertHashString() == certificate?.GetCertHashString();
+
+        /// <summary>Waits for that many requests, counted from the last call.</summary>
+        public async Task UntilAsked(int times)
+        {
+            // Only ends a test that would otherwise hang. No request takes this long.
+            var longEnough = TimeSpan.FromSeconds(30);
+            for (; times > 0; times--)
+            {
+                Assert.That(await asked.WaitAsync(longEnough, closing.Token), Is.True, "The server never got the request.");
+            }
+        }
 
         public void Dispose()
         {
@@ -99,6 +112,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
                 await using var open = stream;
                 var request = await RequestFrom(stream);
                 requests.Enqueue(request);
+                asked.Release();
                 var answer = await answerTo(request).WaitAsync(closing.Token);
                 await stream.WriteAsync(Encoding.ASCII.GetBytes(answer.Head()), closing.Token);
                 await stream.WriteAsync(answer.Body.AsMemory(0, answer.StopsAfter ?? answer.BreaksOffAfter ?? answer.Body.Length), closing.Token);

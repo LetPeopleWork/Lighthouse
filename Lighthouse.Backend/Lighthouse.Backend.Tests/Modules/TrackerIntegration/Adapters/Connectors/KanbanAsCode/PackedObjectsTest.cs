@@ -63,6 +63,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             yield return Row("Changes to something before the first object", writer => writer.AddChangesAt(distance: 5_000, changes).Pack());
             yield return Row("Changes to something so far away that the number no longer fits", writer => writer.Add(PackWriter.File, content).AddChangesAt(writer.Position - PackWriter.FirstPosition + (Int128.One << 64), changes).Pack());
             yield return Row("Changes to an object that is not there", writer => writer.AddChangesTo(new byte[20], changes).Pack());
+            yield return Row("Changes to two things that are not there, one named by its position and one by its ID", writer => writer.Add(PackWriter.File, content).AddChangesAt(distance: 3, changes).AddChangesTo(new byte[20], changes).Pack());
             yield return Row("A kind git does not have", writer => writer.Add(kind: 5, content).Pack());
             yield return Row("The kind 0", writer => writer.Add(kind: 0, content).Pack());
             yield return Row("A size that is no number any more", _ => PackWriter.Sealed(ObjectFormat.Sha1, [.. "PACK"u8, 0, 0, 0, 2, 0, 0, 0, 1, 0xbf, .. Enumerable.Repeat((byte)0xff, 8), 0x7f]));
@@ -111,6 +112,16 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(objects.File(id), Is.EqualTo(content));
             Assert.That(objects.Folder(id), Is.Null);
             Assert.That(objects.Commit(id), Is.Null);
+        }
+
+        [Test]
+        public void ATagAmongTheObjects_IsPassedOver()
+        {
+            const int Tag = 4;
+            byte[] content = [1, 2, 3];
+            var objects = Unpack(new PackWriter(ObjectFormat.Sha1).Add(Tag, [4, 5]).Add(PackWriter.File, content).Pack(), MuchMoreThanAnyMadePack);
+
+            Assert.That(objects.File(new ObjectId(PackWriter.IdOf(ObjectFormat.Sha1, PackWriter.File, content))), Is.EqualTo(content));
         }
 
         [Test]

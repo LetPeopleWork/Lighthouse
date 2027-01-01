@@ -20,6 +20,16 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(CardRepositoryAddress.From(entered, token).ToString(), Is.EqualTo(address));
         }
 
+        [TestCase("https://git.example.test/acme/cards", Token, true)]
+        [TestCase("https://git.example.test/acme/cards/", Token, true)]
+        [TestCase("https://git.example.test/acme/other", Token, false)]
+        [TestCase("https://git.example.test/acme/cards", "another-token", false)]
+        [TestCase("https://git.example.test/acme/cards", null, false)]
+        public void TwoAreEqual_OnlyWithTheSameAddressAndTheSameToken(string entered, string? token, bool areEqual)
+        {
+            Assert.That(CardRepositoryAddress.From(entered, token).Equals(CardRepositoryAddress.From("https://git.example.test/acme/cards", Token)), Is.EqualTo(areEqual));
+        }
+
         [Test]
         public void ABlankToken_IsNotSent()
         {

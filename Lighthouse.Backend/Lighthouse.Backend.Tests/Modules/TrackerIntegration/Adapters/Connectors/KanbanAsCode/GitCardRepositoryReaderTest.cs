@@ -208,7 +208,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using var host = StandInHost.Silent();
             var reading = Read($"{host.Address}/backlog");
 
-            await Eventually(() => host.Requests.Count == 1);
+            await host.UntilAsked(times: 1);
             clock.Advance(TimeSpan.FromSeconds(60));
 
             AssertRefused(() => reading, $"Reading the repository was not finished after 60 seconds, so Lighthouse stopped. {TheWayOut}");
@@ -222,10 +222,25 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
             var reading = Read($"{host.Address}/backlog", trusted: [host]);
 
-            await Eventually(() => host.Requests.Count == 2);
+            await host.UntilAsked(times: 2);
             clock.Advance(TimeSpan.FromSeconds(60));
 
             AssertRefused(() => reading, $"Reading the repository was not finished after 60 seconds, so Lighthouse stopped. {TheWayOut}");
+        }
+
+        private static IEnumerable<TestCaseData> FilesThatNeedMuchMemory()
+        {
+            yield return new TestCaseData(new string('x', 400_000)).SetArgDisplayNames("a long text");
+            yield return new TestCaseData($"---\nlabels: [{string.Join(',', Enumerable.Repeat('x', 5_000))}]\n---\n").SetArgDisplayNames("a short text whose header has many values");
+        }
+
+        [TestCaseSource(nameof(FilesThatNeedMuchMemory))]
+        public void AFileThatNeedsMoreThanTheLimit_EndsTheRead(string text)
+        {
+            services = ServicesTrusting([], CardRepositoryReadSettings.Default with { MostBytes = 300_000 });
+            var repository = repositories.Add("backlog").Commit("LH1-1.md", text);
+
+            AssertRefused(() => Read(repository.Address), $"Reading the repository needs more than 0.3 MB, so Lighthouse stopped. {TheWayOut}");
         }
 
         [Test]
@@ -272,7 +287,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using var cancelled = new CancellationTokenSource();
             var reading = Read($"{host.Address}/backlog", cancellationToken: cancelled.Token);
 
-            await Eventually(() => host.Requests.Count == 1);
+            await host.UntilAsked(times: 1);
             await cancelled.CancelAsync();
 
             Assert.That(() => reading.WaitAsync(LongEnough), Throws.InstanceOf<OperationCanceledException>());
@@ -294,16 +309,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         private static void AssertRefused(Func<Task> read, string message)
             => Assert.That(read, Throws.TypeOf<KanbanAsCodeReadException>().With.Message.EqualTo(message));
 
-        private static async Task Eventually(Func<bool> happened)
-        {
-            for (var tries = 0; tries < 500 && !happened(); tries++)
-            {
-                await Task.Delay(10);
-            }
-
-            Assert.That(happened(), Is.True, "The server never got the request.");
-        }
-
         private void ThenNoSecretIsLogged()
         {
             log.AssertNothingLoggedMatching(Token);
@@ -316,13 +321,14 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             return services.GetRequiredService<ICardRepositoryReader>().ReadAsync(CardRepositoryAddress.From(address, token), branch, cancellationToken);
         }
 
-        private ServiceProvider ServicesTrusting(StandInHost[] hosts)
+        private ServiceProvider ServicesTrusting(StandInHost[] hosts, CardRepositoryReadSettings? settings = null)
         {
             var collection = new ServiceCollection();
             collection.AddLogging(logging => logging
                 .SetMinimumLevel(LogLevel.Trace)
                 .AddSerilog(new LoggerConfiguration().MinimumLevel.Verbose().WriteTo.Sink(log).CreateLogger(), dispose: true));
             collection.AddCardRepositoryReader();
+            collection.AddSingleton(settings ?? CardRepositoryReadSettings.Default);
             collection.AddSingleton<TimeProvider>(clock);
             if (hosts.Length > 0)
             {

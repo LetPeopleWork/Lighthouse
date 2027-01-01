@@ -27,6 +27,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(Delta.Apply(from, [.. sizeOfFrom, 0x82, 0x02, 0xb7, 0x01, 0x02, 0x01, 0x02, 0x01], Enough), Is.EqualTo(from[0x010201..0x010303]));
             Assert.That(Delta.Apply(from, [.. sizeOfFrom, 0x80, 0x80, 0x04, 0x80], Enough), Is.EqualTo(from[..65_536]), "A copy without a length has 65,536 bytes.");
             Assert.That(Delta.Apply(from, [.. sizeOfFrom, 0x81, 0x80, 0x04, 0xf0, 0x01, 0x00, 0x01], Enough), Is.EqualTo(from[..65_537]));
+            Assert.That(Delta.Apply(from, [.. sizeOfFrom, 0x03, 0x92, 0x01, 0x03], Enough), Is.EqualTo(from[0x0100..0x0103]), "The lowest byte of the offset is left out.");
         }
 
         [TestCase(new byte[] { 5, 3, 0x90, 3 }, TestName = "Changes to another content")]
@@ -41,7 +42,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         [TestCase(new byte[] { 6, 3, 0x91, 0 }, TestName = "A copy that is cut")]
         [TestCase(new byte[] { 6, 0x83 }, TestName = "A size that is cut")]
         [TestCase(new byte[] { }, TestName = "No changes at all")]
-        [TestCase(new byte[] { 6, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x7f }, TestName = "A size that is no number any more")]
+        [TestCase(new byte[] { 6, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff }, TestName = "A size that is no number any more")]
         public void ChangesThatDoNotFit_AreRefused(byte[] changes)
         {
             Refusals.AssertNotUnderstood(() => Delta.Apply("abcdef"u8, changes, Enough));

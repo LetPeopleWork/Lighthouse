@@ -13,6 +13,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         [TestCase(400, NotFoundOrNoAccess)]
         [TestCase(429, "The server git.example.test answered with the error 429. Try again later.")]
         [TestCase(500, "The server git.example.test answered with the error 500. Try again later.")]
+        [TestCase(503, "The server git.example.test answered with the error 503. Try again later.")]
         public void EachStatusOfTheFirstAnswer_IsRefusedAsWhatItMeans(int status, string message)
         {
             using var server = new ScriptedServer().ThenAnswersWith(status, new Uri("https://git.example.test/moved/info/refs"));
@@ -74,6 +75,45 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(
                 () => server.Talk(new ReadAllowance(1_000_000)).AskForObjectsAsync<object>([], async lines => await lines.ObjectsAsync(CancellationToken.None), CancellationToken.None),
                 Throws.TypeOf<KanbanAsCodeReadException>().With.Message.StartsWith("Reading the repository needs more than 1 MB, so Lighthouse stopped."));
+        }
+
+        [TestCase("0008NAK\n", TestName = "The connection is given back after a whole answer")]
+        [TestCase("no line of git", TestName = "The connection is given back after an answer that ended the read")]
+        public async Task TheConnection_IsGivenBack(string answer)
+        {
+            var body = new MemoryStream(Encoding.ASCII.GetBytes(answer));
+            using var server = new ScriptedServer().ThenStreams(body);
+
+            try
+            {
+                await server.Talk().AskForObjectsAsync<PacketLine>([], async lines => await lines.NextAsync(CancellationToken.None), CancellationToken.None);
+            }
+            catch (KanbanAsCodeReadException)
+            {
+                // One of the rows is about this way to end.
+            }
+
+            Assert.That(body.CanRead, Is.False);
+        }
+
+        [Test]
+        public void AConnectionThatBreaksBecauseTheReadWasStopped_IsNoFailureOfTheServer()
+        {
+            using var stopped = new CancellationTokenSource();
+            using var server = new ScriptedServer().ThenStreams(new BreaksWhenStopped(stopped));
+
+            Assert.That(
+                () => server.Talk().AskForObjectsAsync<PacketLine>([], async lines => await lines.NextAsync(stopped.Token), stopped.Token),
+                Throws.InstanceOf<OperationCanceledException>());
+        }
+
+        private sealed class BreaksWhenStopped(CancellationTokenSource stopped) : MemoryStream
+        {
+            public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            {
+                await stopped.CancelAsync();
+                throw new IOException("The connection was closed.");
+            }
         }
 
         private sealed class EndlessProgress : Stream

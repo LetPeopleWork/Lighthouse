@@ -153,6 +153,17 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         [Test]
+        public void ANameThatIsNotUtf8_IsCountedAsLongAsItCanBecome()
+        {
+            var made = new Made();
+            byte[] entry = [.. "100644 Gr"u8, 0xf6, .. ".md\0"u8, .. TheCard];
+            var root = made.Add(PackWriter.Folder, entry);
+            const int FourForEachByteOfTheName = 4 * 6;
+
+            Refusals.AssertItTakesExactly(200 + entry.Length + 200 + (2 * FourForEachByteOfTheName), allowance => made.MarkdownFilesOf(made.CommitOf(root), allowance));
+        }
+
+        [Test]
         public void AFolderThatHoldsItselfUnderManyNames_EndsAtTheLimit()
         {
             var made = new Made();
