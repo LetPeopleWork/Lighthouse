@@ -30,6 +30,18 @@ def card(number, title, moves, status=None, text="What we want and why.", **fiel
     return "\n".join(["---", *header, "transitions:", *[f"  - {{ to: {to}, at: {at} }}" for to, at in moves], "---", "", text, ""])
 
 
+def write_files(folder, files):
+    """Writes files that are given as {path: content}, and removes those whose content is None."""
+    for path, content in files.items():
+        file = f"{folder}/{path}"
+        if content is None:
+            os.remove(file)
+            continue
+        os.makedirs(os.path.dirname(file), exist_ok=True)
+        with open(file, "wb") as written:
+            written.write(content if isinstance(content, bytes) else content.encode())
+
+
 class Repository:
     """A repository of files that are given as {path: content}. Every change is one commit."""
 
@@ -65,14 +77,7 @@ class Repository:
 
     def commit(self, files, message="A change"):
         """Writes the files, or removes those whose content is None, and commits."""
-        for path, content in files.items():
-            file = f"{self.folder}/{path}"
-            if content is None:
-                os.remove(file)
-                continue
-            os.makedirs(os.path.dirname(file), exist_ok=True)
-            with open(file, "wb") as written:
-                written.write(content if isinstance(content, bytes) else content.encode())
+        write_files(self.folder, files)
         self.git("add", "--all")
         self.git("commit", "--quiet", "--message", message)
         return self

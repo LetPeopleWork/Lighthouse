@@ -372,6 +372,15 @@ def build(backend, from_nothing=False):
         _must_run(["dotnet", "build", f"{backend}/Lighthouse.Backend", "--no-incremental"], backend, "building the server again")
 
 
+def knows_the_migrations():
+    """Whether the server was ever built beside the built migrations, which is not so in a new checkout."""
+    try:
+        with open(f"{APP}/Lighthouse.deps.json") as parts:
+            return "Lighthouse.Migrations.Sqlite" in parts.read()
+    except FileNotFoundError:
+        return False
+
+
 def stale_pages():
     """The first source file of the pages that is newer than the built pages, or nothing. Tests and generated files are
     left out: tests are not in the pages, and generated files are rewritten from the others."""
@@ -393,7 +402,7 @@ def run_topic(topics, topic, usage):
     if newer := stale_pages():
         raise SystemExit(f"The built pages are older than {newer}, so they are not those of the checked-out sources. "
                          f"Run 'pnpm build' in {FRONTEND} first.")
-    build(f"{REPO}/Lighthouse.Backend")
+    build(f"{REPO}/Lighthouse.Backend", from_nothing=not knows_the_migrations())
     # Whoever stops this command early must not leave a server running.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit("stopped from outside"))
     app = Lighthouse()
