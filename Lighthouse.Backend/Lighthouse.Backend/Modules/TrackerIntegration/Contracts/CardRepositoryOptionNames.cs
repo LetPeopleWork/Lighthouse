@@ -7,6 +7,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Contracts
 
         public const string Branch = "Branch";
 
+        public const string Folder = "Folder";
+
         public const string AccessToken = "Access Token";
     }
 }

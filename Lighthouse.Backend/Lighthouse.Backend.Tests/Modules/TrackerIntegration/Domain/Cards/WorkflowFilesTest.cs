@@ -15,9 +15,10 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
 
         [TestCase("features/Workflow.md", "", "There is no file features/Workflow.md on the default branch of this repository.")]
         [TestCase("old/workflow.md", "kanban", "There is no file old/workflow.md on the branch 'kanban' of this repository.")]
+        [TestCase("old/workflow.md", null, "There is no file old/workflow.md in this folder.")]
         [TestCase("README.md", "", "README.md is not a workflow file. A workflow file is called workflow.md, and its header has `key` and `states`.")]
         [TestCase("src/app.cs", "", "src/app.cs is not a workflow file. A workflow file is called workflow.md, and its header has `key` and `states`.")]
-        public void APathThatNamesNoWorkflowFile_IsRefusedWithThePlainReason(string entered, string branch, string message)
+        public void APathThatNamesNoWorkflowFile_IsRefusedWithThePlainReason(string entered, string? branch, string message)
         {
             Assert.That(MessageAt(TheFiles(branch), entered), Is.EqualTo(message));
         }
@@ -73,7 +74,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
                 Is.EqualTo((string[])["features/workflow.md cannot be used: `states` is not a list.", "stories/workflow.md cannot be used: state 'next' has no category."]));
         }
 
-        private static WorkflowFiles TheFiles(string branch = "")
+        private static WorkflowFiles TheFiles(string? branch = "")
             => WorkflowFiles.From([FileAt("README.md", "Welcome."), WorkflowFileAt("features/workflow.md")], branch);
 
         private static string? MessageAt(WorkflowFiles workflows, string entered) => (workflows.At(entered) as WorkflowFileVerdict.Refused)?.Message;

@@ -16,12 +16,14 @@ using Lighthouse.Backend.Models.OAuth;
 using Lighthouse.Backend.Models.Validation;
 using Lighthouse.Backend.Models.WriteBack;
 using Lighthouse.Backend.Modules.OrganisationSetup;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections;
 using Lighthouse.Backend.Modules.TrackerIntegration;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.AzureDevOps;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Jira;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Linear;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.OAuth;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.ServiceNow;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Tests.TestHelpers;
@@ -316,6 +318,20 @@ namespace Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl
             using var _ = Assert.EnterMultipleScope();
             Assert.That(answer, Does.Contain($"`{leftOut}`"), "WHAT: the answer does not name what is missing. WHY: left out it could mean 'keep' or 'remove', and a save without a version overwrites others. HOW: require it in the input.");
             Assert.That(WhatIsStored(), Is.EqualTo(new[] { PaymentsUntouched }), "WHAT: the incomplete save changed the connection. WHY: it is no valid request. HOW: store nothing.");
+        }
+
+        [Test]
+        public async Task A_new_name_sent_without_the_options_is_refused_and_keeps_the_folder_of_the_connection()
+        {
+            await GivenConnections(AConnection(Payments, "Backlog", WorkTrackingSystems.KanbanAsCode, AuthenticationMethodKeys.KanbanAsCodeFolder, Plain(CardRepositoryOptionNames.Folder, "/storage/repos/backlog")));
+            using var scope = TheHarness.NewScope();
+
+            var outcome = await scope.ServiceProvider.GetRequiredService<ConnectionChanges>()
+                .Edit(new ConnectionEdit(Payments, "Backlog EU", AuthenticationMethodKeys.KanbanAsCodeFolder, Options: null, Version: null));
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(outcome, Is.TypeOf<ConnectionChangeOutcome.NotAccepted.OptionsLeftOut>(), "WHAT: the edit was not refused. WHY: an edit that does not mention the options says nothing about the folder, and may not remove it. HOW: name the folder as the address of its way in.");
+            Assert.That(WhatIsStored().Single(), Does.Contain("Backlog (").And.Contains("Folder=/storage/repos/backlog"), "WHAT: the refused edit changed the connection. WHY: without its folder the connection reads nothing. HOW: store nothing.");
         }
 
         // --- Who may, and what exists ---

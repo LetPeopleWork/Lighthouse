@@ -25,5 +25,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Domain
         public const string SurveyNudgeRemindLaterCount = "SurveyNudge:RemindLaterCount";
 
         public const string FeatureOrderingPolicy = "FeatureOrdering:Policy";
+
+        public const string AllowedCardFolders = "CardFolders:Allowed";
     }
 }

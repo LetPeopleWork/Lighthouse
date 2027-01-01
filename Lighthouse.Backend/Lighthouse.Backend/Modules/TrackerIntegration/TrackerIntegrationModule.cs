@@ -31,6 +31,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration
             serviceCollection.AddScoped<IWorkTrackingSystemFactory, WorkTrackingSystemFactory>();
             serviceCollection.AddSingleton<IOfferedTrackers>(provider => new OfferedTrackers(configuration, provider.GetRequiredService<IPlatformService>()));
             serviceCollection.AddCardRepositoryReader();
+            serviceCollection.AddScoped<AllowedCardFolders>();
             serviceCollection.AddScoped<IKanbanAsCodeWorkTrackingConnector, KanbanAsCodeConnector>();
             serviceCollection.AddScoped<IAzureDevOpsWorkTrackingConnector, AzureDevOpsWorkTrackingConnector>();
             serviceCollection.AddScoped<IJiraWorkTrackingConnector, JiraWorkTrackingConnector>();

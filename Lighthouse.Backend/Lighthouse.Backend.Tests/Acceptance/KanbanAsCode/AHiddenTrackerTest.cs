@@ -19,10 +19,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
         private const int Stored = 7;
 
-        private static readonly string[] BothWays =
+        private static readonly string[] EveryWay =
         [
             "HTTPS, no sign-in: Repository URL, Branch (optional)",
             "HTTPS with access token: Repository URL, Branch (optional), Access token",
+            "Folder: Folder",
         ];
 
         private const string TheEditPageQuestion =
@@ -35,16 +36,16 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             ["LH1-1 | Export a report | Card | Backlog (ToDo) | started - | closed - | parent - | tags -"];
 
         [Test]
-        public async Task A_server_with_the_setting_on_offers_both_ways_to_reach_a_repository()
+        public async Task A_server_with_the_setting_on_offers_every_way_to_reach_the_cards()
         {
             await GivenLighthouseRuns(withTheTrackerOffered: true);
 
             var offered = TheTrackerIn(await WhenTheTrackersAreAsked());
 
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(WaysIn(offered?["signInMethods"]), Is.EqualTo(BothWays), "WHAT: GraphQL does not offer the tracker with its two ways in. WHY: the form is built from this answer. HOW: list the tracker with the confirmed names when the setting is on.");
+            Assert.That(WaysIn(offered?["signInMethods"]), Is.EqualTo(EveryWay), "WHAT: GraphQL does not offer the tracker with its ways in. WHY: the form is built from this answer. HOW: list the tracker with the confirmed names when the setting is on.");
             Assert.That(offered?["highestPlace"], Is.Null, "WHAT: the tracker is not offered for every level. WHY: a card names its parent on every level, so a unit on any level can read its cards. HOW: let it reach every level.");
-            Assert.That(WaysInOverRest(), Is.EqualTo(BothWays), "WHAT: REST offers something else than GraphQL. WHY: both answer the same question. HOW: ask one place which trackers are offered.");
+            Assert.That(WaysInOverRest(), Is.EqualTo(EveryWay), "WHAT: REST offers something else than GraphQL. WHY: both answer the same question. HOW: ask one place which trackers are offered.");
         }
 
         [Test]
@@ -87,7 +88,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             var answer = await WhenItsBranchIsChanged(stored, "kanban");
 
             using var _ = Assert.EnterMultipleScope();
-            Assert.That(WaysIn(stored["signIn"]!["methods"]), Is.EqualTo(BothWays), "WHAT: the stored connection does not tell its ways in. WHY: the list of trackers no longer names the tracker, so the edit page would show no fields. HOW: answer the ways in together with the connection.");
+            Assert.That(WaysIn(stored["signIn"]!["methods"]), Is.EqualTo(EveryWay), "WHAT: the stored connection does not tell its ways in. WHY: the list of trackers no longer names the tracker, so the edit page would show no fields. HOW: answer the ways in together with the connection.");
             Assert.That(ValuesStored(), Does.Contain("kanban"), $"WHAT: the edit was not stored but answered {answer}. WHY: who already uses the tracker must be able to change the connection. HOW: ask whether the tracker is offered only when a connection is created.");
         }
 
@@ -142,11 +143,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         private List<string> ValuesStored()
             => Read(context => context.WorkTrackingSystemConnections.Where(one => one.Id == Stored).SelectMany(one => one.Options).Select(option => option.Value).ToList());
 
-        /// <summary>The way in without a token. A server that hides the tracker does not tell it, so it is read where the server keeps it.</summary>
+        /// <summary>The way in over https without a token. A server that hides the tracker does not tell it, so it is read where the server keeps it.</summary>
         private static WayIn AWayInTheListDoesNotTell()
             => AuthenticationMethodSchema.GetMethodsForSystem(TheStoredTracker())
                 .Select(method => new WayIn(method.Key, [.. method.Options.Select(option => new Field(option.Key, option.IsAddress, option.IsSecret, option.IsOptional))]))
-                .Single(way => !way.AsksForAToken);
+                .Single(way => !way.IsAFolder && !way.AsksForAToken);
 
         private static WorkTrackingSystems TheStoredTracker()
         {

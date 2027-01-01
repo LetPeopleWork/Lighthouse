@@ -15,7 +15,7 @@ describe("alreadyOnThisLevelLine", () => {
 describe("nothingToMapLine", () => {
 	it("names the tracker as a person writes it", () => {
 		expect(nothingToMapLine("KanbanAsCode")).toBe(
-			"Kanban as Code (git Repo) does not use types; nothing to map.",
+			"Kanban as Code (Folder or git) does not use types; nothing to map.",
 		);
 	});
 });

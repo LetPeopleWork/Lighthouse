@@ -361,6 +361,9 @@ export const createMockConnectionsApi = (
 	testConnection: vi.fn(),
 	startSignIn: vi.fn(),
 	endSignIn: vi.fn().mockResolvedValue(undefined),
+	getAllowedCardFolders: vi.fn().mockResolvedValue([]),
+	addAllowedCardFolder: vi.fn(),
+	removeAllowedCardFolder: vi.fn(),
 });
 
 export const createMockUpdateSubscriptionService =

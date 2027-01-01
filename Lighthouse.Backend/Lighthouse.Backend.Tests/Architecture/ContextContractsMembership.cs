@@ -138,6 +138,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             InPlace("IConnectionCredentials", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("CredentialReentry", "TrackerIntegration", ContractAdmission.Seed),
             InPlace("IUnitStore", "OrganisationSetup", ContractAdmission.Seed),
+            InPlace("IAllowedFolders", "OrganisationSetup", ContractAdmission.Seed),
             InPlace("IFeatureWorkReader", "WorkItems", ContractAdmission.Seed),
             InPlace("IManualFeatureOrder", "WorkItems", ContractAdmission.Seed),
             InPlace("IBackdatedBlockedSpells", "WorkItems", ContractAdmission.Seed),

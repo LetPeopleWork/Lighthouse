@@ -35,12 +35,12 @@ namespace Lighthouse.Backend.Tests.Architecture
             ["Lighthouse.Backend.Modules.OrganisationSetup.Domain"] = ["RecurringBlackoutRuleExtensions", "WeeklyRecurrence"],
             ["Lighthouse.Backend.Modules.OrganisationSetup.Application"] =
             [
-                "AppSettingService", "BlackoutPeriodService", "FeatureMovePlacement",
+                "AllowedFolders", "AppSettingService", "BlackoutPeriodService", "FeatureMovePlacement",
                 "FeatureOrdering", "FeatureOrderingPolicyProvider", "IFeatureOrderingPolicyProvider",
                 "FeatureRankingService", "IFeatureRankingService", "FeatureRankSeeder", "IFeatureRankSeeder",
                 "RecurringBlackoutRuleService", "IRecurringBlackoutRuleService", "TerminologyService", "ITerminologyService",
             ],
-            ["Lighthouse.Backend.Modules.OrganisationSetup.Contracts"] = ["IAppSettingService", "IBlackoutPeriodService", "IFeatureOrdering"],
+            ["Lighthouse.Backend.Modules.OrganisationSetup.Contracts"] = ["IAllowedFolders", "IAppSettingService", "IBlackoutPeriodService", "IFeatureOrdering"],
             ["Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections"] =
             [
                 "ChangedConnectionDefault", "ConnectionChangeOutcome", "ConnectionChanges", "ConnectionEdit", "ConnectionFollowers", "ConnectionLicence", "ConnectionSaveHandle", "ConnectionSaveOutcome", "ConnectionSaveService",

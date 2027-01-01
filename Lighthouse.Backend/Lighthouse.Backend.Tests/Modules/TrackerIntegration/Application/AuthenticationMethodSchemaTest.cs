@@ -27,6 +27,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
         [TestCase(WorkTrackingSystems.Jira, AuthenticationMethodKeys.JiraOAuth, "Jira Cloud (OAuth)")]
         [TestCase(WorkTrackingSystems.Linear, AuthenticationMethodKeys.LinearApiKey, "API Key")]
         [TestCase(WorkTrackingSystems.Csv, AuthenticationMethodKeys.None, "No Authentication")]
+        [TestCase(WorkTrackingSystems.KanbanAsCode, AuthenticationMethodKeys.KanbanAsCodeFolder, "Folder")]
         public void GetDisplayName_ReturnsCorrectDisplayName(WorkTrackingSystems system, string key, string expectedDisplayName)
         {
             var displayName = AuthenticationMethodSchema.GetDisplayName(system, key);

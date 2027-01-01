@@ -141,6 +141,7 @@ namespace Lighthouse.Backend.Tests.API.DTO
             "servicenow.basic: Instance Url",
             "kanbanascode.open: Repository Url",
             "kanbanascode.token: Repository Url",
+            "kanbanascode.folder: Folder",
         ];
 
         private static readonly bool?[] NeitherIsClaimed = [false, false];

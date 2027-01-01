@@ -12,7 +12,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
     /// Reads work from a git repository that keeps one markdown file per item. It only reads: nothing is ever written to the
     /// repository.
     /// </summary>
-    public sealed class KanbanAsCodeConnector(ICardRepositoryReader repositories, ICryptoService cryptoService) : IKanbanAsCodeWorkTrackingConnector, IFeatureSource, IUnreadableItemSource
+    public sealed class KanbanAsCodeConnector(ICardRepositoryReader repositories, ICardFolderReader folders, AllowedCardFolders allowedFolders, ICryptoService cryptoService) : IKanbanAsCodeWorkTrackingConnector, IFeatureSource, IUnreadableItemSource
     {
         public bool SupportsTransitionHistory(WorkTrackingSystemConnection connection) => true;
 
@@ -120,6 +120,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
 
         private async Task<(IReadOnlyList<CardFile> MarkdownFiles, WorkflowFiles Workflows)> Read(WorkTrackingSystemConnection connection, CancellationToken cancellationToken)
         {
+            if (connection.AuthenticationMethodKey == AuthenticationMethodKeys.KanbanAsCodeFolder)
+            {
+                throw new NotImplementedException($"A folder is neither judged by {allowedFolders} nor read by {folders} yet.");
+            }
+
             var branch = ValueOf(connection, CardRepositoryOptionNames.Branch).Trim();
             var address = CardRepositoryAddress.From(ValueOf(connection, CardRepositoryOptionNames.Address), TokenOf(connection));
             var files = await repositories.ReadAsync(address, branch, cancellationToken);

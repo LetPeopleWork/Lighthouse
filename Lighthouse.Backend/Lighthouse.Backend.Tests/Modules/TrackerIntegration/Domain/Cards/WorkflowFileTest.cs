@@ -48,6 +48,23 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
             Assert.That((verdict as WorkflowFileVerdict.Usable)?.File.Folders, Is.EqualTo(folders));
         }
 
+        [Test]
+        public void InAFolder_ABranchThatTheFileNamesSaysNothing()
+        {
+            var verdict = WorkflowFile.From(WorkflowFileAt(TheWorkflowPath, $"key: LH1\n{States}sources: [{{ branch: kanban, paths: [a] }}]"), branch: null);
+
+            Assert.That((verdict as WorkflowFileVerdict.Usable)?.File.Folders, Is.EqualTo((string[])["features/a"]));
+        }
+
+        [TestCase("{ repo: acme/payments }", "'acme/payments'")]
+        [TestCase("{ paths: [../../cards] }", "'../../cards'")]
+        public void InAFolder_CardsThatAreSomewhereElseAreStillRefused(string source, string named)
+        {
+            var message = MessageFor(WorkflowFileAt(TheWorkflowPath, $"key: LH1\n{States}sources: [{source}]"), branch: null);
+
+            Assert.That(message, Does.StartWith("features/workflow.md cannot be used: ").And.Contains(named).And.Not.Contains("outside the repository"));
+        }
+
         private static IEnumerable<TestCaseData> Mistakes()
         {
             yield return Mistake("a state without a category", "key: LH1\nstates: [{ id: next }]", "state 'next' has no category");
@@ -115,6 +132,6 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards
 
         private static TestCaseData Mistake(string name, string header, string reasons, string branch = "") => new TestCaseData(header, reasons, branch).SetArgDisplayNames(name);
 
-        private static string? MessageFor(CardFile file, string branch = "") => (WorkflowFile.From(file, branch) as WorkflowFileVerdict.Refused)?.Message;
+        private static string? MessageFor(CardFile file, string? branch = "") => (WorkflowFile.From(file, branch) as WorkflowFileVerdict.Refused)?.Message;
     }
 }

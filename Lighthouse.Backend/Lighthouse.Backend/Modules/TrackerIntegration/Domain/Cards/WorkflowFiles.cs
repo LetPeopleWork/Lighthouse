@@ -35,7 +35,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
         /// Takes every Markdown file of the repository, together with the branch of the connection, which is empty for the
         /// default branch.
         /// </summary>
-        public static WorkflowFiles From(IReadOnlyCollection<CardFile> markdownFiles, string branch)
+        public static WorkflowFiles From(IReadOnlyCollection<CardFile> markdownFiles, string? branch)
         {
             var verdicts = markdownFiles.Where(file => file.Name == WorkflowFile.FileName).ToDictionary(file => file.Path, file => WorkflowFile.From(file, branch), StringComparer.Ordinal);
             foreach (var sameKey in verdicts.Values.OfType<WorkflowFileVerdict.Usable>()
@@ -51,7 +51,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards
                 }
             }
 
-            return new WorkflowFiles(markdownFiles.Select(file => file.Path), branch, verdicts);
+            return new WorkflowFiles(markdownFiles.Select(file => file.Path), branch ?? throw new NotImplementedException("A folder has no branch, and its sentences are not written yet."), verdicts);
         }
 
         /// <summary>The path a person entered, without spaces around it and without a <c>/</c> at its start.</summary>

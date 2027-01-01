@@ -26,6 +26,11 @@ import {
 	saveAdditionalFields,
 } from "./fields/additionalFieldsOperations";
 import {
+	addAllowedCardFolder,
+	readAllowedCardFolders,
+	removeAllowedCardFolder,
+} from "./folders/allowedCardFoldersOperations";
+import {
 	readConnectionHealth,
 	testConnection,
 } from "./health/connectionHealthOperations";
@@ -93,6 +98,12 @@ export interface IConnectionsApi {
 	/** The address at the provider to open. */
 	startSignIn(connectionId: number): Promise<string>;
 	endSignIn(connectionId: number): Promise<void>;
+	/** The folders Lighthouse may read, each with everything below it. */
+	getAllowedCardFolders(): Promise<string[]>;
+	/** Answers the list afterwards. Fails with the server's sentence when the folder is refused. */
+	addAllowedCardFolder(folder: string): Promise<string[]>;
+	/** Answers the list afterwards. */
+	removeAllowedCardFolder(folder: string): Promise<string[]>;
 }
 
 export class ConnectionsApi implements IConnectionsApi {
@@ -188,5 +199,17 @@ export class ConnectionsApi implements IConnectionsApi {
 
 	endSignIn(connectionId: number): Promise<void> {
 		return endSignIn(connectionId);
+	}
+
+	getAllowedCardFolders(): Promise<string[]> {
+		return readAllowedCardFolders();
+	}
+
+	addAllowedCardFolder(folder: string): Promise<string[]> {
+		return addAllowedCardFolder(folder);
+	}
+
+	removeAllowedCardFolder(folder: string): Promise<string[]> {
+		return removeAllowedCardFolder(folder);
 	}
 }

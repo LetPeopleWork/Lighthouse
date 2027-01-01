@@ -1,5 +1,7 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode;
+using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Platform.Encryption;
 using Lighthouse.Backend.Services.Interfaces.Repositories;
@@ -28,7 +30,7 @@ namespace Lighthouse.Backend.Tests.Modules.WorkItems.Application
             var unit = ReadingThem(new Portfolio()).OnItsConnection();
             var stored = new List<Feature>();
             var refresh = new WorkItemRefreshTestBuilder()
-                .WithConnector(new KanbanAsCodeConnector(cards.Files, Mock.Of<ICryptoService>()))
+                .WithConnector(new KanbanAsCodeConnector(cards.Files, Mock.Of<ICardFolderReader>(), new AllowedCardFolders(Mock.Of<IAllowedFolders>(), Mock.Of<ICardFolderReader>()), Mock.Of<ICryptoService>()))
                 .WithFeatureRepository(ItemsInMemory(stored))
                 .BuildPortfolioRefresh();
 

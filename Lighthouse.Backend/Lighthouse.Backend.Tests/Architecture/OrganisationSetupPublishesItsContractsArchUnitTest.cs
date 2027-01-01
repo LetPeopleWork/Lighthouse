@@ -27,6 +27,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "OrganisationSetup:CalendarWriteOutcome`1",
             "OrganisationSetup:ConnectionMappingView",
             "OrganisationSetup:ConnectionUnitCount",
+            "OrganisationSetup:IAllowedFolders",
             "OrganisationSetup:IAppSettingService",
             "OrganisationSetup:IBlackoutPeriodService",
             "OrganisationSetup:IDataFreshnessPolicy",

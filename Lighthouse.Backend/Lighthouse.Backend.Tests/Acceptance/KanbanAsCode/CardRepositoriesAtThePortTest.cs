@@ -111,10 +111,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         }
 
         protected async Task<int> GivenAConnectionTo(CardRepository repository, string branch = "")
+            => await GivenAConnectionThrough(await TheWayIn(withToken: false), repository.Address, branch);
+
+        protected async Task<int> GivenAConnectionThrough(WayIn way, string address, string branch = "")
         {
-            var answer = await WhenANewConnectionIsCreated(await TheWayIn(withToken: false), repository.Address, branch);
+            var answer = await WhenANewConnectionIsCreated(way, address, branch);
             var id = answer["connection"]?["id"]?.GetValue<int>();
-            Assert.That(id, Is.Not.Null, $"WHAT: no connection to a readable repository was created: {answer.ToJsonString()}. WHY: without a connection no unit can show a card. HOW: create it like one to any other tracker.");
+            Assert.That(id, Is.Not.Null, $"WHAT: no connection to cards that can be read was created: {answer.ToJsonString()}. WHY: without a connection no unit can show a card. HOW: create it like one to any other tracker.");
             return id!.Value;
         }
 
@@ -152,12 +155,22 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             Assert.That(refresh.Succeeded, Is.True, $"The first refresh of the unit, which sets the scene, did not succeed: {refresh.Failure}");
         }
 
-        /// <summary>The way to reach a repository, as the server describes it to whoever sets up a connection.</summary>
+        /// <summary>The way to reach a repository over https, as the server describes it to whoever sets up a connection.</summary>
         protected async Task<WayIn> TheWayIn(bool withToken)
+            => (await WaysInOffered()).Single(way => !way.IsAFolder && way.AsksForAToken == withToken);
+
+        protected async Task<WayIn> TheWayInThroughAFolder()
+        {
+            var folder = (await WaysInOffered()).SingleOrDefault(way => way.IsAFolder);
+            Assert.That(folder, Is.Not.Null, "WHAT: the tracker has no way in through a folder. WHY: without it nobody can connect cards that lie in a folder. HOW: offer it beside the two ways over https.");
+            return folder!;
+        }
+
+        private async Task<IEnumerable<WayIn>> WaysInOffered()
         {
             var offered = TheTrackerIn(await WhenTheTrackersAreAsked());
             Assert.That(offered, Is.Not.Null, "WHAT: the list of trackers does not name Kanban as Code. WHY: an admin cannot connect a card repository without it. HOW: offer the tracker when Preview__KanbanAsCode is on.");
-            return offered!["signInMethods"]!.AsArray().Select(way => TheWayInOf(way!)).Single(way => way.AsksForAToken == withToken);
+            return offered!["signInMethods"]!.AsArray().Select(way => TheWayInOf(way!));
         }
 
         // --- When ---
@@ -333,6 +346,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         protected sealed record WayIn(string Key, IReadOnlyList<Field> Fields)
         {
             public bool AsksForAToken => Fields.Any(one => one.IsSecret);
+
+            public bool IsAFolder => Key == AuthenticationMethodKeys.KanbanAsCodeFolder;
 
             public Dictionary<string, object?>[] FilledIn(string address, string branch = "", string token = "")
                 => [.. Fields.Select(field => new Dictionary<string, object?>

@@ -156,7 +156,1355 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h2>Slices</h2>
 
+<h3>S1</h3>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<pre><code>A System Admin allows a folder, connects a folder inside it, chooses its workflow file, and the unit is refreshed.
+</code></pre>
+
+<pre><code>The picker offers the workflow file, and the unit holds both cards with their type, state, dates, parent and tags.
+</code></pre>
+
+<pre><code>The unit shows the cards of the folder, which has no git.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs</p>
+
+<p>A_folder_inside_an_allowed_one_is_connected_and_its_unit_shows_the_cards</p>
+
 <p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A card is edited, added or deleted without a commit, and the unit is refreshed.
+</code></pre>
+
+<pre><code>The items are those of the files as they are now.
+</code></pre>
+
+<pre><code>A change shows at the next refresh, without a commit.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs</p>
+
+<p>A_change_shows_at_the_next_refresh_without_a_commit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>The same files are read once over https and once from a folder, with a branch named in the workflow file, a card that cannot be read, a hidden file and a card number used twice.
+</code></pre>
+
+<pre><code>Both give the same three items and name the same cards that could not be read.
+</code></pre>
+
+<pre><code>Moving from a repository to a folder keeps every number.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs</p>
+
+<p>The_same_files_give_the_same_items_from_a_folder_as_over_https</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<pre><code>A connection is checked with a folder that has no full path, is not there, may not be read, stands beside the allowed one, leads out of it again, is behind a link, or has no workflow file.
+</code></pre>
+
+<pre><code>The check refuses it with the confirmed sentence for that reason.
+</code></pre>
+
+<pre><code>The admin reads at once what to change.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs</p>
+
+<p>A_folder_that_cannot_be_used_is_refused_with_the_reason_when_the_connection_is_checked</p>
+
+<pre><code>The sentence about a path that leads out names the path as it was entered instead of where it leads; both are accepted.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<pre><code>A System Admin adds a folder without a full path, one that is not there, or one that may not be read.
+</code></pre>
+
+<pre><code>The confirmed sentence is answered and the list stays as it was.
+</code></pre>
+
+<pre><code>A typing error shows at once and allows nothing.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs</p>
+
+<p>A_folder_that_cannot_be_read_is_not_allowed_and_the_list_stays</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A link is allowed, and a connection is checked with a folder inside it.
+</code></pre>
+
+<pre><code>The check accepts it.
+</code></pre>
+
+<pre><code>An allowed link, for example to a mounted drive, can be used.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs</p>
+
+<p>An_allowed_folder_may_itself_be_a_link</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>Somebody who is no System Admin reads the list, adds a folder or removes one.
+</code></pre>
+
+<pre><code>Each is refused without naming a folder, and the list stays.
+</code></pre>
+
+<pre><code>Only a System Admin sees and changes the allowed folders.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs</p>
+
+<p>Only_a_System_Admin_reads_or_changes_the_allowed_folders</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A second folder is added while the first one can no longer be reached.
+</code></pre>
+
+<pre><code>The second is added and the first stays.
+</code></pre>
+
+<pre><code>A drive that is offline does not block other changes.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs</p>
+
+<p>A_folder_whose_drive_is_gone_does_not_stop_another_one_from_being_allowed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The folder disappears, its right is taken away, a link takes its place, or its workflow file is deleted, and the unit is refreshed.
+</code></pre>
+
+<pre><code>The refresh fails with the confirmed sentence, and no item changes.
+</code></pre>
+
+<pre><code>The last good data stays and the reason is told.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs</p>
+
+<p>A_refresh_that_cannot_read_the_folder_fails_with_the_reason_and_changes_no_item</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<pre><code>An allowed folder is removed while a unit reads from it, and the unit is refreshed.
+</code></pre>
+
+<pre><code>The removal answers the empty list without a question; the refresh then says that the folder may not be read, and the items stay.
+</code></pre>
+
+<pre><code>Removing works at once, and the unit says why it is not up to date.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs</p>
+
+<p>Removing_an_allowed_folder_asks_nothing_and_the_next_refresh_of_its_unit_says_that_it_is_not_allowed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P5</p>
+
+<pre><code>One card cannot be opened, or is a link to a card outside, while another card changes.
+</code></pre>
+
+<pre><code>The first keeps its item and is named in the refresh history, the other one changes.
+</code></pre>
+
+<pre><code>A file held by another program costs no history, and no card comes in from outside.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs</p>
+
+<p>A_card_that_cannot_be_opened_keeps_its_item_and_the_other_cards_still_change</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A folder is checked, offered in the picker and read by a refresh.
+</code></pre>
+
+<pre><code>Every file and folder is the same as before.
+</code></pre>
+
+<pre><code>Lighthouse changes nothing in the folder.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs</p>
+
+<p>A_check_the_picker_and_a_refresh_leave_every_file_as_it_was</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A path is compared with the allowed folders: the entry itself, a folder far below it, a way up that stays inside, and everything under an allowed root.
+</code></pre>
+
+<pre><code>It may be read.
+</code></pre>
+
+<pre><code>Each entry allows the folder and everything below it.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/AllowedCardFoldersTest.cs</p>
+
+<p>AFolderInsideAnAllowedOne_MayBeRead</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>A path beside, above or outside the allowed folders is judged.
+</code></pre>
+
+<pre><code>It is refused before the disk is looked at.
+</code></pre>
+
+<pre><code>A folder nobody allowed is not touched at all.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/AllowedCardFoldersTest.cs</p>
+
+<p>AFolderOutsideEveryAllowedOne_IsRefusedWithoutALookAtTheDisk</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<pre><code>A path in other upper and lower case than its entry is judged.
+</code></pre>
+
+<pre><code>It is the same folder on Windows and another one elsewhere.
+</code></pre>
+
+<pre><code>The comparison follows the rules of the system Lighthouse runs on.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/AllowedCardFoldersTest.cs</p>
+
+<p>UpperAndLowerCase_AreTheSameOnWindowsOnly</p>
+
+<pre><code>The other half of the rule is wrong on the system the tests do not run on; the build on each system checks its own half.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The way from the allowed folder to the chosen one is looked at, with links above and below the allowed one.
+</code></pre>
+
+<pre><code>Only a link below the allowed folder is in the way.
+</code></pre>
+
+<pre><code>No link leads Lighthouse out of an allowed folder.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs</p>
+
+<p>OnlyALinkBelowTheAllowedFolder_IsInTheWay</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The chosen folder holds a link to another folder with cards.
+</code></pre>
+
+<pre><code>No card behind the link is read.
+</code></pre>
+
+<pre><code>Cards from outside the folder never show.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs</p>
+
+<p>ALinkedFolder_IsNotFollowed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<p>P4</p>
+
+<pre><code>The folder holds a file nobody can open, a linked file, or one over 1 MB.
+</code></pre>
+
+<pre><code>Each is reported as a file that is there and cannot be read.
+</code></pre>
+
+<pre><code>Its item stays instead of looking deleted.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs</p>
+
+<p>AFileThatCannotBeRead_IsThereWithoutAHeader</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P2</p>
+
+<pre><code>A file is deleted between the listing and the reading.
+</code></pre>
+
+<pre><code>It counts as not there.
+</code></pre>
+
+<pre><code>A card that was deleted does not stay as unreadable.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs</p>
+
+<p>AFileThatIsDeletedDuringTheRead_IsNotThereRatherThanUnreadable</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>A folder below the chosen one cannot be listed.
+</code></pre>
+
+<pre><code>The whole read ends with a reason that names the folder.
+</code></pre>
+
+<pre><code>Cards that could not be seen are not taken for deleted ones.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs</p>
+
+<p>AFolderBelowThatCannotBeListed_EndsTheRead</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>Reading takes longer than allowed.
+</code></pre>
+
+<pre><code>The read stops with the confirmed sentence.
+</code></pre>
+
+<pre><code>A folder that is far too large says what to do.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs</p>
+
+<p>AFolderThatTakesTooLong_IsGivenUp</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The files need more memory than allowed.
+</code></pre>
+
+<pre><code>The read stops with the confirmed sentence.
+</code></pre>
+
+<pre><code>A folder that is far too large says what to do.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs</p>
+
+<p>AFolderThatNeedsTooMuchMemory_IsNotReadToItsEnd</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The disk answers with an error when a folder is added.
+</code></pre>
+
+<pre><code>The confirmed sentence names the folder and its drive.
+</code></pre>
+
+<pre><code>The admin knows to look at the drive.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/AllowedCardFoldersTest.cs</p>
+
+<p>ADiskThatAnswersWithAnError_IsNamedByItsFolder</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>A connection with a folder gets a new name through the API without its fields.
+</code></pre>
+
+<pre><code>The change is refused and the folder stays.
+</code></pre>
+
+<pre><code>Renaming never removes the folder.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>A_new_name_sent_without_the_options_is_refused_and_keeps_the_folder_of_the_connection</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The ways to reach the cards are asked for while the tracker is switched on.
+</code></pre>
+
+<pre><code>The tracker has its new name, and a folder is offered with one field, without a token or a branch.
+</code></pre>
+
+<pre><code>Folder can be chosen in the connection form.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs</p>
+
+<p>A_server_with_the_setting_on_offers_every_way_to_reach_the_cards</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The workflow file of a folder names a branch.
+</code></pre>
+
+<pre><code>The branch says nothing and the cards are read.
+</code></pre>
+
+<pre><code>The same workflow file works in a folder and over https.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/WorkflowFileTest.cs</p>
+
+<p>InAFolder_ABranchThatTheFileNamesSaysNothing</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P5</p>
+
+<pre><code>The path of a connection contains a way up.
+</code></pre>
+
+<pre><code>The folder that was judged is the one that is read.
+</code></pre>
+
+<pre><code>What was allowed is what is read.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnectorTest.cs</p>
+
+<p>AFolder_IsReadAtThePathThatWasJudgedAndNotAsItWasEntered</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P6</p>
+
+<pre><code>The list is stored and read again, and read when nothing was ever stored.
+</code></pre>
+
+<pre><code>The stored list comes back in its order from one row; without one, no folder is allowed.
+</code></pre>
+
+<pre><code>The list is kept in the app, and no folder is open before somebody allows it.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/AllowedFoldersTest.cs</p>
+
+<p>TheListStoredLast_IsReadAgainFromItsOneRow</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P6</p>
+
+<pre><code>A full path is taken apart into its allowed folder and the rest, for the entry itself, a folder inside, two entries that hold it, a root, and Windows paths.
+</code></pre>
+
+<pre><code>Put together again it is the same path, and the longer entry is shown.
+</code></pre>
+
+<pre><code>The form shows the stored folder as it was chosen.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/allowedFolderPath.test.ts</p>
+
+<p>takes $kind apart and puts the same path together again</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+
+
+
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A path that no allowed folder holds is taken apart.
+</code></pre>
+
+<pre><code>No allowed folder is found.
+</code></pre>
+
+<pre><code>The form can say that the folder is no longer allowed.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/allowedFolderPath.test.ts</p>
+
+<p>finds no allowed folder for one %s</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>An allowed folder is chosen and a path typed behind it.
+</code></pre>
+
+<pre><code>The form hands on one full path and links to the settings.
+</code></pre>
+
+<pre><code>A folder is picked and not guessed.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.test.tsx</p>
+
+<p>makes one path of the chosen allowed folder and what is typed behind it</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The form opens while the list is on its way.
+</code></pre>
+
+<pre><code>The choice is locked with a spinner, and nothing is said about the stored folder.
+</code></pre>
+
+<pre><code>Nobody reads a wrong message while the page loads.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.test.tsx</p>
+
+<p>locks the choice while the list is on its way, and judges nothing before it is there</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The list cannot be loaded in the form, and Retry is pressed.
+</code></pre>
+
+<pre><code>The confirmed sentence shows, and the list after the retry.
+</code></pre>
+
+<pre><code>A failure does not look like an empty list.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.test.tsx</p>
+
+<p>says that the list could not be loaded, and Retry asks again</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The form opens while no folder is allowed.
+</code></pre>
+
+<pre><code>It says so and links to the settings.
+</code></pre>
+
+<pre><code>The admin finds where to allow a folder.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.test.tsx</p>
+
+<p>leads to the settings while no folder is allowed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P4</p>
+
+<pre><code>The form opens with a stored folder that is no longer allowed.
+</code></pre>
+
+<pre><code>The path is shown with the confirmed sentence until another one is chosen.
+</code></pre>
+
+<pre><code>The admin sees what was connected and why it stopped.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.test.tsx</p>
+
+<p>keeps showing a stored folder that is no longer allowed, until another one is chosen</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>A new connection is set up with Folder.
+</code></pre>
+
+<pre><code>No address, branch or token is asked for, Next opens once a folder is chosen, and the full path is checked.
+</code></pre>
+
+<pre><code>A connection to a folder needs only the folder.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.folder.test.tsx</p>
+
+<p>asks for an allowed folder instead of an address, and checks the full path once one is chosen</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<p>P3</p>
+
+<pre><code>A stored connection to a folder is opened and changed.
+</code></pre>
+
+<pre><code>Its folder shows in two fields, and the other one is saved as one full path.
+</code></pre>
+
+<pre><code>The folder of a connection can be changed later.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/kanbanAsCodeConnection.test.tsx</p>
+
+<p>shows the folder of a stored connection in two fields, and saves another one as one full path</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>A folder is added in the settings.
+</code></pre>
+
+<pre><code>The heading, the explanation and the list as the server answers it show.
+</code></pre>
+
+<pre><code>The admin sees what is allowed.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx</p>
+
+<p>says what an entry allows, and shows the list as the server answers it after a new entry</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<pre><code>A refused folder is entered, then a right one.
+</code></pre>
+
+<pre><code>The sentence of the server shows, the list stays, and the sentence goes with the next accepted folder.
+</code></pre>
+
+<pre><code>The admin reads why, and no old message stays.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx</p>
+
+<p>shows why an entry was refused, until the next one is accepted</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>An entry is removed in the settings.
+</code></pre>
+
+<pre><code>It goes at once, without a question.
+</code></pre>
+
+<pre><code>Removing takes one click.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx</p>
+
+<p>removes an entry without a question</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The settings open while the list is on its way.
+</code></pre>
+
+<pre><code>A spinner stands in the place of the list.
+</code></pre>
+
+<pre><code>Loading does not look like an empty list.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx</p>
+
+<p>shows that the list is on its way instead of an empty one</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The list cannot be loaded in the settings, and Retry is pressed.
+</code></pre>
+
+<pre><code>The confirmed sentence shows, and the list after the retry.
+</code></pre>
+
+<pre><code>A failure does not look like an empty list.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx</p>
+
+<p>says that the list could not be loaded, and Retry asks again</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The tracker is not offered, but the list has an entry.
+</code></pre>
+
+<pre><code>The entry still shows.
+</code></pre>
+
+<pre><code>An allowed folder is never hidden from the admin.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx</p>
+
+<p>still shows the entries while the tracker is not offered</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The tracker is not offered, and the list is empty or cannot be loaded.
+</code></pre>
+
+<pre><code>The settings say nothing about folders.
+</code></pre>
+
+<pre><code>The tracker stays hidden.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx</p>
+
+<p>says nothing about folders while the tracker is not offered and $when</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The page asks the server to add or remove one folder.
+</code></pre>
+
+<pre><code>The folder is sent and the list afterwards is handed on.
+</code></pre>
+
+<pre><code>The page shows what the server stored.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/folders/allowedCardFoldersOperations.test.ts</p>
+
+<p>sends one folder with %s and hands on the list afterwards</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+<p>None.</p>
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The references of the compiled module are checked.
+</code></pre>
+
+<pre><code>The rules of the tracker module reach no adapter and no inside of another module.
+</code></pre>
+
+<pre><code>Folders are judged the same way in every kind of installation.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs</p>
+
+<p>TrackerIntegrationModuleBoundariesArchUnitTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P6</p>
+
+<pre><code>The types of the tracker module are compared with the list.
+</code></pre>
+
+<pre><code>Every type is named, and the folder reader stands with its tracker.
+</code></pre>
+
+<pre><code>The code stays easy to change.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembershipArchUnitTest.cs</p>
+
+<p>TheTrackerIntegrationTypesInTheCompiledCode_AreExactlyTheTypesListed</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P3</p>
+
+<pre><code>The published types and the fields that name a right are compared with the lists.
+</code></pre>
+
+<pre><code>The list of allowed folders is published where it belongs, and only the listed fields ask for the right.
+</code></pre>
+
+<pre><code>No other way leads to the list.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>AnAccessListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
+<h5>Covers</h5>
+
+<p>P1</p>
+
+<pre><code>The committed schema is compared with the one the code builds.
+</code></pre>
+
+<pre><code>Both texts are equal.
+</code></pre>
+
+<pre><code>The pages ask only for what the server answers.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<p>CommittedGraphQlSchemaTest</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
 
 <h2>Expectations</h2>
 

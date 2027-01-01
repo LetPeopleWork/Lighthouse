@@ -1,10 +1,747 @@
 {
+"acceptance": {
+"S1": [
+{
+"covers": [
+"P2",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_folder_inside_an_allowed_one_is_connected_and_its_unit_shows_the_cards",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs"
+},
+"expected": "F253",
+"stimulus": "F252",
+"user_result": "F254"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_change_shows_at_the_next_refresh_without_a_commit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs"
+},
+"expected": "F256",
+"stimulus": "F255",
+"user_result": "F257"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L2",
+"L2/F101"
+],
+"test": "The_same_files_give_the_same_items_from_a_folder_as_over_https",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs"
+},
+"expected": "F259",
+"stimulus": "F258",
+"user_result": "F260"
+},
+{
+"covers": [
+"P4",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1",
+"L1/F93",
+"L1/F94",
+"L1/F96"
+],
+"still_passes_if": "F264",
+"test": "A_folder_that_cannot_be_used_is_refused_with_the_reason_when_the_connection_is_checked",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs"
+},
+"expected": "F262",
+"stimulus": "F261",
+"user_result": "F263"
+},
+{
+"covers": [
+"P3",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_folder_that_cannot_be_read_is_not_allowed_and_the_list_stays",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs"
+},
+"expected": "F266",
+"stimulus": "F265",
+"user_result": "F267"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F97"
+],
+"test": "An_allowed_folder_may_itself_be_a_link",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs"
+},
+"expected": "F269",
+"stimulus": "F268",
+"user_result": "F270"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Only_a_System_Admin_reads_or_changes_the_allowed_folders",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs"
+},
+"expected": "F272",
+"stimulus": "F271",
+"user_result": "F273"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_folder_whose_drive_is_gone_does_not_stop_another_one_from_being_allowed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs"
+},
+"expected": "F275",
+"stimulus": "F274",
+"user_result": "F276"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3"
+],
+"test": "A_refresh_that_cannot_read_the_folder_fails_with_the_reason_and_changes_no_item",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs"
+},
+"expected": "F278",
+"stimulus": "F277",
+"user_result": "F279"
+},
+{
+"covers": [
+"P3",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "Removing_an_allowed_folder_asks_nothing_and_the_next_refresh_of_its_unit_says_that_it_is_not_allowed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs"
+},
+"expected": "F281",
+"stimulus": "F280",
+"user_result": "F282"
+},
+{
+"covers": [
+"P2",
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F104",
+"L3/F105"
+],
+"test": "A_card_that_cannot_be_opened_keeps_its_item_and_the_other_cards_still_change",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs"
+},
+"expected": "F284",
+"stimulus": "F283",
+"user_result": "F285"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L4",
+"L4/F111"
+],
+"test": "A_check_the_picker_and_a_refresh_leave_every_file_as_it_was",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs"
+},
+"expected": "F287",
+"stimulus": "F286",
+"user_result": "F288"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F92",
+"L1/F94"
+],
+"test": "AFolderInsideAnAllowedOne_MayBeRead",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/AllowedCardFoldersTest.cs"
+},
+"expected": "F290",
+"stimulus": "F289",
+"user_result": "F291"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F93",
+"L1/F94"
+],
+"test": "AFolderOutsideEveryAllowedOne_IsRefusedWithoutALookAtTheDisk",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/AllowedCardFoldersTest.cs"
+},
+"expected": "F293",
+"stimulus": "F292",
+"user_result": "F294"
+},
+{
+"covers": [
+"P5",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F95"
+],
+"still_passes_if": "F298",
+"test": "UpperAndLowerCase_AreTheSameOnWindowsOnly",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/AllowedCardFoldersTest.cs"
+},
+"expected": "F296",
+"stimulus": "F295",
+"user_result": "F297"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F96",
+"L1/F97"
+],
+"test": "OnlyALinkBelowTheAllowedFolder_IsInTheWay",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs"
+},
+"expected": "F300",
+"stimulus": "F299",
+"user_result": "F301"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F98"
+],
+"test": "ALinkedFolder_IsNotFollowed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs"
+},
+"expected": "F303",
+"stimulus": "F302",
+"user_result": "F304"
+},
+{
+"covers": [
+"P2",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L1/F98",
+"L3/F104",
+"L3/F105",
+"L3/F106"
+],
+"test": "AFileThatCannotBeRead_IsThereWithoutAHeader",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs"
+},
+"expected": "F306",
+"stimulus": "F305",
+"user_result": "F307"
+},
+{
+"covers": [
+"P2"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F107"
+],
+"test": "AFileThatIsDeletedDuringTheRead_IsNotThereRatherThanUnreadable",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs"
+},
+"expected": "F309",
+"stimulus": "F308",
+"user_result": "F310"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F108"
+],
+"test": "AFolderBelowThatCannotBeListed_EndsTheRead",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs"
+},
+"expected": "F312",
+"stimulus": "F311",
+"user_result": "F313"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "AFolderThatTakesTooLong_IsGivenUp",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs"
+},
+"expected": "F315",
+"stimulus": "F314",
+"user_result": "F316"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "AFolderThatNeedsTooMuchMemory_IsNotReadToItsEnd",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs"
+},
+"expected": "F315",
+"stimulus": "F317",
+"user_result": "F316"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "ADiskThatAnswersWithAnError_IsNamedByItsFolder",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/AllowedCardFoldersTest.cs"
+},
+"expected": "F319",
+"stimulus": "F318",
+"user_result": "F320"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L5",
+"L5/F114"
+],
+"test": "A_new_name_sent_without_the_options_is_refused_and_keeps_the_folder_of_the_connection",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs"
+},
+"expected": "F322",
+"stimulus": "F321",
+"user_result": "F323"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "A_server_with_the_setting_on_offers_every_way_to_reach_the_cards",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs"
+},
+"expected": "F325",
+"stimulus": "F324",
+"user_result": "F326"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"test": "InAFolder_ABranchThatTheFileNamesSaysNothing",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/WorkflowFileTest.cs"
+},
+"expected": "F328",
+"stimulus": "F327",
+"user_result": "F329"
+},
+{
+"covers": [
+"P5"
+],
+"disposition": {
+"kind": "Tested",
+"test": "AFolder_IsReadAtThePathThatWasJudgedAndNotAsItWasEntered",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnectorTest.cs"
+},
+"expected": "F331",
+"stimulus": "F330",
+"user_result": "F332"
+},
+{
+"covers": [
+"P3",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"test": "TheListStoredLast_IsReadAgainFromItsOneRow",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/AllowedFoldersTest.cs"
+},
+"expected": "F334",
+"stimulus": "F333",
+"user_result": "F335"
+},
+{
+"covers": [
+"P3",
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6",
+"L6/F117",
+"L6/F118",
+"L6/F119",
+"L6/F120",
+"L6/F122"
+],
+"test": "takes $kind apart and puts the same path together again",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/allowedFolderPath.test.ts"
+},
+"expected": "F337",
+"stimulus": "F336",
+"user_result": "F338"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L6/F121"
+],
+"test": "finds no allowed folder for one %s",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/allowedFolderPath.test.ts"
+},
+"expected": "F340",
+"stimulus": "F339",
+"user_result": "F341"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "makes one path of the chosen allowed folder and what is typed behind it",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.test.tsx"
+},
+"expected": "F343",
+"stimulus": "F342",
+"user_result": "F344"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "locks the choice while the list is on its way, and judges nothing before it is there",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.test.tsx"
+},
+"expected": "F346",
+"stimulus": "F345",
+"user_result": "F347"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says that the list could not be loaded, and Retry asks again",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.test.tsx"
+},
+"expected": "F349",
+"stimulus": "F348",
+"user_result": "F350"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "leads to the settings while no folder is allowed",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.test.tsx"
+},
+"expected": "F352",
+"stimulus": "F351",
+"user_result": "F353"
+},
+{
+"covers": [
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "keeps showing a stored folder that is no longer allowed, until another one is chosen",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.test.tsx"
+},
+"expected": "F355",
+"stimulus": "F354",
+"user_result": "F356"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "asks for an allowed folder instead of an address, and checks the full path once one is chosen",
+"test_path": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.folder.test.tsx"
+},
+"expected": "F358",
+"stimulus": "F357",
+"user_result": "F359"
+},
+{
+"covers": [
+"P1",
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows the folder of a stored connection in two fields, and saves another one as one full path",
+"test_path": "Lighthouse.Frontend/src/pages/Connections/Edit/kanbanAsCodeConnection.test.tsx"
+},
+"expected": "F361",
+"stimulus": "F360",
+"user_result": "F362"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says what an entry allows, and shows the list as the server answers it after a new entry",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx"
+},
+"expected": "F364",
+"stimulus": "F363",
+"user_result": "F365"
+},
+{
+"covers": [
+"P3",
+"P4"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows why an entry was refused, until the next one is accepted",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx"
+},
+"expected": "F367",
+"stimulus": "F366",
+"user_result": "F368"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "removes an entry without a question",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx"
+},
+"expected": "F370",
+"stimulus": "F369",
+"user_result": "F371"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "shows that the list is on its way instead of an empty one",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx"
+},
+"expected": "F373",
+"stimulus": "F372",
+"user_result": "F374"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says that the list could not be loaded, and Retry asks again",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx"
+},
+"expected": "F349",
+"stimulus": "F375",
+"user_result": "F350"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "still shows the entries while the tracker is not offered",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx"
+},
+"expected": "F377",
+"stimulus": "F376",
+"user_result": "F378"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "says nothing about folders while the tracker is not offered and $when",
+"test_path": "Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx"
+},
+"expected": "F380",
+"stimulus": "F379",
+"user_result": "F381"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"test": "sends one folder with %s and hands on the list afterwards",
+"test_path": "Lighthouse.Frontend/src/modules/connections/folders/allowedCardFoldersOperations.test.ts"
+},
+"expected": "F383",
+"stimulus": "F382",
+"user_result": "F384"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T1"
+],
+"test": "TrackerIntegrationModuleBoundariesArchUnitTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F386",
+"stimulus": "F385",
+"user_result": "F387"
+},
+{
+"covers": [
+"P6"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T2"
+],
+"test": "TheTrackerIntegrationTypesInTheCompiledCode_AreExactlyTheTypesListed",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembershipArchUnitTest.cs"
+},
+"expected": "F389",
+"stimulus": "F388",
+"user_result": "F390"
+},
+{
+"covers": [
+"P3"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T3"
+],
+"test": "AnAccessListedRule_MatchesWhatTheCompiledCodeReaches_InBothDirections",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs"
+},
+"expected": "F392",
+"stimulus": "F391",
+"user_result": "F393"
+},
+{
+"covers": [
+"P1"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"T4"
+],
+"test": "CommittedGraphQlSchemaTest",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs"
+},
+"expected": "F395",
+"stimulus": "F394",
+"user_result": "F396"
+}
+]
+},
 "counters": {
 "B": 10,
 "C": 1,
 "D": 15,
 "E": 8,
-"F": 251,
+"F": 396,
 "K": 8,
 "L": 6,
 "P": 6,
@@ -1647,21 +2384,166 @@
 "F25": "On a Linux server, I get from allowing a folder to seeing its cards on a unit using only the app, with no setting, variable or file changed outside it.",
 "F250": "No REST shape changes",
 "F251": "Judged per file. Each backend file the slice extends (KanbanAsCodeConnector.cs, KanbanAsCodeReadException.cs, CardRepositoryReaderRegistration.cs, AuthenticationMethodKeys.cs, AuthenticationMethodSchema.cs, WorkTrackingSystemFactory.cs, CardRepositoryOptionNames.cs, WorkflowFile.cs, WorkflowFiles.cs, CardSources.cs, AppSettingKeys.cs and the two module files) holds one top-level type and already has a place for the addition, so nothing moves. The new files FolderAccess.cs and AllowedFolderVerdict.cs hold the variants of one sum type. ConnectionsApi.ts holds a port with its one implementation and stays, as the boundary check names that file. WorkTrackingSystemConnection.ts holds several types and is not split: about every screen imports it, and one more key does not get easier. ConnectionAuthSection.tsx, CreateConnectionWizard.tsx, ConnectionsSettings.tsx, ItemListManager.tsx and nameOfTracker.ts hold one component or function with its own properties; the new fields are a component of their own, so nothing in them has to move first.",
+"F252": "A System Admin allows a folder, connects a folder inside it, chooses its workflow file, and the unit is refreshed.",
+"F253": "The picker offers the workflow file, and the unit holds both cards with their type, state, dates, parent and tags.",
+"F254": "The unit shows the cards of the folder, which has no git.",
+"F255": "A card is edited, added or deleted without a commit, and the unit is refreshed.",
+"F256": "The items are those of the files as they are now.",
+"F257": "A change shows at the next refresh, without a commit.",
+"F258": "The same files are read once over https and once from a folder, with a branch named in the workflow file, a card that cannot be read, a hidden file and a card number used twice.",
+"F259": "Both give the same three items and name the same cards that could not be read.",
 "F26": "Standalone, Docker with a mounted folder, Windows, macOS and network drives cannot be shown by this examination, so 'works the same' there is not verified by this row.",
+"F260": "Moving from a repository to a folder keeps every number.",
+"F261": "A connection is checked with a folder that has no full path, is not there, may not be read, stands beside the allowed one, leads out of it again, is behind a link, or has no workflow file.",
+"F262": "The check refuses it with the confirmed sentence for that reason.",
+"F263": "The admin reads at once what to change.",
+"F264": "The sentence about a path that leads out names the path as it was entered instead of where it leads; both are accepted.",
+"F265": "A System Admin adds a folder without a full path, one that is not there, or one that may not be read.",
+"F266": "The confirmed sentence is answered and the list stays as it was.",
+"F267": "A typing error shows at once and allows nothing.",
+"F268": "A link is allowed, and a connection is checked with a folder inside it.",
+"F269": "The check accepts it.",
 "F27": "The design is docs/feature/epic-6427-kanban-as-code/f5-repository-in-a-folder/design.md, accepted by the maintainer on 2027-01-01. Its choice is ADR-309, docs/product/architecture/adr-309-cards-in-a-folder-are-read-as-plain-files.md: Lighthouse reads the Markdown files as they lie in the folder, without git. ADR-309 is Accepted and stays the one record of it; no second ADR is written beside it.",
+"F270": "An allowed link, for example to a mounted drive, can be used.",
+"F271": "Somebody who is no System Admin reads the list, adds a folder or removes one.",
+"F272": "Each is refused without naming a folder, and the list stays.",
+"F273": "Only a System Admin sees and changes the allowed folders.",
+"F274": "A second folder is added while the first one can no longer be reached.",
+"F275": "The second is added and the first stays.",
+"F276": "A drive that is offline does not block other changes.",
+"F277": "The folder disappears, its right is taken away, a link takes its place, or its workflow file is deleted, and the unit is refreshed.",
+"F278": "The refresh fails with the confirmed sentence, and no item changes.",
+"F279": "The last good data stays and the reason is told.",
 "F28": "ICardFolderReader and its answer FolderAccess stand in TrackerIntegration/Application, not in Adapters as the design's table says. AllowedCardFolders, an application service, asks the port whether a folder can be read, and TrackerIntegrationModuleBoundariesArchUnitTest lets no new Application type reach Adapters. CardFolderReader in Adapters/Connectors/KanbanAsCode implements it and is the only class that touches the disk. The port gives the Domain type CardFile, and the connector puts the list into CardRepositoryFiles, so both ways in meet before the card handling as designed.",
+"F280": "An allowed folder is removed while a unit reads from it, and the unit is refreshed.",
+"F281": "The removal answers the empty list without a question; the refresh then says that the folder may not be read, and the items stay.",
+"F282": "Removing works at once, and the unit says why it is not up to date.",
+"F283": "One card cannot be opened, or is a link to a card outside, while another card changes.",
+"F284": "The first keeps its item and is named in the refresh history, the other one changes.",
+"F285": "A file held by another program costs no history, and no card comes in from outside.",
+"F286": "A folder is checked, offered in the picker and read by a refresh.",
+"F287": "Every file and folder is the same as before.",
+"F288": "Lighthouse changes nothing in the folder.",
+"F289": "A path is compared with the allowed folders: the entry itself, a folder far below it, a way up that stays inside, and everything under an allowed root.",
 "F29": "ICardFolderReader has two members. Task<FolderAccess> AccessTo(string folder, string allowedFolder, CancellationToken) says whether the folder can be read and whether a part below the allowed folder is a link. Task<IReadOnlyList<CardFile>> ReadAsync(string folder, CancellationToken) gives path and header of every Markdown file. FolderAccess is a sum type in one file: Readable, NotThere, NoRight, NotReached (the disk answers with an error), BehindALink with the path of the link.",
+"F290": "It may be read.",
+"F291": "Each entry allows the folder and everything below it.",
+"F292": "A path beside, above or outside the allowed folders is judged.",
+"F293": "It is refused before the disk is looked at.",
+"F294": "A folder nobody allowed is not touched at all.",
+"F295": "A path in other upper and lower case than its entry is judged.",
+"F296": "It is the same folder on Windows and another one elsewhere.",
+"F297": "The comparison follows the rules of the system Lighthouse runs on.",
+"F298": "The other half of the rule is wrong on the system the tests do not run on; the build on each system checks its own half.",
+"F299": "The way from the allowed folder to the chosen one is looked at, with links above and below the allowed one.",
 "F3": "A connection to the tracker 'Kanban as Code (Folder or git)' accepts a folder instead of a URL, without a token and without a branch.",
 "F30": "AllowedCardFolders has List, Add, Remove and Judge(folder). Add and Judge answer AllowedFolderVerdict, a sum type in one file: Allowed with the folder after `..` is worked out, or Refused with the sentence for the user. It owns the comparison of paths and every sentence about one folder. It is registered scoped beside the connector. The paths are compared by whole parts, and without regard to upper and lower case on Windows only.",
+"F300": "Only a link below the allowed folder is in the way.",
+"F301": "No link leads Lighthouse out of an allowed folder.",
+"F302": "The chosen folder holds a link to another folder with cards.",
+"F303": "No card behind the link is read.",
+"F304": "Cards from outside the folder never show.",
+"F305": "The folder holds a file nobody can open, a linked file, or one over 1 MB.",
+"F306": "Each is reported as a file that is there and cannot be read.",
+"F307": "Its item stays instead of looking deleted.",
+"F308": "A file is deleted between the listing and the reading.",
+"F309": "It counts as not there.",
 "F31": "The constructor of KanbanAsCodeConnector becomes (ICardRepositoryReader repositories, ICardFolderReader folders, AllowedCardFolders allowedFolders, ICryptoService cryptoService). The way in of the connection, kanbanascode.folder, decides which reader is asked. Every read, also the check of a connection, the workflow picker and a refresh, asks AllowedCardFolders.Judge first.",
+"F310": "A card that was deleted does not stay as unreadable.",
+"F311": "A folder below the chosen one cannot be listed.",
+"F312": "The whole read ends with a reason that names the folder.",
+"F313": "Cards that could not be seen are not taken for deleted ones.",
+"F314": "Reading takes longer than allowed.",
+"F315": "The read stops with the confirmed sentence.",
+"F316": "A folder that is far too large says what to do.",
+"F317": "The files need more memory than allowed.",
+"F318": "The disk answers with an error when a folder is added.",
+"F319": "The confirmed sentence names the folder and its drive.",
 "F32": "IAllowedFolders in OrganisationSetup/Contracts reads and stores the list as Task<IReadOnlyList<string>> Read() and Task Store(IReadOnlyList<string> folders). AllowedFolders in OrganisationSetup/Application keeps it as JSON in one row of AppSettings through the existing IAppSettingStore, under the new key AppSettingKeys.AllowedCardFolders. No migration.",
+"F320": "The admin knows to look at the drive.",
+"F321": "A connection with a folder gets a new name through the API without its fields.",
+"F322": "The change is refused and the folder stays.",
+"F323": "Renaming never removes the folder.",
+"F324": "The ways to reach the cards are asked for while the tracker is switched on.",
+"F325": "The tracker has its new name, and a folder is offered with one field, without a token or a branch.",
+"F326": "Folder can be chosen in the connection form.",
+"F327": "The workflow file of a folder names a branch.",
+"F328": "The branch says nothing and the cards are read.",
+"F329": "The same workflow file works in a folder and over https.",
 "F33": "GraphQL, for System Admins only ([NeedsRight(RbacGuardRequirement.SystemAdmin)]): the query allowedCardFolders: [String!]!, and the mutations addAllowedCardFolder(folder: String!) and removeAllowedCardFolder(folder: String!). Both answer AllowedCardFoldersPayload with the list afterwards (folders) and refusal { message }. The classes are AllowedCardFoldersField, AllowedCardFolderChangeFields, AllowedCardFoldersPayload and AllowedCardFolderRefusal.",
+"F330": "The path of a connection contains a way up.",
+"F331": "The folder that was judged is the one that is read.",
+"F332": "What was allowed is what is read.",
+"F333": "The list is stored and read again, and read when nothing was ever stored.",
+"F334": "The stored list comes back in its order from one row; without one, no folder is allowed.",
+"F335": "The list is kept in the app, and no folder is open before somebody allows it.",
+"F336": "A full path is taken apart into its allowed folder and the rest, for the entry itself, a folder inside, two entries that hold it, a root, and Windows paths.",
+"F337": "Put together again it is the same path, and the longer entry is shown.",
+"F338": "The form shows the stored folder as it was chosen.",
+"F339": "A path that no allowed folder holds is taken apart.",
 "F34": "AuthenticationMethodKeys.KanbanAsCodeFolder is kanbanascode.folder, with the display name Folder and one field: key Folder (CardRepositoryOptionNames.Folder), required, no secret, IsAddress. Without IsAddress an edit that leaves the fields out would remove the folder. The form shows it last in the choice Access, after the two https ways.",
+"F340": "No allowed folder is found.",
+"F341": "The form can say that the folder is no longer allowed.",
+"F342": "An allowed folder is chosen and a path typed behind it.",
+"F343": "The form hands on one full path and links to the settings.",
+"F344": "A folder is picked and not guessed.",
+"F345": "The form opens while the list is on its way.",
+"F346": "The choice is locked with a spinner, and nothing is said about the stored folder.",
+"F347": "Nobody reads a wrong message while the page loads.",
+"F348": "The list cannot be loaded in the form, and Retry is pressed.",
+"F349": "The confirmed sentence shows, and the list after the retry.",
 "F35": "In the Domain the branch becomes string?: null means a folder, empty means the default branch. With null, a branch named in `sources` is ignored instead of refused and the sentences say 'in this folder' where they said the branch or the repository. `repo` in `sources` and a path that leaves the folder stay refused.",
+"F350": "A failure does not look like an empty list.",
+"F351": "The form opens while no folder is allowed.",
+"F352": "It says so and links to the settings.",
+"F353": "The admin finds where to allow a folder.",
+"F354": "The form opens with a stored folder that is no longer allowed.",
+"F355": "The path is shown with the confirmed sentence until another one is chosen.",
+"F356": "The admin sees what was connected and why it stopped.",
+"F357": "A new connection is set up with Folder.",
+"F358": "No address, branch or token is asked for, Next opens once a folder is chosen, and the full path is checked.",
+"F359": "A connection to a folder needs only the folder.",
 "F36": "The form stores one full path and takes it apart into the allowed folder and the rest. allowedFolderPath.ts does both and has its own tests. When two entries hold the path, the longer one is shown. A path with a drive letter or backslashes is a Windows path: it is put together with backslashes and compared without regard to case.",
+"F360": "A stored connection to a folder is opened and changed.",
+"F361": "Its folder shows in two fields, and the other one is saved as one full path.",
+"F362": "The folder of a connection can be changed later.",
+"F363": "A folder is added in the settings.",
+"F364": "The heading, the explanation and the list as the server answers it show.",
+"F365": "The admin sees what is allowed.",
+"F366": "A refused folder is entered, then a right one.",
+"F367": "The sentence of the server shows, the list stays, and the sentence goes with the next accepted folder.",
+"F368": "The admin reads why, and no old message stays.",
+"F369": "An entry is removed in the settings.",
 "F37": "useAllowedCardFolders stands in src/hooks, like useTrackersFillingEveryLevel, because files in src/components may not import from src/modules. The settings list and the two fields both use it. A change puts the answered list into the query cache, so both show the same.",
+"F370": "It goes at once, without a question.",
+"F371": "Removing takes one click.",
+"F372": "The settings open while the list is on its way.",
+"F373": "A spinner stands in the place of the list.",
+"F374": "Loading does not look like an empty list.",
+"F375": "The list cannot be loaded in the settings, and Retry is pressed.",
+"F376": "The tracker is not offered, but the list has an entry.",
+"F377": "The entry still shows.",
+"F378": "An allowed folder is never hidden from the admin.",
+"F379": "The tracker is not offered, and the list is empty or cannot be loaded.",
 "F38": "The two fields, AllowedFolderFields.tsx, are shown by ConnectionAuthSection.tsx and CreateConnectionWizard.tsx when the chosen way in has the field Folder. The list, AllowedFolders.tsx, stands below the connections in ConnectionsSettings.tsx, while the tracker is offered or the list has an entry. While neither is known to be true it shows nothing.",
+"F380": "The settings say nothing about folders.",
+"F381": "The tracker stays hidden.",
+"F382": "The page asks the server to add or remove one folder.",
+"F383": "The folder is sent and the list afterwards is handed on.",
+"F384": "The page shows what the server stored.",
+"F385": "The references of the compiled module are checked.",
+"F386": "The rules of the tracker module reach no adapter and no inside of another module.",
+"F387": "Folders are judged the same way in every kind of installation.",
+"F388": "The types of the tracker module are compared with the list.",
+"F389": "Every type is named, and the folder reader stands with its tracker.",
 "F39": "ItemListManager gets one optional property for the words of its input, so that the input can say 'Full path of a folder, for example /storage/repos' as in the confirmed sketch; today it can only say 'New {title}'. Every other user of it stays as it is. It empties the input when an entry is added, also when the server refuses the folder; the message then names the folder.",
+"F390": "The code stays easy to change.",
+"F391": "The published types and the fields that name a right are compared with the lists.",
+"F392": "The list of allowed folders is published where it belongs, and only the listed fields ask for the right.",
+"F393": "No other way leads to the list.",
+"F394": "The committed schema is compared with the one the code builds.",
+"F395": "Both texts are equal.",
+"F396": "The pages ask only for what the server answers.",
 "F4": "A unit shows the cards as the files in the folder are now, also when they are not committed or when the folder has no git at all, with the same card handling as over https.",
 "F40": "Tests: the oracle and every backend test run at the service port or below, with temporary folders; no web host and no container. Rows with links are skipped with a message where the system gives no right to make one. CreateConnectionWizard.test.tsx is not extended.",
 "F41": "No formal model and no model checker: a read keeps no state, and what a refresh keeps is modelled in F2 (docs/feature/epic-6427-kanban-as-code/f2-git-connector/models) and does not change. The rules F5-M1 to F5-M5 are proved by tests. The maintainer accepted the design with this reason.",

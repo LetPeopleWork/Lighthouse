@@ -48,9 +48,17 @@ const token = {
 	isAddress: false,
 };
 
+const folder = {
+	key: "Folder",
+	displayName: "Folder",
+	isSecret: false,
+	isOptional: false,
+	isAddress: true,
+};
+
 const theTracker = {
 	tracker: "KANBAN_AS_CODE",
-	name: "Kanban as Code (git Repo)",
+	name: "Kanban as Code (Folder or git)",
 	highestPlace: null,
 	signInMethods: [
 		{
@@ -64,6 +72,12 @@ const theTracker = {
 			displayName: "HTTPS with access token",
 			isPremium: false,
 			options: [address, branch, token],
+		},
+		{
+			key: "kanbanascode.folder",
+			displayName: "Folder",
+			isPremium: false,
+			options: [folder],
 		},
 	],
 	options: [],
@@ -87,9 +101,32 @@ const theChoice = {
 	supportedDefaults: [],
 };
 
+const theConnectionToAFolder = {
+	id: 7,
+	name: "Lighthouse backlog",
+	tracker: "KANBAN_AS_CODE",
+	version: "1",
+	signIn: {
+		method: "kanbanascode.folder",
+		grantedRights: null,
+		needsReconnect: false,
+		needsConsent: false,
+		methods: theTracker.signInMethods,
+	},
+	options: [
+		{
+			key: "Folder",
+			value: "/storage/repos/backlog",
+			isOptional: false,
+			secretState: null,
+		},
+	],
+};
+
 const theAnswers: Record<string, unknown> = {
 	Trackers: { trackers: [theTracker] },
 	ConnectionChoices: { connectionChoices: [theChoice] },
+	Connection: { connection: theConnectionToAFolder },
 };
 
 beforeEach(() => {
@@ -124,7 +161,9 @@ it("asks for access, address and branch, and for a token only when the repositor
 		{ connectionsApi: new ConnectionsApi() },
 	);
 	await user.click(
-		await screen.findByRole("button", { name: "Kanban as Code (git Repo)" }),
+		await screen.findByRole("button", {
+			name: "Kanban as Code (Folder or git)",
+		}),
 	);
 
 	const access = screen.getByRole("combobox", { name: "Access" });
@@ -145,6 +184,47 @@ it("asks for access, address and branch, and for a token only when the repositor
 		"type",
 		"password",
 	);
+});
+
+it("shows the folder of a stored connection in two fields, and saves another one as one full path", async () => {
+	const user = userEvent.setup();
+	const connectionsApi = new ConnectionsApi();
+	vi.spyOn(connectionsApi, "getAllowedCardFolders").mockResolvedValue([
+		"/storage/repos",
+	]);
+	vi.spyOn(connectionsApi, "checkConnection").mockResolvedValue({
+		isValid: true,
+	});
+	const save = vi
+		.spyOn(connectionsApi, "saveConnection")
+		.mockResolvedValue({ id: 7, concurrencyToken: "2" });
+	await renderWithTerms(
+		<MemoryRouter initialEntries={["/connections/7"]}>
+			<Routes>
+				<Route path="/connections/:id" element={<EditConnectionPage />} />
+				<Route path="*" element={null} />
+			</Routes>
+		</MemoryRouter>,
+		{},
+		{ connectionsApi },
+	);
+
+	const inside = await screen.findByRole("textbox", {
+		name: /^Folder inside it/,
+	});
+	await waitFor(() => expect(inside).toHaveValue("backlog"));
+	expect(
+		screen.getByRole("combobox", { name: "Allowed folder" }),
+	).toHaveTextContent("/storage/repos");
+
+	await user.clear(inside);
+	await user.type(inside, "cards");
+	await user.click(screen.getByRole("button", { name: "Save" }));
+
+	await waitFor(() => expect(save).toHaveBeenCalledOnce());
+	expect(save.mock.lastCall?.[0].options).toEqual([
+		expect.objectContaining({ key: "Folder", value: "/storage/repos/cards" }),
+	]);
 });
 
 it("lets a unit select a workflow and calls it that in the picker", async () => {

@@ -14,7 +14,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
     {
         [Test]
         [TestCase(WorkTrackingSystems.AzureDevOps, "New AzureDevOps Connection")]
-        [TestCase(WorkTrackingSystems.KanbanAsCode, "New Kanban as Code (git Repo) Connection")]
+        [TestCase(WorkTrackingSystems.KanbanAsCode, "New Kanban as Code (Folder or git) Connection")]
         public void CreateDefaultConnectionForWorkTrackingSystem_CreatesDefaultConnection(WorkTrackingSystems workTrackingSystem, string expectedName)
         {
             var subject = CreateSubject();
@@ -109,6 +109,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application
                     (CardRepositoryOptionNames.Address, string.Empty, false, false),
                     (CardRepositoryOptionNames.Branch, string.Empty, false, true),
                     (CardRepositoryOptionNames.AccessToken, string.Empty, true, false),
+                    (CardRepositoryOptionNames.Folder, string.Empty, false, false),
                 }));
         }
 

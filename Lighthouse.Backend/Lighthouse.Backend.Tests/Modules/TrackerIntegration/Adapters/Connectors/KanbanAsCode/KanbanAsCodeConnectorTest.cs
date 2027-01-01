@@ -4,6 +4,7 @@ using Lighthouse.Backend.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Modules.TrackerIntegration.Contracts;
 using Lighthouse.Backend.Modules.WorkItems.Application;
 using Lighthouse.Backend.Platform.Encryption;
+using Lighthouse.Backend.Tests.Modules.TrackerIntegration.Application;
 using Lighthouse.Backend.Tests.TestHelpers;
 using Moq;
 using static Lighthouse.Backend.Tests.Modules.TrackerIntegration.Domain.Cards.CardTexts;
@@ -15,13 +16,19 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
     {
         private RepositoryInMemory repository = null!;
 
+        private FolderListInMemory allowed = null!;
+
+        private DiskInMemory disk = null!;
+
         private KanbanAsCodeConnector connector = null!;
 
         [SetUp]
         public void SetUp()
         {
             repository = new RepositoryInMemory();
-            connector = new KanbanAsCodeConnector(repository, Mock.Of<ICryptoService>(crypto => crypto.Decrypt("sealed") == "the-token"));
+            allowed = new FolderListInMemory { Folders = [Repos] };
+            disk = new DiskInMemory();
+            connector = new KanbanAsCodeConnector(repository, disk, new AllowedCardFolders(allowed, disk), Mock.Of<ICryptoService>(crypto => crypto.Decrypt("sealed") == "the-token"));
         }
 
         [TestCase(new[] { "a" }, "a/workflow.md cannot be used: state 'next' has no category.")]
@@ -73,6 +80,46 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var verdict = await connector.ValidateTeamSettings(Reading(path, new Team()).OnItsConnection());
 
             Assert.That((verdict.IsValid, verdict.IsValid ? null : verdict.Message, verdict.FieldName), Is.EqualTo((refusal is null, refusal, refusal is null ? null : "DataRetrievalValue")));
+        }
+
+        [Test]
+        public async Task AUnitThatNamesNoWorkflowFile_IsToldToNameOneInTheFolder()
+        {
+            var unit = Reading("", new Team());
+            unit.StoredOn = AConnectionToTheFolder(Backlog);
+
+            var verdict = await connector.ValidateTeamSettings(unit.OnItsConnection());
+
+            Assert.That((verdict.Message, verdict.FieldName), Is.EqualTo(("Enter the path of a workflow file in the folder, for example features/workflow.md.", "DataRetrievalValue")));
+        }
+
+        [Test]
+        public async Task AFolder_IsReadAtThePathThatWasJudgedAndNotAsItWasEntered()
+        {
+            disk.Files = [WorkflowFileAt(TheWorkflowPath)];
+
+            await connector.ValidateConnection(AConnectionToTheFolder(Path.Combine(Repos, "shortcut", "..", "backlog")));
+
+            Assert.That(disk.ReadFrom, Is.EqualTo(new[] { Backlog }));
+        }
+
+        private static IEnumerable<TestCaseData> WhatTheFormOfAUnitAsks()
+        {
+            yield return new TestCaseData((Func<KanbanAsCodeConnector, WorkTrackingSystemConnection, Task>)((asked, connection) => asked.GetBoards(connection))).SetArgDisplayNames("which workflow files there are");
+            yield return new TestCaseData((Func<KanbanAsCodeConnector, WorkTrackingSystemConnection, Task>)((asked, connection) => asked.GetBoardInformation(connection, TheWorkflowPath))).SetArgDisplayNames("what one workflow file holds");
+        }
+
+        [TestCaseSource(nameof(WhatTheFormOfAUnitAsks))]
+        public void AFolderThatIsNotAllowedAnyMore_IsNotReadForTheFormOfAUnitEither(Func<KanbanAsCodeConnector, WorkTrackingSystemConnection, Task> ask)
+        {
+            disk.Files = [WorkflowFileAt(TheWorkflowPath)];
+            allowed.Folders = [];
+
+            using var _ = Assert.EnterMultipleScope();
+            Assert.That(
+                () => ask(connector, AConnectionToTheFolder(Backlog)),
+                Throws.InstanceOf<WorkTrackingReadException>().With.Message.EqualTo($"Lighthouse may not read the folder '{Backlog}'. A System Admin can allow it under Settings › System › Connections."));
+            Assert.That(disk.ReadFrom, Is.Empty);
         }
 
         private static readonly Unit[] AUnitOnEachKindOfLevel = [new Team(), new Portfolio()];
@@ -155,6 +202,17 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             unit.DoingStates = ["Implementation", "Verification"];
             unit.DoneStates = ["Done"];
             return unit;
+        }
+
+        private static string Repos => Path.Combine(Path.GetPathRoot(Environment.CurrentDirectory)!, "storage", "repos");
+
+        private static string Backlog => Path.Combine(Repos, "backlog");
+
+        private static WorkTrackingSystemConnection AConnectionToTheFolder(string folder)
+        {
+            var connection = new WorkTrackingSystemConnection { WorkTrackingSystem = WorkTrackingSystems.KanbanAsCode, AuthenticationMethodKey = AuthenticationMethodKeys.KanbanAsCodeFolder };
+            connection.Options.Add(new WorkTrackingSystemConnectionOption { Key = CardRepositoryOptionNames.Folder, Value = folder });
+            return connection;
         }
 
         private static WorkTrackingSystemConnection AConnection(string way = AuthenticationMethodKeys.KanbanAsCodeOpen)

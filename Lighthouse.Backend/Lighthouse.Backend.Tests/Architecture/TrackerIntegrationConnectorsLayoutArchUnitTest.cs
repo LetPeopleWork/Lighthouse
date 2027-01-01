@@ -69,6 +69,7 @@ namespace Lighthouse.Backend.Tests.Architecture
 
         private static readonly string[] KanbanAsCodeTypes =
         [
+            "CardFolderReader",
             "CardHeaderReader",
             "CardItem",
             "CardRepositoryAddress",

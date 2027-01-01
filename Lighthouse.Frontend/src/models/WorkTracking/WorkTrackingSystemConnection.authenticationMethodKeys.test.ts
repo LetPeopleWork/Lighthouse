@@ -13,6 +13,7 @@ describe("the sign-in methods the frontend knows by name", () => {
 			ServiceNowBasic: "servicenow.basic",
 			KanbanAsCodeOpen: "kanbanascode.open",
 			KanbanAsCodeToken: "kanbanascode.token",
+			KanbanAsCodeFolder: "kanbanascode.folder",
 			None: "none",
 		});
 	});

@@ -31,6 +31,8 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Application
 
         public const string KanbanAsCodeToken = "kanbanascode.token";
 
+        public const string KanbanAsCodeFolder = "kanbanascode.folder";
+
         // No authentication (e.g., CSV)
         public const string None = "none";
 
