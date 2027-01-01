@@ -9,6 +9,7 @@ import ssl
 import subprocess
 import tempfile
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
@@ -42,16 +43,25 @@ class Repository:
         self.git("config", "uploadpack.allowFilter", "true")
         self.git("config", "uploadpack.allowAnySHA1InWant", "true")
 
-    def git(self, *arguments):
+    def git(self, *arguments, feed=None):
         # Nothing of whoever runs the command may change what git does here.
         kept = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
         person = {f"GIT_{role}_{what}": value for role in ("AUTHOR", "COMMITTER")
                   for what, value in (("NAME", "Made Up"), ("EMAIL", "made-up@example.test"))}
-        ran = subprocess.run(["git", *arguments], cwd=self.folder, capture_output=True, text=True,
+        ran = subprocess.run(["git", *arguments], cwd=self.folder, capture_output=True, input=feed,
                              env={**kept, **person, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"})
         if ran.returncode:
-            raise SystemExit(f"git {' '.join(arguments)} failed in a made-up repository: {ran.stderr[-600:]}")
-        return ran.stdout.strip()
+            raise SystemExit(f"git {' '.join(arguments)} failed in a made-up repository: {ran.stderr.decode()[-600:]}")
+        return ran.stdout.decode().strip()
+
+    def add_history(self, commits, size, path="pictures/poster.bin"):
+        """Adds this many commits, each of which replaces one file by other random content of this size."""
+        stream = []
+        for number in range(commits):
+            stream += [f"commit refs/heads/main\ncommitter Made Up <made-up@example.test> {1700000000 + number} +0000\ndata 9\nA change\n\n".encode(),
+                       b"from refs/heads/main^0\n" if number == 0 else b"", f"M 100644 inline {path}\ndata {size}\n".encode(), os.urandom(size), b"\n"]
+        self.git("fast-import", "--quiet", "--force", feed=b"".join(stream))
+        self.git("reset", "--quiet", "--hard")
 
     def commit(self, files, message="A change"):
         """Writes the files, or removes those whose content is None, and commits."""
@@ -170,6 +180,8 @@ class _Handler(BaseHTTPRequestHandler):
         name = urlsplit(self.path).path.strip("/").split("/")[0]
         repository, behaviour = self.owner.repositories.get(name), self.owner.behaviour
         cut = False
+        if isinstance(behaviour, tuple) and behaviour[0] == "hold":
+            time.sleep(behaviour[1])
         if self.server_name != "elsewhere" and isinstance(behaviour, tuple) and behaviour[0] == "redirect":
             status, headers, answer = 302, {"Location": f"{behaviour[1]}{self.path}"}, b""
         elif isinstance(behaviour, int):

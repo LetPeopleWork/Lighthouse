@@ -128,6 +128,7 @@ class Cards:
         self.app, self.host, self.names, self.pictures = app, host, {}, 0
         self.captured = f"{app.folder}/captured.txt"
         self.temporary = f"{app.folder}/temporary"
+        self.picture_folder = f"{REPO}/Scripts/examine/bin/pictures/card-repositories-show/{TOPIC}"
         os.mkdir(self.temporary)
         # Only the certificate of this run is trusted, and nothing outside this machine is reached.
         app.settings = {"SSL_CERT_FILE": host.certificate, "SSL_CERT_DIR": f"{host.folder}/none", "TMPDIR": self.temporary,
@@ -167,14 +168,13 @@ class Cards:
 
     def screen(self, *steps):
         stopped = in_a_browser("graphql-connections-screen.mjs", None, "steps", steps=steps, person=None, noun="Workflow",
-                               captured=self.captured, env=tl.with_page_objects(self.app))
+                               captured=self.captured, pictures=self.picture_folder, env=tl.with_page_objects(self.app))
         if stopped:
             raise SystemExit("THE TOPIC WAS NOT FINISHED: the browser stopped, see above.")
 
     def lists(self, *units):
         """The lists of items of units above the lowest level, as a person reads them."""
-        pictures = f"{REPO}/Scripts/examine/bin/pictures/card-repositories-show/{TOPIC}"
-        stopped = in_a_browser("items-below-screen.mjs", None, "steps", people={}, pictures=pictures, firstPicture=1, env=tl.with_page_objects(self.app),
+        stopped = in_a_browser("items-below-screen.mjs", None, "steps", people={}, pictures=self.picture_folder, firstPicture=1, env=tl.with_page_objects(self.app),
                                steps=[step for unit in units for step in (["say", {"text": f"  screen, the list of items of {unit}:"}],
                                                                           ["read the list", {"unit": unit, "isLeaf": False}])])
         if stopped:
@@ -369,7 +369,7 @@ def topic_refused(at):
     host.add("private-shop", stories(**one_card), needs_token=True)
     host.add("no-workflow", {"README.md": "# A shop\n", "workflow.md": "How we work together, in prose.\n"})
     host.add("broken-workflow", {**stories(**one_card), STORIES: BROKEN_WORKFLOW})
-    host.add("sha256-shop", stories(**one_card), object_format="sha256")
+    host.add("sha256-shop", stories(**worked_out_cards()), object_format="sha256")
     host.add("mixed", {**stories(**one_card), FEATURES: BROKEN_WORKFLOW.replace("SHOP", "FEAT")})
 
     def form(what, address, branch="", token=None):
@@ -427,6 +427,14 @@ def topic_refused(at):
         said = json.loads(answer["body"])
         say(f"  {path!r}: status {answer['status']}, {said.get('message') or said.get('code') or answer['body'][:200]}")
 
+    say("\n== 4. The repository in git's SHA-256 format is read: a connection, a unit, and the cards it then holds")
+    connection = at.connect(host.repositories["sha256-shop"].address, "SHA-256 shop")
+    say(f"  git calls the format of this repository {host.repositories['sha256-shop'].git('rev-parse', '--show-object-format')}. It holds {len(WORKED_OUT)} cards: {', '.join(number for number, *_ in WORKED_OUT)}")
+    say(f"  the picker is offered: {at.workflows_read_over(connection)}")
+    unit = at.add_unit("Reads SHA-256", connection)
+    at.refresh(unit)
+    at.show_state(at.state_of(unit))
+
 
 def topic_workflow(at):
     at.host.add("shop", {**stories(**worked_out_cards()), FEATURES: workflow("FEAT", "planned, Planned, todo", "open, Open, doing", "closed, Closed, done"),
@@ -446,6 +454,11 @@ def topic_workflow(at):
     say("  stored over REST: " + ", ".join(f"{name}={stored[name]!r}" for name in ("dataRetrievalValue", "workItemTypes", "toDoStates", "doingStates", "doneStates")))
     say("\n== The items it holds after the refresh that came with pressing Create")
     at.show_state(at.state_of(unit))
+    say("\n== The picker while the workflow files are still loading: from here on the git host holds every answer back for 8 seconds")
+    at.host.forget_requests()
+    at.host.behaviour = ("hold", 8)
+    at.screen(["goto", {"path": f"/levels/1/units/{unit}/settings"}], ["pickerWhileLoading", {"tracker": "Kanban as Code"}])
+    at.show_requests()
 
 
 def topic_numbers(at):
@@ -543,6 +556,8 @@ def topic_hidden(at):
     host = at.host
     shop = host.add("shop", stories(**worked_out_cards()))
     connection = at.connect(f"{host.https}/shop")
+    host.add("private-shop", stories(SHOP_1=card("SHOP-1", "Behind a token", moves(("build", 2)))), needs_token=True)
+    with_token = at.connect(f"{host.https}/private-shop", "Private shop", token=host.token)
     unit = at.add_unit("Checkout", connection)
     at.refresh(unit)
 
@@ -567,19 +582,34 @@ def topic_hidden(at):
         say(f"  REST, POST {path}: status {answer['status']}, {answer['body'][:400]}")
     at.show_requests("For all of that the git host was asked")
     say(f"  connections stored now: {[one['name'] for one in json.loads(at.rest(CONNECTIONS)['body'])]}")
-    say("\n== 4. The connection made before: opened, checked, edited")
+    say("\n== 4. The connection without a token, made before: opened, checked, edited")
     say(f"  GraphQL, the test of the stored connection: {at.gql(TEST, id=connection)['testConnection']}")
     say(f"  GraphQL, the check of its entered values: {at.check(id=connection, **entered)}")
     path = f"/settings/system/connections/{connection}/edit"
     at.screen(["goto", {"path": path}], ["look", {"what": "the edit form of the stored connection"}], ["name", {"value": "Shop backlog, renamed"}], ["save"],
               ["goto", {"path": "/settings/system/connections"}], ["rows"])
-    say("\n== 5. Its unit: the picker, and a refresh after a new card SHOP-9")
+    say("\n== 5. The connection with an access token, made before too: opened; its name and branch are changed, and no token is entered")
+
+    def check_it():
+        host.forget_requests()
+        say(f"  GraphQL, the test of the stored connection: {at.gql(TEST, id=with_token)['testConnection']}")
+        at.show_requests()
+
+    check_it()
+    path = f"/settings/system/connections/{with_token}/edit"
+    at.screen(["goto", {"path": path}], ["look", {"what": "the edit form of the connection with a token", "whole": True}],
+              ["name", {"value": "Private shop, renamed"}], ["option", {"label": BRANCH, "value": "main"}], ["look", {"what": "the form before Save"}], ["save"],
+              ["goto", {"path": "/settings/system/connections"}], ["rows"], ["goto", {"path": path}], ["look", {"what": "the edit form, opened again"}])
+    stored = at.gql(ONE, id=with_token)["connection"]
+    say(f"  GraphQL, what is stored: name {stored['name']!r}; " + "; ".join(f"{one['key']}: {one['value'] or '(empty)'}{' [secret: ' + one['secretState'] + ']' if one['secretState'] else ''}" for one in stored["options"]))
+    check_it()
+    say("\n== 6. The unit of the first connection: the picker, and a refresh after a new card SHOP-9")
     at.screen(["goto", {"path": f"/levels/1/units/{unit}/settings"}], ["openBoards", {"tracker": "Kanban as Code"}], ["wait", {"seconds": 2}], ["pickerText"])
     before = at.state_of(unit)
     shop.commit({story("SHOP_9"): card("SHOP-9", "Written while it was hidden", moves(("build", 1)))})
     at.refresh(unit)
     at.show_against(before, unit)
-    say("\n== 6. Restarted with the setting on again")
+    say("\n== 7. Restarted with the setting on again")
     at.offer(True)
     offered()
     say(f"  connections stored now: {[one['name'] for one in json.loads(at.rest(CONNECTIONS)['body'])]}")
@@ -787,13 +817,39 @@ def topic_same_numbers(at):
         say(f"  {name}\n    cards: {shown[0]}\n    file:  {shown[1]}\n    difference: {'none' if shown[0] == shown[1] else 'YES'}")
 
 
+def refused_after_a_good_read(at):
+    """What was read with the right token stays out of reach for a connection whose token the host refuses."""
+    host, wrong = at.host, "made-up-wrong-token"
+    say("\n== A connection with a wrong token, at the address that another connection has just read with the right one")
+    private = host.add("private-shop", stories(SHOP_1=card("SHOP-1", "Only for those with the token", moves(("build", 2)))))
+    refused = at.connect(private.address, "Wrong token", token=wrong)
+    private.needs_token = True
+    say("  When it was made, the host let everybody in. From here on the host answers only the right token.")
+    allowed = at.connect(private.address, "Right token", token=host.token)
+    reader, outsider = at.add_unit("Has the right token", allowed), at.add_unit("Has the wrong token", refused)
+    at.refresh(reader)
+    say(f"  Cards of the unit with the right token: {at.items(reader) or 'none'}")
+    host.forget_requests()
+    say(f"  The check of a new connection with the wrong token says: {at.check(**at.sign_in(private.address, token=wrong))}")
+    say(f"  The test of the stored connection says: {at.gql(TEST, id=refused)['testConnection']}")
+    at.screen(["goto", {"path": f"/levels/1/units/{outsider}/settings"}], ["openBoards", {"tracker": "Kanban as Code"}], ["wait", {"seconds": 2}], ["pickerText"])
+    since = at.size_of_the_log()
+    at.refresh(outsider)
+    at.reason_of_the_failure(since)
+    say(f"  Cards of the unit with the wrong token: {at.items(outsider) or 'none'}")
+    at.show_requests()
+
+
 def topic_memory(at):
     host, app = at.host, at.app
     in_the_title, in_the_text, in_a_note = "Title-marker-4711", "Text-marker-4711", "Note-marker-4711"
     shop = host.add("shop", {**stories(SHOP_1=card("SHOP-1", in_the_title, moves(("build", 3)), text=in_the_text)),
                              **{f"stories/cards/SHOP-{number}.md": card(f"SHOP-{number}", f"Card {number}", moves(("backlog", 30), ("build", 9), ("done", 2))) for number in range(2, 301)},
                              "docs/note.txt": in_a_note, "pictures/shop.png": os.urandom(5_000_000)})
-    say(f"The repository: 300 cards, a text file and a picture of 5,000,000 bytes that does not compress. Packed by git it is {packed_size(shop):,} bytes.")
+    newest = packed_size(shop)
+    shop.add_history(300, 200_000)
+    say("The repository: 300 cards, a text file and a picture of 5,000,000 bytes that does not compress. Then 300 more commits, each of which replaces a file of 200,000 bytes by another one that does not compress.")
+    say(f"  Packed by git: {newest:,} bytes before those 300 commits, {packed_size(shop):,} bytes with the whole history of {shop.git('rev-list', '--count', 'HEAD')} commits.")
     connection = at.connect(shop.address)
     unit = at.add_unit("Checkout", connection)
     say("  Lighthouse is restarted, so that nothing it read before is in its memory.")
@@ -811,10 +867,19 @@ def topic_memory(at):
     second = at.add_unit("Another unit, same file", connection)
     at.show_requests("When that second unit was added, the git host was asked")
     downloaded("A refresh of that second unit", second)
-    shop.commit({"stories/cards/SHOP-301.md": card("SHOP-301", "A new card", moves(("build", 1)))})
-    downloaded("A refresh after one new card was committed")
-    say(f"  The units hold {len(at.items(unit))} and {len(at.items(second))} items; only the first one was refreshed after the new card.")
+    before = at.items(unit)
+    shop.commit({"stories/cards/SHOP-301.md": card("SHOP-301", "A new card", moves(("build", 1))), "stories/cards/SHOP-3.md": None,
+                 "stories/cards/SHOP-2.md": card("SHOP-2", "Card 2 with another title", moves(("backlog", 30), ("build", 9)))})
+    committed = time.monotonic()
+    downloaded("A refresh right after one commit that adds SHOP-301, changes SHOP-2 (another title, no longer done) and deletes SHOP-3")
+    now = at.items(unit)
+    say(f"  {time.monotonic() - committed:.1f} seconds after the commit the unit holds {len(now)} items; before it held {len(before)}:")
+    for number in sorted(before.keys() | now.keys()):
+        if before.get(number) != now.get(number):
+            say(f"    {number}: {before.get(number, '(not there)')} -> {now.get(number, '(not there)')}")
+    say(f"  The units hold {len(at.items(unit))} and {len(at.items(second))} items; only the first one was refreshed after that commit.")
     downloaded("A refresh after that, nothing changed")
+    refused_after_a_good_read(at)
     say("\n== The disk. Searched: the folder with the data of this Lighthouse, its logs, and its folder for temporary files, which lies in there too")
     # Copies this command made itself: the pages, the demo data and the compiled page objects.
     own = (f"{app.run}/wwwroot", f"{app.run}/Factories", f"{app.folder}/page-objects")

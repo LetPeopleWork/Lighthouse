@@ -3,7 +3,7 @@
 // graphql-connections-show.py and card-repositories-show.py, which also compile those page objects.
 // Usage: node graphql-connections-screen.mjs <repository> <address> steps, with the compiled page objects in
 // EXAMINE_PAGES and the steps, the person's key and the file for the captured texts as JSON in EXAMINE_DETAILS
-import { appendFileSync } from "node:fs";
+import { appendFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import {
 	browser,
@@ -275,8 +275,36 @@ const activity = async () => {
 	say(`  screen, the Activity panel: ${text.slice(0, 500)}`);
 };
 
+/** Opens the picker and reads it before the tracker has answered, and once more after that. */
+const pickerWhileLoading = async ({ tracker }) => {
+	const yesOrNo = (shown) => (shown ? "yes" : "no");
+	const opened = Date.now();
+	const seconds = () => ((Date.now() - opened) / 1000).toFixed(1);
+	await settings.selectWizard(tracker, noun);
+	await board.spinner.waitFor();
+	await page.waitForTimeout(1000);
+	const describe = async () => {
+		say(`    every text in it: ${oneLine(await board.dialog.innerText())}`);
+		say(
+			`    a spinner: ${yesOrNo(await board.spinner.count())}; the field with the list: ${yesOrNo(await board.choice.count())}; Retry: ${yesOrNo(await board.retryButton.count())}; Confirm can be pressed: ${yesOrNo(await board.confirmButton.isEnabled())}`,
+		);
+	};
+	say(`  screen, the picker ${seconds()} seconds after it was opened:`);
+	await describe();
+	mkdirSync(details.pictures, { recursive: true });
+	const path = `${details.pictures}/picker-while-loading.png`;
+	await page.screenshot({ path });
+	say(`    a spinner, after the picture was taken: ${yesOrNo(await board.spinner.count())}`);
+	say(`    picture: ${path}`);
+	await board.spinner.waitFor({ state: "hidden", timeout: 90000 });
+	say(`  screen, the picker after the answer came, ${seconds()} seconds after it was opened:`);
+	await describe();
+	say(`    it offers: ${JSON.stringify(await board.offeredNames())}`);
+};
+
 const steps = {
 	activity,
+	pickerWhileLoading,
 	whatTheTrackersAre,
 	fieldsPerSignIn,
 	checkNewConnection,

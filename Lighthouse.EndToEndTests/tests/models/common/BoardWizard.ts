@@ -11,12 +11,12 @@ export class BoardWizard<T> extends BaseWizard<T> {
 	}
 
 	async selectByName(name: string): Promise<void> {
-		await this.page.getByRole("combobox", { name: this.type }).click();
+		await this.choice.click();
 		await this.page.getByRole("option", { name }).click();
 	}
 
 	async offeredNames(): Promise<string[]> {
-		await this.page.getByRole("combobox", { name: this.type }).click();
+		await this.choice.click();
 		const names = await this.page.getByRole("option").allInnerTexts();
 		await this.page.keyboard.press("Escape");
 		return names;
@@ -35,6 +35,15 @@ export class BoardWizard<T> extends BaseWizard<T> {
 
 	get dialog(): Locator {
 		return this.page.getByRole("dialog", { name: `Select ${this.type}` });
+	}
+
+	get choice(): Locator {
+		return this.page.getByRole("combobox", { name: this.type });
+	}
+
+	/** Turns while what can be picked is still on its way. */
+	get spinner(): Locator {
+		return this.dialog.getByRole("progressbar");
 	}
 
 	get retryButton(): Locator {
