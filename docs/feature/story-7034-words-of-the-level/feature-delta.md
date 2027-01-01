@@ -368,3 +368,8 @@ Rigor `standard` for all five slices: Sonnet writes, Haiku reviews and examines.
   Other "'X' cannot be a refinement state: only To Do and Doing states can be chosen.", "That item is not in refinement.", "Excluded 3 items via the
   forecast filter" ("1 item"), "Without a license the CSV provider allows only 1. Use the licensed version for more."
 - S3: the overview's limit hint says the level's own word ("Free users can only create up to 3 teams"), with the sentence the create pages share.
+- S5, wording fixed by the host, without an agreed sketch: the body lists the same levels as the title: "You changed the Additional Fields. Their
+  values only fill in once each Team, Portfolio and Strategy on this connection has been updated. Save only: they fill in with the next scheduled
+  update instead." With one level: "once each Team on this connection". While the levels are not read: title "Update all?", body "... only fill in once
+  everything on this connection has been updated. ...".
+- S5: `levels` on `ConnectionUsage` holds only levels that have units on the connection, lowest first, and nothing for a connection nobody uses.
