@@ -130,6 +130,18 @@ run because they are slow. The other whole files are at 75 % or more, and no ope
 - Sentences held in a constant produce no mutant: `ConnectionInUsePolicy`, `ServiceNowBoardVerdict` and the two shared sentences of
   `ConnectionValidationResult`. The same tests pin them.
 
+### The refusals of `OwnerSettingRefusals` (2027-01-01, after the first EXAMINE)
+
+Not mutated by Stryker: the fix changes only the sentences. The same 311 tests (the refusal tests and the controllers that answer them) ran before
+and after it, each on a clean tree:
+
+| Commit | Result |
+|---|---|
+| b14ecfa93 "a refused setting names no unit, still failing" | 26 failed, 285 passed (exit 1) |
+| 3d24ca30a "a refused setting no longer calls a unit of every upper level a Portfolio" | 311 passed (exit 0) |
+
+The old form of all three titles and of the detail is among the 26 failures, so each of the four sentences is pinned word for word.
+
 ## S5 (2027-01-01, frontend on fbb97f5ba, backend on 2f8b28642)
 
 | Scope | Score | Tested | Killed | Survived | No coverage |

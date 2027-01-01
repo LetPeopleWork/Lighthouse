@@ -382,3 +382,11 @@ Rigor `standard` for all five slices: Sonnet writes, Haiku reviews and examines.
   lists the upper levels (D3): "Goal X belongs to no Portfolio or Strategy, so nobody can decide where it sits." With two levels it reads "belongs to no
   Portfolio" as before, and while the levels are not read "belongs nowhere". The first agreed text "Goal X belongs to no Strategy" cannot be shown,
   because the server never sends a level for such an item. Decided by the maintainer on 2027-01-01: list the upper levels, as built.
+- S4, found on 2027-01-01 after the first EXAMINE, while the examine command learned to show more refusals: saving a Strategy with a field its
+  connection does not have answered "The Estimation Field is not an Additional Field of this Portfolio's connection. Nothing was saved." The search
+  of S4 missed it, because the noun was filled in and not typed. The refusals of `OwnerSettingRefusals` now name no unit (D4): "... is not an
+  Additional Field of the chosen connection. Nothing was saved.", with the titles "These settings name a field the connection does not have.",
+  "... name parent sources that cannot be kept." and "... name a source this version of Lighthouse does not know."
+- S4, left as it is: refusals that speak about a level and read its own word from the organisation, such as "Initiative is not on the Strategy level
+  of Jira. Pick item types from the ones that connection lists for the Strategy level, ...". They are right on every level, but D4 read strictly
+  asks for no such word at all.

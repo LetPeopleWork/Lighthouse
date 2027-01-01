@@ -754,7 +754,7 @@
 "counters": {
 "D": 4,
 "E": 6,
-"F": 257,
+"F": 271,
 "K": 6,
 "L": 1,
 "P": 5,
@@ -1616,6 +1616,38 @@
 {
 "change": "Extend",
 "path": "Lighthouse.Backend/Lighthouse.Backend/Models/Validation/ConnectionValidationResult.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/OwnerSettingRefusals.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/API/Helpers/SettingsOwnerKind.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/CycleTimeDefinitionsRefusalTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Helpers/OwnerSettingRefusalsTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/Integration/OrderedParentSources/ParentSourcesSettingsApiIntegrationTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/PortfolioControllerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamControllerTest.cs"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/TeamCreateChecksSettingsTest.cs"
 }
 ],
 "verification": [
@@ -1897,6 +1929,47 @@
 }
 }
 },
+"examination": {
+"E1": {
+"class": "observation_gap",
+"observations": [
+"F258"
+],
+"verdict": "unmet"
+},
+"E2": {
+"class": "observation_gap",
+"observations": [
+"F259"
+],
+"verdict": "unmet"
+},
+"E3": {
+"observations": [
+"F260"
+],
+"verdict": "met"
+},
+"E4": {
+"observations": [
+"F261"
+],
+"verdict": "met"
+},
+"E5": {
+"observations": [
+"F262"
+],
+"verdict": "met"
+},
+"E6": {
+"class": "observation_gap",
+"observations": [
+"F263"
+],
+"verdict": "unmet"
+}
+},
 "expectations": {
 "rows": [
 {
@@ -2106,8 +2179,22 @@
 "F255": "The question counts each level in its own words, leaves out levels with none, the body lists the same levels, and an organisation with one level reads only that level's words",
 "F256": "Change an Additional Field while the levels are still loading, or when they cannot be read",
 "F257": "The title is Update all? and the body says everything on this connection, at once and after a failed read",
+"F258": "Probe 1: words-of-levels-show one-unit, exit=0, 156 s. Levels printed: Team/Teams (Work Item/Work Items), Portfolio/Portfolios (Feature/Features), Strategy/Strategies (Goal/Goals). Units: Team Zenith, Team Voyager; Project Apollo, Project Orion; Program Artemis, Program Odyssey.\nQuotes (page as printed):\n[/levels/3/units/5/deliveries] Delivery dialog, level 3: \"Add Delivery / Delivery Name / ... / Select Goals / Select All / Clear Selection / Selected / ... AR-001 / Return to the Moon / Implementation / AR-002 / Settle Mars / Backlog / Delivery name is required / Cancel / Save\"\n[/levels/3/units/5/deliveries] Delivery dialog, its items refused: \"Couldn't load this Strategy's Goals. Close this dialog and open it again to retry.\"\n[/levels/2/units/3/deliveries] Delivery dialog, level 2: \"... Select Features / Select All / Clear Selection / ... Delivery name is required / Cancel / Save\"\n[/levels/2/units/3/deliveries] Delivery dialog, its items refused: \"Couldn't load this Portfolio's Features. Close this dialog and open it again to retry.\"\n[/levels/3/units/5/deliveries] Delivery timeline, level 3: \"Probability / 70% / 85% / 95% / Show / NOTHING / STATUS / ... Not on the timeline (1) / ... No forecast for when work on this begins.\"\n[/levels/2/units/3/deliveries] Delivery timeline, level 2: \"Probability / ... Show / NOTHING / TEAMS / STATUS / WARNINGS / ...\"\n[/levels/3/units/5, /levels/2/units/3, /levels/1/units/1] unit not there: \"This Strategy is unavailable or you no longer have access. Contact a System Admin if you need access restored.\" / \"This Portfolio is unavailable or you no longer have access. Contact a System Admin if you need access restored.\" / \"This Team is unavailable or you no longer have access. Contact a System Admin if you need access restored.\"\n[/levels/3/units/5/access] members that cannot be loaded, level 3: \"Failed to load strategy members.\"\n[/levels/2/units/3/access] level 2: \"Failed to load portfolio members.\"\n[/levels/1/units/1/access] level 1: \"Failed to load team members.\"\n[/] Activity list after Update all (names of rows, 10 s): \"Forecasting Portfolio 'Project Apollo'\", \"Forecasting Portfolio 'Project Orion'\", \"Forecasting Strategy 'Program Artemis'\", \"Forecasting Strategy 'Program Odyssey'\", \"Refreshing Portfolio 'Project Apollo'\", \"Refreshing Portfolio 'Project Orion'\", \"Refreshing Strategy 'Program Artemis'\", \"Refreshing Strategy 'Program Odyssey'\", \"Refreshing Team 'Team Voyager'\", \"Refreshing Team 'Team Zenith'\"\n[/features] why an item cannot be moved, as Alex: \"Stellar Navigation belongs to no Portfolio or Strategy, so nobody can decide where it sits.\" / \"Return to the Moon belongs to no Portfolio or Strategy, so nobody can decide where it sits.\"\n[/features] as Sam: \"Zero-Gravity Manufacturing Platform is also worked on in Project Orion, which you do not run. Moving it would re-sequence their delivery too.\" / \"Lunar Gateway is also worked on in Program Odyssey, which you do not run. Moving it would re-sequence their delivery too.\"\n[/levels/3/units/5] free user, level 3, button tooltip: \"This feature requires a premium license. Free users cannot update strategies\" (button \"Refresh Goals\", greyed out)\n[/levels/2/units/3] free user, level 2, button tooltip: \"This feature requires a premium license. Free users can only update up to 1 portfolio\" (button \"Refresh Features\", greyed out)\n[/levels/1/units/1] free user, level 1, button tooltip: \"This feature requires a premium license. Free users can only update up to 3 teams\" (button \"Update Team Data\", greyed out)\nTexts about the limit in page body: none printed (texts about the limit: [] on all three pages).\nNot shown, per probe: Release tab text 'Work is tagged against this Release, ...' (needs a tracker offering Releases; demo data is CSV). Timeline lane 'A Team from outside this ...' at levels 3 and 2 (no such Team in demo data).\nProbe-setup lines (printed by the command): Sam roles set; 'Return to the Moon' (level 3) and 'Stellar Navigation' (level 2) removed from their units in DB; two Teams copied into DB for the free-user case.\n",
+"F259": "Probe 2: words-of-levels-show several-levels, exit=0, 67 s. Levels printed (after the first section): Team/Teams (Work Item/Work Items), Portfolio/Portfolios (Feature/Features), Strategy/Strategies (Goal/Goals). Units: Team Zenith, Team Voyager; Project Apollo, Project Orion; Program Artemis, Program Odyssey.\nQuotes (page as printed):\n[/] onboarding, before any data is there: \"Teams work on Work Items, which roll up into Features of Portfolios.\" / \"Rename in Organization\" / \"Add Team\" / \"Add Portfolio\" / \"Do you also group Teams into Portfolios?\" / \"Yes, Teams and Portfolios\" / \"Teams only — you can add the level above later in Organization.\"\n  (This section is printed BEFORE the command's \"Levels\" line; the command does not print the level set in force at that moment. The same installation later shows Strategy, see next quote.)\n[/] onboarding, after units of level 3 and 2 deleted: \"Teams work on Work Items, which roll up into Features of Portfolios, which roll up into Goals of Strategies.\" / \"Group Teams into a Portfolio for metrics and continuous forecasting on that level.\"\n[/] Update all button, name and tooltip: \"Update All Teams, Portfolios and Strategies\" (greyed false)\n[/] overview, no access: \"You currently do not have access to any teams, portfolios or strategies. Contact a System Admin to request access.\" / \"Strategies / No Strategies found. Load Demo Data or Check the documentation for more information.\" / \"Portfolios / No Portfolios found. ...\" / \"Teams / No Teams found. ...\"\n[/settings/access/system-wide] \"Let everyone signed in view everything? / Everyone who can sign in, now and later, can read every Team, Portfolio and Strategy, and can vote and comment on Refinement. / Cancel / Turn on\"\n[/reports] no Admin: \"Reports are created on a Team's, Portfolio's or Strategy's Reports tab, or here with Create reports.\"; tooltip \"You are not Admin of any Team, Portfolio or Strategy.\"\n[/settings/system/database] delete all data: \"This will permanently delete all data including teams, portfolios, strategies, forecasts, and configuration. ... This action cannot be undone. / Cancel / Clear Everything\"\n[/settings/system/demo-data] \"Important: Loading demo data will remove all existing teams, portfolios and strategies!\" / \"⚠️ This action will permanently delete all existing teams, portfolios and strategies! ... / Cancel / Proceed with Loading\"\n[/settings/organization/connection-mapping] question before an update, after adding an Additional Field, connection with 2 Teams, 2 Portfolios, 2 Strategies (DB counts: level 1: 2, level 2: 2, level 3: 2): \"Update 2 Teams, 2 Portfolios and 2 Strategies? / You changed the Additional Fields. ... / Cancel / Save only / Save and update\"\n  (Not tested: a level with 0 units. The 3/2/1 stimulus of S5 was not run here.)\nFree user, no licence, no sign-in: [/] Update all tooltip: \"This feature requires a premium license. Please obtain a premium license to update all teams, portfolios and strategies.\" (greyed true)\nNot shown: owner step of 'Create reports' (this person cannot open it).\n",
 "F26": "Levels Team, Portfolio and Strategy, items of a Strategy called Goals. Open the Delivery dialog of a Strategy while its Goals cannot be loaded; open the Release tab with a Release whose Goals the Strategy does not track; open the Delivery timeline with a Team the Strategy does not list. Repeat the dialog with the Strategy level not read.",
+"F260": "Probe 3: words-of-levels-show one-level, exit=0, 73 s. Printed: \"Levels left: [{\"level\": 1, \"ordinal\": 1, \"unitSingular\": \"Team\", \"unitPlural\": \"Teams\", \"itemSingular\": \"Work Item\", \"itemPlural\": \"Work Items\", \"unitCount\": 2}]\"\nQuotes (page as printed):\n[/] Update all button, name and tooltip: \"Update All Teams\" (greyed false)\n[/] overview, no access: \"You currently do not have access to any teams. Contact a System Admin to request access.\" / \"Teams / No Teams found. Load Demo Data or Check the documentation for more information.\"\n[/settings/access/system-wide] \"Let everyone signed in view everything? / Everyone who can sign in, now and later, can read every Team, and can vote and comment on Refinement. / Cancel / Turn on\"\n[/reports] \"Reports are created on a Team's Reports tab, or here with Create reports.\"; tooltip \"You are not Admin of any Team.\"\n[/settings/system/demo-data] \"Important: Loading demo data will remove all existing teams!\" / \"⚠️ This action will permanently delete all existing teams! ... / Cancel / Proceed with Loading\"\n[/settings/organization/connection-mapping] question before an update, 1 level, connection with 2 Teams: \"Update 2 Teams? / You changed the Additional Fields. Their values only fill in once each Team on this connection has been updated. ... / Cancel / Save only / Save and update\"\n[/] onboarding with one level, no data: overview instead: \"Connect a Work Tracking System first: Settings › System › Connections / Teams / Add Team / No Teams found. ...\"\nNot shown: delete-all-data question: \"locator.waitFor: Timeout 15000ms exceeded ... waiting for getByTestId('confirm-clear-button') to be visible\" (a gap of the probe's driving, not a product text).\nNot shown: onboarding steps on overview (none rendered for one level).\nNot shown: owner step of 'Create reports' (this person cannot open it).\n",
+"F261": "Probe 4: words-of-levels-show slow-and-failing, exit=0, 218 s. Three rounds: (a) levels address held back 20 s; (b) levels address answers an error; (c) levels address answers again.\nQuotes (page as printed; round a unless stated):\n[/levels/3/units/987654] unit not there, level 3: \"This page is unavailable or you no longer have access. Contact a System Admin if you need access restored.\" (round a and b); round c: \"This Strategy is unavailable or you no longer have access. ...\"\n[/levels/2/units/987654] \"This Portfolio is unavailable or you no longer have access. ...\" (all rounds); [/levels/1/units/987654] \"This Team is unavailable or you no longer have access. ...\" (all rounds)\n[/] Update all button while levels unread: \"Update All\" (greyed false). Round c: \"Update All Teams, Portfolios and Strategies\".\n[/] overview, no access, levels unread: \"You currently do not have access to anything here. Contact a System Admin to request access. / Portfolios / No Portfolios found. Load Demo Data or Check the documentation for more information. / Teams / No Teams found. Load Demo Data or Check the documentation for more information.\"\n[/] content-shown timings, round a: \"/: content shown after 1.0 s\"; \"/: content shown after 3.3 s\" (overview text); round b \"3.5 s\"; round c not timed. Held-back address is 20 s; the probe prints no other overview timing.\n[/levels/3/units/5/access] members, level 3 unread: \"Failed to load members.\" (round a, b); round c: \"Failed to load strategy members.\"\n[/levels/2/units/3/access] \"Failed to load portfolio members.\" (all rounds); [/levels/1/units/1/access] \"Failed to load team members.\" (all rounds)\n[/levels/3/units/5/deliveries] Delivery dialog, level 3, levels unread: \"Select items\" (no unit word) and its refusal: \"Couldn't load the items. Close this dialog and open it again to retry.\"\n[/levels/2/units/3/deliveries] Delivery dialog, level 2, levels unread: \"Select Features\" and refusal \"Couldn't load this Portfolio's Features. Close this dialog and open it again to retry.\"\nDialog source label shown on both: \"Jira Release\" (tracker name, allowed by owner decision).\n[/settings/organization/connection-mapping] question before an update, levels unread, 2/2/2 units: \"Update all? / You changed the Additional Fields. Their values only fill in once everything on this connection has been updated. Save only: ... / Cancel / Save only / Save and update\"\nDelete all data and demo data questions (levels unread): \"This will permanently delete all data including forecasts and configuration.\" ; \"Important: Loading demo data will remove all existing data!\"; \"This action will permanently delete all existing data!\"\nNot shown: Release tab text 'Work is tagged against this Release, ...' (needs a tracker offering Releases; demo data is CSV).\nProbe note: the command prints \"(120 s for this round)\", \"(55 s ...)\", \"(23 s ...)\" as round durations.\n",
+"F262": "Probe 5: words-of-levels-show check, exit=0, 20 s. Runs \"pnpm test src/unitWords.enforcement.test.ts\" (the word check) four times with the probe adding or changing files for one run each.\nQuotes:\n[baseline] \"✓ |default| src/unitWords.enforcement.test.ts (1 test) 432ms\" / \"Tests 1 passed (1)\" / \"exit status 0\"\n[typed word] added src/zzExamineTypedWord.ts: export const examinedText = \"Every Portfolio is listed here\"; result \"× are read and typed only through the words of a level, outside a list that only shrinks\" / \"AssertionError: A newcomer takes its words from useWords. A stale entry is deleted and the number below lowered.: expected { …(3) } to deeply equal { newcomers: [], stale: [], …(1) }\" / \"+ \"newcomers\": [ \"src/zzExamineTypedWord.ts\" ]\" / \"exit status 1\"\n[term read] added src/zzExamineTermRead.ts: import { TERMINOLOGY_KEYS } from \"./models/TerminologyKeys\"; export const examinedRead = (getTerm) => getTerm(TERMINOLOGY_KEYS.PORTFOLIO); result: failed, \"+ \"newcomers\": [ \"src/zzExamineTermRead.ts\" ]\", \"exit status 1\"\n[list re-add] \"src/components/Common/Connection/UpdateQuestion.tsx\", a file not on the list, put on it again: failed, \"+ \"stale\": [ \"src/components/Common/Connection/UpdateQuestion.tsx\" ]\", \"exit status 1\"\n\"git status is the same before and after: yes\"\nThe list src/unitWords.offenders.ts (UNIT_WORD_OFFENDERS): commit before the Story (e973f6ddd): file does not exist; commit that added the list (039eeb522): 93 files; now (7babfb8fe): 70 files. Header of the list: \"Files that still read a unit or item term, or type a unit word, without going through the words of a level. The list only shrinks: a file that stops doing so is taken off it.\"\nNot shown: whether a term read through a name other than TERMINOLOGY_KEYS, or a text built another way, is caught (the command did not probe it).\n",
+"F263": "Probe 6: words-of-levels-show refusals, exit=0, 24 s. Backend answers over HTTP (address, status, text).\nQuotes:\nDELETE /api/latest/worktrackingsystemconnections/1886 | status 409: \"Cannot delete this connection because it is still in use.\"\nPOST /api/latest/reports/bulk (51 units) | status 400: \"detail\":\"A run is too large: pick at most 50.\"\nPUT /api/latest/teams/1 (Done as refinement state) | status 400: [\"'Done' cannot be a refinement state: only To Do and Doing states can be chosen.\"]\nPOST /api/latest/teams/1/refinement/work-items/TZ-001/votes | status 409: \"title\":\"That item is not in refinement.\",\"code\":\"work-item-not-in-refinement\"\nPOST /api/latest/forecast/manual/1 (forecast filter excludes 'User Story') | status 200: excludedSummary ['Excluded 93 items via the forecast filter'] (answer body otherwise left out by the command)\nPOST /api/latest/worktrackingsystemconnections/validate (Jira URL nothing answers) | status 400: \"message\":\"Could not reach Jira with the provided URL.\",\"technicalDetails\":\"Connection refused (127.0.0.1:1)\",\"fieldName\":\"Jira Url\"\nPOST /api/latest/teams (second unit, CSV, no licence) | status 403: \"Without a license the CSV provider allows only 1. Use the licensed version for more.\"\nNo message in this probe contains \"team\", \"portfolio\", \"strategy\" or \"work item\" as a unit word.\nNot shown by this topic: \"No items were found for this configuration.\", \"Validation failed due to an unexpected error.\", the ServiceNow verdicts (listed in the S4 stimulus but not in this output).\n",
+"F264": "Onboarding text before any data names two levels",
+"F265": "E2 and S3 require every text that names several levels to name every level; the probe printed the pre-data onboarding before its Levels line, so the level set in force at that capture is not shown",
+"F266": "Capture the pre-data overview with the level set printed at the same moment; if three levels, the text names Team and Portfolio only and Strategy is left out",
+"F267": "words-of-levels-show several-levels, Before any data is there, page /, quotes 'Teams work on Work Items, which roll up into Features of Portfolios.' and 'Yes, Teams and Portfolios' / 'Teams only'",
+"F268": "Refusals without a how-to",
+"F269": "EXA-2 asks that every refusal say what failed, why, and how to fix it; two refusals name what failed without a fix",
 "F27": "\"Couldn't load this Strategy's Goals.\"; \"Work is tagged against this Release, but none of those Goals are tracked by this Strategy. Widen what the Strategy covers to bring them in.\"; \"A Team from outside this Strategy\"; with the level not read: \"Couldn't load the items.\"",
+"F270": "Add a next step to the 409 texts, or accept the two as not user-reachable in the UI",
+"F271": "words-of-levels-show refusals: DELETE worktrackingsystemconnections/1886 409 'Cannot delete this connection because it is still in use.'; POST teams/1/refinement/work-items/TZ-001/votes 409 'That item is not in refinement.'",
 "F28": "Any of these says Portfolio or Feature on a Strategy, or shows an empty unit word.",
 "F29": "Move joinedWithAnd (LevelsBox.tsx) and joinedWithOr (levelReach.ts) into one pure list helper, models/Levels/joinedWords.ts, which both call; it makes the word rules able to list every level.",
 "F3": "A text about one unit names it, and its items, with the words of that unit's level, on every level.",
@@ -2186,6 +2273,22 @@
 "F96": "The Team word is taken from somewhere other than the Terminology while level 1 is named the same there.",
 "F97": "Open the dialog and the release tab of a level-3 unit while the levels load or cannot be read, and the dialog of a level-2 unit while they load.",
 "F99": "No page waits for a word and no wrong or empty word shows."
+},
+"outside": {
+"notes": [
+{
+"how": "F266",
+"locator": "F267",
+"what": "F264",
+"why": "F265"
+},
+{
+"how": "F270",
+"locator": "F271",
+"what": "F268",
+"why": "F269"
+}
+]
 },
 "product": {
 "promises": [
