@@ -1,0 +1,287 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Lighthouse.Backend.Data;
+using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.AppSettings;
+using Lighthouse.Backend.Modules.Forecasting.Application.WriteBack;
+using Lighthouse.Backend.Modules.OrganisationSetup;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
+using Lighthouse.Backend.Modules.TrackerIntegration;
+using Lighthouse.Backend.Modules.WorkItems;
+using Lighthouse.Backend.Modules.WorkItems.Adapters.Persistence;
+using Lighthouse.Backend.Modules.WorkItems.Application;
+using Lighthouse.Backend.Modules.WorkItems.Application.Dependencies;
+using Lighthouse.Backend.Modules.WorkItems.Contracts;
+using Lighthouse.Backend.Modules.WorkItems.Domain.Dependencies;
+using Lighthouse.Backend.Platform.Host;
+using Lighthouse.Backend.Platform.UpdateQueue;
+using Lighthouse.Backend.Services.Implementation;
+using Lighthouse.Backend.Services.Implementation.BackgroundServices.Update;
+using Lighthouse.Backend.Services.Implementation.Repositories;
+using Lighthouse.Backend.Services.Interfaces;
+using Lighthouse.Backend.Services.Interfaces.Repositories;
+using Lighthouse.Backend.Services.Interfaces.Update;
+using Lighthouse.Backend.Tests.Acceptance.ConnectionsOverGraphQl;
+using Lighthouse.Backend.Tests.TestHelpers;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Moq;
+
+namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
+{
+    /// <summary>
+    /// Lighthouse as the product builds it, next to a git host on the same machine: connections over GraphQL and REST, and the
+    /// refresh of a unit on the lowest level. Its access rules are on and Alex is System Admin.
+    /// </summary>
+    public abstract class CardRepositoriesAtThePortTest : ConnectionsAtThePortTest
+    {
+        protected const string TheTracker = "KANBAN_AS_CODE";
+
+        protected const string FeaturesFile = "features/workflow.md";
+
+        private const string TrackersQuestion =
+            "query Trackers { trackers { tracker highestPlace signInMethods { key displayName options { key displayName isSecret isOptional isAddress } } } }";
+
+        private const string CheckConnection =
+            "mutation CheckConnection($connection: ConnectionToCheck!) { checkConnection(connection: $connection) { code message technicalDetails field } }";
+
+        private const string CreateConnection =
+            "mutation CreateConnection($connection: NewConnection!) { createConnection(connection: $connection) { connection { id } refusal { reason message } } }";
+
+        protected GitHost Repositories { get; private set; } = null!;
+
+        [SetUp]
+        public void StartTheGitHost() => Repositories = GitHost.Start();
+
+        [TearDown]
+        public void StopTheGitHost() => Repositories.Dispose();
+
+        // --- Given ---
+
+        protected Task GivenLighthouseRuns(bool withTheTrackerOffered)
+        {
+            var settings = new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?> { ["Preview:KanbanAsCode"] = withTheTrackerOffered ? "true" : null })
+                .Build();
+
+            return GivenAccessRulesAreOn(services =>
+            {
+                services.AddSingleton<IConfiguration>(settings);
+                services.AddSingleton(Mock.Of<IPlatformService>(platform => !platform.IsDevEnvironment));
+                services.AddHttpClient();
+                services.AddTrackerIntegration(settings);
+                services.AddOrganisationSetup();
+                RegisterTheRefreshOfAUnit(services);
+                KeepEveryLineLogged(services);
+            });
+        }
+
+        protected async Task<int> GivenAConnectionTo(CardRepository repository, string branch = "")
+        {
+            var answer = await WhenANewConnectionIsCreated(await TheWayIn(withToken: false), repository.Address, branch);
+            var id = answer["connection"]?["id"]?.GetValue<int>();
+            Assert.That(id, Is.Not.Null, $"WHAT: no connection to a readable repository was created: {answer.ToJsonString()}. WHY: without a connection no unit can show a card. HOW: create it like one to any other tracker.");
+            return id!.Value;
+        }
+
+        protected async Task<int> GivenAUnitReading(int connection, string workflowFile = FeaturesFile)
+        {
+            const int Number = 41;
+            await Seed(context => context.Add(new Team
+            {
+                Id = Number,
+                Name = "Checkout",
+                WorkTrackingSystemConnectionId = connection,
+                DataRetrievalValue = workflowFile,
+                WorkItemTypes = [],
+                ToDoStates = ["Backlog", "Next"],
+                DoingStates = ["Implementation", "Verification"],
+                DoneStates = ["Done"],
+            }));
+            return Number;
+        }
+
+        protected async Task GivenTheUnitWasRefreshed(int unit)
+        {
+            var refresh = await WhenTheUnitIsRefreshed(unit);
+            Assert.That(refresh.Succeeded, Is.True, $"The first refresh of the unit, which sets the scene, did not succeed: {refresh.Failure}");
+        }
+
+        /// <summary>The way to reach a repository, as the server describes it to whoever sets up a connection.</summary>
+        protected async Task<WayIn> TheWayIn(bool withToken)
+        {
+            var offered = TheTrackerIn(await WhenTheTrackersAreAsked());
+            Assert.That(offered, Is.Not.Null, "WHAT: the list of trackers does not name Kanban as Code. WHY: an admin cannot connect a card repository without it. HOW: offer the tracker when Preview__KanbanAsCode is on.");
+            return offered!["signInMethods"]!.AsArray().Select(way => TheWayInOf(way!)).Single(way => way.AsksForAToken == withToken);
+        }
+
+        // --- When ---
+
+        protected Task<string> WhenTheTrackersAreAsked() => WhenAsked(Alex, TrackersQuestion);
+
+        protected async Task<Verdict> WhenANewConnectionIsChecked(WayIn way, string address, string branch = "", string token = "")
+            => VerdictIn(await WhenAsked(Alex, CheckConnection, TheConnection(new() { ["tracker"] = TheTracker, ["signInMethod"] = way.Key, ["options"] = way.FilledIn(address, branch, token) })));
+
+        protected async Task<Verdict> WhenAStoredConnectionIsChecked(int id, WayIn way, string address)
+            => VerdictIn(await WhenAsked(Alex, CheckConnection, TheConnection(new() { ["id"] = id, ["tracker"] = TheTracker, ["signInMethod"] = way.Key, ["options"] = way.FilledIn(address) })));
+
+        /// <summary>What creating answers: the connection, or the refusal; the whole answer when it is neither.</summary>
+        protected async Task<JsonNode> WhenANewConnectionIsCreated(WayIn way, string address, string branch = "")
+        {
+            var answer = JsonNode.Parse(await WhenAsked(Alex, CreateConnection, TheConnection(new() { ["name"] = "Lighthouse backlog", ["tracker"] = TheTracker, ["signInMethod"] = way.Key, ["options"] = way.FilledIn(address, branch) })))!;
+            return answer["data"]?["createConnection"] ?? answer;
+        }
+
+        /// <summary>The refresh the product queues for a unit, run to its end, with what the refresh history then says.</summary>
+        protected async Task<Refresh> WhenTheUnitIsRefreshed(int unit)
+        {
+            Func<IServiceProvider, Task>? queued = null;
+            var queue = new Mock<IUpdateQueueService>();
+            queue
+                .Setup(service => service.EnqueueUpdate(It.IsAny<UpdateType>(), It.IsAny<int>(), It.IsAny<Func<IServiceProvider, Task>>()))
+                .Callback((UpdateType _, int _, Func<IServiceProvider, Task> work) => queued = work);
+
+            using var scope = TheHarness.NewScope();
+            using var updater = new TeamUpdater(
+                scope.ServiceProvider.GetRequiredService<ILogger<TeamUpdater>>(),
+                scope.ServiceProvider.GetRequiredService<IServiceScopeFactory>(),
+                queue.Object,
+                TimeProvider.System);
+            updater.TriggerUpdate(unit);
+
+            Exception? failure = null;
+            try
+            {
+                await queued!(scope.ServiceProvider);
+            }
+#pragma warning disable CA1031 // the scenario observes how a refresh ends, a failure included
+            catch (Exception exception)
+#pragma warning restore CA1031
+            {
+                failure = exception;
+            }
+
+            var history = Read(context => context.RefreshLogs.Where(row => row.EntityId == unit).OrderBy(row => row.Id).Select(row => row.Success).ToList());
+            return new Refresh(history.Count > 0 && history[^1], failure);
+        }
+
+        // --- Reading ---
+
+        protected static JsonNode? TheTrackerIn(string answer)
+            => JsonNode.Parse(answer)?["data"]?["trackers"]?.AsArray().SingleOrDefault(one => one!["tracker"]!.GetValue<string>() == TheTracker);
+
+        protected static WayIn TheWayInOf(JsonNode way)
+            => new(
+                way["key"]!.GetValue<string>(),
+                [.. way["options"]!.AsArray().Select(field => new Field(
+                    field!["key"]!.GetValue<string>(),
+                    field["isAddress"]!.GetValue<bool>(),
+                    field["isSecret"]!.GetValue<bool>(),
+                    field["isOptional"]!.GetValue<bool>()))]);
+
+        /// <summary>One line per item the unit holds, in the order of their IDs.</summary>
+        protected string[] ItemsOf(int unit)
+            => Read(context => context.WorkItems.Where(item => item.TeamId == unit).OrderBy(item => item.ReferenceId).AsEnumerable()
+                .Select(item => $"{item.ReferenceId} | {item.Name} | {item.Type} | {item.State} ({item.StateCategory}) | started {Instant(item.StartedDate)} | closed {Instant(item.ClosedDate)} | parent {OrDash(item.ParentReferenceId)} | tags {OrDash(string.Join(';', item.Tags))}")
+                .ToArray());
+
+        protected T Read<T>(Func<LighthouseAppContext, T> query)
+        {
+            using var scope = TheHarness.NewScope();
+            return query(scope.ServiceProvider.GetRequiredService<LighthouseAppContext>());
+        }
+
+        private static string Instant(DateTime? moment) => moment?.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "-";
+
+        private static string OrDash(string? text) => string.IsNullOrEmpty(text) ? "-" : text;
+
+        private static Dictionary<string, object?> TheConnection(Dictionary<string, object?> entered) => new() { ["connection"] = entered };
+
+        private static Verdict VerdictIn(string answer)
+        {
+            var verdict = JsonNode.Parse(answer)?["data"]?["checkConnection"];
+            return new Verdict(verdict?["code"]?.GetValue<string>() ?? "no verdict", verdict?["message"]?.GetValue<string>() ?? answer, answer);
+        }
+
+        // --- The refresh as the product builds it; only the settings and the write-back stand in ---
+
+        private static void RegisterTheRefreshOfAUnit(IServiceCollection services)
+        {
+            services.AddDefaultSizeGuess();
+            services.AddWorkItemRefresh();
+            services.AddSingleton<UpdateCancellationContext>();
+            services.AddScoped<IFeatureListReader>(provider => provider.GetRequiredService<IFeatureRepository>());
+            services.AddScoped<IWorkItemBlockedTransitionRepository, WorkItemBlockedTransitionRepository>();
+            services.AddScoped<IFeatureBlockedTransitionRepository, FeatureBlockedTransitionRepository>();
+            services.AddScoped<IRefreshLogStore, RefreshLogStore>();
+            services.AddScoped<IRefreshLogService, RefreshLogService>();
+            services.AddScoped<IBlockedItemService, BlockedItemService>();
+            services.AddScoped<IDependencyReconciler, DependencyReconciler>();
+            services.AddScoped<IDependencyHonourPolicy, DependencyHonourPolicy>();
+            services.AddScoped<IDependencyDecision, DependencyDecision>();
+            services.AddScoped<IDependencyRefreshReporter, DependencyRefreshReporter>();
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>();
+            services.AddScoped<Lighthouse.Backend.Modules.Forecasting.Contracts.IItemForecastReader>(provider => provider.GetRequiredService<Lighthouse.Backend.Modules.Forecasting.Adapters.Persistence.ItemForecastStore>());
+            services.AddScoped<ITeamDataService, TeamDataService>();
+            services.AddScoped<ITrackedWorkItemCount, TrackedWorkItemCount>();
+            services.AddScoped(_ => SettingsAsSeeded());
+            services.AddScoped(_ => NothingToWriteBack());
+            services.AddScoped(_ => NothingStagedToWriteBack());
+        }
+
+        private static IAppSettingService SettingsAsSeeded()
+        {
+            var settings = new Mock<IAppSettingService>(MockBehavior.Strict);
+            settings.Setup(service => service.GetTeamDataRefreshSettings()).Returns(new RefreshSettings { Interval = 60, RefreshAfter = 180, StartDelay = 10 });
+            settings.Setup(service => service.GetFeatureRefreshSettings()).Returns(new RefreshSettings { Interval = 60, RefreshAfter = 180, StartDelay = 15 });
+            settings.Setup(service => service.GetRefreshLogRetentionRuns()).Returns(10);
+            return settings.Object;
+        }
+
+        private static IWriteBackTriggerService NothingToWriteBack()
+        {
+            var trigger = new Mock<IWriteBackTriggerService>();
+            trigger.Setup(service => service.ResolveWriteBackForTeam(It.IsAny<Team>(), It.IsAny<WorkTrackingSystemConnection>())).Returns([]);
+            return trigger.Object;
+        }
+
+        private static IWriteBackCollector NothingStagedToWriteBack()
+        {
+            var collector = new Mock<IWriteBackCollector>();
+            collector.Setup(service => service.FlushAsync()).ReturnsAsync([]);
+            return collector.Object;
+        }
+
+        protected sealed record Verdict(string Code, string Message, string WholeAnswer);
+
+        protected sealed record Refresh(bool Succeeded, Exception? Failure);
+
+        protected sealed record Field(string Key, bool IsAddress, bool IsSecret, bool IsOptional);
+
+        protected sealed record WayIn(string Key, IReadOnlyList<Field> Fields)
+        {
+            public bool AsksForAToken => Fields.Any(one => one.IsSecret);
+
+            public Dictionary<string, object?>[] FilledIn(string address, string branch = "", string token = "")
+                => [.. Fields.Select(field => new Dictionary<string, object?>
+                {
+                    ["key"] = field.Key,
+                    ["value"] = ValueOf(field, address, branch, token),
+                    ["isSecret"] = field.IsSecret,
+                    ["isOptional"] = field.IsOptional,
+                })];
+
+            // The branch is the only field that is neither the address nor the secret.
+            private static string ValueOf(Field field, string address, string branch, string token)
+            {
+                if (field.IsAddress)
+                {
+                    return address;
+                }
+
+                return field.IsSecret ? token : branch;
+            }
+        }
+    }
+}
