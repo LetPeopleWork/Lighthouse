@@ -5,7 +5,8 @@
 
 **Read first**: ADR-301 (rules for every module) and `docs/feature/epic-6959-graphql-foundation-and-reports/feature-delta.md` (G1 to G10).
 
-**Shape**: one Story, two nwdes features. **A** is what is set up once: names, calendar, levels, item types per connection. **B** is the units.
+**Shape**: one Story, four nwdes features. **A** is what is set up once: names, calendar, levels, item types per connection. **B0** moves the logic of a unit save.
+**U** makes one page and one form for a unit on any level. **B** moves the units to GraphQL, after B0 and U.
 
 ## Wave: DISCUSS / Request (verbatim)
 
@@ -38,9 +39,9 @@ Decided earlier, in Story #6964 (maintainer, 2026-12-27): the list of fields for
 
 | # | Decision | Status |
 |---|---|---|
-| O1 | Nothing changes for the user, except O2 and O9 | Confirmed (G5 of the Epic) |
+| O1 | Nothing changes for the user, except O2, O9, O11, O17 and O19 | Confirmed (G5 of the Epic) |
 | O2 | **Screens that move show a could-not-load message with Retry** where they hide a failed load today | Confirmed (maintainer, 2026-12-30) |
-| O3 | **One Story, two nwdes features**, A before B, because unit settings read levels and mappings | Confirmed (maintainer, 2026-12-30) |
+| O3 | **One Story, several nwdes features**, A before B, because unit settings read levels and mappings. Two at first, four since 2027-01-01 (B0 and U) | Confirmed (maintainer, 2026-12-30) |
 | O4 | #6966 follows the git connector of Epic #6427. A short check of this design against the code comes first | Confirmed (maintainer, 2026-12-30, with the joint plan) |
 | O5 | The items and the size of a unit belong to #6962, the demo data to #6988, both out of here | Follows from their Stories |
 | O7 | **How a CSV file travels.** Recommended: in the GraphQL request, sent only when it changed (D10). Other way: an upload over plain HTTP, as for licences and backups. GraphQL then keeps its small limit, but a unit is checked and created before it exists, so an uploaded file needs a place to wait, a clean-up and a new plain HTTP address, which ADR-301 rule 2 wants to avoid. The recommended way costs memory instead (risk 2) | Confirmed (maintainer, 2026-12-30), the recommended way |
@@ -48,6 +49,16 @@ Decided earlier, in Story #6964 (maintainer, 2026-12-27): the list of fields for
 | O9 | **Cycle times follow one rule on every level, fixed as part of this Story**: without Premium a save never changes them, and with Premium what a save sends is checked | Confirmed (maintainer, 2026-12-30: "I'd like that fixed as part of the work") |
 | O10 | Without Premium **a new unit starts without cycle times**, also when it is a copy | Confirmed (maintainer, 2026-12-30). Today a new unit without Premium stores whatever is sent, unchecked, on every level; with Premium only the leaf level checks |
 | O6 | Addresses without a caller in the app get no GraphQL field: suggestions for item types and `appsettings/FeatureOrdering` | Confirmed (maintainer, 2026-12-30). They stay in REST, marked deprecated, and go with it (#7007). The Story names both. Feature ordering is reached as an optional feature, as the app does today; the item types of a unit come from the mapping |
+| O11 | **One page for a unit on any level**, no Team page any more. What only some levels have is a part of that page: Forecasts, Refinement and the throughput setting on leaf units, Deliveries on non-leaf units | Confirmed (maintainer, 2027-01-01) |
+| O12 | **One settings form, one create wizard and one edit page for every level, in this Story** and before they move to GraphQL, so each screen is moved once | Confirmed (maintainer, 2027-01-01): "let's do it properly while we touch this" |
+| O13 | **One unit service that takes the level, none for a single level.** `TeamService` and `PortfolioService` go | Confirmed (maintainer, 2027-01-01) |
+| O14 | **The two kinds are called leaf units and non-leaf units**, in this document, in the schema and in new code | Confirmed (maintainer, 2027-01-01) |
+| O15 | When a unit cannot be loaded, its page says so with Retry, the same on every level (sketch A) | Confirmed (maintainer, 2027-01-01) |
+| O16 | Kanban as Code has no item types today and may get them later. Screens follow `usesItemTypes` from the server, never the name of a tracker | Maintainer, 2027-01-01 |
+| O17 | **The page of a unit works the same on every level in two more places.** The update button says "Update … Data" with the level's own word, "Refresh Features" goes. The Features tab is always open: a leaf unit without Features opens on the empty list, which says "This Team has no Features yet. Add it to a Portfolio to see them here.", and no longer on Forecasts | Confirmed (maintainer, 2027-01-01) |
+| O18 | **State suggestions that cannot be loaded give one message above the three lists** (sketch B): "State suggestions couldn't be loaded. You can still type a state." with Retry. It blocks no save and keeps the states already entered; the same on every level | Confirmed (maintainer, 2027-01-01) |
+| O19 | **A refused update frees the button and says why** (sketch C), in the existing error message at the top of the page: "The update couldn't be started: <reason>", or "The update couldn't be started. Try again." without a reason. No Retry in it, and the mark for a failed update stays as it was. **After creating a unit, a refused first update still goes on to the new unit's page** and shows the message there, on every level (U-S3); today the create page of a non-leaf unit stays open although the unit exists | Confirmed (maintainer, 2027-01-01) |
+| O20 | **Removing an item type whose units cannot be loaded** (sketch D): "The Teams that read it couldn't be loaded." with Retry, in the level's own word. Remove stays greyed out until the list is there. A removal that fails keeps "Could not save. Try again." | Confirmed (maintainer, 2027-01-01) |
 
 ## Wave: DISCUSS / Promises
 
@@ -60,7 +71,7 @@ Decided earlier, in Story #6964 (maintainer, 2026-12-27): the list of fields for
 | A3 | Blackout days and recurring rules can be read by everyone signed in, and changed under today's rules. Forecasts and charts react as before |
 | A4 | Data freshness is set per level, and switches in Settings keep their Premium rule |
 | A5 | A level can be added, renamed and removed under today's rules: only the top one, only when empty, a third one needs Premium |
-| A6 | Item types can be added to and removed from a level of a connection. The admin sees who stops reading, and a change by someone else in between is refused |
+| A6 | Item types can be added to and removed from a level of a connection. The admin sees who stops reading, and a change by someone else in between is refused. When the units that read a type cannot be loaded, the dialog says so with Retry (O20) |
 | A7 | Defaults of a level are saved as a whole or not at all, and every reason against it is named |
 | A8 | A mapping can be previewed and copied from another connection of the same kind |
 
@@ -82,7 +93,16 @@ Decided earlier, in Story #6964 (maintainer, 2026-12-27): the list of fields for
 | B8 | Refreshing and deleting a unit work as before. A refused refresh is shown, and the button is free again |
 | B9 | State suggestions come only from units the reader may read. When they cannot be loaded, the field says so and can still be filled by hand |
 
-**Both:** the REST addresses answer as before; those with a replacement are marked deprecated.
+**Part U**
+
+| # | Promise |
+|---|---|
+| U1 | A unit has the same page on every level, with the tabs and quick settings its level has. Everything the two pages do today still works, by the list under part U |
+| U2 | A page that cannot be loaded says so with Retry and is told apart from "no access"; a refused update frees the button and says why (O19); the update button and the Features tab work the same on every level (O15, O17) |
+| U3 | A unit has the same settings form on every level, with the sections its level has; autosave keeps its rules |
+| U4 | Creating, copying and editing work the same on every level. A refused first update still leads to the new unit's page and says why (O19) |
+
+**All parts:** the REST addresses answer as before; those with a replacement are marked deprecated.
 
 **Exploration judgment:** skipped for A. For B5 and B6 the races are settled and tested on REST; B2 moves the outbound calls and not the rules, and the existing
 autosave tests stay the oracle for them.
@@ -90,7 +110,7 @@ autosave tests stay the oracle for them.
 ## Wave: DISCUSS / Not in this Story
 
 Connections, additional fields, write-back mappings and boards (#6967); items and size of a unit (#6962); Refinement's own screens (#6965); members of a unit
-(#6968); demo data (#6988); one settings form for all levels in the frontend; typed rule sets (see D8); removing REST (#7007).
+(#6968); demo data (#6988); typed rule sets (see D8); removing REST (#7007).
 
 ### DISCUSS checklist
 
@@ -100,7 +120,7 @@ Connections, additional fields, write-back mappings and boards (#6967); items an
 | Lighthouse-Clients CLI / MCP | N/A, because the clients are being retired and the REST addresses they use stay |
 | Website marketing surface | N/A, because users see no change worth telling |
 | Context map (ADR-270) | Organisation set-up. No new concept, term or event. The settings of a unit hold parts of Forecasting and Refinement (D7) |
-| UI surface (ADR-271) | N/A, because no screen moves |
+| UI surface (ADR-271) | No screen moves to another surface. Part U makes one page for a unit on any level, which is ADR-271's target |
 | Improvement backlog | Checked 2026-12-30, from the ADO descriptions. Before: none. #6977 and #6808 are open and unrelated |
 
 ## Wave: DESIGN / Decisions (accepted by the maintainer, 2026-12-30)
@@ -110,7 +130,7 @@ Connections, additional fields, write-back mappings and boards (#6967); items an
 | D1 | Rights without a unit use `[NeedsRight]` from #6967, **deleting a unit included**: its right, `CanDeleteUnit`, belongs to no unit and is the same on every level. **Creating asks for the right of the level named**: `[UnitCreate]` takes the level and asks `RightOnLevel` | As the REST guards do. `[UnitWrite]` would let a unit's admin delete it |
 | D2 | **Premium and the limits of the free version are reasons in the answer** (`NOT_PREMIUM`, `FREE_LIMIT_REACHED`), checked in `Application`. Licensing offers the rule as a port in its `Contracts`, `IUnitAllowance`: may a unit on this level be changed, may one be added. The REST licence guard asks the same port. Adding counts the new unit in: today's limits of 2 on the leaf level and 0 above it. **The refusal of a second CSV unit without Premium** stays a check of creating a **leaf** unit; the levels above have none | MVC filters do not run for GraphQL. ADR-301 rule 7 |
 | D3 | **A unit has one field per question**, each guarded once: `Unit.summary` and `Unit.settings`. `units(level)` answers the summaries of the units the reader may read | A guard on each of ten small fields would ask for the right ten times per unit |
-| D4 | **One type for the settings of a unit**: common fields, and two parts, `throughputUnit` and `upperUnit`, of which one is null | ADR-301 rule 3: a difference is a field that says so. The names say what the parts are for, not Team or Portfolio |
+| D4 | **One type for the settings of a unit**: common fields, and two parts, `leafUnit` and `nonLeafUnit`, of which one is null (names after O14) | ADR-301 rule 3: a difference is a field that says so |
 | D5 | **A save sends the whole form, with the version required**, as autosave does. The fields that may be left out are listed below; each is an `Optional` input | Same as today. Reports uses `Optional` already |
 | D6 | **The checks and changes of a save move into the module first** (O8), behaviour-free, and answer with a named outcome instead of an HTTP answer. One `UnitSettingsChange` per kind of unit; the four copies of the baseline check become one. Where each dependency goes is listed under Boundaries | It is the bulk of part B. REST and GraphQL both use it |
 | D7 | Throughput window, Feature WIP and forecast filter stay in the settings of the unit, though Forecasting owns them; the same for Refinement | One form, one save, one version. Splitting the save would change what a refusal keeps |
@@ -123,6 +143,8 @@ Connections, additional fields, write-back mappings and boards (#6967); items an
 | D13 | Suggestions for states are one field, `stateSuggestions(level)` | Two REST addresses give the same answer for two levels |
 | D14 | The check of a unit (`checkUnit`) is a mutation and is marked `[AsksTheTracker]` (#6967 D10) | It asks the tracker |
 | D15 | **`src/modules/organisation` is used only through its `index.ts`, from A-S1 on.** `ApiServiceContext` alone names the module's ports by their files (added 2026-12-31, Story #7036) | ADR-301 rule 10. #7036 comes first and checks it |
+| D16 | **The module holds the API port, the operations and their mapping. Shared hooks stay in `src/hooks`** (`useLevels`, `useWords`, `useUnitLists`, `useConnectionMapping`) and use the port through `ApiServiceContext`; view types that components need stay in `src/models` (added 2027-01-01) | The layer check lets neither `components` nor `hooks` import a module, and 8 components and 7 hooks call these services. #6967 does the same |
+| D17 | **No mass rename to non-leaf.** New names follow O14, and a file this Story changes moves towards it. The names `…ForUpperUnits` that #6967 gave the schema, the fields of `ConnectionDefaults` and the values of the enum `ConnectionDefault`, are renamed in A-S4 (added 2027-01-01). No release has them yet | Several hundred files say "upper unit" |
 
 ### Schema (shape, not every field)
 
@@ -140,7 +162,7 @@ type Query {
 type Unit { summary: UnitSummary!  settings: UnitSettings!  forecastFilterFields: [RuleField!] }
 type UnitSettings {
   version: UUID!  name: String!  itemTypes: [String!]!  # and the other common fields
-  throughputUnit: ThroughputUnitSettings  upperUnit: UpperUnitSettings
+  leafUnit: LeafUnitSettings  nonLeafUnit: NonLeafUnitSettings
 }
 type Mutation {
   # A: saveTerminology · setOptionalFeature · setDataFreshness · refreshEveryUnit
@@ -213,7 +235,10 @@ corrects the list if the code says otherwise.
 | `useModifySettings` (autosave) | REUSE | Its rules do not change; only the calls behind it do |
 | `UnitSettingsChange`, `UnitSummaries`, `StateSuggestions`, `IUnitSettingsPart`, `IUnitAllowance`, `[UnitCreate]` | CREATE_NEW | Nothing answers these outside HTTP |
 | `UnitService.ts`, `LevelService.ts`, `ConnectionMappingService.ts`, `TerminologyService.ts`, both blackout services, `SettingsService.ts`, `OptionalFeatureService.ts`, `SuggestionService.ts` | REPLACE | By the module's narrow ports and the generated types |
-| `TeamService.ts`, `PortfolioService.ts` | DELETE | No caller is left after B3 |
+| `PortfolioService.ts` | DELETE in U-S1 | No caller is left (checked 2027-01-01) |
+| `TeamService.ts` | DELETE in B-S5 | Two kinds of call are left: checking a Team (B-S3) and the fields of the forecast filter (B-S5) |
+| `ConnectionParentSource`, `ConnectionEstimation` (schema types of #6967) | REUSE in A-S4 | The level defaults hold the same values |
+| `CouldNotLoad` | REUSE for sketches A, B and D | It offers a button already; new messages say "Retry", as in #6967 |
 
 ## Wave: DESIGN / Boundaries
 
@@ -279,23 +304,31 @@ unit only), parents and estimates, item types, then the tracker.
 | Words and level names | Built-in words, as today | Built-in words, as today |
 | Settings pages of part A | As today | As today; all have a message |
 | Remove an item type | As today | **Changed:** it says "could not save" for a failed read today; it says that the units couldn't be loaded, with Retry |
-| **Team page** | As today | **New (O2):** as the page of an upper unit does, sketch A |
+| **Page of a unit** | As today | **New (O2, O15):** a message with Retry, the same on every level, sketch A |
 | **State fields in the unit settings** | As today | **New (O2)**, sketch B |
 | **Refresh button of a unit** | Busy, as today | **New:** the button is free again and a message says why, sketch C |
 | Unit settings | As today | As today: message and Retry |
 
 ```text
- A  Page of a unit                             B  State fields in the settings
-┌───────────────────────────────────────┐    ┌───────────────────────────────────────┐
-│ ⚠ This Team couldn't be loaded.       │    │ To Do states   [ New ×] [ + add      ]│
-│                             [ Retry ] │    │ ⚠ Suggestions couldn't be loaded.     │
-└───────────────────────────────────────┘    │   You can still type a state. [ Retry ]│
-                                             └───────────────────────────────────────┘
- C  Refresh refused: the existing message at the edge of the screen
-    "The update couldn't be started: <reason>"
+ A  Page of a unit
+    ⚠ This Team couldn't be loaded.  [ Retry ]
+
+ B  State lists in the settings form and the create wizard: one message above the three lists
+    ⚠ State suggestions couldn't be loaded. You can still type a state.  [ Retry ]
+
+ C  Update refused: the existing message at the top of the page; the button is free again
+    ⛔ The update couldn't be started: <reason>
+
+ D  Remove an item type: in the dialog, in place of the list; Remove stays greyed out
+    ⚠ The Teams that read it couldn't be loaded.  [ Retry ]
+
+ One page for a unit (O11, O17)
+    Leaf unit      Features │ Forecasts │ Metrics │ Refinement │ Reports │ Settings │ Access   ⟳ Update Team Data
+    Non-leaf unit  Features │ Deliveries │ Metrics │ Reports │ Settings │ Access               ⟳ Update Portfolio Data
 ```
 
-"Team" stands for the organisation's own word for the level. A reuses the look and the words of the page of an upper unit.
+"Team" stands for the organisation's own word for the level, or "Unit" while the levels cannot be read. **All sketches are accepted** (O15, O17 to O20, 2027-01-01). A, B and D use `CouldNotLoad`: the page of a
+non-leaf unit has no Retry today, only "Error loading data. Please try again later.", so there is no look to copy.
 
 ## Wave: DESIGN / Slices
 
@@ -308,8 +341,41 @@ Every slice starts with behaviour-free commits that move the logic it needs.
 | **A-S1** (skeleton) | Words, switches and data freshness. Brings the frontend module and Premium as a reason (D2) | A1, A2, A4 | `standard` |
 | **A-S2** | Blackout days and recurring rules | A2, A3 | `standard` |
 | **A-S3** | Levels: read, add, rename, remove, and the notes after an upgrade | A2, A5 | `standard` |
-| **A-S4** | Item types per level and level defaults, also in the form that creates a connection | A6, A7 | `thorough` |
+| **A-S4** | Item types per level and level defaults, also in the form that creates a connection. Sketch D (O20) | A6, A7 | `thorough` |
 | **A-S5** | Copying a mapping. Part A's old services go; REST is marked deprecated | A8 | `standard` |
+
+### Part U: `story-6966-u-one-page-for-a-unit` (added 2027-01-01, O11 and O12)
+
+Frontend only; the REST calls stay as they are. It does not wait for A or B0, and B-S1 waits for it.
+
+| Slice | Delivers | Promises | Sketches and decisions | Rigor (accepted 2027-01-01) |
+|---|---|---|---|---|
+| **U-S1** | One page for a unit on any level, in place of `LeafUnitDetail` and `UpperUnitOnItsLevel` | U1, U2 | A, O15, O17; C and O19 for the update button | `standard` |
+| **U-S2** | One settings form, in place of `ModifyTeamSettings` and `ModifyUpperUnitSettings`. Same sections in the same order; some show only on the levels that have them | U3 | none | `thorough`, because of autosave |
+| **U-S3** | One create wizard and one page to create, copy and edit | U4 | C and O19 after creating; O16 in the wizard | `standard` |
+
+**What differs per level today and stays**, each with a test on the one page or form:
+
+- The tabs and sections. Size, owner and dependencies show only on the level **right above** the leaf units. Estimation shows on leaf units and on the level right above them, not higher.
+- The starting values (stale after 5 days on leaf units, 14 above them), the limits of the free version and the usage-data events.
+- Which right is asked: the admin right of the unit's level.
+- Live updates. The page of a leaf unit follows its own update and the forecasts of the units above it. The page of a non-leaf unit follows its own Features and Forecasts, and only a
+  Features update sets or clears the mark for a failed update.
+- Quick settings. Throughput and Feature WIP of a leaf unit ask for new forecasts. Feature WIP on a non-leaf unit saves to its leaf units
+  and asks for new forecasts of the non-leaf unit.
+- What blocks autosave, and the query fields a tracker asks for.
+
+**What differs without a reason and becomes the same** (host proposals, 2027-01-01; the maintainer sees them at the hold before part U):
+
+- After a save in Settings the page reads the unit again, on every level. Today only the leaf unit's page does.
+- Create and edit offer only the connections that fill the level, with the existing texts when none can. Today the leaf unit's edit page
+  offers every connection, and its wizard says nothing when none can.
+- The wizard shows the placeholder and the help text of the query on every level. Today only the leaf unit's wizard does.
+
+Decided already (O16): the wizard takes `usesItemTypes` from the connection mapping it already loads, not from a table by tracker name.
+
+U-S2 moves `AdvancedInputs` (with `ParentSourcesSetting`) and `ForecastSettingsComponent` into `components` and takes the three entries of the two forms off the list in `layerBoundaries.enforcement.test.ts`.
+O18 (sketch B) is B-S5 and O20 (sketch D) is A-S4. B-S1 and B-S4 keep what U-S1 and U-S3 built for A and C and only change where the data comes from.
 
 ### Part B: `story-6966-b-units-on-graphql`
 
@@ -370,6 +436,8 @@ would hold the move and the new API in one review, which is too much. Part A doe
 - **No query per row:** the number of database commands is the same for 5 and for 50 units in `units`.
 - **Same answers:** a test per read compares GraphQL with REST on the demo data. It goes when REST goes.
 - **Formal model:** not used. No new state or concurrency; versions, the queue behind a deletion and autosave stay. The maintainer may ask for one.
+- **E2E for part U:** U-S1 renames the update button in `PortfolioDetailPage` and runs `csv.spec.ts`, `DeliverySourcePicker.spec.ts`, `PortfolioDetail.spec.ts` and the screenshot of that page;
+  the heading "Refresh Features" in `docs/portfolios/detail.md` changes with it. U-S2 and U-S3 run the specs of the set-up flow.
 - **E2E:** `RefreshAndOrderingPage` (A-S1), `MetricsPage` and `UnitOnAnyLevel.spec.ts` (B-S2) wait for REST addresses and must wait for the GraphQL call. A-S4, B-S2 and
   B-S3 run the specs of the set-up flow.
 
@@ -392,10 +460,12 @@ their subject when that is cheap.
 | B-S4 | `PortfolioDeleteSerialisationTests` (host) | 6 | 4.8 s | Read first; the order of the queue at the service port |
 | stay | `TwoLevelsFromTerminologyTest`, `UnitsOnLevelsDeletedTogetherTest` (containers) | 16 | 32.1 s | Their subject is the database |
 | stay | The wire contracts of units, levels and mappings | | about 33 s | Contracts of REST; they go with it (#7007) |
-| B-S2 | `ModifyTeamSettings.*.test.tsx` (the five slowest files) | 91 | 34.3 s | Rules onto functions; keep a few per form |
-| B-S2 | `ModifyUpperUnitSettings.test.tsx` | 35 | 8.9 s | As above |
+| U-S2 | `ModifyTeamSettings.*.test.tsx` (the five slowest files) | 91 | 34.3 s | Rules onto functions; keep a few per form |
+| U-S2 | `ModifyUpperUnitSettings.test.tsx` | 35 | 8.9 s | As above |
 | B-S1 | `OverviewDashboard.test.tsx` | 46 | 11.0 s | Rules of the lists onto a function |
 | A-S4 | `WorkItemTypesComponent.mapping.test.tsx` | 17 | 5.5 s | Onto the mapping functions |
+| U-S1 | `TeamDetail*.test.tsx`, `PortfolioDetail*.test.tsx`, `UnitDetail.anyLevel.test.tsx` | not measured | read at the start of U | One set of tests for the one page, run per level where the level decides; rules onto functions |
+| U-S3 | The tests of both wizards and both edit pages | not measured | read at the start of U | As above |
 
 ## Wave: DESIGN / Risks
 
@@ -406,7 +476,8 @@ their subject when that is cheap.
 3. **Every page reads the words and levels.** An error in A-S1 or A-S3 shows everywhere. Both run the full frontend tests and one E2E spec before review.
 4. **Upper units may already hold cycle times with a repeated name** (O9), because nothing refused them. With Premium, their next save is refused until one is renamed, as for a
    leaf unit today. B-S2 shows in the app that the settings screen displays that sentence.
-5. **This design is older than its delivery.** #6967 and #6980 come first and change the same screens (O4).
+5. **This design is older than its delivery.** #6967 and #6980 changed the same screens (O4). Checked on 2027-01-01, see below.
+6. **Part U merges screens people use every day.** The tests of both pages and both forms stay until the one page and the one form pass them. U-S1 joins two sets of live updates and rights, U-S2 two forms with autosave.
 
 ## Wave: DEVOPS (2026-12-30)
 
@@ -424,8 +495,19 @@ Independent review by `nw-solution-architect-reviewer` (sonnet), read-only. Roun
 did not protect a hidden owner. Round 2: rejected, for the order of the checks and the file that is sent only when it changed. Round 3: **approved**; its three wording
 fixes are in. The confirmation of O10 came after it.
 
+## Check against the code (2027-01-01, at `6514827fa`)
+
+- Every service, guard and endpoint class this file names exists, apart from the ones marked CREATE_NEW. The limits and rights it describes are unchanged.
+- #7036 is covered by D15, and D16 adds what its layer check means for components and hooks.
+- Kanban as Code is a tracker without item types. A-S4 gets a row for it, and B-S3 one for a unit that reads a workflow file.
+- #7034 reworded refusals of Refinement. B0 pins the sentences as they are when it starts.
+- #7034 has commits that are not pushed yet; they count a connection's units per level and do not touch this design. Look again when it is merged.
+- #6980 is not waited for (maintainer, 2027-01-01): its code is on `main` and only its final checks are open.
+- O11 to O20, D16, D17 and part U came after the design review of 2026-12-30. The same kind of reviewer checked them on 2027-01-01 and rejected them twice: first for sketches without a
+  slice, differences between the levels that were not listed, and part U without promises; then for one wrong line about estimation. It approved them after the fixes.
+
 ## Before DELIVER
 
-1. The maintainer accepts the sketches of this Story. The design and the rigor per slice are accepted (2026-12-30).
-2. #6967, #6980 and #7036 are delivered, and the names in this file are checked against the code.
-3. The maintainer says so. The Story stays in `Next` until then.
+1. The maintainer accepted the sketches and the rigor of every part (2027-01-01). The rest of the design and its rigor are accepted (2026-12-30).
+2. An independent reviewer checks what was added on 2027-01-01. #6967 and #7036 are delivered, and the names are checked against the code.
+3. The maintainer started DELIVER with part A, in AFK mode, on 2027-01-01. It holds after part A.
