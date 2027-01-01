@@ -1,6 +1,6 @@
 # ADR-309: Cards in a folder are read as plain files, without git
 
-**Status**: Proposed (decided by the maintainer 2027-01-01, Epic #6427, Story #6983)
+**Status**: Accepted (decided by the maintainer 2027-01-01, Epic #6427, Story #6983)
 **Relies on**: ADR-303, which left this open
 
 ## Context

@@ -1,0 +1,1795 @@
+{
+"counters": {
+"B": 10,
+"C": 1,
+"D": 15,
+"E": 8,
+"F": 251,
+"K": 8,
+"L": 6,
+"P": 6,
+"S": 1,
+"T": 4,
+"Y": 5
+},
+"design": {
+"paradigm": "object_oriented",
+"shared": {
+"agreement": [
+{
+"contract": "GraphQL schema: allowedCardFolders, addAllowedCardFolder, removeAllowedCardFolder",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFolderChangeFields.cs",
+"party": "Producer",
+"reason": "F50"
+},
+{
+"contract": "GraphQL schema: allowedCardFolders, addAllowedCardFolder, removeAllowedCardFolder",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/modules/connections/folders/allowedCardFoldersOperations.ts",
+"party": "Consumer",
+"reason": "F51"
+},
+{
+"contract": "Ways in and fields of a tracker",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodSchema.cs",
+"party": "Producer",
+"reason": "F52"
+},
+{
+"contract": "Ways in and fields of a tracker",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.tsx",
+"party": "Consumer",
+"reason": "F53"
+},
+{
+"contract": "Ways in and fields of a tracker",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/ConnectionAuthSection.tsx",
+"party": "Consumer",
+"reason": "F53"
+},
+{
+"contract": "Ways in and fields of a tracker",
+"decision": "UnchangedCompatible",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs",
+"party": "Consumer",
+"reason": "F54"
+},
+{
+"contract": "Name of the tracker",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/WorkTrackingSystemFactory.cs",
+"party": "Producer",
+"reason": "F55"
+},
+{
+"contract": "Name of the tracker",
+"decision": "Migrated",
+"locator": "Lighthouse.Frontend/src/models/WorkTracking/nameOfTracker.ts",
+"party": "Consumer",
+"reason": "F56"
+},
+{
+"contract": "Name of the tracker",
+"decision": "Migrated",
+"locator": "Scripts/examine/card-repositories-show.py",
+"party": "Consumer",
+"reason": "F57"
+},
+{
+"contract": "AppSettings row of the allowed folders",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AllowedFolders.cs",
+"party": "Producer",
+"reason": "F58"
+},
+{
+"contract": "IAllowedFolders",
+"decision": "Migrated",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AllowedCardFolders.cs",
+"party": "Consumer",
+"reason": "F59"
+}
+],
+"architectural_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T1",
+"obligation": "F166",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~TrackerIntegrationConnectorsLayoutArchUnitTest|FullyQualifiedName~TrackerIntegrationMembershipArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T2",
+"obligation": "F167",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationConnectorsLayoutArchUnitTest.cs"
+},
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~OrganisationSetupPublishesItsContractsArchUnitTest|FullyQualifiedName~ContextContracts|FullyQualifiedName~OrganisationSetupModuleBoundariesArchUnitTest|FullyQualifiedName~AccessModuleBoundariesArchUnitTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"id": "T3",
+"obligation": "F168",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs"
+}
+],
+"boundaries": {
+"dependency_direction": "F64",
+"driven_ports": [
+"F61",
+"F62",
+"F63"
+],
+"driving_port": "F60",
+"failures": [
+{
+"condition": "F65",
+"id": "B1",
+"observation": "F66",
+"outcome": "Refusal"
+},
+{
+"condition": "F67",
+"id": "B2",
+"observation": "F68",
+"outcome": "Refusal"
+},
+{
+"condition": "F69",
+"id": "B3",
+"observation": "F70",
+"outcome": "Refusal"
+},
+{
+"condition": "F71",
+"id": "B4",
+"observation": "F72",
+"outcome": "Refusal"
+},
+{
+"condition": "F73",
+"id": "B5",
+"observation": "F74",
+"outcome": "Refusal"
+},
+{
+"condition": "F75",
+"id": "B6",
+"observation": "F76",
+"outcome": "Refusal"
+},
+{
+"condition": "F77",
+"id": "B7",
+"observation": "F78",
+"outcome": "Refusal"
+},
+{
+"condition": "F79",
+"id": "B8",
+"observation": "F80",
+"outcome": "Refusal"
+},
+{
+"condition": "F81",
+"id": "B9",
+"observation": "F82",
+"outcome": "Indeterminate"
+},
+{
+"condition": "F83",
+"id": "B10",
+"observation": "F84",
+"outcome": "Retry"
+}
+]
+},
+"claims": [
+{
+"admitted_input": "F126",
+"bypass": "F128",
+"constructor": "AllowedCardFolders.Judge",
+"consumer": "KanbanAsCodeConnector",
+"harm": "F125",
+"id": "C1",
+"owner": "AllowedCardFolders",
+"proposition": "F124",
+"public_observation": "F127"
+}
+],
+"closure": [
+{
+"axis": "Safety",
+"basis": "F134",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F133"
+},
+{
+"axis": "Inhabitation",
+"basis": "F136",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F135"
+},
+{
+"axis": "PublicReachability",
+"basis": "F138",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F137"
+},
+{
+"axis": "Liveness",
+"basis": "F140",
+"design": "Pass",
+"runtime": "DesignedNotBuilt",
+"subject": "F139"
+}
+],
+"constraints": [
+{
+"id": "K1",
+"text": "F42"
+},
+{
+"id": "K2",
+"text": "F43"
+},
+{
+"id": "K3",
+"text": "F44"
+},
+{
+"id": "K4",
+"text": "F45"
+},
+{
+"id": "K5",
+"text": "F46"
+},
+{
+"id": "K6",
+"text": "F47"
+},
+{
+"id": "K7",
+"text": "F48"
+},
+{
+"id": "K8",
+"text": "F49"
+}
+],
+"contract_tests": [
+{
+"command": "dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~CommittedGraphQlSchemaTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"consumer": "Lighthouse.Frontend/schema.graphql",
+"contract": "GraphQL schema",
+"id": "T4",
+"obligation": "F169",
+"observation": "F170",
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs",
+"producer": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFolderChangeFields.cs"
+}
+],
+"decisions": [
+{
+"id": "D1",
+"text": "F27"
+},
+{
+"id": "D2",
+"text": "F28"
+},
+{
+"id": "D3",
+"text": "F29"
+},
+{
+"id": "D4",
+"text": "F30"
+},
+{
+"id": "D5",
+"text": "F31"
+},
+{
+"id": "D6",
+"text": "F32"
+},
+{
+"id": "D7",
+"text": "F33"
+},
+{
+"id": "D8",
+"text": "F34"
+},
+{
+"id": "D9",
+"text": "F35"
+},
+{
+"id": "D10",
+"text": "F36"
+},
+{
+"id": "D11",
+"text": "F37"
+},
+{
+"id": "D12",
+"text": "F38"
+},
+{
+"id": "D13",
+"text": "F39"
+},
+{
+"id": "D14",
+"text": "F40"
+},
+{
+"id": "D15",
+"text": "F41"
+}
+],
+"laws": [
+{
+"id": "L1",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "AllowedCardFolders",
+"statement": "F91",
+"treatment": {
+"cases": [
+"F92",
+"F93",
+"F94",
+"F95",
+"F96",
+"F97",
+"F98"
+],
+"kind": "Finite",
+"reason": "F99"
+}
+},
+{
+"id": "L2",
+"kind": "Refinement",
+"layer": "Adapter",
+"owner": "KanbanAsCodeConnector",
+"statement": "F100",
+"treatment": {
+"cases": [
+"F101"
+],
+"kind": "Finite",
+"reason": "F102"
+}
+},
+{
+"id": "L3",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "CardFolderReader",
+"statement": "F103",
+"treatment": {
+"cases": [
+"F104",
+"F105",
+"F106",
+"F107",
+"F108"
+],
+"kind": "Finite",
+"reason": "F109"
+}
+},
+{
+"id": "L4",
+"kind": "Invariant",
+"layer": "Adapter",
+"owner": "CardFolderReader",
+"statement": "F110",
+"treatment": {
+"cases": [
+"F111"
+],
+"kind": "Finite",
+"reason": "F112"
+}
+},
+{
+"id": "L5",
+"kind": "Invariant",
+"layer": "Application",
+"owner": "AuthenticationMethodSchema",
+"statement": "F113",
+"treatment": {
+"cases": [
+"F114"
+],
+"kind": "Finite",
+"reason": "F115"
+}
+},
+{
+"id": "L6",
+"kind": "RoundTrip",
+"layer": "Application",
+"owner": "allowedFolderPath",
+"statement": "F116",
+"treatment": {
+"cases": [
+"F117",
+"F118",
+"F119",
+"F120",
+"F121",
+"F122"
+],
+"kind": "Finite",
+"reason": "F123"
+}
+}
+],
+"observations": [
+{
+"cannot_distinguish": "F86",
+"description": "F85",
+"result_type": "items with state, dates and parent, as from https"
+},
+{
+"cannot_distinguish": "F88",
+"description": "F87",
+"result_type": "one sentence"
+},
+{
+"cannot_distinguish": "F90",
+"description": "F89",
+"result_type": "paths, bytes and times of change"
+}
+],
+"risks": [
+{
+"allowed": "F143",
+"forbidden": "F144",
+"id": "Y1",
+"kind": "Stressor",
+"owner": "CardFolderReader",
+"preserved": "F142",
+"residue": "F145",
+"source": "F141"
+},
+{
+"allowed": "F148",
+"forbidden": "F149",
+"id": "Y2",
+"kind": "Stressor",
+"owner": "CardFolderReader",
+"preserved": "F147",
+"residue": "F150",
+"source": "F146"
+},
+{
+"allowed": "F153",
+"forbidden": "F154",
+"id": "Y3",
+"kind": "Stressor",
+"owner": "AllowedFolders",
+"preserved": "F152",
+"residue": "F155",
+"source": "F151"
+},
+{
+"allowed": "F158",
+"forbidden": "F159",
+"id": "Y4",
+"kind": "Bypass",
+"owner": "CardFolderReader",
+"preserved": "F157",
+"residue": "F160",
+"source": "F156"
+},
+{
+"allowed": "F163",
+"forbidden": "F164",
+"id": "Y5",
+"kind": "Bypass",
+"owner": "AllowedCardFolders",
+"preserved": "F162",
+"residue": "F165",
+"source": "F161"
+}
+],
+"states": [
+{
+"kind": "Admitted",
+"owner": "AllowedCardFolders",
+"state": "F129"
+},
+{
+"kind": "Admitted",
+"owner": "CardFolderReader",
+"state": "F130"
+},
+{
+"kind": "Excluded",
+"owner": "AllowedCardFolders",
+"state": "F131"
+},
+{
+"kind": "Unknown",
+"owner": "CardFolderReader",
+"state": "F132"
+}
+]
+},
+"slices": {
+"S1": {
+"oracle": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs",
+"public_oracle": {
+"expected": "F213",
+"falsifier": "F214",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P5",
+"P6"
+],
+"stimulus": "F212"
+},
+"records": {
+"impact": [
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ICardFolderReader.cs",
+"reason": "F171"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/FolderAccess.cs",
+"reason": "F172"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AllowedCardFolders.cs",
+"reason": "F173"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AllowedFolderVerdict.cs",
+"reason": "F174"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReader.cs",
+"reason": "F175"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFoldersField.cs",
+"reason": "F176"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFolderChangeFields.cs",
+"reason": "F177"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFoldersPayload.cs",
+"reason": "F178"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFolderRefusal.cs",
+"reason": "F179"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IAllowedFolders.cs",
+"reason": "F180"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AllowedFolders.cs",
+"reason": "F181"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/AppSettingKeys.cs",
+"reason": "F182"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs",
+"reason": "F183"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnector.cs",
+"reason": "F184"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeReadException.cs",
+"reason": "F185"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryReaderRegistration.cs",
+"reason": "F186"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodKeys.cs",
+"reason": "F187"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodSchema.cs",
+"reason": "F188"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/WorkTrackingSystemFactory.cs",
+"reason": "F189"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/CardRepositoryOptionNames.cs",
+"reason": "F190"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFile.cs",
+"reason": "F191"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFiles.cs",
+"reason": "F192"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardSources.cs",
+"reason": "F193"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs",
+"reason": "F194"
+},
+{
+"decision": "Changed",
+"kind": "contract",
+"locator": "Lighthouse.Frontend/schema.graphql",
+"reason": "F195"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/modules/connections/folders/allowedCardFoldersOperations.ts",
+"reason": "F196"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/modules/connections/ConnectionsApi.ts",
+"reason": "F197"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/hooks/useAllowedCardFolders.ts",
+"reason": "F198"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/allowedFolderPath.ts",
+"reason": "F199"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.tsx",
+"reason": "F200"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/ConnectionAuthSection.tsx",
+"reason": "F201"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.tsx",
+"reason": "F201"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.tsx",
+"reason": "F202"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Connections/ConnectionsSettings.tsx",
+"reason": "F203"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/components/Common/ItemListManager/ItemListManager.tsx",
+"reason": "F204"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/models/WorkTracking/nameOfTracker.ts",
+"reason": "F55"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts",
+"reason": "F205"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.EndToEndTests/tests/models/settings/WorkTrackingSystems/WorkTrackingSystemCreateWizard.ts",
+"reason": "F206"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.EndToEndTests/tests/models/settings/WorkTrackingSystems/WorkTrackingSystemEditPage.ts",
+"reason": "F206"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Lighthouse.EndToEndTests/tests/models/settings/WorkTrackingSystems/SystemConnectionsPage.ts",
+"reason": "F207"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Scripts/examine/card-repositories-show.py",
+"reason": "F208"
+},
+{
+"decision": "Changed",
+"kind": "source",
+"locator": "Scripts/examine/graphql-connections-screen.mjs",
+"reason": "F209"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F210"
+},
+{
+"decision": "Changed",
+"kind": "documentation",
+"locator": "ARCHITECTURE.md",
+"reason": "F211"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/CardRepositoriesAtThePortTest.cs",
+"reason": "F232"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs",
+"reason": "F233"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnectorTest.cs",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/WorkflowFileTest.cs",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/WorkflowFilesTest.cs",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/AuthenticationMethodSchemaTest.cs",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/WorkTrackingSystemFactoryTest.cs",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkTrackingSystemConnectionDtoTest.cs",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs",
+"reason": "F235"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatARefreshKeepsTest.cs",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatALevelAboveKeepsTest.cs",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembership.cs",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationConnectorsLayoutArchUnitTest.cs",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs",
+"reason": "F236"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/models/WorkTracking/nameOfTracker.test.ts",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.authenticationMethodKeys.test.ts",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/components/Common/ConnectionMapping/connectionMappingWords.test.ts",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Connections/Edit/kanbanAsCodeConnection.test.tsx",
+"reason": "F234"
+},
+{
+"decision": "Changed",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts",
+"reason": "F237"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AConnectionToACardRepositoryTest.cs",
+"reason": "F238"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs",
+"reason": "F239"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs",
+"reason": "F240"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationApplicationLayoutArchUnitTest.cs",
+"reason": "F241"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupMembership.cs",
+"reason": "F242"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/tests/mockConnectionList.ts",
+"reason": "F243"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "test",
+"locator": "Lighthouse.Frontend/src/pages/Settings/Connections/ConnectionsSettings.list.test.tsx",
+"reason": "F244"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.tsx",
+"reason": "F245"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/connectionFormRules.ts",
+"reason": "F246"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IAppSettingStore.cs",
+"reason": "F247"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/AppSettingSeeder.cs",
+"reason": "F248"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "source",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReader.cs",
+"reason": "F249"
+},
+{
+"decision": "UnchangedCompatible",
+"kind": "contract",
+"locator": "Lighthouse.Backend/openapi/v1.json",
+"reason": "F250"
+}
+],
+"not_applicable": [
+{
+"analysis": "prefactoring",
+"reason": "F251"
+}
+],
+"reuse": [
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardHeaderReader.cs:13",
+"reason": "F215",
+"symbol": "CardHeaderReader"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RepositoryFile.cs:6",
+"reason": "F216",
+"symbol": "RepositoryFile"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryFiles.cs:6",
+"reason": "F217",
+"symbol": "CardRepositoryFiles"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ReadAllowance.cs:9",
+"reason": "F218",
+"symbol": "ReadAllowance"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryReadSettings.cs:8",
+"reason": "F219",
+"symbol": "CardRepositoryReadSettings"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IAppSettingStore.cs:5",
+"reason": "F220",
+"symbol": "IAppSettingStore"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFiles.cs:7",
+"reason": "F221",
+"symbol": "WorkflowFiles"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFile.cs:10",
+"reason": "F221",
+"symbol": "WorkflowFile"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardSources.cs:4",
+"reason": "F193",
+"symbol": "CardSources"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnector.cs:15",
+"reason": "F222",
+"symbol": "KanbanAsCodeConnector"
+},
+{
+"decision": "Extend",
+"locator": "Lighthouse.Frontend/src/components/Common/ItemListManager/ItemListManager.tsx:29",
+"reason": "F223",
+"symbol": "ItemListManager"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/components/Common/CouldNotLoad/CouldNotLoad.tsx:14",
+"reason": "F224",
+"symbol": "CouldNotLoad"
+},
+{
+"decision": "Reuse",
+"locator": "Lighthouse.Frontend/src/models/Settings/settingsAreas.ts:242",
+"reason": "F225",
+"symbol": "connectionsTabPath"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ICardFolderReader.cs",
+"reason": "F226",
+"symbol": "ICardFolderReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReader.cs",
+"reason": "F227",
+"symbol": "CardFolderReader"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AllowedCardFolders.cs",
+"reason": "F228",
+"symbol": "AllowedCardFolders"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IAllowedFolders.cs",
+"reason": "F229",
+"symbol": "IAllowedFolders"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFolderChangeFields.cs",
+"reason": "F230",
+"symbol": "AllowedCardFolderChangeFields"
+},
+{
+"decision": "CreateNew",
+"locator": "Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.tsx",
+"reason": "F231",
+"symbol": "AllowedFolderFields"
+}
+]
+},
+"supports": [
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/AllowedCardFoldersTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/AllowedFoldersTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/CardRepositoriesAtThePortTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnectorTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/WorkflowFileTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/WorkflowFilesTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/AuthenticationMethodSchemaTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/WorkTrackingSystemFactoryTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkTrackingSystemConnectionDtoTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatARefreshKeepsTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatALevelAboveKeepsTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembership.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationConnectorsLayoutArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs",
+"Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs",
+"Lighthouse.Frontend/src/components/Common/Connection/allowedFolderPath.test.ts",
+"Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.test.tsx",
+"Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.folder.test.tsx",
+"Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx",
+"Lighthouse.Frontend/src/modules/connections/folders/allowedCardFoldersOperations.test.ts",
+"Lighthouse.Frontend/src/models/WorkTracking/nameOfTracker.test.ts",
+"Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.authenticationMethodKeys.test.ts",
+"Lighthouse.Frontend/src/components/Common/ConnectionMapping/connectionMappingWords.test.ts",
+"Lighthouse.Frontend/src/pages/Connections/Edit/kanbanAsCodeConnection.test.tsx",
+"Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts"
+],
+"targets": [
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ICardFolderReader.cs",
+"reason": "F171"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/FolderAccess.cs",
+"reason": "F172"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AllowedCardFolders.cs",
+"reason": "F173"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AllowedFolderVerdict.cs",
+"reason": "F174"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReader.cs",
+"reason": "F175"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFoldersField.cs",
+"reason": "F176"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFolderChangeFields.cs",
+"reason": "F177"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFoldersPayload.cs",
+"reason": "F178"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFolderRefusal.cs",
+"reason": "F179"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IAllowedFolders.cs",
+"reason": "F180"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AllowedFolders.cs",
+"reason": "F181"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/AppSettingKeys.cs",
+"reason": "F182"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs",
+"reason": "F183"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnector.cs",
+"reason": "F184"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeReadException.cs",
+"reason": "F185"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryReaderRegistration.cs",
+"reason": "F186"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodKeys.cs",
+"reason": "F187"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodSchema.cs",
+"reason": "F188"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/WorkTrackingSystemFactory.cs",
+"reason": "F189"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/CardRepositoryOptionNames.cs",
+"reason": "F190"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFile.cs",
+"reason": "F191"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFiles.cs",
+"reason": "F192"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardSources.cs",
+"reason": "F193"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs",
+"reason": "F194"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/schema.graphql",
+"reason": "F195"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/modules/connections/folders/allowedCardFoldersOperations.ts",
+"reason": "F196"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/modules/connections/ConnectionsApi.ts",
+"reason": "F197"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/hooks/useAllowedCardFolders.ts",
+"reason": "F198"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/Connection/allowedFolderPath.ts",
+"reason": "F199"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.tsx",
+"reason": "F200"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Connection/ConnectionAuthSection.tsx",
+"reason": "F201"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.tsx",
+"reason": "F201"
+},
+{
+"change": "Create",
+"path": "Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.tsx",
+"reason": "F202"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/pages/Settings/Connections/ConnectionsSettings.tsx",
+"reason": "F203"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/components/Common/ItemListManager/ItemListManager.tsx",
+"reason": "F204"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/WorkTracking/nameOfTracker.ts",
+"reason": "F55"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts",
+"reason": "F205"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.EndToEndTests/tests/models/settings/WorkTrackingSystems/WorkTrackingSystemCreateWizard.ts",
+"reason": "F206"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.EndToEndTests/tests/models/settings/WorkTrackingSystems/WorkTrackingSystemEditPage.ts",
+"reason": "F206"
+},
+{
+"change": "Extend",
+"path": "Lighthouse.EndToEndTests/tests/models/settings/WorkTrackingSystems/SystemConnectionsPage.ts",
+"reason": "F207"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/card-repositories-show.py",
+"reason": "F208"
+},
+{
+"change": "Extend",
+"path": "Scripts/examine/graphql-connections-screen.mjs",
+"reason": "F209"
+},
+{
+"change": "Extend",
+"path": "docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md",
+"reason": "F210"
+},
+{
+"change": "Extend",
+"path": "ARCHITECTURE.md",
+"reason": "F211"
+}
+],
+"verification": [
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~Acceptance.KanbanAsCode|FullyQualifiedName~AllowedCardFoldersTest|FullyQualifiedName~CardFolderReaderTest|FullyQualifiedName~AllowedFoldersTest|FullyQualifiedName~Connectors.KanbanAsCode|FullyQualifiedName~Domain.Cards|FullyQualifiedName~AuthenticationMethodSchemaTest|FullyQualifiedName~WorkTrackingSystemFactoryTest|FullyQualifiedName~WorkTrackingSystemConnectionDtoTest|FullyQualifiedName~CreatingCheckingAndEditingConnectionsOverGraphQlTest|FullyQualifiedName~WhatARefreshKeepsTest|FullyQualifiedName~WhatALevelAboveKeepsTest|FullyQualifiedName~CommittedGraphQlSchemaTest)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter \"(FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest|FullyQualifiedName~TrackerIntegrationConnectorsLayoutArchUnitTest|FullyQualifiedName~TrackerIntegrationMembershipArchUnitTest|FullyQualifiedName~TrackerIntegrationApplicationLayoutArchUnitTest|FullyQualifiedName~AccessModuleBoundariesArchUnitTest|FullyQualifiedName~OrganisationSetupModuleBoundariesArchUnitTest|FullyQualifiedName~OrganisationSetupPublishesItsContractsArchUnitTest|FullyQualifiedName~ContextContracts)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration\"",
+"pnpm --dir Lighthouse.Frontend test src/components/Common/Connection src/components/Common/ItemListManager src/components/Common/ConnectionMapping src/pages/Settings/Connections src/pages/Connections src/modules/connections src/models/WorkTracking src/layerBoundaries.enforcement.test.ts",
+"pnpm --dir Lighthouse.Frontend build"
+]
+}
+}
+},
+"expectations": {
+"rows": [
+{
+"id": "E1",
+"lacuna": "F12",
+"promises": [
+"P1"
+],
+"text": "F11"
+},
+{
+"id": "E2",
+"lacuna": "F14",
+"promises": [
+"P2"
+],
+"text": "F13"
+},
+{
+"id": "E3",
+"lacuna": "F16",
+"promises": [
+"P2"
+],
+"text": "F15"
+},
+{
+"id": "E4",
+"lacuna": "F18",
+"promises": [
+"P3"
+],
+"text": "F17"
+},
+{
+"id": "E5",
+"lacuna": "F20",
+"promises": [
+"P4"
+],
+"text": "F19"
+},
+{
+"id": "E6",
+"lacuna": "F22",
+"promises": [
+"P4"
+],
+"text": "F21"
+},
+{
+"id": "E7",
+"lacuna": "F24",
+"promises": [
+"P5"
+],
+"text": "F23"
+},
+{
+"id": "E8",
+"lacuna": "F26",
+"promises": [
+"P6"
+],
+"text": "F25"
+}
+]
+},
+"facts": {
+"F1": "Story 6983: Lighthouse reads Kanban as Code cards from a folder on the machine it runs on, as plain files without git. A System Admin sets in the app which folders may be read. A connection picks one of them and, if needed, a path inside it.",
+"F10": "Cards on a disk Lighthouse can reach give metrics and forecasts",
+"F100": "The same files give the same cards from a folder as over https (F5-M2)",
+"F101": "one set of files read both ways, with a branch named in `sources`, an unreadable card, a hidden file and a card number used twice",
+"F102": "Both ways meet before the card handling, so one rich set shows it",
+"F103": "What cannot be read never looks like a deleted card, except a file that is really not there (F5-M3)",
+"F104": "a file held by another program",
+"F105": "a linked .md",
+"F106": "a file over 1 MB",
+"F107": "a file gone between listing and reading counts as not there",
+"F108": "a folder below that cannot be listed ends the read",
+"F109": "Each way a file can fail is one row",
+"F11": "With the tracker offered, I create a connection to 'Kanban as Code (Folder or git)' by giving a folder instead of a URL. I am asked for no token and no branch to use it, it saves, and when I edit it later it still shows the same folder and path.",
+"F110": "Nothing in the folder changes (F5-M4)",
+"F111": "the folder compared before and after a check, the picker and a refresh",
+"F112": "One comparison covers every file",
+"F113": "An edit without fields never removes the folder (F5-M5)",
+"F114": "rename a connection with a folder through the API without its fields",
+"F115": "One row beside the other trackers' addresses",
+"F116": "A path taken apart and put together again is the same path",
+"F117": "the entry itself",
+"F118": "a path inside it",
+"F119": "two entries that both hold it",
+"F12": "Does not show that existing connections over https keep their URL, token and branch behaviour, nor that the wording of the form is clear to a first-time user. The preview setting that offers the tracker is a maintainer decision, not part of the promise.",
+"F120": "a Windows path",
+"F121": "a path no entry holds",
+"F122": "an entry that is a root",
+"F123": "A small function with few kinds of path",
+"F124": "A folder that is not allowed is never read",
+"F125": "A wrong path shows headers of files nobody meant to show",
+"F126": "the stored path of a connection and the stored list",
+"F127": "The check and the refresh answer the sentence for a folder that is not allowed",
+"F128": "A System Admin can allow any folder; a folder swapped for a link between the check and the read is not seen",
+"F129": "A connection whose folder is no longer allowed: its refresh fails and its items stay",
+"F13": "A unit's items and the workflow picker follow the files as they are in the folder now: after I edit, add or delete a card file without committing, the next refresh shows the change, and a folder with no git at all shows its cards the same way.",
+"F130": "A refresh in the middle of a git pull misses cards; they come back at the next one (ADR-309)",
+"F131": "A list entry that is not a full path, or twice in the list",
+"F132": "Network drives, macOS and Windows junctions beyond what CI runs",
+"F133": "Files outside the allowed folders",
+"F134": "Every read goes through AllowedCardFolders.Judge, and links below are not followed. Argued on paper and proved by tests in the slice; no checker was run, because a read keeps no state",
+"F135": "A unit shows the cards of a folder",
+"F136": "Entry in the list -> connection with the field Folder -> workflow file -> refresh; each step has a producer in this slice",
+"F137": "From the settings page to the items of a unit",
+"F138": "AllowedFolders.tsx -> addAllowedCardFolder -> AllowedCardFolders -> IAllowedFolders; form -> ConnectionChanges; refresh -> LeafItemDownload -> KanbanAsCodeConnector -> ICardFolderReader",
+"F139": "A read ends",
+"F14": "Does not see very large folders, files being written while a refresh reads them (items that vanish and come back at the next refresh are accepted), or how a network drive behaves. There is no display of how old the data is.",
+"F140": "No liveness model. The read has one limit of 60 seconds from the clock of the process and is given up when it passes, also when the drive does not answer",
+"F141": "The drive is not connected",
+"F142": "The stored items",
+"F143": "The refresh fails with the reason",
+"F144": "Items removed",
+"F145": "The numbers get old and nothing says how old",
+"F146": "The drive hangs",
+"F147": "Other refreshes and the web pages",
+"F148": "This read is given up after 60 seconds",
+"F149": "A refresh that never ends",
+"F15": "The same cards read from a folder and over https give the unit the same items, states, dates and numbers, and unreadable or hidden files and repeated card numbers are reported or left out the same way.",
+"F150": "One thread waits until the drive answers",
+"F151": "Two admins change the list at the same moment",
+"F152": "Every stored folder is one somebody allowed",
+"F153": "The change of one of them is lost and he sees it in the list he gets back",
+"F154": "A broken list",
+"F155": "One row without a version; a folder is allowed again by hand",
+"F156": "A folder becomes a link after the check",
+"F157": "Nothing written",
+"F158": "Headers of Markdown files behind it are read once",
+"F159": "A folder read for good without a check",
+"F16": "Only the card set used in the comparison is seen. Dates that over https come from git history are compared only for cases in that set, in particular for a folder without git.",
+"F160": "The next read checks again",
+"F161": "Sign-in is off, so everybody is System Admin",
+"F162": "The list keeps mistakes away",
+"F163": "Anybody allows a folder",
+"F164": "A claim that the list protects the server",
+"F165": "As the design says, only headers of Markdown files beside a workflow file are shown",
+"F166": "The Application of Tracker integration reaches no adapter, and the module reaches Organisation set-up through Contracts only",
+"F167": "Every type of Tracker integration is named, and the new reader stands in the folder of its tracker",
+"F168": "IAllowedFolders is published by Organisation set-up and stands in its Contracts, and only listed fields name the rights of Access",
+"F169": "The committed schema, from which the frontend's types are made, is the schema the code builds",
+"F17": "As System Admin I add and remove allowed folders under Settings, System, Connections; others cannot change the list. A connection picks one allowed folder, or a folder below it through the optional path inside, and shows the cards found there; a new entry that cannot be used is refused with the reason.",
+"F170": "The two texts are equal",
+"F171": "Port: is the folder readable, and its Markdown files",
+"F172": "The answer whether a folder can be read, one sum type",
+"F173": "List, add, remove, and whether a folder is allowed",
+"F174": "Allowed or refused with the sentence, one sum type",
+"F175": "The only class that touches the disk",
+"F176": "The query",
+"F177": "Add and remove",
+"F178": "The list after a change, or the refusal",
+"F179": "The sentence",
+"F18": "Only a new entry is checked, and removing asks nothing (maintainer decisions), so neither a later-broken entry in the list nor an accidental removal is seen here. There is no folder browser. That others cannot change the list is read from 'A System Admin allows folders'.",
+"F180": "Reads and stores the list",
+"F181": "One JSON row in AppSettings",
+"F182": "The key of that row",
+"F183": "Registration",
+"F184": "Picks the reader by the way in",
+"F185": "The sentences about a folder",
+"F186": "Registers the folder reader",
+"F187": "kanbanascode.folder",
+"F188": "The way in Folder with its field as the address",
+"F189": "The name of the tracker and the option Folder",
+"F19": "When I enter a folder or path that is missing, not readable, a link, or not allowed, I am told which of these is the problem and it is not accepted as a working connection.",
+"F190": "The option name Folder",
+"F191": "The branch can be absent",
+"F192": "The branch can be absent; the sentences for a folder",
+"F193": "Without a branch, a named one is ignored",
+"F194": "Registers AllowedCardFolders and the GraphQL fields",
+"F195": "Rewritten from the code",
+"F196": "The query and the two changes",
+"F197": "Three operations",
+"F198": "The list with loading, failed and ready, and the two changes",
+"F199": "Takes a path apart and puts it together",
+"F2": "Metrics and forecasts for cards on a disk Lighthouse can reach, without a download and without git",
+"F20": "Shows one Linux case per reason; does not see other causes such as a stalled network drive, Windows junctions or permissions, or a folder that changes between the check and the save.",
+"F200": "The two fields and their states",
+"F201": "Shows the two fields for Folder",
+"F202": "The list with its states and messages",
+"F203": "Shows the list below the connections",
+"F204": "Optional words for the input, as in the sketch",
+"F205": "The key of the way in",
+"F206": "The two fields, for the examine command",
+"F207": "The list of allowed folders, for the examine command",
+"F208": "The new name of the tracker, and topics for a folder",
+"F209": "The steps of those topics on the screen",
+"F21": "When a folder that worked becomes missing, unreadable, a link or no longer allowed, the next refresh fails and names that reason, and the unit's items and numbers stay as they were after the last good refresh.",
+"F210": "Card folder on disk and Allowed folder in the glossary",
+"F211": "Section 4 names the folder",
+"F212": "With the tracker offered and a temporary folder that has no git: a System Admin adds the folder through the GraphQL change, creates a connection with the way in Folder and a path inside it, asks for its workflow files and lets a unit read one and refresh. Then change, add and delete a card file without a commit and refresh after each. Read one set of files from the folder and over https, with a branch named in `sources`. Enter a path that is not full, missing, without the right to read, behind a link below the entry, outside with `..`, and beside the entry with the same beginning. Then, each followed by a refresh: take the folder away, take the right away, put a link in its place, and remove it from the list. Ask for the list and change it as somebody who is no System Admin.",
+"F213": "The written-out items with state and dates, and after each change the items as the files are now. The same items from the folder and over https. Each path that cannot be used is refused with its confirmed sentence, in the check, when it is added and at a refresh, and after a failed refresh the stored items are the same. No item comes from a linked file or a file outside. The folder has the same files with the same bytes afterwards. A rename without fields keeps the folder. Who is no System Admin is refused and the list stays.",
+"F214": "An item from a file outside the allowed folder or behind a link; /repos-old read because /repos is allowed; an item that disappears because its file could not be opened or the folder was gone; a changed file that shows only after a commit; a branch in `sources` that refuses a folder; a general message in place of the confirmed one; a changed or new file in the folder; a folder lost by a rename.",
+"F215": "Reads the header of a file, wherever it came from",
+"F216": "The text of one file, or why it has none",
+"F217": "Both readers end in it",
+"F218": "Counts the 200 MB",
+"F219": "Holds the 60 seconds and the 200 MB",
+"F22": "Does not see a folder that is only partly changed or partly readable beyond the cases run, nor long outages; nothing tells the user how old the kept data is.",
+"F220": "Keeps the row of the list",
+"F221": "The same rules, with a branch that can be absent",
+"F222": "One tracker, one connector",
+"F223": "Chips and an input are there; only its words are fixed",
+"F224": "The failure look with Retry",
+"F225": "Where Manage allowed folders leads",
+"F226": "ICardRepositoryReader takes an address, a token and a branch, which a folder has not, and stands in Adapters, where Application may not reach",
+"F227": "GitCardRepositoryReader speaks the protocol of git; no class reads a folder of cards from disk",
+"F228": "Nothing decides today which folder of the machine may be read",
+"F229": "IAppSettingService is about refresh settings and has many readers; a small contract of its own keeps the list with its one reader",
+"F23": "A link or a path with '..' that leads out of the allowed folders brings no card or content from outside into Lighthouse, and after connecting and refreshing, the folder holds the same files with the same content as before.",
+"F230": "Follows the pattern of DeleteConnectionField, whose payload holds another answer",
+"F231": "The form builds one text box for each field today, and here one field is shown as two",
+"F232": "TheWayIn picks the only way without a token, and now there are two; it also registers the allowed folders",
+"F233": "Lists the ways in, which are three now; one row picks the only way without a token",
+"F234": "The new name, way in, type or constructor argument",
+"F235": "A row: an edit without fields keeps the folder",
+"F236": "Lists the fields that name a right of Access; the design does not mention it",
+"F237": "The mock of the connections port gets the three operations",
+"F238": "Uses the kit, and the https sentences stay",
+"F239": "Compares a file that is rewritten; its own text stays",
+"F24": "Sees only what appears on screen and what differs in the folder compared; it cannot prove that no file outside was ever opened or nothing else was ever written. Architectural absence goes to candidate review.",
+"F240": "Its lists of allowed edges must not grow",
+"F241": "Names the connector ports only",
+"F242": "Names the types that were moved; IAppSettingStore is not in it either",
+"F243": "Built on the mock in MockApiServiceProvider.ts",
+"F244": "The mock offers no tracker and has no folder, so the list is not shown",
+"F245": "Hands the fields to ConnectionAuthSection",
+"F246": "Words, stages and placeholders go by tracker and field and fit the folder",
+"F247": "Find, add, update and save a row are there",
+"F248": "Removes only listed keys and numbers; the new row has neither",
+"F249": "Reading over https does not change",
+"F25": "On a Linux server, I get from allowing a folder to seeing its cards on a unit using only the app, with no setting, variable or file changed outside it.",
+"F250": "No REST shape changes",
+"F251": "Judged per file. Each backend file the slice extends (KanbanAsCodeConnector.cs, KanbanAsCodeReadException.cs, CardRepositoryReaderRegistration.cs, AuthenticationMethodKeys.cs, AuthenticationMethodSchema.cs, WorkTrackingSystemFactory.cs, CardRepositoryOptionNames.cs, WorkflowFile.cs, WorkflowFiles.cs, CardSources.cs, AppSettingKeys.cs and the two module files) holds one top-level type and already has a place for the addition, so nothing moves. The new files FolderAccess.cs and AllowedFolderVerdict.cs hold the variants of one sum type. ConnectionsApi.ts holds a port with its one implementation and stays, as the boundary check names that file. WorkTrackingSystemConnection.ts holds several types and is not split: about every screen imports it, and one more key does not get easier. ConnectionAuthSection.tsx, CreateConnectionWizard.tsx, ConnectionsSettings.tsx, ItemListManager.tsx and nameOfTracker.ts hold one component or function with its own properties; the new fields are a component of their own, so nothing in them has to move first.",
+"F26": "Standalone, Docker with a mounted folder, Windows, macOS and network drives cannot be shown by this examination, so 'works the same' there is not verified by this row.",
+"F27": "The design is docs/feature/epic-6427-kanban-as-code/f5-repository-in-a-folder/design.md, accepted by the maintainer on 2027-01-01. Its choice is ADR-309, docs/product/architecture/adr-309-cards-in-a-folder-are-read-as-plain-files.md: Lighthouse reads the Markdown files as they lie in the folder, without git. ADR-309 is Accepted and stays the one record of it; no second ADR is written beside it.",
+"F28": "ICardFolderReader and its answer FolderAccess stand in TrackerIntegration/Application, not in Adapters as the design's table says. AllowedCardFolders, an application service, asks the port whether a folder can be read, and TrackerIntegrationModuleBoundariesArchUnitTest lets no new Application type reach Adapters. CardFolderReader in Adapters/Connectors/KanbanAsCode implements it and is the only class that touches the disk. The port gives the Domain type CardFile, and the connector puts the list into CardRepositoryFiles, so both ways in meet before the card handling as designed.",
+"F29": "ICardFolderReader has two members. Task<FolderAccess> AccessTo(string folder, string allowedFolder, CancellationToken) says whether the folder can be read and whether a part below the allowed folder is a link. Task<IReadOnlyList<CardFile>> ReadAsync(string folder, CancellationToken) gives path and header of every Markdown file. FolderAccess is a sum type in one file: Readable, NotThere, NoRight, NotReached (the disk answers with an error), BehindALink with the path of the link.",
+"F3": "A connection to the tracker 'Kanban as Code (Folder or git)' accepts a folder instead of a URL, without a token and without a branch.",
+"F30": "AllowedCardFolders has List, Add, Remove and Judge(folder). Add and Judge answer AllowedFolderVerdict, a sum type in one file: Allowed with the folder after `..` is worked out, or Refused with the sentence for the user. It owns the comparison of paths and every sentence about one folder. It is registered scoped beside the connector. The paths are compared by whole parts, and without regard to upper and lower case on Windows only.",
+"F31": "The constructor of KanbanAsCodeConnector becomes (ICardRepositoryReader repositories, ICardFolderReader folders, AllowedCardFolders allowedFolders, ICryptoService cryptoService). The way in of the connection, kanbanascode.folder, decides which reader is asked. Every read, also the check of a connection, the workflow picker and a refresh, asks AllowedCardFolders.Judge first.",
+"F32": "IAllowedFolders in OrganisationSetup/Contracts reads and stores the list as Task<IReadOnlyList<string>> Read() and Task Store(IReadOnlyList<string> folders). AllowedFolders in OrganisationSetup/Application keeps it as JSON in one row of AppSettings through the existing IAppSettingStore, under the new key AppSettingKeys.AllowedCardFolders. No migration.",
+"F33": "GraphQL, for System Admins only ([NeedsRight(RbacGuardRequirement.SystemAdmin)]): the query allowedCardFolders: [String!]!, and the mutations addAllowedCardFolder(folder: String!) and removeAllowedCardFolder(folder: String!). Both answer AllowedCardFoldersPayload with the list afterwards (folders) and refusal { message }. The classes are AllowedCardFoldersField, AllowedCardFolderChangeFields, AllowedCardFoldersPayload and AllowedCardFolderRefusal.",
+"F34": "AuthenticationMethodKeys.KanbanAsCodeFolder is kanbanascode.folder, with the display name Folder and one field: key Folder (CardRepositoryOptionNames.Folder), required, no secret, IsAddress. Without IsAddress an edit that leaves the fields out would remove the folder. The form shows it last in the choice Access, after the two https ways.",
+"F35": "In the Domain the branch becomes string?: null means a folder, empty means the default branch. With null, a branch named in `sources` is ignored instead of refused and the sentences say 'in this folder' where they said the branch or the repository. `repo` in `sources` and a path that leaves the folder stay refused.",
+"F36": "The form stores one full path and takes it apart into the allowed folder and the rest. allowedFolderPath.ts does both and has its own tests. When two entries hold the path, the longer one is shown. A path with a drive letter or backslashes is a Windows path: it is put together with backslashes and compared without regard to case.",
+"F37": "useAllowedCardFolders stands in src/hooks, like useTrackersFillingEveryLevel, because files in src/components may not import from src/modules. The settings list and the two fields both use it. A change puts the answered list into the query cache, so both show the same.",
+"F38": "The two fields, AllowedFolderFields.tsx, are shown by ConnectionAuthSection.tsx and CreateConnectionWizard.tsx when the chosen way in has the field Folder. The list, AllowedFolders.tsx, stands below the connections in ConnectionsSettings.tsx, while the tracker is offered or the list has an entry. While neither is known to be true it shows nothing.",
+"F39": "ItemListManager gets one optional property for the words of its input, so that the input can say 'Full path of a folder, for example /storage/repos' as in the confirmed sketch; today it can only say 'New {title}'. Every other user of it stays as it is. It empties the input when an entry is added, also when the server refuses the folder; the message then names the folder.",
+"F4": "A unit shows the cards as the files in the folder are now, also when they are not committed or when the folder has no git at all, with the same card handling as over https.",
+"F40": "Tests: the oracle and every backend test run at the service port or below, with temporary folders; no web host and no container. Rows with links are skipped with a message where the system gives no right to make one. CreateConnectionWizard.test.tsx is not extended.",
+"F41": "No formal model and no model checker: a read keeps no state, and what a refresh keeps is modelled in F2 (docs/feature/epic-6427-kanban-as-code/f2-git-connector/models) and does not change. The rules F5-M1 to F5-M5 are proved by tests. The maintainer accepted the design with this reason.",
+"F42": "The tracker stays off in published builds (Preview:KanbanAsCode, D33): no docs page, screenshot, release note, website line or usage-data event in this slice.",
+"F43": "Lighthouse only reads. Nothing is written into the folder, and nothing is kept in memory between reads. Files are opened so that others can go on writing and deleting them.",
+"F44": "One read ends after 60 seconds, takes at most 1 MB of one file, and at most 200 MB by the count of F2 (ReadAllowance) for entries, paths and headers. A drive that hangs cannot be interrupted, so the read is given up after 60 seconds.",
+"F45": "Only a new entry is checked when it is added; removing asks nothing (D72). Spaces around the path and the quotes of Windows' 'Copy as path' are dropped. An entry that is there already is not added twice.",
+"F46": "The sentences of the design's table are confirmed word for word (D77), and so are the sketches and the name 'Kanban as Code (Folder or git)' (D78). The way of reading over https keeps its own sentences.",
+"F47": "Everything works with the app alone: no setting, environment variable or file outside it is needed for a folder.",
+"F48": "Links need a right on Windows, and the kind of disk errors differs by system, so Windows, macOS and network drives are covered only by the CI of those systems and by nobody's EXAMINE here.",
+"F49": "Every new name speaks of units and levels or of folders, never of Team or Portfolio. The Lighthouse-Clients get nothing.",
+"F5": "A System Admin allows folders under Settings, System, Connections, each with everything below it, and a connection picks one of them with an optional path inside it.",
+"F50": "New fields only",
+"F51": "The only consumer",
+"F52": "One more way in at the end",
+"F53": "Shows two fields for Folder",
+"F54": "REST lists the ways in from the same schema, without a list of its own",
+"F55": "Kanban as Code (Folder or git)",
+"F56": "The same name",
+"F57": "Finds the button by this name",
+"F58": "A new key. An older version does not know it and leaves it alone",
+"F59": "The only consumer in another context",
+"F6": "A folder that is missing, not readable, a link, or not allowed is named as the problem, both when it is entered and at a refresh, and the last good data stays.",
+"F60": "The GraphQL fields for the allowed folders, ConnectionCheck and ConnectionChanges for the connection, ConnectionBoards for the workflow picker, and the unit refresh",
+"F61": "ICardFolderReader: a folder to whether it can be read, and to path and header of its Markdown files",
+"F62": "IAllowedFolders: the stored list",
+"F63": "ICardRepositoryReader: https, unchanged",
+"F64": "Adapters reach Application, Contracts and Domain of Tracker integration. Application reaches no adapter. Tracker integration reaches Organisation set-up through Contracts only. Domain/Cards reaches the kernel and the base library only",
+"F65": "The entry is not a full path",
+"F66": "Enter the full path of the folder, for example /storage/repos.",
+"F67": "The folder is not there",
+"F68": "There is no folder '…'. If Lighthouse runs in Docker, enter the path inside the container.",
+"F69": "Lighthouse has no right to read the folder",
+"F7": "Nothing outside the allowed folders is read, and nothing in a folder is changed.",
+"F70": "Lighthouse has no right to read the folder '…'.",
+"F71": "The disk answers with an error, or a folder below cannot be listed",
+"F72": "The folder '…' could not be read. Check that its drive is connected. The stored items stay.",
+"F73": "The folder is in no allowed folder, or no longer",
+"F74": "Lighthouse may not read the folder '…'. A System Admin can allow it under Settings › System › Connections. The stored items stay.",
+"F75": "A part below the allowed folder, down to the chosen one, is a link or a junction",
+"F76": "The folder '…' is a link. Allow the folder it leads to instead.",
+"F77": "No workflow file, or the file a unit names is not there",
+"F78": "No workflow file found in this folder. / There is no file … in this folder. The stored items stay.",
+"F79": "The read lasts longer than 60 seconds or needs more than 200 MB",
+"F8": "It works the same in Standalone, in Docker with a mounted folder, and on a server, with no setting outside the app.",
+"F80": "Reading the folder took too long / needs too much memory, so Lighthouse stopped. Choose the folder that holds only the cards.",
+"F81": "One file cannot be opened, is a link, is too large or has a broken header",
+"F82": "It is reported as a card that cannot be read, and its item stays",
+"F83": "The list of allowed folders cannot be loaded",
+"F84": "Could not load the allowed folders. with Retry, in the settings and in the form",
+"F85": "The items of a unit after a refresh from a folder",
+"F86": "Whether the files came from a folder or over https",
+"F87": "The answer to a check, an entry or a refresh that fails",
+"F88": "Which error the disk gave, beyond the kinds of the table",
+"F89": "The files of the folder before and after",
+"F9": "A System Admin allows a folder, picks it in a connection with a path inside it and chooses a workflow file, and a unit then shows the cards of that folder, also changes that are not committed. Every reason why a folder cannot be read is named.",
+"F90": "That a file was opened",
+"F91": "No file outside the allowed folders is read (F5-M1)",
+"F92": "the entry itself and a folder below it",
+"F93": "/repos-old beside /repos",
+"F94": "`..` that leaves the entry, and `..` that stays in it",
+"F95": "upper and lower case, different on Linux and the same on Windows",
+"F96": "a link below the entry, on the way to the chosen folder",
+"F97": "the entry itself is a link, which is allowed",
+"F98": "a linked folder and a linked .md below the chosen folder",
+"F99": "The kinds of path are few and each has its own row; the disk rows need real files"
+},
+"product": {
+"promises": [
+{
+"id": "P1",
+"kind": "Outcome",
+"text": "F3"
+},
+{
+"id": "P2",
+"kind": "Outcome",
+"text": "F4"
+},
+{
+"id": "P3",
+"kind": "Outcome",
+"text": "F5"
+},
+{
+"id": "P4",
+"kind": "Outcome",
+"text": "F6"
+},
+{
+"id": "P5",
+"kind": "Outcome",
+"text": "F7"
+},
+{
+"id": "P6",
+"kind": "Outcome",
+"text": "F8"
+}
+],
+"slices": [
+{
+"id": "S1",
+"observation": "F9",
+"promises": [
+"P1",
+"P2",
+"P3",
+"P4",
+"P5",
+"P6"
+],
+"work": {
+"size": "M",
+"value": "F10"
+}
+}
+]
+},
+"request": "F1",
+"schema": "nwdes.handoff",
+"scope": {
+"id": "story-6983-cards-in-a-folder",
+"kind": "Feature"
+},
+"version": 4,
+"work": {
+"size": "M",
+"value": "F2"
+}
+}

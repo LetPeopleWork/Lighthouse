@@ -1,0 +1,2452 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>:root{
+  /* The font stack is inlined here because the nwdes renderer injects only
+     this stylesheet; the nwave_ai page builder takes the same stack from
+     manifest.json. Both carriers are pinned by tests. */
+  --nwave-font-stack:"Lato", -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+    --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+    --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+    --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+    --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#0f766e; --wip:#1d4ed8; --done:#15803d;
+  --quar:#a16207; --cont:#7e22ce; --guard:#475569; --dsn:#c2410c;
+  --keep:#15803d; --simp:#1d4ed8; --drop:#b91c1c; --unk:#6b7280;
+}
+:root[data-theme="dark"]{
+  --paper:#131316; --ink:#F2F2F2; --muted:#A3A3A8; --rule:#313135;
+  --panel:#181820; --raised:#1F1F24; --accent:#FBCF09; --accent-soft:rgba(251,207,9,0.14);
+  --ready:#5eead4; --wip:#93c5fd; --done:#86efac;
+  --quar:#fcd34d; --cont:#d8b4fe; --guard:#94a3b8; --dsn:#fb923c;
+  --keep:#86efac; --simp:#93c5fd; --drop:#fca5a5; --unk:#9ca3af;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--nwave-font-stack);
+  font-size:15px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:2.5rem 1.5rem 6rem;
+  display:flex;flex-direction:column;gap:1.1rem}
+.brandbar{background:#131316;border-radius:4px;padding:.7rem 1rem;display:flex;align-items:center}
+.brandbar-logo{height:1.9rem;width:auto;display:block}
+.provenance{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:baseline;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+  padding:.7rem .95rem;border-radius:0 4px 4px 0;font-size:.8rem;color:var(--muted);
+}
+.provenance strong{color:var(--ink);font-weight:600}
+.provenance code{background:none;padding:0;color:var(--accent)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;margin:0;font-weight:640}
+h1{font-size:1.9rem;letter-spacing:-.018em;margin-top:.6rem}
+h2{font-size:1.28rem;letter-spacing:-.01em;margin-top:2.2rem;
+  padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin-top:1.5rem;color:var(--accent)}
+h4{font-size:.9rem;margin-top:1.1rem;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted)}
+p{margin:0;max-width:74ch}
+ul,ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem;max-width:74ch}
+hr{border:0;border-top:1px solid var(--rule);margin:1.6rem 0;width:100%}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+  background:var(--accent-soft);padding:.1em .34em;border-radius:3px}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+  padding:1rem 1.1rem;overflow-x:auto;margin:0;font-size:.78rem;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+blockquote{margin:0;padding:.75rem 1rem;background:var(--panel);
+  border-left:3px solid var(--quar);border-radius:0 4px 4px 0;color:var(--muted);max-width:74ch}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:5px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.83rem;
+  font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);font-weight:620;padding:.6rem .75rem;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:.12em .55em;border-radius:100px;
+  font-size:.7rem;font-weight:650;letter-spacing:.03em;white-space:nowrap;
+  border:1px solid currentColor}
+.s-ready{color:var(--ready)} .s-wip{color:var(--wip)} .s-done{color:var(--done)}
+.s-quar{color:var(--quar)} .s-cont{color:var(--cont)} .s-guard{color:var(--guard)}
+.s-dsn{color:var(--dsn)}
+.v-keep{color:var(--keep)} .v-simp{color:var(--simp)}
+.v-drop{color:var(--drop)} .v-unk{color:var(--unk)}
+/* --- directory tree: connectors drawn with borders, not characters,
+   so the chips stay aligned regardless of name length --- */
+.treewrap{border:1px solid var(--rule);border-radius:5px;background:var(--panel);
+  padding:.9rem 1.1rem;overflow-x:auto}
+ul.tree{list-style:none;margin:0;padding:0;display:block;max-width:none;
+  font-size:.83rem;line-height:1.5}
+ul.tree ul.tree{margin-left:.62rem;padding-left:.95rem;border-left:1px solid var(--rule)}
+ul.tree li{position:relative;padding:.16rem 0 .16rem .95rem;margin:0}
+ul.tree ul.tree>li::before{content:"";position:absolute;left:-.95rem;top:.72rem;
+  width:.82rem;border-top:1px solid var(--rule)}
+ul.tree ul.tree>li:last-child::after{content:"";position:absolute;left:-1.02rem;
+  top:.75rem;bottom:0;width:1px;background:var(--panel)}
+ul.tree summary{cursor:pointer;list-style:none;padding:.16rem 0;margin-left:-.95rem;
+  padding-left:.95rem;border-radius:3px}
+ul.tree summary::-webkit-details-marker{display:none}
+ul.tree summary::before{content:"▾";position:absolute;left:-.15rem;color:var(--muted);
+  font-size:.7rem;transition:transform .12s ease}
+ul.tree details:not([open])>summary::before{content:"▸"}
+ul.tree summary:hover{background:var(--accent-soft)}
+ul.tree summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.t-id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:650;
+  color:var(--accent);margin-right:.55rem;white-space:nowrap}
+.t-name{color:var(--ink);margin-right:.55rem}
+.t-badge{display:inline-block;font-size:.7rem;color:var(--muted);
+  border:1px solid var(--rule);border-radius:3px;padding:.02em .4em;
+  margin-right:.35rem;white-space:nowrap}
+li.t-branch>details>summary .t-id{font-size:.86rem;letter-spacing:.01em}
+/* --- colore del TESTO per stato: si legge la riga intera, non solo la chip --- */
+li.row-s-done>.t-name,li.row-s-done>details>summary .t-name{color:var(--done);
+  text-decoration:line-through;text-decoration-thickness:1px;opacity:.82}
+li.row-s-done>.t-id,li.row-s-done>details>summary .t-id{color:var(--done)}
+li.row-s-wip>.t-name,li.row-s-wip>details>summary .t-name{color:var(--wip);font-weight:560}
+li.row-s-wip>.t-id,li.row-s-wip>details>summary .t-id{color:var(--wip)}
+li.row-s-wip>details>summary{background:color-mix(in srgb,var(--wip) 9%,transparent);
+  border-left:2px solid var(--wip);margin-left:-1.15rem;padding-left:1.1rem}
+li.row-s-quar>.t-name,li.row-s-quar>details>summary .t-name{color:var(--muted);opacity:.72}
+li.row-s-cont>.t-name,li.row-s-cont>details>summary .t-name{color:var(--cont)}
+li.row-s-dsn>.t-name,li.row-s-dsn>details>summary .t-name{color:var(--dsn)}
+li.row-s-dsn>.t-id,li.row-s-dsn>details>summary .t-id{color:var(--dsn)}
+/* leaf with detail: closed by default, so the tree stays scannable
+   and the full row is a click away instead of a table to search */
+li.t-has-detail>details>summary::before{content:"›";font-size:.85rem}
+li.t-has-detail>details[open]>summary::before{content:"⌄";font-size:.7rem}
+li.t-has-detail>details[open]>summary{background:var(--accent-soft)}
+dl.t-detail{display:grid;grid-template-columns:auto 1fr;gap:.28rem .9rem;
+  margin:.45rem 0 .6rem .3rem;padding:.6rem .8rem;font-size:.78rem;
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+dl.t-detail dt{color:var(--muted);font-size:.7rem;text-transform:uppercase;
+  letter-spacing:.05em;font-weight:620;white-space:nowrap;padding-top:.06rem}
+dl.t-detail dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.wrap{padding:1.5rem 1rem 4rem}h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200.0001 281.99999" width="1200" height="282">
+  <!-- nWave wordmark (nWave-logo-tYW) — yellow n + white Wave, for dark backgrounds -->
+  <g transform="matrix(1.4449288,0,0,1.4449288,-451.84019,-521.62622)">
+    <path
+      d="m 452.34925,552.58492 q -15.46668,0 -25.60003,-10.13335 -10.13334,-10.13334 -10.13334,-26.40003 0,-8.00001 2.13333,-18.66669 2.13334,-10.93335 4.80001,-21.86669 2.93334,-10.93335 5.60001,-19.46669 2.93333,-8.80001 4,-12.80002 3.46667,-11.20001 2.93334,-16.53335 -0.53334,-5.60001 -3.73334,-7.46668 -3.2,-1.86667 -7.73334,-1.86667 -5.86668,0 -13.06669,4.80001 -7.2,4.8 -15.73335,18.13335 -2.66667,4.26668 -8.00001,13.86669 -5.33334,9.33334 -12.00001,21.60002 -6.40001,12.00002 -13.33335,25.33337 -6.93334,13.06668 -13.06668,25.33336 -6.13335,12.00002 -10.66668,21.06669 -2.93334,5.86668 -8.80001,6.40001 -5.86668,0.8 -10.66668,-2.66667 -4.53334,-3.73334 -4.26668,-10.13334 2.13334,-29.86671 6.40001,-60.00008 4.53334,-30.13337 11.73335,-60.00007 1.6,-6.13334 5.86667,-8.26668 4.53334,-2.13333 9.33335,-0.8 5.06667,1.33334 8.00001,5.33334 3.2,3.73334 1.86667,9.60001 -2.66667,11.46668 -5.33334,23.4667 -2.40001,11.73335 -4.53334,23.46669 8.26667,-15.46668 15.20002,-28.2667 7.20001,-12.80001 10.93334,-18.66669 9.86668,-15.46668 22.13336,-25.06669 12.53335,-9.60001 28.00004,-9.60001 15.73335,0 24.53336,8.53334 8.80001,8.26668 10.93335,21.60003 2.13333,13.33334 -2.40001,28.2667 -1.06666,3.73333 -3.73333,12.53335 -2.40001,8.53334 -5.06668,19.20002 -2.66667,10.40001 -4.8,19.73336 -1.86667,9.06667 -1.86667,13.86668 0,4.26667 1.6,8.00001 1.86667,3.46667 8.53334,3.46667 5.06668,0 11.20002,-2.93334 6.40001,-3.2 13.06668,-9.33334 4.53334,-4.26667 9.33335,-3.46667 4.8,0.8 8.00001,4.53334 3.46667,3.73333 3.73333,8.80001 0.53334,4.8 -4,8.80001 -9.06668,8.26667 -19.46669,13.60001 -10.13335,5.06668 -21.8667,5.06668 z"
+      fill="#fbcf09" aria-label="n" />
+    <path
+      fill="#ffffff"
+      d="m 491.73113,362.45678 h 29.19637 q 4.52157,0 7.49288,2.19618 3.1005,2.067 4.134,5.68425 L 564.3345,482.0844 q 1.16269,4.134 2.067,9.04313 1.0335,4.77993 1.93782,10.20581 1.0335,-5.42588 2.19618,-10.20581 1.29188,-4.90913 2.71294,-9.04313 l 36.68925,-111.74719 q 1.0335,-2.97131 4.00481,-5.42587 3.1005,-2.45456 7.49288,-2.45456 h 10.20581 q 4.52156,0 7.49288,2.19618 2.97131,2.067 4.134,5.68425 l 36.43087,111.74719 q 2.84213,8.268 4.90913,18.34463 0.90431,-5.03832 1.80862,-9.68907 1.0335,-4.65075 2.067,-8.65556 l 31.78013,-111.74719 q 0.90431,-3.22968 4.00481,-5.55506 3.1005,-2.32537 7.49287,-2.32537 h 27.25857 L 701.01488,549.2619 H 669.62232 L 628.79907,421.62465 q -0.77513,-2.45456 -1.67944,-5.29669 -0.77513,-2.84212 -1.55025,-6.07181 -0.77513,3.22969 -1.67944,6.07181 -0.77512,2.84213 -1.55025,5.29669 L 581.12888,549.2619 H 549.73632 Z M 868.7002,549.2619 h -14.33981 q -4.52156,0 -7.10531,-1.29187 -2.58375,-1.42107 -3.87563,-5.55507 l -2.84212,-9.43068 q -5.03832,4.52156 -9.94744,8.00962 -4.77994,3.35888 -9.94744,5.68425 -5.1675,2.32538 -10.98094,3.48806 -5.81343,1.16269 -12.91875,1.16269 -8.39718,0 -15.5025,-2.19619 -7.10531,-2.32537 -12.27281,-6.84693 -5.03831,-4.52157 -7.88044,-11.23932 -2.84212,-6.71775 -2.84212,-15.63168 0,-7.49288 3.87562,-14.72738 4.00482,-7.36369 13.17713,-13.17712 9.17231,-5.94263 24.41644,-9.81825 15.24412,-3.87563 37.85193,-4.39238 v -7.75125 q 0,-13.30631 -5.68425,-19.6365 -5.55506,-6.45937 -16.27762,-6.45937 -7.75125,0 -12.91875,1.80862 -5.1675,1.80863 -9.04313,4.134 -3.74643,2.19619 -6.97612,4.00481 -3.22969,1.80863 -7.10531,1.80863 -3.22969,0 -5.55507,-1.67944 -2.32537,-1.67944 -3.74643,-4.134 l -5.81344,-10.20581 q 22.86619,-20.92838 55.16306,-20.92838 11.62688,0 20.67,3.87563 9.17231,3.74644 15.5025,10.59337 6.33019,6.71775 9.55988,16.14844 3.35887,9.43069 3.35887,20.67 z m -62.01,-19.89487 q 4.90913,0 9.04313,-0.90432 4.134,-0.90431 7.75125,-2.71293 3.74643,-1.80863 7.10531,-4.39238 3.48806,-2.71294 6.97612,-6.33019 v -22.34943 q -13.95225,0.64593 -23.38293,2.45456 -9.3015,1.67944 -14.98575,4.39237 -5.68425,2.71294 -8.13882,6.33019 -2.32537,3.61725 -2.32537,7.88044 0,8.39719 4.90912,12.01444 5.03832,3.61725 13.04794,3.61725 z m 155.15439,19.89487 h -28.938 l -52.7085,-132.54637 h 26.48344 q 3.48806,0 5.81344,1.67943 2.45456,1.67944 3.35887,4.26319 l 25.57913,70.79475 q 2.19618,6.201 3.61725,12.14363 1.55025,5.94262 2.71293,11.88525 1.16269,-5.94263 2.58375,-11.88525 1.55025,-5.94263 3.87563,-12.14363 l 26.22506,-70.79475 q 0.90431,-2.58375 3.22969,-4.26319 2.32537,-1.67943 5.55506,-1.67943 h 25.19156 z M 1083.7976,414.64853 q 12.5312,0 22.9954,4.00481 10.5934,4.00481 18.2155,11.75606 7.622,7.62206 11.8852,18.86138 4.2632,11.11012 4.2632,25.44993 0,3.61725 -0.3876,6.07182 -0.2583,2.32537 -1.1627,3.74643 -0.7751,1.29188 -2.1961,1.93782 -1.4211,0.51675 -3.6173,0.51675 h -81.9049 q 1.4211,20.41162 10.981,29.9715 9.5598,9.55987 25.3207,9.55987 7.7513,0 13.3063,-1.80862 5.6843,-1.80863 9.8183,-4.00482 4.2632,-2.19618 7.3637,-4.00481 3.2297,-1.80862 6.201,-1.80862 1.9378,0 3.3588,0.77512 1.4211,0.77513 2.4546,2.19619 l 9.3015,11.62687 q -5.2967,6.201 -11.8852,10.46419 -6.5886,4.134 -13.8231,6.71775 -7.1053,2.45456 -14.5982,3.48806 -7.3637,1.0335 -14.3398,1.0335 -13.8231,0 -25.7083,-4.52156 -11.8853,-4.65075 -20.67,-13.56469 -8.7848,-9.04312 -13.8231,-22.22025 -5.0383,-13.30631 -5.0383,-30.74662 0,-13.56469 4.3924,-25.44994 4.3924,-12.01444 12.5312,-20.79919 8.268,-8.91393 20.024,-14.08143 11.8853,-5.1675 26.7418,-5.1675 z m 0.646,22.86618 q -13.9523,0 -21.8327,7.88044 -7.8804,7.88044 -10.0766,22.34944 h 59.943 q 0,-6.201 -1.6795,-11.62688 -1.6794,-5.55506 -5.1675,-9.68906 -3.488,-4.134 -8.7847,-6.45937 -5.2967,-2.45457 -12.402,-2.45457 z"
+      aria-label="Wave" />
+  </g>
+</svg>
+
+<h1>Architecture brief: story-6983-cards-in-a-folder</h1>
+
+<h2>Paradigm</h2>
+
+<p>object_oriented</p>
+
+<h2>Shared records</h2>
+
+<h3>Decisions</h3>
+
+<h4>D1</h4>
+
+<pre><code>The design is docs/feature/epic-6427-kanban-as-code/f5-repository-in-a-folder/design.md, accepted by the maintainer on 2027-01-01. Its choice is ADR-309, docs/product/architecture/adr-309-cards-in-a-folder-are-read-as-plain-files.md: Lighthouse reads the Markdown files as they lie in the folder, without git. ADR-309 is Accepted and stays the one record of it; no second ADR is written beside it.
+</code></pre>
+
+<h4>D2</h4>
+
+<pre><code>ICardFolderReader and its answer FolderAccess stand in TrackerIntegration/Application, not in Adapters as the design&#x27;s table says. AllowedCardFolders, an application service, asks the port whether a folder can be read, and TrackerIntegrationModuleBoundariesArchUnitTest lets no new Application type reach Adapters. CardFolderReader in Adapters/Connectors/KanbanAsCode implements it and is the only class that touches the disk. The port gives the Domain type CardFile, and the connector puts the list into CardRepositoryFiles, so both ways in meet before the card handling as designed.
+</code></pre>
+
+<h4>D3</h4>
+
+<pre><code>ICardFolderReader has two members. Task&lt;FolderAccess&gt; AccessTo(string folder, string allowedFolder, CancellationToken) says whether the folder can be read and whether a part below the allowed folder is a link. Task&lt;IReadOnlyList&lt;CardFile&gt;&gt; ReadAsync(string folder, CancellationToken) gives path and header of every Markdown file. FolderAccess is a sum type in one file: Readable, NotThere, NoRight, NotReached (the disk answers with an error), BehindALink with the path of the link.
+</code></pre>
+
+<h4>D4</h4>
+
+<pre><code>AllowedCardFolders has List, Add, Remove and Judge(folder). Add and Judge answer AllowedFolderVerdict, a sum type in one file: Allowed with the folder after `..` is worked out, or Refused with the sentence for the user. It owns the comparison of paths and every sentence about one folder. It is registered scoped beside the connector. The paths are compared by whole parts, and without regard to upper and lower case on Windows only.
+</code></pre>
+
+<h4>D5</h4>
+
+<pre><code>The constructor of KanbanAsCodeConnector becomes (ICardRepositoryReader repositories, ICardFolderReader folders, AllowedCardFolders allowedFolders, ICryptoService cryptoService). The way in of the connection, kanbanascode.folder, decides which reader is asked. Every read, also the check of a connection, the workflow picker and a refresh, asks AllowedCardFolders.Judge first.
+</code></pre>
+
+<h4>D6</h4>
+
+<pre><code>IAllowedFolders in OrganisationSetup/Contracts reads and stores the list as Task&lt;IReadOnlyList&lt;string&gt;&gt; Read() and Task Store(IReadOnlyList&lt;string&gt; folders). AllowedFolders in OrganisationSetup/Application keeps it as JSON in one row of AppSettings through the existing IAppSettingStore, under the new key AppSettingKeys.AllowedCardFolders. No migration.
+</code></pre>
+
+<h4>D7</h4>
+
+<pre><code>GraphQL, for System Admins only ([NeedsRight(RbacGuardRequirement.SystemAdmin)]): the query allowedCardFolders: [String!]!, and the mutations addAllowedCardFolder(folder: String!) and removeAllowedCardFolder(folder: String!). Both answer AllowedCardFoldersPayload with the list afterwards (folders) and refusal { message }. The classes are AllowedCardFoldersField, AllowedCardFolderChangeFields, AllowedCardFoldersPayload and AllowedCardFolderRefusal.
+</code></pre>
+
+<h4>D8</h4>
+
+<pre><code>AuthenticationMethodKeys.KanbanAsCodeFolder is kanbanascode.folder, with the display name Folder and one field: key Folder (CardRepositoryOptionNames.Folder), required, no secret, IsAddress. Without IsAddress an edit that leaves the fields out would remove the folder. The form shows it last in the choice Access, after the two https ways.
+</code></pre>
+
+<h4>D9</h4>
+
+<pre><code>In the Domain the branch becomes string?: null means a folder, empty means the default branch. With null, a branch named in `sources` is ignored instead of refused and the sentences say &#x27;in this folder&#x27; where they said the branch or the repository. `repo` in `sources` and a path that leaves the folder stay refused.
+</code></pre>
+
+<h4>D10</h4>
+
+<pre><code>The form stores one full path and takes it apart into the allowed folder and the rest. allowedFolderPath.ts does both and has its own tests. When two entries hold the path, the longer one is shown. A path with a drive letter or backslashes is a Windows path: it is put together with backslashes and compared without regard to case.
+</code></pre>
+
+<h4>D11</h4>
+
+<pre><code>useAllowedCardFolders stands in src/hooks, like useTrackersFillingEveryLevel, because files in src/components may not import from src/modules. The settings list and the two fields both use it. A change puts the answered list into the query cache, so both show the same.
+</code></pre>
+
+<h4>D12</h4>
+
+<pre><code>The two fields, AllowedFolderFields.tsx, are shown by ConnectionAuthSection.tsx and CreateConnectionWizard.tsx when the chosen way in has the field Folder. The list, AllowedFolders.tsx, stands below the connections in ConnectionsSettings.tsx, while the tracker is offered or the list has an entry. While neither is known to be true it shows nothing.
+</code></pre>
+
+<h4>D13</h4>
+
+<pre><code>ItemListManager gets one optional property for the words of its input, so that the input can say &#x27;Full path of a folder, for example /storage/repos&#x27; as in the confirmed sketch; today it can only say &#x27;New {title}&#x27;. Every other user of it stays as it is. It empties the input when an entry is added, also when the server refuses the folder; the message then names the folder.
+</code></pre>
+
+<h4>D14</h4>
+
+<pre><code>Tests: the oracle and every backend test run at the service port or below, with temporary folders; no web host and no container. Rows with links are skipped with a message where the system gives no right to make one. CreateConnectionWizard.test.tsx is not extended.
+</code></pre>
+
+<h4>D15</h4>
+
+<pre><code>No formal model and no model checker: a read keeps no state, and what a refresh keeps is modelled in F2 (docs/feature/epic-6427-kanban-as-code/f2-git-connector/models) and does not change. The rules F5-M1 to F5-M5 are proved by tests. The maintainer accepted the design with this reason.
+</code></pre>
+
+<h3>Constraints</h3>
+
+<h4>K1</h4>
+
+<pre><code>The tracker stays off in published builds (Preview:KanbanAsCode, D33): no docs page, screenshot, release note, website line or usage-data event in this slice.
+</code></pre>
+
+<h4>K2</h4>
+
+<pre><code>Lighthouse only reads. Nothing is written into the folder, and nothing is kept in memory between reads. Files are opened so that others can go on writing and deleting them.
+</code></pre>
+
+<h4>K3</h4>
+
+<pre><code>One read ends after 60 seconds, takes at most 1 MB of one file, and at most 200 MB by the count of F2 (ReadAllowance) for entries, paths and headers. A drive that hangs cannot be interrupted, so the read is given up after 60 seconds.
+</code></pre>
+
+<h4>K4</h4>
+
+<pre><code>Only a new entry is checked when it is added; removing asks nothing (D72). Spaces around the path and the quotes of Windows&#x27; &#x27;Copy as path&#x27; are dropped. An entry that is there already is not added twice.
+</code></pre>
+
+<h4>K5</h4>
+
+<pre><code>The sentences of the design&#x27;s table are confirmed word for word (D77), and so are the sketches and the name &#x27;Kanban as Code (Folder or git)&#x27; (D78). The way of reading over https keeps its own sentences.
+</code></pre>
+
+<h4>K6</h4>
+
+<pre><code>Everything works with the app alone: no setting, environment variable or file outside it is needed for a folder.
+</code></pre>
+
+<h4>K7</h4>
+
+<pre><code>Links need a right on Windows, and the kind of disk errors differs by system, so Windows, macOS and network drives are covered only by the CI of those systems and by nobody&#x27;s EXAMINE here.
+</code></pre>
+
+<h4>K8</h4>
+
+<pre><code>Every new name speaks of units and levels or of folders, never of Team or Portfolio. The Lighthouse-Clients get nothing.
+</code></pre>
+
+<h3>Reuse</h3>
+
+<p>None.</p>
+
+<h3>Impact</h3>
+
+<p>None.</p>
+
+<h3>Agreement</h3>
+
+<p>GraphQL schema: allowedCardFolders, addAllowedCardFolder, removeAllowedCardFolder</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFolderChangeFields.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>New fields only
+</code></pre>
+
+<p>GraphQL schema: allowedCardFolders, addAllowedCardFolder, removeAllowedCardFolder</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/folders/allowedCardFoldersOperations.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>The only consumer
+</code></pre>
+
+<p>Ways in and fields of a tracker</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodSchema.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>One more way in at the end
+</code></pre>
+
+<p>Ways in and fields of a tracker</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.tsx</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Shows two fields for Folder
+</code></pre>
+
+<p>Ways in and fields of a tracker</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ConnectionAuthSection.tsx</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Shows two fields for Folder
+</code></pre>
+
+<p>Ways in and fields of a tracker</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/API/WorkTrackingSystemConnectionsController.cs</p>
+
+<p>Consumer</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>REST lists the ways in from the same schema, without a list of its own
+</code></pre>
+
+<p>Name of the tracker</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/WorkTrackingSystemFactory.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>Kanban as Code (Folder or git)
+</code></pre>
+
+<p>Name of the tracker</p>
+
+<p>Lighthouse.Frontend/src/models/WorkTracking/nameOfTracker.ts</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>The same name
+</code></pre>
+
+<p>Name of the tracker</p>
+
+<p>Scripts/examine/card-repositories-show.py</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>Finds the button by this name
+</code></pre>
+
+<p>AppSettings row of the allowed folders</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AllowedFolders.cs</p>
+
+<p>Producer</p>
+
+<p>Migrated</p>
+
+<pre><code>A new key. An older version does not know it and leaves it alone
+</code></pre>
+
+<p>IAllowedFolders</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AllowedCardFolders.cs</p>
+
+<p>Consumer</p>
+
+<p>Migrated</p>
+
+<pre><code>The only consumer in another context
+</code></pre>
+
+<h3>Not applicable</h3>
+
+<p>None.</p>
+
+<h3>Boundaries</h3>
+
+<pre><code>The GraphQL fields for the allowed folders, ConnectionCheck and ConnectionChanges for the connection, ConnectionBoards for the workflow picker, and the unit refresh
+</code></pre>
+
+<h4>Driven ports</h4>
+
+<pre><code>ICardFolderReader: a folder to whether it can be read, and to path and header of its Markdown files
+</code></pre>
+
+<pre><code>IAllowedFolders: the stored list
+</code></pre>
+
+<pre><code>ICardRepositoryReader: https, unchanged
+</code></pre>
+
+<pre><code>Adapters reach Application, Contracts and Domain of Tracker integration. Application reaches no adapter. Tracker integration reaches Organisation set-up through Contracts only. Domain/Cards reaches the kernel and the base library only
+</code></pre>
+
+<h4>Failures</h4>
+
+<h5>B1</h5>
+
+<pre><code>The entry is not a full path
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>Enter the full path of the folder, for example /storage/repos.
+</code></pre>
+
+<h5>B2</h5>
+
+<pre><code>The folder is not there
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>There is no folder &#x27;…&#x27;. If Lighthouse runs in Docker, enter the path inside the container.
+</code></pre>
+
+<h5>B3</h5>
+
+<pre><code>Lighthouse has no right to read the folder
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>Lighthouse has no right to read the folder &#x27;…&#x27;.
+</code></pre>
+
+<h5>B4</h5>
+
+<pre><code>The disk answers with an error, or a folder below cannot be listed
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>The folder &#x27;…&#x27; could not be read. Check that its drive is connected. The stored items stay.
+</code></pre>
+
+<h5>B5</h5>
+
+<pre><code>The folder is in no allowed folder, or no longer
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>Lighthouse may not read the folder &#x27;…&#x27;. A System Admin can allow it under Settings › System › Connections. The stored items stay.
+</code></pre>
+
+<h5>B6</h5>
+
+<pre><code>A part below the allowed folder, down to the chosen one, is a link or a junction
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>The folder &#x27;…&#x27; is a link. Allow the folder it leads to instead.
+</code></pre>
+
+<h5>B7</h5>
+
+<pre><code>No workflow file, or the file a unit names is not there
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>No workflow file found in this folder. / There is no file … in this folder. The stored items stay.
+</code></pre>
+
+<h5>B8</h5>
+
+<pre><code>The read lasts longer than 60 seconds or needs more than 200 MB
+</code></pre>
+
+<p>Refusal</p>
+
+<pre><code>Reading the folder took too long / needs too much memory, so Lighthouse stopped. Choose the folder that holds only the cards.
+</code></pre>
+
+<h5>B9</h5>
+
+<pre><code>One file cannot be opened, is a link, is too large or has a broken header
+</code></pre>
+
+<p>Indeterminate</p>
+
+<pre><code>It is reported as a card that cannot be read, and its item stays
+</code></pre>
+
+<h5>B10</h5>
+
+<pre><code>The list of allowed folders cannot be loaded
+</code></pre>
+
+<p>Retry</p>
+
+<pre><code>Could not load the allowed folders. with Retry, in the settings and in the form
+</code></pre>
+
+<h3>Observations</h3>
+
+<pre><code>The items of a unit after a refresh from a folder
+</code></pre>
+
+<p>items with state, dates and parent, as from https</p>
+
+<pre><code>Whether the files came from a folder or over https
+</code></pre>
+
+<pre><code>The answer to a check, an entry or a refresh that fails
+</code></pre>
+
+<p>one sentence</p>
+
+<pre><code>Which error the disk gave, beyond the kinds of the table
+</code></pre>
+
+<pre><code>The files of the folder before and after
+</code></pre>
+
+<p>paths, bytes and times of change</p>
+
+<pre><code>That a file was opened
+</code></pre>
+
+<h3>Equality</h3>
+
+<p>None.</p>
+
+<h3>Constructors</h3>
+
+<p>None.</p>
+
+<h3>Laws</h3>
+
+<h4>L1</h4>
+
+<pre><code>No file outside the allowed folders is read (F5-M1)
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>AllowedCardFolders</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>the entry itself and a folder below it
+</code></pre>
+
+<pre><code>/repos-old beside /repos
+</code></pre>
+
+<pre><code>`..` that leaves the entry, and `..` that stays in it
+</code></pre>
+
+<pre><code>upper and lower case, different on Linux and the same on Windows
+</code></pre>
+
+<pre><code>a link below the entry, on the way to the chosen folder
+</code></pre>
+
+<pre><code>the entry itself is a link, which is allowed
+</code></pre>
+
+<pre><code>a linked folder and a linked .md below the chosen folder
+</code></pre>
+
+<pre><code>The kinds of path are few and each has its own row; the disk rows need real files
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L2</h4>
+
+<pre><code>The same files give the same cards from a folder as over https (F5-M2)
+</code></pre>
+
+<p>Refinement</p>
+
+<p>Adapter</p>
+
+<p>KanbanAsCodeConnector</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>one set of files read both ways, with a branch named in `sources`, an unreadable card, a hidden file and a card number used twice
+</code></pre>
+
+<pre><code>Both ways meet before the card handling, so one rich set shows it
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L3</h4>
+
+<pre><code>What cannot be read never looks like a deleted card, except a file that is really not there (F5-M3)
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>CardFolderReader</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>a file held by another program
+</code></pre>
+
+<pre><code>a linked .md
+</code></pre>
+
+<pre><code>a file over 1 MB
+</code></pre>
+
+<pre><code>a file gone between listing and reading counts as not there
+</code></pre>
+
+<pre><code>a folder below that cannot be listed ends the read
+</code></pre>
+
+<pre><code>Each way a file can fail is one row
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L4</h4>
+
+<pre><code>Nothing in the folder changes (F5-M4)
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Adapter</p>
+
+<p>CardFolderReader</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>the folder compared before and after a check, the picker and a refresh
+</code></pre>
+
+<pre><code>One comparison covers every file
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L5</h4>
+
+<pre><code>An edit without fields never removes the folder (F5-M5)
+</code></pre>
+
+<p>Invariant</p>
+
+<p>Application</p>
+
+<p>AuthenticationMethodSchema</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>rename a connection with a folder through the API without its fields
+</code></pre>
+
+<pre><code>One row beside the other trackers&#x27; addresses
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h4>L6</h4>
+
+<pre><code>A path taken apart and put together again is the same path
+</code></pre>
+
+<p>RoundTrip</p>
+
+<p>Application</p>
+
+<p>allowedFolderPath</p>
+
+<h5>Treatment</h5>
+
+<p>Finite</p>
+
+<h6>Cases</h6>
+
+<pre><code>the entry itself
+</code></pre>
+
+<pre><code>a path inside it
+</code></pre>
+
+<pre><code>two entries that both hold it
+</code></pre>
+
+<pre><code>a Windows path
+</code></pre>
+
+<pre><code>a path no entry holds
+</code></pre>
+
+<pre><code>an entry that is a root
+</code></pre>
+
+<pre><code>A small function with few kinds of path
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Refuted</h3>
+
+<p>None.</p>
+
+<h3>Claims</h3>
+
+<h4>C1</h4>
+
+<pre><code>A folder that is not allowed is never read
+</code></pre>
+
+<pre><code>A wrong path shows headers of files nobody meant to show
+</code></pre>
+
+<p>AllowedCardFolders</p>
+
+<pre><code>the stored path of a connection and the stored list
+</code></pre>
+
+<p>AllowedCardFolders.Judge</p>
+
+<p>KanbanAsCodeConnector</p>
+
+<pre><code>The check and the refresh answer the sentence for a folder that is not allowed
+</code></pre>
+
+<pre><code>A System Admin can allow any folder; a folder swapped for a link between the check and the read is not seen
+</code></pre>
+
+<h3>States</h3>
+
+<p>Admitted</p>
+
+<pre><code>A connection whose folder is no longer allowed: its refresh fails and its items stay
+</code></pre>
+
+<p>AllowedCardFolders</p>
+
+<p>Admitted</p>
+
+<pre><code>A refresh in the middle of a git pull misses cards; they come back at the next one (ADR-309)
+</code></pre>
+
+<p>CardFolderReader</p>
+
+<p>Excluded</p>
+
+<pre><code>A list entry that is not a full path, or twice in the list
+</code></pre>
+
+<p>AllowedCardFolders</p>
+
+<p>Unknown</p>
+
+<pre><code>Network drives, macOS and Windows junctions beyond what CI runs
+</code></pre>
+
+<p>CardFolderReader</p>
+
+<h3>Models</h3>
+
+<p>None.</p>
+
+<h3>Closure</h3>
+
+<pre><code>Files outside the allowed folders
+</code></pre>
+
+<p>Safety</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Every read goes through AllowedCardFolders.Judge, and links below are not followed. Argued on paper and proved by tests in the slice; no checker was run, because a read keeps no state
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>A unit shows the cards of a folder
+</code></pre>
+
+<p>Inhabitation</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>Entry in the list -&gt; connection with the field Folder -&gt; workflow file -&gt; refresh; each step has a producer in this slice
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>From the settings page to the items of a unit
+</code></pre>
+
+<p>PublicReachability</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>AllowedFolders.tsx -&gt; addAllowedCardFolder -&gt; AllowedCardFolders -&gt; IAllowedFolders; form -&gt; ConnectionChanges; refresh -&gt; LeafItemDownload -&gt; KanbanAsCodeConnector -&gt; ICardFolderReader
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<pre><code>A read ends
+</code></pre>
+
+<p>Liveness</p>
+
+<p>Pass</p>
+
+<p>DesignedNotBuilt</p>
+
+<pre><code>No liveness model. The read has one limit of 60 seconds from the clock of the process and is given up when it passes, also when the drive does not answer
+</code></pre>
+
+<h5>Evidence</h5>
+
+<p>None.</p>
+
+<h3>Risks</h3>
+
+<h4>Y1</h4>
+
+<p>Stressor</p>
+
+<pre><code>The drive is not connected
+</code></pre>
+
+<pre><code>The stored items
+</code></pre>
+
+<pre><code>The refresh fails with the reason
+</code></pre>
+
+<pre><code>Items removed
+</code></pre>
+
+<pre><code>The numbers get old and nothing says how old
+</code></pre>
+
+<p>CardFolderReader</p>
+
+<h4>Y2</h4>
+
+<p>Stressor</p>
+
+<pre><code>The drive hangs
+</code></pre>
+
+<pre><code>Other refreshes and the web pages
+</code></pre>
+
+<pre><code>This read is given up after 60 seconds
+</code></pre>
+
+<pre><code>A refresh that never ends
+</code></pre>
+
+<pre><code>One thread waits until the drive answers
+</code></pre>
+
+<p>CardFolderReader</p>
+
+<h4>Y3</h4>
+
+<p>Stressor</p>
+
+<pre><code>Two admins change the list at the same moment
+</code></pre>
+
+<pre><code>Every stored folder is one somebody allowed
+</code></pre>
+
+<pre><code>The change of one of them is lost and he sees it in the list he gets back
+</code></pre>
+
+<pre><code>A broken list
+</code></pre>
+
+<pre><code>One row without a version; a folder is allowed again by hand
+</code></pre>
+
+<p>AllowedFolders</p>
+
+<h4>Y4</h4>
+
+<p>Bypass</p>
+
+<pre><code>A folder becomes a link after the check
+</code></pre>
+
+<pre><code>Nothing written
+</code></pre>
+
+<pre><code>Headers of Markdown files behind it are read once
+</code></pre>
+
+<pre><code>A folder read for good without a check
+</code></pre>
+
+<pre><code>The next read checks again
+</code></pre>
+
+<p>CardFolderReader</p>
+
+<h4>Y5</h4>
+
+<p>Bypass</p>
+
+<pre><code>Sign-in is off, so everybody is System Admin
+</code></pre>
+
+<pre><code>The list keeps mistakes away
+</code></pre>
+
+<pre><code>Anybody allows a folder
+</code></pre>
+
+<pre><code>A claim that the list protects the server
+</code></pre>
+
+<pre><code>As the design says, only headers of Markdown files beside a workflow file are shown
+</code></pre>
+
+<p>AllowedCardFolders</p>
+
+<h3>Architectural tests</h3>
+
+<h4>T1</h4>
+
+<pre><code>The Application of Tracker integration reaches no adapter, and the module reaches Organisation set-up through Contracts only
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>T2</h4>
+
+<pre><code>Every type of Tracker integration is named, and the new reader stands in the folder of its tracker
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationConnectorsLayoutArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~TrackerIntegrationConnectorsLayoutArchUnitTest|FullyQualifiedName~TrackerIntegrationMembershipArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h4>T3</h4>
+
+<pre><code>IAllowedFolders is published by Organisation set-up and stands in its Contracts, and only listed fields name the rights of Access
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~OrganisationSetupPublishesItsContractsArchUnitTest|FullyQualifiedName~ContextContracts|FullyQualifiedName~OrganisationSetupModuleBoundariesArchUnitTest|FullyQualifiedName~AccessModuleBoundariesArchUnitTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h3>Contract tests</h3>
+
+<h4>T4</h4>
+
+<pre><code>The committed schema, from which the frontend&#x27;s types are made, is the schema the code builds
+</code></pre>
+
+<p>GraphQL schema</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFolderChangeFields.cs</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<pre><code>The two texts are equal
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~CommittedGraphQlSchemaTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+</code></pre>
+
+<h2>Slices</h2>
+
+<h3>S1</h3>
+
+<h4>Targets</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ICardFolderReader.cs</p>
+
+<p>Create</p>
+
+<pre><code>Port: is the folder readable, and its Markdown files
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/FolderAccess.cs</p>
+
+<p>Create</p>
+
+<pre><code>The answer whether a folder can be read, one sum type
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AllowedCardFolders.cs</p>
+
+<p>Create</p>
+
+<pre><code>List, add, remove, and whether a folder is allowed
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AllowedFolderVerdict.cs</p>
+
+<p>Create</p>
+
+<pre><code>Allowed or refused with the sentence, one sum type
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReader.cs</p>
+
+<p>Create</p>
+
+<pre><code>The only class that touches the disk
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFoldersField.cs</p>
+
+<p>Create</p>
+
+<pre><code>The query
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFolderChangeFields.cs</p>
+
+<p>Create</p>
+
+<pre><code>Add and remove
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFoldersPayload.cs</p>
+
+<p>Create</p>
+
+<pre><code>The list after a change, or the refusal
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFolderRefusal.cs</p>
+
+<p>Create</p>
+
+<pre><code>The sentence
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IAllowedFolders.cs</p>
+
+<p>Create</p>
+
+<pre><code>Reads and stores the list
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AllowedFolders.cs</p>
+
+<p>Create</p>
+
+<pre><code>One JSON row in AppSettings
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/AppSettingKeys.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The key of that row
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registration
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnector.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Picks the reader by the way in
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeReadException.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The sentences about a folder
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryReaderRegistration.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers the folder reader
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodKeys.cs</p>
+
+<p>Extend</p>
+
+<pre><code>kanbanascode.folder
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodSchema.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The way in Folder with its field as the address
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/WorkTrackingSystemFactory.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The name of the tracker and the option Folder
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/CardRepositoryOptionNames.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The option name Folder
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFile.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The branch can be absent
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFiles.cs</p>
+
+<p>Extend</p>
+
+<pre><code>The branch can be absent; the sentences for a folder
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardSources.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Without a branch, a named one is ignored
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs</p>
+
+<p>Extend</p>
+
+<pre><code>Registers AllowedCardFolders and the GraphQL fields
+</code></pre>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Extend</p>
+
+<pre><code>Rewritten from the code
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/connections/folders/allowedCardFoldersOperations.ts</p>
+
+<p>Create</p>
+
+<pre><code>The query and the two changes
+</code></pre>
+
+<p>Lighthouse.Frontend/src/modules/connections/ConnectionsApi.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Three operations
+</code></pre>
+
+<p>Lighthouse.Frontend/src/hooks/useAllowedCardFolders.ts</p>
+
+<p>Create</p>
+
+<pre><code>The list with loading, failed and ready, and the two changes
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/allowedFolderPath.ts</p>
+
+<p>Create</p>
+
+<pre><code>Takes a path apart and puts it together
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The two fields and their states
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ConnectionAuthSection.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Shows the two fields for Folder
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Shows the two fields for Folder
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.tsx</p>
+
+<p>Create</p>
+
+<pre><code>The list with its states and messages
+</code></pre>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/ConnectionsSettings.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Shows the list below the connections
+</code></pre>
+
+<p>Lighthouse.Frontend/src/components/Common/ItemListManager/ItemListManager.tsx</p>
+
+<p>Extend</p>
+
+<pre><code>Optional words for the input, as in the sketch
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/WorkTracking/nameOfTracker.ts</p>
+
+<p>Extend</p>
+
+<pre><code>Kanban as Code (Folder or git)
+</code></pre>
+
+<p>Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The key of the way in
+</code></pre>
+
+<p>Lighthouse.EndToEndTests/tests/models/settings/WorkTrackingSystems/WorkTrackingSystemCreateWizard.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The two fields, for the examine command
+</code></pre>
+
+<p>Lighthouse.EndToEndTests/tests/models/settings/WorkTrackingSystems/WorkTrackingSystemEditPage.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The two fields, for the examine command
+</code></pre>
+
+<p>Lighthouse.EndToEndTests/tests/models/settings/WorkTrackingSystems/SystemConnectionsPage.ts</p>
+
+<p>Extend</p>
+
+<pre><code>The list of allowed folders, for the examine command
+</code></pre>
+
+<p>Scripts/examine/card-repositories-show.py</p>
+
+<p>Extend</p>
+
+<pre><code>The new name of the tracker, and topics for a folder
+</code></pre>
+
+<p>Scripts/examine/graphql-connections-screen.mjs</p>
+
+<p>Extend</p>
+
+<pre><code>The steps of those topics on the screen
+</code></pre>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md</p>
+
+<p>Extend</p>
+
+<pre><code>Card folder on disk and Allowed folder in the glossary
+</code></pre>
+
+<p>ARCHITECTURE.md</p>
+
+<p>Extend</p>
+
+<pre><code>Section 4 names the folder
+</code></pre>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AUnitShowsTheCardsOfAFolderTest.cs</p>
+
+<h4>Verification</h4>
+
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~Acceptance.KanbanAsCode|FullyQualifiedName~AllowedCardFoldersTest|FullyQualifiedName~CardFolderReaderTest|FullyQualifiedName~AllowedFoldersTest|FullyQualifiedName~Connectors.KanbanAsCode|FullyQualifiedName~Domain.Cards|FullyQualifiedName~AuthenticationMethodSchemaTest|FullyQualifiedName~WorkTrackingSystemFactoryTest|FullyQualifiedName~WorkTrackingSystemConnectionDtoTest|FullyQualifiedName~CreatingCheckingAndEditingConnectionsOverGraphQlTest|FullyQualifiedName~WhatARefreshKeepsTest|FullyQualifiedName~WhatALevelAboveKeepsTest|FullyQualifiedName~CommittedGraphQlSchemaTest)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+dotnet test Lighthouse.Backend/Lighthouse.Backend.Tests --filter &quot;(FullyQualifiedName~TrackerIntegrationModuleBoundariesArchUnitTest|FullyQualifiedName~TrackerIntegrationConnectorsLayoutArchUnitTest|FullyQualifiedName~TrackerIntegrationMembershipArchUnitTest|FullyQualifiedName~TrackerIntegrationApplicationLayoutArchUnitTest|FullyQualifiedName~AccessModuleBoundariesArchUnitTest|FullyQualifiedName~OrganisationSetupModuleBoundariesArchUnitTest|FullyQualifiedName~OrganisationSetupPublishesItsContractsArchUnitTest|FullyQualifiedName~ContextContracts)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+pnpm --dir Lighthouse.Frontend test src/components/Common/Connection src/components/Common/ItemListManager src/components/Common/ConnectionMapping src/pages/Settings/Connections src/pages/Connections src/modules/connections src/models/WorkTracking src/layerBoundaries.enforcement.test.ts
+pnpm --dir Lighthouse.Frontend build
+</code></pre>
+
+<h4>Supports</h4>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/AllowedCardFoldersTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReaderTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/OrganisationSetup/Application/AllowedFoldersTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/CardRepositoriesAtThePortTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnectorTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/WorkflowFileTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/WorkflowFilesTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/AuthenticationMethodSchemaTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/WorkTrackingSystemFactoryTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkTrackingSystemConnectionDtoTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatARefreshKeepsTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatALevelAboveKeepsTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembership.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationConnectorsLayoutArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/allowedFolderPath.test.ts</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.folder.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/folders/allowedCardFoldersOperations.test.ts</p>
+
+<p>Lighthouse.Frontend/src/models/WorkTracking/nameOfTracker.test.ts</p>
+
+<p>Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.authenticationMethodKeys.test.ts</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ConnectionMapping/connectionMappingWords.test.ts</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/kanbanAsCodeConnection.test.tsx</p>
+
+<p>Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts</p>
+
+<p>None.</p>
+
+<p>None.</p>
+
+<h4>Public oracle</h4>
+
+<pre><code>With the tracker offered and a temporary folder that has no git: a System Admin adds the folder through the GraphQL change, creates a connection with the way in Folder and a path inside it, asks for its workflow files and lets a unit read one and refresh. Then change, add and delete a card file without a commit and refresh after each. Read one set of files from the folder and over https, with a branch named in `sources`. Enter a path that is not full, missing, without the right to read, behind a link below the entry, outside with `..`, and beside the entry with the same beginning. Then, each followed by a refresh: take the folder away, take the right away, put a link in its place, and remove it from the list. Ask for the list and change it as somebody who is no System Admin.
+</code></pre>
+
+<pre><code>The written-out items with state and dates, and after each change the items as the files are now. The same items from the folder and over https. Each path that cannot be used is refused with its confirmed sentence, in the check, when it is added and at a refresh, and after a failed refresh the stored items are the same. No item comes from a linked file or a file outside. The folder has the same files with the same bytes afterwards. A rename without fields keeps the folder. Who is no System Admin is refused and the list stays.
+</code></pre>
+
+<pre><code>An item from a file outside the allowed folder or behind a link; /repos-old read because /repos is allowed; an item that disappears because its file could not be opened or the folder was gone; a changed file that shows only after a commit; a branch in `sources` that refuses a folder; a general message in place of the confirmed one; a changed or new file in the folder; a folder lost by a rename.
+</code></pre>
+
+<h5>Promises</h5>
+
+<p>P1</p>
+
+<p>P2</p>
+
+<p>P3</p>
+
+<p>P4</p>
+
+<p>P5</p>
+
+<p>P6</p>
+
+<h4>Prefactoring</h4>
+
+<p>None.</p>
+
+<h4>Records</h4>
+
+<h5>Decisions</h5>
+
+<p>None.</p>
+
+<h5>Constraints</h5>
+
+<p>None.</p>
+
+<h5>Reuse</h5>
+
+<p>CardHeaderReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardHeaderReader.cs:13</p>
+
+<p>Reuse</p>
+
+<pre><code>Reads the header of a file, wherever it came from
+</code></pre>
+
+<p>RepositoryFile</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RepositoryFile.cs:6</p>
+
+<p>Reuse</p>
+
+<pre><code>The text of one file, or why it has none
+</code></pre>
+
+<p>CardRepositoryFiles</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryFiles.cs:6</p>
+
+<p>Reuse</p>
+
+<pre><code>Both readers end in it
+</code></pre>
+
+<p>ReadAllowance</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/ReadAllowance.cs:9</p>
+
+<p>Reuse</p>
+
+<pre><code>Counts the 200 MB
+</code></pre>
+
+<p>CardRepositoryReadSettings</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryReadSettings.cs:8</p>
+
+<p>Reuse</p>
+
+<pre><code>Holds the 60 seconds and the 200 MB
+</code></pre>
+
+<p>IAppSettingStore</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IAppSettingStore.cs:5</p>
+
+<p>Reuse</p>
+
+<pre><code>Keeps the row of the list
+</code></pre>
+
+<p>WorkflowFiles</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFiles.cs:7</p>
+
+<p>Extend</p>
+
+<pre><code>The same rules, with a branch that can be absent
+</code></pre>
+
+<p>WorkflowFile</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFile.cs:10</p>
+
+<p>Extend</p>
+
+<pre><code>The same rules, with a branch that can be absent
+</code></pre>
+
+<p>CardSources</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardSources.cs:4</p>
+
+<p>Extend</p>
+
+<pre><code>Without a branch, a named one is ignored
+</code></pre>
+
+<p>KanbanAsCodeConnector</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnector.cs:15</p>
+
+<p>Extend</p>
+
+<pre><code>One tracker, one connector
+</code></pre>
+
+<p>ItemListManager</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ItemListManager/ItemListManager.tsx:29</p>
+
+<p>Extend</p>
+
+<pre><code>Chips and an input are there; only its words are fixed
+</code></pre>
+
+<p>CouldNotLoad</p>
+
+<p>Lighthouse.Frontend/src/components/Common/CouldNotLoad/CouldNotLoad.tsx:14</p>
+
+<p>Reuse</p>
+
+<pre><code>The failure look with Retry
+</code></pre>
+
+<p>connectionsTabPath</p>
+
+<p>Lighthouse.Frontend/src/models/Settings/settingsAreas.ts:242</p>
+
+<p>Reuse</p>
+
+<pre><code>Where Manage allowed folders leads
+</code></pre>
+
+<p>ICardFolderReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ICardFolderReader.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>ICardRepositoryReader takes an address, a token and a branch, which a folder has not, and stands in Adapters, where Application may not reach
+</code></pre>
+
+<p>CardFolderReader</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReader.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>GitCardRepositoryReader speaks the protocol of git; no class reads a folder of cards from disk
+</code></pre>
+
+<p>AllowedCardFolders</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AllowedCardFolders.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Nothing decides today which folder of the machine may be read
+</code></pre>
+
+<p>IAllowedFolders</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IAllowedFolders.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>IAppSettingService is about refresh settings and has many readers; a small contract of its own keeps the list with its one reader
+</code></pre>
+
+<p>AllowedCardFolderChangeFields</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFolderChangeFields.cs</p>
+
+<p>CreateNew</p>
+
+<pre><code>Follows the pattern of DeleteConnectionField, whose payload holds another answer
+</code></pre>
+
+<p>AllowedFolderFields</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.tsx</p>
+
+<p>CreateNew</p>
+
+<pre><code>The form builds one text box for each field today, and here one field is shown as two
+</code></pre>
+
+<h5>Impact</h5>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/ICardFolderReader.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Port: is the folder readable, and its Markdown files
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/FolderAccess.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The answer whether a folder can be read, one sum type
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AllowedCardFolders.cs</p>
+
+<p>Changed</p>
+
+<pre><code>List, add, remove, and whether a folder is allowed
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AllowedFolderVerdict.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Allowed or refused with the sentence, one sum type
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardFolderReader.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The only class that touches the disk
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFoldersField.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The query
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFolderChangeFields.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Add and remove
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFoldersPayload.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The list after a change, or the refusal
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/GraphQl/AllowedCardFolderRefusal.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The sentence
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Contracts/IAllowedFolders.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Reads and stores the list
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/AllowedFolders.cs</p>
+
+<p>Changed</p>
+
+<pre><code>One JSON row in AppSettings
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Domain/AppSettingKeys.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The key of that row
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/OrganisationSetupModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registration
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnector.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Picks the reader by the way in
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeReadException.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The sentences about a folder
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/CardRepositoryReaderRegistration.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers the folder reader
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodKeys.cs</p>
+
+<p>Changed</p>
+
+<pre><code>kanbanascode.folder
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/AuthenticationMethodSchema.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The way in Folder with its field as the address
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Application/WorkTrackingSystemFactory.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The name of the tracker and the option Folder
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Contracts/CardRepositoryOptionNames.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The option name Folder
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFile.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The branch can be absent
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/WorkflowFiles.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The branch can be absent; the sentences for a folder
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Domain/Cards/CardSources.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Without a branch, a named one is ignored
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/TrackerIntegrationModule.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Registers AllowedCardFolders and the GraphQL fields
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Frontend/schema.graphql</p>
+
+<p>Changed</p>
+
+<pre><code>Rewritten from the code
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/folders/allowedCardFoldersOperations.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The query and the two changes
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/modules/connections/ConnectionsApi.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Three operations
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/hooks/useAllowedCardFolders.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The list with loading, failed and ready, and the two changes
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/allowedFolderPath.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Takes a path apart and puts it together
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/AllowedFolderFields.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The two fields and their states
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ConnectionAuthSection.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Shows the two fields for Folder
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/CreateConnectionWizard.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Shows the two fields for Folder
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/AllowedFolders.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The list with its states and messages
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/ConnectionsSettings.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Shows the list below the connections
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ItemListManager/ItemListManager.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>Optional words for the input, as in the sketch
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/models/WorkTracking/nameOfTracker.ts</p>
+
+<p>Changed</p>
+
+<pre><code>Kanban as Code (Folder or git)
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The key of the way in
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.EndToEndTests/tests/models/settings/WorkTrackingSystems/WorkTrackingSystemCreateWizard.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The two fields, for the examine command
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.EndToEndTests/tests/models/settings/WorkTrackingSystems/WorkTrackingSystemEditPage.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The two fields, for the examine command
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.EndToEndTests/tests/models/settings/WorkTrackingSystems/SystemConnectionsPage.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The list of allowed folders, for the examine command
+</code></pre>
+
+<p>source</p>
+
+<p>Scripts/examine/card-repositories-show.py</p>
+
+<p>Changed</p>
+
+<pre><code>The new name of the tracker, and topics for a folder
+</code></pre>
+
+<p>source</p>
+
+<p>Scripts/examine/graphql-connections-screen.mjs</p>
+
+<p>Changed</p>
+
+<pre><code>The steps of those topics on the screen
+</code></pre>
+
+<p>documentation</p>
+
+<p>docs/product/architecture/adr-270-bounded-contexts-context-map-and-module-layout.md</p>
+
+<p>Changed</p>
+
+<pre><code>Card folder on disk and Allowed folder in the glossary
+</code></pre>
+
+<p>documentation</p>
+
+<p>ARCHITECTURE.md</p>
+
+<p>Changed</p>
+
+<pre><code>Section 4 names the folder
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/CardRepositoriesAtThePortTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>TheWayIn picks the only way without a token, and now there are two; it also registers the allowed folders
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AHiddenTrackerTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Lists the ways in, which are three now; one row picks the only way without a token
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/KanbanAsCodeConnectorTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/WorkflowFileTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Domain/Cards/WorkflowFilesTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/AuthenticationMethodSchemaTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Application/WorkTrackingSystemFactoryTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/DTO/WorkTrackingSystemConnectionDtoTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ConnectionsOverGraphQl/CreatingCheckingAndEditingConnectionsOverGraphQlTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>A row: an edit without fields keeps the folder
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatARefreshKeepsTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/WorkItems/Application/WhatALevelAboveKeepsTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationConnectorsLayoutArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/AccessModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>Lists the fields that name a right of Access; the design does not mention it
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupModuleBoundariesArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupPublishesItsContractsArchUnitTest.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/ContextContractsMembership.cs</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/models/WorkTracking/nameOfTracker.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/models/WorkTracking/WorkTrackingSystemConnection.authenticationMethodKeys.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/components/Common/ConnectionMapping/connectionMappingWords.test.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Connections/Edit/kanbanAsCodeConnection.test.tsx</p>
+
+<p>Changed</p>
+
+<pre><code>The new name, way in, type or constructor argument
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/tests/MockApiServiceProvider.ts</p>
+
+<p>Changed</p>
+
+<pre><code>The mock of the connections port gets the three operations
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AConnectionToACardRepositoryTest.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Uses the kit, and the https sentences stay
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/GraphQl/CommittedGraphQlSchemaTest.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Compares a file that is rewritten; its own text stays
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationModuleBoundariesArchUnitTest.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Its lists of allowed edges must not grow
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/TrackerIntegrationApplicationLayoutArchUnitTest.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Names the connector ports only
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Architecture/OrganisationSetupMembership.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Names the types that were moved; IAppSettingStore is not in it either
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/tests/mockConnectionList.ts</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Built on the mock in MockApiServiceProvider.ts
+</code></pre>
+
+<p>test</p>
+
+<p>Lighthouse.Frontend/src/pages/Settings/Connections/ConnectionsSettings.list.test.tsx</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>The mock offers no tracker and has no folder, so the list is not shown
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/ModifyConnectionSettings.tsx</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Hands the fields to ConnectionAuthSection
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Frontend/src/components/Common/Connection/connectionFormRules.ts</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Words, stages and placeholders go by tracker and field and fit the folder
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Application/IAppSettingStore.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Find, add, update and save a row are there
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/OrganisationSetup/Adapters/Startup/AppSettingSeeder.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Removes only listed keys and numbers; the new row has neither
+</code></pre>
+
+<p>source</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitCardRepositoryReader.cs</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>Reading over https does not change
+</code></pre>
+
+<p>contract</p>
+
+<p>Lighthouse.Backend/openapi/v1.json</p>
+
+<p>UnchangedCompatible</p>
+
+<pre><code>No REST shape changes
+</code></pre>
+
+<h5>Agreement</h5>
+
+<p>None.</p>
+
+<h5>Not applicable</h5>
+
+<p>prefactoring</p>
+
+<pre><code>Judged per file. Each backend file the slice extends (KanbanAsCodeConnector.cs, KanbanAsCodeReadException.cs, CardRepositoryReaderRegistration.cs, AuthenticationMethodKeys.cs, AuthenticationMethodSchema.cs, WorkTrackingSystemFactory.cs, CardRepositoryOptionNames.cs, WorkflowFile.cs, WorkflowFiles.cs, CardSources.cs, AppSettingKeys.cs and the two module files) holds one top-level type and already has a place for the addition, so nothing moves. The new files FolderAccess.cs and AllowedFolderVerdict.cs hold the variants of one sum type. ConnectionsApi.ts holds a port with its one implementation and stays, as the boundary check names that file. WorkTrackingSystemConnection.ts holds several types and is not split: about every screen imports it, and one more key does not get easier. ConnectionAuthSection.tsx, CreateConnectionWizard.tsx, ConnectionsSettings.tsx, ItemListManager.tsx and nameOfTracker.ts hold one component or function with its own properties; the new fields are a component of their own, so nothing in them has to move first.
+</code></pre>
+
+<h5>Boundaries</h5>
+
+<p>None.</p>
+
+<h5>Observations</h5>
+
+<p>None.</p>
+
+<h5>Equality</h5>
+
+<p>None.</p>
+
+<h5>Constructors</h5>
+
+<p>None.</p>
+
+<h5>Laws</h5>
+
+<p>None.</p>
+
+<h5>Refuted</h5>
+
+<p>None.</p>
+
+<h5>Claims</h5>
+
+<p>None.</p>
+
+<h5>States</h5>
+
+<p>None.</p>
+
+<h5>Models</h5>
+
+<p>None.</p>
+
+<h5>Closure</h5>
+
+<p>None.</p>
+
+<h5>Risks</h5>
+
+<p>None.</p>
+
+<h5>Architectural tests</h5>
+
+<p>None.</p>
+
+<h5>Contract tests</h5>
+
+<p>None.</p>
+
+<h2>ADRs</h2>
+
+<p>None.</p>
+
+</body></html>
