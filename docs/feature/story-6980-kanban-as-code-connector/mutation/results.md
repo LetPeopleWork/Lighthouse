@@ -121,3 +121,17 @@ No mutant survived on a line that S3 or the repository fix wrote, so no test was
 
 - **Older code outside this slice:** the same lines as under S2 in both downloads and in `RefreshFindingsReporter` 65, and `CommitDownload` 34 as under S5.
 - **Frontend, the result is the same:** a missing date, a missing row and an empty list give no sentence and no label either way (lines 125, 142 and 148).
+
+## Fixes after the whole-Story review (2027-01-01, on 4f3ab8786)
+
+| Module | Score | Mutants | Killed | Survived | No coverage | Time |
+|---|---|---|---|---|---|---|
+| Tracker integration (`KanbanAsCodeConnector`, `OfferedTrackers`) | **94.1 %** | 34 | 32 | 0 | 2 | 5 min with the build |
+
+Config: `stryker.6980-dependencies.backend.json`. It runs the scenarios for cards too. They kill what the runs under S1 and S2 could not reach in this file.
+
+No mutant survived on a line that the fixes wrote, so no test was added.
+
+### Accepted
+
+- **Cannot be reached:** the two "no answer is written for" lines, as under S2.
