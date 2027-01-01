@@ -126,7 +126,7 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                         complete.Push((position, new PackedObject((Kind)kind, Content(size))));
                         break;
                     case ChangesByPosition:
-                        Wait(waitingForAPosition, position - Distance(), position, size);
+                        Wait(waitingForAPosition, EarlierPosition(position), position, size);
                         break;
                     case ChangesById:
                         Wait(waitingForAnId, NextId(), position, size);
@@ -167,19 +167,27 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                 return (kind, size);
             }
 
-            // Git adds one for every further byte, so that no distance can be written in two ways. A distance that is too long to be a
-            // number comes out wrong and leads to no object, like any other wrong one.
-            private long Distance()
+            // The server chooses this number. Only one that lies between the first object and this one is taken, because numbers made to
+            // collide in the list of those that wait would make every further one slower.
+            private long EarlierPosition(long position)
+            {
+                const int FirstObject = 12;
+                var distance = DistanceUpTo(position - FirstObject);
+                return distance > 0 ? position - distance : throw KanbanAsCodeReadException.NotUnderstood();
+            }
+
+            // Git adds one for every further byte, so that no distance can be written in two ways.
+            private long DistanceUpTo(long longest)
             {
                 var next = NextByte();
                 long distance = next & 0x7f;
-                while (next >= 0x80)
+                while (next >= 0x80 && distance <= longest)
                 {
                     next = NextByte();
                     distance = ((distance + 1) << 7) | (long)(next & 0x7f);
                 }
 
-                return distance;
+                return distance <= longest ? distance : throw KanbanAsCodeReadException.NotUnderstood();
             }
 
             // An object does not say where it ends. The decoder does, and it checks the content while it unpacks.

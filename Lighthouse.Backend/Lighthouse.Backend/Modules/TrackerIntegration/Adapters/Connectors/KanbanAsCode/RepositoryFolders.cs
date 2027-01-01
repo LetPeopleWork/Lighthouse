@@ -1,12 +1,14 @@
+using System.Buffers;
 using System.Text;
+using System.Text.Unicode;
 using Lighthouse.Backend.Modules.TrackerIntegration.Domain.Cards;
 
 namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.KanbanAsCode
 {
     /// <summary>
     /// Walks the folders of a commit and names its Markdown files. A small answer can describe a huge number of files, when a
-    /// folder holds another one under many names, or when names are long and folders deep. So every entry and every path is
-    /// counted before anything is made of it.
+    /// folder holds another one under many names, or when names are long and folders deep. So every entry is counted with all its
+    /// bytes each time it is walked over, and every path before it is put together.
     /// </summary>
     internal static class RepositoryFolders
     {
@@ -31,7 +33,9 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                 while (!entries.IsEmpty)
                 {
                     allowance.TakeOneThing();
+                    var before = entries.Length;
                     var entry = NextEntry(ref entries, objects.Format);
+                    allowance.Take(before - entries.Length);
                     if (entry.Kind == EntryKind.Folder)
                     {
                         folders.Push((PathOf(folder.Path, entry.Name, "/", allowance), entry.Id));
@@ -96,8 +100,40 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
 
         private static string PathOf(string folder, ReadOnlySpan<byte> name, string end, ReadAllowance allowance)
         {
-            allowance.TakeAPath(folder.Length + Encoding.UTF8.GetCharCount(name) + end.Length);
-            return string.Concat(folder, Encoding.UTF8.GetString(name), end);
+            const int LongestWayToWriteAByte = 4;
+            var isPlain = Utf8.IsValid(name) && !name.Contains((byte)'\\');
+            allowance.TakeAPath(folder.Length + (isPlain ? Encoding.UTF8.GetCharCount(name) : name.Length * LongestWayToWriteAByte) + end.Length);
+            return string.Concat(folder, isPlain ? Encoding.UTF8.GetString(name) : AsGitWritesIt(name), end);
+        }
+
+        // For git a name is only bytes. Bytes that are no text become a backslash and an octal number, and a backslash becomes two,
+        // so two names that differ never look the same.
+        private static string AsGitWritesIt(ReadOnlySpan<byte> name)
+        {
+            var text = new StringBuilder();
+            while (!name.IsEmpty)
+            {
+                var isText = Rune.DecodeFromUtf8(name, out var sign, out var length) == OperationStatus.Done;
+                if (!isText)
+                {
+                    foreach (var one in name[..length])
+                    {
+                        text.Append('\\').Append(Convert.ToString(one, toBase: 8));
+                    }
+                }
+                else if (sign.Value == '\\')
+                {
+                    text.Append(@"\\");
+                }
+                else
+                {
+                    text.Append(sign);
+                }
+
+                name = name[length..];
+            }
+
+            return text.ToString();
         }
 
         private readonly ref struct Entry(EntryKind kind, ReadOnlySpan<byte> name, ObjectId id)

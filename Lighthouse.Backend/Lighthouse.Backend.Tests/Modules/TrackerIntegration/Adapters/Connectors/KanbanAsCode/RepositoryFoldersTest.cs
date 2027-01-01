@@ -58,6 +58,27 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             Assert.That(made.MarkdownFilesBelow(root, MuchMoreThanNeeded), Is.EquivalentTo(new Dictionary<string, ObjectId> { ["a.md"] = new(card), ["b.md"] = new(card) }));
         }
 
+        [Test]
+        public void NamesThatAreNotUtf8_StayDifferentAndAreWrittenTheWayGitShowsThem()
+        {
+            var made = new Made();
+            var folder = made.Add(PackWriter.Folder,
+            [
+                .. "100644 Gr"u8, 0xe4, 0xdf, .. "e.md\0"u8, .. TheCard,
+                .. "100644 Gr"u8, 0xf6, 0xdf, .. "e.md\0"u8, .. TheCard,
+                .. "100644 Gr\\344\\337e.md\0"u8, .. TheWorkflow,
+                .. "100644 Größe.md\0"u8, .. TheCard,
+            ]);
+
+            Assert.That(made.MarkdownFilesBelow(folder, MuchMoreThanNeeded), Is.EquivalentTo(new Dictionary<string, ObjectId>
+            {
+                [@"Gr\344\337e.md"] = new(TheCard),
+                [@"Gr\366\337e.md"] = new(TheCard),
+                [@"Gr\\344\\337e.md"] = new(TheWorkflow),
+                ["Größe.md"] = new(TheCard),
+            }));
+        }
+
         private static IEnumerable<TestCaseData> FoldersGitWouldNotMake()
         {
             yield return Row("An entry without an end", "100644 a.md"u8.ToArray());
@@ -123,10 +144,12 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             var cards = made.Folder((AFile, "1.md", TheCard), (AFile, "notes.txt", SomethingElse));
             var root = made.Folder((AFolder, "a", cards), (AFolder, "b", cards), (AnotherRepository, "other", SomethingElse));
             const int Entries = 7 * 200;
+            var bytesOfTheRoot = (2 * ("40000 a".Length + 21)) + "160000 other".Length + 21;
+            var bytesOfTheCards = "100644 1.md".Length + 21 + "100644 notes.txt".Length + 21;
             const int TwoFolders = 2 * (200 + (2 * 2));
             const int TwoFiles = 2 * (200 + (2 * 6));
 
-            Refusals.AssertItTakesExactly(Entries + TwoFolders + TwoFiles, allowance => made.MarkdownFilesOf(made.CommitOf(root), allowance));
+            Refusals.AssertItTakesExactly(Entries + bytesOfTheRoot + (2 * bytesOfTheCards) + TwoFolders + TwoFiles, allowance => made.MarkdownFilesOf(made.CommitOf(root), allowance));
         }
 
         [Test]
@@ -140,6 +163,16 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             }
 
             Refusals.AssertTooLarge(MuchMoreThanNeeded, () => made.MarkdownFilesBelow(folder, MuchMoreThanNeeded));
+        }
+
+        [Test]
+        public void ALongName_IsCountedEachTimeItIsWalkedOver_AlsoWhenItIsNoMarkdownFile()
+        {
+            var made = new Made();
+            var folder = made.Folder((AFile, new string('x', 10_000), SomethingElse));
+            var root = made.Folder([.. Enumerable.Range(0, 200).Select(number => (AFolder, $"{number}", folder))]);
+
+            Refusals.AssertTooLarge(MuchMoreThanNeeded, () => made.MarkdownFilesBelow(root, MuchMoreThanNeeded));
         }
 
         [Test]

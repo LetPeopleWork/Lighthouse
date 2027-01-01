@@ -56,9 +56,11 @@ namespace Lighthouse.Backend.Modules.TrackerIntegration.Adapters.Connectors.Kanb
                 var line = mistake.Start.Line + 1;
                 return new CardHeader.Unreadable(mistake is HeaderMistakeException ? $"{mistake.Message} in line {line}" : $"the header is not valid YAML, see line {line}");
             }
-            catch (InvalidOperationException)
+#pragma warning disable CA1031 // One file with a strange header must not end the read of all the others.
+            catch (Exception)
+#pragma warning restore CA1031
             {
-                // The library ends this way, and without a line, when a [ is never closed.
+                // The library does not turn each of its failures into one of YAML, and these come without a line.
                 return new CardHeader.Unreadable("the header is not valid YAML");
             }
         }

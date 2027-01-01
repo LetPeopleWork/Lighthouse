@@ -61,6 +61,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             yield return Row("Changes to themselves", writer => writer.AddChangesAt(distance: 0, changes).Pack());
             yield return Row("Changes to something that begins elsewhere", writer => writer.Add(PackWriter.File, content).AddChangesAt(distance: 3, changes).Pack());
             yield return Row("Changes to something before the first object", writer => writer.AddChangesAt(distance: 5_000, changes).Pack());
+            yield return Row("Changes to something so far away that the number no longer fits", writer => writer.Add(PackWriter.File, content).AddChangesAt(writer.Position - PackWriter.FirstPosition + (Int128.One << 64), changes).Pack());
             yield return Row("Changes to an object that is not there", writer => writer.AddChangesTo(new byte[20], changes).Pack());
             yield return Row("A kind git does not have", writer => writer.Add(kind: 5, content).Pack());
             yield return Row("The kind 0", writer => writer.Add(kind: 0, content).Pack());
@@ -78,6 +79,16 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         public void WhatGitWouldNotSend_IsRefused(byte[] answer)
         {
             Refusals.AssertNotUnderstood(() => Unpack(answer, MuchMoreThanAnyMadePack));
+        }
+
+        [Test]
+        public async Task AFileWhoseContentIsCut_EndsTheReadInsteadOfWaitingForMore()
+        {
+            var whole = new PackWriter(ObjectFormat.Sha1).Add(PackWriter.File, [1, 2, 3, 4, 5, 6, 7, 8, 9]).Pack();
+            var cut = PackWriter.Sealed(ObjectFormat.Sha1, whole[..^(ObjectFormat.Sha1.IdLength + 6)]);
+
+            // A read that goes on for ever would otherwise stop the whole test run.
+            await Task.Run(() => Refusals.AssertNotUnderstood(() => Unpack(cut, MuchMoreThanAnyMadePack))).WaitAsync(TimeSpan.FromSeconds(30));
         }
 
         [Test]

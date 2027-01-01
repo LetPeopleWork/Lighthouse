@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
 
         public PackWriter Add(int kind, byte[] content, long? announced = null) => Write(kind, announced ?? content.Length, [], content);
 
-        public PackWriter AddChangesAt(long distance, byte[] changes) => Write(BuildsOnAPosition, changes.Length, Distance(distance), changes);
+        public PackWriter AddChangesAt(Int128 distance, byte[] changes) => Write(BuildsOnAPosition, changes.Length, Distance(distance), changes);
 
         public PackWriter AddChangesTo(byte[] id, byte[] changes) => Write(BuildsOnAnId, changes.Length, id, changes);
 
@@ -126,13 +126,13 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
         }
 
         // Git counts a distance so that no number can be written in two ways.
-        private static byte[] Distance(long value)
+        private static byte[] Distance(Int128 value)
         {
-            List<byte> bytes = [(byte)(value & 127)];
+            List<byte> bytes = [(byte)(int)(value & 127)];
             while ((value >>= 7) > 0)
             {
                 value--;
-                bytes.Insert(0, (byte)(value | 0x80));
+                bytes.Insert(0, (byte)(int)((value & 127) | 0x80));
             }
 
             return [.. bytes];

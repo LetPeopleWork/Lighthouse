@@ -34,6 +34,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             yield return new TestCaseData("id: &a LH1-1\ntitle: &a A", "an anchor is there twice in line 3");
             yield return new TestCaseData("id: LH1-1\ntitle: !secret A", "a value has a tag of its own in line 3");
             yield return new TestCaseData("id: LH1-1\ntitle: !!binary QQ==", "a value has a tag of its own in line 3");
+            yield return new TestCaseData("!!a[?", "the header is not valid YAML");
             yield return new TestCaseData("id: LH1-1\n--- { title: A }", "a second document starts in line 3");
             yield return new TestCaseData("id: LH1-1\n? [a, b]\n: c", "the name of a field is not a text in line 3");
         }
