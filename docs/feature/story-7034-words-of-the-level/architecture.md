@@ -278,6 +278,18 @@ Extend
 
 None.
 
+Lighthouse\.Frontend\/src\/hooks\/useLevelItemWords\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliverySelectionTabRow\.tsx
+
+Extend
+
+None.
+
 Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryWordsOfTheLevel\.test\.tsx
 
 #### Verification
@@ -290,6 +302,24 @@ pnpm --dir Lighthouse.Frontend test src/unitWords.enforcement.test.ts src/models
 #### Supports
 
 Lighthouse\.Frontend\/src\/tests\/unitWordsRule\.test\.ts
+
+\.claude\/commands\/mutation\-testing\.md
+
+\.claude\/scripts\/check\-stryker\-frontend\-config\.py
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryCreateModal\.neverAGuess\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryCreateModal\.sourceValidation\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliveryDialogTestKit\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliverySourceTabFixture\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/DeliverySourceTab\.preview\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/Components\/DeliveryGrid\/useDeliveryItemWords\.test\.ts
+
+Lighthouse\.Frontend\/src\/tests\/unitWordsRuleForms\.test\.ts
 
 None.
 
@@ -705,6 +735,42 @@ Extend
 
 None.
 
+Lighthouse\.Backend\/openapi\/v1\.json
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/ConnectionChoiceStep\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateWizardShell\.tsx
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/hooks\/useLicenseRestrictions\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/refreshHistoryUnits\.ts
+
+Extend
+
+None.
+
+Lighthouse\.Frontend\/src\/utils\/capitalised\.ts
+
+Extend
+
+None.
+
 Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitWordsOfTheLevel\.test\.tsx
 
 #### Verification
@@ -719,6 +785,48 @@ dotnet test Lighthouse.Backend/Lighthouse.sln --filter "(FullyQualifiedName~Upda
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/UpdateTaskLevelTest\.cs
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/UpdateControllerTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Platform\/UpdateQueue\/UpdateTaskNamingTest\.cs
+
+Lighthouse\.EndToEndTests\/tests\/models\/features\/FeaturesPage\.ts
+
+Lighthouse\.Frontend\/src\/components\/App\/Header\/TaskManager\/ActivitySection\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/App\/Header\/TaskManagerIcon\.cancelAll\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/App\/Header\/TaskManagerIcon\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/CreateWizards\/CreateWizardShell\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/FeatureListDataGrid\/FeatureMoveMenu\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/ProjectSettings\/ModifyUpperUnitSettings\.sizeNote\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/WorkItemTypes\/WorkItemTypesComponent\.mapping\.test\.tsx
+
+Lighthouse\.Frontend\/src\/hooks\/useLevelWords\.test\.tsx
+
+Lighthouse\.Frontend\/src\/hooks\/useScopedAccess\.test\.ts
+
+Lighthouse\.Frontend\/src\/levelNumberPlaces\.enforcement\.test\.ts
+
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/BulkResult\.levelWords\.test\.tsx
+
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/NoPdfDialog\.test\.tsx
+
+Lighthouse\.Frontend\/src\/modules\/reports\/unit\/ReportList\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/PortfolioDetailAccessTab\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDetail\.itemsWord\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Portfolios\/Detail\/UpperUnitDetail\.settingsTab\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/SystemInfo\/RefreshHistorySection\.levelNames\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Teams\/Detail\/TeamDetailAccessTab\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Units\/Detail\/UpperUnitFeatureList\.anyLevel\.test\.tsx
 
 None.
 
@@ -972,6 +1080,12 @@ Extend
 
 None.
 
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/useSelectionActions\.tsx
+
+Extend
+
+None.
+
 Lighthouse\.Frontend\/src\/pages\/Overview\/TextsAboutEveryLevel\.test\.tsx
 
 #### Verification
@@ -982,7 +1096,33 @@ pnpm --dir Lighthouse.Frontend test src/pages/Overview/TextsAboutEveryLevel.test
 
 #### Supports
 
-None.
+Lighthouse\.Frontend\/src\/components\/App\/Header\/Header\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/App\/Header\/UpdateAllButton\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/OnboardingStepper\/OnboardingStepper\.licenseCheck\.test\.tsx
+
+Lighthouse\.Frontend\/src\/components\/Common\/OnboardingStepper\/OnboardingStepper\.test\.tsx
+
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/OwnerStep\.test\.tsx
+
+Lighthouse\.Frontend\/src\/modules\/reports\/all\/pickLimit\.test\.ts
+
+Lighthouse\.Frontend\/src\/pages\/Overview\/OverviewDashboard\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/DatabaseManagement\/DatabaseManagementSettingsBetweenRestores\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/DatabaseManagement\/DatabaseManagementSettings\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/DemoData\/DemoDataSettings\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsAdminOnAll\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsEveryoneSignedIn\.test\.tsx
+
+Lighthouse\.Frontend\/src\/pages\/Settings\/Rbac\/RbacSettingsViewerOnAll\.test\.tsx
+
+Lighthouse\.Frontend\/src\/tests\/MockApiServiceProvider\.ts
 
 None.
 
@@ -1542,6 +1682,22 @@ Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionAdditionalFi
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/ConnectionWriteBack\.test\.tsx
 
 Lighthouse\.Frontend\/src\/pages\/Settings\/Organization\/CopyMappingDialog\.test\.tsx
+
+ARCHITECTURE\.md
+
+docs\/product\/architecture\/brief\.md
+
+Lighthouse\.EndToEndTests\/tests\/models\/auth\/rbac\/RbacSettingsPage\.ts
+
+Lighthouse\.EndToEndTests\/tests\/models\/settings\/DatabaseManagement\/DatabaseManagementPage\.ts
+
+\.nwave\/examine\.json
+
+Scripts\/examine\/build\-examine\-commands
+
+Scripts\/examine\/words\-of\-levels\-screen\.mjs
+
+Scripts\/examine\/words\-of\-levels\-show\.py
 
 None.
 
