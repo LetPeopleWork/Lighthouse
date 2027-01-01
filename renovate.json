@@ -46,6 +46,13 @@
       "automerge": false
     },
     {
+      "description": "A new Ruby version only works once the gems of the docs site support it, and the docs site is built only after a merge, so no required check sees it fail. A maintainer merges it.",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["ruby"],
+      "matchUpdateTypes": ["major", "minor"],
+      "automerge": false
+    },
+    {
       "description": "A chart value change also needs chart/README.md regenerated with helm-docs and a new chart version, and the chart workflow is not a required check, so a maintainer takes these by hand.",
       "matchManagers": ["helm-values"],
       "automerge": false
