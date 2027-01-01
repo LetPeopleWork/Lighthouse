@@ -33,6 +33,14 @@ export class BoardWizard<T> extends BaseWizard<T> {
 		);
 	}
 
+	get dialog(): Locator {
+		return this.page.getByRole("dialog", { name: `Select ${this.type}` });
+	}
+
+	get retryButton(): Locator {
+		return this.dialog.getByRole("button", { name: "Retry", exact: true });
+	}
+
 	get confirmButton(): Locator {
 		return this.page.getByRole("button", { name: "Confirm" });
 	}

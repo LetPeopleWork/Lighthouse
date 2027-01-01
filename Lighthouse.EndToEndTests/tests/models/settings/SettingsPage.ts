@@ -9,6 +9,7 @@ import { CalendarPage } from "./Organization/CalendarPage";
 import { ConnectionMappingPage } from "./Organization/ConnectionMappingPage";
 import { RefreshAndOrderingPage } from "./Organization/RefreshAndOrderingPage";
 import { StructureAndTermsPage } from "./Organization/StructureAndTermsPage";
+import { RefreshHistoryPage } from "./SystemInfo/RefreshHistoryPage";
 import { SystemInfoPage } from "./SystemInfo/SystemInfoPage";
 import { SystemConnectionsPage } from "./WorkTrackingSystems/SystemConnectionsPage";
 
@@ -81,6 +82,13 @@ export class SettingsPage {
 		await this.openTab("system", "system-info-tab");
 
 		return new SystemInfoPage(this.page);
+	}
+
+	/** How the refreshes of each unit went, and what they could not read. */
+	async goToRefreshHistory(): Promise<RefreshHistoryPage> {
+		await this.openTab("system", "refresh-history-tab");
+
+		return new RefreshHistoryPage(this.page);
 	}
 
 	async goToDatabaseManagement(): Promise<DatabaseManagementPage> {

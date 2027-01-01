@@ -5,10 +5,10 @@ import { CsvUploadWizard } from "./CsvUploadWizard";
 
 export abstract class BaseSettingsPage<T> {
 	// Most wizards are named "Select <system> <what>", so the button follows from the two arguments.
-	// ServiceNow's is named after the ServiceNow feature it reads instead — see the
-	// `servicenow.board` entry in DataRetrievalWizardRegistry.
+	// The others are named after what they read, as in DataRetrievalWizardRegistry.
 	private static readonly wizardButtonNames: Record<string, string> = {
 		ServiceNow: "Select Visual Task Board",
+		"Kanban as Code": "Select Workflow",
 	};
 
 	page: Page;
@@ -26,12 +26,12 @@ export abstract class BaseSettingsPage<T> {
 
 	async selectWizard(
 		workTrackingSystemType: string,
-		wizardType?: "Board" | "Team",
+		wizardType?: "Board" | "Team" | "Workflow",
 	): Promise<BoardWizard<T>>;
 
 	async selectWizard(
 		workTrackingSystemType: string,
-		wizardType: "Board" | "Team" | "File" = "Board",
+		wizardType: "Board" | "Team" | "Workflow" | "File" = "Board",
 	): Promise<BaseWizard<T>> {
 		const buttonName =
 			BaseSettingsPage.wizardButtonNames[workTrackingSystemType] ??

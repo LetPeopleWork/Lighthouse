@@ -90,11 +90,32 @@ export class WorkTrackingSystemCreateWizard {
 		return new LighthousePage(this.page).goToOverview();
 	}
 
+	/** How to sign in. A card repository can be open to everyone, so its form calls this choice "Access". */
+	get signInChoice(): Locator {
+		return this.page.getByRole("combobox", {
+			name: /^(Authentication Method|Access)$/,
+		});
+	}
+
+	async offeredSignIns(): Promise<string[]> {
+		await this.signInChoice.click();
+		const names = await this.page.getByRole("option").allInnerTexts();
+		await this.page.keyboard.press("Escape");
+		return names;
+	}
+
 	async selectAuthenticationMethod(displayName: string): Promise<void> {
-		await this.page
-			.getByRole("combobox", { name: "Authentication Method" })
-			.click();
+		await this.signInChoice.click();
 		const listbox = this.page.getByRole("listbox");
 		await listbox.getByRole("option", { name: displayName }).click();
+	}
+
+	/** The trackers the first step offers, once the server has named them. */
+	async offeredTypes(): Promise<string[]> {
+		const types = this.page.getByRole("button", {
+			name: /^New .+ Connection$/,
+		});
+		await types.first().waitFor();
+		return types.allInnerTexts();
 	}
 }
