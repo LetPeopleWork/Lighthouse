@@ -1286,7 +1286,7 @@ dotnet test Lighthouse.Backend/Lighthouse.sln --filter &quot;(FullyQualifiedName
 
 <h4>Verification</h4>
 
-<pre><code>dotnet test Lighthouse.Backend/Lighthouse.sln --filter &quot;(FullyQualifiedName~RefusalsNameNoUnitTest|FullyQualifiedName~ConnectionInUseRefusalTest|FullyQualifiedName~TeamsControllerTest|FullyQualifiedName~ReportsControllerTest|FullyQualifiedName~RefinementSettingsValidatorTest|FullyQualifiedName~ForecastFilter|FullyQualifiedName~ConnectionListAndDeletionOverGraphQlTest|FullyQualifiedName~ThroughputIsAValueOfItsOwnArchUnitTest|FullyQualifiedName~ServiceNowTeamQueryVerdict|FullyQualifiedName~ServiceNowBoardVerdict)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
+<pre><code>dotnet test Lighthouse.Backend/Lighthouse.sln --filter &quot;(FullyQualifiedName~RefusalsNameNoUnitTest|FullyQualifiedName~JiraBoardQueryAssemblyTest|FullyQualifiedName~RefinementVotesControllerTest|FullyQualifiedName~BacktestAndRealityCheckOverGraphQlTest|FullyQualifiedName~ManualAndNewItemForecastsOverGraphQlTest|FullyQualifiedName~JiraOriginalNamesRefusedListTest|FullyQualifiedName~BackgroundServices.Update.TeamUpdaterTest|FullyQualifiedName~UpperUnitUpdaterTest|FullyQualifiedName~ConnectionInUseRefusalTest|FullyQualifiedName~TeamsControllerTest|FullyQualifiedName~ReportsControllerTest|FullyQualifiedName~RefinementSettingsValidatorTest|FullyQualifiedName~ForecastFilter|FullyQualifiedName~ConnectionListAndDeletionOverGraphQlTest|FullyQualifiedName~ThroughputIsAValueOfItsOwnArchUnitTest|FullyQualifiedName~ServiceNowTeamQueryVerdict|FullyQualifiedName~ServiceNowBoardVerdict)&amp;TestCategory!=JiraIntegration&amp;TestCategory!=LinearIntegration&amp;TestCategory!=AdoIntegration&amp;TestCategory!=ServiceNowIntegration&amp;TestCategory!=GithubIntegration&quot;
 </code></pre>
 
 <h4>Supports</h4>
@@ -1314,6 +1314,14 @@ dotnet test Lighthouse.Backend/Lighthouse.sln --filter &quot;(FullyQualifiedName
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/TeamUpdaterTest.cs</p>
 
 <p>Lighthouse.Backend/Lighthouse.Backend.Tests/Services/Implementation/BackgroundServices/Update/UpperUnitUpdaterTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/Jira/JiraBoardQueryAssemblyTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/API/RefinementVotesControllerTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/BacktestAndRealityCheckOverGraphQlTest.cs</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/ForecastingOverGraphQl/ManualAndNewItemForecastsOverGraphQlTest.cs</p>
 
 <p>None.</p>
 

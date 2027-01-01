@@ -68,7 +68,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
             + "14/7 6,5,3,2 within | 30/7 6,5,3,2 within | 45/7 7,6,4,3 within | 60/7 9,7,6,4 within | 90/7 10,8,7,5 within | "
             + "14/14 13,11,9,7 within | 30/14 14,12,10,8 within | 45/14 18,16,14,11 within | 60/14 20,18,16,13 over | 90/14 21,19,17,15 over | "
             + "14/28 29,26,23,20 within | 30/28 41,38,35,32 over | 45/28 47,44,40,37 over | 60/28 49,46,43,39 over | 90/28 44,42,38,35 over | "
-            + "14/56 102,98,94,90 over | 30/56 102,98,94,90 over | 45/56 100,97,93,88 over | 60/56 90,86,81,77 over | 90/56 76,71,67,62 within; filter true (Excluded 4 work items via team forecast filter)";
+            + "14/56 102,98,94,90 over | 30/56 102,98,94,90 over | 45/56 100,97,93,88 over | 60/56 90,86,81,77 over | 90/56 76,71,67,62 within; filter true (Excluded 4 items via the forecast filter)";
 
         private const string TheCheckWithoutTheFilter =
             "SOME_WINDOWS_SOUND OUTSIDE tested sound [14] of 20/20 [50 NEVER_HELD 0, 70 SOMETIMES_HELD 3, 85 SOMETIMES_HELD 7, 95 SOMETIMES_HELD 9] SUFFICIENT; over,within; finished [5,13,29,75]; "
@@ -77,7 +77,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
             + "14/28 31,28,25,22 within | 30/28 45,41,38,34 over | 45/28 50,47,43,40 over | 60/28 52,49,46,43 over | 90/28 48,45,42,37 over | "
             + "14/56 105,101,97,92 over | 30/56 107,103,99,94 over | 45/56 106,102,98,94 over | 60/56 95,90,86,81 over | 90/56 82,77,72,67 within; filter false ()";
 
-        private const string TheBacktestWithTheFilter = "counts [50: 29, 70: 26, 85: 24, 95: 20] finished 21 filter true (Excluded 4 work items via team forecast filter)";
+        private const string TheBacktestWithTheFilter = "counts [50: 29, 70: 26, 85: 24, 95: 20] finished 21 filter true (Excluded 4 items via the forecast filter)";
 
         private const string TheBacktestWithoutTheFilter = "counts [50: 31, 70: 28, 85: 25, 95: 22] finished 23 filter false ()";
 
@@ -118,7 +118,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
 
             var answer = await WhenAsked(Alex, Question(unit, Backtest));
 
-            ThenTheBacktestIs("counts [50: 1, 70: 0, 85: 0, 95: 0] finished 2 filter true (Excluded 4 work items via team forecast filter)", answer, unit, Dates("2026-09-10", "2026-09-30", "2026-08-01", "2026-09-09", null));
+            ThenTheBacktestIs("counts [50: 1, 70: 0, 85: 0, 95: 0] finished 2 filter true (Excluded 4 items via the forecast filter)", answer, unit, Dates("2026-09-10", "2026-09-30", "2026-08-01", "2026-09-09", null));
         }
 
         [TestCase("2026-09-18", "2026-10-02", "2026-08-01", "2026-09-17", null, null, TestName = "{m}(A start exactly 14 days ago is accepted)")]

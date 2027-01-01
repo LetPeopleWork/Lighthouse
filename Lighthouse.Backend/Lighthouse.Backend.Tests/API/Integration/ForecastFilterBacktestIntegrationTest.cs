@@ -70,7 +70,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         public void Backtest_PremiumTenantTeamWithFilterApplyOverrideTrue_RunsAgainstFilteredHistoricalThroughput()
         {
             StubBlackoutAwareThroughput(ThroughputFilterMode.ApplyFilter);
-            StubForecastStatus(ThroughputFilterMode.ApplyFilter, filterApplied: true, excludedSummary: "Excluded 3 work items via team forecast filter");
+            StubForecastStatus(ThroughputFilterMode.ApplyFilter, filterApplied: true, excludedSummary: "Excluded 3 items via the forecast filter");
 
             RunBacktest(applyFilterOverride: true);
 
@@ -83,7 +83,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         public void Backtest_PremiumTenantTeamWithFilterApplyOverrideOmitted_DefaultsToFilteredViaTeamSetting()
         {
             StubBlackoutAwareThroughput(ThroughputFilterMode.RespectTeamSetting);
-            StubForecastStatus(ThroughputFilterMode.RespectTeamSetting, filterApplied: true, excludedSummary: "Excluded 2 work items via team forecast filter");
+            StubForecastStatus(ThroughputFilterMode.RespectTeamSetting, filterApplied: true, excludedSummary: "Excluded 2 items via the forecast filter");
 
             RunBacktest(applyFilterOverride: null);
 
@@ -123,7 +123,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         [Test]
         public void Backtest_ResultDto_IncludesFilterAppliedAndExcludedSummaryForChip()
         {
-            const string summary = "Excluded 5 work items via team forecast filter";
+            const string summary = "Excluded 5 items via the forecast filter";
             StubBlackoutAwareThroughput(ThroughputFilterMode.ApplyFilter);
             StubForecastStatus(ThroughputFilterMode.ApplyFilter, filterApplied: true, excludedSummary: summary);
 

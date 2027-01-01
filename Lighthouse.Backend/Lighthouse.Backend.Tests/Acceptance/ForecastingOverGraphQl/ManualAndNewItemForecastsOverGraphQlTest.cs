@@ -49,13 +49,13 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
 
         private RunsCounted draws = new();
 
-        [TestCase("remainingItems: 12", 12, null, null, "days [50: 2026-10-24, 70: 2026-10-29, 85: 2026-11-04, 95: 2026-11-12] counts [] likelihood none filter true (Excluded 3 work items via team forecast filter) enough data true")]
-        [TestCase("targetDate: \"2026-10-16\"", null, "2026-10-16", null, "days [] counts [50: 7, 70: 5, 85: 3, 95: 1] likelihood none filter true (Excluded 3 work items via team forecast filter) enough data true")]
-        [TestCase("remainingItems: 12, targetDate: \"2026-10-16\", filter: AS_CONFIGURED", 12, "2026-10-16", null, "days [50: 2026-10-24, 70: 2026-10-29, 85: 2026-11-04, 95: 2026-11-12] counts [50: 7, 70: 5, 85: 3, 95: 1] likelihood 18.1 filter true (Excluded 3 work items via team forecast filter) enough data true")]
-        [TestCase("remainingItems: 12, targetDate: \"2026-10-16\", filter: ON", 12, "2026-10-16", true, "days [50: 2026-10-24, 70: 2026-10-29, 85: 2026-11-04, 95: 2026-11-12] counts [50: 7, 70: 5, 85: 3, 95: 1] likelihood 18.1 filter true (Excluded 3 work items via team forecast filter) enough data true")]
+        [TestCase("remainingItems: 12", 12, null, null, "days [50: 2026-10-24, 70: 2026-10-29, 85: 2026-11-04, 95: 2026-11-12] counts [] likelihood none filter true (Excluded 3 items via the forecast filter) enough data true")]
+        [TestCase("targetDate: \"2026-10-16\"", null, "2026-10-16", null, "days [] counts [50: 7, 70: 5, 85: 3, 95: 1] likelihood none filter true (Excluded 3 items via the forecast filter) enough data true")]
+        [TestCase("remainingItems: 12, targetDate: \"2026-10-16\", filter: AS_CONFIGURED", 12, "2026-10-16", null, "days [50: 2026-10-24, 70: 2026-10-29, 85: 2026-11-04, 95: 2026-11-12] counts [50: 7, 70: 5, 85: 3, 95: 1] likelihood 18.1 filter true (Excluded 3 items via the forecast filter) enough data true")]
+        [TestCase("remainingItems: 12, targetDate: \"2026-10-16\", filter: ON", 12, "2026-10-16", true, "days [50: 2026-10-24, 70: 2026-10-29, 85: 2026-11-04, 95: 2026-11-12] counts [50: 7, 70: 5, 85: 3, 95: 1] likelihood 18.1 filter true (Excluded 3 items via the forecast filter) enough data true")]
         [TestCase("remainingItems: 12, targetDate: \"2026-10-16\", filter: OFF", 12, "2026-10-16", false, "days [50: 2026-10-21, 70: 2026-10-25, 85: 2026-10-30, 95: 2026-11-07] counts [50: 8, 70: 6, 85: 3, 95: 1] likelihood 26.2 filter false () enough data true")]
-        [TestCase("remainingItems: 12, targetDate: \"2026-10-02\"", 12, "2026-10-02", null, "days [50: 2026-10-24, 70: 2026-10-29, 85: 2026-11-04, 95: 2026-11-12] counts [] likelihood none filter true (Excluded 3 work items via team forecast filter) enough data true")]
-        [TestCase("remainingItems: 0, targetDate: \"2026-10-16\"", 0, "2026-10-16", null, "days [] counts [50: 7, 70: 5, 85: 3, 95: 1] likelihood none filter true (Excluded 3 work items via team forecast filter) enough data true")]
+        [TestCase("remainingItems: 12, targetDate: \"2026-10-02\"", 12, "2026-10-02", null, "days [50: 2026-10-24, 70: 2026-10-29, 85: 2026-11-04, 95: 2026-11-12] counts [] likelihood none filter true (Excluded 3 items via the forecast filter) enough data true")]
+        [TestCase("remainingItems: 0, targetDate: \"2026-10-16\"", 0, "2026-10-16", null, "days [] counts [50: 7, 70: 5, 85: 3, 95: 1] likelihood none filter true (Excluded 3 items via the forecast filter) enough data true")]
         public async Task A_manual_forecast_gives_the_figures_REST_gave(string asked, int? remainingItems, string? targetDate, bool? applyFilter, string figures)
         {
             await GivenForecastsCanBeAsked();
@@ -66,8 +66,8 @@ namespace Lighthouse.Backend.Tests.Acceptance.ForecastingOverGraphQl
             await ThenTheManualForecastIs(figures, answer, unit, remainingItems, targetDate, applyFilter);
         }
 
-        [TestCase(2, "days [50: 2026-11-11, 70: 2026-11-24, 85: 2026-12-12, 95: 2027-01-03] counts [50: 1, 70: 0, 85: 0, 95: 0] likelihood 4.8 filter true (Excluded 0 work items via team forecast filter) enough data false")]
-        [TestCase(0, "days [50: 2026-10-02, 70: 2026-10-02, 85: 2026-10-02, 95: 2026-10-02] counts [50: 0, 70: 0, 85: 0, 95: 0] likelihood none filter true (Excluded 0 work items via team forecast filter) enough data false")]
+        [TestCase(2, "days [50: 2026-11-11, 70: 2026-11-24, 85: 2026-12-12, 95: 2027-01-03] counts [50: 1, 70: 0, 85: 0, 95: 0] likelihood 4.8 filter true (Excluded 0 items via the forecast filter) enough data false")]
+        [TestCase(0, "days [50: 2026-10-02, 70: 2026-10-02, 85: 2026-10-02, 95: 2026-10-02] counts [50: 0, 70: 0, 85: 0, 95: 0] likelihood none filter true (Excluded 0 items via the forecast filter) enough data false")]
         public async Task A_manual_forecast_from_too_little_data_says_so(int daysWithFinishedItems, string figures)
         {
             await GivenForecastsCanBeAsked();

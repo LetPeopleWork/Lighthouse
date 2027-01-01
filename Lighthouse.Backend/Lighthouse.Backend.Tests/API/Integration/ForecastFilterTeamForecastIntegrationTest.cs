@@ -86,7 +86,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         [Test]
         public async Task HowMany_PremiumTenantTeamWithFilterApplyOverrideTrue_ReturnsFilteredForecast()
         {
-            StubForecastStatus(ThroughputFilterMode.ApplyFilter, filterApplied: true, excludedSummary: "Excluded 3 work items via team forecast filter");
+            StubForecastStatus(ThroughputFilterMode.ApplyFilter, filterApplied: true, excludedSummary: "Excluded 3 items via the forecast filter");
 
             await RunManualForecast(applyFilterOverride: true, targetDate: TestToday.AmbientAsUtcMidnight.AddDays(14));
 
@@ -96,7 +96,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         [Test]
         public async Task HowMany_PremiumTenantTeamWithFilterApplyOverrideOmitted_DefaultsToFilteredViaTeamSetting()
         {
-            StubForecastStatus(ThroughputFilterMode.RespectTeamSetting, filterApplied: true, excludedSummary: "Excluded 2 work items via team forecast filter");
+            StubForecastStatus(ThroughputFilterMode.RespectTeamSetting, filterApplied: true, excludedSummary: "Excluded 2 items via the forecast filter");
 
             await RunManualForecast(applyFilterOverride: null, targetDate: TestToday.AmbientAsUtcMidnight.AddDays(14));
 
@@ -120,7 +120,7 @@ namespace Lighthouse.Backend.Tests.API.Integration
         [Test]
         public async Task HowMany_ResponsePayload_IncludesFilterAppliedAndExcludedSummary()
         {
-            const string summary = "Excluded 5 work items via team forecast filter";
+            const string summary = "Excluded 5 items via the forecast filter";
             StubForecastStatus(ThroughputFilterMode.ApplyFilter, filterApplied: true, excludedSummary: summary);
 
             var result = await RunManualForecast(applyFilterOverride: true, targetDate: TestToday.AmbientAsUtcMidnight.AddDays(14));

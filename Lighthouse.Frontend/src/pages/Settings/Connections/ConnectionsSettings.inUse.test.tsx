@@ -16,7 +16,7 @@ const server = await vi.hoisted(async () => {
 });
 
 const STILL_IN_USE =
-	"Cannot delete this connection because it is currently used by one or more teams or portfolios.";
+	"Cannot delete this connection because it is still in use.";
 
 type Reply = { status: number; body: unknown };
 

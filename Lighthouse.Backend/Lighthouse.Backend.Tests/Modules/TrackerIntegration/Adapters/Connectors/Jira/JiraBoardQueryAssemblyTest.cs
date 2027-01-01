@@ -528,7 +528,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result.Code, Is.EqualTo("validation_failed"));
-                Assert.That(result.Message, Is.EqualTo("Team validation failed due to an unexpected error."));
+                Assert.That(result.Message, Is.EqualTo("Validation failed due to an unexpected error."));
             }
         }
 
@@ -704,7 +704,7 @@ namespace Lighthouse.Backend.Tests.Modules.TrackerIntegration.Adapters.Connector
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result.Code, Is.EqualTo("no_work_items_found"));
-                Assert.That(result.Message, Is.EqualTo("No work items were found for this team configuration."));
+                Assert.That(result.Message, Is.EqualTo("No items were found for this configuration."));
             }
         }
 

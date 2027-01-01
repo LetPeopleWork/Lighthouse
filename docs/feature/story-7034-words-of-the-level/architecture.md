@@ -1187,7 +1187,7 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/WordsOfTheLevel\/Re
 #### Verification
 
 ```text
-dotnet test Lighthouse.Backend/Lighthouse.sln --filter "(FullyQualifiedName~RefusalsNameNoUnitTest|FullyQualifiedName~ConnectionInUseRefusalTest|FullyQualifiedName~TeamsControllerTest|FullyQualifiedName~ReportsControllerTest|FullyQualifiedName~RefinementSettingsValidatorTest|FullyQualifiedName~ForecastFilter|FullyQualifiedName~ConnectionListAndDeletionOverGraphQlTest|FullyQualifiedName~ThroughputIsAValueOfItsOwnArchUnitTest|FullyQualifiedName~ServiceNowTeamQueryVerdict|FullyQualifiedName~ServiceNowBoardVerdict)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
+dotnet test Lighthouse.Backend/Lighthouse.sln --filter "(FullyQualifiedName~RefusalsNameNoUnitTest|FullyQualifiedName~JiraBoardQueryAssemblyTest|FullyQualifiedName~RefinementVotesControllerTest|FullyQualifiedName~BacktestAndRealityCheckOverGraphQlTest|FullyQualifiedName~ManualAndNewItemForecastsOverGraphQlTest|FullyQualifiedName~JiraOriginalNamesRefusedListTest|FullyQualifiedName~BackgroundServices.Update.TeamUpdaterTest|FullyQualifiedName~UpperUnitUpdaterTest|FullyQualifiedName~ConnectionInUseRefusalTest|FullyQualifiedName~TeamsControllerTest|FullyQualifiedName~ReportsControllerTest|FullyQualifiedName~RefinementSettingsValidatorTest|FullyQualifiedName~ForecastFilter|FullyQualifiedName~ConnectionListAndDeletionOverGraphQlTest|FullyQualifiedName~ThroughputIsAValueOfItsOwnArchUnitTest|FullyQualifiedName~ServiceNowTeamQueryVerdict|FullyQualifiedName~ServiceNowBoardVerdict)&TestCategory!=JiraIntegration&TestCategory!=LinearIntegration&TestCategory!=AdoIntegration&TestCategory!=ServiceNowIntegration&TestCategory!=GithubIntegration"
 ```
 
 #### Supports
@@ -1215,6 +1215,14 @@ Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Ad
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/TeamUpdaterTest\.cs
 
 Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Services\/Implementation\/BackgroundServices\/Update\/UpperUnitUpdaterTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/Jira\/JiraBoardQueryAssemblyTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/API\/RefinementVotesControllerTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/BacktestAndRealityCheckOverGraphQlTest\.cs
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/ForecastingOverGraphQl\/ManualAndNewItemForecastsOverGraphQlTest\.cs
 
 None.
 

@@ -182,7 +182,7 @@ namespace Lighthouse.Backend.Tests.API
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(StatusOf(result), Is.EqualTo(StatusCodes.Status409Conflict));
-                Assert.That(problem.Title, Is.EqualTo("That Work Item is not in refinement."));
+                Assert.That(problem.Title, Is.EqualTo("That item is not in refinement."));
                 Assert.That(problem.Extensions["code"], Is.EqualTo("work-item-not-in-refinement"));
             }
         }
