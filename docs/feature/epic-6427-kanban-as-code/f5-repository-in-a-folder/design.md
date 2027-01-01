@@ -44,7 +44,7 @@ TI is `Modules/TrackerIntegration`, OS is `Modules/OrganisationSetup`.
 - A **link** is not followed. A linked folder is skipped, and a linked `.md` file is reported as a card that cannot be read, so its item stays.
 - A file that cannot be opened, for example because another program holds it, is reported the same way. A half-written file usually has a broken header and ends there too.
 - A file that is gone between the listing and the reading counts as not there.
-- A **folder** below that cannot be listed ends the read, because its cards would look deleted.
+- A **folder** below that cannot be listed ends the read, because its cards would look deleted. The message names that folder, with the sentence that fits the cause.
 - No workflow file, or no cards in the folder it names, fails the refresh as today (DE7 of F2).
 - **Nothing is written** and nothing is kept in memory between reads. Files are opened so that others can go on writing and deleting them.
 - **Limits:** 60 seconds, 1 MB for each file, and 200 MB by the count of F2 for entries, paths and headers. The text of a file is dropped once its header is read. A drive that hangs cannot be interrupted, so the read is given up after 60 seconds.
