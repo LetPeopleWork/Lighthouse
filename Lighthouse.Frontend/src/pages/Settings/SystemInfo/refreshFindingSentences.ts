@@ -75,13 +75,26 @@ const SENTENCES: Readonly<Record<string, FindingSentence>> = {
 	ParentSourceMatchedNothing: parentSourceMatchedNothing,
 };
 
+const MOST_CARDS_NAMED = 20;
+
+const cardsCouldNotBeRead = (cards: readonly string[]) => {
+	const counted = cards.length === 1 ? "1 card" : `${cards.length} cards`;
+	const named = cards.slice(0, MOST_CARDS_NAMED).join(", ");
+	const unnamed = cards.length - MOST_CARDS_NAMED;
+	const more = unnamed > 0 ? ` and ${unnamed} more` : "";
+	return `${counted} could not be read: ${named}${more}.`;
+};
+
 // Rows outlive the build that wrote them, so a kind or setting this browser does not know reads as
 // nothing rather than as a sentence it cannot word.
 export const sentenceFor = (
 	finding: RefreshFinding,
 	featureTerm = "Feature",
 ): string | null => {
-	const settingSubject = SETTING_SUBJECTS[finding.setting];
+	if (finding.kind === "CardsCouldNotBeRead") {
+		return cardsCouldNotBeRead(finding.seen);
+	}
+	const settingSubject = SETTING_SUBJECTS[finding.setting ?? ""];
 	const sentence = SENTENCES[finding.kind];
 	if (settingSubject === undefined || sentence === undefined) {
 		return null;

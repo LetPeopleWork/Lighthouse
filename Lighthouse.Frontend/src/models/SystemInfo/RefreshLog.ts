@@ -4,7 +4,8 @@ export type RefreshFindingKind =
 	| "RelationTypeHasNoDirection"
 	| "RelationTypeNamedWithoutItsEnd"
 	| "RelationTypeCannotBeReadHere"
-	| "ParentSourceMatchedNothing";
+	| "ParentSourceMatchedNothing"
+	| "CardsCouldNotBeRead";
 
 export type RefreshFindingSetting =
 	| "ParentOverrideField"
@@ -13,11 +14,13 @@ export type RefreshFindingSetting =
 	| "FeatureOwnerField"
 	| "EstimationField";
 
-// Something the latest full download of an entity had to say about a link or relation type one of its
-// settings names: which setting, what it named, and what was seen instead.
+// Something the latest full download of an entity had to say: about a link or relation type one of its
+// settings names (which setting, what it named, and what was seen instead), or about the cards it could
+// not read, which are then in `seen`, each with its reason.
 export interface RefreshFinding {
 	kind: RefreshFindingKind;
-	setting: RefreshFindingSetting;
+	// Missing when no setting is wrong.
+	setting?: RefreshFindingSetting;
 	named: string;
 	seen: string[];
 	// Whether a parent source had another source after it in the run that raised the finding. Optional because
