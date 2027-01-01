@@ -19,7 +19,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
             {
                 OptionalFeatureSwitchOutcome.Switched => SetUpPayload.Done,
                 OptionalFeatureSwitchOutcome.NotPremium => SetUpPayload.Refused(SetUpRefusal.NotPremium),
-                OptionalFeatureSwitchOutcome.NotFound => SetUpPayload.Refused(SetUpRefusal.NotFound($"There is no switch with the key {key}.")),
+                OptionalFeatureSwitchOutcome.NotFound => SetUpPayload.Refused(SetUpRefusal.NotFound($"There is no switch with the key {key}, so nothing was changed. Use one of the keys that optionalFeatures lists.")),
                 _ => throw new UnreachableException($"No answer is written for {outcome.GetType().Name}."),
             };
         }
