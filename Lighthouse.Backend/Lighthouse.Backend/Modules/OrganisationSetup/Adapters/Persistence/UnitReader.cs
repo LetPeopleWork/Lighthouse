@@ -48,9 +48,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.Persistence
 
         public int PortfolioCount() => portfolios.Count();
 
-        public IReadOnlyDictionary<int, int> TeamCountsByConnection() => teams.CountsByConnection();
-
-        public IReadOnlyDictionary<int, int> PortfolioCountsByConnection() => portfolios.CountsByConnection();
+        public IReadOnlyList<ConnectionUnitCount> UnitCountsByConnection() => [.. teams.CountsByConnectionAndLevel(), .. portfolios.CountsByConnectionAndLevel()];
 
         public int UnitCountOn(LevelId level, int connectionId) => teams.CountOn(level, connectionId) + portfolios.CountOn(level, connectionId);
 

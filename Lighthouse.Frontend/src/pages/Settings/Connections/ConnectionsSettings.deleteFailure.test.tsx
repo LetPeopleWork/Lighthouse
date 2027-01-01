@@ -20,7 +20,7 @@ describe("deleting a connection fails for a reason the server does not give", ()
 				name: "Northwind ADO",
 				workTrackingSystem: "AzureDevOps",
 				authenticationMethodKey: "ado.pat",
-				usedBy: { teams: 0, portfolios: 0 },
+				usedBy: { levels: [] },
 				additionalFieldDefinitions: [],
 				writeBackMappingDefinitions: [],
 			},

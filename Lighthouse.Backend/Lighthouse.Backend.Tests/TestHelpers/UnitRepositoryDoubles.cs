@@ -67,7 +67,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 .Select(team => new UnitOwnedFields(team.Name, team.OwnFieldIds()))
                 .ToList());
             teams.Setup(x => x.AnyOnConnection(It.IsAny<int>())).Returns((int connectionId) => OnConnection(stored(), connectionId).Any());
-            teams.Setup(x => x.CountsByConnection()).Returns(() => CountsByConnection(stored()));
+            teams.Setup(x => x.CountsByConnectionAndLevel()).Returns(() => CountsByConnectionAndLevel(stored()));
             teams.Setup(x => x.CountOn(It.IsAny<LevelId>(), It.IsAny<int>())).Returns((LevelId level, int connectionId) => CountOn(stored(), level, connectionId));
             teams.Setup(x => x.NamesAndCutoffs()).Returns(() => stored()
                 .OrderBy(team => team.Id)
@@ -84,7 +84,7 @@ namespace Lighthouse.Backend.Tests.TestHelpers
                 .Select(portfolio => new UnitOwnedFields(portfolio.Name, portfolio.OwnFieldIds()))
                 .ToList());
             portfolios.Setup(x => x.AnyOnConnection(It.IsAny<int>())).Returns((int connectionId) => OnConnection(stored(), connectionId).Any());
-            portfolios.Setup(x => x.CountsByConnection()).Returns(() => CountsByConnection(stored()));
+            portfolios.Setup(x => x.CountsByConnectionAndLevel()).Returns(() => CountsByConnectionAndLevel(stored()));
             portfolios.Setup(x => x.CountOn(It.IsAny<LevelId>(), It.IsAny<int>())).Returns((LevelId level, int connectionId) => CountOn(stored(), level, connectionId));
             portfolios.Setup(x => x.NamesAndCutoffs()).Returns(() => stored()
                 .OrderBy(portfolio => portfolio.Id)
@@ -99,7 +99,9 @@ namespace Lighthouse.Backend.Tests.TestHelpers
         private static int CountOn<TOwner>(IEnumerable<TOwner> owners, LevelId level, int connectionId) where TOwner : Unit
             => OnConnection(owners, connectionId).Count(owner => owner.LevelId == level.Id);
 
-        private static Dictionary<int, int> CountsByConnection<TOwner>(IEnumerable<TOwner> owners) where TOwner : Unit
-            => owners.GroupBy(owner => owner.WorkTrackingSystemConnectionId).ToDictionary(group => group.Key, group => group.Count());
+        private static List<ConnectionUnitCount> CountsByConnectionAndLevel<TOwner>(IEnumerable<TOwner> owners) where TOwner : Unit
+            => [.. owners
+                .GroupBy(owner => (owner.WorkTrackingSystemConnectionId, owner.LevelId))
+                .Select(group => new ConnectionUnitCount(group.Key.WorkTrackingSystemConnectionId, group.Key.LevelId, group.Count()))];
     }
 }

@@ -1,4 +1,5 @@
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 
 namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
 {
@@ -11,9 +12,14 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
         IReadOnlyDictionary<int, IReadOnlyList<FollowerGroup>> FollowerGroupsByConnection();
     }
 
-    public sealed record ConnectionUsage(int Teams, int Portfolios)
+    /// <summary>The units on one connection, one count for each level that has any, the lowest level first.</summary>
+    public sealed record ConnectionUsage(IReadOnlyList<ConnectionUnitCount> Levels)
     {
-        public static readonly ConnectionUsage Unused = new(0, 0);
+        public static readonly ConnectionUsage Unused = new([]);
+
+        public int LeafUnits => Levels.Where(level => level.Level == LevelId.Team.Id).Sum(level => level.UnitCount);
+
+        public int UpperUnits => Levels.Where(level => level.Level != LevelId.Team.Id).Sum(level => level.UnitCount);
     }
 
     /// <summary>How many owners on a connection follow each of its defaults, whether or not that default is set.</summary>

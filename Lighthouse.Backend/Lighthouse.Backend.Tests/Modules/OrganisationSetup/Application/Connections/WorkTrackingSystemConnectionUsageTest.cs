@@ -39,11 +39,11 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Application.Connect
 
             var usage = CreateSubject().ByConnection();
 
-            Assert.That(usage, Is.EquivalentTo(new Dictionary<int, ConnectionUsage>
+            Assert.That(usage.Select(connection => (connection.Key, connection.Value.LeafUnits, connection.Value.UpperUnits)), Is.EquivalentTo(new[]
             {
-                [1] = new(2, 1),
-                [2] = new(1, 0),
-                [3] = new(0, 3),
+                (1, 2, 1),
+                (2, 1, 0),
+                (3, 0, 3),
             }));
         }
 

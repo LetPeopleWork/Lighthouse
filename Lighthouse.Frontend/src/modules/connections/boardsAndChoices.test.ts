@@ -285,7 +285,7 @@ it("reads the list of connections with the defaults a new unit starts from", asy
 			{
 				...answeredPayments,
 				signIn,
-				usedBy: { leafUnits: 1, upperUnits: 0 },
+				usedBy: { levels: [{ level: 1, unitCount: 1 }] },
 				writeBackMappings: [],
 			},
 		],

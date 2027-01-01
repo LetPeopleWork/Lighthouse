@@ -228,10 +228,7 @@ export const connectionFromAnswer = (
 		choiceFromAnswer(connection),
 		namedConnectionFromAnswer(connection),
 		{
-			usedBy: {
-				teams: connection.usedBy.leafUnits,
-				portfolios: connection.usedBy.upperUnits,
-			},
+			usedBy: connection.usedBy,
 			additionalFieldDefinitions: connection.additionalFields,
 			writeBackMappingDefinitions:
 				connection.writeBackMappings.map(mappingFromAnswer),

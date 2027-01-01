@@ -1,5 +1,6 @@
 ﻿using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.API;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API.DTO;
 using Lighthouse.Backend.Factories;
@@ -765,7 +766,7 @@ namespace Lighthouse.Backend.Tests.API
         {
             readerMock.Setup(x => x.All()).Returns([new WorkTrackingSystemConnection { Id = 17 }]);
             var usage = new Mock<IWorkTrackingSystemConnectionUsage>();
-            usage.Setup(x => x.ByConnection()).Returns(new Dictionary<int, ConnectionUsage> { [17] = new(2, 1) });
+            usage.Setup(x => x.ByConnection()).Returns(new Dictionary<int, ConnectionUsage> { [17] = new([new ConnectionUnitCount(17, 1, 2), new ConnectionUnitCount(17, 2, 1)]) });
             usage.Setup(x => x.FollowerGroupsByConnection()).Returns(new Dictionary<int, IReadOnlyList<FollowerGroup>>
             {
                 [17] = [new FollowerGroup([ConnectionDefaultSetting.DependencyFieldForPortfolios, ConnectionDefaultSetting.EstimationForPortfolios], 1)],

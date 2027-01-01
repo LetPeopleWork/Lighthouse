@@ -18,7 +18,7 @@ export const fieldsChangedSince = (
 ): boolean => whatTheFieldsLoad(loaded) !== whatTheFieldsLoad(current);
 
 const isUsed = (usage: IConnectionUsage): boolean =>
-	usage.teams + usage.portfolios > 0;
+	usage.levels.some((onLevel) => onLevel.unitCount > 0);
 
 // A changed Additional Field fills in only once everyone on the connection has been updated.
 export const whyUpdate = (
@@ -26,9 +26,5 @@ export const whyUpdate = (
 	usage: IConnectionUsage,
 ): WhyUpdate | null =>
 	fieldsChanged && isUsed(usage)
-		? {
-				because: "fields",
-				teams: usage.teams,
-				portfolios: usage.portfolios,
-			}
+		? { because: "fields", perLevel: usage.levels }
 		: null;

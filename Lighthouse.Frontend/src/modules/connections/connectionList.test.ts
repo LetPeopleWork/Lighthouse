@@ -79,7 +79,7 @@ const aConnection = (
 		estimationForUpperUnits: null,
 	},
 	supportedDefaults: [],
-	usedBy: { leafUnits: 0, upperUnits: 0 },
+	usedBy: { levels: [] },
 });
 
 describe("The list of connections", () => {

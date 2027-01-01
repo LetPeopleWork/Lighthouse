@@ -30,7 +30,7 @@ const fields = [
 /** Two connections that nobody uses, so a change is saved without a question. */
 const openTheTab = (
 	saveAdditionalFields: () => Promise<unknown>,
-	usedBy?: { teams: number; portfolios: number },
+	usedBy?: { levels: { level: number; unitCount: number }[] },
 ) => {
 	const service = createMockConnectionList();
 	const save = vi.fn(saveAdditionalFields);
@@ -210,7 +210,9 @@ describe("Guards on a connection's Additional Fields", () => {
 
 	it("saves a change under question with the version of the list it was made on, not of a later read", async () => {
 		const { saveAdditionalFields, readEverythingAgain, connectionsApi } =
-			openTheTab(() => Promise.resolve({}), { teams: 2, portfolios: 0 });
+			openTheTab(() => Promise.resolve({}), {
+				levels: [{ level: 1, unitCount: 2 }],
+			});
 		await screen.findByText("Caused by");
 		fireEvent.click(rowButtons("delete")[1]);
 		await screen.findByRole("dialog");

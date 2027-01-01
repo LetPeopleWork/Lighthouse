@@ -215,7 +215,7 @@ const openTheTab = ({
 		authenticationMethodKey: "jira.oauth",
 		options: [],
 		additionalFieldDefinitions: server.stored.fields,
-		usedBy: { teams: 0, portfolios: 0 },
+		usedBy: { levels: [] },
 		needsWriteConsent,
 	});
 	const readConnections = vi.fn(() =>
@@ -832,7 +832,7 @@ const aConnectionThatWritesBack = () =>
 					dateFormat: null,
 				},
 			],
-			usedBy: { teams: 0, portfolios: 0 },
+			usedBy: { levels: [] },
 			defaults: {},
 			supportedDefaults: [],
 		}),

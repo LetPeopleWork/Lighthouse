@@ -95,12 +95,12 @@ const fabrikamWithWriteBack = (signIn: SignIn, id = 7, name = FABRIKAM) =>
 					targetValueType: WriteBackTargetValueType.Date,
 				},
 			],
-			usedBy: { teams: 0, portfolios: 0 },
+			usedBy: { levels: [] },
 			defaults: {},
 			supportedDefaults: [],
 		}),
 		{ ...signIn, id },
-		{ usedBy: { teams: 0, portfolios: 0 }, writeBackMappingDefinitions: [] },
+		{ usedBy: { levels: [] }, writeBackMappingDefinitions: [] },
 	);
 
 const needingReconnect = <TConnection extends WorkTrackingSystemConnection>(

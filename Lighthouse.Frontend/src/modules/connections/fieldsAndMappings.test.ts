@@ -346,7 +346,12 @@ it("lists each connection with what the mapping tab shows of it", async () => {
 					needsReconnect: false,
 					needsConsent: false,
 				},
-				usedBy: { leafUnits: 2, upperUnits: 1 },
+				usedBy: {
+					levels: [
+						{ level: 1, unitCount: 2 },
+						{ level: 2, unitCount: 1 },
+					],
+				},
 				additionalFields: [storyPoints],
 				writeBackMappings: answeredMappings(2),
 				highestPlace: null,
@@ -368,7 +373,12 @@ it("lists each connection with what the mapping tab shows of it", async () => {
 
 	expect(listed).toMatchObject({
 		id: 7,
-		usedBy: { teams: 2, portfolios: 1 },
+		usedBy: {
+			levels: [
+				{ level: 1, unitCount: 2 },
+				{ level: 2, unitCount: 1 },
+			],
+		},
 		additionalFieldDefinitions: [storyPoints],
 		writeBackMappingDefinitions: shownMappings(WriteBackAppliesTo.Portfolio),
 	});

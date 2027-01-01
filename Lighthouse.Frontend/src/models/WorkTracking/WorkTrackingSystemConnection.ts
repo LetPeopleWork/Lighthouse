@@ -49,10 +49,14 @@ export const ConnectionDefaultNames = [
 
 export type ConnectionDefaultName = (typeof ConnectionDefaultNames)[number];
 
-/** How many Teams and Portfolios read through a connection. Absent means nobody does. */
+export interface IUnitsOnLevel {
+	level: number;
+	unitCount: number;
+}
+
+/** How many units of each level read through a connection, the lowest level first. Absent means nobody does. */
 export interface IConnectionUsage {
-	teams: number;
-	portfolios: number;
+	levels: readonly IUnitsOnLevel[];
 }
 
 export const isConnectionDefaultName = (

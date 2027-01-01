@@ -14,7 +14,12 @@ const loadedWithDefaults = {
 	],
 	workTrackingSystemGetDataRetrievalDisplayName: () => "JQL",
 	writeBackMappingDefinitions: [],
-	usedBy: { teams: 4, portfolios: 2 },
+	usedBy: {
+		levels: [
+			{ level: 1, unitCount: 4 },
+			{ level: 2, unitCount: 2 },
+		],
+	},
 	defaults: {
 		parentSourcesForPortfolios: [
 			{ kind: "AdditionalField" as const, additionalFieldDefinitionId: 12 },

@@ -101,7 +101,7 @@ const aConnection = (
 		{
 			id,
 			requiresReconnect,
-			usedBy: { teams: 0, portfolios: 0 },
+			usedBy: { levels: [] },
 			writeBackMappingDefinitions: [],
 		},
 	);

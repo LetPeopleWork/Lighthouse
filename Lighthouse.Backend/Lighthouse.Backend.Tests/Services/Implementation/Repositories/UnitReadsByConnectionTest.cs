@@ -108,18 +108,6 @@ namespace Lighthouse.Backend.Tests.Services.Implementation.Repositories
         }
 
         [Test]
-        public void The_units_are_counted_per_connection_they_are_stored_on()
-        {
-            using var context = AFreshContext();
-
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(Teams(context).CountsByConnection(), Is.EquivalentTo(new Dictionary<int, int> { [asked] = 2, [other] = 1 }));
-                Assert.That(Portfolios(context).CountsByConnection(), Is.EquivalentTo(new Dictionary<int, int> { [asked] = 2, [other] = 1 }));
-            }
-        }
-
-        [Test]
         public void Every_unit_is_named_with_its_cutoff_in_number_order()
         {
             using var context = AFreshContext();

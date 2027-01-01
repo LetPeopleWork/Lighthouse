@@ -39,8 +39,10 @@ export const connectionsQuery = graphql(`
 				needsConsent
 			}
 			usedBy {
-				leafUnits
-				upperUnits
+				levels {
+					level
+					unitCount
+				}
 			}
 			additionalFields {
 				id

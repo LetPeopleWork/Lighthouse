@@ -46,7 +46,7 @@ const aJira = (id: number, name: string, host: string) =>
 				},
 			],
 		}),
-		{ usedBy: { teams: 0, portfolios: 0 }, writeBackMappingDefinitions: [] },
+		{ usedBy: { levels: [] }, writeBackMappingDefinitions: [] },
 	);
 
 const theTarget = () =>
@@ -473,7 +473,7 @@ const aConnection = (
 					]
 				: [],
 		}),
-		{ usedBy: { teams: 0, portfolios: 0 }, writeBackMappingDefinitions: [] },
+		{ usedBy: { levels: [] }, writeBackMappingDefinitions: [] },
 	);
 
 const typesByConnection = (id: number) =>

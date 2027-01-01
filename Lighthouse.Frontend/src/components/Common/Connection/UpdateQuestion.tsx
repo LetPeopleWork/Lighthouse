@@ -8,8 +8,9 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { useId } from "react";
-import { TERMINOLOGY_KEYS } from "../../../models/TerminologyKeys";
-import { useTerminology } from "../../../services/TerminologyContext";
+import { useWords } from "../../../hooks/useWords";
+import type { CountedUnits } from "../../../models/Levels/wordsOfLevel";
+import type { IUnitsOnLevel } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
 import ActionButton from "../ActionButton/ActionButton";
 
 /** What a changed default's followers read differently once they have been updated. */
@@ -17,7 +18,7 @@ export type WhatChanges = "parents" | "dependencies" | "sizes" | "owners";
 
 /** Why the save asks before it updates anyone, in the words of those it would update. */
 export type WhyUpdate =
-	| { because: "fields"; teams: number; portfolios: number }
+	| { because: "fields"; perLevel: readonly IUnitsOnLevel[] }
 	| {
 			because: "defaults";
 			/** The plural of the units on the level that holds the default, and of their items. */
@@ -27,16 +28,6 @@ export type WhyUpdate =
 			change: WhatChanges;
 	  }
 	| { because: "estimation"; units: string };
-
-const counted = (count: number, singular: string, plural: string): string =>
-	`${count} ${count === 1 ? singular : plural}`;
-
-interface Words {
-	team: string;
-	teams: string;
-	portfolio: string;
-	portfolios: string;
-}
 
 const possessiveOfPlural = (plural: string): string =>
 	plural.endsWith("s") ? `${plural}'` : `${plural}'s`;
@@ -52,9 +43,14 @@ const whenTheyChange = (change: WhatChanges, items: string): string => {
 	return sentences[change];
 };
 
-const whatTheQuestionSays = (why: WhyUpdate, words: Words): string => {
+const whatTheQuestionSays = (
+	why: WhyUpdate,
+	counted: CountedUnits | undefined,
+): string => {
 	if (why.because === "fields") {
-		return `You changed the Additional Fields. Their values only fill in once each ${words.team} and ${words.portfolio} on this connection has been updated. Save only: they fill in with the next scheduled update instead.`;
+		const everyone =
+			counted === undefined ? "everything" : `each ${counted.singulars}`;
+		return `You changed the Additional Fields. Their values only fill in once ${everyone} on this connection has been updated. Save only: they fill in with the next scheduled update instead.`;
 	}
 	if (why.because === "estimation") {
 		return `The ${why.units} that follow it show the new estimation the next time their pages load.`;
@@ -62,14 +58,14 @@ const whatTheQuestionSays = (why: WhyUpdate, words: Words): string => {
 	return `This updates the ${why.units} that follow the ${why.setting} default. ${whenTheyChange(why.change, why.items)} Save only: they change at their next scheduled update.`;
 };
 
-const titleOf = (why: WhyUpdate, words: Words): string => {
+const titleOf = (why: WhyUpdate, counted: CountedUnits | undefined): string => {
 	if (why.because === "estimation") {
 		return "Change the Estimation default?";
 	}
 	if (why.because === "defaults") {
 		return `Update the ${why.units} that follow this default?`;
 	}
-	return `Update ${counted(why.teams, words.team, words.teams)} and ${counted(why.portfolios, words.portfolio, words.portfolios)}?`;
+	return `Update ${counted?.counts ?? "all"}?`;
 };
 
 interface UpdateQuestionProps {
@@ -89,13 +85,9 @@ const UpdateQuestion: React.FC<UpdateQuestionProps> = ({
 }) => {
 	const titleId = useId();
 	const descriptionId = useId();
-	const { getTerm } = useTerminology();
-	const words: Words = {
-		team: getTerm(TERMINOLOGY_KEYS.TEAM),
-		teams: getTerm(TERMINOLOGY_KEYS.TEAMS),
-		portfolio: getTerm(TERMINOLOGY_KEYS.PORTFOLIO),
-		portfolios: getTerm(TERMINOLOGY_KEYS.PORTFOLIOS),
-	};
+	const { countedUnits } = useWords();
+	const counted =
+		why.because === "fields" ? countedUnits(why.perLevel) : undefined;
 
 	// An Estimation default is read when a page loads, so there is no update to offer, only the save.
 	const asksToUpdate = why.because !== "estimation";
@@ -107,10 +99,10 @@ const UpdateQuestion: React.FC<UpdateQuestionProps> = ({
 			aria-labelledby={titleId}
 			aria-describedby={descriptionId}
 		>
-			<DialogTitle id={titleId}>{titleOf(why, words)}</DialogTitle>
+			<DialogTitle id={titleId}>{titleOf(why, counted)}</DialogTitle>
 			<DialogContent>
 				<DialogContentText id={descriptionId}>
-					{whatTheQuestionSays(why, words)}
+					{whatTheQuestionSays(why, counted)}
 				</DialogContentText>
 			</DialogContent>
 			<DialogActions>

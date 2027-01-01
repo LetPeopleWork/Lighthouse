@@ -229,6 +229,12 @@ type ConnectionSignIn {
 type ConnectionUsage {
   leafUnits: Int!
   upperUnits: Int!
+  levels: [ConnectionUsageLevel!]!
+}
+
+type ConnectionUsageLevel {
+  level: Int!
+  unitCount: Int!
 }
 
 type ConnectionVerdict {

@@ -15,7 +15,6 @@ export const UNIT_WORD_OFFENDERS: readonly string[] = [
 	"src/components/Common/Charts/TotalWorkItemAgeRunChart.tsx",
 	"src/components/Common/Charts/WorkDistributionChart.tsx",
 	"src/components/Common/Charts/WorkItemAgingChart.tsx",
-	"src/components/Common/Connection/UpdateQuestion.tsx",
 	"src/components/Common/ConnectionDefault/ParentSourcesList.tsx",
 	"src/components/Common/ConnectionDefault/fieldDirectionTips.ts",
 	"src/components/Common/DataOverviewTable/DataOverviewTable.tsx",

@@ -66,22 +66,30 @@ describe("fieldsChangedSince", () => {
 });
 
 describe("whyUpdate", () => {
+	const threeLevels = [
+		{ level: 1, unitCount: 4 },
+		{ level: 2, unitCount: 2 },
+		{ level: 3, unitCount: 1 },
+	];
+
 	it.each([
-		[{ teams: 4, portfolios: 2 }],
-		[{ teams: 3, portfolios: 0 }],
-		[{ teams: 0, portfolios: 2 }],
+		["on three levels", threeLevels],
+		["on the highest level only", [{ level: 3, unitCount: 1 }]],
 	])(
-		"changed Additional Fields ask about everyone on a connection used by %j",
-		(usage) => {
-			expect(whyUpdate(true, usage)).toEqual({ because: "fields", ...usage });
+		"changed Additional Fields ask about everyone on a connection used %s",
+		(_, levels) => {
+			expect(whyUpdate(true, { levels })).toEqual({
+				because: "fields",
+				perLevel: levels,
+			});
 		},
 	);
 
-	it("changed Additional Fields ask nothing on a connection no Team or Portfolio uses", () => {
-		expect(whyUpdate(true, { teams: 0, portfolios: 0 })).toBeNull();
+	it("changed Additional Fields ask nothing on a connection no unit uses", () => {
+		expect(whyUpdate(true, { levels: [] })).toBeNull();
 	});
 
 	it("unchanged Additional Fields ask nothing", () => {
-		expect(whyUpdate(false, { teams: 4, portfolios: 2 })).toBeNull();
+		expect(whyUpdate(false, { levels: threeLevels })).toBeNull();
 	});
 });

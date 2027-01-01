@@ -8,14 +8,11 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Application.Connections
     public class WorkTrackingSystemConnectionUsage(IUnitReader unitReader) : IWorkTrackingSystemConnectionUsage
     {
         public IReadOnlyDictionary<int, ConnectionUsage> ByConnection()
-        {
-            var teams = unitReader.TeamCountsByConnection();
-            var portfolios = unitReader.PortfolioCountsByConnection();
-
-            return teams.Keys.Union(portfolios.Keys).ToDictionary(
-                connectionId => connectionId,
-                connectionId => new ConnectionUsage(teams.GetValueOrDefault(connectionId), portfolios.GetValueOrDefault(connectionId)));
-        }
+            => unitReader.UnitCountsByConnection()
+                .GroupBy(count => count.ConnectionId)
+                .ToDictionary(
+                    connection => connection.Key,
+                    connection => new ConnectionUsage([.. connection.OrderBy(count => count.Level)]));
 
         public IReadOnlyDictionary<int, ConnectionFollowers> FollowersByConnection()
             => FollowerGroupsByConnection().ToDictionary(

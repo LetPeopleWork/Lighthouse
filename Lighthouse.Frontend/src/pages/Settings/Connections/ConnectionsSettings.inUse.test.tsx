@@ -47,7 +47,7 @@ const northwind = {
 		needsConsent: false,
 	},
 	options: [],
-	usedBy: { leafUnits: 1, upperUnits: 0 },
+	usedBy: { levels: [{ level: 1, unitCount: 1 }] },
 };
 
 let listReplies: Reply;

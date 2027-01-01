@@ -16,6 +16,7 @@ import { UsageDataEventName } from "../../../services/Api/UsageDataEventName";
 import {
 	createMockApiServiceContext,
 	createMockConnectionMappingService,
+	createMockLevelService,
 } from "../../../tests/MockApiServiceProvider";
 import { renderWithQueryClient } from "../../../tests/renderWithQueryClient";
 import ConnectionMappingTab from "./ConnectionMappingTab";
@@ -35,6 +36,16 @@ const Heading = "Additional fields (all levels)";
 const CouldNotLoadTheFields = "Could not load the additional fields.";
 const NoFields = "No additional fields configured.";
 const TheQuestion = "Update 4 Teams and 2 Portfolios?";
+
+const aLevel = (level: number, unitSingular: string, unitPlural: string) => ({
+	level,
+	ordinal: level,
+	unitSingular,
+	unitPlural,
+	itemSingular: "Item",
+	itemPlural: "Items",
+	unitCount: 1,
+});
 
 type Field = {
 	id: number;
@@ -103,7 +114,12 @@ const aServer = () => {
 
 const openTheTab = ({
 	server = aServer(),
-	usedBy = { teams: 4, portfolios: 2 },
+	usedBy = {
+		levels: [
+			{ level: 1, unitCount: 4 },
+			{ level: 2, unitCount: 2 },
+		],
+	},
 	getMapping = vi.fn().mockResolvedValue(theMapping),
 } = {}) => {
 	const connection = () => ({
@@ -133,7 +149,11 @@ const openTheTab = ({
 					saveLevelDefaults: vi.fn().mockResolvedValue(undefined),
 				},
 				levelService: {
-					getLevels: vi.fn(() => new Promise<never>(() => {})),
+					...createMockLevelService(),
+					getLevels: vi.fn(async () => [
+						aLevel(1, "Team", "Teams"),
+						aLevel(2, "Portfolio", "Portfolios"),
+					]),
 				},
 			})}
 		>
@@ -307,7 +327,7 @@ describe("Additional fields on a connection's Connection mapping tab", () => {
 	});
 
 	it("saves at once with no question and no usage event when nobody uses the connection", async () => {
-		const server = openTheTab({ usedBy: { teams: 0, portfolios: 0 } });
+		const server = openTheTab({ usedBy: { levels: [] } });
 		await theFieldsAreShown();
 
 		await addFixVersions();
@@ -465,7 +485,7 @@ describe("Additional fields on a connection's Connection mapping tab", () => {
 	});
 
 	it("offers a field just added to the level defaults without opening the tab again", async () => {
-		openTheTab({ usedBy: { teams: 0, portfolios: 0 } });
+		openTheTab({ usedBy: { levels: [] } });
 		await theFieldsAreShown();
 
 		await addFixVersions();
@@ -483,7 +503,7 @@ describe("Additional fields on a connection's Connection mapping tab", () => {
 	});
 
 	it("reads the fields again after a level default is saved, holding 'Add Field' until they are back", async () => {
-		const server = openTheTab({ usedBy: { teams: 0, portfolios: 0 } });
+		const server = openTheTab({ usedBy: { levels: [] } });
 		await theFieldsAreShown();
 		let arrive = () => {};
 		server.readFields.mockImplementationOnce(

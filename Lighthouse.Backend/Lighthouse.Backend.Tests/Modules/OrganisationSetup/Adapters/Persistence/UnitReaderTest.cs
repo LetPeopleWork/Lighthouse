@@ -267,26 +267,25 @@ namespace Lighthouse.Backend.Tests.Modules.OrganisationSetup.Adapters.Persistenc
         }
 
         [Test]
-        public async Task Each_connection_counts_its_own_teams_and_its_own_portfolios()
+        public async Task Each_connection_counts_its_own_units_on_each_level()
         {
             var connection = await UnitPorts.AConnection(harness);
             var otherConnection = await UnitPorts.AConnection(harness);
             await UnitPorts.Stored(harness, context =>
             {
+                var strategy = UnitPorts.APortfolio(7, "Banking", otherConnection);
+                strategy.PlaceOnUpperLevel(LevelId.FromNumber(3));
                 context.Teams.AddRange(UnitPorts.ATeam(3, "Billing Crew", connection), UnitPorts.ATeam(9, "Search Crew", connection), UnitPorts.ATeam(SharedNumber, "Payments Crew", otherConnection));
-                context.Portfolios.Add(UnitPorts.APortfolio(5, "Platform Move", otherConnection));
+                context.Portfolios.AddRange(UnitPorts.APortfolio(5, "Platform Move", otherConnection), strategy);
             });
 
             using var scope = harness.NewScope();
-            var reader = UnitPorts.Reader(scope);
-            var teams = reader.TeamCountsByConnection();
-            var portfolios = reader.PortfolioCountsByConnection();
+            var counts = UnitPorts.Reader(scope).UnitCountsByConnection();
 
-            using (Assert.EnterMultipleScope())
-            {
-                Assert.That(teams, Is.EquivalentTo(new Dictionary<int, int> { [connection] = 2, [otherConnection] = 1 }), "WHAT: the Teams per connection are not 2 on the first and 1 on the other. WHY: the connection list shows how many Teams read from each connection. HOW: group every stored Team by its connection.");
-                Assert.That(portfolios, Is.EquivalentTo(new Dictionary<int, int> { [otherConnection] = 1 }), "WHAT: the Portfolios per connection are not 1 on the other connection alone. WHY: a connection no Portfolio reads from has no count, and a Team is never counted as a Portfolio. HOW: group every stored Portfolio by its connection.");
-            }
+            Assert.That(
+                counts,
+                Is.EquivalentTo(new[] { new ConnectionUnitCount(connection, 1, 2), new ConnectionUnitCount(otherConnection, 1, 1), new ConnectionUnitCount(otherConnection, 2, 1), new ConnectionUnitCount(otherConnection, 3, 1) }),
+                "WHAT: the units are not counted per connection and level. WHY: the question before an update names each level with its own count. HOW: group the stored units by their connection and the level each carries.");
         }
 
         [Test]

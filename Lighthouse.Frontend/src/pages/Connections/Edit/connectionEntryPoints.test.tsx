@@ -200,7 +200,7 @@ const theServer = ({
 			name: NorthwindJira,
 			workTrackingSystem: "Jira",
 			authenticationMethodKey: "jira.cloud",
-			usedBy: { teams: 0, portfolios: 0 },
+			usedBy: { levels: [] },
 			additionalFieldDefinitions: [],
 			writeBackMappingDefinitions: [],
 		},

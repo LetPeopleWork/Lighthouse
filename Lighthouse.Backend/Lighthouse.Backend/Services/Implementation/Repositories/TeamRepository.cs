@@ -21,11 +21,10 @@ namespace Lighthouse.Backend.Services.Implementation.Repositories
 
         public virtual bool AnyOnConnection(int connectionId) => OnConnection(connectionId).Any();
 
-        public virtual IReadOnlyDictionary<int, int> CountsByConnection()
-            => GetAllByPredicate(_ => true)
-                .GroupBy(team => team.WorkTrackingSystemConnectionId)
-                .Select(group => new { ConnectionId = group.Key, Count = group.Count() })
-                .ToDictionary(entry => entry.ConnectionId, entry => entry.Count);
+        public virtual IReadOnlyList<ConnectionUnitCount> CountsByConnectionAndLevel()
+            => [.. GetAllByPredicate(_ => true)
+                .GroupBy(team => new { team.WorkTrackingSystemConnectionId, team.LevelId })
+                .Select(group => new ConnectionUnitCount(group.Key.WorkTrackingSystemConnectionId, group.Key.LevelId, group.Count()))];
 
         /// <summary>How many units stored on this connection sit on this level.</summary>
         public virtual int CountOn(LevelId level, int connectionId) => OnConnection(connectionId).Count(team => team.LevelId == level.Id);

@@ -59,7 +59,7 @@ const fabrikam = (grantedRights: WorkItemRights) =>
 				},
 			],
 			options: [{ ...urlOption, value: "https://dev.azure.com/fabrikam" }],
-			usedBy: { teams: 0, portfolios: 0 },
+			usedBy: { levels: [] },
 			defaults: {},
 			supportedDefaults: [],
 		}),

@@ -134,7 +134,7 @@ namespace Lighthouse.Backend.API.DTO
 
         public WorkTrackingSystemConnectionDto WithUsage(ConnectionUsage usage, IReadOnlyList<FollowerGroup> followerGroups)
         {
-            UsedBy = new ConnectionUsageDto(usage.Teams, usage.Portfolios, ConnectionFollowers.CountedFrom(followerGroups), [.. followerGroups.Select(FollowerGroupDto.From)]);
+            UsedBy = new ConnectionUsageDto(usage.LeafUnits, usage.UpperUnits, ConnectionFollowers.CountedFrom(followerGroups), [.. followerGroups.Select(FollowerGroupDto.From)]);
             return this;
         }
     }

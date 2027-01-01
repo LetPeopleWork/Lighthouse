@@ -87,7 +87,7 @@ const ConnectionAdditionalFields: React.FC<{
 		setRefusal(undefined);
 		const why = whyUpdate(
 			fieldsChangedSince(stored.fields, fields),
-			connection.usedBy ?? { teams: 0, portfolios: 0 },
+			connection.usedBy ?? { levels: [] },
 		);
 		if (why === null) {
 			return send(fields, stored.concurrencyToken, true);

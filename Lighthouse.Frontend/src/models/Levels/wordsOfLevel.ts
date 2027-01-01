@@ -163,6 +163,48 @@ export const itemNounOfLevel = (
 	getTerm: TermReader,
 ): ItemWords => itemWordsOfLevel(levels, level, getTerm) ?? UNNAMED_ITEM_WORDS;
 
+/** Units counted level by level, in words. */
+export interface CountedUnits {
+	/** "3 A, 2 B and 1 C". */
+	readonly counts: string;
+	/** "A, B and C", the singular of each counted level. */
+	readonly singulars: string;
+}
+
+/**
+ * Levels without units are left out. None while the levels are not read, or when a counted level is not among them,
+ * because a list that names only some of the units would mislead.
+ */
+export const countedUnitsPerLevel = (
+	levels: readonly ILevel[] | undefined,
+	perLevel: readonly { level: number; unitCount: number }[],
+	getTerm: TermReader,
+): CountedUnits | undefined => {
+	if (levels === undefined) {
+		return undefined;
+	}
+	const counted = perLevel.flatMap(({ level, unitCount }) =>
+		unitCount > 0
+			? [{ unitCount, words: unitWordsOfLevel(levels, level, getTerm) }]
+			: [],
+	);
+	const named = counted.flatMap(({ unitCount, words }) =>
+		words === undefined ? [] : [{ unitCount, words }],
+	);
+	if (named.length < counted.length) {
+		return undefined;
+	}
+	return {
+		counts: listedWithAnd(
+			named.map(
+				({ unitCount, words }) =>
+					`${unitCount} ${unitCount === 1 ? words.unitSingular : words.unitPlural}`,
+			),
+		),
+		singulars: listedWithAnd(named.map(({ words }) => words.unitSingular)),
+	};
+};
+
 /** The unit words of all levels at once, the leaf unit first. */
 export interface UnitWordsOfEveryLevel {
 	readonly plural: string;

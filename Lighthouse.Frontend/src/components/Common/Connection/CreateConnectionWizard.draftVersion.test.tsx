@@ -78,7 +78,7 @@ const theDraft = (version: string) => ({
 		needsConsent: false,
 	},
 	options: [{ ...theUrl, value: "https://x.test", secretState: null }],
-	usedBy: { leafUnits: 0, upperUnits: 0 },
+	usedBy: { levels: [] },
 });
 
 /** The same answers as REST gives them, for as long as the form still saves there. */

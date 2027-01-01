@@ -14,7 +14,7 @@ const connectionNamed = (id: number, name: string): ListedConnection => ({
 	name,
 	workTrackingSystem: "AzureDevOps",
 	authenticationMethodKey: "ado.pat",
-	usedBy: { teams: 0, portfolios: 0 },
+	usedBy: { levels: [] },
 	additionalFieldDefinitions: [],
 	writeBackMappingDefinitions: [],
 });

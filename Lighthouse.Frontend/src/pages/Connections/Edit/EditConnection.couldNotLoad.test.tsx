@@ -62,7 +62,7 @@ const theConnection = {
 		methods: signInMethods,
 	},
 	options: [{ ...theUrl, value: "https://x.test", secretState: null }],
-	usedBy: { leafUnits: 0, upperUnits: 0 },
+	usedBy: { levels: [] },
 };
 
 /** The same two answers as REST gives them, for as long as a page still asks there. */

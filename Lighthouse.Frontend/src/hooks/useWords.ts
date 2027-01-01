@@ -3,6 +3,8 @@ import type { ItemWords } from "../models/Levels/ItemWords";
 import { PLACE_RIGHT_ABOVE_THE_LEAF_UNITS } from "../models/Levels/Level";
 import type { LevelWords } from "../models/Levels/LevelWords";
 import {
+	type CountedUnits,
+	countedUnitsPerLevel,
 	itemNounOfLevel,
 	itemWordsOfLevel,
 	leafItemWords,
@@ -27,6 +29,9 @@ export interface Words {
 	readonly unitNoun: (level: number | undefined) => LevelWords;
 	readonly itemNoun: (level: number | undefined) => ItemWords;
 	readonly leafUnit: LevelWords;
+	readonly countedUnits: (
+		perLevel: readonly { level: number; unitCount: number }[],
+	) => CountedUnits | undefined;
 	/** None while the levels are not read, so the text says what it shows then. */
 	readonly everyUnit: UnitWordsOfEveryLevel | undefined;
 	/** As `everyUnit`, with a neutral noun where that has none. */
@@ -48,6 +53,8 @@ export const useWords = (): Words => {
 			unitNoun: (level) => unitNounOfLevel(...asked(level), getTerm),
 			itemNoun: (level) => itemNounOfLevel(...asked(level), getTerm),
 			leafUnit: leafUnitWords(answer, getTerm),
+			countedUnits: (perLevel) =>
+				countedUnitsPerLevel(answer, perLevel, getTerm),
 			everyUnit: unitWordsOfEveryLevel(answer),
 			everyUnitNoun: unitNounOfEveryLevel(answer),
 		};
