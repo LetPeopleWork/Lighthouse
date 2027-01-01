@@ -38,6 +38,13 @@ export class SystemConnectionsPage {
 		return this.allowedFolders.getByRole("alert");
 	}
 
+	/** Turns in the place of the list while the allowed folders are on their way. */
+	get allowedFoldersSpinner(): Locator {
+		return this.allowedFolders.getByRole("progressbar", {
+			name: "Loading the allowed folders",
+		});
+	}
+
 	async allowFolder(folder: string): Promise<void> {
 		await this.newAllowedFolder.fill(folder);
 		await this.newAllowedFolder.press("Enter");

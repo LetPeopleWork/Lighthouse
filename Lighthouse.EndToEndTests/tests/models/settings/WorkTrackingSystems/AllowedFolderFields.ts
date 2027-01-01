@@ -20,6 +20,29 @@ export class AllowedFolderFields {
 		return this.page.getByRole("link", { name: "Manage allowed folders" });
 	}
 
+	/** The sentence below the choice, such as that no folder is allowed yet. */
+	get note(): Locator {
+		return this.page
+			.locator(".MuiFormControl-root")
+			.filter({ has: this.allowedFolder })
+			.locator(".MuiFormHelperText-root");
+	}
+
+	/** Turns in the choice while the allowed folders are on their way. */
+	get spinner(): Locator {
+		return this.page.getByRole("progressbar", {
+			name: "Loading the allowed folders",
+		});
+	}
+
+	get couldNotLoad(): Locator {
+		return this.page.getByText("Could not load the allowed folders.");
+	}
+
+	get retryButton(): Locator {
+		return this.page.getByRole("button", { name: "Retry", exact: true });
+	}
+
 	async offeredFolders(): Promise<string[]> {
 		await this.allowedFolder.click();
 		const folders = await this.page.getByRole("option").allInnerTexts();
