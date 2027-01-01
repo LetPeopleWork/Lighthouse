@@ -1,6 +1,6 @@
 # ADR-303: Lighthouse reads Kanban as Code cards from git with a reader of its own
 
-**Status**: Proposed (2026-12-24, revised 2027-01-01, Epic #6427, Story #6980)
+**Status**: Accepted (decided 2026-12-24, revised and shipped on `main` 2027-01-01, Epic #6427, Story #6980)
 
 ## Context
 
