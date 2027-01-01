@@ -68,6 +68,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Quoted",
             "ReadAllowance",
             "RepositoryFile",
+            "RepositoryFolders",
             "TestConnectionField",
             "ConnectionHealthFields",
             "ConnectionHealth",

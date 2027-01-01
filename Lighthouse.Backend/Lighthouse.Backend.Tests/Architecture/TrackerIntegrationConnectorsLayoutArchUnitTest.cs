@@ -89,6 +89,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "PacketLines",
             "ReadAllowance",
             "RepositoryFile",
+            "RepositoryFolders",
         ];
 
         private static readonly string[] ServiceNowTypes =
