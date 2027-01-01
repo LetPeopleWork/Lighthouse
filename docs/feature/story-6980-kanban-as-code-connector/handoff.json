@@ -91,8 +91,8 @@
 "test": "A_repository_with_cards_can_be_connected",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AConnectionToACardRepositoryTest.cs"
 },
-"expected": "F461",
-"stimulus": "F497",
+"expected": "F942",
+"stimulus": "F941",
 "user_result": "F462"
 },
 {
@@ -106,7 +106,7 @@
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/AConnectionToACardRepositoryTest.cs"
 },
 "expected": "F465",
-"stimulus": "F464",
+"stimulus": "F943",
 "user_result": "F466"
 },
 {
@@ -745,6 +745,44 @@
 "user_result": "F823"
 }
 ],
+"S4": [
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F83",
+"L3/F84",
+"L3/F85"
+],
+"still_passes_if": "F952",
+"test": "The_same_items_have_the_same_numbers_whether_they_are_read_from_Azure_DevOps_or_from_cards",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/TheSameNumbersAsAzureDevOpsTest.cs"
+},
+"expected": "F950",
+"stimulus": "F949",
+"user_result": "F951"
+},
+{
+"covers": [
+"P8"
+],
+"disposition": {
+"kind": "Tested",
+"obligations": [
+"L3/F86"
+],
+"still_passes_if": "F956",
+"test": "Each_item_whose_numbers_differ_has_a_reason",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/TheSameNumbersAsAzureDevOpsTest.cs"
+},
+"expected": "F954",
+"stimulus": "F953",
+"user_result": "F955"
+}
+],
 "S5": [
 {
 "covers": [
@@ -1087,7 +1125,8 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L11"
+"L11",
+"L11/F560"
 ],
 "test": "TwoDownloadsRunAtOnce_AndNeverMore",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReadsTest.cs"
@@ -1120,7 +1159,8 @@
 "disposition": {
 "kind": "Tested",
 "obligations": [
-"L12"
+"L12",
+"L12/F697"
 ],
 "test": "WhatArrives_IsCountedByteForByte",
 "test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/GitConversationTest.cs"
@@ -1303,12 +1343,16 @@
 "P9"
 ],
 "disposition": {
-"kind": "NotTested",
-"owner": "nw-acceptance-designer",
-"reason": "F934"
+"kind": "Tested",
+"obligations": [
+"L10",
+"L10/F550"
+],
+"test": "AnotherBranchWithTheSameCommit_IsNotDownloadedAgain",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReadsTest.cs"
 },
-"expected": "F933",
-"stimulus": "F932",
+"expected": "F945",
+"stimulus": "F944",
 "user_result": "F739"
 },
 {
@@ -1316,12 +1360,16 @@
 "P9"
 ],
 "disposition": {
-"kind": "NotTested",
-"owner": "nw-acceptance-designer",
-"reason": "F938"
+"kind": "Tested",
+"obligations": [
+"L11",
+"L11/F560"
+],
+"test": "AsManyFailuresAsThereArePlaces_StillLeaveRoomForTheNextDownload",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReadsTest.cs"
 },
-"expected": "F936",
-"stimulus": "F935",
+"expected": "F947",
+"stimulus": "F946",
 "user_result": "F937"
 },
 {
@@ -1329,12 +1377,16 @@
 "P9"
 ],
 "disposition": {
-"kind": "NotTested",
-"owner": "nw-acceptance-designer",
-"reason": "F940"
+"kind": "Tested",
+"obligations": [
+"L12",
+"L12/F697"
+],
+"test": "AListOfBranchesThatIsTooLarge_EndsTheReadAtTheLimit",
+"test_path": "Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/NewestCommitTest.cs"
 },
-"expected": "F920",
-"stimulus": "F939",
+"expected": "F912",
+"stimulus": "F948",
 "user_result": "F888"
 }
 ]
@@ -1344,7 +1396,7 @@
 "C": 6,
 "D": 12,
 "E": 16,
-"F": 940,
+"F": 956,
 "K": 10,
 "L": 12,
 "N": 25,
@@ -5396,10 +5448,8 @@
 "F457": "One card gets a wrong status, or a header nobody can read, while another card is deleted and a third moves on; the unit is refreshed.",
 "F458": "The item of the unreadable card stays and the third card is updated. The deleted card leaves the unit in the first case and stays in the second, because an ID is in doubt.",
 "F459": "A typing error deletes nothing.",
-"F461": "Both checks succeed.",
 "F462": "The admin can connect the repository.",
 "F463": "The sentence of a successful check changes.",
-"F464": "An admin checks an address with no repository, a web page, a repository without a workflow file, and one in the SHA-256 format.",
 "F465": "Each check is refused with its confirmed sentence.",
 "F466": "The admin learns what to change.",
 "F467": "Code or technical details of the refusal change.",
@@ -5432,7 +5482,6 @@
 "F494": "A unit on the lowest level that reads one workflow file, on a connection that names a branch, is refreshed. The default branch lacks one of the cards.",
 "F495": "The cards of the named branch are stored with title, type, state, parent, labels, and started and closed by the last move into doing and done. A card in a state the unit does not list and cards of other workflow files are left out.",
 "F496": "The refresh fails, every stored item is unchanged, and the log tells the confirmed reason. For the missing cards folder: No cards were found in 'features/cards', the folder named in features/workflow.md.",
-"F497": "An admin checks a repository with cards on a default branch that is not called main, and one with cards on a named branch only.",
 "F498": "The check is refused with: An access token is only sent over https. Enter an address that starts with https://. The server receives no request at all, and neither the answer nor the log at any level holds the token.",
 "F499": "With the setting off, an admin reads the ways in of a stored connection, changes its branch and saves.",
 "F50": "The repository moved",
@@ -5876,16 +5925,24 @@
 "F93": "The shared example files are the list of rules; both sides read the same bytes",
 "F930": "A repository holds several Markdown files, and the server can leave files out.",
 "F931": "One question asks for all Markdown files, and the room taken for it holds a line for each of them.",
-"F932": "One connection reads a branch, and another one reads a second branch that points at the same commit.",
-"F933": "The second read uses the kept files.",
-"F934": "L10/F550: No test reads two branches that point at the same commit. The tests of kept reads name the commit without a branch, and the tests of branches read each branch once.",
-"F935": "Two downloads fail, and then a third one is asked for.",
-"F936": "The third download starts.",
 "F937": "Failed downloads never block the later ones.",
-"F938": "L11/F560: The waiting half is tested by TwoDownloadsRunAtOnce_AndNeverMore. The other half is not: the one test with a failed download leaves the second place free, so it would pass if a failure kept its place for ever.",
-"F939": "A server sends a list of branches that is larger than a read may take.",
-"F940": "L12/F697: The bytes of the objects are tested by WhatArrives_IsCountedByteForByte. No test lets a list of branches go over the limit.",
+"F941": "An admin checks a repository with cards on a default branch that is not called main, one with cards on a named branch only, and one in the SHA-256 format.",
+"F942": "All three checks succeed.",
+"F943": "An admin checks an address with no repository, a web page, a repository without a workflow file, and a server that gets too many requests.",
+"F944": "A commit was read from the default branch. Then another branch is read, and it points at the same commit.",
+"F945": "The second read gets the kept files.",
+"F946": "Two downloads run at most at once. Two downloads fail, and then a third one is asked for.",
+"F947": "The third download runs and gives its files.",
+"F948": "A server sends its list of branches, and the read may take exactly as many bytes as that, or one less.",
+"F949": "Six items with the same moves are kept once in Azure DevOps and once as cards, and two units with the same states are refreshed: straight through; sent back to to do and started again; reopened after done; taken and put back within a minute, then straight to done; started and finished around midnight; created in progress and still open. Both units show two states under one name.",
 "F95": "read with a token",
+"F950": "Both units show the same start and close days, Cycle Times, age, and Throughput and WIP for each day, and these are the days worked out by hand from the moves.",
+"F951": "The user sees the same numbers whichever of the two the unit reads.",
+"F952": "A start or close instant differs by less than a second, which no chart shows.",
+"F953": "Three items that the two sides cannot tell alike are read by both units: taken and put back within one second; removed by mistake and brought back; finished more than a year ago.",
+"F954": "Each differs exactly in the way its reason says: a card keeps whole seconds; only Azure DevOps has the state of a removed item; only Azure DevOps is asked for no more than the last 365 days of finished work.",
+"F955": "Where the numbers differ, the user can be told why.",
+"F956": "Another kind of item differs for a reason nobody has found yet.",
 "F96": "redirect to another host on the first request",
 "F97": "redirect on the second request",
 "F98": "http with a token",

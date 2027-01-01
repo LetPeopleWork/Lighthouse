@@ -296,10 +296,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>An admin checks a repository with cards on a default branch that is not called main, and one with cards on a named branch only.
+<pre><code>An admin checks a repository with cards on a default branch that is not called main, one with cards on a named branch only, and one in the SHA-256 format.
 </code></pre>
 
-<pre><code>Both checks succeed.
+<pre><code>All three checks succeed.
 </code></pre>
 
 <pre><code>The admin can connect the repository.
@@ -324,7 +324,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P1</p>
 
-<pre><code>An admin checks an address with no repository, a web page, a repository without a workflow file, and one in the SHA-256 format.
+<pre><code>An admin checks an address with no repository, a web page, a repository without a workflow file, and a server that gets too many requests.
 </code></pre>
 
 <pre><code>Each check is refused with its confirmed sentence.
@@ -1429,6 +1429,64 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>None.</p>
 
+<h3>S4</h3>
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Six items with the same moves are kept once in Azure DevOps and once as cards, and two units with the same states are refreshed: straight through; sent back to to do and started again; reopened after done; taken and put back within a minute, then straight to done; started and finished around midnight; created in progress and still open. Both units show two states under one name.
+</code></pre>
+
+<pre><code>Both units show the same start and close days, Cycle Times, age, and Throughput and WIP for each day, and these are the days worked out by hand from the moves.
+</code></pre>
+
+<pre><code>The user sees the same numbers whichever of the two the unit reads.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/TheSameNumbersAsAzureDevOpsTest.cs</p>
+
+<p>The_same_items_have_the_same_numbers_whether_they_are_read_from_Azure_DevOps_or_from_cards</p>
+
+<pre><code>A start or close instant differs by less than a second, which no chart shows.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
+
+
+<h5>Covers</h5>
+
+<p>P8</p>
+
+<pre><code>Three items that the two sides cannot tell alike are read by both units: taken and put back within one second; removed by mistake and brought back; finished more than a year ago.
+</code></pre>
+
+<pre><code>Each differs exactly in the way its reason says: a card keeps whole seconds; only Azure DevOps has the state of a removed item; only Azure DevOps is asked for no more than the last 365 days of finished work.
+</code></pre>
+
+<pre><code>Where the numbers differ, the user can be told why.
+</code></pre>
+
+<h5>Disposition</h5>
+
+<p>Tested</p>
+
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Acceptance/KanbanAsCode/TheSameNumbersAsAzureDevOpsTest.cs</p>
+
+<p>Each_item_whose_numbers_differ_has_a_reason</p>
+
+<pre><code>Another kind of item differs for a reason nobody has found yet.
+</code></pre>
+
+<h6>Obligations</h6>
+
+
 <h3>S5</h3>
 
 <h5>Covers</h5>
@@ -2007,6 +2065,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <h6>Obligations</h6>
 
 
+
 <h5>Covers</h5>
 
 <p>P9</p>
@@ -2058,6 +2117,7 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 <p>None.</p>
 
 <h6>Obligations</h6>
+
 
 
 <h5>Covers</h5>
@@ -2333,10 +2393,10 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <p>P9</p>
 
-<pre><code>One connection reads a branch, and another one reads a second branch that points at the same commit.
+<pre><code>A commit was read from the default branch. Then another branch is read, and it points at the same commit.
 </code></pre>
 
-<pre><code>The second read uses the kept files.
+<pre><code>The second read gets the kept files.
 </code></pre>
 
 <pre><code>Further units of the same repository refresh almost at once.
@@ -2344,21 +2404,26 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Disposition</h5>
 
-<p>NotTested</p>
+<p>Tested</p>
 
-<pre><code>L10/F550: No test reads two branches that point at the same commit. The tests of kept reads name the commit without a branch, and the tests of branches read each branch once.
-</code></pre>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReadsTest.cs</p>
 
-<p>nw-acceptance-designer</p>
+<p>AnotherBranchWithTheSameCommit_IsNotDownloadedAgain</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 
 <h5>Covers</h5>
 
 <p>P9</p>
 
-<pre><code>Two downloads fail, and then a third one is asked for.
+<pre><code>Two downloads run at most at once. Two downloads fail, and then a third one is asked for.
 </code></pre>
 
-<pre><code>The third download starts.
+<pre><code>The third download runs and gives its files.
 </code></pre>
 
 <pre><code>Failed downloads never block the later ones.
@@ -2366,21 +2431,26 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Disposition</h5>
 
-<p>NotTested</p>
+<p>Tested</p>
 
-<pre><code>L11/F560: The waiting half is tested by TwoDownloadsRunAtOnce_AndNeverMore. The other half is not: the one test with a failed download leaves the second place free, so it would pass if a failure kept its place for ever.
-</code></pre>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/RecentReadsTest.cs</p>
 
-<p>nw-acceptance-designer</p>
+<p>AsManyFailuresAsThereArePlaces_StillLeaveRoomForTheNextDownload</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 
 <h5>Covers</h5>
 
 <p>P9</p>
 
-<pre><code>A server sends a list of branches that is larger than a read may take.
+<pre><code>A server sends its list of branches, and the read may take exactly as many bytes as that, or one less.
 </code></pre>
 
-<pre><code>The read ends with the sentence about the size.
+<pre><code>With one byte less the read ends with the sentence about the size.
 </code></pre>
 
 <pre><code>A very large or hostile repository cannot take the memory of the server.
@@ -2388,12 +2458,17 @@ dl.t-detail dd{margin:0;color:var(--ink)}
 
 <h5>Disposition</h5>
 
-<p>NotTested</p>
+<p>Tested</p>
 
-<pre><code>L12/F697: The bytes of the objects are tested by WhatArrives_IsCountedByteForByte. No test lets a list of branches go over the limit.
-</code></pre>
+<p>Lighthouse.Backend/Lighthouse.Backend.Tests/Modules/TrackerIntegration/Adapters/Connectors/KanbanAsCode/NewestCommitTest.cs</p>
 
-<p>nw-acceptance-designer</p>
+<p>AListOfBranchesThatIsTooLarge_EndsTheReadAtTheLimit</p>
+
+<p>None.</p>
+
+<h6>Obligations</h6>
+
+
 
 <h2>Expectations</h2>
 

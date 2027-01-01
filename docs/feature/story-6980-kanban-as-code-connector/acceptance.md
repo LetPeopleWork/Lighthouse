@@ -160,11 +160,11 @@ None.
 P1
 
 ```text
-An admin checks a repository with cards on a default branch that is not called main, and one with cards on a named branch only.
+An admin checks a repository with cards on a default branch that is not called main, one with cards on a named branch only, and one in the SHA-256 format.
 ```
 
 ```text
-Both checks succeed.
+All three checks succeed.
 ```
 
 ```text
@@ -192,7 +192,7 @@ None.
 P1
 
 ```text
-An admin checks an address with no repository, a web page, a repository without a workflow file, and one in the SHA-256 format.
+An admin checks an address with no repository, a web page, a repository without a workflow file, and a server that gets too many requests.
 ```
 
 ```text
@@ -1432,6 +1432,72 @@ A card in the middle of a long list is named wrongly.
 
 None.
 
+### S4
+
+##### Covers
+
+P8
+
+```text
+Six items with the same moves are kept once in Azure DevOps and once as cards, and two units with the same states are refreshed: straight through; sent back to to do and started again; reopened after done; taken and put back within a minute, then straight to done; started and finished around midnight; created in progress and still open. Both units show two states under one name.
+```
+
+```text
+Both units show the same start and close days, Cycle Times, age, and Throughput and WIP for each day, and these are the days worked out by hand from the moves.
+```
+
+```text
+The user sees the same numbers whichever of the two the unit reads.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/TheSameNumbersAsAzureDevOpsTest\.cs
+
+The\_same\_items\_have\_the\_same\_numbers\_whether\_they\_are\_read\_from\_Azure\_DevOps\_or\_from\_cards
+
+```text
+A start or close instant differs by less than a second, which no chart shows.
+```
+
+###### Obligations
+
+
+
+
+##### Covers
+
+P8
+
+```text
+Three items that the two sides cannot tell alike are read by both units: taken and put back within one second; removed by mistake and brought back; finished more than a year ago.
+```
+
+```text
+Each differs exactly in the way its reason says: a card keeps whole seconds; only Azure DevOps has the state of a removed item; only Azure DevOps is asked for no more than the last 365 days of finished work.
+```
+
+```text
+Where the numbers differ, the user can be told why.
+```
+
+##### Disposition
+
+Tested
+
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Acceptance\/KanbanAsCode\/TheSameNumbersAsAzureDevOpsTest\.cs
+
+Each\_item\_whose\_numbers\_differ\_has\_a\_reason
+
+```text
+Another kind of item differs for a reason nobody has found yet.
+```
+
+###### Obligations
+
+
 ### S5
 
 ##### Covers
@@ -2076,6 +2142,7 @@ None.
 ###### Obligations
 
 
+
 ##### Covers
 
 P9
@@ -2133,6 +2200,7 @@ WhatArrives\_IsCountedByteForByte
 None.
 
 ###### Obligations
+
 
 
 ##### Covers
@@ -2439,11 +2507,11 @@ None.
 P9
 
 ```text
-One connection reads a branch, and another one reads a second branch that points at the same commit.
+A commit was read from the default branch. Then another branch is read, and it points at the same commit.
 ```
 
 ```text
-The second read uses the kept files.
+The second read gets the kept files.
 ```
 
 ```text
@@ -2452,24 +2520,28 @@ Further units of the same repository refresh almost at once.
 
 ##### Disposition
 
-NotTested
+Tested
 
-```text
-L10/F550: No test reads two branches that point at the same commit. The tests of kept reads name the commit without a branch, and the tests of branches read each branch once.
-```
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReadsTest\.cs
 
-nw\-acceptance\-designer
+AnotherBranchWithTheSameCommit\_IsNotDownloadedAgain
+
+None.
+
+###### Obligations
+
+
 
 ##### Covers
 
 P9
 
 ```text
-Two downloads fail, and then a third one is asked for.
+Two downloads run at most at once. Two downloads fail, and then a third one is asked for.
 ```
 
 ```text
-The third download starts.
+The third download runs and gives its files.
 ```
 
 ```text
@@ -2478,24 +2550,28 @@ Failed downloads never block the later ones.
 
 ##### Disposition
 
-NotTested
+Tested
 
-```text
-L11/F560: The waiting half is tested by TwoDownloadsRunAtOnce_AndNeverMore. The other half is not: the one test with a failed download leaves the second place free, so it would pass if a failure kept its place for ever.
-```
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/RecentReadsTest\.cs
 
-nw\-acceptance\-designer
+AsManyFailuresAsThereArePlaces\_StillLeaveRoomForTheNextDownload
+
+None.
+
+###### Obligations
+
+
 
 ##### Covers
 
 P9
 
 ```text
-A server sends a list of branches that is larger than a read may take.
+A server sends its list of branches, and the read may take exactly as many bytes as that, or one less.
 ```
 
 ```text
-The read ends with the sentence about the size.
+With one byte less the read ends with the sentence about the size.
 ```
 
 ```text
@@ -2504,13 +2580,17 @@ A very large or hostile repository cannot take the memory of the server.
 
 ##### Disposition
 
-NotTested
+Tested
 
-```text
-L12/F697: The bytes of the objects are tested by WhatArrives_IsCountedByteForByte. No test lets a list of branches go over the limit.
-```
+Lighthouse\.Backend\/Lighthouse\.Backend\.Tests\/Modules\/TrackerIntegration\/Adapters\/Connectors\/KanbanAsCode\/NewestCommitTest\.cs
 
-nw\-acceptance\-designer
+AListOfBranchesThatIsTooLarge\_EndsTheReadAtTheLimit
+
+None.
+
+###### Obligations
+
+
 
 ## Expectations
 
