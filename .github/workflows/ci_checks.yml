@@ -9,8 +9,23 @@ on:
       frontend:
         required: true
         type: string
+      docs:
+        required: true
+        type: string
 
 jobs:
+  # On main, pages.yml builds the site and publishes it.
+  docs-site:
+    name: Docs site
+    if: inputs.docs == 'true' && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the docs site
+        uses: ./.github/actions/build-docs
+
   api-contract:
     name: API contract
     if: inputs.backend == 'true'

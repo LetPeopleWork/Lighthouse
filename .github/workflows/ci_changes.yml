@@ -8,6 +8,8 @@ on:
         value: ${{ jobs.changes.outputs.frontend }}
       e2e:
         value: ${{ jobs.changes.outputs.e2e }}
+      docs:
+        value: ${{ jobs.changes.outputs.docs }}
       jira_connector:
         value: ${{ jobs.changes.outputs.jira_connector }}
       ado_connector:
@@ -27,6 +29,7 @@ jobs:
       backend: ${{ steps.check.outputs.backend }}
       frontend: ${{ steps.check.outputs.frontend }}
       e2e: ${{ steps.check.outputs.e2e }}
+      docs: ${{ steps.check.outputs.docs }}
       jira_connector: ${{ steps.check.outputs.jira_connector }}
       ado_connector: ${{ steps.check.outputs.ado_connector }}
       linear_connector: ${{ steps.check.outputs.linear_connector }}
@@ -202,6 +205,9 @@ jobs:
           frontend=$(git diff --name-only $base_ref HEAD | grep -Eq '^(Lighthouse.Frontend/|\.nvmrc$|Scripts/test-timings/)' || [ "$github_changes" == "true" ] && echo 'true' || echo 'false')
           e2e=$(git diff --name-only $base_ref HEAD | grep -Eq '^(Lighthouse.EndToEndTests/|\.nvmrc$)' || [ "$github_changes" == "true" ] && echo 'true' || echo 'false')
 
+          docs=$(classify_docs "$diff_list")
+          if [ "$github_changes" == "true" ]; then docs="true"; fi
+
           # Per-connector path detection. A CI workflow edit can break any connector,
           # so a change to one reruns all of them.
           jira_connector=$(classify_jira "$diff_list")
@@ -222,6 +228,7 @@ jobs:
           echo "backend=$backend"
           echo "frontend=$frontend"
           echo "e2e=$e2e"
+          echo "docs=$docs"
           echo "jira_connector=$jira_connector"
           echo "ado_connector=$ado_connector"
           echo "linear_connector=$linear_connector"
@@ -238,3 +245,4 @@ jobs:
           echo "github_connector=$github_connector" >> $GITHUB_OUTPUT
           echo "connector_shared=$connector_shared" >> $GITHUB_OUTPUT
           echo "e2e=$e2e" >> $GITHUB_OUTPUT
+          echo "docs=$docs" >> $GITHUB_OUTPUT

@@ -74,6 +74,14 @@ assert "shared-model: shared=true"       "$(classify_shared "$diff_shared_model"
 diff_shared_enum=$'Lighthouse.Backend/Lighthouse.Backend/Models/WorkTrackingSystems.cs'
 assert "shared-enum: shared=true"        "$(classify_shared "$diff_shared_enum")"  "true"
 
+# The docs site is built when its pages change, or what builds it
+for path in docs/index.md docs/Gemfile.lock .github/actions/build-docs/action.yml .github/workflows/pages.yml; do
+  assert "docs: $path counts" "$(classify_docs "$path")" "true"
+done
+for path in Lighthouse.Frontend/src/docs/Help.tsx README.md .github/workflows/pages.yml.bak; do
+  assert "docs: $path does not count" "$(classify_docs "$path")" "false"
+done
+
 # Scenario 9: Program.cs counts as shared (DI for all connectors)
 diff_program=$'Lighthouse.Backend/Lighthouse.Backend/Program.cs'
 assert "program: shared=true"            "$(classify_shared "$diff_program")"      "true"

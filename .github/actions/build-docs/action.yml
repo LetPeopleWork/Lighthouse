@@ -1,0 +1,29 @@
+name: "build-docs"
+description: "Composite action to build the docs site into docs/_site"
+
+inputs:
+  baseurl:
+    description: "Path the site is served below (empty for the root)"
+    required: false
+    default: ''
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Ruby
+      uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+      with:
+        ruby-version: '4.0'
+        bundler-cache: true
+        cache-version: 0
+        working-directory: '${{ github.workspace }}/docs'
+
+    - name: Build with Jekyll
+      shell: bash
+      run: |
+        cp CNAME _site/ || true
+        bundle exec jekyll build --baseurl "$BASE_URL"
+      working-directory: docs
+      env:
+        JEKYLL_ENV: production
+        BASE_URL: ${{ inputs.baseurl }}

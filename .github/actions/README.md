@@ -4,6 +4,7 @@ This directory contains minimal composite actions used across Lighthouse CI work
 
 - `build-frontend` - builds frontend with the Node version from `.nvmrc` and the pnpm version from `packageManager`, and runs its tests when `run-tests` is set.
 - `build-backend` - builds backend using .NET 11. `publish` names the targets to publish self-contained to `artifacts/publish/<target>`: any of `win-x64`, `linux-x64` and `osx-arm64`, separated by spaces. With targets it builds `Lighthouse.Shipped.slnf`, the app and its migrations without the tests. Without targets it builds the whole solution and publishes nothing.
+- `build-docs` - builds the docs site into `docs/_site`. `pages.yml` publishes it from main; on a pull request the check `Docs site` only builds it.
 - `package-app` - builds frontend & backend and uploads artifacts used for releases.
 
 Notes:
@@ -19,6 +20,6 @@ Pinning external actions:
 Dependency updates:
 - Renovate (`renovate.json` at the repository root) proposes an update once a release is 7 days old.
 - Updates merge themselves when the required checks pass.
-- Three kinds wait for a maintainer instead: the Node and pnpm toolchain group, .NET runtime image majors, and chart value updates.
+- Some wait for a maintainer instead: Node and pnpm majors, .NET runtime image majors, Ruby versions, Postgres, and chart value updates.
 - Security fixes skip the 7-day wait.
 - A vulnerable indirect dependency gets no bot update, even when GitHub's vulnerability alerts flag it. The pnpm audit on main catches it, and a maintainer adds an override.

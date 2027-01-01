@@ -83,6 +83,7 @@ jobs:
     with:
       backend: ${{ needs.changes.outputs.backend }}
       frontend: ${{ needs.changes.outputs.frontend }}
+      docs: ${{ needs.changes.outputs.docs }}
 
   sonar-gates:
     needs: changes
