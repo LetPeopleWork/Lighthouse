@@ -82,8 +82,6 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Tests.API.Integration.PortfolioTimeInStateReadApiIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.ProjectsControllerAuthorizationTests",
             "Lighthouse.Backend.Tests.API.Integration.RbacExceptionEndpointsAuthorizationTests",
-            "Lighthouse.Backend.Tests.API.Integration.RecurringBlackoutRulesDeliveryIntegrationTest",
-            "Lighthouse.Backend.Tests.API.Integration.RecurringBlackoutRulesWriteBackIntegrationTest",
             "Lighthouse.Backend.Tests.API.Integration.Refinement.Slice01RefinementStatesTest",
             "Lighthouse.Backend.Tests.API.Integration.Refinement.Slice03StageRulesTest",
             "Lighthouse.Backend.Tests.API.Integration.Refinement.Slice04RefinementCadenceTest",

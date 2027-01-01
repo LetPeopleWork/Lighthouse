@@ -172,6 +172,29 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
+        public async Task GetByPortfolio_ABlackoutPeriodBeforeAFeatureIsDone_ShowsTheShiftedDate()
+        {
+            var today = TestToday.Ambient;
+            blackoutPeriodServiceMock
+                .Setup(x => x.GetEffectiveBlackoutDays(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+                .Returns([new BlackoutPeriod(today.AddDays(3), today.AddDays(4), "Company shutdown")]);
+            var feature = new Feature { Id = 1 };
+            feature.FeatureWork.Add(new FeatureWork { TeamId = 1, RemainingWorkItems = 12 });
+            ForecastsArrangedForTheFeatures.CompletionRowsOf(feature).Add(
+                new WhenForecast(new Dictionary<int, int> { [10] = 100 }) { TeamId = 1, TotalTrials = 100, HasSufficientData = true });
+            var delivery = new Delivery { Id = 1, Name = "Q1 Release", Date = TestToday.FrozenNow.UtcDateTime.AddDays(30) };
+            delivery.Hold([feature]);
+            deliveryRepositoryMock.Setup(x => x.GetByUpperUnit(1)).Returns(Shown([delivery]));
+
+            var answer = (OkObjectResult)await CreateSubject().GetByUpperUnit(1);
+
+            var shown = ((PortfolioDeliveriesDto)answer.Value!).Active.Single().FeatureLikelihoods.Single();
+            Assert.That(
+                shown.CompletionDates.Single(date => date.Probability == 85).ExpectedDate,
+                Is.EqualTo(today.AddDays(12).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc)));
+        }
+
+        [Test]
         public async Task CreateDelivery_ValidData_ReturnsOk()
         {
             // Arrange

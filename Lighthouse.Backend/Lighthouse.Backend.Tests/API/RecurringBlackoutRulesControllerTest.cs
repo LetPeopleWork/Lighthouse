@@ -1,14 +1,14 @@
-using Lighthouse.Backend.Models.Authorization;
-using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
-using Lighthouse.Backend.Modules.Access.Adapters.Http;
-using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using System.Reflection;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Models;
+using Lighthouse.Backend.Models.Authorization;
+using Lighthouse.Backend.Modules.Access.Adapters.Http;
+using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
+using Lighthouse.Backend.Modules.OrganisationSetup.Application;
+using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using Lighthouse.Backend.Modules.OrganisationSetup.Application;
 
 namespace Lighthouse.Backend.Tests.API
 {
@@ -48,7 +48,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task Create_ServiceThrowsArgumentException_ReturnsBadRequestWithMessage()
+        public async Task Create_RuleNotAccepted_ReturnsBadRequestWithTheSentence()
         {
             var dto = ValidDto();
             serviceMock.Setup(s => s.Create(dto)).ReturnsAsync(new CalendarWriteOutcome<RecurringBlackoutRuleDto>.NotAccepted("Repeat interval must be at least 1 week."));
@@ -64,7 +64,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task Update_ServiceThrowsKeyNotFound_ReturnsNotFoundWithMessage()
+        public async Task Update_UnknownId_ReturnsNotFoundWithTheSentence()
         {
             var dto = ValidDto();
             serviceMock.Setup(s => s.Update(99, dto)).ReturnsAsync(new CalendarWriteOutcome<RecurringBlackoutRuleDto>.NotFound("Recurring blackout rule with id 99 not found."));
@@ -80,7 +80,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task Update_ServiceThrowsArgumentException_ReturnsBadRequest()
+        public async Task Update_RuleNotAccepted_ReturnsBadRequestWithTheSentence()
         {
             var dto = ValidDto();
             serviceMock.Setup(s => s.Update(1, dto)).ReturnsAsync(new CalendarWriteOutcome<RecurringBlackoutRuleDto>.NotAccepted("Select at least one weekday for the rule to repeat on."));
@@ -91,7 +91,7 @@ namespace Lighthouse.Backend.Tests.API
         }
 
         [Test]
-        public async Task Delete_ServiceThrowsKeyNotFound_ReturnsNotFound()
+        public async Task Delete_UnknownId_ReturnsNotFoundWithTheSentence()
         {
             serviceMock.Setup(s => s.Delete(99)).ReturnsAsync(new CalendarWriteOutcome<int>.NotFound("Recurring blackout rule with id 99 not found."));
 

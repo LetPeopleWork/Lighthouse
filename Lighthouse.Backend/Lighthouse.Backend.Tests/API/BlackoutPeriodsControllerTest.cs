@@ -1,11 +1,13 @@
-using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
 using System.Reflection;
-using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.API;
 using Lighthouse.Backend.Models;
 using Lighthouse.Backend.Models.Authorization;
+using Lighthouse.Backend.Modules.Access.Adapters.Http;
+using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
+using Lighthouse.Backend.Modules.Licensing.Contracts;
 using Lighthouse.Backend.Modules.OrganisationSetup.Contracts;
 using Lighthouse.Backend.Services.Interfaces;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
@@ -179,6 +181,20 @@ namespace Lighthouse.Backend.Tests.API
             var result = await subject.Delete(999);
 
             Assert.That((result as NotFoundObjectResult)?.Value, Is.EqualTo("Blackout period with id 999 not found."));
+        }
+
+        [Test]
+        public async Task A_change_refused_for_want_of_Premium_answers_as_the_licence_guard_does()
+        {
+            serviceMock.Setup(s => s.Delete(1)).ReturnsAsync(new CalendarWriteOutcome<int>.NotPremium());
+
+            var result = await subject.Delete(1) as ObjectResult;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result?.StatusCode, Is.EqualTo(StatusCodes.Status403Forbidden));
+                Assert.That(result?.Value, Is.EqualTo(ILicenseService.PremiumRequired));
+            }
         }
 
         [TestCase(nameof(BlackoutPeriodsController.Create))]
