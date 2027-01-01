@@ -28,7 +28,7 @@ namespace Lighthouse.Backend.API.Helpers
                 return controller.RefusedWithCode(
                     StatusCodes.Status400BadRequest,
                     $"{kind.Code}-setting-source-unknown",
-                    title: $"The {NounFor(kind)} names a source this version of Lighthouse does not know.",
+                    title: "These settings name a source this version of Lighthouse does not know.",
                     detail: $"{unknown.ItsSource} must be one of: {string.Join(", ", Enum.GetNames<SettingSource>())}. {NothingWasSaved}");
             }
 
@@ -37,7 +37,7 @@ namespace Lighthouse.Backend.API.Helpers
                 return controller.RefusedWithCode(
                     StatusCodes.Status400BadRequest,
                     $"{kind.Code}-parent-sources-refused",
-                    title: $"The {NounFor(kind)} names parent sources that cannot be kept.",
+                    title: "These settings name parent sources that cannot be kept.",
                     detail: $"{WhyTheListCannotBeKept(refused.Violations, ownerConnection, setting)}. {NothingWasSaved}");
             }
 
@@ -46,8 +46,8 @@ namespace Lighthouse.Backend.API.Helpers
                 return controller.RefusedWithCode(
                     StatusCodes.Status400BadRequest,
                     $"{kind.Code}-field-not-on-connection",
-                    title: $"The {NounFor(kind)} names a field its connection does not have.",
-                    detail: $"{lacking.ItsField} is not an Additional Field of this {NounFor(kind)}'s connection. {NothingWasSaved}");
+                    title: "These settings name a field the connection does not have.",
+                    detail: $"{lacking.ItsField} is not an Additional Field of the chosen connection. {NothingWasSaved}");
             }
 
             return null;
@@ -135,8 +135,6 @@ namespace Lighthouse.Backend.API.Helpers
 
         /// <summary>An upper-unit create refused because its level is removed, naming the upper unit in this instance's word.</summary>
         public ObjectResult LevelRemoved(ControllerBase controller) => controller.LevelRemoved(TheTermsThisInstanceUses().Portfolio);
-
-        private string NounFor(SettingsOwnerKind kind) => kind.NounIn(TheTermsThisInstanceUses());
 
         private OwnerTerms TheTermsThisInstanceUses() => OwnerTerms.From(terminologyService.GetAll());
 
