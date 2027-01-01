@@ -28,8 +28,11 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
         private const int ReadsCards = 52;
 
-        /// <summary>Azure DevOps keeps a removed item in this state. A card has no such state.</summary>
+        /// <summary>The state of a removed item in Azure DevOps. A workflow file could list it too, but the one of these cards does not.</summary>
         private const string Removed = "Removed";
+
+        /// <summary>Azure DevOps sends no more revisions than this in one answer.</summary>
+        private const int MostRevisionsInOneAnswer = 200;
 
         private static readonly DateTimeOffset Today = new(2026, 10, 2, 7, 0, 0, TimeSpan.Zero);
 
@@ -58,12 +61,12 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
         private static readonly Difference[] DifferencesWithAReason =
         [
             new(
-                "A card keeps whole seconds, so it does not tell which of two moves in the same second came last.",
+                "These cards are written the way cards copied from Azure DevOps are, with times in whole seconds. Two moves in the same second then have the same time, and the second one does not count as going back. A card with fractions of a second would not differ.",
                 new("Taken and put back within a second", "Next 2026-09-02T09:00:00.000", "Implementation 2026-09-14T10:00:00.200", "Next 2026-09-14T10:00:00.800", "Done 2026-09-16T10:00:00.000"),
                 InAzureDevOps: "Taken and put back within a second | Done | 2026-09-16 to 2026-09-16 | Cycle Time 1",
                 InCards: "Taken and put back within a second | Done | 2026-09-14 to 2026-09-16 | Cycle Time 3"),
             new(
-                "Only Azure DevOps has the state of a removed item, so only there the item starts again when it is brought back.",
+                "The workflow of these cards has no state for removed items, so the card does not hold that the item was removed, and it does not start again. A workflow with such a state would not differ.",
                 new("Removed by mistake and brought back", "Next 2026-09-02T09:00:00.000", "Implementation 2026-09-14T09:00:00.000", $"{Removed} 2026-09-15T09:00:00.000", "Implementation 2026-09-17T09:00:00.000", "Done 2026-09-18T09:00:00.000"),
                 InAzureDevOps: "Removed by mistake and brought back | Done | 2026-09-17 to 2026-09-18 | Cycle Time 2",
                 InCards: "Removed by mistake and brought back | Done | 2026-09-14 to 2026-09-18 | Cycle Time 5"),
@@ -86,7 +89,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             Assert.That(fromAzureDevOps, Is.EqualTo(NumbersOfTheseItems),
                 "WHAT: the unit on Azure DevOps shows other dates, Cycle Times, Throughput or WIP than its items have. WHY: these are the numbers the cards are compared with. HOW: count from the last start that was not a return from done, in the days of the installation.");
             Assert.That(fromCards, Is.EqualTo(NumbersOfTheseItems),
-                "WHAT: the unit on cards shows other dates, Cycle Times, Throughput or WIP than the one on Azure DevOps. WHY: whoever moves their work into cards must not see another history of it. HOW: date the moves of a card by the rule every tracker uses, and read its times as UTC to the second.");
+                "WHAT: the unit on cards shows other dates, Cycle Times, Throughput or WIP than the one on Azure DevOps. WHY: whoever moves their work into cards must not see another history of it. HOW: date the moves of a card by the rule every tracker uses, and read its times as UTC, with every part that is written.");
         }
 
         [Test]
@@ -173,6 +176,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
         // --- The items as cards ---
 
+        /// <summary>The times are written in whole seconds, as in cards copied from Azure DevOps, although a card may hold fractions.</summary>
         private CardRepository ARepositoryWith(Item[] items)
         {
             var repository = Repositories.Add("backlog").Commit(FeaturesFile, CardRepository.FeaturesWorkflow);
@@ -186,7 +190,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
             return repository;
         }
 
-        /// <summary>A move to a state that cards do not have is left out, and so is one that then leads to the state the card is in already.</summary>
+        /// <summary>A move to a state that the workflow of these cards does not list is left out, and so is one that then leads to the state the card is in already.</summary>
         private static List<Move> MovesOnACard(Item item)
         {
             List<Move> moves = [];
@@ -200,7 +204,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
 
         // --- The items in Azure DevOps ---
 
-        /// <summary>The real connector. Only the answers of the server are made up, and a query that limits the closed date is answered with that limit.</summary>
+        /// <summary>The real connector. Only the answers of the server are made up, and a query that limits the closed date is answered with that limit, and the revisions come in parts.</summary>
         private static RecordedAzureDevOpsConnector AnAzureDevOpsWith(Item[] items)
         {
             var organisation = new AzureDevOpsOrganisation([]);
@@ -216,7 +220,7 @@ namespace Lighthouse.Backend.Tests.Acceptance.KanbanAsCode
                 .ReturnsAsync((IEnumerable<int> ids, IEnumerable<string> _, DateTime? _, WorkItemExpand? _, WorkItemErrorPolicy? _, object _, CancellationToken _) => [.. ids.Select(id => InAzureDevOps(id, items[id - 1]))]);
             server
                 .Setup(client => client.GetRevisionsAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<WorkItemExpand?>(), It.IsAny<object>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((int id, int? _, int? _, WorkItemExpand? _, object _, CancellationToken _) => [.. items[id - 1].Moves.Select(move => ARevision(id, move))]);
+                .ReturnsAsync((int id, int? top, int? skip, WorkItemExpand? _, object _, CancellationToken _) => [.. items[id - 1].Moves.Skip(skip ?? 0).Take(Math.Min(top ?? MostRevisionsInOneAnswer, MostRevisionsInOneAnswer)).Select(move => ARevision(id, move))]);
 
             return new RecordedAzureDevOpsConnector(organisation.Client, timeProvider: new FakeTimeProvider(Today));
         }
