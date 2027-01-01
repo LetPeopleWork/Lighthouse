@@ -8,6 +8,7 @@ using Lighthouse.Backend.Tests.TestHelpers;
 using Lighthouse.Backend.Models.Authorization;
 using Lighthouse.Backend.Modules.Access.Adapters.Http;
 using Lighthouse.Backend.Modules.Licensing.Adapters.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Lighthouse.Backend.Modules.OrganisationSetup.Domain.Structure;
@@ -18,7 +19,8 @@ namespace Lighthouse.Backend.Tests.API
     /// <summary>
     /// The words of the controller's refusals: what a caller reads when the levels are asked for before the start-up
     /// step has built them, when a type line that is not shown is dismissed, or when a rename is refused, and what to
-    /// do about it. The wire contracts and the port scenarios pin their status and code; this pins their text.
+    /// do about it. The wire contracts and the port scenarios pin their status and code; this pins their text, and who
+    /// may call each action.
     /// </summary>
     [TestFixture]
     public class LevelsControllerTest
@@ -79,6 +81,26 @@ namespace Lighthouse.Backend.Tests.API
             {
                 Assert.That(action.GetCustomAttribute<RbacGuardAttribute>()?.Requirement, Is.EqualTo(RbacGuardRequirement.SystemAdmin));
                 Assert.That(action.GetCustomAttribute<LicenseGuardAttribute>()?.RequirePremium, Is.True);
+            }
+        }
+
+        [TestCase(nameof(LevelsController.GetLevels), true, null, false)]
+        [TestCase(nameof(LevelsController.GetLevelsMappedOn), true, null, false)]
+        [TestCase(nameof(LevelsController.GetUpgradeNotes), false, RbacGuardRequirement.SystemAdmin, false)]
+        [TestCase(nameof(LevelsController.AddLevel), false, RbacGuardRequirement.SystemAdmin, false)]
+        [TestCase(nameof(LevelsController.RenameLevel), false, RbacGuardRequirement.SystemAdmin, true)]
+        [TestCase(nameof(LevelsController.RemoveLevel), false, RbacGuardRequirement.SystemAdmin, false)]
+        [TestCase(nameof(LevelsController.DismissTypeOnBothLevels), false, RbacGuardRequirement.SystemAdmin, false)]
+        public void Each_level_action_is_guarded_as_published(string actionName, bool anyoneSignedIn, RbacGuardRequirement? right, bool premium)
+        {
+            var action = typeof(LevelsController).GetMethod(actionName)!;
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(typeof(LevelsController).GetCustomAttribute<AuthorizeAttribute>(), Is.Not.Null);
+                Assert.That(action.GetCustomAttribute<SignedInOnlyAttribute>() is not null, Is.EqualTo(anyoneSignedIn));
+                Assert.That(action.GetCustomAttribute<RbacGuardAttribute>()?.Requirement, Is.EqualTo(right));
+                Assert.That(action.GetCustomAttribute<LicenseGuardAttribute>()?.RequirePremium ?? false, Is.EqualTo(premium));
             }
         }
 

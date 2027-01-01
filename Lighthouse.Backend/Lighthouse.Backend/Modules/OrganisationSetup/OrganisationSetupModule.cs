@@ -116,6 +116,8 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
             services.AddScoped<IConnectionMappingStore, ConnectionMappingStore>();
             services.AddScoped<IOrganisationStructureQuery, OrganisationStructureQuery>();
             services.AddScoped<ILevelAdministration, LevelAdministrationService>();
+            services.AddScoped<LevelChanges>();
+            services.AddScoped<LevelRenaming>();
             services.AddScoped<IUpgradeNoteDismissal, UpgradeNoteDismissalService>();
             services.AddScoped<IDemoLevels, DemoLevels>();
             services.AddScoped<IConnectionMappingAdministration, ConnectionMappingAdministrationService>();
