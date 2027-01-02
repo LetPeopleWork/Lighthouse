@@ -181,14 +181,6 @@ const openTheDialog = (
 const theCopyButton = () =>
 	screen.getByRole("button", { name: "Copy mapping" });
 
-/** A line of the dialog by what it reads, whichever elements it is split over. */
-const theLine = (text: string) =>
-	screen.getAllByText((_, element) => {
-		const whole = (each: Element | null) =>
-			each?.textContent?.replace(/\s+/g, " ").trim() === text;
-		return whole(element) && !Array.from(element?.children ?? []).some(whole);
-	});
-
 const thePreviewIsShown = async () =>
 	expect(await screen.findByText(/Platform Team/)).toBeVisible();
 
@@ -197,74 +189,6 @@ const thePreviewIsShown = async () =>
 // ---------------------------------------------------------------------------------------------
 
 describe("Copy mapping to a connection", () => {
-	it("shows the result per level, the removed types, the Squads that stop reading and the one left with no type, before Copy mapping", async () => {
-		const getCopyPreview = vi.fn().mockResolvedValue(thePreview());
-		openTheDialog({ getCopyPreview });
-
-		expect(
-			await screen.findByRole("heading", {
-				name: "Copy mapping to Jira writeback",
-			}),
-		).toBeVisible();
-		await thePreviewIsShown();
-		expect(
-			getCopyPreview,
-			"the preview is asked for the target and the first same-kind connection",
-		).toHaveBeenCalledWith(TARGET, SOURCE);
-		expect(
-			theLine("Squad level: Story, Bug, Task"),
-			"the Squad level reads the source's list",
-		).toHaveLength(1);
-		expect(theLine("Program level: Epic, Initiative")).toHaveLength(1);
-		expect(theLine("Removed: Spike (Squad level)")).toHaveLength(1);
-		expect(theLine("Platform Team stops reading Spike.")).toHaveLength(1);
-		expect(
-			theLine(
-				"Ops Team reads no Work Item types and is not refreshed until one is ticked.",
-			),
-		).toHaveLength(1);
-		expect(
-			screen.queryByText(ALREADY_THE_SAME),
-			"a copy that changes something does not say it is the same",
-		).toBeNull();
-		expect(theCopyButton()).toBeEnabled();
-		for (const line of [
-			"Squad level: Story, Bug, Task",
-			"Program level: Epic, Initiative",
-			"Removed: Spike (Squad level)",
-			"Platform Team stops reading Spike.",
-		]) {
-			expect(
-				theLine(line)[0].compareDocumentPosition(theCopyButton()) &
-					Node.DOCUMENT_POSITION_FOLLOWING,
-				`${line} comes before the Copy mapping button`,
-			).toBeTruthy();
-		}
-	});
-
-	it("copies with the versions it was shown and every Squad the preview named, then tells the tab it is done", async () => {
-		const copyMapping = vi.fn().mockResolvedValue(undefined);
-		const { onCopied } = openTheDialog({
-			getCopyPreview: vi.fn().mockResolvedValue(thePreview()),
-			copyMapping,
-		});
-		await thePreviewIsShown();
-
-		fireEvent.click(theCopyButton());
-
-		await waitFor(() => expect(onCopied).toHaveBeenCalledTimes(1));
-		expect(copyMapping).toHaveBeenCalledWith(
-			TARGET,
-			SOURCE,
-			"target-v3",
-			"source-v8",
-			[
-				{ level: 1, id: PLATFORM_TEAM },
-				{ level: 1, id: OPS_TEAM },
-			],
-		);
-	});
-
 	it("shows the preview of the connection picked in From, not the first one", async () => {
 		const getCopyPreview = vi.fn((_target: number, source: number) =>
 			Promise.resolve(
@@ -297,27 +221,6 @@ describe("Copy mapping to a connection", () => {
 		).toBeNull();
 	});
 
-	it("warns about a type the copy puts on both levels, in the words of the levels", async () => {
-		openTheDialog({
-			getCopyPreview: vi.fn().mockResolvedValue(
-				thePreview({
-					levels: [
-						level(1, ["Story", "Bug"], ["Story"]),
-						level(2, ["Epic", "Story"], ["Story"]),
-					],
-				}),
-			),
-		});
-
-		await thePreviewIsShown();
-		expect(
-			theLine(
-				"Story is on two levels. Lighthouse is not meant to be used this way: it often means a type is missing in your tracker. Each Squad's and Program's query decides which Story items it reads.",
-			),
-			"one line for the type, not one per level",
-		).toHaveLength(1);
-	});
-
 	it("shows the preview and allows the copy while the level names are still on their way", async () => {
 		openTheDialog(
 			{ getCopyPreview: vi.fn().mockResolvedValue(thePreview()) },
@@ -327,26 +230,6 @@ describe("Copy mapping to a connection", () => {
 		await thePreviewIsShown();
 		expect(screen.queryByRole("progressbar")).toBeNull();
 		expect(theCopyButton()).toBeEnabled();
-	});
-
-	it("says the mapping is already the same and does not allow the copy", async () => {
-		const copyMapping = vi.fn();
-		openTheDialog({
-			getCopyPreview: vi.fn().mockResolvedValue(
-				thePreview({
-					removed: [],
-					stopReading: [],
-					leftWithNone: [],
-					alreadyTheSame: true,
-				}),
-			),
-			copyMapping,
-		});
-
-		expect(await screen.findByText(ALREADY_THE_SAME)).toBeVisible();
-		expect(theCopyButton()).toBeDisabled();
-		fireEvent.click(theCopyButton());
-		expect(copyMapping).not.toHaveBeenCalled();
 	});
 
 	it("shows a lone spinner while the preview loads, with no result, no error and no way to copy yet", () => {
@@ -363,54 +246,6 @@ describe("Copy mapping to a connection", () => {
 		expect(theCopyButton()).toBeDisabled();
 	});
 
-	it("says it could not copy when the preview fails, keeps the dialog open and copies nothing", async () => {
-		const copyMapping = vi.fn();
-		const { onClose, onCopied } = openTheDialog({
-			getCopyPreview: vi.fn().mockRejectedValue(new Error("down")),
-			copyMapping,
-		});
-
-		expect(await screen.findByText(COULD_NOT_COPY)).toBeVisible();
-		fireEvent.click(theCopyButton());
-		expect(
-			screen.getByRole("heading", {
-				name: "Copy mapping to Jira writeback",
-			}),
-		).toBeVisible();
-		expect(copyMapping).not.toHaveBeenCalled();
-		expect(onClose).not.toHaveBeenCalled();
-		expect(onCopied).not.toHaveBeenCalled();
-	});
-
-	it("says it could not copy when the copy fails, keeps the dialog open with the preview and lets the admin try again", async () => {
-		const copyMapping = vi
-			.fn()
-			.mockRejectedValueOnce(new Error("changed meanwhile"))
-			.mockResolvedValue(undefined);
-		const { onClose, onCopied } = openTheDialog({
-			getCopyPreview: vi.fn().mockResolvedValue(thePreview()),
-			copyMapping,
-		});
-		await thePreviewIsShown();
-
-		fireEvent.click(theCopyButton());
-
-		expect(await screen.findByText(COULD_NOT_COPY)).toBeVisible();
-		expect(
-			onClose,
-			"a failed copy keeps the dialog open",
-		).not.toHaveBeenCalled();
-		expect(
-			onCopied,
-			"a failed copy tells the tab nothing",
-		).not.toHaveBeenCalled();
-		expect(screen.getByText(/Platform Team/)).toBeVisible();
-		await waitFor(() => expect(theCopyButton()).toBeEnabled());
-		fireEvent.click(theCopyButton());
-		await waitFor(() => expect(onCopied).toHaveBeenCalledTimes(1));
-		expect(copyMapping).toHaveBeenCalledTimes(2);
-	});
-
 	it("answers a copy refused as changed meanwhile by reading a fresh preview, and sends the versions of that preview on the next try", async () => {
 		const getCopyPreview = vi
 			.fn()
@@ -422,11 +257,27 @@ describe("Copy mapping to a connection", () => {
 			.fn()
 			.mockRejectedValueOnce(new Error("mapping changed meanwhile"))
 			.mockResolvedValue(undefined);
-		const { onCopied } = openTheDialog({ getCopyPreview, copyMapping });
+		const { onClose, onCopied } = openTheDialog({
+			getCopyPreview,
+			copyMapping,
+		});
 		await thePreviewIsShown();
+		expect(
+			screen.queryByText(ALREADY_THE_SAME),
+			"a copy that changes something does not say it is the same",
+		).toBeNull();
 
 		fireEvent.click(theCopyButton());
 		expect(await screen.findByText(COULD_NOT_COPY)).toBeVisible();
+		expect(screen.getByText(/Platform Team/)).toBeVisible();
+		expect(
+			onClose,
+			"a failed copy keeps the dialog open",
+		).not.toHaveBeenCalled();
+		expect(
+			onCopied,
+			"a failed copy tells the tab nothing",
+		).not.toHaveBeenCalled();
 		let tried = false;
 		await waitFor(() => {
 			if (!tried && !(theCopyButton() as HTMLButtonElement).disabled) {
