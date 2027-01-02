@@ -47,6 +47,11 @@ export class MetricsWidget {
 		return this.page.locator(`[data-testid="dashboard-item-${this.widgetId}"]`);
 	}
 
+	/** One entry for each day the chart draws as a blackout day. */
+	get markedBlackoutDays(): Locator {
+		return this.Widget.getByTestId("blackout-overlay").locator(":scope > g");
+	}
+
 	/**
 	 * The frame drawn round the chart. It is on screen before the chart's data, so seeing it says
 	 * nothing about the data; its `data-widget-status` does.

@@ -79,6 +79,41 @@ export class RefreshAndOrderingPage {
 		);
 	}
 
+	/** Each switch of Behaviour Settings, by the key in its test id, with whether it is on and can be used. */
+	async switchStates(): Promise<string[]> {
+		const states: string[] = [];
+		for (const toggle of await this.page
+			.locator('[data-testid$="-toggle"]')
+			.all()) {
+			const control = toggle.getByRole("switch");
+			const key = (await toggle.getAttribute("data-testid"))?.replace(
+				/-toggle$/,
+				"",
+			);
+			states.push(
+				`${key}: ${(await control.isChecked()) ? "on" : "off"}${(await control.isDisabled()) ? " (greyed out)" : ""}`,
+			);
+		}
+		return states;
+	}
+
+	switchOf(key: string): Locator {
+		return this.page.getByTestId(`${key}-toggle`).getByRole("switch");
+	}
+
+	/** Presses one switch, whatever it answers. */
+	async pressSwitch(key: string): Promise<void> {
+		await this.page.getByTestId(`${key}-toggle`).getByRole("switch").click();
+	}
+
+	async enterFreshnessMinutes(level: number, minutes: number): Promise<void> {
+		const field = this.page
+			.getByTestId(`data-freshness-${level}`)
+			.getByRole("spinbutton");
+		await field.fill(`${minutes}`);
+		await field.blur();
+	}
+
 	async reload(): Promise<RefreshAndOrderingPage> {
 		await this.page.reload();
 		return this;

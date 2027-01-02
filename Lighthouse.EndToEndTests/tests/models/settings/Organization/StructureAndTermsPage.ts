@@ -19,6 +19,27 @@ export class StructureAndTermsPage {
 		return this.page.getByText("Terminology ConfigurationUse");
 	}
 
+	/** Enters the organisation's own word for the term that is seeded as `seeded`, and saves all words. */
+	async changeWord(seeded: string, word: string): Promise<void> {
+		await this.page
+			.getByRole("textbox", { name: seeded, exact: true })
+			.fill(word);
+		await this.saveWordsButton.click();
+	}
+
+	get saveWordsButton(): Locator {
+		return this.page.getByRole("button", { name: "Save Configuration" });
+	}
+
+	/** Removes the top level, answering its question. */
+	async removeTopLevel(): Promise<void> {
+		await this.levelsTable.getByRole("button", { name: /^Remove/ }).click();
+		await this.page
+			.getByRole("dialog")
+			.getByRole("button", { name: "Remove", exact: true })
+			.click();
+	}
+
 	/** The Levels box, once the levels have been read. */
 	get levelsBox(): Locator {
 		return this.page
@@ -93,6 +114,22 @@ export class RenameLevelDialog {
 		return this.page.getByRole("dialog", {
 			name: `Rename level ${this.ordinal}`,
 		});
+	}
+
+	async saveNames(names: LevelNames): Promise<void> {
+		await this.dialog
+			.getByLabel("Name (singular)", { exact: true })
+			.fill(names.unitSingular);
+		await this.dialog
+			.getByLabel("Name (plural)", { exact: true })
+			.fill(names.unitPlural);
+		await this.dialog
+			.getByLabel("Item name (singular)")
+			.fill(names.itemSingular);
+		await this.dialog.getByLabel("Item name (plural)").fill(names.itemPlural);
+		await this.dialog
+			.getByRole("button", { name: "Save", exact: true })
+			.click();
 	}
 
 	async cancel(): Promise<void> {

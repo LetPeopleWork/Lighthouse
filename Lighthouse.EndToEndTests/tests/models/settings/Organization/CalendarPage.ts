@@ -18,10 +18,30 @@ export class CalendarPage {
 		return new BlackoutPeriodDialog(this.page);
 	}
 
+	get addBlackoutPeriodButton(): Locator {
+		return this.page.getByRole("button", { name: "Add Blackout Period" });
+	}
+
 	async addRecurringRule(): Promise<RecurringBlackoutRuleDialog> {
 		await this.page.getByRole("button", { name: "Add Recurring Rule" }).click();
 
 		return new RecurringBlackoutRuleDialog(this.page);
+	}
+
+	/** Deletes the blackout period or recurring rule whose row shows the description, answering the question. */
+	async deleteEntry(description: string): Promise<void> {
+		await this.page
+			.getByTestId("blackout-settings-table")
+			.getByRole("row")
+			.filter({
+				has: this.page.getByRole("cell", { name: description, exact: true }),
+			})
+			.locator('[data-testid^="delete-"]')
+			.click();
+		await this.page
+			.getByRole("dialog")
+			.getByRole("button", { name: "Delete", exact: true })
+			.click();
 	}
 
 	get blackoutPeriodsSection(): Locator {

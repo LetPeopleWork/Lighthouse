@@ -60,6 +60,11 @@ export class ConnectionMappingPage {
 	}
 
 	/** The connection's Additional Fields, listed above its levels. */
+	/** Opens the remove dialog of a type without waiting for the units it names. */
+	async pressRemoveType(type: string): Promise<void> {
+		await this.typeChip(type).locator(".MuiChip-deleteIcon").click();
+	}
+
 	get additionalFields(): Locator {
 		return this.panel.getByRole("region", {
 			name: "Additional fields (all levels)",
@@ -170,6 +175,18 @@ export class ConnectionMappingPage {
 		return new LighthousePage(this.page).goToOverview();
 	}
 
+	/** Presses Save of the one open editor in a level's defaults, without waiting for it to be taken. */
+	async pressSaveDefault(unitSingular: string): Promise<void> {
+		await this.levelDefaults(unitSingular)
+			.getByRole("button", { name: "Save", exact: true })
+			.click();
+	}
+
+	/** The question a Save of a level default asks before it is taken, such as "Change the Estimation default?". */
+	get defaultQuestion(): Locator {
+		return this.page.getByRole("dialog", { name: /default\?$/ });
+	}
+
 	async openCopyMappingFrom(): Promise<CopyMappingDialog> {
 		await this.panel
 			.getByRole("button", { name: "Copy mapping from…" })
@@ -195,6 +212,14 @@ export class RemoveItemTypeDialog {
 		await expect(this.dialog.getByText(/stop reading it:/)).toBeVisible();
 	}
 
+	get retryButton(): Locator {
+		return this.dialog.getByRole("button", { name: "Retry" });
+	}
+
+	get removeButton(): Locator {
+		return this.dialog.getByRole("button", { name: "Remove", exact: true });
+	}
+
 	async cancel(): Promise<void> {
 		await this.dialog.getByRole("button", { name: "Cancel" }).click();
 		await expect(this.dialog).toBeHidden();
@@ -206,6 +231,26 @@ export class CopyMappingDialog {
 
 	get dialog(): Locator {
 		return this.page.getByRole("dialog", { name: /^Copy mapping to / });
+	}
+
+	/** The connections the dialog offers under From. */
+	async offeredSources(): Promise<string[]> {
+		await this.dialog.getByRole("combobox", { name: "From" }).click();
+		const options = this.page.getByRole("option");
+		await options.first().waitFor();
+		const names = await options.allInnerTexts();
+		await this.page.keyboard.press("Escape");
+		await expect(options).toHaveCount(0);
+		return names;
+	}
+
+	async chooseSource(name: string): Promise<void> {
+		await this.dialog.getByRole("combobox", { name: "From" }).click();
+		await this.page.getByRole("option", { name, exact: true }).click();
+	}
+
+	get copyButton(): Locator {
+		return this.dialog.getByRole("button", { name: "Copy mapping" });
 	}
 
 	async waitUntilPreviewIsShown(): Promise<void> {

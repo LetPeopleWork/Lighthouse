@@ -2429,6 +2429,25 @@ python3 -B "$repo/Scripts/examine/graphql-connections-show.py" "$repo" "\${1:-}"
 EOF
 chmod +x "$out/graphql-connections-show"
 
+cat > "$out/organisation-set-up-show" <<EOF
+#!/usr/bin/env bash
+# Shows what a real Lighthouse does with the organisation's set-up over GraphQL, over REST and in the app. It starts its own
+# server with its own database and demo data, and removes them at the end.
+# Usage: organisation-set-up-show <topic>   (each topic takes a few minutes)
+#   words, words-refused, calendar, calendar-in-charts, freshness-and-switches, levels, item-types, item-types-trouble,
+#   defaults, rest, mapping-copy
+set -euo pipefail
+if [ "\${1:-}" = "--help" ] || [ "\${1:-}" = "-h" ]; then
+  sed -n '2,/^set -euo/p' "\$0" | grep '^#' | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+# The examiner runs commands in a bare environment; the .NET SDK and its local tools live under the user's home.
+export HOME="$home" DOTNET_CLI_HOME="$home" DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+export PATH="$node_bin:\$PATH"
+python3 -B "$repo/Scripts/examine/organisation-set-up-show.py" "$repo" "\${1:-}" 2>&1
+EOF
+chmod +x "$out/organisation-set-up-show"
+
 cat > "$out/card-repositories-show" <<EOF
 #!/usr/bin/env bash
 # Shows what a real Lighthouse does with a git repository that holds its items as cards (Kanban as Code). It starts its own

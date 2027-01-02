@@ -237,6 +237,11 @@
       "timeout": 1800
     },
     {
+      "name": "organisation-set-up-show",
+      "path": "Scripts/examine/bin/organisation-set-up-show",
+      "timeout": 1800
+    },
+    {
       "name": "card-repositories-show",
       "path": "Scripts/examine/bin/card-repositories-show",
       "timeout": 1800
