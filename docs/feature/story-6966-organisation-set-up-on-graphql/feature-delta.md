@@ -39,7 +39,7 @@ Decided earlier, in Story #6964 (maintainer, 2026-12-27): the list of fields for
 
 | # | Decision | Status |
 |---|---|---|
-| O1 | Nothing changes for the user, except O2, O9, O11, O17, O19 and O21 to O23 | Confirmed (G5 of the Epic) |
+| O1 | Nothing changes for the user, except O2, O9, O11, O17, O19, O21 to O23, O25 and O26 | Confirmed (G5 of the Epic) |
 | O2 | **Screens that move show a could-not-load message with Retry** where they hide a failed load today | Confirmed (maintainer, 2026-12-30) |
 | O3 | **One Story, several nwdes features**, A before B, because unit settings read levels and mappings. Two at first, four since 2027-01-01 (B0 and U) | Confirmed (maintainer, 2026-12-30) |
 | O4 | #6966 follows the git connector of Epic #6427. A short check of this design against the code comes first | Confirmed (maintainer, 2026-12-30, with the joint plan) |
@@ -63,6 +63,8 @@ Decided earlier, in Story #6964 (maintainer, 2026-12-27): the list of fields for
 | O22 | **Creating and editing a unit offer only the connections that fill its level**, with the existing texts when none can, on every level | Confirmed (maintainer, 2027-01-02) |
 | O23 | **The create wizard shows the placeholder and the help text of the query on every level** | Confirmed (maintainer, 2027-01-02) |
 | O24 | **B0 starts beside part A's EXAMINE**, in a worktree of its own, and U follows B0. The run holds after U; part B waits for the maintainer's word | Maintainer, 2027-01-02 |
+| O25 | **The Cycle Time Scatterplot marks the days of recurring rules too**, like the run charts. An older gap. The server works out the days of a range (new field `blackoutDays`), the chart only draws them | Maintainer, 2027-01-02 |
+| O26 | **The Cycle Times part of a unit's settings uses the organisation's word for Cycle Time** in its heading, text, buttons and messages, on every level. An older gap. The heading is singular, because the organisation names no plural | Maintainer, 2027-01-02. The singular heading is the host's choice, to show at the hold |
 
 ## Wave: DISCUSS / Promises
 

@@ -61,7 +61,8 @@ S5 `standard` (crafter and designer `sonnet`, reviewers `haiku`), B0 `thorough` 
 - A level change that somebody else's overtook is refused with the reason `NOT_ACCEPTED`, a change of a mapping with `CHANGED_MEANWHILE`. The
   sentences are right in both, and no page reacts to the reason (H8), so it was left. The approved test of S3 pins it.
 - For the finalize: `ARCHITECTURE.md` section 4 does not name `Adapters.GraphQl`, `Mapping`, `Structure` and `Units` of the organisation set-up yet.
-- Older than this Story, found with the examine command: the Cycle Time Scatterplot marks the days of a blackout period but not those of a
-  recurring rule (`useCycleTimeScatterplot.tsx` reads the periods only), while the run charts mark both. A candidate for a Bug of its own.
-- Also older (June 2026): the settings of a unit always say "Cycle Time" in the Cycle Times part, because neither settings form passes the
-  organisation's own word to `CycleTimesEditor`. U-S3 joins the two forms and could close it; O1 needs the maintainer's yes for it.
+- Two older gaps the maintainer asked to fix here (O25, O26): the scatterplot marks the days of recurring rules, and the Cycle Times part of a
+  unit's settings uses the organisation's word. Its heading now reads "Cycle Time" instead of "Cycle Times" where nobody changed the word.
+- E16 and `AppSettings/FeatureOrdering`: marked deprecated without a field of its own name, because the switch `FeatureOrdering` among the
+  optional features does the same (O6).
+- `RenameLevelTest` (63 s on CI) starts a host and was not on the list of slow tests of this Story: a follow-up.
