@@ -3,7 +3,6 @@ import CycleTimeScatterPlotChart, {
 	type CycleTimeScatterplotSettings,
 	type NamedMeasure,
 } from "../../../../components/Common/Charts/CycleTimeScatterPlotChart";
-import type { IBlackoutPeriod } from "../../../../models/BlackoutPeriod";
 import type { IPercentileValue } from "../../../../models/PercentileValue";
 import { computeCycleTimeScatterplotRag } from "../../../../pages/Common/MetricsView/ragRulesTimeAndAge";
 import { useRagTerms } from "../../../../pages/Common/MetricsView/useRagTerms";
@@ -13,7 +12,7 @@ import {
 } from "../../../../pages/Common/MetricsView/widgetStatus";
 import { ApiServiceContext } from "../../../../services/Api/ApiServiceContext";
 import type { IOrganisationApi } from "../../../organisation";
-import { blackoutPeriodsRead } from "../../reads/blackoutPeriodsRead";
+import { blackoutDaysRead } from "../../reads/blackoutDaysRead";
 import { closedItemsRead } from "../../reads/closedItemsRead";
 import { cycleTimeOutliersRead } from "../../reads/cycleTimeOutliersRead";
 import { cycleTimePercentilesRead } from "../../reads/cycleTimePercentilesRead";
@@ -30,11 +29,11 @@ export const cycleTimeScatterplotReads = (organisationApi: IOrganisationApi) =>
 		closedItemsRead(),
 		cycleTimePercentilesRead(),
 		cycleTimeOutliersRead(),
-		blackoutPeriodsRead(organisationApi),
+		blackoutDaysRead(organisationApi),
 	] as const;
 
 const NO_PERCENTILES: IPercentileValue[] = [];
-const NO_BLACKOUTS: IBlackoutPeriod[] = [];
+const NO_BLACKOUTS: string[] = [];
 
 function useNamedMeasure(
 	unit: ChartUnit,
@@ -78,9 +77,9 @@ export function useCycleTimeScatterplot(
 	const terms = useRagTerms();
 	const closed = useMetricRead(closedItemsRead(), unit, range);
 	const percentiles = useMetricRead(cycleTimePercentilesRead(), unit, range);
-	// Without the blackout periods the chart marks none, which is still worth showing.
+	// Without the blackout days the chart marks none, which is still worth showing.
 	const blackouts = forgiven(
-		useMetricRead(blackoutPeriodsRead(organisationApi), unit, range),
+		useMetricRead(blackoutDaysRead(organisationApi), unit, range),
 		NO_BLACKOUTS,
 	);
 	const outliers = useMetricRead(
@@ -110,7 +109,7 @@ export function useCycleTimeScatterplot(
 				cycleTimeDataPoints={closed.answer}
 				percentileValues={percentiles.answer}
 				serviceLevelExpectation={unit.sle ?? null}
-				blackoutPeriods={blackouts.answer}
+				blackoutDays={blackouts.answer}
 				namedCycleTimeDefinitions={unit.cycleTimeDefinitions}
 				named={named}
 				ownerKind={ownerKindOf(unit)}

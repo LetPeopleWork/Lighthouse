@@ -219,7 +219,7 @@ describe("A metrics report as PDF", () => {
 		});
 		server.cannotAnswer(
 			"the risk of the items in progress",
-			"the blackout periods",
+			"the blackout days",
 			"the names of the parents",
 		);
 		const reader = await openTheAppAt(THE_REPORTS_LIST);

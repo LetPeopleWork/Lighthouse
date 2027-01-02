@@ -116,7 +116,7 @@ const theUnitAnswers = (replaced: Values = {}) => {
 			schema,
 			source: query,
 			variableValues: variables,
-			rootValue: { unit, blackoutPeriods: [], levels: LEVELS },
+			rootValue: { unit, blackoutDays: [], levels: LEVELS },
 		});
 		return {
 			data: structuredClone(data),

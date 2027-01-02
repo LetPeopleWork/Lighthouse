@@ -10,6 +10,7 @@ import {
 	deleteBlackoutPeriod,
 	deleteRecurringBlackoutRule,
 	type RecurringBlackoutRuleEntry,
+	readBlackoutDays,
 	readBlackoutPeriods,
 	readRecurringBlackoutRules,
 	updateBlackoutPeriod,
@@ -38,6 +39,8 @@ export interface IOrganisationApi {
 	setDataFreshness(freshness: ILevelDataFreshness): Promise<void>;
 	refreshEveryUnit(): Promise<void>;
 	getBlackoutPeriods(): Promise<IBlackoutPeriod[]>;
+	/** The days from `from` to `to`, both included, that a period or a recurring rule marks. */
+	getBlackoutDays(from: string, to: string): Promise<string[]>;
 	createBlackoutPeriod(period: BlackoutPeriodEntry): Promise<void>;
 	updateBlackoutPeriod(id: number, period: BlackoutPeriodEntry): Promise<void>;
 	deleteBlackoutPeriod(id: number): Promise<void>;
@@ -81,6 +84,10 @@ export class OrganisationApi implements IOrganisationApi {
 
 	getBlackoutPeriods(): Promise<IBlackoutPeriod[]> {
 		return readBlackoutPeriods();
+	}
+
+	getBlackoutDays(from: string, to: string): Promise<string[]> {
+		return readBlackoutDays(from, to);
 	}
 
 	createBlackoutPeriod(period: BlackoutPeriodEntry): Promise<void> {

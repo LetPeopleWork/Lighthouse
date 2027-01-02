@@ -161,7 +161,7 @@ const theServerTakes = async (config: InternalAxiosRequestConfig) => {
 		config,
 	});
 	if (asksForBlackoutDays(config))
-		return respond({ data: { blackoutPeriods: [] } });
+		return respond({ data: { blackoutDays: [] } });
 	if (config.url?.endsWith("/graphql")) {
 		const question = {
 			...questionIn(config),

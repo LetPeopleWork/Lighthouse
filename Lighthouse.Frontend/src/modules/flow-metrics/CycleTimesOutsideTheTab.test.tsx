@@ -151,9 +151,7 @@ const settings = {
 		},
 	],
 };
-const blackoutPeriods = [
-	{ id: 1, start: "2026-09-26", end: "2026-09-26", description: "Moving day" },
-];
+const blackoutDays = ["2026-09-26"];
 
 type Question = {
 	readonly document: DocumentNode;
@@ -262,13 +260,13 @@ const questionIn = (config: InternalAxiosRequestConfig): Question => {
 
 const theServerAnswers = (
 	reply: Reply,
-	readBlackoutPeriods: () => Promise<unknown> = async () => blackoutPeriods,
+	readBlackoutDays: () => Promise<unknown> = async () => blackoutDays,
 ) =>
 	server.mockImplementation(async (config: InternalAxiosRequestConfig) => {
 		const answered = async () => {
 			if (asksForLevels(config)) return { data: { levels: [] } };
 			if (asksForBlackoutDays(config))
-				return { data: { blackoutPeriods: await readBlackoutPeriods() } };
+				return { data: { blackoutDays: await readBlackoutDays() } };
 			if (isAQuestion(config)) {
 				const question = questionIn(config);
 				const source = { unit: { flowMetrics: await reply(question) } };

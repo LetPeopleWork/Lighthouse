@@ -272,6 +272,7 @@ export const createMockOrganisationApi = (): Mocked<IOrganisationApi> => ({
 	setDataFreshness: vi.fn(),
 	refreshEveryUnit: vi.fn(),
 	getBlackoutPeriods: vi.fn().mockResolvedValue([]),
+	getBlackoutDays: vi.fn().mockResolvedValue([]),
 	createBlackoutPeriod: vi.fn(),
 	updateBlackoutPeriod: vi.fn(),
 	deleteBlackoutPeriod: vi.fn(),

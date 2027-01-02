@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
 import { testTheme } from "../../../tests/testTheme";
 import TimeBlackoutOverlay from "./TimeBlackoutOverlay";
 
@@ -36,22 +35,14 @@ vi.mock("@mui/x-charts/hooks", () => ({
 	useXScale: () => mockTimeScale,
 }));
 
-const createBlackoutPeriod = (
-	overrides: Partial<IBlackoutPeriod> = {},
-): IBlackoutPeriod => ({
-	id: 1,
-	start: "2026-03-17",
-	end: "2026-03-18",
-	description: "St. Patrick's Day",
-	...overrides,
-});
+const TWO_DAYS = ["2026-03-17", "2026-03-18"];
 
 describe("TimeBlackoutOverlay", () => {
-	it("should render nothing when blackoutPeriods is empty", () => {
+	it("should render nothing when there are no blackout days", () => {
 		const { container } = render(
 			<svg>
 				<title>Test</title>
-				<TimeBlackoutOverlay blackoutPeriods={[]} />
+				<TimeBlackoutOverlay blackoutDays={[]} />
 			</svg>,
 		);
 
@@ -60,23 +51,22 @@ describe("TimeBlackoutOverlay", () => {
 		).toBeNull();
 	});
 
-	it("should render overlay when blackout periods are within the domain", () => {
+	it("should render overlay when blackout days are within the domain", () => {
 		render(
 			<svg>
 				<title>Test</title>
-				<TimeBlackoutOverlay blackoutPeriods={[createBlackoutPeriod()]} />
+				<TimeBlackoutOverlay blackoutDays={TWO_DAYS} />
 			</svg>,
 		);
 
 		expect(screen.getByTestId("blackout-overlay")).toBeInTheDocument();
 	});
 
-	it("should render one band per day in the blackout period", () => {
-		// Period: Mar 17 - Mar 18 = 2 days
+	it("should render one band per day it is given", () => {
 		const { container } = render(
 			<svg>
 				<title>Test</title>
-				<TimeBlackoutOverlay blackoutPeriods={[createBlackoutPeriod()]} />
+				<TimeBlackoutOverlay blackoutDays={TWO_DAYS} />
 			</svg>,
 		);
 
@@ -93,7 +83,7 @@ describe("TimeBlackoutOverlay", () => {
 		const { container } = render(
 			<svg>
 				<title>Test</title>
-				<TimeBlackoutOverlay blackoutPeriods={[createBlackoutPeriod()]} />
+				<TimeBlackoutOverlay blackoutDays={TWO_DAYS} />
 			</svg>,
 		);
 
@@ -128,7 +118,7 @@ describe("TimeBlackoutOverlay", () => {
 		const { container } = render(
 			<svg>
 				<title>Test</title>
-				<TimeBlackoutOverlay blackoutPeriods={[createBlackoutPeriod()]} />
+				<TimeBlackoutOverlay blackoutDays={TWO_DAYS} />
 			</svg>,
 		);
 
@@ -137,16 +127,11 @@ describe("TimeBlackoutOverlay", () => {
 		expect(pattern?.getAttribute("patternTransform")).toBe("rotate(45)");
 	});
 
-	it("should skip periods entirely outside the domain", () => {
-		const outsidePeriod = createBlackoutPeriod({
-			start: "2025-01-01",
-			end: "2025-01-02",
-		});
-
+	it("should skip days entirely outside the domain", () => {
 		const { container } = render(
 			<svg>
 				<title>Test</title>
-				<TimeBlackoutOverlay blackoutPeriods={[outsidePeriod]} />
+				<TimeBlackoutOverlay blackoutDays={["2025-01-01", "2025-01-02"]} />
 			</svg>,
 		);
 
@@ -155,46 +140,11 @@ describe("TimeBlackoutOverlay", () => {
 		).toBeNull();
 	});
 
-	it("should handle multiple separate blackout periods", () => {
-		const periods: IBlackoutPeriod[] = [
-			createBlackoutPeriod({
-				id: 1,
-				start: "2026-03-16",
-				end: "2026-03-16",
-			}),
-			createBlackoutPeriod({
-				id: 2,
-				start: "2026-03-19",
-				end: "2026-03-19",
-			}),
-		];
-
-		const { container } = render(
-			<svg>
-				<title>Test</title>
-				<TimeBlackoutOverlay blackoutPeriods={periods} />
-			</svg>,
-		);
-
-		const rects = container.querySelectorAll(
-			'[data-testid="blackout-overlay"] rect',
-		);
-		// 2 single-day periods × 2 rects each = 4
-		expect(rects.length).toBe(4);
-	});
-
 	it("should apply background and hatch fill to rect pairs", () => {
 		const { container } = render(
 			<svg>
 				<title>Test</title>
-				<TimeBlackoutOverlay
-					blackoutPeriods={[
-						createBlackoutPeriod({
-							start: "2026-03-17",
-							end: "2026-03-17",
-						}),
-					]}
-				/>
+				<TimeBlackoutOverlay blackoutDays={["2026-03-17"]} />
 			</svg>,
 		);
 

@@ -89,7 +89,7 @@ const LEVELS = [
 const theDataOf = (stored: StoredReport | null, changes: Changes) => {
 	const { reports, reportCreation } = answers.list.data.unit;
 	return {
-		blackoutPeriods: [],
+		blackoutDays: [],
 		levels: LEVELS,
 		unit: {
 			...answers.templates.data.unit,

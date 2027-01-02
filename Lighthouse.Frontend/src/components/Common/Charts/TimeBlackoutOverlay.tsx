@@ -1,16 +1,16 @@
 import { useTheme } from "@mui/material";
 import { useDrawingArea, useXScale } from "@mui/x-charts/hooks";
 import type React from "react";
-import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
 import { appColors } from "../../../utils/theme/colors";
 
 type TimeBlackoutOverlayProps = {
-	readonly blackoutPeriods: readonly IBlackoutPeriod[];
+	/** The blackout days as yyyy-MM-dd. */
+	readonly blackoutDays: readonly string[];
 	readonly axisId?: string;
 };
 
 const TimeBlackoutOverlay: React.FC<TimeBlackoutOverlayProps> = ({
-	blackoutPeriods,
+	blackoutDays,
 	axisId,
 }) => {
 	const { top, height } = useDrawingArea();
@@ -21,7 +21,7 @@ const TimeBlackoutOverlay: React.FC<TimeBlackoutOverlayProps> = ({
 	};
 	const theme = useTheme();
 
-	if (blackoutPeriods.length === 0) {
+	if (blackoutDays.length === 0) {
 		return null;
 	}
 
@@ -34,32 +34,19 @@ const TimeBlackoutOverlay: React.FC<TimeBlackoutOverlayProps> = ({
 
 	const dayBands: Array<{ x: number; width: number }> = [];
 
-	for (const period of blackoutPeriods) {
-		// Expand each period into individual days
-		const startDate = new Date(`${period.start}T00:00:00Z`);
-		const endDate = new Date(`${period.end}T00:00:00Z`);
+	for (const day of blackoutDays) {
+		const dayStart = new Date(`${day}T00:00:00Z`).getTime();
+		const dayEnd = dayStart + 24 * 60 * 60 * 1000;
 
-		for (
-			let d = new Date(startDate);
-			d <= endDate;
-			d.setUTCDate(d.getUTCDate() + 1)
-		) {
-			const dayStart = new Date(d).getTime();
-			const dayEnd = dayStart + 24 * 60 * 60 * 1000;
+		// Skip if this day is entirely outside the visible domain
+		if (dayEnd < domainMin || dayStart > domainMax) continue;
 
-			// Skip if this day is entirely outside the visible domain
-			if (dayEnd < domainMin || dayStart > domainMax) continue;
+		const x1 = xScale(Math.max(dayStart, domainMin));
+		const x2 = xScale(Math.min(dayEnd, domainMax));
 
-			const clampedStart = Math.max(dayStart, domainMin);
-			const clampedEnd = Math.min(dayEnd, domainMax);
+		if (x1 == null || x2 == null) continue;
 
-			const x1 = xScale(clampedStart);
-			const x2 = xScale(clampedEnd);
-
-			if (x1 == null || x2 == null) continue;
-
-			dayBands.push({ x: x1, width: x2 - x1 });
-		}
+		dayBands.push({ x: x1, width: x2 - x1 });
 	}
 
 	if (dayBands.length === 0) {

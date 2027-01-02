@@ -15,6 +15,8 @@ type Query {
   optionalFeatures: [OptionalFeature!]! @cost(weight: "10")
   dataFreshness: [LevelFreshness!]! @cost(weight: "10")
   blackoutPeriods: [BlackoutPeriod!]! @cost(weight: "10")
+  blackoutDays(from: LocalDate!, to: LocalDate!): [LocalDate!]!
+    @cost(weight: "10")
   recurringBlackoutRules: [RecurringBlackoutRule!]! @cost(weight: "10")
   levels: [Level!]! @cost(weight: "10")
   upgradeNotes: UpgradeNotes! @cost(weight: "10")

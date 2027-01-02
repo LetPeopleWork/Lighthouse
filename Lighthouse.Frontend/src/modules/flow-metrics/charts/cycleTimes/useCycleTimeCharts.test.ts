@@ -629,12 +629,39 @@ describe("The tile of the Work Item Age percentiles", () => {
 	});
 });
 
-describe("The scatterplot whose blackout periods cannot be read", () => {
-	it("is drawn without any, and says that it lacks something", async () => {
+describe("The blackout days of the scatterplot", () => {
+	it("are the days of the shown range, and another range is asked for its own", async () => {
+		theServerAnswers();
+		const getBlackoutDays = vi.fn(async (from: string) => [from]);
+		const { result, rerender } = renderHook(
+			(range: Shown["range"]) => scatterplot({ range }),
+			{
+				initialProps: january,
+				wrapper: surroundings(undefined, {
+					organisationApi: { getBlackoutDays } as never,
+				}),
+			},
+		);
+		await settled();
+
+		expect(getBlackoutDays).toHaveBeenLastCalledWith(january.from, january.to);
+		expect(drawnBy(result.current).blackoutDays).toEqual([january.from]);
+
+		rerender(february);
+		await settled();
+
+		expect(getBlackoutDays).toHaveBeenLastCalledWith(
+			february.from,
+			february.to,
+		);
+		expect(drawnBy(result.current).blackoutDays).toEqual([february.from]);
+	});
+
+	it("are left unmarked when they cannot be read, and the chart says that it lacks something", async () => {
 		theServerAnswers();
 		const { result } = renderHook(() => scatterplot({}), {
 			wrapper: surroundings(undefined, {
-				organisationApi: { getBlackoutPeriods: theServerIsGone } as never,
+				organisationApi: { getBlackoutDays: theServerIsGone } as never,
 			}),
 		});
 
@@ -645,6 +672,6 @@ describe("The scatterplot whose blackout periods cannot be read", () => {
 			hasContentToDim: true,
 			isIncomplete: true,
 		});
-		expect(drawnBy(result.current).blackoutPeriods).toEqual([]);
+		expect(drawnBy(result.current).blackoutDays).toEqual([]);
 	});
 });

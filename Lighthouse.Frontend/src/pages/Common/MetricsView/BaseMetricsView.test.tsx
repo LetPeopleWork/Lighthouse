@@ -2826,7 +2826,7 @@ describe("BaseMetricsView component", () => {
 
 		const createBlackoutService = (): BlackoutMock => {
 			const service = createMockOrganisationApi();
-			service.getBlackoutPeriods = vi.fn().mockResolvedValue([]);
+			service.getBlackoutDays = vi.fn().mockResolvedValue([]);
 			return service;
 		};
 
@@ -3002,7 +3002,7 @@ describe("BaseMetricsView component", () => {
 			"WIP over time": svc.getWorkInProgressOverTime,
 			"estimation vs cycle time": svc.getEstimationVsCycleTimeData,
 			"feature size estimation": svc.getFeatureSizeEstimation,
-			"blackout periods": blackout.getBlackoutPeriods,
+			"blackout days": blackout.getBlackoutDays,
 		});
 
 		const predictabilityFetches = (

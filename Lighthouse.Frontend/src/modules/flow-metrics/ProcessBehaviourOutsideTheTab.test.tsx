@@ -239,7 +239,7 @@ const theServerAnswers = (reply: Reply) =>
 	server.mockImplementation(async (config: InternalAxiosRequestConfig) => {
 		const answered = async () => {
 			if (asksForLevels(config)) return { data: { levels: [] } };
-			if (asksForBlackoutDays(config)) return { data: { blackoutPeriods: [] } };
+			if (asksForBlackoutDays(config)) return { data: { blackoutDays: [] } };
 			if (isAQuestion(config)) {
 				const question = questionIn(config);
 				const source = { unit: { flowMetrics: await reply(question) } };

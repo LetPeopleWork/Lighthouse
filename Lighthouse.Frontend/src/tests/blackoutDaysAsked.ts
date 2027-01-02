@@ -5,4 +5,4 @@ export const asksForBlackoutDays = ({
 	url,
 	data,
 }: InternalAxiosRequestConfig) =>
-	url?.endsWith("/graphql") === true && /\bblackoutPeriods\b/.test(data);
+	url?.endsWith("/graphql") === true && /\bblackoutDays\(/.test(data);

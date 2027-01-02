@@ -88,7 +88,7 @@ const theServerAnswers = (
 ) =>
 	server.mockImplementation(async (config: InternalAxiosRequestConfig) => {
 		const answered = async () => {
-			if (asksForBlackoutDays(config)) return { data: { blackoutPeriods: [] } };
+			if (asksForBlackoutDays(config)) return { data: { blackoutDays: [] } };
 			if (isAQuestion(config)) {
 				const question = questionIn(config);
 				await reply(question);

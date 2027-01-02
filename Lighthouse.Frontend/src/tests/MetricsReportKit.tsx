@@ -142,7 +142,7 @@ const optionsForSeveralUnits = () => {
 const NEW_REPORT_ID = 21;
 
 const theDataOf = ({ report, full = [], renamed = {} }: ServerOfAReport) => ({
-	blackoutPeriods: [],
+	blackoutDays: [],
 	levels: LEVELS,
 	unit: ({ level, number }: { level: number; number: number }) => ({
 		level,

@@ -24,7 +24,6 @@ import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useChartHeading } from "../../../hooks/useChartHeading";
 import { useChartVisibility } from "../../../hooks/useChartVisibility";
-import type { IBlackoutPeriod } from "../../../models/BlackoutPeriod";
 import type { ICycleTimeOutliers } from "../../../models/Metrics/CycleTimeOutliers";
 import type { INamedCycleTimeDefinition } from "../../../models/Metrics/NamedCycleTime";
 import type { IPercentileValue } from "../../../models/PercentileValue";
@@ -178,7 +177,7 @@ type CycleTimeScatterPlotChartProps = CycleTimeScatterplotSettings & {
 	percentileValues: IPercentileValue[];
 	cycleTimeDataPoints: IWorkItem[];
 	serviceLevelExpectation?: IPercentileValue | null;
-	blackoutPeriods?: IBlackoutPeriod[];
+	blackoutDays?: readonly string[];
 	namedCycleTimeDefinitions?: INamedCycleTimeDefinition[];
 	/** Null while the default Cycle Time is drawn. */
 	named?: NamedMeasure | null;
@@ -293,7 +292,7 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 	percentileValues,
 	cycleTimeDataPoints,
 	serviceLevelExpectation = null,
-	blackoutPeriods = [],
+	blackoutDays = [],
 	namedCycleTimeDefinitions = NO_DEFINITIONS,
 	named = null,
 	ownerKind,
@@ -742,7 +741,7 @@ const CycleTimeScatterPlotChart: React.FC<CycleTimeScatterPlotChartProps> = ({
 									<ChartsXAxis axisId="timeAxis" />
 									<ChartsYAxis axisId="cycleTimeAxis" />
 									<TimeBlackoutOverlay
-										blackoutPeriods={blackoutPeriods}
+										blackoutDays={blackoutDays}
 										axisId="timeAxis"
 									/>
 									<ScatterPlot

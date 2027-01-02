@@ -57,6 +57,8 @@ const answerTo = ({ query }: Sent) => {
 		return { data: { [change]: { refusal } } };
 	}
 	const periods = /\bblackoutPeriods\b/.test(query);
+	if (/\bblackoutDays\(/.test(query))
+		return { data: { blackoutDays: [christmas.start] } };
 	const rules = /\brecurringBlackoutRules\b/.test(query);
 	if (readsFail || !(periods || rules)) {
 		return { errors: [{ message: "Unexpected Execution Error" }] };
@@ -303,8 +305,8 @@ it("gives the charts of a unit the blackout days of the server", async () => {
 	const held = () =>
 		queryClient
 			.getQueryCache()
-			.findAll({ queryKey: ["flowMetrics", "blackoutPeriods"] })
+			.findAll({ queryKey: ["flowMetrics", "blackoutDays"] })
 			.map(({ state }) => state.data);
-	await waitFor(() => expect(held()).toEqual([[christmas]]));
+	await waitFor(() => expect(held()).toEqual([[christmas.start]]));
 	expect(restAsked).not.toContain("/blackout-periods");
 });

@@ -46,6 +46,12 @@ const blackoutPeriodsQuery = graphql(`
 	}
 `);
 
+const blackoutDaysQuery = graphql(`
+	query BlackoutDays($from: LocalDate!, $to: LocalDate!) {
+		blackoutDays(from: $from, to: $to)
+	}
+`);
+
 const createPeriodMutation = graphql(`
 	mutation CreateBlackoutPeriod($start: LocalDate!, $end: LocalDate!, $description: String!) {
 		createBlackoutPeriod(start: $start, end: $end, description: $description) {
@@ -128,6 +134,13 @@ const deleteRuleMutation = graphql(`
 
 export const readBlackoutPeriods = async (): Promise<IBlackoutPeriod[]> => [
 	...(await askGraphQl(blackoutPeriodsQuery, {})).blackoutPeriods,
+];
+
+export const readBlackoutDays = async (
+	from: string,
+	to: string,
+): Promise<string[]> => [
+	...(await askGraphQl(blackoutDaysQuery, { from, to })).blackoutDays,
 ];
 
 export const createBlackoutPeriod = async ({

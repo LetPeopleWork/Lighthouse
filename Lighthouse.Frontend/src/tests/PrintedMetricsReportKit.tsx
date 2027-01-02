@@ -61,7 +61,7 @@ const QUESTIONS = {
 	"the closed items": "ClosedItems",
 	"the risk of the items in progress": "SleRisk",
 	"the names of the parents": "/features/references",
-	"the blackout periods": "BlackoutPeriods",
+	"the blackout days": "BlackoutDays",
 	"the settings of the unit": "/settings",
 	"the notes": "ReportNotes",
 } as const;
@@ -267,7 +267,7 @@ export const aServerWith = (
 		return {
 			terminology: [],
 			optionalFeatures: [],
-			blackoutPeriods: [],
+			blackoutDays: [],
 			levels: [level(1, "Team", "Work Item"), level(2, "Portfolio", "Feature")],
 			reports: reports.map(summaryOf),
 			unit: {
