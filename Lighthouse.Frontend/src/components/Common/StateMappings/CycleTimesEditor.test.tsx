@@ -204,15 +204,22 @@ describe("CycleTimesEditor", () => {
 		).toBeInTheDocument();
 	});
 
-	it("surfaces an inline duplicate-name error", () => {
+	it("looks past blanks and capitals when it checks a name", () => {
 		renderEditor([
 			definition({ name: "Same" }),
-			definition({ name: "Same", startState: "New" }),
+			definition({ name: " same ", startState: "New" }),
+			definition({ name: "  " }),
 		]);
 
 		expect(
-			screen.getAllByText(/Duplicate Cycle Time name 'Same'/),
-		).not.toHaveLength(0);
+			screen.getByText("Duplicate Cycle Time name 'Same'."),
+		).toBeInTheDocument();
+		expect(
+			screen.getByText("Duplicate Cycle Time name 'same'."),
+		).toBeInTheDocument();
+		expect(
+			screen.getByText("A Cycle Time name is required."),
+		).toBeInTheDocument();
 	});
 
 	it("removes a definition when its delete button is clicked", async () => {

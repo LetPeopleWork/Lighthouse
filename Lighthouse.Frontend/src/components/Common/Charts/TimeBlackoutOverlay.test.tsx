@@ -19,11 +19,9 @@ const rangeStart = 50;
 const rangeEnd = 750;
 const pixelRange = rangeEnd - rangeStart;
 
+// Like the chart's own scale, it also gives a place to a moment outside the axis.
 const mockTimeScale = Object.assign(
-	(ts: number) => {
-		if (ts < domainMin || ts > domainMax) return undefined;
-		return rangeStart + ((ts - domainMin) / domainRange) * pixelRange;
-	},
+	(ts: number) => rangeStart + ((ts - domainMin) / domainRange) * pixelRange,
 	{
 		domain: () => [domainMin, domainMax] as [number, number],
 		range: () => [rangeStart, rangeEnd] as [number, number],
@@ -127,17 +125,23 @@ describe("TimeBlackoutOverlay", () => {
 		expect(pattern?.getAttribute("patternTransform")).toBe("rotate(45)");
 	});
 
-	it("should skip days entirely outside the domain", () => {
+	it("draws no band for a day before or after the axis", () => {
 		const { container } = render(
 			<svg>
 				<title>Test</title>
-				<TimeBlackoutOverlay blackoutDays={["2025-01-01", "2025-01-02"]} />
+				<TimeBlackoutOverlay
+					blackoutDays={["2026-03-14", "2026-03-17", "2026-03-22"]}
+				/>
 			</svg>,
 		);
 
+		const bands = container.querySelectorAll(
+			'[data-testid="blackout-overlay"] > g',
+		);
+		expect(bands).toHaveLength(1);
 		expect(
-			container.querySelector('[data-testid="blackout-overlay"]'),
-		).toBeNull();
+			Number(bands[0].querySelector("rect")?.getAttribute("x")),
+		).toBeCloseTo(250, 0);
 	});
 
 	it("should apply background and hatch fill to rect pairs", () => {

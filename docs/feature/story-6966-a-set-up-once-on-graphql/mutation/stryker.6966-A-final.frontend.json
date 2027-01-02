@@ -1,0 +1,54 @@
+{
+	"packageManager": "pnpm",
+	"testRunner": "vitest",
+	"plugins": [
+		"@stryker-mutator/vitest-runner"
+	],
+	"vitest": {
+		"configFile": "vitest.stryker.6966-A-final.mutation.ts"
+	},
+	"reporters": [
+		"clear-text",
+		"progress",
+		"json"
+	],
+	"coverageAnalysis": "perTest",
+	"concurrency": 2,
+	"timeoutMS": 120000,
+	"inPlace": true,
+	"incremental": true,
+	"incrementalFile": "reports/mutation/stryker-incremental-6966-A-final.json",
+	"disableTypeChecks": false,
+	"ignorePatterns": [
+		"/dist",
+		"/coverage",
+		"/playwright-report",
+		"/reports",
+		"/src-tauri/target"
+	],
+	"mutate": [
+		"src/components/Common/StateMappings/CycleTimesEditor.tsx:46-49",
+		"src/components/Common/StateMappings/CycleTimesEditor.tsx:92-97",
+		"src/components/Common/StateMappings/CycleTimesEditor.tsx:125-131",
+		"src/components/Common/StateMappings/CycleTimesEditor.tsx:214-216",
+		"src/components/Common/StateMappings/CycleTimesEditor.tsx:240-242",
+		"src/components/Common/Charts/TimeBlackoutOverlay.tsx:22-62",
+		"src/components/Common/Charts/CycleTimeScatterPlotChart.tsx:295-295",
+		"src/components/Common/BaseSettings/FlowMetricsConfigurationComponent.tsx:579-585",
+		"src/modules/flow-metrics/charts/cycleTimes/useCycleTimeScatterplot.tsx:30-37",
+		"src/modules/flow-metrics/charts/cycleTimes/useCycleTimeScatterplot.tsx:78-114",
+		"src/modules/flow-metrics/reads/blackoutDaysRead.ts",
+		"src/modules/organisation/OrganisationApi.ts:89-91",
+		"src/modules/organisation/calendar/blackoutCalendarOperations.ts:49-54",
+		"src/modules/organisation/calendar/blackoutCalendarOperations.ts:139-145"
+	],
+	"thresholds": {
+		"high": 90,
+		"low": 80,
+		"break": 0
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/stryker-6966-A-final-frontend.json"
+	},
+	"tempDirName": ".stryker-tmp-6966-A-final"
+}

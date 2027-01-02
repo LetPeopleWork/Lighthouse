@@ -15,15 +15,11 @@ const TimeBlackoutOverlay: React.FC<TimeBlackoutOverlayProps> = ({
 }) => {
 	const { top, height } = useDrawingArea();
 	const xScale = useXScale(axisId) as unknown as {
-		(value: number): number | undefined;
+		(value: number): number;
 		domain: () => [number, number];
 		range: () => [number, number];
 	};
 	const theme = useTheme();
-
-	if (blackoutDays.length === 0) {
-		return null;
-	}
 
 	const hatchColor =
 		theme.palette.mode === "dark"
@@ -39,12 +35,10 @@ const TimeBlackoutOverlay: React.FC<TimeBlackoutOverlayProps> = ({
 		const dayEnd = dayStart + 24 * 60 * 60 * 1000;
 
 		// Skip if this day is entirely outside the visible domain
-		if (dayEnd < domainMin || dayStart > domainMax) continue;
+		if (dayEnd <= domainMin || dayStart >= domainMax) continue;
 
 		const x1 = xScale(Math.max(dayStart, domainMin));
 		const x2 = xScale(Math.min(dayEnd, domainMax));
-
-		if (x1 == null || x2 == null) continue;
 
 		dayBands.push({ x: x1, width: x2 - x1 });
 	}

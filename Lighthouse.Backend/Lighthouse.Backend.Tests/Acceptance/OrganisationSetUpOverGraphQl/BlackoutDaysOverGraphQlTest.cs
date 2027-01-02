@@ -23,8 +23,17 @@ namespace Lighthouse.Backend.Tests.Acceptance.OrganisationSetUpOverGraphQl
 
             var answer = await WhenAsked(Ines, DaysBetween("2026-03-10", "2026-03-23"));
 
-            var days = JsonNode.Parse(answer)?["data"]?["blackoutDays"]?.AsArray().Select(day => day!.GetValue<string>()).ToList();
-            Assert.That(days, Is.EqualTo(BlackoutDaysOfTheRange), $"WHAT: the days differ. WHY: charts mark these days. HOW: expand periods and rules, cut to the range, both ends included. {answer}");
+            Assert.That(DaysIn(answer), Is.EqualTo(BlackoutDaysOfTheRange), $"WHAT: the days differ. WHY: charts mark these days. HOW: expand periods and rules, cut to the range, both ends included. {answer}");
+        }
+
+        [Test]
+        public async Task A_range_of_one_day_is_answered_too()
+        {
+            await GivenPeriodsAndAWednesdayRule();
+
+            var answer = await WhenAsked(Ines, DaysBetween("2026-03-16", "2026-03-16"));
+
+            Assert.That(DaysIn(answer)?.SingleOrDefault(), Is.EqualTo("2026-03-16"), answer);
         }
 
         [Test]
@@ -50,6 +59,9 @@ namespace Lighthouse.Backend.Tests.Acceptance.OrganisationSetUpOverGraphQl
                 context.Add(new RecurringBlackoutRule([DayOfWeek.Wednesday], 1, new DateOnly(2026, 3, 2), null, "Planning Wednesday"));
             });
         }
+
+        private static List<string>? DaysIn(string answer)
+            => JsonNode.Parse(answer)?["data"]?["blackoutDays"]?.AsArray().Select(day => day!.GetValue<string>()).ToList();
 
         private static string DaysBetween(string from, string to) => $"query Days {{ blackoutDays(from: \"{from}\", to: \"{to}\") }}";
     }
