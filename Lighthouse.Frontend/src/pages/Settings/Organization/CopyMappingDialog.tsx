@@ -93,7 +93,7 @@ const CopyMappingDialog: React.FC<CopyMappingDialogProps> = ({
 	onCopied,
 }) => {
 	const titleId = useId();
-	const { connectionMappingService } = useContext(ApiServiceContext);
+	const { connectionMappingApi } = useContext(ApiServiceContext);
 	const workItem = useLeafWords().item.itemSingular;
 	const { unitNoun: wordsOf } = useWords();
 	const targetId = target.id ?? 0;
@@ -103,7 +103,7 @@ const CopyMappingDialog: React.FC<CopyMappingDialogProps> = ({
 
 	const preview = useQuery({
 		queryKey: ["connection-mapping-copy-preview", targetId, sourceId],
-		queryFn: () => connectionMappingService.getCopyPreview(targetId, sourceId),
+		queryFn: () => connectionMappingApi.getCopyPreview(targetId, sourceId),
 		enabled: open,
 		gcTime: 0,
 	});
@@ -113,7 +113,7 @@ const CopyMappingDialog: React.FC<CopyMappingDialogProps> = ({
 		setCopying(true);
 		setCopyFailed(false);
 		try {
-			await connectionMappingService.copyMapping(
+			await connectionMappingApi.copyMapping(
 				targetId,
 				sourceId,
 				previewed.targetVersion,

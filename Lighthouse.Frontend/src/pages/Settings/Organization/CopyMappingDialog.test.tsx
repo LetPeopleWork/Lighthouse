@@ -8,12 +8,12 @@ import {
 	type IWorkTrackingSystemConnection,
 	WorkTrackingSystemConnection,
 } from "../../../models/WorkTracking/WorkTrackingSystemConnection";
+import type { IConnectionMappingApi } from "../../../modules/organisation";
 import { ApiServiceContext } from "../../../services/Api/ApiServiceContext";
-import type { IConnectionMappingService } from "../../../services/Api/ConnectionMappingService";
 import { TerminologyProvider } from "../../../services/TerminologyContext";
 import {
 	createMockApiServiceContext,
-	createMockConnectionMappingService,
+	createMockConnectionMappingApi,
 	createMockOrganisationApi,
 } from "../../../tests/MockApiServiceProvider";
 import { createMockConnectionList } from "../../../tests/mockConnectionList";
@@ -125,8 +125,10 @@ const ALREADY_THE_SAME = "The mapping is already the same.";
 // Steps
 // ---------------------------------------------------------------------------------------------
 
+type CopyCalls = Pick<IConnectionMappingApi, "getCopyPreview" | "copyMapping">;
+
 const withTheApi = (
-	connectionMappingService: IConnectionMappingService,
+	copyCalls: CopyCalls,
 	ui: React.ReactElement,
 	connections: IWorkTrackingSystemConnection[] = [],
 	getLevels = () => Promise.resolve(theWords()),
@@ -140,8 +142,7 @@ const withTheApi = (
 		<ApiServiceContext.Provider
 			value={createMockApiServiceContext({
 				connectionsApi: connectionList,
-				connectionMappingApi: { getMapping },
-				connectionMappingService,
+				connectionMappingApi: { ...copyCalls, getMapping },
 				organisationApi,
 				levelService: { getLevels: vi.fn(getLevels) },
 			})}
@@ -153,19 +154,17 @@ const withTheApi = (
 	);
 };
 
-/** The admin opens the dialog on the target connection; the mapping service answers as the scenario says. */
+/** The admin opens the dialog on the target connection; the mapping API answers as the scenario says. */
 const openTheDialog = (
-	service: Partial<IConnectionMappingService>,
+	calls: Partial<CopyCalls>,
 	getLevels?: () => Promise<ReturnType<typeof theWords>>,
 ) => {
-	const connectionMappingService = {
-		...createMockConnectionMappingService(),
-		...service,
-	};
+	const { getCopyPreview, copyMapping } = createMockConnectionMappingApi();
+	const copyCalls = { getCopyPreview, copyMapping, ...calls };
 	const onClose = vi.fn();
 	const onCopied = vi.fn();
 	withTheApi(
-		connectionMappingService,
+		copyCalls,
 		<CopyMappingDialog
 			open
 			target={theTarget()}
@@ -176,7 +175,7 @@ const openTheDialog = (
 		[],
 		getLevels,
 	);
-	return { connectionMappingService, onClose, onCopied };
+	return { onClose, onCopied };
 };
 
 const theCopyButton = () =>
@@ -501,7 +500,7 @@ describe("Organization, Connection mapping, Copy mapping from…", () => {
 		const getCopyPreview = vi.fn().mockResolvedValue(thePreview());
 		const getMapping = vi.fn(mappingOf);
 		withTheApi(
-			{ ...createMockConnectionMappingService(), getCopyPreview },
+			{ ...createMockConnectionMappingApi(), getCopyPreview },
 			<ConnectionMappingTab />,
 			connections,
 			undefined,

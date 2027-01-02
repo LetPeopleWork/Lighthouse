@@ -113,6 +113,7 @@ namespace Lighthouse.Backend.API
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [HttpGet("{connectionId:int}/copy-preview")]
+        [ReplacedByGraphQl]
         public async Task<ActionResult<MappingCopyPreviewDto>> GetCopyPreview(int connectionId, [FromQuery] int from)
         {
             var read = await mappingAdministration.CopyPreview(connectionId, from);
@@ -129,6 +130,7 @@ namespace Lighthouse.Backend.API
 
         [RbacGuard(RbacGuardRequirement.SystemAdmin)]
         [HttpPost("{connectionId:int}/copies")]
+        [ReplacedByGraphQl]
         public async Task<ActionResult> CopyMapping(int connectionId, [FromBody] MappingCopyRequest request)
         {
             var confirmedUnits = (request.ConfirmedUnits ?? []).Select(unit => unit.ToUnitId()).ToList();

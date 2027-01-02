@@ -15,12 +15,12 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
         [NeedsRight(RbacGuardRequirement.SystemAdmin)]
         [UseResolverScope]
         public async Task<SetUpPayload> SetStartingTypes(int connectionId, IReadOnlyList<StartingTypesInput> levels, [Service] IConnectionMappingAdministration mappings)
-            => Answer(await mappings.SetStartingTypes(connectionId, [.. levels.Select(level => level.Entered())]), connectionId);
+            => Answer(await mappings.SetStartingTypes(connectionId, [.. levels.Select(level => level.Entered())]));
 
         [NeedsRight(RbacGuardRequirement.SystemAdmin)]
         [UseResolverScope]
         public async Task<SetUpPayload> AddItemType(int connectionId, int level, string type, string version, [Service] IConnectionMappingAdministration mappings)
-            => Answer(await mappings.Add(connectionId, LevelId.FromNumber(level), type, version), connectionId);
+            => Answer(await mappings.Add(connectionId, LevelId.FromNumber(level), type, version));
 
         /// <param name="confirmedUnits">The units the admin was shown as reading the type; the removal is refused when others read it by now.</param>
         [NeedsRight(RbacGuardRequirement.SystemAdmin)]
@@ -33,8 +33,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
             IReadOnlyList<UnitKey> confirmedUnits,
             [Service] IConnectionMappingAdministration mappings)
             => MappingRefusal.WhenOvertaken(async () => Answer(
-                await mappings.Remove(connectionId, LevelId.FromNumber(level), type, version, [.. confirmedUnits.Select(unit => unit.ToUnitId())]),
-                connectionId));
+                await mappings.Remove(connectionId, LevelId.FromNumber(level), type, version, [.. confirmedUnits.Select(unit => unit.ToUnitId())])));
 
         [NeedsRight(RbacGuardRequirement.SystemAdmin)]
         [UseResolverScope]
@@ -49,6 +48,21 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
                 connectionId,
                 level));
 
+        /// <param name="targetVersion">The version of the target's mapping the preview answered.</param>
+        /// <param name="sourceVersion">The version of the source's mapping the preview answered.</param>
+        /// <param name="confirmedUnits">The units the preview said stop reading a type; the copy is refused when they differ by now.</param>
+        [NeedsRight(RbacGuardRequirement.SystemAdmin)]
+        [UseResolverScope]
+        public Task<SetUpPayload> CopyMapping(
+            int connectionId,
+            int from,
+            string targetVersion,
+            string sourceVersion,
+            IReadOnlyList<UnitKey> confirmedUnits,
+            [Service] IConnectionMappingAdministration mappings)
+            => MappingRefusal.WhenOvertaken(async () => Answer(
+                await mappings.Copy(connectionId, from, targetVersion, sourceVersion, [.. confirmedUnits.Select(unit => unit.ToUnitId())])));
+
         private static SetUpPayload Answer(LevelDefaultsWriteOutcome outcome, int connectionId, int level) => outcome switch
         {
             LevelDefaultsWriteOutcome.Done => SetUpPayload.Done,
@@ -59,10 +73,10 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
             _ => throw new UnreachableException($"No answer is written for {outcome.GetType().Name}."),
         };
 
-        private static SetUpPayload Answer(MappingWriteOutcome outcome, int connectionId) => outcome switch
+        private static SetUpPayload Answer(MappingWriteOutcome outcome) => outcome switch
         {
             MappingWriteOutcome.Done => SetUpPayload.Done,
-            MappingWriteOutcome.ConnectionNotFound => SetUpPayload.Refused(MappingRefusal.NoSuchConnection(connectionId)),
+            MappingWriteOutcome.ConnectionNotFound missing => SetUpPayload.Refused(MappingRefusal.NoSuchConnection(missing.ConnectionId)),
             MappingWriteOutcome.LevelNotFound { Level: { } missing } => SetUpPayload.Refused(MappingRefusal.NoSuchLevel(missing.ToNumber())),
             MappingWriteOutcome.ChangedMeanwhile => SetUpPayload.Refused(MappingRefusal.ChangedMeanwhile),
             MappingWriteOutcome.TypeMissing => NotAccepted(MappingSentences.TypeMissing),
@@ -70,7 +84,9 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl
             MappingWriteOutcome.NotOnLevel notOnLevel => NotAccepted(MappingSentences.NotOnLevel(notOnLevel.Type)),
             MappingWriteOutcome.ConnectorUsesNoItemTypes => NotAccepted(MappingSentences.ConnectorUsesNoItemTypes),
             MappingWriteOutcome.LevelNotFilledByConnector notFilled => NotAccepted(MappingSentences.LevelNotFilledByConnector(notFilled.Tracker, notFilled.HighestLevel)),
-            // The others are about copying a mapping, which cannot be asked for here.
+            MappingWriteOutcome.SameConnection => NotAccepted(MappingSentences.SameConnection),
+            MappingWriteOutcome.DifferentTrackerKind => NotAccepted(MappingSentences.DifferentTrackerKind),
+            MappingWriteOutcome.AlreadyTheSame => NotAccepted(MappingSentences.AlreadyTheSame),
             _ => throw new UnreachableException($"No answer is written for {outcome.GetType().Name}."),
         };
 

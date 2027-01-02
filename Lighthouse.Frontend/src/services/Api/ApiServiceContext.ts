@@ -24,10 +24,6 @@ import {
 import { ApiKeyService, type IApiKeyService } from "./ApiKeyService";
 import { AuthService, type IAuthService } from "./AuthService";
 import {
-	ConnectionMappingService,
-	type IConnectionMappingService,
-} from "./ConnectionMappingService";
-import {
 	DatabaseManagementService,
 	type IDatabaseManagementService,
 } from "./DatabaseManagementService";
@@ -78,7 +74,6 @@ export interface IApiServiceContext {
 	licensingService: ILicensingService;
 	levelService: ILevelsApi;
 	connectionMappingApi: IConnectionMappingApi;
-	connectionMappingService: IConnectionMappingService;
 	rbacService: IRbacService;
 	demoDataService: IDemoDataService;
 	deliveryService: IDeliveryService;
@@ -108,7 +103,6 @@ const defaultServices: IApiServiceContext = {
 	licensingService: new LicensingService(),
 	levelService: new LevelsApi(),
 	connectionMappingApi: new ConnectionMappingApi(),
-	connectionMappingService: new ConnectionMappingService(),
 	rbacService: new RbacService(),
 	demoDataService: new DemoDataService(),
 	deliveryService: new DeliveryService(),

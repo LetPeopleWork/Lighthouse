@@ -22,6 +22,8 @@ type Query {
   mappingReaders(connectionId: Int!, level: Int!, type: String!): [MappingReader!]!
     @cost(weight: "10")
   itemTypeProposals(tracker: Tracker!): [ItemTypeProposal!]! @cost(weight: "10")
+  mappingCopyPreview(connectionId: Int!, from: Int!): MappingCopyPreviewPayload!
+    @cost(weight: "10")
   reports: [ReportSummary!]! @cost(weight: "10")
   reportCreationOptions: ReportCreationOptions! @cost(weight: "10")
 }
@@ -72,6 +74,13 @@ type Mutation {
   ): SetUpPayload! @cost(weight: "10")
   saveLevelDefaults(connectionId: Int!, level: Int!, edit: LevelDefaultsEdit!): SetUpPayload!
     @cost(weight: "10")
+  copyMapping(
+    connectionId: Int!
+    from: Int!
+    targetVersion: String!
+    sourceVersion: String!
+    confirmedUnits: [UnitKey!]!
+  ): SetUpPayload! @cost(weight: "10")
   dismissUpgradeNote(connectionId: Int!, type: String!): SetUpPayload!
     @cost(weight: "10")
   createBlackoutPeriod(start: LocalDate!, end: LocalDate!, description: String!): SetUpPayload!
@@ -341,6 +350,12 @@ type ConnectionVerdict {
   message: String!
   technicalDetails: String
   field: String
+}
+
+type CopiedLevel {
+  level: Int!
+  unitCount: Int!
+  types: [MappedType!]!
 }
 
 type CycleTimeOutliers {
@@ -631,6 +646,23 @@ type MappedType {
   onBothLevels: Boolean!
 }
 
+type MappingCopyPreview {
+  targetConnectionId: Int!
+  sourceConnectionId: Int!
+  targetVersion: String!
+  sourceVersion: String!
+  levels: [CopiedLevel!]!
+  removed: [RemovedItemType!]!
+  stopReading: [UnitStoppingReading!]!
+  leftWithNone: [MappingReader!]!
+  alreadyTheSame: Boolean!
+}
+
+type MappingCopyPreviewPayload {
+  preview: MappingCopyPreview
+  refusal: SetUpRefusal
+}
+
 type MappingReader {
   level: Int!
   number: Int!
@@ -869,6 +901,11 @@ type RecurringBlackoutRule {
   end: LocalDate
   description: String!
   summary: String!
+}
+
+type RemovedItemType {
+  level: Int!
+  type: String!
 }
 
 type Report {
@@ -1196,6 +1233,13 @@ type UnitReadingNoTypes {
 
 type UnitReports {
   reports: [ReportSummary!]!
+}
+
+type UnitStoppingReading {
+  level: Int!
+  number: Int!
+  name: String!
+  types: [String!]!
 }
 
 type UpdateForecastsPayload {

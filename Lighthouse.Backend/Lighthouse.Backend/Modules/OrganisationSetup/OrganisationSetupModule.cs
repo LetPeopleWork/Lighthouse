@@ -75,6 +75,7 @@ namespace Lighthouse.Backend.Modules.OrganisationSetup
                 .AddTypeExtension<UpgradeNoteFields>()
                 .AddTypeExtension<ConnectionMappingFields>()
                 .AddTypeExtension<ConnectionMappingChangeFields>()
+                .AddTypeExtension<MappingCopyFields>()
                 .AddInputObjectType<StartingTypesInput>(input => input.Name("StartingTypes"))
                 .AddInputObjectType<LevelDefaultsEditInput>(input => input.Name("LevelDefaultsEdit"))
                 .AddInputObjectType<ParentSourceInput>(input => input.Name("ParentSourceEntry"))

@@ -4,6 +4,7 @@ import type {
 	IUnitKey,
 	IUnitReading,
 } from "../../models/Mapping/ConnectionMapping";
+import type { IMappingCopyPreview } from "../../models/Mapping/MappingCopyPreview";
 import type { IProposedLevel } from "../../models/Mapping/ProposedLevel";
 import type { WorkTrackingSystemType } from "../../models/WorkTracking/WorkTrackingSystemConnection";
 import {
@@ -14,6 +15,10 @@ import {
 	removeItemType,
 	setStartingTypes,
 } from "./mappings/connectionMappingOperations";
+import {
+	copyMapping,
+	readMappingCopyPreview,
+} from "./mappings/copyMappingOperations";
 import { saveLevelDefaults } from "./mappings/levelDefaultsOperations";
 
 /** How each connection's item types are mapped onto the levels, what the units of a level follow, and a System Admin's changes to both. */
@@ -57,6 +62,19 @@ export interface IConnectionMappingApi {
 		defaults: ILevelDefaults,
 		version: string | undefined,
 		startUpdates: boolean,
+	): Promise<void>;
+	/** What copying the source connection's mapping onto the target would change. */
+	getCopyPreview(
+		targetConnectionId: number,
+		sourceConnectionId: number,
+	): Promise<IMappingCopyPreview>;
+	/** Copies the source's mapping onto the target, naming the units the preview said stop reading a type. */
+	copyMapping(
+		targetConnectionId: number,
+		sourceConnectionId: number,
+		targetVersion: string,
+		sourceVersion: string,
+		confirmedUnits: IUnitKey[],
 	): Promise<void>;
 }
 
@@ -116,6 +134,29 @@ export class ConnectionMappingApi implements IConnectionMappingApi {
 			defaults,
 			version,
 			startUpdates,
+		);
+	}
+
+	getCopyPreview(
+		targetConnectionId: number,
+		sourceConnectionId: number,
+	): Promise<IMappingCopyPreview> {
+		return readMappingCopyPreview(targetConnectionId, sourceConnectionId);
+	}
+
+	copyMapping(
+		targetConnectionId: number,
+		sourceConnectionId: number,
+		targetVersion: string,
+		sourceVersion: string,
+		confirmedUnits: IUnitKey[],
+	): Promise<void> {
+		return copyMapping(
+			targetConnectionId,
+			sourceConnectionId,
+			targetVersion,
+			sourceVersion,
+			confirmedUnits,
 		);
 	}
 }

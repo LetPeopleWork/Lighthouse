@@ -7,7 +7,6 @@ import type {
 } from "../modules/organisation";
 import type { IApiKeyService } from "../services/Api/ApiKeyService";
 import type { IApiServiceContext } from "../services/Api/ApiServiceContext";
-import type { IConnectionMappingService } from "../services/Api/ConnectionMappingService";
 import type { IDeliveryService } from "../services/Api/DeliveryService";
 import type { IEncryptionService } from "../services/Api/EncryptionService";
 import type { IFeatureService } from "../services/Api/FeatureService";
@@ -25,14 +24,10 @@ import type { IVersionService } from "../services/Api/VersionService";
 import type { IUpdateSubscriptionService } from "../services/UpdateSubscriptionService";
 
 type MockApiServiceOverrides = Partial<
-	Omit<
-		IApiServiceContext,
-		"levelService" | "connectionMappingApi" | "connectionMappingService"
-	>
+	Omit<IApiServiceContext, "levelService" | "connectionMappingApi">
 > & {
 	levelService?: Partial<ILevelsApi>;
 	connectionMappingApi?: Partial<IConnectionMappingApi>;
-	connectionMappingService?: Partial<IConnectionMappingService>;
 };
 
 /**
@@ -127,10 +122,6 @@ export const createMockApiServiceContext = (
 			...createMockConnectionMappingApi(),
 			...overrides.connectionMappingApi,
 		},
-		connectionMappingService: {
-			...createMockConnectionMappingService(),
-			...overrides.connectionMappingService,
-		},
 	};
 };
 
@@ -209,10 +200,6 @@ export const createMockConnectionMappingApi =
 		getProposals: vi.fn(),
 		setStartingTypes: vi.fn(),
 		saveLevelDefaults: vi.fn(),
-	});
-
-export const createMockConnectionMappingService =
-	(): Mocked<IConnectionMappingService> => ({
 		getCopyPreview: vi.fn(),
 		copyMapping: vi.fn(),
 	});

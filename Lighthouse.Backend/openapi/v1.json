@@ -4378,7 +4378,8 @@
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/connection-mappings/{connectionId}/copy-preview": {
@@ -4416,7 +4417,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/v1/connection-mappings/{connectionId}/levels/{level}/defaults": {

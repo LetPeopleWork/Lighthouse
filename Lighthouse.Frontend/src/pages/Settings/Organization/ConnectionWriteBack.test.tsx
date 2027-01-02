@@ -280,8 +280,6 @@ const openTheTab = ({
 					getMapping: vi.fn().mockResolvedValue(theMapping),
 					saveLevelDefaults: vi.fn(moveTheVersion),
 					addType: vi.fn(moveTheVersion),
-				},
-				connectionMappingService: {
 					getCopyPreview: vi.fn().mockResolvedValue({
 						targetVersion: "v-1",
 						sourceVersion: "v-2",

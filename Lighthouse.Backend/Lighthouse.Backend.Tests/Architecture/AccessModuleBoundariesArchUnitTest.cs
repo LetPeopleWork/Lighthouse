@@ -138,6 +138,7 @@ namespace Lighthouse.Backend.Tests.Architecture
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.DismissUpgradeNoteField",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.LevelFields",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.LevelMappedOnFields",
+            "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.MappingCopyFields",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.OptionalFeatureFields",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.RefreshEveryUnitField",
             "Lighthouse.Backend.Modules.OrganisationSetup.Adapters.GraphQl.SaveTerminologyField",
