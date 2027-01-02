@@ -8181,6 +8181,9 @@ jobs:
       Item Aging chart, then the oldest Work Items) that live mode goes through item by item. Not settled: whether order
       and details replace the reason each item is there. Job wording unchanged. See
       docs/feature/initiative-6935-reports-from-parts/diverge/.
+      2027-01-02 - DISCUSS of Epic #6687: a report is presented full screen section by section, and a list item by item.
+      Questions for the meeting are titles of Notes sections. Job wording unchanged. See
+      docs/feature/epic-6687-live-mode/feature-delta.md.
     job_story: >
       When I facilitate my Team's daily,
       I want to open it with what the work needs us to decide and discuss today,

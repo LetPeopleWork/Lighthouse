@@ -22,7 +22,7 @@ stay out of this repository. The customer also asked that we do not build a full
 | R3 | #6299 brings the existing metrics into a report as parts. A Daily could show the Work Item Aging chart and then go through the top X items in a chosen order. |
 | R4 | Data such as an assignee comes through an **additional field** the user configured, not through a new built-in field. |
 | R5 | "Needs attention" rules and red/amber/green elements belong to Signals (#5935) and come later. |
-| R6 | Opening and closing questions around a daily are interesting but not for now. |
+| R6 | ~~Opening and closing questions around a daily are interesting but not for now.~~ Replaced on 2027-01-02: Notes sections carry them, see L1 in `../epic-6687-live-mode/feature-delta.md`. |
 | R7 | Reports with charts are wanted: people have asked for them, and they are often used in PowerPoint and management decks, so reports with charts bring great value there. |
 | R8 | How an assignee comes out of an additional field is accepted as it is. We look again once a first version is out; it is not work for these Epics. |
 | R9 | Copying a chart as a picture is not needed for now (answers D2 of the DIVERGE). |
