@@ -3,6 +3,24 @@
 One row per deleted test. Test names are of the classes in `Lighthouse.Backend.Tests` unless a path says otherwise.
 "Oracle" is `Acceptance/OrganisationSetUpOverGraphQl/BlackoutCalendarOverGraphQlTest`.
 
+## A-S1, switches
+
+Both classes of `API/Integration/BehaviourSettings` started a web host. "Oracle" is `Acceptance/OrganisationSetUpOverGraphQl/WordsSwitchesAndFreshnessOverGraphQlTest` here.
+
+| Deleted test | Rule | Proven now by |
+|---|---|---|
+| `Slice02OneListOfSwitchesScenarios`: `Turning_the_ordering_setting_on_for_the_first_time_moves_nobody`, `The_places_are_seeded_in_the_order_the_admin_was_looking_at` | Taking the order over keeps the order the tracker gave | `FeatureRankSeederTest.SeedMissingRanks_WhenThisInstanceAlreadyOwnsTheOrder_StillPlacesInTheOrderTheTrackerGave`, `AppSettingServiceTest.SetFeatureOrderingPolicy_TakingTheOrderOver_SeedsBeforeItRecordsTheChoice` |
+| `...Taking_the_order_over_again_restores_the_places_this_instance_already_chose` | A place once chosen stays | `FeatureRankSeederTest.SeedMissingRanks_KeepsAPlaceAlreadyChosen` |
+| `...Giving_the_order_back_writes_no_places` | Giving the order back places nobody | `AppSettingServiceTest.SetFeatureOrderingPolicy_GivingTheOrderBack_PlacesNobody` |
+| `...Handing_the_order_over_and_giving_it_back_both_re_queue_the_forecasts` | Both directions forecast again | `AppSettingServiceTest.SetFeatureOrderingPolicy_AnnouncesTheChange` (both directions), oracle `Switching_who_orders_the_Features_has_them_forecast_again` |
+| `...An_instance_that_already_owned_its_order_still_owns_it_after_the_upgrade`, `...An_instance_that_never_took_its_order_over_does_not_acquire_it_in_the_upgrade` (3) | The upgrade carries the old choice over | `OptionalFeatureSeederTests.SeedAsync_AddsFeatureOrdering_CarryingAcrossWhatTheInstanceHadAlreadyChosen` |
+| `...The_upgrade_leaves_the_setting_it_migrated_from_in_place`, `...The_setting_that_was_already_in_the_list_is_carried_across_untouched` | The upgrade deletes and changes nothing else | `OptionalFeatureSeederTests`, the same test and `SeedAsync_ASwitchItNeitherSeedsNorRetires_IsLeftAsItWas` |
+| `...A_write_through_the_deprecated_door_is_visible_through_the_new_one`, `...A_write_through_the_deprecated_door_moves_nobody_either` | The old REST address writes the same setting in the same way | `AppSettingsControllerTest.UpdateFeatureOrdering_TheSettingWasWritten_ReturnsOk` (it calls the one service the switch uses), then the `AppSettingServiceTest` rows above |
+| `...An_instance_whose_licence_lapsed_keeps_the_order_it_already_owns` | A lapsed licence does not give the order back | `OptionalFeatureSwitchingTest.An_order_taken_over_stays_taken_over_when_the_licence_lapses` |
+| `...Each_setting_in_the_list_is_switched_on_its_own`, `...Switching_a_setting_leaves_a_line_in_the_log_saying_which_way_it_went`, `...The_setting_a_caller_names_is_the_setting_it_gets_back` | Only the named switch changes, and the log says which way | `OptionalFeatureSwitchingTest.Switching_one_leaves_the_others_and_logs_which_way_it_went`, `...A_switch_nobody_knows_is_refused_naming_it_and_where_the_keys_are_listed` |
+| `Story6084HistoryFillAlwaysOnScenarios`: new, upgraded (3), already removed, restarted | The retired history-fill switch is removed and never comes back | `OptionalFeatureSeederTests.SeedAsync_RemovesDeprecatedFeatures`, `...SeedAsync_OnAnEmptyDatabase_NeverAddsTheHistoryFillNorARecordAboutIt`, `...SeedAsync_CanBeCalledMultipleTimes_WithoutErrors`, `AppSettingSeederTests.SeedAsync_RemovesTheRecordThatTheHistoryFillWasSwitchedOn_AndKeepsEverythingTheClearOutByNumberKeeps` |
+| `...A_script_that_still_switches_the_history_fill_is_told_there_is_no_such_setting` | An unknown switch is refused | Oracle `A_switch_that_does_not_exist_is_refused`, `OptionalFeaturesControllerTest.UpdateOptionalFeature_SettingWithKeyDoesNotExist_ReturnsNotFound` |
+
 ## A-S2, blackout days and recurring rules
 
 | Deleted test | Rule | Proven now by |
@@ -55,6 +73,8 @@ One row per deleted test. Test names are of the classes in `Lighthouse.Backend.T
 | `Slice11PortfoliosFeatureOwnerFieldDefaultScenarios.A_following_Feature_is_owned_by_the_Team_the_default_field_names` | A follower takes the owner from the field of the default | `InheritedSettingsAreAnsweredByAUnitOnItsConnectionTest` as above, `RemainingWorkRefreshTest.UpdateFeaturesForProject_UseDefaultWork_NoOwningTeam_FeatureOwnerDefined_AssignsAllWorkToOwningTeam`; who is updated as in Slice10 |
 | `...A_following_Feature_on_a_CSV_connection_is_owned_by_the_Team_the_default_column_names` | CSV offers the owner default and reads its column | `SupportedConnectionDefaultsTest`; `CsvWorkTrackingConnectorTest.GetWorkItemsForTeam_AdditionalFieldColumns_ReadsEachDefinedFieldAndSkipsEmptyCellsAndMissingColumns` (Work Items and Features are built by the same method); the owner as in the row above |
 | `...A_following_Feature_with_no_owner_in_the_default_field_is_shared_by_every_Team` | No owner, so every Team shares the work | `RemainingWorkRefreshTest.UpdateFeaturesForProject_UseDefaultWork_NoOwningTeam_FeatureOwnerNotFound_SplitsAcrossAllTeams` |
+
+Kept: `Slice01JiraDependenciesFromANamedLinkScenarios` of the same folder. It is about dependency links, which this part does not change, and an earlier clean-up had already cut it down to what needs a web host.
 
 These started no web host, but built a database per row.
 
