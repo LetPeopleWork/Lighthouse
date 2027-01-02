@@ -66,3 +66,10 @@ S5 `standard` (crafter and designer `sonnet`, reviewers `haiku`), B0 `thorough` 
 - E16 and `AppSettings/FeatureOrdering`: marked deprecated without a field of its own name, because the switch `FeatureOrdering` among the
   optional features does the same (O6).
 - `RenameLevelTest` (63 s on CI) starts a host and was not on the list of slow tests of this Story: a follow-up.
+- Notes of the whole-candidate review (accepted at `1e5f981ba3`), all left as they are:
+  - `blackoutDays` has no limit on the width of its range. The metric reads over REST have none either. Not measured.
+  - The server's refusals about cycle times ("Duplicate cycle time name ...", "A cycle time name is required.") use the built-in word, not the
+    organisation's. The editor refuses the same things first, in the organisation's word. To ask: fix it with the cycle times in B-S2?
+  - `1e5f981ba3` is typed `test` and also takes two needless checks out of `TimeBlackoutOverlay.tsx`; it should have been two commits.
+  - `CycleTimesEditor` has a property `validationErrors` that nobody sets. Older.
+  - `ApiServiceContext` still calls the levels port `levelService`.
