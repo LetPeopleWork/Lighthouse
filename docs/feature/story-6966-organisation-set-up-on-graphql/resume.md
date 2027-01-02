@@ -1,9 +1,10 @@
-# Resume: Story 6966 after A-S3
+# Resume: Story 6966 after A-S4
 
-Written 2027-01-01. Part A has five slices: S1, S2 and S3 are done, **S4 is next**, then S5. After S5 come the
-whole-candidate review, EXAMINE and the last gates of part A, then a hold. B0, U and B start only on the maintainer's word.
+Written 2027-01-02. Part A has five slices: S1 to S4 are done, **S5 is next**. After S5 come the whole-candidate review,
+EXAMINE and the last gates of part A. B0 starts beside that EXAMINE in its own worktree, U follows, then a hold (O24).
+B starts only on the maintainer's word.
 
-Start with `/afk story 6966, part A, from S4`. Feature: `docs/feature/story-6966-a-set-up-once-on-graphql/` (nwdes, no lane).
+Start with `/afk story 6966, part A, from S5`. Feature: `docs/feature/story-6966-a-set-up-once-on-graphql/` (nwdes, no lane).
 Decisions: `feature-delta.md` in this folder. Briefs for the agents: `briefs.md`. What proves the rules of deleted host tests: `deleted-host-tests.md`.
 
 ## What the maintainer chose for this run
@@ -12,12 +13,12 @@ Decisions: `feature-delta.md` in this folder. Briefs for the agents: `briefs.md`
 - Own unpushed commits may be rebased onto `origin/main` whenever it moved, for all of part A. Both builds after each rebase,
   regenerate the GraphQL schema, stop on a conflict that is not trivial, never force.
 - No 5-minute review window: this Story counts as continuous improvement.
-- Hold after part A. The full backend run stays, once per slice, and so does the full frontend run.
+- Hold after U. The full backend run stays, once per slice, and so does the full frontend run.
 - Story 6980 and Story 7034 had priority for heavy runs on 2027-01-01. Ask again which sessions are running.
 
 ## Rigor
 
-S4 `thorough` (crafter and designer `opus`, reviewers `sonnet`), S5 `standard` (`sonnet`, `haiku`).
+S5 `standard` (crafter and designer `sonnet`, reviewers `haiku`), B0 `thorough` (`opus`, `sonnet`), U-S1 and U-S3 `standard`, U-S2 `thorough`.
 
 ## Lessons for the briefs
 
@@ -32,14 +33,20 @@ S4 `thorough` (crafter and designer `opus`, reviewers `sonnet`), S5 `standard` (
   the schema-backed kits in `src/tests` (`MetricsReportKit`, `PrintedMetricsReportKit`, `ChangedMetricsReportKit`) and the
   `...OutsideTheTab` tests. S3 broke 16 files that way, and only the full frontend run showed it. Before the review, search
   `src` for the old address and run `pnpm test --changed`. The helpers are `tests/blackoutDaysAsked.ts` and `tests/levelsAsked.ts`.
+- A change that writes an entity with a version can be overtaken by another save between its check and its write. REST answers
+  409 through a filter; over GraphQL it is an unexpected error until the field catches it (`OvertakenSave`). Ask for a row
+  on it in the oracle. Only S4's slice review found it.
+- Two modules of the frontend that need the same converter take it from `services/Api`; one importing the other's index
+  closes a circle through `ApiServiceContext`.
+- Leave the generated nwdes documents out of a reviewer's bundle; they double its size.
 - Run the two mutation halves one after the other. Leave whole-page tests out where a smaller test covers the lines.
 
 ## To show the maintainer at the hold of part A
 
 - Host decisions H1 to H11, and the `SetUpLicence` row in the licensing architecture test.
 - The S1 slice-review record says rejected, and the second S2 record is thin: the other answers are in the first one, at `89cbde7d6d`.
-- Three proposals for part U: read the unit again after a settings save on every level; offer only connections that fill the
-  level, on create and on edit; show the wizard's placeholder and help text on every level. Once accepted, O1 names them.
+- H12: should the server say per tracker whether the connection wizard shows its item types step? Recommended, as a small change of its own.
+- H13: "Linear does not use types; nothing to map." could read "This connection does not use item types; there is nothing to map."
 - EXAMINE may stumble over E3: it says a person is told that the System Admin right is missing. GraphQL says "You are not
   allowed to do this.", from the gate all changes share since Story 6967; REST answers a bare 403.
 - Seven of the ten classes over the CI test-time budget are `...OverGraphQl` classes. Each case builds its own container,
@@ -47,3 +54,6 @@ S4 `thorough` (crafter and designer `opus`, reviewers `sonnet`), S5 `standard` (
 - The examine command for S1 to S5 is built beside S5, on the Playwright page objects.
 - Found by the S3 review and older than this Story: adding, renaming or removing a level does not read the upgrade notes again
   (`UpgradeNotesBox`, on the same tab), nor the "mapped on" column. Both can show an old answer until the page is opened again.
+- Seen once on 2027-01-02 and not explained: in the browser test of the CSV connection, Settings › System stayed empty for two
+  minutes after the click, without a spinner. Seven further runs passed, one of them on an equally fresh instance. Nothing this
+  Story changed lies between the click and that page. If it shows up again, keep the trace (`--trace retain-on-failure`).
